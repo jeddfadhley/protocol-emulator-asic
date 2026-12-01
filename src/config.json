@@ -63,7 +63,6 @@
   "IGNORE_DISCONNECTED_MODULES": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3",
                                   "art0", "art1", "art2", "art3"],
   "ERROR_ON_DISCONNECTED_PINS": false,
-  "LVS_FLATTEN_CELLS": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3"],
   "MAGIC_EXT_ABSTRACT_CELLS": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3"],
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
