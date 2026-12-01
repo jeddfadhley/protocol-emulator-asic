@@ -26,7 +26,7 @@ export PYTHONPATH := $(PWD)/../sw:$(PYTHONPATH)
 export PEMU_CLK_NS := $(CLK_NS)
 
 TIMED_CELLS = $(PWD)/sim_build/sg13cmos5l_stdcell_timed.v
-VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/tb.v $(PWD)/sdf_annotate.v
+VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/art_stub.v $(PWD)/tb.v $(PWD)/sdf_annotate.v
 COMPILE_ARGS += -gspecify -s sdf_annotate -DSDF_FILE=\"$(SDF)\" -DGL_TEST -DNO_DUMP
 export COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 

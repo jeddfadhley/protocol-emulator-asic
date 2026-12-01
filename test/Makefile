@@ -27,6 +27,8 @@ VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilo
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
+# the netlist keeps the chip-art instances but not their (empty) modules
+VERILOG_SOURCES += $(PWD)/art_stub.v
 
 endif
 

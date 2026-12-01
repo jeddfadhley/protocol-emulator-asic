@@ -1,0 +1,14 @@
+VERSION 5.7 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+MACRO pemu_art_0
+  CLASS BLOCK ;
+  FOREIGN pemu_art_0 ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 36.000 BY 181.440 ;
+  OBS
+    LAYER Metal4 ;
+      RECT 0.000 0.000 36.000 181.440 ;
+  END
+END pemu_art_0
+END LIBRARY

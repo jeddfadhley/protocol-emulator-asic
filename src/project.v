@@ -14,6 +14,13 @@
 //   uo_out[6:0] engine pins 8-14 (outputs)
 //   ui_in[7:0]  engine pins 8-15 (inputs)
 //   ui_in[4] host CS_N, ui_in[5] host SCK, ui_in[6] host MOSI, uo_out[7] host MISO
+// Chip art: four Metal4 picture panels (an emu; art/emu.py, macros/).
+// They have no pins and no circuit: they only reserve their place.
+(* blackbox *) (* keep *) module pemu_art_0 (); endmodule
+(* blackbox *) (* keep *) module pemu_art_1 (); endmodule
+(* blackbox *) (* keep *) module pemu_art_2 (); endmodule
+(* blackbox *) (* keep *) module pemu_art_3 (); endmodule
+
 module tt_um_jeddfadhley_protocol_emu (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -66,5 +73,11 @@ module tt_um_jeddfadhley_protocol_emu (
   assign uio_oe  = pin_oe[7:0];
 
   wire _unused = &{ena, pin_out, pin_pad[15], pin_oe[15:8], 1'b0};
+
+  // the art panels (see top of file)
+  (* keep *) pemu_art_0 art0 ();
+  (* keep *) pemu_art_1 art1 ();
+  (* keep *) pemu_art_2 art2 ();
+  (* keep *) pemu_art_3 art3 ();
 
 endmodule
