@@ -74,10 +74,12 @@ module tt_um_jeddfadhley_protocol_emu (
 
   wire _unused = &{ena, pin_out, pin_pad[15], pin_oe[15:8], 1'b0};
 
-  // the art panels (see top of file)
+  // the art panels (see top of file); not on the FPGA board, which has no layout
+`ifndef PEMU_LUTRAM
   (* keep *) pemu_art_0 art0 ();
   (* keep *) pemu_art_1 art1 ();
   (* keep *) pemu_art_2 art2 ();
   (* keep *) pemu_art_3 art3 ();
+`endif
 
 endmodule
