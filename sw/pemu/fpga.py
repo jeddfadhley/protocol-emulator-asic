@@ -22,7 +22,7 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga usb-selftest       USB send + sniff, on-chip
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
-    python3 -m pemu.fpga vga ["TEXT"]       a picture on the Basys 3 VGA port (640x480)
+    python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
 
@@ -389,7 +389,12 @@ def cmd_vga(args, out):
     chip = pemu_board.Pemu(link)
     chip.check()
     try:
-        img = vga.text_picture(args.text) if args.text else vga.demo_picture()
+        if not args.text:
+            img = vga.demo_picture()
+        elif args.emu:
+            img = vga.emu_picture(args.text)
+        else:
+            img = vga.text_picture(args.text)
     except ValueError as e:
         print(f"error: {e}", file=out)
         return 2
@@ -507,6 +512,8 @@ def build_parser():
     ls.set_defaults(func=cmd_lockstep)
     vg = sub.add_parser("vga", help="show a picture on the VGA port (up to 3 lines of text)")
     vg.add_argument("text", nargs="*")
+    vg.add_argument("--emu", action="store_true",
+                    help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
     mu = sub.add_parser("music", help="play Ode to Joy from the packet RAM on Pmod JA10")
     mu.add_argument("--bpm", type=int, default=120)

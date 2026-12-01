@@ -27,6 +27,7 @@ def data_js():
     data = {
         "programs": programs,
         "font": vga.FONT,
+        "emu": vga.EMU,
         "music": {"ode": words, "steps": sum(s for _, s in music.ODE_TO_JOY),
                   "step": music.step_crc(0.25), "gap": music.tone_config().crc_init},
     }

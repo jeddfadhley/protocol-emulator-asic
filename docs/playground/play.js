@@ -293,6 +293,29 @@
     return img;
   }
 
+  // The emu on the left, up to 3 lines of up to 5 letters beside it
+  // (vga.emu_picture in the Python package draws the same picture).
+  function emuPicture(lines) {
+    const W = 64, H = 32, L = 3, T = 2;
+    const img = textPicture([]);
+    DATA.emu.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "#") img[T + r][L + c] = 1; }));
+    lines = lines.map((l) => l.toUpperCase().slice(0, 5)).filter((l) => l.length).slice(0, 3);
+    const x0 = L + DATA.emu[0].length + 1, width = W - 1 - x0;
+    const top = Math.floor((H - 9 * lines.length + 2) / 2);
+    lines.forEach((text, i) => {
+      const left = x0 + Math.floor((width - (text.length * 6 - 1)) / 2);
+      [...text].forEach((chr, k) => {
+        (DATA.font[chr] || DATA.font[" "]).forEach((bits, r) => {
+          for (let c = 0; c < 5; c++) if ((bits >> (4 - c)) & 1) {
+            const y = top + 9 * i + r, x = left + k * 6 + c;
+            if (y >= 0 && y < H && x >= 0 && x < W) img[y][x] = 1;
+          }
+        });
+      });
+    });
+    return img;
+  }
+
   function pictureWords(img) {
     const words = [];
     for (const row of img) for (let w = 0; w < 4; w++) {
@@ -359,15 +382,18 @@
     {
       id: "vga",
       title: "VGA picture",
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
+      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture (the PEMU emu, unless you turn it off) that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, set_base: 3, set_count: 5, crc_init: 478, x: 14 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
       ],
       pinOE: 0xff,
-      inputs: [{ id: "line1", label: "Big text", value: "PEMU" }, { id: "line2", label: "Small text", value: "HELLO VGA" }],
+      inputs: [{ id: "line1", label: "Big text", value: "PEMU" }, { id: "line2", label: "Small text", value: "HELLO" },
+               { id: "emu", label: "Emu (yes/no)", value: "yes" }],
       setup: (h, inp) => {
-        h.ramWrite(0, pictureWords(textPicture([inp.line1, inp.line2])));
+        const lines = [inp.line1, inp.line2];
+        const img = /^y/i.test(inp.emu || "") ? emuPicture(lines) : textPicture(lines);
+        h.ramWrite(0, pictureWords(img));
         h.dma(1, 0, 255);
         h.flagSet(2);
       },
@@ -431,7 +457,7 @@
   ];
 
   const api = { CLK_HZ, Session, Trace, EXAMPLES, DEFAULT_CFG, cfgOf, configWrites, decodeUart, decodeWs2812,
-    decodeVga, decodeNotes, audioSamples, textPicture, pictureWords, wires };
+    decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_PLAY = api;
 })(typeof window !== "undefined" ? window : globalThis);

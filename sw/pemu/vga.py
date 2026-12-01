@@ -5,7 +5,7 @@ header: uio[0] R1, [1] G1, [2] B1, [3] VSYNC, [4] R0, [5] G0, [6] B0,
 [7] HSYNC. Engine 0 makes the sync pulses and a dark blue background,
 engine 1 draws a 64x32 one-bit picture from the packet RAM in green.
 
-`picture()` turns text into the 128 words, `setup()` starts it on any bench,
+`picture()` turns a picture (text, or the emu beside text) into the 128 words, `setup()` starts it on any bench,
 and `VgaMonitor` + `decode()` check the timing and recover the picture the
 way a monitor would.
 """
@@ -47,14 +47,47 @@ FONT = {
 }
 
 
+# The emu in PEMU (the same bird is drawn in metal on the chip), 24 x 27.
+EMU = [
+    "................###.....",
+    "...............#####....",
+    "...............#.######.",
+    "...............#####....",
+    "...............####.....",
+    "...............###......",
+    "...............###......",
+    "...............###......",
+    "...............###......",
+    "..............####......",
+    "..............###.......",
+    ".....######...###.......",
+    "...###########.##.......",
+    "..##.###.###.####.......",
+    ".################.......",
+    "###.###.###.####........",
+    ".###############........",
+    "..##.###.###.##.........",
+    "...###########..........",
+    "....#.#.###.#...........",
+    "........#..#............",
+    "........#...#...........",
+    "........#...#...........",
+    ".......#...#............",
+    ".......#...#............",
+    "......#...#.............",
+    ".....###.###............",
+]
+EMU_LEFT, EMU_TOP = 3, 2
+
+
 def blank():
     return [[0] * WIDTH for _ in range(HEIGHT)]
 
 
-def draw_text(img, text, top, scale=1):
-    """Draw `text` centred horizontally with its top at row `top`."""
+def draw_text(img, text, top, scale=1, x0=0, width=WIDTH):
+    """Draw `text` centred in columns x0 .. x0 + width, its top at row `top`."""
     w = len(text) * 6 * scale - scale
-    left = (WIDTH - w) // 2
+    left = x0 + (width - w) // 2
     for i, ch in enumerate(text.upper()):
         for r, bits in enumerate(FONT[ch]):
             for c in range(5):
@@ -76,7 +109,28 @@ def border(img):
 
 
 def demo_picture():
-    return text_picture(["PEMU", "HELLO VGA"])
+    return emu_picture(["PEMU", "HELLO"])
+
+
+def emu_picture(lines):
+    """The emu on the left and up to 3 lines of up to 5 letters beside it
+    (the playground draws it the same way)."""
+    img = border(blank())
+    for r, row in enumerate(EMU):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                img[EMU_TOP + r][EMU_LEFT + c] = 1
+    lines = [line.upper()[:5] for line in lines[:3]]
+    for line in lines:
+        bad = set(line) - set(FONT)
+        if bad:
+            raise ValueError(f"no picture for {''.join(sorted(bad))!r} in the VGA font")
+    lines = [line for line in lines if line]
+    x0 = EMU_LEFT + len(EMU[0]) + 1
+    top = (HEIGHT - 9 * len(lines) + 2) // 2
+    for i, line in enumerate(lines):
+        draw_text(img, line, top + 9 * i, x0=x0, width=WIDTH - 1 - x0)
+    return img
 
 
 def text_picture(lines):

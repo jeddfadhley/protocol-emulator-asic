@@ -176,7 +176,7 @@ def test_examples_decode_what_they_send():
     assert "".join(out["uart"]["marks"]) == "Hi from PEMU!"
     assert out["leds"]["leds"] == [[0xFF, 0, 0], [0xFF, 0xA0, 0], [0x30, 0xD0, 0x30],
                                    [0, 0x60, 0xFF], [0xB0, 0x40, 0xFF]]
-    img = vga.text_picture(["PEMU", "HELLO VGA"])
+    img = vga.emu_picture(["PEMU", "HELLO"])
     assert out["vga"]["vga"]["rows"] == "".join(str(b) for row in img for b in row)
     assert out["vga"]["vga"]["linesOk"]
     names = [n for n, _ in music.ODE_TO_JOY]

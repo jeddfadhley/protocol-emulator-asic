@@ -195,7 +195,7 @@ pixel for pixel, and every line is exactly 1,600 clocks. The VGA, music and
 MIDI tests also pass on the routed layout with real gate delays at all
 three process corners.
 
-![A VGA frame produced by the PEMU RTL: the word PEMU and HELLO VGA in green on dark blue, with a border](figures/vga-frame.png)
+![A VGA frame produced by the PEMU RTL: the PEMU emu beside the words PEMU and HELLO, in green on dark blue, with a border](figures/vga-frame.png)
 
 **A music box.** The packet RAM holds a tune, one word per note. Both
 engines' DMA channels stream it: engine 0 (6 instructions) times each note
