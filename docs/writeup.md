@@ -11,18 +11,21 @@ proven formally. UART, I2C, CAN, USB and 10 Mbit/s Ethernet are programs of
 
 At a glance:
 
-- **21 protocol programs** included, from SPI in 2 instructions to a CAN
-  receiver that acknowledges frames in 64. Ethernet takes 31.
+- **33 protocols, every one complete and tested** against a model of the
+  device on the other end, from SPI in 2 instructions to a CAN receiver
+  that acknowledges frames in 64. Ethernet takes 31.
 - **Beyond protocols:** written after layout sign-off, 640×480 **VGA video**,
   a **music box** that plays a tune from its own memory, and a **MIDI
   synthesizer**. The chip has no video or audio hardware.
 - **A playground in the browser** ([playground/index.html](playground/index.html)):
   write programs and watch the pins, with a simulator checked against the
   reference model on every clock.
-- **Generality tested blind:** five protocols that played no part in the
-  design were added after the hardware was frozen, and fitted.
+- **Generality tested blind, twice:** five protocols that played no part in
+  the design were added after the hardware was frozen, and fitted; then
+  twelve more (LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM
+  microphones, IrDA, HDLC, SENT) on the final chip, with no workaround.
 - **Checked from every side:** a separate reference model compared on every
-  clock, formal proofs, 53 chip tests on the RTL and on the routed
+  clock, formal proofs, 86 chip tests on the RTL and on the routed
   layout with real gate delays, 59 of 59 planted bugs caught, and the same
   design on an FPGA board matching the model register for register.
 - **Layout signed off** in an 8x4-tile Tiny Tapeout slot on IHP 130 nm:
@@ -152,6 +155,26 @@ Every program included, with its size (each engine holds 64 instructions):
 | 10BASE-T Ethernet receive | 15 | CAN receive + acknowledge (v4) | 64 |
 | 10BASE-T Ethernet transmit | 16 | | |
 
+Then, on the final v4 chip and with no hardware change, twelve more from
+industries the design never considered:
+
+| Protocol | Instructions | Protocol | Instructions |
+|---|---:|---|---:|
+| PDM microphone | 3 | Wiegand card reader | 13 |
+| SENT car sensor | 5 | S.BUS radio-control receiver | 21 |
+| JTAG probe | 7 | MDIO (Ethernet PHY registers) | 25 |
+| DShot600 drone motor control | 7 | DALI lighting controller | 26 |
+| IrDA infrared, transmit + receive | 8 + 16 | LIN responder (cars) | 30 |
+| I2S audio out | 12 | HDLC, transmit + receive (with FCS) | 42 + 23 |
+
+They reuse the hardware in ways it was not designed for: the CRC unit as an
+even-parity checker (S.BUS) and, bit-reversed, as the LSB-first X.25 FCS
+(HDLC); one compare checking LIN's sync byte and ID together. Each has at
+least one error case (a bad checksum, a corrupted bit, a clock off by up to
+15%), and each program was broken on purpose about three ways to check that
+the scenarios catch it. Details and honest limits:
+[new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip).
+
 Each one runs in the test suite against a model of whatever is on the other
 end of the wire (a sensor, a keyboard, a bus, a link partner), written from
 that protocol's own rules rather than from PEMU's.
@@ -200,7 +223,7 @@ Correctness rests on checks anyone can re-run, not on review.
 | Check | What it shows |
 |---|---|
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and packet RAM word, every clock, over random programs covering the whole instruction encoding (about 700,000 compared clocks per CI run). |
-| **Protocol scenarios** | 53 tests run real firmware against device models that enforce each protocol's own timing rules, through the chip's real SPI pins, on the RTL and again on the routed gate-level netlist. |
+| **Protocol scenarios** | 86 tests run real firmware against device models that enforce each protocol's own timing rules, through the chip's real SPI pins, on the RTL and again on the routed gate-level netlist. |
 | **Formal proofs** | Cycle exactness, FIFO safety and ordering, trap behaviour, DMA rules: proven for all inputs (bounded model checking plus induction). |
 | **Mutation testing** | 59 realistic bugs planted one at a time; the tests catch all 59. This checks the tests themselves. |
 | **Timed gate-level simulation** | All 53 tests also pass on the routed netlist with its real gate delays, at all three process corners, at 50 MHz. This catches races that zero-delay simulation cannot. |
@@ -292,7 +315,7 @@ and random host traffic and compares every register on every clock.
 ```bash
 pip install -r test/requirements.txt    # cocotb, pytest; needs Icarus Verilog
 cd sw && python -m pytest -q tests      # model, assembler, firmware
-cd ../test && make                      # the 53 chip tests on the RTL
+cd ../test && make                      # the 86 chip tests on the RTL
 make TB=core                            # RTL against the model, every clock
 ../formal/run.sh                        # formal proofs (Yosys + Yices)
 ```

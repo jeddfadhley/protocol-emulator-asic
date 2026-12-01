@@ -204,6 +204,63 @@ have a different layout; their CRC check fails, so they are reported as
 errors and never acknowledged (any other node on the bus acknowledges them).
 It does not send error frames.
 
+## December: twelve more, on the final chip
+
+The final test of the frozen v4 chip: twelve more protocols from industries
+the design never considered (cars, lighting, access control, drones, audio,
+debug), each with firmware, a device model written from that protocol's own
+specification, and scenarios that include at least one error case. No RTL
+changed. Each program was also broken on purpose (a tick too long, a sample
+point moved, a check removed: about 40 breaks in all) and every break was
+caught by a scenario.
+
+| Protocol | Program | Instr. | What the chip does | Host's share |
+|----------|---------|-------:|--------------------|--------------|
+| LIN 2.x responder (car body networks) | [`lin.pasm`](../sw/programs/lin.pasm) | 30 | finds the break (timeout trap), matches sync + protected ID in one compare, answers its own ID from the packet RAM 1 bit after the header, stays silent otherwise; open drain | enhanced checksum, stored with the response |
+| DALI controller (lighting, IEC 62386) | [`dali.pasm`](../sw/programs/dali.pasm) | 26 | Manchester forward frame at 1200 baud, then listens 7-22 Te for the backward frame, re-locking on every edge; answer / no answer / broken answer | none |
+| Wiegand reader (door access) | [`wiegand.pasm`](../sw/programs/wiegand.pasm) | 13 | a pulse on either of two lines (`wake`), any length; the frame ends on a 25 ms timeout | parity, facility and card number |
+| JTAG probe (IEEE 1149.1) | [`jtag.pasm`](../sw/programs/jtag.pasm) | 7 | TCK with TMS/TDI set up before the rising edge, TDO sampled after the falling edge, 6.25 MHz | TAP state tracking |
+| MDIO manager (Ethernet PHYs, clause 22) | [`mdio.pasm`](../sw/programs/mdio.pasm) | 25 | the whole frame: preamble, header, write data or turnaround + read, at 2.5 MHz | none |
+| I2S audio out | [`i2s.pasm`](../sw/programs/i2s.pasm) | 12 | 16-bit stereo from the packet RAM by ring DMA, word select one bit early, 48.8 kHz with no host | refilling the ring for long sounds |
+| S.BUS receiver (radio control) | [`sbus_rx.pasm`](../sw/programs/sbus_rx.pasm) | 21 | inverted 100 kbaud 8E2; even parity checked on chip by the CRC unit as a 1-bit CRC; frame start found by the idle gap | unpacking 16 × 11-bit channels |
+| DShot600 (drone motor controllers) | [`dshot.pasm`](../sw/programs/dshot.pasm) | 7 | 16-bit frames from DMA, 1.66 µs bits, 37.5% / 75% pulses; DShot300/150 by CLKDIV | 4-bit CRC |
+| PDM microphone | [`pdm_mic.pasm`](../sw/programs/pdm_mic.pasm) | 3 | 2.5 MHz clock, data sampled on the rising edge, 2,048 bits into the packet RAM | decimation filter (sinc³) |
+| IrDA SIR (infrared data) | [`irda_tx.pasm`](../sw/programs/irda_tx.pasm), [`irda_rx.pasm`](../sw/programs/irda_rx.pasm) | 8 + 16 | 3/16-bit flashes; the receiver re-times on every flash and flags framing errors | none |
+| HDLC (ISO 13239, X.25 FCS) | [`hdlc_tx.pasm`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx.pasm`](../sw/programs/hdlc_rx.pasm) | 42 + 23 | flags, bit stuffing and the FCS from the CRC unit (bit-reversed for LSB-first); the receiver removes stuffing and finds flags and aborts | receiver: assembling bytes, FCS check |
+| SENT sensors (SAE J2716, cars) | [`sent_rx.pasm`](../sw/programs/sent_rx.pasm) | 5 | every falling-edge interval measured exactly, no gaps, into the packet RAM by DMA | tick from the sync pulse, nibbles, CRC-4 |
+
+All of them fit in one engine except IrDA and HDLC loopback, which use one
+engine per direction. The modules are in [`sw/pemu/more/`](../sw/pemu/more/)
+(one file per protocol: device model, helpers, scenarios), 33 scenarios in
+all. Run one protocol's scenarios with `cd sw && python3 -m pemu.more lin`.
+
+**What they show.** None needed a workaround. The v4 additions did real work
+again: `wake` (Wiegand: a pulse on either line), compare (LIN: sync and ID
+in one `x != y`), add (SENT: gap-free interval measurement), and
+`skip` (HDLC: the bit time stays constant through stuff bits). The CRC unit
+was used for things it was not built for: a 1-bit CRC is an even-parity
+checker (S.BUS), and bit reversal turns it into the LSB-first X.25 FCS
+(HDLC). Timing tolerance was tested where the standard has one: LIN with the
+commander's clock ±1.6%, DALI with the gear's ±10%, IrDA ±2.5%, SENT with a
+sensor 15% slow.
+
+**Honest limits.**
+- LIN: the host computes the checksum when it loads a response (as a LIN
+  driver on a microcontroller does); there is no collision readback and no
+  auto-baud.
+- DALI: no collision detection (needed only with several controllers).
+- Wiegand: no glitch filter; any low pulse the input sees is a bit.
+- JTAG: the target's TCK-to-TDO delay must be under 40 ns at 6.25 MHz
+  (about 100 ns at 4.17 MHz).
+- PDM: one capture is 128 words (0.8 ms); continuous capture needs a host
+  that keeps up with a ring.
+- HDLC transmit: a frame must be fed without gaps (from the packet RAM);
+  the receiver hands the host 2-bit symbols, and the host assembles bytes
+  and checks the FCS.
+- SENT: nibble decoding and the CRC are on the host (the chip cannot
+  divide); the slow serial channel is not decoded.
+- Bidirectional DShot and an I2S receiver were not attempted.
+
 ## After sign-off: video, music and MIDI
 
 These were written after the v4 layout was signed off, so like the first five

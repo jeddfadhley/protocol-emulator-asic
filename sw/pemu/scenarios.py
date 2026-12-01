@@ -551,3 +551,5 @@ SCENARIOS = [check_id, uart_tx, uart_tx_timing, uart_rx, uart_loopback, spi, sd_
 # Protocols written after the hardware freeze (docs/new-protocols.md)
 from .scenarios_ext import EXT_SCENARIOS  # noqa: E402
 SCENARIOS += EXT_SCENARIOS
+from .more import all_scenarios  # noqa: E402
+SCENARIOS += all_scenarios()
