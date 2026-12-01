@@ -261,6 +261,11 @@ The three scenarios written after sign-off (`vga`, `music_box`,
 all three corners at 50 MHz, so the chip's real gates produce the VGA
 signal and the music exactly as the model does.
 
+In December the whole set (86 chip tests: the 53 above plus the 33 for the
+twelve December protocols) was run again on the timed netlist of the layout
+as submitted (main, CI run 45380996821): 86 / 86 pass at the typical, fast
+and slow corners at 50 MHz (one RTL-only test is skipped on a netlist).
+
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same
 clock edge. The strap is read on the last clock of reset, and in the real
