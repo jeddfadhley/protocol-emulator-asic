@@ -262,7 +262,9 @@ IHP 130 nm (SG13CMOS5L) through Tiny Tapeout, 8x4 tiles.
 ![The routed PEMU layout, with the three latch memories labelled](figures/layout.jpg)
 
 *The routed layout from the Tiny Tapeout CI run. The three teal areas are
-the latch memories, placed by the tools where the wiring is shortest.*
+the latch memories, placed by the tools where the wiring is shortest; the
+emu art is at the top right. Labels are placed at the centre of each block's
+cells by `docs/figures/label_layout.py`.*
 
 The layout was the hardest engineering problem. This process routes signals
 on only three metal layers, and the first 8x4 layouts ran out of GitHub's
