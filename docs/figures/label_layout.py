@@ -62,7 +62,7 @@ def main(png, def_path, nl_path, out):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.imshow(small)
     ax.axis("off")
-    box = dict(boxstyle="round,pad=0.3", fc="white", ec="#222", lw=1.5, alpha=0.92)
+    box = dict(boxstyle="square,pad=0.35", fc="#F3F5F4", ec="#17191C", lw=1, alpha=0.95)  # Ink & Paper
     for key, text in MEMORIES.items():
         ax.text(*centre(key), text, ha="center", va="center", fontsize=13, bbox=box)
     lx, ly = centre("logic")

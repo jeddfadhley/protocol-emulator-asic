@@ -26,9 +26,30 @@ from pemu.periph_ext import CanNode  # noqa: E402
 from pemu.scenarios import ETH_TD, eth_hello, eth_send, eth_tx_cfg, program  # noqa: E402
 from pemu.scenarios_ext import CAN_RX_BIT, CAN_TXD, can_rx_run  # noqa: E402
 
-INK, MUTED, ACCENT, SHADE = "#1f2328", "#59636e", "#0969da", "#ddf4ff"
+# Style: "Ink & Paper": paper background, ink text, faint rule gridlines, no
+# top/right spines, mono tick labels. Colour only marks whose signal it is:
+# MODEL for pins PEMU drives, MARKET for the other device; a light rule band
+# marks the field the caption talks about.
+PAPER, INK, RULE, MODEL, MARKET = "#F3F5F4", "#17191C", "#CFD5D6", "#B4315C", "#2F5D8C"
+MUTED, SHADE, ACCENT = INK, RULE, MODEL
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "svg.fonttype": "none",
-                     "axes.edgecolor": MUTED, "text.color": INK})
+                     "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER,
+                     "axes.edgecolor": INK, "axes.linewidth": 0.8, "text.color": INK,
+                     "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK})
+# The SVG text names the page's fonts (the site loads them; elsewhere the
+# viewer's sans-serif and monospace stand in). Layout is measured in DejaVu.
+FONTS = [("'DejaVu Sans Mono'", "'JetBrains Mono', monospace"),
+         ("'DejaVu Sans'", "'Archivo', sans-serif")]
+
+
+def save(fig, path):
+    for t in fig.axes[0].get_xticklabels():
+        t.set_fontfamily("DejaVu Sans Mono")
+    fig.savefig(path)
+    svg = open(path).read()
+    for a, b in FONTS:
+        svg = svg.replace(a, b)
+    open(path, "w").write(svg)
 
 
 class HalfClockRecorder:
@@ -66,13 +87,13 @@ def ethernet_figure(path):
     fig, ax = plt.subplots(figsize=(8, 2.3))
     for k in range(first, last):
         if 56 <= k < 64:
-            ax.axvspan(k, k + 1, color=SHADE, lw=0)
-    ax.step(t, [rec.samples[i][0] + 1.4 for i in range(lo, hi + 1)], where="post", color=ACCENT, lw=1.4)
-    ax.step(t, [rec.samples[i][1] for i in range(lo, hi + 1)], where="post", color=INK, lw=1.4)
+            ax.axvspan(k, k + 1, color=SHADE, alpha=0.45, lw=0)
+    ax.step(t, [rec.samples[i][0] + 1.4 for i in range(lo, hi + 1)], where="post", color=MODEL, lw=1.4)
+    ax.step(t, [rec.samples[i][1] for i in range(lo, hi + 1)], where="post", color=MODEL, lw=1.4)
     for k in range(first, last):
         mid = start + 10 * k + 7                     # second half of the bit
         ax.text(k + 0.5, 2.6, str(1 if line[mid] > 0 else 0), ha="center", color=MUTED)
-        ax.axvline(k, color="#d0d7de", lw=0.5, zorder=0)
+        ax.axvline(k, color=RULE, lw=0.6, zorder=0)
     ax.text(56.05, -0.55, "start-of-frame delimiter", color=MUTED)
     ax.text(first + 0.05, -0.55, "preamble", color=MUTED)
     ax.text(64.05, -0.55, "destination address (broadcast)", color=MUTED)
@@ -85,7 +106,7 @@ def ethernet_figure(path):
         ax.spines[s].set_visible(False)
     ax.tick_params(left=False)
     fig.tight_layout()
-    fig.savefig(path)
+    save(fig, path)
     return line, start
 
 
@@ -111,8 +132,8 @@ def can_figure(path):
     lo, hi = slot - 6 * bit, slot + 6 * bit
     t = [(i - slot) / bit for i in range(lo, hi)]
     fig, ax = plt.subplots(figsize=(8, 2.4))
-    ax.axvspan(0, 1, color=SHADE, lw=0)
-    rows = [("sender TX", 0, 4.4, MUTED), ("PEMU TXD", 1, 2.2, ACCENT), ("bus", 2, 0, INK)]
+    ax.axvspan(0, 1, color=SHADE, alpha=0.45, lw=0)
+    rows = [("sender TX", 0, 4.4, MARKET), ("PEMU TXD", 1, 2.2, MODEL), ("bus", 2, 0, INK)]
     for name, k, y, colour in rows:
         ax.step(t, [trace[i][k] * 1.4 + y for i in range(lo, hi)], where="post", color=colour, lw=1.4)
     labels = [(-6, 6.75, "CRC (end)"), (-1, 6.15, "CRC delimiter"), (0, 6.75, "ACK slot"),
@@ -120,7 +141,7 @@ def can_figure(path):
     for x, y, s in labels:
         ax.text(x + 0.05, y, s, color=MUTED)
     for k in range(-6, 7):
-        ax.axvline(k, color="#d0d7de", lw=0.5, zorder=0)
+        ax.axvline(k, color=RULE, lw=0.6, zorder=0)
     ax.set_yticks([0.7, 2.9, 5.1], ["bus", "PEMU TXD", "sender TX"])
     ax.set_xticks(range(-6, 7), [str(k) for k in range(-6, 7)])
     ax.set_xlabel("bit times (1 µs each) from the ACK slot; low = dominant")
@@ -130,7 +151,7 @@ def can_figure(path):
         ax.spines[s].set_visible(False)
     ax.tick_params(left=False)
     fig.tight_layout()
-    fig.savefig(path)
+    save(fig, path)
 
 
 if __name__ == "__main__":

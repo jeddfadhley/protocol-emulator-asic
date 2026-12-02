@@ -127,9 +127,11 @@ td code { font-size:1em; }
 
 /* figures: outlined images, serif captions */
 img { max-width:100%; height:auto; display:block; margin:25.5px auto 8.5px;
-  border:1px solid var(--rule); background:#fff; }
+  border:1px solid var(--rule); }
 p > em:only-child { display:block; font-size:15.9375px; line-height:23.9px;
   margin-top:-8.5px; }
+svg.fig { display:block; max-width:100%; height:auto; margin:25.5px auto 8.5px;
+  border:1px solid var(--rule); }
 blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
 
 footer { max-width:1083px; margin:0 auto; padding:17px 17px 51px;
@@ -176,6 +178,14 @@ def fix_links(text, src):
             new = BLOB + path + frag   # code: show it on GitHub
         return f"{bang}[{label}]({new})"
     return re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", repl, text)
+
+
+def inline_svg(m):
+    """Put an SVG figure into the page, so its text uses the page's fonts."""
+    svg = (DOCS / m.group(2)).read_text()
+    svg = re.sub(r"^<\?xml[^>]*>\s*|<!DOCTYPE[^>]*>\s*", "", svg)
+    svg = re.sub(r"<svg\b", f'<svg class="fig" role="img" aria-label="{m.group(1)}"', svg, count=1)
+    return svg
 
 
 def rail(viewer):
@@ -239,6 +249,7 @@ def main(out, viewer_dir=None):
         text = fix_links((DOCS / src).read_text(), src)
         md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
         body = md.convert(text)
+        body = re.sub(r'<img alt="([^"]*)" src="(figures/[^"]+\.svg)" ?/?>', inline_svg, body)
         m = re.search(r"^#\s+(.+)$", text, re.M)
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"
         (out / dst).write_text(page(title, body, dst, viewer))
