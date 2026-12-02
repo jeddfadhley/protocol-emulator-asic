@@ -83,6 +83,9 @@ def _looks_like_basys3(p):
 def find_port():
     _serial()
     candidates = [dev for dev, _desc, likely in list_ports() if likely]
+    # The Basys 3's FTDI chip shows two channels: 0 is JTAG, 1 is the UART.
+    # Both are marked likely, so prefer the one whose name ends in 1.
+    candidates.sort(key=lambda dev: not dev.endswith("1"))
     if not candidates:
         # macOS fallback: the second FTDI channel
         import glob
