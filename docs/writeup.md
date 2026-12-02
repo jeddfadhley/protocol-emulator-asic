@@ -254,9 +254,9 @@ IHP 130 nm (SG13CMOS5L) through Tiny Tapeout, 8x4 tiles.
 
 | | |
 |---|---|
-| Logic | 29,128 cells, 0.46 mm², 38% of the area |
+| Logic | 29,100 cells, 0.46 mm², 39% of the area |
 | Memory | 4,096 latch bits (two 64-word program memories, a 128-word packet RAM) |
-| Speed | 50 MHz at every corner: +2.55 ns slack on typical silicon, +0.48 ns at the worst corner (1.08 V, 125 °C) |
+| Speed | 50 MHz on typical silicon (+2.13 ns slack); about 49.5 MHz at the worst corner (1.08 V, 125 °C, -0.18 ns) |
 | Power | about 10 mW |
 
 ![The routed PEMU layout, with the three latch memories labelled](figures/layout.jpg)
@@ -269,8 +269,17 @@ on only three metal layers, and the first 8x4 layouts ran out of GitHub's
 6-hour limit while still wiring. The router's reports showed the memories'
 wiring was the cause. Two redesigns fixed it: each engine got its own
 program memory with one read port, and all memories became latch arrays,
-half the size of flip-flops. The v4 layout takes 2 h 52 min.
+half the size of flip-flops. The final layout takes 2 h 25 min.
 Details: [verification.md, sections 6 and 7](verification.md#6-physical-implementation).
+
+![An emu in Metal4 between the power stripes, top right of the chip](figures/chip-art.jpg)
+
+*Chip art: the PEMU emu, drawn on the top metal layer in the one corner of
+the layout with no logic under it, split into four panels so the power
+stripes run between them like a fence. The panels are empty macros with no
+pins and no circuit (`art/emu.py` draws it, `art/make_art.py` cuts the
+panels, `art/check_art.py` checks the metal rules); LVS sees them as empty
+black boxes on both sides.*
 
 ## 6. Limitations
 
@@ -288,8 +297,8 @@ Details: [verification.md, sections 6 and 7](verification.md#6-physical-implemen
   as a device.
 - **Ethernet** is half duplex, with frames up to 124 bytes received and 117
   sent.
-- **The worst-corner timing margin is small** (+0.48 ns at 1.08 V, 125 °C).
-  For extra safety in hot, low-voltage conditions, use 45 MHz.
+- **50 MHz is just out of reach at the worst corner** (-0.18 ns at 1.08 V,
+  125 °C, about 49.5 MHz). For hot, low-voltage conditions, use 45 MHz.
 - **Not yet tried with outside equipment:** a laptop's Ethernet port, or the
   sensors and transceivers for the newer protocols. The board driver for
   the Tiny Tapeout demo board has run only against the model.

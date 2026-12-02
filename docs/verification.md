@@ -212,32 +212,35 @@ feature programs.
 
 The Tiny Tapeout flow (LibreLane 3.1 / OpenROAD on IHP SG13CMOS5L) hardens
 the design in an 8x4-tile slot, and CI re-runs the chip tests on the routed
-gate-level netlist. Results for v4 (commit `4a14c97`, CI run 44773207355):
+gate-level netlist. Results for v4 as submitted, with the chip art (commit
+`13a1dc1`, CI run 46704598694):
 
 | Metric | Value |
 |--------|-------|
 | DRC, LVS, antenna, TT precheck | clean (0 errors) |
 | Gate-level chip tests | pass |
-| Standard cells (placed, excluding fill) | 29,128 cells, 0.46 mm² (38% of the 1.21 mm² core) |
+| Standard cells (placed, excluding fill) | 29,100 cells, 0.46 mm² (39% of the 1.21 mm² core) |
 | Storage | 4,096 memory latches and 1,643 flip-flops |
-| Setup slack at 50 MHz, typical (1.20 V, 25 °C) | +2.55 ns |
-| Setup slack at 50 MHz, fast (1.32 V, -40 °C) | +3.76 ns |
-| Setup slack at 50 MHz, slow (1.08 V, 125 °C) | +0.48 ns: 50 MHz at every corner |
-| Hold slack (worst corner, fast) | +0.10 ns |
+| Setup slack at 50 MHz, typical (1.20 V, 25 °C) | +2.13 ns |
+| Setup slack at 50 MHz, fast (1.32 V, -40 °C) | +3.53 ns |
+| Setup slack at 50 MHz, slow (1.08 V, 125 °C) | -0.18 ns: about 49.5 MHz at this corner |
+| Hold slack (worst corner, fast) | +0.11 ns |
 | Estimated power | 10 mW |
-| Layout run time on CI | 2 h 52 min (the limit is 6 h) |
+| Layout run time on CI | 2 h 25 min (the limit is 6 h) |
 
 For comparison, v3 had 29,260 cells and reached +1.84 ns typical and
 -0.79 ns (about 48 MHz) at the slow corner; v2 in the smaller 6x4 slot used
 0.59 mm² of cells and 21 mW, and reached -7.86 ns (about 36 MHz) at the slow
-corner. v4 adds about 14 flip-flops and some logic, yet came out slightly
-smaller and faster: placement and routing differ from run to run, and this
-run's worst paths happened to come out shorter. So the slow-corner margin is
-small (+0.48 ns, 2% of the clock period), not a design guarantee.
+corner. The first v4 layout (commit `4a14c97`, run 44773207355, no art)
+reached +2.55 ns typical and +0.48 ns slow. The submitted layout has the
+same circuit plus four empty Metal4 art panels, and its slow-corner slack
+came out at -0.18 ns: placement and routing differ from run to run, so a
+margin of a few tenths of a nanosecond either way is placement luck, not a
+design property.
 
 The flow repairs timing at the typical corner, as is usual for Tiny
-Tapeout, and checks setup at the typical corner only; the v4 layout also
-meets 50 MHz at the slow corner, by the small margin above. All protocol firmware
+Tapeout, and checks setup at the typical corner only; at the slow corner
+the submitted layout reaches about 49.5 MHz (45 MHz leaves a safe margin). All protocol firmware
 runs at any clock by recomputing `CLKDIV`; USB low speed needs a clock that
 gives about 1.5 Mbit/s (50 MHz gives 1.515 Mbit/s, within USB's ±1.5%).
 
@@ -265,6 +268,11 @@ In December the whole set (86 chip tests: the 53 above plus the 33 for the
 twelve December protocols) was run again on the timed netlist of the layout
 as submitted (main, CI run 45380996821): 86 / 86 pass at the typical, fast
 and slow corners at 50 MHz (one RTL-only test is skipped on a netlist).
+After the chip art was added, the final layout (CI run 46704598694) was
+checked the same way: 86 / 86 pass at all three corners at 50 MHz, including
+the slow corner where timing analysis reports -0.18 ns (this simulation
+leaves out wire delays and setup checks, see below, so it does not show
+that shortfall).
 
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same

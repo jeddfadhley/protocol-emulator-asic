@@ -48,8 +48,9 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 ## How to test
 
 Clock the design at 50 MHz. The layout meets timing at 50 MHz on typical
-silicon (2.5 ns slack at 1.2 V, 25 °C) and also at the worst-case corner
-(1.08 V, 125 °C), where the slack is only 0.48 ns.
+silicon (2.1 ns slack at 1.2 V, 25 °C). At the worst-case corner (1.08 V,
+125 °C) it misses by 0.18 ns, so it reaches about 49.5 MHz there; use 45 MHz
+for extra margin in hot, low-voltage conditions.
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from
