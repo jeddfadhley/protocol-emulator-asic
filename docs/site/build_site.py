@@ -39,47 +39,121 @@ PAGES = [
 ]
 PAGE_OF = {src: page for src, page, _ in PAGES}
 
+# Style: "Ink & Paper" (the user's design system): serif prose on paper,
+# condensed caps for labels, mono for numbers, 1px hairline rules, square
+# corners, ink links shown by underline, colour only for data.
+FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wght@500;700"
+         "&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600"
+         "&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400"
+         "&display=swap")
+
 CSS = """
-:root { --fg:#1d232b; --muted:#5b6673; --bg:#fcfcfa; --line:#dfe2e6;
-        --code:#f1f3f5; --link:#0b63c5; --accent:#2f7f7a; }
-@media (prefers-color-scheme: dark) {
-  :root { --fg:#e3e6ea; --muted:#9aa4b0; --bg:#15181c; --line:#2c3238;
-          --code:#1f242a; --link:#6cb0ff; --accent:#5fbcb5; } }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--fg);
-       font:17px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-nav { position:sticky; top:0; z-index:1; background:var(--bg);
-      border-bottom:1px solid var(--line); }
-nav div { max-width:52rem; margin:0 auto; padding:.6rem 1.25rem;
-          display:flex; flex-wrap:wrap; gap:.2rem 1rem; font-size:.92rem; }
-nav a { color:var(--muted); text-decoration:none; white-space:nowrap; }
-nav a:hover, nav a.here { color:var(--fg); }
-nav a.here { font-weight:600; }
-nav .brand { color:var(--accent); font-weight:700; margin-right:.4rem; }
-main { max-width:52rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
-h1 { font-size:2rem; line-height:1.2; margin:1rem 0 1rem; }
-h2 { font-size:1.45rem; margin:2.4rem 0 .8rem; padding-top:.4rem;
-     border-top:1px solid var(--line); }
-h3 { font-size:1.15rem; margin:1.8rem 0 .6rem; }
-a { color:var(--link); }
-code { font:.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-       background:var(--code); padding:.1em .3em; border-radius:4px; }
-pre { background:var(--code); padding:.9rem 1rem; border-radius:8px;
-      overflow-x:auto; line-height:1.45; }
-pre code { background:none; padding:0; font-size:.85em; }
-table { border-collapse:collapse; margin:1rem 0; display:block; overflow-x:auto;
-        font-size:.92rem; }
-th, td { border:1px solid var(--line); padding:.35rem .65rem; text-align:left;
-         vertical-align:top; }
-th { background:var(--code); }
-img { max-width:100%; height:auto; display:block; margin:1rem auto .4rem;
-      background:#fff; border-radius:6px; }
-img + em, p > em:only-child { color:var(--muted); font-size:.92rem; }
-blockquote { margin:1rem 0; padding:.1rem 1rem; border-left:3px solid var(--accent);
-             color:var(--muted); }
-footer { max-width:52rem; margin:0 auto; padding:1rem 1.25rem 3rem;
-         color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
+:root { --paper:#F3F5F4; --ink:#17191C; --rule:#CFD5D6;
+  --model:#B4315C; --market:#2F5D8C; --edge:#1B7A5A;
+  --font-serif:"Source Serif 4", Georgia, serif;
+  --font-sans:"Archivo", -apple-system, "Segoe UI", sans-serif;
+  --font-condensed:"Archivo Narrow", "Archivo", sans-serif;
+  --font-mono:"JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing:border-box; border-radius:0; }
+html { font-size:17px; }
+body { margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--font-serif); font-size:1.125rem; line-height:1.65; }
+a { color:var(--ink); text-decoration:underline; text-underline-offset:1.75px; }
+.lbl, th, caption, .cta, .rail-label, footer {
+  font-family:var(--font-condensed); font-weight:600; font-size:11.6875px;
+  line-height:17.5px; text-transform:uppercase; letter-spacing:.04em; }
+
+/* navbar: one row on paper, a hairline underneath */
+nav { position:sticky; top:0; z-index:1; background:var(--paper);
+  border-bottom:1px solid var(--rule); }
+nav div { max-width:1083px; margin:0 auto; padding:8.5px 17px;
+  display:flex; flex-wrap:wrap; gap:0 15px;
+  font-family:var(--font-sans); font-weight:500; font-size:14.875px;
+  line-height:24.5px; letter-spacing:.005em; }
+nav a { text-decoration:none; padding:4px 0; }
+nav a.here { text-decoration:underline; text-underline-offset:4px; }
+nav .brand { font-weight:700; margin-right:8px; }
+
+/* page: the 818px measure; the front page adds the 180px fact rail */
+.page { max-width:852px; margin:0 auto; padding:34px 17px 68px; }
+.page.layout-rail { max-width:1083px; display:grid;
+  grid-template-columns:180px minmax(0, 818px); gap:0 51px; }
+.rail { font-size:15.9375px; line-height:23.9px; align-self:start;
+  position:sticky; top:68px; }
+.rail-name { font-family:var(--font-sans); font-weight:700; font-size:18.0625px;
+  line-height:27.1px; }
+.rail-label { display:block; margin-top:17px; }
+.rail-value { display:block; font-family:var(--font-mono); font-size:13.8125px;
+  line-height:20.7px; }
+.rail .cta { display:block; margin-top:8.5px; }
+.rail .cta:first-of-type { margin-top:25.5px; }
+@media (max-width:990px) {
+  .page.layout-rail { grid-template-columns:1fr; }
+  .rail { position:static; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+    gap:0 17px; padding-bottom:21.25px; margin-bottom:8.5px;
+    border-bottom:1px solid var(--rule); }
+  .rail-name { grid-column:1 / -1; } }
+
+/* headings: Archivo titles, condensed section heads, no fills */
+h1 { font-family:var(--font-sans); font-weight:700; font-size:2.5rem;
+  line-height:1.1; letter-spacing:-.02em; margin:0 0 25.5px; }
+h2 { font-family:var(--font-sans); font-weight:700; font-size:1.5rem;
+  line-height:1.25; letter-spacing:-.01em; margin:51px 0 17px; padding-top:25.5px;
+  border-top:1px solid var(--rule); }
+h3 { font-family:var(--font-condensed); font-weight:600; font-size:18.0625px;
+  line-height:22.6px; letter-spacing:-.005em; margin:34px 0 8.5px; }
+h4 { font-family:var(--font-condensed); font-weight:600; font-size:11.6875px;
+  text-transform:uppercase; letter-spacing:.04em; margin:25.5px 0 4px; }
+p, ul, ol { margin:0 0 17px; }
+li { margin:0 0 6px; }
+strong { font-weight:600; }
+hr { border:0; border-top:1px solid var(--rule); margin:34px 0; }
+
+/* code and numbers: mono; blocks are outlined, never filled */
+code { font-family:var(--font-mono); font-size:.8em; }
+pre { border:1px solid var(--rule); padding:17px 21.25px; overflow-x:auto;
+  line-height:1.3; margin:0 0 25.5px; }
+pre code { font-size:13.8125px; }
+
+/* data tables: mono body, label headers over a 2px ink rule, hairline rows */
+table { border-collapse:collapse; font-family:var(--font-mono); font-size:14.875px;
+  line-height:24.5px; margin:8.5px 0 25.5px; display:block; overflow-x:auto;
+  max-width:100%; }
+th { text-align:left; border-bottom:2px solid var(--ink); padding:5.95px 17px 5.95px 0;
+  vertical-align:bottom; }
+td { border-bottom:1px solid var(--rule); padding:5.95px 17px 5.95px 0;
+  vertical-align:top; }
+td code { font-size:1em; }
+
+/* figures: outlined images, serif captions */
+img { max-width:100%; height:auto; display:block; margin:25.5px auto 8.5px;
+  border:1px solid var(--rule); background:#fff; }
+p > em:only-child { display:block; font-size:15.9375px; line-height:23.9px;
+  margin-top:-8.5px; }
+blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
+
+footer { max-width:1083px; margin:0 auto; padding:17px 17px 51px;
+  border-top:1px solid var(--rule); }
+footer a { text-decoration:underline; }
 """
+
+# The front page's fact rail: label, value. Keep in step with the write-up
+# (layout figures from the final gds run, docs/verification.md section 6).
+RAIL = [
+    ("Chip", "PEMU v4"),
+    ("Process", "IHP 130 nm CMOS"),
+    ("Slot", "8x4 tiles"),
+    ("Die", "1.72 x 0.71 mm"),
+    ("Cells", "29,100"),
+    ("Memory", "4,096 latches"),
+    ("Clock, typical", "50 MHz"),
+    ("Clock, worst corner", "49.5 MHz"),
+    ("Power", "≈ 10 mW"),
+    ("Protocols", "33"),
+    ("Chip tests, 3 corners", "86 / 86"),
+    ("Planted bugs caught", "59 / 59"),
+    ("Layout signed off", "2026-12-02"),
+]
 
 
 def fix_links(text, src):
@@ -104,29 +178,45 @@ def fix_links(text, src):
     return re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", repl, text)
 
 
+def rail(viewer):
+    out = ['<aside class="rail"><div class="rail-name">PEMU</div>']
+    for label, value in RAIL:
+        out.append(f'<span class="rail-label">{html.escape(label)}</span>'
+                   f'<span class="rail-value">{html.escape(value)}</span>')
+    out.append('<a class="cta" href="playground/index.html">Open the playground →</a>')
+    if viewer:
+        out.append('<a class="cta" href="viewer.html">The chip in 3D →</a>')
+    out.append(f'<a class="cta" href="{REPO}">Source on GitHub →</a></aside>')
+    return "".join(out)
+
+
 def nav(here, viewer):
-    links = [f'<a class="brand" href="index.html">PEMU</a>']
+    links = ['<a class="brand" href="index.html">PEMU</a>']
     for _, page, label in PAGES:
         cls = ' class="here"' if page == here else ""
         links.append(f'<a{cls} href="{page}">{label}</a>')
     links.append('<a href="playground/index.html">Playground</a>')
     if viewer:
-        links.append('<a href="viewer.html">3D chip viewer</a>')
+        links.append('<a href="viewer.html">3D chip</a>')
     links.append(f'<a href="{REPO}">GitHub</a>')
     return "<nav><div>" + "".join(links) + "</div></nav>"
 
 
 def page(title, body, here, viewer):
+    front = here == "index.html"
+    main = (f'<div class="page layout-rail">{rail(viewer)}<main>{body}</main></div>'
+            if front else f'<div class="page"><main>{body}</main></div>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <style>{CSS}</style></head>
-<body>{nav(here, viewer)}<main>{body}</main>
-<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout (IHP 130 nm).
-Source, tests and layout: <a href="{REPO}">{REPO.removeprefix("https://")}</a>.
-This site is built from the Markdown in <code>docs/</code> by
-<code>docs/site/build_site.py</code>.</footer></body></html>
+<body>{nav(here, viewer)}{main}
+<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm ·
+<a href="{REPO}">Source, tests and layout on GitHub →</a></footer></body></html>
 """
 
 
