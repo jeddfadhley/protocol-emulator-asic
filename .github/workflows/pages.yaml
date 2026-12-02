@@ -1,0 +1,68 @@
+# The GitHub Pages site: the write-up and docs as web pages, the browser
+# playground, and Tiny Tapeout's 3D viewer on the latest layout from main.
+# (This replaces the template's viewer job, which deployed the viewer alone.)
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/pages.yaml"]
+  workflow_run:
+    workflows: [gds]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read     # to download the layout from a gds run
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install markdown
+
+      - name: Get the layout from the latest passing gds run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow gds --branch main \
+                     --status success -L 1 --json databaseId -q '.[0].databaseId')
+          fi
+          echo "layout from gds run $RUN_ID"
+          mkdir -p viewer
+          if gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub \
+             && gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n gds_render -D viewer; then
+            cp sub/tt_submission/*.gds viewer/tinytapeout.gds
+            cp sub/tt_submission/*.oas viewer/tinytapeout.oas
+          else
+            echo "::warning::layout artifacts not available; site built without the 3D viewer"
+          fi
+
+      - run: python3 docs/site/build_site.py site viewer
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

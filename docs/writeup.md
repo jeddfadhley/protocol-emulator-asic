@@ -29,7 +29,8 @@ At a glance:
   layout with real gate delays, 59 of 59 planted bugs caught, and the same
   design on an FPGA board matching the model register for register.
 - **Layout signed off** in an 8x4-tile Tiny Tapeout slot on IHP 130 nm:
-  50 MHz at every process corner, about 10 mW.
+  50 MHz on typical silicon (about 49.5 MHz at the hot, low-voltage worst
+  corner), about 10 mW, with the PEMU emu drawn in metal.
 
 ![PEMU block diagram: a host talks SPI to the chip; two engines with their own program memories, a packet RAM with DMA, and a pin block](figures/block-diagram.svg)
 

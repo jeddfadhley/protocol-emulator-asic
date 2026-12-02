@@ -18,8 +18,10 @@ design runs on a Digilent Basys 3 FPGA board today
 
 Built for the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/)
 on IHP 130 nm CMOS5L through [Tiny Tapeout](https://tinytapeout.com), in an
-8x4-tile allocation. **Start with the [write-up](docs/writeup.md)**; how AI
-was used is in [docs/ai-usage.md](docs/ai-usage.md).
+8x4-tile allocation. **Start with the [write-up](docs/writeup.md)**, also
+**[on the web](https://jeddfadhley.github.io/protocol-emulator-asic/)** with
+the browser playground and a 3D view of the chip; how AI was used is in
+[docs/ai-usage.md](docs/ai-usage.md).
 
 ![PEMU block diagram](docs/figures/block-diagram.svg)
 
