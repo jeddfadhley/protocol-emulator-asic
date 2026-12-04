@@ -31,6 +31,29 @@ programs for the two engines and watch the pins, clock by clock, with the
 real firmware as examples: serial, LEDs, a **VGA picture** and a **music
 box**. Its simulator is checked against the reference model on every clock.
 
+## What is different in kind
+
+Programmable I/O engines exist (the RP2040's PIO, TI's PRU). PEMU is built
+around something they do not offer: a **proven timing guarantee**.
+
+- **Data cannot move an edge.** Two copies of the engine run the same
+  program with arbitrary different data and inputs. If they make the same
+  control decisions, their timing is identical on every clock, and
+  programs that never branch on data are constant-time. Proven for every
+  program by k-induction on the taped-out RTL
+  ([formal/ni_timing.v](formal/ni_timing.v)).
+- **So it can do things that need that guarantee:**
+  - **record any signal and replay it** with every edge on its recorded
+    clock (a learning IR remote in 15 instructions);
+  - **answer an Ethernet frame 9.70 µs after it ends, every time**, from a
+    reply staged in advance, with no host
+    ([docs/ethernet.md](docs/ethernet.md#trigger-a-reply-at-a-fixed-time-with-no-host)).
+- **Judged by code we did not write:** sigrok's open-source decoders read
+  PEMU's output on 26 protocols and agree with every value
+  ([docs/verification.md](docs/verification.md#judged-by-code-we-did-not-write-swpemuindependentpy)).
+  A [stranger test](stranger/README.md) gives randomly drawn protocols to
+  agents that have never seen the chip.
+
 ## Highlights
 
 | | |
@@ -44,7 +67,7 @@ box**. Its simulator is checked against the reference model on every clock.
 | **Firmware included** | UART TX/RX, SPI master, I2C master, WS2812, SD CMD + CRC7, edge timestamping, USB low-speed TX and RX (sniffer), 10BASE-T Ethernet TX/RX; added after the hardware freeze: 1-Wire, NEC infrared, PS/2 host, ARM SWD, CAN transmit with arbitration; with v4: a CAN receiver that acknowledges frames, SPI device, rotary encoder, DHT22 sensor, DMX512 receiver ([docs/new-protocols.md](docs/new-protocols.md)); then twelve more on the final chip with no hardware change: LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot600, PDM microphones, IrDA, HDLC, SENT; beyond protocols: **640×480 VGA video**, a **music box** that plays a tune from the packet RAM with no host, and a **MIDI synthesizer** |
 | **Timing resolution** | 10 ns on every output pin at 50 MHz (half-clock `late` writes) |
 
-### What is new compared with RP2040 PIO and TI PRU
+### Feature by feature, compared with RP2040 PIO and TI PRU
 
 PIO inspired the shift-register and side-set model. PEMU adds features aimed
 at robust protocols and at being verifiable:
