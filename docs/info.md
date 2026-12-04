@@ -50,7 +50,8 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 Clock the design at 50 MHz. The layout meets timing at 50 MHz on typical
 silicon (2.1 ns slack at 1.2 V, 25 °C). At the worst-case corner (1.08 V,
 125 °C) it misses by 0.18 ns, so it reaches about 49.5 MHz there; use 45 MHz
-for extra margin in hot, low-voltage conditions.
+for extra margin in hot, low-voltage conditions. (Ethernet is the exception:
+its firmware needs exactly 50 MHz, so use it at room temperature.)
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from

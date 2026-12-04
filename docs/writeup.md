@@ -302,6 +302,10 @@ black boxes on both sides.*
   sent.
 - **50 MHz is just out of reach at the worst corner** (-0.18 ns at 1.08 V,
   125 °C, about 49.5 MHz). For hot, low-voltage conditions, use 45 MHz.
+  Most protocols take their bit rate from a divider the host sets, so they
+  still work there. **Ethernet does not:** its firmware needs exactly
+  50 MHz (5 clocks per bit, and 10BASE-T allows only ±0.01%), so Ethernet
+  needs typical conditions: room temperature, or the nominal 1.2 V supply.
 - **Not yet tried with outside equipment:** a laptop's Ethernet port, or the
   sensors and transceivers for the newer protocols. The board driver for
   the Tiny Tapeout demo board has run only against the model.
