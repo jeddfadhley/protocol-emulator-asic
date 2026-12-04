@@ -32,6 +32,21 @@ files. Their part was direction and the things a person has to do:
   running its self-tests, which no AI can do;
 - the GitHub account, the competition correspondence and the submission.
 
+**Other AI sessions, in December.** Claude also started separate AI agents
+for self-contained jobs:
+
+- a second model (Claude Fable) reviewed the entry against the
+  competition's criteria and its rivals, and proposed the ideas behind
+  the timing proof, record and replay, the Ethernet trigger, the
+  independent decoders and the stranger test; the owner chose to do all of
+  them;
+- an agent wrote the 26 sigrok cross-checks (`sw/pemu/independent.py`);
+- agents fetched and summarised the competition's pages.
+
+Their output was reviewed and rerun before anything was committed. The
+[stranger test](../stranger/README.md) uses fresh agents on purpose, as
+users who have never seen the chip.
+
 Claude explained each step in plain language, and the owner decided what to
 do next. Within that direction, Claude made the engineering choices (for
 example how to build the memories, or at which corner to sign off timing)
@@ -93,6 +108,9 @@ happened. Each was caught by a check, not by luck.
 | The reset-strap test released reset and the strap on the same clock edge, which only works with zero delays: in the real layout reset arrives later than the strap | the timed gate-level simulation, at all three corners; the test now holds the strap two clocks longer, and the docs state the rule |
 | The first FPGA lockstep check assumed reset clears the program memories. It does on the chip, but not on the FPGA, so leftover instructions showed up as false differences | the check itself, on the board; it now writes every word before each program |
 | The browser playground's simulator is a hand translation of the Python model and assembler, the kind of copy that drifts. The first fuzzed assembler tests missed a planted bug in the delay range check, because random lines rarely had a valid instruction with an out-of-range delay | planting bugs in the translation on purpose: five model bugs were caught at once, the delay bug was not, so the fuzzer now builds valid instructions with random side-set values and delays, and catches it |
+| The Ethernet receiver's frame-skipping loop re-armed one clock early, so a frame longer than the buffer was followed by 2-3 phantom frames at most sender phases (the earlier tests used one phase) | building the Ethernet trigger with a drifting sender; `eth_rx_long` now sends long frames at six offsets and phases, and fails on the old loop |
+| The first sigrok stand-in stored its own state in names (`_bits`) that a sigrok decoder also uses, so the Wiegand decoder crashed | running the decoder on a real trace; the stand-in's names are now prefixed `_srd_` |
+| The Ethernet trigger test first compared times from two different clocks (the monitor's and the sender's), so a latency read correctly on the model and wrong over SPI | the same test on the RTL, where setup takes longer; both times now use the bench clock |
 | The first music-box check counted the speaker pin's pulled-up level before the program started as a note | the check failing on its first run; it now starts recording after setup |
 
 One limit of simulation came up and is stated rather than hidden: a latch
