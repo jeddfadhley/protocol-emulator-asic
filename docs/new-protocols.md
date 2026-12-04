@@ -19,6 +19,41 @@ Every program fits in the 32 instructions an engine could address at the
 time, so any two of them can run at once. (Since v3 each engine has its own
 64-word memory.)
 
+## Every program, with its size
+
+Each engine holds 64 instructions.
+
+| Protocol | Instructions | Protocol | Instructions |
+|---|---:|---|---:|
+| SPI controller | 2 | 1-Wire | 18 |
+| WS2812 LEDs | 4 | DHT22 sensor (v4) | 19 |
+| Edge timestamps (logic analyser) | 4 | SPI device (v4) | 19 |
+| UART transmit | 6 | NEC infrared | 21 |
+| USB low speed, transmit | 8 | CAN transmit, with arbitration | 21 |
+| USB low speed, receive (sniffer) | 10 | I2C controller | 27 |
+| UART receive | 11 | DMX512 lighting receiver (v4) | 27 |
+| ARM Serial Wire Debug | 13 | PS/2 keyboard host | 29 |
+| SD card commands + CRC7 | 15 | Rotary encoder (v4) | 37 |
+| 10BASE-T Ethernet receive | 15 | CAN receive + acknowledge (v4) | 64 |
+| 10BASE-T Ethernet transmit | 16 | | |
+
+
+Added on the final v4 chip with no hardware change:
+
+| Protocol | Instructions | Protocol | Instructions |
+|---|---:|---|---:|
+| PDM microphone | 3 | Wiegand card reader | 13 |
+| SENT car sensor | 5 | S.BUS radio-control receiver | 21 |
+| JTAG probe | 7 | MDIO (Ethernet PHY registers) | 25 |
+| DShot600 drone motor control | 7 | DALI lighting controller | 26 |
+| IrDA infrared, transmit + receive | 8 + 16 | LIN responder (cars) | 30 |
+| I2S audio out | 12 | HDLC, transmit + receive (with FCS) | 42 + 23 |
+
+
+Beyond protocols: VGA video (sync 50 + pixels 30), the music box
+(conductor 6 + tone 13), the MIDI voice `synth` (16), and record (7),
+replay (11), replay_ir (15) and the Ethernet trigger (24).
+
 ## How they are tested
 
 Each protocol has a device model that behaves like the real part and checks
