@@ -72,6 +72,9 @@ jobs:
       - name: Formal proofs (BMC + k-induction)
         run: DEPTH=16 formal/run.sh
 
+      - name: Timing non-interference (two-copy proofs) and their sanity checks
+        run: formal/ni_run.sh && formal/ni_sanity.sh
+
   mutation:
     runs-on: ubuntu-24.04
     steps:

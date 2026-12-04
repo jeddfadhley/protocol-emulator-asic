@@ -172,6 +172,43 @@ FIFO:
 Inside the engine the FIFO's "never overflow" contract is **proven**, not
 assumed. It is assumed only when the FIFO is checked on its own.
 
+### Timing non-interference: data cannot move an edge (`formal/ni_run.sh`)
+
+The properties above are about one engine. This proof compares **two
+copies** of the engine, running the same program with the same
+configuration, while everything else is free to differ at every clock:
+register contents (X, Y, CRC, ISR, OSR), FIFO contents and levels, DMA
+traffic, every input pin, and every event flag. It is the property that
+constant-time cryptographic code needs, stated for the hardware itself.
+[`formal/ni_timing.v`](../formal/ni_timing.v) is the whole statement.
+
+- **Theorem 1 (any program).** If the two copies make the same control
+  decisions (whether an instruction completes or waits, whether it jumps,
+  and where), they have the same PC, delay counter, tick, TIME and timeout
+  counter on every clock, evaluate the same instruction, and can write pins
+  only on the same clocks. **The only way data reaches timing is through a
+  decision the program asks for.** A `skip` is not one: the copies may
+  disagree on every `skip` and the theorem still holds. That is the
+  "cancelled instruction still takes its tick" rule, proven over all
+  programs, not tested on a few.
+- **Theorem 2 (constant-time programs).** No decisions are assumed. The
+  program may use any instruction except those that decide on data
+  (conditional `jmp`, `jmp` straight after a `skip`, `wait`, blocking
+  `push`/`pull`, `out`/`mov` to PC, and autopush/autopull). For **every**
+  such program the timing trace is identical for all data and all inputs.
+  Conditional moves, adds, CRC updates, `set`, `in`, `out`, `mov ... late`
+  and `skip` all run in constant time.
+
+Both hold in every reachable state (k-induction). The proof runs on the
+taped-out RTL unchanged: Yosys's `expose` lifts the internal decision
+signals to ports, so no proof code was added to the chip.
+[`formal/ni_sanity.sh`](../formal/ni_sanity.sh) checks that the proof is not
+vacuous. Each assumption is dropped in turn (allow a `wait`, a conditional
+jump, a jump after a `skip`, a blocking `pull`, autopull, `mov pc`, or stop
+assuming equal decisions), and each time the solver must find two runs whose
+timing differs. A deliberately false claim must fail too. All nine do. Both
+scripts run in CI and take about a minute.
+
 ## 5. Mutation testing (`test/mutate.py`)
 
 Mutation testing asks whether the tests would notice a bug. The script

@@ -1,0 +1,168 @@
+/*
+ * Copyright (c) 2026 Jedd Fadhley
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+`default_nettype none
+
+// Timing non-interference: data cannot move an edge.
+//
+// Two copies of the engine (A and B) run the same program with the same
+// configuration, from the same reset, with the same host access pattern.
+// Everything else is free and may differ between them at every clock:
+// X, Y, CRC, ISR and OSR contents, FIFO contents and levels, DMA traffic,
+// every input pin, and every event flag.
+//
+// Theorem 1 (default): if the two copies make the same control decisions
+// (whether an instruction completes or waits, whether it jumps, and where),
+// then on every clock they have the same PC, delay counter, tick, TIME and
+// timeout counter, evaluate the same instruction, and can write pins only on
+// the same clocks. So the only way data reaches timing is through a decision
+// the program explicitly asks for. A SKIP is not one: the copies may disagree
+// on every SKIP and the theorem still holds.
+//
+// Theorem 2 (-DNI_STRAIGHT): no decisions are assumed. Instead the program
+// may use every instruction except those that decide on data: no
+// conditional JMP, no JMP straight after a SKIP, no WAIT, no blocking
+// PUSH/PULL, no OUT/MOV to PC, and autopush/autopull off. For any such
+// program the whole timing trace is identical for all data and inputs:
+// it is constant-time, like a cryptographic routine.
+//
+// Proved unbounded (k-induction) by formal/ni_run.sh.
+module ni_timing (
+    input wire        clk,
+    input wire        rst_n,
+    input wire        en,
+    input wire        restart,
+    input wire        step,
+    input wire        flush,
+    // host port: same access pattern, data free except config writes
+    input wire        sel,
+    input wire        we,
+    input wire        re,
+    input wire        rc,
+    input wire [3:0]  off,
+    input wire [15:0] wdata_a,
+    input wire [15:0] wdata_b,
+    // one program: the instruction at the fetch address
+    input wire [15:0] instr,
+    // everything below is free per copy
+    input wire [15:0] pin_a,
+    input wire [15:0] pin_b,
+    input wire [7:0]  flags_a,
+    input wire [7:0]  flags_b,
+    input wire        dma_push_a,
+    input wire        dma_push_b,
+    input wire [15:0] dma_wdata_a,
+    input wire [15:0] dma_wdata_b,
+    input wire        dma_pop_a,
+    input wire        dma_pop_b
+);
+
+  wire [5:0]  fa_a, fa_b, pc_a, pc_b, trap_a, trap_b, ja_a, ja_b;
+  wire [4:0]  dl_a, dl_b;
+  wire [15:0] om_a, om_b, oem_a, oem_b, sm_a, sm_b;
+  wire [15:0] tm_a, tm_b, to_a, to_b, dc_a, dc_b;
+  wire [15:0] cd_a, cd_b, pg_a, pg_b, pm_a, pm_b, pcf_a, pcf_b, tmo_a, tmo_b;
+  wire [13:0] sc_a, sc_b;
+  wire [2:0]  txl_a, txl_b, rxl_a, rxl_b;
+  wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
+  wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
+
+`define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
+  pe_engine_x u_``S ( \
+      .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
+      .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
+      .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
+      .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
+      .flag_set(), .flag_clr(), \
+      .dma_push(DPU), .dma_wdata(DWD), .dma_pop(DPO), \
+      .tx_level(txl_``S), .rx_level(rxl_``S), .rx_word(), \
+      .clkdiv(cd_``S), .prog(pg_``S), .pinmap(pm_``S), .timeout(tmo_``S), .pincfg(pcf_``S), \
+      .shiftcfg(sc_``S), .trap(trap_``S), .to_cnt(to_``S), .time_cnt(tm_``S), \
+      .divcnt(dc_``S), .pc(pc_``S), .delay(dl_``S), .stalled(st_``S), .annul(an_``S), \
+      .div_hit(dh_``S), .tick(tick_``S), .done(done_``S), .trapped(trp_``S), \
+      .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S));
+
+  `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a)
+  `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b)
+
+  reg f_past_valid = 1'b0;
+  always @(posedge clk) f_past_valid <= 1'b1;
+
+  wire host_push   = sel && we && off == 4'hF;
+  wire host_commit = sel && rc && off == 4'hF;
+  wire eval_a = tick_a && dl_a == 5'd0;   // an instruction is evaluated
+  wire eval_b = tick_b && dl_b == 5'd0;
+
+  // decode of the instruction being evaluated
+  wire [2:0] op       = instr[15:13];
+  wire       is_jmp   = op == 3'd0 || op == 3'd6;
+  wire       is_skip  = op == 3'd7 && instr[7:5] == 3'd6;
+  reg        prev_skip;  // the last instruction evaluated was a SKIP
+  always @(posedge clk)
+    if (!rst_n || restart) prev_skip <= 1'b0;
+    else if (eval_a && done_a) prev_skip <= is_skip;
+
+  always @(*) begin
+    if (!f_past_valid) assume (!rst_n);
+
+    // The same configuration: writes to the timing and pin-map registers
+    // (CLKDIV, PROG, PINMAP, PINCFG, SHIFT, TIMEOUT, TRAP) carry the same
+    // value in both copies. X, Y, CRC, CRCPOLY, STATUS and FIFO writes are free.
+    if (sel && we && off <= 4'h6) assume (wdata_a == wdata_b);
+
+    // The DMA contract each engine relies on (proven in pe_dma)
+    assume (!(dma_push_a && (txl_a == 3'd4 || host_push)));
+    assume (!(dma_pop_a  && (rxl_a == 3'd0 || host_commit)));
+    assume (!(dma_push_b && (txl_b == 3'd4 || host_push)));
+    assume (!(dma_pop_b  && (rxl_b == 3'd0 || host_commit)));
+
+`ifdef NI_STRAIGHT
+    // Theorem 2: a program that never decides on data
+    assume (!sc_a[2] && !sc_a[3]);              // no autopush / autopull
+    if (eval_a) begin
+      if (is_jmp) assume (instr[7:5] == 3'd0 && !prev_skip);
+      assume (op != 3'd1);                      // no WAIT
+      if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
+      if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
+      if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
+    end
+`else
+    // Theorem 1: the copies make the same control decisions
+    assume (done_a == done_b);
+    assume (jump_a == jump_b);
+    if (jump_a) assume (ja_a == ja_b);
+`endif
+  end
+
+  always @(*) begin
+    if (f_past_valid && rst_n) begin
+      // the same configuration (an inductive invariant)
+      assert (cd_a == cd_b && pg_a == pg_b && pm_a == pm_b && pcf_a == pcf_b);
+      assert (sc_a == sc_b && tmo_a == tmo_b && trap_a == trap_b);
+      // THE CLAIM: the same instruction, on the same clocks
+      assert (pc_a == pc_b);
+      assert (fa_a == fa_b);
+      assert (dl_a == dl_b);
+      assert (dc_a == dc_b && dh_a == dh_b);
+      assert (tick_a == tick_b);
+      assert (tm_a == tm_b);           // TIME, so timestamps agree too
+      assert (to_a == to_b);           // the timeout counter: traps agree
+      assert (st_a == st_b);
+      assert (trp_a == trp_b);
+      // pins are written only on evaluation clocks, which are the same, and
+      // the side-set pins are the same: data changes a value, never a time
+      assert (eval_a == eval_b);
+      assert (sm_a == sm_b);
+      if (om_a != 16'h0 || oem_a != 16'h0) assert (eval_a);
+      if (om_b != 16'h0 || oem_b != 16'h0) assert (eval_b);
+`ifdef NI_STRAIGHT
+      assert (done_a == done_b && jump_a == jump_b);
+      // only a SKIP can leave an instruction cancelled (inductive invariant)
+      if (an_a || an_b) assert (prev_skip);
+`endif
+    end
+  end
+
+endmodule
