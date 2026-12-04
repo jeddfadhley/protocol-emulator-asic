@@ -232,6 +232,46 @@ that a whole frame is reached at clock 95 (so the assertions are not
 vacuous). A checker that expects MSB first fails in 2 seconds. It takes
 about 25 minutes, so it runs on demand, not in CI.
 
+## Judged by code we did not write (`sw/pemu/independent.py`)
+
+Every check above uses device models and decoders written by us, so a
+misunderstanding of a protocol could appear on both sides and pass. This
+check removes that. [`sigrok`](https://sigrok.org), the open-source
+logic-analyser project, maintains protocol decoders written by other
+people from the protocols' specifications. `pemu.independent` runs 26
+existing scenarios unchanged, records every pin on every clock, and gives
+the trace to sigrok's decoder for that protocol (unmodified, from a pinned
+commit). The decoded values must equal what the scenario sent or received,
+with no warnings.
+
+**All 26 pass**:
+
+- UART both ways, SPI host and device, SD card commands, I2C
+- CAN transmit and receive (including the chip's own acknowledgements),
+  1-Wire, NEC infrared, WS2812
+- USB low speed both ways (CRC5/CRC16 checked by sigrok), DALI, Wiegand,
+  JTAG, MDIO, I2S, SWD, PS/2
+- DHT22, DMX512, LIN, S.BUS, MIDI, the rotary encoder
+
+The checks are not vacuous: corrupting one 30-clock slice of a trace was
+caught by the CAN (CRC-15), UART and MDIO checks.
+
+Notes:
+
+- sigrok's command-line tool would not build on our Mac, so
+  [`sw/pemu/sigrok.py`](../sw/pemu/sigrok.py) provides the decoder API
+  (`wait()` and its conditions, `put()`, stacking). It follows
+  libsigrokdecode's C source.
+- Decoders with real-world timing built in (1-Wire, NEC, WS2812, DALI,
+  DHT22, DMX512, Wiegand, S.BUS) are given a sample rate that matches the
+  scenario's scaled-down clock.
+- Where a decoder does not check something (CAN's CRC, 1-Wire's CRC), the
+  check adds that from the specification.
+- sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
+  Bosch CAN 2.0A. That warning is the only one accepted.
+
+Run: `cd sw && python3 -m pemu.independent` (10 seconds).
+
 ## 5. Mutation testing (`test/mutate.py`)
 
 Mutation testing asks whether the tests would notice a bug. The script

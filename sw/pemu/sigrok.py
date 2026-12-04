@@ -9,7 +9,7 @@ conditions, put(), register(), has_channel(), metadata()), following
 libsigrokdecode's C source line by line (instance.c: find_match,
 sample_matches; type_decoder.c: Decoder_wait). The decoders themselves are
 fetched from sigrok's repository at a pinned commit and not changed.
-`validate()` cross-checks this stand-in on traces with known content.
+`pemu.independent` cross-checks it: 26 protocol checks with known content.
 
     from pemu import sigrok
     anns = sigrok.decode("uart", trace, {"rx": 8}, 50e6, {"baudrate": 115200})
@@ -51,46 +51,46 @@ class Decoder:
     """The base class every sigrok decoder derives from (srd.Decoder)."""
 
     def register(self, output_type, proto_id=None, meta=None):
-        self._outputs.append(output_type)
-        return len(self._outputs) - 1
+        self._srd_outputs.append(output_type)
+        return len(self._srd_outputs) - 1
 
     def put(self, ss, es, oid, data):
-        kind = self._outputs[oid]
-        self._sink.append((ss, es, kind, data))
+        kind = self._srd_outputs[oid]
+        self._srd_sink.append((ss, es, kind, data))
         if kind == OUTPUT_PYTHON:
-            for upper in self._stacked:
+            for upper in self._srd_stacked:
                 upper.decode(ss, es, data)
 
     def has_channel(self, index):
-        return self._map[index] is not None
+        return self._srd_map[index] is not None
 
     # --- wait(): instance.c find_match() / sample_matches(), type_decoder.c Decoder_wait()
     def wait(self, conds=None):
-        if self._samples is None:
+        if self._srd_samples is None:
             raise TypeError("wait() called on a stacked decoder")
         if not conds:                       # None, {} or []: the next sample
-            skip = 1 if (self._cur or self._had_conds) else 0
+            skip = 1 if (self._srd_cur or self._srd_had_conds) else 0
             conds = [{"skip": skip}]
         elif isinstance(conds, dict):
             conds = [conds]
-        self._had_conds = True
+        self._srd_had_conds = True
         terms = []
         for c in conds:
             ts = []
             for k, v in c.items():
                 if k == "skip":
                     ts.append(["s", int(v), 0])
-                elif self._map[k] is None:
+                elif self._srd_map[k] is None:
                     ts.append(["0"])        # an unused channel never matches
                 else:
-                    ts.append([v, self._map[k]])
+                    ts.append([v, self._srd_map[k]])
             terms.append(ts)
-        samples, old = self._samples, self._old
+        samples, old = self._srd_samples, self._srd_old
         n = len(samples)
-        s = self._cur
-        if s == 0 and not self._started:
-            old = self._old = self._bits(samples[0]) if n else old
-            self._started = True
+        s = self._srd_cur
+        if s == 0 and not self._srd_started:
+            old = self._srd_old = samples[0] if n else old
+            self._srd_started = True
         while s < n:
             cur = samples[s]
             matched = []
@@ -130,17 +130,14 @@ class Decoder:
                 matched.append(ok)
             old = cur
             if any(matched):
-                self._cur, self._old = s, old
+                self._srd_cur, self._srd_old = s, old
                 self.samplenum = s
                 self.matched = tuple(matched)
-                return tuple(0xFF if m is None else (cur >> m) & 1 for m in self._map)
+                return tuple(0xFF if m is None else (cur >> m) & 1 for m in self._srd_map)
             s += 1
-        self._cur, self._old = n, old
+        self._srd_cur, self._srd_old = n, old
         self.samplenum = n
         raise _Done
-
-    def _bits(self, v):
-        return v
 
 
 def _module():
@@ -163,14 +160,14 @@ def _load(pd_id):
 def _instance(pd_id, options, sink, samplerate):
     cls = _load(pd_id)
     inst = cls()
-    inst._outputs, inst._sink, inst._stacked = [], sink, []
+    inst._srd_outputs, inst._srd_sink, inst._srd_stacked = [], sink, []
     inst.options = {o["id"]: o["default"] for o in getattr(cls, "options", ())}
     for k, v in (options or {}).items():
         if k not in inst.options:
             raise KeyError(f"{pd_id} has no option {k!r}")
         inst.options[k] = v
     inst.samplenum, inst.matched = 0, None
-    inst._samples = None
+    inst._srd_samples = None
     inst.annotations_list = getattr(cls, "annotations", ())
     if hasattr(inst, "start"):
         inst.start()
@@ -194,18 +191,18 @@ def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
     unknown = set(channels) - set(ids)
     if unknown:
         raise KeyError(f"{pd_id} has no channels {unknown}; it has {ids}")
-    base._map = [channels.get(i) for i in ids]
+    base._srd_map = [channels.get(i) for i in ids]
     for c in getattr(cls, "channels", ()):
         if c["id"] not in channels:
             raise KeyError(f"{pd_id} needs channel {c['id']!r}")
-    base._samples, base._cur, base._old = list(trace), 0, 0
-    base._had_conds, base._started = False, False
+    base._srd_samples, base._srd_cur, base._srd_old = list(trace), 0, 0
+    base._srd_had_conds, base._srd_started = False, False
     sinks = {id(base): (pd_id, base)}
     layer = base
     for up_id, up_opts in stack:
         up_sink = []
         up = _instance(up_id, up_opts, up_sink, samplerate)
-        layer._stacked.append(up)
+        layer._srd_stacked.append(up)
         sinks[id(up)] = (up_id, up)
         layer = up
     try:
@@ -217,7 +214,7 @@ def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
         anns = getattr(type(inst), "annotations", ())
         kinds = {OUTPUT_ANN: "ann", OUTPUT_PYTHON: "python", OUTPUT_BINARY: "binary",
                  OUTPUT_META: "meta", OUTPUT_LOGIC: "logic"}
-        for ss, es, kind, data in inst._sink:
+        for ss, es, kind, data in inst._srd_sink:
             if kind == OUTPUT_ANN:
                 data = (anns[data[0]][0], list(data[1]))
             out.append((ss, es, name, kinds[kind], data))
