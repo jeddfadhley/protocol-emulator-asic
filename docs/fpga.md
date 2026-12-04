@@ -158,6 +158,28 @@ a 470 Ω pull-up from its output to 3.3 V. Its output goes to JC3. MIDI
 breakout boards with this circuit cost a few pounds. Keyboards with only a
 USB socket need a computer in between, so they will not work directly.
 
+### Learn a TV remote
+
+`python3 -m pemu.fpga ir-learn` turns PEMU into a learning remote. Engine 0
+records an infrared receiver's output into the packet RAM while you press
+one button on any remote. After that, each press of Enter makes engine 1
+play the recording through an IR LED, with the 38 kHz carrier made on the
+chip. Point the LED at the TV.
+
+Wiring (about £3 of parts):
+
+- **Receiver:** a TSOP38238 (or any 38 kHz IR receiver module that runs on
+  3.3 V). OUT to **JC1**, VS to 3.3 V (JC6), GND to JC5.
+- **LED:** an IR LED (940 nm) and a 47 Ω resistor from 3.3 V, switched by an
+  NPN transistor (2N2222 or BC337). Its base goes through 1 kΩ to **JB1**,
+  and its emitter goes to GND. A bare LED on the pin works too, but only
+  from about 30 cm.
+
+`replay-selftest` checks the same programs with no wiring: engine 1 sends
+a UART signal, engine 0 records it, engine 1 replays the recording and
+engine 0 records that again. Every interval must match to the clock.
+`bringup` runs every on-chip self-test in one go.
+
 ### Sniff a USB keyboard
 
 `python3 -m pemu.fpga usb-sniff` records USB low-speed traffic (1.5 Mbit/s:
