@@ -261,6 +261,43 @@ sensor 15% slow.
   divide); the slow serial channel is not decoded.
 - Bidirectional DShot and an I2S receiver were not attempted.
 
+## Record and replay: protocols nobody wrote
+
+Every protocol above needed someone to write firmware for it. These three
+programs remove that step. The chip **hears a signal once and can then
+speak it**, with no host in the loop and no new firmware.
+
+| Program | Instr. | What it does |
+|---------|-------:|--------------|
+| [`record.pasm`](../sw/programs/record.pasm) | 7 | captures any digital signal into the packet RAM, edge by edge: the starting level, then each edge's time since the last, exact to the tick |
+| [`replay.pasm`](../sw/programs/replay.pasm) | 11 | plays it back from the RAM by DMA, every edge on its recorded tick |
+| [`replay_ir.pasm`](../sw/programs/replay_ir.pasm) | 15 | a learning infrared remote: plays a recording made from an IR receiver module through an IR LED, adding the 38 kHz carrier during each burst |
+
+Recording uses engine 0 and playback uses engine 1. The host only points
+both DMA channels at the same RAM words; it never reads or moves the
+recording. Up to 127 edges fit, at least 6 ticks apart and at most 65,535
+apart, and CLKDIV sets the tick: at 50 MHz one recording can span from
+about 30 µs to more than 2 s per edge.
+
+The scenarios are in [`sw/pemu/more/replay.py`](../sw/pemu/more/replay.py):
+
+- `replay`: a random signal nobody has seen (100 edges, gaps of 6-400
+  clocks) comes back with **every interval exact to the clock**.
+- `replay_min_gap`: edges every 6, 7 and 8 clocks, the tightest it takes.
+- `replay_slow`: one tick is 10 clocks; edges on arbitrary clocks stay
+  within one tick, and the error does not build up over 40 edges.
+- `replay_ir`: an NEC remote's button press and repeat code are recorded.
+  Engine 0 then switches to the NEC receiver program, and engine 1 replays
+  the recording through an LED into a receiver module facing it. The chip's
+  own NEC decoder reads back the same address and command, and every
+  carrier period is exactly two ticks (38.0 kHz at CLKDIV 657).
+
+All four pass on the model and on the RTL. The timing proof
+(`formal/ni_run.sh`, in [verification.md](verification.md)) explains why
+the playback is exact: the countdown loop's timing cannot depend on the
+recorded values, only on the count, so each edge lands where the
+arithmetic says.
+
 ## After sign-off: video, music and MIDI
 
 These were written after the v4 layout was signed off, so like the first five
