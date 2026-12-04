@@ -326,6 +326,44 @@ def usb_selftest(link=None):
     return ok
 
 
+def _dma_settle(chip, reg):
+    """Wait until a DMA channel's address stops moving; return it."""
+    end, same = -1, 0
+    while same < 20:
+        now = chip.read(reg) & 127
+        same = same + 1 if now == end else 0
+        end = now
+    return end
+
+
+def replay_selftest(link=None):
+    """Record and replay, on-chip: engine 0 records a UART signal from
+    engine 1; engine 1 then replays the recording and engine 0 records the
+    replay. Every interval of the second recording must equal the first,
+    to the clock."""
+    chip = Pemu(link or TTBoardSpi())
+    chip.check()
+    chip.load_demo("RECORD_UART")
+    for b in (0x55, 0xA3, 0x0F, 0x81):
+        chip.push(1, b)
+    n = _dma_settle(chip, A_DMA0)
+    first = chip.ram_read(0, n)
+    _desc, writes, enable, lb, pins = DEMOS["REPLAY"]
+    chip.write(A_CTRL, 0)
+    for addr, value in writes:
+        chip.write(addr, value)
+    chip.write(A_PIN_SET, pins) if first[0] & 1 else chip.write(A_PIN_CLR, pins)
+    chip.dma(1, 0, n)
+    chip.write(A_CTRL, enable | 4 | enable << 4)
+    m = _dma_settle(chip, A_DMA0)
+    second = chip.ram_read(64, m - 64)
+    # word 0 is the level and word 1 the time from the start: compare edges
+    ok = n > 20 and first[2:] == second[2:] and (first[0] ^ second[0]) & 1 == 0
+    print("PEMU record/replay self-test", "PASSED (%d edges, every interval exact)" % (n - 1)
+          if ok else "FAILED: %r vs %r" % (first, second))
+    return ok
+
+
 def selftest(link=None):
     """UART loopback between the two engines, entirely on-chip."""
     chip = Pemu(link or TTBoardSpi())

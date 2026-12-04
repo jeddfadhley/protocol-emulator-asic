@@ -55,6 +55,10 @@ def test_selftest_passes_on_model():
     assert pemu_board.selftest(ModelLink())
 
 
+def test_replay_selftest_passes_on_model():
+    assert pemu_board.replay_selftest(ModelLink())
+
+
 def test_check_and_burst():
     chip = pemu_board.Pemu(ModelLink())
     chip.check()

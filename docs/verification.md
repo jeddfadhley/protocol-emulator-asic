@@ -209,6 +209,29 @@ assuming equal decisions), and each time the solver must find two runs whose
 timing differs. A deliberately false claim must fail too. All nine do. Both
 scripts run in CI and take about a minute.
 
+### A shipped program against its protocol's spec (`formal/prog/run.sh`)
+
+The proofs above are about the hardware for every program. This one is
+about one program on that hardware. [`uart_tx_spec.v`](../formal/prog/uart_tx_spec.v)
+runs the shipped `uart_tx` words on the real engine RTL, after the same
+configuration writes the host sends (generated from `sw/` by
+[`gen.py`](../formal/prog/gen.py), so the proof cannot drift from the real
+setup). The host then pushes bytes of **any value at any clock**, and an
+independent checker requires the line to be exactly an 8N1 frame per byte,
+in order:
+
+- 8 ticks low, then each bit, LSB first, for exactly 8 ticks;
+- high for at least 8 ticks of stop bit;
+- no glitch, and no frame that nobody asked for;
+- a waiting byte starts within 3 clocks.
+
+It is a bounded proof: 110 clocks from reset, which is a complete frame of
+every one of the 256 byte values pushed at any time in the first 15 clocks
+after start, and every partial frame after that. A cover check confirms
+that a whole frame is reached at clock 95 (so the assertions are not
+vacuous). A checker that expects MSB first fails in 2 seconds. It takes
+about 25 minutes, so it runs on demand, not in CI.
+
 ## 5. Mutation testing (`test/mutate.py`)
 
 Mutation testing asks whether the tests would notice a bug. The script

@@ -87,6 +87,24 @@ def demos():
         + [(A_RAM_ADDR, 0)] + [(A_RAM_DATA, w) for w in words]
         + [(A_DMA1, dma_word(0, 255, False)), (A_FLAG_SET, 1 << 1)],
         0x3, False, 0)
+    # Record and replay, on-chip (see replay_selftest in pemu_board.py)
+    rec = EngineConfig(clkdiv=0, in_base=9, autopush=True, push_thresh=16)
+    yield "RECORD_UART", (
+        "Engine 1 sends UART on OUT9 (uo_out[1]); engine 0 records it into the packet RAM. "
+        "Loopback, no wiring.",
+        setup(1, tx, 0, EngineConfig(clkdiv=3, out_base=9, set_base=9, set_count=1,
+                                     out_right=True, x=7))
+        + setup(0, program("record"), 0, rec)
+        + [(A_DMA0, dma_word(0, 60, True))],
+        0x3, True, 1 << 9)
+    rec.in_base = 10
+    yield "REPLAY", (
+        "Engine 1 replays RAM words 0.. on OUT10 (uo_out[2]); engine 0 records that into "
+        "RAM 64... Loopback, no wiring. Set DMA1's count to the recording's length.",
+        setup(1, program("replay"), 0, EngineConfig(out_base=10, out_count=1, out_right=True))
+        + setup(0, program("record"), 0, rec)
+        + [(A_DMA0, dma_word(64, 60, True))],
+        0x3, True, 1 << 10)
     song = music.song_words(music.ODE_TO_JOY)
     yield "MUSIC", (
         f"Music box: Ode to Joy from the packet RAM on uio[{music.SPEAKER_PIN}] (a speaker "

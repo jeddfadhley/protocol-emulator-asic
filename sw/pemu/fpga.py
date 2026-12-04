@@ -20,6 +20,7 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga eth-send "text"    broadcast a UDP packet (port 7777)
     python3 -m pemu.fpga eth-serve          answer ping/ARP/UDP echo as 192.168.7.2
     python3 -m pemu.fpga usb-selftest       USB send + sniff, on-chip
+    python3 -m pemu.fpga replay-selftest    record a signal, replay it, record the replay
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
@@ -251,6 +252,17 @@ def cmd_eth_selftest(args, out):
     old, sys.stdout = sys.stdout, out
     try:
         ok = pemu_board.eth_selftest(link)
+    finally:
+        sys.stdout = old
+    return 0 if ok else 1
+
+
+def cmd_replay_selftest(args, out):
+    link = args.open_link()
+    link.reset()
+    old, sys.stdout = sys.stdout, out
+    try:
+        ok = pemu_board.replay_selftest(link)
     finally:
         sys.stdout = old
     return 0 if ok else 1
@@ -490,6 +502,8 @@ def build_parser():
     po.set_defaults(func=cmd_poke)
     sub.add_parser("eth-selftest", help="10BASE-T on-chip loopback self-test").set_defaults(
         func=cmd_eth_selftest)
+    sub.add_parser("replay-selftest", help="record and replay, on-chip").set_defaults(
+        func=cmd_replay_selftest)
     es = sub.add_parser("eth-send", help="broadcast UDP packets with this text (port 7777)")
     es.add_argument("text")
     es.add_argument("--count", type=int, default=1)
