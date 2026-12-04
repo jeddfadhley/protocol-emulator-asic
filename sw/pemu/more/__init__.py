@@ -17,7 +17,7 @@ def program(name):
 
 
 MODULES = ["lin", "dali", "wiegand", "jtag", "mdio", "i2s", "sbus", "dshot", "pdm",
-           "irda", "hdlc", "sent", "replay"]
+           "irda", "hdlc", "sent", "replay", "ethtrigger"]
 
 
 def all_scenarios():

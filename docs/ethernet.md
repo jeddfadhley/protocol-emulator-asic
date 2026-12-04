@@ -130,6 +130,35 @@ engine 0 transmits, engine 1 receives through the on-chip loopback.
 - If nothing is received, swap RD+ and RD-: the receiver needs the
   standard polarity.
 
+## Trigger: a reply at a fixed time, with no host
+
+[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (24 instructions) is
+the receiver with a different job. While each bit arrives, the CRC unit
+hashes the first 112 bits of the frame (both MAC addresses and the
+EtherType) at no cost in instructions. When the frame ends, that 16-bit
+signature is compared with the one the host asked for. On a match, the
+engine waits the 9.6 µs interframe gap that 10BASE-T requires and raises
+flag 0. The unchanged `eth_tx` on the other engine then sends a reply that
+the host staged in the packet RAM beforehand.
+
+**The reply leaves 485 clocks (9.70 µs) after the trigger's last edge,
+every time**: for short and long frames, and for senders whose clocks
+are 100 ppm off and at other phases (the receiver samples to one clock,
+20 ns). The host decides what to send and when to re-arm. The chip decides
+whether and when to send it, with timing that software cannot match. It is
+a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
+
+- Scenarios ([`sw/pemu/more/ethtrigger.py`](../sw/pemu/more/ethtrigger.py)):
+  `eth_trigger` sends five frames. Three match, one is from another
+  sender, and one has another EtherType; exactly the three are answered,
+  each with the reply staged for it, at the same latency. In
+  `eth_trigger_phase` the sender is 100 ppm fast at another phase. Both
+  pass on the model and the RTL.
+- Limits: the signature is 16 bits, so about 1 in 65,536 unrelated headers
+  would match too. Add the source MAC to the header, or check the reply's
+  trigger on the host, if that matters. One reply is staged at a time,
+  and the host re-arms it.
+
 ## Limits
 
 - Frames up to 124 bytes are received whole (longer ones are captured up to

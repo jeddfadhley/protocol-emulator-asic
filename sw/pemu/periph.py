@@ -438,6 +438,7 @@ class EthSource:
         self.edges = []  # (time_ns, level) sorted
         t = start_ns + phase_ns
         half = 50.0 * (1 + ppm * 1e-6)
+        self.frame_ends = []  # ns: the end of each frame's TP_IDL
         for f in frames:
             if link_pulses:  # a normal link pulse in the gap before the frame
                 self.edges += [(t - gap_ns / 2, 1), (t - gap_ns / 2 + 100, 0)]
@@ -452,6 +453,7 @@ class EthSource:
                 self.edges.append((t, 1))
             t += 6 * half  # TP_IDL: 300 ns
             self.edges.append((t, 0))
+            self.frame_ends.append(t)
             t += gap_ns
         self.edges.sort()
         self.edges = [(tt + (self.rng.uniform(-1, 1) * self.jitter if self.jitter else 0), v)

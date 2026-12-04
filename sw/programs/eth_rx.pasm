@@ -35,8 +35,10 @@ data:
     in pins, 1                    ; the bit is the level just after it
     jmp x--, data                 ; back 3 clocks after the edge
 drain:
-    wait any edge 0 timeout       ; buffer full: skip to the end of the frame
-    jmp drain
+    wait any edge 0 timeout       ; buffer full: skip to the end of the frame,
+    jmp drain               [1]   ; locked to the mid-bit edges like the data
+                                  ; loop, so the gap to the next one is never
+                                  ; mistaken for the end of the frame
 frame_end:
     push                          ; partial last word
     in x, 16                      ; unused bit count (autopush)

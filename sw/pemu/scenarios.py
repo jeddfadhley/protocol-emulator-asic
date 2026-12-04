@@ -477,6 +477,34 @@ async def eth_rx_drift(b):
     await _eth_rx(b, phase_ns=13.0, ppm=100.0, jitter_ns=3.0)
 
 
+async def eth_rx_long(b):
+    """Frames longer than the buffer, from senders at six clock offsets and
+    phases: the rest of each long frame is skipped and never reported as
+    extra frames. (The drain loop once re-armed one clock early; at most
+    phases it then took the gap between mid-bit edges for the end of the
+    frame and reported 2-3 phantom frames. Found in December 2026.)"""
+    long = eth.with_fcs(eth.udp_frame(bytes(range(200))))
+    short = eth.with_fcs(eth.udp_frame(b"after"))
+    max_bytes = 80
+    _, x = eth.rx_words(max_bytes)
+    await b.setup(1, program("eth_rx"), 0, eth_rx_cfg(ETH_RD, max_bytes))
+    await b.dma(1, 0, 128, rx=True)
+    await b.start(2)
+    for ppm, ph in [(-100, 3.0), (0, 4.0), (0, 8.0), (100, 1.0), (100, 13.0), (50, 17.0)]:
+        start = (await b.dma_state(1))[0]
+        src = b.ui(EthSource([long, short], gap_ns=80_000, phase_ns=ph, ppm=ppm), ETH_RD - 8)
+        ends = [await eth_wait_frame(b) for _ in range(2)]
+        await b.run_until(lambda: src.done, 100_000)
+        await b.run(2_000)
+        assert not (await b.flags()) & 2, f"a phantom frame at {ppm} ppm, {ph} ns"
+        b.ui_devs.remove((src, ETH_RD - 8))
+        data, nbits = eth.rx_decode(await b.ram_read(start, ends[0] - start), x)
+        assert data == long[:max_bytes], (ppm, ph)
+        data, _ = eth.rx_decode(await b.ram_read(ends[0], ends[1] - ends[0]), x)
+        assert data == short, (ppm, ph)
+        await b.dma(1, 0, 128, rx=True)
+
+
 async def eth_ping(b):
     """A laptop (device models) sends ARP and ping; the chip answers both."""
     from .ethhost import Station
@@ -544,7 +572,7 @@ async def program_memory(b):
 
 SCENARIOS = [check_id, uart_tx, uart_tx_timing, uart_rx, uart_loopback, spi, sd_cmd,
              i2c, i2c_timeout, ws2812, edge_stamp, single_step, program_memory, usb_ls_tx,
-             eth_loopback, eth_tx, eth_rx, eth_rx_drift, eth_ping,
+             eth_loopback, eth_tx, eth_rx, eth_rx_drift, eth_rx_long, eth_ping,
              usb_ls_rx, usb_ls_rx_slow, usb_ls_rx_fast, usb_loopback]
 
 

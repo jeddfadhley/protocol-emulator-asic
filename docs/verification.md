@@ -427,6 +427,17 @@ the timing repair was only run at the typical corner. The fixes:
   re-waited 4 clocks after an edge instead of 3, so the receiver could slip
   onto bit-boundary transitions just as the SFD arrived. Every path now
   re-waits after exactly 3 clocks.
+- **Ethernet receiver, frames longer than the buffer (December 2026).**
+  After the buffer filled, `eth_rx` skipped the rest of the frame with a
+  loop that re-waited 2 clocks after each edge instead of 3. At most sender
+  phases it then caught a bit-boundary transition, missed the mid-bit edge
+  after it, and took the 5-clock gap for the end of the frame. The rest of
+  the frame was then decoded as 2-3 phantom frames. The earlier tests used
+  one long frame at one phase, which happened to work. Building the
+  Ethernet trigger (which skips every frame after its header) with a
+  drifting sender exposed it. The loop now re-waits after 3 clocks, like
+  every other path, and `eth_rx_long` sends long frames at six clock
+  offsets and phases (it fails on the old loop). Firmware only.
 - **TIME read semantics.** The model and RTL disagreed on whether an
   instruction sees TIME before or after its own tick. The spec now says
   before, and both implementations follow it.
