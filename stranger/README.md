@@ -27,19 +27,20 @@ change after the draw; anything we learn goes in the results, not here.
    no memory of this project and no human help during the attempt.
 2. **What it may read:** [docs/isa.md](../docs/isa.md),
    [docs/programming.md](../docs/programming.md), the example programs in
-   `sw/programs/`, the assembler and reference model (`sw/pemu/`), the test
-   harness in this directory, and the sigrok decoder for its protocol. It
-   may not change any of them, or the chip.
+   `sw/programs/`, the assembler and reference model (`sw/pemu/`), the
+   judge and the example attempt in this directory, and the sigrok decoder
+   for its protocol. It may not change any of them, or the chip.
 3. **The task:** write PEMU firmware that drives the protocol's sending side
-   (the controller or transmitter) with test messages chosen by the
-   harness. If the protocol needs replies from the other side, the agent
-   writes that stimulus too, and it is published with the result.
-4. **The judge:** the program runs on the reference model, which matches the
-   chip's RTL on every clock. The pin trace goes, unmodified, to the
-   **sigrok decoder** (sigrok-cli 0.7.2 / libsigrokdecode 0.5.3, as
-   packaged by Homebrew). It **passes** if the decoder reports the test
-   messages exactly, with no errors. The designers' own code takes no part
-   in the verdict.
+   (the controller or transmitter), and an `attempt.py` in the format of
+   [example_uart/attempt.py](example_uart/attempt.py), which sends messages
+   made from the random generator the judge passes in. If the protocol
+   needs replies from the other side, the agent writes that stimulus too,
+   and it is published with the result.
+4. **The judge** ([judge.py](judge.py)): the program runs on the reference
+   model, which matches the chip's RTL on every clock. The pin trace goes,
+   unmodified, to the **sigrok decoder** for the protocol. It **passes** if
+   the decoder shows the test messages exactly, with no warning or error
+   annotations. The designers' own code takes no part in the verdict.
 5. **Budget:** one agent session per protocol. The agent's whole transcript
    is kept.
 6. **Grades:** *pass*; *pass with host help* (the host computes something the
@@ -50,6 +51,17 @@ change after the draw; anything we learn goes in the results, not here.
    instruction count and what the agent found hard in the manual.
 8. **Afterwards:** passing programs are rerun on the RTL in simulation and
    on the FPGA board. Those results are reported separately.
+
+## Amendment, 2026-12-04 (before the draw)
+
+Rule 4 first named sigrok-cli 0.7.2 as packaged by Homebrew. Homebrew could
+not build it on our Mac (a dependency fails to compile). The judge therefore
+runs sigrok's decoders, unmodified and from the pinned commit above, through
+[`sw/pemu/sigrok.py`](../sw/pemu/sigrok.py). That module implements the
+decoder API, following libsigrokdecode's C source. It is checked against
+protocols with known content in `sw/pemu/independent.py`. Rules 2 and 3
+now name the judge's file format. Nothing else changed, and the draw had
+not happened yet.
 
 ## Results
 
