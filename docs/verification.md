@@ -232,6 +232,21 @@ that a whole frame is reached at clock 95 (so the assertions are not
 vacuous). A checker that expects MSB first fails in 2 seconds. It takes
 about 25 minutes, so it runs on demand, not in CI.
 
+**Ethernet, to 10 ns.** [`eth_tx_spec.v`](../formal/prog/eth_tx_spec.v)
+does the same for the shipped `eth_tx`. The host queues a frame of 18 bits
+of any value: two FIFO words, so the refill in the middle of the frame is
+covered. The checker then watches TD+/TD- **in every half clock**, as the
+pads show them, so the `late` writes are modelled. It requires:
+
+- the pair released until the frame;
+- for each bit b, LSB first, exactly 50 ns of !b then 50 ns of b;
+- TP_IDL positive for 250-375 ns, then released for good.
+
+It passes for every data value (BMC, 135 clocks), and a cover check
+reaches the end of the frame and its TP_IDL at clock 132. A checker whose
+half-bits are 40 ns instead of 50 fails at once. As far as we know, no
+other entry proves 10 Mbit/s Ethernet line coding on its RTL.
+
 ## Judged by code we did not write (`sw/pemu/independent.py`)
 
 Every check above uses device models and decoders written by us, so a
