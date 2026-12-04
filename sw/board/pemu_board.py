@@ -4,6 +4,7 @@ Copy pemu_board.py and pemu_demos.py to the board, then:
 
     >>> import pemu_board
     >>> pemu_board.selftest()          # on-chip UART loopback, no wiring needed
+    >>> pemu_board.bringup()           # every on-chip self-test (day one)
     >>> chip = pemu_board.Pemu(pemu_board.TTBoardSpi())
     >>> chip.uart_print("Hello from PEMU\\r\\n")
 
@@ -376,3 +377,37 @@ def selftest(link=None):
     ok = got == sent
     print("PEMU self-test", "PASSED" if ok else "FAILED: sent %r got %r" % (sent, got))
     return ok
+
+
+def bringup(link=None, clocks_hz=None):
+    """Day one with real silicon: every on-chip self-test, no wiring needed.
+
+    With clocks_hz (e.g. range(40_000_000, 66_000_000, 2_000_000)) on the
+    demo board, the project clock is stepped through each frequency and the
+    tests rerun, which measures how fast this chip really is, against the
+    layout's 50 MHz typical / 49.5 MHz worst-corner sign-off. Returns
+    {clock: {test: passed}}."""
+    link = link or TTBoardSpi()
+    tests = (("UART", selftest), ("record/replay", replay_selftest),
+             ("USB", usb_selftest), ("Ethernet", eth_selftest))
+    results = {}
+    for hz in (clocks_hz or [None]):
+        if hz is not None:
+            link.tt.clock_project_PWM(hz)
+        row = {}
+        for name, test in tests:
+            if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
+                continue
+            try:
+                row[name] = bool(test(link))
+            except Exception as e:  # a dead chip must not stop the sweep
+                print(name, "raised", repr(e))
+                row[name] = False
+        results[hz] = row
+        print("PEMU bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
+              "ALL PASSED" if all(row.values()) else "FAILED: %r" % row)
+    if clocks_hz:
+        good = [hz for hz, row in results.items() if all(row.values())]
+        print("Highest clock with every test passing: %s" %
+              ("%.1f MHz" % (max(good) / 1e6) if good else "none"))
+    return results

@@ -55,6 +55,11 @@ def test_selftest_passes_on_model():
     assert pemu_board.selftest(ModelLink())
 
 
+def test_bringup_passes_on_model():
+    res = pemu_board.bringup(ModelLink())
+    assert res[None] and all(res[None].values()), res
+
+
 def test_replay_selftest_passes_on_model():
     assert pemu_board.replay_selftest(ModelLink())
 

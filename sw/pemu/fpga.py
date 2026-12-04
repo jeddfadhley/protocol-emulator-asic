@@ -21,6 +21,7 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga eth-serve          answer ping/ARP/UDP echo as 192.168.7.2
     python3 -m pemu.fpga usb-selftest       USB send + sniff, on-chip
     python3 -m pemu.fpga replay-selftest    record a signal, replay it, record the replay
+    python3 -m pemu.fpga bringup            every on-chip self-test in one go
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
@@ -268,6 +269,17 @@ def cmd_replay_selftest(args, out):
     return 0 if ok else 1
 
 
+def cmd_bringup(args, out):
+    link = args.open_link()
+    link.reset()
+    old, sys.stdout = sys.stdout, out
+    try:
+        res = pemu_board.bringup(link)
+    finally:
+        sys.stdout = old
+    return 0 if all(res[None].values()) else 1
+
+
 def cmd_usb_selftest(args, out):
     link = args.open_link()
     link.reset()
@@ -504,6 +516,7 @@ def build_parser():
         func=cmd_eth_selftest)
     sub.add_parser("replay-selftest", help="record and replay, on-chip").set_defaults(
         func=cmd_replay_selftest)
+    sub.add_parser("bringup", help="every on-chip self-test").set_defaults(func=cmd_bringup)
     es = sub.add_parser("eth-send", help="broadcast UDP packets with this text (port 7777)")
     es.add_argument("text")
     es.add_argument("--count", type=int, default=1)
