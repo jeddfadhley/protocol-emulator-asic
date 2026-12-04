@@ -197,6 +197,8 @@ checks that the CRC register is 0 and the CRC delimiter recessive, and then
 drives the ACK slot itself. The host only collects the bits (by DMA into the
 packet RAM) and a status word per frame.
 
+![CAN bus around the ACK slot: the sender stays recessive, PEMU's TXD goes dominant for exactly one bit, and the bus shows the acknowledgement](figures/can-ack.svg)
+
 Two things made it fit. First, the OSR's bit count works as a second
 counter: the program never shifts data through the OSR, so `out null, 1`
 counts a run of equal bits and `jmp !osre` (with `PULL_THRESH = 4`) asks
