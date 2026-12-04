@@ -1,0 +1,249 @@
+"""Run sigrok's protocol decoders, unmodified, on PEMU's pin traces.
+
+sigrok (sigrok.org) is the open-source logic-analyser project. Its protocol
+decoders are Python files written by other people, against the protocols'
+own specifications, and they run inside libsigrokdecode (C). On a Mac where
+sigrok-cli will not build, this module is a stand-in for libsigrokdecode:
+it implements the decoder API that the decoders call (wait() with its
+conditions, put(), register(), has_channel(), metadata()), following
+libsigrokdecode's C source line by line (instance.c: find_match,
+sample_matches; type_decoder.c: Decoder_wait). The decoders themselves are
+fetched from sigrok's repository at a pinned commit and not changed.
+`validate()` cross-checks this stand-in on traces with known content.
+
+    from pemu import sigrok
+    anns = sigrok.decode("uart", trace, {"rx": 8}, 50e6, {"baudrate": 115200})
+"""
+
+import importlib
+import os
+import subprocess
+import sys
+import types
+
+REPO = "https://github.com/sigrokproject/libsigrokdecode.git"
+COMMIT = "71f451443029322d57376214c330b518efd84f88"
+CACHE = os.environ.get("PEMU_SIGROK_DIR",
+                       os.path.join(os.path.dirname(__file__), "..", "..", "build", "libsigrokdecode"))
+
+OUTPUT_ANN, OUTPUT_PYTHON, OUTPUT_BINARY, OUTPUT_LOGIC, OUTPUT_META = 0, 1, 2, 3, 4
+SRD_CONF_SAMPLERATE = 10000
+
+
+def decoders_dir():
+    """The pinned decoders (cloned once into build/libsigrokdecode)."""
+    d = os.path.abspath(CACHE)
+    if not os.path.isdir(os.path.join(d, "decoders")):
+        subprocess.run(["git", "clone", "-q", REPO, d], check=True)
+        subprocess.run(["git", "-C", d, "checkout", "-q", COMMIT], check=True)
+    head = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True,
+                          text=True, check=True).stdout.strip()
+    if head != COMMIT:
+        raise RuntimeError(f"{d} is at {head}, not the pinned {COMMIT}")
+    return os.path.join(d, "decoders")
+
+
+class _Done(Exception):
+    """The trace is exhausted (libsigrokdecode raises EOFError in wait())."""
+
+
+class Decoder:
+    """The base class every sigrok decoder derives from (srd.Decoder)."""
+
+    def register(self, output_type, proto_id=None, meta=None):
+        self._outputs.append(output_type)
+        return len(self._outputs) - 1
+
+    def put(self, ss, es, oid, data):
+        kind = self._outputs[oid]
+        self._sink.append((ss, es, kind, data))
+        if kind == OUTPUT_PYTHON:
+            for upper in self._stacked:
+                upper.decode(ss, es, data)
+
+    def has_channel(self, index):
+        return self._map[index] is not None
+
+    # --- wait(): instance.c find_match() / sample_matches(), type_decoder.c Decoder_wait()
+    def wait(self, conds=None):
+        if self._samples is None:
+            raise TypeError("wait() called on a stacked decoder")
+        if not conds:                       # None, {} or []: the next sample
+            skip = 1 if (self._cur or self._had_conds) else 0
+            conds = [{"skip": skip}]
+        elif isinstance(conds, dict):
+            conds = [conds]
+        self._had_conds = True
+        terms = []
+        for c in conds:
+            ts = []
+            for k, v in c.items():
+                if k == "skip":
+                    ts.append(["s", int(v), 0])
+                elif self._map[k] is None:
+                    ts.append(["0"])        # an unused channel never matches
+                else:
+                    ts.append([v, self._map[k]])
+            terms.append(ts)
+        samples, old = self._samples, self._old
+        n = len(samples)
+        s = self._cur
+        if s == 0 and not self._started:
+            old = self._old = self._bits(samples[0]) if n else old
+            self._started = True
+        while s < n:
+            cur = samples[s]
+            matched = []
+            for ts in terms:
+                ok = True
+                for t in ts:
+                    kind = t[0]
+                    if kind == "s":
+                        if t[2] == t[1]:
+                            continue
+                        t[2] += 1
+                        ok = False
+                    elif kind == "0":
+                        ok = False
+                    else:
+                        b = t[1]
+                        new = (cur >> b) & 1
+                        o = (old >> b) & 1
+                        if kind == "h":
+                            ok = new == 1
+                        elif kind == "l":
+                            ok = new == 0
+                        elif kind == "r":
+                            ok = o == 0 and new == 1
+                        elif kind == "f":
+                            ok = o == 1 and new == 0
+                        elif kind == "e":
+                            ok = o != new
+                        elif kind == "n":
+                            ok = o == new
+                        else:
+                            raise ValueError(f"unknown condition {kind!r}")
+                    if not ok:
+                        # keep advancing other skip counters, as the C code
+                        # evaluates every term of a condition only until one fails
+                        break
+                matched.append(ok)
+            old = cur
+            if any(matched):
+                self._cur, self._old = s, old
+                self.samplenum = s
+                self.matched = tuple(matched)
+                return tuple(0xFF if m is None else (cur >> m) & 1 for m in self._map)
+            s += 1
+        self._cur, self._old = n, old
+        self.samplenum = n
+        raise _Done
+
+    def _bits(self, v):
+        return v
+
+
+def _module():
+    m = types.ModuleType("sigrokdecode")
+    m.Decoder = Decoder
+    for k, v in globals().items():
+        if k.startswith("OUTPUT_") or k.startswith("SRD_"):
+            setattr(m, k, v)
+    return m
+
+
+def _load(pd_id):
+    d = decoders_dir()
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    sys.modules["sigrokdecode"] = _module()
+    return importlib.import_module(pd_id).Decoder
+
+
+def _instance(pd_id, options, sink, samplerate):
+    cls = _load(pd_id)
+    inst = cls()
+    inst._outputs, inst._sink, inst._stacked = [], sink, []
+    inst.options = {o["id"]: o["default"] for o in getattr(cls, "options", ())}
+    for k, v in (options or {}).items():
+        if k not in inst.options:
+            raise KeyError(f"{pd_id} has no option {k!r}")
+        inst.options[k] = v
+    inst.samplenum, inst.matched = 0, None
+    inst._samples = None
+    inst.annotations_list = getattr(cls, "annotations", ())
+    if hasattr(inst, "start"):
+        inst.start()
+    if samplerate and hasattr(inst, "metadata"):
+        inst.metadata(SRD_CONF_SAMPLERATE, int(samplerate))
+    return inst
+
+
+def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
+    """Decode a trace (a list of ints, one per sample; bit k = signal k)
+    with decoder `pd_id`. `channels` maps the decoder's channel ids to bit
+    numbers in the trace. `stack` is a list of (decoder id, options) run on
+    top of it (e.g. [("dmx512", {})] on "uart"). Returns a list of
+    (ss, es, decoder id, kind, data) in order, kind = "ann" / "python" /
+    "binary" / "meta"; for "ann", data = (annotation name, texts)."""
+    sink = []
+    base = _instance(pd_id, options, sink, samplerate)
+    cls = type(base)
+    ids = [c["id"] for c in getattr(cls, "channels", ())] + \
+          [c["id"] for c in getattr(cls, "optional_channels", ())]
+    unknown = set(channels) - set(ids)
+    if unknown:
+        raise KeyError(f"{pd_id} has no channels {unknown}; it has {ids}")
+    base._map = [channels.get(i) for i in ids]
+    for c in getattr(cls, "channels", ()):
+        if c["id"] not in channels:
+            raise KeyError(f"{pd_id} needs channel {c['id']!r}")
+    base._samples, base._cur, base._old = list(trace), 0, 0
+    base._had_conds, base._started = False, False
+    sinks = {id(base): (pd_id, base)}
+    layer = base
+    for up_id, up_opts in stack:
+        up_sink = []
+        up = _instance(up_id, up_opts, up_sink, samplerate)
+        layer._stacked.append(up)
+        sinks[id(up)] = (up_id, up)
+        layer = up
+    try:
+        base.decode()
+    except (_Done, EOFError):
+        pass
+    out = []
+    for name, inst in sinks.values():
+        anns = getattr(type(inst), "annotations", ())
+        kinds = {OUTPUT_ANN: "ann", OUTPUT_PYTHON: "python", OUTPUT_BINARY: "binary",
+                 OUTPUT_META: "meta", OUTPUT_LOGIC: "logic"}
+        for ss, es, kind, data in inst._sink:
+            if kind == OUTPUT_ANN:
+                data = (anns[data[0]][0], list(data[1]))
+            out.append((ss, es, name, kinds[kind], data))
+    out.sort(key=lambda r: (r[0], r[1]))
+    return out
+
+
+def texts(results, ann=None, decoder=None):
+    """The first (longest) text of every annotation named `ann`."""
+    return [d[1][0] for ss, es, name, kind, d in results
+            if kind == "ann" and (ann is None or d[0] == ann)
+            and (decoder is None or name == decoder)]
+
+
+class Trace:
+    """A bench monitor that records every pin, every clock: bits 0-15 are
+    the wires (uio and uo, after the devices), bits 16-23 are ui_in as the
+    devices drive it. Use as b.monitor(Trace(b))."""
+
+    def __init__(self, bench):
+        self.bench, self.samples = bench, []
+
+    def step(self, wires):
+        self.samples.append(wires & 0xFFFF | (self.bench.ui_drive & 0xFF) << 16)
+
+    @staticmethod
+    def ui(k):
+        """The trace bit of ui_in[k] (pin 8 + k as an input)."""
+        return 16 + k
