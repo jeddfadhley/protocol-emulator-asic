@@ -1,0 +1,50 @@
+# The stranger test's pool: every sigrok protocol decoder that reads logic
+# signals directly (inputs = ['logic']) in libsigrokdecode, minus the
+# exclusions at the bottom. One name per line, the decoder's id.
+# Snapshot: libsigrokdecode master 71f451443029322d57376214c330b518efd84f88.
+ac97
+aud
+avr_pdi
+caliper
+cec
+cjtag
+dcf77
+dsi
+em4100
+em4305
+flexray
+ir_rc5
+ir_rc6
+ir_sirc
+lfast
+lpc
+maple_bus
+microwire
+miller
+morse
+ook
+pjdl
+qi
+rc_encode
+sae_j1850_vpw
+sda2506
+sdq
+seven_segment
+sle44xx
+spdif
+st7735
+stepper_motor
+swim
+t55xx
+tdm_audio
+tlc5620
+usb_power_delivery
+xy2-100
+# Excluded, with the reason:
+#   already done by PEMU: am230x can dali graycode i2c i2s ir_nec jtag mdio
+#     onewire_link ps2 rgb_led_ws281x sdcard_sd spi swd uart usb_signalling
+#     wiegand
+#   not a protocol (measurement tools): counter guess_bitrate jitter
+#     numbers_and_state pwm signature timing
+#   more than 16 signals or a CPU bus: ieee488 mcs48 parallel z80
+#   a wrapper around other IR decoders: ir_irmp
