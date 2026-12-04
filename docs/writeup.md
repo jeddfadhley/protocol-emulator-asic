@@ -42,7 +42,7 @@ At a glance:
   twelve more (LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM
   microphones, IrDA, HDLC, SENT) on the final chip, with no workaround.
 - **Checked from every side:** a separate reference model compared on every
-  clock, formal proofs, 86 chip tests on the RTL and on the routed
+  clock, formal proofs, 93 chip tests on the RTL and on the routed
   layout with real gate delays, 59 of 59 planted bugs caught, and the same
   design on an FPGA board matching the model register for register.
 - **Layout signed off** in an 8x4-tile Tiny Tapeout slot on IHP 130 nm:
@@ -294,13 +294,13 @@ Correctness rests on checks anyone can re-run, not on review.
 | Check | What it shows |
 |---|---|
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and packet RAM word, every clock, over random programs covering the whole instruction encoding (about 700,000 compared clocks per CI run). |
-| **Protocol scenarios** | 86 tests run real firmware against device models that enforce each protocol's own timing rules, through the chip's real SPI pins, on the RTL and again on the routed gate-level netlist. |
+| **Protocol scenarios** | 93 tests run real firmware against device models that enforce each protocol's own timing rules, through the chip's real SPI pins, on the RTL and again on the routed gate-level netlist. |
 | **Formal proofs** | Cycle exactness, FIFO safety and ordering, trap behaviour, DMA rules: proven for all inputs (bounded model checking plus induction). |
 | **Timing non-interference** | Two engine copies, same program, all data and inputs free: if they make the same control decisions, every PC, delay, tick and pin-write clock is identical, unbounded (k-induction). Programs that never branch on data are proven constant-time. Each assumption is shown necessary by dropping it and getting a counterexample. |
 | **Programs against their specs** | On the real engine RTL with the host's real setup (bounded proofs): the shipped UART transmitter gives an exact 8N1 frame for all 256 byte values; the shipped Ethernet transmitter gives exact Manchester code, checked every 10 ns, for every 18-bit frame, across the FIFO refill and through TP_IDL. |
 | **Judged by others' code** | sigrok's open-source decoders, which we did not write, decode PEMU's output on 26 protocols, and every value matches. |
 | **Mutation testing** | 59 realistic bugs planted one at a time; the tests catch all 59. This checks the tests themselves. |
-| **Timed gate-level simulation** | All 86 tests also pass on the routed netlist with its real gate delays, at all three process corners, at 50 MHz. This catches races that zero-delay simulation cannot. |
+| **Timed gate-level simulation** | All 93 tests also pass on the routed netlist with its real gate delays, at all three process corners, at 50 MHz. This catches races that zero-delay simulation cannot. |
 | **Real hardware** | The same v4 RTL on a Basys 3 FPGA board passes the UART, USB and Ethernet self-tests, and matches the Python model register for register over 18,000 single-stepped ticks of random programs. |
 | **Layout sign-off** | Tiny Tapeout CI: DRC, LVS, antenna and precheck clean. |
 
@@ -404,7 +404,7 @@ and random host traffic and compares every register on every clock.
 ```bash
 pip install -r test/requirements.txt    # cocotb, pytest; needs Icarus Verilog
 cd sw && python -m pytest -q tests      # model, assembler, firmware
-cd ../test && make                      # the 86 chip tests on the RTL
+cd ../test && make                      # the 93 chip tests on the RTL
 make TB=core                            # RTL against the model, every clock
 ../formal/run.sh                        # formal proofs (Yosys + Yices)
 ```

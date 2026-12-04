@@ -387,7 +387,10 @@ After the chip art was added, the final layout (CI run 46704598694) was
 checked the same way: 86 / 86 pass at all three corners at 50 MHz, including
 the slow corner where timing analysis reports -0.18 ns (this simulation
 leaves out wire delays and setup checks, see below, so it does not show
-that shortfall).
+that shortfall). The seven tests added afterwards (record and replay, the
+learning IR remote, the Ethernet trigger and the long-frame receiver test)
+were run on the same final netlist: 7 / 7 at all three corners. That makes
+**93 / 93** at every corner.
 
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same

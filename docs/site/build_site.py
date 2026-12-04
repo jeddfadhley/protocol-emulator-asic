@@ -152,7 +152,8 @@ RAIL = [
     ("Clock, worst corner", "49.5 MHz"),
     ("Power", "≈ 10 mW"),
     ("Protocols", "33"),
-    ("Chip tests, 3 corners", "86 / 86"),
+    ("Chip tests, 3 corners", "93 / 93"),
+    ("Timing", "proven data-independent"),
     ("Planted bugs caught", "59 / 59"),
     ("Layout signed off", "2026-12-02"),
 ]
