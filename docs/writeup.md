@@ -9,6 +9,23 @@ engines drive and sample pins with timing that is exact to the clock and
 proven formally. UART, I2C, CAN, USB and 10 Mbit/s Ethernet are programs of
 2 to 64 instructions, and a new protocol needs no new silicon.
 
+**Its one promise: data cannot move an edge.** On PEMU, when a pin changes
+depends only on the program and the decisions it explicitly asks for,
+never on the values it is handling. That is proven for every program and
+every input, by comparing two copies of the engine
+([section 4](#4-how-we-know-it-works)). It is the property a trading
+system wants from its network hardware, and the one constant-time
+cryptography wants from its code. Everything else follows from it:
+
+- **It learns protocols nobody wrote.** It records any signal into its own
+  memory and plays it back with every edge on the recorded clock. A TV
+  remote is cloned by recording it once, carrier included.
+- **It answers on a schedule.** A 24-instruction Ethernet trigger
+  recognises a chosen frame header and sends a pre-staged reply **9.70 µs
+  after the frame ends, every time**, with no host involved.
+- **It is judged by code we did not write.** sigrok's open-source protocol
+  decoders read PEMU's output on 26 protocols and agree on every one.
+
 At a glance:
 
 - **33 protocols, every one complete and tested** against a model of the
@@ -217,6 +234,59 @@ None of these needed a hardware change. On the Basys 3 board,
 ([fpga.md](fpga.md#pictures-music-and-midi)); details in
 [new-protocols.md](new-protocols.md#after-sign-off-video-music-and-midi).
 
+### Protocols nobody wrote: record and replay
+
+Every protocol above needed someone to write firmware for it. Three more
+programs remove that step.
+
+- `record` (7 instructions) captures any signal into the packet RAM, edge
+  by edge.
+- `replay` (11 instructions) plays it back by DMA with **every edge on its
+  recorded clock**. A random signal of 100 edges comes back with every
+  interval exact.
+- `replay_ir` (15 instructions) adds the 38 kHz carrier, which makes it a
+  learning infrared remote. In the test, a remote's button press is
+  recorded and played through an LED into a receiver module. The chip's
+  own NEC decoder then reads back the same button.
+
+The host never touches the recording; it only points both DMA channels at
+the same RAM. So PEMU can emulate a device it has heard once: a garage
+door, a sensor's odd handshake, a remote. ([new-protocols.md](new-protocols.md#record-and-replay-protocols-nobody-wrote))
+
+### A reply at a fixed time: the Ethernet trigger
+
+`eth_trigger` (24 instructions) is the Ethernet receiver with one more job.
+The CRC unit hashes the first 112 bits of every frame (both MAC addresses
+and the EtherType) as they arrive, at no instruction cost. When a frame
+ends and its signature matches, the engine waits the 9.6 µs interframe gap
+and fires the unchanged `eth_tx` on the other engine, which sends a reply
+the host staged beforehand. **The reply leaves 485 clocks (9.70 µs) after
+the trigger frame's last edge**, for short and long frames and for senders
+100 ppm off at different phases. The host decides what to say; the
+chip decides when, to the clock. ([ethernet.md](ethernet.md#trigger-a-reply-at-a-fixed-time-with-no-host))
+
+Building it found a real bug in the shipped Ethernet receiver. With frames
+longer than its buffer, at most sender phases, it reported two or three
+phantom frames after each one. A loop re-armed one clock early. The fix is
+one delay slot, firmware only, and a new test sends long frames at six
+clock offsets and phases.
+
+### The stranger test
+
+The blind tests above were run by the people who designed the chip. The
+[stranger test](../stranger/README.md) removes them:
+
+- **The rules were committed before the draw.** Ten protocols are drawn from
+  sigrok's decoder list by a public random beacon (drand, 7 December 2026),
+  so nobody chose them.
+- **Fresh AI agents do the work.** Each gets only the manual, the
+  assembler and the model, and writes the firmware for one protocol.
+- **sigrok judges.** Its decoder for that protocol must read the chip's
+  output exactly.
+
+Every result is published, failures included. *Results: to be added after
+the draw.*
+
 ## 4. How we know it works
 
 Correctness rests on checks anyone can re-run, not on review.
@@ -226,6 +296,9 @@ Correctness rests on checks anyone can re-run, not on review.
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and packet RAM word, every clock, over random programs covering the whole instruction encoding (about 700,000 compared clocks per CI run). |
 | **Protocol scenarios** | 86 tests run real firmware against device models that enforce each protocol's own timing rules, through the chip's real SPI pins, on the RTL and again on the routed gate-level netlist. |
 | **Formal proofs** | Cycle exactness, FIFO safety and ordering, trap behaviour, DMA rules: proven for all inputs (bounded model checking plus induction). |
+| **Timing non-interference** | Two engine copies, same program, all data and inputs free: if they make the same control decisions, every PC, delay, tick and pin-write clock is identical, unbounded (k-induction). Programs that never branch on data are proven constant-time. Each assumption is shown necessary by dropping it and getting a counterexample. |
+| **A program against its spec** | The shipped UART transmitter, on the real engine RTL with the host's real setup, gives an exact 8N1 frame for every one of the 256 byte values pushed at any clock (bounded proof). |
+| **Judged by others' code** | sigrok's open-source decoders, which we did not write, decode PEMU's output on 26 protocols, and every value matches. |
 | **Mutation testing** | 59 realistic bugs planted one at a time; the tests catch all 59. This checks the tests themselves. |
 | **Timed gate-level simulation** | All 86 tests also pass on the routed netlist with its real gate delays, at all three process corners, at 50 MHz. This catches races that zero-delay simulation cannot. |
 | **Real hardware** | The same v4 RTL on a Basys 3 FPGA board passes the UART, USB and Ethernet self-tests, and matches the Python model register for register over 18,000 single-stepped ticks of random programs. |

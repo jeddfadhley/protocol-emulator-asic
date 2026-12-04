@@ -22,6 +22,8 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga usb-selftest       USB send + sniff, on-chip
     python3 -m pemu.fpga replay-selftest    record a signal, replay it, record the replay
     python3 -m pemu.fpga bringup            every on-chip self-test in one go
+    python3 -m pemu.fpga ir-learn           record a TV remote (IR receiver on JC1), replay
+                                            it through an IR LED on JB1
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
@@ -434,6 +436,52 @@ def cmd_vga(args, out):
     return 0
 
 
+IR_DIV = 657          # 13.16 us ticks: half a 38 kHz carrier period at 50 MHz
+
+
+def cmd_ir_learn(args, out, wait=input):
+    """A learning remote: engine 0 records an IR receiver module's output
+    (TSOP38238 on Pmod JC1 = ui_in[1]) into the packet RAM; engine 1 then
+    replays it with the 38 kHz carrier on Pmod JB1 (uo_out[0], an IR LED
+    through a transistor). The host never reads the recording."""
+    from .host import EngineConfig, setup_writes
+    from .model import A_CTRL, A_DMA0, A_DMA1, A_PIN_CLR, dma_word
+    from .scenarios import program
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    chip.write(A_CTRL, 0)
+    rec = EngineConfig(clkdiv=IR_DIV, in_base=9, autopush=True, push_thresh=16)
+    for a, v in setup_writes(0, program("record"), 0, rec):
+        chip.write(a, v)
+    chip.write(A_DMA0, dma_word(0, 127, True))
+    chip.write(A_CTRL, 1 | 1 << 4)
+    print("Recording: point the remote at the receiver on JC1 and press one button.", file=out)
+    last, since = -1, time.time()
+    while True:
+        now = chip.read(A_DMA0) & 127
+        if now != last:
+            last, since = now, time.time()
+        elif now > 2 and time.time() - since > 0.3:
+            break
+        time.sleep(0.01)
+    chip.write(A_CTRL, 0)
+    print(f"Recorded {last - 1} edges ({last} words of the packet RAM).", file=out)
+    play = EngineConfig(clkdiv=IR_DIV, side_base=8, out_right=True)
+    for a, v in setup_writes(1, program("replay_ir"), 0, play):
+        chip.write(a, v)
+    chip.write(A_PIN_CLR, 1 << 8)
+    try:
+        while True:
+            wait("Press Enter to send it (Ctrl-C to stop) ")
+            chip.write(A_DMA1, dma_word(0, last, False))
+            chip.write(A_CTRL, 2 | 2 << 4)
+    except (KeyboardInterrupt, EOFError):
+        pass
+    return 0
+
+
 def cmd_music(args, out):
     from . import music
     from .scenarios import program
@@ -517,6 +565,8 @@ def build_parser():
     sub.add_parser("replay-selftest", help="record and replay, on-chip").set_defaults(
         func=cmd_replay_selftest)
     sub.add_parser("bringup", help="every on-chip self-test").set_defaults(func=cmd_bringup)
+    sub.add_parser("ir-learn", help="record a TV remote and replay it").set_defaults(
+        func=cmd_ir_learn)
     es = sub.add_parser("eth-send", help="broadcast UDP packets with this text (port 7777)")
     es.add_argument("text")
     es.add_argument("--count", type=int, default=1)
