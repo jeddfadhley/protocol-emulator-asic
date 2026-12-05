@@ -335,11 +335,17 @@ class UartPosterior:
             other = max((v for g, v in mass.items() if g != best), default=0)
             return best, mass[best] / max(other, 1e-300)
 
-        # The clock error, for this architecture, on a fine grid (0.005 %)
-        # around the coarse grid's best value, from all the data
+        # The clock error, for this architecture, on a finer grid, from all
+        # the data. The fine grid spans everything the coarse posterior
+        # allows (its 99.9 % range, plus a coarse step each side), so with
+        # little data the interval stays as wide as the data says.
         cond = w[i] / w[i].sum()
-        e0 = float(ERR_GRID[int(cond.argmax())])
-        fine = np.round(np.arange(e0 - 0.004, e0 + 0.004 + 1e-12, 0.00005), 7)
+        ccdf = np.cumsum(cond)
+        cstep = ERR_GRID[1] - ERR_GRID[0]
+        a0 = float(ERR_GRID[np.searchsorted(ccdf, 0.0005)]) - cstep
+        a1 = float(ERR_GRID[min(np.searchsorted(ccdf, 0.9995), len(ERR_GRID) - 1)]) + cstep
+        fstep = max(0.00005, (a1 - a0) / 400)
+        fine = np.round(np.arange(a0, a1 + 1e-12, fstep), 7)
         key = (i, len(self.data))
         if self._fine_key != key:
             counts = {}

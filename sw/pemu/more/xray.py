@@ -228,7 +228,29 @@ class PemuLink:
         await b.write(A_PIN_SET if level0 else A_PIN_CLR, 1 << STIM_PIN)
         if self.mode is None:
             await b.run(2000)                 # let a device see the idle line
+            if mode == "uart":
+                await self._settle(rx_div)
         self.mode = (mode, rx_div)
+
+    async def _settle(self, rx_div, tries=40):
+        """Wait until a UART device has stopped talking. From the chip's
+        reset until the idle level is set above, the stimulus pin is low:
+        a UART sees a "break" and may receive (and echo) a string of 0x00
+        bytes. On a real board that takes many milliseconds of link time,
+        so those echoes would arrive during the first shots and spoil
+        them. Listen with uart_rx in 32-bit windows until one is silent."""
+        b = self.b
+        window = 32 * 8 * (rx_div + 1)
+        for _ in range(tries):
+            await b.write(A_CTRL, ctrl(flush=1))
+            await b.dma(0, 0, 64, rx=True)
+            await b.write(A_CTRL, ctrl(enable=1, restart=1))
+            await b.run(window)
+            await b.write(A_CTRL, 0)
+            addr, _ = await b.dma_state(0)
+            if addr == 0:
+                return
+        raise RuntimeError("the device on pin 9 never went quiet")
 
     async def shot(self, stim, mode="record", rx_div=0, tail=300, resp_cap=None, after=0):
         """Play `stim`; return the Response. `after`: no response edge can

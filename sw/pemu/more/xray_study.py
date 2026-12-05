@@ -47,11 +47,17 @@ class _Collect(PemuLink):
     """A PemuLink that keeps every byte it read back (to check the
     readback path loses nothing)."""
 
-    def __init__(self, b):
+    def __init__(self, b, dev=None):
         super().__init__(b)
         self.received = []
+        self.dev, self.sent_before = dev, None
 
     async def shot(self, stim, mode="record", **kw):
+        await self._set_mode(mode, kw.get("rx_div", 0), stim.level0)
+        if self.sent_before is None and self.dev is not None:
+            # bytes the device sent before the first shot (echoes of the
+            # "break" after reset, absorbed by PemuLink._settle)
+            self.sent_before = len(getattr(self.dev, "tx_log", []))
         r = await super().shot(stim, mode, **kw)
         self.received += r.bytes
         return r
@@ -62,7 +68,7 @@ def _make_link(kind, dev, seed):
         return DirectLink(dev, seed=seed)
     b = ModelBench()
     b.ui(dev, RESP_PIN - 8)
-    return _Collect(b)
+    return _Collect(b, dev)
 
 
 # ======================================================================
@@ -94,7 +100,7 @@ def uart_trial(args):
     if cls not in (None, "any"):
         rec["classified"], _, rec["unknown_because"] = classify_uart(post)
     if kind == "bench":
-        rec["readback_ok"] = link.received == dev.tx_log
+        rec["readback_ok"] = link.received == dev.tx_log[link.sent_before or 0:]
     return rec
 
 

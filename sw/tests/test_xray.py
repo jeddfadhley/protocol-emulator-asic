@@ -13,7 +13,7 @@ import pytest
 
 from pemu.bench import ModelBench
 from pemu.more import xray_study as st
-from pemu.more.xray import SCENARIOS, PemuLink, Stim
+from pemu.more.xray import SCENARIOS, DirectLink, PemuLink, Stim
 from pemu.more.xray_devices import (UART_CLASSES, WS2812_CLASSES, UartEcho, Ws2812, drive,
                                     random_uart)
 from pemu.more.xray_fit import (SigrokLink, predict_uart_rx, uart_shot, uart_xray, ws_shot)
@@ -211,3 +211,43 @@ def test_predict_uart_rx_simple():
     w = Wave(1)
     uart_wave(w, 100, 0xA5, 40)
     assert predict_uart_rx(Stim(1, w.edges()), 4) == ([0xA5], False)
+
+
+def test_board_link_zero_error_uart():
+    """Regression: through the board link (SerialLink + the bridge's byte
+    protocol on the model, as `pemu.fpga xray uart` runs), a UART with no
+    clock error measures as none. The line is held low for 1 ms first (a
+    "break", as after a chip reset on a slow link): the device's echoes of
+    that break must not spoil the first shots."""
+    import re
+    from pemu import fpga
+    from test_fpga_host import FakeBridge
+    link = fpga.SerialLink(ser=FakeBridge())
+    dev = UartEcho(50e6 / 230400, n=8, taps=(4,), verify=False, phase=0.3)
+    link.ser.spi.ui_devs.append((dev, 1))
+    link.ser.sleep(0.001)                       # pin 8 is low from reset: a break
+    out = io.StringIO()
+    rc = fpga.main(["xray", "--offset", "8", "uart", "--baud", "230400", "--shots", "4"],
+                   link=link, out=out)
+    text = out.getvalue()
+    assert rc == 0, text
+    m = re.search(r"clock error\s+([+-][\d.]+)% \(95 %: ([+-][\d.]+)% to ([+-][\d.]+)%\)", text)
+    err, lo, hi = (float(g) for g in m.groups())
+    assert abs(err) <= 0.15 and lo <= 0 <= hi, text
+    assert "8 ticks per bit" in text and "tick 4" in text, text
+    assert dev.rx_log[0][0] == 0 and dev.rx_log[0][1], dev.rx_log[:3]   # the break was seen
+
+
+def test_small_data_intervals_honest():
+    """Regression: with very little data (4 adaptive shots, no audit) the
+    clock error is barely measured; its 95 % interval must then be wide,
+    not confidently wrong."""
+    bit = 50e6 / 230400
+    covered = 0
+    for seed in range(8):
+        dev = UartEcho(bit, n=8, taps=(4,), phase=0.08 * seed)
+        post = asyncio.run(uart_xray(DirectLink(dev, seed=seed), bit, shots=4, seed=seed,
+                                     audit=False))
+        s = post.summary()
+        covered += s["err_lo"] <= 0 <= s["err_hi"]
+    assert covered >= 7, covered
