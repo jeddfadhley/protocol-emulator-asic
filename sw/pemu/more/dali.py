@@ -177,28 +177,30 @@ class DaliGear:
 
 # ----- scenarios -----
 
-def dali_cfg():
-    return EngineConfig(clkdiv=DALI_DIV, out_base=DALI_PIN, set_base=DALI_PIN, in_base=DALI_PIN,
+def dali_cfg(div=DALI_DIV):
+    return EngineConfig(clkdiv=div, out_base=DALI_PIN, set_base=DALI_PIN, in_base=DALI_PIN,
                         jmp_pin=DALI_PIN, set_count=1, timeout=20)
 
 
-async def dali_setup(b, gear):
+async def dali_setup(b, gear, div=DALI_DIV):
     b.gpio(gear)
-    await b.setup(0, program("dali"), 0, dali_cfg())
+    await b.setup(0, program("dali"), 0, dali_cfg(div))
     await b.start(1)
 
 
-async def transact(b, word):
+async def transact(b, word, polls=100_000):
     await b.push(0, word)
-    return backward((await b.drain(0, 1))[0])
+    return backward((await b.drain(0, 1, polls))[0])
 
 
-async def dali(b):
+async def dali(b, div=DALI_DIV):
     """Set a gear's level, query it back, ask about status and presence, a
     query to an address with no gear (no answer), and a level of 0 (a real
-    answer 0x00, not "no answer")."""
-    gear = DaliGear(DALI_PIN, DALI_TE, address=3)
-    await dali_setup(b, gear)
+    answer 0x00, not "no answer"). `div`: CLKDIV, DALI_DIV (fast) or
+    REAL_CLKDIV (real time at 50 MHz)."""
+    polls = 100_000 * (div + 1) // (DALI_DIV + 1)
+    gear = DaliGear(DALI_PIN, 16 * (div + 1), address=3)
+    await dali_setup(b, gear, div)
     steps = [(forward(3, 0x8C, command=False), None),          # direct arc power: no answer
              (forward(3, QUERY_ACTUAL_LEVEL), 0x8C),
              (forward(3, QUERY_STATUS), 0x04),
@@ -209,7 +211,7 @@ async def dali(b):
              (forward(3, RECALL_MAX_LEVEL), None),
              (forward(3, QUERY_ACTUAL_LEVEL), 0xFE)]
     for word, expect in steps:
-        got = await transact(b, word)
+        got = await transact(b, word, polls)
         assert got == expect, (hex(word), got, expect)
     assert gear.log == [w for w, _ in steps], [hex(w) for w in gear.log]
     assert gear.answers == [0x8C, 0x04, 0xFF, 0x00, 0xFE], gear.answers

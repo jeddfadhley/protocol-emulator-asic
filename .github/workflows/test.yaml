@@ -75,6 +75,11 @@ jobs:
       - name: Timing non-interference (two-copy proofs) and their sanity checks
         run: formal/ni_run.sh && formal/ni_sanity.sh
 
+  # The real sigrok-cli judges the stand-in's decoder runs on every test run
+  # (including the real-speed protocol checks); see sigrok.yaml
+  sigrok:
+    uses: ./.github/workflows/sigrok.yaml
+
   mutation:
     runs-on: ubuntu-24.04
     steps:

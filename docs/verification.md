@@ -280,15 +280,63 @@ Notes:
   [`sw/pemu/sigrok.py`](../sw/pemu/sigrok.py) provides the decoder API
   (`wait()` and its conditions, `put()`, stacking). It follows
   libsigrokdecode's C source.
-- Decoders with real-world timing built in (1-Wire, NEC, WS2812, DALI,
-  DHT22, DMX512, Wiegand, S.BUS) are given a sample rate that matches the
-  scenario's scaled-down clock.
+- That stand-in is itself judged by the real thing on **every CI test
+  run**: the test workflow calls
+  [`sigrok.yaml`](../.github/workflows/sigrok.yaml), which writes every
+  decoder run of these checks as a sigrok session file (`.sr`) and runs the
+  unmodified sigrok-cli on it, once as Ubuntu's package with the decoders
+  of the pinned commit and once built from source (libsigrokdecode at the
+  pinned commit, sigrok-cli 0.7.2; the build is cached). Every annotation
+  (start sample, end sample, decoder, class, text) must be identical to
+  the stand-in's, or the run fails. The same workflow can be started by
+  hand (`gh workflow run sigrok.yaml`).
+- **Timing.** Every trace is one sample per clock and is handed to sigrok
+  as 50 MHz samples, the chip's real clock. Eight decoders have real-world
+  timing built in (1-Wire, NEC, WS2812, DALI, DHT22, DMX512, Wiegand,
+  S.BUS). Each of them is checked with the scenario running at the real
+  protocol speed, the CLKDIV a 50 MHz chip would use, so sigrok judges
+  real-speed signals at the true sample rate:
+
+  | Decoder | CLKDIV | Real-speed timing | Where |
+  |---|---|---|---|
+  | WS2812 | 5 | 1.2 us bits, 240 / 840 ns highs | every run |
+  | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
+  | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
+  | 1-Wire | 49 | 1 us ticks | sigrok workflow |
+  | S.BUS | 49 | 10 us bits (100 kbaud) | sigrok workflow |
+  | Wiegand | 49 | 1 us ticks | sigrok workflow |
+  | DALI | 1301 | Te = 416.64 us (spec 416.67) | sigrok workflow |
+  | NEC | 3514 | unit = 562.4 us (spec 562.5) | sigrok workflow |
+
+  The last five take from about 10 seconds to 3 minutes each on the model
+  at real speed (NEC is 22 million clocks), so the 26 checks above also
+  keep a fast variant of each: the scenario runs 10 to 880 times faster
+  and the decoder is given a matching "fake" sample rate (the same
+  signal, uniformly sped up, relabelled). The fast variants run in the
+  model tests on every push; the real-speed variants run in the sigrok
+  workflow (stand-in and sigrok-cli both) on every CI test run, and
+  locally with `--timing real`. WS2812 cannot hit 800 kbit/s exactly at
+  50 MHz (that needs CLKDIV 5.25); CLKDIV 5 gives 833 kbit/s, inside the
+  WS2812B-V5 datasheet limits and well inside what sigrok's decoder
+  accepts.
+- The other 18 checks need no fake sample rate. SPI, SD commands, I2C,
+  JTAG, MDIO, I2S, SWD, PS/2 and the encoder are clocked or edge-driven:
+  sigrok follows the clock line and has no absolute timing to check. USB
+  low speed and CAN run at their real rates (1.5 Mbit/s, 1 Mbit/s). UART,
+  LIN and MIDI run faster than their usual rates (UART and MIDI at
+  1.5625 Mbaud, LIN at 781 kbaud), and the decoder is told that baud rate,
+  so the samples are still true 50 MHz samples; LIN and MIDI's own
+  decoders read bytes from the UART layer and check no timing of their own.
 - Where a decoder does not check something (CAN's CRC, 1-Wire's CRC), the
   check adds that from the specification.
 - sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
   Bosch CAN 2.0A. That warning is the only one accepted.
 
-Run: `cd sw && python3 -m pemu.independent` (10 seconds).
+Run: `cd sw && python3 -m pemu.independent` (the 26 checks, 20 seconds),
+`python3 -m pemu.independent --timing real` (the five real-speed variants,
+about 7 minutes), and for sigrok-cli
+`python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
+`python3 -m pemu.sigrok_cli compare OUT/manifest.json`.
 
 ## Shortest programs: the superoptimiser (`tools/superopt/`)
 

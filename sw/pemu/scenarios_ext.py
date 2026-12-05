@@ -26,6 +26,7 @@ def program(name):
 OW_PIN = 0          # uio[0], with a pull-up
 OW_DIV = 3          # 1 tick = 1 us of protocol time = 4 clocks (real silicon: 49)
 OW_US = OW_DIV + 1
+OW_REAL_DIV = 49    # 1 tick = 1 us at 50 MHz: real time
 
 
 def ow_word(byte=0xFF, reset=False):
@@ -33,36 +34,38 @@ def ow_word(byte=0xFF, reset=False):
     return int(reset) | (~byte & 0xFF) << 1
 
 
-def ow_cfg():
-    return EngineConfig(clkdiv=OW_DIV, out_base=OW_PIN, set_base=OW_PIN, in_base=OW_PIN,
+def ow_cfg(div=OW_DIV):
+    return EngineConfig(clkdiv=div, out_base=OW_PIN, set_base=OW_PIN, in_base=OW_PIN,
                         set_count=1, out_right=True, in_right=True)
 
 
-async def ow_transaction(b, writes, nread=0):
+async def ow_transaction(b, writes, nread=0, polls=100_000):
     """RESET, write bytes, read nread bytes. Returns (presence, bytes read)."""
     words = [ow_word(writes[0], reset=True)] + [ow_word(x) for x in writes[1:]]
     words += [ow_word()] * nread
     res = []
     for i in range(0, len(words), 4):        # at most 4 in flight: the RX FIFO never fills
         await b.send(0, words[i:i + 4])
-        res += await b.drain(0, len(words[i:i + 4]))
+        res += await b.drain(0, len(words[i:i + 4]), polls)
     present = not (res[0] >> 7) & 1
     return present, bytes(r >> 8 for r in res[len(writes):])
 
 
-async def onewire(b):
-    """Read a DS18B20's ROM code, convert, and read the temperature."""
-    dev = b.gpio(OneWireDevice(OW_PIN, OW_US, temp_c=25.0625))
-    await b.setup(0, program("onewire"), 0, ow_cfg())
+async def onewire(b, div=OW_DIV):
+    """Read a DS18B20's ROM code, convert, and read the temperature.
+    `div`: CLKDIV, OW_DIV (fast) or OW_REAL_DIV (real time at 50 MHz)."""
+    polls = 100_000 * (div + 1) // OW_US
+    dev = b.gpio(OneWireDevice(OW_PIN, div + 1, temp_c=25.0625))
+    await b.setup(0, program("onewire"), 0, ow_cfg(div))
     await b.start(1)
 
-    present, rom = await ow_transaction(b, [0x33], 8)          # READ ROM
+    present, rom = await ow_transaction(b, [0x33], 8, polls)   # READ ROM
     assert present
     assert rom == dev.rom and crc8_maxim(rom) == 0, rom.hex()
 
-    present, _ = await ow_transaction(b, [0xCC, 0x44])         # SKIP ROM, CONVERT T
+    present, _ = await ow_transaction(b, [0xCC, 0x44], 0, polls)   # SKIP ROM, CONVERT T
     assert present
-    present, sp = await ow_transaction(b, [0x55] + list(rom) + [0xBE], 9)  # MATCH ROM, READ SCRATCHPAD
+    present, sp = await ow_transaction(b, [0x55] + list(rom) + [0xBE], 9, polls)  # MATCH ROM, READ SCRATCHPAD
     assert present
     assert crc8_maxim(sp) == 0, sp.hex()
     raw = int.from_bytes(sp[0:2], "little", signed=True)
@@ -71,7 +74,7 @@ async def onewire(b):
     # A ROM code that matches no device: nobody answers the read
     other = bytes([0x28] + [0] * 6)
     other += bytes([crc8_maxim(other)])
-    _, sp = await ow_transaction(b, [0x55] + list(other) + [0xBE], 2)
+    _, sp = await ow_transaction(b, [0x55] + list(other) + [0xBE], 2, polls)
     assert sp == b"\xff\xff"
     assert dev.log.count("reset") == 4
     assert not dev.errors, dev.errors
@@ -90,21 +93,25 @@ async def onewire_absent(b):
 IR_PIN = 10         # ui_in[2]
 IR_DIV = 3          # 4 clocks per tick, 32 clocks per NEC unit (real silicon: 3514)
 IR_UNIT = 8 * (IR_DIV + 1)
+IR_REAL_DIV = 3514  # 28,120 clocks per unit = 562.4 us at 50 MHz (NEC: 562.5 us)
 
 
-async def _nec(b, scale):
-    events = [("frame", 0x04, 0x08), ("repeat",), ("noise", 3 * IR_UNIT),
+async def _nec(b, scale, div=IR_DIV):
+    unit = 8 * (div + 1)
+    events = [("frame", 0x04, 0x08), ("repeat",), ("noise", 3 * unit),
               ("partial", 0x10, 0x20, 11),       # cut short: the trap drops it
               ("frame", 0xEF, 0x5A), ("repeat",), ("repeat",)]
-    # Idle for 300 units first: over SPI the setup below takes ~6,500 clocks
-    remote = b.ui(NecRemote(IR_UNIT, events, scale=scale, lead=300), IR_PIN - 8)
-    cfg = EngineConfig(clkdiv=IR_DIV, in_base=IR_PIN, jmp_pin=IR_PIN, in_right=True,
+    # Idle first: over SPI the setup below takes ~6,500 clocks (300 units
+    # at IR_DIV; at least one unit, which is plenty at real speed)
+    lead = max(1, -(-300 * IR_UNIT // unit))
+    remote = b.ui(NecRemote(unit, events, scale=scale, lead=lead), IR_PIN - 8)
+    cfg = EngineConfig(clkdiv=div, in_base=IR_PIN, jmp_pin=IR_PIN, in_right=True,
                        autopush=True, timeout=80)
     await b.setup(0, program("nec_ir"), 0, cfg)
     await b.start(1)
     got = []
     while len(got) < 10:
-        got += await b.drain(0, 2)
+        got += await b.drain(0, 2, 100_000 * unit // IR_UNIT)
     pairs = [(w0, w1) for w0, w1 in zip(got[::2], got[1::2])]
     decoded = [("repeat",) if w1 == 0 else ("frame", w0 & 0xFF, w1 & 0xFF) for w0, w1 in pairs]
     assert decoded == [("frame", 0x04, 0x08), ("repeat",), ("frame", 0xEF, 0x5A),
@@ -112,12 +119,13 @@ async def _nec(b, scale):
     for w0, w1 in pairs:
         assert w1 == 0 or (w0 >> 8 == ~w0 & 0xFF and w1 >> 8 == ~w1 & 0xFF)
     assert (await b.status(0)) & (1 << 12), "the partial frame should have timed out"
-    await b.run_until(lambda: remote.done, 100_000)
+    await b.run_until(lambda: remote.done, 100_000 * unit // IR_UNIT)
 
 
-async def nec_ir(b):
-    """Decode NEC remote frames and repeat codes; drop noise and a cut-off frame."""
-    await _nec(b, 1.0)
+async def nec_ir(b, div=IR_DIV):
+    """Decode NEC remote frames and repeat codes; drop noise and a cut-off frame.
+    `div`: CLKDIV, IR_DIV (fast) or IR_REAL_DIV (real time at 50 MHz)."""
+    await _nec(b, 1.0, div)
 
 
 async def nec_ir_tolerance(b):
@@ -504,28 +512,30 @@ async def encoder_fast(b):
 
 DHT_PIN = 2         # uio[2], with a pull-up
 DHT_US = 5          # tests run 10x faster than real time: CLKDIV = 4
+DHT_REAL_US = 50    # real time at 50 MHz: CLKDIV = 49
 
 
-def dht_cfg():
-    return EngineConfig(clkdiv=DHT_US - 1, in_base=DHT_PIN, set_base=DHT_PIN, set_count=1,
+def dht_cfg(us=DHT_US):
+    return EngineConfig(clkdiv=us - 1, in_base=DHT_PIN, set_base=DHT_PIN, set_count=1,
                         autopush=True, push_thresh=8, y=48, timeout=200)
 
 
-async def dht22(b):
-    """v4: read a DHT22: 40 pulses classified by length with add and skip."""
-    sensor = b.gpio(Dht22(DHT_PIN, DHT_US, humidity=652, temperature=-101))
-    await b.setup(0, program("dht22"), 0, dht_cfg())
+async def dht22(b, us=DHT_US):
+    """v4: read a DHT22: 40 pulses classified by length with add and skip.
+    `us`: clocks per microsecond, DHT_US (fast) or DHT_REAL_US (real time)."""
+    sensor = b.gpio(Dht22(DHT_PIN, us, humidity=652, temperature=-101))
+    await b.setup(0, program("dht22"), 0, dht_cfg(us))
     await b.start(1)
     for _ in range(2):                                  # two readings
         await b.push(0, 1)
-        data = await b.drain(0, 5)
+        data = await b.drain(0, 5, 100_000 * us // DHT_US)
         assert data == sensor.bytes, (data, sensor.bytes)
         assert sum(data[:4]) & 255 == data[4]
         humidity = (data[0] << 8 | data[1]) / 10
         raw = data[2] << 8 | data[3]
         temp = (-(raw & 0x7FFF) if raw & 0x8000 else raw) / 10
         assert (humidity, temp) == (65.2, -10.1), (humidity, temp)
-        await b.run(3000 * DHT_US)
+        await b.run(3000 * us)
     assert sensor.readings == 2 and not sensor.errors, sensor.errors
 
 
@@ -549,22 +559,24 @@ async def dht22_absent(b):
 
 DMX_PIN = 10        # ui_in[2]
 DMX_DIV = 3         # tests run 6.25x faster than real time (32 clocks per bit)
+DMX_REAL_DIV = 24   # 200 clocks per bit = 4 us at 50 MHz: real 250 kbaud
 
 
-async def dmx_rx(b):
+async def dmx_rx(b, div=DMX_DIV):
     """A DMX512 fixture at address 5 with 4 channels: from two frames of
-    24 slots it keeps exactly channels 5-8, and finds each break."""
+    24 slots it keeps exactly channels 5-8, and finds each break.
+    `div`: CLKDIV, DMX_DIV (fast) or DMX_REAL_DIV (real time at 50 MHz)."""
     frames = [[0] + [(17 * k + 3) & 255 for k in range(1, 24)],
               [0] + [(255 - 9 * k) & 255 for k in range(1, 24)]]
-    dmx = b.ui(DmxController(frames, bit=8 * (DMX_DIV + 1), gap_bits=1), DMX_PIN - 8)
-    cfg = EngineConfig(clkdiv=DMX_DIV, in_base=DMX_PIN, jmp_pin=DMX_PIN, in_right=True,
+    dmx = b.ui(DmxController(frames, bit=8 * (div + 1), gap_bits=1), DMX_PIN - 8)
+    cfg = EngineConfig(clkdiv=div, in_base=DMX_PIN, jmp_pin=DMX_PIN, in_right=True,
                        timeout=100, crc_init=4)
     await b.setup(0, program("dmx_rx"), 0, cfg)
     await b.push(0, 5)                                   # start address N
     await b.dma(0, 0, 8, rx=True)
     await b.start(1)
     dmx.go = True
-    await b.run_until(lambda: dmx.done, limit=400_000)
+    await b.run_until(lambda: dmx.done, limit=400_000 * (div + 1) // (DMX_DIV + 1))
     got = [w >> 8 for w in await b.ram_read(0, 8)]
     assert got == frames[0][5:9] + frames[1][5:9], (got, frames[0][5:9], frames[1][5:9])
 
