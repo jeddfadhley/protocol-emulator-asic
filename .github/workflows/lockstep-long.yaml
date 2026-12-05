@@ -35,6 +35,10 @@ on:
         description: 'first seed (empty: 1,000,000 x run number)'
         type: string
         default: ''
+      ref:
+        description: 'branch, tag or commit to test (default: this branch)'
+        type: string
+        default: ''
   workflow_call:
     inputs:
       ref:
