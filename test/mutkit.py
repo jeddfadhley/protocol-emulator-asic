@@ -20,6 +20,7 @@ compile, or that the hardening flow's structural check rejects, has not been
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -67,14 +68,21 @@ def workdir():
 def run(cmd, cwd, env=None, timeout=None):
     """Run a command; return (returncode or None on timeout, output, seconds)."""
     t0 = time.time()
+    # Its own process group, so a timeout kills the whole tree (make's vvp
+    # too), not just make: left running, a hung simulator takes a CPU until
+    # the campaign ends and slows every later test towards its time limit.
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, start_new_session=True)
     try:
-        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
-        return r.returncode, r.stdout + r.stderr, time.time() - t0
-    except subprocess.TimeoutExpired as e:
-        out = (e.stdout or b"") + (e.stderr or b"")
-        if isinstance(out, bytes):
-            out = out.decode(errors="replace")
-        return None, out, time.time() - t0
+        out, err = p.communicate(timeout=timeout)
+        return p.returncode, out + err, time.time() - t0
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        out, err = p.communicate()
+        return None, (out or "") + (err or ""), time.time() - t0
 
 
 # --------------------------------------------------------------------------
