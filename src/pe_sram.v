@@ -88,8 +88,13 @@ module pe_sram #(
     end
   endgenerate
 `else
+  // Plain synchronous array (Icarus and Verilator): `mem` is what the
+  // testbenches clear and read. Under Verilator, unwritten words read 0.
   reg [15:0] mem[0:(1 << AW) - 1];
   reg [15:0] q;
+`ifdef VERILATOR
+`define PEMU_SRAM_CLEAR
+`endif
 `ifdef PEMU_SRAM_CLEAR
   integer k;
   initial begin
