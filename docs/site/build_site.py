@@ -11,8 +11,10 @@
 - docs/midi (the MIDI -> PEMU page) is copied.
 - The listen page's audio (docs/media/audio/*.mp3; the WAVs stay out) is copied.
 - <viewer_dir>, if given, holds a GDS run's tinytapeout.oas, tinytapeout.gds
-  and gds_render.png; they are copied and viewer.html opens Tiny Tapeout's
-  3D viewer on them.
+  and gds_render.png; they are copied and viewer.html shows Tiny Tapeout's
+  3D viewer on them, in a frame under the site's menu.
+- One site: every page, the standalone tools included, has the same menu
+  and footer (the tools get theirs here, at build time: skin()).
 
 Needs the `markdown` package (pip install markdown).
 """
@@ -72,33 +74,14 @@ html { font-size:17px; }
 body { margin:0; background:var(--paper); color:var(--ink);
   font-family:var(--font-serif); font-size:1.125rem; line-height:1.65; }
 a { color:var(--ink); text-decoration:underline; text-underline-offset:1.75px; }
-.lbl, th, caption, .cta, .rail-label, footer {
+.lbl, th, caption, .cta, .rail-label {
   font-family:var(--font-condensed); font-weight:600; font-size:11.6875px;
   line-height:17.5px; text-transform:uppercase; letter-spacing:.04em; }
 
-/* navbar: one row on paper, a hairline underneath */
-nav { position:sticky; top:0; z-index:1; background:var(--paper);
-  border-bottom:1px solid var(--rule); }
-nav div { max-width:1083px; margin:0 auto; padding:8.5px 17px;
-  display:flex; flex-wrap:wrap; gap:0 15px;
-  font-family:var(--font-sans); font-weight:500; font-size:14.875px;
-  line-height:24.5px; letter-spacing:.005em; }
-nav a { text-decoration:none; padding:4px 0; }
-nav div { align-items:baseline; }
-nav div.ref { padding-top:0; font-size:13.8125px; }
-nav div.ref .lbl { font-size:11.6875px; margin-right:-4px; }
-nav .gh { margin-left:auto; }
-@media (max-width:700px) {
-  nav { position:static; }
-  nav div { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
-  nav div::-webkit-scrollbar { display:none; }
-  nav .gh { margin-left:0; } }
 .skip { position:absolute; left:-999px; top:0; background:var(--paper); padding:6px 10px; z-index:3; }
 .skip:focus { left:8px; top:8px; }
 :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 h2, h3, h4 { scroll-margin-top:96px; }
-nav a.here { text-decoration:underline; text-underline-offset:4px; }
-nav .brand { font-weight:700; margin-right:8px; }
 
 /* page: the 818px measure; the front page adds the 180px fact rail */
 .page { max-width:852px; margin:0 auto; padding:34px 17px 68px; }
@@ -146,6 +129,7 @@ hr { border:0; border-top:1px solid var(--rule); margin:34px 0; }
 
 /* code and numbers: mono; blocks are outlined, never filled */
 code { font-family:var(--font-mono); font-size:.8em; }
+:not(pre) > code { overflow-wrap:anywhere; }   /* long calls wrap on phones */
 pre { border:1px solid var(--rule); padding:17px 21.25px; overflow-x:auto;
   line-height:1.3; margin:0 0 25.5px; }
 pre code { font-size:13.8125px; }
@@ -183,14 +167,50 @@ svg.fig { display:block; max-width:100%; height:auto; margin:25.5px auto 8.5px;
   border:1px solid var(--rule); }
 blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
 
-footer { max-width:1083px; margin:0 auto; padding:17px 17px 51px;
-  border-top:1px solid var(--rule); }
-footer a { text-decoration:underline; }
 
 /* the judges' page: a slot for a short video */
 .video { position:relative; aspect-ratio:16 / 9; margin:25.5px 0;
   border:1px solid var(--rule); }
 .video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+"""
+
+# The site's menu and footer. Every page has them: the markdown pages, and
+# the standalone tools (playground, X-ray explorer, MIDI page, 3D viewer),
+# which get them added when the site is built (skin() below). So this CSS
+# is self-contained: its own fonts and colours, and selectors specific
+# enough to win over a tool page's own `nav`, `a` or `.lbl` rules.
+SITE_CSS = """
+nav.sitenav, footer.sitefoot { --sn-paper:#F3F5F4; --sn-ink:#17191C; --sn-rule:#CFD5D6;
+  --sn-sans:"Archivo", -apple-system, "Segoe UI", sans-serif;
+  --sn-cond:"Archivo Narrow", "Archivo", sans-serif; box-sizing:border-box; }
+nav.sitenav *, footer.sitefoot * { box-sizing:border-box; }
+/* navbar: two rows on paper, a hairline underneath */
+nav.sitenav { position:sticky; top:0; z-index:5; background:var(--sn-paper); color:var(--sn-ink);
+  border-bottom:1px solid var(--sn-rule); margin:0; padding:0; text-transform:none; }
+nav.sitenav > div { max-width:1083px; margin:0 auto; padding:8.5px 17px;
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:0 15px; overflow:visible;
+  font-family:var(--sn-sans); font-weight:500; font-size:14.875px; font-style:normal;
+  line-height:24.5px; letter-spacing:.005em; text-transform:none; }
+nav.sitenav a { color:var(--sn-ink); text-decoration:none; padding:4px 0; background:none; border:0;
+  font:inherit; letter-spacing:inherit; }
+nav.sitenav > div.ref { padding-top:0; font-size:13.8125px; }
+nav.sitenav .lbl { font-family:var(--sn-cond); font-weight:600; font-size:11.6875px; line-height:17.5px;
+  text-transform:uppercase; letter-spacing:.04em; color:var(--sn-ink); margin-right:-4px; }
+nav.sitenav .gh { margin-left:auto; }
+nav.sitenav a.here { text-decoration:underline; text-underline-offset:4px; }
+nav.sitenav a:hover { text-decoration:underline; text-underline-offset:4px; }
+nav.sitenav .brand { font-weight:700; margin-right:8px; }
+nav.sitenav a:focus-visible { outline:2px solid var(--sn-ink); outline-offset:2px; }
+@media (max-width:700px) {
+  nav.sitenav { position:static; }
+  nav.sitenav > div { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+  nav.sitenav > div::-webkit-scrollbar { display:none; }
+  nav.sitenav .gh { margin-left:0; } }
+footer.sitefoot { max-width:1083px; margin:0 auto; padding:17px 17px 51px; color:var(--sn-ink);
+  border-top:1px solid var(--sn-rule); background:none;
+  font-family:var(--sn-cond); font-weight:600; font-size:11.6875px; font-style:normal;
+  line-height:17.5px; text-transform:uppercase; letter-spacing:.04em; }
+footer.sitefoot a { color:var(--sn-ink); text-decoration:underline; text-underline-offset:1.75px; }
 """
 
 # Clips in the docs are GIFs (GitHub shows them); the site plays the
@@ -299,21 +319,32 @@ def rail(viewer):
 MAIN = ("judges.html", "index.html", "listen.html")   # the top row; the rest are reference
 
 
-def nav(here, viewer):
-    def link(page, label):
-        cls = ' class="here" aria-current="page"' if page == here else ""
-        return f'<a{cls} href="{page}">{label}</a>'
+def nav(here, viewer, up=""):
+    """The menu; `here` (a path from the site root) is underlined; `up` is
+    the way back to the root from a page in a folder ("../")."""
+    def link(page, label, cls=""):
+        if page == here and cls != "brand":
+            cls = (cls + " here").strip()
+        attrs = (f' class="{cls}"' if cls else "") + (' aria-current="page"' if page == here and cls != "brand" else "")
+        href = page if page.startswith("http") else up + page
+        return f'<a{attrs} href="{href}">{label}</a>'
     label = {page: name for _, page, name in PAGES}
-    top = ['<a class="brand" href="index.html">PEMU</a>', link("judges.html", label["judges.html"]),
-           link("index.html", label["index.html"]), '<a href="playground/index.html">Playground</a>',
-           '<a href="xray-explorer/index.html">X-ray explorer</a>', link("listen.html", label["listen.html"]),
-           '<a href="midi/index.html">MIDI to PEMU</a>']
+    top = [link("index.html", "PEMU", "brand"), link("judges.html", label["judges.html"]),
+           link("index.html", label["index.html"]), link("playground/index.html", "Playground"),
+           link("xray-explorer/index.html", "X-ray explorer"), link("listen.html", label["listen.html"]),
+           link("midi/index.html", "MIDI to PEMU")]
     if viewer:
-        top.append('<a href="viewer.html">3D chip</a>')
-    top.append(f'<a class="gh" href="{REPO}">GitHub</a>')
+        top.append(link("viewer.html", "3D chip"))
+    top.append(link(REPO, "GitHub", "gh"))
     ref = ['<span class="lbl">Reference</span>'] + [link(p, n) for _, p, n in PAGES if p not in MAIN]
-    return ('<nav aria-label="Site"><div>' + "".join(top) + '</div><div class="ref">' + "".join(ref)
-            + "</div></nav>")
+    return ('<nav class="sitenav" aria-label="Site"><div>' + "".join(top) + '</div><div class="ref">'
+            + "".join(ref) + "</div></nav>")
+
+
+def footer(up=""):
+    return (f'<footer class="sitefoot">PEMU, a programmable protocol emulator chip for Tiny Tapeout, '
+            f'IHP 130 nm · <a href="{REPO}">Source, tests and layout on GitHub →</a> · '
+            f'<a href="{up}index.html">Back to the start</a></footer>')
 
 
 def video_embed():
@@ -346,12 +377,89 @@ def page(title, body, here, viewer):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<style>{CSS}</style></head>
+<style>{CSS}{SITE_CSS}</style></head>
 <body><a class="skip" href="#content">Skip to the text</a>{nav(here, viewer)}{main}
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches)
 document.querySelectorAll("video.clip").forEach(function (v) {{ v.removeAttribute("autoplay"); v.pause(); v.controls = true; }});</script>
-<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm ·
-<a href="{REPO}">Source, tests and layout on GitHub →</a></footer></body></html>
+{footer()}</body></html>
+"""
+
+
+# The standalone pages: (path in the site, what to do with their own menu).
+# Their own "Site" menu (or the empty <header id="site-nav"> slot) and
+# footer give way to the site's; the playground keeps a page-local link.
+TOOLS = {
+    "playground/index.html": '<nav aria-label="On this page"><a href="#how">How it works</a></nav>',
+    "xray-explorer/index.html": "",
+    "midi/index.html": "",
+}
+# Per page: CSS so the menu fits the page's own layout (the playground's
+# body has side padding; the menu still runs edge to edge).
+TOOL_CSS = {
+    "playground/index.html": """
+body > nav.sitenav { margin-left:calc(-1 * max(17px, env(safe-area-inset-left, 0px)));
+  margin-right:calc(-1 * max(17px, env(safe-area-inset-right, 0px))); }
+body > footer.sitefoot { margin-top:34px; }
+""",
+}
+
+
+def skin(text, here, viewer, own_nav=""):
+    """Give a standalone page the site's menu and footer."""
+    up = "../" * here.count("/")
+    text = re.sub(r'<nav aria-label="Site">.*?</nav>', lambda _: own_nav, text, count=1, flags=re.S)
+    text = re.sub(r'<header id="site-nav">\s*</header>', "", text, count=1)
+    # an older unlabelled menu right after <body>
+    text = re.sub(r'(<body[^>]*>\s*)<nav>(?:(?!</nav>).)*?class="brand".*?</nav>', r"\1", text,
+                  count=1, flags=re.S)
+    text = re.sub(r"<footer>.*?</footer>", "", text, count=1, flags=re.S)
+    assert "</head>" in text and "<body" in text and "</body>" in text, here
+    head = ""
+    if "Archivo+Narrow" not in text:
+        head += f'<link rel="stylesheet" href="{FONTS}">\n'
+    head += f"<style>{SITE_CSS}{TOOL_CSS.get(here, '')}</style>\n"
+    text = text.replace("</head>", head + "</head>", 1)
+    text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + nav(here, viewer, up), text, count=1)
+    i = text.rindex("</body>")
+    return text[:i] + footer(up) + "\n" + text[i:]
+
+
+VIEWER_CSS = """
+html, body { height:100%; }
+body.viewer { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+.vbar { max-width:1083px; width:100%; margin:0 auto; padding:8.5px 17px; display:flex; flex-wrap:wrap;
+  gap:4px 17px; align-items:baseline; font-family:var(--font-sans); font-size:14.875px; line-height:24.5px; }
+.vbar h1 { font-size:1.1rem; margin:0; letter-spacing:0; }
+.vbar .sp { flex:1; }
+.vframe { flex:1 0 auto; display:flex; min-height:420px; border-top:1px solid var(--rule); }
+.vframe iframe { flex:1; width:100%; border:0; display:block; background:#000; }
+body.viewer footer.sitefoot { width:100%; padding-bottom:17px; }
+"""
+
+
+def viewer_page(viewer):
+    """The 3D viewer inside the site: Tiny Tapeout's viewer in a frame
+    under the menu, with a link to open it on its own."""
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEMU in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
+<style>{CSS}{SITE_CSS}{VIEWER_CSS}</style></head>
+<body class="viewer"><a class="skip" href="#content">Skip to the viewer</a>{nav("viewer.html", viewer)}
+<div class="vbar"><h1>PEMU's layout in 3D</h1><span>Tiny Tapeout's viewer: drag to turn, scroll to zoom.</span>
+<span class="sp"></span><a id="full" href="#">Open full screen ↗</a><a href="tinytapeout.gds">GDS</a></div>
+<main id="content" class="vframe"><iframe id="v" title="PEMU's layout in Tiny Tapeout's 3D viewer"
+allow="fullscreen" allowfullscreen></iframe></main>
+<script>
+var oas = new URL("tinytapeout.oas", location.href).href;
+var url = "https://gds-viewer.tinytapeout.com/?pdk={PDK}&model=" + encodeURIComponent(oas);
+document.getElementById("v").src = url;
+document.getElementById("full").href = url;
+</script>
+{footer()}</body></html>
 """
 
 
@@ -402,13 +510,10 @@ def main(out, viewer_dir=None):
     shutil.copytree(DOCS / "xray-explorer", out / "xray-explorer",
                     ignore=shutil.ignore_patterns("check*.js"))
     if viewer:
-        (out / "viewer.html").write_text(f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Opening the 3D viewer...</title></head>
-<body><p>Opening Tiny Tapeout's 3D viewer...</p><script>
-var oas = new URL("tinytapeout.oas", location.href).href;
-location.href = "https://gds-viewer.tinytapeout.com/?pdk={PDK}&model=" + encodeURIComponent(oas);
-</script></body></html>
-""")
+        (out / "viewer.html").write_text(viewer_page(viewer))
+    for here, own_nav in TOOLS.items():               # one site: the tools get the menu too
+        f = out / here
+        f.write_text(skin(f.read_text(), here, viewer, own_nav))
     (out / ".nojekyll").write_text("")
     print("site in", out, "with 3D viewer" if viewer else "")
 
