@@ -104,21 +104,15 @@ def record(level0, times, max_runs=1022, min_gap=MIN_GAP):
     min_gap ticks is lost (its two edges dropped); intervals wrap at 2^16.
     Word 0 = the level after the first edge, word 1 = the time to it
     (6 here: it is ignored), then up to max_runs intervals."""
-    t = list(times)
-    lvl = level0
     kept = []
-    for x in t:                        # drop pulses shorter than min_gap
+    for x in times:                    # drop pulses shorter than min_gap
         if kept and x - kept[-1] < min_gap:
-            kept.pop()
-            lvl ^= 1                   # (both edges gone: level unchanged)
-            continue
+            kept.pop()                 # (both edges gone: the level after
+            continue                   # them is the level before: parity kept)
         kept.append(x)
-    del lvl
     if len(kept) < 2:
         return None
-    first_after = level0 ^ 1
-    # level0 is the level before times[0]; dropping pairs keeps parity
-    words = [first_after, 6]
+    words = [level0 ^ 1, 6]            # level0 = the level before times[0]
     for a, b in zip(kept, kept[1:]):
         words.append((b - a) & 0xFFFF)
         if len(words) - 2 >= max_runs:
@@ -126,11 +120,148 @@ def record(level0, times, max_runs=1022, min_gap=MIN_GAP):
     return words
 
 
-# directory -> family; probe-name patterns for which wire carries what
-LABELS = {
-    "uart": "NRZ", "dmx512": "NRZ", "can": "NRZ", "midi": "NRZ", "usb": "NRZ",
-    "ir/nec": "PULSE", "ir/sirc": "PULSE", "ir/rc-5": "MANCH", "ir/rc-6": "MANCH",
-    "dali": "MANCH", "onewire": "ONEWIRE", "led/ws281x": "PWMBIT", "led/ws2812b_neopixel24": "PWMBIT",
-    "led/ws281x_rgbw": "PWMBIT", "pwm": "PWM", "sent": "PULSE", "wiegand": "PULSE",
-    "i2c": "BUS", "spi": "BUS", "ps2": "BUS",
-}
+# ----- the labelled catalogue -----
+# (path glob under the dumps root, family, probe-name regex). Families as
+# data.FAMILIES; "BUS" entries are two-wire (clock regex, data regex) and
+# also give CLOCK single-wire tests (the clock wire alone). Probe names are
+# the capture's own; a regex of None takes channel 0.
+SINGLE = [
+    ("uart/**/*.sr", "NRZ", r"(?i)(^|[ /_])(tx|rx|rxtx|txd|rxd|utxd1|urxd1|td_232|rd_232|lin-bus|sdo)$"),
+    ("uart/toim4243/*.sr", "PULSE", r"(?i)(td_led|rd_led)$"),          # IrDA SIR pulses
+    ("dmx512/**/*.sr", "NRZ", r"(?i)^dmx\+?$"),
+    ("can/**/*.sr", "NRZ", r"(?i)^(can_l|can_rx|0)$"),
+    ("usb/setup/usb_reset_and_setup_lowspeed.sr", "NRZ", r"(?i)^dm$"),
+    ("usb/hid/mouse/logitech_rx250/*.sr", "NRZ", r"^David Prowse$"),   # low-speed D-
+    ("rfid/em4100/rdm630/*.sr", "NRZ", r"^RX$"),                       # the reader's UART
+    ("ir/nec/**/*.sr", "PULSE", r"(?i)^(ir|ir toy irdetect)$"),
+    ("ir/other/nec_ru-m111/*.sr", "PULSE", r"(?i)^ir toy irdetect$"),
+    ("ir/sirc/*.sr", "PULSE", r"(?i)^ir$"),
+    ("sent/*.sr", "PULSE", None),
+    ("wiegand/**/*.sr", "PULSE", r"^[01]$"),
+    ("ir/rc-5/**/*.sr", "MANCH", r"(?i)irdetect$"),
+    ("ir/rc-6/**/*.sr", "MANCH", r"(?i)^ir$"),
+    ("dali/**/*.sr", "MANCH", r"(?i)^d0$"),
+    ("spdif/more/*.sr", "MANCH", r"^(D6|6)$"),                          # biphase-mark
+    ("spdif/pcm2707/pcm2707_attach_usb_24mhz.sr", "MANCH", r"^S/PDIF$"),
+    ("onewire/**/*.sr", "ONEWIRE", r"(?i)^(owr|0)$"),
+    ("onewire/ds2408/*.sr", "ONEWIRE", None),
+    ("led/ws281x/*.sr", "PWMBIT", r"^UNI\d$"),
+    ("led/ws2812b_neopixel24/*.sr", "PWMBIT", r"^DATA_IN$"),
+    ("led/ws281x_rgbw/*.sr", "PWMBIT", r"^D0$"),
+    ("pwm/lidarlite/*.sr", "PWM", r"^PWM$"),
+    ("led/5050rgbset_led_strip/*.sr", "PWM", r"^(Red|Green|Blue)$"),
+]
+PAIRS = [
+    ("i2c/**/*.sr", r"(?i)^scl$", r"(?i)^sda$"),
+    ("spi/**/*.sr", r"(?i)^(clk|sck|sclk|spi_sck|7_clk)$", r"(?i)^(mosi|miso|sdi|sdo|spi_mosi|8_sd0)$"),
+    ("ps2/**/*.sr", r"(?i)^clock$", r"(?i)^data$"),
+    ("led/ws2801/*.sr", r"^CLK$", r"^UNI1$"),
+    ("usb/hid/mouse/lisa_m_usbhid/*.sr", r"^SPI_SCK$", r"^SPI_MOSI$"),
+]
+# Protocols outside the families (or whose family is debatable): reported,
+# not scored. NEGATIVE: wires that are no line code at all (parallel-bus
+# data/address lines, a dial, a stepper): the right answer is UNKNOWN or a
+# low margin.
+OTHER = ["dcf77/**/*.sr", "cec/*.sr", "sae-j1850/**/*.sr", "am230x/**/*.sr", "rc/**/*.sr",
+         "ook/**/*.sr", "pjon/**/*.sr", "sdq/*.sr", "dcc/**/*.sr", "morse/**/*.sr",
+         "rfid/t55xx/*.sr", "ir/other/bose/*.sr", "maple_bus/*.sr", "jtag/**/*.sr", "swd/**/*.sr",
+         "mdio/**/*.sr"]
+NEGATIVE = ["z80/**/*.sr", "display/hd44780/**/*.sr", "gpib/**/*.sr", "mcs48/**/*.sr",
+            "graycode/**/*.sr", "stepper_motor/**/*.sr", "caliper/*.sr"]
+
+PER_DIR = 4          # files per leaf directory (sorted, evenly spaced)
+WINDOWS = 2          # recordings per wire (consecutive windows)
+
+
+def _pick(paths, n=PER_DIR):
+    by = {}
+    for p in sorted(paths):
+        by.setdefault(os.path.dirname(p), []).append(p)
+    out = []
+    for d, ps in sorted(by.items()):
+        if len(ps) <= n:
+            out += ps
+        else:
+            out += [ps[round(i * (len(ps) - 1) / (n - 1))] for i in range(n)] if n > 1 else ps[:1]
+    return out
+
+
+def _glob(root, pat):
+    import glob
+    return [os.path.relpath(p, root) for p in glob.glob(os.path.join(root, pat), recursive=True)]
+
+
+def _chans(probes, rx):
+    if rx is None:
+        return [min(probes)] if probes else [0]
+    return [k for k, v in sorted(probes.items()) if re.search(rx, v)]
+
+
+def catalogue(root):
+    """[(kind, family, relpath, channels)] kind = single / pair / other / negative."""
+    out, seen = [], set()
+    for pat, fam, rx in SINGLE:
+        for p in _pick(_glob(root, pat)):
+            try:
+                _, _, probes, _ = read_meta(os.path.join(root, p))
+            except Exception:
+                continue
+            for c in _chans(probes, rx):
+                if (p, c) not in seen:
+                    seen.add((p, c))
+                    out.append(("single", fam, p, (c,)))
+    for pat, crx, drx in PAIRS:
+        for p in _pick(_glob(root, pat)):
+            try:
+                _, _, probes, _ = read_meta(os.path.join(root, p))
+            except Exception:
+                continue
+            cs, ds = _chans(probes, crx), _chans(probes, drx)
+            if cs and ds:
+                out.append(("pair", "BUS", p, (cs[0], ds[0])))
+    for kind, pats in (("other", OTHER), ("negative", NEGATIVE)):
+        for pat in pats:
+            for p in _pick(_glob(root, pat), 2):
+                try:
+                    _, _, probes, _ = read_meta(os.path.join(root, p))
+                except Exception:
+                    continue
+                chans = sorted(probes) or [0]
+                out.append((kind, "UNKNOWN" if kind == "negative" else pat.split("/")[0], p,
+                            tuple(chans)))
+    return out
+
+
+def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
+    """record.pasm words for each wire of a catalogue entry:
+    {channel: [words, ...]} (consecutive windows of up to nmax runs), plus
+    the capture's samplerate. clkdiv: an int, or "auto" = the smallest of
+    0, 1, 3, 7, ... 1023 at which no interval of the wire's first window
+    exceeds 65,535 ticks (a host that ranges before recording)."""
+    kind, fam, rel, chans = entry
+    rate, ed = edges(os.path.join(root, rel), list(chans), max_edges=windows * (nmax + 2) + 8)
+    out = {}
+    for c in chans:
+        lvl0, samples = ed[c]
+        if lvl0 is None or len(samples) < 3:
+            out[c] = []
+            continue
+        div = clkdiv
+        if clkdiv == "auto":
+            clocks = np.round(np.asarray(samples[:nmax + 2], dtype=np.float64) * CLK_HZ / rate)
+            big = float(np.max(np.diff(clocks))) if len(clocks) > 1 else 0
+            div = next((d for d in [0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023]
+                        if big / (d + 1) <= 65535), 1023)
+        ticks = to_ticks(samples, rate, div).tolist()
+        ws, pos = [], 0
+        for _ in range(windows):
+            seg = ticks[pos:pos + nmax + 1]
+            if len(seg) < 3:
+                break
+            w = record(lvl0 ^ (pos & 1), seg, max_runs=nmax)
+            if w is None:
+                break
+            ws.append(w)
+            pos += nmax + 1
+        out[c] = ws
+    return out, rate

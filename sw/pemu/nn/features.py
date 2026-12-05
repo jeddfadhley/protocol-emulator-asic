@@ -15,18 +15,21 @@ Definitions (all integer):
           i.e. ((x << 2) >> msb(x)) & 3, ((x << 3) >> msb(x)) & 7: a
           barrel shift; piecewise-linear log2, error < 0.09 octave.
 
-  k = msb(N) clamped to <= 9 (N = runs in the recording), P = 2^k: only
-  the first P runs are used, so "count / P" is a shift (count << s >> k).
+  N = runs in the recording (all are used), k = msb(N) (>= 4: N >= 16),
+  R = RECIP[(N >> (k - 4)) - 16], RECIP[i] = round(2^13 / (16 + i)), a
+  16-entry ROM (the top 5 bits of N); then count * 256 / N is
+  norm(count) = (count * R) >> (k + 1) to within 3%: one multiply (the
+  shared multiplier) per feature, no divider.
 
-  Pass 1 (P runs): C[e] = number of runs with lg4 >> 2 == e (16 counters);
+  Pass 1 (N runs): C[e] = number of runs with lg4 >> 2 == e (16 counters);
           SH, SL = sum of high / low run lengths (32 bit).
-          th = max(2, P >> 4); E = the smallest e with C[e] >= th (the
+          th = max(2, N >> 4); E = the smallest e with C[e] >= th (the
           shortest octave holding at least 1/16 of the runs: glitches and
           the odd short pulse do not set the scale).
-  Pass 2 (P runs): F[q] = runs with lg4 in 4E + q, q = 0..3; REF = 4E + the
+  Pass 2 (N runs): F[q] = runs with lg4 in 4E + q, q = 0..3; REF = 4E + the
           first q whose cumulative count reaches (C[E] + 3) >> 2 (a lower
           quartile inside that octave: the rate reference, 1/4 octave).
-  Pass 3 (P runs), run j at level v, rel = lg4(r_j) - REF:
+  Pass 3 (N runs), run j at level v, rel = lg4(r_j) - REF:
           rel < -2           G++                      (shorter: glitches)
           else b = min(11, (rel + 2) >> 1)            (1/2-octave bins)
                              HIST[v][b]++
@@ -40,14 +43,15 @@ Definitions (all integer):
               (two shortest runs in a row: Manchester / clock-like)
 
 Features (each min(255, .)):
-  f[0..11]   HIST[1][b] << 9 >> k     high runs, 1/2-octave bins from REF
-  f[12..23]  HIST[0][b] << 9 >> k     low runs
-  f[24]      G << 12 >> k             short runs (glitches)
-  f[25]      PER[1] << 9 >> k
-  f[26]      PER[0] << 9 >> k
-  f[27]      SAME[1] << 9 >> k
-  f[28]      SAME[0] << 9 >> k
-  f[29]      SS << 8 >> k
+  (scale(c, s) = (c * R) >> (k + 1 - s) ~= c * 2^(8 + s) / N)
+  f[0..11]   scale(HIST[1][b], 1)     high runs, 1/2-octave bins from REF
+  f[12..23]  scale(HIST[0][b], 1)     low runs
+  f[24]      scale(G, 4)              short runs (glitches)
+  f[25]      scale(PER[1], 1)
+  f[26]      scale(PER[0], 1)
+  f[27]      scale(SAME[1], 1)
+  f[28]      scale(SAME[0], 1)
+  f[29]      scale(SS, 0)
   f[30]      128 + 2 * (lg8(SH) - lg8(SL)), clamped to 0..255 (duty, log)
   f[31]      N >> 2                   (edge count)
 
@@ -56,8 +60,9 @@ alignment) and, through the shifts, to the recording's length.
 """
 
 NF = 32
-MAX_K = 9           # P <= 512 runs (a v5 recording holds up to 1,022)
+VERSION = 2          # bump when the definition changes
 MIN_RUNS = 16       # fewer complete runs: too little to classify
+RECIP = [round(8192 / m) for m in range(16, 32)]
 
 
 def msb(x):
@@ -93,11 +98,12 @@ def extract(words, detail=False):
     N = len(runs)
     f = [0] * NF
     f[31] = _sat(N >> 2)
-    if N < 2:
+    if N < MIN_RUNS:
         return (f, {}) if detail else f
-    k = min(msb(N), MAX_K)
-    P = 1 << k
-    r = runs[:P]
+    k = msb(N)
+    R = RECIP[(N >> (k - 4)) - 16]
+    P = N
+    r = runs
     lv = [L ^ (j & 1) for j in range(P)]
 
     # pass 1: octave histogram and level sums
@@ -109,7 +115,7 @@ def extract(words, detail=False):
             SH += r[j]
         else:
             SL += r[j]
-    th = max(2, P >> 4)
+    th = max(2, N >> 4)
     E = next(e for e in range(16) if C[e] >= th)     # exists: sum(C) = P
 
     # pass 2: quarter-octave reference inside octave E
@@ -149,17 +155,17 @@ def extract(words, detail=False):
         b_prev = b
 
     for b in range(12):
-        f[b] = _sat((HIST[1][b] << 9) >> k)
-        f[12 + b] = _sat((HIST[0][b] << 9) >> k)
-    f[24] = _sat((G << 12) >> k)
-    f[25] = _sat((PER[1] << 9) >> k)
-    f[26] = _sat((PER[0] << 9) >> k)
-    f[27] = _sat((SAME[1] << 9) >> k)
-    f[28] = _sat((SAME[0] << 9) >> k)
-    f[29] = _sat((SS << 8) >> k)
+        f[b] = _sat((HIST[1][b] * R) >> (k + 1 - 1))
+        f[12 + b] = _sat((HIST[0][b] * R) >> (k + 1 - 1))
+    f[24] = _sat((G * R) >> (k + 1 - 4))
+    f[25] = _sat((PER[1] * R) >> (k + 1 - 1))
+    f[26] = _sat((PER[0] * R) >> (k + 1 - 1))
+    f[27] = _sat((SAME[1] * R) >> (k + 1 - 1))
+    f[28] = _sat((SAME[0] * R) >> (k + 1 - 1))
+    f[29] = _sat((SS * R) >> (k + 1 - 0))
     f[30] = _sat(128 + 2 * (lg8(SH) - lg8(SL)))
     if detail:
-        return f, dict(N=N, P=P, E=E, REF=REF, C=C, F=F, G=G, SH=SH, SL=SL)
+        return f, dict(N=N, R=R, E=E, REF=REF, C=C, F=F, G=G, SH=SH, SL=SL)
     return f
 
 

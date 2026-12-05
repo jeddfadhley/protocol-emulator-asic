@@ -631,3 +631,52 @@ python3 tools/superopt/superopt.py --list   # superoptimiser specs (needs z3; se
 
 Note: cocotb's Makefile cannot handle a space in the project path. Run from a
 path without spaces, for example through a symlink.
+
+## v5 stage 1: SRAM macros (branch `v5`)
+
+The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
+`src/pe_sram.v`, `macro/`). What changed in the checks, and why:
+
+- **Spec changes** (docs/isa.md, marked v5): memory contents are undefined at
+  power-up; a host write to an enabled engine's instruction memory stops it
+  for one clock (the write takes the SRAM's only port); a TX DMA word lands a
+  clock after its read; host `RAM_DATA` reads use a pre-read the SPI slave
+  issues one system clock earlier. Engines run every v4 program clock for
+  clock as before.
+- **Model and co-simulation**: `sw/pemu/model.py` (and the playground's
+  `pemu.js`, checked against it) model the freeze, the TX in-flight word,
+  the port priority (host, DMA0, DMA1) and the RAM's output register. The
+  lockstep now issues a pre-read before every load (plus a few with no load)
+  and compares `RAM_DATA` on every clock. Coverage adds `freeze` and
+  `pre_ram`. All three lockstep tests pass.
+- **Testbench SRAM clear**: v4 relied on reset clearing the memories. The
+  testbenches now clear them at reset instead (`clear_srams` in
+  `test/rtl_bench.py` and `test/test_cosim.py`), in the RTL model or, at gate
+  level, inside the macros' IHP model (found by walking the netlist's
+  escaped instance names). All 134 chip tests pass on RTL; a local gate-level
+  run on a Yosys netlist passed the register, FIFO, strap and UART tests.
+- **Formal**: the engine proves the fetch address the SRAM registered is
+  ORIGIN + PC (a ghost copy of its address register) and that a frozen
+  engine does not tick (the divider holds, so a freeze stretches one tick
+  gap by a clock). `pe_dma` proves one RAM access per clock, host first, a TX
+  word landing exactly a clock after its read, and no TX FIFO overflow with
+  the in-flight word counted. New `pe_core` check (abstract SRAM tracking one
+  word): every executed instruction is the word at the fetched address, and
+  freezes never coincide with RESTART or STEP. The timing non-interference
+  proofs take `freeze` as an input; the sanity run has a tenth mutation
+  (different freezes in the two copies) and still finds every counterexample.
+- **Mutations**: latch-memory mutations replaced by SRAM ones (room test
+  without the in-flight word, DMA during a pre-read, no freeze, divider
+  running through a freeze, pre-read a clock late, host pre-read at the DMA
+  address, next fetch ignoring jumps).
+- **Layout**: macros along the bottom edge, pins up (FS), x = 12 + 67.44 k
+  (k = 0, 11, 20), y = 40, with tt_um_loom's stripe alignment and pdngen
+  wrapper. Two first-run failures: rows right of the third macro reached only
+  a stripe pair that does not fit the core (moved one pitch left), and since
+  the flow moved to LibreLane 3.1.0.dev8 PSM reports a false short where each
+  POWER stripe crosses the macro's LEF Metal4 OBS band (no Metal4 there in
+  the GDS, checked with gdstk), so the grid check reports instead of failing
+  and LVS/precheck carry the connectivity check.
+- **Local synthesis** (Yosys, IHP cmos5l typical library): 11,663 standard
+  cells, 156,500 µm² (v4: 20,400 cells, 347,000 µm²), plus 170,300 µm² of
+  macros.

@@ -1,0 +1,226 @@
+"""Simulated recordings for the classifier: the autodetect generators
+(sw/pemu/more/autodetect.py: 17 protocols with random parameters, plus the
+NEGATIVES), stretched onto realistic rates and impaired, then recorded as
+record.pasm would (pulses under 6 ticks lost, 16-bit wrap, at most N runs).
+
+One *base* trial (a generator call) gives the native edge times of one or
+two wires; `augment()` turns it into a recording:
+
+  rate        the shortest pulse lands log-uniformly on 7..30,000 ticks
+              (WS2812 at 50 MHz is ~18 ticks, 115,200 baud 434, 1-Wire's
+              short slot 50-750, NEC IR's unit 28,000)
+  start       the recording starts at a random edge of the traffic (the
+              traffic repeats: phases 1, 2, 1, 2, ... with idle between)
+  length      N runs, log-uniform 24..1,022 (or capped at 127, v4)
+  polarity    inverted with p = 0.5 (receivers and line drivers invert)
+  sampling    p = 0.5: edges snapped to a sampler's grid of 2.5-60 samples
+              per shortest pulse (a logic analyser's capture, resampled)
+  jitter      p = 0.7: every edge moved by up to +-0..8% of the shortest
+              pulse (uniform)
+  glitches    p = 0.3: 1-3 pulses of 6..max(6, unit/4) ticks inserted
+  wrap        intervals over 65,535 ticks wrap, as record.pasm's do
+
+Families (FAMILY): line codes, which is what timing statistics can see.
+"""
+
+import math
+import random
+
+from ..more import autodetect as m
+from . import features as F
+
+FAMILIES = ["NRZ", "MANCH", "PULSE", "PWMBIT", "ONEWIRE", "PWM", "CLOCK", "UNKNOWN"]
+
+# (generator, wire) -> (family, fine label). wire 0/1 of a two-wire trial:
+# the clock (or D0) wire is whichever the generator put first unless
+# swapped; WIRE below picks it by name from the trial.
+SOURCES = {
+    # name: (generator fn, family, fine label, which wire: "a"/"clock"/"data")
+    "uart": (m.gen_uart, "NRZ", "uart", "a"),
+    "dmx": (m.gen_dmx, "NRZ", "dmx", "a"),
+    "sbus": (m.gen_sbus, "NRZ", "sbus", "a"),
+    "lin": (m.gen_lin, "NRZ", "lin", "a"),
+    "prbs": (m.gen_prbs, "NRZ", "prbs", "a"),
+    "nec": (m.gen_nec, "PULSE", "nec", "a"),
+    "sent": (m.gen_sent, "PULSE", "sent", "a"),
+    "irda": (m.gen_irda, "PULSE", "irda", "a"),
+    "dshot": (m.gen_dshot, "PWMBIT", "dshot", "a"),
+    "ws2812": (m.gen_ws2812, "PWMBIT", "ws2812", "a"),
+    "pwm": (m.gen_pwm, "PWM", "pwm", "a"),
+    "onewire": (m.gen_onewire, "ONEWIRE", "onewire", "a"),
+    "manchester": (m.gen_manchester, "MANCH", "manchester", "a"),
+    "i2c_scl": (m.gen_i2c, "CLOCK", "i2c", "clock"),
+    "spi_sck": (m.gen_spi, "CLOCK", "spi", "clock"),
+    "ps2_clk": (m.gen_ps2, "CLOCK", "ps2", "clock"),
+    "i2c_sda": (m.gen_i2c, "NRZ", "i2c", "data"),
+    "spi_mosi": (m.gen_spi, "NRZ", "spi", "data"),
+    "ps2_data": (m.gen_ps2, "NRZ", "ps2", "data"),
+    "wiegand": (m.gen_wiegand, "PULSE", "wiegand", "clock"),
+    # negatives (signals autodetect does not decode) and their line code
+    "nrz": (m.NEGATIVES["nrz"], "NRZ", "nrz", "a"),
+    "can": (m.NEGATIVES["can"], "NRZ", "can", "a"),
+    "usb_ls": (m.NEGATIVES["usb_ls"], "NRZ", "usb_ls", "a"),
+    "uart9": (m.NEGATIVES["uart9"], "NRZ", "uart9", "a"),
+    "sirc": (m.NEGATIVES["sirc"], "PULSE", "sirc", "a"),
+    "rc5": (m.NEGATIVES["rc5"], "MANCH", "rc5", "a"),
+    "dali": (m.NEGATIVES["dali"], "MANCH", "dali", "a"),
+    "square": (m.NEGATIVES["square"], "CLOCK", "square", "a"),
+    "noise": (m.gen_noise, "UNKNOWN", "noise", "a"),
+    "bounce": (m.NEGATIVES["bounce"], "UNKNOWN", "bounce", "a"),
+    "grid_noise": (m.NEGATIVES["grid_noise"], "UNKNOWN", "grid_noise", "a"),
+}
+
+# Held out of training entirely (evaluation only): one per family where
+# the family has more than one source.
+HELD_OUT = ["sbus", "usb_ls", "sirc", "rc5", "dshot", "i2c_scl", "grid_noise"]
+# a bus's data wire is only ever classified as part of a pair (see
+# model.classify_pair: the clock wire decides), so it is not a training class
+DATA_WIRES = ["i2c_sda", "spi_mosi", "ps2_data"]
+SINGLE = [s for s in SOURCES if s not in DATA_WIRES]
+TRAIN_SOURCES = [s for s in SINGLE if s not in HELD_OUT]
+
+# the 17 autodetect protocols (fine labels) + unknown, for the fine report
+FINE = ["uart", "dmx", "sbus", "nec", "sent", "irda", "dshot", "ws2812", "pwm", "onewire",
+        "manchester", "i2c", "spi", "prbs", "lin", "ps2", "wiegand", "unknown"]
+FINE_SOURCES = ["uart", "dmx", "sbus", "lin", "prbs", "nec", "sent", "irda", "dshot", "ws2812",
+                "pwm", "onewire", "manchester", "i2c_scl", "spi_sck", "ps2_clk", "wiegand",
+                "noise", "bounce", "grid_noise"]
+
+
+def fine_label(src):
+    f = SOURCES[src][2]
+    return f if f in FINE else "unknown"
+
+
+# ----- native edge times from a trial -----
+
+def _dev_edges(phase, limit=3_000_000):
+    """Edge times (clocks) and idle level of every wire of a phase."""
+    devs = phase.devs
+    if all(type(d) is m.Wave for d, _ in devs if d is not None):
+        out = []
+        for w, idle in devs:
+            ts, lvl = [], idle
+            for when, v in w.plan:
+                if v != lvl:
+                    ts.append(max(when, 0))
+                    lvl = v
+            out.append((idle, ts, w.end))
+        return out
+    lv = [idle for _, idle in devs]
+    ts = [[] for _ in devs]
+    t = 0
+    while not phase.done() and t < limit:
+        for k, (d, _) in enumerate(devs):
+            if d is None:
+                continue
+            v = d.step(0)
+            if v != lv[k]:
+                ts[k].append(t)
+                lv[k] = v
+        t += 1
+    return [(idle, ts[k], t + 200) for k, (_, idle) in enumerate(devs)]
+
+
+def _wire_index(trial, which):
+    if which == "a" or not trial.two_wire:
+        return 0
+    key = {"I2C": "scl", "SPI": "sck", "PS/2": "clock", "Wiegand": "d0"}[trial.protocol]
+    swapped = dict((k, v) for k, v, _ in trial.params).get(key) == "b"
+    clock = 1 if swapped else 0
+    return clock if which == "clock" else 1 - clock
+
+
+def base(src, seed):
+    """Native timing of one trial: (idle level, [phase edge lists], unit,
+    [phase end times]) for the wire the source names; also the other wire
+    of a two-wire trial (for pair tests) as .other."""
+    gen, fam, fine, which = SOURCES[src]
+    rng = random.Random(seed)
+    trial = gen(rng)
+    k = _wire_index(trial, which)
+    phases = []
+    other = []
+    for ph in trial.phases:
+        ed = _dev_edges(ph)
+        idle, ts, end = ed[k]
+        phases.append((ts, end))
+        if trial.two_wire:
+            other.append(ed[1 - k][:2] + (ed[1 - k][2],))
+    unit = trial.info.get("unit")
+    if unit is None:                      # negatives: from the edges
+        d = sorted(b - a for ts, _ in phases for a, b in zip(ts, ts[1:]) if b > a)
+        unit = d[len(d) // 10] if d else 20
+    return dict(src=src, family=fam, fine=fine_label(src), idle=ed[k][0], phases=phases,
+                unit=float(unit), other=other, two=trial.two_wire,
+                other_idle=(trial.phases[0].devs[1 - k][1] if trial.two_wire else None))
+
+
+def _stream(phases, need, rng):
+    """Edge times of the traffic repeated (phase 1, 2, 1, 2, ...) until
+    `need` edges, with a random idle (0-20 units of the phase's own
+    length / 10) between repeats. Each phase starts and ends at idle."""
+    out, t0, i = [], 0, 0
+    if not any(ts for ts, _ in phases):
+        return out
+    while len(out) < need:
+        ts, end = phases[i % len(phases)]
+        if len(ts) % 2:                   # a phase must end at the idle level
+            ts = ts[:-1]
+        out += [t0 + x for x in ts]
+        t0 += end + rng.uniform(0, 0.1) * end
+        i += 1
+    return out
+
+
+def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False):
+    """One recording (record.pasm words) from a base trial."""
+    n = round(math.exp(rng.uniform(math.log(nmin), math.log(nmax))))
+    unit = b["unit"]
+    target = math.exp(rng.uniform(math.log(7), math.log(30000)))
+    s = target / unit
+    start = rng.randrange(0, max(1, min(400, 3 * n)))
+    ts = _stream(b["phases"], start + n + 64, rng)[start:]
+    if len(ts) < 4:
+        return None
+    t = [x * s for x in ts]
+    level0 = b["idle"] ^ (start & 1)
+    if invert is None:
+        invert = rng.random() < 0.5
+    level0 ^= invert
+    if not ideal:
+        if rng.random() < 0.7:            # jitter
+            J = rng.uniform(0, 0.08) * target
+            t = [x + rng.uniform(-J, J) for x in t]
+        if rng.random() < 0.3:            # glitches
+            for _ in range(rng.randint(1, 3)):
+                w = rng.uniform(6, max(6.5, target / 4))
+                at = rng.uniform(t[0], t[-1])
+                t += [at, at + w]
+        t.sort()
+        if rng.random() < 0.5:            # a sampler's grid
+            q = target / math.exp(rng.uniform(math.log(2.5), math.log(60)))
+            if q >= 1.5:
+                ph = rng.uniform(0, q)
+                t = [math.floor((x + ph) / q) * q for x in t]
+    ti = [int(round(x)) for x in t]
+    from .sigrok_dumps import record
+    return record(level0, ti, max_runs=n)
+
+
+def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False):
+    """[(features, family index, fine label, src)] : n_base base trials per
+    source (seeds seed0 + 1000 * source index + i), n_aug recordings each."""
+    out = []
+    for si, src in enumerate(sources):
+        idx = list(SOURCES).index(src)
+        for i in range(n_base):
+            seed = seed0 + 1000 * idx + i
+            b = base(src, seed)
+            rng = random.Random(seed * 7 + 1)
+            for _ in range(n_aug):
+                w = augment(b, rng, nmax=nmax, ideal=ideal)
+                if w is None or len(w) - 2 < F.MIN_RUNS:
+                    continue
+                out.append((F.extract(w), FAMILIES.index(b["family"]), b["fine"], src))
+    return out
