@@ -19,6 +19,45 @@ CS_BIT, SCK_BIT, MOSI_BIT, MISO_BIT = 4, 5, 6, 7
 HOST_MASK = (1 << CS_BIT) | (1 << SCK_BIT) | (1 << MOSI_BIT)
 
 
+# v5: the SRAM macros, by instance (the flattened names src/config.json
+# places), and the words each holds.
+SRAMS = (("u_core.u_imem0", "g512", 512), ("u_core.u_imem1", "g512", 512),
+         ("u_core.u_pram", "g1024", 1024))
+
+
+def _sram_memory(top, inst, gen):
+    """The word array of one SRAM: the RTL model's (pe_sram) `mem`, or at gate
+    level the IHP model's `memory` inside the macro cell, whose flattened name
+    is an escaped identifier."""
+    try:
+        h = top
+        for part in inst.split("."):
+            h = getattr(h, part)
+        return h.mem
+    except AttributeError:
+        pass
+    # cocotb's lookup by name takes these names for array patterns, so walk
+    # the children instead
+    def child(h, name):
+        for c in h:
+            if c._name.strip("\\ ") == name:
+                return c
+        raise RuntimeError(f"SRAM {inst}: no {name}")
+    cell = child(top, f"{inst}.{gen}.sram")
+    return child(child(cell, "i_SRAM_1P_behavioral_bm_bist"), "memory")
+
+
+def clear_srams(dut):
+    """v4's latch memories were cleared by reset; v5's SRAMs start undefined
+    (the host writes before use, docs/isa.md). The tests were written for
+    zeros, so the testbench clears every word, in the RTL's model (pe_sram)
+    or in the macros' own model at gate level."""
+    for inst, gen, words in SRAMS:
+        mem = _sram_memory(dut.user_project, inst, gen)
+        for k in range(words):
+            mem[k].value = 0
+
+
 class RtlBench(HostApi):
     def __init__(self, dut, half_period=4):
         self.dut = dut
@@ -43,6 +82,7 @@ class RtlBench(HostApi):
         d.ui_in.value = self.spi_bits | strap << 7
         d.uio_in.value = 0xFF
         d.rst_n.value = 0
+        clear_srams(d)
         await ClockCycles(d.clk, 10)
         d.rst_n.value = 1
         if strap:

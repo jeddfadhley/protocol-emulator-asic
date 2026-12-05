@@ -21,8 +21,8 @@ let clocks = 0;
 for (const [n, t] of cases.traces.entries()) {
   const c = new P.Core();
   for (const [i, op] of t.ops.entries()) {
-    const [ui, uio, we, re, rc, addr, wdata] = op;
-    const r = c.clock(ui, uio, { we: !!we, re: !!re, rc: !!rc, addr, wdata });
+    const [ui, uio, we, re, rc, addr, wdata, pre] = op;
+    const r = c.clock(ui, uio, { we: !!we, re: !!re, rc: !!rc, pre: !!pre, addr, wdata });
     const d = digest(c, r);
     if (d !== t.digests[i]) {
       console.log(`trace ${n} clock ${i}: js ${d}\n                 py ${t.digests[i]}`);

@@ -36,6 +36,9 @@ expect_cex t2_block     "-DNI_STRAIGHT" 's/if (op == 3.d4) assume (!instr\[5\]);
 expect_cex t2_autopull  "-DNI_STRAIGHT" 's/assume (!sc_a\[2\] \&\& !sc_a\[3\]);/assume (!sc_a[2]);/'
 # ...with MOV PC allowed (a computed jump)
 expect_cex t2_movpc     "-DNI_STRAIGHT" 's/if (op == 3.d5) assume (instr\[7:5\] != 3.d5);/;/'
+# v5: freezes (host writes to the instruction SRAM) that differ between the
+# two runs move the timing
+expect_cex v5_freeze    ""              's/assume (freeze_a == freeze_b);/;/'
 # A claim that is false must fail: TIME does not stay 0
 expect_cex false_claim  ""              's/assert (tm_a == tm_b);/assert (tm_a == 16'"'"'h0);/'
 

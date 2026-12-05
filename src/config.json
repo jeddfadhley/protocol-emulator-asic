@@ -45,25 +45,81 @@
   "//": "still checked at every corner.",
   "TIMING_VIOLATION_CORNERS": ["nom_typ_1p20V_25C"],
 
-  "//": "Art (an emu, art/emu.py): four Metal4 picture panels, one in each gap between the Metal4",
-  "//": "power stripe pairs at the top right, where the v4 layout has",
-  "//": "almost no logic and no Metal3/Metal4 routing. No pins; no circuit change.",
+  "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",
+  "//": "IHP-Open-PDK commit 2bbec755, the PDK the cmos5l flow pins). The recipe is tt_um_loom's",
+  "//": "(github.com/thomasgilbert481/tt_um_loom, src/config.json and src/pdn_cfg.tcl), which took a",
+  "//": "512x16 through hardening, precheck and gl_test on cmos5l, with KLayout DRC sign-off as in",
+  "//": "github.com/MarcosAsh/protocol-emulator (three 512x16 along the bottom edge of an 8x4 block).",
+  "//": "Instances: the flattened names Yosys gives them (checked with a local synthesis).",
+  "//": "Placement: along the bottom edge, orientation FS, so the signal pins (all on one edge, Metal2)",
+  "//": "face the logic above. y = 40 as loom. x = 12 + 67.44 k (k = 0, 11, 21): the 1024x16 has the",
+  "//": "same power columns in x as the 512x16 (checked in both LEFs), so at these x every Metal4",
+  "//": "stripe of the grid below lies inside a same-net power column of each macro (src/pdn_cfg.tcl",
+  "//": "derives the numbers and checks it in the flow). The die is 1724.16 x 710.64, core x from 2.88.",
+  "//": "Chip art: v4's four Metal4 panels sat between the old stripe pairs (pitch 50); the new pitch",
+  "//": "moves the stripes, so the art is left out for now (macros/pemu_art_* kept).",
   "MACROS": {
-    "pemu_art_0": {"instances": {"art0": {"location": [1422.24, 521.64], "orientation": "N"}},
-                   "gds": ["dir::../macros/pemu_art_0.gds"], "lef": ["dir::../macros/pemu_art_0.lef"]},
-    "pemu_art_1": {"instances": {"art1": {"location": [1472.16, 521.64], "orientation": "N"}},
-                   "gds": ["dir::../macros/pemu_art_1.gds"], "lef": ["dir::../macros/pemu_art_1.lef"]},
-    "pemu_art_2": {"instances": {"art2": {"location": [1522.08, 521.64], "orientation": "N"}},
-                   "gds": ["dir::../macros/pemu_art_2.gds"], "lef": ["dir::../macros/pemu_art_2.lef"]},
-    "pemu_art_3": {"instances": {"art3": {"location": [1572.48, 521.64], "orientation": "N"}},
-                   "gds": ["dir::../macros/pemu_art_3.gds"], "lef": ["dir::../macros/pemu_art_3.lef"]}
+    "RM_IHPSG13_1P_512x16_c2_bm_bist": {
+      "instances": {
+        "u_core.u_imem0.g512.sram": {"location": [12, 40], "orientation": "FS"},
+        "u_core.u_imem1.g512.sram": {"location": [1428.24, 40], "orientation": "FS"}
+      },
+      "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
+      "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"],
+      "lib": {
+        "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib"],
+        "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib"]
+      },
+      "nl": ["dir::./RM_IHPSG13_1P_512x16_c2_bm_bist.v"],
+      "spice": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl"]
+    },
+    "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
+      "instances": {
+        "u_core.u_pram.g1024.sram": {"location": [753.84, 40], "orientation": "FS"}
+      },
+      "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"],
+      "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"],
+      "lib": {
+        "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_fast_1p32V_m55C.lib"],
+        "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_slow_1p08V_125C.lib"]
+      },
+      "nl": ["dir::./RM_IHPSG13_1P_1024x16_c2_bm_bist.v"],
+      "spice": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.cdl"]
+    }
   },
-  "FP_MACRO_HORIZONTAL_HALO": 2,
-  "FP_MACRO_VERTICAL_HALO": 2,
-  "IGNORE_DISCONNECTED_MODULES": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3",
-                                  "art0", "art1", "art2", "art3"],
-  "ERROR_ON_DISCONNECTED_PINS": false,
-  "MAGIC_EXT_ABSTRACT_CELLS": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3"],
+
+  "//": "Macro power without USE_POWER_PINS: VDD! (periphery) and VDDARRAY! (bit cells) to VPWR, VSS!",
+  "//": "to VGND, as loom and the IHP reference project do.",
+  "PDN_MACRO_CONNECTIONS": [
+    "u_core.u_imem0.g512.sram VPWR VGND VDD! VSS!",
+    "u_core.u_imem0.g512.sram VPWR VGND VDDARRAY! VSS!",
+    "u_core.u_imem1.g512.sram VPWR VGND VDD! VSS!",
+    "u_core.u_imem1.g512.sram VPWR VGND VDDARRAY! VSS!",
+    "u_core.u_pram.g1024.sram VPWR VGND VDD! VSS!",
+    "u_core.u_pram.g1024.sram VPWR VGND VDDARRAY! VSS!"
+  ],
+
+  "//": "LibreLane's default PDN script with its macro grid replaced by loom's pdngen wrapper: the",
+  "//": "Metal4 stripes run full height through the macros' Metal4 power columns (the only possible",
+  "//": "connection: no TopMetal1 in a Tiny Tapeout block), then every stripe over a macro is checked.",
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+
+  "//": "Sign-off: Magic's cmos5l DRC lacks the SRAM exceptions (loom counted 57,923 false errors, all",
+  "//": "inside the macro), so it is off and KLayout's cmos5l deck checks the layout, as in the",
+  "//": "precheck. Magic still extracts for LVS, with the macros as abstract cells.",
+  "RUN_MAGIC_DRC": false,
+  "ERROR_ON_MAGIC_DRC": false,
+  "RUN_KLAYOUT_DRC": true,
+  "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
+  "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*"],
+  "//": "loom: one checked case of a stripe crossing the macro's own Metal4 OBS (src/pdn_cfg.tcl).",
+  "ERROR_ON_ILLEGAL_OVERLAPS": false,
+
+  "//": "The macros' input slew limit is tight (about 0.6 ns at the slow corner): repair slew and",
+  "//": "capacitance again on the routed parasitics, as loom does.",
+  "RUN_POST_GRT_DESIGN_REPAIR": 1,
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
@@ -71,9 +127,8 @@
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
-  "//": "Save some time",
+  "//": "Save some time (v5: KLayout DRC is on, above)",
   "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
 
   "//": "Don't put clock buffers on the outputs",
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
@@ -92,8 +147,13 @@
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
 
-  "FP_PDN_VPITCH": 50.0,
+  "//": "v5 (loom): stripes on the SRAM macros' power columns. VPITCH 67.44 = 6 x 11.24, the columns'",
+  "//": "same-net pitch; VSPACING 3.52 puts GROUND 5.62 right of POWER, as in the macro; VOFFSET",
+  "//": "26.36 puts the first POWER stripe at x 29.24 = 12 + 17.24, inside a column of a macro at x 12.",
+  "FP_PDN_VPITCH": 67.44,
   "FP_PDN_VWIDTH": 2.1,
+  "FP_PDN_VSPACING": 3.52,
+  "FP_PDN_VOFFSET": 26.36,
 
   "//": "Clock",
   "RUN_CTS": 1,

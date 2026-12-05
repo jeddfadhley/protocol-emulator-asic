@@ -10,21 +10,32 @@ most one of: a write (`we`), a read load (`re`: read data is captured) or a
 read commit (`rc`: the word has been fully clocked out). A FIFO port read
 pops the RX FIFO at commit, and only if the FIFO was non-empty at load, so
 an aborted or speculative read never loses data.
+
+v5: the memories are single-port synchronous SRAMs. A read of RAM_DATA
+needs a pre-read (`pre`) at RAM_DATA in the clock before its load, as the
+SPI slave issues it; the read helpers here do that. A host write to an
+instruction memory takes its port, so an enabled engine that fetches from it
+stands still for the next clock (no tick, divider held). A TX DMA transfer
+reads the RAM in one clock and its word lands in the TX FIFO at the end of
+the next. Memory contents are undefined at power-up on the chip; the model
+starts them at zero, as the testbenches do.
 """
 
 from dataclasses import dataclass, field
 
 M16 = 0xFFFF
 FIFO_DEPTH = 4
-RAM_WORDS = 128
-IMEM_WORDS = 64  # per engine
+RAM_WORDS = 128      # the packet RAM window RAM_ADDR and the DMA registers reach (v4)
+PRAM_WORDS = 1024    # v5: the packet RAM SRAM
+IMEM_WORDS = 64      # per engine: one page, all an engine fetches from yet
+IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
 
 # Global register addresses
 (A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
  A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
- A_PIN_LATE, A_IMEM_SEL) = range(0x60, 0x71)
+ A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE) = range(0x60, 0x72)
 CHIP_ID = 0x5045
-VERSION = 0x0004
+VERSION = 0x0005
 
 # Engine register offsets
 (R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
@@ -473,9 +484,14 @@ class Core:
     def reset(self, strap=0):
         """Reset. `strap` is ui_in[7] while reset is held: when 1, the
         dedicated outputs uo_out[6:0] (pins 8-14) start high (v4)."""
-        self.imem = [[0] * IMEM_WORDS, [0] * IMEM_WORDS]  # one per engine
+        n = IMEM_WORDS * IMEM_PAGES
+        self.imem = [[0] * n, [0] * n]  # one per engine
         self.imem_sel = 3   # IMEM_SEL: memories a host write reaches
-        self.ram = [0] * RAM_WORDS
+        self.imem_page = 0  # IMEM_PAGE (v5): the page the 0x00-0x3F window writes
+        self.freeze = [0, 0]  # v5: the engine's memory was written last clock
+        self.ram = [0] * PRAM_WORDS
+        self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
+        self.dma_land = [None, None]  # v5: TX word read last clock, landing now
         self.ram_addr = 0
         self.dma = [0, 0]
         self.engines = [Engine(), Engine()]
@@ -527,15 +543,17 @@ class Core:
         return {
             A_CTRL: self.ctrl & 7, A_FLAGS: self.flags, A_PIN_IN: self.pin_in(),
             A_PIN_OUT: self.pin_out, A_PIN_OE: self.pin_oe, A_ID: CHIP_ID,
-            A_RAM_ADDR: self.ram_addr, A_RAM_DATA: self.ram[self.ram_addr],
+            A_RAM_ADDR: self.ram_addr, A_RAM_DATA: self.pram_dout or 0,
             A_DMA0: self.dma[0], A_DMA1: self.dma[1], A_VERSION: VERSION,
             A_PIN_LATE: self.pin_late, A_IMEM_SEL: self.imem_sel,
+            A_IMEM_PAGE: self.imem_page,
         }.get(addr, 0)
 
     # ----- one clock -----
 
-    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False):
-        """Advance one clock. Returns the read data for this cycle's bus address."""
+    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
+        """Advance one clock. Returns the read data for this cycle's bus address.
+        `pre` is the SPI slave's pre-read, the clock before a read load."""
         addr &= 0x7F
         wdata &= M16
         rdata = self.read(addr)
@@ -555,7 +573,9 @@ class Core:
             if restart[i]:
                 e.restart()
                 continue
-            if en:
+            if en and self.freeze[i]:
+                tick = False  # v5: the instruction SRAM was busy with a host write
+            elif en:
                 tick = e.divcnt >= e.clkdiv
                 e.divcnt = 0 if tick else (e.divcnt + 1) & M16
             else:
@@ -573,26 +593,31 @@ class Core:
             pin_oe = (pin_oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
             flags = (flags & ~fx.flag_clr) | fx.flag_set
 
-        # DMA: at most one transfer per clock, channel 0 first. A channel
-        # stands aside when the host uses the same FIFO, or the RAM in the
-        # same direction (RX when the host writes it, TX when it reads it),
-        # in this clock.
+        # DMA: at most one transfer per clock, channel 0 first. v5: the
+        # packet RAM has one port, and the host's write or pre-read has it
+        # first. A TX transfer reads the word now; it lands next clock, and
+        # the room test counts it. A channel also stands aside when the host
+        # uses the same FIFO in this clock.
         ram_we = we and addr == A_RAM_DATA
-        ram_re = re and addr == A_RAM_DATA  # takes the RAM's one read port
-        dma_push, dma_pop = [None, None], [False, False]
+        ram_pre = pre and addr == A_RAM_DATA
+        dma_push, dma_pop = self.dma_land, [False, False]
+        land = [None, None]
         dma_next = list(self.dma)
         ram = self.ram
+        if ram_pre:
+            self.pram_dout = self.ram[self.ram_addr]
         for c in range(2):
             d = self.dma[c]
             daddr, dcount, drx = d & 127, (d >> 7) & 255, d >> 15
             fifo = engine_base(c) + R_FIFO
             e = self.engines[c]
-            if dcount == 0:
+            if dcount == 0 or ram_we or ram_pre:
                 continue
             if drx:
-                ok = e.rxf and not (rc and addr == fifo) and not ram_we
+                ok = e.rxf and not (rc and addr == fifo)
             else:
-                ok = len(e.txf) < FIFO_DEPTH and not (we and addr == fifo) and not ram_re
+                room = len(e.txf) + (dma_push[c] is not None) < FIFO_DEPTH
+                ok = room and not (we and addr == fifo)
             if not ok:
                 continue
             if drx:
@@ -600,7 +625,7 @@ class Core:
                 ram[daddr] = e.rxf[0]
                 dma_pop[c] = True
             else:
-                dma_push[c] = self.ram[daddr]
+                land[c] = self.pram_dout = self.ram[daddr]
             # COUNT 255 is a ring buffer: it never runs out
             dma_next[c] = dma_word(daddr + 1, dcount if dcount == 255 else dcount - 1, drx)
             break
@@ -619,7 +644,8 @@ class Core:
                 e.pop_armed = 0
             ntx = txf[1:] if fx.tx_pop else list(txf)
             if tx_push:
-                if len(txf) < FIFO_DEPTH:
+                # v5: a DMA word landing in the same clock wins
+                if len(txf) < FIFO_DEPTH and dma_push[i] is None:
                     ntx.append(wdata)
                 else:
                     e.tx_ovf = 1
@@ -632,16 +658,18 @@ class Core:
                 ntx, nrx = [], []
             e.txf, e.rxf = ntx, nrx
 
-        self.ram, self.dma = ram, dma_next
+        self.ram, self.dma, self.dma_land = ram, dma_next, land
         if rc and addr == A_RAM_DATA:
             self.ram_addr = (self.ram_addr + 1) % RAM_WORDS
 
         # Host writes override everything else this cycle.
+        self.freeze = [0, 0]
         if we:
             if addr < 0x40:
                 for i in range(2):
                     if self.imem_sel >> i & 1:
-                        self.imem[i][addr] = wdata
+                        self.imem[i][self.imem_page * IMEM_WORDS + addr] = wdata
+                        self.freeze[i] = 1
             elif addr < 0x60:
                 e = self.engines[(addr >> 4) & 1]
                 off = addr & 15
@@ -664,6 +692,8 @@ class Core:
                 self.ctrl = wdata & 7
             elif addr == A_IMEM_SEL:
                 self.imem_sel = wdata & 3
+            elif addr == A_IMEM_PAGE:
+                self.imem_page = wdata & 7
             elif addr == A_FLAGS:
                 flags = wdata & 0xFF
             elif addr == A_PIN_OUT:

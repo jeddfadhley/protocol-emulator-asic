@@ -86,7 +86,8 @@ def random_dma(rng):
 
 def random_bus_op(rng):
     """(we, re, rc, addr, wdata) for one clock. Loads and commits are issued
-    independently, so aborted reads and FIFO changes in between are covered."""
+    independently, so aborted reads and FIFO changes in between are covered.
+    run_lockstep puts the SPI slave's pre-read before every load (v5)."""
     r = rng.random()
     if r < 0.66:
         return 0, 0, 0, rng.randrange(128), 0
@@ -97,13 +98,15 @@ def random_bus_op(rng):
         return 0, int(load), int(not load), addr, 0
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
-                      + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70])
+                      + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71])
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
         wdata = rng.choice([0x3, 0x7, 0x3, 0x7, wdata & 0x3FF])
     if addr in (0x6A, 0x6B):
         wdata = random_dma(rng)
+    if addr == 0x71:  # v5 IMEM_PAGE: mostly page 0, where the engines fetch
+        wdata = rng.choice([0, 0, 0, rng.randrange(8)])
     return 1, 0, 0, addr, wdata
 
 
@@ -134,14 +137,18 @@ async def run_seed(dut, seed, coverage):
 
 
 def ram_word(dut, k):
-    """Packet RAM word k: an array in FPGA builds, latches (pe_ram) on the chip.
-    On the chip a write waits a clock in pq_* before reaching the latches."""
+    """Packet RAM word k, from the SRAM's simulation model (pe_sram)."""
+    return int(dut.dut.u_pram.mem[k].value)
+
+
+def clear_srams(dut):
+    """v5: the SRAMs keep their contents through reset (on the chip they
+    start undefined). The model starts at zero, so clear the words a test can
+    reach: each engine's page 0 and the 128-word RAM window."""
     core = dut.dut
-    if hasattr(core, "u_pram"):
-        if int(core.pq_we.value) and int(core.pq_wa.value) == k:
-            return int(core.pq_wd.value)
-        return int(core.u_pram.word[k].q.value)
-    return int(core.pram[k].value)
+    for mem, n in ((core.u_imem0.mem, 64), (core.u_imem1.mem, 64), (core.u_pram.mem, 128)):
+        for k in range(n):
+            mem[k].value = 0
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False):
@@ -154,8 +161,10 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     coverage[f"strap{strap}"] += 1
 
     dut.rst_n.value = 0
+    clear_srams(dut)
     dut.bus_we.value = 0
     dut.bus_re.value = 0
+    dut.bus_pre.value = 0
     dut.bus_rc.value = 0
     dut.bus_addr.value = 0
     dut.bus_wdata.value = 0
@@ -170,20 +179,30 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     pins = rng.randrange(1 << 16)
     toggle_p = rng.choice([0.01, 0.05, 0.2])
 
+    pending = None  # a load whose pre-read went out last clock
     for cyc in range(len(script) + cycles):
         # Inputs for this clock
+        pre = 0
         if cyc < len(script):
             we, re, rc, addr, wdata = 1, 0, 0, *script[cyc]
+        elif pending:
+            (we, re, rc, addr, wdata), pending = pending, None
         elif quiet_bus:
             we, re, rc, addr, wdata = 0, 0, 0, rng.randrange(128), 0
         else:
             we, re, rc, addr, wdata = random_bus_op(rng)
+            if re:  # v5: the SPI slave pre-reads the clock before each load
+                pending = (we, re, rc, addr, wdata)
+                we, re, rc, pre, wdata = 0, 0, 0, 1, 0
+            elif not (we or rc) and rng.random() < 0.02:
+                pre = 1  # a pre-read whose load never comes (CS_N rose)
         if rng.random() < toggle_p:
             pins ^= 1 << rng.randrange(16)
         if toggle and rng.random() < toggle[1]:
             pins ^= toggle[0] & rng.randrange(1 << 16)
         dut.bus_we.value = we
         dut.bus_re.value = re
+        dut.bus_pre.value = pre
         dut.bus_rc.value = rc
         dut.bus_addr.value = addr
         dut.bus_wdata.value = wdata
@@ -194,9 +213,9 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         # Compare the state the clock edge will act on
         ctx = f"{name} cycle {cyc}"
         exp_rdata = model.read(addr)
-        # RAM_DATA is only defined on a read load: otherwise the RAM's one
-        # read port belongs to the DMA.
-        assert (addr == 0x69 and not re) or int(dut.bus_rdata.value) == exp_rdata, \
+        # v5: RAM_DATA shows the packet RAM's output register, the last word
+        # read (pre-read or TX DMA); unknown until the first read after reset
+        assert (addr == 0x69 and model.pram_dout is None) or int(dut.bus_rdata.value) == exp_rdata, \
             f"{ctx}: rdata[{addr:#x}] {int(dut.bus_rdata.value):#06x} != {exp_rdata:#06x}"
         assert int(dut.pin_out.value) == model.pin_out, f"{ctx}: pin_out"
         assert sig(dut, "dut.pin_late") == model.pin_late, f"{ctx}: pin_late"
@@ -237,8 +256,11 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
         dma_before = list(model.dma)
+        for i, e in enumerate(model.engines):
+            coverage["freeze"] += model.freeze[i] and (model.ctrl >> i) & 1
+        coverage["pre_ram"] += pre and addr == 0x69
         model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr,
-                    wdata=wdata, rc=bool(rc))
+                    wdata=wdata, rc=bool(rc), pre=bool(pre))
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
@@ -271,7 +293,8 @@ async def test_lockstep_random(dut):
         assert coverage[f"op{op}"] > 0, f"opcode {op} never executed"
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
                  "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
-                 "wake_armed", "wait_woken", "add", "strap0", "strap1"):
+                 "wake_armed", "wait_woken", "add", "strap0", "strap1",
+                 "freeze", "pre_ram"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 

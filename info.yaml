@@ -23,6 +23,9 @@ project:
     - "pe_engine.v"
     - "pe_fifo.v"
     - "pe_dma.v"
+    - "pe_sram.v"
+    - "RM_IHPSG13_1P_512x16_c2_bm_bist.v"
+    - "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).

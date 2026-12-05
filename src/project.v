@@ -14,12 +14,8 @@
 //   uo_out[6:0] engine pins 8-14 (outputs)
 //   ui_in[7:0]  engine pins 8-15 (inputs)
 //   ui_in[4] host CS_N, ui_in[5] host SCK, ui_in[6] host MOSI, uo_out[7] host MISO
-// Chip art: four Metal4 picture panels (an emu; art/emu.py, macros/).
-// They have no pins and no circuit: they only reserve their place.
-(* blackbox *) (* keep *) module pemu_art_0 (); endmodule
-(* blackbox *) (* keep *) module pemu_art_1 (); endmodule
-(* blackbox *) (* keep *) module pemu_art_2 (); endmodule
-(* blackbox *) (* keep *) module pemu_art_3 (); endmodule
+// v5: the chip art (macros/pemu_art_*) is left out for now: its panels sat
+// between v4's power stripes, which the SRAM macros moved (src/config.json).
 
 module tt_um_jeddfadhley_protocol_emu (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -32,7 +28,7 @@ module tt_um_jeddfadhley_protocol_emu (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  wire        bus_we, bus_re, bus_rc;
+  wire        bus_we, bus_re, bus_rc, bus_pre;
   wire [6:0]  bus_addr;
   wire [15:0] bus_wdata, bus_rdata;
   wire [15:0] pin_out, pin_pad, pin_oe;
@@ -47,6 +43,7 @@ module tt_um_jeddfadhley_protocol_emu (
       .miso     (miso),
       .bus_we   (bus_we),
       .bus_re   (bus_re),
+      .bus_pre  (bus_pre),
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
@@ -62,6 +59,7 @@ module tt_um_jeddfadhley_protocol_emu (
       .pin_oe   (pin_oe),
       .bus_we   (bus_we),
       .bus_re   (bus_re),
+      .bus_pre  (bus_pre),
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
@@ -73,13 +71,5 @@ module tt_um_jeddfadhley_protocol_emu (
   assign uio_oe  = pin_oe[7:0];
 
   wire _unused = &{ena, pin_out, pin_pad[15], pin_oe[15:8], 1'b0};
-
-  // the art panels (see top of file); not on the FPGA board, which has no layout
-`ifndef PEMU_LUTRAM
-  (* keep *) pemu_art_0 art0 ();
-  (* keep *) pemu_art_1 art1 ();
-  (* keep *) pemu_art_2 art2 ();
-  (* keep *) pemu_art_3 art3 ();
-`endif
 
 endmodule

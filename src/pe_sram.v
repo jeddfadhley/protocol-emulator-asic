@@ -1,0 +1,107 @@
+/*
+ * Copyright (c) 2026 Jedd Fadhley
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+`default_nettype none
+
+// v5: one single-port synchronous memory of 2^AW 16-bit words (AW = 9 or 10).
+//
+// One access per clock. In clock t, with `we` the word at `addr` is written
+// at the clock edge that ends t; with `re` (and no `we`) it is read, and
+// `rdata` shows it from the start of clock t+1 until the next read. A write
+// does not change `rdata`. With neither, nothing happens. Contents are not
+// reset: they are undefined at power-up until the host writes them.
+//
+// Four builds of the same behaviour:
+//   chip (SYNTHESIS)  an IHP SRAM macro, RM_IHPSG13_1P_512x16_c2_bm_bist or
+//                     RM_IHPSG13_1P_1024x16_c2_bm_bist (macro/README.md),
+//                     instance `sram` (the name src/config.json places);
+//   FPGA (PEMU_LUTRAM) an array with a registered read, which infers block RAM;
+//   simulation (none of these) the same array: `mem` is what the testbenches
+//                     clear and inspect (test/rtl_bench.py, test_cosim.py).
+//                     PEMU_SRAM_CLEAR starts it at zero instead of X;
+//   FORMAL            an abstract memory that tracks one arbitrary word
+//                     (formal/run.sh): any other read returns any value.
+module pe_sram #(
+    parameter AW = 9
+) (
+    input  wire          clk,
+    input  wire          we,
+    input  wire          re,
+    input  wire [AW-1:0] addr,
+    input  wire [15:0]   wdata,
+    output wire [15:0]   rdata
+`ifdef FORMAL
+    ,
+    output wire [AW-1:0] f_addr_o,  // the tracked word's address...
+    output wire [15:0]   f_word_o   // ...and its value
+`endif
+);
+
+`ifdef FORMAL
+  // The word at f_addr is tracked exactly; reads elsewhere return anything.
+  (* anyconst *) reg [AW-1:0] f_addr;
+  (* anyseq *)   reg [15:0]   f_any;
+  reg [15:0] f_word;
+  reg [15:0] q;
+  always @(posedge clk) begin
+    if (we && addr == f_addr) f_word <= wdata;
+    if (!we && re) q <= (addr == f_addr) ? f_word : f_any;
+  end
+  assign rdata = q;
+  assign f_addr_o = f_addr;
+  assign f_word_o = f_word;
+`elsif PEMU_LUTRAM
+  // An FPGA bitstream starts the array at zero, as v4's FPGA builds did
+  reg [15:0] mem[0:(1 << AW) - 1];
+  reg [15:0] q;
+  integer k;
+  initial begin
+    for (k = 0; k < (1 << AW); k = k + 1) mem[k] = 16'h0000;
+    q = 16'h0000;
+  end
+  always @(posedge clk) begin
+    if (we) mem[addr] <= wdata;
+    else if (re) q <= mem[addr];
+  end
+  assign rdata = q;
+`elsif SYNTHESIS
+  // Tie-offs as in tt_um_loom (src/loom_imem_macro.v): A_DLY must be 1, the
+  // bit mask all ones, BIST off. A_REN = re && !we: with both enables high
+  // the macro writes through and returns the written data, which is never
+  // wanted here. A_MEN is tied high so the read of word 0 during reset is
+  // ready when reset ends.
+  generate
+    if (AW == 10) begin : g1024
+      RM_IHPSG13_1P_1024x16_c2_bm_bist sram (
+          .A_CLK(clk), .A_MEN(1'b1), .A_WEN(we), .A_REN(re && !we), .A_ADDR(addr),
+          .A_DIN(wdata), .A_DLY(1'b1), .A_DOUT(rdata), .A_BM(16'hFFFF),
+          .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0),
+          .A_BIST_REN(1'b0), .A_BIST_ADDR(10'd0), .A_BIST_DIN(16'h0000), .A_BIST_BM(16'h0000));
+    end else begin : g512
+      RM_IHPSG13_1P_512x16_c2_bm_bist sram (
+          .A_CLK(clk), .A_MEN(1'b1), .A_WEN(we), .A_REN(re && !we), .A_ADDR(addr),
+          .A_DIN(wdata), .A_DLY(1'b1), .A_DOUT(rdata), .A_BM(16'hFFFF),
+          .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0),
+          .A_BIST_REN(1'b0), .A_BIST_ADDR(9'd0), .A_BIST_DIN(16'h0000), .A_BIST_BM(16'h0000));
+    end
+  endgenerate
+`else
+  reg [15:0] mem[0:(1 << AW) - 1];
+  reg [15:0] q;
+`ifdef PEMU_SRAM_CLEAR
+  integer k;
+  initial begin
+    for (k = 0; k < (1 << AW); k = k + 1) mem[k] = 16'h0000;
+    q = 16'h0000;
+  end
+`endif
+  always @(posedge clk) begin
+    if (we) mem[addr] <= wdata;
+    else if (re) q <= mem[addr];
+  end
+  assign rdata = q;
+`endif
+
+endmodule

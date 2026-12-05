@@ -17,6 +17,10 @@ module pe_engine (
     input  wire        restart,
     input  wire        step,
     input  wire        flush,
+    // v5: the host wrote this engine's instruction memory last clock, so the
+    // fetched instruction is not ready: an enabled engine stands still for
+    // this clock (no tick, divider held)
+    input  wire        freeze,
 
     // Host register port (sel = this engine's block is addressed)
     input  wire        sel,
@@ -27,7 +31,8 @@ module pe_engine (
     input  wire [15:0] wdata,
     output reg  [15:0] rdata,
 
-    // Instruction fetch
+    // Instruction fetch (v5): the address of the next clock's instruction,
+    // which the SRAM registers; instr is that word, a clock later
     output wire [5:0]  fetch_addr,
     input  wire [15:0] instr,
 
@@ -170,7 +175,7 @@ module pe_engine (
       .clk  (clk),
       .rst_n(rst_n),
       .flush(flush),
-      .push ((host_push && tx_count != 3'd4) || dma_push),
+      .push ((host_push && tx_count != 3'd4) || dma_push),  // v5: dma_push wins
       .din  (dma_push ? dma_wdata : wdata),
       .pop  (tx_pop),
       .head (tx_head),
@@ -194,8 +199,9 @@ module pe_engine (
   // div_hit is (divcnt >= clkdiv), computed one clock ahead from the
   // values both registers are about to take (proven in the formal block).
   reg  div_hit;
-  wire tick = restart ? 1'b0 : (en ? div_hit : step);
-  wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 : divcnt + 16'd1;
+  wire tick = restart ? 1'b0 : (en ? div_hit && !freeze : step);
+  wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 :
+                         freeze ? divcnt : divcnt + 16'd1;
   wire [15:0] clkdiv_d = (sel && we && off == R_CLKDIV) ? wdata : clkdiv;
 
   // ---------------------------------------------------------------------
@@ -253,12 +259,20 @@ module pe_engine (
   reg [4:0]  delay_n, isr_cnt_n, osr_cnt_n;
   reg        armed_n, edge_lvl_n, stalled_n, timed_out_n, rx_ovf_n, annul_n;
 
-  // The fetch address (ORIGIN + PC) is registered, computed a clock early
-  // from the next PC and ORIGIN, so the add is not in front of the fetch.
-  reg  [5:0] fetch_q;
+  // v5: the SRAM's own address register holds the fetch address (ORIGIN +
+  // PC), so the next one goes out a clock early: ORIGIN + the next PC. The
+  // adds use only registers and the decoded instruction; the late decisions
+  // (done, jump, trapped) only pick among the finished candidates.
   wire [5:0] origin_d = (sel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
-  wire [5:0] pc_d     = restart ? 6'd0 : pc_n;
-  assign fetch_addr = fetch_q;
+  wire       f_eval   = tick && delay == 5'd0;
+  wire [5:0] f_hold   = origin_d + pc;
+  wire [5:0] f_inc    = origin_d + pc_inc1;
+  wire [5:0] f_trap   = origin_d + trap;
+  wire [5:0] f_jump   = origin_d + jump_addr;
+  assign fetch_addr = !rst_n ? 6'd0 : restart ? origin_d :
+                      !f_eval ? f_hold :
+                      done ? (jump ? f_jump : f_inc) :
+                      trapped ? f_trap : f_hold;
 
   // Scratch
   reg        done, trapped, jump, skip;
@@ -649,7 +663,6 @@ module pe_engine (
       time_cnt <= 16'h0000;
       divcnt <= 16'h0000;
       div_hit <= 1'b1;
-      fetch_q <= 6'd0;
       stalled <= 1'b0;
       timed_out <= 1'b0;
       rx_ovf <= 1'b0;
@@ -697,9 +710,9 @@ module pe_engine (
       end
       divcnt  <= divcnt_d;
       div_hit <= divcnt_d >= clkdiv_d;
-      fetch_q <= origin_d + pc_d;
 
-      if (host_push && tx_count == 3'd4) tx_ovf <= 1'b1;
+      // v5: a host write that meets a DMA word landing is lost, as if full
+      if (host_push && (tx_count == 3'd4 || dma_push)) tx_ovf <= 1'b1;
 
       if (host_w) begin
         case (off)
@@ -759,11 +772,20 @@ module pe_engine (
 
   wire f_host_status_w = sel && we && off == R_STATUS;
 
-  // The DMA contract, proven in pe_dma
+  // The DMA contract, proven in pe_dma (v5: a DMA word may land with a host
+  // write, which then counts as an overflow)
   always @(*) begin
-    assume (!(dma_push && (tx_count == 3'd4 || host_push)));
+    assume (!(dma_push && tx_count == 3'd4));
     assume (!(dma_pop && (rx_count == 3'd0 || host_commit)));
+    // freeze, restart and step come from different host writes in the
+    // previous clock (pe_core), one per clock
+    assume (!(freeze && (restart || step)));
   end
+
+  // v5: the SRAM's address register (a ghost copy here), and the next PC
+  wire [5:0] pc_d = restart ? 6'd0 : pc_n;
+  reg [5:0] f_fetch_q;
+  always @(posedge clk) f_fetch_q <= fetch_addr;
 
   always @(*) begin
     if (f_past_valid) begin
@@ -780,8 +802,11 @@ module pe_engine (
 
     // The precomputed divider compare is always right
     if (f_past_valid && rst_n) assert (div_hit == (divcnt >= clkdiv));
-    // ...and so is the registered fetch address
-    if (f_past_valid && rst_n) assert (fetch_q == origin + pc);
+    // ...and so is the fetch address the SRAM registered, and the next one
+    if (f_past_valid && rst_n) assert (f_fetch_q == origin + pc);
+    assert (fetch_addr == (rst_n ? origin_d + pc_d : 6'd0));
+    // A frozen engine does nothing
+    if (en && freeze) assert (!tick);
 
     // Late writes only ever mark pins that are being written
     assert ((late_val & ~out_mask) == 16'h0);
@@ -870,9 +895,13 @@ module pe_engine (
       if ($past(en) && en && $past(tick)) assert (divcnt == 16'h0);
     end
     if (f_past_valid && $past(rst_n) && rst_n && $past(en) && !$past(restart)
-        && !$past(tick) && $past(clkdiv) == clkdiv) begin
+        && !$past(tick) && !$past(freeze) && $past(clkdiv) == clkdiv) begin
       assert (divcnt == $past(divcnt) + 16'd1);
     end
+    // v5: a freeze holds the divider, so it only stretches the gap between
+    // ticks by one clock
+    if (f_past_valid && $past(rst_n) && rst_n && $past(en) && !$past(restart) && $past(freeze))
+      assert (divcnt == $past(divcnt));
   end
 `endif
 

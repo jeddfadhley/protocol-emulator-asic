@@ -64,14 +64,16 @@ def trace(seed, clocks):
         elif r < 0.06:
             addr = rng.choice([rng.randrange(0x40, 0x71), engine_base(rng.randrange(2)) + 15,
                                A_RAM_DATA])
+            ops.append((ui, uio, 0, 0, 0, addr, 0, 1))  # v5: the pre-read
             ops.append((ui, uio, 0, 1, 0, addr, 0))
             ops.append((ui, uio, 0, 0, rng.random() < 0.9, addr, 0))
         else:
             ops.append((ui, uio, 0, 0, 0, 0, 0))
     c = Core()
     digests = []
-    for ui_, uio_, we, re, rc, addr, wdata in ops:
-        r = c.clock(ui_, uio_, we=bool(we), re=bool(re), rc=bool(rc), addr=addr, wdata=wdata)
+    for ui_, uio_, we, re, rc, addr, wdata, *pre in ops:
+        r = c.clock(ui_, uio_, we=bool(we), re=bool(re), rc=bool(rc), addr=addr, wdata=wdata,
+                    pre=bool(pre and pre[0]))
         digests.append(digest(c, r))
     return {"ops": [list(map(int, o)) for o in ops], "digests": digests}
 

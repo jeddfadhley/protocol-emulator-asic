@@ -26,8 +26,13 @@ export PYTHONPATH := $(PWD)/../sw:$(PYTHONPATH)
 export PEMU_CLK_NS := $(CLK_NS)
 
 TIMED_CELLS = $(PWD)/sim_build/sg13cmos5l_stdcell_timed.v
-VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/art_stub.v $(PWD)/tb.v $(PWD)/sdf_annotate.v
-COMPILE_ARGS += -gspecify -s sdf_annotate -DSDF_FILE=\"$(SDF)\" -DGL_TEST -DNO_DUMP
+# v5: the SRAM macros run as their behavioural model (no timing)
+MACRO = $(PWD)/../macro
+VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/tb.v $(PWD)/sdf_annotate.v \
+    $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v \
+    $(MACRO)/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v \
+    $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+COMPILE_ARGS += -gspecify -s sdf_annotate -DSDF_FILE=\"$(SDF)\" -DGL_TEST -DNO_DUMP -DFUNCTIONAL
 export COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

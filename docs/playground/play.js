@@ -96,7 +96,7 @@
       this.ui = 0xff;
       const host = this.host = {
         write: (a, v) => this.clock({ we: true, addr: a, wdata: v }),
-        read: (a) => { const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
+        read: (a) => { this.clock({ pre: true, addr: a }); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
         push: (e, w) => host.write(P.engineBase(e) + P.R_FIFO, w),
         send: (e, words) => { this.queue[e].push(...words); },
         ramWrite: (addr, words) => { host.write(P.A_RAM_ADDR, addr); words.forEach((w) => host.write(P.A_RAM_DATA, w)); },

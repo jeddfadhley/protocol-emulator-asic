@@ -16,6 +16,7 @@ module tb_core ();
   reg  [15:0] pins_ext;
   reg         bus_we;
   reg         bus_re;
+  reg         bus_pre;
   reg         bus_rc;
   reg  [6:0]  bus_addr;
   reg  [15:0] bus_wdata;
@@ -33,6 +34,7 @@ module tb_core ();
       .pin_oe   (pin_oe),
       .bus_we   (bus_we),
       .bus_re   (bus_re),
+      .bus_pre  (bus_pre),
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),

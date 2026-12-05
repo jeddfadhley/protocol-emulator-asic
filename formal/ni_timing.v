@@ -36,6 +36,8 @@ module ni_timing (
     input wire        restart,
     input wire        step,
     input wire        flush,
+    input wire        freeze_a,   // v5: the instruction SRAM was written last clock
+    input wire        freeze_b,
     // host port: same access pattern, data free except config writes
     input wire        sel,
     input wire        we,
@@ -72,6 +74,7 @@ module ni_timing (
 `define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
+      .freeze(freeze_``S), \
       .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
@@ -113,9 +116,12 @@ module ni_timing (
     if (sel && we && off <= 4'h6) assume (wdata_a == wdata_b);
 
     // The DMA contract each engine relies on (proven in pe_dma)
-    assume (!(dma_push_a && (txl_a == 3'd4 || host_push)));
+    // v5: host IMEM writes, and so freezes, are the same in both runs
+    assume (freeze_a == freeze_b);
+    assume (!(freeze_a && (restart || step)));
+    assume (!(dma_push_a && txl_a == 3'd4));
     assume (!(dma_pop_a  && (rxl_a == 3'd0 || host_commit)));
-    assume (!(dma_push_b && (txl_b == 3'd4 || host_push)));
+    assume (!(dma_push_b && txl_b == 3'd4));
     assume (!(dma_pop_b  && (rxl_b == 3'd0 || host_commit)));
 
 `ifdef NI_STRAIGHT

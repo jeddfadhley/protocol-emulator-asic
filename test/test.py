@@ -44,7 +44,7 @@ async def test_reset_strap(dut):
     await b.run(20)
     assert int(dut.uo_out.value) & 0x7F == 0x7F
     assert await b.read(A_PIN_OUT) == 0x7F00
-    assert await b.read(A_VERSION) == 4
+    assert await b.read(A_VERSION) == 5
     await b.write(A_PIN_OUT, 0)
     assert int(dut.uo_out.value) & 0x7F == 0
 

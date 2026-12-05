@@ -61,6 +61,7 @@ class ModelSpi:
         rx = bytearray(1)
         for i in range(0, len(payload) - 1, 2):
             if rd:
+                self.clock(pre=True, addr=addr)
                 w = self.clock(re=True, addr=addr)
                 self.clock(rc=True, addr=addr)
                 rx += bytes((w >> 8, w & 0xFF))
@@ -175,7 +176,7 @@ def test_sync_recovers_from_stale_bytes():
 
 def test_cli_check(link):
     rc, out = run(["check"], link)
-    assert rc == 0 and "0x5045" in out and "version 4" in out
+    assert rc == 0 and "0x5045" in out and "version 5" in out
 
 
 def test_cli_selftest(link):

@@ -38,7 +38,7 @@ class ModelBench(HostApi):
 
     # ----- clocking -----
 
-    def _cycle(self, we=False, re=False, addr=0, wdata=0, rc=False):
+    def _cycle(self, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
         c = self.core
         wires, uio, ui = resolve(c.pin_out, c.pin_oe, self.dev_low, self.ui_drive)
         self.wires = wires
@@ -55,7 +55,7 @@ class ModelBench(HostApi):
                 d.step2(early, wires)
             else:
                 d.step(wires)
-        rdata = c.clock(ui, uio, we=we, re=re, addr=addr, wdata=wdata, rc=rc)
+        rdata = c.clock(ui, uio, we=we, re=re, addr=addr, wdata=wdata, rc=rc, pre=pre)
         self.dev_low, self.ui_drive = low & 0xFF, drive & 0xFF
         self.cycles += 1
         return rdata
@@ -75,6 +75,7 @@ class ModelBench(HostApi):
         self._cycle(we=True, addr=addr, wdata=value)
 
     async def read(self, addr, pop=True):
+        self._cycle(pre=True, addr=addr)  # v5: the SPI slave's pre-read
         rdata = self._cycle(re=True, addr=addr)
         self._cycle(rc=pop, addr=addr)
         return rdata

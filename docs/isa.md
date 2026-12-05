@@ -1,4 +1,15 @@
-# PEMU architecture and ISA reference (v4)
+# PEMU architecture and ISA reference (v4; v5 changes marked)
+
+> **v5, stage 1 (branch `v5`).** The memories are now SRAM macros: a
+> 512-word instruction SRAM per engine (the engines still fetch from its
+> first 64 words, page 0) and a 1,024-word packet RAM (the host and DMA
+> registers still reach its first 128 words). The ISA and every v4 binary
+> are unchanged, and the engines run clock for clock as in v4. What changes
+> for a host (all marked **v5** below): memory contents are undefined at
+> power-up (write before use: v4's memories were cleared by reset); a host
+> write to an enabled engine's instruction memory stalls that engine for one
+> clock; a TX DMA word reaches the TX FIFO one clock later; `VERSION` reads
+> 5; `IMEM_PAGE` (0x71) is new.
 
 PEMU is a programmable protocol emulator. Two small **engines**, each with
 its own 64-word instruction memory, run programs and drive or sample up to 16 pins
@@ -310,23 +321,36 @@ There are 8 shared flags. Engines change them with `SET FLAG` and `WAIT flag`
 
 ## 3a. Packet RAM and DMA
 
-The packet RAM holds 128 16-bit words. The host reaches it through
-`RAM_ADDR` and the `RAM_DATA` port: a write stores the word at `RAM_ADDR`
-and increments it; a read returns the word at `RAM_ADDR` and increments it
-when the word commits (an aborted read does not advance). Addresses wrap at
-128.
+The packet RAM holds 128 16-bit words (**v5**: the first 128 of a
+1,024-word SRAM; the rest are for the wider registers of the next step).
+The host reaches it through `RAM_ADDR` and the `RAM_DATA` port: a write
+stores the word at `RAM_ADDR` and increments it; a read returns the word at
+`RAM_ADDR` and increments it when the word commits (an aborted read does not
+advance). Addresses wrap at 128. **v5:** the contents are undefined at
+power-up and are not cleared by reset.
+
+**v5: one port.** The RAM is a single-port synchronous SRAM: one access per
+clock, read data a clock after the address. The host has it first: for a
+`RAM_DATA` write, and for a read in the clock before the read loads (the SPI
+slave issues that pre-read one system clock ahead of the SCK edge that
+starts the word, so SPI timing is unchanged). The DMA channels use it in any
+other clock.
 
 Each engine has one DMA channel (`DMA0`, `DMA1`) that moves words between the
 RAM and that engine's FIFOs with no host involvement:
 
 - **TX** (`DIR` = 0): RAM to TX FIFO. A transfer happens when the TX FIFO
-  held fewer than 4 words at the start of the clock, the host is not
-  writing that engine's FIFO port, and the host is not loading a read of
-  `RAM_DATA` in the same clock (the RAM has one read port).
+  held fewer than 4 words at the start of the clock (**v5**: counting a word
+  that lands in this clock), the host is not writing that engine's FIFO
+  port, and the host does not have the RAM in the same clock. **v5:** the
+  transfer reads the RAM in that clock and the word enters the TX FIFO at the
+  end of the next one, so a channel still moves one word per clock. A host
+  write to the FIFO port in the clock a DMA word lands is dropped and sets
+  `TX_OVERFLOW`, as if the FIFO were full.
 - **RX** (`DIR` = 1): RX FIFO to RAM. A transfer happens when the RX FIFO
   held at least one word at the start of the clock, the host is not
-  committing a read of that FIFO port, and the host is not writing
-  `RAM_DATA` in the same clock.
+  committing a read of that FIFO port, and the host does not have the RAM in
+  the same clock.
 
 A channel is active while `COUNT` is non-zero. Each transfer moves one word,
 increments `ADDR` (mod 128) and decrements `COUNT`. A `COUNT` of 255 never
@@ -364,7 +388,7 @@ as 0 without losing a word that arrives during the read.
 
 | Addr        | Name     | Description |
 |-------------|----------|-------------|
-| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr`, of the engines selected by `IMEM_SEL`. Reads return 0. |
+| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a write to the memory of an enabled engine stops that engine for the next clock (no tick; its divider holds), because the write takes the memory's one port and the instruction for that clock is not fetched. Loading a disabled engine is unaffected. |
 | 0x40 + 16e  | engine e block, below | |
 | 0x60        | CTRL     | [0] EN0, [1] EN1, [2] LOOPBACK. Write-only pulses, acting on the clock after the write: [4] RESTART0, [5] RESTART1, [6] STEP0, [7] STEP1, [8] FLUSH0, [9] FLUSH1 |
 | 0x61        | FLAGS    | [7:0] event flags |
@@ -380,9 +404,10 @@ as 0 without losing a word that arrives during the read.
 | 0x6B        | DMA1     | engine 1 channel, same layout |
 | 0x6C        | FLAG_SET | write only: `FLAGS \|= value[7:0]` |
 | 0x6D        | FLAG_CLR | write only: `FLAGS &= ~value[7:0]` |
-| 0x6E        | VERSION  | read only: `0x0004` |
+| 0x6E        | VERSION  | read only: `0x0005` (v4: `0x0004`) |
 | 0x6F        | PIN_LATE | read only: pins whose last value write was late (see 1, half-clock timing) |
 | 0x70        | IMEM_SEL | [0] engine 0, [1] engine 1: the instruction memories an `IMEM` write reaches. Reset 3 (both). |
+| 0x71        | IMEM_PAGE | **v5** [2:0]: the 64-word page of the 512-word instruction memories that the `IMEM` window writes. Reset 0. Engines fetch from page 0 only (stage 1). |
 
 Engine block offsets:
 

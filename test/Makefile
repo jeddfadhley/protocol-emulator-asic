@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v
+PROJECT_SOURCES = project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v pe_sram.v
 
 ifneq ($(GATES),yes)
 
@@ -27,8 +27,11 @@ VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilo
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
-# the netlist keeps the chip-art instances but not their (empty) modules
-VERILOG_SOURCES += $(PWD)/art_stub.v
+# v5: the SRAM macros' vendored simulation model (FUNCTIONAL above selects
+# its behavioural path); rtl_bench.py clears their contents at reset
+VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v
+VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v
 
 endif
 

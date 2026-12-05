@@ -8,13 +8,15 @@
 
   const M16 = 0xffff;
   const FIFO_DEPTH = 4;
-  const RAM_WORDS = 128;
-  const IMEM_WORDS = 64;
+  const RAM_WORDS = 128;    // the window RAM_ADDR and the DMA registers reach
+  const PRAM_WORDS = 1024;  // v5: the packet RAM SRAM
+  const IMEM_WORDS = 64;    // one page
+  const IMEM_PAGES = 8;     // v5: pages in each 512-word instruction SRAM
   const [A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
     A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
-    A_PIN_LATE, A_IMEM_SEL] = Array.from({ length: 17 }, (_, i) => 0x60 + i);
+    A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE] = Array.from({ length: 18 }, (_, i) => 0x60 + i);
   const CHIP_ID = 0x5045;
-  const VERSION = 0x0004;
+  const VERSION = 0x0005;
   const [R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
     R_CRC, R_X, R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO] = Array.from({ length: 16 }, (_, i) => i);
   const PINCFG_MASK = 0xf7ff;
@@ -297,9 +299,14 @@
   class Core {
     constructor(strap = 0) { this.reset(strap); }
     reset(strap = 0) {
-      this.imem = [new Array(IMEM_WORDS).fill(0), new Array(IMEM_WORDS).fill(0)];
+      const n = IMEM_WORDS * IMEM_PAGES;
+      this.imem = [new Array(n).fill(0), new Array(n).fill(0)];
       this.imem_sel = 3;
-      this.ram = new Array(RAM_WORDS).fill(0);
+      this.imem_page = 0;
+      this.freeze = [0, 0];      // v5: the engine's memory was written last clock
+      this.ram = new Array(PRAM_WORDS).fill(0);
+      this.pram_dout = null;     // v5: the packet RAM's output register
+      this.dma_land = [null, null];  // v5: TX word read last clock, landing now
       this.ram_addr = 0;
       this.dma = [0, 0];
       this.engines = [new Engine(), new Engine()];
@@ -351,19 +358,22 @@
         case A_PIN_OE: return this.pin_oe;
         case A_ID: return CHIP_ID;
         case A_RAM_ADDR: return this.ram_addr;
-        case A_RAM_DATA: return this.ram[this.ram_addr];
+        case A_RAM_DATA: return this.pram_dout || 0;
         case A_DMA0: return this.dma[0];
         case A_DMA1: return this.dma[1];
         case A_VERSION: return VERSION;
         case A_PIN_LATE: return this.pin_late;
         case A_IMEM_SEL: return this.imem_sel;
+        case A_IMEM_PAGE: return this.imem_page;
         default: return 0;
       }
     }
 
-    // One clock. bus: {we, re, rc, addr, wdata}. Returns this cycle's read data.
+    // One clock. bus: {we, re, rc, pre, addr, wdata}. Returns this cycle's read data.
+    // v5: pre is the SPI slave's pre-read, the clock before a read load.
     clock(ui_in = 0, uio_in = 0, bus = null) {
       const we = !!(bus && bus.we), re = !!(bus && bus.re), rc = !!(bus && bus.rc);
+      const pre = !!(bus && bus.pre);
       const addr = bus ? (bus.addr || 0) & 0x7f : 0;
       const wdata = bus ? (bus.wdata || 0) & M16 : 0;
       const rdata = this.read(addr);
@@ -379,7 +389,9 @@
         const en = (this.ctrl >> i) & 1;
         if ((p >> (4 + i)) & 1) { e.restart(); continue; }
         let tick;
-        if (en) {
+        if (en && this.freeze[i]) {
+          tick = 0;  // v5: the instruction SRAM was busy with a host write
+        } else if (en) {
           tick = e.divcnt >= e.clkdiv;
           e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
         } else {
@@ -397,26 +409,31 @@
         flags = (flags & ~fx.flag_clr) | fx.flag_set;
       }
 
+      // v5: one RAM port, the host's write or pre-read first; a TX word
+      // read now lands next clock, and the room test counts it
       const ramWe = we && addr === A_RAM_DATA;
-      const ramRe = re && addr === A_RAM_DATA;
-      const dmaPush = [null, null], dmaPop = [false, false];
+      const ramPre = pre && addr === A_RAM_DATA;
+      const dmaPush = this.dma_land, dmaPop = [false, false];
+      const land = [null, null];
       const dmaNext = this.dma.slice();
       let ram = this.ram;
+      if (ramPre) this.pram_dout = this.ram[this.ram_addr];
       for (let c = 0; c < 2; c++) {
         const d = this.dma[c];
         const daddr = d & 127, dcount = (d >> 7) & 255, drx = d >> 15;
         const fifo = engineBase(c) + R_FIFO;
         const e = this.engines[c];
-        if (dcount === 0) continue;
-        const ok = drx ? (e.rxf.length > 0 && !(rc && addr === fifo) && !ramWe)
-          : (e.txf.length < FIFO_DEPTH && !(we && addr === fifo) && !ramRe);
+        if (dcount === 0 || ramWe || ramPre) continue;
+        const room = e.txf.length + (dmaPush[c] !== null ? 1 : 0) < FIFO_DEPTH;
+        const ok = drx ? (e.rxf.length > 0 && !(rc && addr === fifo))
+          : (room && !(we && addr === fifo));
         if (!ok) continue;
         if (drx) {
           ram = ram.slice();
           ram[daddr] = e.rxf[0];
           dmaPop[c] = true;
         } else {
-          dmaPush[c] = this.ram[daddr];
+          land[c] = this.pram_dout = this.ram[daddr];
         }
         dmaNext[c] = dmaWord(daddr + 1, dcount === 255 ? dcount : dcount - 1, drx);
         break;
@@ -433,8 +450,8 @@
         else if (rxCommit) e.pop_armed = 0;
         let ntx = fx.tx_pop ? txf.slice(1) : txf.slice();
         if (txPush) {
-          if (txf.length < FIFO_DEPTH) ntx.push(wdata);
-          else e.tx_ovf = 1;
+          if (txf.length < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
+          else e.tx_ovf = 1;  // v5: a DMA word landing in the same clock wins
         }
         if (dmaPush[i] !== null) ntx.push(dmaPush[i]);
         let nrx = (rxPop || dmaPop[i]) && rxf.length ? rxf.slice(1) : rxf.slice();
@@ -443,12 +460,18 @@
         e.txf = ntx; e.rxf = nrx;
       }
 
-      this.ram = ram; this.dma = dmaNext;
+      this.ram = ram; this.dma = dmaNext; this.dma_land = land;
       if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % RAM_WORDS;
 
+      this.freeze = [0, 0];
       if (we) {
         if (addr < 0x40) {
-          for (let i = 0; i < 2; i++) if ((this.imem_sel >> i) & 1) this.imem[i][addr] = wdata;
+          for (let i = 0; i < 2; i++) {
+            if ((this.imem_sel >> i) & 1) {
+              this.imem[i][this.imem_page * IMEM_WORDS + addr] = wdata;
+              this.freeze[i] = 1;
+            }
+          }
         } else if (addr < 0x60) {
           const e = this.engines[(addr >> 4) & 1];
           switch (addr & 15) {
@@ -472,6 +495,7 @@
           }
         } else if (addr === A_CTRL) this.ctrl = wdata & 7;
         else if (addr === A_IMEM_SEL) this.imem_sel = wdata & 3;
+        else if (addr === A_IMEM_PAGE) this.imem_page = wdata & 7;
         else if (addr === A_FLAGS) flags = wdata & 0xff;
         else if (addr === A_PIN_OUT) { pinOut = wdata; pinLate = 0; }
         else if (addr === A_PIN_OE) pinOe = wdata;
@@ -827,7 +851,7 @@
   const api = {
     M16, FIFO_DEPTH, RAM_WORDS, IMEM_WORDS, CHIP_ID, VERSION,
     A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR, A_RAM_ADDR,
-    A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION, A_PIN_LATE, A_IMEM_SEL,
+    A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION, A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE,
     R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY, R_CRC, R_X,
     R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO,
     engineBase, isPort, dmaWord, Core, Engine, AsmError, assemble, disassemble, progReg, condName,
