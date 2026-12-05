@@ -60,3 +60,9 @@ Maximal, but staged: each stage merges only when quick layout + tests + proofs a
 | 7 | Larger memories (if room) | ~20 Dec |
 Gate A 22 Dec (stages 1-4 must be green; else ship last green stage). Gate B 4 Jan hardware freeze. Final GDS + timed GL + FPGA + Astra round 2 by ~8 Jan. Submit 15 Jan.
 Speed-ups: Verilator for RTL tests/lockstep (CI), gds-quick (~17 min) per iteration, gds-sweep, all heavy checking on GitHub, Fable designs all stages up front (docs/v5-stage-designs.md), agents report once and stay quiet (usage budget: owner + father share the plan; halt new agents at 60%).
+
+## Owner decisions 2026-12-05 on docs/v5-stage-designs.md (all four accepted)
+1. Stage 1b (serial, before any parallel branch): 9-bit PC + page prefix, wide DMA registers, PCn, BANK (0x78), FEATURES (0x7D), engine `ext` input, pe_core hook anchors, formal/ni_pad.v scaffold.
+2. Recogniser stores a 128-run window (bit-exact with the trained net); re-run VAL on 128-run windows first, retrain if accuracy drops.
+3. Stage 5 = receive-side line-coding/clock-recovery helpers only.
+4. Stages 6 and 7 are either/or (fourth engine OR larger RAM), decided by measured utilisation/slack.
