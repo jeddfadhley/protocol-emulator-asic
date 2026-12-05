@@ -132,7 +132,7 @@ engine 0 transmits, engine 1 receives through the on-chip loopback.
 
 ## Trigger: a reply at a fixed time, with no host
 
-[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (24 instructions) is
+[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (21 instructions) is
 the receiver with a different job. While each bit arrives, the CRC unit
 hashes the first 112 bits of the frame (both MAC addresses and the
 EtherType) at no cost in instructions. When the frame ends, that 16-bit

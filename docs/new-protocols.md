@@ -1,67 +1,60 @@
-# Protocols added after the hardware freeze
+# Protocols and programs
 
-The competition's main question is flexibility: can the chip be reprogrammed
-for protocols it was not designed for? To test that honestly, we froze the
-hardware (the RTL as of commit `f8aba2f`, the 8x4 layout) and then added five
-protocols that played no part in the design, using only firmware, host code
-and test models. No RTL file changed. This page records what fitted, what
-needed a workaround, and what did not fit.
-
-| Protocol | Program | Instructions | Uses | Host's share |
-|----------|---------|-------------:|------|--------------|
-| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 18 | open drain, µs timing | CRC-8 check |
-| NEC infrared remotes | [`nec_ir.pasm`](../sw/programs/nec_ir.pasm) | 21 | wait timeout + trap, `jmp pin` | none |
-| PS/2 keyboard, both directions | [`ps2_host.pasm`](../sw/programs/ps2_host.pasm) | 29 | device-driven clock, timeout + trap, `pull noblock` | parity |
-| ARM Serial Wire Debug | [`swd.pasm`](../sw/programs/swd.pasm) | 13 | side-set clock, autopush/autopull, turnaround | packets, parity ([`swdhost.py`](../sw/pemu/swdhost.py)) |
-| CAN 2.0A transmit with arbitration | [`can_tx.pasm`](../sw/programs/can_tx.pasm) | 21 | bus read-back, timeout as idle detector, packet RAM + DMA, event flag | CRC-15, bit stuffing ([`can.py`](../sw/pemu/can.py)) |
-
-Every program fits in the 32 instructions an engine could address at the
-time, so any two of them can run at once. (Since v3 each engine has its own
-64-word memory.)
+Every program PEMU runs, with its size, and what the protocols added after
+the hardware was frozen taught us. Each engine holds 64 instructions, and
+any two programs can run at once, one per engine. Sizes are assembled
+instruction counts.
 
 ## Every program, with its size
 
-Each engine holds 64 instructions.
+"Written" says when: *with the hardware* (designed alongside it), *after
+the first freeze* (the blind test below: no RTL change), *v4* (with the
+last hardware change), *final chip* or *after sign-off* (on the final v4
+chip, firmware only).
 
-| Protocol | Instructions | Protocol | Instructions |
-|---|---:|---|---:|
-| SPI controller | 2 | 1-Wire | 18 |
-| WS2812 LEDs | 4 | DHT22 sensor (v4) | 19 |
-| Edge timestamps (logic analyser) | 4 | SPI device (v4) | 19 |
-| UART transmit | 6 | NEC infrared | 21 |
-| USB low speed, transmit | 8 | CAN transmit, with arbitration | 21 |
-| USB low speed, receive (sniffer) | 10 | I2C controller | 27 |
-| UART receive | 11 | DMX512 lighting receiver (v4) | 27 |
-| ARM Serial Wire Debug | 13 | PS/2 keyboard host | 29 |
-| SD card commands + CRC7 | 15 | Rotary encoder (v4) | 37 |
-| 10BASE-T Ethernet receive | 15 | CAN receive + acknowledge (v4) | 64 |
-| 10BASE-T Ethernet transmit | 16 | | |
-
-
-Added on the final v4 chip with no hardware change:
-
-| Protocol | Instructions | Protocol | Instructions |
-|---|---:|---|---:|
-| PDM microphone | 3 | Wiegand card reader | 13 |
-| SENT car sensor | 5 | S.BUS radio-control receiver | 21 |
-| JTAG probe | 7 | MDIO (Ethernet PHY registers) | 25 |
-| DShot600 drone motor control | 7 | DALI lighting controller | 26 |
-| IrDA infrared, transmit + receive | 8 + 16 | LIN responder (cars) | 30 |
-| I2S audio out | 12 | HDLC, transmit + receive (with FCS) | 42 + 23 |
-
-
-Beyond protocols: VGA video (sync 50 + pixels 30), the music box
-(conductor 6 + tone 13), the MIDI voice `synth` (16), and record (7),
-replay (11), replay_ir (15) and the Ethernet trigger (24).
-
-Instruments, also on the final chip ([instruments.md](instruments.md)):
-
-| Program | Instructions | What it is for |
-|---|---:|---|
-| [`prbs_tx`](../sw/programs/prbs_tx.pasm) | 3 | bit-error-rate tester: PRBS-7 / PRBS-15 generator (the CRC unit is the LFSR) |
-| [`bert_rx`](../sw/programs/bert_rx.pasm) | 14 | bit-error-rate tester: self-synchronising checker, the time of every error |
-| [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect |
-| [`replay`](#record-and-replay-protocols-nobody-wrote) + `record` or `uart_rx` | 11 + 7 or 11 | the timing X-ray: `replay` sends the damaged signal, the other engine reads the device's answer; no new program |
+| Program | Instructions | What it does | Written |
+|---|---|---|---|
+| **Protocols** |  |  |  |
+| [`uart_tx`](../sw/programs/uart_tx.pasm), [`uart_rx`](../sw/programs/uart_rx.pasm) | 6, 11 | UART transmit, receive (also MIDI) | with the hardware |
+| [`spi_master`](../sw/programs/spi_master.pasm) | 2 | SPI controller | with the hardware |
+| [`spi_device`](../sw/programs/spi_device.pasm) | 19 | SPI device | v4 |
+| [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
+| [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
+| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
+| [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |
+| [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 16, 15 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
+| [`onewire`](../sw/programs/onewire.pasm) | 18 | 1-Wire (DS18B20) | after the first freeze |
+| [`nec_ir`](../sw/programs/nec_ir.pasm) | 21 | NEC infrared remotes | after the first freeze |
+| [`ps2_host`](../sw/programs/ps2_host.pasm) | 29 | PS/2 keyboard host, both directions | after the first freeze |
+| [`swd`](../sw/programs/swd.pasm) | 13 | ARM Serial Wire Debug | after the first freeze |
+| [`can_tx`](../sw/programs/can_tx.pasm) | 21 | CAN 2.0A transmit with arbitration | after the first freeze |
+| [`can_rx`](../sw/programs/can_rx.pasm) | 64 | CAN receive, with acknowledge | v4 |
+| [`quadrature`](../sw/programs/quadrature.pasm) | 37 | rotary encoder (x4 quadrature) | v4 |
+| [`dht22`](../sw/programs/dht22.pasm) | 19 | DHT22 / AM2302 sensor | v4 |
+| [`dmx_rx`](../sw/programs/dmx_rx.pasm) | 27 | DMX512 lighting receiver | v4 |
+| [`lin`](../sw/programs/lin.pasm) | 30 | LIN responder (cars) | final chip |
+| [`sent_rx`](../sw/programs/sent_rx.pasm) | 5 | SENT sensors (cars) | final chip |
+| [`dali`](../sw/programs/dali.pasm) | 26 | DALI lighting controller | final chip |
+| [`wiegand`](../sw/programs/wiegand.pasm) | 13 | Wiegand card reader | final chip |
+| [`jtag`](../sw/programs/jtag.pasm) | 7 | JTAG probe | final chip |
+| [`mdio`](../sw/programs/mdio.pasm) | 25 | MDIO (Ethernet PHY registers) | final chip |
+| [`i2s`](../sw/programs/i2s.pasm) | 12 | I2S audio out | final chip |
+| [`pdm_mic`](../sw/programs/pdm_mic.pasm) | 3 | PDM microphone | final chip |
+| [`sbus_rx`](../sw/programs/sbus_rx.pasm) | 21 | S.BUS radio-control receiver | final chip |
+| [`dshot`](../sw/programs/dshot.pasm) | 7 | DShot600 drone motor control | final chip |
+| [`irda_tx`](../sw/programs/irda_tx.pasm), [`irda_rx`](../sw/programs/irda_rx.pasm) | 8, 16 | IrDA infrared | final chip |
+| [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 42, 23 | HDLC with FCS | final chip |
+| **Beyond protocols** |  |  |  |
+| [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
+| [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 7, 11, 15 | record any signal and play it back; learning IR remote | final chip |
+| [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
+| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm) | 50, 30 | 640×480 VGA video | after sign-off |
+| [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 13 | music box | after sign-off |
+| [`synth`](../sw/programs/synth.pasm) | 16 | MIDI synthesizer voice | after sign-off |
+| **Instruments** ([instruments.md](instruments.md)) |  |  |  |
+| [`prbs_tx`](../sw/programs/prbs_tx.pasm), [`bert_rx`](../sw/programs/bert_rx.pasm) | 3, 14 | bit-error-rate tester: PRBS generator, self-synchronising checker | final chip |
+| [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect | final chip |
+| `replay` + `record` or `uart_rx` | (above) | timing X-ray: no new program | final chip |
 
 Shorter versions found with the superoptimiser
 ([verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt)).
@@ -75,7 +68,25 @@ correctness proof (bounded solver checks and tests only):
 | [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
 | [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
 
-## How they are tested
+
+## The blind test: five protocols after the first freeze
+
+The competition's main question is flexibility: can the chip be
+reprogrammed for protocols it was not designed for? To test that honestly,
+we froze the hardware and added five protocols that played no part in the
+design, using only firmware, host code and test models. This and the
+following sections record what fitted, what needed a workaround, and what
+did not fit.
+
+| Protocol | Program | Instructions | Uses | Host's share |
+|----------|---------|-------------:|------|--------------|
+| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 18 | open drain, µs timing | CRC-8 check |
+| NEC infrared remotes | [`nec_ir.pasm`](../sw/programs/nec_ir.pasm) | 21 | wait timeout + trap, `jmp pin` | none |
+| PS/2 keyboard, both directions | [`ps2_host.pasm`](../sw/programs/ps2_host.pasm) | 29 | device-driven clock, timeout + trap, `pull noblock` | parity |
+| ARM Serial Wire Debug | [`swd.pasm`](../sw/programs/swd.pasm) | 13 | side-set clock, autopush/autopull, turnaround | packets, parity ([`swdhost.py`](../sw/pemu/swdhost.py)) |
+| CAN 2.0A transmit with arbitration | [`can_tx.pasm`](../sw/programs/can_tx.pasm) | 21 | bus read-back, timeout as idle detector, packet RAM + DMA, event flag | CRC-15, bit stuffing ([`can.py`](../sw/pemu/can.py)) |
+
+## How the first five are tested
 
 Each protocol has a device model that behaves like the real part and checks
 the protocol's timing rules: a DS18B20 with ROM codes and a scratchpad, an IR
@@ -184,28 +195,6 @@ ACKs and parity from those shifts, so the same 13 instructions also drive
   power-up until the chip is configured. The workaround is to put TXD on a
   bidirectional pin, which floats at reset (the transceiver's pull-up keeps
   the bus recessive), and to enable the output only after setting it high.
-
-## What this says about the hardware
-
-Four of the five protocols fitted with no workaround beyond ordinary firmware
-design. That supports the main claim: the engines are general enough for
-protocols nobody planned for. The gaps are specific, and they point to the
-next hardware changes:
-
-1. **A small add/compare unit** would let firmware count stuff bits and
-   field lengths (a CAN receiver), check parity on the chip, and compare
-   times. *Done in v4:* `mov x, x + src` adds, and `skip <cond>` compares
-   (`x<y`, `x==y`, sign, odd, FIFO levels, any flag). See the CAN receiver
-   below.
-2. **Waiting on either of two conditions** would remove the PS/2 polling
-   loop and cut its reaction time to one tick. *Done in v4:* `wake txdata`
-   before a `wait` ends it on either event; `ps2_host` now uses it.
-3. **A configurable reset level for `uo_out`** would make every output pin
-   safe for buses that must idle high. *Done in v4:* `ui_in[7]` held high
-   during reset starts `uo_out[6:0]` high.
-4. **More program memory**: the PS/2 host already uses 29 of the 32 words one
-   engine can have. *Done in v3:* each engine now has its own 64-word memory
-   and programs can be 64 instructions long (see below).
 
 ## v4: the CAN receiver that did not fit
 
@@ -424,3 +413,42 @@ Open-drain buses (1-Wire, PS/2) need external pull-ups on the `uio` pins:
 3.3 V transceiver (e.g. SN65HVD230). An IR receiver module (TSOP38238) can
 connect to `ui_in` directly. None of these has been tried on the FPGA board or
 silicon yet.
+
+## History
+
+- **First freeze.** The five blind-test protocols were written against the
+  RTL as of commit `f8aba2f` (the 8x4 layout), with no RTL change. Every
+  one fitted in the 32 instructions an engine could then address, so any
+  two could run at once.
+- **v3** gave each engine its own 64-word program memory.
+- **v4** added add, compare (`skip <cond>`), wait-for-either (`wake`) and a
+  reset strap for the dedicated outputs, to close the gaps the blind test
+  found (next section), and the CAN receiver, SPI device, rotary encoder, DHT22
+  and DMX512 programs were written with it. The FPGA self-tests passed on
+  v4 on 2026-11-22.
+- **Final chip.** v4 is the submitted design. Everything written since
+  (the twelve December protocols, record and replay, the Ethernet trigger,
+  VGA, music, MIDI and the instruments) is firmware and host code only.
+
+### What the blind test said about the hardware
+
+Four of the five protocols fitted with no workaround beyond ordinary firmware
+design. That supports the main claim: the engines are general enough for
+protocols nobody planned for. The gaps are specific, and they point to the
+next hardware changes:
+
+1. **A small add/compare unit** would let firmware count stuff bits and
+   field lengths (a CAN receiver), check parity on the chip, and compare
+   times. *Done in v4:* `mov x, x + src` adds, and `skip <cond>` compares
+   (`x<y`, `x==y`, sign, odd, FIFO levels, any flag). See the CAN receiver
+   above.
+2. **Waiting on either of two conditions** would remove the PS/2 polling
+   loop and cut its reaction time to one tick. *Done in v4:* `wake txdata`
+   before a `wait` ends it on either event; `ps2_host` now uses it.
+3. **A configurable reset level for `uo_out`** would make every output pin
+   safe for buses that must idle high. *Done in v4:* `ui_in[7]` held high
+   during reset starts `uo_out[6:0]` high.
+4. **More program memory**: the PS/2 host already uses 29 of the 32 words one
+   engine can have. *Done in v3:* each engine now has its own 64-word memory
+   and programs can be 64 instructions long.
+

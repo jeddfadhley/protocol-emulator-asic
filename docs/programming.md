@@ -182,3 +182,52 @@ bit-banged SPI from MicroPython.
 
 The last five were written after the hardware was frozen, as a test of how
 flexible it is: see [new-protocols.md](new-protocols.md).
+
+## Appendix: PEMU compared with RP2040 PIO and TI PRU
+
+
+PIO inspired the shift-register and side-set model. PEMU adds features aimed
+at robust protocols and at being verifiable:
+
+- **Wait timeouts with a trap vector.** `wait 1 pin 1 timeout` jumps to a
+  handler if the condition never comes, so a hung I2C bus, a missing 1-Wire
+  device or an idle line is handled in firmware without host polling. PIO
+  waits forever.
+- **CRC unit.** A left-justified Galois LFSR with any polynomial up to 16
+  bits (CRC-5/7/15/16) is fed by `IN`/`OUT` bit by bit. The SD-card example
+  appends CRC7 in real time.
+- **Edge waits and a timestamp counter.** `wait 1 edge n` and `in time, 16`
+  make a logic analyser or pulse measurer in four instructions.
+- **Wire-speed packet engine.** A packet RAM with per-engine DMA feeds the
+  engines one word per clock if needed, so a 10 Mbit/s frame never waits for
+  the slow host link. PIO's FIFOs need a CPU or DMA outside the block.
+- **Half-clock output timing.** `mov pins, x late` moves an edge to the
+  falling clock edge. That is how a 50 MHz chip sends 10BASE-T bits with
+  two exact 50 ns halves.
+- **Differential pairs and any-edge waits.** `PINCFG.DIFF` drives a pair from
+  one bit (10BASE-T, RS-485), and `wait any edge` re-locks a receiver's
+  timing on every transition, which is how `eth_rx` decodes Manchester at
+  only 5 samples per bit.
+- **Constant-time conditionals (v4).** `skip <cond>` cancels the next
+  instruction, but the cancelled instruction still takes its tick and drives
+  its side-set, so both outcomes of a branch take the same time. PIO's
+  conditional jumps are also single-cycle, but have far fewer conditions;
+  PEMU's include X < Y, X == Y, FIFO levels and any event flag.
+- **Wait for either of two events (v4).** `wake txdata` + `wait 0 pin 1`
+  ends on whichever comes first: a device starting to talk or the host
+  having something to send.
+- **Safe power-up (v4).** `ui_in[7]` held high during reset (and for two
+  clocks after) starts the dedicated outputs high, the idle level of UART
+  and CAN.
+- **On-chip loopback.** One engine can drive a protocol while the other
+  receives it, with no external wiring. The demo-board self-tests (UART and
+  Ethernet) use this.
+- **Debuggable.** Single-step, readable PC/X/Y/ISR/OSR/status, sticky
+  overflow and timeout flags.
+- **Lossless host reads.** A FIFO word is only consumed once all 16 bits
+  have reached the host. The verification flow found the bug that made this
+  necessary.
+- **Small.** Two 16-bit engines plus the packet RAM fit in the 8x4-tile
+  slot. PRU is a full 32-bit RISC core.
+
+## Architecture
