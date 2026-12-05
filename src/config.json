@@ -15,7 +15,7 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "//": "PEMU: a little above the ~50% the cells fill in the 8x4 area, so they spread",
   "//": "evenly. Routing, not placement, is what limits this design (docs/verification.md 7).",
-  "PL_TARGET_DENSITY_PCT": 55,
+  "PL_TARGET_DENSITY_PCT": 65,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
@@ -51,21 +51,20 @@
   "//": "512x16 through hardening, precheck and gl_test on cmos5l, with KLayout DRC sign-off as in",
   "//": "github.com/MarcosAsh/protocol-emulator (three 512x16 along the bottom edge of an 8x4 block).",
   "//": "Instances: the flattened names Yosys gives them (checked with a local synthesis).",
-  "//": "Placement: along the bottom edge, orientation FS, so the signal pins (all on one edge, Metal2)",
-  "//": "face the logic above. y = 40 as loom. x = 12 + 67.44 k (k = 0, 11, 20): the 1024x16 has the",
-  "//": "same power columns in x as the 512x16 (checked in both LEFs), so at these x every Metal4",
-  "//": "stripe of the grid below lies inside a same-net power column of each macro (src/pdn_cfg.tcl",
-  "//": "derives the numbers and checks it in the flow). The die is 1724.16 x 710.64, core x from 2.88.",
-  "//": "k = 20, not 21, for the right one: at k = 21 the rows right of it (x 1675..1721) met no",
-  "//": "stripe pair but the last, whose ground stripe does not fit in the core, and the PDN step",
-  "//": "failed its connectivity check (PSM-0069, first CI run). At k = 20 they meet x 1647.8.",
-  "//": "Chip art: v4's four Metal4 panels sat between the old stripe pairs (pitch 50); the new pitch",
-  "//": "moves the stripes, so the art is left out for now (macros/pemu_art_* kept).",
+  "//": "Floorplan F1 (5 Dec evening): the macros side by side in the bottom-left corner, under the",
+  "//": "TT pins (top-left), on the core's bottom edge (y = 3.78: no trapped rows beneath), FS (signal",
+  "//": "pins up), at x = 12 + 67.44 k (k = 0, 4, 8) so loom's stripe alignment holds (src/pdn_cfg.tcl).",
+  "//": "FP_MACRO_HORIZONTAL_HALO 17 removes the 33 um rows between macros, which would reach no stripe.",
+  "//": "The first layout (macros spread at x 12 / 754 / 1361, y 40) cut the one horizontal signal layer",
+  "//": "(Metal3) in three; detailed routing never converged (about 6,000 Metal4 shorts after 80",
+  "//": "iterations, run 47543227927). F1 with the settings below: no global-route overflow, Metal3",
+  "//": "demand 20% (gds-sweep 47578330334). The 1024x16 has the 512x16's power columns in x.",
+  "//": "Chip art: left out for now (it sat between v4's stripes; macros/pemu_art_* kept).",
   "MACROS": {
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
-        "u_core.u_imem0.g512.sram": {"location": [12, 40], "orientation": "FS"},
-        "u_core.u_imem1.g512.sram": {"location": [1360.80, 40], "orientation": "FS"}
+        "u_core.u_imem0.g512.sram": {"location": [12, 3.78], "orientation": "FS"},
+        "u_core.u_imem1.g512.sram": {"location": [281.76, 3.78], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"],
@@ -79,7 +78,7 @@
     },
     "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
       "instances": {
-        "u_core.u_pram.g1024.sram": {"location": [753.84, 40], "orientation": "FS"}
+        "u_core.u_pram.g1024.sram": {"location": [551.52, 3.78], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"],
@@ -123,6 +122,14 @@
   "//": "loom: one checked case of a stripe crossing the macro's own Metal4 OBS (src/pdn_cfg.tcl).",
   "ERROR_ON_ILLEGAL_OVERLAPS": false,
 
+  "//": "Routing (5 Dec): area-oriented synthesis (the default DELAY 4 added about 4,000 buffers and",
+  "//": "made global routing overflow), less pessimistic layer derating, and no overflow allowed after",
+  "//": "global routing (GRT_ALLOW_CONGESTION 0 below), so a congested layout stops there.",
+  "SYNTH_STRATEGY": "AREA 0",
+  "GRT_ADJUSTMENT": 0.10,
+  "GRT_LAYER_ADJUSTMENTS": [0, 0.35, 0.10, 0.10, 0],
+  "FP_MACRO_HORIZONTAL_HALO": 17,
+
   "//": "The macros' input slew limit is tight (about 0.6 ns at the slow corner): repair slew and",
   "//": "capacitance again on the routed parasitics, as loom does.",
   "RUN_POST_GRT_DESIGN_REPAIR": 1,
@@ -148,7 +155,7 @@
   "//": "Absolute die size",
   "FP_SIZING": "absolute",
 
-  "GRT_ALLOW_CONGESTION": 1,
+  "GRT_ALLOW_CONGESTION": 0,
 
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
