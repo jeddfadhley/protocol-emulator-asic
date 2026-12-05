@@ -34,14 +34,14 @@ WORKERS = 4
 
 
 def _job(args):
-    src, n_base, n_aug, seed0, nmax, ideal = args
-    return D.sample_set([src], n_base, n_aug, seed0, nmax=nmax, ideal=ideal)
+    src, n_base, n_aug, seed0, nmax, ideal, aug = args
+    return D.sample_set([src], n_base, n_aug, seed0, nmax=nmax, ideal=ideal, aug=aug)
 
 
-def dataset(sources, n_base, n_aug, seed0, tag, nmax_mix=True, workers=WORKERS):
-    """(X uint8 [n, 32], family [n], fine [n] (str), src [n] (str)); cached."""
+def dataset(sources, n_base, n_aug, seed0, tag, nmax_mix=True, workers=WORKERS, aug=1):
+    """(X uint8 [n, 83] (features.BLOCKS), family [n], fine [n] (str), src [n] (str)); cached."""
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"{tag}_v{F.VERSION}_{seed0}_{n_base}x{n_aug}_{len(sources)}.npz")
+    path = os.path.join(CACHE, f"{tag}_v{F.VERSION}a{aug}_{seed0}_{n_base}x{n_aug}_{len(sources)}.npz")
     if os.path.exists(path):
         z = np.load(path)
         return z["X"], z["y"], z["fine"], z["src"]
@@ -49,10 +49,10 @@ def dataset(sources, n_base, n_aug, seed0, tag, nmax_mix=True, workers=WORKERS):
     for s in sources:
         if nmax_mix:
             n127 = n_base // 4
-            jobs.append((s, n_base - n127, n_aug, seed0, 1022, False))
-            jobs.append((s, n127, n_aug, seed0 + 500, 127, False))
+            jobs.append((s, n_base - n127, n_aug, seed0, 1022, False, aug))
+            jobs.append((s, n127, n_aug, seed0 + 500, 127, False, aug))
         else:
-            jobs.append((s, n_base, n_aug, seed0, 1022, False))
+            jobs.append((s, n_base, n_aug, seed0, 1022, False, aug))
     rows = []
     with ProcessPoolExecutor(workers) as ex:
         for r in ex.map(_job, jobs):
@@ -165,13 +165,14 @@ def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, 
     return params
 
 
-def export(params, classes, nfeat, extra=None):
+def export(params, classes, blocks, extra=None):
     layers = []
     L = len(params) // 2
     for i in range(L):
         wq, bq, e = _q(params[2 * i], params[2 * i + 1])
         layers.append(dict(W=wq.astype(int).tolist(), b=bq.astype(int).tolist(), S=e if i < L - 1 else 0))
-    d = dict(classes=classes, features=nfeat, layers=layers, S_out=max(0, e - 3),
+    nfeat = sum(len(F.BLOCKS[b]) for b in blocks)
+    d = dict(classes=classes, features=nfeat, blocks=list(blocks), layers=layers, S_out=max(0, e - 3),
              margin_units="1/8 logit", float=[np.round(p, 6).tolist() for p in params])
     d.update(extra or {})
     return IntMLP(d)
@@ -184,7 +185,7 @@ def main():
     ap.add_argument("--aug", type=int, default=25, help="recordings per base trial")
     ap.add_argument("--out")
     ap.add_argument("--hidden", default="16", help="hidden layer sizes, e.g. 16 or 16,16")
-    ap.add_argument("--features", type=int, default=32, choices=[32, 64])
+    ap.add_argument("--blocks", default="base", help="feature blocks: base,pair,unit")
     a = ap.parse_args()
     t = time.time()
     if a.fine:
@@ -195,9 +196,10 @@ def main():
     y = np.array([classes.index(f) for f in fine]) if a.fine else yfam
     print(f"{len(y)} training recordings from {len(sources)} sources ({time.time() - t:.0f}s)")
     hidden = tuple(int(h) for h in a.hidden.split(",")) if a.hidden else ()
-    X = X[:, :a.features]
+    blocks = a.blocks.split(",")
+    X = X[:, sum((F.BLOCKS[b] for b in blocks), [])]
     params = train(X, y, len(classes), hidden=hidden)
-    net = export(params, classes, a.features, dict(train_seed=TRAIN_SEED, sources=list(sources),
+    net = export(params, classes, blocks, dict(train_seed=TRAIN_SEED, sources=list(sources),
                                                     n=int(len(y)), hidden=list(hidden)))
     top, _ = net.infer_np(X)
     print(f"int8 training accuracy {np.mean(top == y):.4f}")

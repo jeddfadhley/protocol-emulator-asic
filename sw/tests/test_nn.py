@@ -70,6 +70,14 @@ SELECT_TOL = 0.01
 IR_REPEAT = 5
 PYTEST_SEED = 63_000_000
 
+# ----- round 2, declared 2026-12-05 before any round-2 evaluation (see
+# pemu/nn/ROUND2.md for the families, the degenerate-recording rule, the
+# metrics and the ablation plan) -----
+R2_GATE_AWA, R2_GATE_COV, R2_GATE_NEG, R2_GATE_SIM = 0.95, 0.70, 0.80, 0.95
+R2_MAX_BYTES = 1536
+R2_TARGET_AWA = 0.95        # thresholds chosen on VAL for this AwA
+R2_GRID = [("base,unit", (16,)), ("base,unit", (16, 16)), ("base,pair,unit", (16,))]
+
 
 def split(relpath):
     """sigrok-dumps: VAL or TEST, by the capture's directory."""
@@ -87,8 +95,8 @@ def test_features_deterministic_and_in_range():
     for src in ["uart", "nec", "ws2812", "manchester", "pwm", "onewire", "noise"]:
         w = _words(src, PYTEST_SEED + 1)
         f1, f2 = F.extract(w), F.extract(list(w))
-        g = F.extract(w, ext=True)
-        assert f1 == f2 and len(f1) == F.NF and len(g) == F.NF_EXT and g[:F.NF] == f1
+        g = F.extract(w, ext=True, unit=True)
+        assert f1 == f2 and len(f1) == F.NF and len(g) == 83 and g[:F.NF] == f1
         assert all(isinstance(v, int) and 0 <= v <= 255 for v in g)
 
 
@@ -101,9 +109,10 @@ def test_features_rate_invariant():
         w2 = w[:2] + [2 * x for x in w[2:]]
         if max(w2[2:]) >= 65536:
             continue
-        (f, d), (g, e) = F.extract(w, True, True), F.extract(w2, True, True)
+        (f, d), (g, e) = F.extract(w, True, True, True), F.extract(w2, True, True, True)
         assert e["REF"] == d["REF"] + 4
-        assert f[:30] == g[:30] and f[31:] == g[31:]
+        assert f[:30] == g[:30] and f[31:64] == g[31:64]
+        assert max(abs(a - b) for a, b in zip(f[64:], g[64:])) <= 8     # (U rounds)
         n += 1
     assert n >= 3
 
@@ -138,7 +147,7 @@ def test_int_scalar_equals_batch(net):
 
 def test_int_sizes_and_image(net):
     shape = net.shape()
-    assert shape[0] in (32, 64) and shape[-1] == len(net.classes) <= 16
+    assert shape[0] == len(net.cols) and shape[-1] == len(net.classes) <= 16
     assert net.macs() == sum(a * b for a, b in zip(shape, shape[1:]))
     assert net.weight_bytes() <= 4096
     img = net.pack()
@@ -155,7 +164,7 @@ def test_int_matches_qat_forward_and_float(net):
     from pemu.nn import train as T
     rows = D.sample_set(["uart", "nec", "ws2812", "onewire", "pwm", "manchester", "noise"],
                         6, 4, PYTEST_SEED + 100)
-    X = np.array([r[0][:net.nfeat] for r in rows], dtype=np.int64)
+    X = net.select(np.array([r[0] for r in rows], dtype=np.int64))
     Z = net.logits_np(X)
     deq = []
     for i, (W, b, S) in enumerate(net.layers):
@@ -212,7 +221,7 @@ def _fit(args):
         y = np.concatenate([y] + [yi] * IR_REPEAT)
     X = X[:, :nfeat]
     p = T.train(X, y, len(D.FAMILIES), hidden=hidden, log=lambda *a: None)
-    net = T.export(p, D.FAMILIES, nfeat, dict(train_seed=T.TRAIN_SEED, hidden=list(hidden),
+    net = T.export(p, D.FAMILIES, ["base"] if nfeat == 32 else ["base", "pair"], dict(train_seed=T.TRAIN_SEED, hidden=list(hidden),
                                               ir_train=ir_rows is not None))
     net.save(out)
     return out
@@ -321,5 +330,130 @@ def study(root, irroot=None):
           f"({win[('auto', 'TEST')]['acc']:.4f})")
 
 
+def _fit2(args):
+    blocks, hidden, aug, out = args
+    from pemu.nn import train as T
+    X, y, _, _ = T.dataset(D.TRAIN_SOURCES, 200, 15, T.TRAIN_SEED, "train", aug=aug)
+    bl = blocks.split(",")
+    X = X[:, sum((F.BLOCKS[b] for b in bl), [])]
+    p = T.train(X, y, len(D.FAMILIES), hidden=hidden, log=lambda *a: None)
+    T.export(p, D.FAMILIES, bl, dict(train_seed=T.TRAIN_SEED, hidden=list(hidden),
+                                     aug=aug)).save(out)
+    return out
+
+
+def round2(root, irroot=None):
+    from concurrent.futures import ProcessPoolExecutor
+    from pemu.nn import evaluate as E
+    from pemu.nn import irdb as I
+    from pemu.nn import sigrok_dumps as S
+    from pemu.nn import train as T
+    S.PER_DIR, S.WINDOWS = PER_DIR, WINDOWS
+    os.environ["OMP_NUM_THREADS"] = "1"
+    for aug in (1, 2):
+        T.dataset(D.TRAIN_SOURCES, 200, 15, T.TRAIN_SEED, "train", aug=aug)
+    out_dir = os.path.join(T.CACHE, "round2")
+    os.makedirs(out_dir, exist_ok=True)
+    name = lambda b, h, a: f"A{a}_{b.replace(',', '+')}_{'-'.join(map(str, h))}"
+    jobs = [(b, h, a, os.path.join(out_dir, name(b, h, a) + ".json")) for a in (1, 2) for b, h in R2_GRID]
+    with ProcessPoolExecutor(4) as ex:
+        list(ex.map(_fit2, [j for j in jobs if not os.path.exists(j[3])]))
+    cache = E.real_cache(root, "auto")
+    rules = E.rules_cache(cache)
+    ir = [(w, f) for _, f, w, sp in I.dataset(irroot)[0] if sp == "VAL"] if irroot else []
+    sim = E.sim_rows(D.SINGLE, SIM_BASE, SIM_AUG, SIM_SEED, mode="uniform")
+    Xs = np.array([r[0] for r in sim], dtype=np.int64)
+    ys = np.array([r[1] for r in sim])
+
+    def parts(rows):
+        return ([r for r in rows if split(r["rel"]) == "VAL"],
+                [r for r in rows if split(r["rel"]) == "TEST"])
+
+    variants = []                       # (label, net or None, hybrid)
+    variants.append(("rules only (baseline)", None, "rules"))
+    variants.append(("A0 round-1 64-16-16-7", M.IntMLP.load(os.path.join(T.CACHE, "sweep", "64-16-16-7.json")), False))
+    variants.append(("A0s round-1 32-16-7", M.IntMLP.load(os.path.join(T.CACHE, "sweep", "32-16-7.json")), False))
+    for b, h, a, path in jobs:
+        variants.append((f"A{a} {b} {'-'.join(map(str, (len(sum((F.BLOCKS[x] for x in b.split(',')), [])),) + h + (7,)))}",
+                         M.IntMLP.load(path), False))
+        variants[-1][1].meta["path"] = path
+    final = os.environ.get("R2_FINAL") == "1"      # TEST is shown only in the final run
+    results = []
+    for label, net, hyb in variants:
+        rows = E.rows2(net, cache, rules)
+        val, test = parts(rows)
+        if hyb == "rules":
+            mv = E.score(val, rules_only=True)
+            mt = E.score(test, rules_only=True) if final else E.score([], 0)
+            results.append(dict(label=label, net=None, t=None, tc=None, val=mv, test=mt, hybrid=False))
+            continue
+        res = [(False,) + E.choose(val, False)]
+        if label.startswith("A2") or label.startswith("A1"):
+            res.append((True,) + E.choose(val, True))
+        for h2, t, tc, mv in res:
+            mt = E.score(test, t, tc, h2) if final else E.score([], 0)
+            r = dict(label=label + (" + rules (A3)" if h2 else ""), net=net, t=t, tc=tc, val=mv,
+                     test=mt, hybrid=h2)
+            r["sim"] = float(np.mean(net.infer_np(Xs)[0] == ys))
+            r["bytes"], r["macs"] = net.weight_bytes(), net.macs()
+            if ir:
+                p, _ = net.infer_np([net.features(w) for w, _ in ir])
+                r["ir"] = float(np.mean([net.classes[i] == f for i, (_, f) in zip(p, ir)]))
+            results.append(r)
+
+    # selection on VAL only (ROUND2.md): within budget, coverage at VAL AwA >= target
+    cand = [r for r in results if r["net"] is not None and r["bytes"] <= R2_MAX_BYTES]
+    win = max(cand, key=lambda r: (r["val"]["awa"] >= R2_TARGET_AWA,
+                                   r["val"]["cov"] if r["val"]["awa"] >= R2_TARGET_AWA else r["val"]["awa"],
+                                   -r["macs"]))
+    print(f"\nround 2 (VAL selects; TEST printed after the choice is fixed). AwA = accuracy when "
+          f"answering, cov = coverage, all = overall; neg = negatives rejected")
+    print(f"{'variant':38s}{'B':>5s}{'MACs':>5s}{'t/tc':>7s}{'sim':>6s}{'IRval':>6s} | "
+          f"{'VAL AwA':>7s}{'cov':>5s}{'all':>5s}{'neg':>5s} | {'TEST AwA':>8s}{'cov':>5s}{'all':>5s}{'neg':>5s}")
+    for r in results:
+        v, t = r["val"], r["test"]
+        tt = "-" if r["t"] is None else f"{r['t']}" + (f"/{r['tc']}" if r["tc"] is not None else "")
+        print(f"{r['label'][:38]:38s}{r.get('bytes', 0):5d}{r.get('macs', 0):5d}{tt:>7s}"
+              f"{r.get('sim', float('nan')):6.3f}{r.get('ir', float('nan')):6.3f} | "
+              f"{v['awa']:7.3f}{v['cov']:5.2f}{v['overall']:5.2f}{v['neg']:5.2f} | "
+              f"{t['awa']:8.3f}{t['cov']:5.2f}{t['overall']:5.2f}{t['neg']:5.2f}")
+    print(f"\nVAL n={results[0]['val']['n']} (+{results[0]['val']['neg_n']} negatives), "
+          f"TEST n={results[0]['test']['n']} (+{results[0]['test']['neg_n']} negatives)")
+    print(f"winner: {win['label']} (t={win['t']}, tc={win['tc']})")
+    if not final:
+        print("(VAL only: set R2_FINAL=1 for the one TEST run)")
+        return
+    t = win["test"]
+    print("TEST per family (n, answered, correct): " + ", ".join(f"{f} {v}" for f, v in sorted(t["per"].items())))
+    print("TEST degenerate recordings per family: " + str(dict(t["degen"])))
+    fams = sorted({f for f, _ in t["conf"]})
+    cols = [c for c in D.FAMILIES + ["BUS", "abstain"] if any(k[1] == c for k in t["conf"])]
+    print("TEST confusion (rows truth):\n" + " " * 9 + "".join(f"{c[:8]:>9s}" for c in cols))
+    for f in fams:
+        print(f"{f[:8]:9s}" + "".join(f"{t['conf'][(f, c)]:9d}" for c in cols))
+    # secondary operating point (refinement made after seeing VAL, before
+    # TEST): thresholds chosen on VAL for AwA >= 95% AND negatives >= 80%
+    vrows = [r for r in E.rows2(win["net"], cache, rules) if split(r["rel"]) == "VAL"]
+    trows = [r for r in E.rows2(win["net"], cache, rules) if split(r["rel"]) == "TEST"]
+    for hyb in (False, True):
+        t2, tc2, mv2 = E.choose(vrows, hyb, R2_TARGET_AWA, R2_GATE_NEG)
+        m2 = E.score(trows, t2, tc2, hyb)
+        print(f"secondary ({'hybrid' if hyb else 'NN'}, t={t2}, tc={tc2}): VAL AwA {mv2['awa']:.3f} cov "
+              f"{mv2['cov']:.2f} neg {mv2['neg']:.2f} | TEST AwA {m2['awa']:.3f} cov {m2['cov']:.2f} "
+              f"all {m2['overall']:.2f} neg {m2['neg']:.2f}")
+    g = [t["awa"] >= R2_GATE_AWA, t["cov"] >= R2_GATE_COV, t["neg"] >= R2_GATE_NEG,
+         win["sim"] >= R2_GATE_SIM, win["bytes"] <= R2_MAX_BYTES]
+    print(f"\nROUND-2 GATE: AwA {t['awa']:.3f} >= {R2_GATE_AWA} {g[0]}; coverage {t['cov']:.3f} >= "
+          f"{R2_GATE_COV} {g[1]}; negatives {t['neg']:.3f} >= {R2_GATE_NEG} {g[2]}; sim {win['sim']:.3f} >= "
+          f"{R2_GATE_SIM} {g[3]}; bytes {win['bytes']} <= {R2_MAX_BYTES} {g[4]} -> {'PASS' if all(g) else 'FAIL'}")
+    if "path" in win["net"].meta:
+        net = M.IntMLP.load(win["net"].meta["path"])
+        net.meta.update(threshold=win["t"], threshold_confirmed=win["tc"], hybrid=win["hybrid"])
+        net.save(M.WEIGHTS)
+
+
 if __name__ == "__main__":
-    study(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    if sys.argv[1] == "round2":
+        round2(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    else:
+        study(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

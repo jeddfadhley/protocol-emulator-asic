@@ -35,6 +35,9 @@ class IntMLP:
     def __init__(self, d):
         self.classes = list(d["classes"])
         self.nfeat = int(d.get("features", 32))
+        self.blocks = d.get("blocks") or (["base", "pair"] if self.nfeat == 64 else ["base"])
+        self.cols = sum((F.BLOCKS[b] for b in self.blocks), [])
+        assert len(self.cols) == self.nfeat
         self.layers = [([[int(v) for v in row] for row in L["W"]], [int(v) for v in L["b"]],
                         int(L.get("S", 0))) for L in d["layers"]]
         self.S_out = int(d["S_out"])
@@ -50,7 +53,7 @@ class IntMLP:
 
     def to_dict(self):
         d = dict(self.meta)
-        d.update(classes=self.classes, features=self.nfeat, S_out=self.S_out,
+        d.update(classes=self.classes, features=self.nfeat, blocks=self.blocks, S_out=self.S_out,
                  layers=[dict(W=W, b=b, S=S) for W, b, S in self.layers])
         return d
 
@@ -62,7 +65,15 @@ class IntMLP:
         return [self.nfeat] + [len(W) for W, _, _ in self.layers]
 
     def features(self, words):
-        return F.extract(words, ext=self.nfeat == F.NF_EXT)
+        f = F.extract(words, ext="pair" in self.blocks, unit="unit" in self.blocks)
+        full = f[:32] + (f[32:64] if "pair" in self.blocks else [0] * 32) + \
+            (f[-F.NF_UNIT:] if "unit" in self.blocks else [0] * F.NF_UNIT)
+        return [full[c] for c in self.cols]
+
+    def select(self, X):
+        """The model's columns of full (83-wide, features.BLOCKS) feature rows."""
+        X = np.asarray(X)
+        return X[:, self.cols] if X.shape[1] == 83 else X
 
     # ----- bit-exact inference -----
     def logits(self, x):
@@ -95,7 +106,7 @@ class IntMLP:
 
     # ----- fast batch versions (numpy int64: identical results) -----
     def logits_np(self, X):
-        H = np.asarray(X, dtype=np.int64)[:, :self.nfeat]
+        H = self.select(np.asarray(X, dtype=np.int64))
         for i, (W, b, S) in enumerate(self.layers):
             H = H @ np.array(W, dtype=np.int64).T + np.array(b, dtype=np.int64)
             if i < len(self.layers) - 1:

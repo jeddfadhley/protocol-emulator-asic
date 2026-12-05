@@ -20,6 +20,10 @@ two wires; `augment()` turns it into a recording:
   glitches    p = 0.3: 1-3 pulses of 6..max(6, unit/4) ticks inserted
   wrap        intervals over 65,535 ticks wrap, as record.pasm's do
 
+AUG2 (round 2, aug=2): recordings from 16 runs (not 24), a long quiet
+spell (20-5,000 units) after 30% of the traffic repeats, glitches on 40%
+(1-5 of them), sampler grids on 60% down to 1.5 samples per shortest pulse.
+
 Families (FAMILY): line codes, which is what timing statistics can see.
 """
 
@@ -233,7 +237,7 @@ def base(src, seed, mode=None):
                 other_idle=(trial.phases[0].devs[1 - k][1] if trial.two_wire else None))
 
 
-def _stream(phases, need, rng):
+def _stream(phases, need, rng, long_idle=0.0, unit=1.0):
     """Edge times of the traffic repeated (phase 1, 2, 1, 2, ...) until
     `need` edges, with a random idle (0-20 units of the phase's own
     length / 10) between repeats. Each phase starts and ends at idle."""
@@ -246,18 +250,24 @@ def _stream(phases, need, rng):
             ts = ts[:-1]
         out += [t0 + x for x in ts]
         t0 += end + rng.uniform(0, 0.1) * end
+        if long_idle and rng.random() < long_idle:      # a long quiet spell
+            t0 += unit * math.exp(rng.uniform(math.log(20), math.log(5000)))
         i += 1
     return out
 
 
-def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False):
-    """One recording (record.pasm words) from a base trial."""
+def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1):
+    """One recording (record.pasm words) from a base trial. aug=2: round 2's
+    capture augmentation (see AUG2)."""
+    a2 = aug >= 2
+    if a2:
+        nmin = 16
     n = round(math.exp(rng.uniform(math.log(nmin), math.log(nmax))))
     unit = b["unit"]
     target = math.exp(rng.uniform(math.log(7), math.log(30000)))
     s = target / unit
     start = rng.randrange(0, max(1, min(400, 3 * n)))
-    ts = _stream(b["phases"], start + n + 64, rng)[start:]
+    ts = _stream(b["phases"], start + n + 64, rng, 0.3 if a2 else 0.0, unit)[start:]
     if len(ts) < 4:
         return None
     t = [x * s for x in ts]
@@ -269,14 +279,14 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False):
         if rng.random() < 0.7:            # jitter
             J = rng.uniform(0, 0.08) * target
             t = [x + rng.uniform(-J, J) for x in t]
-        if rng.random() < 0.3:            # glitches
-            for _ in range(rng.randint(1, 3)):
+        if rng.random() < (0.4 if a2 else 0.3):            # glitches
+            for _ in range(rng.randint(1, 5 if a2 else 3)):
                 w = rng.uniform(6, max(6.5, target / 4))
                 at = rng.uniform(t[0], t[-1])
                 t += [at, at + w]
         t.sort()
-        if rng.random() < 0.5:            # a sampler's grid
-            q = target / math.exp(rng.uniform(math.log(2.5), math.log(60)))
+        if rng.random() < (0.6 if a2 else 0.5):            # a sampler's grid
+            q = target / math.exp(rng.uniform(math.log(1.5 if a2 else 2.5), math.log(60)))
             if q >= 1.5:
                 ph = rng.uniform(0, q)
                 t = [math.floor((x + ph) / q) * q for x in t]
@@ -285,7 +295,7 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False):
     return record(level0, ti, max_runs=n)
 
 
-def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False, mode=None):
+def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False, mode=None, aug=1):
     """[(features, family index, fine label, src)] : n_base base trials per
     source (seeds seed0 + 1000 * source index + i), n_aug recordings each."""
     out = []
@@ -296,8 +306,8 @@ def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False, mode=None)
             b = base(src, seed, mode)
             rng = random.Random(seed * 7 + 1)
             for _ in range(n_aug):
-                w = augment(b, rng, nmax=nmax, ideal=ideal)
+                w = augment(b, rng, nmax=nmax, ideal=ideal, aug=aug)
                 if w is None or len(w) - 2 < F.MIN_RUNS:
                     continue
-                out.append((F.extract(w, ext=True), FAMILIES.index(b["family"]), b["fine"], src))
+                out.append((F.extract(w, ext=True, unit=True), FAMILIES.index(b["family"]), b["fine"], src))
     return out

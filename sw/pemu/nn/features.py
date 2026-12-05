@@ -63,16 +63,33 @@ the joint histogram of (previous run, this run), split by this run's level.
   f[32 + i]  scale(PAIR[i], 2)
 One 32-entry counter file more; the index is 5 wires of existing state.
 
+UNIT (19 features, unit=True; round 2): how well runs fit integer multiples
+of one unit (NRZ bits, Manchester half-bits, IR units...).
+  Pass 4: U = (sum of runs with REF-1 <= lg4(r) <= REF+2) // (their count);
+          Q = min(65535, 2^20 // U). Two serial (shift/subtract) divisions,
+          done once: ~2 x 32 clocks.
+  Pass 5, run j at level v: if r_j >= 16 U: MUL[v][7]++ (no multiply);
+          else x = (r_j * Q) >> 16 (r_j / U in 1/16 units; one 16 x 16
+          multiply; the product < 2^24), n = (x + 8) >> 4, res = |x - 16 n|
+          (0..8), MUL[v][clamp(n, 1, 8) - 1]++, and for n <= 8:
+          GOOD += res <= 2, HALF += res >= 6, RSUM += res.
+  f[o + 0..7]   scale(MUL[1][i], 1)   high runs of 1..7, >= 8 units
+  f[o + 8..15]  scale(MUL[0][i], 1)   low runs
+  f[o + 16]     scale(GOOD, 0)        runs within 1/8 unit of a multiple
+  f[o + 17]     scale(HALF, 2)        runs near a half unit
+  f[o + 18]     scale(RSUM, -3)       mean residual x 32 (random timing: ~128)
+
 Everything except f[31] is invariant to the signal's rate (to 1/4 octave of
 alignment) and, through the shifts, to the recording's length.
 """
 
 NF = 32
 NF_EXT = 64
+NF_UNIT = 19
 # run length class for the pair histogram: half-octave bin b -> 0 (b <= 1,
 # the shortest, ~1 unit), 1 (b 2-3, ~1.4-2.4), 2 (b 4-5, ~2.8-4.8), 3 (longer)
 CLS = [0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3]
-VERSION = 3          # bump when the definition changes
+VERSION = 4          # bump when the definition changes
 MIN_RUNS = 16       # fewer complete runs: too little to classify
 RECIP = [round(8192 / m) for m in range(16, 32)]
 
@@ -104,12 +121,13 @@ def runs_of(words):
     return words[0] & 1, [w & 0xFFFF for w in words[2:]]
 
 
-def extract(words, detail=False, ext=False):
-    """32 uint8 features (a list of ints) from record.pasm words; with
-    ext=True, 64 (the 32 + the pair histogram, see EXTENDED)."""
+def extract(words, detail=False, ext=False, unit=False):
+    """32 uint8 features (a list of ints) from record.pasm words; ext=True
+    appends the 32-entry pair histogram (EXTENDED), unit=True the 19 unit
+    features (UNIT), in that order."""
     L, runs = runs_of(words)
     N = len(runs)
-    f = [0] * (NF_EXT if ext else NF)
+    f = [0] * (NF + (32 if ext else 0) + (NF_UNIT if unit else 0))
     f[31] = _sat(N >> 2)
     if N < MIN_RUNS:
         return (f, {}) if detail else f
@@ -183,8 +201,42 @@ def extract(words, detail=False, ext=False):
     if ext:
         for i in range(32):
             f[32 + i] = _sat((PAIR[i] * R) >> (k + 1 - 2))
+    U = Q = None
+    if unit:
+        # pass 4: the unit = mean of the runs within -1..+2 quarter octaves of REF
+        Su = Cu = 0
+        for j in range(P):
+            if REF - 1 <= lg4(r[j]) <= REF + 2:
+                Su += r[j]
+                Cu += 1
+        U = max(1, Su // Cu)                    # serial divide (once)
+        Q = min(65535, (1 << 20) // U)          # serial divide (once): 2^20 / U
+        # pass 5: every run as a multiple of the unit, in 1/16 units
+        MUL = [[0] * 8, [0] * 8]
+        GOOD = HALF = RSUM = 0
+        for j in range(P):
+            v = lv[j]
+            if r[j] >= U << 4:                  # 16 units or more: no multiply
+                MUL[v][7] += 1
+                continue
+            x = (r[j] * Q) >> 16                # r / U in 1/16 units (16 x 16 multiply)
+            n = (x + 8) >> 4
+            res = x - (n << 4)
+            res = -res if res < 0 else res      # 0..8
+            MUL[v][min(max(n, 1), 8) - 1] += 1
+            if n <= 8:
+                GOOD += res <= 2
+                HALF += res >= 6
+                RSUM += res
+        o = len(f) - NF_UNIT
+        for i in range(8):
+            f[o + i] = _sat((MUL[1][i] * R) >> (k + 1 - 1))
+            f[o + 8 + i] = _sat((MUL[0][i] * R) >> (k + 1 - 1))
+        f[o + 16] = _sat((GOOD * R) >> (k + 1))
+        f[o + 17] = _sat((HALF * R) >> (k + 1 - 2))
+        f[o + 18] = _sat((RSUM * R) >> (k + 1 + 3))
     if detail:
-        return f, dict(N=N, R=R, E=E, REF=REF, C=C, F=F, G=G, SH=SH, SL=SL)
+        return f, dict(N=N, R=R, E=E, REF=REF, C=C, F=F, G=G, SH=SH, SL=SL, U=U, Q=Q)
     return f
 
 
@@ -196,3 +248,7 @@ def words_from(level_after_first, runs, lead=6):
 NAMES = ([f"hi_b{b}" for b in range(12)] + [f"lo_b{b}" for b in range(12)] +
          ["glitch", "per_rise", "per_fall", "same_hi", "same_lo", "short_short", "duty", "edges"])
 NAMES_EXT = NAMES + [f"pair_{'hi' if i >> 4 else 'lo'}_{(i >> 2) & 3}{i & 3}" for i in range(32)]
+NAMES_UNIT = ([f"mul_hi_{i + 1}" for i in range(8)] + [f"mul_lo_{i + 1}" for i in range(8)] +
+              ["unit_good", "unit_half", "unit_resid"])
+# column blocks of extract(w, ext=True, unit=True)
+BLOCKS = {"base": list(range(0, 32)), "pair": list(range(32, 64)), "unit": list(range(64, 83))}

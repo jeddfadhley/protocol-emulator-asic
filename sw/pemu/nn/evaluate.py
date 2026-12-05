@@ -197,3 +197,179 @@ def summarise_real(rows, classes, margin_min):
     return dict(acc=acc, macro=macro, n=len(scored), per=per, confusion=M, fams=fams,
                 labels_p=labels_p, neg_n=len(neg), neg_ok=float(np.mean(neg_ok)) if neg else 0.0,
                 other=other)
+
+
+# ----- round 2: abstention, degenerate recordings, the rule-based fitters -----
+
+def degenerate(words, frac=0.9):
+    """Strictly periodic timing (ROUND2.md): >= 90% of runs j >= 2 equal the
+    run two before them within 2/8 octave. Such a recording cannot show its
+    family; PERIODIC also counts as right for it."""
+    r = words[2:]
+    if len(r) < F.MIN_RUNS:
+        return False
+    same = sum(abs(F.lg8(r[j]) - F.lg8(r[j - 2])) <= 2 for j in range(2, len(r)))
+    return same >= frac * (len(r) - 2)
+
+
+RULE_FAMILY = {"UART": "NRZ", "DMX512": "NRZ", "S.BUS": "NRZ", "LIN": "NRZ",
+               "NEC IR": "PULSE", "SENT": "PULSE", "IrDA SIR": "PULSE",
+               "DShot": "PWMBIT", "WS2812": "PWMBIT", "1-Wire": "ONEWIRE",
+               "PWM": "PERIODIC", "Servo PWM": "PERIODIC",
+               "Manchester": "MANCH", "Manchester (Ethernet-style framing)": "MANCH",
+               "I2C": "BUS", "SPI": "BUS", "PS/2": "BUS", "Wiegand": "BUS"}
+
+RULE_RUNS = 127          # the fitters were built for v4's 127-edge window
+
+
+def rule_family(words, words_b=None):
+    """autodetect's rule-based answer as a family (None = unknown), on the
+    first RULE_RUNS runs (two wires: 63 each, as v4)."""
+    from .. import autodetect as ad
+    try:
+        if words_b is None:
+            det = ad.classify(ad.Recording.from_words(words[:RULE_RUNS + 2]))
+        else:
+            n = 63 + 2
+            ra = ad.Recording.from_words(words[:n])
+            rb = ad.Recording.from_words(words_b[:n]) if len(words_b) > 2 else \
+                ad.Recording(0, [], 0)
+            det = ad.classify2(ra, rb)
+    except Exception:
+        return None
+    p = det.protocol
+    if p.startswith("PRBS"):
+        return "NRZ"
+    return RULE_FAMILY.get(p)
+
+
+def _rule_job(item):
+    key, wa, wb = item
+    return key, rule_family(wa, wb)
+
+
+def rules_cache(cache, workers=4, cache_dir=None, tag="auto"):
+    """{(relpath, channels, window): family or None} for every recording of
+    real_cache() (single wires and pairs)."""
+    import pickle
+    from concurrent.futures import ProcessPoolExecutor
+    from .train import CACHE
+    path = os.path.join(cache_dir or CACHE, f"rules_{tag}_{S.PER_DIR}_{S.WINDOWS}.pkl")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return pickle.load(f)
+    items = []
+    for kind, fam, rel, chans, rate, recs in cache:
+        if kind == "pair":
+            ca, da = recs[chans[0]], recs[chans[1]]
+            for k in range(len(ca)):
+                d = da[k] if k < len(da) else [0, 6]
+                items.append(((rel, chans, k), ca[k], d))
+                items.append(((rel, chans[:1], k), ca[k], None))
+        else:
+            for c in chans:
+                for k, w in enumerate(recs[c]):
+                    items.append(((rel, (c,), k), w, None))
+    with ProcessPoolExecutor(workers) as ex:
+        out = dict(ex.map(_rule_job, items, chunksize=4))
+    with open(path, "wb") as f:
+        pickle.dump(out, f)
+    return out
+
+
+def rows2(net, cache, rules=None):
+    """Round-2 rows: dict(kind, fam, rel, pred, margin, degen, rule) per
+    scored or negative recording (net=None: rules only)."""
+    out = []
+    for kind, fam, rel, chans, rate, recs in cache:
+        if kind == "other":
+            continue
+        if kind == "pair":
+            ca, da = recs[chans[0]], recs[chans[1]]
+            for k in range(len(ca)):
+                c = ca[k]
+                d = da[k] if k < len(da) else [0, 6]
+                if len(c) - 2 < F.MIN_RUNS:
+                    continue
+                if net:
+                    got, _, mg = classify_pair(net, c, d)
+                    ck, cm = net.infer(net.features(c))
+                    cp = net.classes[ck]
+                else:
+                    got = mg = cp = cm = None
+                out.append(dict(kind="pair", fam="BUS", rel=rel, pred=got, margin=mg, degen=False,
+                                rule=rules.get((rel, chans, k)) if rules else None))
+                out.append(dict(kind="clock", fam="PERIODIC", rel=rel, pred=cp, margin=cm,
+                                degen=False, rule=rules.get((rel, chans[:1], k)) if rules else None))
+            continue
+        for c in chans:
+            for k, w in enumerate(recs[c]):
+                if len(w) - 2 < F.MIN_RUNS:
+                    continue
+                if net:
+                    p, mg = net.infer(net.features(w))
+                    p = net.classes[p]
+                else:
+                    p = mg = None
+                out.append(dict(kind=kind, fam=fam, rel=rel, pred=p, margin=mg, degen=degenerate(w),
+                                rule=rules.get((rel, (c,), k)) if rules else None))
+    return out
+
+
+def decide(r, t, tc=None, hybrid=False, rules_only=False):
+    """The answer for a row (None = abstain)."""
+    if rules_only:
+        return r["rule"]
+    p, mg = r["pred"], r["margin"]
+    if p is None or p == "UNKNOWN":
+        return None
+    if hybrid and r["rule"] is not None:
+        if r["rule"] != p:
+            return None
+        return p if mg >= (t if tc is None else tc) else None
+    return p if mg >= t else None
+
+
+def score(rows, t=0, tc=None, hybrid=False, rules_only=False):
+    """AwA, coverage, overall, negatives rejected, per-family and confusion
+    (ROUND2.md metrics)."""
+    sc = [r for r in rows if r["kind"] in ("single", "clock", "pair")]
+    neg = [r for r in rows if r["kind"] == "negative"]
+    ans = ok = 0
+    per = collections.defaultdict(lambda: [0, 0, 0])      # n, answered, correct
+    conf = collections.Counter()
+    for r in sc:
+        a = decide(r, t, tc, hybrid, rules_only)
+        good = a is not None and (a == r["fam"] or (r["degen"] and a == "PERIODIC"))
+        per[r["fam"]][0] += 1
+        if a is not None:
+            ans += 1
+            ok += good
+            per[r["fam"]][1] += 1
+            per[r["fam"]][2] += good
+        conf[(r["fam"], a or "abstain")] += 1
+    rej = sum(decide(r, t, tc, hybrid, rules_only) is None for r in neg)
+    n = len(sc)
+    return dict(n=n, awa=ok / ans if ans else 0.0, cov=ans / n if n else 0.0,
+                overall=ok / n if n else 0.0, neg=rej / len(neg) if neg else 0.0, neg_n=len(neg),
+                per={f: tuple(v) for f, v in per.items()}, conf=conf,
+                degen=collections.Counter(r["fam"] for r in sc if r["degen"]))
+
+
+T_GRID = [0, 8, 16, 24, 32, 48, 64, 96, 128]
+
+
+def choose(rows, hybrid=False, target=0.95, neg_min=None):
+    """(t, tc) with the largest coverage at AwA >= target (and, if neg_min,
+    negatives rejected >= neg_min); else the best AwA (+ rejection)."""
+    best = None
+    for t in T_GRID:
+        for tc in (T_GRID if hybrid else [None]):
+            if hybrid and tc > t:
+                continue
+            m = score(rows, t, tc, hybrid)
+            ok = m["awa"] >= target and (neg_min is None or m["neg"] >= neg_min)
+            key = (ok, m["cov"] if ok else m["awa"] + (m["neg"] if neg_min else 0), -t)
+            if best is None or key > best[0]:
+                best = (key, t, tc, m)
+    return best[1], best[2], best[3]
