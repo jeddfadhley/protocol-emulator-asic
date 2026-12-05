@@ -447,11 +447,13 @@ class Poller:
 
 
 async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, wire=None,
-                   seed=1, tx=True, rx_after=0, source=None, poll_bits=2000):
+                   seed=1, tx=True, rx_after=0, source=None, poll_bits=2000, poller=Poller):
     """Run the tester for `clocks`, polling at least every `poll_bits` bit
     times (plus whatever a poll costs); then stop the checker and read the
     rest. Return a BertResult covering every bit up to `clocks`. Any
-    length: the poller unwraps TIME."""
+    length: the poller unwraps TIME. `poller` makes the Poller (a subclass
+    can unwrap TIME with the host's own clock, as pemu.instruments does over
+    the Basys 3's slow USB link)."""
     in_pin = TX_PIN if loopback else RX_PIN
     poll_clocks = poll_bits * bit_clocks(clkdiv)
     assert poll_clocks // (clkdiv + 1) < 40_000, "poll at least once per TIME period"
@@ -464,7 +466,7 @@ async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, w
     await b.setup(1, rx_program(order, inverted), 0, rx_cfg(in_pin, clkdiv))
     await b.write(engine_base(1) + R_STATUS, 0x7000)  # clear the sticky flags
     await b.dma(1, 0, DMA_WORDS, rx=True)            # one-shot: never overwrites
-    poller = Poller(b, order)
+    poller = poller(b, order)
     if rx_after:                                      # transmitter first, checker later
         await b.write(A_CTRL, ctrl(enable=1, loopback=loopback, restart=1))
         await b.run(rx_after)

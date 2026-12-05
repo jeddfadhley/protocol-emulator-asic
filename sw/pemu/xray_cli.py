@@ -47,6 +47,9 @@ class BoardBench(HostApi):
     def __init__(self, chip):
         self.chip = chip
         self.cycles = 0
+        # The link may supply its own sleep (the test bridge advances the
+        # model's clock instead of waiting).
+        self._sleep = getattr(getattr(chip, "link", None), "sleep", time.sleep)
 
     async def write(self, addr, value):
         self.chip.write(addr, value)
@@ -68,7 +71,7 @@ class BoardBench(HostApi):
 
     async def run(self, n):
         self.cycles += n
-        time.sleep(n / CLK_HZ)
+        self._sleep(n / CLK_HZ)
 
 
 def _board(args):

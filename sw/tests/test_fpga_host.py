@@ -19,12 +19,16 @@ from pemu.periph import EthMonitor, resolve
 class ModelSpi:
     """One SPI transaction on the model (same decoding as test_board_driver)."""
 
-    def __init__(self):
+    def __init__(self, latency=0):
         self.core = Core()
+        self.cycles = 0              # clocks run so far (the model's own time)
+        self.latency = latency       # extra clocks per read (a slower USB link's round trip)
         self.tx_trace = []           # PEMU pin 12 (UART TX demo) after each idle clock
         self.eth = EthMonitor(0, 1)  # a link partner on the TD+/TD- pair
         self.usb = None              # optional UsbLsSource on ui_in[1] (D+), ui_in[2] (D-)
         self.midi = None             # optional UartSource on ui_in[3] (MIDI in)
+        self.ui_devs = []            # (device, ui bit): step(wires) -> level, as ModelBench.ui
+        self.ui_drive = 0xFF         # what the ui devices drive (seen one clock later)
 
     def clock(self, **bus):
         """One clock with the pins wired up; returns the bus read data."""
@@ -32,13 +36,18 @@ class ModelSpi:
         wires, uio, _ = resolve(c.pin_out, c.pin_oe, 0, 0xFF)
         early, _, _ = resolve(c.pad_early(), c.pin_oe, 0, 0xFF)
         self.eth.step2(early, wires)
-        ui = 0xFF
+        ui = self.ui_drive
+        drive = ui
+        for d, bit in self.ui_devs:
+            drive = (drive & ~(1 << bit)) | d.step(wires) << bit
+        self.ui_drive = drive
         if self.usb:
             dp, dm = self.usb.dp.step(wires), self.usb.dm.step(wires)
             ui = (ui & ~0b110) | dp << 1 | dm << 2
         if self.midi:
             ui = (ui & ~0b1000) | self.midi.step(wires) << 3
         r = c.clock(ui_in=ui, uio_in=uio, **bus)
+        self.cycles += 1
         self.tx_trace.append(c.pin_out >> 12 & 1)
         return r
 
@@ -60,15 +69,16 @@ class ModelSpi:
             if not is_port(addr):
                 addr = (addr + 1) & 0x7F
         rx += bytes(len(data) - len(rx))          # odd trailing byte reads 0
-        self.idle(400)
+        self.idle(400 + (self.latency if rd else 0))
         return rx
 
 
 class FakeBridge:
     """A serial port with the PEMU FPGA image on the other end."""
 
-    def __init__(self):
-        self.spi = ModelSpi()
+    def __init__(self, latency=0):
+        self.latency = latency
+        self.spi = ModelSpi(latency)
         self.inbuf = bytearray()     # PC -> FPGA, not yet consumed
         self.outbuf = bytearray()    # FPGA -> PC
         self.transactions = 0
@@ -87,9 +97,10 @@ class FakeBridge:
                 self.outbuf += b"PEMU"
             elif c == ord("R"):
                 del buf[0]
-                midi = self.spi.midi         # what is plugged in stays plugged in
-                self.spi = ModelSpi()
-                self.spi.midi = midi
+                midi, devs = self.spi.midi, self.spi.ui_devs   # what is plugged in stays
+                cycles = self.spi.cycles     # time goes on across a reset
+                self.spi = ModelSpi(self.latency)
+                self.spi.midi, self.spi.ui_devs, self.spi.cycles = midi, devs, cycles
                 self.outbuf += b"R"
             elif c == ord("S"):
                 if len(buf) < 3:
@@ -109,6 +120,14 @@ class FakeBridge:
         out = bytes(self.outbuf[:n])
         del self.outbuf[:n]
         return out
+
+    def sleep(self, seconds):
+        """The host waits: the model runs that long (at 50 MHz)."""
+        self.spi.idle(round(seconds * 50e6))
+
+    def clock(self):
+        """The host's clock, in seconds: the model's time."""
+        return self.spi.cycles / 50e6
 
     def reset_input_buffer(self):
         self.outbuf.clear()

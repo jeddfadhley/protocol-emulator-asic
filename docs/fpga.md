@@ -110,6 +110,46 @@ It prints `PEMU self-test PASSED`: one of PEMU's two engines sends serial
 (UART) data, the other receives it through an internal loopback, and the bytes
 come back intact. No wiring is needed.
 
+### The first hour with the board
+
+One command runs every check that needs no wiring, one after the other,
+and prints one line for each. It is safe with nothing plugged into the Pmod
+headers.
+
+```bash
+python3 -m pemu.fpga demo-all
+```
+
+You should see something like this (from the Python model of the chip:
+the board has not run it yet, so the times and bit counts will differ):
+
+```
+PEMU on the Basys 3: the no-wiring checks (nothing needs to be plugged in)
+  PASS  chip ID                       0.0 s  PEMU found: chip ID 0x5045, version 4
+  PASS  UART self-test                0.2 s  PEMU self-test PASSED
+  PASS  lockstep with the model       4.5 s  PEMU lockstep PASSED: 240 ticks, every register equal to the model
+  PASS  record/replay self-test       0.5 s  PEMU record/replay self-test PASSED (24 edges, every interval exact)
+  PASS  timing X-ray of uart_rx       1.6 s  PEMU uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
+  PASS  BERT, on-chip loopback        4.0 s  BERT PASSED: 100,032 bits, 0 errors, BER < 3e-05
+  PASS  What is this wire? (demo)     3.7 s  wire demo PASSED: sent uart, found UART, decoded live by uart_rx
+ALL 7 PASSED: the board and PEMU work.
+```
+
+| Check | What it shows |
+|-------|---------------|
+| chip ID | the Mac can talk to PEMU over USB |
+| UART self-test | one engine sends serial bytes, the other receives them |
+| lockstep with the model | 4 short programs, run one tick at a time on the board and on the Python model, every register equal (the full check is `lockstep`, about 5 minutes) |
+| record/replay self-test | a signal recorded, replayed and recorded again, exact to the clock |
+| timing X-ray of uart_rx | PEMU measures its own UART receiver with glitches and compares it with the prediction from its program |
+| BERT, on-chip loopback | 100,000 pseudo-random bits sent and checked bit by bit |
+| What is this wire? (demo) | one engine sends a UART signal, the other records it, names it "UART 115200 baud" and decodes it |
+
+If a line says **FAIL**, the last lines of that check's output are printed
+under it, and the other checks still run. Run that check on its own (the
+commands are in the tables below) to see everything, or add `--verbose` to
+`demo-all` to see every check's full output.
+
 Other commands:
 
 | Command | What it does |
@@ -215,6 +255,97 @@ serial → the Python code on the laptop, which builds the reply → back
 through the packet RAM → `eth_tx` → Ethernet. Expect ping times of roughly
 50-80 ms. Almost all of that is the USB serial chip, which holds small
 replies for up to 16 ms; on the wire a frame takes about 0.1 ms.
+
+### New instruments: X-ray, BERT and "What is this wire?"
+
+These were written after the chip was frozen (firmware and PC software
+only). Every one has a no-wiring mode, and each has been run through the
+same serial-link code against the Python model of the chip
+(`sw/tests/test_instruments.py`), but **not yet on the board**.
+
+| Command | Wiring | What it does |
+|---------|--------|--------------|
+| `python3 -m pemu.fpga xray self` | none | PEMU X-rays its own UART receiver: it sends itself bytes with glitches and timing errors and checks every result against the prediction from the program. Ends with `0 shots differ`. `--quick` does a quarter of the map |
+| `python3 -m pemu.fpga xray calibrate` | a wire **JB1 → JC1** | measures the delay from PEMU's output pin back to its input, in clocks (used by `xray ws2812`) |
+| `python3 -m pemu.fpga xray ws2812` | JB1 → the first LED's DIN, its DOUT → JC1 (see below) | measures how a WS2812-type LED reads its data: the 0/1 threshold, its internal oscillator, its reset time, and which LED family it looks like |
+| `python3 -m pemu.fpga xray uart --baud 115200` | JB1 → the device's RX, its TX → JC1, GND to JB5 | how another chip's UART receiver is built (oversampling, sample point, voting, clock error). The device must echo every byte back |
+| `python3 -m pemu.fpga bert` | none | bit-error-rate test: PEMU sends a pseudo-random bit sequence (PRBS-7) and checks every bit it gets back through the on-chip loopback. 1,000,000 bits at 142 kbit/s by default (about 10 s) |
+| `python3 -m pemu.fpga bert --external` | a wire **JB1 → JC1** | the same, through a real wire: TX is JB1 (PEMU pin 8), RX is JC1 (PEMU pin 9). Put your cable, connector or level shifter in between to test it |
+| `python3 -m pemu.fpga wire --demo uart` | none | "What is this wire?" with a known signal: engine 1 sends text as 115200-baud serial, engine 0 records it, the PC names the protocol, loads the matching decoder into the chip and decodes the live signal. `--demo prbs` does the same with a PRBS-7 |
+| `python3 -m pemu.fpga wire` | the unknown signal → **JC1**, its ground → JC5 | records the signal, names the protocol (UART, DMX512, S.BUS, NEC IR, SENT, IrDA, DShot, WS2812, PWM, 1-Wire, LIN, Manchester, PRBS), measures it, and decodes it live |
+| `python3 -m pemu.fpga wire --second-pin JC2` | two wires → JC1 and JC2, ground → JC5 | the same for two-wire buses: I2C, SPI (clock and one data line), PS/2, Wiegand |
+
+Options:
+
+- `bert --bits 10000000` checks more bits (the 95 % bound on the error rate
+  is about 3 / bits when there are no errors); `--prbs 15` sends PRBS-15;
+  `--clkdiv N` sets the bit rate, 50 MHz / (11 × (N + 1)). Keep N at 15
+  or more on the board: the PC keeps track of PEMU's 16-bit time counter
+  with its own clock, and USB delays make that unsafe when the counter
+  wraps faster than every 20 ms.
+- `wire --pin JC3` records another input (JC1-JC4); `--vcd signal.vcd`
+  also saves the recording for PulseView or GTKWave (PEMU as a logic
+  analyser); `--seconds 5` waits longer for the signal to start;
+  `--clkdiv 49` records in 1 µs steps instead of 20 ns, for signals with
+  pauses longer than 1.3 ms (slow serial, IR remotes, servo pulses).
+
+Wiring (Pmod pins: see [section 6](#6-pin-map); pins 5 and 11 of each
+header are GND):
+
+| Signal | PEMU pin | Pmod pin | Used by |
+|--------|----------|----------|---------|
+| stimulus / PRBS out | 8 (uo_out[0]) | **JB1** | `xray calibrate/ws2812/uart`, `bert --external` |
+| response / PRBS in / the unknown signal | 9 (ui_in[1]) | **JC1** | the same, and `wire` |
+| second wire of a bus | 10 (ui_in[2]) | **JC2** | `wire --second-pin JC2` |
+| other inputs | 11, 15 (ui_in[3], ui_in[7]) | JC3, JC4 (with pull-ups) | `wire --pin JC3` / `JC4` |
+| demo signal | 9 (uo_out[1]) | JB2 | `wire --demo` (also comes out here; leave it unconnected) |
+| ground | | JB5, JC5 | everything with an external device |
+
+**3.3 V signals only.** The FPGA pins are not 5 V tolerant: a 5 V signal
+needs a divider (e.g. 10 kΩ / 20 kΩ) before it goes into JC1. For a
+5 V WS2812 strip, drive DIN from JB1 through a 3.3 V → 5 V buffer such as
+a 74AHCT125, and bring DOUT back to JC1 through a 10 kΩ / 20 kΩ divider.
+
+What you should see (from the model; the bit count on the board will be a
+little higher, because the chip keeps sending while the PC reads):
+
+```
+$ python3 -m pemu.fpga bert
+BERT: PRBS-7 at 142,045 bit/s (CLKDIV 31), on-chip loopback (TX = RX = PEMU pin 8, nothing to wire)
+  bits checked      1,000,064
+  errors            0
+  error positions   none
+  events (resyncs)  none
+  lost_after        -   (reports lost after this bit: too many errors between two polls)
+  stuck_after       -   (the line stopped changing after this bit: wire off or dead)
+  BER               0 (95 % upper bound: 3e-06)
+BERT PASSED: 1,000,064 bits, 0 errors, BER < 3e-06
+```
+
+`errors` lists exactly which bits were wrong. `events` are bit slips (the
+line jumped in time; the checker re-locks by itself). `lost_after` means
+errors came faster than the PC could collect them, so nothing after that bit
+is counted. `stuck_after` means the line stopped changing: a wire came off.
+With `--external` and nothing connected it says `Nothing arrived on Pmod
+JC1`.
+
+```
+$ python3 -m pemu.fpga wire --demo uart
+What is this wire? Demo: engine 1 sends UART 8N1 at 115,741 baud sending 'ABCDEF...' on PEMU pin 9 ...
+Protocol: UART  (score 1.00)
+  baud: 1.157e+05
+  std_baud: 115200
+  framing: 8N1
+  ...
+  decoder: uart_rx
+  from the recording as text: 'BCDEFGHIJKLMNOPQRS'
+  live as text: 'ýWXYZ[\\]^_`abcdefghijklmnopq'
+wire demo PASSED: sent uart, found UART, decoded live by uart_rx
+```
+
+The first live character may be garbage: the decoder can start in the
+middle of a byte. One recording holds 127 edges, enough for about 20 bytes
+of serial; the live decode keeps up with the signal for much longer.
 
 If a command says the board was not found, check the cable and the power
 switch, run `python3 -m pemu.fpga ports`, and pass the port explicitly, e.g.
@@ -404,6 +535,12 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
   (the first version of the check missed this and reported false
   differences). If USB loses a reply, that pair is rerun from reset and
   the retry is reported.
+- The new instruments (`xray`, `bert`, `wire`, `demo-all`), end to end
+  through the serial-link code against the Python model, with simulated
+  devices on JC1 (a wire that flips chosen bits, an echoing UART, a
+  serial text source) and a simulated USB link so slow that PEMU's time
+  counter wraps between any two reads (`sw/tests/test_instruments.py`).
+  Not yet run on the board.
 - **Not yet tried:** Ethernet to a real laptop through an RJ45 jack (the
   signal levels), UART
   output to a USB-serial adapter, I2C and WS2812 devices.

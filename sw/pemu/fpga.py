@@ -29,6 +29,13 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
+    python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
+    python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
+                                            a wire from Pmod JB1 to JC1)
+    python3 -m pemu.fpga wire               What is this wire? Records Pmod JC1 and names the
+                                            protocol (--demo uart: no wiring)
+    python3 -m pemu.fpga demo-all           the first hour with the board: every no-wiring
+                                            check, one PASS/FAIL line each
 
 Add --port /dev/tty.usbserial-XXXX1 if auto-detection picks the wrong port.
 pyserial (pip3 install pyserial) is only needed to talk to real hardware.
@@ -180,6 +187,17 @@ class SerialLink:
             return bytearray(len(data))
         self._drain()
         return bytearray(self._read(len(data)))
+
+    def sleep(self, seconds):
+        """Let PEMU run for a while. (A test stand-in for the serial port
+        can provide sleep() and clock() of its own: the model's time.)"""
+        hook = getattr(self.ser, "sleep", None)
+        (hook or time.sleep)(seconds)
+
+    def clock(self):
+        """Seconds, for measuring how long PEMU has been running."""
+        hook = getattr(self.ser, "clock", None)
+        return hook() if hook else time.monotonic()
 
     def close(self):
         self.ser.close()
@@ -533,6 +551,75 @@ def cmd_midi(args, out):
     return 0
 
 
+def cmd_xray(args, out):
+    from . import xray_cli
+    if not args.xray_args:
+        args.xray_args = ["--help"]
+    return xray_cli.main(args.xray_args, link=args.open_link(), out=out)
+
+
+def cmd_bert(args, out):
+    from . import instruments
+    return instruments.bert_cmd(args.open_link(), out, bits=args.bits, order=args.prbs,
+                                clkdiv=args.clkdiv, external=args.external)
+
+
+def cmd_wire(args, out):
+    from . import instruments
+    return instruments.wire_cmd(args.open_link(), out, pin=args.pin, second_pin=args.second_pin,
+                                clkdiv=args.clkdiv, vcd=args.vcd, demo=args.demo,
+                                seconds=args.seconds if args.seconds is not None
+                                else 0.005 if args.demo else 2.0)
+
+
+def demo_all_steps(bits=100_000, clkdiv=31):
+    """(name, pemu.fpga arguments) of every check that needs no wiring."""
+    return [
+        ("chip ID", ["check"]),
+        ("UART self-test", ["selftest"]),
+        ("lockstep with the model", ["lockstep", "--programs", "4", "--ticks", "60"]),
+        ("record/replay self-test", ["replay-selftest"]),
+        ("timing X-ray of uart_rx", ["xray", "self", "--quick"]),
+        ("BERT, on-chip loopback", ["bert", "--bits", str(bits), "--clkdiv", str(clkdiv)]),
+        ("What is this wire? (demo)", ["wire", "--demo", "uart"]),
+    ]
+
+
+def cmd_demo_all(args, out):
+    """Every check that needs no wiring, one line each, then a summary."""
+    import io
+    import traceback
+    print("PEMU on the Basys 3: the no-wiring checks (nothing needs to be plugged in)",
+          file=out, flush=True)
+    results = []
+    for name, argv in demo_all_steps(args.bits, args.clkdiv):
+        buf = io.StringIO()
+        t0 = time.monotonic()
+        try:
+            sub, rest = build_parser().parse_known_args(argv)
+            sub.xray_args = rest
+            sub.open_link = args.open_link
+            rc = sub.func(sub, buf)
+        except Exception as e:  # one failing check must not stop the others
+            rc = 1
+            buf.write(f"error: {e!r}\n" + traceback.format_exc())
+        lines = [ln for ln in buf.getvalue().splitlines() if ln.strip()]
+        last = lines[-1].strip() if lines else ""
+        status = "PASS" if rc == 0 else "FAIL"
+        print(f"  {status}  {name:<27} {time.monotonic() - t0:5.1f} s  {last[:70]}",
+              file=out, flush=True)
+        if args.verbose or rc != 0:
+            for ln in lines[-12:] if rc != 0 and not args.verbose else lines:
+                print(f"          | {ln}", file=out)
+        results.append((name, rc == 0))
+    bad = [n for n, ok in results if not ok]
+    if bad:
+        print(f"{len(bad)} of {len(results)} FAILED: {', '.join(bad)}", file=out)
+        return 1
+    print(f"ALL {len(results)} PASSED: the board and PEMU work.", file=out)
+    return 0
+
+
 def _relink(link):
     """Recover the bridge after a lost byte, then reset PEMU."""
     link._pending = 0
@@ -603,18 +690,63 @@ def build_parser():
     mi.add_argument("--arp-ms", type=float, default=25,
                     help="with several keys held, how long each note of the chord sounds")
     mi.set_defaults(func=cmd_midi)
+    # everything after `xray` goes to pemu.xray_cli (see main)
+    sub.add_parser("xray", help="the timing X-ray: xray self|calibrate|ws2812|uart "
+                   "(see python3 -m pemu.fpga xray --help)", add_help=False).set_defaults(
+        func=cmd_xray)
+    be = sub.add_parser("bert", help="bit-error-rate test: PRBS out and back, every bit checked")
+    be.add_argument("--external", action="store_true",
+                    help="through a wire from Pmod JB1 (TX) to Pmod JC1 (RX) instead of "
+                    "the on-chip loopback")
+    be.add_argument("--bits", type=int, default=1_000_000, help="bits to check")
+    be.add_argument("--prbs", type=int, choices=(7, 15), default=7, help="PRBS-7 or PRBS-15")
+    be.add_argument("--clkdiv", type=int, default=31,
+                    help="bit rate 50 MHz / (11 x (CLKDIV + 1)); default 31: 142 kbit/s")
+    be.set_defaults(func=cmd_bert)
+    wi = sub.add_parser("wire", help="What is this wire? Record a signal on Pmod JC1, "
+                        "name the protocol and decode it")
+    wi.add_argument("--pin", default="JC1", type=str.upper, choices=("JC1", "JC2", "JC3", "JC4"),
+                    help="the Pmod pin the signal is on (default JC1)")
+    wi.add_argument("--second-pin", type=str.upper, choices=("JC1", "JC2", "JC3", "JC4"),
+                    help="a second wire of the same bus (I2C, SPI, PS/2, Wiegand)")
+    wi.add_argument("--clkdiv", type=int, default=0,
+                    help="recording tick (CLKDIV + 1) x 20 ns; raise it for signals with "
+                    "pauses longer than 1.3 ms (e.g. 49: 1 us ticks, pauses up to 65 ms)")
+    wi.add_argument("--seconds", type=float, default=None,
+                    help="longest wait for the signal (default 2)")
+    wi.add_argument("--vcd", help="also save the recording as a VCD file (PulseView, GTKWave)")
+    wi.add_argument("--demo", choices=("uart", "prbs"),
+                    help="no wiring: PEMU's other engine sends this signal and loopback "
+                    "brings it to the recorder")
+    wi.set_defaults(func=cmd_wire)
+    da = sub.add_parser("demo-all", help="the first hour with the board: every check that "
+                        "needs no wiring, with a PASS/FAIL summary")
+    da.add_argument("--verbose", action="store_true", help="show every check's full output")
+    da.add_argument("--bits", type=int, default=100_000, help="bits for the BERT step")
+    da.add_argument("--clkdiv", type=int, default=31, help="CLKDIV for the BERT step")
+    da.set_defaults(func=cmd_demo_all)
     return p
 
 
 def main(argv=None, link=None, out=None):
     """Run the CLI. Tests pass `link` (anything with transfer/reset/identify)."""
     out = out or sys.stdout
-    args = build_parser().parse_args(argv)
-    args.open_link = (lambda: link) if link is not None else \
-        (lambda: SerialLink(args.port, args.baud))
+    parser = build_parser()
+    args, rest = parser.parse_known_args(argv)
+    if args.cmd == "xray":
+        args.xray_args = rest
+    elif rest:
+        parser.error(f"unrecognized arguments: {' '.join(rest)}")
+    opened = []
+
+    def open_link():                  # one serial connection, however many commands use it
+        if not opened:
+            opened.append(link if link is not None else SerialLink(args.port, args.baud))
+        return opened[0]
+    args.open_link = open_link
     try:
         return args.func(args, out)
-    except (LinkError, RuntimeError) as e:
+    except (LinkError, RuntimeError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
