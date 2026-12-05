@@ -3,9 +3,9 @@
 *Entry for the Jane Street protocol emulator ASIC competition. This is the
 overview, about five pages; each section links to the detailed document.*
 
-**For judges:** [PEMU in ten minutes](judges.md), a timed path through
-the demos, every check with its evidence, the limits, and one command to
-rerun the checks.
+**For judges:** [a ten-minute tour](judges.md): the idea, three things to
+try in the browser, why the results can be trusted, the limits, and one
+command to rerun the checks.
 
 **PEMU is a chip that speaks hardware protocols in firmware.** Two small
 engines drive and sample pins with timing exact to the clock. UART, SPI,
