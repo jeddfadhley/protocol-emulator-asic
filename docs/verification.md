@@ -320,6 +320,13 @@ If step 1 has no solution, no k-word program exists. That is the
 minimality result, and it is exhaustive, but only over the searched
 instruction subset (no event flags, `wake`, wait timeouts or writes to PC;
 CLKDIV fixed) and the spec as written.
+Hard cases can be cut into cubes
+([`cube_search.py`](../tools/superopt/cube_search.py)): fix the opcode of
+every word, run the same search on each piece, and split any piece that
+runs too long. If every piece has no solution, the whole space has none
+([`cube_merge.py`](../tools/superopt/cube_merge.py) checks that the pieces
+cover it). This is how the WS2812 result was checked a second time with a
+different solver.
 
 **Is the formula the chip?** The minimality results rest on `engine.py`
 matching the engine. [`check_encoding.py`](../tools/superopt/check_encoding.py)
@@ -333,7 +340,7 @@ command, output and run time):
 
 | Program | Shipped | Now | Shorter shown impossible? | How the new one was made |
 |---|---:|---:|---|---|
-| WS2812 LED driver | 4 | 4 | yes: no 3-word program gives the shipped exact waveform (one solver, yices) | - |
+| WS2812 LED driver | 4 | 4 | yes: no 3-word program gives the shipped exact waveform (yices, and again with z3 over 343 opcode cubes) | - |
 | WS2812, looser timing | - | 3 | yes: no 2-word program (yices) | solver, under an *assumed* LED tolerance window (not from a datasheet); checked on the model only |
 | Edge timestamper | 4 | **3** ([`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm)) | yes: no 2-word program | solver |
 | Edge timestamper, may stamp a first falling edge | - | 2 ([`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm)) | yes: no 1-word program | solver |
@@ -473,7 +480,10 @@ run the same way on the same final netlist: 33 of them pass at typical,
 fast and slow at 50 MHz, none failing, for a total of **126 / 126** at every
 corner. The other 3 (the 50,000-bit run, the jitter sweep and the frequency
 offset, about 24 ms of chip time together) pass on the RTL; with gate delays
-each would take many hours.
+each would take many hours. After the recorder fix of 5 December (`record.pasm` now arms its edge
+wait before reading the level), the 26 tests that use it (record/replay,
+autodetect, X-ray) were run again on the same netlist: 26 / 26 at all three
+corners.
 
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same
