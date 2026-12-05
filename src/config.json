@@ -65,6 +65,11 @@
   "ERROR_ON_DISCONNECTED_PINS": false,
   "MAGIC_EXT_ABSTRACT_CELLS": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3"],
 
+  "//": "LibreLane's default PDN script with one guard (src/pdn_cfg.tcl): the art panels have no",
+  "//": "pins, so pdngen makes no 'macro' grid, and LibreLane 3.1.0.dev8's OpenROAD (26Q4) fails",
+  "//": "GeneratePDN with PDN-0217 when the default script connects to it. Same PDN as under dev4.",
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
