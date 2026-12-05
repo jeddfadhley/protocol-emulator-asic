@@ -220,7 +220,9 @@ def run_cli(entry, path, cli="sigrok-cli"):
     for line in p.stdout.splitlines():
         m = LINE.match(line)
         if m:
-            rows.append([int(m.group(1)), int(m.group(2)), m.group(3), m.group(4), m.group(5)])
+            # sigrok-cli names the decoder instance ("uart-1"); the stand-in the decoder
+            rows.append([int(m.group(1)), int(m.group(2)), re.sub(r"-\d+$", "", m.group(3)),
+                         m.group(4), m.group(5)])
         elif line.strip():
             junk.append(line)
     crit = [ln for ln in p.stderr.splitlines() if "critical" in ln.lower() or "error" in ln.lower()]
