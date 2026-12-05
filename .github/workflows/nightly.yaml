@@ -1,22 +1,30 @@
-# Nightly jobs on GitHub (free for a public repository; no Claude usage).
-# At 01:00 UTC it starts, on the v5 branch:
-#   - a layout sweep (gds-sweep.yaml, nosignoff mode, the default variants)
-#   - a full rerun of every check (reproduce.yaml: ./reproduce.sh --full)
-# Results are in those runs' summaries the next morning:
-#   gh run list --workflow gds-sweep.yaml -L 1
-#   gh run list --workflow reproduce.yaml -L 1
-# Run it by hand with: gh workflow run nightly.yaml [-f ref=main]
+# Overnight jobs on GitHub (free for a public repository; no Claude usage).
+# Every night at 01:00 UTC, on the v5 branch (or the ref given by hand):
+#   - layout sweep (gds-sweep.yaml, nosignoff mode, the default variants)
+#   - full rerun of every check (reproduce.yaml: ./reproduce.sh --full)
+#   - long lockstep co-simulation (lockstep-long.yaml, 20 shards x 50 seeds)
+#   - neural-net settings search (nn-search.yaml, grid "hp", 20 shards; VAL only)
+# Every Sunday at 02:00 UTC, on main:
+#   - mutation testing: hand-mutant kill matrix + automated campaign (mutation.yaml)
+# Jobs queue when more than ~20 run at once; they all finish by morning.
+# Results: each run's summary page, e.g.  gh run list --workflow gds-sweep.yaml -L 1
+# By hand:  gh workflow run nightly.yaml [-f ref=main] [-f weekly=true]
 name: nightly
 
 on:
   schedule:
     - cron: '0 1 * * *'
+    - cron: '0 2 * * 0'
   workflow_dispatch:
     inputs:
       ref:
         description: 'branch to test'
         type: string
         default: v5
+      weekly:
+        description: 'also run the weekly mutation campaign'
+        type: boolean
+        default: false
 
 permissions:
   actions: write
@@ -26,11 +34,22 @@ jobs:
   start:
     runs-on: ubuntu-24.04
     steps:
-      - name: Start the layout sweep and the full rerun
+      - name: Start the overnight runs
         env:
           GH_TOKEN: ${{ github.token }}
           REF: ${{ inputs.ref || 'v5' }}
+          WEEKLY: ${{ github.event.schedule == '0 2 * * 0' || inputs.weekly == true }}
+          NIGHTLY: ${{ github.event.schedule != '0 2 * * 0' }}
         run: |
-          gh workflow run gds-sweep.yaml --repo "$GITHUB_REPOSITORY" --ref "$REF" -f mode=nosignoff
-          gh workflow run reproduce.yaml --repo "$GITHUB_REPOSITORY" --ref "$REF"
-          echo "Started gds-sweep and reproduce on $REF" >> "$GITHUB_STEP_SUMMARY"
+          set -u
+          r="$GITHUB_REPOSITORY"
+          start() { echo "start: $*"; gh workflow run "$@" --repo "$r" && echo "- started \`$*\`" >> "$GITHUB_STEP_SUMMARY" || echo "- FAILED to start \`$*\`" >> "$GITHUB_STEP_SUMMARY"; }
+          if [ "$NIGHTLY" = "true" ]; then
+            start gds-sweep.yaml --ref "$REF" -f mode=nosignoff
+            start reproduce.yaml --ref "$REF"
+            start lockstep-long.yaml --ref "$REF"
+            start nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round="nightly-$(date -u +%Y%m%d)"
+          fi
+          if [ "$WEEKLY" = "true" ]; then
+            start mutation.yaml --ref main
+          fi
