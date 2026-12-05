@@ -1,0 +1,36 @@
+# Nightly jobs on GitHub (free for a public repository; no Claude usage).
+# At 01:00 UTC it starts, on the v5 branch:
+#   - a layout sweep (gds-sweep.yaml, nosignoff mode, the default variants)
+#   - a full rerun of every check (reproduce.yaml: ./reproduce.sh --full)
+# Results are in those runs' summaries the next morning:
+#   gh run list --workflow gds-sweep.yaml -L 1
+#   gh run list --workflow reproduce.yaml -L 1
+# Run it by hand with: gh workflow run nightly.yaml [-f ref=main]
+name: nightly
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'branch to test'
+        type: string
+        default: v5
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start the layout sweep and the full rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref || 'v5' }}
+        run: |
+          gh workflow run gds-sweep.yaml --repo "$GITHUB_REPOSITORY" --ref "$REF" -f mode=nosignoff
+          gh workflow run reproduce.yaml --repo "$GITHUB_REPOSITORY" --ref "$REF"
+          echo "Started gds-sweep and reproduce on $REF" >> "$GITHUB_STEP_SUMMARY"
