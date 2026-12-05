@@ -294,6 +294,86 @@ def test_prbs_bits_checked_unwrapped():
     assert det.params["live_bits_checked"] is None and det.live == [0], det.params
 
 
+class _LoopbackBench(ModelBench):
+    """The `wire --demo prbs` setup on the model: engine 1 keeps generating
+    (prbs_tx, in loopback) whatever the host does with engine 0."""
+
+    async def start(self, mask, loopback=False):
+        from pemu.host import ctrl
+        from pemu.model import A_CTRL
+        await self.write(A_CTRL, ctrl(enable=mask | 2, loopback=True, restart=mask & 1))
+
+    async def flush(self):
+        from pemu.host import ctrl
+        from pemu.model import A_CTRL
+        await self.write(A_CTRL, ctrl(enable=2, loopback=True, flush=1))
+
+
+def test_recording_level_at_any_start_phase():
+    """Regression (the flaky `wire --demo prbs`): record.pasm read its
+    starting level two ticks before its first edge wait armed, so a signal
+    already running could slip an edge in between and every recorded level
+    came out inverted. capture() now uses RECORD_AD, which reads the level
+    after the first edge. Started at every clock of a 22-clock PRBS bit,
+    the recording is always the true sequence, never its inverse."""
+    from pemu.host import ctrl
+    from pemu.model import A_CTRL
+    from pemu.more import bert
+    ref = bert.ref_prbs(7, 127, inverted=False)
+    for phase in range(22):
+        b = _LoopbackBench()
+        cfg = bert.tx_cfg(7, seed=1, clkdiv=1)
+        cfg.out_base = ad.SIG_IN
+        asyncio.run(b.setup(1, bert.tx_program(7), 0, cfg))
+        asyncio.run(b.write(A_CTRL, ctrl(enable=2, loopback=True, restart=2)))
+        asyncio.run(b.run(1000 + phase))
+
+        async def wait():
+            await b.run(300 * 22)
+
+        rec, = asyncio.run(ad.capture(b, wait))
+        bits, _ = ad.nrz_bits(rec, 22)
+        assert bert.is_phase_of(bits[:100], ref), phase
+
+
+def test_prbs_loopback_live_is_clean():
+    """The flaky `wire --demo prbs` case, made deterministic: engine 1 sends
+    PRBS-7 in loopback, engine 0 records it, names it and checks it live
+    with bert_rx. 25 runs with random generator rates (CLKDIV 0-1), random
+    host delays between every step (so the recorder, the checker and the
+    generator meet at random tick phases) and live runs from 0.1 to 2.2
+    TIME periods: never a false error, and the bit count is right."""
+    from pemu.host import ctrl
+    from pemu.model import A_CTRL
+    from pemu.more import bert
+    rng = random.Random(77)
+    for run in range(25):
+        div = rng.randrange(2)
+        b = _LoopbackBench()
+        cfg = bert.tx_cfg(7, seed=rng.randrange(1, 128), clkdiv=div)
+        cfg.out_base = ad.SIG_IN
+        asyncio.run(b.setup(1, bert.tx_program(7), 0, cfg))
+        asyncio.run(b.write(A_CTRL, ctrl(enable=2, loopback=True, restart=2)))
+        asyncio.run(b.run(rng.randrange(1, 3000)))
+        live = rng.randrange(6554 * (div + 1), 144_000 * (div + 1))
+
+        async def wait_capture():
+            await b.run(rng.randrange(1, 500))
+            await b.run(330 * 11 * (div + 1))          # past the 127 edges
+
+        async def wait_live():
+            await b.run(live)
+
+        det = asyncio.run(ad.what_is_this_wire(b, wait_capture, wait_live))
+        assert det.protocol == "PRBS-7" and det.decoder == "bert_rx", (run, det.protocol, det.decoder)
+        assert det.live == [0], (run, div, det.live)
+        # bert_rx counts from the stream's first edge after its restart, and
+        # the host's register accesses add a few clocks: a few bits under
+        # the estimate (a wrong TIME wrap would be ~6,000 bits off)
+        want = live / (11 * (div + 1))
+        assert -6 < det.params["live_bits_checked"] - want < 2, (run, det.params, want)
+
+
 # ----- VCD export -----
 
 def _chip_trial(name, seed):

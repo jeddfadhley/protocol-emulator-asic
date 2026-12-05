@@ -1272,6 +1272,33 @@ async def flush_fifos(b):
     await b.write(A_CTRL, ctrl(flush=3))
 
 
+# record.pasm (written for record/replay) takes word 0, the starting level,
+# two ticks before its first `wait any edge` arms: on a signal that is
+# already running, an edge in between is taken as the starting level and
+# every level recorded after it comes out inverted (a free-running PRBS
+# was then "inverted", and the PRBS check failed on every bit). This
+# variant reads the level just *after* the first edge instead, so word 0
+# always agrees with the edges that follow. Same loop, same timing (edges
+# at least 6 ticks apart); word 1 is the time from the start to the first
+# edge (the idle before it), then one word per interval as record.pasm.
+RECORD_AD = """
+.program record_ad
+    mov x, ~time            ; S
+    wait any edge 0         ; the first edge, seen at tick E (armed at S + 1)
+    in pins, 16             ; E+1: word 0 = the level after it
+    mov y, ~time            ; E+2: Y = ~(E + 2), as in the loop
+    mov x, x + time         ; E+3: X = E - S + 2, the idle before the first edge
+    in x, 16                ; E+4: word 1
+.wrap_target
+    wait any edge 0         ; an edge, seen at tick E (armed at E' + 5)
+    mov x, y                ; E+1: X = ~(E' + 2)
+    mov y, ~time            ; E+2: Y = ~(E + 2)
+    mov x, x + time         ; E+3: X = E - E'
+    in x, 16                ; push the interval
+.wrap
+"""
+
+
 def rec_cfg(pin, clkdiv):
     return EngineConfig(clkdiv=clkdiv, in_base=pin, autopush=True, push_thresh=16)
 
@@ -1280,7 +1307,8 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     """Record one wire (engine 0, 128 words) or two (both engines, 64 words
     each, started on the same clock). `wait` is an async callable that
     returns when enough signal has gone by."""
-    prog = program("record")
+    from .asm import assemble
+    prog = assemble(RECORD_AD, "record_ad")
     two = len(pins) == 2
     count = 64 if two else 128
     await flush_fifos(b)
@@ -1289,10 +1317,9 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
         await b.dma(e, 64 * e, count, rx=True)
     await b.start(3 if two else 1)
     t0 = b.cycles
-    # record.pasm arms its first `wait any edge` 3 ticks after the start
-    # (plus the 2-clock input synchronizer); an edge before that would be
-    # taken as the starting level and every level after it inverted.
-    await b.run(4 * (clkdiv + 1) + 4)
+    # record_ad arms its first `wait any edge` 1 tick after the start (plus
+    # the 2-clock input synchronizer); an edge before that is not seen.
+    await b.run(4 * (clkdiv + 1) + 4)          # (gated test signals start after this)
     await wait()
     await b.run(8 * (clkdiv + 1) + 4)
     end = b.cycles - t0
@@ -1305,10 +1332,18 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     for e, addr, n in recs:
         await b.dma(e, addr, 0)
     await flush_fifos(b)                       # words recorded after the DMA was full
+    pin_in = None
     for e, addr, n in recs:
-        words = await b.ram_read(64 * e, n) if n else [0]
-        out.append(Recording.from_words(words, clkdiv, end=end, clk_hz=clk_hz,
-                                        name=f"ui_in[{pins[e] - 8}]"))
+        words = await b.ram_read(64 * e, n) if n else []
+        if len(words) >= 2:                    # level after the first edge, idle, intervals
+            level0, iv = 1 - (words[0] & 1), words[1:]
+        else:                                  # no edge (or only its level word yet)
+            if pin_in is None:
+                from .model import A_PIN_IN
+                pin_in = await b.read(A_PIN_IN, pop=False)
+            level0, iv = (pin_in >> pins[e]) & 1, []
+        out.append(Recording(level0, iv, clkdiv, end=end, clk_hz=clk_hz,
+                             name=f"ui_in[{pins[e] - 8}]"))
     return out
 
 
@@ -1483,8 +1518,9 @@ async def _bert_live(b, det, wait, pin, clock=None):
     The number of bits checked comes from engine TIME (16 bits, reset by
     the restart), unwrapped with the host's clock: `clock()` in seconds is
     read on both sides of the restart and of the final TIME read (default:
-    the bench's `clock` if it has one, else b.cycles at 50 MHz on a
-    simulated bench, where it is exact, else time.monotonic). If that bracket
+    the bench's `clock`, else its serial link's clock() (fpga.SerialLink:
+    real time, or the model's time behind a test bridge), else b.cycles at
+    50 MHz on a simulated bench, where it is exact, else time.monotonic). If that bracket
     leaves more than one possible count of TIME wraps (a host as slow as
     USB at a fast CLKDIV), the count is reported as None and no error
     positions are claimed. Syndrome TIMEs are unwrapped in order; if the
@@ -1496,8 +1532,9 @@ async def _bert_live(b, det, wait, pin, clock=None):
     order, inv = q["order"], q["inverted"]
     div = _div(q["bit_clocks"], 11, 0.003)
     tick_s = (div + 1) / CLK_HZ
-    if clock is None:
-        clock = getattr(b, "clock", None)
+    if clock is None:                          # the bench's, else its serial link's
+        clock = getattr(b, "clock", None) or \
+            getattr(getattr(getattr(b, "chip", None), "link", None), "clock", None)
     if clock is None:
         if hasattr(b, "core") or hasattr(b, "dut"):    # a simulation: cycles are exact
             clock = lambda: b.cycles / CLK_HZ          # noqa: E731
@@ -1648,7 +1685,9 @@ def from_vcd(text):
 
 
 def classify_words(words, clkdiv=0, clk_hz=CLK_HZ):
-    """Classify a raw record.pasm RAM dump (e.g. read from a real board)."""
+    """Classify a raw record.pasm RAM dump (e.g. read from a real board).
+    (capture() itself uses RECORD_AD, whose word 0 is taken after the first
+    edge; record.pasm's word 0 can be wrong on a signal already running.)"""
     return classify(Recording.from_words(words, clkdiv, clk_hz=clk_hz))
 
 
