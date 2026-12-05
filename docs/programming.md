@@ -142,8 +142,10 @@ bit-banged SPI from MicroPython.
 - **Continuous capture:** a DMA `COUNT` of 255 never runs out: the channel
   writes the packet RAM as a ring buffer and the host follows `ADDR`
   (`usb_ls_rx` sniffing works this way).
-- **Differential outputs:** set `PINCFG.DIFF` and pin `OUT_BASE + 1` always
-  carries the inverse of `OUT_BASE`, and the same direction.
+- **Differential outputs:** set `PINCFG.DIFF` and every write the engine
+  makes to `OUT_BASE` also goes, inverted, to `OUT_BASE + 1` (mod 16), with
+  the same direction. The other engine or the host can still write that
+  pin.
 - **Re-lock on every edge:** a receiver that runs `wait any edge` before
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you
