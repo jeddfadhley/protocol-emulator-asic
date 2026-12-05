@@ -67,7 +67,7 @@ def random_instr(rng, profile="mixed"):
     if op == 4 and profile == "mac" and rng.random() < 0.85:
         operands |= 16
         if not operands & 128 and rng.random() < 0.5:
-            operands = (operands & ~0xF) | rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+            operands = (operands & ~0xF) | rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
     if op == 4 and operands & 16 and not operands & 128 and operands & 15 == 5 and rng.random() < 0.7:
         operands = (operands & ~0x60) | 0x20  # v5 stage 3: mput mac.run takes Y (short runs)
     return (op << 13) | (sd << 8) | operands
@@ -292,12 +292,15 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["add"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
+        owner_before = model.mac.owner
         dma_before = list(model.dma)
         for i, e in enumerate(model.engines):
             coverage["freeze"] += model.freeze[i] and (model.ctrl >> i) & 1
         coverage["pre_ram"] += pre and addr == 0x69
         model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr,
                     wdata=wdata, rc=bool(rc), pre=bool(pre))
+        if model.mac.owner != owner_before and not (we and addr == 0x7A):
+            coverage["mac_give"] += 1   # an owner's GIVE handed the unit on
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
@@ -333,7 +336,8 @@ async def test_lockstep_random(dut):
                  "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
                  "wake_armed", "wait_woken", "add", "strap0", "strap1",
                  "freeze", "pre_ram", "page_jump", "mac_busy",
-                 "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12"):
+                 "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
+                 "mac_give"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
@@ -451,7 +455,7 @@ async def test_lockstep_features(dut):
 # engine 1 runs a TX DMA stream over the whole packet RAM (reads only), so
 # the MAC, the RAM's last user, waits for the port; the answers are unchanged.
 
-def recogniser_ops(vectors, contention):
+def recogniser_ops(vectors, contention, chip=False):
     """Every clock's bus inputs of a model run of the host driver (the host's
     polling reads are combinational and take no clock)."""
     import json
@@ -468,7 +472,7 @@ def recogniser_ops(vectors, contention):
         for _ in range(n):
             ops.append((0, 0, 0))
             model.clock()
-    h = F.Host(write, model.read, run)
+    h = (F.ChipHost if chip else F.Host)(write, model.read, run)
     if contention:
         from pemu.asm import assemble
         code = assemble("pull").code
@@ -489,9 +493,9 @@ async def test_recogniser_lockstep(dut):
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     vec = json.load(open(O.ART_VECTORS))["windows"]
     picks = [int(k) for k in os.environ.get("REC_PICK", "0,3,21").split(",")]
-    for contention in (False, True):
+    for contention, chip in ((False, False), (True, False), (False, True)):
         sel = [vec[k] for k in picks]
-        ops, ref = recogniser_ops(sel, contention)
+        ops, ref = recogniser_ops(sel, contention, chip)
         model = Core()
         dut.rst_n.value = 0
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
@@ -506,13 +510,14 @@ async def test_recogniser_lockstep(dut):
             await FallingEdge(dut.clk)
             await cocotb.triggers.ReadOnly()
             if cyc % 7 == 0 or model.mac.busy:
-                ctx = f"recogniser{' contention' if contention else ''} cycle {cyc}"
+                ctx = f"recogniser{' contention' if contention else ''}{' chip' if chip else ''} cycle {cyc}"
                 for attr, w in MAC_FIELDS:
                     got = sig(dut, f"dut.u_mac.{attr}")
                     assert got == getattr(model.mac, attr) & ((1 << w) - 1), f"{ctx}: mac {attr}"
-                for attr, sname in ENGINE_FIELDS:
-                    assert int(getattr(dut.dut.u_e0, sname).value) == getattr(model.engines[0], attr), \
-                        f"{ctx}: engine 0 {attr}"
+                for i in (0, 1):
+                    for attr, sname in ENGINE_FIELDS:
+                        assert int(getattr(getattr(dut.dut, f"u_e{i}"), sname).value) == \
+                            getattr(model.engines[i], attr), f"{ctx}: engine {i} {attr}"
                 assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
             model.clock(we=bool(we), addr=addr, wdata=wdata)
             await RisingEdge(dut.clk)
@@ -522,7 +527,7 @@ async def test_recogniser_lockstep(dut):
         # the last window's answers, as the reference
         last = sel[-1]
         assert model.ram[O.HID:O.HID + O.NHID] == last["hidden"]
-        dut._log.info(f"recogniser lockstep ({'with' if contention else 'no'} contention): "
+        dut._log.info(f"recogniser lockstep ({'chip mode, ' if chip else ''}{'with' if contention else 'no'} contention): "
                       f"{len(sel)} windows, {len(ops)} clocks, RTL == model, hidden layer == onchip.py")
 
 

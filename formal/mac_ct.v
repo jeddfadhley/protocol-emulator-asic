@@ -12,7 +12,7 @@
 // grants. Everything that is data is free per copy at every clock: the
 // operand of every MULA, MUL, MACC, LOG and WR, the address of INC and RD,
 // every RAM word read, and so the accumulator, the products and every
-// result. Pointer and CFG writes (PA, PB, PW, CFG) and RUN/BIAS operands are
+// result. Pointer and CFG writes (PA, PB, PW, CFG), RUN/BIAS operands and GIVE are
 // the program's own constants and are the same in both.
 //
 // THE CLAIM: on every clock both copies are equally BUSY and make the same
@@ -66,9 +66,9 @@ module mac_ct (
   always @(posedge clk) f_past_valid <= 1'b1;
 
   // the commands whose operand is the program's (pointers, CFG, RUN n, the
-  // BIAS clear bit); every other operand is data
+  // BIAS clear bit, the GIVE target engine); every other operand is data
   wire ctl_cmd = cmd_idx == 4'd0 || cmd_idx == 4'd1 || cmd_idx == 4'd2 || cmd_idx == 4'd3 ||
-                 cmd_idx == 4'd4 || cmd_idx == 4'd5;
+                 cmd_idx == 4'd4 || cmd_idx == 4'd5 || cmd_idx == 4'd13;
 
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);

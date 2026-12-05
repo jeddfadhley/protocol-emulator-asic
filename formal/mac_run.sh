@@ -48,13 +48,15 @@ expect_cex() {  # name, file (rtl|miter), sed edit
   fi
 }
 # a RUN whose length is data
-expect_cex run_len_data miter 's/cmd_idx == 4.d4 || cmd_idx == 4.d5;/cmd_idx == 4'"'"'d4;/'
+expect_cex run_len_data miter 's/ || cmd_idx == 4.d5 || / || /'
 # INC that skips the write when the word is saturated (a data-dependent access)
 expect_cex inc_skip rtl 's/P_GAP: ph <= P_REQ;/P_GAP: ph <= (ram_rdata == 16'"'"'hFFFF) ? P_IDLE : P_REQ;/'
 # a multiply that finishes early on a zero operand
 expect_cex mul_zero rtl 's/tl   <= 2.d2;/tl   <= (cmd_data == 16'"'"'d0) ? 2'"'"'d1 : 2'"'"'d2;/'
 # A8 packing that skips the redundant read (reads only when a new word is needed)
 expect_cex skip_read rtl 's/assign ram_req   = ph == P_REQ;/assign ram_req   = ph == P_REQ \&\& !(cmd == C_RUN \&\& !slot \&\& ab \&\& tmp[0]);/'
+# a GIVE whose target engine is data
+expect_cex give_data miter 's/ || cmd_idx == 4.d13;/;/'
 # a command accepted while busy
 expect_cex busy_cmd miter 's/if (busy_a) assume (!cmd_we);/;/'
 lift $SRC/pe_mac.v

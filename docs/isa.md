@@ -590,8 +590,9 @@ no MAC input).
 
 Only the engine named by OWNER, and only while EN = 1, uses the unit. For
 every other engine, and for all engines when EN = 0, `mput` completes at
-once and does nothing and `mget` completes at once and gives 0. OWNER is
-static between host writes: there is no run-time arbitration, so no
+once and does nothing and `mget` completes at once and gives 0: non-owners
+never stall. **OWNER changes only by a host write or the owner's GIVE**
+(`mput mac.give, src`, below): there is no run-time arbitration, so no
 engine's timing depends on another engine's use of the unit. With two
 engines, OWNER = 2 or 3 names no engine (every `mput`/`mget` is a no-op);
 after the stage-4 merge OWNER = 2 is engine 2 (the owner decode in
@@ -657,7 +658,8 @@ cannot change during a RUN: `mput` stalls while BUSY). Products are exact
 | 9 | MULA | A <- value | 0 |
 | 10, 11 | MUL, MACC | ACC <- (or +=) A * value | 2 |
 | 12 | LOG | LGQ <- lg8(value) | 1 |
-| 13-15 | - | nothing | 0 |
+| 13 | GIVE | OWNER <- value[1:0]: the owner hands the unit to another engine. ACC, A, the pointers, CFG, RDQ and LGQ are kept. Only the owner can issue it (a non-owner's `mput` does nothing), and since `mput` stalls while BUSY it lands only on an idle unit. A host MAC_CTRL write in the same clock wins. The new owner's `mput`/`mget` act from the next clock | 0 |
+| 14-15 | - | nothing | 0 |
 
 Pointer arithmetic is modulo 1,024. **RUN streams:** without A8, A_k is the
 word at PA and PA advances after each term; with A8 each word gives two
@@ -688,7 +690,7 @@ and the grants, never on an operand, a RAM word or ACC (proved:
 RES is always RES of the current ACC and CFG. Reset: everything 0, EN = 0.
 Restarting an engine does not affect the unit. Assembler names: `mac.pa`,
 `mac.pb`, `mac.pw`, `mac.cfg`, `mac.bias`, `mac.run`, `mac.wr`, `mac.inc`,
-`mac.rd`, `mac.mula`, `mac.mul`, `mac.macc`, `mac.log`; `mac.res`,
+`mac.rd`, `mac.mula`, `mac.mul`, `mac.macc`, `mac.log`, `mac.give`; `mac.res`,
 `mac.acc0`, `mac.acc1`, `mac.acc2`, `mac.rdq`, `mac.lgq`.
 
 Timing proofs: in `formal/ni_timing.v` theorem 1, `mput`/`mget` are

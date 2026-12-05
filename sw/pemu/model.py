@@ -131,7 +131,7 @@ def crc_step(crc, poly, bit):
 
 # mput command indexes and mget result indexes (docs/isa.md section 8)
 (MAC_PA, MAC_PB, MAC_PW, MAC_CFG, MAC_BIAS, MAC_RUN, MAC_WR, MAC_INC, MAC_RD,
- MAC_MULA, MAC_MUL, MAC_MACC, MAC_LOG) = range(13)
+ MAC_MULA, MAC_MUL, MAC_MACC, MAC_LOG, MAC_GIVE) = range(14)
 MACQ_RES, MACQ_ACC0, MACQ_ACC1, MACQ_ACC2, MACQ_RDQ, MACQ_LGQ = range(6)
 _IDLE, _REQ, _GAP, _TAIL = range(4)
 _T_BLO, _T_BHI, _T_A, _T_B, _T_INC, _T_RD = range(6)
@@ -311,6 +311,8 @@ class Mac:
                 n.update(opb=d if UB else _sx(d, 16), mv=1, macc=int(i == MAC_MACC), ph=_TAIL, tl=2)
             elif i == MAC_LOG:
                 n.update(tmp=d, ph=_TAIL, tl=1)
+            elif i == MAC_GIVE:       # hand the unit to engine d[1:0]
+                n["owner"] = d & 3
         if ctrl is not None:
             n.update(owner=ctrl & 3, en=ctrl >> 2 & 1, ph=_IDLE, rv=0, mv=0, pv=0)
         self.rdata = n.pop("rdata_next", self.rdata)

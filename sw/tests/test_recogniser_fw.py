@@ -17,7 +17,7 @@ QUICK = int(os.environ.get("REC_VECTORS", "12"))
 
 
 def test_phases_fit():
-    for n in F.PHASES:
+    for n in F.SEGMENTS:
         assert len(F.program(n).code) <= 512
 
 
@@ -90,7 +90,7 @@ def test_capture_from_pin(k):
     h.load_model(RAM)
     clk[0] = 0
     h.phase("a", timeout=4_000_000)    # a window of < 128 runs closes on the 65,536-tick timeout
-    for name in "bcd":
+    for name in F.SEGMENTS[1:]:
         h.phase(name)
     assert core.ram[O.VOTES] == (7 if v["answer"] is None else v["answer"])
 
@@ -167,3 +167,43 @@ def test_end_to_end(kind, seed, cls, verdict):
     assert r["cls"] == cls and r["verdict"].startswith(verdict), r["verdict"]
     if verdict == "confirmed":
         assert len(r["decoded"]) == 24 and not r["framing_error"]
+
+
+# ----- chip mode: three programs, the MAC handed on by GIVE -----
+
+def test_chip_programs_fit():
+    for e in range(3):
+        assert len(F.chip_program(e).code) <= 496, e
+
+
+def chip_host(core):
+    return F.ChipHost(lambda a, d: core.clock(we=True, addr=a, wdata=d), core.read,
+                      lambda n: [core.clock() for _ in range(n)])
+
+
+@pytest.mark.parametrize("k", range(len(VEC["windows"])))
+def test_chip_vector(k):
+    """Chip mode (engine 2 emulated on engine 0) == onchip.py."""
+    if k >= QUICK:
+        pytest.skip("REC_VECTORS limits the vectors run")
+    v = VEC["windows"][k]
+    core = Core()
+    h = chip_host(core)
+    h.load_model(RAM)
+    h.window_from_stamps(v["L"], v["stamps"])
+    ram = core.ram
+    assert ram[O.HID:O.HID + O.NHID] == v["hidden"]
+    z = [ram[O.LOGIT + 2 * c] | ram[O.LOGIT + 2 * c + 1] << 16 for c in range(O.NOUT)]
+    assert [x - (1 << 32) if x >> 31 else x for x in z] == v["logits"]
+    assert ram[O.VOTES] == (7 if v["answer"] is None else v["answer"])
+    assert core.mac.owner == 0          # handed back for the next window
+
+
+def test_chip_vote_first5():
+    core = Core()
+    h = chip_host(core)
+    h.load_model(RAM)
+    for v in VEC["windows"][:5]:
+        assert h.result() is None
+        h.window_from_stamps(v["L"], v["stamps"])
+    assert h.result() == VEC["vote_first5"]

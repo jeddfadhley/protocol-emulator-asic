@@ -585,7 +585,7 @@
   const MOV_DSTS = { pins: 0, x: 1, y: 2, crc: 3, pindirs: 4, pc: 5, isr: 6, osr: 7 };
   const SET_DSTS = { pins: 0, x: 1, y: 2, pindirs: 4 };
   const SET_WAKE = 5, SET_SKIP = 6, SET_PAGE = 7;
-  const MAC_CMDS = { pa: 0, pb: 1, pw: 2, cfg: 3, bias: 4, run: 5, wr: 6, inc: 7, rd: 8, mula: 9, mul: 10, macc: 11, log: 12 };
+  const MAC_CMDS = { pa: 0, pb: 1, pw: 2, cfg: 3, bias: 4, run: 5, wr: 6, inc: 7, rd: 8, mula: 9, mul: 10, macc: 11, log: 12, give: 13 };
   const MAC_RESULTS = { res: 0, acc0: 1, acc1: 2, acc2: 3, rdq: 4, lgq: 5 };
   const MPUT_SRCS = { x: 0, y: 1, time: 2, isr: 3 };
   const MGET_DSTS = { x: 0, y: 1, isr: 2, osr: 3 };

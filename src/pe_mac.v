@@ -21,6 +21,8 @@
 // DMA > MAC, pe_core), so it never delays anyone; contention only stretches
 // its own BUSY time.
 //
+// OWNER changes only by a host MAC_CTRL write or the owner's GIVE.
+//
 // Commands (mput r):                         busy clocks, uncontended
 //   0 PA, 1 PB, 2 PW   pointer <- data[9:0]   0
 //   3 CFG              data[9:0]: [4:0] S, [5] A8, [6] B8, [7] CLAMP8,
@@ -37,7 +39,9 @@
 //   9 MULA             A <- data                                 0
 //  10 MUL, 11 MACC     acc <- (or +=) A * data                   2
 //  12 LOG              LGQ <- lg8(data) = 8 msb + 3 bits below   1
-//  13-15               nothing                                   0
+//  13 GIVE            OWNER <- data[1:0] (only the owner can issue it;
+//                      a MAC_CTRL write in the same clock wins)  0
+//  14-15               nothing                                   0
 // Operands are 17-bit: a 16-bit word (or an A8/B8 byte) sign-extended, or
 // zero-extended when UA (A) / UB (B) is set. The accumulator is 40 bits.
 // Results (mget q): 0 RES = (acc >>> S)[15:0], or clamped to 0..255 with
@@ -75,7 +79,8 @@ module pe_mac (
 
   localparam [3:0] C_PA = 4'd0, C_PB = 4'd1, C_PW = 4'd2, C_CFG = 4'd3, C_BIAS = 4'd4,
                    C_RUN = 4'd5, C_WR = 4'd6, C_INC = 4'd7, C_RD = 4'd8, C_MULA = 4'd9,
-                   C_MUL = 4'd10, C_MACC = 4'd11, C_LOG = 4'd12;
+                   C_MUL = 4'd10, C_MACC = 4'd11, C_LOG = 4'd12,
+                   C_GIVE = 4'd13;
   // sequencer phases
   localparam [1:0] P_IDLE = 2'd0, P_REQ = 2'd1, P_GAP = 2'd2, P_TAIL = 2'd3;
   // what a granted read was for (its data arrives next clock)
@@ -353,6 +358,7 @@ module pe_mac (
             ph   <= P_TAIL;
             tl   <= 2'd2;
           end
+          C_GIVE: owner <= cmd_data[1:0];   // hand the unit to another engine
           C_LOG: begin
             tmp <= cmd_data;
             ph  <= P_TAIL;
@@ -417,7 +423,13 @@ module pe_mac (
     end
   end
   always @(posedge clk) begin
+    // a host MAC_CTRL write wins over a GIVE in the same clock
+    if (f_past_valid && $past(rst_n) && rst_n && $past(ctrl_we))
+      assert (owner == $past(ctrl_wdata[1:0]) && en == $past(ctrl_wdata[2]) && !busy);
     if (f_past_valid && $past(rst_n) && rst_n && !$past(ctrl_we)) begin
+      // OWNER changes only by a host write or the owner's accepted GIVE
+      if (!($past(cmd_ok) && $past(cmd_idx) == C_GIVE)) assert (owner == $past(owner));
+      if ($past(cmd_ok) && $past(cmd_idx) == C_GIVE) assert (owner == $past(cmd_data[1:0]));
       // pointers move only as specified
       if (!($past(cmd_ok) && $past(cmd_idx) == C_PW))
         assert (pw == $past(pw) + {9'd0, $past(gnt && cmd == C_WR)});

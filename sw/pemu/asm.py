@@ -30,7 +30,7 @@ SET_WAKE, SET_SKIP = 5, 6  # v4: SET destinations 5 and 6 take a condition code
 SET_PAGE = 7  # v5: `page n`, a NOP in v4
 # v5 stage 3: the shared MAC, op 4 with bit 4 set (docs/isa.md section 8)
 MAC_CMDS = {"pa": 0, "pb": 1, "pw": 2, "cfg": 3, "bias": 4, "run": 5, "wr": 6, "inc": 7, "rd": 8,
-            "mula": 9, "mul": 10, "macc": 11, "log": 12}
+            "mula": 9, "mul": 10, "macc": 11, "log": 12, "give": 13}
 MAC_RESULTS = {"res": 0, "acc0": 1, "acc1": 2, "acc2": 3, "rdq": 4, "lgq": 5}
 MPUT_SRCS = {"x": 0, "y": 1, "time": 2, "isr": 3}
 MGET_DSTS = {"x": 0, "y": 1, "isr": 2, "osr": 3}

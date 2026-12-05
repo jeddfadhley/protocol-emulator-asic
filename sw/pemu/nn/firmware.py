@@ -1,29 +1,36 @@
 """The on-chip recogniser firmware (v5 stage 3.4): PEMU assembly generated
 here, bit-exact with onchip.py (extract, infer, recognise).
 
-The algorithm needs about 1,330 instruction words (the ISA has 5-bit
+The algorithm needs about 1,400 instruction words (the ISA has 5-bit
 immediates and two general registers, so every RAM address and constant
-costs instructions), more than one engine's 512-word memory. It runs as four
-phases on the engine that owns the MAC (engine 0); the host loads each phase
-into that engine's instruction memory and restarts it (Host below). Every
-computation is on chip; the host only sequences the phases. State passes
-between phases in the packet RAM.
+costs instructions). It is written as seven segments that pass their state
+through the packet RAM:
 
-  a  capture a window of edge time-stamps from the input pin (onchip.capture:
-     128 runs, or a timeout close at >= 48 runs, 16 timeouts abandon),
-     stamps -> runs, level sums (f30), the quarter-octave histogram, E,
-     REF and Cu                                                     ~320 words
-  b  Su, U = Su // Cu, Q = 2^20 // U, k, R = (16384 + m) // (2m) (serial
-     divisions on the MAC), the run multiples f64..f82              ~370 words
-  c  histograms, G, SS, pairs, SAME, PER (counts pre-scaled by 2^s, so one
-     shift normalises every feature), normalisation, f30, f31        ~320 words
-  d  the 83-16-7 MLP (DMA-fed RUN: weights stream A8, features stream B),
-     int32 logits, argmax / margin, the window's answer; after K windows
-     the vote: result word to the RX FIFO, event flag 7             ~380 words
+  a     capture (onchip.capture: 128 runs, timeout close at >= 48 runs, 16
+        timeouts abandon), stamps -> runs, level sums (f30), the
+        quarter-octave histogram, E, REF, Cu
+  b1    Su, U = Su // Cu, Q = 2^20 // U, k (serial divisions on the MAC)
+  b2    m, R = (16384 + m) // (2 m), the run multiples f64..f82
+  c1    pass 3: histograms, G, SS, pairs, SAME (counts pre-scaled by 2^s)
+  c23   PER, normalisation (one shift for every feature), f30, f31
+  d1    the 83-16-7 MLP (DMA-fed RUN), int32 logits, argmax / margin, the
+        window's answer
+  vote  after K windows: result word to the RX FIFO, event flag 7
 
-Each phase ends by setting event flag 6. RAM map: onchip.py (layout 2);
-scalars passed between phases live in the hidden-layer area (free until
-phase d) and the scratch words.
+Two ways to run them:
+
+  host  each segment a program of its own on engine 0 (the MAC owner); the
+        host loads it, restarts the engine and waits for event flag 6
+        (Host). Runs on any v5 chip with the MAC.
+  chip  three programs, one per engine, entirely on chip: E0 = a + b1,
+        E1 = b2 + c1 + vote, E2 = c23 + d1. An engine hands the MAC on with
+        `set x, n` / `mput mac.give, x` / `set flag, k`; the receiver waits
+        `wait 1 flag, k` (flags 0: E0 -> E1, 1: E1 -> E2, 2: E2 -> E1,
+        3: E1 -> E0). Needs the third engine (stage 4); ChipHost emulates
+        engine 2 on engine 0 meanwhile. Host mode is the fallback.
+
+RAM map: onchip.py (layout 2); scalars passed between segments live in the
+hidden-layer area (free until d1) and the scratch words.
 """
 
 import re
@@ -46,6 +53,20 @@ class Gen:
     def __init__(self):
         self.lines = []
         self.n = 0
+        self.segs = []       # finished segments (lists of lines)
+
+    def cut(self, abandoned=True):
+        """End the current segment here and start the next one (which skips
+        an abandoned window unless abandoned=False)."""
+        self.done()
+        self.segs.append(self.lines)
+        self.lines = []
+        if abandoned:
+            self.abandoned_exit()
+
+    def finish(self):
+        self.segs.append(self.lines)
+        return self.segs
 
     def __call__(self, *ls):
         for l in ls:
@@ -124,8 +145,8 @@ class Gen:
         self("mput mac.pa, x", "mput mac.bias, x", "mget isr, mac.acc0", "mget y, mac.acc1")
 
     def done(self):
-        """End of a phase: event flag 6, then stop (the host loads the next phase)."""
-        self("done: set flag, 6", "halt: jmp halt")
+        """End of a segment (the builders below add what follows it)."""
+        self("done:")
 
     def abandoned_exit(self):
         """An abandoned window (N - 1 = 0xFFFF): nothing to do in this phase."""
@@ -246,7 +267,7 @@ def phase_a():
     g("mov y, osr")
     g.put(2, "y")                                               # 1 - REF at FEAT + 2
     g.done()
-    return g
+    return g.finish()
 
 
 def phase_b():
@@ -286,7 +307,9 @@ def phase_b():
     g.const_isr(0x381)
     g("mov x, isr", "mov x, x + y", "mov y, x")                 # CLAMP|UA|UB + k + 1
     g.put(S_KB, "y")
-    g("mov x, osr",
+    g.cut()                                                     # ---- b1 | b2 (k stored)
+    g.inc("y")                                                  # y = N (the cut's check left N - 1)
+    g("mov x, y",
       "ml: mov osr, x", "out null, 5", "mov y, osr", "jmp !y, md", "mov osr, x", "out null, 1",
       "mov x, osr", "jmp ml",
       "md: mov y, x", "mov y, y + y", "mput mac.mula, y",
@@ -342,7 +365,7 @@ def phase_b():
     g("mov x, crc", "mput mac.pw, x", "set y, 3", "mov x, null",
       "c4: mput mac.wr, x", "jmp y--, c4")
     g.done()
-    return g
+    return g.finish()
 
 
 def assemble_paged(g, name, trap=None):
@@ -449,6 +472,7 @@ def phase_c():
       "mput mac.inc, x", "mput mac.inc, x",                                        # SAME x2
       "p3n:")
     g.loop_tail("p3")
+    g.cut()                                                     # ---- c1 | c2 + c3
     # ---------------- PER: P_j = lg8w(r_(j-1) + r_j), j >= 1, stored at j - 1; compare with P_(j-2)
     g.cfg(CFG_UA | CFG_UB | 7)
     g.runs()
@@ -486,7 +510,7 @@ def phase_c():
     g.inc("y")
     g("mov osr, y", "out null, 2", "mov y, osr", "mput mac.wr, y")
     g.done()
-    return g
+    return g.finish()
 
 
 def phase_d():
@@ -573,14 +597,14 @@ def phase_d():
     g.inc("x")
     g("mov y, x")
     g.put(S_W, "y")
+    g.cut(abandoned=False)                                      # ---- d1 | vote
+    # ---------------- vote (after K windows): histogram of the K answers (FEAT .. FEAT + 7), majority
+    g.get("y", S_W)
     g.get("x", -7)
-    g("jmp x!=y, more")
-    # ---------------- vote: histogram of the K answers (FEAT .. FEAT + 7), majority
-    g("mov x, crc", "mput mac.pw, x", "set y, 7", "mov x, null", "vz: mput mac.wr, x", "jmp y--, vz")
+    g("jmp x!=y, done", "mov isr, y", "mov x, crc", "mput mac.pw, x", "set y, 7", "mov x, null", "vz: mput mac.wr, x", "jmp y--, vz")
     g.fa(96)
-    g("set y, 3", "mov x, x + y", "mov osr, x")
-    g.get("y", -7)
-    g("jmp y--, vh", "vh: mov x, osr", "mov x, x + y", "mput mac.rd, x", "mget x, mac.rdq",
+    g("set y, 3", "mov x, x + y", "mov osr, x", "mov y, isr",   # y = K
+      "jmp y--, vh", "vh: mov x, osr", "mov x, x + y", "mput mac.rd, x", "mget x, mac.rdq",
       "mov x, x + crc", "mput mac.inc, x", "jmp y--, vh",
       "set x, 6", "mov isr, x", "mov y, null", "set x, 7", "mov osr, x",
       "vb: mov x, isr", "mov x, x + crc", "mput mac.rd, x", "mget x, mac.rdq", "skip x<y",
@@ -593,20 +617,85 @@ def phase_d():
       "vw2: mov x, isr", "mov isr, y", "in x, 4", "mov x, osr", "in x, 4", "push",
       "set flag, 7", "mov y, null")
     g.put(S_W, "y")
-    g("more:")
     g.done()
-    return g
+    return g.finish()
 
 
-PHASES = {"a": phase_a, "b": phase_b, "c": phase_c, "d": phase_d}
+SEGMENTS = ["a", "b1", "b2", "c1", "c23", "d1", "vote"]
 
+
+def segments():
+    """{name: lines} of the seven segments, labels prefixed with the name."""
+    segs = phase_a() + phase_b() + phase_c() + phase_d()
+    assert len(segs) == len(SEGMENTS)
+    return {n: prefix(lines, n) for n, lines in zip(SEGMENTS, segs)}
+
+
+def prefix(lines, p):
+    """Rename every label the lines define to p_label (and the jumps to them)."""
+    defined = {m.group(1) for m in (re.match(r"^\s*(\w+):", l) for l in lines) if m}
+
+    def ren(l):
+        m = re.match(r"^(\s*)(\w+):(.*)$", l)
+        if m and m.group(2) in defined:
+            l = f"{m.group(1)}{p}_{m.group(2)}:{m.group(3)}"
+        body = l.split(":", 1)[1] if m else l
+        head = l[:len(l) - len(body)]
+        t = body.strip()
+        if t.startswith("jmp "):
+            tgt = t[4:].split("[")[0].split(",")[-1].strip()
+            if tgt in defined:
+                body = re.sub(rf"\b{tgt}\b(?=\s*(\[|$))", f"{p}_{tgt}", body)
+        return head + body
+    return [ren(l) for l in lines]
+
+
+class _Lines:
+    def __init__(self, lines):
+        self.lines = lines
+
+
+# ----- host mode: each segment a program of its own on engine 0 -----
 
 def source(name):
-    return assemble_paged(PHASES[name](), f"rec_{name}", trap="trap" if name == "a" else None)
+    lines = segments()[name] + ["set flag, 6", "halt: jmp halt"]
+    return assemble_paged(_Lines(lines), f"rec_{name}", trap="a_trap" if name == "a" else None)
 
 
 def program(name):
     return assemble(source(name))
+
+
+# ----- chip mode: three programs, the MAC handed on by GIVE -----
+# Hand-over: the owner runs `set x, n` / `mput mac.give, x` / `set flag, k`;
+# the receiver waits `wait 1 flag, k`. Flags: 0 E0 -> E1, 1 E1 -> E2,
+# 2 E2 -> E1, 3 E1 -> E0 (next window).
+CHIP = {0: ["a", "b1"], 1: ["b2", "c1", "vote"], 2: ["c23", "d1"]}
+
+
+def chip_lines(engine, ids=(0, 1, 2)):
+    """Engine `engine`'s program; ids maps logical engines 0-2 to the chip's."""
+    s = segments()
+    e0, e1, e2 = ids
+
+    def give(n, k):
+        return [f"set x, {n}", "mput mac.give, x", f"set flag, {k}"]
+    if engine == 0:
+        return (s["a"] + s["b1"] + give(e1, 0)
+                + ["wait 1 flag, 3", "set x, 0", "jmp a_start"])
+    if engine == 1:
+        return (["top: wait 1 flag, 0"] + s["b2"] + s["c1"] + give(e2, 1)
+                + ["wait 1 flag, 2"] + s["vote"] + give(e0, 3) + ["jmp top"])
+    return ["top: wait 1 flag, 1"] + s["c23"] + s["d1"] + give(e1, 2) + ["jmp top"]
+
+
+def chip_source(engine, ids=(0, 1, 2)):
+    return assemble_paged(_Lines(chip_lines(engine, ids)), f"rec_e{engine}",
+                          trap="a_trap" if engine == 0 else None)
+
+
+def chip_program(engine, ids=(0, 1, 2)):
+    return assemble(chip_source(engine, ids))
 
 
 # ----- host side: loading and sequencing the phases -----
@@ -620,7 +709,7 @@ class Host:
     def __init__(self, write, read, run, pin=8, clkdiv=0, pre=None):
         self.write, self.read, self.run, self.pre = write, read, run, pre
         self.pin, self.clkdiv = pin, clkdiv
-        self.progs = {n: program(n) for n in PHASES}
+        self.progs = {n: program(n) for n in SEGMENTS}
         self.cycles = {}
         self.poll = 64        # clocks between the host's polls of FLAGS
 
@@ -666,7 +755,7 @@ class Host:
         for t in stamps:
             self.write(0x69, t)
         n = len(stamps) - 1
-        for name in "abcd":
+        for name in SEGMENTS:
             self.phase(name, x=L + 1 if name == "a" else 0, y=(127 - n) & 0xFFFF)
 
     def read_ram(self, a):
@@ -678,9 +767,9 @@ class Host:
     def window(self):
         """One window captured from the pin. self.unit: its unit U (about one
         bit of an NRZ signal, in ticks), when the host can read the RAM."""
-        for name in "abcd":
+        for name in SEGMENTS:
             self.phase(name)
-            if name == "b" and self.pre:
+            if name == "b2" and self.pre:
                 self.unit = self.read_ram(FEAT + 108)
 
     def result(self):
@@ -703,3 +792,70 @@ def model_host(core, pins=lambda: 0):
         for _ in range(n):
             core.clock(ui_in=pins() >> 8, uio_in=pins() & 255)
     return Host(write, read, run)
+
+
+class ChipHost(Host):
+    """Chip mode: the three programs, the MAC handed on by GIVE (flags 0-3).
+    With three engines (after stage 4) each program sits in its own engine.
+    With two (`engines` = 2), "engine 2" is emulated on engine 0: its program
+    is loaded there when engine 1 hands over (engine 0 is idle then, waiting
+    for flag 3), and engine 0's program again for the next window. This
+    exercises every GIVE, flag and segment boundary but not the concurrency."""
+
+    def __init__(self, *a, engines=2, **k):
+        super().__init__(*a, **k)
+        self.engines = engines
+        self.ids = (0, 1, 2) if engines == 3 else (0, 1, 0)
+        self.chip = {e: chip_program(e, self.ids) for e in range(3)}
+
+    def _load(self, engine, prog, x=0, y=0):
+        assert engine < 2 or self.engines == 3
+        self.write(0x70, 1 << engine)
+        for page in range(0, len(prog.code), 64):
+            self.write(0x71, page >> 6)
+            for a, w in enumerate(prog.code[page:page + 64]):
+                self.write(a, w)
+        self.write(0x71, 0)
+        self.write(0x70, 3)
+        if engine == 2:
+            self.write(0x78, 1)                   # BANK.ENG: 0x40 block = engine 2 (stage 4)
+        b = 0x40 if engine != 1 else 0x50
+        for off, v in ((0, self.clkdiv), (1, prog.prog_reg(0)), (6, prog.trap_reg()), (2, self.pin << 12),
+                       (3, self.pin << 12), (4, 0x0002), (5, TRAP_TIMEOUT), (8, FEAT), (9, x), (10, y)):
+            self.write(b + off, v)
+        if engine == 2:
+            self.write(0x78, 0)
+
+    def window_from_stamps(self, L, stamps, timeout=3_000_000):
+        self.write(0x68, TS)
+        for t in stamps:
+            self.write(0x69, t)
+        n = len(stamps) - 1
+        self.write(0x60, 0)
+        self.write(0x6D, 0x0F)                    # hand-over flags clear
+        self.write(0x7A, 4)                       # MAC_CTRL: EN, owner engine 0
+        self._load(0, self.chip[0], x=L + 1, y=(127 - n) & 0xFFFF)
+        self._load(1, self.chip[1])
+        if self.engines == 3:
+            self._load(2, self.chip[2])
+            self.write(0x79, 1 | 1 << 4)          # CTRL2: enable + restart engine 2 (stage 4)
+        self.write(0x60, 3 | 3 << 4)              # restart + enable engines 0 and 1
+        clocks, swapped = 0, False
+        while not self.read(0x61) & 8:            # flag 3: engine 1 gave the MAC back to engine 0
+            if self.engines == 2 and not swapped and self.read(0x61) & 2:
+                self.write(0x60, 2)               # engine 0 off: load "engine 2" there
+                self._load(0, self.chip[2])
+                self.write(0x60, 3 | 1 << 4)
+                swapped = True
+            self.run(self.poll)
+            clocks += self.poll
+            if clocks > timeout:
+                raise TimeoutError("chip window")
+        self.cycles["chip"] = self.cycles.get("chip", 0) + clocks
+        return clocks
+
+    def result(self):
+        if not self.read(0x61) & 0x80:
+            return None
+        self.write(0x6D, 0x80)
+        return self.read(0x5F)                    # the vote runs on engine 1
