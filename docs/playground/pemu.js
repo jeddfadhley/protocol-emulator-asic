@@ -16,10 +16,12 @@
     A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
     A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
     A_PC0, A_PC1, A_BANK] = Array.from({ length: 25 }, (_, i) => 0x60 + i);
+  const A_CTRL2 = 0x79;     // v5 stage 4: CTRL's layout for engines 2/3
   const A_FEATURES = 0x7d;
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
-  const FEATURES = 2 << 3;  // v5 1b: [5:3] engines
+  const ENGINES = 3;        // v5 stage 4
+  const FEATURES = ENGINES << 3;  // v5 1b: [5:3] engines
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -42,7 +44,9 @@
   const PINCFG_MASK = 0xf7ff;
   const SHIFT_MASK = 0x3fff;
 
-  const engineBase = (e) => 0x40 + 16 * e;
+  // engines 2/3 share 0x40/0x50 with 0/1, behind BANK.ENG (v5 stage 4)
+  const engineBase = (e) => 0x40 + 16 * (e & 1);
+  const bankOf = (e) => e >> 1;
   const isPort = (addr) => {
     addr &= 0x7f;
     return ((addr & 0x60) === 0x40 && (addr & 15) === R_FIFO) || addr === A_RAM_DATA;
@@ -322,27 +326,37 @@
   }
 
   class Core {
-    constructor(strap = 0) { this.reset(strap); }
+    constructor(strap = 0, engines = ENGINES) { this.n = engines; this.reset(strap); }
+    get features() { return (FEATURES & ~(7 << 3)) | (this.n << 3); }
     reset(strap = 0) {
-      const n = IMEM_WORDS * IMEM_PAGES;
-      this.imem = [new Array(n).fill(0), new Array(n).fill(0)];
+      const n = IMEM_WORDS * IMEM_PAGES, ne = this.n;
+      const many = (f) => Array.from({ length: ne }, f);
+      this.imem = many(() => new Array(n).fill(0));
       this.imem_sel = 3;
       this.imem_page = 0;
-      this.freeze = [0, 0];      // v5: the engine's memory was written last clock
+      this.freeze = many(() => 0);      // v5: the engine's memory was written last clock
       this.ram = new Array(PRAM_WORDS).fill(0);
       this.pram_dout = null;     // v5: the packet RAM's output register
-      this.dma_land = [null, null];  // v5: TX word read last clock, landing now
+      this.dma_land = many(() => null);  // v5: TX word read last clock, landing now
       this.ram_addr = 0;
-      this.dch = [new DmaChannel(), new DmaChannel()];  // v5 1b
+      this.dch = many(() => new DmaChannel());  // v5 1b
       this.bank = 0;
-      this.engines = [new Engine(), new Engine()];
-      this.ctrl = 0; this.flags = 0;
+      this.engines = many(() => new Engine());
+      this.ctrl = 0; this.ctrl2 = 0; this.flags = 0;
       this.pin_out = strap ? 0x7f00 : 0;
       this.pin_oe = 0; this.pin_late = 0;
       this.pin_prev = this.pin_out;
-      this.sync1 = 0; this.sync2 = 0; this.pulses = 0;
+      this.sync1 = 0; this.sync2 = 0;
+      this.pulses = [many(() => 0), many(() => 0), many(() => 0)];  // restart, step, flush
     }
     get dma() { return this.dch.map((ch) => ch.legacyWord()); }
+    enabled(i) { return i < 2 ? (this.ctrl >> i) & 1 : (this.ctrl2 >> (i - 2)) & 1; }
+    // the engine whose block 0x40-0x5F reaches under BANK (null: none)
+    blockEngine(addr) {
+      if (this.bank & 2) return null;
+      const i = (this.bank & 1) * 2 + ((addr >> 4) & 1);
+      return i < this.n ? i : null;
+    }
     get loopback() { return (this.ctrl >> 2) & 1; }
     pinIn() {
       if (this.loopback) {
@@ -357,8 +371,9 @@
       addr &= 0x7f;
       if (addr < 0x40) return 0;
       if (addr < 0x60) {
-        if (this.bank & 3) return 0;  // v5 1b: engines 2/3 / extension registers, none yet
-        const e = this.engines[(addr >> 4) & 1];
+        const ei = this.blockEngine(addr);
+        if (ei === null) return 0;  // extension registers (none yet) or an absent engine
+        const e = this.engines[ei];
         switch (addr & 15) {
           case R_CLKDIV: return e.clkdiv;
           case R_PROG: return e.prog;
@@ -394,19 +409,20 @@
         case A_IMEM_SEL: return this.imem_sel;
         case A_IMEM_PAGE: return this.imem_page;
         case A_BANK: return this.bank;
-        case A_FEATURES: return FEATURES;
+        case A_FEATURES: return this.features;
+        case A_CTRL2: return this.ctrl2;
         default: break;
       }
-      if (this.bank & 1) return 0;
-      switch (addr) {
-        case A_DMA0_ADDR: return (this.dch[0].rx << 15) | this.dch[0].addr;
-        case A_DMA0_COUNT: return this.dch[0].count;
-        case A_DMA1_ADDR: return (this.dch[1].rx << 15) | this.dch[1].addr;
-        case A_DMA1_COUNT: return this.dch[1].count;
-        case A_PC0: return this.engines[0].pc;
-        case A_PC1: return this.engines[1].pc;
-        default: return 0;
+      // DMAn_ADDR/COUNT and PCn: channels/engines 0/1, or 2/3 with BANK.ENG
+      if (addr >= A_DMA0_ADDR && addr <= A_PC1) {
+        const k = addr >= A_PC0 ? addr - A_PC0 : (addr - A_DMA0_ADDR) >> 1;
+        const i = (this.bank & 1) * 2 + k;
+        if (i >= this.n) return 0;
+        const ch = this.dch[i];
+        if (addr >= A_PC0) return this.engines[i].pc;
+        return (addr - A_DMA0_ADDR) & 1 ? ch.count : (ch.rx << 15) | ch.addr;
       }
+      return 0;
     }
 
     // One clock. bus: {we, re, rc, pre, addr, wdata}. Returns this cycle's read data.
@@ -418,16 +434,28 @@
       const wdata = bus ? (bus.wdata || 0) & M16 : 0;
       const rdata = this.read(addr);
       const pinIn = this.pinIn();
-      const p = this.pulses;
-      this.pulses = we && addr === A_CTRL ? wdata & 0x3f0 : 0;
+      // CTRL/CTRL2 pulses act on the clock after the write; CTRL[10]/[11]
+      // restart engines 2/3, so one CTRL write restarts every engine
+      const ne = this.n;
+      const [restart, step, flush] = this.pulses;
+      const np = [0, 1, 2].map(() => new Array(ne).fill(0));
+      if (we && addr === A_CTRL) {
+        for (let i = 0; i < ne; i++) {
+          if (i < 2) [4, 6, 8].forEach((b, j) => { np[j][i] = (wdata >> (b + i)) & 1; });
+          else np[0][i] = (wdata >> (10 + i - 2)) & 1;
+        }
+      } else if (we && addr === A_CTRL2) {
+        for (let i = 2; i < ne; i++) [4, 6, 8].forEach((b, j) => { np[j][i] = (wdata >> (b + i - 2)) & 1; });
+      }
+      this.pulses = np;
 
       const fxs = [];
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < ne; i++) {
         const e = this.engines[i];
         const fx = new Effects();
         fxs.push(fx);
-        const en = (this.ctrl >> i) & 1;
-        if ((p >> (4 + i)) & 1) { e.restart(); continue; }
+        const en = this.enabled(i);
+        if (restart[i]) { e.restart(); continue; }
         let tick;
         if (en && this.freeze[i]) {
           tick = 0;  // v5: the instruction SRAM was busy with a host write
@@ -436,7 +464,7 @@
           e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
         } else {
           e.divcnt = 0;
-          tick = (p >> (6 + i)) & 1;
+          tick = step[i];
         }
         if (tick) e.execute(pinIn, this.flags, this.imem[i], fx);
       }
@@ -453,20 +481,20 @@
       // read now lands next clock, and the room test counts it
       const ramWe = we && addr === A_RAM_DATA;
       const ramPre = pre && addr === A_RAM_DATA;
-      const dmaPush = this.dma_land, dmaPop = [false, false];
-      const land = [null, null];
+      const dmaPush = this.dma_land, dmaPop = new Array(ne).fill(false);
+      const land = new Array(ne).fill(null);
       const dch = this.dch.map((ch) => new DmaChannel(ch));
-      const fifoOk = !(this.bank & 3);  // v5 1b: BANK moves the engine block
+      // the engine whose FIFO port this address is (v5 1b: BANK moves the block)
+      const fifoEng = (addr & 0x6f) === 0x40 + R_FIFO ? this.blockEngine(addr) : null;
       let ram = this.ram;
       if (ramPre) this.pram_dout = this.ram[this.ram_addr];
-      for (let c = 0; c < 2; c++) {
+      for (let c = 0; c < ne; c++) {
         const ch = this.dch[c];
-        const fifo = engineBase(c) + R_FIFO;
         const e = this.engines[c];
         if (ch.count === 0 || ramWe || ramPre) continue;
         const room = e.txf.length + (dmaPush[c] !== null ? 1 : 0) < FIFO_DEPTH;
-        const ok = ch.rx ? (e.rxf.length > 0 && !(rc && addr === fifo && fifoOk))
-          : (room && !(we && addr === fifo && fifoOk));
+        const ok = ch.rx ? (e.rxf.length > 0 && !(rc && fifoEng === c))
+          : (room && !(we && fifoEng === c));
         if (!ok) continue;
         if (ch.rx) {
           ram = ram.slice();
@@ -479,9 +507,9 @@
         break;
       }
 
-      for (let i = 0; i < 2; i++) {
-        const e = this.engines[i], fx = fxs[i], base = engineBase(i);
-        const port = addr === base + R_FIFO && fifoOk;
+      for (let i = 0; i < ne; i++) {
+        const e = this.engines[i], fx = fxs[i];
+        const port = fifoEng === i;
         const txPush = we && port;
         const rxLoad = re && port;
         const rxCommit = rc && port;
@@ -497,24 +525,25 @@
         if (dmaPush[i] !== null) ntx.push(dmaPush[i]);
         let nrx = (rxPop || dmaPop[i]) && rxf.length ? rxf.slice(1) : rxf.slice();
         if (fx.rx_push !== null) nrx.push(fx.rx_push);
-        if ((p >> (8 + i)) & 1) { ntx = []; nrx = []; }
+        if (flush[i]) { ntx = []; nrx = []; }
         e.txf = ntx; e.rxf = nrx;
       }
 
       this.ram = ram; this.dch = dch; this.dma_land = land;
       if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
 
-      this.freeze = [0, 0];
+      this.freeze = new Array(ne).fill(0);
       if (we) {
         if (addr < 0x40) {
-          for (let i = 0; i < 2; i++) {
+          for (let i = 0; i < ne; i++) {
             if ((this.imem_sel >> i) & 1) {
               this.imem[i][this.imem_page * IMEM_WORDS + addr] = wdata;
               this.freeze[i] = 1;
             }
           }
         } else if (addr < 0x60) {
-          const e = this.bank & 3 ? new Engine() : this.engines[(addr >> 4) & 1];
+          const ei = this.blockEngine(addr);
+          const e = ei === null ? new Engine() : this.engines[ei];  // absent: writes go nowhere
           switch (addr & 15) {
             case R_CLKDIV: e.clkdiv = wdata; break;
             case R_PROG: e.prog = wdata; break;
@@ -535,7 +564,8 @@
             default: break;
           }
         } else if (addr === A_CTRL) this.ctrl = wdata & 7;
-        else if (addr === A_IMEM_SEL) this.imem_sel = wdata & 3;
+        else if (addr === A_CTRL2) this.ctrl2 = wdata & ((1 << Math.max(ne - 2, 0)) - 1);
+        else if (addr === A_IMEM_SEL) this.imem_sel = wdata & ((1 << ne) - 1);
         else if (addr === A_IMEM_PAGE) this.imem_page = wdata & 7;
         else if (addr === A_FLAGS) flags = wdata & 0xff;
         else if (addr === A_PIN_OUT) { pinOut = wdata; pinLate = 0; }
@@ -548,11 +578,13 @@
           this.ram[this.ram_addr] = wdata;
           this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
         } else if (addr === A_DMA0 || addr === A_DMA1) this.dch[addr - A_DMA0].writeLegacy(wdata);
-        else if ((addr === A_DMA0_ADDR || addr === A_DMA1_ADDR) && !(this.bank & 1)) {
-          const ch = this.dch[(addr - A_DMA0_ADDR) >> 1];
-          ch.addr = wdata & 1023; ch.rx = (wdata >> 15) & 1; ch.legacy = 0;
-        } else if ((addr === A_DMA0_COUNT || addr === A_DMA1_COUNT) && !(this.bank & 1)) {
-          this.dch[(addr - A_DMA0_COUNT) >> 1].count = wdata & DMA_FOREVER;
+        else if (addr >= A_DMA0_ADDR && addr <= A_DMA1_COUNT) {
+          const c = (this.bank & 1) * 2 + ((addr - A_DMA0_ADDR) >> 1);  // BANK.ENG: channels 2/3
+          if (c < ne) {
+            const ch = this.dch[c];
+            if ((addr - A_DMA0_ADDR) & 1) ch.count = wdata & DMA_FOREVER;
+            else { ch.addr = wdata & 1023; ch.rx = (wdata >> 15) & 1; ch.legacy = 0; }
+          }
         } else if (addr === A_BANK) this.bank = wdata & 3;
         else if (addr === A_FLAG_SET) flags |= wdata & 0xff;
         else if (addr === A_FLAG_CLR) flags &= ~wdata & 0xff;
@@ -925,10 +957,10 @@
     M16, FIFO_DEPTH, RAM_WORDS, IMEM_WORDS, CHIP_ID, VERSION,
     A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR, A_RAM_ADDR,
     A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION, A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR,
-    A_DMA1_COUNT, A_PC0, A_PC1, A_BANK, A_FEATURES, FEATURES,
+    A_DMA1_COUNT, A_PC0, A_PC1, A_BANK, A_CTRL2, A_FEATURES, FEATURES, ENGINES,
     R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY, R_CRC, R_X,
     R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO,
-    engineBase, isPort, dmaWord, Core, Engine, AsmError, assemble, disassemble, progReg, trapReg, condName,
+    engineBase, bankOf, isPort, dmaWord, Core, Engine, AsmError, assemble, disassemble, progReg, trapReg, condName,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU = api;

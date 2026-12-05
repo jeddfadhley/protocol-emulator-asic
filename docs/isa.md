@@ -15,6 +15,14 @@
 > in v4), wide `RAM_ADDR` and DMA registers, `PCn`, `BANK`, `FEATURES`.
 > No v4 binary uses SET destination 7, and v4 register values keep their
 > meaning, so v4 programs and host code behave as before.
+>
+> **v5, stage 4.** A third engine (engine 2, with its own 512-word
+> instruction memory and DMA channel 2), reached through `BANK.ENG`;
+> `CTRL2` (0x79) enables it; `CTRL[10]` restarts it with engines 0/1;
+> `IMEM_SEL[2]`; `FEATURES` reads 0x0018. Engine 2 is disabled at reset and
+> invisible unless `BANK` or `CTRL2` is written, so v4 host code is
+> unaffected. Pins and flags: engine 0, then 1, then 2, then the host (the
+> later writer wins).
 
 PEMU is a programmable protocol emulator. Two small **engines**, each with
 its own 64-word instruction memory, run programs and drive or sample up to 16 pins
@@ -356,7 +364,8 @@ slave issues that pre-read one system clock ahead of the SCK edge that
 starts the word, so SPI timing is unchanged). The DMA channels use it in any
 other clock.
 
-Each engine has one DMA channel (`DMA0`, `DMA1`) that moves words between the
+Each engine has one DMA channel (`DMA0`, `DMA1`; **v5** channel 2 for
+engine 2, set up through `DMA0_ADDR`/`DMA0_COUNT` with `BANK.ENG`) that moves words between the
 RAM and that engine's FIFOs with no host involvement:
 
 - **TX** (`DIR` = 0): RAM to TX FIFO. A transfer happens when the TX FIFO
@@ -377,7 +386,7 @@ increments `ADDR` (mod 128) and decrements `COUNT`. A `COUNT` of 255 never
 decrements: the channel runs forever as a ring buffer, and the host follows
 `ADDR` (used for continuous capture, e.g. the USB sniffer). At most one transfer
 happens per clock: channel 0 goes first if it can transfer, otherwise channel
-1. A host write to a `DMAn` register in the same clock as a transfer wins
+1, otherwise (**v5**) channel 2. A host write to a `DMAn` register in the same clock as a transfer wins
 over the channel's own update; FLUSH empties the FIFOs after any transfer
 in that clock. The engine's own FIFO operations in the same clock happen as
 usual, so a TX transfer and an engine pull, or an RX transfer and an engine
@@ -409,8 +418,8 @@ as 0 without losing a word that arrives during the read.
 | Addr        | Name     | Description |
 |-------------|----------|-------------|
 | 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a write to the memory of an enabled engine stops that engine for the next clock (no tick; its divider holds), because the write takes the memory's one port and the instruction for that clock is not fetched. Loading a disabled engine is unaffected. |
-| 0x40 + 16e  | engine e block, below | |
-| 0x60        | CTRL     | [0] EN0, [1] EN1, [2] LOOPBACK. Write-only pulses, acting on the clock after the write: [4] RESTART0, [5] RESTART1, [6] STEP0, [7] STEP1, [8] FLUSH0, [9] FLUSH1 |
+| 0x40 + 16e  | engine e block, below | **v5** with `BANK.ENG` = 1: 0x40 is engine 2's block (its FIFO port 0x4F), 0x50 engine 3's (absent: reads 0, writes ignored) |
+| 0x60        | CTRL     | [0] EN0, [1] EN1, [2] LOOPBACK. Write-only pulses, acting on the clock after the write: [4] RESTART0, [5] RESTART1, [6] STEP0, [7] STEP1, [8] FLUSH0, [9] FLUSH1; **v5** [10] RESTART2, [11] RESTART3 (so one write restarts every engine on the same clock) |
 | 0x61        | FLAGS    | [7:0] event flags |
 | 0x62        | PIN_IN   | read only: the inputs engines see |
 | 0x63        | PIN_OUT  | |
@@ -426,13 +435,14 @@ as 0 without losing a word that arrives during the read.
 | 0x6D        | FLAG_CLR | write only: `FLAGS &= ~value[7:0]` |
 | 0x6E        | VERSION  | read only: `0x0005` (v4: `0x0004`) |
 | 0x6F        | PIN_LATE | read only: pins whose last value write was late (see 1, half-clock timing) |
-| 0x70        | IMEM_SEL | [0] engine 0, [1] engine 1: the instruction memories an `IMEM` write reaches. Reset 3 (both). |
+| 0x70        | IMEM_SEL | [0] engine 0, [1] engine 1, **v5** [2] engine 2: the instruction memories an `IMEM` write reaches. Reset 3 (engines 0 and 1). |
 | 0x71        | IMEM_PAGE | **v5** [2:0]: the 64-word page of the 512-word instruction memories that the `IMEM` window writes. Reset 0. |
-| 0x72, 0x74  | DMA0_ADDR, DMA1_ADDR | **v5** [9:0] ADDR (whole RAM, wraps at 1,024), [15] DIR. Leaves the legacy window. A transfer in the same clock still advances COUNT. |
-| 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | **v5** [10:0] COUNT (words); 0x7FF never runs out. A transfer in the same clock still advances ADDR. |
-| 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC |
-| 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (none yet: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (none yet: reads 0, no FIFO effect). Reset 0. |
-| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0010. |
+| 0x72, 0x74  | DMA0_ADDR, DMA1_ADDR | **v5** [9:0] ADDR (whole RAM, wraps at 1,024), [15] DIR. Leaves the legacy window. A transfer in the same clock still advances COUNT. With `BANK.ENG`: channels 2 and 3 (channel 2 has only these registers, no legacy one). |
+| 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | **v5** [10:0] COUNT (words); 0x7FF never runs out. A transfer in the same clock still advances ADDR. With `BANK.ENG`: channels 2 and 3. |
+| 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC. With `BANK.ENG`: PC2, PC3 |
+| 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (stage 4: engine 2 and channel 2; engine 3 absent: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (none yet: reads 0, no FIFO effect). Reset 0. |
+| 0x79        | CTRL2    | **v5** CTRL's layout for engines 2/3: [0] EN2, [1] EN3 (absent, reads 0). Write-only pulses: [4] RESTART2, [6] STEP2, [8] FLUSH2 ([5], [7], [9] for engine 3). Reset 0. |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0018 (three engines). |
 
 Engine block offsets:
 

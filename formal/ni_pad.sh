@@ -1,9 +1,173 @@
 #!/bin/sh
-# v5 1b: the pad-level miter scaffold (formal/ni_pad.v) must elaborate with
-# the abstract SRAMs. The proof itself is ported from main when it lands.
+# Pad-level timing non-interference (see formal/ni_pad.v), on the whole
+# chip top level, unbounded (k-induction) with yosys-smtbmc.
+# Usage: formal/ni_pad.sh [solver]
+#   NI_PAD_ONLY="xh foot pins P C uart" selects proofs (default: all).
+#
+# The design is read from src/ unchanged. Everything that names the RTL is
+# a variable here, so a branch whose chip differs (v5: SRAM program memory)
+# sets these and reuses the harness:
+#   NI_SRC     source files                 NI_TOP   top module
+#   NI_DEL     cells to delete (blackboxes: the art panels, SRAM macros)
+#   NI_CORE    the core instance            NI_ENG   the engine instances
+#   NI_CUT     nets cut into free inputs, as "net:port" pairs: the
+#              instruction memories' and the packet RAM's read data
+#
+# v5 (ported from main, stage 4): the defaults are v5's chip. The memories
+# are the IHP SRAM macros (Yosys defines SYNTHESIS, so pe_sram instantiates
+# them); their cells are deleted and their read data (the three instruction
+# memories' and the packet RAM's) cut into free inputs, exactly as main cuts
+# v4's latch memories. Three engines; the SPI slave's pre-read (bus_pre) is
+# a bus output like the others.
 set -e
 cd "$(dirname "$0")"
-SRC=../src
+SOLVER=${1:-yices}
+S=../src
+NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"}
+NI_TOP=${NI_TOP:-tt_um_jeddfadhley_protocol_emu}
+NI_DEL=${NI_DEL:-"t:RM_IHPSG13_*"}
+NI_CORE=${NI_CORE:-u_core}
+NI_ENG=${NI_ENG:-"u_e0 u_e1 u_e2"}
+NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_rdata:in_pram_rdata"}
+# the SPI deserializer's outputs: host traffic becomes free bus inputs
+NI_BUS=${NI_BUS:-"bus_we bus_re bus_rc bus_pre bus_addr bus_wdata miso"}
 mkdir -p build
-yosys -q -p "read_verilog -formal -DFORMAL $SRC/project.v $SRC/pe_spi.v $SRC/pe_core.v $SRC/pe_engine.v $SRC/pe_fifo.v $SRC/pe_dma.v $SRC/pe_sram.v ni_pad.v; prep -top ni_pad; async2sync; dffunmap; write_smt2 -wires build/ni_pad.smt2"
-echo "== ni_pad scaffold: elaborates"
+
+# Signals the harness reads, lifted to ports (expose) without touching the RTL
+ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
+       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl
+       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask"
+CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
+       dma0 dma1 imem_sel bank freeze"
+REN=""; EXP=""; CUTP=""; e=0
+for inst in $NI_ENG; do for s in $ESIGS; do
+  REN="$REN rename $NI_CORE.$inst.$s e${e}_$s;"; EXP="$EXP e${e}_$s"
+done; e=$((e + 1)); done
+for s in $CSIGS; do REN="$REN rename $NI_CORE.$s c_$s;"; EXP="$EXP c_$s"; done
+for c in $NI_CUT; do REN="$REN rename ${c%%:*} ${c##*:};"; CUTP="$CUTP ${c##*:}"; done
+
+# tt_x: the chip with the cuts; expose -input removes each cut net's driver.
+# memory maps the FIFOs' storage to plain flip-flops (same behaviour; tt_xh
+# below needs every flip-flop as its own block)
+yosys -q -p "read_verilog $NI_SRC
+  hierarchy -top $NI_TOP; delete $NI_DEL; proc; flatten
+  cd $NI_TOP; $REN
+  expose -input $NI_BUS $CUTP
+  expose $EXP; cd ..; opt_clean; memory; opt_clean; rename $NI_TOP tt_x
+  write_verilog -noattr build/tt_x.v" 2>&1 | grep -v "Latch inferred" || true
+
+# tt_xh: the same netlist stepped in half clocks, for the proofs at the pads.
+# Every flip-flop of tt_x is written by Yosys as a one-statement
+# `always @(posedge clk)` block (or begin-end block), except the late path's one `always @(negedge clk)`. Each becomes `always @($global_clock) if (ni_rise)`
+# (resp. `if (ni_fall)`): one solver step per half clock, a rising-edge
+# flip-flop takes its input only on the step that crosses a rising edge, the
+# falling-edge one only on a falling edge. This is clk2fflogic's semantics
+# for a free-running clock without its extra state, which k-induction needs;
+# NI_HALF_FLOW=clk2fflogic uses Yosys's clk2fflogic on tt_x instead (slower,
+# used to cross-check). The counts are checked so a netlist with any other
+# kind of clocked block stops the run instead of being mis-modelled.
+npos=$(grep -c "always @(posedge clk)\( begin\)\{0,1\}$" build/tt_x.v); nneg=$(grep -c "always @(negedge clk)\( begin\)\{0,1\}$" build/tt_x.v)
+nall=$(grep -c "always @" build/tt_x.v)
+if [ $((npos + nneg)) != "$nall" ] || [ "$nneg" = 0 ]; then
+  echo "tt_x.v has clocked blocks the half-clock model does not handle ($npos pos, $nneg neg, $nall in all)"; exit 1
+fi
+sed -e 's/^module tt_x(/module tt_xh(ni_rise, ni_fall, /' \
+    -e 's/^  input clk;$/  input clk;\
+  input ni_rise;\
+  input ni_fall;/' \
+    -e 's/always @(posedge clk)\( begin\)\{0,1\}$/always @($global_clock) if (ni_rise)\1/' \
+    -e 's/always @(negedge clk)\( begin\)\{0,1\}$/always @($global_clock) if (ni_fall)\1/' build/tt_x.v > build/tt_xh.v
+[ "$(grep -c 'if (ni_rise)\( begin\)\{0,1\}$' build/tt_xh.v)" = "$npos" ] && [ "$(grep -c 'if (ni_fall)\( begin\)\{0,1\}$' build/tt_xh.v)" = "$nneg" ] \
+  && grep -q "^  input ni_fall;" build/tt_xh.v || { echo "tt_xh.v: rewrite failed"; exit 1; }
+
+# tt_pins: the pin path alone (for the one-chip lemma ni_pins.v): the same
+# top level with the engines' pin-write outputs cut too
+PREN=""; PCUT=""; e=0
+for inst in $NI_ENG; do for p in om ov lv em ev; do
+  PREN="$PREN rename $NI_CORE.$p$e in_$p$e;"; PCUT="$PCUT in_$p$e"
+done; e=$((e + 1)); done
+yosys -q -p "read_verilog $NI_SRC
+  hierarchy -top $NI_TOP; delete $NI_DEL; proc; flatten
+  cd $NI_TOP; $PREN
+  rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe
+  rename $NI_CORE.pin_late c_pin_late; rename $NI_CORE.pin_neg c_pin_neg
+  expose -input $NI_BUS $PCUT
+  expose c_pin_out c_pin_oe c_pin_late c_pin_neg; cd ..; opt_clean
+  rename $NI_TOP tt_pins
+  write_verilog -noattr build/tt_pins.v" 2>&1 | grep -v "Latch inferred" || true
+
+# smt2 for one proof: $1 name, $2 defines, $3 harness, $4 top, $5 design.
+# With NI_HALF the design is tt_xh (half-clock steps, see above);
+# $5 = clk2fflogic takes tt_x through Yosys's clk2fflogic instead (ni_pins.v,
+# whose design is tt_pins, always does: it is small).
+smt() {
+  d=tt_x; flow="prep -top $4; async2sync; dffunmap"
+  case " $2 " in *" -DNI_HALF "*)
+    if [ "${NI_HALF_FLOW:-}" = clk2fflogic ]; then flow="prep -top $4; clk2fflogic"
+    else d=tt_xh; fi ;; esac
+  case "$5" in tt_pins) d=tt_pins; flow="prep -top $4; clk2fflogic" ;; esac
+  yosys -q -p "read_verilog -formal build/$d.v; read_verilog -formal -I. -Ibuild $2 $( [ $d = tt_xh ] && echo -DNI_XH ) ni_pad_lib.v $3; $flow; write_smt2 -wires build/$1.smt2" 2>&1 | grep -v parallel_case || true
+}
+
+status() { tr "\r" "\n" < "$1" | grep -o "##.*Status.*" | tail -1; }
+
+prove() {
+  name=$1; depth=$2
+  t0=$(date +%s)
+  yosys-smtbmc -s "$SOLVER" -t "$depth" --presat build/$name.smt2 > build/$name.bmc.log 2>&1 || { tail -20 build/$name.bmc.log; exit 1; }
+  echo "== $name: BMC depth $depth: $(status build/$name.bmc.log)"
+  yosys-smtbmc -s "$SOLVER" -i -t "$depth" --presat build/$name.smt2 > build/$name.ind.log 2>&1 || { tail -20 build/$name.ind.log; exit 1; }
+  echo "== $name: k-induction depth $depth: $(status build/$name.ind.log) ($(( $(date +%s) - t0 )) s)"
+}
+
+cover() {
+  name=$1; depth=$2; what=$3
+  t0=$(date +%s)
+  yosys-smtbmc -s "$SOLVER" -c -t "$depth" --presat build/$name.smt2 > build/$name.cover.log 2>&1 || { tail -20 build/$name.cover.log; exit 1; }
+  echo "== $name: cover ($what): $(status build/$name.cover.log) ($(( $(date +%s) - t0 )) s)"
+}
+
+ONLY=${NI_PAD_ONLY:-"xh foot pins P C uart"}
+for m in $ONLY; do case $m in
+  xh)
+    # The half-clock model tt_xh against Yosys's clk2fflogic of tt_x: both
+    # from one all-zero state, the same inputs, every output and the timing
+    # state compared on every half clock after reset. BMC to 11 half clocks:
+    # reset, a CTRL write, the first instruction and its early and late pin
+    # edges (the earliest a late edge can come). Deeper is slow: the two
+    # encodings make the solver re-prove all state equal at every step.
+    # Then the same check must FAIL when the
+    # rewrite moves the falling-edge flip-flop to the rising edge.
+    xh_check() {
+      yosys -q -p "read_verilog -formal build/tt_x.v build/$1.v ni_xh_equiv.v; prep -top ni_xh_equiv; setundef -zero -init; clk2fflogic; write_smt2 -wires build/$2.smt2" 2>&1 | grep -v -e parallel_case -e "chparam" || true
+      yosys-smtbmc -s "$SOLVER" -t ${DEPTH_XH:-11} --presat build/$2.smt2 > build/$2.log 2>&1
+    }
+    t0=$(date +%s)
+    xh_check tt_xh ni_xh_equiv || { tail -20 build/ni_xh_equiv.log; exit 1; }
+    echo "== ni_xh_equiv: BMC depth ${DEPTH_XH:-11}: $(status build/ni_xh_equiv.log) ($(( $(date +%s) - t0 )) s)"
+    sed 's/always @(\$global_clock) if (ni_fall)/always @($global_clock) if (ni_rise)/' build/tt_xh.v > build/tt_xh_mut.v
+    if xh_check tt_xh_mut ni_xh_mut; then echo "!! ni_xh_equiv does not catch a wrong rewrite"; exit 1; fi
+    echo "== ni_xh_equiv: a falling-edge flip-flop moved to the rising edge is caught" ;;
+  foot)
+    smt ni_pad_foot "-DNI_FOOT" ni_pad.v ni_pad
+    prove ni_pad_foot 1 ;;
+  pins)
+    smt ni_pins "-DNI_HALF" ni_pins.v ni_pins tt_pins  # NI_HALF: both edges
+    prove ni_pins ${DEPTH_PINS:-6}
+    cover ni_pins 16 "a pad changes after a falling edge" ;;
+  P)
+    smt ni_pad_P "-DNI_HALF" ni_pad.v ni_pad
+    prove ni_pad_P ${DEPTH_P:-8}
+    cover ni_pad_P ${COVER_P:-12} "a late edge in one chip and not the other" ;;
+  C)
+    smt ni_pad_C "-DNI_HALF -DNI_CT" ni_pad.v ni_pad
+    prove ni_pad_C ${DEPTH_C:-8} ;;
+  uart)
+    python3 prog/gen.py uart_tx build/uart_tx.vh out_base=8 set_base=8 set_count=1 out_right=1 x=7
+    smt ni_uart "-DNI_HALF" ni_uart.v ni_uart
+    prove ni_uart ${DEPTH_UART:-6}
+    # the reachability cover needs ~18 clocks: one step per clock is enough
+    smt ni_uart_cov "" ni_uart.v ni_uart
+    cover ni_uart_cov ${COVER_UART:-20} "a pushed byte is pulled" ;;
+esac; done
+echo "Pad-level timing non-interference: $ONLY proved."

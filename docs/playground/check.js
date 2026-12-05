@@ -13,8 +13,9 @@ function digest(c, rdata) {
     g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.txf.join(","), g.rxf.join(",")]);
   let ram = 0;
   c.ram.forEach((w, i) => { ram = (ram * 31 + w + i) % 1000000007; });
-  return JSON.stringify([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.dma[0], c.dma[1],
-    c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e]);
+  const dch = c.dch.map((ch) => [ch.addr, ch.count, ch.rx, ch.legacy]);
+  return JSON.stringify([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
+    c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e]);
 }
 
 let clocks = 0;
