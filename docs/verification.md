@@ -680,3 +680,46 @@ The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
 - **Local synthesis** (Yosys, IHP cmos5l typical library): 11,663 standard
   cells, 156,500 µm² (v4: 20,400 cells, 347,000 µm²), plus 170,300 µm² of
   macros.
+
+## v5 stage 4: third engine (branch `v5-b`)
+
+Engine 2 with its own 512x16 instruction SRAM (`u_imem2`, x = 416.64, k = 6,
+FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
+`CTRL[10]` restarts it with engines 0/1; `IMEM_SEL[2]`; `FEATURES` = 0x0018.
+`pe_engine.v` is untouched.
+
+- **RTL**: `pe_dma` is parameterised (`N` channels, priority 0 > 1 > 2,
+  2-bit select, channel state exported as `chs`). The pin/flag merge is a
+  tree: engines 0 and 1 combine, then with engine 2, and only the result
+  meets the register (engine 2's write passes two multiplexer levels).
+- **Model and playground**: `Core(engines=3)` (2 still models a two-engine
+  build); `pemu.js` mirrors it and the node comparison drives all three
+  engines, `BANK` and `CTRL2`. Host helpers set `BANK` around engine-2
+  accesses and start engine 2 from its restarted state (CTRL restarts all
+  engines, then CTRL2 enables engine 2).
+- **Lockstep**: engine 2 runs its own program (or 0's/1's) in every random
+  seed, with channel 2 and random BANK/CTRL2/IMEM_SEL traffic; coverage adds
+  `dma2_tx`, `dma2_rx`, `freeze2`, `eng2_ticks`. 40 seeds x 3,000 clocks,
+  directed and feature tests pass.
+- **Scenarios** (model and RTL, `sw/pemu/scenarios_s4.py`):
+  `three_protocols` (UART TX on engine 0, SPI master on engine 1, a
+  12-LED WS2812 strip on engine 2 fed by DMA channel 2 from RAM word 600,
+  all running at once, each checked bit for bit, WS2812 timing to the clock)
+  and `music_three_voices` (main's `tone_program(v)` on all three engines,
+  voice 2 on uio[5], every half wave checked to the tick). All 136 chip
+  tests pass on RTL.
+- **Formal**: `run.sh` adds the fetch-address and freeze properties for
+  engine 2 and proves `pe_dma` for three channels. `ni_timing.v` (per engine)
+  is unchanged and passes with its 12 sanity mutations. The pad-level proof
+  is ported from main (`formal/ni_pad*.sh/v`, `ni_pins.v`, `ni_uart.v`,
+  `ni_xh_equiv.v`) and extended: SRAM read data cut, three engines, `bus_pre`,
+  `PAGE` treated as a control decision, CTRL2/BANK/IMEM_SEL part of the
+  configuration, the UART harness models the SRAM's address register.
+  Theorem P (BMC 8 + k-induction 8 half clocks), theorem C, the pins lemma,
+  the footprint lemma, the half-clock model check and the UART proof pass;
+  `ni_pad_sanity.sh` has 44 mutations (9 new: engine 2's pin, late and enable
+  writes, IMEM_SEL, BANK, CTRL2, PAGE, engine 2's decisions and footprint),
+  all caught.
+- **Mutations** (`test/mutate.py`): 8 new (engine 2 priority, flag tree,
+  CTRL[10], absent engine 3 block, channel 2 registers, engine 2 freeze,
+  channel 2 RX word); all 28 core/DMA mutations killed.
