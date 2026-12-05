@@ -25,7 +25,8 @@
 #
 # Versions are read at run time from tt-gds-action@ttihp27a itself (LibreLane version, tools ref,
 # precheck PDK commit), and src/config.json is used as committed: the results are the official
-# flow's. The Magic DRC and precheck DRC shards cover the whole cell / every rule between them;
+# flow's. action_ref picks another tt-gds-action commit, e.g. df73a1e7 = the action before its
+# 2026-12-03 bump (LibreLane 3.1.0.dev4, precheck PDK 89d42ee6), which v4's sign-off used. The Magic DRC and precheck DRC shards cover the whole cell / every rule between them;
 # compare a run with the latest gds.yaml run when in doubt (tools/gds_split.py compare).
 #
 # Run:  gh workflow run gds-split.yaml [-f ref=v5] [-f magic_drc_shards=4] [-f gl_shards=5]
@@ -40,6 +41,10 @@ on:
         description: 'Branch, tag or SHA to build (empty = the branch this is dispatched on)'
         type: string
         default: ''
+      action_ref:
+        description: 'tt-gds-action tag/commit whose versions to use (ttihp27a = what gds.yaml uses today)'
+        type: string
+        default: 'ttihp27a'
       magic_drc_shards:
         description: 'Magic DRC jobs (vertical stripes of the cell); 1 = unmodified LibreLane step'
         type: string
@@ -53,6 +58,14 @@ on:
         description: 'Gate-level test jobs'
         type: string
         default: '5'
+      route_run_id:
+        description: 'Reuse the route job of this earlier gds-split run (same ref/action_ref) instead of routing again'
+        type: string
+        default: ''
+      jobs:
+        description: 'Which job groups to run: any of signoff,precheck,gl (others are taken from route_run_id)'
+        type: string
+        default: 'signoff,precheck,gl'
 
 # One run per ref at a time; a newer run waits (only the newest waiting run is kept).
 concurrency:
@@ -66,13 +79,15 @@ permissions:
 env:
   PDK: ihp-sg13cmos5l
   TT_ACTION: TinyTapeout/tt-gds-action
-  TT_ACTION_REF: ttihp27a
+  TT_ACTION_REF: ${{ inputs.action_ref || 'ttihp27a' }}
   H: .wf/tools/gds_split.py
 
 jobs:
   route:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    env:
+      REUSE: ${{ inputs.route_run_id }}
     outputs:
       librelane: ${{ steps.mirror.outputs.librelane }}
       precheck_pdk: ${{ steps.mirror.outputs.precheck_pdk }}
@@ -99,10 +114,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p .split
-          gh api "repos/$TT_ACTION/contents/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/gds-action.yml
-          gh api "repos/$TT_ACTION/contents/precheck/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/precheck-action.yml
-          python3 $H mirror .split/gds-action.yml .split/precheck-action.yml --pdk $PDK
+          mkdir -p gsplit
+          gh api "repos/$TT_ACTION/contents/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > gsplit/gds-action.yml
+          gh api "repos/$TT_ACTION/contents/precheck/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > gsplit/precheck-action.yml
+          python3 $H mirror gsplit/gds-action.yml gsplit/precheck-action.yml --pdk $PDK
 
       - name: Checkout tt-support-tools repo
         uses: actions/checkout@v6
@@ -130,9 +145,22 @@ jobs:
 
       - name: LibreLane up to the stream-outs (detailed routing, fill, RCX, GDS)
         id: flow
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python $H args route > .split/args.txt
-          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
+          if [ -n "$REUSE" ]; then
+            # Reuse an earlier run's route: its run directory and tt_submission stay in that run
+            # (the later jobs download them from it); only its config and summary are needed here.
+            gh run download "$REUSE" -R "$GITHUB_REPOSITORY" -n split-logs-route -D gsplit/old
+            gh run download "$REUSE" -R "$GITHUB_REPOSITORY" -n split-sum-route -D gsplit/oldsum
+            mkdir -p runs/wokwi && cp gsplit/old/runs/wokwi/resolved.json runs/wokwi/
+            rc=$(jq -r .rc gsplit/oldsum/route.json)
+            echo "rc=$rc" >> "$GITHUB_OUTPUT"
+            echo "Reusing the route of run $REUSE (rc $rc)"
+            exit 0
+          fi
+          python $H args route > gsplit/args.txt
+          ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
           echo "LibreLane arguments: $ARGS"
           mkdir -p runs/wokwi
           start=$(date +%s)
@@ -141,7 +169,7 @@ jobs:
           timeout --signal=TERM --kill-after=3m 330m \
             python -m librelane --docker-no-tty --dockerized --pdk $PDK \
               --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
-              $ARGS src/config_merged.json 2>&1 | tee .split/route.log
+              $ARGS src/config_merged.json 2>&1 | tee gsplit/route.log
           rc=${PIPESTATUS[0]}
           set -e
           note=""
@@ -157,7 +185,7 @@ jobs:
       # What tt_tool.py --harden writes after LibreLane (commit_id.json, pdk.json), with the
       # same tt-support-tools code, so tt_submission is identical to the action's.
       - name: Commit and PDK info (as tt_tool.py --harden)
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
           python - <<'EOF'
           import json, os, sys
@@ -176,18 +204,18 @@ jobs:
           EOF
 
       - name: Linter, Yosys warnings, routing and cell summaries (as the action)
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
           ./tt/tt_tool.py --print-warnings --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
           ./tt/tt_tool.py --print-stats --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
           ./tt/tt_tool.py --print-cell-category --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
 
       - name: Prepare tt_submission artifact
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: ./tt/tt_tool.py --create-tt-submission --pdk $PDK
 
       - name: Publish tt_submission artifact
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         uses: actions/upload-artifact@v7
         with:
           name: tt_submission
@@ -202,33 +230,39 @@ jobs:
       - name: Plan the sign-off jobs
         id: plan
         if: steps.flow.outputs.rc == '0'
-        run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out .split/gates.json
+        run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out gsplit/gates.json
 
       - name: Pack the run directory
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
-          tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o .split/run.tar.zst
-          ls -la .split/run.tar.zst; du -sh runs/wokwi
+          tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o gsplit/run.tar.zst
+          ls -la gsplit/run.tar.zst; du -sh runs/wokwi
 
       - name: Upload the run directory
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         uses: actions/upload-artifact@v7
         with:
           name: split-run
-          path: .split/run.tar.zst
+          path: gsplit/run.tar.zst
           compression-level: 0
           retention-days: 7
 
       - name: Summary
         if: always()
         run: |
-          [ -f .split/gates.json ] || echo '{}' > .split/gates.json
+          if [ -n "$REUSE" ]; then
+            mkdir -p sum
+            jq --argjson g "$(cat gsplit/gates.json 2>/dev/null || echo '{}')" '.reused = true | .gates = $g' gsplit/oldsum/route.json > sum/route.json
+            jq 'del(.steps)' sum/route.json
+            exit 0
+          fi
+          [ -f gsplit/gates.json ] || echo '{}' > gsplit/gates.json
           python3 - <<'EOF'
-          import json; json.dump({"gates": json.load(open(".split/gates.json"))}, open(".split/extra.json", "w"))
+          import json; json.dump({"gates": json.load(open("gsplit/gates.json"))}, open("gsplit/extra.json", "w"))
           EOF
           python3 $H report route runs/wokwi --rc "${{ steps.flow.outputs.rc || 1 }}" \
             --note "${{ steps.flow.outputs.note }}" --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
-            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --extra .split/extra.json \
+            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --extra gsplit/extra.json --log gsplit/route.log \
             --out sum/route.json > /dev/null
           python3 -c "import json; d=json.load(open('sum/route.json')); d.pop('steps'); print(json.dumps(d, indent=1))"
 
@@ -248,7 +282,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            .split/*.log
+            gsplit/*.log
             src/config_merged.json
             runs/wokwi/*.log
             runs/wokwi/resolved.json
@@ -297,6 +331,7 @@ jobs:
 
   signoff:
     needs: route
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'signoff')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -341,14 +376,16 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: split-run
-          path: .split
+          path: gsplit
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Unpack
         run: |
-          zstd -d -q -c .split/run.tar.zst | tar -xf -
-          rm .split/run.tar.zst
-          python $H state runs/wokwi | tee .split/state.txt
-          basename "$(dirname "$(cat .split/state.txt)")" | cut -d- -f1 > .split/since.txt
+          zstd -d -q -c gsplit/run.tar.zst | tar -xf -
+          rm gsplit/run.tar.zst
+          python $H state runs/wokwi | tee gsplit/state.txt
+          basename "$(dirname "$(cat gsplit/state.txt)")" | cut -d- -f1 > gsplit/since.txt
 
       - name: Magic DRC shard script
         id: shard
@@ -356,22 +393,22 @@ jobs:
         run: |
           IMG=ghcr.io/librelane/librelane:$LL
           ROOT=$(docker run --rm $IMG python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))')
-          docker run --rm $IMG cat $ROOT/scripts/magic/drc.tcl > .split/drc_orig.tcl
-          python $H magic-shard .split/drc_orig.tcl .split/drc_shard.tcl ${{ matrix.k }} ${{ matrix.n }}
-          diff .split/drc_orig.tcl .split/drc_shard.tcl || true
-          echo "mount=--docker-mount $PWD/.split/drc_shard.tcl:$ROOT/scripts/magic/drc.tcl:ro" >> "$GITHUB_OUTPUT"
+          docker run --rm $IMG cat $ROOT/scripts/magic/drc.tcl > gsplit/drc_orig.tcl
+          python $H magic-shard gsplit/drc_orig.tcl gsplit/drc_shard.tcl ${{ matrix.k }} ${{ matrix.n }}
+          diff gsplit/drc_orig.tcl gsplit/drc_shard.tcl || true
+          echo "mount=--docker-mount $PWD/gsplit/drc_shard.tcl:$ROOT/scripts/magic/drc.tcl:ro" >> "$GITHUB_OUTPUT"
 
       - name: LibreLane ${{ matrix.group }}
         id: flow
         run: |
-          python $H args ${{ matrix.group }} --run runs/wokwi > .split/args.txt
-          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
-          echo "LibreLane arguments: $ARGS  (initial state $(cat .split/state.txt))"
+          python $H args ${{ matrix.group }} --run runs/wokwi > gsplit/args.txt
+          ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
+          echo "LibreLane arguments: $ARGS  (initial state $(cat gsplit/state.txt))"
           start=$(date +%s)
           set +e
           python -m librelane ${{ steps.shard.outputs.mount }} --docker-no-tty --dockerized --pdk $PDK \
             --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
-            -i "$(cat .split/state.txt)" $ARGS src/config_merged.json 2>&1 | tee .split/flow.log
+            -i "$(cat gsplit/state.txt)" $ARGS src/config_merged.json 2>&1 | tee gsplit/flow.log
           rc=${PIPESTATUS[0]}
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
@@ -382,8 +419,8 @@ jobs:
         if: always()
         run: |
           python3 $H report ${{ matrix.group }} runs/wokwi --label ${{ matrix.label }} --shard ${{ matrix.k }} \
-            --since "$(cat .split/since.txt 2>/dev/null || echo 0)" --rc "${{ steps.flow.outputs.rc || 1 }}" \
-            --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
+            --since "$(cat gsplit/since.txt 2>/dev/null || echo 0)" --rc "${{ steps.flow.outputs.rc || 1 }}" \
+            --flow-secs "${{ steps.flow.outputs.secs || 0 }}" --log gsplit/flow.log \
             --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --out sum/${{ matrix.label }}.json
 
       - uses: actions/upload-artifact@v7
@@ -401,8 +438,8 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            .split/*.log
-            .split/*.tcl
+            gsplit/*.log
+            gsplit/*.tcl
             runs/wokwi/flow.log
             runs/wokwi/error.log
             runs/wokwi/warning.log
@@ -421,6 +458,7 @@ jobs:
 
   precheck:
     needs: route
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'precheck')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -451,6 +489,8 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: tt_submission
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Set up environment variables
         run: echo "PDK=$(jq -r '.PDK' tt_submission/pdk.json)" >> $GITHUB_ENV
@@ -518,6 +558,7 @@ jobs:
 
   gl:
     needs: [route, gl_plan]
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'gl')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -545,6 +586,8 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: tt_submission
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Set up environment variables
         run: |
@@ -576,14 +619,14 @@ jobs:
       - name: Run tests (shard ${{ matrix.shard }})
         id: gl
         env:
-          COCOTB_TEST_FILTER: ${{ matrix.filter }}
+          COCOTB_TEST_FILTER: ${{ matrix.filter }}  # also passed to make, quoted: cocotb's Makefile puts it on a shell line
         run: |
           cp tt_submission/*.v test/gate_level_netlist.v
           cd test
           rm -f tb.vcd tb.fst results.xml
           make clean
           set +e
-          GATES=yes make > ../gl.log 2>&1
+          GATES=yes make COCOTB_TEST_FILTER="'$COCOTB_TEST_FILTER'" > ../gl.log 2>&1
           rc=$?
           set -e
           grep -E "PASS|FAIL|SKIP|TESTS=" ../gl.log | tail -40 || true
@@ -632,6 +675,12 @@ jobs:
           pattern: split-sum-*
           path: sums
 
+      - name: Summaries of the reused run
+        if: inputs.route_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.route_run_id }}" -R "$GITHUB_REPOSITORY" -p 'split-sum-*' -D reused || true
+
       - name: Verdict
         env:
           GH_TOKEN: ${{ github.token }}
@@ -639,7 +688,8 @@ jobs:
         run: |
           STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .run_started_at)
           python3 $H verdict sums --started "$(date -d "$STARTED" +%s)" --action-ref "$TT_ACTION_REF" \
-            --librelane "${{ needs.route.outputs.librelane }}" --tools-sha "${{ needs.route.outputs.tools_sha }}"
+            --librelane "${{ needs.route.outputs.librelane }}" --tools-sha "${{ needs.route.outputs.tools_sha }}" \
+            --reused reused --reused-id "${{ inputs.route_run_id }}"
 
       - uses: actions/upload-artifact@v7
         if: always()

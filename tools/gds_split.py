@@ -195,6 +195,23 @@ def drt_progress(run):
     return {"iteration": it, "violations": vio}
 
 
+def flow_error(log):
+    """The 'following error was encountered' block of a LibreLane log, as one line."""
+    lines, grab = [], False
+    for line in open(log, errors="replace"):
+        if "error was encountered" in line or "deferred errors were encountered" in line:
+            grab = True
+            continue
+        if grab:
+            if "will now quit" in line or len(lines) > 12:
+                break
+            t = re.sub(r"\s+\S+\.py:\d+\s*$", "", line[29:] if line[:1] == "[" else line).strip()
+            t = re.sub(r"^\[\d\d:\d\d:\d\d\]\s+\w+\s+", "", t)
+            if t:
+                lines.append(t)
+    return " ".join(lines)[:400] or None
+
+
 def cmd_report(a):
     run = a.run
     dirs = step_dirs(run) if os.path.isdir(run) else []
@@ -228,7 +245,7 @@ def cmd_report(a):
             "power_w": m("power__total"), "drt": drt_progress(run),
             "drt_secs": next((s["secs"] for s in steps if s["step"].endswith("-openroad-detailedrouting")), None),
         })
-    elif g == "magic_drc":
+    elif g == "magic_drc":  # noqa
         out["magic_drc"] = m("magic__drc_error__count")
         out["shard"] = a.shard
         for d in mine:
@@ -256,6 +273,8 @@ def cmd_report(a):
                     "max_cap": m("design__max_cap_violation__count"),
                     "ir_drop_worst": m("design_powergrid__drop__worst"),
                     "signoff_corners": resolved_config(run).get("TIMING_VIOLATION_CORNERS")})
+    if a.log and os.path.exists(a.log):
+        out["error"] = flow_error(a.log)
     if a.extra:
         out.update(json.load(open(a.extra)))
     js = json.dumps(out, indent=1, default=str)
@@ -335,6 +354,7 @@ def cmd_precheck_report(a):
     if a.rc != 0 and not out.get("precheck_failed"):
         out["precheck_failed"] = [f"exit code {a.rc}"]
     if a.out:
+        os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         open(a.out, "w").write(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "drc_category_names"}, indent=1))
 
@@ -357,6 +377,7 @@ def cmd_gl_report(a):
     if a.rc == 0 and (out["gl_fail"] or not os.path.exists(a.xml)):
         out["rc"] = 1
     if a.out:
+        os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         open(a.out, "w").write(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
@@ -400,15 +421,28 @@ def mins(s):
     return "–" if s is None else f"{s / 60:.1f} min"
 
 
-def cmd_verdict(a):
-    S = []
-    for p in sorted(glob.glob(os.path.join(a.dir, "**", "*.json"), recursive=True)):
+def load_sums(d):
+    out = {}
+    for p in sorted(glob.glob(os.path.join(d, "**", "*.json"), recursive=True)):
         try:
-            d = json.load(open(p))
+            x = json.load(open(p))
         except Exception:
             continue
-        if isinstance(d, dict) and "group" in d:
-            S.append(d)
+        if isinstance(x, dict) and "group" in x and "label" in x:
+            out[x["label"]] = x
+    return out
+
+
+def cmd_verdict(a):
+    # --reused: summaries of an earlier run whose route (and possibly some sign-off jobs) this run
+    # reuses; a job run again in this run replaces that job's earlier summary (same label).
+    merged = {}
+    if a.reused and os.path.isdir(a.reused):
+        for k, v in load_sums(a.reused).items():
+            v["reused"] = True
+            merged[k] = v
+    merged.update(load_sums(a.dir))
+    S = list(merged.values())
     by = {}
     for s in S:
         by.setdefault(s["group"], []).append(s)
@@ -416,7 +450,7 @@ def cmd_verdict(a):
     rows, fails = [], []
 
     def row(check, ok, detail, secs=None):
-        mark = {True: "PASS", False: "**FAIL**", None: "n/a"}[ok]
+        mark = {True: "PASS", False: "**FAIL**", None: "–"}[ok]
         rows.append(f"| {check} | {mark} | {detail} | {secs or ''} |")
         if ok is False:
             fails.append(check)
@@ -432,9 +466,14 @@ def cmd_verdict(a):
                       f"route DRC {r['route_drc']}, antenna nets {r['antenna_nets']}, "
                       f"wire {fmt(r['wirelength'], 0)} um, DRT {mins(r['drt_secs'])}")
         else:
-            drt = r.get("drt") or {}
-            detail = (f"stopped in **{r['failed_step'] or '?'}** (rc {r['rc']}{', ' + r['note'] if r.get('note') else ''})"
-                      f"; DRT iteration {drt.get('iteration')}, {drt.get('violations')} violations")
+            drt = r.get("drt")
+            detail = f"stopped in **{r['failed_step'] or '?'}** (rc {r['rc']}{', ' + r['note'] if r.get('note') else ''})"
+            if r.get("error"):
+                detail += f": {r['error']}"
+            if drt:
+                detail += f"; detailed routing reached iteration {drt.get('iteration')} with {drt.get('violations')} violations"
+        if r.get("reused") and a.reused_id:
+            detail += f" (from run {a.reused_id})"
         row("route (synth → detailed routing → stream-out)", ok, detail, mins(r["job_secs"]))
 
     gates = (r or {}).get("gates") or {}
@@ -444,14 +483,15 @@ def cmd_verdict(a):
         res = results.get(need, {}).get("result")
         if not L:
             if r is None or r["rc"] != 0:
-                row(title, False, "not run: the route job failed")
+                row(title, None, "not run (the route job failed)")
             elif gates.get(g) is False:
                 row(title, None, "off in the design's config (as in the official flow)")
             else:
                 row(title, False, f"no summary (job result: {res})")
             return
         ok = all(s["rc"] == 0 for s in L)
-        row(title, ok, detail_fn(L), " / ".join(mins(s["job_secs"]) for s in sorted(L, key=lambda s: s["label"])))
+        reused = " (from run %s)" % a.reused_id if any(s.get("reused") for s in L) and a.reused_id else ""
+        row(title, ok, detail_fn(L) + reused, " / ".join(mins(s["job_secs"]) for s in sorted(L, key=lambda s: s["label"])))
 
     def magic(L):
         n = sum((s.get("magic_drc") or 0) for s in L)
@@ -529,7 +569,7 @@ def main():
     s = sp.add_parser("report"); s.add_argument("group"); s.add_argument("run")
     s.add_argument("--rc", type=int, default=0); s.add_argument("--job-secs", type=float); s.add_argument("--flow-secs", type=float)
     s.add_argument("--since", type=int); s.add_argument("--label"); s.add_argument("--shard", type=int)
-    s.add_argument("--enabled", default="true"); s.add_argument("--note"); s.add_argument("--extra"); s.add_argument("--out")
+    s.add_argument("--enabled", default="true"); s.add_argument("--note"); s.add_argument("--extra"); s.add_argument("--out"); s.add_argument("--log")
     s = sp.add_parser("precheck"); s.add_argument("--shard", default="all", choices=["all", *PRECHECK_SHARDS])
     s.add_argument("--gds", required=True); s.add_argument("--tech", required=True)
     s = sp.add_parser("plan"); s.add_argument("run"); s.add_argument("--magic-shards", type=int, default=1); s.add_argument("--gates-out", required=True)
@@ -539,6 +579,7 @@ def main():
     s.add_argument("--rc", type=int, default=0); s.add_argument("--job-secs", type=float); s.add_argument("--out")
     s = sp.add_parser("gl-plan"); s.add_argument("n", type=int); s.add_argument("--rtl")
     s = sp.add_parser("verdict"); s.add_argument("dir"); s.add_argument("--started", type=float)
+    s.add_argument("--reused"); s.add_argument("--reused-id", default="")
     s.add_argument("--action-ref", default=""); s.add_argument("--librelane", default=""); s.add_argument("--tools-sha", default="")
     s = sp.add_parser("compare"); s.add_argument("a"); s.add_argument("b")
     a = p.parse_args()
