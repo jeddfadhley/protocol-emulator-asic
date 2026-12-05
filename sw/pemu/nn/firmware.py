@@ -1,29 +1,29 @@
 """The on-chip recogniser firmware (v5 stage 3.4): PEMU assembly generated
-here, run by two engines that hand the shared MAC (pe_mac) over through the
-host (MAC_CTRL.OWNER, docs/v5-stage-designs.md 3.1: "two engines that must
-share hand over through the host or an event flag").
+here, bit-exact with onchip.py (extract, infer, recognise).
 
-  engine 0 (rec_capture): captures a window of edge time-stamps from its
-      input pin (variable length, timeout close, onchip.capture), turns them
-      into runs, and computes the first feature counters: the level sums
-      (f30), the quarter-octave histogram, E and REF, the unit U and Q
-      (two serial divisions on the MAC), the run multiples (f64..f82), and
-      the normalisation constants k and R (a third division).
-  engine 1 (rec_infer): the remaining counters (histograms, pairs, SAME,
-      PER), normalisation, the 83-16-7 MLP on the MAC (DMA-fed RUN),
-      argmax and margin over the int32 logits, the window's answer, and
-      after K windows the vote: result word to its RX FIFO, event flag 7.
+The algorithm needs about 1,330 instruction words (the ISA has 5-bit
+immediates and two general registers, so every RAM address and constant
+costs instructions), more than one engine's 512-word memory. It runs as four
+phases on the engine that owns the MAC (engine 0); the host loads each phase
+into that engine's instruction memory and restarts it (Host below). Every
+computation is on chip; the host only sequences the phases. State passes
+between phases in the packet RAM.
 
-Hand-over protocol (event flags): engine 0 sets flag 0 when a window is
-ready (or abandoned) and waits for flag 1; the host then gives the MAC to
-engine 1 (MAC_CTRL = EN | 1) and sets flag 2. Engine 1 waits for flag 2;
-after a window it either sets flag 3 (the host gives the MAC back to engine
-0, sets X = 0 and flag 1) or, after K windows, pushes the result word and
-sets flag 7.
+  a  capture a window of edge time-stamps from the input pin (onchip.capture:
+     128 runs, or a timeout close at >= 48 runs, 16 timeouts abandon),
+     stamps -> runs, level sums (f30), the quarter-octave histogram, E,
+     REF and Cu                                                     ~320 words
+  b  Su, U = Su // Cu, Q = 2^20 // U, k, R = (16384 + m) // (2m) (serial
+     divisions on the MAC), the run multiples f64..f82              ~370 words
+  c  histograms, G, SS, pairs, SAME, PER (counts pre-scaled by 2^s, so one
+     shift normalises every feature), normalisation, f30, f31        ~320 words
+  d  the 83-16-7 MLP (DMA-fed RUN: weights stream A8, features stream B),
+     int32 logits, argmax / margin, the window's answer; after K windows
+     the vote: result word to the RX FIFO, event flag 7             ~380 words
 
-Bit-exact with onchip.extract / infer / recognise (sw/tests/test_recogniser_fw.py).
-RAM map: onchip.py (layout 2); scalars passed between the engines live in
-the hidden-layer area (free until inference) and the scratch words.
+Each phase ends by setting event flag 6. RAM map: onchip.py (layout 2);
+scalars passed between phases live in the hidden-layer area (free until
+phase d) and the scratch words.
 """
 
 import re
@@ -124,8 +124,8 @@ class Gen:
         self("mput mac.pa, x", "mput mac.bias, x", "mget isr, mac.acc0", "mget y, mac.acc1")
 
     def done(self):
-        """End of a phase: event flag 0, then stop (the host loads the next phase)."""
-        self("done: set flag, 0", "halt: wait 1 flag, 1", "jmp halt")
+        """End of a phase: event flag 6, then stop (the host loads the next phase)."""
+        self("done: set flag, 6", "halt: jmp halt")
 
     def abandoned_exit(self):
         """An abandoned window (N - 1 = 0xFFFF): nothing to do in this phase."""
@@ -337,6 +337,8 @@ def phase_b():
     g.inc_isr()
     g("mov x, crc", "mput mac.rd, x", "mget y, mac.rdq", "mov x, isr", "jmp x!=y, p5")
     # ---------------- clear the scratch words FEAT .. FEAT + 3; hand over
+    g.get("y", 3)
+    g.put(108, "y")                                             # U, for the host (decoder rate)
     g("mov x, crc", "mput mac.pw, x", "set y, 3", "mov x, null",
       "c4: mput mac.wr, x", "jmp y--, c4")
     g.done()
@@ -615,11 +617,12 @@ class Host:
     Engine 0 owns the MAC and runs the phases; engine 1 is left alone (the
     decoder runs there). pin: engine 0's capture input pin (0-15)."""
 
-    def __init__(self, write, read, run, pin=8, clkdiv=0):
-        self.write, self.read, self.run = write, read, run
+    def __init__(self, write, read, run, pin=8, clkdiv=0, pre=None):
+        self.write, self.read, self.run, self.pre = write, read, run, pre
         self.pin, self.clkdiv = pin, clkdiv
         self.progs = {n: program(n) for n in PHASES}
         self.cycles = {}
+        self.poll = 64        # clocks between the host's polls of FLAGS
 
     def load_model(self, ram):
         self.write(0x68, 0)
@@ -646,12 +649,12 @@ class Host:
         for off, v in ((0, self.clkdiv), (1, p.prog_reg(0)), (6, p.trap_reg()), (2, self.pin << 12),
                        (3, self.pin << 12), (4, 0x0002), (5, TRAP_TIMEOUT), (8, FEAT), (9, x), (10, y)):
             self.write(b + off, v)
-        self.write(0x6D, 1)                       # clear flag 0
+        self.write(0x6D, 0x40)                    # clear flag 6
         self.write(0x60, en1 | 1 | 1 << 4)        # restart + enable engine 0
         n = 0
-        while not self.read(0x61) & 1:
-            self.run(64)
-            n += 64
+        while not self.read(0x61) & 0x40:
+            self.run(self.poll)
+            n += self.poll
             if n > timeout:
                 raise TimeoutError(f"phase {name}")
         self.cycles[name] = self.cycles.get(name, 0) + n
@@ -666,10 +669,19 @@ class Host:
         for name in "abcd":
             self.phase(name, x=L + 1 if name == "a" else 0, y=(127 - n) & 0xFFFF)
 
+    def read_ram(self, a):
+        """A packet RAM word over the bus (RAM_ADDR, the pre-read, RAM_DATA)."""
+        self.write(0x68, a)
+        self.pre(0x69)
+        return self.read(0x69)
+
     def window(self):
-        """One window captured from the pin."""
+        """One window captured from the pin. self.unit: its unit U (about one
+        bit of an NRZ signal, in ticks), when the host can read the RAM."""
         for name in "abcd":
             self.phase(name)
+            if name == "b" and self.pre:
+                self.unit = self.read_ram(FEAT + 108)
 
     def result(self):
         """The result word in engine 0's RX FIFO, or None (flag 7)."""
