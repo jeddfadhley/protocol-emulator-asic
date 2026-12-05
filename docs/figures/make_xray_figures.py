@@ -1,15 +1,22 @@
 """Draw the timing X-ray's shmoo plots into docs/figures/xray-*.png.
 
-    python3 docs/figures/make_xray_figures.py [--quick]
+    python3 -m pemu.more.xray_study --json build/xray/study.json   (from sw/)
+    python3 docs/figures/make_xray_figures.py --study build/xray/study.json
 
-Every map is measured on the Python model of the chip running the real
-firmware (replay on engine 1, record / uart_rx on engine 0) with a simulated
-device on its pins, except sigrok's, which decodes the waveform PEMU plays.
-Model boundaries are drawn on top. Takes a few minutes (it uses every CPU).
+The PEMU-self, sigrok, held-out baud and learning figures are drawn from the
+study's results file, so their numbers are the study's. The WS2812 and UART
+glitch maps are measured here, on the Python model of the chip running the
+real firmware (replay on engine 1, record / uart_rx on engine 0) with a
+simulated device on its pins. Model boundaries are drawn on top. Takes a
+few minutes (it uses every CPU). All devices are simulations with invented
+parameters, not measurements of real parts.
 """
 
 import argparse
+import ast
 import asyncio
+import json
+import re
 import multiprocessing as mp
 import os
 import random
@@ -105,8 +112,8 @@ def fig_ws(quick):
             ax.axvspan(d, d + tau, color=ORANGE, alpha=0.12, lw=0)
         ax.plot([400], [800], marker="o", ms=5, color=INK, mfc="white")
         osc = (f"oscillator {tau:.0f} ns ({1000 / tau:.1f} MHz)\nsamples {rep['ns']} ticks after "
-               f"the edge" if tau else "no oscillator seen:\nsharp, edge-triggered")
-        ax.set_title(f"{cls}-like LED", loc="left", fontsize=10, color=INK)
+               f"the edge" if tau else "no oscillator slower than\none 20 ns PEMU clock seen")
+        ax.set_title(f"{cls}-like LED (invented parameters)", loc="left", fontsize=10, color=INK)
         ax.text(0.02, 0.03, f"threshold {d:.0f} ns\n{osc}\nreset after {rep['reset_us'][0]:.0f} us",
                 transform=ax.transAxes, fontsize=8, color=INK, va="bottom",
                 bbox=dict(fc="white", ec="none", alpha=0.85))
@@ -117,16 +124,18 @@ def fig_ws(quick):
     fig.suptitle("WS2812 X-ray: where LED 1 reads every test bit right (blue), measured through "
                  "its data out.\nLines: the threshold PEMU inferred; orange band: one tick of the "
                  "LED's own oscillator (bits there read at random). Circle: datasheet 400/800 ns.\n"
-                 "White at the far left of the SK6812 panel: a pulse shorter than one tick of its "
-                 "oscillator can fall between two ticks and be missed altogether.",
+                 "White cells in the SK6812 panel's left column (140 ns high) and top row (1100 ns "
+                 "high leaves 150 ns low): a pulse, high or low, shorter than one tick (152 ns)\n"
+                 "of its oscillator can fall between two ticks and be missed, so a bit is lost. "
+                 "Simulated LEDs with invented parameters, not measured parts.",
                  x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
     save(fig, "xray-ws2812-variants.png")
 
 
 # ---------------------------------------------------------------- UART devices
 
-UART_DEVS = [("16x-vote", 41, "16x majority vote (16550-style)"),
-             ("8x-single", 42, "8x, one sample (like PEMU's uart_rx)")]
+UART_DEVS = [("16x-3vote", 41, "16 ticks a bit, 3-sample vote"),
+             ("8x-1sample", 42, "8 ticks a bit, one sample")]
 BIT = st.UART_BIT_BENCH
 REPS = 6
 
@@ -177,7 +186,7 @@ def fig_uart(quick):
             fa = np.linspace(0.03, 0.97, 150)
             fw = np.linspace(0.03, 0.30, 60)
             pred = np.array([[float(p_pass(("G", k, a, w), s["n"], s["taps"], s["verify"],
-                                           s["err"])[0]) if a + w <= 0.98 else np.nan
+                                           s["err"], BIT)[0]) if a + w <= 0.98 else np.nan
                               for a in fa] for w in fw])
             ax.contour(fa * 100, fw * 100, pred, levels=[0.5], colors=INK, linewidths=1.2)
             if col == 0:
@@ -195,31 +204,17 @@ def fig_uart(quick):
                  "Blue: the device echoed 0xFF (fraction of 6 frames).\nBlack line: where the "
                  "fitted receiver model passes half the time. A vote needs the glitch to cover two "
                  "samples (the empty floor);\nthe shift from bit 1 to bit 8 is the receiver's "
-                 "clock error times 7 bits.", x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
+                 "clock error times 7 bits. Simulated devices with invented parameters.", x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
     save(fig, "xray-uart-glitch.png")
 
 
-# ---------------------------------------------------------------- PEMU's own uart_rx
+# ---------------------------------------------------------------- PEMU's own uart_rx, sigrok
 
-DIV = 9
-
-
-def _self_cells(job):
-    cells = job
-    b = ModelBench()
-    pred = {}
-    res, bad, shots = asyncio.run(st.self_map(b, DIV, cells, predicted=pred))
-    return res, pred, len(bad), shots
-
-
-def _map(cells, worker):
-    res, pred, bad, shots = {}, {}, 0, 0
-    for r, p, nb, ns in pmap(worker, chunks(cells, PROCS)):
-        res.update(r)
-        pred.update(p)
-        bad += nb
-        shots += ns
-    return res, pred, bad, shots
+def _cells(d):
+    """Map keys as the study wrote them, e.g. "(-0.08, 0)" (older files:
+    "(np.float64(-0.08), 0)")."""
+    return {ast.literal_eval(re.sub(r"np\.float64\(([^)]*)\)", r"\1", k)): v
+            for k, v in d.items()}
 
 
 def _draw(ax, xs, ys, res, pred, xscale, yscale):
@@ -233,132 +228,119 @@ def _draw(ax, xs, ys, res, pred, xscale, yscale):
                   vmax=1, shading="flat")
     ax.contour(np.array(xs) * xscale, np.array(ys) * yscale, np.nan_to_num(pg, nan=1.0),
                levels=[0.5], colors=ORANGE, linewidths=1.4)
-    ok = ~np.isnan(grid)
-    return int(np.sum((grid != pg) & ok)), int(np.sum(ok))
 
 
-def fig_self(quick):
-    bit = 8 * (DIV + 1)
-    pos = list(range(0, bit, 2 if quick else 1))
-    widths = list(range(6, 42, 4 if quick else 2))
-    betas = [round(x, 4) for x in np.arange(-0.08, 0.0801, 0.01 if quick else 0.005)]
-    delays = list(range(0, 41, 4 if quick else 2))
-    fig, axs = plt.subplots(1, 3, figsize=(12, 3.8))
-    tot_bad = tot_cells = tot_shots = tot_diff = 0
+def fig_self(study):
+    st_ = study["self"]
+    ax_ = st_["axes"]
+    maps = study["maps"]
+    fig, axs = plt.subplots(1, 3, figsize=(12, 3.8), gridspec_kw={"wspace": 0.3})
     for ax, k in zip(axs, (1, 8)):
-        res, pred, bad, shots = _map(st.glitch_cells(bit, k, pos, widths), _self_cells)
-        d, n = _draw(ax, pos, widths, res, pred, 20, 20)
-        tot_bad, tot_cells, tot_shots, tot_diff = tot_bad + bad, tot_cells + n, \
-            tot_shots + shots, tot_diff + d
+        m = maps[f"self_glitch_{k}"]
+        _draw(ax, ax_["pos"], ax_["widths"], _cells(m["measured"]), _cells(m["predicted"]), 20, 20)
         ax.set_xlabel(f"glitch start, ns into frame bit {k}")
         ax.set_title(f"glitch in frame bit {k}", loc="left")
     axs[0].set_ylabel("glitch width (ns)")
-    res, pred, bad, shots = _map(st.baud_cells(bit, betas, delays), _self_cells)
-    d, n = _draw(axs[2], betas, delays, res, pred, 100, 20)
-    tot_bad, tot_cells, tot_shots, tot_diff = tot_bad + bad, tot_cells + n, tot_shots + shots, \
-        tot_diff + d
+    m = maps["self_baud"]
+    _draw(axs[2], ax_["betas"], ax_["delays"], _cells(m["measured"]), _cells(m["predicted"]), 100,
+          20)
     axs[2].set_xlabel("baud error of the sender (%)")
     axs[2].set_ylabel("every rising edge late by (ns)")
     axs[2].set_title("0x55: baud error x distortion", loc="left")
-    fig.suptitle(f"PEMU X-rays its own uart_rx (CLKDIV {DIV}, 625 kbaud, loopback, real "
+    fig.suptitle(f"PEMU X-rays its own uart_rx (CLKDIV {st_['div']}, 625 kbaud, loopback, real "
                  f"firmware on the model). Blue: byte received right. Orange line: predicted from "
-                 f"uart_rx's instruction timing alone.\n{tot_cells} cells, {tot_shots} shots: "
-                 f"{tot_diff} cells and {tot_bad} shots differ from the prediction (every byte and "
-                 f"the framing flag compared). White: edges closer than 6 clocks, which replay cannot play.", x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
+                 f"uart_rx's instruction timing alone.\n{st_['cells']} cells in {st_['shots']} "
+                 f"shots: {st_['mismatched_cells']} cells and {st_['mismatched_shots']} shots differ "
+                 f"from the prediction (every byte and the framing flag compared). White: edges "
+                 f"closer than 6 clocks, which replay cannot play.", x=0.01, y=1.06, ha="left",
+                 fontsize=9, color=INK)
     save(fig, "xray-self-uart_rx.png")
-    return tot_diff, tot_bad, tot_cells, tot_shots
 
 
-# ---------------------------------------------------------------- sigrok
-
-BAUD = 115200
-
-
-def _sig_cells(cells):
-    pred = {}
-    res, bad = st.sigrok_map(BAUD, cells, predicted=pred)
-    return res, pred, len(bad), 0
-
-
-def fig_sigrok(quick):
-    bit = 50e6 / BAUD
-    pos = list(range(150, 290, 2 if quick else 1))
-    widths = list(range(6, 60, 4 if quick else 2))
-    betas = [round(x, 4) for x in np.arange(-0.08, 0.0801, 0.01 if quick else 0.005)]
-    delays = list(range(0, 201, 20 if quick else 10))
-    src = st.sigrok_sample_points(BAUD)
-    fig, axs = plt.subplots(1, 3, figsize=(12, 3.8))
+def fig_sigrok(study):
+    sg = study["sigrok"]
+    ax_ = sg["axes"]
+    maps = study["maps"]
+    src = {int(k): v for k, v in sg["source"].items()}
+    fig, axs = plt.subplots(1, 3, figsize=(12, 3.8), gridspec_kw={"wspace": 0.3})
     for ax, k in zip(axs, (1, 8)):
-        res, pred, bad, _ = _map(st.glitch_cells(bit, k, pos, widths), _sig_cells)
-        _draw(ax, pos, widths, res, pred, 20, 20)
+        m = maps[f"sigrok_glitch_{k}"]
+        _draw(ax, ax_["pos"], ax_["widths"], _cells(m["measured"]), _cells(m["predicted"]), 20, 20)
         ax.axvline(src[k] * 20, color=INK, lw=0.8, ls="--")
-        ax.text(src[k] * 20 + 30, widths[-1] * 20, f"source: samples\n{src[k]} clocks in",
+        ax.text(src[k] * 20 + 30, ax_["widths"][-1] * 20, f"source: samples\n{src[k]} clocks in",
                 va="top", fontsize=8, color=INK)
         ax.set_xlabel(f"glitch start, ns into frame bit {k}")
         ax.set_title(f"glitch in frame bit {k}", loc="left")
     axs[0].set_ylabel("glitch width (ns)")
-    res, pred, bad, _ = _map(st.baud_cells(bit, betas, delays), _sig_cells)
-    _draw(axs[2], betas, delays, res, pred, 100, 20)
+    m = maps["sigrok_baud"]
+    _draw(axs[2], ax_["betas"], ax_["delays"], _cells(m["measured"]), _cells(m["predicted"]), 100,
+          20)
     axs[2].set_xlabel("baud error of the sender (%)")
     axs[2].set_ylabel("every rising edge late by (ns)")
     axs[2].set_title("0x55: baud error x distortion", loc="left")
-    fig.suptitle("sigrok's uart decoder (third party, unmodified) X-rayed at 115200 baud. Blue: "
-                 "decoded right, no framing error. Orange line: predicted from its source's "
-                 "sample-point formula.\nThe failing band is a single sample: a glitch flips the "
-                 "bit only when it covers that one clock.", x=0.01, y=1.06, ha="left", fontsize=9,
-                 color=INK)
+    fig.suptitle(f"sigrok's uart decoder (third party, unmodified) X-rayed at {sg['baud']} baud. "
+                 f"Blue: decoded right, no framing error. Orange line: predicted from its source's "
+                 f"sample-point formula;\n{sg['mismatched_cells']} of {sg['cells']} cells differ. "
+                 f"The failing band is a single sample: a glitch flips the bit only when it covers "
+                 f"that one clock.", x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
     save(fig, "xray-sigrok-uart.png")
 
 
 # ---------------------------------------------------------------- adaptive vs raster, held out
 
-def fig_learning(quick):
-    shots = 40 if quick else 60
-    ea, er = asyncio.run(st.adaptive_vs_raster(
-        lambda: random_uart(random.Random(51), st.UART_BIT, "16x-vote"), st.UART_BIT, shots=shots))
-    rows = []
-    for i, cls in enumerate(["16x-vote", "8x-single", "4x-single"]):
-        dev = random_uart(random.Random(7000 + i), st.UART_BIT, cls)
-        _, r = asyncio.run(st.heldout_baud(dev, st.UART_BIT, seed=7000 + i, reps=16))
-        rows.append((cls, r))
-    fig, axs = plt.subplots(1, 4, figsize=(13, 3.2), gridspec_kw={"width_ratios": [1.3, 1, 1, 1]})
+def fig_learning(study):
+    lc = study["learning"]
+    ho = study["heldout"]
+    fig, axs = plt.subplots(1, 1 + len(ho), figsize=(3.2 * (1 + len(ho)), 3.3),
+                            gridspec_kw={"width_ratios": [1.3] + [1] * len(ho), "wspace": 0.35})
     ax = axs[0]
-    ax.plot(range(1, len(ea) + 1), np.array(ea) / np.log(2), color=BLUE, lw=2, label="adaptive")
-    ax.plot(range(1, len(er) + 1), np.array(er) / np.log(2), color=ORANGE, lw=2,
-            label="fixed raster (random order)")
+    x = np.arange(1, len(lc["adaptive"]) + 1)
+    for key, col, label in (("adaptive", BLUE, "adaptive"),
+                            ("raster", ORANGE, "fixed raster (random order)")):
+        q = np.array(lc[key + "_q"])
+        ax.fill_between(x, q[0], q[1], color=col, alpha=0.15, lw=0)
+        ax.plot(x, lc[key], color=col, lw=2, label=label)
     ax.set_xlabel("shots (8 frames each)")
     ax.set_ylabel("uncertainty left (bits of entropy)")
-    ax.set_title("choosing each shot where the\nmodels disagree most", loc="left")
+    ax.set_title(f"mean of {lc['devices']} devices (band: middle half)", loc="left", fontsize=9)
     ax.legend(frameon=False, fontsize=8)
     ax.grid(color=GRID, lw=0.5)
-    for ax, (cls, r) in zip(axs[1:], rows):
-        b = np.array([x for x, _, _ in r]) * 100
+    for ax, h in zip(axs[1:], ho):
+        r = h["rows"]
+        b = np.array([x_ for x_, _, _ in r]) * 100
         ax.plot(b, [p for _, p, _ in r], color=INK, lw=1.5, label="predicted")
-        ax.plot(b, [m for _, _, m in r], "o", ms=4, color=BLUE, label="measured (16 frames)")
-        ax.set_title(f"{cls}: baud sweep, held out", loc="left")
+        ax.plot(b, [m for _, _, m in r], "o", ms=3, color=BLUE, label="measured (16 frames)")
+        e = h["error"]
+        ax.set_title(f"{h['cls']}\nedge error {e[0] * 100:+.2f} / {e[1] * 100:+.2f} pts", loc="left",
+                     fontsize=9)
         ax.set_xlabel("sender's baud error (%)")
         ax.set_ylim(-0.05, 1.05)
         ax.grid(color=GRID, lw=0.5)
-    axs[1].set_ylabel("fraction of 0x55 frames echoed right")
-    axs[1].legend(frameon=False, fontsize=8, loc="center")
+        ax.tick_params(labelleft=ax is axs[1])
+    axs[1].set_ylabel("fraction of 0x55 frames\nechoed right")
+    axs[1].legend(frameon=False, fontsize=7, loc="center", bbox_to_anchor=(0.62, 0.5))
     fig.suptitle("Left: how fast the X-ray learns a UART's insides. Right: the classic baud-rate "
-                 "tolerance, never used in the fit, predicted from the fitted model and then "
-                 "measured.", x=0.01, y=1.06, ha="left", fontsize=9, color=INK)
+                 "tolerance (+-10 %), never used in the fit, predicted from the fitted model and "
+                 "then measured; edge error = predicted minus measured 50 % crossing.",
+                 x=0.01, y=1.08, ha="left", fontsize=9, color=INK)
     save(fig, "xray-learning.png")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--study", default=os.path.join(HERE, "..", "..", "build", "xray",
+                                                    "study.json"))
     ap.add_argument("--only", nargs="*", default=None)
     a = ap.parse_args()
-    figs = {"ws": fig_ws, "uart": fig_uart, "self": fig_self, "sigrok": fig_sigrok,
-            "learning": fig_learning}
+    with open(a.study) as f:
+        study = json.load(f)
+    figs = {"ws": lambda: fig_ws(a.quick), "uart": lambda: fig_uart(a.quick),
+            "self": lambda: fig_self(study), "sigrok": lambda: fig_sigrok(study),
+            "learning": lambda: fig_learning(study)}
     for name, f in figs.items():
         if a.only is None or name in a.only:
-            r = f(a.quick)
-            if r is not None:
-                print(name, r)
+            f()
 
 
 if __name__ == "__main__":

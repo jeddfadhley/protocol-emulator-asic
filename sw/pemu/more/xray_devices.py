@@ -121,19 +121,44 @@ class UartEcho(Device):
     still echoed (as most firmware does). The echo uses the same clock.
     """
 
-    def __init__(self, bit, n=16, taps=(7, 8, 9), err=0.0, verify=True, phase=0.0):
+    def __init__(self, bit, n=16, taps=(7, 8, 9), err=0.0, verify=True, phase=0.0, filt=0,
+                 jitter=0.0, seed=0):
         self.bit, self.n, self.taps, self.err, self.verify = bit, n, tuple(taps), err, verify
-        self.period = bit / n / (1 + err)
+        self._period = bit / n / (1 + err)
+        self.filt, self.jitter = filt, jitter
+        self._rng = random.Random(seed)
+        self._raw, self._same, self._filtered = 1, 0, 1
         super().__init__(phase)
         self.state, self.count, self.votes, self.byte = "idle", 0, [], 0
         self.rx_log = []        # (byte, framing_error)
         self.tx_queue, self.tx_bits, self.tx_count = [], [], 0
         self.tx_log = []
 
+    @property
+    def period(self):
+        """The time to the next tick. With `jitter`, each tick comes early or
+        late by a random amount (Gaussian, `jitter` ticks r.m.s.), as from a
+        noisy RC oscillator."""
+        if self.jitter:
+            return self._period * max(0.2, 1 + self._rng.gauss(0, self.jitter))
+        return self._period
+
+    def _filter(self, level):
+        """An input glitch filter: the line counts as changed only after
+        `filt` ticks in a row at the new level."""
+        if not self.filt:
+            return level
+        self._same = self._same + 1 if level == self._raw else 1
+        self._raw = level
+        if self._same >= self.filt:
+            self._filtered = level
+        return self._filtered
+
     def _decide(self):
         return int(sum(self.votes) * 2 > len(self.votes))
 
     def _tick(self, level):
+        level = self._filter(level)
         # ---- receiver ----
         if self.state == "idle":
             if level == 0:
@@ -170,14 +195,34 @@ class UartEcho(Device):
             self.tx_count -= 1
 
 
-# Receiver families, "designed to resemble" well-known parts. These are
-# stand-ins with plausible insides, not measurements of those parts.
+# Receiver families. Invented stand-ins with plausible insides, named by
+# what they do, not after any part: they are not measurements of real chips.
+# Three samples around mid-bit with a majority vote is what several
+# microcontroller UARTs document (16 or 8 ticks a bit); a single mid-bit
+# sample is the simplest design (many FPGA cores, the classic 16550).
 UART_CLASSES = {
-    "16x-vote": dict(n=16, taps=(7, 8, 9), verify=True),     # 16550-style
-    "8x-vote": dict(n=8, taps=(3, 4, 5), verify=True),       # STM32 OVER8-style
-    "16x-single": dict(n=16, taps=(8,), verify=False),       # simple FPGA core
-    "8x-single": dict(n=8, taps=(4,), verify=False),         # like PEMU's uart_rx
-    "4x-single": dict(n=4, taps=(2,), verify=False),         # software UART
+    "16x-3vote": dict(n=16, taps=(7, 8, 9), verify=True),
+    "8x-3vote": dict(n=8, taps=(3, 4, 5), verify=True),
+    "16x-1sample": dict(n=16, taps=(8,), verify=False),
+    # 8 ticks, one sample at tick 4: the same timing as PEMU's uart_rx, but
+    # this device echoes bytes with a framing error, which uart_rx drops
+    "8x-1sample": dict(n=8, taps=(4,), verify=False),
+    "4x-1sample": dict(n=4, taps=(2,), verify=False),
+}
+
+# Out-of-family receivers: deliberately outside the model family the X-ray
+# fits (more votes, odd tap spacing, other oversampling ratios, an input
+# glitch filter, sampling jitter). The X-ray should say "unknown" for them
+# rather than force a family name on them. (n, taps, verify, filt, jitter)
+UART_OUT_OF_FAMILY = {
+    "16x-5vote": dict(n=16, taps=(6, 7, 8, 9, 10), verify=True),
+    "16x-taps-4-8-12": dict(n=16, taps=(4, 8, 12), verify=True),
+    "16x-7vote": dict(n=16, taps=(5, 6, 7, 8, 9, 10, 11), verify=True),
+    "32x-1sample": dict(n=32, taps=(16,), verify=False),
+    "12x-1sample": dict(n=12, taps=(6,), verify=False),
+    "16x-3vote+filter": dict(n=16, taps=(7, 8, 9), verify=True, filt=3),
+    "16x-1sample+jitter": dict(n=16, taps=(8,), verify=False, jitter=0.25),
+    "8x-1sample+jitter": dict(n=8, taps=(4,), verify=False, jitter=0.3),
 }
 
 
@@ -190,6 +235,10 @@ def random_uart(rng, bit, cls=None, err_max=0.02):
         m = rng.randint(max(1, n // 4), min(n - 2, 3 * n // 4)) if vote else rng.randint(1, n - 2)
         taps = (m - 1, m, m + 1) if vote else (m,)
         spec = dict(n=n, taps=taps, verify=rng.random() < 0.5)
+    elif cls in UART_OUT_OF_FAMILY:
+        spec = dict(UART_OUT_OF_FAMILY[cls])
+        if "jitter" in spec:
+            spec["seed"] = rng.randrange(1 << 30)
     else:
         spec = UART_CLASSES[cls or rng.choice(sorted(UART_CLASSES))]
     return UartEcho(bit, err=rng.uniform(-err_max, err_max), phase=rng.random(), **spec)
@@ -299,5 +348,6 @@ def hidden(dev):
     return {}
 
 
-__all__ = ["Device", "Wire", "UartEcho", "Ws2812", "drive", "UART_CLASSES", "WS2812_CLASSES",
+__all__ = ["Device", "Wire", "UartEcho", "Ws2812", "drive", "UART_CLASSES", "UART_OUT_OF_FAMILY",
+           "WS2812_CLASSES",
            "random_uart", "random_ws2812", "hidden"]

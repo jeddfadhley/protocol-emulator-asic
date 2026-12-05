@@ -108,11 +108,11 @@ def uart_echo_cost(bit):
 N_PHASE = 64
 ERR_GRID = np.round(np.arange(-0.04, 0.04 + 1e-9, 0.0005), 6)
 UART_CLASSES = {
-    "16x-vote": (16, (7, 8, 9), True),
-    "8x-vote": (8, (3, 4, 5), True),
-    "16x-single": (16, (8,), False),
-    "8x-single": (8, (4,), False),
-    "4x-single": (4, (2,), False),
+    "16x-3vote": (16, (7, 8, 9), True),
+    "8x-3vote": (8, (3, 4, 5), True),
+    "16x-1sample": (16, (8,), False),
+    "8x-1sample": (8, (4,), False),
+    "4x-1sample": (4, (2,), False),
 }
 
 
@@ -136,55 +136,60 @@ def architectures():
 ARCHS = architectures()
 
 
-def _level_0x55(t, tb, d):
-    """The line of a ("B"/"D") frame at times t (bits after the start edge)."""
-    i = np.floor(t / tb).astype(int)
-    pos = t - i * tb
-    bits = np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1], dtype=int)
-    ic = np.clip(i, -1, 12)
-    v = np.where(ic < 0, 1, bits[np.clip(ic, 0, 12)])
-    prev = np.where(ic <= 0, 1, bits[np.clip(ic - 1, 0, 12)])
-    late = (v == 1) & (prev == 0) & (pos < d)           # the rising edge is d late
-    return np.where(late, 0, v)
+FINE = 1e4          # "clocks per bit" standing for continuous time when no baud is given
 
 
-def p_pass(probe, n, taps, verify, err):
+def p_pass(probe, n, taps, verify, err, bit=None):
     """Probability that one copy of `probe` passes, for a receiver with
     oversampling n, sampled ticks `taps`, start re-check `verify`, clock
-    error `err` (array). Shape: err.shape."""
+    error `err` (array); `bit` = PEMU clocks per nominal bit. Shape: err.shape.
+
+    Everything is counted in PEMU clocks from the start edge (clock 0), as
+    the device sees it: its tick at real time x (clocks) is processed on
+    clock ceil(x) and sees the line as it is then. Its first tick at or
+    after the start edge comes at x = -1 + phase * tick (phase uniform), so
+    a sample k * n + tap ticks later reads clock ceil(-1 + (phase + k*n +
+    tap) * tick). (n = 0: no tick of its own; it reads clock ceil((k + tap)
+    * bit), tap being a fraction of the bit.)"""
+    bit = bit or FINE
     err = np.atleast_1d(np.asarray(err, dtype=float))
-    if n == 0:                       # no tick: samples at (bit + fraction)
-        n, spread = 1, 0.0
+    if n == 0:
+        unit, spread, off = 1, 0.0, 0.0
     else:
-        spread = 1.0
-    tc = 1.0 / (n * (1 + err))[:, None, None]               # tick, in bits
+        unit, spread, off = n, 1.0, -1.0
+    tc = (bit / (unit * (1 + err)))[:, None, None]           # a tick, in clocks
     phi = spread * ((np.arange(N_PHASE) + 0.5) / N_PHASE)[None, :, None]
     taps_a = np.array(taps, dtype=float)[None, None, :]
-    need = 1 if len(taps) == 1 else 2
+    need = (len(taps) + 1) // 2 if len(taps) > 1 else 1
+
+    def clock(j, t=taps_a):
+        return np.ceil(off + (phi + j * unit + t) * tc - 1e-9)
+
     kind = probe[0]
     if kind == "G":
         _, k, a, wd = probe
-        g0, g1 = k + a, k + a + wd
+        g0, g1 = math.floor((k + a) * bit + 0.5), math.floor((k + a + wd) * bit + 0.5)
         ok = np.ones((len(err), N_PHASE), dtype=bool)
         for j in range(max(1, k - 1), min(8, k + 1) + 1):
-            t = (phi + j * n + taps_a) * tc
-            hit = ((t >= g0) & (t < g1)).sum(axis=2)
-            ok &= hit < need
+            c = clock(j)
+            ok &= ((c >= g0) & (c < g1)).sum(axis=2) < need
         return ok.mean(axis=1)
     if kind == "S":
-        p = probe[1]
-        seen = (phi[..., 0] * tc[..., 0]) <= p
+        pc = math.floor(probe[1] * bit + 0.5)
+        seen = clock(0, np.zeros((1, 1, 1)))[..., 0] < pc
         if verify:
-            t = (phi + taps_a) * tc
-            seen &= (t < p).sum(axis=2) >= need
-        return seen.mean(axis=1)
+            seen &= (clock(0) < pc).sum(axis=2) >= need
+        return (seen & np.ones((len(err), 1), dtype=bool)).mean(axis=1)
     if kind in ("B", "D"):
         tb = 1 + probe[1]
         d = probe[2] if kind == "D" else 0.0
+        edges = np.array([math.floor(i * tb * bit + (d * bit if i % 2 else 0) + 0.5)
+                          for i in range(1, 10)])
         ok = np.ones((len(err), N_PHASE), dtype=bool)
         for j in range(1, 9):
-            t = (phi + j * n + taps_a) * tc
-            low = (_level_0x55(t, tb, d) == 0).sum(axis=2)
+            c = clock(j)
+            level = np.searchsorted(edges, c, side="right") % 2
+            low = (level == 0).sum(axis=2)
             want0 = ((0x55 >> (j - 1)) & 1) == 0
             ok &= (low >= need) if want0 else (low < need)
         return ok.mean(axis=1)
@@ -234,14 +239,14 @@ def playable(probe, bit):
 _TABLES = {}
 
 
-def uart_table(pool):
+def uart_table(pool, bit=None):
     """P[arch, err, probe] for the whole pool (computed once, then cached)."""
-    key = tuple(pool)
+    key = (tuple(pool), bit)
     if key not in _TABLES:
         t = np.empty((len(ARCHS), len(ERR_GRID), len(pool)))
         for i, (n, taps, verify) in enumerate(ARCHS):
             for j, pr in enumerate(pool):
-                t[i, :, j] = p_pass(pr, n, taps, verify, ERR_GRID)
+                t[i, :, j] = p_pass(pr, n, taps, verify, ERR_GRID, bit)
         _TABLES[key] = t
     return _TABLES[key]
 
@@ -271,15 +276,25 @@ def _entropy(q, axis=-1):
 class UartPosterior:
     """Bayesian bookkeeping over (architecture, clock error)."""
 
-    def __init__(self, pool):
-        self.pool = pool
-        self.table = uart_table(pool)
+    def __init__(self, pool, bit=None):
+        self.pool, self.bit = pool, bit
+        self.table = uart_table(pool, bit)
+        self._fine_key = None
         self.logp = np.zeros(self.table.shape[:2])
         self.data = []                         # (probe index, k, reps)
 
     def add(self, j, k, reps):
         self.data.append((j, k, reps))
         self.logp += _loglik(self.table[:, :, j], k, reps)
+
+    def add_probe(self, probe, k, reps):
+        """Data from a probe outside the pool: its column is computed now."""
+        col = np.empty(self.table.shape[:2])
+        for i, (n, taps, verify) in enumerate(ARCHS):
+            col[i] = p_pass(probe, n, taps, verify, ERR_GRID, self.bit)
+        self.pool = list(self.pool) + [probe]
+        self.table = np.concatenate([self.table, col[:, :, None]], axis=2)
+        self.add(len(self.pool) - 1, k, reps)
 
     def weights(self):
         w = np.exp(self.logp - self.logp.max())
@@ -320,12 +335,28 @@ class UartPosterior:
             other = max((v for g, v in mass.items() if g != best), default=0)
             return best, mass[best] / max(other, 1e-300)
 
+        # The clock error, for this architecture, on a fine grid (0.005 %)
+        # around the coarse grid's best value, from all the data
         cond = w[i] / w[i].sum()
-        cdf = np.cumsum(cond)
-        lo = ERR_GRID[np.searchsorted(cdf, 0.025)]
-        hi = ERR_GRID[min(np.searchsorted(cdf, 0.975), len(ERR_GRID) - 1)]
-        step = ERR_GRID[1] - ERR_GRID[0]
-        mean = float((cond * ERR_GRID).sum())
+        e0 = float(ERR_GRID[int(cond.argmax())])
+        fine = np.round(np.arange(e0 - 0.004, e0 + 0.004 + 1e-12, 0.00005), 7)
+        key = (i, len(self.data))
+        if self._fine_key != key:
+            counts = {}
+            for j, k, r in self.data:
+                kk, rr = counts.get(j, (0, 0))
+                counts[j] = (kk + k, rr + r)
+            ll = np.zeros(len(fine))
+            for j, (k, r) in counts.items():
+                ll += _loglik(p_pass(self.pool[j], n, taps, verify, fine, self.bit), k, r)
+            self._fine_key, self._fine = key, ll
+        pf = np.exp(self._fine - self._fine.max())
+        pf /= pf.sum()
+        cdf = np.cumsum(pf)
+        lo = fine[np.searchsorted(cdf, 0.025)]
+        hi = fine[min(np.searchsorted(cdf, 0.975), len(fine) - 1)]
+        step = fine[1] - fine[0]
+        mean = float((pf * fine).sum())
         m = taps[len(taps) // 2]
         return dict(
             n=n, taps=taps, votes=len(taps), tap=m, verify=verify,
@@ -336,9 +367,14 @@ class UartPosterior:
             odds_tap=odds(lambda a: a[1])[1], odds_verify=odds(lambda a: a[2])[1],
             arch_index=i)
 
-    def ppc(self, sims=300, seed=0):
+    def ppc(self, sims=2000, seed=0):
         """Posterior predictive check: how surprising is the data under the
-        best model? Returns a p-value (small = nothing in the family fits)."""
+        best model? Returns a p-value (small = nothing in the family fits).
+        The deviance of the data from the best model is compared with the
+        deviance of `sims` data sets simulated from that model. When the
+        real data is more extreme than every simulation, the p-value is
+        estimated from a normal tail fitted to the simulations (so it is not
+        floored at 1 / (sims + 1))."""
         s = self.summary()
         i = s["arch_index"]
         e = int(np.argmin(np.abs(ERR_GRID - s["err"])))
@@ -348,12 +384,16 @@ class UartPosterior:
 
         def dev(kk):
             sat = np.clip(kk / rs, LAPSE, 1 - LAPSE)
-            return 2 * (_loglik(sat, kk, rs) - _loglik(ps, kk, rs)).sum()
+            return 2 * (_loglik(sat, kk, rs) - _loglik(ps, kk, rs)).sum(axis=-1)
 
-        obs = dev(ks)
+        obs = float(dev(ks))
         rng = np.random.default_rng(seed)
-        null = [dev(rng.binomial(rs, ps)) for _ in range(sims)]
-        return float((1 + sum(d >= obs for d in null)) / (sims + 1))
+        null = dev(rng.binomial(rs, ps, size=(sims, len(rs))))
+        over = int((null >= obs).sum())
+        if over:
+            return (1 + over) / (sims + 1)
+        z = (obs - null.mean()) / max(null.std(), 1e-9)
+        return float(0.5 * math.erfc(z / math.sqrt(2)))
 
     def class_scores(self):
         """Log marginal likelihood of each named class (clock error free)."""
@@ -373,17 +413,17 @@ class UartPosterior:
         for f in flat:
             a, e = divmod(int(f), w.shape[1])
             n, taps, verify = ARCHS[a]
-            total += float(p_pass(probe, n, taps, verify, ERR_GRID[e])[0])
+            total += float(p_pass(probe, n, taps, verify, ERR_GRID[e], self.bit)[0])
         return total / samples
 
 
 async def uart_xray(link, bit, shots=36, reps=8, seed=0, pool=None, log=None, mode="uart",
-                    cost=None):
+                    cost=None, audit=True):
     """Characterise a UART receiver: adaptive shots, then the posterior.
     Returns the UartPosterior (call .summary()). mode "uart": a device that
     echoes, read back by uart_rx; "self": PEMU's own uart_rx."""
     pool = pool or uart_pool(bit)
-    post = UartPosterior(pool)
+    post = UartPosterior(pool, bit)
     rng = random.Random(seed)
     cost = cost or uart_echo_cost(bit)
     for s in range(shots):
@@ -394,13 +434,43 @@ async def uart_xray(link, bit, shots=36, reps=8, seed=0, pool=None, log=None, mo
         post.add(j, k, reps)
         if log is not None:
             log.append((probe, k, post.entropy()))
+    if audit:
+        # The audit: a fixed, fine scan of a narrow glitch across the fitted
+        # sample point, on bits 1 and 8. The adaptive shots are chosen to
+        # tell the family's members apart; these are chosen to test the
+        # family itself (the width and shape of the "box" a sample leaves),
+        # so that the fit check can say "none of these fits".
+        for probe in audit_probes(post.summary(), bit):
+            r = await link.shot(uart_shot(probe, AUDIT_REPS, bit, rng), mode, **cost)
+            post.add_probe(probe, uart_outcome(probe, AUDIT_REPS, r), AUDIT_REPS)
     return post
+
+
+AUDIT_REPS = 24          # frames per audit shot (4 words each + 1 echo word)
+
+
+def audit_probes(s, bit, width=0.04, span=0.09, step=1 / 64):
+    """Glitches of `width` bits walked across the fitted sample instant of
+    frame bits 1 and 8, `step` bits apart, +-`span` around it."""
+    out = []
+    for k in (1, 8):
+        if s["n"] == 0:
+            t = (k + s["tap"]) / (1 + s["err"]) - k
+        else:
+            t = (k * s["n"] + s["tap"] + 0.5) / (s["n"] * (1 + s["err"])) - k
+        a = t - span - width / 2
+        while a <= t + span - width / 2 + 1e-9:
+            pr = ("G", k, round(a, 5), width)
+            if 0.02 < a and a + width < 0.98 and playable(pr, bit):
+                out.append(snap(pr, bit))
+            a += step
+    return out
 
 
 async def uart_raster(link, bit, pool, reps, seed=0, order=None, log=None):
     """Probes from the pool in a fixed order, no choosing (the comparison
     for the adaptive search). Returns the posterior."""
-    post = UartPosterior(pool)
+    post = UartPosterior(pool, bit)
     rng = random.Random(seed)
     cost = uart_echo_cost(bit)
     for j in (order if order is not None else range(len(pool))):
@@ -412,18 +482,30 @@ async def uart_raster(link, bit, pool, reps, seed=0, order=None, log=None):
     return post
 
 
-def classify_uart(post, ppc_min=1e-3):
-    """Which named class is this device? ("unknown" if none fits)."""
+PPC_MIN = 1e-3           # below this, the data does not fit the best model
+EDGE = 0.039             # a clock error this close to the grid's +-4 % end is suspect
+
+
+def classify_uart(post, ppc_min=PPC_MIN):
+    """Which named class is this device? Returns (name or "unknown", scores,
+    reasons). "unknown" when the best model fits badly (posterior predictive
+    p < ppc_min), when its clock error sits at the edge of the grid (a sign
+    of a model forced to fit), or when the best named class is far worse
+    than the best architecture of any kind."""
     sc = post.class_scores()
     best = max(sc, key=sc.get)
-    if post.ppc() < ppc_min:
-        return "unknown", sc
-    # the best class must be about as good as the best of all architectures
+    s = post.summary()
+    reasons = []
+    p = post.ppc()
+    if p < ppc_min:
+        reasons.append(f"fit check p={p:.2g}")
+    if abs(s["err"]) > EDGE:
+        reasons.append(f"clock error {s['err']:+.2%} at the grid edge")
     lp = post.logp
     overall = float(lp.max() + np.log(np.exp(lp - lp.max()).mean(axis=1).max()))
     if overall - sc[best] > 10:
-        return "unknown", sc
-    return best, sc
+        reasons.append("no named class near the best architecture")
+    return ("unknown" if reasons else best), sc, reasons
 
 
 def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
@@ -443,8 +525,8 @@ def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
         cands = [snap(p, bit) for p in cands if playable(p, bit)]
     best = None
     for pr in cands:
-        pa = float(p_pass(pr, *a, err_a).min())
-        pb = float(p_pass(pr, *b, err_b).max())
+        pa = float(p_pass(pr, *a, err_a, bit).min())
+        pb = float(p_pass(pr, *b, err_b, bit).max())
         score = min(pa, 1 - pb)
         if best is None or score > best[0]:
             best = (score, pr, pa, pb)
@@ -455,22 +537,42 @@ def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
 # PEMU's own uart_rx: the exact answer from its instruction timing
 # ======================================================================
 #
-# uart_rx.pasm, tick by tick, from the tick W on which `wait 0 pin 0` sees
-# the line low:
+# Nothing here is fitted or calibrated: every constant follows from the
+# documented rules (docs/isa.md) and the two programs' instruction counts.
+#
+# Rules used (isa.md):
+#   R1 CTRL pulses (RESTART) act on the clock after the CTRL write (0x60).
+#   R2 Restart resets the PC, TIME and the clock divider; with CLKDIV = D a
+#      tick happens every D + 1 clocks (2.1). The divider counts the clocks
+#      after the restart clock, so the first tick is D + 1 clocks after it.
+#   R3 Every instruction takes 1 + delay ticks (2.1); a WAIT re-checks its
+#      condition every tick.
+#   R4 Loopback: a pin reads PIN_OUT with no synchronizer (1), so a value
+#      written on clock c is read from clock c + 1.
+#
+# Let clock R be the restart clock (R1). Engine 1 (replay, CLKDIV 0) ticks
+# on R + 1, R + 2, ... (R2). replay.pasm runs set, mov, pull, out, then
+# `mov pins, isr` on its 5th tick (R + 5): the starting level. Each later
+# edge k costs exactly its interval I_k (6 loop ticks + a countdown of
+# I_k - 6, replay.pasm), so edge k is written on clock R + 5 + S_k, where
+# S_k = I_1 + ... + I_k is the edge's time in the Stim (stim.edges[k-1]).
+# So: measure clocks u from R + 5; edge k is written at u = S_k and, by R4,
+# engine 0 reads it from u = S_k + 1. (That is the "+ 1" in line() below.)
+#
+# Engine 0 (uart_rx, CLKDIV D) ticks on R + (D + 1) * (j + 1) (R2), that is
+# u = D + 1 + j (D + 1) - 5 = D - 4 + j (D + 1). (That is tick() below.)
+#
+# uart_rx.pasm, tick by tick (R3), from the tick W on which `wait 0 pin 0`
+# sees the line low:
 #   W+1        set x, 7 [10]        (11 ticks)
 #   W+12+8j    in pins, 1           data bit j (j = 0..7); jmp x-- [6] between
 #   W+76       jmp pin, good        the stop bit
 #   good:  W+77 in null, 8;  W+78 push;  W+79 back to `wait 0 pin 0`
 #   bad:   W+77 set flag 0;  W+78 mov isr, null;  W+79 `wait 1 pin 0` until
 #          the line is high (tick H);  H+1 jmp start;  H+2 `wait 0 pin 0`
-# Engine 0 (CLKDIV D) and engine 1 (replay, CLKDIV 0) are restarted in the
-# same clock. Counting clocks from 5 after the restart: replay writes edge
-# k of the stimulus on clock S_k (its first 5 instructions set the start
-# level; each later edge costs exactly its interval, replay.pasm). In
-# loopback the pin reads the new level from the next clock, S_k + 1, with
-# no synchronizer (docs/isa.md, section 1). Engine 0's tick j falls on
-# clock D - 4 + j(D + 1): with CLKDIV D the first tick after a restart comes
-# D + 1 clocks after it, then every D + 1 (section 2.1).
+# The X-ray then compares this with what the real firmware does on the
+# model (and, later, the RTL): any slip in these constants would show up as
+# whole rows of mismatched cells, and there are none.
 
 def self_tail(div):
     """Clocks to run after the last stimulus edge in "self" mode."""

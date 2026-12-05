@@ -26,8 +26,9 @@ import numpy as np
 
 from ..bench import ModelBench
 from .xray import DirectLink, PemuLink, ProbeError, RESP_PIN, Stim, Wave
-from .xray_devices import UART_CLASSES, WS2812_CLASSES, hidden, random_uart, random_ws2812
-from .xray_fit import (SigrokLink, classify_uart, classify_ws,
+from .xray_devices import (UART_CLASSES, UART_OUT_OF_FAMILY, WS2812_CLASSES, hidden, random_uart,
+                           random_ws2812)
+from .xray_fit import (EDGE, PPC_MIN, SigrokLink, classify_uart, classify_ws,
                        discriminating_probe, predict_sigrok, predict_uart_rx, self_tail,
                        sigrok_decode, uart_echo_cost, uart_frame_wave, uart_outcome, uart_pool,
                        uart_raster, uart_shot, uart_table, uart_xray, ws_report, ws_xray)
@@ -88,9 +89,10 @@ def uart_trial(args):
                ok_arch=ok_arch, ok_err=ok_err, ok=ok_arch and ok_err,
                covered=s["err_lo"] <= dev.err <= s["err_hi"],
                err_error=s["err"] - dev.err, ppc=post.ppc(), shots=link.shots,
+               fit_flag=post.ppc() < PPC_MIN or abs(s["err"]) > EDGE,
                clocks=link.clocks, seconds=time.time() - t0)
     if cls not in (None, "any"):
-        rec["classified"] = classify_uart(post)[0]
+        rec["classified"], _, rec["unknown_because"] = classify_uart(post)
     if kind == "bench":
         rec["readback_ok"] = link.received == dev.tx_log
     return rec
@@ -141,8 +143,8 @@ def blind_ws(kind, n, seed0, procs=1, cls=None):
     return _pool_map(ws_trial, jobs, procs)
 
 
-def confusion(recs, classes):
-    labels = list(classes) + ["unknown"]
+def confusion(recs, classes, labels=None):
+    labels = list(labels or classes) + ["unknown"]
     m = {a: {b: 0 for b in labels} for a in classes}
     for r in recs:
         m[r["cls"]][r.get("classified", "unknown")] += 1
@@ -156,6 +158,15 @@ def confusion_uart(kind, per_class, seed0, bit, procs=1, shots=36):
     return confusion(recs, sorted(UART_CLASSES)), recs
 
 
+def confusion_out_of_family(kind, per_class, seed0, bit, procs=1, shots=36):
+    """The negative control: receivers outside the model family. The right
+    answer for every one of them is "unknown"."""
+    jobs = [(kind, seed0 + 100 * i + j, c, bit, shots)
+            for i, c in enumerate(UART_OUT_OF_FAMILY) for j in range(per_class)]
+    recs = _pool_map(uart_trial, jobs, procs)
+    return confusion(recs, list(UART_OUT_OF_FAMILY), sorted(UART_CLASSES)), recs
+
+
 def confusion_ws(kind, per_class, seed0, procs=1):
     jobs = [(kind, seed0 + 100 * i + j, c)
             for i, c in enumerate(sorted(WS2812_CLASSES)) for j in range(per_class)]
@@ -167,14 +178,14 @@ def confusion_ws(kind, per_class, seed0, procs=1):
 # Held-out prediction, discriminating waveform, adaptive vs raster
 # ======================================================================
 
-BETAS = [round(b, 4) for b in np.arange(-0.07, 0.0701, 0.005)]
+BETAS = [round(b, 4) for b in np.arange(-0.10, 0.1001, 0.005)]
 
 
-async def heldout_baud(dev, bit, seed=0, reps=8, kind="direct"):
+async def heldout_baud(dev, bit, seed=0, reps=8, kind="direct", audit=True):
     """Fit on glitch/start probes only; then PREDICT the pass rate of the
     classic baud-error sweep (never used in the fit) and measure it."""
     link = _make_link(kind, dev, seed)
-    post = await uart_xray(link, bit, seed=seed)
+    post = await uart_xray(link, bit, seed=seed, audit=audit)
     rng = random.Random(seed + 1)
     rows = []
     cost = uart_echo_cost(bit)
@@ -192,13 +203,31 @@ def _edges_of(rows, key):
     return (min(ok), max(ok)) if ok else None
 
 
-async def discriminate(dev_a, dev_b, bit, seed=0, reps=8):
+def _crossings(rows, key):
+    """Where the pass rate crosses 1/2 on each side (linear interpolation
+    between sweep points): (low edge, high edge) of baud error."""
+    bs = np.array([b for b, *_ in rows])
+    v = np.array([r[1 + key] for r in rows])
+    i0 = int(np.argmax(v))
+    out = []
+    for rng_ in (range(i0, 0, -1), range(i0, len(bs) - 1)):
+        edge = None
+        for i in rng_:
+            j = i - 1 if rng_.step < 0 else i + 1
+            if v[j] < 0.5 <= v[i]:
+                edge = bs[i] + (bs[j] - bs[i]) * (v[i] - 0.5) / (v[i] - v[j])
+                break
+        out.append(None if edge is None else float(edge))
+    return tuple(out)
+
+
+async def discriminate(dev_a, dev_b, bit, seed=0, reps=8, audit=True):
     """Fit both devices, synthesise the one frame A should pass and B
     should fail, send it to both."""
     out = {}
     fits = []
     for d in (dev_a, dev_b):
-        post = await uart_xray(DirectLink(d, seed=seed), bit, seed=seed)
+        post = await uart_xray(DirectLink(d, seed=seed), bit, seed=seed, audit=audit)
         s = post.summary()
         fits.append(((s["n"], s["taps"], s["verify"]), [s["err_lo"], s["err"], s["err_hi"]]))
     probe, pa, pb = discriminating_probe(fits[0][0], fits[1][0], fits[0][1], fits[1][1], bit)
@@ -217,12 +246,32 @@ async def adaptive_vs_raster(dev_maker, bit, shots=60, seed=0):
     """Posterior entropy after each shot: chosen shots vs a fixed order."""
     pool = uart_pool(bit)
     la, lr = [], []
-    await uart_xray(DirectLink(dev_maker(), seed=seed), bit, shots=shots, seed=seed, log=la)
+    await uart_xray(DirectLink(dev_maker(), seed=seed), bit, shots=shots, seed=seed, log=la,
+                    audit=False)
     order = list(range(len(pool)))
     random.Random(seed).shuffle(order)
     await uart_raster(DirectLink(dev_maker(), seed=seed), bit, pool, 8, seed=seed,
                       order=order[:shots], log=lr)
     return [e for _, _, e in la], [e for _, _, e in lr]
+
+
+def _learning_job(args):
+    cls, seed, bit, shots = args
+    return asyncio.run(adaptive_vs_raster(
+        lambda: random_uart(random.Random(seed), bit, cls), bit, shots=shots, seed=seed))
+
+
+def learning_curves(bit, shots, per_class, seed0, procs=1):
+    """Posterior entropy (bits) after each shot, averaged over devices of
+    every class: adaptive choice vs the same pool in a random fixed order."""
+    jobs = [(c, seed0 + 100 * i + j, bit, shots)
+            for i, c in enumerate(sorted(UART_CLASSES)) for j in range(per_class)]
+    res = _pool_map(_learning_job, jobs, procs)
+    a = np.array([r[0] for r in res]) / np.log(2)
+    r = np.array([r[1] for r in res]) / np.log(2)
+    return dict(adaptive=a.mean(axis=0).tolist(), raster=r.mean(axis=0).tolist(),
+                adaptive_q=np.percentile(a, [25, 75], axis=0).tolist(),
+                raster_q=np.percentile(r, [25, 75], axis=0).tolist(), devices=len(res))
 
 
 # ======================================================================
@@ -330,6 +379,44 @@ def baud_cells(bit, betas, delays):
     return [((b, d), ("D", b, d / bit)) for d in delays for b in betas]
 
 
+SELF_DIV = 9             # uart_rx at CLKDIV 9: 80 clocks a bit, 625 kbaud
+
+
+def self_axes(div=SELF_DIV, quick=False):
+    """The axes of PEMU's three self maps (clocks; baud error as a fraction)."""
+    bit = 8 * (div + 1)
+    return dict(pos=list(range(0, bit, 3 if quick else 1)),
+                widths=list(range(6, 42, 6 if quick else 2)),
+                betas=[round(float(x), 4)
+                       for x in np.arange(-0.08, 0.0801, 0.02 if quick else 0.005)],
+                delays=list(range(0, 41, 8 if quick else 2)))
+
+
+def self_cells(div=SELF_DIV, quick=False):
+    """{map name: cells} for PEMU's own uart_rx: a glitch walked across
+    frame bit 1, the same across frame bit 8, and 0x55 frames with a baud
+    error and late rising edges."""
+    bit = 8 * (div + 1)
+    ax = self_axes(div, quick)
+    return {"glitch_1": glitch_cells(bit, 1, ax["pos"], ax["widths"]),
+            "glitch_8": glitch_cells(bit, 8, ax["pos"], ax["widths"]),
+            "baud": baud_cells(bit, ax["betas"], ax["delays"])}
+
+
+async def self_map_slice(b, count=120, offset=0, div=SELF_DIV):
+    """`count` cells spread evenly over all three full-size self maps
+    (every k-th cell, starting at `offset`), measured on bench `b` and
+    compared with the prediction. For the RTL bench: run it with larger
+    `count` or several offsets. Returns (measured, predicted, mismatched
+    shots, shots); every received byte and the framing flag are compared."""
+    allc = [c for cells in self_cells(div).values() for c in cells]
+    stride = max(1, len(allc) // count)
+    pick = allc[offset::stride][:count]
+    pred = {}
+    res, bad, shots = await self_map(b, div, pick, predicted=pred)
+    return res, pred, bad, shots
+
+
 def sigrok_sample_points(baud):
     """Where sigrok samples bits 1 and 8, in clocks after each bit's start,
     from its source: ceil(F + (bw - 1) / 2 + j * bw) with F = 0."""
@@ -380,8 +467,8 @@ def main(argv=None):
     q = a.quick
     out = {}
     t0 = time.time()
-    uart_table(uart_pool(UART_BIT))
-    uart_table(uart_pool(UART_BIT_BENCH))
+    uart_table(uart_pool(UART_BIT), UART_BIT)
+    uart_table(uart_pool(UART_BIT_BENCH), UART_BIT_BENCH)
 
     def say(*x):
         print(*x, flush=True)
@@ -399,6 +486,8 @@ def main(argv=None):
             f"{TOL_ERR:.1%} {sum(r['ok_err'] for r in recs)}/{n}); 95% interval covers the "
             f"truth {cov}/{n}; clock error |error| median {np.median(errs):.4%}, "
             f"max {max(errs):.4%}; {np.mean([r['shots'] for r in recs]):.0f} shots each")
+        say(f"  fit check false alarms (in-family devices flagged as not fitting): "
+            f"{sum(r['fit_flag'] for r in recs)}/{n}")
         if kind == "bench":
             say(f"  bench readback (uart_rx) equal to the bytes the device sent: "
                 f"{sum(r['readback_ok'] for r in recs)}/{n}; clocks per device "
@@ -429,13 +518,31 @@ def main(argv=None):
                 say("  MISS", r["seed"], r["cls"], r.get("checks"), r.get("error"))
         out[f"ws_blind_{kind}"] = recs
 
-    # --- fingerprints
+    # --- fingerprints, in family
     per = 4 if q else 20
     m, recs = confusion_uart("direct", per, 5000, UART_BIT, procs=a.procs)
-    say(f"UART fingerprint, direct, {per} devices per class (rows: truth, cols: verdict):")
+    say(f"UART fingerprint, in family, direct, {per} devices per class "
+        f"(rows: truth, cols: verdict):")
     for row, cols in m.items():
-        say(f"  {row:11s} " + " ".join(f"{k}={v}" for k, v in cols.items() if v))
+        say(f"  {row:13s} " + " ".join(f"{k}={v}" for k, v in cols.items() if v))
     out["uart_confusion"] = m
+
+    # --- the negative control: receivers outside the family
+    per = 2 if q else 10
+    m, recs = confusion_out_of_family("direct", per, 9000, UART_BIT, procs=a.procs)
+    unk = sum(cols["unknown"] for cols in m.values())
+    say(f"UART out-of-family control, direct, {per} devices per type (right answer: "
+        f"unknown): {unk}/{per * len(m)} called unknown")
+    for row, cols in m.items():
+        say(f"  {row:19s} " + " ".join(f"{k}={v}" for k, v in cols.items() if v))
+    for r in recs:
+        if r["classified"] != "unknown":
+            f = r["found"]
+            say(f"  NAMED {r['cls']} seed {r['seed']} as {r['classified']}: fitted N={f['n']} "
+                f"taps={f['taps']} err {f['err']:+.2%} (truth {r['hidden']['err']:+.2%}), "
+                f"fit check p={r['ppc']:.2g}")
+    out["uart_out_of_family"] = dict(matrix=m, records=recs)
+
     per = 4 if q else 20
     m, recs = confusion_ws("direct", per, 6000, procs=a.procs)
     say(f"WS2812 fingerprint, direct, {per} devices per class:")
@@ -448,15 +555,18 @@ def main(argv=None):
     for i, cls in enumerate(sorted(UART_CLASSES)):
         dev = random_uart(random.Random(7000 + i), UART_BIT, cls)
         post, rows = asyncio.run(heldout_baud(dev, UART_BIT, seed=7000 + i, reps=16))
-        diff = max(abs(p - m_) for _, p, m_ in rows)
-        say(f"Held-out baud sweep, {cls}: predicted pass range {_edges_of(rows, 0)}, measured "
-            f"{_edges_of(rows, 1)}; max |predicted - measured pass rate| {diff:.2f}")
-        rows_all.append((cls, rows))
+        pe, me = _crossings(rows, 0), _crossings(rows, 1)
+        err = [None if a_ is None or b_ is None else a_ - b_ for a_, b_ in zip(pe, me)]
+        say(f"Held-out baud sweep (+-10 %), {cls}: pass edges predicted "
+            f"{pe[0]:+.2%} / {pe[1]:+.2%}, measured {me[0]:+.2%} / {me[1]:+.2%}; "
+            f"error {err[0]:+.2%} / {err[1]:+.2%}")
+        rows_all.append(dict(cls=cls, seed=7000 + i, rows=rows, predicted=pe, measured=me,
+                             error=err))
     out["heldout"] = rows_all
 
     # --- discriminating waveforms
-    pairs = [("16x-vote", "16x-single"), ("8x-vote", "8x-single"), ("16x-single", "8x-single"),
-             ("8x-single", "4x-single")]
+    pairs = [("16x-3vote", "16x-1sample"), ("8x-3vote", "8x-1sample"),
+             ("16x-1sample", "8x-1sample"), ("8x-1sample", "4x-1sample")]
     disc = []
     for i, (ca, cb) in enumerate(pairs):
         da = random_uart(random.Random(8000 + i), UART_BIT, ca)
@@ -467,33 +577,32 @@ def main(argv=None):
         disc.append(dict(d, a=ca, b=cb))
     out["discriminate"] = disc
 
+    # --- learning curves, averaged over devices
+    lc = learning_curves(UART_BIT, 40 if q else 60, 1 if q else 4, 9500, procs=a.procs)
+    say(f"Learning: posterior entropy after 10/20/40 shots, mean of {lc['devices']} devices: "
+        f"adaptive {lc['adaptive'][9]:.1f}/{lc['adaptive'][19]:.1f}/{lc['adaptive'][39]:.1f} bits, "
+        f"fixed raster {lc['raster'][9]:.1f}/{lc['raster'][19]:.1f}/{lc['raster'][39]:.1f} bits")
+    out["learning"] = lc
+
     # --- PEMU's own uart_rx: predicted vs measured, every cell
-    div = 9
+    div = SELF_DIV
     bit = 8 * (div + 1)
-    pos = list(range(0, bit, 1 if not q else 3))
-    widths = list(range(6, 42, 2 if not q else 6))
-    total_bad, total_cells, total_shots = 0, 0, 0
+    tot_bad = tot_cells = tot_shots = tot_diff = 0
     maps = {}
-    for k in (1, 8):
-        b = ModelBench()
-        res, bad, shots = asyncio.run(self_map(b, div, glitch_cells(bit, k, pos, widths)))
-        maps[f"self_glitch_{k}"] = res
-        total_bad += len(bad)
-        total_cells += sum(v is not None for v in res.values())
-        total_shots += shots
-    betas = [round(x, 4) for x in np.arange(-0.08, 0.0801, 0.005 if not q else 0.02)]
-    delays = list(range(0, 41, 2 if not q else 8))
-    b = ModelBench()
-    res, bad, shots = asyncio.run(self_map(b, div, baud_cells(bit, betas, delays)))
-    maps["self_baud"] = res
-    total_bad += len(bad)
-    total_cells += sum(v is not None for v in res.values())
-    total_shots += shots
+    for name, cells in self_cells(div, q).items():
+        pred = {}
+        res, bad, shots = asyncio.run(self_map(ModelBench(), div, cells, predicted=pred))
+        maps[f"self_{name}"] = dict(measured=res, predicted=pred)
+        tot_bad += len(bad)
+        tot_shots += shots
+        tot_cells += sum(v is not None for v in res.values())
+        tot_diff += sum(1 for k in pred if res[k] != pred[k])
     say(f"PEMU uart_rx (CLKDIV {div}, {bit} clocks a bit), predicted from its instruction "
-        f"timing vs measured on the model with the real firmware: {total_bad} of "
-        f"{total_shots} shots differ in any received byte or framing flag; {total_cells} map "
-        f"cells")
-    out["self"] = dict(div=div, mismatched_shots=total_bad, shots=total_shots, cells=total_cells)
+        f"timing vs measured on the model with the real firmware: {tot_bad} of {tot_shots} "
+        f"shots differ in any received byte or framing flag; {tot_diff} of {tot_cells} map "
+        f"cells differ")
+    out["self"] = dict(div=div, mismatched_shots=tot_bad, shots=tot_shots, cells=tot_cells,
+                       mismatched_cells=tot_diff, axes=self_axes(div, q))
 
     # --- PEMU's uart_rx through the generic X-ray (insides "unknown")
     b = ModelBench()
@@ -502,44 +611,58 @@ def main(argv=None):
     s = post.summary()
     say(f"Generic X-ray of PEMU's own uart_rx: N={s['n']} taps={s['taps']} verify={s['verify']} "
         f"clock error {_pct(s['err'])} [{_pct(s['err_lo'])}, {_pct(s['err_hi'])}], odds on N "
-        f"{s['odds_n']:.3g}:1, PPC p={post.ppc():.3f}  (truth from the code: N=8, tap 4, no "
-        f"start re-check, 0 %)")
+        f"{s['odds_n']:.3g}:1, fit check p={post.ppc():.3g}  (truth from the code: N=8, tap 4, "
+        f"no start re-check, 0 %)")
     out["self_generic"] = s
 
     # --- sigrok's uart decoder
     baud = 115200
     sb = 50e6 / baud
-    spos = list(range(0, 434, 2 if not q else 6))
-    sw = list(range(6, 60, 3 if not q else 9))
-    sbad, scells = 0, 0
+    sax = dict(pos=list(range(150, 290, 2 if q else 1)), widths=list(range(6, 60, 4 if q else 2)),
+               betas=self_axes(div, q)["betas"], delays=list(range(0, 201, 20 if q else 10)))
+    sbad = scells = sdiff = 0
     pts = {}
-    for k in (1, 8):
-        res, bad = sigrok_map(baud, glitch_cells(sb, k, spos, sw))
-        maps[f"sigrok_glitch_{k}"] = res
+    for name, cells in (("glitch_1", glitch_cells(sb, 1, sax["pos"], sax["widths"])),
+                        ("glitch_8", glitch_cells(sb, 8, sax["pos"], sax["widths"])),
+                        ("baud", baud_cells(sb, sax["betas"], sax["delays"]))):
+        pred = {}
+        res, bad = sigrok_map(baud, cells, predicted=pred)
+        maps[f"sigrok_{name}"] = dict(measured=res, predicted=pred)
         sbad += len(bad)
         scells += sum(v is not None for v in res.values())
+        sdiff += sum(1 for k in pred if res[k] != pred[k])
+    for k in (1, 8):
         pts[k] = sigrok_sample_instant(baud, k)
-    res, bad = sigrok_map(baud, baud_cells(sb, betas, [d * 5 for d in delays]))
-    maps["sigrok_baud"] = res
-    sbad += len(bad)
-    scells += sum(v is not None for v in res.values())
     src = sigrok_sample_points(baud)
-    say(f"sigrok uart decoder at {baud} baud: {sbad} shots differ from the prediction from its "
-        f"source over {scells} cells. Sample instant from the glitch map (clocks into the bit, "
-        f"bit 1 / bit 8): {pts[1]} / {pts[8]}; from the source: {src[1]} / {src[8]}")
+    say(f"sigrok uart decoder at {baud} baud: {sbad} decodes differ from the prediction from "
+        f"its source; {sdiff} of {scells} cells. Sample instant by bisection (clocks into the "
+        f"bit, bit 1 / bit 8): {pts[1]} / {pts[8]}; from the source: {src[1]} / {src[8]}")
     post = asyncio.run(uart_xray(SigrokLink(baud), sb, shots=36, seed=12))
     s = post.summary()
-    pval = post.ppc()
-    say(f"Generic X-ray of sigrok: best family member N={s['n']} taps={s['taps']}; PPC "
-        f"p={pval:.4f} -> {'no model in the family fits (unknown architecture)' if pval < 1e-3 else 'fits'}")
-    out["sigrok"] = dict(mismatched=sbad, cells=scells, measured=pts, source=src, ppc=pval,
-                         best=dict(n=s["n"], taps=list(s["taps"])))
-    out["maps"] = {k: {str(kk): vv for kk, vv in v.items()} for k, v in maps.items()}
+    cls, _, why = classify_uart(post)
+    say(f"Generic X-ray of sigrok: N={s['n']} (0 = no oversampling clock) sample point "
+        f"{s['sample_point']:.0%} start re-check {s['verify']}; fit check p={post.ppc():.3g}; "
+        f"verdict {cls} {why}")
+    out["sigrok"] = dict(mismatched=sbad, cells=scells, mismatched_cells=sdiff, measured=pts,
+                         source=src, axes=sax, baud=baud,
+                         best=dict(n=s["n"], taps=list(s["taps"]), verify=s["verify"]))
+    out["maps"] = {k: {kind: {str(kk): vv for kk, vv in d.items()} for kind, d in v.items()}
+                   for k, v in maps.items()}
     say(f"total {time.time() - t0:.0f} s")
     if a.json:
         with open(a.json, "w") as f:
-            json.dump(out, f, default=str, indent=1)
+            json.dump(out, f, default=_jsonable, indent=1)
     return out
+
+
+def _jsonable(x):
+    if isinstance(x, (np.floating, np.integer)):
+        return x.item()
+    if isinstance(x, np.bool_):
+        return bool(x)
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    return str(x)
 
 
 if __name__ == "__main__":

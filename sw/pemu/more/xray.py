@@ -417,7 +417,8 @@ async def xray_ws2812_threshold(b):
 
 
 async def xray_uart_vote(b):
-    """A 16x majority-vote UART (16550-style) echoes through PEMU's uart_rx.
+    """A UART with 16 ticks a bit and a 3-sample majority vote echoes
+    through PEMU's uart_rx.
     A glitch narrower than one sample spacing cannot flip a bit (it covers
     at most one of the three votes); a wider one can."""
     from .xray_fit import uart_shot, uart_outcome
@@ -435,4 +436,17 @@ async def xray_uart_vote(b):
     assert r.bytes == dev.tx_log[-6:]               # PEMU read exactly what it sent
 
 
-SCENARIOS = [xray_calibrate, xray_self_glitch, xray_ws2812_threshold, xray_uart_vote]
+async def xray_self_map(b):
+    """120 cells spread over PEMU's three full self maps (glitch on bit 1,
+    glitch on bit 8, baud error x late rising edges), each measured with the
+    real firmware and compared with the prediction from uart_rx's
+    instruction timing: every byte and the framing flag must agree. For a
+    bigger slice call xray_study.self_map_slice(b, count, offset)."""
+    from .xray_study import self_map_slice
+    res, pred, bad, shots = await self_map_slice(b, 120)
+    assert not bad, bad[:2]
+    assert sum(v is False for v in pred.values()) > 10      # the slice has failures to predict
+
+
+SCENARIOS = [xray_calibrate, xray_self_glitch, xray_ws2812_threshold, xray_uart_vote,
+             xray_self_map]

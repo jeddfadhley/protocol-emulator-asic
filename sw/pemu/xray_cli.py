@@ -7,7 +7,7 @@
     python3 -m pemu.xray_cli uart --baud 115200    a UART that echoes what it gets
 
 Add --sim to run the same command against the Python model of the chip with
-a simulated device (--device names one, e.g. --device 16x-vote or SK6812),
+a simulated device (--device names one, e.g. --device 16x-3vote or SK6812),
 and --port to pick the Basys 3's serial port.
 
 Wiring (Basys 3 / pemu.fpga image; on the Tiny Tapeout demo board use the
@@ -169,15 +169,16 @@ def cmd_ws2812(args, out):
 
 def cmd_uart(args, out):
     import random
-    from .more.xray_devices import UART_CLASSES, hidden, random_uart
+    from .more.xray_devices import UART_CLASSES, UART_OUT_OF_FAMILY, hidden, random_uart
     from .more.xray_fit import classify_uart, uart_xray
     bit = CLK_HZ / args.baud
     rng = random.Random(args.seed)
-    link, dev = _link(args, lambda: random_uart(rng, bit, args.device if args.device in
-                                                UART_CLASSES else "any"))
+    known = set(UART_CLASSES) | set(UART_OUT_OF_FAMILY)
+    link, dev = _link(args, lambda: random_uart(rng, bit, args.device if args.device in known
+                                                else "any"))
     post = asyncio.run(uart_xray(link, bit, shots=args.shots, seed=args.seed))
     s = post.summary()
-    cls, _ = classify_uart(post)
+    cls, _, why = classify_uart(post)
     vote = "majority of 3 samples" if s["votes"] == 3 else "a single sample"
     print(f"UART X-ray at {args.baud} baud ({link.shots} shots):", file=out)
     print(f"  oversampling   {s['n']} ticks per bit (odds {s['odds_n']:.3g} : 1 over the next "
@@ -193,9 +194,9 @@ def cmd_uart(args, out):
           f" (odds {s['odds_verify']:.3g} : 1)", file=out)
     print(f"  clock error    {s['err']:+.2%} (95 %: {s['err_lo']:+.2%} to {s['err_hi']:+.2%}) "
           f"relative to PEMU's clock", file=out)
-    print(f"  fit check      p = {post.ppc():.3f} (below 0.001: the device is outside the model "
+    print(f"  fit check      p = {post.ppc():.3g} (below 0.001: the device is outside the model "
           f"family)", file=out)
-    print(f"  looks like     {cls}", file=out)
+    print(f"  looks like     {cls}" + (f" ({'; '.join(why)})" if why else ""), file=out)
     if dev is not None:
         h = hidden(dev)
         print(f"  (simulated device, hidden truth: N={h['n']} taps={dev.taps} verify={h['verify']} "
@@ -208,7 +209,7 @@ def build_parser():
                                 description="PEMU's timing X-ray: how is another chip built?")
     p.add_argument("--port", help="serial port of the Basys 3 (default: auto-detect)")
     p.add_argument("--sim", action="store_true", help="run on the Python model with a simulated device")
-    p.add_argument("--device", help="with --sim: the device class (e.g. 16x-vote, SK6812)")
+    p.add_argument("--device", help="with --sim: the device class (e.g. 16x-3vote, SK6812)")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--offset", type=int, default=None, help="path delay from `calibrate`")
     sub = p.add_subparsers(dest="cmd", required=True)
