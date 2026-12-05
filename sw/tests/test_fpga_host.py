@@ -12,7 +12,7 @@ import pytest
 
 from pemu import fpga
 from pemu import eth
-from pemu.model import Core, is_port
+from pemu.model import RAM_WORDS, Core, is_port
 from pemu.periph import EthMonitor, resolve
 
 
@@ -325,14 +325,14 @@ def test_cli_vga(link):
     core = link.ser.spi.core
     assert core.ctrl & 3 == 3 and core.pin_oe & 0xFF == 0xFF
     from pemu import vga
-    assert core.ram == vga.picture(vga.demo_picture())
+    assert core.ram[:RAM_WORDS] == vga.picture(vga.demo_picture())
 
 
 def test_cli_vga_text(link):
     rc, out = run(["vga", "Hi", "there"], link)
     assert rc == 0, out
     from pemu import vga
-    assert link.ser.spi.core.ram == vga.picture(vga.text_picture(["Hi", "there"]))
+    assert link.ser.spi.core.ram[:RAM_WORDS] == vga.picture(vga.text_picture(["Hi", "there"]))
     rc, out = run(["vga", "a~b"], link)
     assert rc == 2 and "font" in out
 

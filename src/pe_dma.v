@@ -129,23 +129,28 @@ module pe_dma (
   end
   // The TX FIFOs never overflow. Each level grows at most by the word that
   // landed and a host write the engine accepted (pe_engine: not when full,
-  // not when a word lands); pops are free.
+  // not when a word lands); pops are free. f_* hold last clock's values.
+  reg [2:0] f_l0, f_l1;
+  reg       f_g0, f_g1, f_r, f_rd0_q, f_rd1_q;
   always @(posedge clk) begin
-    if (f_past_valid && $past(rst_n) && rst_n) begin
-      assume ({1'b0, tx_level0} <= {1'b0, $past(tx_level0)} + $past(push0)
-              + $past(host_push0 && !push0 && tx_level0 != 3'd4));
-      assume ({1'b0, tx_level1} <= {1'b0, $past(tx_level1)} + $past(push1)
-              + $past(host_push1 && !push1 && tx_level1 != 3'd4));
-      // a word lands exactly one clock after its read
-      assert (push0 == $past(f_rd0));
-      assert (push1 == $past(f_rd1));
-    end
+    f_l0 <= tx_level0;
+    f_l1 <= tx_level1;
+    f_g0 <= push0 || (host_push0 && tx_level0 != 3'd4);
+    f_g1 <= push1 || (host_push1 && tx_level1 != 3'd4);
+    f_r  <= rst_n;
+    f_rd0_q <= f_rd0;
+    f_rd1_q <= f_rd1;
   end
   always @(*) begin
-    assert (!(push0 && tx_level0 == 3'd4) && !(push1 && tx_level1 == 3'd4));
+    if (f_past_valid && !f_r) assume (tx_level0 == 3'd0 && tx_level1 == 3'd0);
+    if (f_past_valid && f_r && rst_n) begin
+      assume ({1'b0, tx_level0} <= {1'b0, f_l0} + f_g0);
+      assume ({1'b0, tx_level1} <= {1'b0, f_l1} + f_g1);
+      // a word lands exactly one clock after its read
+      assert (push0 == f_rd0_q && push1 == f_rd1_q);
+      assert (!(push0 && tx_level0 == 3'd4) && !(push1 && tx_level1 == 3'd4));
+    end
   end
-  always @(posedge clk)
-    if (f_past_valid && !$past(rst_n)) assume (tx_level0 == 3'd0 && tx_level1 == 3'd0);
   always @(posedge clk) begin
     if (f_past_valid && $past(rst_n) && rst_n) begin
       // Each transfer advances its channel by exactly one word

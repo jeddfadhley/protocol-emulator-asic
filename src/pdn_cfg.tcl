@@ -20,7 +20,7 @@
 # PEMU v5: copied unchanged from github.com/thomasgilbert481/tt_um_loom
 # (src/pdn_cfg.tcl, Apache-2.0, Thomas Gilbert), which credits LibreLane above.
 # PEMU places three macros, two 512x16 and one 1024x16, all FS at
-# x = 12 + 67.44 k (k = 0, 11, 21), y = 40. The 1024x16 has the same power
+# x = 12 + 67.44 k (k = 0, 11, 20), y = 40. The 1024x16 has the same power
 # columns in x as the 512x16 (only its height differs), so the stripe numbers
 # derived below hold for all three, and loom_check_macro_stripes checks each
 # one in the flow. Comments below are loom's.

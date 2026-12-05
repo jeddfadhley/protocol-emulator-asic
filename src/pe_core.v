@@ -341,8 +341,14 @@ module pe_core (
       assert (f_fa0 == {3'b000, f_fetch0});
       if (f_fa0 == f_ia0) assert (instr0 == f_iw0);
     end
-    if (f_past_valid && f_wr[0]) assert (!u_e0.tick);
-    if (f_past_valid && f_wr[1]) assert (!u_e1.tick);
+    // a written memory freezes its engine the next clock, and that clock has
+    // no RESTART or STEP pulse (pe_engine assumes this, and proves that a
+    // frozen enabled engine does not tick)
+    if (f_past_valid) begin
+      assert (freeze == f_wr);
+      if (freeze[0]) assert (!restart[0] && !step[0]);
+      if (freeze[1]) assert (!restart[1] && !step[1]);
+    end
     // the packet RAM: one access per clock, the host first
     assert (!(pram_we && dma_ram_re) && !(host_ram && (dma_ram_we || dma_ram_re)));
   end
