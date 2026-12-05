@@ -23,7 +23,7 @@ synthesis):
   1. SYNTHESISE: ask the solver for k words + a configuration that meet the
      spec on a few concrete test environments (bytes, push times, input
      waveforms), cut to short prefixes.
-  2. VERIFY (bounded proof): fix that program and ask z3 for ANY
+  2. VERIFY (bounded check): fix that program and ask z3 for ANY
      environment in the spec's symbolic families (every pair of 16-bit TX
      words at every listed push timing, every input waveform of the
      bounded length that respects the spec's edge spacing, TIME starting
@@ -42,7 +42,7 @@ ticks to clocks and never changes a program's length). Programs may only
 write the signal pin (input specs: no pin at all) and must keep the PC
 inside their own k words.
 
---check proves a given .pasm (bounded proof + model.py replay + long run);
+--check checks a given .pasm (bounded check + model.py replay + long run);
 --hand also checks the shipped program against the same spec (a sanity
 check of the spec). Results, commands and run times: RESULTS.txt.
 """
@@ -309,7 +309,7 @@ def cegis(spec, k, max_iter=80):
                                         examples=len(examples))
             # correct in the proof window but not over a long run (a 16-bit
             # counter running out, typically): exclude this word sequence
-            log(f"    passes the bounded proof but fails the long run ({why}): excluded")
+            log(f"    passes the bounded check but fails the long run ({why}): excluded")
             block = z3.Or(*[w != v for w, v in zip(words, wv)])
             s.add(block)
             if BACKEND == "yices":
@@ -324,7 +324,7 @@ def cegis(spec, k, max_iter=80):
 
 def simplify_cfg(spec, words, cv, gv):
     """Reset every configuration field the program does not need to its
-    reset/EngineConfig default, keeping the bounded proof valid."""
+    reset/EngineConfig default, keeping the bounded check valid."""
     cv = dict(cv)
     for name, dflt in CFG_DEFAULT.items():
         if cv.get(name) == dflt:
@@ -367,14 +367,14 @@ def hand_check(spec):
     cex = verify(spec, prog.code, cfgv, gv)
     ok = cex is None
     log(f"hand-written {spec.hand}.pasm ({len(prog.code)} words) meets spec {spec.name}: "
-        f"{'PROVED' if ok else 'NO'} ({time.time() - t0:.1f} s)")
+        f"{'PASSED (bounded check)' if ok else 'NO'} ({time.time() - t0:.1f} s)")
     if not ok:
         log(f"  counterexample: tx={cex.tx} q={''.join(map(str, cex.q))}")
     return len(prog.code), ok
 
 
 def check_file(spec, path, kv):
-    """Prove a given program meets the spec: bounded proof (z3, symbolic
+    """Check a given program against the spec: bounded check (z3, symbolic
     environments), replay on model.py, long-run differential check."""
     prog = assemble_file(path)
     cfgv = dict(CFG_DEFAULT)
@@ -386,7 +386,7 @@ def check_file(spec, path, kv):
     log(f"checking {os.path.relpath(path)} ({len(prog.code)} words) against spec {spec.name}")
     t0 = time.time()
     cex = verify(spec, prog.code, cfgv, gv)
-    log(f"  bounded proof, all symbolic environments: {'PROVED' if cex is None else 'FAILED'}"
+    log(f"  bounded check, all symbolic environments: {'PASSED' if cex is None else 'FAILED'}"
         f" ({time.time() - t0:.1f} s)")
     if cex is not None:
         log(f"  counterexample: tx={cex.tx} q={''.join(map(str, cex.q))} time0={cex.time0}")
@@ -441,7 +441,7 @@ def main():
                 f"round(s), {st['secs']:.1f} s -> no {k}-word program exists")
             continue
         log(f"k={k}: FOUND after {st['iters']} round(s), {st['secs']:.1f} s; "
-            f"bounded proof over all symbolic environments passed")
+            f"bounded check over all symbolic environments passed")
         cv = simplify_cfg(spec, words, cv, gv)
         rng = random.Random(1)
         envs = spec.initial_envs() + [spec.random_env(rng) for _ in range(a.random)]

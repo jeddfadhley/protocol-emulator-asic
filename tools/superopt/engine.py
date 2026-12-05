@@ -5,7 +5,8 @@ semantics of docs/isa.md (executable form: sw/pemu/model.py, Engine.execute)
 restricted to the instruction subset S and configuration space C below, over
 a bounded number of ticks, with every instruction word and every
 configuration field allowed to be a solver variable. `check_encoding.py`
-checks it against sw/pemu/model.py on thousands of random programs.
+checks it against sw/pemu/model.py on random programs (1500 uniform +
+targeted ones; numbers in RESULTS.txt).
 
 Instruction subset S (every canonical encoding of these, any delay, any
 side-set value, any operand):

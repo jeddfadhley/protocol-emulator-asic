@@ -4,12 +4,17 @@ A spec says what a correct program does, independently of any program:
 which configuration fields the host may not choose (`fixed`), the test
 environments used to start the search, a generator of random environments
 (counterexample search), environments with SYMBOLIC data used for the
-bounded all-inputs proof, and `constraint(trace, env, g)`, a quantifier-free
+bounded all-inputs check, and `constraint(trace, env, g)`, a quantifier-free
 z3 formula over the observed trace (`g` holds spec-level constants the
 search may also choose, e.g. a timestamp offset).
 
-Each spec is written from the protocol, in the same terms as the shipped
-program's header comment (and, for uart_tx, formal/prog/uart_tx_spec.v).
+Each spec formalises the shipped program's header comment. The serial-TX
+and ws2812 specs encode the shipped program's EXACT waveform (bit times,
+pulse widths) with at most 3 ticks of start latency, not the protocol's
+tolerance window (uart_tx: as formal/prog/uart_tx_spec.v); so "minimal"
+means minimal for that exact waveform. The edge / interval specs bound
+the edge spacing (>= 3 / >= 6 ticks) and the push latency, and assume the
+RX FIFO is drained.
 """
 
 import random

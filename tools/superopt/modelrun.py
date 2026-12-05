@@ -67,6 +67,8 @@ def run_model(words, cfg, env, P=8, Q=8, feed=None, stop_on_exit=True):
                        wdata=pushes[clk])
         else:
             core.clock(ui_in=ui, uio_in=uio)
+        if clk == c0 - 1 and env.time0:
+            e.time = env.time0 & 0xFFFF   # test hook: TIME as if it had been running
         if clk >= c0:
             line.append((core.pin_out >> P) & 1)
             if len(e.rxf) > nrx:

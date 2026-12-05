@@ -2,12 +2,15 @@
 (sw/pemu/model.py) on random programs from subset S with random
 configurations and random environments.
 
-    python3 tools/superopt/check_encoding.py [N] [seed]
+    python3 tools/superopt/check_encoding.py [N] [seed] [--targeted]
 
 Every program is run both ways; the pin-P trace, the RX pushes and the
 "PC stays inside the program" flag must agree on every tick. The minimality
 results rest on engine.py being faithful, so this is run before trusting
-them (N = 3000 takes about 5 minutes).
+them. Recorded runs: 1500 uniform programs (seed 7), all agree, about
+14 min; --targeted (see targeted_word: edge / any-edge waits on the signal
+pin, `in time` with autopush, skip-then-wait, k = 1 programs, random
+initial TIME) at the count in RESULTS.txt.
 """
 
 import random
@@ -69,11 +72,38 @@ def rand_env(rng, T):
     return Env(T, q=q, tx=tx, line0=rng.randrange(2))
 
 
-def one(rng, T=60):
-    k = rng.randint(2, 6)
-    words = [rand_word(rng, k) for _ in range(k)]
+def targeted_word(rng, k):
+    """Biased to what the input specs exercise: waits on the signal pin,
+    `in time` / `in pins` with autopush, skip (then a wait), short jumps."""
+    r = rng.random()
+    sd = rng.choice([0, 0, 0, 1, 2])
+    if r < 0.4:                       # wait edge / any edge / pin, index 0-1
+        kind = rng.random()
+        if kind < 0.4:
+            lo = 3 << 5 | 8 | rng.choice([0, 0, 1])                 # any edge
+        elif kind < 0.8:
+            lo = rng.randrange(2) << 7 | 3 << 5 | rng.choice([0, 0, 1])  # edge
+        else:
+            lo = rng.randrange(2) << 7 | 1 << 5 | rng.choice([0, 0, 1])  # pin
+        return 1 << 13 | sd << 8 | lo
+    if r < 0.65:                      # in time / in pins
+        return 2 << 13 | sd << 8 | rng.choice([5, 5, 0]) << 5 | rng.choice([0, 0, 8, 1])
+    if r < 0.8:                       # skip on pin / !pin / osre / xodd / x<y
+        return 7 << 13 | sd << 8 | 6 << 5 | rng.choice([6, 0x16, 7, 3, 0])
+    if r < 0.9:
+        return 0 << 13 | sd << 8 | rng.choice([0, 6, 2]) << 5 | rng.randrange(k)
+    return rand_word(rng, k)
+
+
+def one(rng, T=60, targeted=False):
+    k = rng.randint(1, 4) if targeted else rng.randint(2, 6)
+    words = [(targeted_word if targeted else rand_word)(rng, k) for _ in range(k)]
     cfg = rand_cfg(rng, k)
     env = rand_env(rng, T)
+    if targeted:
+        cfg.update(in_base=rng.choice([8, 8, 8, 7]), jmp_pin=rng.choice([8, 8, 3]),
+                   autopush=rng.random() < 0.8, push_thresh=rng.choice([16, 16, 8, 1]))
+        env.time0 = rng.choice([0, rng.randrange(65536), 0xFFF0 + rng.randrange(16)])
     line_m, rx_m, ok_m = run_model(words, cfg, env)
     tr = run([z3.BitVecVal(w, 16) for w in words], Config(k, fixed=cfg), env)
     # compare up to the first tick at which the PC leaves the program
@@ -96,11 +126,13 @@ def one(rng, T=60):
 
 
 if __name__ == "__main__":
-    N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
-    rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    targeted = "--targeted" in sys.argv
+    N = int(args[0]) if args else 300
+    rng = random.Random(int(args[1]) if len(args) > 1 else 1)
     bad = 0
     for i in range(N):
-        r = one(rng)
+        r = one(rng, targeted=targeted)
         if r is not True:
             bad += 1
             msg, words, cfg, env = r
@@ -110,5 +142,5 @@ if __name__ == "__main__":
             print("  ", cfg, env.tx, env.line0)
             if bad > 5:
                 break
-    print(f"{N} random programs: {N - bad if bad <= 5 else '?'} agree, {bad} differ")
+    print(f"{N} {'targeted' if targeted else 'random'} programs: {N - bad if bad <= 5 else '?'} agree, {bad} differ")
     sys.exit(1 if bad else 0)

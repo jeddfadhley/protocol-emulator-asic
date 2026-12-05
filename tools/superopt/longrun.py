@@ -1,6 +1,6 @@
 """Long-run differential check on the reference model (sw/pemu/model.py).
 
-The bounded proofs cover a short window (under 300 ticks), so they cannot
+The bounded checks cover a short window (under 300 ticks), so they cannot
 see a program that depends on a 16-bit counter running out much later
 (e.g. a `jmp y--` loop with Y = 32768 that only misbehaves after 32768
 iterations). This check runs a candidate and the shipped program side by
@@ -8,10 +8,11 @@ side for LONG ticks (default 1,100,000 > 16 x 65536) with adversarial data
 (all ones, all zeros, random), data always available (TX fed like a DMA)
 or an input waveform with edges as close as the spec allows, and requires
 identical behaviour up to a constant latency shift:
-  - output specs: the same pin waveform, shifted by d ticks (|d| <= 16);
+  - output specs: the same pin waveform, shifted by d ticks (|d| <= 16),
+    compared from tick 2000 on (the start-up is left to the bounded check);
   - input specs: the same RX words (offset by the spec constant c).
 It is a test, not a proof; it closes the "long counter" loophole that the
-bounded proof leaves open.
+bounded check leaves open.
 """
 
 import os

@@ -1,7 +1,9 @@
 .program edge_stamp_any_min
 ; Edge timestamping in 2 words. Found by the superoptimiser
-; (tools/superopt/superopt.py edge_stamp_any), which also proved that no
+; (tools/superopt/superopt.py edge_stamp_any), which also showed that no
 ; 1-word program meets the same spec. Firmware only (frozen v4 chip).
+; Same robustness caveat as edge_stamp_min: correct for edges >= 3 ticks
+; apart with the RX FIFO drained; a missed edge flips the R/F parity.
 ;
 ; Differs from edge_stamp / edge_stamp_min in ONE way: it stamps every edge
 ; from the start, including a falling edge before the first rising one, so

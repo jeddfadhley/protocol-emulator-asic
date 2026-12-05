@@ -2,9 +2,9 @@
 ; IrDA SIR transmitter: the shipped irda_tx (8 words) in 7, same waveform
 ; and the same 3-tick latency. Firmware only (frozen v4 chip).
 ; Provenance: derived by hand during the superoptimiser work (the same
-; PULL_THRESH trick the solver found for uart_tx_min) and PROVED by the tool
-; (tools/superopt/superopt.py irda_tx --check ...: bounded proof, model.py
-; replay, 1.1M-tick differential run vs irda_tx); the solver's own k = 7
+; PULL_THRESH trick as uart_tx_min) and CHECKED, not proved, by the tool
+; (superopt.py irda_tx --check: bounded z3 check, model.py replay, 1.1M-tick
+; differential run vs irda_tx, the irda scenarios); the solver's own k = 7
 ; search, and any proof that 7 is minimal, did not finish in the time
 ; budget.
 ;
