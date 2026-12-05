@@ -1,0 +1,43 @@
+# PEMU v5 plan (design memo, 5 Dec 2026)
+
+Working branch `v5` (this worktree: /Users/jedd/IdeaProjects/pemu-v5). Fallback: tag `v4-final` / `main`, untouched and submittable.
+Go/no-go 22 Dec 2026. Feature freeze 8 Jan 2027. Submit 15 Jan (deadline 18 Jan AoE).
+
+## Macro facts (IHP SRAM, single port, synchronous, registered output: data valid 1 clock after address)
+Source: IHP-Open-PDK ihp-sg13g2/libs.ref/sg13g2_sram (CMOS5L `sg13cmos5l_sram` links to it; see MikeKovetsky/proteus src/config.json).
+
+| Macro RM_IHPSG13_1P_…_c2_bm_bist | size µm | area µm² | clk→DOUT typ/slow ns |
+|---|---|---|---|
+| 256x16 | 236.8 × 118.78 | 28,100 | 2.98 / 4.99 |
+| 512x16 | 236.8 × 191.34 | 45,300 | 3.73 / 6.25 |
+| 1024x16 | 236.8 × 336.46 | 79,700 | 4.25 / 7.12 |
+
+Addr setup ≈0.52 typ/0.85 slow; DOUT max load 0.064 pF; input slew limit ≈0.476/0.595 ns. Signal pins Metal2 on one long edge; power vertical Metal4 columns (VDD!, VDDARRAY!, VSS!). Tie-offs: A_DLY=1, BIST pins 0, A_BM all ones, A_REN=~we (see thomasgilbert481/tt_um_loom src/loom_imem_macro.v). Power: Jane Street FAQ — the PDN "cuts its stripes around macros, which can leave the macro unpowered"; use an ExtendPowerStripes step; "don't edit only the LEF". Recipes: loom (one 512x16, aligned stripes FP_PDN_VPITCH 67.44 / VWIDTH 2.1 / VSPACING 3.52 / VOFFSET, custom pdn_cfg.tcl, two PDN_MACRO_CONNECTIONS per instance); MarcosAsh/protocol-emulator (3×512x16 along bottom edge, stripe + pin-buffer plugins, 48 MHz); wirelingo (3×256x32); escapement (256x32+1024x32); proteus (2×512x32, buffer on every macro pin, diode on every input). Common: MAGIC_EXT_ABSTRACT_CELLS ["RM_IHPSG13_.*"], Magic DRC off, illegal-overlap waived, KLayout DRC sign-off. Kdp1965 walkthrough: https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html
+
+## Stage 1 (minimal risk)
+- Memories: two 512x16 (one IMEM per engine) + one 1024x16 packet RAM (1,518-byte frame = 763 words fits). Delete pe_ram latches, pq_* write queue, read muxes. Fallback: 256x16 IMEMs if timing.
+- Fetch: no extra pipeline stage. SRAM's internal address register replaces fetch_q: A_ADDR = next fetch address, A_DOUT = instr → clock-for-clock identical to v4 at CLKDIV=0. Keep ORIGIN add out of the DOUT→execute→next-PC→address loop: select among absolute candidates (hold, +1, wrap, trap, jump) with a late select.
+- Host IMEM write takes the single port: an enabled engine freezes for one clock after a host write to its own IMEM (disabled-engine loading unaffected). Keep 0x00–0x3F window, add IMEM_PAGE (0x71 [2:0], reset 0) so v4 host code works.
+- SRAM contents undefined at power-up (spec change: host writes before use; testbench/behavioural model preload).
+- Packet RAM single port, priority host > DMA0 > DMA1. TX DMA two-step (read t, push t+1; room test counts in-flight word), 1 word/clock. RX writes direct. Host reads: pe_spi issues read address one clock before bus_re.
+- ISA: all v4 binaries valid unmodified. PC 9 bits. JMP stays 6 bits within current 64-word page. New prefix `page n` = SET destination 7 (v4 reserved NOP): arms page for the next instruction only (lifecycle like wake). Far jump = page + jmp (one visible extra tick, constant time). Assembler must not insert it silently; provide explicit `ljmp` macro. TRAP reg: [8:0] trap addr, [11:9] WRAP_TOP high bits, [14:12] WRAP_BOTTOM high bits (v4 hosts write zeros → identical). mov/out pc keep low 6 bits, same page.
+- Register map: VERSION=5. RAM_ADDR [9:0]. 0x6A/0x6B legacy DMA (128-word window, 255 forever). New DMAn_ADDR (0x72/0x74: [9:0], [15] DIR), DMAn_COUNT (0x73/0x75: [10:0], 0x7FF forever, wraps at 1024). New PC0/PC1 (0x76/0x77 RO 9-bit).
+
+## Stage 2 (fill toward 58–62% utilization; ceiling ~65%)
+1. CRC-32 (Ethernet FCS on chip), ~1k cells: CRC/CRCPOLY high halves in global regs; `mov crc, crc` op 3 swaps halves. DO.
+2. Third engine + 512x16 + DMA channel (~0.14 mm²): if 9 Dec GDS green. Engines 2/3 via bank bit on 0x40–0x5F.
+3. Protocol classifier (owner wants this): only if data gate passes 14 Dec (≥95% family accuracy sim, ≥90% held-out real captures incl. sigrok-dumps). Features: FSM over record.pasm intervals → log2 interval histogram per level, rate-aligned, + edge count + duty = 32 uint8. MLP 32→16→16 int8, weights (~800 B) in top of packet RAM (host-loaded, retrainable). One 8×8 multiplier + 20-bit acc, sequential, ~1,600 clocks (32 µs). NN_RESULT: class[3:0], margin, done; optional event flag. Optional config-script sequencer replays (addr,data) pairs from RAM to register bus → autonomous program switch / host-free boot. Lowest RAM priority; non-interference: DMA grants independent of its requests; classifier state free in miter. Wording: "triage", "we found no prior art".
+4. Fourth engine: only if #2 routes <4.5 h with slack.
+5. MAC instruction: DON'T.
+
+## Proofs
+Fetch-address property via abstract SRAM with ghost address register. Re-prove tick spacing (freeze exception), page lifecycle, TX DMA in-flight, one port op per clock / priority, host read prefetch. Pad-level two-copy miter at tt_um_* from day one (extend formal/ni_pad.v when it exists on main): IMEM equal, packet RAM/FIFOs/pins/classifier free; observe uo_out[6:0], uio_out, uio_oe incl. late path; keep 9 vacuity mutations, add page and freeze ones.
+
+## Artefacts
+RTL: pe_core.v, new pe_sram.v (macro / behavioural / PEMU_LUTRAM→inferred BRAM), pe_engine.v, pe_dma.v, pe_spi.v, project.v, macro blackbox + behavioural (-DFUNCTIONAL). Flow: info.yaml, src/config.json (MACROS, PDN keys, PDN_MACRO_CONNECTIONS, pdn_cfg.tcl, obstructions, abstract cells), test/Makefile, gds.yaml; chip art re-fit or drop. SW: model.py, asm.py (page, ljmp, MAX_WORDS), host.py/hostapi.py, eth.py, autodetect.py, fpga.py, sw/board. Playground pemu.js/check.js/data.js. Tests: test.py, test_cosim.py, tb.v, sdf.mk, mutate.py, sw/tests, fpga/test, three FPGA tops. Formal: run.sh, ni_timing.v, ni_pad.v, ni_sanity.sh, formal/prog. Docs: isa.md, verification.md, writeup.md, info.md, programming.md, ethernet.md, fpga.md, judges.md, instruments.md, ai-usage.md, README, reproduce.sh.
+
+## Dates
+6–8 Dec memory swap, ISA untouched (page 0 only), loom stripe recipe, macros along bottom edge. 9 Dec first GDS. 10–13 Dec ISA/model/asm/cosim/formal/CRC-32. 14 Dec classifier data gate. 16 Dec GDS 2. 17–20 Dec third engine, classifier RTL if gated. GDS 3. 22 Dec go/no-go: precheck/LVS/KLayout DRC clean, macros powered; no slew/cap violations on macro pins; GL tests pass; typ slack ≥ +1.0 ns @50 MHz and slow corner ≥45 MHz; every v4 program binary-identical and all cosim/scenario tests pass; engine + pad proofs + sanity pass; CI layout <4.5 h. 23 Dec–8 Jan timed GL 3 corners, FPGA BRAM port, playground, showcase firmware, real-capture study, docs.
+
+## Risks
+Engine loop timing via SRAM; macro power/LVS; slew/cap/antenna on macro pins; X from uninitialised SRAM in GL; Metal3 congestion >60%; silent v4 incompatibility; classifier overclaim; schedule.
