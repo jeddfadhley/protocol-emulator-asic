@@ -8,9 +8,6 @@
 # The batch starts its lines and commits this file back with them removed.
 # Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
 # --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
-1 test.yaml --ref v5-a
-1 test.yaml --ref v5-b
-1 test.yaml --ref v5-c
 2 reproduce.yaml --ref v5-a
 2 reproduce.yaml --ref v5-b
 2 reproduce.yaml --ref v5-c
@@ -21,9 +18,4 @@
 3 fpga-ports.yaml --ref v5
 # --- 2026-12-05 late evening: useful overnight work (v5 evidence) ---
 # Long randomised lockstep (chip vs reference, every clock) on each v5 branch's new feature:
-2 lockstep-long.yaml --ref main -f ref=v5-b -f shards=8
-2 lockstep-long.yaml --ref main -f ref=v5-c -f shards=8
-3 lockstep-long.yaml --ref main -f ref=v5-a -f shards=8
 # FPGA builds of the new features (does each still fit and meet 50 MHz on the Basys 3?):
-1 basys3.yaml --ref v5-b
-1 basys3.yaml --ref v5-c
