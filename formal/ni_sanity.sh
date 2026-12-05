@@ -43,6 +43,8 @@ expect_cex v5_freeze    ""              's/assume (freeze_a == freeze_b);/;/'
 expect_cex v5_page_tgt  ""              's/if (jump_a) assume (ja_a == ja_b);/;/'
 # ...with a PAGE straight after a SKIP allowed (the skip decides the page)
 expect_cex v5_skippage  "-DNI_STRAIGHT" 's/if (op == 3.d7 \&\& instr\[7:5\] == 3.d7) assume (!prev_skip);/;/'
+# v5 stage 3: ...with mput/mget allowed (the MAC's busy time differs)
+expect_cex v5_mac       "-DNI_STRAIGHT" 's/if (op == 3.d4) assume (!instr\[4\]);/;/'
 # A claim that is false must fail: TIME does not stay 0
 expect_cex false_claim  ""              's/assert (tm_a == tm_b);/assert (tm_a == 16'"'"'h0);/'
 

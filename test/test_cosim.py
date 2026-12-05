@@ -30,12 +30,25 @@ ENGINE_FIELDS = [
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
 ]
 
+# v5 stage 3: the MAC's state (model attribute = RTL signal, width)
+MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 10), ("pb", 10), ("pw", 10), ("ta", 10), ("cfg", 10),
+              ("acc", 40), ("opa", 17), ("opb", 17), ("prod", 34), ("tmp", 16), ("rdq", 16),
+              ("lgq", 16), ("resq", 16), ("cmd", 4), ("ph", 2), ("tl", 2), ("cnt", 10), ("slot", 1),
+              ("ab", 1), ("bb", 1), ("rv", 1), ("rtag", 3), ("rbyte", 1), ("mv", 1), ("macc", 1),
+              ("pv", 1), ("pacc", 1)]
+
+
+def random_mac_ctrl(rng):
+    """MAC_CTRL: mostly enabled, owned by engine 0 or 1."""
+    return rng.choice([4, 5, 4, 5, 0, rng.randrange(8)])
+
 
 PROFILES = {
     # opcode weights:  JMP WAIT IN OUT P/P MOV JMP_HI SET
     "mixed":          [8, 10, 12, 12, 8, 14, 8, 14],
     "datapath":       [4, 2, 22, 22, 18, 14, 4, 8],
     "control":        [12, 16, 6, 6, 4, 14, 12, 20],
+    "mac":            [6, 3, 8, 6, 40, 14, 4, 10],   # v5 stage 3: mostly mput / mget
 }
 
 
@@ -51,6 +64,12 @@ def random_instr(rng, profile="mixed"):
         operands |= 0x10  # most waits can time out, so engines don't hang forever
     if op == 7 and operands >> 5 == 7:
         operands &= 0xE1  # v5 1b: `page 0` or `page 1`, the pages the bring-up fills
+    if op == 4 and profile == "mac" and rng.random() < 0.85:
+        operands |= 16
+        if not operands & 128 and rng.random() < 0.5:
+            operands = (operands & ~0xF) | rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    if op == 4 and operands & 16 and not operands & 128 and operands & 15 == 5 and rng.random() < 0.7:
+        operands = (operands & ~0x60) | 0x20  # v5 stage 3: mput mac.run takes Y (short runs)
     return (op << 13) | (sd << 8) | operands
 
 
@@ -75,7 +94,7 @@ def random_engine_config(rng, e):
         7: rng.randrange(1 << 16),                                    # CRCPOLY
         8: rng.randrange(1 << 16),                                    # CRC
         9: rng.choice([0, 1, 5, rng.randrange(1 << 16)]),             # X
-        10: rng.choice([0, 1, 5, rng.randrange(1 << 16)]),            # Y
+        10: rng.choice([0, 1, 5, rng.randrange(1 << 16), rng.randrange(8)]),  # Y
     }
     return [(b + k, v) for k, v in regs.items()]
 
@@ -101,7 +120,7 @@ def random_bus_op(rng):
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
-                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68])
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68, 0x7A])
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -118,6 +137,8 @@ def random_bus_op(rng):
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
     if addr == 0x78:  # BANK: back to 0 most of the time
         wdata = rng.choice([0, 0, 0, 1, 2, 3])
+    if addr == 0x7A:  # v5 stage 3 MAC_CTRL
+        wdata = random_mac_ctrl(rng)
     return 1, 0, 0, addr, wdata
 
 
@@ -145,6 +166,7 @@ async def run_seed(dut, seed, coverage):
     script += [(0x63, rng.randrange(1 << 16)), (0x64, rng.randrange(1 << 16))]
     script += [(0x68, 0)] + [(0x69, rng.randrange(1 << 16)) for _ in range(RAM_WORDS)]
     script += [(0x6A, random_dma(rng)), (0x6B, random_dma(rng))]
+    script += [(0x7A, random_mac_ctrl(rng))]
     script += [(0x60, rng.choice([0x33, 0x37]))]  # restart + enable both
     await run_lockstep(dut, rng, script, CYCLES, coverage, f"seed {seed}")
 
@@ -236,6 +258,12 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                                                    | ch.addr), f"{ctx}: dma channel {c}"
         k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
+        for attr, w in MAC_FIELDS:  # v5 stage 3
+            got = sig(dut, f"dut.u_mac.{attr}")
+            assert got == getattr(model.mac, attr) & ((1 << w) - 1), \
+                f"{ctx}: mac {attr} rtl={got:#x} model={getattr(model.mac, attr):#x}"
+        coverage["mac_busy"] += model.mac.busy
+        coverage[f"mac_cmd{model.mac.cmd}"] += model.mac.busy
         for i, e in enumerate(model.engines):
             rtl = getattr(dut.dut, f"u_e{i}")
             for attr, sname in ENGINE_FIELDS:
@@ -304,7 +332,8 @@ async def test_lockstep_random(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
                  "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
                  "wake_armed", "wait_woken", "add", "strap0", "strap1",
-                 "freeze", "pre_ram", "page_jump"):
+                 "freeze", "pre_ram", "page_jump", "mac_busy",
+                 "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
