@@ -1,0 +1,144 @@
+# Engineering and verification log
+
+A dated record of what was built, how it was checked, what went wrong and
+what was fixed. It is the raw material for the write-up and
+[ai-usage.md](ai-usage.md); every entry names the commit or result file
+that backs it. Newest first within each day. Commit hashes are on `main`
+unless marked `v5`.
+
+---
+
+## 2026-12-05
+
+### Independent outside tests (another vendor's AI, spec only)
+- **Round 1 (blind)**: OpenAI's agent ("Astra") wrote 60 tests from the
+  public spec only (sealed kit: `sealed/kit/`, received files fingerprinted
+  in `sealed/received/round1/MANIFEST.sha256`). Run unmodified: **RTL 60/60
+  pass, model 58 pass + 2 skip** (raw SPI only on RTL). `ccbe846`,
+  `sealed/results/round1.md`.
+- **Strength of those tests**: against the 59 hand-written RTL mutants they
+  kill **43/59 (73%)**; the 16 survivors need same-clock collisions, feature
+  combinations or a condition reached through a different instruction. Our
+  own suites kill all 59. `357b524`, `sealed/results/round1-mutants.md`.
+- **Spec clarified**: Astra listed 14 ambiguous places in the spec (plus one
+  our own self-test found). Each true behaviour was confirmed on the model
+  and RTL and pinned by 36 tests; on the input-synchronizer sentence the
+  outside reading was right and ours was not. A one-clock race (write-1-to-
+  clear vs a new event in the same clock) is now documented; v5 will fix it.
+  `44bd738`, `docs/isa.md` "Clarifications after an outside review".
+- **Round 1b (guided)**: kit with eight coverage areas (never the mutants)
+  and clock-exact host access (`bench.write_at/read_at`, probed on every RTL
+  access). 120 tests: **model 120/120, RTL 120/120**. Round-1 tests re-run on
+  the new harness: identical. `091b27d`, `7d688b6`,
+  `sealed/results/round1b.md`. Mutation score of round 1b: *pending*.
+
+### Mutation testing made honest
+- The old script counted three SPI mutants as killed although no test ran
+  (an unquoted `a|b|c` test filter became a shell pipeline; a missing
+  results file counted as "caught"), and listed one mutant twice: the real
+  number is 59 distinct, and "60/60" was overstated. Build failures, skips
+  and crashes no longer count as kills. `1279d70`.
+- Kill matrix (which check kills each mutant) and an automated campaign
+  (Yosys `mutate`, seed 20261205, N = 300, declared before running) moved to
+  GitHub runners (sharded). `9392791`, `.github/workflows/mutation.yaml`.
+  Results: *pending*.
+
+### Proofs
+- `uart_tx_min` (5 instructions) passes the shipped UART RTL proof
+  (110 clocks, cover reached at step 95). `55f0866`.
+- Pin-level timing proof (the promise at the pads, not only the engine):
+  *in progress*.
+- Superoptimiser: WS2812 4-instruction minimality re-confirmed by z3 over
+  343 opcode cubes; 3 instructions minimal under a relaxed LED timing;
+  UART/IrDA/SENT minimality left open (90-minute caps). `6543b2d`.
+
+### Real-world decoding and recognition
+- **Real sigrok-cli on every CI run**; all 8 timing-sensitive decoders now
+  checked at real protocol speed (3 always, 5 in the sigrok workflow);
+  stand-in and real sigrok-cli identical on 33/33 decoder runs. `716834c`,
+  `5c9e78b`.
+- **"What is this wire?" on real captures** (public sigrok-dumps,
+  directory-split, TEST run once): 23.5% → **46.1%** of windows right; 72%
+  right when it answers (64% of the time); negatives rejected fell 78% → 64%;
+  simulated study 100% → 99.2% (a 1-Wire/DMX tie). Earlier claims (99–100%)
+  were simulation-only. `ee8d919`, `docs/instruments.md` §3.
+- **Neural protocol recogniser** (v5 branch, `sw/pemu/nn/`), gates declared
+  and dated before each evaluation:
+  - Round 1: real TEST 72.9% (gate 90%) — fail. `6f9281f` (v5).
+  - Round 2: 89.3% right when answering at 78% coverage, negatives 44%,
+    sim 92.1% — fail. `d0bf8d4` (v5).
+  - Rule baseline on the same data: 23.5%. `0ea8720` (v5).
+  - Round 3 (fresh locked test set, 5-snapshot voting, real data in
+    training, 1M generated windows): **98.3% right when answering, 71.4%
+    coverage** on 162 fresh real wires; 97.6% / 80.4% on 8,653 fresh IR
+    recordings; 1,534-byte weights — **fails only the simulated-accuracy
+    gate (89.7% < 95%)**. `9a02167`, `ca0b5b5`, `071232d` (v5).
+  - Decision: on chip as retrainable firmware on v5's shared multiplier,
+    paired with the rule-based checks; no dedicated block. `a7ccf0d` (v5).
+
+### Bugs found and fixed
+- `record.pasm` race: a signal already running could be recorded (and
+  replayed) inverted. Edge wait now armed before the level is read; replay,
+  X-ray, autodetect and board demos updated; regression at every start
+  phase; 26 affected tests re-run on the timed netlist at three corners.
+  `fafd4fd`, `4cfc2d3`.
+- `spi_master` read MISO one bit early at CLKDIV 0 (12.5 MHz); fixed (4
+  instructions, samples on the falling edge, holds SCK while RX full);
+  scenarios prove the old bug and the fix on model and RTL. `594c26c`.
+- X-ray reported −1.8% clock error for a zero-error receiver over the board
+  link (refinement window cut the posterior; startup break echoes). Fixed
+  with regression tests; study re-run, coverage 113/120. `ae4cd51`,
+  `268a6f0`.
+- autodetect: leftover recorder words decoded as live; PRBS bit count over a
+  slow link; a crash in `fit_spi` on real captures. `6526cbf`, `2592129`,
+  `ee8d919`.
+- Mutation script defects (above). `1279d70`.
+
+### Instruments and limits
+- "What does not fit, and why": 26-protocol limits table; new `spi_fast`
+  (25 MHz), `qspi_read` (100 Mbit/s), `smbus_pec` (CRC-8 on chip). `a2cf820`.
+- Board tools: `fpga xray / bert / wire / demo-all / lab`, tested against the
+  model over the serial-link code. `47005d1`, `d72104c`.
+- FPGA for any board on any computer; ULX3S and Tang Nano 20K ports build in
+  CI (untested on hardware). `13e1e81`.
+
+### Reproducibility and CI
+- `./reproduce.sh` + devcontainer; full run on GitHub passed every stage.
+  `e66a6dd`, run 47523455856.
+- Interactive X-ray explorer in the browser: 2,790/2,790 cells match the
+  prediction; checked cell for cell against Python. `7c9e7ff`.
+- GitHub workflows: quick layout check (~17 min) and layout sweeps
+  (`gds-quick`, `gds-sweep`), nightly jobs, sharded timed gate-level
+  simulation and long lockstep (`gl-timed`, `lockstep-long`), neural-net
+  search (`nn-search`), Verilator (*in progress*). `f842b61`, `84f5c16`,
+  `b8229ff`, `4efb589`.
+
+### v5 (branch `v5`, fallback `v4-final`)
+- Stage 1: IHP SRAM macros (two 512x16 instruction memories, one 1024x16
+  packet RAM) replace the latch memories. First quick layout: ~20,600 cells
+  (v4 ~29,100), ~35% utilisation incl. macros, typical setup slack +3.5 ns
+  (v4 +2.13). Full layout: *running*. Plan, staged ladder and gates:
+  `docs/v5-plan.md` (v5).
+
+---
+
+## 2026-12-04
+- Timing non-interference proof (two engine copies keep identical timing;
+  weakened versions refuted). `839413a`.
+- Record and replay; learning IR remote. `e8f4596`.
+- Ethernet trigger: pre-staged reply 9.70 µs after a matching frame; fixed
+  eth_rx phantom frames found by its drift test. `ce8cb11`.
+- sigrok stand-in and 26 independent decoder checks. `c0acfce`, `3f36ef9`.
+- UART and Ethernet transmitters proven against their specs on the RTL.
+  `694a5ea`, `e46acea`.
+- Stranger-test rules committed before the draw. `4eeb2d2`, `b5bfa29`.
+- Bit-error-rate tester, protocol autodetect, timing X-ray, superoptimiser,
+  each reviewed adversarially and fixed (see ai-usage.md). `2d112f0`,
+  `4a65604`, `49c7efe`, `0eb4718`, `563883a`, `b427630`.
+- 93/93 then 126/126 chip tests on the timed netlist at three corners.
+  `186b48f`, `eaed9d8`.
+
+---
+
+*Pending items are filled in as results arrive. Keep entries factual: what
+was claimed, how it was checked, what failed.*
