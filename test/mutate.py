@@ -11,6 +11,11 @@ automated campaign in test/mutate_auto.py samples bugs nobody chose.
     python3 test/mutate.py 3 7          # selected ones
     python3 test/mutate.py --matrix     # which check catches each one (slow:
                                         # every check on every mutation)
+    python3 test/mutate.py --matrix --shard 3/20 --json s3.json
+                                        # every 20th mutation from #3 (CI shards;
+                                        # .github/workflows/mutation.yaml)
+    python3 test/mutate.py --merge s*.json --out all.json
+                                        # the shards' rows as one run's table
 
 CI mode runs the lockstep co-simulation (and, for SPI mutations, the
 SPI-level tests). A mutation that does not build is reported as a BUILD
@@ -214,15 +219,33 @@ def mark(v):
     return {"killed": "X", "hang": "H", "survived": ".", "n/a": "-", "crash": "C"}.get(v, v)
 
 
+def matrix_line(r):
+    return (f"[{r['id']:2}] build={r['build']:5} cosim={mark(r.get('cosim', '')):2} "
+            f"protocol={mark(r.get('protocol', '')):2} formal={mark(r.get('formal', '')):2} {r['desc']}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ids", nargs="*", type=int)
     ap.add_argument("--matrix", action="store_true", help="every check on every mutation")
     ap.add_argument("-j", "--jobs", type=int, default=1)
     ap.add_argument("--json", help="write matrix rows to this file")
+    ap.add_argument("--shard", metavar="I/N", help="only mutations I, I+N, I+2N, ... (0 <= I < N)")
+    ap.add_argument("--merge", nargs="+", metavar="JSON", help="combine --matrix shard results and report")
+    ap.add_argument("--out", help="with --merge: write the combined rows here")
     a = ap.parse_args()
+    if a.merge:
+        rows = mutkit.merge_rows(a.merge, len(MUTATIONS))
+        for r in rows:
+            print(matrix_line(r))
+        if a.out:
+            json.dump(rows, open(a.out, "w"), indent=1)
+        hangs = [r for r in rows if "hang" in (r.get("cosim"), r.get("protocol"), r.get("formal"))]
+        print("\n" + summarise(rows))
+        print("hangs (counted as caught): " + ("; ".join(f"[{r['id']}] {r['desc']}" for r in hangs) or "none"))
+        return 0
     mutkit.snapshot()
-    ids = a.ids or list(range(len(MUTATIONS)))
+    ids = mutkit.shard(a.ids or list(range(len(MUTATIONS))), a.shard)
 
     if not a.matrix:
         bad = 0
@@ -239,9 +262,9 @@ def main():
     with ThreadPoolExecutor(a.jobs) as ex:
         for r in ex.map(check_matrix, ids):
             rows.append(r)
-            print(f"[{r['id']:2}] build={r['build']:5} cosim={mark(r.get('cosim', '')):2} "
-                  f"protocol={mark(r.get('protocol', '')):2} formal={mark(r.get('formal', '')):2} {r['desc']}",
-                  flush=True)
+            print(matrix_line(r), flush=True)
+            if a.json:   # after every row, so a run cut short keeps what it did
+                json.dump(rows, open(a.json, "w"), indent=1)
     if a.json:
         json.dump(rows, open(a.json, "w"), indent=1)
     print("\n" + summarise(rows))

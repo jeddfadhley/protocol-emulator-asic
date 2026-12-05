@@ -36,11 +36,16 @@ A mutant is killed if any of cosim, subset, full or formal fails.
     python3 test/mutate_auto.py              # the campaign (hours; use -j)
     python3 test/mutate_auto.py --quick      # 20 mutants, cosim + subset only
     python3 test/mutate_auto.py --list       # show the sampled mutations
+    python3 test/mutate_auto.py --shard 3/20 --json s3.json
+                    # mutants 3, 23, 43, ... only (CI shards; mutation.yaml)
+    python3 test/mutate_auto.py --merge s*.json --out all.json
+                    # the shards' rows as one campaign's report
     python3 test/mutate_auto.py --classify results.json   # survivors: is the
                     # mutant's module observably different? (bounded miter)
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -262,7 +267,26 @@ def main():
     ap.add_argument("--classify", metavar="JSON", help="classify the survivors in a results file")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--json", default="mutate_auto.json", help="results file")
+    ap.add_argument("--shard", metavar="I/N", help="only mutants I, I+N, I+2N, ... (0 <= I < N)")
+    ap.add_argument("--merge", nargs="+", metavar="JSON", help="combine shard results and report")
+    ap.add_argument("--out", help="with --merge: write the combined rows here")
     a = ap.parse_args()
+    if a.merge:
+        rows = mutkit.merge_rows(a.merge, N)
+        samples = {r.get("sample") for r in rows}
+        if len(samples) > 1:
+            sys.exit(f"shards sampled different mutations (Yosys versions differ?): {samples}")
+        for r in rows:
+            print(row_line(r))
+        if a.out:
+            json.dump(rows, open(a.out, "w"), indent=1)
+        print("\n" + report(rows))
+        surv = [r for r in rows if r["build"] == "ok" and not killed(r)]
+        print("survivors:" + "".join(f"\n  [{r['id']:3}] {r['desc']}" for r in surv) if surv else "survivors: none")
+        bad = [r for r in rows if r["build"] != "ok"]
+        if bad:
+            print("build errors:" + "".join(f"\n  [{r['id']:3}] {r['build']}: {r['desc']}" for r in bad))
+        return 0
     mutkit.snapshot()
 
     work = mutkit.workdir()
@@ -306,18 +330,26 @@ def main():
         ids = [int(x) for x in a.only.split(",")]
     elif a.quick:
         ids = ids[:20]
+    ids = mutkit.shard(ids, a.shard)
+    fingerprint = hashlib.sha256("\n".join(muts).encode()).hexdigest()[:16]
     t0 = time.time()
     rows = []
     with ThreadPoolExecutor(a.jobs) as ex:
         for r in ex.map(run_one, [(i, muts[i], a.quick, False) for i in ids]):
+            r["sample"] = fingerprint
             rows.append(r)
-            stages = " ".join(f"{k}={r[k]}" for k in ("build", "cosim", "subset", "full", "formal") if k in r)
-            print(f"[{r['id']:3}] {'KILLED  ' if killed(r) else 'SURVIVED' if r['build'] == 'ok' else 'BUILD-ER'} "
-                  f"{stages}  {r['desc']}  ({r['seconds']}s)", flush=True)
+            print(row_line(r), flush=True)
+            json.dump(rows, open(a.json, "w"), indent=1)   # a run cut short keeps what it did
     json.dump(rows, open(a.json, "w"), indent=1)
     print("\n" + report(rows))
     print(f"wall time {time.time() - t0:.0f}s with {a.jobs} jobs")
     return 0
+
+
+def row_line(r):
+    stages = " ".join(f"{k}={r[k]}" for k in ("build", "cosim", "subset", "full", "formal") if k in r)
+    return (f"[{r['id']:3}] {'KILLED  ' if killed(r) else 'SURVIVED' if r['build'] == 'ok' else 'BUILD-ER'} "
+            f"{stages}  {r['desc']}  ({r['seconds']}s)")
 
 
 def run_baseline(mod):

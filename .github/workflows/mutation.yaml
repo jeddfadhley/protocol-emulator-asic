@@ -1,0 +1,161 @@
+# Long mutation-testing runs, split into shards on GitHub's free runners.
+#
+#   matrix  test/mutate.py --matrix: every check (co-simulation, chip tests,
+#           formal) on every hand-written mutant
+#   auto    test/mutate_auto.py: the automated Yosys `mutate` campaign
+#           (seed 20261205, N=300, fixed in the script before the first run)
+#
+# Shard k of n runs mutants k, k+n, k+2n, ... (--shard k/n) and uploads its
+# rows; the merge job combines them (--merge) into the same table a single
+# run prints, writes it to the run summary and uploads it.
+#
+#     gh workflow run mutation.yaml                       # both, 20 shards each
+#     gh workflow run mutation.yaml -f campaigns=auto -f shards=30
+#     gh run download <run id> -n mutation-results
+#
+# Toolchain as in the dev container (.devcontainer/Dockerfile): Ubuntu's
+# iverilog and Python first on PATH, the dated OSS CAD Suite (Yosys,
+# yosys-smtbmc, Yices) at the end. The automated campaign's sample depends
+# on the Yosys version; the merge refuses shards that sampled differently.
+name: mutation
+
+on:
+  workflow_dispatch:
+    inputs:
+      campaigns:
+        description: 'comma-separated: matrix, auto'
+        type: string
+        default: 'matrix,auto'
+      shards:
+        description: 'shards per campaign'
+        type: number
+        default: 20
+  workflow_call:
+    inputs:
+      campaigns:
+        type: string
+        default: 'matrix,auto'
+      shards:
+        type: number
+        default: 20
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      include: ${{ steps.p.outputs.include }}
+    steps:
+      - id: p
+        env:
+          CAMPAIGNS: ${{ inputs.campaigns || 'matrix,auto' }}
+          SHARDS: ${{ inputs.shards || 20 }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          want = [c.strip() for c in os.environ["CAMPAIGNS"].split(",") if c.strip()]
+          bad = [c for c in want if c not in ("matrix", "auto")]
+          if bad:
+              raise SystemExit(f"unknown campaign(s): {bad} (have: matrix, auto)")
+          n = int(os.environ["SHARDS"])
+          inc = [{"campaign": c, "shard": k, "of": n} for c in want for k in range(n)]
+          print("include=" + json.dumps(inc))
+          EOF
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.include) }}
+    name: ${{ matrix.campaign }} ${{ matrix.shard }}/${{ matrix.of }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v4
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: Run shard ${{ matrix.shard }}/${{ matrix.of }}
+        env:
+          CAMPAIGN: ${{ matrix.campaign }}
+          SHARD: ${{ matrix.shard }}/${{ matrix.of }}
+          OUT: mut-${{ matrix.campaign }}-${{ matrix.shard }}.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          nproc; which iverilog python yosys; iverilog -V | head -1; yosys -V
+          if [ "$CAMPAIGN" = matrix ]; then
+            python test/mutate.py --matrix -j 3 --shard "$SHARD" --json "$OUT"
+          else
+            python test/mutate_auto.py -j 4 --shard "$SHARD" --json "$OUT"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mut-${{ matrix.campaign }}-${{ matrix.shard }}
+          path: mut-${{ matrix.campaign }}-${{ matrix.shard }}.json
+          if-no-files-found: warn
+
+  merge:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: mut-*
+          path: shards
+          merge-multiple: true
+
+      - name: Merge the shards
+        run: |
+          mkdir -p merged
+          for c in matrix auto; do
+            ls shards/mut-$c-*.json >/dev/null 2>&1 || continue
+            if [ $c = matrix ]; then s=test/mutate.py; t="Hand-written mutants: kill matrix"
+            else s=test/mutate_auto.py; t="Automated campaign (seed 20261205, N=300)"; fi
+            python $s --merge shards/mut-$c-*.json --out merged/$c.json | tee merged/$c.txt
+            { echo "## $t"; echo; grep '^WARNING' merged/$c.txt || true; echo '```'
+              sed -n '/^$/,$p' merged/$c.txt | sed '1d'
+              echo '```'; echo
+              echo "<details><summary>every mutant</summary>"; echo; echo '```'
+              sed '/^$/,$d' merged/$c.txt
+              echo '```'; echo "</details>"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mutation-results
+          path: |
+            merged/
+            shards/

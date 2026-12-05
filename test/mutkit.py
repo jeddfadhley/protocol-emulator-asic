@@ -243,3 +243,34 @@ def module_span(text, name):
         return None
     e = text.find("endmodule", m.end())
     return m.start(), e + len("endmodule")
+
+
+# --------------------------------------------------------------------------
+# Sharding: one long campaign split over several machines (mutation.yaml)
+
+def shard(ids, spec):
+    """ids[i::n] for spec 'i/n' (0 <= i < n); all of ids for None."""
+    if not spec:
+        return ids
+    i, n = (int(x) for x in spec.split("/"))
+    if not 0 <= i < n:
+        raise SystemExit(f"--shard {spec}: need 0 <= I < N")
+    return ids[i::n]
+
+
+def merge_rows(paths, expected=None):
+    """The rows of several shard result files as one run's rows, sorted by id.
+    A mutant reported twice is an error; missing ones are listed on stderr."""
+    import json
+    rows = {}
+    for p in paths:
+        for r in json.load(open(p)):
+            if r["id"] in rows:
+                raise SystemExit(f"mutant {r['id']} appears in more than one shard ({p})")
+            rows[r["id"]] = r
+    if expected is not None:
+        missing = sorted(set(range(expected)) - set(rows))
+        if missing:
+            print(f"WARNING: {len(missing)} of {expected} mutants have no result "
+                  f"(shard failed or was cut short): {missing}")
+    return [rows[k] for k in sorted(rows)]
