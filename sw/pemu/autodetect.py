@@ -40,23 +40,30 @@ are reported as this), I2C, SPI modes 0-3, PS/2 (device to host), Wiegand.
 
 Limits. The host does not choose CLKDIV: the caller does (CLKDIV 0 gives
 20 ns resolution at 50 MHz and gaps up to 1.3 ms; a gap over 65,535 ticks
-wraps silently). One recording holds 127 edges on one wire, 63 per wire
+wraps silently); classify() only adds `clkdiv_advice` when intervals
+approach the limit. One recording holds 127 edges on one wire, 63 per wire
 on two, so a long frame (an S.BUS frame, a 26-bit Wiegand frame per wire
-pair) may not fit whole. Edges closer than 6 ticks are lost, and a pulse
-that short can invert every level recorded after it, so real 10 Mbit/s
-10BASE-T and USB full speed cannot be recorded. UART data bits are 7 or 8
-(9-bit frames come out "unknown"); 7N1 and 8N1-with-the-top-bit-set, or
-8N2 and 8N1 followed by idle, cannot be told apart. Not recognised: CAN,
-USB, Sony SIRC, RC-6, 1-Wire overdrive, I2S, SWD, JTAG, anything on more
-than two wires. All of this was checked in simulation only (see
-sw/tests/test_autodetect.py for what was simulated and the declared
-evaluation); no real wire has been classified yet.
+pair) may not fit whole. Edges closer than 6 ticks are lost, so real
+10 Mbit/s 10BASE-T and USB full speed cannot be recorded. UART data bits
+are 5 to 9; 7N1 and 8N1-with-the-top-bit-set, or 8N2 and 8N1 followed by
+idle, cannot be told apart. Not recognised: CAN, USB, RC-6, S/PDIF, 1-Wire
+overdrive, I2S, SWD, JTAG, anything on more than two wires.
+
+Checked in simulation (sw/tests/test_autodetect.py, a declared study) and
+on public real logic-analyser captures (sw/pemu/realcaptures.py:
+sigrok-dumps, tuned on the VAL split only, TEST run once: 46.1 % of
+windows right at family level, 72 % when it answers; see
+docs/instruments.md). Fitters accept a recording that starts anywhere (in
+the middle of a frame), take the line's idle level from its longest runs,
+and an IR LED's carrier is demodulated (demodulate()) before its envelope
+is classified. No live wire has been classified with the chip yet.
 
 `to_vcd()` writes any recording as a VCD file for PulseView or GTKWave:
 PEMU as a logic analyser.
 """
 
 import bisect
+import collections
 import os
 from dataclasses import dataclass, field
 
@@ -235,18 +242,27 @@ def grid_T(lengths, tick=1, kmax=12, tol=0.25):
     low = L[:max(4, int(0.6 * len(L)))]
     cands = sorted({round(x / k, 3) for x in low for k in (1, 2, 3)
                     if x / k >= MIN_GAP * tick - 0.5})
-    scored = []
-    for T in cands:
+    def fit_of(T):
         use = [x for x in L if x <= (kmax + 0.5) * T]
         if len(use) < 0.6 * len(L):
-            continue
+            return None
         tl = max(tol, 1.5 * tick / T)
-        fit = sum(abs(x / T - round(x / T)) <= tl and round(x / T) >= 1 for x in use) / len(use)
-        scored.append((fit, T))
+        return sum(abs(x / T - round(x / T)) <= tl and round(x / T) >= 1 for x in use) / len(use)
+
+    scored = [(f, T) for T in cands for f in [fit_of(T)] if f is not None]
     if not scored:
         return None, 0.0
     top = max(f for f, _ in scored)
     T = max(T for f, T in scored if f >= top - 0.05)
+    # ... unless a third or a half of it explains 1% more of the runs: then
+    # single-unit runs are just rare (data that is mostly 0x00, say)
+    for _ in range(3):
+        f0 = fit_of(T) or 0.0
+        sub = [T / k for k in (2, 3) if T / k >= MIN_GAP * tick - 0.5
+               and (fit_of(T / k) or 0.0) >= f0 + 0.01]
+        if not sub:
+            break
+        T = max(sub)
     num = den = 0.0
     for x in L:
         k = round(x / T)
@@ -257,7 +273,8 @@ def grid_T(lengths, tick=1, kmax=12, tol=0.25):
 
 # ----- asynchronous serial: UART, DMX512, S.BUS, LIN -----
 
-FRAMINGS = [(8, "N"), (8, "E"), (8, "O"), (7, "N"), (7, "E"), (7, "O")]
+FRAMINGS = [(8, "N"), (8, "E"), (8, "O"), (7, "N"), (7, "E"), (7, "O"),
+            (9, "N"), (6, "N"), (6, "E"), (6, "O"), (5, "N"), (5, "E"), (5, "O")]
 GRID_TOL = 0.3           # an edge inside a frame may be 0.3 bit off the grid (jitter)
 PASS_RATE = 0.9          # frames that must pass their stop/parity checks
 
@@ -333,7 +350,7 @@ def _lin_pid_ok(p):
 
 def fit_serial(rec):
     """Asynchronous serial in all its forms: UART (any bit time, either idle
-    level, 7 or 8 data bits, no/even/odd parity, 1 or 2 stop bits), DMX512
+    level, 5 to 9 data bits, no/even/odd parity, 1 or 2 stop bits), DMX512
     (8N2 with breaks), LIN (break, sync 0x55, protected ID) and S.BUS
     (inverted 8E2, frames from 0x0F).
 
@@ -375,8 +392,8 @@ def fit_serial(rec):
             # by idle is a valid 8O1).
             varied = len({f["data"] for f in r["frames"]}) >= 6
             rate_ok = len(r["frames"]) >= PASS_RATE * r["tried"]
-            r["key"] = (rate_ok, len(r["frames"]), varied and par != "N", -r["span"], nb == 8,
-                        rec.level0 == 1 - inv)
+            r["key"] = (rate_ok, len(r["frames"]), varied and par != "N", -r["span"], nb in (7, 8),
+                        nb == 8, rec.level0 == 1 - inv)
             r["alts"] = []
             if best is None or r["key"] > best["key"]:
                 if best is not None and best["key"][:2] == r["key"][:2]:
@@ -399,6 +416,7 @@ def fit_serial(rec):
     if any(not v or min(v) > 1.6 * T for v in shortest.values()):
         best["score"] *= 0.5
         best["plain"] *= 0.5
+        best["halved"] = True
     idle = 1 - inv
     idle_runs = [L for lvl, _, L in runs if lvl == idle]
     idle_runs.append(rec.intervals[0] * rec.tick if rec.level0 == idle and rec.intervals else 0)
@@ -459,7 +477,10 @@ def fit_serial(rec):
                           channels=max(set(len(g) - 1 for g in groups),
                                        key=[len(g) - 1 for g in groups].count) if groups else None,
                           start_code=groups[0][0] if groups and groups[0] else None)
-            return Fit("DMX512", best["score"], params, [g[1:] for g in groups if g], notes)
+            # (breaks and marks-after-break are evidence of their own: a
+            # stream of all-zero channels is still DMX, not halved)
+            sc = best["score"] * (2 if best.get("halved") else 1)
+            return Fit("DMX512", min(1.0, sc), params, [g[1:] for g in groups if g], notes)
     if inv and (nb, par) == (8, "E"):
         # S.BUS: 100 kbaud inverted 8E2; frames of 25 bytes from 0x0F after a gap
         starts = [k for k, f in enumerate(frames)
@@ -480,7 +501,7 @@ def fit_nec(rec):
     """NEC IR (as an IR receiver module outputs it: low during bursts)."""
     runs = rec.runs()
     lows = [L for lvl, _, L in runs if lvl == 0]
-    if len(lows) < 10 or rec.level0 != 1:
+    if len(lows) < 10 or idle_level(rec) != 1:
         return None
     m = min(lows)
     u = _median([L for L in lows if L <= 2 * m])
@@ -536,6 +557,53 @@ def fit_nec(rec):
     return Fit("NEC IR", _score(mask, 70), params, items)
 
 
+# ----- Sony SIRC infrared -----
+
+def fit_sirc(rec):
+    """Sony SIRC (as an IR receiver module outputs it: low during bursts).
+    A 4-unit leader burst, then per bit a 1-unit space and a burst of 2
+    units (1) or 1 unit (0), 12, 15 or 20 bits, LSB first: a 7-bit
+    command, then a 5-, 8- or 13-bit address. Frames repeat every 45 ms."""
+    if idle_level(rec) != 1:
+        return None
+    runs = rec.runs()
+    highs = [L for lvl, _, L in runs if lvl == 1]
+    if len(highs) < 12:
+        return None
+    m = min(highs)
+    u = _median([L for L in highs if L <= 1.6 * m])
+    n = len(rec)
+    mask = [False] * n
+    items, k = [], 0
+    while k < len(runs):
+        lvl, _, L = runs[k]
+        if lvl == 0 and 3.2 * u <= L <= 4.8 * u:
+            bits, kk = [], k + 1
+            while kk + 1 < len(runs) and runs[kk][0] == 1 and 0.6 * u <= runs[kk][2] <= 1.5 * u:
+                lo = runs[kk + 1][2]
+                if 0.6 * u <= lo <= 1.5 * u:
+                    bits.append(0)
+                elif 1.6 * u <= lo <= 2.5 * u:
+                    bits.append(1)
+                else:
+                    break
+                kk += 2
+            ended = kk >= len(runs) or (runs[kk][0] == 1 and runs[kk][2] > 3 * u)
+            if len(bits) in (12, 15, 20) and ended:
+                v = sum(b << i for i, b in enumerate(bits))
+                items.append((len(bits), v & 0x7F, v >> 7))
+                for e in range(k, min(kk + 1, n)):
+                    mask[e] = True
+                k = kk
+                continue
+        k += 1
+    if not items:
+        return None
+    params = dict(unit_clocks=u, unit_us=rec.ns(u) / 1000,
+                  bits=sorted({b for b, _, _ in items}))
+    return Fit("Sony SIRC", _score(mask, 42), params, [(c, a) for _, c, a in items])
+
+
 # ----- SENT (SAE J2716) -----
 
 def _sent_frames(intervals, tol=0.3):
@@ -560,7 +628,7 @@ def _sent_frames(intervals, tol=0.3):
 def fit_sent(rec):
     t, n = rec.times, len(rec)
     falls = [k for k in range(n) if rec.after(k) == 0]
-    if len(falls) < 10 or rec.level0 != 1:
+    if len(falls) < 10 or idle_level(rec) != 1:
         return None
     ft = [t[k] for k in falls]
     ints = [b - a for a, b in zip(ft, ft[1:])]
@@ -586,7 +654,7 @@ def fit_sent(rec):
 def fit_irda(rec):
     t, n = rec.times, len(rec)
     falls = [k for k in range(n - 1) if rec.after(k) == 0]
-    if len(falls) < 8 or rec.level0 != 1:
+    if len(falls) < 8 or idle_level(rec) != 1:
         return None
     widths = [t[k + 1] - t[k] for k in falls]
     w = _median(widths)
@@ -677,7 +745,7 @@ def _pulse_bursts(rec):
 def fit_pulse_code(rec):
     """DShot (16-bit frames, checksum) and WS2812 (24 bits per LED)."""
     from .more.dshot import dshot_crc
-    if rec.level0 != 0:
+    if idle_level(rec) != 0:
         return None
     r = _pulse_bursts(rec)
     if r is None:
@@ -716,7 +784,10 @@ def fit_pulse_code(rec):
         params["variant"] = "DShot%d" % (nominal / 1000) \
             if abs(params["bitrate"] / nominal - 1) < 0.05 else None
         data = [(words(b) >> 5, words(b) >> 4 & 1) for b in dshot]
-        return Fit("DShot", _score(mask, 34), params, data)
+        same = _one_value(full)
+        return Fit("DShot", _score(mask, 34), params, data,
+                   ["every bit has the same value: could be a plain clock"] if same else [],
+                   weak=same)
     ws = [b for b in full if len(b["bits"]) % 8 == 0]
     if len(ws) >= max(1, 0.8 * len(full)):
         for b in ws:
@@ -731,8 +802,85 @@ def fit_pulse_code(rec):
         lengths = {len(b["bits"]) for b in ws}
         params["bits_per_frame"] = sorted(lengths)
         params["leds"] = [x // 24 for x in sorted(lengths)] if all(x % 24 == 0 for x in lengths) else None
-        return Fit("WS2812", _score(mask, 50), params, frames)
+        same = _one_value(full)
+        return Fit("WS2812", _score(mask, 50), params, frames,
+                   ["every bit has the same value: could be a plain clock"] if same else [],
+                   weak=same)
     return None
+
+
+def _one_value(bursts):
+    """True when (nearly) every bit of the bursts has the same value."""
+    bits = [x for b in bursts for x in b["bits"]]
+    return not bits or min(sum(bits), len(bits) - sum(bits)) < 0.05 * len(bits)
+
+
+def idle_level(rec):
+    """The level the line rests at: the one with the longest run, counting
+    the partial runs before the first and after the last edge (a capture
+    may start anywhere, even in the middle of a frame)."""
+    if not rec.times:
+        return rec.level0
+    best = {rec.level0: rec.times[0], rec.after(len(rec) - 1): rec.end - rec.times[-1]}
+    for lvl, _, L in rec.runs():
+        best[lvl] = max(best.get(lvl, 0), L)
+    return max(best, key=best.get)
+
+
+# ----- a clock -----
+
+def fit_clock(rec):
+    """A clock: bursts (or one endless train) of regular pulses with one
+    duty cycle, resting at the idle level between bursts: an SPI or I2C
+    clock wire, or any square wave. Tolerances are 25% of the period, so a
+    clock sampled at 2-3 samples per half period still fits."""
+    t, n = rec.times, len(rec)
+    if n < 16:
+        return None
+    idle = idle_level(rec)
+    lead = [k for k in range(n) if rec.after(k) != idle]   # edges leaving idle
+    if len(lead) < 8:
+        return None
+    lt = [t[k] for k in lead]
+    per_all = [b - a for a, b in zip(lt, lt[1:])]
+    P = _median(per_all)
+    if not P:
+        return None
+    bursts, cur = [], [0]
+    for j in range(1, len(lead)):
+        if lt[j] - lt[j - 1] > 2.5 * P:
+            bursts.append(cur)
+            cur = []
+        cur.append(j)
+    bursts.append(cur)
+    active = [t[k + 1] - t[k] for k in lead if k + 1 < n]  # widths away from idle
+    W = _median(active)
+    mask = [False] * n
+    good = []
+    for br in bursts:
+        if len(br) < 4:
+            continue
+        per = [lt[b] - lt[a] for a, b in zip(br, br[1:])]
+        wid = [t[lead[j] + 1] - t[lead[j]] for j in br if lead[j] + 1 < n]
+        if any(abs(p - P) > 0.25 * P for p in per) or any(abs(w - W) > 0.25 * P for w in wid):
+            continue
+        good.append(len(br))
+        for j in br:
+            mask[lead[j]] = True
+            if lead[j] + 1 < n:
+                mask[lead[j] + 1] = True
+    if not good or not 0.25 <= W / P <= 0.75:     # (a clock is near 50% duty)
+        return None
+    pulses = collections.Counter(good)
+    params = dict(period_clocks=P, freq_hz=rec.clk_hz / P, duty=W / P, idle_level=idle,
+                  pulses_per_burst=sorted(pulses), bursts=len(good))
+    notes = []
+    if len(good) > 1:
+        if all(k % 9 == 0 for k in good):
+            notes.append("bursts of 9n pulses: an I2C clock (SCL)?")
+        elif all(k % 8 == 0 for k in good):
+            notes.append("bursts of 8n pulses: an SPI clock?")
+    return Fit("Clock", _score(mask, 8), params, [], notes)
 
 
 # ----- PWM / servo -----
@@ -763,8 +911,8 @@ def fit_pwm(rec):
 
 def fit_onewire(rec):
     t, n = rec.times, len(rec)
-    if rec.level0 != 1:
-        return None
+    # (no idle-level test: the 480 us reset is often the longest run, and
+    # the reset/presence/slot structure below fixes the polarity anyway)
     lows = [(k, t[k + 1] - t[k]) for k in range(n - 1) if rec.after(k) == 0]
     if len(lows) < 10:
         return None
@@ -799,8 +947,8 @@ def fit_onewire(rec):
         for k, w in g["slots"]:
             if w < 0.35 * S:
                 bits.append(1)
-            elif 0.5 * S <= w <= 1.05 * S:
-                bits.append(0)
+            elif w <= 1.05 * S:                # (a read 0: the device holds the
+                bits.append(0)                 # line low 15-60 us of the slot)
             else:
                 ok = False
         for a, b in zip(g["slots"], g["slots"][1:]):
@@ -959,8 +1107,8 @@ def fit_prbs(rec):
     return Fit(f"PRBS-{order}", on * _score(mask, 2), params, [(nbad + 2) // 3])
 
 
-FITTERS = [fit_serial, fit_prbs, fit_nec, fit_sent, fit_irda, fit_pulse_code, fit_pwm, fit_onewire,
-           fit_manchester]
+FITTERS = [fit_clock, fit_serial, fit_prbs, fit_nec, fit_sirc, fit_sent, fit_irda,
+           fit_pulse_code, fit_pwm, fit_onewire, fit_manchester]
 
 
 # When two fits explain the recording equally well (within AMBIGUOUS), the
@@ -969,10 +1117,10 @@ FITTERS = [fit_serial, fit_prbs, fit_nec, fit_sent, fit_irda, fit_pulse_code, fi
 # any signal whose edges sit on one time grid is *also* a valid UART byte
 # stream (at some baud rate, with "breaks"), which is reported as an
 # ambiguity rather than hidden.
-SPECIFICITY = ["SENT", "NEC IR", "DShot", "S.BUS", "PRBS-7", "PRBS-9", "PRBS-15", "PRBS-23",
-               "PRBS-31", "LIN", "1-Wire", "DMX512", "IrDA SIR",
+SPECIFICITY = ["SENT", "NEC IR", "Sony SIRC", "DShot", "S.BUS", "PRBS-7", "PRBS-9", "PRBS-15", "PRBS-23",
+               "PRBS-31", "LIN", "DMX512", "1-Wire", "IrDA SIR",
                "Manchester (Ethernet-style framing)", "WS2812", "I2C", "PS/2", "Wiegand", "SPI",
-               "Servo PWM", "UART", "PWM", "Manchester"]
+               "Servo PWM", "PWM", "Clock", "UART", "Manchester"]
 
 
 def _rank(f):
@@ -1015,10 +1163,92 @@ def _both(fitter, rec, clean, n):
     return a
 
 
+WRAP_WARN = 32768      # ticks: an interval this long may hide one that wrapped
+
+
+def _wrap_advice(det, recs):
+    """A recording's intervals are 16 bits: a gap of 65,536 ticks or more
+    wraps and reads as a short one. Intervals past half that range mean the
+    signal has gaps near the limit, so some may have wrapped: advise a
+    larger CLKDIV (the host chooses it; autodetect cannot)."""
+    worst = max((max(r.intervals[1:], default=0) for r in recs), default=0)
+    if worst >= WRAP_WARN:
+        div = recs[0].clkdiv
+        det.params["clkdiv_advice"] = 2 * div + 1
+        det.notes.append(f"intervals up to {worst} ticks: gaps of 65,536 ticks or more wrap; "
+                         f"record again at CLKDIV {2 * div + 1} or more to be sure")
+    return det
+
+
+def demodulate(rec):
+    """An IR LED's drive (or any carrier) recorded directly: bursts of a
+    fast regular pulse train. Returns (the envelope as an IR receiver
+    module would output it: high when idle, low during each burst, the
+    carrier in Hz), or None if the wire is not a carrier."""
+    c = fit_clock(rec)
+    if c is None or c.score < 0.6:
+        return None
+    P = c.params["period_clocks"]
+    t = rec.times
+    bursts, cur = [], [t[0]]
+    for a, b in zip(t, t[1:]):
+        if b - a > 3 * P:
+            bursts.append(cur)
+            cur = []
+        cur.append(b)
+    bursts.append(cur)
+    if len(bursts) < 4 or _median([len(b) for b in bursts]) < 8:
+        return None                            # a clock in a few long bursts, not a carrier
+    # Bursts and the spaces between them, in ticks. A space is one recorded
+    # interval, so a long one may have wrapped at 65,536 ticks (the carrier's
+    # many short intervals hide that from CLKDIV ranging): a space that is
+    # off the envelope's own grid but lands on it once 65,536 ticks are
+    # added (once or twice) is unwrapped.
+    marks = [(b[-1] - b[0]) / rec.tick for b in bursts]
+    spaces = [(c[0] - b[-1]) / rec.tick for b, c in zip(bursts, bursts[1:])]
+    unit = grid_T(marks, 1, kmax=16)[0] or _median(marks)   # (bursts never wrap)
+    fixed = 0
+
+    def off(x):
+        return abs(x / unit - round(x / unit))
+
+    for k, sp in enumerate(spaces):
+        if off(sp) > 0.2:
+            for w in (1, 2):
+                if off(sp + 65536 * w) <= 0.2:
+                    spaces[k] = sp + 65536 * w
+                    fixed += 1
+                    break
+    iv = [bursts[0][0] / rec.tick]
+    for k, m in enumerate(marks):
+        iv.append(m)
+        if k < len(spaces):
+            iv.append(spaces[k])
+    env = Recording(1, iv, rec.clkdiv, end=rec.end, clk_hz=rec.clk_hz, name=rec.name)
+    env.unwrapped = fixed
+    return env, rec.clk_hz / P
+
+
+CARRIED = ("NEC IR", "Sony SIRC", "Manchester", "Manchester (Ethernet-style framing)")
+
+
 def classify(rec):
-    """Name the protocol on one recorded wire."""
+    """Name the protocol on one recorded wire. A carrier (an IR LED's
+    drive) is demodulated first; an IR protocol found in its envelope is
+    the answer."""
     clean, n = deglitch(rec)
-    return _decide([_both(f, rec, clean, n) for f in FITTERS], [rec])
+    det = _decide([_both(f, rec, clean, n) for f in FITTERS], [rec])
+    dm = demodulate(rec) if det.protocol in ("Clock", "PWM", "unknown") or det.ambiguous else None
+    if dm:
+        env, hz = dm
+        e = _decide([f(env) for f in FITTERS if f not in (fit_clock, fit_pwm)], [rec])
+        if e.protocol in CARRIED and e.score >= 0.8:
+            e.params["carrier_hz"] = hz
+            e.notes.insert(0, f"on a {hz / 1000:.1f} kHz carrier: classified its envelope"
+                           + (f" ({env.unwrapped} wrapped gaps repaired)" if env.unwrapped else ""))
+            e.alternatives.append((det.protocol, round(det.score, 3)))
+            det = e
+    return _wrap_advice(det, [rec])
 
 
 # ----- two wires: I2C and SPI -----
@@ -1030,11 +1260,17 @@ def _events(ra, rb):
 
 
 def fit_i2c(ra, rb, clk):
-    """clk = 0: wire a is SCL; 1: wire b."""
-    if ra.level0 != 1 or rb.level0 != 1:
-        return None
-    ev = _events(ra, rb)
-    lv = [1, 1]
+    """clk = 0: wire a is SCL; 1: wire b. SCL must rest high; the capture
+    may start anywhere (decoding starts at the first START).
+    Edges on the same sample (a coarse capture) are taken in I2C's order:
+    SCL falls, then SDA changes, then SCL rises."""
+    scl = ra if clk == 0 else rb
+    if not scl.times or not (scl.level0 == 1 or scl.after(len(scl) - 1) == 1
+                             or idle_level(scl) == 1):
+        return None                            # SCL rests high (SDA may be low for long)
+    ev = [(t, (0 if v == 0 else 2) if w == clk else 1, w, v) for t, w, v in _events(ra, rb)]
+    ev = [(t, w, v) for t, _, w, v in sorted(ev)]
+    lv = [ra.level0, rb.level0]
     trans, cur, n = [], None, len(ev)
     mask = [False] * n
     for k, (_, w, v) in enumerate(ev):
@@ -1094,14 +1330,14 @@ def fit_spi(ra, rb, clk):
     ck, dt = (ra, rb) if clk == 0 else (rb, ra)
     if len(ck) < 8:
         return None
-    cpol = ck.level0
+    cpol = idle_level(ck)                      # (a capture may start mid-transfer)
     ct = ck.times
     lead_t = [t for k, t in enumerate(ct) if ck.after(k) != cpol]
     trail_t = [t for k, t in enumerate(ct) if ck.after(k) == cpol]
     if len(lead_t) < 4 or not trail_t:
         return None
     per = _median([b - a for a, b in zip(lead_t, lead_t[1:])])
-    tol = max(1.5 * ck.tick, 0.15 * per)
+    tol = max(1.5 * ck.tick, 0.25 * per)       # (coarse captures: 2 samples per half clock)
     # frames: runs of clock pulses separated by more than 4 periods
     frames, cur = [], [0]
     for k in range(1, len(lead_t)):
@@ -1110,7 +1346,10 @@ def fit_spi(ra, rb, clk):
             cur = []
         cur.append(k)
     frames.append(cur)
-    spans = [(lead_t[f[0]] - tol, max(x for x in trail_t if x <= lead_t[f[-1]] + 4 * per) + tol)
+    # (a frame may have no trailing edge in reach: a capture that begins in
+    # a long active-level pulse; its span then ends at its last leading edge)
+    spans = [(lead_t[f[0]] - tol,
+              max((x for x in trail_t if x <= lead_t[f[-1]] + 4 * per), default=lead_t[f[-1]]) + tol)
              for f in frames]
     kinds = []
     for t in dt.times:
@@ -1151,7 +1390,7 @@ def fit_ps2(ra, rb, clk):
     on the falling CLK edge: start 0, 8 data bits LSB first, odd parity,
     stop 1."""
     ck, dt = (ra, rb) if clk == 0 else (rb, ra)
-    if ck.level0 != 1 or dt.level0 != 1 or len(ck) < 22:
+    if idle_level(ck) != 1 or idle_level(dt) != 1 or len(ck) < 22:
         return None
     falls = [t for k, t in enumerate(ck.times) if ck.after(k) == 0]
     per = _median([b - a for a, b in zip(falls, falls[1:])])
@@ -1190,7 +1429,7 @@ def fit_wiegand(ra, rb, d0):
     0) or D1 (a 1), never both. Frames end at a long quiet gap. 26-bit
     frames are checked against the H10301 parity bits."""
     w0, w1 = (ra, rb) if d0 == 0 else (rb, ra)
-    if w0.level0 != 1 or w1.level0 != 1:
+    if idle_level(w0) != 1 or idle_level(w1) != 1:
         return None
     pulses = []
     for bit, w in ((0, w0), (1, w1)):
@@ -1251,7 +1490,7 @@ def classify2(ra, rb):
     w = [f for f in (both(fit_wiegand, k) for k in (0, 1)) if f]
     if len(w) == 2:                            # keep the assignment the parity bits confirm
         w = [max(w, key=lambda f: f.params["parity_checked"])]
-    return _decide(fits + w, [ra, rb])
+    return _wrap_advice(_decide(fits + w, [ra, rb]), [ra, rb])
 
 
 # ======================================================================

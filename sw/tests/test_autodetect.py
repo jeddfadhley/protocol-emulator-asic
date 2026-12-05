@@ -32,6 +32,24 @@ seeds declared here before it was run (python3 tests/test_autodetect.py):
 pytest runs a small slice of each (seeds 30,000,000 + ...) to stay under
 a minute.
 
+Real captures (declared 2026-12-05 21:40 UTC, before any tuning, and
+before TEST was run with any of it). sw/pemu/realcaptures.py scores
+autodetect on public sigrok-dumps captures, with the neural net's windows
+and its VAL/TEST split by directory (crc32(dirname) % 3). The frozen
+pre-tuning autodetect.py reproduces the v5 baseline exactly on VAL (29.4 %,
+n = 143). All tuning uses VAL only. TEST is run once, at the end, for the
+frozen copy ("before") and the final code ("after"), and these are the
+numbers reported, whatever they are:
+  - family-level accuracy, overall and per family (NRZ, MANCH, PULSE,
+    PWMBIT, ONEWIRE, PERIODIC incl. clock-alone rows, BUS), and the
+    per-family mean;
+  - coverage (answered: not "unknown") and accuracy when answering;
+  - confident coverage (not unknown, not ambiguous) and its accuracy;
+  - negatives (no line code at all) answered "unknown";
+  - fitter exceptions (crashes) per window.
+The data are not in the repository; the test below runs only if the
+dumps directory is given in PEMU_SIGROK_DUMPS.
+
 Limits of what is tested: the recordings are at CLKDIV 0 (one test uses
 CLKDIV 1); one wire holds at most 127 edges, two wires 63 each; edges must
 be 6 ticks apart and gaps under 65,536 ticks; the signals run faster than
@@ -207,6 +225,34 @@ def test_glitch_filter():
         det = ad.classify(m.ideal_recordings(tr)[0])
         assert det.protocol == "UART" and det.data == data, (det.protocol, det.data)
     assert det.params["glitches_filtered"] == 1
+
+
+def test_spi_fit_lone_first_pulse():
+    """Regression (real captures: 68 windows crashed): a clock recording
+    that begins with one long active-level pulse, more than 4 periods
+    before the next, left fit_spi's first frame with no trailing edge in
+    reach, and max() of nothing raised ValueError. Now it is just a frame
+    without data."""
+    ck = [100, 1000] + [1000 + 10 * k for k in range(1, 41)]        # rise, long high, then a burst
+    ra = ad.Recording(0, [ck[0]] + [b - a for a, b in zip(ck, ck[1:])], end=2000)
+    da = [1005 + 20 * k for k in range(1, 15)]
+    rb = ad.Recording(0, [da[0]] + [b - a for a, b in zip(da, da[1:])], end=2000)
+    for k in (0, 1):
+        ad.fit_spi(ra, rb, k)                  # no exception
+    ad.classify2(ra, rb)
+
+
+@pytest.mark.skipif(not os.environ.get("PEMU_SIGROK_DUMPS"),
+                    reason="real captures: set PEMU_SIGROK_DUMPS to a sigrok-dumps clone")
+def test_real_captures_val():
+    """The VAL split of the real captures (the split all tuning used): no
+    fitter raises on any window, and family-level accuracy stays at the
+    tuned level (58.0 % on 2026-12-05; the untuned code scored 29.4 %).
+    TEST is not asserted here: it was run once, see docs/instruments.md."""
+    from pemu import realcaptures as R
+    rows = R.run(os.environ["PEMU_SIGROK_DUMPS"], ("VAL",))
+    assert not [r for r in rows if r["kind"] == "crash"]
+    assert R.summary(rows, "VAL")["acc"] >= 0.57
 
 
 # ----- live decode hygiene -----
