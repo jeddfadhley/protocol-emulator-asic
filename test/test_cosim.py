@@ -28,6 +28,7 @@ ENGINE_FIELDS = [
     ("time", "time_cnt"), ("divcnt", "divcnt"), ("stalled", "stalled"),
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
+    ("crc_x", "crc_x"), ("crcpoly_x", "crcpoly_x"), ("shift", "shiftcfg"),  # v5 S2
 ]
 
 
@@ -101,7 +102,8 @@ def random_bus_op(rng):
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
-                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68])
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68]
+                      + [0x47, 0x48, 0x57, 0x58, 0x44, 0x54])  # v5 S2: CRC_X/CRCPOLY_X, SHIFT
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -156,10 +158,12 @@ def ram_word(dut, k):
     return int(dut.dut.u_pram.mem[k].value)
 
 
-async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False):
+async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
+                       ops=None):
     """Apply `script` (register writes), then random traffic, comparing the
     RTL with the model every clock. `toggle` = (pin mask, probability) makes
-    those input pins change often; `quiet_bus` keeps the host idle."""
+    those input pins change often; `quiet_bus` keeps the host idle; `ops`
+    gives the bus traffic after the script instead (writes only)."""
     # Strap (v4): ui_in[7] (pin 15) during reset sets uo_out's starting level
     strap = int(rng.random() < 0.3)
     model = Core(strap)
@@ -190,6 +194,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         pre = 0
         if cyc < len(script):
             we, re, rc, addr, wdata = 1, 0, 0, *script[cyc]
+        elif ops is not None:
+            we, re, rc, addr, wdata = ops[cyc - len(script)]
         elif pending:
             (we, re, rc, addr, wdata), pending = pending, None
         elif quiet_bus:
@@ -262,8 +268,14 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["wait_woken"] += 1
                 if ins >> 13 == 5 and (ins >> 3) & 3 == 3 and (ins >> 5) & 7 in (1, 2):
                     coverage["add"] += 1
+                if ins >> 13 == 5 and (ins >> 3) & 3 == 3 and (ins >> 5) & 7 == 3:
+                    coverage["crc_swap"] += 1
+                if (ins >> 13 in (2, 3) and ins & 15 == 1 and e.shift >> 14 & 1
+                        and e.shift >> (12 if ins >> 13 == 2 else 13) & 1):
+                    coverage["crc32_step"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
+        sticky = [(e.timed_out, e.rx_ovf) for e in model.engines]
         dma_before = list(model.dma)
         for i, e in enumerate(model.engines):
             coverage["freeze"] += model.freeze[i] and (model.ctrl >> i) & 1
@@ -273,6 +285,11 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
+        # v5 S2: a write-1 clear met the engine's event in the same clock
+        if we and addr in (0x4D, 0x5D) and not model.bank:
+            e = model.engines[(addr >> 4) & 1]
+            coverage["race_timed_out"] += bool(wdata >> 12 & 1 and e.timed_out)
+            coverage["race_rx_ovf"] += bool(wdata >> 13 & 1 and e.rx_ovf)
         for c in range(2):
             moved = (model.dma[c] >> 7) & 255 == ((dma_before[c] >> 7) & 255) - 1
             coverage["page_jump"] += model.engines[c].pc >> 6 != before[c][0] >> 6
@@ -304,7 +321,7 @@ async def test_lockstep_random(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
                  "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
                  "wake_armed", "wait_woken", "add", "strap0", "strap1",
-                 "freeze", "pre_ram", "page_jump"):
+                 "freeze", "pre_ram", "page_jump", "crc_swap", "crc32_step"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
@@ -414,3 +431,37 @@ async def test_lockstep_features(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "skip_taken",
                  "skip_not_taken", "wait_woken", "add"):
         assert coverage[item] > 0, item
+
+
+@cocotb.test()
+async def test_lockstep_race(dut):
+    """v5 S2: write-1 clears of TIMED_OUT and RX_OVERFLOW on every clock
+    offset against engines that raise them often: the new event wins, and
+    the RTL matches the model on every clock."""
+    from pemu.asm import assemble
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    coverage = Counter()
+    rng = random.Random(77)
+    progs = ["wait 1 flag 7 timeout\npush noblock\npush noblock",
+             "push noblock [1]\nwait 0 flag 6 timeout\npush noblock"]
+    for trial in range(24):
+        script = [(0x60, 0)]
+        for e in range(2):
+            prog = assemble(progs[(trial + e) % 2])
+            script += [(0x70, 1 << e)] + list(enumerate(prog.code))
+            b = 0x40 + 16 * e
+            script += [(b + 1, (len(prog.code) - 1) << 10), (b + 5, rng.choice([0, 1, 2, 3])),
+                       (b + 0, rng.choice([0, 0, 1]))]
+        script += [(0x61, 0x40), (0x60, 0x33)]
+        period = 3 + trial % 7
+        ops = []
+        for k in range(600):
+            if k % period == trial % period:
+                ops.append((1, 0, 0, rng.choice([0x4D, 0x5D]), rng.choice([0x1000, 0x2000, 0x3000, 0x7000])))
+            elif k % 50 == 7:
+                ops.append((1, 0, 0, 0x60, 0x0303))  # flush: the RX FIFOs fill again
+            else:
+                ops.append((0, 0, 0, rng.randrange(128), 0))
+        await run_lockstep(dut, rng, script, len(ops), coverage, f"race {trial}", ops=ops)
+    dut._log.info(f"race coverage: {dict(sorted(coverage.items()))}")
+    assert coverage["race_timed_out"] > 0 and coverage["race_rx_ovf"] > 0, coverage

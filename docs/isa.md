@@ -148,6 +148,31 @@ followed by MSB-first `OUT` sends the CRC most significant bit first.
 Examples: CRC-7 (SD card) `0x1200`, CRC-5 (USB) `0x2800`, CRC-16/CCITT
 `0x1021`, CRC-16 (USB) `0x8005`, CRC-15 (CAN) `0x8B32`.
 
+**v5: 32-bit CRC.** The register has a hidden low half: `V` (the `CRC`
+register above, what `MOV`/`IN` read and `MOV CRC` writes) on top of `H`
+(`CRC_X`, extension register 8), with the polynomial `{CRCPOLY, CRCPOLY_X}`
+(`CRCPOLY_X` is extension register 7; see `BANK`). With `SHIFT.CRC32` (bit
+14) set, each bit b does:
+
+```
+fb = V[15] ^ b
+V  = {V[14:0], H[15]} ^ (fb ? CRCPOLY   : 0)
+H  = {H[14:0], 0}     ^ (fb ? CRCPOLY_X : 0)
+```
+
+With `CRC32` = 0 the unit is v4's exactly and `H` holds. Any width up to 32
+works left-justified (CRC-24 in the top 24 bits, for example).
+
+- `mov crc, crc swap` (MOV destination CRC, op 3; the source field is
+  ignored) exchanges `V` and `H`.
+- `SHIFT.CRC_FCS` (bit 15): the source `CRC` reads `bitrev16(~V)`, the next
+  16 bits of an Ethernet FCS in sending order. Host reads are unaffected.
+
+Ethernet: polynomial `0x04C1`/`0x1DB7`, both halves preset to `0xFFFF`,
+bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
+31 first; after a good frame and its FCS, `{V, H}` = `0xC704DD7B`.
+`eth_tx_fcs.pasm` and `eth_rx_fcs.pasm` generate and check the FCS on chip.
+
 ### 2.4 FIFOs and shift registers
 
 - `IN` shifts bits into `ISR`, by default MSB-first (shift left, new bits at
@@ -292,7 +317,8 @@ Destinations: `0 PINS` (`OUT_COUNT` bits at `OUT_BASE`), `1 X`, `2 Y`,
 
 Ops: `0` none, `1` invert (`~`), `2` bit-reverse (`::`), `3`: with
 destination PINS, late (the pads change half a clock later, see section 1);
-with X or Y, add (`mov x, x + src`, see 2.5); with any other destination it
+with X or Y, add (`mov x, x + src`, see 2.5); **v5:** with CRC, swap the
+CRC's halves (`mov crc, crc swap`, see 2.3); with any other destination it
 acts as none.
 
 ### SET destinations
@@ -431,8 +457,8 @@ as 0 without losing a word that arrives during the read.
 | 0x72, 0x74  | DMA0_ADDR, DMA1_ADDR | **v5** [9:0] ADDR (whole RAM, wraps at 1,024), [15] DIR. Leaves the legacy window. A transfer in the same clock still advances COUNT. |
 | 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | **v5** [10:0] COUNT (words); 0x7FF never runs out. A transfer in the same clock still advances ADDR. |
 | 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC |
-| 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (none yet: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (none yet: reads 0, no FIFO effect). Reset 0. |
-| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0010. |
+| 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (none yet: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (below; others read 0, no FIFO effect). Reset 0. |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0011. |
 
 Engine block offsets:
 
@@ -442,7 +468,7 @@ Engine block offsets:
 | 0x1 | PROG     | 0xFC00 | [3:0] ORIGIN / 4, [9:4] WRAP_BOTTOM, [15:10] WRAP_TOP |
 | 0x2 | PINMAP   | 0      | [3:0] OUT_BASE, [7:4] SET_BASE, [11:8] SIDE_BASE, [15:12] IN_BASE |
 | 0x3 | PINCFG   | 0      | [3:0] OUT_COUNT (0 = 16), [6:4] SET_COUNT (0-5), [8:7] SIDE_COUNT (0-3), [9] SIDE_PINDIR, [10] DIFF, [15:12] JMP_PIN |
-| 0x4 | SHIFT    | 0      | [0] IN_RIGHT, [1] OUT_RIGHT, [2] AUTOPUSH, [3] AUTOPULL, [7:4] PUSH_THRESH, [11:8] PULL_THRESH, [12] CRC_IN, [13] CRC_OUT |
+| 0x4 | SHIFT    | 0      | [0] IN_RIGHT, [1] OUT_RIGHT, [2] AUTOPUSH, [3] AUTOPULL, [7:4] PUSH_THRESH, [11:8] PULL_THRESH, [12] CRC_IN, [13] CRC_OUT, **v5** [14] CRC32, [15] CRC_FCS (see 2.3; v4 stored 0) |
 | 0x5 | TIMEOUT  | 0xFFFF | wait timeout, in ticks |
 | 0x6 | TRAP     | 0      | [5:0] trap address (**v5**: [8:0] trap address, [11:9] WRAP_TOP and [14:12] WRAP_BOTTOM high bits; v4 values are unchanged) |
 | 0x7 | CRCPOLY  | 0      | |
@@ -451,11 +477,19 @@ Engine block offsets:
 | 0xA | Y        | 0      | read/write |
 | 0xB | ISR      | -      | read only |
 | 0xC | OSR      | -      | read only |
-| 0xD | STATUS   | -      | [4:0] PC bits 4-0, [15] PC bit 5, [7:5] TX level, [10:8] RX level, [11] STALLED, [12] TIMED_OUT, [13] RX_OVERFLOW, [14] TX_OVERFLOW. Write 1 to bits 12-14 to clear them. |
+| 0xD | STATUS   | -      | [4:0] PC bits 4-0, [15] PC bit 5, [7:5] TX level, [10:8] RX level, [11] STALLED, [12] TIMED_OUT, [13] RX_OVERFLOW, [14] TX_OVERFLOW. Write 1 to bits 12-14 to clear them. **v5:** a clear in the clock the engine raises TIMED_OUT or RX_OVERFLOW leaves the bit set (the new event wins; v4 lost it). TX_OVERFLOW comes from the host only, so it has no such race. |
 | 0xE | TIME     | 0      | read only |
 | 0xF | FIFO     | -      | write: push to the TX FIFO (dropped and `TX_OVERFLOW` set when full). Read: pop the RX FIFO (0 when empty). |
 
 `SET_COUNT` values 6 and 7 act as 5.
+
+**v5 extension registers** (the engine block's offsets with `BANK.EXT` = 1;
+other offsets read 0 and ignore writes):
+
+| Off | Name      | Reset | Fields |
+|-----|-----------|-------|--------|
+| 0x7 | CRCPOLY_X | 0     | the CRC polynomial's low half (2.3) |
+| 0x8 | CRC_X     | 0     | the CRC's low half `H`, read/write (2.3) |
 
 **Restart** resets PC, the delay counter, ISR, OSR (count 16, empty), the
 timeout counter, the edge-armed bit and recorded level, the armed WAKE

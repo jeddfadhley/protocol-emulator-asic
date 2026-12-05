@@ -46,5 +46,23 @@ expect_cex v5_skippage  "-DNI_STRAIGHT" 's/if (op == 3.d7 \&\& instr\[7:5\] == 3
 # A claim that is false must fail: TIME does not stay 0
 expect_cex false_claim  ""              's/assert (tm_a == tm_b);/assert (tm_a == 16'"'"'h0);/'
 
+# v5: one mutation per stage, planted in the engine RTL, that the engine's
+# own properties (formal/run.sh) must catch
+expect_rtl_cex() {
+  name=$1; edit=$2
+  sed "$edit" ../src/pe_engine.v > build/pe_engine_$name.v
+  if cmp -s ../src/pe_engine.v build/pe_engine_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
+  yosys -q -p "read_verilog -formal -DFORMAL ../src/pe_fifo.v build/pe_engine_$name.v; prep -top pe_engine; async2sync; dffunmap; write_smt2 -wires build/pe_engine_$name.smt2" 2>/dev/null
+  if yosys-smtbmc -s "$SOLVER" -t 6 --presat build/pe_engine_$name.smt2 > build/pe_engine_$name.log; then
+    echo "!! $name: no counterexample (the property would be vacuous)"; fail=1
+  else
+    echo "ok $name: counterexample found, as it should be"
+  fi
+}
+# Stage 2: the write-1 clear wins over a new event again (the v4 race)
+expect_rtl_cex s2_race    's/) | ev_timed_out;/) | (ev_timed_out \&\& !(host_w \&\& off == R_STATUS \&\& wdata[12]));/'
+# ...and the hidden half H leaks into V with CRC32 = 0 (not v4's CRC)
+expect_rtl_cex s2_crc16   's/{c\[14:0\], w32 \& h\[15\]}/{c[14:0], h[15]}/'
+
 [ $fail = 0 ] && echo "Sanity: every assumption is needed and the proofs are not vacuous."
 exit $fail

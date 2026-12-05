@@ -38,6 +38,7 @@ module ni_timing (
     input wire        flush,
     input wire        freeze_a,   // v5: the instruction SRAM was written last clock
     input wire        freeze_b,
+    input wire        ext,        // v5: BANK.EXT, the same host pattern in both
     // host port: same access pattern, data free except config writes
     input wire        sel,
     input wire        we,
@@ -68,7 +69,7 @@ module ni_timing (
   wire [15:0] om_a, om_b, oem_a, oem_b, sm_a, sm_b;
   wire [15:0] tm_a, tm_b, to_a, to_b, dc_a, dc_b;
   wire [15:0] cd_a, cd_b, pg_a, pg_b, pm_a, pm_b, pcf_a, pcf_b, tmo_a, tmo_b;
-  wire [13:0] sc_a, sc_b;
+  wire [15:0] sc_a, sc_b;  // v5 S2: SHIFT has 16 bits (CRC32, CRC_FCS)
   wire [2:0]  txl_a, txl_b, rxl_a, rxl_b;
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
@@ -76,7 +77,7 @@ module ni_timing (
 `define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
-      .freeze(freeze_``S), .ext(1'b0), .pc_out(), .page(pg_``S``_), \
+      .freeze(freeze_``S), .ext(ext), .pc_out(), .page(pg_``S``_), \
       .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
@@ -114,7 +115,9 @@ module ni_timing (
 
     // The same configuration: writes to the timing and pin-map registers
     // (CLKDIV, PROG, PINMAP, PINCFG, SHIFT, TIMEOUT, TRAP) carry the same
-    // value in both copies. X, Y, CRC, CRCPOLY, STATUS and FIFO writes are free.
+    // value in both copies. X, Y, CRC, CRCPOLY, STATUS and FIFO writes are free,
+    // and so are (v5 S2) CRC_X and CRCPOLY_X, the extension registers 7, 8:
+    // the 32-bit CRC unit is free data like the rest.
     if (sel && we && off <= 4'h6) assume (wdata_a == wdata_b);
 
     // The DMA contract each engine relies on (proven in pe_dma)
