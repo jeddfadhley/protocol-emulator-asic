@@ -227,6 +227,25 @@ def test_glitch_filter():
     assert det.params["glitches_filtered"] == 1
 
 
+def test_uart_ascii_not_sliced_6n1():
+    """ASCII letters sent 8N1 with idle (here 7 bits) between bytes also pass as 6N1
+    (bit 6 sits where the stop bit would be, and the rest reads as a
+    second frame of 0x3F), with twice the frames. The demo text 'ABCDEF...'
+    was named 6N1 this way; it must be 8 data bits, no parity, with the
+    bytes sent."""
+    data = [ord(c) for c in "ABCDEFGHIJKLMNOPQRST"]
+    segs = []
+    for v in data:
+        segs += [(b, 60) for b in [0] + [(v >> i) & 1 for i in range(8)] + [1] * 8]
+    w = m.Wave(segs, 1, lead=900)
+    tr = m.Trial("UART", [], [m.Phase([(w, 1)], lambda: w.done, data)])
+    det = ad.classify(m.ideal_recordings(tr)[0])
+    assert det.protocol == "UART" and (det.params["data_bits"], det.params["parity"]) == (8, "N"), \
+        det.params
+    # the 128-word recording may end before the last bytes
+    assert len(det.data) >= 15 and det.data == data[:len(det.data)], det.data
+
+
 def test_spi_fit_lone_first_pulse():
     """Regression (real captures: 68 windows crashed): a clock recording
     that begins with one long active-level pulse, more than 4 periods

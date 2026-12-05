@@ -348,6 +348,32 @@ def _lin_pid_ok(p):
     return i[6] == i[0] ^ i[1] ^ i[2] ^ i[4] and i[7] == 1 - (i[1] ^ i[3] ^ i[4] ^ i[5])
 
 
+def _unsliced(best, cands):
+    """A shorter framing can cut every real frame in two and so pass with
+    more frames than the true one: ASCII letters sent 8N1 also pass as 6N1
+    (bit 6, a 1, lands where 6N1 wants its stop bit; the last data bit 0,
+    the stop bit and the idle line then read as a second frame of 0x3F).
+    Ranking by frame count favours the slicer. If a longer framing of the
+    same polarity also passes, every one of its frames starts a frame of
+    the shorter one, and the shorter one's frames all start inside the
+    longer one's frames, the longer one explains the same line with fewer
+    frames: take it. (Equal frame counts are left to the ranking: 7E1
+    followed by idle is also a valid 8O1, and the shorter one wins.)"""
+    def starts(r):
+        return {f["i0"] for f in r["frames"]}
+
+    def sliced_by(c):
+        if c["inv"] != best["inv"] or c["span"] <= best["span"] or not c["key"][0] \
+                or len(c["frames"]) >= len(best["frames"]) or not starts(c) <= starts(best):
+            return False
+        spans = [(f["t0"], f["t0"] + c["span"] * c["T"]) for f in c["frames"]]
+        inside = sum(any(a <= f["t0"] < b for a, b in spans) for f in best["frames"])
+        return inside >= PASS_RATE * len(best["frames"])
+
+    longer = [c for c in cands if sliced_by(c)]
+    return max(longer, key=lambda c: c["key"]) if longer else best
+
+
 def fit_serial(rec):
     """Asynchronous serial in all its forms: UART (any bit time, either idle
     level, 5 to 9 data bits, no/even/odd parity, 1 or 2 stop bits), DMX512
@@ -366,6 +392,7 @@ def fit_serial(rec):
     if T0 is None or gfit < 0.6:
         return None
     best = None
+    cands = []
     for inv in (0, 1):
         for nb, par in FRAMINGS:
             r = _uart_framing(rec, inv, T0, nb, par)
@@ -395,12 +422,15 @@ def fit_serial(rec):
             r["key"] = (rate_ok, len(r["frames"]), varied and par != "N", -r["span"], nb in (7, 8),
                         nb == 8, rec.level0 == 1 - inv)
             r["alts"] = []
+            cands.append(r)
             if best is None or r["key"] > best["key"]:
                 if best is not None and best["key"][:2] == r["key"][:2]:
                     r["alts"] = best["alts"] + [best]
                 best = r
             elif best["key"][:2] == r["key"][:2]:
                 best["alts"].append(r)
+    if best is not None:
+        best = _unsliced(best, cands)
     if best is None or len(best["frames"]) < 2:
         return None
     T, inv, frames, nb, par, span = (best[k] for k in ("T", "inv", "frames", "nb", "par", "span"))

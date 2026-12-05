@@ -51,6 +51,23 @@ unless marked `v5`.
   "Pin-level timing proof: *in progress*", "Verilator (*in progress*)" and
   mutation "Results: *pending*" are now resolved by the entries above.
 
+### "What is this wire?" demo regression fixed (8N1 text read as 6N1)
+- CI (Python job) failed `test_wire_demo_uart` and `demo-all` (1 of 7): the
+  demo's 'ABCDEF...' at 115,741 baud was named UART but **6N1**, so the
+  decoded bytes did not match what was sent and the demo rightly said
+  FAILED. Cause: `ee8d919` (real-capture tuning) added 5- and 6-bit
+  framings; ranking framings by passing-frame count lets 6N1 cut each 8N1
+  ASCII frame in two (bit 6 = 1 sits where 6N1 wants a stop bit; the rest
+  plus idle reads as a second frame of 0x3F), so it "wins" with twice the
+  frames.
+- Fix in `sw/pemu/autodetect.py` (`_unsliced`): when a longer framing of
+  the same polarity also passes, its frame starts are a subset of the
+  shorter one's and the shorter one's frames lie inside its frames, take
+  the longer one. Equal frame counts still go to the shorter (7E1 + idle
+  vs 8O1). Demo pass rule unchanged (it was right). New regression test
+  `test_uart_ascii_not_sliced_6n1` fails without the fix. Real-capture VAL
+  accuracy unchanged at 58.0%, no crashes.
+
 ### Automated mutation campaign: survivors classified, 5 tests added
 - Pre-declared campaign (Yosys `mutate`, seed 20261205, N = 300, Yosys
   0.70+286; GitHub run 47550608043): **271/300 killed (90.3%)**, 0 build
