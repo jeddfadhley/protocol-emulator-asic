@@ -20,7 +20,22 @@ from pemu_demos import SONGS2  # noqa: E402
 
 GUT = songs.GUT_GENUG
 NOTES = arrange.song_notes(GUT)
-LEVELS = songs.LEVELS
+# A small made-up song (not from a MIDI file) with a bass below tone's range
+# at 1 us ticks (F2, 87 Hz) and up to 3 notes at once, short enough that the
+# music box interleaves its melody and chords.
+LOW = {
+    "title": "Low test",
+    "bpm": 128,
+    "steps_per_beat": 4,
+    "chords": [
+        (0, 2, (41, 48, 60)),
+        (2, 2, (41, 48, 64)),
+        (4, 2, (43, 50, 59)),
+        (6, 2, (45, 52, 62)),
+        (8, 4, (48, 55, 67)),
+        (14, 2, (41, 48, 69)),
+    ],
+}
 
 
 def test_allocation():
@@ -58,28 +73,30 @@ def test_gut_genug_fits():
     assert len(arrange.interleaved(arrange.segments(NOTES))) + 1 > 128
 
 
-def test_levels_fits():
-    """Levels' F2 needs 2 us ticks (CLKDIV 99); on one voice its melody and
-    chords interleave in 32nd notes (121 words); 3 voices play it exactly."""
-    notes = arrange.song_notes(LEVELS)
+def test_low_song_fits():
+    """F2 needs 2 us ticks (CLKDIV 99); on one voice a short song's melody
+    and chords interleave in 32nd notes; 3 voices play it exactly."""
+    notes = arrange.song_notes(LOW)
     assert min(p for _, _, p in notes) == 41
     try:
         music.half_period_x(41)
         assert False, "F2 fits at 1 us ticks?"
     except ValueError:
         pass
-    assert arrange.song_tick_us(LEVELS) == 2
+    assert arrange.song_tick_us(LOW) == 2
     for n in {p for _, _, p in notes}:
         assert 1 <= music.half_period_x(n, 2e-6) <= music.X_MAX
-    words, _, sub, _ = arrange.song_box(LEVELS)
-    assert sub == 2 and len(words) == 121
+    words, _, sub, _ = arrange.song_box(LOW)
+    assert sub == 2 and len(words) == 30              # 14 steps x 2 notes, a rest, 2 steps x 2, the end
+    assert [w & music.X_MAX for w in words[:4]] == [
+        music.half_period_x(n, 2e-6) for n in (60, 41, 60, 48)]   # melody, low, melody, next
     for _, _, sounding, _ in arrange.segments(notes):    # no arpeggio, nothing dropped
         parts = arrange.allocate(sounding, 3)
         assert all(len(p) <= 1 for p in parts)
         assert sorted(p[0] for p in parts if p) == list(sounding)
 
 
-@pytest.mark.parametrize("name", ["GUT_GENUG", "LEVELS"])
+@pytest.mark.parametrize("name", ["GUT_GENUG"])
 def test_board_driver_writes_match_the_schedule(name):
     """Pemu.music2's loop (MicroPython) makes the same writes as arrange.schedule."""
     sent = []
@@ -123,10 +140,10 @@ def test_two_voices_play_the_schedule():
         assert midi2pemu.decode(log, music.VOICE_PINS[v]) == _expected(events, v), v
 
 
-def test_levels_three_voices_play_exactly():
-    """v5's three voices (here: two models), 2 us ticks, the first bar:
+def test_low_song_three_voices_play_exactly():
+    """v5's three voices (here: two models), 2 us ticks, the first half bar:
     each voice plays exactly its scheduled notes."""
-    events = [e for e in arrange.song_events(LEVELS, 3) if e[0] < 937_500]
+    events = [e for e in arrange.song_events(LOW, 3) if e[0] < 937_500]
     end = 940_000 // 2
     a = asyncio.run(midi2pemu._host_voices(events, [0, 1], music.VOICE_PINS[:2], [0, 1],
                                            music.VOICE_GAPS[:2], end, 2))
@@ -137,7 +154,7 @@ def test_levels_three_voices_play_exactly():
         assert want and midi2pemu.decode(log, music.VOICE_PINS[v]) == want, v
 
 
-@pytest.mark.parametrize("name", ["GUT_GENUG", "LEVELS"])
+@pytest.mark.parametrize("name", ["GUT_GENUG"])
 def test_board_music_loads_the_song(name):
     from test_board_driver import ModelLink
     link = ModelLink(idle_clocks=0)

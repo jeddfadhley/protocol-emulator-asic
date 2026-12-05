@@ -163,14 +163,13 @@ class Pemu:
 
     def music(self, song="ODE_TO_JOY"):
         """A tune on a speaker on uio[7], played from the packet RAM with no
-        host help: "ODE_TO_JOY", "GUT_GENUG" or "LEVELS" (my own
-        compositions; on one voice, Gut Genug plays its melody and Levels
-        its melody interleaved with its chords)."""
+        host help: "ODE_TO_JOY" or "GUT_GENUG" (my own composition; on one
+        voice it plays its melody)."""
         self.load_demo("MUSIC" if song == "ODE_TO_JOY" else "MUSIC_" + song)
 
     def music2(self, song="GUT_GENUG"):
-        """A song on two voices, played by this host ("GUT_GENUG" or
-        "LEVELS"): the melody on uio[7], the chords (a fast arpeggio) on uio[6]. Mix the two pins into one
+        """A song on two voices, played by this host ("GUT_GENUG"):
+        the melody on uio[7], the chords (a fast arpeggio) on uio[6]. Mix the two pins into one
         speaker or amplifier input through a ~1 kOhm resistor each."""
         self.load_demo("MUSIC2")
         arp_us, parts = SONGS2[song]

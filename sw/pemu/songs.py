@@ -84,48 +84,4 @@ GUT_GENUG = {
 }
 
 
-# "Levels": an original composition of mine (the whole of
-# sw/board/songs/levels.mid: 4 bars). 128 bpm, up to 3 notes at once. Its
-# low F2 (87 Hz) is below `tone`'s range at 1 us ticks (from B2, 123 Hz), so
-# it plays at 2 us ticks (CLKDIV 99: from B1, and within 2 cents up to A5).
-# python3 sw/board/midi2pemu.py sw/board/songs/levels.mid --module LEVELS --title Levels
-LEVELS = {
-    "title": 'Levels',
-    "bpm": 128,
-    "steps_per_beat": 4,
-    "tick_us": 2,     # tone's tick: CLKDIV 99
-    # (start step, length in steps, MIDI notes); from levels.mid
-    "chords": [
-        (0, 2, (45, 52, 62)),
-        (2, 2, (45, 52, 60)),
-        (4, 2, (45, 52, 60)),
-        (8, 2, (48, 55, 60)),
-        (10, 2, (48, 55, 60)),
-        (12, 2, (48, 55, 60)),
-        (14, 2, (48, 55, 60)),
-        (16, 2, (43, 50, 59)),
-        (18, 2, (43, 50, 59)),
-        (20, 2, (43, 50, 60)),
-        (22, 3, (41, 48, 60)),
-        (26, 2, (41, 48, 69)),
-        (28, 2, (41, 48, 67)),
-        (30, 2, (41, 48, 64)),
-        (32, 2, (45, 52, 62)),
-        (34, 2, (45, 52, 60)),
-        (36, 2, (45, 52, 60)),
-        (40, 2, (48, 55, 60)),
-        (42, 2, (48, 55, 60)),
-        (44, 2, (48, 55, 60)),
-        (46, 2, (48, 55, 60)),
-        (48, 2, (43, 50, 57)),
-        (50, 2, (43, 50, 57)),
-        (52, 2, (43, 50, 55)),
-        (54, 3, (41, 48, 55)),
-        (58, 2, (41, 48, 69)),
-        (60, 2, (41, 48, 67)),
-        (62, 2, (41, 48, 64)),
-    ],
-}
-
-
-SONGS = {"gut-genug": GUT_GENUG, "levels": LEVELS}
+SONGS = {"gut-genug": GUT_GENUG}

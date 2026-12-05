@@ -896,7 +896,7 @@ def build_parser():
                         "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=None,
                     help="tempo (default: the song's own; Ode to Joy 120)")
-    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug", "levels"], default="ode-to-joy")
+    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug"], default="ode-to-joy")
     mu.add_argument("--voices", type=int, choices=[1, 2], default=1,
                     help="2: melody on pin 7 and chords on pin 6, sent by the PC")
     mu.set_defaults(func=cmd_music)

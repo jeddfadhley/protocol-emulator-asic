@@ -406,7 +406,7 @@ Ethernet commands:
 |---------|--------------|
 | `python3 -m pemu.fpga vga` | a 640×480 picture on the Basys 3's **VGA port** (other boards: a TinyVGA Pmod on PEMU pins 0-7): plug in any monitor. With no text it shows the PEMU emu. Give your own text: `vga "HI" "THERE"` (one big word of up to 5 letters, then up to two lines of 10), or `vga --emu "HI" "MUM"` to keep the emu (up to 3 lines of 5) |
 | `python3 -m pemu.fpga music` | PEMU plays Ode to Joy on a speaker on **Pmod JA10** (PEMU pin 7). The whole tune is in the packet RAM, and the PC does nothing once it starts. `--bpm 90` plays it slower |
-| `python3 -m pemu.fpga music --song gut-genug` | the same music box with *Gut Genug* or `--song levels` *Levels*, two original compositions of mine. One voice can't play a chord, so Gut Genug plays its melody and Levels its melody interleaved with its chords (the packet RAM holds 127 notes: Gut Genug's interleaved version would need 256) |
+| `python3 -m pemu.fpga music --song gut-genug` | the same music box with *Gut Genug*, an original composition of mine. One voice can't play a chord, so it plays its melody (the packet RAM holds 127 notes: its melody interleaved with its chords would need 256) |
 | `python3 -m pemu.fpga music --song gut-genug --voices 2` | two voices, sent by the PC: the melody on **JA10** (pin 7), the chords on **JA9** (pin 6) as a fast arpeggio (the chord's notes in turn, 20 ms each). Wire both pins to the speaker as below |
 | `python3 -m pemu.fpga midi` | a MIDI synthesizer: play a MIDI keyboard into **Pmod JC3** (PEMU pin 11) and PEMU plays the notes on the speaker, over the whole piano. Hold several keys for a chiptune chord (the notes take turns, 25 ms each; `--arp-ms 40` slows them). Ctrl-C stops it |
 
@@ -429,12 +429,12 @@ amplifier module (e.g. a PAM8302 board) or powered speakers on the join are
 much louder. A v5 chip's third voice would add pin 5 (JA8) through a third
 1 kΩ resistor.
 
-**Low notes**: `tone` makes notes from 123 Hz (B2) at 1 µs ticks. Levels'
-bass goes down to F2 (87 Hz), so it plays at 2 µs ticks (CLKDIV 99, notes
-from B1 and still within 2 cents of the right pitch up to A5).
+**Low notes**: `tone` makes notes from 123 Hz (B2) at 1 µs ticks. A song
+whose bass goes lower plays at 2 µs ticks (CLKDIV 99, notes from B1 and
+still within 2 cents of the right pitch up to A5).
 `sw/board/midi2pemu.py` picks the tick for each song, turns any MIDI file
 into PEMU's note words, and renders what the model plays to a WAV; previews
-of both tunes are in `docs/media/audio/`.
+are in `docs/media/audio/`.
 
 **MIDI in**: a MIDI keyboard with a round 5-pin DIN **MIDI OUT** socket, and
 the standard opto-isolated input: a 6N138 optocoupler, a 220 Ω resistor in

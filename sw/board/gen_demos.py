@@ -116,7 +116,7 @@ def demos():
         + [(A_DMA0, dma_word(0, len(song), False)), (A_DMA1, dma_word(0, len(song), False)),
            (A_FLAG_SET, 1 << music.NEXT)],
         0x3, False, 0)
-    for name, song in (("GUT_GENUG", songs.GUT_GENUG), ("LEVELS", songs.LEVELS)):
+    for name, song in (("GUT_GENUG", songs.GUT_GENUG),):
         words, step_s, sub, tk = arrange.song_box(song)
         what = "its melody and chords, interleaved" if sub > 1 else "its melody"
         yield "MUSIC_" + name, (
@@ -151,7 +151,7 @@ def songs2():
     (voice 0 action, voice 1 action))]); an action is None (no change) or a
     tuple of `tone` words (one: play it; several: arpeggiate them)."""
     out = {}
-    for name, song in (("GUT_GENUG", songs.GUT_GENUG), ("LEVELS", songs.LEVELS)):
+    for name, song in (("GUT_GENUG", songs.GUT_GENUG),):
         out[name] = (ARP_US, [
             (t0, t1, tuple(None if a is None else
                            tuple(music.word(n, 1, MUSIC2_TICK_US * 1e-6) for n in a)

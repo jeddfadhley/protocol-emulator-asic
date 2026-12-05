@@ -347,13 +347,28 @@ def test_cli_music(link):
     assert core.engines[0].crc == music.step_crc(30 / 90)
 
 
-def test_cli_music_levels(link):
+def test_cli_music_gut_genug(link):
     from pemu import arrange, music, songs
-    rc, out = run(["music", "--song", "levels"], link)
-    assert rc == 0 and "Levels" in out and "128 bpm" in out, out
+    rc, out = run(["music", "--song", "gut-genug"], link)
+    assert rc == 0 and "Gut Genug" in out and "122 bpm" in out, out
     core = link.ser.spi.core
-    words, step_s, _, _ = arrange.song_box(songs.LEVELS)
+    words, step_s, _, _ = arrange.song_box(songs.GUT_GENUG)
     assert core.ram[:len(words)] == words
+    assert core.engines[0].crc == music.step_crc(step_s)
+    assert core.engines[1].clkdiv == 49            # 1 us ticks
+
+
+def test_cli_music_low_notes(link, monkeypatch):
+    """A song with a bass below B2 (test_songs.LOW, in place of a real song)
+    plays its interleaved music box at 2 us ticks."""
+    from pemu import arrange, music, songs
+    from test_songs import LOW
+    monkeypatch.setitem(songs.SONGS, "gut-genug", LOW)
+    rc, out = run(["music", "--song", "gut-genug"], link)
+    assert rc == 0 and "Low test" in out and "128 bpm" in out, out
+    core = link.ser.spi.core
+    words, step_s, sub, _ = arrange.song_box(LOW)
+    assert sub == 2 and core.ram[:len(words)] == words
     assert core.engines[0].crc == music.step_crc(step_s)
     assert core.engines[1].clkdiv == 99            # 2 us ticks for the low F2
 
