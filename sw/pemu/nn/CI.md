@@ -94,3 +94,12 @@ g3 + g4 + NEG5 / servo / pwm_sweep and train. Selection is local, on SEL5:
 
     gh workflow run nn-search.yaml --ref v5 -f shards=3 -f round=r5 \
         -f configs='[{"r5":"r5_neg","name":"r5_neg"},{"r5":"r5_ft","name":"r5_ft"},{"r5":"r5_irall","name":"r5_irall"}]'
+
+## Round 6 (ROUND6.md)
+Configs `{"r6": NAME, "name": NAME}` (NAME in `round6.CANDIDATES`). `prepare` also runs `round6.prepare_ci`:
+it downloads the round-6 TRAIN sources' files (`r6_files.json`, SHA-256 checked; the split is `r6_split.json`)
+and builds TRAIN6-REAL (`prepared/r6/real6_all_48.npz` = round 5's `real5_all_48.npz` + the new TRAIN windows).
+Selection is local, on SEL6: `python3 -s -E -m pemu.nn.round6 eval DUMPS IRDB VEVOR --weights DIR [--emit]`.
+
+    gh workflow run nn-search.yaml --ref v5 -f shards=2 -f round=r6 \
+        -f configs='[{"r6":"r6_irall","name":"r6_irall"},{"r6":"r6_ft","name":"r6_ft"}]'

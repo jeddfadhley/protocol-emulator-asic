@@ -297,12 +297,14 @@ def _label_job(args):
     return label_file(name, cap)
 
 
-def catalogue(root=ROOT_DEFAULT, workers=4):
+def catalogue(root=ROOT_DEFAULT, workers=4, names=None):
     """[(source, kind, family, relpath, channels, sha256)] over every source
     (a file whose content repeats an earlier one is dropped)."""
     from concurrent.futures import ProcessPoolExecutor
     seen, todo = {}, []
     for name in SOURCES:
+        if names is not None and name not in names:
+            continue
         for rel in _files(root, name):
             h = file_hash(os.path.join(root, rel))
             if h in seen:
@@ -383,11 +385,15 @@ def counts(root=ROOT_DEFAULT, workers=4, windows=K_TRAIN, ents=None):
 
 # ----- fetching (raw files at the pinned commit; never executed) -----
 
-def fetch(root=ROOT_DEFAULT, listing=None):
-    """Download the files named in `listing` ({dir: [(repo, commit, path)]},
-    R6_DATA.json) into root/dir/path with curl."""
+def fetch(root=ROOT_DEFAULT, listing=None, names=None):
+    """Download the files named in `listing` ({dir: [[repo, commit, path,
+    sha256]]}, r6_files.json) into root/dir/path with curl (only the
+    directories of the sources `names`, if given); SHA-256 checked."""
     listing = listing or json.load(open(os.path.join(HERE, "r6_files.json")))
+    dirs = None if names is None else {d for n in names for d in src_dirs(n)}
     for d, items in listing.items():
+        if dirs is not None and d not in dirs:
+            continue
         for repo, commit, path, sha in items:
             dst = os.path.join(root, d, path)
             if os.path.exists(dst) and file_hash(dst) == sha:
