@@ -10,7 +10,7 @@ const cases = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 function digest(c, rdata) {
   const e = c.engines.map((g) => [g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt,
     g.crc, g.time, g.divcnt, g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl,
-    g.to_cnt, g.wake, g.annul, g.pop_armed, g.txf.join(","), g.rxf.join(",")]);
+    g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.txf.join(","), g.rxf.join(",")]);
   let ram = 0;
   c.ram.forEach((w, i) => { ram = (ram * 31 + w + i) % 1000000007; });
   return JSON.stringify([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.dma[0], c.dma[1],

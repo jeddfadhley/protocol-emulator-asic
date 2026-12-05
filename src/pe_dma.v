@@ -35,14 +35,22 @@ module pe_dma (
     input  wire        host_ram_pre,  // RAM read for a RAM_DATA load next clock
 
     // Host writes to the DMA0/DMA1 registers
-    input  wire        reg_we0,
-    input  wire        reg_we1,
+    input  wire        reg_we0,       // legacy DMA0 (0x6A)
+    input  wire        reg_we1,       // legacy DMA1 (0x6B)
+    input  wire        addr_we0,      // v5 1b: DMA0_ADDR (0x72)
+    input  wire        addr_we1,      // DMA1_ADDR (0x74)
+    input  wire        count_we0,     // DMA0_COUNT (0x73)
+    input  wire        count_we1,     // DMA1_COUNT (0x75)
     input  wire [15:0] wdata,
-    output reg  [15:0] dma0,
-    output reg  [15:0] dma1,
+    output wire [15:0] dma0,          // legacy views
+    output wire [15:0] dma1,
+    output wire [15:0] dma_addr0,     // {DIR, 5'b0, ADDR[9:0]}
+    output wire [15:0] dma_addr1,
+    output wire [15:0] dma_count0,    // {5'b0, COUNT[10:0]}
+    output wire [15:0] dma_count1,
 
     // Transfer for this clock
-    output wire [6:0]  ram_addr,      // RAM word read (TX) or written (RX)
+    output wire [9:0]  ram_addr,      // RAM word read (TX) or written (RX)
     output wire        ram_we,
     output wire        ram_re,        // a TX transfer reads the RAM
     output wire        sel1,          // the transfer belongs to channel 1
@@ -52,10 +60,48 @@ module pe_dma (
     output wire        pop1
 );
 
-  wire       act0 = dma0[14:7] != 8'd0;
-  wire       act1 = dma1[14:7] != 8'd0;
-  wire       rx0  = dma0[15];
-  wire       rx1  = dma1[15];
+  // v5 1b: each channel is {LEGACY, DIR, COUNT[10:0], ADDR[9:0]}. COUNT
+  // 0x7FF never runs out (ring buffer). A channel set up through its legacy
+  // register (LEGACY = 1) keeps v4's 128-word window: ADDR wraps at 128 and
+  // COUNT 255 means forever. DMAn_ADDR clears LEGACY.
+  localparam [10:0] FOREVER = 11'h7FF;
+  reg [22:0] ch0, ch1;
+  wire [9:0]  a0 = ch0[9:0],   a1 = ch1[9:0];
+  wire [10:0] c0 = ch0[20:10], c1 = ch1[20:10];
+  wire        rx0 = ch0[21],   rx1 = ch1[21];
+  wire        act0 = c0 != 11'd0;
+  wire        act1 = c1 != 11'd0;
+
+  function [15:0] legacy_view(input [22:0] c);
+    begin
+      legacy_view = {c[21], (c[20:10] == FOREVER) ? 8'd255 :
+                            (c[20:10] > 11'd254) ? 8'd254 : c[17:10], c[6:0]};
+    end
+  endfunction
+  assign dma0 = legacy_view(ch0);
+  assign dma1 = legacy_view(ch1);
+  assign dma_addr0  = {ch0[21], 5'd0, a0};
+  assign dma_addr1  = {ch1[21], 5'd0, a1};
+  assign dma_count0 = {5'd0, c0};
+  assign dma_count1 = {5'd0, c1};
+
+  // ADDR + 1 (mod 128 for a legacy channel, else mod 1,024), COUNT - 1
+  // unless forever
+  function [22:0] advance(input [22:0] c);
+    begin
+      advance = {c[22:21], (c[20:10] == FOREVER) ? FOREVER : c[20:10] - 11'd1,
+                 c[22] ? {c[9:7], c[6:0] + 7'd1} : c[9:0] + 10'd1};
+    end
+  endfunction
+
+  // Host writes: legacy word, ADDR (with DIR), or COUNT
+  function [22:0] hostw(input [22:0] c, input leg, input aw, input [15:0] w);
+    begin
+      if (leg) hostw = {1'b1, w[15], (w[14:7] == 8'd255) ? FOREVER : {3'd0, w[14:7]}, 3'd0, w[6:0]};
+      else if (aw) hostw = {1'b0, w[15], c[20:10], w[9:0]};
+      else hostw = {c[22:21], w[10:0], c[9:0]};
+    end
+  endfunction
 
   // Room for one more TX word, counting the one landing in this clock
   wire room0 = push0 ? tx_level0 < 3'd3 : tx_level0 != 3'd4;
@@ -71,45 +117,45 @@ module pe_dma (
   wire go1 = ok1 && !ok0;
 
   assign sel1     = !ok0;
-  assign ram_addr = sel1 ? dma1[6:0] : dma0[6:0];
+  assign ram_addr = sel1 ? a1 : a0;
   assign ram_we   = (go0 && rx0) || (go1 && rx1);
   assign ram_re   = (go0 && !rx0) || (go1 && !rx1);
   assign pop0     = go0 && rx0;
   assign pop1     = go1 && rx1;
 
-  // ADDR + 1 (mod 128), COUNT - 1 unless it is 255 (ring buffer), DIR kept
-  function [15:0] advance(input [15:0] d);
-    begin
-      advance = {d[15], (d[14:7] == 8'd255) ? 8'd255 : d[14:7] - 8'd1, d[6:0] + 7'd1};
-    end
-  endfunction
-
   always @(posedge clk) begin
     if (!rst_n) begin
-      dma0 <= 16'h0000;
-      dma1 <= 16'h0000;
+      ch0 <= 23'd0;
+      ch1 <= 23'd0;
       push0 <= 1'b0;
       push1 <= 1'b0;
     end else begin
       push0 <= go0 && !rx0;
       push1 <= go1 && !rx1;
-      if (reg_we0) dma0 <= wdata;
-      else if (go0) dma0 <= advance(dma0);
-      if (reg_we1) dma1 <= wdata;
-      else if (go1) dma1 <= advance(dma1);
+      // A host write replaces the fields it writes; the others still
+      // advance with a transfer in the same clock (a legacy write replaces
+      // all of them, as in v4)
+      if (reg_we0 || addr_we0 || count_we0) ch0 <= hostw(go0 ? advance(ch0) : ch0, reg_we0, addr_we0, wdata);
+      else if (go0) ch0 <= advance(ch0);
+      if (reg_we1 || addr_we1 || count_we1) ch1 <= hostw(go1 ? advance(ch1) : ch1, reg_we1, addr_we1, wdata);
+      else if (go1) ch1 <= advance(ch1);
     end
   end
 
 `ifdef FORMAL
   wire f_rd0 = go0 && !rx0;  // a TX read
   wire f_rd1 = go1 && !rx1;
+  wire f_hw0 = reg_we0 || addr_we0 || count_we0;
+  wire f_hw1 = reg_we1 || addr_we1 || count_we1;
+  wire [22:0] f_adv0 = advance(ch0);
+  wire [22:0] f_adv1 = advance(ch1);
   reg f_past_valid = 1'b0;
   always @(posedge clk) f_past_valid <= 1'b1;
   always @(*) if (!f_past_valid) assume (!rst_n);
   always @(*) begin
     assume (tx_level0 <= 3'd4 && tx_level1 <= 3'd4);
     assume (rx_level0 <= 3'd4 && rx_level1 <= 3'd4);
-    assume (!(reg_we0 && reg_we1));
+    assume ({2'd0, reg_we0} + reg_we1 + addr_we0 + addr_we1 + count_we0 + count_we1 <= 3'd1);
 
     // Never underflow an RX FIFO; never collide with the host there
     assert (!(pop0 && rx_level0 == 3'd0) && !(pop1 && rx_level1 == 3'd0));
@@ -154,24 +200,17 @@ module pe_dma (
   always @(posedge clk) begin
     if (f_past_valid && $past(rst_n) && rst_n) begin
       // Each transfer advances its channel by exactly one word
-      if (!$past(reg_we0)) begin
-        if ($past(f_rd0 || pop0)) begin
-          assert (dma0[14:7] == $past(dma0[14:7]) - {7'd0, $past(dma0[14:7]) != 8'd255});
-          assert (dma0[6:0] == $past(dma0[6:0]) + 7'd1);
-        end else begin
-          assert (dma0 == $past(dma0));
-        end
-        assert (dma0[15] == $past(dma0[15]));
+      if (!$past(f_hw0)) begin
+        if ($past(f_rd0 || pop0)) assert (ch0 == $past(f_adv0));
+        else assert (ch0 == $past(ch0));
       end
-      if (!$past(reg_we1)) begin
-        if ($past(f_rd1 || pop1)) begin
-          assert (dma1[14:7] == $past(dma1[14:7]) - {7'd0, $past(dma1[14:7]) != 8'd255});
-          assert (dma1[6:0] == $past(dma1[6:0]) + 7'd1);
-        end else begin
-          assert (dma1 == $past(dma1));
-        end
-        assert (dma1[15] == $past(dma1[15]));
+      if (!$past(f_hw1)) begin
+        if ($past(f_rd1 || pop1)) assert (ch1 == $past(f_adv1));
+        else assert (ch1 == $past(ch1));
       end
+      // A legacy channel stays inside v4's 128 words
+      if (ch0[22]) assert (a0[9:7] == 3'd0);
+      if (ch1[22]) assert (a1[9:7] == 3'd0);
     end
   end
 `endif

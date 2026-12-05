@@ -27,13 +27,15 @@ OUT_DSTS = {"pins": 0, "x": 1, "y": 2, "null": 3, "pindirs": 4, "pc": 5, "isr": 
 MOV_DSTS = {"pins": 0, "x": 1, "y": 2, "crc": 3, "pindirs": 4, "pc": 5, "isr": 6, "osr": 7}
 SET_DSTS = {"pins": 0, "x": 1, "y": 2, "pindirs": 4}
 SET_WAKE, SET_SKIP = 5, 6  # v4: SET destinations 5 and 6 take a condition code
+SET_PAGE = 7  # v5: `page n`, a NOP in v4
 # Conditions for skip and wake (v4): [4] negates, [3:0] selects.
 CONDS = {"x<y": 0, "x==y": 1, "xneg": 2, "xodd": 3, "txdata": 4, "rxfull": 5,
          "pin": 6, "osre": 7}
 COND_ALIASES = {"x>=y": "!x<y", "x!=y": "!x==y"}
 
 OP_JMP, OP_WAIT, OP_IN, OP_OUT, OP_PUSHPULL, OP_MOV, OP_JMP_HI, OP_SET = range(8)
-MAX_WORDS = 64  # one engine's instruction memory
+MAX_WORDS = 512  # v5: one engine's instruction memory, 8 pages of 64 words
+PAGE_WORDS = 64
 
 
 class AsmError(Exception):
@@ -60,7 +62,12 @@ class Program:
         (a multiple of 4)."""
         if origin % 4:
             raise ValueError("origin must be a multiple of 4")
-        return (origin >> 2 & 15) | (self.wrap_bottom << 4) | (self.wrap_top << 10)
+        return (origin >> 2 & 15) | (self.wrap_bottom & 63) << 4 | (self.wrap_top & 63) << 10
+
+    def trap_reg(self):
+        """Value for the engine TRAP register (v5: with the wrap points' page
+        bits; for a program of up to 64 words it is just the trap address)."""
+        return self.trap | (self.wrap_top >> 6) << 9 | (self.wrap_bottom >> 6) << 12
 
 
 def _num(tok, defines, labels=None):
@@ -162,6 +169,8 @@ def assemble(source, name=None):
                     raise AsmError(f"unknown directive {d}")
                 continue
             lines.append((lineno, text))
+            if text.split()[0].lower() == "ljmp":
+                lines.append((lineno, None))  # ljmp is two words: page, jmp
         except (AsmError, IndexError) as exc:
             raise AsmError(f"line {lineno}: {exc}") from None
 
@@ -171,8 +180,10 @@ def assemble(source, name=None):
     # Pass 2: encode.
     code = []
     for lineno, text in lines:
+        if text is None:
+            continue
         try:
-            code.append(_encode(text, defines, labels, side_count))
+            code.extend(_encode(text, defines, labels, side_count, len(code)))
         except (AsmError, IndexError, KeyError) as exc:
             raise AsmError(f"line {lineno}: {exc}: '{text}'") from None
 
@@ -193,12 +204,13 @@ def assemble(source, name=None):
     )
 
 
-def _encode(text, defines, labels, side_count):
+def _encode(text, defines, labels, side_count, here=0):
+    """One source line to its instruction words (two for ljmp)."""
     if text.lower().startswith(".word"):  # raw instruction word
         w = _num(text[5:], defines)
         if not 0 <= w < 1 << 16:
             raise AsmError(".word value out of range")
-        return w
+        return [w]
     # Strip the optional "[delay]" and "side v" suffixes.
     delay = 0
     m = re.search(r"\[([^\]]+)\]\s*$", text)
@@ -232,11 +244,18 @@ def _encode(text, defines, labels, side_count):
     mnem, _, rest = text.partition(" ")
     mnem = mnem.lower()
     args = [a.strip() for a in rest.split(",")] if rest.strip() else []
-    op, operand = _operands(mnem, args, rest.strip(), defines, labels)
-    return (op << 13) | (sd << 8) | operand
+    if mnem == "ljmp":  # v5: page + jmp, to any address (one extra tick)
+        addr = _num(args[-1], defines, labels)
+        if not 0 <= addr < MAX_WORDS:
+            raise AsmError("jump target out of range")
+        op, operand = _operands("jmp", args[:-1] + [str(addr & 63)], "", defines, {}, here)
+        page = (OP_SET << 13) | ((sd & ~((1 << (5 - side_count)) - 1)) << 8) | SET_PAGE << 5 | addr >> 6
+        return [page, (op << 13) | (sd << 8) | operand]
+    op, operand = _operands(mnem, args, rest.strip(), defines, labels, here)
+    return [(op << 13) | (sd << 8) | operand]
 
 
-def _operands(mnem, args, rest, defines, labels):
+def _operands(mnem, args, rest, defines, labels, here=0):
     if mnem == "nop":
         return OP_MOV, (MOV_DSTS["y"] << 5) | SOURCES["y"]
 
@@ -248,7 +267,11 @@ def _operands(mnem, args, rest, defines, labels):
         if cond not in JMP_CONDS:
             raise AsmError(f"unknown jmp condition '{cond}'")
         addr = _num(target, defines, labels)
-        if not 0 <= addr < MAX_WORDS:
+        if target in labels:  # v5: a label must be in the jump's own page
+            if addr >> 6 != here >> 6:
+                raise AsmError("jump target in another page (use ljmp)")
+            addr &= 63
+        if not 0 <= addr < PAGE_WORDS:
             raise AsmError("jump target out of range")
         # The opcode carries the target's top bit: op 6 jumps to 32-63.
         return (OP_JMP_HI if addr & 32 else OP_JMP), (JMP_CONDS[cond] << 5) | (addr & 31)
@@ -297,6 +320,12 @@ def _operands(mnem, args, rest, defines, labels):
             else:
                 raise AsmError(f"unexpected '{t}'")
         return OP_PUSHPULL, ((mnem == "pull") << 7) | (cond << 6) | (block << 5)
+
+    if mnem == "page":  # v5: the next instruction's jump goes to this page
+        n = _num(rest, defines)
+        if not 0 <= n < MAX_WORDS // PAGE_WORDS:
+            raise AsmError("page must be 0-7")
+        return OP_SET, SET_PAGE << 5 | n
 
     if mnem in ("skip", "wake"):
         if not rest:
@@ -416,6 +445,8 @@ def disassemble(word, side_count=0):
             text = f"set {_SET_NAMES[dst]}, {imm}"
         elif dst in (SET_SKIP, SET_WAKE):
             text = f"{'skip' if dst == SET_SKIP else 'wake'} {cond_name(imm)}"
+        elif dst == SET_PAGE and imm < 8:
+            text = f"page {imm}"
         else:
             return raw
     else:

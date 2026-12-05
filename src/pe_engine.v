@@ -21,6 +21,10 @@ module pe_engine (
     // fetched instruction is not ready: an enabled engine stands still for
     // this clock (no tick, divider held)
     input  wire        freeze,
+    // v5 1b: BANK.EXT. The block's offsets address extension registers, so
+    // this engine ignores the host port entirely (no write, no FIFO side
+    // effect, reads 0). HOOK:S2 answers offsets 7 and 8 here.
+    input  wire        ext,
 
     // Host register port (sel = this engine's block is addressed)
     input  wire        sel,
@@ -33,7 +37,8 @@ module pe_engine (
 
     // Instruction fetch (v5): the address of the next clock's instruction,
     // which the SRAM registers; instr is that word, a clock later
-    output wire [5:0]  fetch_addr,
+    output wire [8:0]  fetch_addr,
+    output wire [8:0]  pc_out,  // v5 1b: PCn
     input  wire [15:0] instr,
 
     // Shared state
@@ -116,19 +121,21 @@ module pe_engine (
   reg [15:0] clkdiv, prog, pinmap, timeout, crcpoly;
   reg [15:0] pincfg;  // only bits in 0xF7FF are stored
   reg [13:0] shiftcfg;
-  reg [5:0]  trap;
+  reg [14:0] trap;  // v5 1b: [8:0] trap address, [11:9] WRAP_TOP, [14:12] WRAP_BOTTOM high bits
 
   reg [15:0] crc, x, y, isr, osr, to_cnt, time_cnt, divcnt;
-  reg [5:0]  pc;
+  reg [8:0]  pc;    // v5 1b: 9 bits, 8 pages of 64 words
+  reg [3:0]  page;  // v5 1b: armed `page`: [3] armed, [2:0] page, for the next instruction only
   reg [4:0]  delay, isr_cnt, osr_cnt;
   reg        armed, edge_lvl, stalled, timed_out, rx_ovf, tx_ovf;
   reg [5:0]  wake;  // armed WAKE condition: [5] armed, [4:0] condition code
   reg        annul; // a SKIP's condition held: cancel the next instruction
 
   // Decoded configuration
-  wire [5:0] origin      = {prog[3:0], 2'b00};  // in units of 4 words
-  wire [5:0] wrap_bottom = prog[9:4];
-  wire [5:0] wrap_top    = prog[15:10];
+  wire [5:0] origin      = {prog[3:0], 2'b00};  // in units of 4 words, within the page
+  wire [8:0] wrap_bottom = {trap[14:12], prog[9:4]};
+  wire [8:0] wrap_top    = {trap[11:9], prog[15:10]};
+  wire [8:0] trap_addr   = trap[8:0];
   wire [3:0] out_base    = pinmap[3:0];
   wire [3:0] set_base    = pinmap[7:4];
   wire [3:0] side_base   = pinmap[11:8];
@@ -159,9 +166,10 @@ module pe_engine (
   // The host pops the RX FIFO when a read of the port commits, provided the
   // FIFO held data when that read was loaded (so the word it saw is the head).
   reg  pop_armed;
-  wire host_push   = sel && we && off == R_FIFO;
-  wire host_load   = sel && re && off == R_FIFO;
-  wire host_commit = sel && rc && off == R_FIFO;
+  wire hsel        = sel && !ext;  // v5 1b
+  wire host_push   = hsel && we && off == R_FIFO;
+  wire host_load   = hsel && re && off == R_FIFO;
+  wire host_commit = hsel && rc && off == R_FIFO;
   wire host_pop    = host_commit && pop_armed;
   reg         tx_pop;
   reg         rx_push;
@@ -202,7 +210,7 @@ module pe_engine (
   wire tick = restart ? 1'b0 : (en ? div_hit && !freeze : step);
   wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 :
                          freeze ? divcnt : divcnt + 16'd1;
-  wire [15:0] clkdiv_d = (sel && we && off == R_CLKDIV) ? wdata : clkdiv;
+  wire [15:0] clkdiv_d = (hsel && we && off == R_CLKDIV) ? wdata : clkdiv;
 
   // ---------------------------------------------------------------------
   // Execute
@@ -251,11 +259,15 @@ module pe_engine (
   wire cc_true = cc_raw ^ cc[4];
 
   // Next PC without a jump
-  wire [5:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 6'd1;
+  wire [8:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 9'd1;
+  // Jumps stay in the current page unless `page` armed another one
+  wire [2:0] jpage   = page[3] ? page[2:0] : pc[8:6];
 
   // Next-state values computed by the executor
   reg [15:0] x_n, y_n, isr_n, osr_n, crc_n, to_cnt_n, time_n;
-  reg [5:0]  pc_n, wake_n;
+  reg [8:0]  pc_n;
+  reg [5:0]  wake_n;
+  reg [3:0]  page_n;
   reg [4:0]  delay_n, isr_cnt_n, osr_cnt_n;
   reg        armed_n, edge_lvl_n, stalled_n, timed_out_n, rx_ovf_n, annul_n;
 
@@ -263,20 +275,27 @@ module pe_engine (
   // PC), so the next one goes out a clock early: ORIGIN + the next PC. The
   // adds use only registers and the decoded instruction; the late decisions
   // (done, jump, trapped) only pick among the finished candidates.
-  wire [5:0] origin_d = (sel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
+  wire [5:0] origin_d = (hsel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
   wire       f_eval   = tick && delay == 5'd0;
-  wire [5:0] f_hold   = origin_d + pc;
-  wire [5:0] f_inc    = origin_d + pc_inc1;
-  wire [5:0] f_trap   = origin_d + trap;
-  wire [5:0] f_jump   = origin_d + jump_addr;
-  assign fetch_addr = !rst_n ? 6'd0 : restart ? origin_d :
+  // ORIGIN offsets within the page, so v4 programs wrap exactly as before
+  function [8:0] fa(input [8:0] a, input [5:0] o);
+    begin
+      fa = {a[8:6], a[5:0] + o};
+    end
+  endfunction
+  wire [8:0] f_hold   = fa(pc, origin_d);
+  wire [8:0] f_inc    = fa(pc_inc1, origin_d);
+  wire [8:0] f_trap   = fa(trap_addr, origin_d);
+  wire [8:0] f_jump   = fa(jump_addr, origin_d);
+  assign pc_out = pc;
+  assign fetch_addr = !rst_n ? 9'd0 : restart ? {3'b000, origin_d} :
                       !f_eval ? f_hold :
                       done ? (jump ? f_jump : f_inc) :
                       trapped ? f_trap : f_hold;
 
   // Scratch
   reg        done, trapped, jump, skip;
-  reg [5:0]  jump_addr;
+  reg [8:0]  jump_addr;
   reg        cond;
   reg        p;
   reg [15:0] v, data, src, wmask;
@@ -304,6 +323,7 @@ module pe_engine (
     timed_out_n = timed_out;
     rx_ovf_n = rx_ovf;
     wake_n = wake;
+    page_n = page;
     annul_n = annul;
 
     tx_pop = 1'b0;
@@ -326,7 +346,7 @@ module pe_engine (
     trapped = 1'b0;
     jump = 1'b0;
     skip = 1'b0;
-    jump_addr = 6'd0;
+    jump_addr = 9'd0;
     cond = 1'b0;
     p = 1'b0;
     v = 16'h0000;
@@ -366,7 +386,7 @@ module pe_engine (
             if (instr[7:5] == 3'd2) x_n = x - 16'd1;
             if (instr[7:5] == 3'd4) y_n = y - 16'd1;
             jump = cond;
-            jump_addr = {op[1], instr[4:0]};
+            jump_addr = {jpage, op[1], instr[4:0]};
           end
 
           // ---------------- WAIT
@@ -465,7 +485,7 @@ module pe_engine (
                 end
                 3'd5: begin
                   jump = 1'b1;
-                  jump_addr = data[5:0];
+                  jump_addr = {jpage, data[5:0]};
                 end
                 3'd6: begin
                   isr_n = data;
@@ -536,7 +556,7 @@ module pe_engine (
               end
               3'd5: begin
                 jump = 1'b1;
-                jump_addr = v[5:0];
+                jump_addr = {jpage, v[5:0]};
               end
               3'd6: begin
                 isr_n = v;
@@ -568,7 +588,7 @@ module pe_engine (
                 i_oe_val  = rotl16({11'd0, instr[4:0]} & wmask, set_base);
               end
               3'd6: skip = cc_true;  // SKIP: cancel the next instruction, if cond
-              default: ;             // 5 (WAKE) is handled at completion
+              default: ;             // 5 (WAKE), 7 (PAGE, v5) are handled at completion
             endcase
           end
 
@@ -616,15 +636,19 @@ module pe_engine (
           stalled_n = 1'b0;
           // WAKE arms its condition for the next instruction only
           wake_n = (!annul && op == 3'd7 && instr[7:5] == 3'd5) ? {1'b1, instr[4:0]} : 6'd0;
+          // v5 1b: PAGE (SET destination 7, a NOP in v4) arms a page for the
+          // next instruction's jump, like WAKE
+          page_n = (!annul && op == 3'd7 && instr[7:5] == 3'd7) ? {1'b1, instr[2:0]} : 4'd0;
           annul_n = skip;
         end else if (trapped) begin
-          pc_n = trap;
+          pc_n = trap_addr;
           delay_n = 5'd0;
           to_cnt_n = 16'h0000;
           armed_n = 1'b0;
           timed_out_n = 1'b1;
           stalled_n = 1'b1;
           wake_n = 6'd0;
+          page_n = 4'd0;
         end else begin
           to_cnt_n = to_cnt + 16'd1;
           stalled_n = 1'b1;
@@ -636,7 +660,7 @@ module pe_engine (
   // ---------------------------------------------------------------------
   // State update. Host writes come last so they win.
 
-  wire host_w = sel && we;
+  wire host_w = hsel && we;
 
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -646,12 +670,13 @@ module pe_engine (
       pincfg <= 16'h0000;
       shiftcfg <= 14'h0000;
       timeout <= 16'hFFFF;
-      trap <= 6'd0;
+      trap <= 15'd0;
       crcpoly <= 16'h0000;
       crc <= 16'h0000;
       x <= 16'h0000;
       y <= 16'h0000;
-      pc <= 6'd0;
+      pc <= 9'd0;
+      page <= 4'd0;
       delay <= 5'd0;
       isr <= 16'h0000;
       isr_cnt <= 5'd0;
@@ -675,7 +700,8 @@ module pe_engine (
       else if (host_commit) pop_armed <= 1'b0;
 
       if (restart) begin
-        pc <= 6'd0;
+        pc <= 9'd0;
+        page <= 4'd0;
         delay <= 5'd0;
         isr <= 16'h0000;
         isr_cnt <= 5'd0;
@@ -706,6 +732,7 @@ module pe_engine (
         timed_out <= timed_out_n;
         rx_ovf <= rx_ovf_n;
         wake <= wake_n;
+        page <= page_n;
         annul <= annul_n;
       end
       divcnt  <= divcnt_d;
@@ -722,7 +749,7 @@ module pe_engine (
           R_PINCFG:  pincfg <= wdata & 16'hF7FF;
           R_SHIFT:   shiftcfg <= wdata[13:0];
           R_TIMEOUT: timeout <= wdata;
-          R_TRAP:    trap <= wdata[5:0];
+          R_TRAP:    trap <= wdata[14:0];
           R_CRCPOLY: crcpoly <= wdata;
           R_CRC:     crc <= wdata;
           R_X:       x <= wdata;
@@ -742,14 +769,15 @@ module pe_engine (
   // Host read port
 
   always @(*) begin
-    case (off)
+    if (ext) rdata = 16'h0000;  // HOOK:S2 extension registers 7, 8
+    else case (off)
       R_CLKDIV:  rdata = clkdiv;
       R_PROG:    rdata = prog;
       R_PINMAP:  rdata = pinmap;
       R_PINCFG:  rdata = pincfg;
       R_SHIFT:   rdata = {2'b00, shiftcfg};
       R_TIMEOUT: rdata = timeout;
-      R_TRAP:    rdata = {10'd0, trap};
+      R_TRAP:    rdata = {1'b0, trap};
       R_CRCPOLY: rdata = crcpoly;
       R_CRC:     rdata = crc;
       R_X:       rdata = x;
@@ -783,8 +811,8 @@ module pe_engine (
   end
 
   // v5: the SRAM's address register (a ghost copy here), and the next PC
-  wire [5:0] pc_d = restart ? 6'd0 : pc_n;
-  reg [5:0] f_fetch_q;
+  wire [8:0] pc_d = restart ? 9'd0 : pc_n;
+  reg [8:0] f_fetch_q;
   always @(posedge clk) f_fetch_q <= fetch_addr;
 
   always @(*) begin
@@ -803,8 +831,20 @@ module pe_engine (
     // The precomputed divider compare is always right
     if (f_past_valid && rst_n) assert (div_hit == (divcnt >= clkdiv));
     // ...and so is the fetch address the SRAM registered, and the next one
-    if (f_past_valid && rst_n) assert (f_fetch_q == origin + pc);
-    assert (fetch_addr == (rst_n ? origin_d + pc_d : 6'd0));
+    if (f_past_valid && rst_n) assert (f_fetch_q == fa(pc, origin));
+    assert (fetch_addr == (rst_n ? fa(pc_d, origin_d) : 9'd0));
+    // v5 1b: a page lives for exactly one instruction, like WAKE
+    if (tick && delay == 5'd0 && (done || trapped)
+        && !(!annul && op == 3'd7 && instr[7:5] == 3'd7)) assert (page_n == 4'd0);
+    if (tick && delay == 5'd0 && done && !annul && op == 3'd7 && instr[7:5] == 3'd7)
+      assert (page_n == {1'b1, instr[2:0]});
+    if (!(tick && delay == 5'd0)) assert (page_n == page);
+    // ...and only moves a jump: the next PC is in the armed page exactly
+    // when the instruction jumps
+    if (tick && delay == 5'd0 && done && jump && page[3]) assert (pc_n[8:6] == page[2:0]);
+    if (tick && delay == 5'd0 && done && !jump) assert (pc_n == pc_inc1);
+    // the host port does nothing while BANK.EXT is set
+    if (ext) assert (!host_push && !host_load && !host_commit && !host_w && rdata == 16'h0);
     // A frozen engine does nothing
     if (en && freeze) assert (!tick);
 
@@ -887,7 +927,7 @@ module pe_engine (
       assert (time_cnt == $past(time_cnt) + {15'd0, $past(tick)});
       // A trap lands on the TRAP address and raises TIMED_OUT
       if ($past(trapped) && $past(tick)) begin
-        assert (pc == $past(trap));
+        assert (pc == $past(trap_addr));
         assert (delay == 5'd0);
         if (!$past(f_host_status_w && wdata[12])) assert (timed_out);
       end

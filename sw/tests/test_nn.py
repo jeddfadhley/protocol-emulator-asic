@@ -228,6 +228,80 @@ def test_smoke_chip_recordings(net):
     assert n >= 25 and ok / n >= 0.80, (ok, n)
 
 
+# ----- the on-chip recogniser (v5 stage 3.4: 128-run window, RAM image) -----
+
+def _chip_windows():
+    """(L, 128 runs) windows: generated (every source, rates from 7 to 30,000
+    ticks, glitches) and corner cases (wraps, 0-length, constant)."""
+    out = []
+    for i, src in enumerate(D.SINGLE + D.NEG3):
+        b = D.base(src, PYTEST_SEED + 400 + i, "uniform")
+        rng = random.Random(PYTEST_SEED + 400 + i)
+        for _ in range(3):
+            w = D.augment(b, rng, nmax=128, nmin=128, aug=1)
+            if w is not None and len(w) - 2 >= 128:
+                out.append((w[0] & 1, w[2:130]))
+    rng = random.Random(PYTEST_SEED + 500)
+    out += [(1, [rng.randint(0, 65535) for _ in range(128)]) for _ in range(20)]
+    out += [(0, [65535] * 128), (1, [0] * 128), (0, [4, 65535] * 64), (1, [6] * 127 + [65000])]
+    return out
+
+
+def test_chip_features_equal_reference():
+    """onchip.extract (the firmware's passes, shift normalisation) is
+    features.extract at N = 128, bit for bit."""
+    from pemu.nn import onchip as O
+    ws = _chip_windows()
+    assert len(ws) >= 100
+    for L, r in ws:
+        assert O.extract(L, r) == F.extract(F.words_from(L, r), ext=True, unit=True)
+    assert O.extract(1, [100] * 128)[31] == 32
+
+
+def test_chip_image_and_inference():
+    """The packed RAM image holds the shipped model, and inference from it
+    (int16-saturated logits) equals IntMLP on every test window."""
+    from pemu.nn import onchip as O
+    chip = O.net_of()
+    ram = O.load_ram()
+    assert len(ram) == O.FEAT == 0x310 and all(0 <= v <= 0xFFFF for v in ram)
+    p = O.params(ram)
+    assert (p["S1"], p["S_out"], p["K"]) == (chip.layers[0][2], chip.S_out, 5)
+    W1, b1, _ = chip.layers[0]
+    assert O._bias(ram, 0) == b1[0] and O._bias(ram, O.OUT_BASE) == chip.layers[1][1][0]
+    assert O._s8(ram[2] & 0xFF) == W1[0][0] and ram[2 + 41] >> 8 == 0      # pad byte
+    for L, r in _chip_windows():
+        f = O.extract(L, r)
+        c, mg, z = O.infer(ram, f)
+        assert (c, mg) == chip.infer(f) and max(abs(v) for v in z) < 32767
+    ts = [0]
+    for x in [100, 200] * 64:
+        ts.append((ts[-1] + x) & 0xFFFF)
+    word, det = O.recognise(ram, [(1, ts)] * 3 + [None] * 2)
+    assert (word >> 8) & 7 == 5 and det[3] is None
+    assert O.runs_from_stamps(ts) == [100, 200] * 64
+
+
+def test_chip_artefacts_match_package():
+    """recogniser.hex/.bin/.json are one image, made from the model in the json."""
+    import json
+    from pemu.nn import onchip as O
+    ram = O.load_ram()
+    raw = open(O.ART_BIN, "rb").read()
+    assert [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)] == ram
+    d = json.load(open(O.ART_JSON))
+    assert d["words"] == ram and O.pack(O.net_of(), d["threshold"], d["snapshots"]) == ram
+    assert O.net_of().weight_bytes() <= 1536
+
+
+def test_chip_vote_rule():
+    from pemu.nn import onchip as O
+    assert O.vote([0, 0, 0, 2, 2]) == (0, 3)
+    assert O.vote([0, 0, None, None, None]) == (None, 2)
+    assert O.vote([5]) == (5, 1) and O.vote([None]) == (None, 0)
+    assert O.result_word(None, 2, 5) == 7 | 2 << 4 | 5 << 8
+
+
 # ----- the study -----
 
 def _fit(args):

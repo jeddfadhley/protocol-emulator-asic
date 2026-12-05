@@ -25,7 +25,7 @@ NODE = shutil.which("node")
 def digest(c, rdata):
     e = [[g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt, g.crc, g.time, g.divcnt,
           g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl, g.to_cnt, g.wake,
-          g.annul, g.pop_armed, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
+          g.annul, g.pop_armed, g.page, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
          for g in c.engines]
     ram = 0
     for i, w in enumerate(c.ram):

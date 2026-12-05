@@ -39,6 +39,10 @@ expect_cex t2_movpc     "-DNI_STRAIGHT" 's/if (op == 3.d5) assume (instr\[7:5\] 
 # v5: freezes (host writes to the instruction SRAM) that differ between the
 # two runs move the timing
 expect_cex v5_freeze    ""              's/assume (freeze_a == freeze_b);/;/'
+# v5 1b: jump targets (which carry the armed page) that differ
+expect_cex v5_page_tgt  ""              's/if (jump_a) assume (ja_a == ja_b);/;/'
+# ...with a PAGE straight after a SKIP allowed (the skip decides the page)
+expect_cex v5_skippage  "-DNI_STRAIGHT" 's/if (op == 3.d7 \&\& instr\[7:5\] == 3.d7) assume (!prev_skip);/;/'
 # A claim that is false must fail: TIME does not stay 0
 expect_cex false_claim  ""              's/assert (tm_a == tm_b);/assert (tm_a == 16'"'"'h0);/'
 

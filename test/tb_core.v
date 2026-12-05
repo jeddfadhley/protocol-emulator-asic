@@ -25,6 +25,17 @@ module tb_core ();
   wire [15:0] pin_pad;
   wire [15:0] pin_oe;
 
+  // v5: the SRAMs keep their contents through reset; the model starts them
+  // at zero, so clear every word whenever reset is asserted
+  integer k;
+  always @(negedge rst_n) begin
+    for (k = 0; k < 512; k = k + 1) begin
+      dut.u_imem0.mem[k] = 16'h0000;
+      dut.u_imem1.mem[k] = 16'h0000;
+    end
+    for (k = 0; k < 1024; k = k + 1) dut.u_pram.mem[k] = 16'h0000;
+  end
+
   pe_core dut (
       .clk      (clk),
       .rst_n    (rst_n),

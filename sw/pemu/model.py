@@ -33,9 +33,14 @@ IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
 # Global register addresses
 (A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
  A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
- A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE) = range(0x60, 0x72)
+ A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
+ A_PC0, A_PC1, A_BANK) = range(0x60, 0x79)
+A_FEATURES = 0x7D
 CHIP_ID = 0x5045
 VERSION = 0x0005
+# FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
+FEATURES = 2 << 3
+DMA_FOREVER = 0x7FF
 
 # Engine register offsets
 (R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
@@ -56,8 +61,32 @@ def is_port(addr):
 
 
 def dma_word(addr, count, rx):
-    """DMAn register value: [6:0] ADDR, [14:7] COUNT (words), [15] DIR (1 = RX)."""
+    """Legacy DMAn register value: [6:0] ADDR, [14:7] COUNT (words), [15] DIR (1 = RX)."""
     return (addr & 127) | (count & 255) << 7 | int(bool(rx)) << 15
+
+
+@dataclass
+class DmaChannel:
+    """v5 1b: one channel. A channel set up through its legacy register keeps
+    v4's 128-word window (ADDR wraps at 128) and COUNT 255 means forever;
+    DMAn_ADDR/DMAn_COUNT reach the whole RAM, COUNT 0x7FF forever."""
+    addr: int = 0
+    count: int = 0
+    rx: int = 0
+    legacy: int = 0
+
+    def legacy_word(self):
+        c = 255 if self.count == DMA_FOREVER else min(self.count, 254)
+        return (self.addr & 127) | c << 7 | self.rx << 15
+
+    def write_legacy(self, w):
+        c = (w >> 7) & 255
+        self.addr, self.count, self.rx, self.legacy = w & 127, DMA_FOREVER if c == 255 else c, w >> 15 & 1, 1
+
+    def advance(self):
+        if self.count != DMA_FOREVER:
+            self.count -= 1
+        self.addr = (self.addr & ~127) | ((self.addr + 1) & 127) if self.legacy else (self.addr + 1) & 1023
 
 
 def rotl(v, s):
@@ -142,7 +171,7 @@ class Engine:
     pincfg: int = 0
     shift: int = 0
     timeout: int = 0xFFFF
-    trap: int = 0
+    trap: int = 0         # v5 1b: [8:0] address, [11:9] WRAP_TOP, [14:12] WRAP_BOTTOM high bits
     crcpoly: int = 0
     # architectural state
     crc: int = 0
@@ -166,6 +195,7 @@ class Engine:
     pop_armed: int = 0
     wake: int = 0         # armed WAKE condition: 0 = none, else 32 | code
     annul: int = 0        # a SKIP's condition held: cancel the next instruction
+    page: int = 0         # v5 1b: armed `page`: 0 = none, else 8 | page
     now: int = 0
     txf: list = field(default_factory=list)
     rxf: list = field(default_factory=list)
@@ -174,9 +204,15 @@ class Engine:
     @property
     def origin(self): return (self.prog & 15) << 2   # in units of 4 words
     @property
-    def wrap_bottom(self): return (self.prog >> 4) & 63
+    def wrap_bottom(self): return ((self.trap >> 12) & 7) << 6 | (self.prog >> 4) & 63
     @property
-    def wrap_top(self): return (self.prog >> 10) & 63
+    def wrap_top(self): return ((self.trap >> 9) & 7) << 6 | (self.prog >> 10) & 63
+    @property
+    def trap_addr(self): return self.trap & 511
+
+    def fetch_index(self):
+        """ORIGIN offsets within the page (v5 1b), as v4 within its 64 words."""
+        return (self.pc & ~63) | ((self.origin + self.pc) & 63)
     @property
     def out_base(self): return self.pinmap & 15
     @property
@@ -217,14 +253,14 @@ class Engine:
     def status(self):
         # PC bits 4:0 at [4:0] and bit 5 at [15], so the v2 layout still holds
         return ((self.pc & 31) | len(self.txf) << 5 | len(self.rxf) << 8 | self.stalled << 11
-                | (self.pc >> 5) << 15
+                | (self.pc >> 5 & 1) << 15
                 | self.timed_out << 12 | self.rx_ovf << 13 | self.tx_ovf << 14)
 
     def restart(self):
         self.pc = self.delay = self.isr = self.isr_cnt = self.osr = 0
         self.osr_cnt = 16
         self.armed = self.edge_lvl = self.to_cnt = self.time = self.divcnt = self.stalled = 0
-        self.wake = self.annul = 0
+        self.wake = self.annul = self.page = 0
 
     def source(self, src, pin_in):
         return [rotr(pin_in, self.in_base), self.x, self.y, 0,
@@ -254,7 +290,7 @@ class Engine:
         return bool(r) != bool(code & COND_NOT)
 
     def next_pc(self, pc):
-        return self.wrap_bottom if pc == self.wrap_top else (pc + 1) & 63
+        return self.wrap_bottom if pc == self.wrap_top else (pc + 1) & 511
 
     def execute(self, pin_in, flags, imem, fx):
         """Run one tick. Mutates self; side effects on shared state go in fx."""
@@ -265,7 +301,8 @@ class Engine:
             self.stalled = 0
             return
 
-        ins = imem[(self.origin + self.pc) & 63]
+        ins = imem[self.fetch_index()]
+        jpage = (self.page & 7 if self.page else self.pc >> 6) << 6  # jumps stay in the page
         op = ins >> 13
         sc = self.side_count
         sd = (ins >> 8) & 31
@@ -278,6 +315,7 @@ class Engine:
         jump = None
         skip = False
         wake = 0   # the WAKE condition armed by this instruction
+        page = 0   # v5 1b: the page armed by this instruction
         pins = Effects()  # instruction's own pin writes, merged under side-set
         cancelled, self.annul = self.annul, 0
 
@@ -294,7 +332,7 @@ class Engine:
             if cond == 4:
                 self.y = (self.y - 1) & M16
             if take:
-                jump = addr
+                jump = jpage | addr
 
         elif op == 1:  # WAIT
             pol, src, tmo, idx = (ins >> 7) & 1, (ins >> 5) & 3, (ins >> 4) & 1, ins & 15
@@ -367,7 +405,7 @@ class Engine:
                 elif dst == 4:
                     pins.write_pins(1, self.out_base, n, data)
                 elif dst == 5:
-                    jump = data & 63
+                    jump = jpage | data & 63
                 elif dst == 6:
                     self.isr, self.isr_cnt = data, n
                 if self.crc_out and n == 1:
@@ -417,7 +455,7 @@ class Engine:
             elif dst == 4:
                 pins.write_pins(1, self.out_base, self.out_count, v)
             elif dst == 5:
-                jump = v & 63
+                jump = jpage | v & 63
             elif dst == 6:
                 self.isr, self.isr_cnt = v, 0
             elif dst == 7:
@@ -442,6 +480,8 @@ class Engine:
                 wake = 32 | imm
             elif dst == 6:  # SKIP: cancel the next instruction if the condition holds
                 skip = self.cond(imm, pin_in, flags)
+            elif dst == 7:  # PAGE (v5 1b; a NOP in v4): the next jump goes to page imm[2:0]
+                page = 8 | imm & 7
 
         # Instruction pin writes, then side-set on top (side-set wins).
         fx.out_mask, fx.out_val, fx.late_val = pins.out_mask, pins.out_val, pins.late_val
@@ -461,9 +501,11 @@ class Engine:
             self.armed = 0
             self.stalled = 0
             self.wake = wake
+            self.page = page
             self.annul = int(skip)
         elif trapped:
-            self.pc = self.trap
+            self.pc = self.trap_addr
+            self.page = 0
             self.delay = 0
             self.to_cnt = 0
             self.armed = 0
@@ -493,7 +535,8 @@ class Core:
         self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
         self.dma_land = [None, None]  # v5: TX word read last clock, landing now
         self.ram_addr = 0
-        self.dma = [0, 0]
+        self.dch = [DmaChannel(), DmaChannel()]  # v5 1b
+        self.bank = 0       # v5 1b BANK: [0] ENG, [1] EXT
         self.engines = [Engine(), Engine()]
         self.ctrl = 0
         self.flags = 0
@@ -506,6 +549,11 @@ class Core:
         self.pulses = 0     # CTRL pulse bits [9:4] written last clock
 
     # ----- combinational views -----
+
+    @property
+    def dma(self):
+        """The legacy DMA0/DMA1 register views."""
+        return [ch.legacy_word() for ch in self.dch]
 
     @property
     def loopback(self):
@@ -531,6 +579,8 @@ class Core:
         if addr < 0x40:
             return 0  # instruction memory is write-only
         if addr < 0x60:
+            if self.bank & 3:
+                return 0  # engines 2/3 or extension registers: none yet (v5 1b)
             e = self.engines[(addr >> 4) & 1]
             off = addr & 15
             return {
@@ -546,7 +596,11 @@ class Core:
             A_RAM_ADDR: self.ram_addr, A_RAM_DATA: self.pram_dout or 0,
             A_DMA0: self.dma[0], A_DMA1: self.dma[1], A_VERSION: VERSION,
             A_PIN_LATE: self.pin_late, A_IMEM_SEL: self.imem_sel,
-            A_IMEM_PAGE: self.imem_page,
+            A_IMEM_PAGE: self.imem_page, A_BANK: self.bank, A_FEATURES: FEATURES,
+            **({} if self.bank & 1 else {
+                A_DMA0_ADDR: self.dch[0].rx << 15 | self.dch[0].addr, A_DMA0_COUNT: self.dch[0].count,
+                A_DMA1_ADDR: self.dch[1].rx << 15 | self.dch[1].addr, A_DMA1_COUNT: self.dch[1].count,
+                A_PC0: self.engines[0].pc, A_PC1: self.engines[1].pc}),
         }.get(addr, 0)
 
     # ----- one clock -----
@@ -602,40 +656,39 @@ class Core:
         ram_pre = pre and addr == A_RAM_DATA
         dma_push, dma_pop = self.dma_land, [False, False]
         land = [None, None]
-        dma_next = list(self.dma)
+        dch = [DmaChannel(**vars(ch)) for ch in self.dch]
         ram = self.ram
         if ram_pre:
             self.pram_dout = self.ram[self.ram_addr]
         for c in range(2):
-            d = self.dma[c]
-            daddr, dcount, drx = d & 127, (d >> 7) & 255, d >> 15
+            ch = self.dch[c]
             fifo = engine_base(c) + R_FIFO
             e = self.engines[c]
-            if dcount == 0 or ram_we or ram_pre:
+            if ch.count == 0 or ram_we or ram_pre:
                 continue
-            if drx:
-                ok = e.rxf and not (rc and addr == fifo)
+            if ch.rx:
+                ok = e.rxf and not (rc and addr == fifo and not self.bank & 3)
             else:
                 room = len(e.txf) + (dma_push[c] is not None) < FIFO_DEPTH
-                ok = room and not (we and addr == fifo)
+                ok = room and not (we and addr == fifo and not self.bank & 3)
             if not ok:
                 continue
-            if drx:
+            if ch.rx:
                 ram = list(ram)
-                ram[daddr] = e.rxf[0]
+                ram[ch.addr] = e.rxf[0]
                 dma_pop[c] = True
             else:
-                land[c] = self.pram_dout = self.ram[daddr]
-            # COUNT 255 is a ring buffer: it never runs out
-            dma_next[c] = dma_word(daddr + 1, dcount if dcount == 255 else dcount - 1, drx)
+                land[c] = self.pram_dout = self.ram[ch.addr]
+            dch[c].advance()
             break
 
         # FIFOs
         for i, (e, fx) in enumerate(zip(self.engines, fxs)):
             base = engine_base(i)
-            tx_push = we and addr == base + R_FIFO
-            rx_load = re and addr == base + R_FIFO
-            rx_commit = rc and addr == base + R_FIFO
+            port = addr == base + R_FIFO and not self.bank & 3  # v5 1b: BANK moves the block
+            tx_push = we and port
+            rx_load = re and port
+            rx_commit = rc and port
             txf, rxf = e.txf, e.rxf
             rx_pop = rx_commit and e.pop_armed and len(rxf) > 0
             if rx_load:
@@ -658,9 +711,9 @@ class Core:
                 ntx, nrx = [], []
             e.txf, e.rxf = ntx, nrx
 
-        self.ram, self.dma, self.dma_land = ram, dma_next, land
+        self.ram, self.dch, self.dma_land = ram, dch, land
         if rc and addr == A_RAM_DATA:
-            self.ram_addr = (self.ram_addr + 1) % RAM_WORDS
+            self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
 
         # Host writes override everything else this cycle.
         self.freeze = [0, 0]
@@ -671,7 +724,10 @@ class Core:
                         self.imem[i][self.imem_page * IMEM_WORDS + addr] = wdata
                         self.freeze[i] = 1
             elif addr < 0x60:
-                e = self.engines[(addr >> 4) & 1]
+                if self.bank & 3:
+                    e = Engine()  # absent engines / extension registers: writes go nowhere
+                else:
+                    e = self.engines[(addr >> 4) & 1]
                 off = addr & 15
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
@@ -679,7 +735,7 @@ class Core:
                 elif off == R_PINCFG: e.pincfg = wdata & PINCFG_MASK
                 elif off == R_SHIFT: e.shift = wdata & SHIFT_MASK
                 elif off == R_TIMEOUT: e.timeout = wdata
-                elif off == R_TRAP: e.trap = wdata & 63
+                elif off == R_TRAP: e.trap = wdata & 0x7FFF
                 elif off == R_CRCPOLY: e.crcpoly = wdata
                 elif off == R_CRC: e.crc = wdata
                 elif off == R_X: e.x = wdata
@@ -707,13 +763,20 @@ class Core:
                 pin_out &= ~wdata & M16
                 pin_late &= ~wdata
             elif addr == A_RAM_ADDR:
-                self.ram_addr = wdata % RAM_WORDS
+                self.ram_addr = wdata % PRAM_WORDS
             elif addr == A_RAM_DATA:
                 self.ram = list(self.ram)
                 self.ram[self.ram_addr] = wdata
-                self.ram_addr = (self.ram_addr + 1) % RAM_WORDS
+                self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
             elif addr in (A_DMA0, A_DMA1):
-                self.dma[addr - A_DMA0] = wdata
+                self.dch[addr - A_DMA0].write_legacy(wdata)
+            elif addr in (A_DMA0_ADDR, A_DMA1_ADDR) and not self.bank & 1:
+                ch = self.dch[(addr - A_DMA0_ADDR) >> 1]
+                ch.addr, ch.rx, ch.legacy = wdata & 1023, wdata >> 15 & 1, 0
+            elif addr in (A_DMA0_COUNT, A_DMA1_COUNT) and not self.bank & 1:
+                self.dch[(addr - A_DMA0_COUNT) >> 1].count = wdata & DMA_FOREVER
+            elif addr == A_BANK:
+                self.bank = wdata & 3
             elif addr == A_FLAG_SET:
                 flags |= wdata & 0xFF
             elif addr == A_FLAG_CLR:

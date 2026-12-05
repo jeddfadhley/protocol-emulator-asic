@@ -61,7 +61,9 @@ module ni_timing (
     input wire        dma_pop_b
 );
 
-  wire [5:0]  fa_a, fa_b, pc_a, pc_b, trap_a, trap_b, ja_a, ja_b;
+  wire [8:0]  fa_a, fa_b, pc_a, pc_b, ja_a, ja_b;  // v5 1b: 9-bit PC
+  wire [14:0] trap_a, trap_b;
+  wire [3:0]  pg_a_, pg_b_;
   wire [4:0]  dl_a, dl_b;
   wire [15:0] om_a, om_b, oem_a, oem_b, sm_a, sm_b;
   wire [15:0] tm_a, tm_b, to_a, to_b, dc_a, dc_b;
@@ -74,7 +76,7 @@ module ni_timing (
 `define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
-      .freeze(freeze_``S), \
+      .freeze(freeze_``S), .ext(1'b0), .pc_out(), .page(pg_``S``_), \
       .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
@@ -133,6 +135,7 @@ module ni_timing (
       if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
       if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
       if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
+      if (op == 3'd7 && instr[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
     end
 `else
     // Theorem 1: the copies make the same control decisions
@@ -149,6 +152,8 @@ module ni_timing (
       assert (sc_a == sc_b && tmo_a == tmo_b && trap_a == trap_b);
       // THE CLAIM: the same instruction, on the same clocks
       assert (pc_a == pc_b);
+      // (v5 1b: the armed page may differ, like the annul flag, since a SKIP
+      // may cancel a `page`; the jump targets it makes are in the premise)
       assert (fa_a == fa_b);
       assert (dl_a == dl_b);
       assert (dc_a == dc_b && dh_a == dh_b);
@@ -165,6 +170,7 @@ module ni_timing (
       if (om_b != 16'h0 || oem_b != 16'h0) assert (eval_b);
 `ifdef NI_STRAIGHT
       assert (done_a == done_b && jump_a == jump_b);
+      assert (pg_a_ == pg_b_);         // v5 1b: no SKIP decides a PAGE here
       // only a SKIP can leave an instruction cancelled (inductive invariant)
       if (an_a || an_b) assert (prev_skip);
 `endif

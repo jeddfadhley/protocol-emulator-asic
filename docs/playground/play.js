@@ -27,7 +27,7 @@
     return [
       [b + P.R_CLKDIV, c.clkdiv], [b + P.R_PROG, P.progReg(prog, 0)], [b + P.R_PINMAP, pinmap],
       [b + P.R_PINCFG, pincfg], [b + P.R_SHIFT, shift], [b + P.R_TIMEOUT, c.timeout],
-      [b + P.R_TRAP, prog.trap], [b + P.R_CRCPOLY, c.crc_poly], [b + P.R_CRC, c.crc_init],
+      [b + P.R_TRAP, P.trapReg(prog)], [b + P.R_CRCPOLY, c.crc_poly], [b + P.R_CRC, c.crc_init],
       [b + P.R_X, c.x], [b + P.R_Y, c.y],
     ];
   }

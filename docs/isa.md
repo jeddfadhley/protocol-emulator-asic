@@ -10,6 +10,11 @@
 > write to an enabled engine's instruction memory stalls that engine for one
 > clock; a TX DMA word reaches the TX FIFO one clock later; `VERSION` reads
 > 5; `IMEM_PAGE` (0x71) is new.
+>
+> **v5, stage 1b.** 9-bit PC with `page`/`ljmp` (SET destination 7, a NOP
+> in v4), wide `RAM_ADDR` and DMA registers, `PCn`, `BANK`, `FEATURES`.
+> No v4 binary uses SET destination 7, and v4 register values keep their
+> meaning, so v4 programs and host code behave as before.
 
 PEMU is a programmable protocol emulator. Two small **engines**, each with
 its own 64-word instruction memory, run programs and drive or sample up to 16 pins
@@ -294,8 +299,22 @@ acts as none.
 
 `0 PINS` (`SET_COUNT` bits at `SET_BASE`), `1 X`, `2 Y`, `3 FLAG`
 (imm[4] = 0 sets flag imm[2:0], imm[4] = 1 clears it), `4 PINDIRS`,
-`5 WAKE` (imm = condition, see 2.5), `6 SKIP` (imm = condition), `7`
-reserved (NOP).
+`5 WAKE` (imm = condition, see 2.5), `6 SKIP` (imm = condition), `7 PAGE`
+(**v5**; a NOP in v4): `page n` (imm[2:0] = n) arms page n for the next
+instruction only, like WAKE. If that instruction jumps (JMP, `out pc`,
+`mov pc`), the target is in page n instead of the current page; any other
+instruction ignores it, and any completion or trap disarms it. A SKIPped
+`page` arms nothing.
+
+**v5 pages.** The PC has 9 bits: 8 pages of 64 words. The PC steps from
+one page into the next (63 to 64, and so on), and wraps from `WRAP_TOP` to
+`WRAP_BOTTOM` as before, both now 9 bits (TRAP [11:9] and [14:12] give their
+high bits). A jump stays in the current page: JMP's 6-bit target, and the
+low 6 bits of `out pc`/`mov pc`, select a word in the page of the jumping
+instruction. So a far jump is `page n` then `jmp`: one extra tick, constant
+time (the assembler's `ljmp` writes the pair; it never inserts one by
+itself). `ORIGIN` offsets within the page: the fetched word is
+`{PC[8:6], (PC[5:0] + ORIGIN) mod 64}`, exactly v4's addressing in page 0.
 
 ### PUSH / PULL
 
@@ -326,7 +345,8 @@ The packet RAM holds 128 16-bit words (**v5**: the first 128 of a
 The host reaches it through `RAM_ADDR` and the `RAM_DATA` port: a write
 stores the word at `RAM_ADDR` and increments it; a read returns the word at
 `RAM_ADDR` and increments it when the word commits (an aborted read does not
-advance). Addresses wrap at 128. **v5:** the contents are undefined at
+advance). Addresses wrap at 128 (**v5**: `RAM_ADDR` has 10 bits and
+wraps at 1,024). **v5:** the contents are undefined at
 power-up and are not cleared by reset.
 
 **v5: one port.** The RAM is a single-port synchronous SRAM: one access per
@@ -398,16 +418,21 @@ as 0 without losing a word that arrives during the read.
 | 0x65        | ID       | read only: `0x5045` ("PE") |
 | 0x66        | PIN_SET  | write only: `PIN_OUT \|= value` |
 | 0x67        | PIN_CLR  | write only: `PIN_OUT &= ~value` |
-| 0x68        | RAM_ADDR | [6:0] packet RAM address for the host port |
+| 0x68        | RAM_ADDR | [6:0] packet RAM address for the host port (**v5**: [9:0]) |
 | 0x69        | RAM_DATA | packet RAM port (streaming, see 3a) |
-| 0x6A        | DMA0     | engine 0 channel: [6:0] ADDR, [14:7] COUNT (words), [15] DIR (1 = RX) |
+| 0x6A        | DMA0     | engine 0 channel: [6:0] ADDR, [14:7] COUNT (words), [15] DIR (1 = RX). **v5**: the legacy view of the channel. A write sets ADDR (in words 0-127), COUNT (255 = forever) and DIR, and keeps the channel in v4's 128-word window (ADDR wraps at 128). A read shows COUNT as 255 if forever, else at most 254. |
 | 0x6B        | DMA1     | engine 1 channel, same layout |
 | 0x6C        | FLAG_SET | write only: `FLAGS \|= value[7:0]` |
 | 0x6D        | FLAG_CLR | write only: `FLAGS &= ~value[7:0]` |
 | 0x6E        | VERSION  | read only: `0x0005` (v4: `0x0004`) |
 | 0x6F        | PIN_LATE | read only: pins whose last value write was late (see 1, half-clock timing) |
 | 0x70        | IMEM_SEL | [0] engine 0, [1] engine 1: the instruction memories an `IMEM` write reaches. Reset 3 (both). |
-| 0x71        | IMEM_PAGE | **v5** [2:0]: the 64-word page of the 512-word instruction memories that the `IMEM` window writes. Reset 0. Engines fetch from page 0 only (stage 1). |
+| 0x71        | IMEM_PAGE | **v5** [2:0]: the 64-word page of the 512-word instruction memories that the `IMEM` window writes. Reset 0. |
+| 0x72, 0x74  | DMA0_ADDR, DMA1_ADDR | **v5** [9:0] ADDR (whole RAM, wraps at 1,024), [15] DIR. Leaves the legacy window. A transfer in the same clock still advances COUNT. |
+| 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | **v5** [10:0] COUNT (words); 0x7FF never runs out. A transfer in the same clock still advances ADDR. |
+| 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC |
+| 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (none yet: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (none yet: reads 0, no FIFO effect). Reset 0. |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0010. |
 
 Engine block offsets:
 
@@ -419,7 +444,7 @@ Engine block offsets:
 | 0x3 | PINCFG   | 0      | [3:0] OUT_COUNT (0 = 16), [6:4] SET_COUNT (0-5), [8:7] SIDE_COUNT (0-3), [9] SIDE_PINDIR, [10] DIFF, [15:12] JMP_PIN |
 | 0x4 | SHIFT    | 0      | [0] IN_RIGHT, [1] OUT_RIGHT, [2] AUTOPUSH, [3] AUTOPULL, [7:4] PUSH_THRESH, [11:8] PULL_THRESH, [12] CRC_IN, [13] CRC_OUT |
 | 0x5 | TIMEOUT  | 0xFFFF | wait timeout, in ticks |
-| 0x6 | TRAP     | 0      | [5:0] trap address |
+| 0x6 | TRAP     | 0      | [5:0] trap address (**v5**: [8:0] trap address, [11:9] WRAP_TOP and [14:12] WRAP_BOTTOM high bits; v4 values are unchanged) |
 | 0x7 | CRCPOLY  | 0      | |
 | 0x8 | CRC      | 0      | read/write |
 | 0x9 | X        | 0      | read/write |

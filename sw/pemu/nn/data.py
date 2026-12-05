@@ -334,14 +334,19 @@ def _stream(phases, need, rng, long_idle=0.0, unit=1.0):
     return out
 
 
-def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1):
+def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1, nfix=None):
     """One recording (record.pasm words) from a base trial. aug=2: round 2's
-    capture augmentation (see AUG2)."""
+    capture augmentation (see AUG2). nfix: record exactly nfix runs (the
+    on-chip 128-run window; the random draw for n is still made, so the
+    rest of the stream is as without it); can come back shorter when
+    glitches are dropped."""
     a2 = aug >= 2
     a3 = aug >= 3
     if a2:
         nmin = 16
     n = round(math.exp(rng.uniform(math.log(nmin), math.log(nmax))))
+    if nfix:
+        n = nfix
     unit = b["unit"]
     target = math.exp(rng.uniform(math.log(7), math.log(30000)))
     s = target / unit

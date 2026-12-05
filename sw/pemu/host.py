@@ -7,7 +7,7 @@ hardware.
 
 from dataclasses import dataclass
 
-from .model import (A_CTRL, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY, R_PINCFG, R_PINMAP,
+from .model import (A_CTRL, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY, R_PINCFG, R_PINMAP,
                     R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, engine_base)
 
 
@@ -56,9 +56,17 @@ def load_writes(engine, program, origin=0):
     """Register writes that place a program in an engine's instruction memory.
 
     `engine` is 0, 1, or "both" (the same program into both memories)."""
+    sel = 3 if engine == "both" else 1 << engine
+    if len(program) > IMEM_WORDS:  # v5: a program over several pages, at 0
+        if origin:
+            raise ValueError("a program of more than 64 words must be at origin 0")
+        writes = [(A_IMEM_SEL, sel)]
+        for p in range(0, len(program), IMEM_WORDS):
+            writes += [(A_IMEM_PAGE, p // IMEM_WORDS)]
+            writes += [(i, w) for i, w in enumerate(program.code[p:p + IMEM_WORDS])]
+        return writes + [(A_IMEM_PAGE, 0)]
     if origin % 4 or origin + len(program) > IMEM_WORDS:
         raise ValueError("program does not fit at this origin")
-    sel = 3 if engine == "both" else 1 << engine
     return [(A_IMEM_SEL, sel)] + [(origin + i, w) for i, w in enumerate(program.code)]
 
 
@@ -72,7 +80,7 @@ def config_writes(engine, program, origin, cfg):
         (b + R_PINCFG, cfg.pincfg(program)),
         (b + R_SHIFT, cfg.shift()),
         (b + R_TIMEOUT, cfg.timeout),
-        (b + R_TRAP, program.trap),
+        (b + R_TRAP, program.trap_reg()),
         (b + R_CRCPOLY, cfg.crc_poly),
         (b + R_CRC, cfg.crc_init),
         (b + R_X, cfg.x),

@@ -14,7 +14,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
-from pemu.model import RAM_WORDS, Core, dma_word, engine_base
+from pemu.model import PRAM_WORDS, RAM_WORDS, Core, dma_word, engine_base
 
 SEEDS = int(os.environ.get("COSIM_SEEDS", "40"))
 CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
@@ -27,7 +27,7 @@ ENGINE_FIELDS = [
     ("crc", "crc"), ("armed", "armed"), ("edge_lvl", "edge_lvl"), ("to_cnt", "to_cnt"),
     ("time", "time_cnt"), ("divcnt", "divcnt"), ("stalled", "stalled"),
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
-    ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"),
+    ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
 ]
 
 
@@ -49,6 +49,8 @@ def random_instr(rng, profile="mixed"):
         operands = (operands & 0xF0) | rng.choice([1, 1, 2, 2, 4, 8])
     if op == 1 and rng.random() < 0.7:
         operands |= 0x10  # most waits can time out, so engines don't hang forever
+    if op == 7 and operands >> 5 == 7:
+        operands &= 0xE1  # v5 1b: `page 0` or `page 1`, the pages the bring-up fills
     return (op << 13) | (sd << 8) | operands
 
 
@@ -69,7 +71,7 @@ def random_engine_config(rng, e):
         3: rng.randrange(1 << 16),                                    # PINCFG
         4: random_shift(rng),                                         # SHIFT
         5: rng.choice([0, 1, 3, 7, 20, rng.randrange(64)]),           # TIMEOUT
-        6: rng.randrange(64),                                         # TRAP
+        6: rng.choice([rng.randrange(64), rng.randrange(1 << 15)]),  # TRAP (v5: +page, wrap bits)
         7: rng.randrange(1 << 16),                                    # CRCPOLY
         8: rng.randrange(1 << 16),                                    # CRC
         9: rng.choice([0, 1, 5, rng.randrange(1 << 16)]),             # X
@@ -98,7 +100,8 @@ def random_bus_op(rng):
         return 0, int(load), int(not load), addr, 0
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
-                      + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71])
+                      + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68])
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -107,6 +110,14 @@ def random_bus_op(rng):
         wdata = random_dma(rng)
     if addr == 0x71:  # v5 IMEM_PAGE: mostly page 0, where the engines fetch
         wdata = rng.choice([0, 0, 0, rng.randrange(8)])
+    if addr == 0x68:  # RAM_ADDR: v5 1b reaches all 1,024 words
+        wdata = rng.choice([rng.randrange(128), rng.randrange(1024)])
+    if addr in (0x72, 0x74):  # v5 1b DMAn_ADDR: [9:0] ADDR, [15] DIR
+        wdata = rng.randrange(1024) | rng.randrange(2) << 15
+    if addr in (0x73, 0x75):  # DMAn_COUNT: short, or forever
+        wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
+    if addr == 0x78:  # BANK: back to 0 most of the time
+        wdata = rng.choice([0, 0, 0, 1, 2, 3])
     return 1, 0, 0, addr, wdata
 
 
@@ -128,6 +139,8 @@ async def run_seed(dut, seed, coverage):
     else:                   # a different program for each engine
         for e in (0, 1):
             script += [(0x70, 1 << e)] + [(a, random_instr(rng, profile)) for a in range(64)]
+    # v5 1b: page 1 too (both engines), for far jumps and wraps
+    script += [(0x70, 3), (0x71, 1)] + [(a, random_instr(rng, profile)) for a in range(64)] + [(0x71, 0)]
     script += random_engine_config(rng, 0) + random_engine_config(rng, 1)
     script += [(0x63, rng.randrange(1 << 16)), (0x64, rng.randrange(1 << 16))]
     script += [(0x68, 0)] + [(0x69, rng.randrange(1 << 16)) for _ in range(RAM_WORDS)]
@@ -137,18 +150,10 @@ async def run_seed(dut, seed, coverage):
 
 
 def ram_word(dut, k):
-    """Packet RAM word k, from the SRAM's simulation model (pe_sram)."""
+    """Packet RAM word k, from the SRAM's simulation model (pe_sram).
+    (v5: tb_core.v clears every SRAM word when reset is asserted, since
+    the model starts at zero and the SRAMs keep their contents.)"""
     return int(dut.dut.u_pram.mem[k].value)
-
-
-def clear_srams(dut):
-    """v5: the SRAMs keep their contents through reset (on the chip they
-    start undefined). The model starts at zero, so clear the words a test can
-    reach: each engine's page 0 and the 128-word RAM window."""
-    core = dut.dut
-    for mem, n in ((core.u_imem0.mem, 64), (core.u_imem1.mem, 64), (core.u_pram.mem, 128)):
-        for k in range(n):
-            mem[k].value = 0
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False):
@@ -161,7 +166,6 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     coverage[f"strap{strap}"] += 1
 
     dut.rst_n.value = 0
-    clear_srams(dut)
     dut.bus_we.value = 0
     dut.bus_re.value = 0
     dut.bus_pre.value = 0
@@ -180,6 +184,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     toggle_p = rng.choice([0.01, 0.05, 0.2])
 
     pending = None  # a load whose pre-read went out last clock
+    hist = []
     for cyc in range(len(script) + cycles):
         # Inputs for this clock
         pre = 0
@@ -200,6 +205,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             pins ^= 1 << rng.randrange(16)
         if toggle and rng.random() < toggle[1]:
             pins ^= toggle[0] & rng.randrange(1 << 16)
+        hist = (hist + [(cyc, we, re, rc, pre, hex(addr), hex(wdata), model.dch[1].addr, model.dch[1].count, len(model.engines[1].rxf))])[-6:]
         dut.bus_we.value = we
         dut.bus_re.value = re
         dut.bus_pre.value = pre
@@ -223,20 +229,23 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         assert int(dut.pin_oe.value) == model.pin_oe, f"{ctx}: pin_oe"
         assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
         assert sig(dut, "dut.ram_addr") == model.ram_addr, f"{ctx}: ram_addr"
-        assert sig(dut, "dut.dma0") == model.dma[0], f"{ctx}: dma0"
-        assert sig(dut, "dut.dma1") == model.dma[1], f"{ctx}: dma1"
-        k = cyc % RAM_WORDS
+        assert sig(dut, "dut.dma0") == model.dma[0], f"{ctx}: dma0 {sig(dut, 'dut.dma0'):#x} {model.dma[0]:#x} {model.dch[0]}"
+        assert sig(dut, "dut.dma1") == model.dma[1], f"{ctx}: dma1 {sig(dut, 'dut.dma1'):#x} {model.dma[1]:#x} {model.dch[1]} {hist}"
+        for c, ch in enumerate(model.dch):  # v5 1b: the whole channel state
+            assert sig(dut, f"dut.u_dma.ch{c}") == (ch.legacy << 22 | ch.rx << 21 | ch.count << 10
+                                                   | ch.addr), f"{ctx}: dma channel {c}"
+        k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
         for i, e in enumerate(model.engines):
             rtl = getattr(dut.dut, f"u_e{i}")
-            for attr, name in ENGINE_FIELDS:
-                got = int(getattr(rtl, name).value)
+            for attr, sname in ENGINE_FIELDS:
+                got = int(getattr(rtl, sname).value)
                 assert got == getattr(e, attr), \
                     f"{ctx}: engine {i} {attr} rtl={got:#x} model={getattr(e, attr):#x}"
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
             if (model.ctrl >> i) & 1 and e.delay == 0 and e.divcnt >= e.clkdiv:
-                ins = model.imem[i][(e.origin + e.pc) & 63]
+                ins = model.imem[i][e.fetch_index()]
                 coverage[f"op{ins >> 13}"] += 1
                 if ins >> 13 == 1 and (ins >> 5) & 3 == 3:
                     coverage["wait_any_edge" if ins & 8 else "wait_edge"] += 1
@@ -266,6 +275,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             coverage["traps"] += e.timed_out and not to
         for c in range(2):
             moved = (model.dma[c] >> 7) & 255 == ((dma_before[c] >> 7) & 255) - 1
+            coverage["page_jump"] += model.engines[c].pc >> 6 != before[c][0] >> 6
             if moved and not (we and addr == 0x6A + c):
                 coverage[f"dma{c}_{'rx' if dma_before[c] >> 15 else 'tx'}"] += 1
         await RisingEdge(dut.clk)
@@ -277,7 +287,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     for e in model.engines:
         coverage["rx_ovf"] += e.rx_ovf
         coverage["tx_ovf"] += e.tx_ovf
-    for k in range(RAM_WORDS):
+    for k in range(PRAM_WORDS):
         assert ram_word(dut, k) == model.ram[k], f"{name} end: pram[{k}]"
 
 
@@ -294,7 +304,7 @@ async def test_lockstep_random(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
                  "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
                  "wake_armed", "wait_woken", "add", "strap0", "strap1",
-                 "freeze", "pre_ram"):
+                 "freeze", "pre_ram", "page_jump"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 

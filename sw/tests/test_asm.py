@@ -78,8 +78,25 @@ def test_errors(bad):
 
 
 def test_too_long():
+    assert len(assemble("nop\n" * 512)) == 512   # v5: 8 pages
     with pytest.raises(AsmError):
-        assemble("nop\n" * 65)
+        assemble("nop\n" * 513)
+
+
+def test_pages_and_ljmp():
+    """v5 1b: jmp stays in its page; ljmp = page + jmp to anywhere."""
+    src = "a: set x, 1\n" + "nop\n" * 70 + "b: jmp b\nljmp a\nljmp !x, b [1]\npage 7\n"
+    p = assemble(src)
+    assert p.code[71] == assemble("jmp 7").code[0]   # b is word 71 = page 1, word 7
+    assert p.code[72:74] == [0xE0E0, 0x0000]          # page 0, jmp 0
+    assert p.code[74:76] == [0xE0E1, 0x0127]          # page 1, jmp !x, 7 [1]
+    assert disassemble(p.code[76]) == "page 7"
+    with pytest.raises(AsmError, match="another page"):
+        assemble("a: nop\n" + "nop\n" * 70 + "jmp a")
+    with pytest.raises(AsmError):
+        assemble("page 8")
+    p = assemble("nop\n" * 70 + ".wrap_target\nnop\nnop\n.wrap\n.trap 3")
+    assert p.trap_reg() == 3 | 1 << 9 | 1 << 12 and p.prog_reg(0) == 6 << 4 | 7 << 10
 
 
 @pytest.mark.parametrize("side_count", [0, 1, 2, 3])
