@@ -309,7 +309,9 @@ jobs:
                   cases = list(ET.parse(f"res/results_{i}.xml").getroot().iter("testcase"))
                   allclk = int(sum(float(x.get("sim_time_ns", 0)) for x in cases) // 20)
                   simt = sum(float(x.get("time", 0)) for x in cases)
-                  passed = bool(cases) and all(x.find("failure") is None and x.find("error") is None and x.find("skipped") is None for x in cases)
+                  # the other two co-simulation tests are filtered out: cocotb lists them as skipped
+                  ran = [x for x in cases if x.find("skipped") is None]
+                  passed = bool(ran) and all(x.find("failure") is None and x.find("error") is None for x in ran)
               except Exception:
                   pass
               res = "pass" if passed else "**FAIL** " + (open(f"res/fail_{i}.txt").read() if os.path.exists(f"res/fail_{i}.txt") else "").replace("\n", " ").replace("|", "/")[:200]
