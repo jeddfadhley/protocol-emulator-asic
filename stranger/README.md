@@ -63,6 +63,29 @@ protocols with known content in `sw/pemu/independent.py`. Rules 2 and 3
 now name the judge's file format. Nothing else changed, and the draw had
 not happened yet.
 
+## Amendment, 2026-12-05 (before the draw)
+
+A reviewer pointed out that the judge in the amendment above is our own
+reimplementation of sigrok's decoder API. So every attempt is now judged
+twice, on the same pin trace:
+
+1. by the stand-in (`sw/pemu/sigrok.py`), exactly as before; and
+2. by the real, unmodified **sigrok-cli** with the C libsigrokdecode, run
+   in GitHub Actions on Linux ([sigrok.yaml](../.github/workflows/sigrok.yaml)).
+   `judge.py --export` writes the trace as a sigrok session file (.sr)
+   with the decoder setup and the expected texts; sigrok-cli decodes it
+   twice, once with sigrok-cli 0.7.2 and libsigrokdecode built from source
+   at the pinned commit, once with Ubuntu's sigrok-cli package and the
+   pinned decoders.
+
+The rule of rule 4 is applied to each. A protocol **passes only if every
+judge says PASS**; if any of them says FAIL, the grade is the lower one,
+and the disagreement is published with the result. In addition, any
+difference between the annotations of the stand-in and of sigrok-cli is
+published, even when the verdicts agree. Rule 4 is otherwise unchanged,
+as are the pool, the draw, the beacon round and the other rules; this only
+adds a judge.
+
 ## Results
 
 Not drawn yet.
