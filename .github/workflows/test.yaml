@@ -42,7 +42,7 @@ jobs:
           test -f results.xml && ! grep failure results.xml
 
       - name: Test Summary
-        uses: test-summary/action@v2.4
+        uses: test-summary/action@v2.6
         with:
           paths: "test/results*.xml"
         if: always()
@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
-        uses: YosysHQ/setup-oss-cad-suite@v3
+        uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           # Authenticated, so shared runners don't hit the anonymous API rate limit
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -92,5 +92,24 @@ jobs:
       - name: Install Python packages
         run: pip install -r test/requirements.txt
 
+      # test/mutkit.py calls yosys: the same dated OSS CAD Suite release (and
+      # the same cache) as mutation.yaml, its bin/ at the END of PATH so apt's
+      # iverilog and setup-python's Python stay first
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-2026-11-01
+
+      - name: Install OSS CAD Suite (Yosys)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-01/oss-cad-suite-linux-x64-20261101.tgz" \
+            | tar -xz -C ~
+
       - name: Mutation testing (every planted RTL bug must be caught)
-        run: python test/mutate.py
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          yosys -V
+          python test/mutate.py

@@ -28,6 +28,13 @@ on:
         description: 'Round label (recorded in every result and artifact name)'
         default: 'ci'
 
+# One run per branch at a time: a newer run waits for the running one to
+# finish (GitHub keeps only the newest waiting run; an older waiting one is
+# cancelled).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   # the commits the local round-2/3 studies used (sw/pemu/nn/CI.md)
   SIGROK_DUMPS_REPO: https://github.com/sigrokproject/sigrok-dumps.git
@@ -49,6 +56,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: .github/workflows/nn-search.yaml   # NUMPY_VERSION is pinned here
       - run: pip install numpy==$NUMPY_VERSION
       - name: Expand and check the configs
         id: plan
@@ -72,10 +81,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: .github/workflows/nn-search.yaml   # NUMPY_VERSION is pinned here
       - run: pip install numpy==$NUMPY_VERSION
       - name: Cache the pinned datasets
         id: dumps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: dumps
           key: nn-dumps-${{ env.SIGROK_DUMPS_COMMIT }}-${{ env.IRDB_COMMIT }}
@@ -116,6 +127,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: .github/workflows/nn-search.yaml   # NUMPY_VERSION is pinned here
       - run: pip install numpy==$NUMPY_VERSION
       - uses: actions/download-artifact@v7
         with:
@@ -126,7 +139,7 @@ jobs:
           name: nn-prepared
           path: out/prepared
       - name: Cache generated training sets
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/nn
           key: nn-gen-${{ hashFiles('sw/pemu/**/*.py') }}-${{ inputs.round }}-${{ matrix.shard }}-${{ github.run_id }}
@@ -159,6 +172,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: .github/workflows/nn-search.yaml   # NUMPY_VERSION is pinned here
       - run: pip install numpy==$NUMPY_VERSION
       - uses: actions/download-artifact@v7
         with:

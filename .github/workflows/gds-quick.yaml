@@ -56,6 +56,13 @@ on:
         type: string
         default: quick
 
+# One run per branch: a newer run cancels the older one still running.
+# When another workflow calls this one, github.workflow is the CALLER's name;
+# the group is then unique to that call, so calls never wait or cancel.
+concurrency:
+  group: ${{ github.workflow == 'gds-quick' && format('{0}-{1}', github.workflow, github.ref) || format('gds-quick-call-{0}-{1}-{2}', github.run_id, github.run_attempt, inputs.label) }}
+  cancel-in-progress: true
+
 jobs:
   layout:
     name: layout (${{ inputs.label || 'quick' }}, ${{ inputs.mode || 'quick' }})
@@ -91,6 +98,15 @@ jobs:
         run: |
           pip install -r tt/requirements.txt
           pip install librelane==$LIBRELANE_VERSION
+
+      # The PDK LibreLane downloads (ciel, ~/.ciel; the PDK commit is pinned by
+      # the LibreLane version). The Docker image (~1 min pull) is not cached:
+      # restoring + docker load of a multi-GB tarball is no faster than ghcr.
+      - name: Cache the PDK
+        uses: actions/cache@v6
+        with:
+          path: ~/.ciel
+          key: ciel-${{ env.PDK }}-librelane-${{ env.LIBRELANE_VERSION }}
 
       - name: Apply config overrides
         run: python tools/gds_summary.py apply src/config.json --mode "$MODE" --overrides "$OVERRIDES"
