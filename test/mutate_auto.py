@@ -12,8 +12,8 @@ mutations to one bit:
     inv      invert a bit at a cell's input or output
     const0   tie it to 0
     const1   tie it to 1
-    cnot0    replace it with (another bit of the same cell) AND NOT ...,
-    cnot1    ... or OR NOT: a bit that now depends on its neighbour
+    cnot0    invert it whenever another bit of the same cell is 0,
+    cnot1    ... or is 1: a bit that now depends on its neighbour
 
 The seed and the sample size are fixed below and were chosen before the
 first run. Mutations of the formal-only code (`ifdef FORMAL`) are left out,
@@ -241,6 +241,20 @@ def classify(work, line, timeout=900):
     outputs, so no test could ever kill it. 'unproven' means the checker could
     not show that; such a mutant may be a real gap and is inspected by hand."""
     mod = field(line, "module")
+    if mod == mutkit.TOP:
+        # The top is only wiring: compare its pins (uo_out, uio_out, uio_oe)
+        # with pe_core and pe_spi as the same black boxes in both, internal
+        # wire names hidden so only the ports are matched.
+        T = mutkit.TOP
+        script = (f"{READ}; chformal -remove; design -save gold; {line}; rename {T} gate; "
+                  f"design -stash g; design -load gold; design -copy-from g -as gate gate; "
+                  f"blackbox pe_core pe_spi; rename -hide {T}/w:* {T}/x:* %d; "
+                  f"rename -hide gate/w:* gate/x:* %d; equiv_make {T} gate equiv; "
+                  f"hierarchy -top equiv; equiv_simple; equiv_status -assert")
+        rc, out, _ = mutkit.run(["yosys", "-q", "-p", script], work, timeout=timeout)
+        if rc == 0:
+            return "equivalent", "pins proven equal (submodules as black boxes)"
+        return "unproven", "pins differ or unproven"
     script = (f"{READ}; chformal -remove; delete t:$anyconst t:$anyseq; setundef -zero -undriven; "
               f"opt_clean; design -save gold; {line}; "
               f"rename {mod} gate_m; design -stash gate; design -load gold; "

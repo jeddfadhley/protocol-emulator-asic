@@ -10,6 +10,26 @@ unless marked `v5`.
 
 ## 2026-12-05
 
+### Automated mutation campaign: survivors classified, 5 tests added
+- Pre-declared campaign (Yosys `mutate`, seed 20261205, N = 300, Yosys
+  0.70+286; GitHub run 47550608043): **271/300 killed (90.3%)**, 0 build
+  errors, 29 survivors. Hand-written matrix in the same run: 59/59 caught.
+  `test/MUTATION_AUTO_RESULTS.md`, `test/MUTATION_MATRIX_RESULTS.md`.
+- Each survivor classified: **21 equivalent** (17 proven with Yosys
+  equivalence checks, 1 more with the submodules black-boxed, 1 whose cell
+  feeds only a formal assertion, 2 by argument) and **8 real test gaps**: 4 in
+  SPI (SCK periods other than exactly 8 clocks, a register changing during a
+  read's first SCK-low phase, burst reads with address bit 4 set) and 4 corner
+  values (X = 0x1000 for `jmp !x`, MOV to 16 pins at OUT_BASE 0, a
+  differential pair at OUT_BASE 13, PIN_OE bit 15 leaking to pin 1).
+- 5 new chip tests (`test/test.py`) kill all 8: **279/300 (93.0%) after
+  adding 5 tests**; every non-equivalent mutant is now killed. The 271/300
+  stays the published blind score.
+- Found on the way: the Mac's Yosys 0.69 samples different mutants with the
+  same seed, so re-runs use the dev-container image (sample fingerprint
+  checked); `--classify` now compares top-level mutants at the pins only;
+  the script's description of `cnot0/cnot1` was wrong and is fixed.
+
 ### Independent outside tests (another vendor's AI, spec only)
 - **Round 1 (blind)**: OpenAI's agent ("Astra") wrote 60 tests from the
   public spec only (sealed kit: `sealed/kit/`, received files fingerprinted

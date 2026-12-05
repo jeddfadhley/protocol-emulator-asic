@@ -10,7 +10,7 @@ import random
 
 import cocotb
 
-from pemu.model import (A_FLAGS, A_ID, A_PIN_OE, A_PIN_OUT, A_RAM_ADDR, A_RAM_DATA,
+from pemu.model import (A_FLAGS, A_ID, A_PIN_IN, A_PIN_OE, A_PIN_OUT, A_RAM_ADDR, A_RAM_DATA,
                         A_VERSION, CHIP_ID)
 from pemu.scenarios import SCENARIOS
 from rtl_bench import RtlBench
@@ -118,3 +118,179 @@ async def test_vga_frame(dut):
         im = Image.new("RGB", (640, 480))
         im.putdata([vga.to_rgb(c) for row in frames[0] for c in row])
         im.save(os.environ["VGA_FRAME"])
+
+
+# ---------------------------------------------------------------------------
+# Tests added after the automated mutation campaign (test/MUTATION_AUTO_RESULTS.md).
+# Each one closes a gap that a surviving Yosys `mutate` mutant showed.
+
+async def _transfer_timed(b, tx, low, high, flip=None):
+    """An SPI transaction like RtlBench.transfer, but bit i holds SCK low for
+    low(i) clocks and high for high(i). flip = (bit, clocks, mosi): during
+    bit `bit`'s low phase, `clocks` in, MOSI is set to `mosi`."""
+    from rtl_bench import CS_BIT, SCK_BIT, MOSI_BIT
+    rx, i = [], 0
+    b._set(CS_BIT, 0)
+    await b._wait(4)
+    for byte in tx:
+        r = 0
+        for k in range(7, -1, -1):
+            b._set(MOSI_BIT, (byte >> k) & 1)
+            b._set(SCK_BIT, 0)
+            if flip and flip[0] == i:
+                await b._wait(flip[1])
+                b._set(MOSI_BIT, flip[2])
+                await b._wait(low(i) - flip[1])
+            else:
+                await b._wait(low(i))
+            b._set(SCK_BIT, 1)
+            await b._wait(1)
+            r = (r << 1) | b.outputs()[2]
+            await b._wait(high(i) - 1)
+            i += 1
+        rx.append(r)
+    b._set(SCK_BIT, 0)
+    await b._wait(4)
+    b._set(CS_BIT, 1)
+    await b._wait(4)
+    return rx
+
+
+@cocotb.test()
+async def test_spi_uneven_sck(dut):
+    """SCK is not a multiple of the system clock on a real board: writes and
+    reads stay intact when each SCK half lasts 4 to 7 clocks at random (an
+    odd period too), not only the bench's exact 8-clock period."""
+    b = await bench(dut)
+    rng = random.Random(11)
+    jit = [rng.randrange(4, 8) for _ in range(4096)]
+    low, high = (lambda i: jit[2 * i % 4096]), (lambda i: jit[(2 * i + 1) % 4096])
+    for period in ((4, 5), (5, 4), (4, 7), None):
+        lo, hi = (low, high) if period is None else ((lambda i, p=period: p[0]), (lambda i, p=period: p[1]))
+        words = [rng.randrange(1 << 16) for _ in range(8)]
+        await _transfer_timed(b, [A_RAM_ADDR, 0, 0], lo, hi)
+        tx = [A_RAM_DATA]
+        for w in words:
+            tx += [w >> 8, w & 0xFF]
+        await _transfer_timed(b, tx, lo, hi)
+        await b.write(A_RAM_ADDR, 0)
+        assert await b.read_burst(A_RAM_DATA, 8) == words, period
+        await b.write(A_RAM_ADDR, 0)
+        rx = await _transfer_timed(b, [0x80 | A_RAM_DATA] + [0, 0] * 8, lo, hi)
+        assert [rx[1 + 2 * k] << 8 | rx[2 + 2 * k] for k in range(8)] == words, period
+
+
+@cocotb.test()
+async def test_spi_read_snapshot(dut):
+    """A read word is the register's value at the falling SCK edge that
+    starts the word: a change after that edge (here MOSI, which PIN_IN shows
+    as pin 14, half way through that SCK low phase) is not in the word."""
+    b = await bench(dut)
+    hold = lambda i: 40 if i == 8 else 4  # noqa: E731
+    for before, after in ((0, 1), (1, 0)):
+        # A_PIN_IN's command byte ends in bit 0 = 0; the first data bit's low
+        # phase starts with MOSI = `before` and switches to `after` 20 clocks in.
+        tx = [0x80 | A_PIN_IN, before << 7, 0]
+        rx = await _transfer_timed(b, tx, hold, lambda i: 4, flip=(8, 20, after))
+        word = rx[1] << 8 | rx[2]
+        assert (word >> 14) & 1 == before, hex(word)
+
+
+@cocotb.test()
+async def test_spi_engine1_bursts(dut):
+    """Burst reads and writes through both engines' register blocks (engine
+    1's addresses have bit 4 set) and through engine 1's FIFO port."""
+    from pemu import assemble, EngineConfig
+    from pemu.model import engine_base
+    b = await bench(dut)
+    rng = random.Random(5)
+    for e in (0, 1):
+        base = engine_base(e)
+        vals = [rng.randrange(1 << 16) for _ in range(4)]      # CRCPOLY, CRC, X, Y
+        await b.write_burst(base + 7, vals)
+        assert await b.read_burst(base + 7, 4) == vals, e
+        for k, v in enumerate(vals):
+            assert await b.read(base + 7 + k) == v, (e, k)
+    prog = assemble("pull\nmov isr, osr\npush")
+    await b.setup(1, prog, 0, EngineConfig())
+    await b.write_burst(0x5F, [0x1111, 0x2222, 0x3333])
+    await b.start(2)
+    await b.run(50)
+    assert await b.read_burst(0x5F, 3) == [0x1111, 0x2222, 0x3333]
+
+
+@cocotb.test()
+async def test_pin_register_isolation(dut):
+    """Each PIN_OUT / PIN_OE bit reaches exactly its own pad and no other,
+    including bits 8-15 of PIN_OE and bit 15 (no pad), which must change
+    nothing on the pins."""
+    b = await bench(dut)
+    for k in range(16):
+        for v in (1 << k, 0xFFFF ^ (1 << k)):
+            await b.write(A_PIN_OUT, v)
+            await b.write(A_PIN_OE, v)
+            assert int(dut.uio_oe.value) == v & 0xFF, (k, hex(v))
+            assert int(dut.uio_out.value) == v & 0xFF, (k, hex(v))
+            assert int(dut.uo_out.value) & 0x7F == (v >> 8) & 0x7F, (k, hex(v))
+            assert await b.read(A_PIN_OUT) == v and await b.read(A_PIN_OE) == v
+    await b.write(A_PIN_OE, 0)
+
+
+async def _engine_corner_cases(b):
+    """Engine corner cases whose results the RTL must match the Python model
+    on (test_engine_corners runs it on both). Returns the register readbacks."""
+    from pemu import assemble, EngineConfig
+    from pemu.model import A_CTRL, R_X, R_Y, engine_base
+    out = []
+    base = engine_base(0)
+    # MOV to the pins with OUT_BASE 0: all 16 pins, and 8 pins (pin 15 kept)
+    prog = assemble("mov pins, x\nmov pindirs, x")
+    for count, x, pre in ((16, 0x8041, 0x0000), (8, 0x00FF, 0x8000), (7, 0x0040, 0x8000)):
+        await b.write(A_PIN_OUT, pre)
+        await b.write(A_PIN_OE, pre)
+        await b.setup(0, prog, 0, EngineConfig(out_base=0, out_count=count, x=x))
+        await b.start(1)
+        await b.run(40)
+        await b.write(A_CTRL, 0)
+        out += [await b.read(A_PIN_OUT), await b.read(A_PIN_OE)]
+    # A differential pair at OUT_BASE 13 (pins 13/14) while the same write
+    # also covers pins 15 and 0-9
+    for count in (13, 16):
+        await b.write(A_PIN_OUT, 0)
+        await b.write(A_PIN_OE, 0)
+        prog = assemble("mov pins, x\nmov pindirs, x")
+        await b.setup(0, prog, 0, EngineConfig(out_base=13, out_count=count, diff=True, x=0xFFFF))
+        await b.start(1)
+        await b.run(40)
+        await b.write(A_CTRL, 0)
+        out += [await b.read(A_PIN_OUT), await b.read(A_PIN_OE)]
+    await b.write(A_PIN_OE, 0)
+    # JMP !x / !y / x!=y with every one-bit value (and 0)
+    prog = assemble("""
+        jmp !x, zx
+        set y, 1
+        jmp done
+    zx: set y, 2
+    done:
+        jmp done
+    """)
+    await b.setup(0, prog, 0, EngineConfig())
+    for v in [0] + [1 << k for k in range(16)]:
+        await b.write(base + R_X, v)
+        await b.write(base + R_Y, 0)
+        await b.start(1)
+        await b.run(20)
+        await b.write(A_CTRL, 0)
+        out.append(await b.read(base + R_Y))
+    return out
+
+
+@cocotb.test()
+async def test_engine_corners(dut):
+    """MOV to all 16 pins at OUT_BASE 0, a differential pair at the top of
+    the pin range, and JMP !x on every one-bit X: the RTL gives the same
+    register readbacks as the Python model."""
+    from pemu.bench import ModelBench
+    want = await _engine_corner_cases(ModelBench())
+    got = await _engine_corner_cases(await bench(dut))
+    assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
