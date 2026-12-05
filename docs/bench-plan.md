@@ -1,72 +1,98 @@
 # Bench plan: real-hardware evidence
 
-Most important first. Each session is one sitting; Claude gives the exact
-commands and reads the results. Tick a box when a session is done and its
-results (logs, screenshots, photos) are saved in `bench/`.
+Three sittings, most important first: one at home with only the Basys 3, one
+in the university lab with the Rohde & Schwarz RTB2004 scope, one at home
+with the bought or borrowed parts. Then the video. Claude gives the exact
+commands during each sitting and reads the results. Tick a box when a test
+is done and its results (logs, screenshots, photos) are saved in `bench/`.
 
 ## What we have, what to borrow, what to buy
 
-**Have:** Basys 3 + USB cable, a VGA-compatible monitor, a computer, a TV and
-its remote.
+**Have:** Basys 3 + USB cable, a VGA-compatible monitor, a laptop, a TV and
+its remote, a USB stick.
 
-**Ask to borrow (university lab):**
-- [ ] Logic analyser (Analog Discovery 2/3, Saleae, or any sigrok-compatible one) — most important
+**In the lab:** R&S RTB2004 scope with its logic pod (MSO option, digital
+channels D0–D15) and analogue probes.
+
+**Ask to borrow from the lab:**
 - [ ] 2–3 USB-to-serial adapters, different makes: FTDI (FT232), CH340, CP2102
 - [ ] Jumper wires (male–male, male–female) and a small breadboard
-- [ ] IR receiver module (TSOP38238 or similar, 38 kHz)
-- [ ] IR LED (940 nm)
-- [ ] NPN transistor (2N2222, BC547 or similar)
-- [ ] Resistors: about 100 Ω, 1 kΩ, 10 kΩ
+- [ ] IR receiver module (TSOP38238 or similar, 38 kHz), IR LED (940 nm),
+      NPN transistor (2N2222, BC547), resistors (about 100 Ω, 1 kΩ, 10 kΩ)
 - [ ] 3.3 V → 5 V level shifter (or a 74HCT245 / 74AHCT125)
 - [ ] Small buzzer or speaker
-- [ ] A short piece of WS2812 / NeoPixel LED strip
-- [ ] 5 V supply for the strip (USB power bank or charger + USB breakout)
+- [ ] A short piece of WS2812 / NeoPixel LED strip, and a 5 V supply for it
 
-**Buy (about £10–25):**
+**Buy (about £10–20):**
 - [ ] RJ45 MagJack breakout (~£5–10)
 - [ ] VGA cable (~£3–5), if the monitor has none
-- [ ] Anything above that the lab cannot lend (logic analyser ~£10, USB-serial adapters ~£3–8 each, LED strip ~£5)
+- [ ] Anything the lab cannot lend (LED strip ~£5; USB-serial adapters ~£3–8 each)
 
-**Optional later:** Tang Nano 20K (~£25, to test the new port); USB-to-Ethernet adapter (~£10) if the laptop has no Ethernet port.
+A USB logic analyser is no longer needed: the scope's logic pod does that job.
 
-## Sessions
+## Sitting 1: home, Basys 3 only (about 45 minutes, this week)
 
-- [ ] **1. First proof on real hardware** — Basys 3 only, ~30 min.
-  `python3 -m pemu.fpga demo-all`: chip ID, self-test, lockstep with the
-  model, record/replay, X-ray of PEMU's own receiver, 100,000-bit error test,
-  "What is this wire?" on a built-in signal. Proves the new features run on
-  hardware, not only in simulation.
+- [ ] **1a. Everything that needs no wiring:** `python3 -m pemu.fpga demo-all`
+  (chip ID, self-test, lockstep with the model, record and replay, X-ray of
+  PEMU's own receiver, 100,000-bit error test, "What is this wire?" on a
+  built-in signal). Proves the new features run on hardware.
+- [ ] **1b. Rehearse the lab signals:** `python3 -m pemu.fpga lab ...` for each
+  signal used in sitting 2, so nothing is debugged in the lab.
 
-- [ ] **2. Real signals decoded by sigrok** — logic analyser, one USB-serial
-  adapter, jumper wires, 1–2 h. PEMU sends serial text that the computer reads
-  through the adapter; the logic analyser records the pins and sigrok decodes
-  them; then SPI and I2C. Save PulseView screenshots. Proves "real signals
-  from the chip, decoded by software we did not write".
+## Sitting 2: the lab, with the RTB2004 (about 2.5 hours)
 
-- [ ] **3. The timing X-ray on real chips** — 2–3 different USB-serial
-  adapters, ~1 h. `fpga xray uart` on each: different chips should give
-  different fingerprints. A result no other entry has.
+Bring: Basys 3 + cable, laptop, USB stick, the wiring card (`docs/lab-wiring.md`),
+borrowed USB-serial adapters and jumper wires. Everything runs from one
+setup: probes stay clipped on, and `fpga lab` switches the signal.
 
-- [ ] **4. A protocol nobody wrote** — IR parts + TV remote, ~1 h.
-  `fpga ir-learn`: record a button, then work the TV from PEMU. Also
-  `fpga wire` on the remote: it should say NEC infrared.
+- [ ] **2a. The promise, photographed (most important).** Probe on PEMU's
+  serial output; PEMU sends random bytes; trigger on the start bit; infinite
+  persistence. Every edge lands on a fixed grid whatever the byte: data
+  decides whether an edge happens, never when. Measure the bit time and the
+  spread of edge positions. Screenshot.
+- [ ] **2b. The scope decodes PEMU.** Logic pod on the SPI and I2C pins (and
+  serial, if the scope has the UART option); PEMU sends known messages; the
+  scope's decoders show them. Screenshot each, and export the waveforms to
+  the USB stick so sigrok can decode the same real captures.
+- [ ] **2c. A real computer reads PEMU.** A borrowed USB-serial adapter on
+  PEMU's serial pins: the laptop receives PEMU's text, and sends text back
+  that PEMU decodes.
+- [ ] **2d. Timing X-ray on real chips.** `fpga xray uart` on each borrowed
+  adapter (FTDI, CH340, CP2102): three different real fingerprints. A result
+  no other entry has. The scope shows the damaged frames as they go out.
+- [ ] **2e. Ethernet signal quality.** Two analogue probes on the transmit
+  pair, the difference shown, persistence on: the Manchester eye diagram and
+  a 100 ns bit period. Skip if short of time.
+- [ ] **2f. Optional: sigrok talks to the scope.** PulseView on the laptop
+  connected to the scope by USB or network (sigrok lists the R&S RT series
+  as supported); if it works, sigrok reads PEMU's pins live.
+- [ ] **2g. Before leaving:** copy the USB stick, photograph the setup, note
+  the scope's options (logic pod, which decoders).
 
-- [ ] **5. LED strip and its X-ray** — strip, level shifter, 5 V supply, ~1 h.
-  Drive the strip; `fpga xray ws2812` measures its real timing tolerance.
+## Sitting 3: home, with the parts (about 2 hours)
 
-- [ ] **6. VGA and music** — monitor, VGA cable, buzzer, ~30 min.
-  `fpga vga`, `fpga music`, `fpga midi`.
+Bring together the IR parts, LED strip and level shifter, buzzer, MagJack,
+VGA cable. One wiring session, then the tests one after another.
 
-- [ ] **7. Ethernet to a laptop** — MagJack + Ethernet cable, 1–2 h,
-  time-boxed. The laptop pings PEMU; Wireshark captures the frames. Even one
-  frame seen in Wireshark counts.
+- [ ] **3a. A protocol nobody wrote.** `fpga ir-learn`: record a TV remote
+  button, then work the TV from PEMU. `fpga wire` on the remote: it should
+  say NEC infrared.
+- [ ] **3b. LED strip and its X-ray.** Drive the strip; `fpga xray ws2812`
+  measures its real timing tolerance.
+- [ ] **3c. VGA and music.** `fpga vga` on the monitor; `fpga music` and
+  `fpga midi` on the buzzer.
+- [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
+  PEMU; Wireshark records the frames. One frame seen in Wireshark counts.
 
-- [ ] **8. Film the video** — 2–3 minutes from sessions 2–7 (Claude writes
-  the shot list and narration).
+## Sitting 4: the video
+
+- [ ] Film 2–3 minutes from sittings 2 and 3 (Claude writes the shot list and
+  narration). Put the link in `VIDEO_URL` in `docs/site/build_site.py`.
 
 ## Dates
-- This week: session 1.
-- As soon as the logic analyser is borrowed: sessions 2–3.
-- Sessions 4–7 before about 3 January 2027.
-- 5–8 January: re-run sessions 1–2 on the v5 FPGA build (if v5 passes on 22 December), then film.
+- This week: sitting 1.
+- Next lab visit: sitting 2.
+- Sitting 3 when the parts are in hand, before about 3 January 2027.
+- 5–8 January: repeat 1a and 2a on the v5 FPGA build (if v5 passes on
+  22 December), then film.
 - 15 January: submit (deadline 18 January).
