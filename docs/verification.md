@@ -203,8 +203,10 @@ constant-time cryptographic code needs, stated for the hardware itself.
   and `skip` all run in constant time.
 
 Both hold in every reachable state (k-induction). The proof runs on the
-taped-out RTL unchanged: Yosys's `expose` lifts the internal decision
-signals to ports, so no proof code was added to the chip.
+RTL in `src/`, unchanged: Yosys's `expose` lifts the internal decision
+signals to ports, so no proof code was added to the chip. (This is the
+source that was synthesised. The proof is about that RTL, not about the
+gate-level netlist or the layout.)
 [`formal/ni_sanity.sh`](../formal/ni_sanity.sh) checks that the proof is not
 vacuous. Each assumption is dropped in turn (allow a `wait`, a conditional
 jump, a jump after a `skip`, a blocking `pull`, autopull, `mov pc`, or stop
@@ -223,107 +225,206 @@ below close each of those gaps.
 
 #### At the pads, on the whole chip (`formal/ni_pad.sh`)
 
-**Theorem (when a pin can change does not depend on data).** Take the
-chip's top level (`tt_um_jeddfadhley_protocol_emu`, unchanged from `src/`:
-both engines, the pin registers and their priority rules, the half-clock
-`late` path with its falling-edge register, the `DIFF` mirror, flags, DMA
-and the host register file). For every pad (each of `uio_out[7:0]`,
-`uio_oe[7:0]` and `uo_out[6:0]`) and every half clock, call it an
-*opportunity* if an instruction evaluated in the clock before **may** write
-that pin according to the ISA (its pin footprint: `set`/`out`/`mov` to
-pins or pindirs, side-set, the `DIFF` mirror, early or `late`), or the host
-writes a pin register, or reset is held. Then:
+**In one sentence:** data decides whether a pad changes, never when,
+except through a branch, wait or FIFO check that the program makes on that
+data. This is proven on the RTL, at the pads, to the half clock.
 
-1. **Changes happen only at opportunities** (one chip, no assumptions at
-   all): no pad value or output enable ever changes in a half clock that
-   is not an opportunity of the right kind. Early writes change a pad only
-   at the next rising edge, `late` writes only at the falling edge after
-   it, output enables only at rising edges. This is proven in two pieces
-   that fit together exactly: every write an engine actually makes lies
-   inside its footprint, early inside early and late inside late (all
-   states, `ni_pad.v` with `NI_FOOT`); and the pin path (`PIN_OUT`,
-   `PIN_OE`, `PIN_LATE`, engine and host priority, the falling-edge
-   register, the pad multiplexer and the top-level wiring), driven by
-   **any** engine writes, changes a pad only where some write says so
-   (`ni_pins.v`, both clock edges modelled with `clk2fflogic`, so the
-   falling-edge register is the real RTL). One subtlety the solver found:
-   with `DIFF`, pin `OUT_BASE + 1` can take a `late` mirrored write or,
-   when a `skip` cancels the instruction, its own early side-set, so both
-   kinds of opportunity are counted there.
-2. **Opportunities do not depend on data** (two chips): run the same
-   program with the same configuration and the same host access pattern.
-   If the values that each control decision reads agree (list below), the
-   two chips evaluate instructions on exactly the same clocks and have
-   exactly the same opportunities, early and late, on every pad.
+**Theorem P (any program).** Take two copies of the whole chip
+(`tt_um_jeddfadhley_protocol_emu` from `src/`, unchanged except for the
+three cuts listed under assumption 2: both engines, the pin registers and
+their engine/host priority, the half-clock `late` path with its
+falling-edge register, the `DIFF` mirror, flags, DMA and the host register
+file). Run them on the same program and configuration, with the host
+touching the same registers on the same clocks, and let everything else
+differ at every clock: register, FIFO and packet-RAM contents, DMA
+traffic, the data the host writes, and every input pin. Suppose that
+whenever an instruction makes a control decision, the values the ISA says
+that decision reads are the same in both chips. Then for every pad there
+is one set of half clocks, the same for both chips, and in **either** chip
+the pad's value (`uo_out[6:0]`, `uio_out[7:0]`) and output enable
+(`uio_oe[7:0]`) change only in half clocks in that set. Both clock edges
+are modelled, so `late` edges in the middle of a clock count. The set
+(*Opp*) is the pins that the instructions evaluated in the clock before
+*may* write, by the ISA: their pin footprint (`set`/`out`/`mov` to pins or
+pindirs, side-set, the `DIFF` mirror; early writes after the rising edge,
+`late` writes after the falling edge), plus every pin on a host pin write
+or during reset. So the program and the decisions it makes fix **when** a
+pad can change; data only decides **whether** it does. The assertions are
+on the chips' real output ports, and the RTL's internal `done`, `jump` and
+`annul` signals are **asserted** equal, never assumed.
 
-So **whether a pin changes is decided by data; when it can change is
-not.** Every edge of every pad, including half-clock `late` edges, falls
-on a half clock that is a function only of the program, the configuration,
-the host's access timing, and the sequence of control decisions. Data can
-delete an edge (write the value the pin already has, or have a `skip`
-cancel the write); it cannot create one anywhere else, and it cannot move
-one. The RTL's internal `done`/`jump` signals are **asserted** equal, not
-assumed.
+Assumptions of theorem P, and nothing else:
 
-What is assumed in part 2, and nothing else:
+1. Both chips start in reset (`rst_n` low at the first rising edge).
+   After that, `rst_n` is free but the same in both.
+2. The same program: on every clock each engine gets the same instruction
+   word in both chips. The instruction memories' read data is cut into a
+   free input, so this covers every program, even one rewritten while it
+   runs. The packet RAM's read data is cut too, and is free in each chip
+   (it is data).
+3. The same host access pattern: the register bus (`pe_spi`'s outputs, cut
+   into free inputs) does the same write, read or read-commit to the same
+   address on the same clock in both chips. The data is the same only for
+   writes to `CTRL` and to each engine's `CLKDIV`, `PROG`, `PINMAP`,
+   `PINCFG`, `SHIFT`, `TIMEOUT` and `TRAP`. Everything else the host writes
+   is free in each chip: `X`, `Y`, `CRC`, `CRCPOLY`, `STATUS`, the FIFOs,
+   packet RAM, DMA channels, `FLAGS`, `FLAG_SET`/`FLAG_CLR`, `PIN_OUT`,
+   `PIN_OE`, `PIN_SET`, `PIN_CLR`.
+4. Each control decision reads the same values in both chips. These are
+   the values the ISA says the decision reads, and only on a tick where it
+   reads them ([`ni_pad_lib.v`](../formal/ni_pad_lib.v), `dec`):
+   - `jmp`: its condition (X == 0, X != 0, Y == 0, Y != 0, X != Y, the
+     JMP pin, or OSR count < threshold);
+   - `wait`: the pin or flag it tests, and the armed `wake` condition, but
+     only when the wait's own condition fails;
+   - blocking `push`, and autopush on `in`: "RX FIFO full", on a tick
+     where the count test (if-full, or the autopush threshold) lets it be
+     read, that is, whether the access stalls. The count test itself is not
+     assumed;
+   - blocking `pull`, and autopull on `out`: "TX FIFO empty", likewise;
+   - `out pc` / `mov pc`: the 6-bit target (unless autopull stalls first).
+5. Whether each control instruction (`jmp`, `wait`, `wake`, blocking
+   `push`/`pull`, `in` under autopush, `out` under autopull, `out pc`,
+   `mov pc`) is cancelled by a `skip` is the same in both chips. The
+   harness works this out from the ISA (the conditions the `skip`s before
+   it read), not from the RTL. The RTL's own cancel flip-flop is
+   **asserted** to match. A `skip` in front of any other instruction may
+   go either way in each chip.
 
-- the same instruction at each fetch address (any program, even one
-  rewritten while running) and the same writes to `CTRL` and to each
-  engine's `CLKDIV`, `PROG`, `PINMAP`, `PINCFG`, `SHIFT`, `TIMEOUT`, `TRAP`;
-- the host accesses the same registers on the same clocks. The data it
-  writes to everything else is free: `X`, `Y`, `CRC`, `CRCPOLY`, FIFOs,
-  packet RAM, DMA channels, `FLAGS`, `PIN_OUT`, `PIN_OE`, `PIN_SET`,
-  `PIN_CLR`;
-- for each control instruction, the values the ISA says it reads agree:
-  `jmp` its condition (X == 0, X != 0, Y == 0, Y != 0, X != Y, the JMP pin,
-  OSR count < threshold); `wait` the pin or flag it tests, and an armed
-  `wake` condition; a blocking `push` "RX FIFO full" (plus the ISR count
-  test for if-full); a blocking `pull` "TX FIFO empty" (plus the OSR count
-  test for if-empty); autopush and autopull the same FIFO and count tests;
-  `out pc`/`mov pc` the 6-bit target; and whether a `skip` cancelled this
-  control instruction.
+**Theorem C (constant-time programs).** Same claim, same assumptions 1-3,
+and **no** assumption about registers, X/Y conditions, targets or `skip`
+outcomes. In place of 4-5:
 
-Everything else is free in each chip at every clock: every input pin
-(except at the moment a decision reads it), register, FIFO and RAM
-contents, DMA setup and traffic, flags, and the outcome of every `skip`
-in front of a non-control instruction.
+- C1. The program class: no conditional `jmp`, no `out`/`mov` to PC,
+  `wake` only on a pin, flag or FIFO condition, and no `skip` directly in
+  front of a control instruction or of an instruction that changes a
+  shift count (`in`, `out`, `push`, `pull`, `mov isr/osr`). This is checked
+  on every instruction evaluated, so it is about the program text.
+- C2. The environment answers the same: the pin or flag a `wait` (or its
+  `wake` condition) tests, and the FIFO level a blocking `push`/`pull`,
+  autopush or autopull reads, under the same "only when read" rule as 4.
 
-**Theorem C (constant-time programs, including skip, wait and blocking
-FIFO access).** Part 2 again, but with **no** assumption about registers
-or `skip` outcomes. The only things assumed to agree are the
-*environment's* answers: the pin or flag a `wait` (or its `wake`
-condition) tests, and the FIFO level a blocking `push`/`pull`, autopush or
-autopull tests. It holds for every program with no conditional `jmp`, no
-`out`/`mov` to PC, `wake` only on pin, flag or FIFO conditions, and no
-`skip` directly in front of a control instruction or of an instruction
-that changes a shift count (`in`, `out`, `push`, `pull`, `mov isr/osr`).
-Such a program's pad timing is a function of when its inputs and FIFOs
-answer, never of its data.
+Such a program's pad timing is a function only of when its inputs and
+FIFOs answer, never of its data, its registers or its `skip` outcomes.
 
 **The shipped UART TX (`formal/ni_uart.v`).** Two chips run the real
-`uart_tx` words after the real host setup; the host pushes bytes at any
-clocks (the same clocks for both), each chip with **its own byte values**,
-and every input pin is free. Nothing about decisions is assumed: the
-blocking `pull`'s FIFO level and the `jmp x--` bit counter are proven to
-agree. Result: both chips evaluate the same instructions on the same
-clocks and make the same pin writes. With part 1, **a UART TX's edges are
-at fixed bit times regardless of the byte; only their presence depends on
-the byte** (a sanity variant shows the TX line itself does differ).
+`uart_tx` words after the real host setup (generated from `sw/` by
+`formal/prog/gen.py`). The host pushes bytes on any clocks, the same clocks
+in both chips, with **its own byte values** in each chip, and every input
+pin is free. **Nothing** about decisions is assumed: the FIFO level that
+the blocking `pull` reads and the `jmp x--` bit counter are proven to
+agree. The same pad claim holds, both edges modelled: the TX line's edges
+can fall only in the same half clocks for every byte value, and the
+byte decides only which of them happen. (That the line carries the byte,
+bit by bit, is the separate `uart_tx_spec` proof below.)
 
-The proof cuts three things into free inputs: the SPI deserializer's bus
-outputs (so host traffic is modelled at the register bus; `pe_spi` is
-covered by simulation, not here), the instruction memories' read data
-(any word, which covers every program without relying on the latch RAM),
-and the packet RAM's read data (data). `uo_out[7]` is the SPI MISO line;
-it carries the host's register reads, so it is data by design and is not
-claimed. [`formal/ni_pad_sanity.sh`](../formal/ni_pad_sanity.sh) drops each
-decision input, each rule of the constant-time class, and each piece of
-the opportunity (late, `DIFF`, side-set, side-set to pindirs, either
-engine's writes, host writes, and a `DIFF` mirror that always replaced the
-early write) in turn, and the solver must find a counterexample
-every time; a claim that `late` never moves a pad on a falling edge must
-fail too, and so must a claim that the UART line is the same for every
-byte.
+**How both clock edges are modelled.** Each solver step is a half clock.
+`ni_pad.sh` derives the half-clock netlist `tt_xh` from the cut netlist
+with one mechanical rewrite. Every clocked block (all of them are on `clk`;
+the script stops if it finds any other kind) updates only on the steps
+that cross its edge: the rising-edge flip-flops on rising edges, and the
+`late` path's one falling-edge register on falling edges. Inputs are held
+for a whole clock, as the chip's own inputs are: the bus comes from
+`pe_spi`'s rising-edge flip-flops, and the instruction from a memory
+addressed by a rising-edge register. This is the semantics of Yosys's
+`clk2fflogic` for a free-running clock, without the extra state that made
+k-induction too slow there (more than 30 minutes, unfinished).
+[`ni_xh_equiv.v`](../formal/ni_xh_equiv.v) cross-checks the two models. From
+one state, with the same inputs, every pad, pin register, the falling-edge
+register, and each engine's PC, tick and delay must agree on every half
+clock. This is a bounded check: 11 half clocks (reset, a `CTRL` write, the
+first instruction and its early and `late` edges), with the engines limited
+to instructions that write constants, because deeper runs are slow. The
+same check must **fail** when the rewrite moves the falling-edge register
+to the rising edge. Theorem P's BMC also passes on the `clk2fflogic` model
+(depth 8).
+
+**Lemmas (one chip, no assumptions).** The footprint is not loose: what
+each engine actually writes on a clock lies inside its footprint, early
+inside early and late inside late (`ni_pad.v` with `NI_FOOT`, every state,
+reachable or not). The pin path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`,
+priority, the falling-edge register, the pad multiplexer), driven by
+**any** engine writes, moves a pad only on a pin some write names
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The theorems above do
+not rely on them. One subtlety the solver found while they were written:
+with `DIFF`, pin `OUT_BASE + 1` can take a `late` mirrored write or, when a
+`skip` cancels the instruction, its own early side-set. So both kinds of
+opportunity are counted there.
+
+**Results.** All the theorems are unbounded: k-induction, with a BMC base
+case of the same depth from reset, so they hold for runs of any length.
+Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
+other jobs were also using.
+
+| Proof | Model | Depth | Result | Time |
+|-------|-------|-------|--------|------|
+| Theorem P, at the pads | 2 chips, both edges | 8 half clocks | proved | 13 min |
+| Theorem C, at the pads | 2 chips, both edges | 8 half clocks | proved | 22-29 min |
+| UART TX, at the pads | 2 chips, both edges | 6 half clocks | proved | 25 s |
+| Footprint lemma | 1 chip | 1 clock (every state) | proved | 3 s |
+| Pin-path lemma | 1 chip, both edges (`clk2fflogic`) | 6 half clocks | proved | 1 s |
+| Half-clock model = `clk2fflogic` | 1 chip each | 11 half clocks, BMC only | passed | 18 s |
+
+`formal/ni_pad.sh` takes about 45 minutes in all, and
+`formal/ni_pad_sanity.sh` about 3 minutes with 4 jobs. Theorem C is the
+slow one: its k-induction is about 20 minutes on its own.
+
+Covers show that the assumptions leave real behaviour. In theorem P, a
+pad changes after a falling edge in one chip and not in the other (found
+at half clock 6). In the UART, a pushed byte reaches the blocking `pull`.
+
+[`formal/ni_pad_sanity.sh`](../formal/ni_pad_sanity.sh) weakens each
+assumption or breaks each piece of the harness in turn, and each time the
+solver must find a counterexample: 35 checks, all of which do. They cover
+the configuration assumption and each decision input of assumption 4. They
+cover two of the "only when read" gates made too narrow (the WAKE
+condition read when the wait's own condition holds instead of when it
+fails, and autopush's RX-full read on the wrong side of its threshold). They cover
+the cancellation assumption, and a harness cancellation
+rule that forgets that a cancelled `skip` cancels nothing (the RTL check
+catches it). They cover each rule of the program class C1 and the
+environment assumption C2. At the pads they cover each piece of *Opp*
+(`late`, `DIFF`, side-set, side-set to pindirs, host writes, and a `DIFF`
+mirror that always replaced the early write). They also cover a claim that
+no pad moves after a falling edge, and chip B with its own `PINMAP`
+(which shows that chip B's pads are checked). For the UART, they cover
+chip B with a shorter start bit. A first version also assumed each FIFO
+access's count test separately. The check found no counterexample without
+that assumption, which showed it was not needed, so it was dropped:
+only whether the access stalls has to agree. The engine-1 and host-priority pieces are
+covered on the pin-path lemma. To keep the two-chip checks short, they
+search only runs where engine 1 stays off and the host does not read. A
+counterexample found there is still a counterexample.
+
+**What this does not cover.**
+
+- **Wire and gate delays.** The proof is on the RTL, with ideal clock
+  edges. The pads of the laid-out chip change after the clock-to-pad delay
+  of each pin, which differs from pin to pin. Timed gate-level simulation
+  and static timing (sections 6-7) cover the netlist, but this proof says
+  nothing about picoseconds and is not an equivalence proof of RTL to GDS.
+- **Host SPI timing.** `pe_spi` is cut out. The theorem assumes the host's
+  register accesses land on the same clocks in both runs. When an access
+  lands depends on the SPI clock against the chip clock, and that is not
+  modelled here (simulation covers `pe_spi`).
+- **Input pins near a clock edge.** Inputs are sampled ideally. A level
+  that changes too close to a clock edge can land a clock early or late
+  in the synchronizer, which changes the decision values, and so falls
+  under assumption 4, not under this proof.
+- **The memories.** The latch RAMs for the instructions and packet RAM
+  are cut. They are checked by simulation and gate-level simulation. Their
+  contents do not matter here, because any instruction word and any RAM
+  data is allowed.
+- **`uo_out[7]`** (SPI MISO) is host read data by design and is not
+  claimed. `ena` is tied high.
+- ***Opp* is an upper bound.** It includes writes that data can cancel
+  (a `skip`) or turn into no change (writing the value a pin already has),
+  and every pin on a host `PIN_SET`/`PIN_CLR`. The theorem is about
+  **when** a pad can change, not about its value. The values differ, by
+  design.
+- **Decisions on data.** Under theorem P, a data-dependent branch can
+  change timing. The theorem says that is the only way. Theorem C is
+  the case where no branch reads data.
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 
