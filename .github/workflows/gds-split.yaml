@@ -1,0 +1,649 @@
+# The official sign-off (gds.yaml = TinyTapeout/tt-gds-action@ttihp27a: harden, then precheck and
+# gl_test) split into parallel jobs, so the same verdict comes back in about half the time.
+#
+#   route        LibreLane from synthesis through detailed routing, fill, RCX and the stream-outs
+#                (--to Odb.CheckDesignAntennaProperties, with OpenROAD.STAPostPNR and IRDropReport
+#                skipped here and run by the sta job). Builds tt_submission exactly like the action
+#                and uploads the whole run directory (tar + zstd) for the jobs below. 5h50m limit:
+#                a route that does not finish is reported with its last DRT iteration.
+#   signoff      one job per group, each restoring the run directory and resuming LibreLane on it
+#                (--from/--to/--skip, -i <state of the last route step>):
+#                  magic_drc_K  Magic.DRC + Checker.MagicDRC on vertical stripe K of N of the cell
+#                               (input magic_drc_shards; 1 = LibreLane's unmodified script)
+#                  klayout_drc  KLayout.DRC + Checker.KLayoutDRC (only if RUN_KLAYOUT_DRC, e.g. v5)
+#                  lvs          KLayout.XOR/Checker.XOR (if on), SpiceExtraction, IllegalOverlap,
+#                               Netgen.LVS, Checker.LVS
+#                  sta          STAPostPNR (every corner of the PDK), IRDropReport and the setup /
+#                               hold / slew / cap checkers
+#                Groups switched off in the design's config are not run, as in the official flow.
+#   precheck     TT precheck.py on tt_submission. Its 59-minute KLayout DRC is split by the deck's
+#                own switches into feol / beol / misc (pin, offgrid, angle, forbidden); every other
+#                precheck check runs in each shard. precheck_mode=official runs it unsplit.
+#   gl           the GL test (test/, GATES=yes, like tt-gds-action/gl_test) split into shards.
+#   verdict      one table: every check PASS/FAIL with counts, slack per corner, times; fails the
+#                run if any check failed.
+#
+# Versions are read at run time from tt-gds-action@ttihp27a itself (LibreLane version, tools ref,
+# precheck PDK commit), and src/config.json is used as committed: the results are the official
+# flow's. The Magic DRC and precheck DRC shards cover the whole cell / every rule between them;
+# compare a run with the latest gds.yaml run when in doubt (tools/gds_split.py compare).
+#
+# Run:  gh workflow run gds-split.yaml [-f ref=v5] [-f magic_drc_shards=4] [-f gl_shards=5]
+# Helper: tools/gds_split.py, always taken from the commit this workflow file comes from.
+
+name: gds-split
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or SHA to build (empty = the branch this is dispatched on)'
+        type: string
+        default: ''
+      magic_drc_shards:
+        description: 'Magic DRC jobs (vertical stripes of the cell); 1 = unmodified LibreLane step'
+        type: string
+        default: '4'
+      precheck_mode:
+        description: 'split (KLayout DRC as feol/beol/misc jobs) | official (one unsplit job)'
+        type: choice
+        options: [split, official]
+        default: split
+      gl_shards:
+        description: 'Gate-level test jobs'
+        type: string
+        default: '5'
+
+# One run per ref at a time; a newer run waits (only the newest waiting run is kept).
+concurrency:
+  group: gds-split-${{ inputs.ref || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PDK: ihp-sg13cmos5l
+  TT_ACTION: TinyTapeout/tt-gds-action
+  TT_ACTION_REF: ttihp27a
+  H: .wf/tools/gds_split.py
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      librelane: ${{ steps.mirror.outputs.librelane }}
+      precheck_pdk: ${{ steps.mirror.outputs.precheck_pdk }}
+      tools_sha: ${{ steps.tt.outputs.sha }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: t0
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+
+      - name: checkout the helper (from this workflow's commit)
+        uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+
+      - name: Read the official flow's versions from tt-gds-action@${{ env.TT_ACTION_REF }}
+        id: mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .split
+          gh api "repos/$TT_ACTION/contents/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/gds-action.yml
+          gh api "repos/$TT_ACTION/contents/precheck/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/precheck-action.yml
+          python3 $H mirror .split/gds-action.yml .split/precheck-action.yml --pdk $PDK
+
+      - name: Checkout tt-support-tools repo
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: ${{ steps.mirror.outputs.tools_ref }}
+          path: tt
+
+      - id: tt
+        run: echo "sha=$(git -C tt rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install tt-support-tools dependencies and LibreLane
+        run: |
+          pip install -r tt/requirements.txt
+          pip install librelane==${{ steps.mirror.outputs.librelane }}
+
+      - name: Fetch verilog and build config
+        run: ./tt/tt_tool.py --create-user-config --pdk $PDK
+
+      - name: LibreLane up to the stream-outs (detailed routing, fill, RCX, GDS)
+        id: flow
+        run: |
+          python $H args route > .split/args.txt
+          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
+          echo "LibreLane arguments: $ARGS"
+          mkdir -p runs/wokwi
+          start=$(date +%s)
+          set +e
+          # 330 min leaves time for the summary and the log upload inside the 350-min job limit
+          timeout --signal=TERM --kill-after=3m 330m \
+            python -m librelane --docker-no-tty --dockerized --pdk $PDK \
+              --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+              $ARGS src/config_merged.json 2>&1 | tee .split/route.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          note=""
+          if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
+            note="timed out after 330 min"
+            docker ps -q | xargs -r docker kill || true
+          fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "note=$note" >> "$GITHUB_OUTPUT"
+          echo "secs=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+          echo "LibreLane exit code: $rc $note"
+
+      # What tt_tool.py --harden writes after LibreLane (commit_id.json, pdk.json), with the
+      # same tt-support-tools code, so tt_submission is identical to the action's.
+      - name: Commit and PDK info (as tt_tool.py --harden)
+        if: steps.flow.outputs.rc == '0'
+        run: |
+          python - <<'EOF'
+          import json, os, sys
+          sys.path.insert(0, "tt")
+          from project import Project
+          from librelane_utils import write_pdk_json
+          p = Project(0, "unknown", ".", os.environ["PDK"], is_user_project=True)
+          p.post_clone_setup()
+          with open("runs/wokwi/final/commit_id.json", "w") as f:
+              json.dump({"app": f"Tiny Tapeout {p.get_tt_tools_version()}", "repo": p.get_git_remote(),
+                         "commit": p.get_git_commit_hash(), "workflow_url": p.get_workflow_url()}, f, indent=2)
+              f.write("\n")
+          ll = json.load(open("runs/wokwi/resolved.json"))
+          write_pdk_json(p.tech, ll, "runs/wokwi/pdk.json")
+          print(open("runs/wokwi/pdk.json").read())
+          EOF
+
+      - name: Linter, Yosys warnings, routing and cell summaries (as the action)
+        if: steps.flow.outputs.rc == '0'
+        run: |
+          ./tt/tt_tool.py --print-warnings --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
+          ./tt/tt_tool.py --print-stats --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
+          ./tt/tt_tool.py --print-cell-category --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Prepare tt_submission artifact
+        if: steps.flow.outputs.rc == '0'
+        run: ./tt/tt_tool.py --create-tt-submission --pdk $PDK
+
+      - name: Publish tt_submission artifact
+        if: steps.flow.outputs.rc == '0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          retention-days: 7
+          path: |
+            src/*
+            docs/*
+            tt_submission/*
+            info.yaml
+            LICENSE
+
+      - name: Plan the sign-off jobs
+        id: plan
+        if: steps.flow.outputs.rc == '0'
+        run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out .split/gates.json
+
+      - name: Pack the run directory
+        if: steps.flow.outputs.rc == '0'
+        run: |
+          tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o .split/run.tar.zst
+          ls -la .split/run.tar.zst; du -sh runs/wokwi
+
+      - name: Upload the run directory
+        if: steps.flow.outputs.rc == '0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: split-run
+          path: .split/run.tar.zst
+          compression-level: 0
+          retention-days: 7
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -f .split/gates.json ] || echo '{}' > .split/gates.json
+          python3 - <<'EOF'
+          import json; json.dump({"gates": json.load(open(".split/gates.json"))}, open(".split/extra.json", "w"))
+          EOF
+          python3 $H report route runs/wokwi --rc "${{ steps.flow.outputs.rc || 1 }}" \
+            --note "${{ steps.flow.outputs.note }}" --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
+            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --extra .split/extra.json \
+            --out sum/route.json > /dev/null
+          python3 -c "import json; d=json.load(open('sum/route.json')); d.pop('steps'); print(json.dumps(d, indent=1))"
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: split-sum-route
+          path: sum/
+          retention-days: 7
+
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: split-logs-route
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            .split/*.log
+            src/config_merged.json
+            runs/wokwi/*.log
+            runs/wokwi/resolved.json
+            runs/wokwi/*/*.log
+            runs/wokwi/*/*.rpt
+            runs/wokwi/*/reports/
+            runs/wokwi/*/state_out.json
+            runs/wokwi/final/metrics.*
+
+      - name: Fail if the flow failed
+        if: steps.flow.outputs.rc != '0'
+        run: |
+          echo "::error::LibreLane exited with ${{ steps.flow.outputs.rc }} ${{ steps.flow.outputs.note }} (the verdict job names the step)"
+          exit 1
+
+  # Splits the GL tests while the route job runs (balanced by the latest RTL run's sim times).
+  gl_plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      count: ${{ steps.split.outputs.count }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: RTL sim times (for balancing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.ref || github.ref_name }}
+        run: |
+          T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch "$BRANCH" --status success -L 1 --json databaseId -q '.[0].databaseId' || true)
+          [ -n "$T" ] || T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch main --status success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$T" -R "$GITHUB_REPOSITORY" -n test-results -D rtl || echo "no RTL timings: shards are balanced by count"
+      - id: split
+        run: python $H gl-plan "${{ inputs.gl_shards }}" --rtl rtl/results.xml
+
+  signoff:
+    needs: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.route.outputs.matrix) }}
+    name: ${{ matrix.label }}
+    env:
+      LL: ${{ needs.route.outputs.librelane }}
+    steps:
+      - id: t0
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+
+      - uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+
+      - name: Checkout tt-support-tools (the route job's commit)
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: ${{ needs.route.outputs.tools_sha }}
+          path: tt
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install LibreLane, pull its image
+        run: |
+          pip install librelane==$LL
+          docker pull -q ghcr.io/librelane/librelane:$LL
+
+      - name: Restore the run directory
+        uses: actions/download-artifact@v8
+        with:
+          name: split-run
+          path: .split
+
+      - name: Unpack
+        run: |
+          zstd -d -q -c .split/run.tar.zst | tar -xf -
+          rm .split/run.tar.zst
+          python $H state runs/wokwi | tee .split/state.txt
+          basename "$(dirname "$(cat .split/state.txt)")" | cut -d- -f1 > .split/since.txt
+
+      - name: Magic DRC shard script
+        id: shard
+        if: matrix.group == 'magic_drc' && matrix.n > 1
+        run: |
+          IMG=ghcr.io/librelane/librelane:$LL
+          ROOT=$(docker run --rm $IMG python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))')
+          docker run --rm $IMG cat $ROOT/scripts/magic/drc.tcl > .split/drc_orig.tcl
+          python $H magic-shard .split/drc_orig.tcl .split/drc_shard.tcl ${{ matrix.k }} ${{ matrix.n }}
+          diff .split/drc_orig.tcl .split/drc_shard.tcl || true
+          echo "mount=--docker-mount $PWD/.split/drc_shard.tcl:$ROOT/scripts/magic/drc.tcl:ro" >> "$GITHUB_OUTPUT"
+
+      - name: LibreLane ${{ matrix.group }}
+        id: flow
+        run: |
+          python $H args ${{ matrix.group }} --run runs/wokwi > .split/args.txt
+          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
+          echo "LibreLane arguments: $ARGS  (initial state $(cat .split/state.txt))"
+          start=$(date +%s)
+          set +e
+          python -m librelane ${{ steps.shard.outputs.mount }} --docker-no-tty --dockerized --pdk $PDK \
+            --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+            -i "$(cat .split/state.txt)" $ARGS src/config_merged.json 2>&1 | tee .split/flow.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "secs=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+          echo "LibreLane exit code: $rc"
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 $H report ${{ matrix.group }} runs/wokwi --label ${{ matrix.label }} --shard ${{ matrix.k }} \
+            --since "$(cat .split/since.txt 2>/dev/null || echo 0)" --rc "${{ steps.flow.outputs.rc || 1 }}" \
+            --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
+            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --out sum/${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: split-sum-${{ matrix.label }}
+          path: sum/
+          retention-days: 7
+
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: split-logs-${{ matrix.label }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            .split/*.log
+            .split/*.tcl
+            runs/wokwi/flow.log
+            runs/wokwi/error.log
+            runs/wokwi/warning.log
+            runs/wokwi/*-magic-drc/
+            runs/wokwi/*-klayout-drc/
+            runs/wokwi/*-magic-spiceextraction/*.log
+            runs/wokwi/*-netgen-lvs/
+            runs/wokwi/*-klayout-xor/
+            runs/wokwi/*-openroad-stapostpnr/
+            runs/wokwi/*-openroad-irdropreport/*.log
+            runs/wokwi/*-checker-*/
+
+      - name: Fail if the flow failed
+        if: steps.flow.outputs.rc != '0'
+        run: exit 1
+
+  precheck:
+    needs: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.precheck_mode == 'official' && '["all"]' || '["feol","beol","misc"]') }}
+    name: precheck ${{ matrix.shard }}
+    env:
+      PDK_ROOT: /home/runner/pdk
+      PDK_VERSION: ${{ needs.route.outputs.precheck_pdk }}
+    steps:
+      - id: t0
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+
+      - name: Checkout tt-support-tools repo
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: ${{ needs.route.outputs.tools_sha }}
+          path: tt
+
+      - name: Download GDS artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+
+      - name: Set up environment variables
+        run: echo "PDK=$(jq -r '.PDK' tt_submission/pdk.json)" >> $GITHUB_ENV
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        working-directory: tt/precheck
+        run: pip install -r requirements.txt
+
+      - name: Install PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+
+      - name: Install Nix
+        uses: rikhuijzer/cache-install@c46c673b14b0780c6749d7a45f26ebc07c8c7388
+        with:
+          key: nix-${{ hashFiles('tt/precheck/default.nix') }}
+          nix_file: 'tt/precheck/default.nix'
+
+      - name: Build Nix packages
+        working-directory: tt/precheck
+        run: nix-build
+
+      - name: Run precheck (${{ matrix.shard }})
+        id: pre
+        working-directory: tt/precheck
+        run: |
+          set +e
+          nix-shell --run "python $GITHUB_WORKSPACE/$H precheck --shard ${{ matrix.shard }} --gds $(ls $GITHUB_WORKSPACE/tt_submission/*.gds) --tech $PDK"
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          cat reports/results.md >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 $H precheck-report tt/precheck/reports --label precheck-${{ matrix.shard }} --shard ${{ matrix.shard }} \
+            --rc "${{ steps.pre.outputs.rc || 1 }}" --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) \
+            --out sum/precheck-${{ matrix.shard }}.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: split-sum-precheck-${{ matrix.shard }}
+          path: sum/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: precheck_reports-${{ matrix.shard }}
+          path: tt/precheck/reports
+          retention-days: 7
+
+      - if: steps.pre.outputs.rc != '0'
+        run: exit 1
+
+  gl:
+    needs: [route, gl_plan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.gl_plan.outputs.matrix) }}
+    name: gl ${{ matrix.shard }} (${{ matrix.n }} tests)
+    env:
+      PDK_ROOT: /home/runner/pdk
+    steps:
+      - id: t0
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+
+      - uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+
+      - name: Download GDS artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+
+      - name: Set up environment variables
+        run: |
+          echo "PDK=$(jq -r '.PDK' tt_submission/pdk.json)" >> $GITHUB_ENV
+          echo "PDK_VERSION=$(jq -r '.PDK_VERSION' tt_submission/pdk.json)" >> $GITHUB_ENV
+
+      - name: Install PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Install iverilog (the gl_test action's build)
+        run: |
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y -qq
+          sudo apt-get install -y -qq ./iverilog_13.0-1_amd64.deb
+
+      - name: Run tests (shard ${{ matrix.shard }})
+        id: gl
+        env:
+          COCOTB_TEST_FILTER: ${{ matrix.filter }}
+        run: |
+          cp tt_submission/*.v test/gate_level_netlist.v
+          cd test
+          rm -f tb.vcd tb.fst results.xml
+          make clean
+          set +e
+          GATES=yes make > ../gl.log 2>&1
+          rc=$?
+          set -e
+          grep -E "PASS|FAIL|SKIP|TESTS=" ../gl.log | tail -40 || true
+          [ -f results.xml ] || rc=1
+          if [ -f results.xml ] && grep -qE '<(failure|error)' results.xml; then rc=1; fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 $H gl-report test/results.xml --label gl-${{ matrix.shard }} --total "${{ needs.gl_plan.outputs.count }}" \
+            --rc "${{ steps.gl.outputs.rc || 1 }}" --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) \
+            --out sum/gl-${{ matrix.shard }}.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: split-sum-gl-${{ matrix.shard }}
+          path: sum/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gl-results-${{ matrix.shard }}
+          retention-days: 7
+          path: |
+            gl.log
+            test/results.xml
+
+      - if: steps.gl.outputs.rc != '0'
+        run: exit 1
+
+  verdict:
+    needs: [route, gl_plan, signoff, precheck, gl]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: .wf
+          sparse-checkout: tools
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: split-sum-*
+          path: sums
+
+      - name: Verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .run_started_at)
+          python3 $H verdict sums --started "$(date -d "$STARTED" +%s)" --action-ref "$TT_ACTION_REF" \
+            --librelane "${{ needs.route.outputs.librelane }}" --tools-sha "${{ needs.route.outputs.tools_sha }}"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: split-verdict
+          path: sums/
+          retention-days: 7
