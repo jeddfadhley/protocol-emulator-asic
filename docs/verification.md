@@ -723,3 +723,13 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
 - **Mutations** (`test/mutate.py`): 8 new (engine 2 priority, flag tree,
   CTRL[10], absent engine 3 block, channel 2 registers, engine 2 freeze,
   channel 2 RX word); all 28 core/DMA mutations killed.
+- **Quick layout** (gds-quick run 47570854540, stops at
+  `OpenROAD.STAMidPNR-3`, after global routing; flow 60 min): 4 macros
+  placed and PDN connected; 30,179 standard cells; utilisation 0.482 (all) /
+  0.370 (standard cells); instance area 582,366 µm²; setup slack typical
+  +3.604 ns, slow +5.227 ns, fast +5.513 ns (no violating paths); hold:
+  typical +0.261 ns, fast -0.426 ns and slow -0.580 ns before the
+  post-route hold repair the quick run skips; 5 max-slew violations at the
+  typical corner (to be identified on the full run), 0 cap, 0 antenna;
+  global-route usage 77%, overflow 50,673 (H 18 / V 11 max). Detailed
+  routing is not in the quick run: a full run must confirm it converges.
