@@ -30,7 +30,7 @@ unless marked `v5`.
   and clock-exact host access (`bench.write_at/read_at`, probed on every RTL
   access). 120 tests: **model 120/120, RTL 120/120**. Round-1 tests re-run on
   the new harness: identical. `091b27d`, `7d688b6`,
-  `sealed/results/round1b.md`. Mutation score of round 1b: *pending*.
+  `sealed/results/round1b.md`. Mutation score of round 1b: **46/59 (78%)**; rounds 1 and 1b together kill **56/59 (95%)**; the 3 left need same-clock or corner cases (e.g. a PROG write while running, the reset strap). `sealed/results/round1b-mutants.md`.
 
 ### Mutation testing made honest
 - The old script counted three SPI mutants as killed although no test ran
