@@ -364,6 +364,9 @@ FEATURES = [
     ("compare", "set x, {k}\nset y, {k}\nskip x<y\nmov x, ~x\nset x, {k}\nskip x>=y\nmov y, ~y\n"
                 "set y, {k}\nskip x==y\nmov x, ~x\nmov x, ~x\nmov x, x + y\nskip x<y\nset y, 0\n"
                 "mov y, x\nmov x, ~null\nmov x, x + y\nskip x<y\nmov y, ~y\nskip x!=y\nin x, 1"),
+    # a SKIP that cancels a WAKE: the wait after it must not be woken
+    ("skipwake", "skip x!=y\nwake pin\nwait 1 gpio {k} timeout\nin pins, 2\nskip x<y\nwake !pin\n"
+                 "wait 0 gpio {k} timeout\npush noblock\nskip !flag {k}\nwake txdata\nwait any edge {k}"),
     ("add", "mov x, x + y\nmov y, y + x\nmov x, x + time\nmov y, ~y\nmov y, y + isr\n"
             "mov x, x + osr\nmov y, y + crc\nmov x, x + pins\nmov y, y + null\nin x, 5\nout y, 3"),
 ]

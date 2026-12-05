@@ -8,6 +8,7 @@ checked equal to IntMLP.infer by the tests).
 
 import collections
 import math
+import os
 import random
 
 import numpy as np
@@ -38,11 +39,16 @@ def table(M, labels_t, labels_p, title=""):
 
 # ----- simulated -----
 
-def simulated(net, sources, n_base, n_aug, seed0, nmax=1022, ideal=False):
-    """Per-source and overall family accuracy on fresh trials."""
+def sim_rows(sources, n_base, n_aug, seed0, nmax=1022, mode=None):
     rows = []
     for s in sources:
-        rows += D.sample_set([s], n_base, n_aug, seed0, nmax=nmax, ideal=ideal)
+        rows += D.sample_set([s], n_base, n_aug, seed0, nmax=nmax, mode=mode)
+    return rows
+
+
+def simulated(net, rows):
+    """Per-source and overall family accuracy on sim_rows()."""
+    sources = list(dict.fromkeys(r[3] for r in rows))
     X = np.array([r[0] for r in rows], dtype=np.int64)
     y = np.array([r[1] for r in rows])
     src = np.array([r[3] for r in rows])
@@ -105,40 +111,69 @@ def _pair_words(b, rng, n):
 
 # ----- real captures -----
 
-def real(net, root, nmax=1022, clkdiv="auto", margin_min=0, log=None):
-    """Classify every catalogue entry's recordings. Returns a list of
-    (kind, family, relpath, channels, rate, pred, margin, runs)."""
+def real_cache(root, clkdiv="auto", nmax=1022, cache_dir=None, log=None):
+    """[(kind, family, relpath, channels, rate, {channel: [words, ...]})] for
+    the whole catalogue (cached: reading the captures is the slow part)."""
+    import pickle
+    from .train import CACHE
+    path = os.path.join(cache_dir or CACHE, f"real_{clkdiv}_{nmax}_{S.PER_DIR}_{S.WINDOWS}.pkl")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return pickle.load(f)
     out = []
     for entry in S.catalogue(root):
-        kind, fam, rel, chans = entry
         try:
             recs, rate = S.recordings(root, entry, nmax=nmax, clkdiv=clkdiv)
         except Exception as e:                       # unreadable capture
             if log:
-                log(f"skip {rel}: {e}")
+                log(f"skip {entry[2]}: {e}")
             continue
+        out.append(entry + (rate, recs))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        pickle.dump(out, f)
+    return out
+
+
+def real(net, cache, margin_min=0):
+    """Classify every recording of real_cache(). Rows:
+    (kind, family, relpath, channels, rate, pred, margin, runs)."""
+    out = []
+    for kind, fam, rel, chans, rate, recs in cache:
         if kind == "pair":
             ca, da = recs[chans[0]], recs[chans[1]]
-            for k in range(min(len(ca), max(1, len(da)))):
+            for k in range(len(ca)):
                 c = ca[k]
                 d = da[k] if k < len(da) else [0, 6]
                 if len(c) - 2 < F.MIN_RUNS:
                     continue
-                got, (cc, cd), mg = classify_pair(net, c, d, margin_min)
+                got, _, mg = classify_pair(net, c, d, margin_min)
                 out.append(("pair", "BUS", rel, chans, rate, got, mg, len(c) - 2))
-                c_cls, c_mg = net.infer(F.extract(c))
-                out.append(("clock", "CLOCK", rel, chans[:1], rate, net.classes[c_cls], c_mg,
+                c_cls, c_mg = net.infer(net.features(c))
+                out.append(("clock", "PERIODIC", rel, chans[:1], rate, net.classes[c_cls], c_mg,
                             len(c) - 2))
             continue
         for c in chans:
             for w in recs[c]:
                 if len(w) - 2 < F.MIN_RUNS:
                     continue
-                k, mg = net.infer(F.extract(w))
+                k, mg = net.infer(net.features(w))
                 pred = net.classes[k]
                 if margin_min and mg < margin_min:
                     pred = "UNKNOWN"
                 out.append((kind, fam, rel, (c,), rate, pred, mg, len(w) - 2))
+    return out
+
+
+def calibration(rows, edges=(0, 8, 16, 32, 64, 256)):
+    """Accuracy of scored real recordings by margin band: is the margin a
+    confidence?"""
+    sc = [r for r in rows if r[0] in ("single", "clock")]
+    out = []
+    for lo, hi in zip(edges, edges[1:]):
+        sel = [r for r in sc if lo <= r[6] < hi]
+        if sel:
+            out.append((lo, hi, len(sel), float(np.mean([r[1] == r[5] for r in sel]))))
     return out
 
 

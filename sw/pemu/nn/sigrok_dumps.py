@@ -148,8 +148,8 @@ SINGLE = [
     ("led/ws281x/*.sr", "PWMBIT", r"^UNI\d$"),
     ("led/ws2812b_neopixel24/*.sr", "PWMBIT", r"^DATA_IN$"),
     ("led/ws281x_rgbw/*.sr", "PWMBIT", r"^D0$"),
-    ("pwm/lidarlite/*.sr", "PWM", r"^PWM$"),
-    ("led/5050rgbset_led_strip/*.sr", "PWM", r"^(Red|Green|Blue)$"),
+    ("pwm/lidarlite/*.sr", "PERIODIC", r"^PWM$"),
+    ("led/5050rgbset_led_strip/*.sr", "PERIODIC", r"^(Red|Green|Blue)$"),
 ]
 PAIRS = [
     ("i2c/**/*.sr", r"(?i)^scl$", r"(?i)^sda$"),
@@ -237,7 +237,8 @@ def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
     {channel: [words, ...]} (consecutive windows of up to nmax runs), plus
     the capture's samplerate. clkdiv: an int, or "auto" = the smallest of
     0, 1, 3, 7, ... 1023 at which no interval of the wire's first window
-    exceeds 65,535 ticks (a host that ranges before recording)."""
+    exceeds 65,535 ticks, bar 1 in 32 (idle gaps may wrap): a host that
+    ranges before recording."""
     kind, fam, rel, chans = entry
     rate, ed = edges(os.path.join(root, rel), list(chans), max_edges=windows * (nmax + 2) + 8)
     out = {}
@@ -249,9 +250,9 @@ def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
         div = clkdiv
         if clkdiv == "auto":
             clocks = np.round(np.asarray(samples[:nmax + 2], dtype=np.float64) * CLK_HZ / rate)
-            big = float(np.max(np.diff(clocks))) if len(clocks) > 1 else 0
-            div = next((d for d in [0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023]
-                        if big / (d + 1) <= 65535), 1023)
+            d = np.diff(clocks)
+            div = next((v for v in [0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023]
+                        if np.sum(d / (v + 1) > 65535) <= len(d) // 32), 1023)
         ticks = to_ticks(samples, rate, div).tolist()
         ws, pos = [], 0
         for _ in range(windows):

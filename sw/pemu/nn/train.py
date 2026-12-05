@@ -73,33 +73,38 @@ def _qscale(W, bits=8):
     return int(math.floor(math.log2(127.0 / m)))
 
 
-def quantise(W1, b1, W2, b2):
-    e1, e2 = _qscale(W1), _qscale(W2)
-    q = lambda W, e: np.clip(np.round(W * 2.0 ** e), -128, 127)
-    return (q(W1, e1), np.round(b1 * 2.0 ** e1), e1, q(W2, e2), np.round(b2 * 2.0 ** e2), e2)
+def _q(W, b):
+    e = _qscale(W)
+    return np.clip(np.round(W * 2.0 ** e), -128, 127), np.round(b * 2.0 ** e), e
 
 
 def forward(params, X, qat):
     """Float logits; with qat=True exactly the integer model's arithmetic
-    (scaled by 2^-e2). Returns logits and a cache for backward."""
-    W1, b1, W2, b2 = params
-    if qat:
-        w1q, b1q, e1, w2q, b2q, e2 = quantise(W1, b1, W2, b2)
-        A1 = (X @ w1q.T + b1q)                       # integer accumulators (exact in float64)
-        Hpre = np.floor(A1 / 2.0 ** e1)              # = acc1 >> S1 with S1 = e1
-        H = np.clip(Hpre, 0, 255)
-        mask = (Hpre > 0) & (Hpre < 255)
-        Z = (H @ w2q.T + b2q) / 2.0 ** e2
-        return Z, (X, H, mask, w2q / 2.0 ** e2)
-    A1 = X @ W1.T + b1
-    H = np.clip(A1, 0, 255)
-    mask = (A1 > 0) & (A1 < 255)
-    Z = H @ W2.T + b2
-    return Z, (X, H, mask, W2)
+    (the output scaled by 2^-e_out). params = [W1, b1, W2, b2, ...]."""
+    L = len(params) // 2
+    H, cache = X, []
+    for i in range(L):
+        W, b = params[2 * i], params[2 * i + 1]
+        if qat:
+            wq, bq, e = _q(W, b)
+            A = (H @ wq.T + bq) / 2.0 ** e
+            Weff = wq / 2.0 ** e
+        else:
+            A = H @ W.T + b
+            Weff = W
+        cache.append((H, Weff))
+        if i < L - 1:
+            if qat:
+                A = np.floor(A)                      # acc >> S
+            mask = (A > 0) & (A < 255)
+            H = np.clip(A, 0, 255)
+            cache[-1] = cache[-1] + (mask,)
+        else:
+            H = A
+    return H, cache
 
 
 def backward(Z, cache, y, cw):
-    X, H, mask, W2eff = cache
     Z = Z - Z.max(axis=1, keepdims=True)
     P = np.exp(Z)
     P /= P.sum(axis=1, keepdims=True)
@@ -109,21 +114,25 @@ def backward(Z, cache, y, cw):
     G = P.copy()
     G[np.arange(n), y] -= 1
     G *= (w / w.sum())[:, None]
-    gW2 = G.T @ H
-    gb2 = G.sum(0)
-    GH = (G @ W2eff) * mask
-    gW1 = GH.T @ X
-    gb1 = GH.sum(0)
-    return loss, [gW1, gb1, gW2, gb2]
+    grads = []
+    for i in range(len(cache) - 1, -1, -1):
+        H, Weff = cache[i][0], cache[i][1]
+        grads = [G.T @ H, G.sum(0)] + grads
+        if i > 0:
+            G = (G @ Weff) * cache[i - 1][2]
+    return loss, grads
 
 
 def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, log=print,
-          hidden=HIDDEN, l2=1e-4):
+          hidden=(HIDDEN,), l2=1e-4):
     rng = np.random.default_rng(seed)
     Xf = X.astype(np.float64)
-    nin = X.shape[1]
-    params = [rng.normal(0, 1 / math.sqrt(nin * 128), (hidden, nin)), np.full(hidden, 8.0),
-              rng.normal(0, 1 / math.sqrt(hidden * 64), (n_classes, hidden)), np.zeros(n_classes)]
+    sizes = [X.shape[1]] + list(hidden) + [n_classes]
+    params = []
+    for i, (a, b) in enumerate(zip(sizes, sizes[1:])):
+        last = i == len(sizes) - 2
+        params += [rng.normal(0, 1 / math.sqrt(a * (64 if i else 128)), (b, a)),
+                   np.zeros(b) if last else np.full(b, 8.0)]
     counts = np.bincount(y, minlength=n_classes).astype(np.float64)
     cw = np.where(counts > 0, counts.sum() / np.maximum(counts, 1) / n_classes, 0.0)
     m = [np.zeros_like(p) for p in params]
@@ -139,31 +148,31 @@ def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, 
                 idx = perm[i:i + batch]
                 Z, cache = forward(params, Xf[idx], qat)
                 loss, grads = backward(Z, cache, y[idx], cw)
-                grads[0] += l2 * params[0]
-                grads[2] += l2 * params[2]
                 step += 1
-                for k in range(4):
+                for k in range(len(params)):
+                    if k % 2 == 0:
+                        grads[k] = grads[k] + l2 * params[k]
                     m[k] = 0.9 * m[k] + 0.1 * grads[k]
                     v[k] = 0.999 * v[k] + 0.001 * grads[k] ** 2
                     mh = m[k] / (1 - 0.9 ** step)
                     vh = v[k] / (1 - 0.999 ** step)
                     params[k] -= a * mh / (np.sqrt(vh) + 1e-8)
                 tot += loss * len(idx)
-            if ep % 10 == 9 or ep == ne - 1:
+            if ep % 20 == 19 or ep == ne - 1:
                 Z, _ = forward(params, Xf, qat)
                 acc = (Z.argmax(1) == y).mean()
                 log(f"  {'qat' if qat else 'float'} epoch {ep + 1}: loss {tot / len(y):.4f} acc {acc:.4f}")
     return params
 
 
-def export(params, classes, extra=None, margin_shift=None):
-    W1, b1, W2, b2 = params
-    w1q, b1q, e1, w2q, b2q, e2 = quantise(W1, b1, W2, b2)
-    d = dict(classes=classes, S1=e1, S2=max(0, e2 - 3) if margin_shift is None else margin_shift,
-             W1=w1q.astype(int).tolist(), b1=b1q.astype(int).tolist(),
-             W2=w2q.astype(int).tolist(), b2=b2q.astype(int).tolist(),
-             margin_units="1/8 logit" if margin_shift is None else None,
-             float=[np.round(p, 6).tolist() for p in params])
+def export(params, classes, nfeat, extra=None):
+    layers = []
+    L = len(params) // 2
+    for i in range(L):
+        wq, bq, e = _q(params[2 * i], params[2 * i + 1])
+        layers.append(dict(W=wq.astype(int).tolist(), b=bq.astype(int).tolist(), S=e if i < L - 1 else 0))
+    d = dict(classes=classes, features=nfeat, layers=layers, S_out=max(0, e - 3),
+             margin_units="1/8 logit", float=[np.round(p, 6).tolist() for p in params])
     d.update(extra or {})
     return IntMLP(d)
 
@@ -174,6 +183,8 @@ def main():
     ap.add_argument("--base", type=int, default=120, help="base trials per source")
     ap.add_argument("--aug", type=int, default=25, help="recordings per base trial")
     ap.add_argument("--out")
+    ap.add_argument("--hidden", default="16", help="hidden layer sizes, e.g. 16 or 16,16")
+    ap.add_argument("--features", type=int, default=32, choices=[32, 64])
     a = ap.parse_args()
     t = time.time()
     if a.fine:
@@ -183,9 +194,11 @@ def main():
     X, yfam, fine, src = dataset(sources, a.base, a.aug, TRAIN_SEED, "train")
     y = np.array([classes.index(f) for f in fine]) if a.fine else yfam
     print(f"{len(y)} training recordings from {len(sources)} sources ({time.time() - t:.0f}s)")
-    params = train(X, y, len(classes))
-    net = export(params, classes, dict(train_seed=TRAIN_SEED, sources=list(sources),
-                                       n=int(len(y)), hidden=HIDDEN))
+    hidden = tuple(int(h) for h in a.hidden.split(",")) if a.hidden else ()
+    X = X[:, :a.features]
+    params = train(X, y, len(classes), hidden=hidden)
+    net = export(params, classes, a.features, dict(train_seed=TRAIN_SEED, sources=list(sources),
+                                                    n=int(len(y)), hidden=list(hidden)))
     top, _ = net.infer_np(X)
     print(f"int8 training accuracy {np.mean(top == y):.4f}")
     out = a.out or (FINE_WEIGHTS if a.fine else WEIGHTS)

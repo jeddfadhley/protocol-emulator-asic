@@ -29,7 +29,9 @@ import random
 from ..more import autodetect as m
 from . import features as F
 
-FAMILIES = ["NRZ", "MANCH", "PULSE", "PWMBIT", "ONEWIRE", "PWM", "CLOCK", "UNKNOWN"]
+# PERIODIC = clocks and PWM: a fixed-duty PWM *is* a clock to timing
+# statistics (merged after looking at the DEV captures, see the report)
+FAMILIES = ["NRZ", "MANCH", "PULSE", "PWMBIT", "ONEWIRE", "PERIODIC", "UNKNOWN"]
 
 # (generator, wire) -> (family, fine label). wire 0/1 of a two-wire trial:
 # the clock (or D0) wire is whichever the generator put first unless
@@ -46,12 +48,12 @@ SOURCES = {
     "irda": (m.gen_irda, "PULSE", "irda", "a"),
     "dshot": (m.gen_dshot, "PWMBIT", "dshot", "a"),
     "ws2812": (m.gen_ws2812, "PWMBIT", "ws2812", "a"),
-    "pwm": (m.gen_pwm, "PWM", "pwm", "a"),
+    "pwm": (m.gen_pwm, "PERIODIC", "pwm", "a"),
     "onewire": (m.gen_onewire, "ONEWIRE", "onewire", "a"),
     "manchester": (m.gen_manchester, "MANCH", "manchester", "a"),
-    "i2c_scl": (m.gen_i2c, "CLOCK", "i2c", "clock"),
-    "spi_sck": (m.gen_spi, "CLOCK", "spi", "clock"),
-    "ps2_clk": (m.gen_ps2, "CLOCK", "ps2", "clock"),
+    "i2c_scl": (m.gen_i2c, "PERIODIC", "i2c", "clock"),
+    "spi_sck": (m.gen_spi, "PERIODIC", "spi", "clock"),
+    "ps2_clk": (m.gen_ps2, "PERIODIC", "ps2", "clock"),
     "i2c_sda": (m.gen_i2c, "NRZ", "i2c", "data"),
     "spi_mosi": (m.gen_spi, "NRZ", "spi", "data"),
     "ps2_data": (m.gen_ps2, "NRZ", "ps2", "data"),
@@ -64,7 +66,9 @@ SOURCES = {
     "sirc": (m.NEGATIVES["sirc"], "PULSE", "sirc", "a"),
     "rc5": (m.NEGATIVES["rc5"], "MANCH", "rc5", "a"),
     "dali": (m.NEGATIVES["dali"], "MANCH", "dali", "a"),
-    "square": (m.NEGATIVES["square"], "CLOCK", "square", "a"),
+    "square": (m.NEGATIVES["square"], "PERIODIC", "square", "a"),
+    "clock_burst": (None, "PERIODIC", "unknown", "a"),   # _clock_burst below
+    "pwm_fixed": (None, "PERIODIC", "pwm", "a"),        # _pwm_fixed below
     "noise": (m.gen_noise, "UNKNOWN", "noise", "a"),
     "bounce": (m.NEGATIVES["bounce"], "UNKNOWN", "bounce", "a"),
     "grid_noise": (m.NEGATIVES["grid_noise"], "UNKNOWN", "grid_noise", "a"),
@@ -131,13 +135,86 @@ def _wire_index(trial, which):
     return clock if which == "clock" else 1 - clock
 
 
-def base(src, seed):
+class BiasedRandom(random.Random):
+    """A generator's rng whose *data* draws (randrange of 2, 128, 256, 512:
+    bits, 7/8/9-bit words) follow one of several real-world patterns:
+    uniform, mostly zeros, mostly ones, one constant value, ASCII text.
+    Real traffic is rarely uniform (an LED strip at low brightness, an idle
+    DMX universe, silence on S/PDIF)."""
+
+    def __init__(self, seed, mode=None):
+        super().__init__(seed)
+        self.mode = mode if mode is not None else self.choice(
+            ["uniform", "uniform", "zeros", "ones", "const", "ascii"])
+        self.p1 = self.uniform(0.02, 0.3) if self.mode == "zeros" else self.uniform(0.7, 0.98)
+        self.const = super().randrange(256)
+
+    def randrange(self, start, stop=None, step=1):
+        n = start if stop is None else None
+        if n not in (2, 128, 256, 512) or self.mode == "uniform":
+            return super().randrange(start, stop, step)
+        if self.mode == "const":
+            return self.const % n
+        if self.mode == "ascii":
+            return self.choice(b"etaoin shrdlu ETAOIN 0123456789\r\n") % n
+        bits = n.bit_length() - 1
+        return sum((self.random() < self.p1) << i for i in range(bits))
+
+
+def _clock_burst(rng):
+    """A clock as real buses drive it: duty 15-85%, the odd stretched
+    cycle, bursts of 8/9/16/24 cycles (or continuous) with gaps."""
+    T = m._logu(rng, 100, 1000)
+    duty = rng.uniform(0.15, 0.85)
+    burst = rng.choice([8, 9, 16, 24, 0])
+    var = rng.uniform(0, 0.12)
+    gap = rng.uniform(0.5, 20)
+    idle = rng.randrange(2)
+
+    def segs():
+        out = []
+        for _ in range(4 if burst else 1):
+            for _ in range(burst or 150):
+                a = T * duty * (1 + rng.uniform(-var, var))
+                b = T * (1 - duty) * (1 + rng.uniform(-var, var))
+                if rng.random() < 0.05:
+                    b *= rng.uniform(1.5, 4)          # a stretched cycle
+                out += [(1 - idle, a), (idle, b)]
+            out.append((idle, gap * T))
+        return out
+
+    def phase():
+        w = m.Wave(segs(), idle)
+        return m.Phase([(w, idle)], lambda: w.done, [])
+    return m.Trial("unknown", [], [phase(), phase()], info=dict(unit=T * min(duty, 1 - duty)))
+
+
+def _pwm_fixed(rng):
+    """PWM at a fixed (or slowly drifting) duty: LED dimming, a held servo."""
+    P = m._logu(rng, 400, 5000)
+    d = rng.uniform(0.02, 0.98)
+    drift = rng.choice([0, 0, 0.002, 0.01])
+
+    def phase():
+        segs, x = [], d
+        for _ in range(150):
+            x = min(0.98, max(0.02, x + rng.uniform(-drift, drift)))
+            segs += [(1, max(1.0, P * x)), (0, max(1.0, P * (1 - x)))]
+        w = m.Wave(segs, 0)
+        return m.Phase([(w, 0)], lambda: w.done, [])
+    return m.Trial("PWM", [], [phase(), phase()], info=dict(unit=P * min(d, 1 - d)))
+
+
+_GEN = {"clock_burst": _clock_burst, "pwm_fixed": _pwm_fixed}
+
+
+def base(src, seed, mode=None):
     """Native timing of one trial: (idle level, [phase edge lists], unit,
     [phase end times]) for the wire the source names; also the other wire
     of a two-wire trial (for pair tests) as .other."""
     gen, fam, fine, which = SOURCES[src]
-    rng = random.Random(seed)
-    trial = gen(rng)
+    rng = BiasedRandom(seed, mode)
+    trial = (gen or _GEN[src])(rng)
     k = _wire_index(trial, which)
     phases = []
     other = []
@@ -208,7 +285,7 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False):
     return record(level0, ti, max_runs=n)
 
 
-def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False):
+def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False, mode=None):
     """[(features, family index, fine label, src)] : n_base base trials per
     source (seeds seed0 + 1000 * source index + i), n_aug recordings each."""
     out = []
@@ -216,11 +293,11 @@ def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False):
         idx = list(SOURCES).index(src)
         for i in range(n_base):
             seed = seed0 + 1000 * idx + i
-            b = base(src, seed)
+            b = base(src, seed, mode)
             rng = random.Random(seed * 7 + 1)
             for _ in range(n_aug):
                 w = augment(b, rng, nmax=nmax, ideal=ideal)
                 if w is None or len(w) - 2 < F.MIN_RUNS:
                     continue
-                out.append((F.extract(w), FAMILIES.index(b["family"]), b["fine"], src))
+                out.append((F.extract(w, ext=True), FAMILIES.index(b["family"]), b["fine"], src))
     return out
