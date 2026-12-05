@@ -87,7 +87,7 @@ the real firmware on the chip model (slow, so fewer devices).
 |---|---|
 | Hidden UART architecture recovered (N, sample tick, vote, start re-check) | **120 / 120** (100 direct, 20 bench) |
 | UART clock error within 0.1% | 118 / 120 (median error 0.013%) |
-| 95% interval contains the true clock error | 112 / 120 (93%): slightly overconfident |
+| 95% interval contains the true clock error | 113 / 120 (94%): slightly overconfident |
 | Hidden WS2812-style LED design recovered (threshold, oscillator period, reset time, output pulses) | **102 / 102** (90 direct, 12 bench); threshold within 11.5 ns |
 | Baud-rate tolerance, **never used in the fit**, predicted then measured (5 classes) | both edges within **0.3%** |
 | Uncertainty left after 20 shots (mean of 20 devices) | 1.4 bits adaptive, 5.1 bits for a fixed raster |
@@ -182,7 +182,7 @@ try. Wiring and level shifting are in the docstring of
   nearest class (see above).
 - Replay needs edges at least 6 clocks (120 ns) apart, which limits the
   narrowest glitch.
-- Its 95% intervals cover the truth 93% of the time.
+- Its 95% intervals cover the truth 94% of the time.
 
 ## 2. Bit-error-rate tester
 
