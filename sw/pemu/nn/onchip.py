@@ -2,22 +2,29 @@
 reference the firmware is tested against. Integers only; every step is one
 the engine + shared multiplier (pe_mac) can do.
 
-Window: 129 edge time-stamps (16-bit TIME at the engine's CLKDIV), differenced
-in place into N = 128 runs (mod 2^16, as record.pasm). L = the line level after
-the first stored edge (the firmware reads the pin once at that edge). Run j
-is at level L ^ (j & 1).
+Window (layout version 2, VARLEN-PLAN.md): up to 129 edge time-stamps (16-bit
+TIME at the engine's CLKDIV), differenced in place into N runs (mod 2^16, as
+record.pasm), N_MIN <= N <= 128. A window closes at 128 runs, or at a
+timeout: TIMEOUT = 65,536 ticks without an edge once >= N_MIN runs are
+stored. With fewer runs stored the timeout is counted and capture goes on
+(the run across the gap is stored mod 2^16); after MAX_TIMEOUTS timeouts the
+window is abandoned (a "not sure" vote). capture() is that rule over a
+list of edge times. L = the line level after the first stored edge (the
+firmware reads the pin once at that edge). Run j is at level L ^ (j & 1).
 
-Features: exactly features.extract(words, ext=True, unit=True) at N = 128
-(checked in sw/tests/test_nn.py). At N = 128: k = msb(N) = 7, R = RECIP[0] =
-512, so scale(c, s) = (c * 512) >> (8 - s) = c << (1 + s) (s >= -1) and
-f[o+18] = RSUM >> 2: normalisation is a shift; f[31] = 128 >> 2 = 32.
+Features: exactly features.extract(words, ext=True, unit=True) for every N in
+N_MIN..128 (checked in sw/tests/test_nn.py). Normalisation: k = msb(N), m =
+N >> (k - 4) (16..31), R = (16384 + m) // (2 m) (= features.RECIP[m - 16]:
+one serial division per window), and scale(c, s) = (c * R) >> (k + 1 - s):
+MULA R, MUL count, RES with S = k + 1 - s and CLAMP8 (k + 1 - s >= 2 for
+every s used; at N = 128, R = 512 and this is c << (1 + s)). f[31] = N >> 2.
 Firmware notes (all exact, see the helpers below):
   - LOG (lg8) takes 16 bits. A wider value x (SH, SL: up to 23 bits; the
     period sums r[j-1] + r[j]: 17 bits) is shifted right s times until it
     is < 2^16; lg8(x) = lg8(x >> s) + 8 s (the top 4 bits survive).
   - lg4 = LGQ >> 1.
-  - Pass 1 threshold th = max(2, 128 >> 4) = 8; E always exists (128 runs
-    in 16 octave bins).
+  - Pass 1 threshold th = max(2, N >> 4); E always exists (N runs in 16
+    octave bins).
   - U = Su // Cu (Su <= 23 bits, 1 <= Cu <= 128) and Q = min(65535,
     2^20 // U): serial shift-subtract divisions. Cu >= 1 always.
   - r >= 16 U: when U >= 4096 no 16-bit run reaches it (skip the compare).
@@ -36,23 +43,25 @@ the feature/hidden words (one unsigned value per word, UB = 1), then
           (signed); the sign is acc[39:32]; RES with S = S_out and CLAMP8 on
           z1 - z2 is the margin.
   class = the first maximum; second = the largest other (first on ties).
-A window answers its class if class != UNKNOWN and margin >= t; the wire's
-answer is the class with more than half of the K windows' votes (abstentions
-count against), otherwise "not sure".
+A window answers its class if class != UNKNOWN and margin >= its threshold:
+t for a full window (N = 128), t_short for a shorter one (N < 128). The
+wire's answer is the class with more than half of the K windows' votes
+(abstentions and abandoned windows count against), otherwise "not sure".
 
 RAM image (words; host loads 0x000-0x30F):
   0x000 + 44 n   hidden neuron n (n = 0..15): bias_lo, bias_hi, then 42
                  words of int8 weights (83 + one 0 pad), two per word
   0x2C0 + 10 c   output neuron c (c = 0..6): bias_lo, bias_hi, 8 words
                  (16 weights)
-  0x306 PARAMS   S1, S_out, t, K, UNKNOWN index, classes, features, hidden,
-                 layout version, checksum (16-bit sum of 0x000-0x30E)
+  0x306 PARAMS   S1, S_out, t | t_short << 8, K, UNKNOWN index, classes,
+                 features, hidden, layout version (2), checksum (16-bit sum
+                 of 0x000-0x30E)
   0x310 FEAT     83 counters -> 83 features (net input order)
   0x363 HID      16 hidden values
   0x310 LOGIT    after the hidden layer: 7 int32 logits (lo, hi), over FEAT
   0x373 VOTES    up to 7 words: the K window answers (class, 7 = none)
   0x37A SCRATCH  5 words
-  0x37F TS       129 time-stamps -> 128 runs (0x37F..0x3FE; 0x3FF spare)
+  0x37F TS       N + 1 <= 129 time-stamps -> N runs (0x37F..0x3FE; 0x3FF spare)
 """
 
 import json
@@ -61,15 +70,18 @@ import os
 from . import features as F
 from .model import IntMLP
 
-N_WIN = 128
-LAYOUT_VERSION = 1
+N_WIN = 128                         # the most runs a window holds
+N_MIN = 32                          # a timeout closes a window with >= N_MIN runs
+TIMEOUT = 1 << 16                   # ticks without an edge
+MAX_TIMEOUTS = 16                   # fewer than N_MIN runs: abandon after this many
+LAYOUT_VERSION = 2
 MODEL, PARAMS, FEAT, HID, VOTES, SCRATCH, TS = 0x000, 0x306, 0x310, 0x363, 0x373, 0x37A, 0x37F
 LOGIT = FEAT
 NIN, NHID, NOUT = 83, 16, 7
 HROW = 2 + (NIN + 1) // 2           # 44 words per hidden neuron
 OROW = 2 + (NHID + 1) // 2          # 10 words per output neuron
 OUT_BASE = MODEL + NHID * HROW      # 0x2C0
-PARAM_NAMES = ["S1", "S_out", "t", "K", "unknown", "classes", "features", "hidden", "version", "checksum"]
+PARAM_NAMES = ["S1", "S_out", "thresholds", "K", "unknown", "classes", "features", "hidden", "version", "checksum"]
 NO_ANSWER = 7                       # class field of a "not sure" result word
 DIR = os.path.dirname(os.path.abspath(__file__))
 ART_JSON = os.path.join(DIR, "recogniser.json")
@@ -122,25 +134,75 @@ def sat8(v):
 # ----- capture -----
 
 def runs_from_stamps(ts):
-    """129 time-stamps (16-bit TIME) -> 128 runs (mod 2^16)."""
-    assert len(ts) == N_WIN + 1
+    """N + 1 time-stamps (16-bit TIME) -> N runs (mod 2^16)."""
+    assert 2 <= len(ts) <= N_WIN + 1
     return [(b - a) & 0xFFFF for a, b in zip(ts, ts[1:])]
 
 
-def window_of(words):
-    """(L, 128 runs) from record.pasm words, or None if fewer than 128 runs
-    (the chip would still be waiting: a timeout abandons that window)."""
-    if len(words) - 2 < N_WIN:
+def window_of(words, nmin=N_MIN):
+    """(L, runs) from record.pasm words holding one capture with no idle gap
+    (the first 128 runs if longer), or None if fewer than nmin runs."""
+    if words is None or len(words) - 2 < nmin:
         return None
     return words[0] & 1, [w & 0xFFFF for w in words[2:2 + N_WIN]]
 
 
+def capture(level0, ticks, nmin=N_MIN, windows=5, nmax=N_WIN, min_gap=6):
+    """The chip's capture over edge times (ticks at CLKDIV; level0 = the line
+    level before ticks[0]): up to `windows` windows, each
+    (time of its first edge, time of its last edge, record.pasm words) or
+    None (abandoned after MAX_TIMEOUTS timeouts). Pulses shorter than min_gap
+    ticks are lost first (both edges: parity kept). A window starts at an
+    edge and closes at nmax runs, or when TIMEOUT ticks pass without an edge
+    and >= nmin runs are stored; with fewer, each timeout is counted, the
+    run across the gap is stored mod 2^16 and capture goes on. The next
+    window starts at the next edge. The capture ending (the recording runs
+    out) with fewer than nmin runs stored gives no window (the chip would
+    still be waiting); with >= nmin it is a timeout."""
+    kept = []
+    for x in ticks:
+        if kept and x - kept[-1] < min_gap:
+            kept.pop()
+            continue
+        kept.append(x)
+    out, i = [], 0
+    while len(out) < windows and i < len(kept):
+        runs, to, j, gone = [], 0, i, False
+        while len(runs) < nmax and j + 1 < len(kept):
+            d = kept[j + 1] - kept[j]
+            if d >= TIMEOUT:
+                if len(runs) >= nmin:
+                    break
+                to += d >> 16
+                if to >= MAX_TIMEOUTS:
+                    gone = True
+                    break
+            runs.append(d & 0xFFFF)
+            j += 1
+        if gone:
+            out.append(None)
+        elif len(runs) >= nmin:
+            out.append((kept[i], kept[j], [level0 ^ (i & 1) ^ 1, 6] + runs))
+        else:
+            break                                   # the capture ran out
+        i = j + 1
+    return out
+
+
 # ----- features: five passes over the 128 stored runs -----
+
+def recip(N):
+    """(k, R) of the normalisation: k = msb(N), R = round(8192 / m), m = the
+    top 5 bits of N (a serial division, once per window)."""
+    k = N.bit_length() - 1
+    m = N >> (k - 4)
+    return k, divu(16384 + m, 2 * m)
+
 
 def extract(L, r):
     """83 uint8 features, net input order (features.BLOCKS base+pair+unit)."""
-    assert len(r) == N_WIN and all(0 <= x < 1 << 16 for x in r)
-    P = N_WIN
+    P = len(r)
+    assert N_MIN // 2 <= P <= N_WIN and all(0 <= x < 1 << 16 for x in r)
     lv = [L ^ (j & 1) for j in range(P)]
     g4 = [lg4(x) for x in r]                       # LOG per run (pass 1 stores none: recomputed)
     # pass 1: octave counters, level sums
@@ -153,7 +215,8 @@ def extract(L, r):
         else:
             SL += r[j]
     E = 0
-    while C[E] < 8:                                # th = max(2, 128 >> 4)
+    th = max(2, P >> 4)
+    while C[E] < th:
         E += 1
     # pass 2: quarter octaves inside E -> REF
     Fq = [0] * 4
@@ -228,27 +291,32 @@ def extract(L, r):
             GOOD += res <= 2
             HALF += res >= 6
             RSUM += res
-    # normalise: scale(c, s) = c << (1 + s) at N = 128
+    # normalise: scale(c, s) = (c * R) >> (k + 1 - s): MULA R, MUL c, RES, CLAMP8
+    k, R = recip(P)
+
+    def sc(c, sh):
+        return sat8((c * R) >> (k + 1 - sh))
+
     f = [0] * NIN
     for b in range(12):
-        f[b] = sat8(HIST[1][b] << 2)
-        f[12 + b] = sat8(HIST[0][b] << 2)
-    f[24] = sat8(G << 5)
-    f[25] = sat8(PER[1] << 2)
-    f[26] = sat8(PER[0] << 2)
-    f[27] = sat8(SAME[1] << 2)
-    f[28] = sat8(SAME[0] << 2)
-    f[29] = sat8(SS << 1)
+        f[b] = sc(HIST[1][b], 1)
+        f[12 + b] = sc(HIST[0][b], 1)
+    f[24] = sc(G, 4)
+    f[25] = sc(PER[1], 1)
+    f[26] = sc(PER[0], 1)
+    f[27] = sc(SAME[1], 1)
+    f[28] = sc(SAME[0], 1)
+    f[29] = sc(SS, 0)
     f[30] = sat8(128 + 2 * (lg8w(SH) - lg8w(SL)))
-    f[31] = N_WIN >> 2
+    f[31] = P >> 2
     for i in range(32):
-        f[32 + i] = sat8(PAIR[i] << 3)
+        f[32 + i] = sc(PAIR[i], 2)
     for i in range(8):
-        f[64 + i] = sat8(MUL[1][i] << 2)
-        f[72 + i] = sat8(MUL[0][i] << 2)
-    f[80] = sat8(GOOD << 1)
-    f[81] = sat8(HALF << 3)
-    f[82] = sat8(RSUM >> 2)
+        f[64 + i] = sc(MUL[1][i], 1)
+        f[72 + i] = sc(MUL[0][i], 1)
+    f[80] = sc(GOOD, 0)
+    f[81] = sc(HALF, 2)
+    f[82] = sc(RSUM, -3)
     return f
 
 
@@ -258,8 +326,11 @@ def _sb(v):
     return v & 0xFF
 
 
-def pack(net, t, K=5):
-    """The 0x000-0x30F model image (784 words) for an IntMLP 83-16-7."""
+def pack(net, t, t_short=None, K=5):
+    """The 0x000-0x30F model image (784 words) for an IntMLP 83-16-7; t for
+    full windows, t_short (default t) for shorter ones, one byte each."""
+    t_short = t if t_short is None else t_short
+    assert 0 <= t <= 255 and 0 <= t_short <= 255
     assert net.shape() == [NIN, NHID, NOUT] and net.cols == list(range(NIN))
     (W1, b1, S1), (W2, b2, _) = net.layers
     ram = [0] * FEAT
@@ -271,7 +342,7 @@ def pack(net, t, K=5):
             w = list(w) + [0] * ((row - 2) * 2 - len(w))
             for i in range(0, len(w), 2):
                 ram[a + 2 + i // 2] = _sb(w[i]) | _sb(w[i + 1]) << 8
-    p = [S1, net.S_out, t, K, net.classes.index("UNKNOWN"), len(net.classes), NIN, NHID, LAYOUT_VERSION]
+    p = [S1, net.S_out, t | t_short << 8, K, net.classes.index("UNKNOWN"), len(net.classes), NIN, NHID, LAYOUT_VERSION]
     ram[PARAMS:PARAMS + len(p)] = p
     ram[PARAMS + len(p)] = sum(ram[:PARAMS + len(p)]) & 0xFFFF
     return ram
@@ -298,6 +369,8 @@ def _run(ram, a, x):
 def params(ram):
     d = dict(zip(PARAM_NAMES, ram[PARAMS:PARAMS + len(PARAM_NAMES)]))
     assert d["checksum"] == sum(ram[:PARAMS + len(PARAM_NAMES) - 1]) & 0xFFFF
+    assert d["version"] == LAYOUT_VERSION
+    d["t"], d["t_short"] = d["thresholds"] & 0xFF, d["thresholds"] >> 8
     return d
 
 
@@ -321,10 +394,15 @@ def infer(ram, f):
     return top1, sat8((z[top1] - z[top2]) >> p["S_out"]), z
 
 
-def window_answer(ram, c, margin):
-    """The window's vote: a class index, or None (abstain)."""
+def threshold(p, n):
+    """The margin threshold of a window of n runs."""
+    return p["t"] if n >= N_WIN else p["t_short"]
+
+
+def window_answer(ram, c, margin, n=N_WIN):
+    """The window's vote (n runs): a class index, or None (abstain)."""
     p = params(ram)
-    return None if c == p["unknown"] or margin < p["t"] else c
+    return None if c == p["unknown"] or margin < threshold(p, n) else c
 
 
 def vote(answers):
@@ -343,8 +421,8 @@ def result_word(cls, votes, windows):
 
 
 def recognise(ram, windows):
-    """The whole firmware: windows = [(L, 129 time-stamps)] (K of them, a
-    None entry for a timed-out window) -> (result word, per-window detail)."""
+    """The whole firmware: windows = [(L, N + 1 time-stamps)] (K of them, a
+    None entry for an abandoned window) -> (result word, per-window detail)."""
     ans, det = [], []
     for w in windows:
         if w is None:
@@ -352,28 +430,31 @@ def recognise(ram, windows):
             det.append(None)
             continue
         L, ts = w
-        f = extract(L, runs_from_stamps(ts))
+        r = runs_from_stamps(ts)
+        f = extract(L, r)
         c, mg, z = infer(ram, f)
-        ans.append(window_answer(ram, c, mg))
-        det.append(dict(features=f, cls=c, margin=mg, logits=z))
+        ans.append(window_answer(ram, c, mg, len(r)))
+        det.append(dict(features=f, cls=c, margin=mg, logits=z, n=len(r)))
     cls, nv = vote(ans)
     return result_word(cls, nv, len(windows)), det
 
 
 # ----- artefacts -----
 
-def emit(net, t, K=5, path_json=ART_JSON, path_hex=ART_HEX, path_bin=ART_BIN, extra=None):
-    ram = pack(net, t, K)
+def emit(net, t, t_short=None, K=5, path_json=ART_JSON, path_hex=ART_HEX, path_bin=ART_BIN, extra=None):
+    t_short = t if t_short is None else t_short
+    ram = pack(net, t, t_short, K)
     (W1, b1, S1), (W2, b2, _) = net.layers
     d = dict(
         doc="PEMU v5 recogniser model image, docs/v5-stage-designs.md 3.4; reference sw/pemu/nn/onchip.py",
-        layout_version=LAYOUT_VERSION, window_runs=N_WIN, classes=net.classes,
+        layout_version=LAYOUT_VERSION, window_runs=N_WIN, window_runs_min=N_MIN, timeout_ticks=TIMEOUT,
+        max_timeouts=MAX_TIMEOUTS, classes=net.classes,
         map=dict(model=MODEL, hidden_rows=dict(base=MODEL, words_per_neuron=HROW, count=NHID),
                  output_rows=dict(base=OUT_BASE, words_per_neuron=OROW, count=NOUT),
                  params=PARAMS, param_names=PARAM_NAMES, feat=FEAT, hid=HID, logit_int32=LOGIT, votes=VOTES,
                  scratch=SCRATCH, ts=TS),
         params=params(ram), weight_bytes=net.weight_bytes(), macs=net.macs(),
-        W1=W1, b1=b1, S1=S1, W2=W2, b2=b2, S_out=net.S_out, threshold=t, snapshots=K,
+        W1=W1, b1=b1, S1=S1, W2=W2, b2=b2, S_out=net.S_out, threshold=t, threshold_short=t_short, snapshots=K,
         words=ram)
     if extra:
         d.update(extra)
@@ -407,18 +488,20 @@ def hidden(ram, f):
     return [sat8(_run(ram, MODEL + n * HROW, f) >> p["S1"]) for n in range(NHID)]
 
 
-def vectors(ram, seed=64_000_000, per_source=1, path=ART_VECTORS):
-    """Firmware test vectors: one generated 128-run window per source (and
-    NEG3 negatives) as 129 time-stamps, with every intermediate value."""
+def vectors(ram, seed=64_000_000, per_source=2, path=ART_VECTORS):
+    """Firmware test vectors: generated windows of mixed lengths (N_MIN..128
+    runs; per source one of 128 and one shorter, and NEG3 negatives) as N + 1
+    time-stamps, with every intermediate value."""
     import random
     from . import data as D
     out = []
     for i, src in enumerate(D.SINGLE + D.NEG3):
         b = D.base(src, seed + i, "uniform")
         rng = random.Random(seed + i)
-        for _ in range(per_source):
-            w = D.augment(b, rng, nmax=N_WIN, nmin=N_WIN)
-            if w is None or len(w) - 2 < N_WIN:
+        for k in range(per_source):
+            n = N_WIN if k == 0 else rng.randint(N_MIN, N_WIN - 1)
+            w = D.augment(b, rng, nmax=n, nmin=n)
+            if w is None or len(w) - 2 < n:
                 continue
             L, runs = window_of(w)
             ts = [rng.randrange(1 << 16)]
@@ -426,12 +509,13 @@ def vectors(ram, seed=64_000_000, per_source=1, path=ART_VECTORS):
                 ts.append((ts[-1] + x) & 0xFFFF)
             f = extract(L, runs_from_stamps(ts))
             c, mg, z = infer(ram, f)
-            out.append(dict(source=src, family=b["family"], L=L, stamps=ts, runs=runs, features=f,
-                            hidden=hidden(ram, f), logits=z, cls=c, margin=mg,
-                            answer=window_answer(ram, c, mg)))
+            out.append(dict(source=src, family=b["family"], n=len(runs), L=L, stamps=ts, runs=runs,
+                            features=f, hidden=hidden(ram, f), logits=z, cls=c, margin=mg,
+                            answer=window_answer(ram, c, mg, len(runs))))
     word, _ = recognise(ram, [(v["L"], v["stamps"]) for v in out[:5]])
     with open(path, "w") as fh:
-        json.dump(dict(doc="onchip.py vectors: 129 TIME stamps -> runs -> features -> hidden -> int32 "
-                           "logits -> class/margin/answer; 'vote' = recognise() on the first 5",
-                       vote_first5=word, windows=out), fh, separators=(",", ":"))
+        json.dump(dict(doc="onchip.py vectors (layout 2): N + 1 TIME stamps (N = 32..128) -> runs -> "
+                           "features -> hidden -> int32 logits -> class/margin/answer (t for N = 128, "
+                           "t_short below); 'vote' = recognise() on the first 5",
+                       params=params(ram), vote_first5=word, windows=out), fh, separators=(",", ":"))
     return out

@@ -228,34 +228,78 @@ def test_smoke_chip_recordings(net):
     assert n >= 25 and ok / n >= 0.80, (ok, n)
 
 
-# ----- the on-chip recogniser (v5 stage 3.4: 128-run window, RAM image) -----
+# ----- the on-chip recogniser (v5 stage 3.4: 32..128-run windows, RAM image) -----
 
 def _chip_windows():
-    """(L, 128 runs) windows: generated (every source, rates from 7 to 30,000
-    ticks, glitches) and corner cases (wraps, 0-length, constant)."""
+    """(L, N runs) windows, N = 128 and every N in 32..127: generated (every
+    source, rates from 7 to 30,000 ticks, glitches) and corner cases (wraps,
+    0-length, constant)."""
     out = []
-    for i, src in enumerate(D.SINGLE + D.NEG3):
+    srcs = D.SINGLE + D.NEG3
+    for i, src in enumerate(srcs):
         b = D.base(src, PYTEST_SEED + 400 + i, "uniform")
         rng = random.Random(PYTEST_SEED + 400 + i)
         for _ in range(3):
             w = D.augment(b, rng, nmax=128, nmin=128, aug=1)
             if w is not None and len(w) - 2 >= 128:
                 out.append((w[0] & 1, w[2:130]))
+    for n in range(32, 128):
+        for i in (n % len(srcs), (7 * n + 3) % len(srcs)):
+            b = D.base(srcs[i], PYTEST_SEED + 600 + n, "uniform")
+            rng = random.Random(PYTEST_SEED + 600 + 1000 * i + n)
+            w = D.augment(b, rng, nmax=n, nmin=n, aug=3)
+            if w is not None and len(w) - 2 >= n:
+                out.append((w[0] & 1, w[2:2 + n]))
     rng = random.Random(PYTEST_SEED + 500)
     out += [(1, [rng.randint(0, 65535) for _ in range(128)]) for _ in range(20)]
-    out += [(0, [65535] * 128), (1, [0] * 128), (0, [4, 65535] * 64), (1, [6] * 127 + [65000])]
+    out += [(rng.randint(0, 1), [rng.randint(0, 65535) for _ in range(n)]) for n in range(32, 128)]
+    for n in (32, 33, 47, 48, 63, 64, 95, 127, 128):
+        out += [(0, [65535] * n), (1, [0] * n), (0, [4, 65535] * (n // 2) + [7] * (n & 1)),
+                (1, [6] * (n - 1) + [65000])]
     return out
 
 
 def test_chip_features_equal_reference():
-    """onchip.extract (the firmware's passes, shift normalisation) is
-    features.extract at N = 128, bit for bit."""
+    """onchip.extract (the firmware's passes, reciprocal normalisation) is
+    features.extract for every N in 32..128, bit for bit."""
     from pemu.nn import onchip as O
     ws = _chip_windows()
-    assert len(ws) >= 100
+    assert len(ws) >= 250 and {len(r) for _, r in ws} == set(range(32, 129))
     for L, r in ws:
         assert O.extract(L, r) == F.extract(F.words_from(L, r), ext=True, unit=True)
-    assert O.extract(1, [100] * 128)[31] == 32
+    assert O.extract(1, [100] * 128)[31] == 32 and O.extract(1, [100] * 41)[31] == 10
+    assert all(O.recip(n)[1] == F.RECIP[(n >> (O.recip(n)[0] - 4)) - 16] for n in range(16, 129))
+
+
+def test_chip_capture_rule():
+    """onchip.capture: close at 128 runs, or at a 65,536-tick gap once >= N_MIN
+    runs are stored; with fewer, the gap run is kept mod 2^16; abandon after
+    16 timeouts; a capture that runs out short gives no window."""
+    from pemu.nn import onchip as O
+
+    def burst(t, n, d=100):
+        for _ in range(n):
+            t.append(t[-1] + d)
+    t = [0]
+    burst(t, 40)
+    t.append(t[-1] + 70000)
+    burst(t, 20)
+    t.append(t[-1] + 70000)
+    burst(t, 20)
+    t.append(t[-1] + 70000 * 20)
+    burst(t, 140)
+    ws = O.capture(0, t, 32, 6)
+    assert [len(w[2]) - 2 for w in ws] == [40, 41, 128]
+    assert ws[0][2][0] == 1 and ws[1][2][0] == 0 and ws[1][2][2 + 20] == 70000 & 0xFFFF
+    assert ws[1][:2] == (t[41], t[82])
+    t = [0]
+    burst(t, 10)
+    t.append(t[-1] + (1 << 16) * 17)
+    burst(t, 50)
+    ws = O.capture(1, t, 32, 5)
+    assert ws[0] is None and len(ws[1][2]) - 2 == 50 and ws[1][2][0] == 1
+    assert [len(w[2]) - 2 for w in O.capture(1, t, 48, 5)[1:]] == [50]
+    assert O.capture(0, [0, 100, 200], 32) == []
 
 
 def test_chip_image_and_inference():
@@ -266,7 +310,8 @@ def test_chip_image_and_inference():
     ram = O.load_ram()
     assert len(ram) == O.FEAT == 0x310 and all(0 <= v <= 0xFFFF for v in ram)
     p = O.params(ram)
-    assert (p["S1"], p["S_out"], p["K"]) == (chip.layers[0][2], chip.S_out, 5)
+    assert (p["S1"], p["S_out"], p["K"], p["version"]) == (chip.layers[0][2], chip.S_out, 5, 2)
+    assert p["thresholds"] == p["t"] | p["t_short"] << 8
     W1, b1, _ = chip.layers[0]
     assert O._bias(ram, 0) == b1[0] and O._bias(ram, O.OUT_BASE) == chip.layers[1][1][0]
     assert O._s8(ram[2] & 0xFF) == W1[0][0] and ram[2 + 41] >> 8 == 0      # pad byte
@@ -277,9 +322,11 @@ def test_chip_image_and_inference():
     ts = [0]
     for x in [100, 200] * 64:
         ts.append((ts[-1] + x) & 0xFFFF)
-    word, det = O.recognise(ram, [(1, ts)] * 3 + [None] * 2)
-    assert (word >> 8) & 7 == 5 and det[3] is None
+    word, det = O.recognise(ram, [(1, ts)] * 2 + [(1, ts[:41])] + [None] * 2)
+    assert (word >> 8) & 7 == 5 and det[3] is None and det[2]["n"] == 40
     assert O.runs_from_stamps(ts) == [100, 200] * 64
+    r2 = O.pack(chip, 200, 7)
+    assert O.window_answer(r2, 0, 100, 128) is None and O.window_answer(r2, 0, 100, 127) == 0
 
 
 def test_chip_artefacts_match_package():
@@ -290,7 +337,8 @@ def test_chip_artefacts_match_package():
     raw = open(O.ART_BIN, "rb").read()
     assert [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)] == ram
     d = json.load(open(O.ART_JSON))
-    assert d["words"] == ram and O.pack(O.net_of(), d["threshold"], d["snapshots"]) == ram
+    assert d["words"] == ram and O.pack(O.net_of(), d["threshold"], d["threshold_short"], d["snapshots"]) == ram
+    assert d["layout_version"] == 2 and d["window_runs_min"] == O.N_MIN
     assert O.net_of().weight_bytes() <= 1536
 
 
@@ -305,7 +353,9 @@ def test_chip_vectors_reproduce():
         f = O.extract(v["L"], O.runs_from_stamps(v["stamps"]))
         assert f == v["features"] and O.hidden(ram, f) == v["hidden"]
         assert list(O.infer(ram, f)) == [v["cls"], v["margin"], v["logits"]] and chip.logits(f) == v["logits"]
+        assert v["answer"] == O.window_answer(ram, v["cls"], v["margin"], v["n"]) and len(v["stamps"]) == v["n"] + 1
     assert O.recognise(ram, [(v["L"], v["stamps"]) for v in d["windows"][:5]])[0] == d["vote_first5"]
+    assert {v["n"] == 128 for v in d["windows"]} == {True, False}
 
 
 def test_chip_vote_rule():

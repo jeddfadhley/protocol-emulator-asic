@@ -235,14 +235,23 @@ def catalogue(root, lists=None, per_dir=None):
     return out
 
 
-def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
+def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0, nmin=None):
     """record.pasm words for each wire of a catalogue entry:
     {channel: [words, ...]} (consecutive windows of up to nmax runs), plus
     the capture's samplerate. clkdiv: an int, or "auto" = the smallest of
     0, 1, 3, 7, ... 1023 at which no interval of the wire's first window
     exceeds 65,535 ticks, bar 1 in 32 (idle gaps may wrap): a host that
-    ranges before recording."""
+    ranges before recording.
+    nmin (the on-chip recogniser, VARLEN-PLAN.md): gap-cut windows as the
+    chip captures them (onchip.capture: close at nmax runs, or at a
+    65,536-tick idle gap once >= nmin runs are stored; None = a window
+    abandoned after 16 timeouts). For a pair entry the second channel's
+    entry i is that wire's edges inside the first channel's window i (same
+    CLKDIV), as words; and {"runs": total complete runs} per channel is
+    added under the key ("n", channel)."""
     kind, fam, rel, chans = entry
+    if nmin is not None:
+        return _chip_recordings(root, entry, nmax, windows, clkdiv, nmin)
     rate, ed = edges(os.path.join(root, rel), list(chans), max_edges=windows * (nmax + 2) + 8)
     out = {}
     if not rate:
@@ -270,6 +279,51 @@ def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
             ws.append(w)
             pos += nmax + 1
         out[c] = ws
+    return out, rate
+
+
+def _autodiv(samples, rate, nmax):
+    clocks = np.round(np.asarray(samples[:nmax + 2], dtype=np.float64) * CLK_HZ / rate)
+    d = np.diff(clocks)
+    return next((v for v in [0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023]
+                 if np.sum(d / (v + 1) > 65535) <= len(d) // 32), 1023)
+
+
+def _chip_recordings(root, entry, nmax, windows, clkdiv, nmin):
+    from .onchip import capture
+    kind, fam, rel, chans = entry
+    rate, ed = edges(os.path.join(root, rel), list(chans), max_edges=windows * (nmax + 2) + 64)
+    if not rate:
+        raise ValueError("no samplerate")
+    out = {}
+    pair = kind == "pair"
+    for ci, c in enumerate(chans):
+        if pair and ci == 1:
+            continue
+        lvl0, samples = ed[c]
+        if lvl0 is None or len(samples) < 3:
+            out[c], out[("n", c)] = [], 0
+            continue
+        div = _autodiv(samples, rate, nmax) if clkdiv == "auto" else clkdiv
+        ticks = to_ticks(samples, rate, div).tolist()
+        ws = capture(lvl0, ticks, nmin, windows, nmax)
+        out[c] = [w if w is None else w[2] for w in ws]
+        out[("n", c)] = len(record(lvl0, ticks, max_runs=1 << 30) or [0, 0]) - 2
+        if pair:
+            d = chans[1]
+            l1, s1 = ed[d]
+            t1all = to_ticks(s1, rate, div).tolist() if l1 is not None else []
+            dw = []
+            for w in ws:
+                if w is None or l1 is None:
+                    dw.append(None if w is None else [0, 6])
+                    continue
+                idx = [k for k, x in enumerate(t1all) if w[0] <= x <= w[1]]
+                if len(idx) < 2:
+                    dw.append([0, 6])
+                    continue
+                dw.append(record(l1 ^ (idx[0] & 1), [t1all[k] for k in idx], max_runs=1 << 30) or [0, 6])
+            out[d] = dw
     return out, rate
 
 
