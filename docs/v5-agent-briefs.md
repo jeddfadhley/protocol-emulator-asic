@@ -1,0 +1,18 @@
+# v5 parallel-branch agent briefs (ready to launch when stage 1b is green)
+
+Common rules for every branch agent:
+- Work in its own git worktree off the green stage-1b commit (e.g. `git worktree add ../pemu-v5-<x> -b v5-<x> <commit>`); never edit main or other branches.
+- Implement exactly the stage section of docs/v5-stage-designs.md (address plan, encodings, module boundaries are fixed there — don't change them; if a change is unavoidable, stop and report).
+- Keep every v4 program binary-identical in behaviour; update sw/pemu/model.py, asm.py, playground (docs/playground/pemu.js), tests, cosim, formal (incl. the pad-level proof scaffold) for the stage.
+- Gates before reporting done: model tests, RTL cocotb (Verilator in CI where available), cosim, formal + sanity mutations, `gh workflow run gds-quick.yaml --ref v5-<x>` green with slack/utilisation reported.
+- Commits end with "[skip ci]" + "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; push the branch; report ONCE (usage budget).
+- Merge order (done by the coordinator, one at a time, quick layout after each): 2 -> 4 -> 3 -> 5.
+
+## Branch A: stage 2 (CRC-32 + sticky-bit race fix), then stage 5 (receive line coding + clock recovery)
+Stage 2 first (pe_engine.v only per the design); then stage 5 (new pe_line.v). Show: Ethernet FCS generated/checked on chip (eth_tx/eth_rx scenarios with on-chip FCS), the race fix (a test where new event and W1C land in one clock: new event wins), and for stage 5 a USB full-speed receive scenario, a 10BASE-T receive using the helper, and a ~25-word CAN receiver — each on model + RTL; mark anything untested on hardware.
+
+## Branch B: stage 4 (third engine)
+Third engine via the bank bit; IMEM 512x16 macro placement per design; parameterised pe_dma; 3-engine pin/flag priority; per-engine timing proof unchanged (ni_timing.v) and the pad-level miter extended to 3 engines. Show three protocols running concurrently (e.g. UART + SPI + WS2812) on model + RTL; quick layout utilisation and slack.
+
+## Branch C: stage 3 (shared multiplier/MAC) + on-chip recogniser firmware
+pe_mac.v per design (fixed latency, lowest RAM priority, DMA-fed RUN); prove fixed latency and non-interference (MAC state free in the miter). Firmware: the 128-run-window feature extractor + MLP inference using the artefacts from sw/pemu/nn (weights layout, bit-exact Python reference) — firmware result must equal the Python reference bit-for-bit on VAL recordings; end-to-end scenario: record unknown signal -> classify on chip -> load matching decoder -> decoder's checks confirm -> decode, with "not sure" when they disagree. Report cycles per inference.
