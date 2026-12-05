@@ -23,6 +23,7 @@ project:
     - "pe_engine.v"
     - "pe_fifo.v"
     - "pe_dma.v"
+    - "pe_mac.v"
     - "pe_sram.v"
     - "RM_IHPSG13_1P_512x16_c2_bm_bist.v"
     - "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"

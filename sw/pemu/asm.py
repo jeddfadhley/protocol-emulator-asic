@@ -28,6 +28,12 @@ MOV_DSTS = {"pins": 0, "x": 1, "y": 2, "crc": 3, "pindirs": 4, "pc": 5, "isr": 6
 SET_DSTS = {"pins": 0, "x": 1, "y": 2, "pindirs": 4}
 SET_WAKE, SET_SKIP = 5, 6  # v4: SET destinations 5 and 6 take a condition code
 SET_PAGE = 7  # v5: `page n`, a NOP in v4
+# v5 stage 3: the shared MAC, op 4 with bit 4 set (docs/isa.md section 8)
+MAC_CMDS = {"pa": 0, "pb": 1, "pw": 2, "cfg": 3, "bias": 4, "run": 5, "wr": 6, "inc": 7, "rd": 8,
+            "mula": 9, "mul": 10, "macc": 11, "log": 12}
+MAC_RESULTS = {"res": 0, "acc0": 1, "acc1": 2, "acc2": 3, "rdq": 4, "lgq": 5}
+MPUT_SRCS = {"x": 0, "y": 1, "time": 2, "isr": 3}
+MGET_DSTS = {"x": 0, "y": 1, "isr": 2, "osr": 3}
 # Conditions for skip and wake (v4): [4] negates, [3:0] selects.
 CONDS = {"x<y": 0, "x==y": 1, "xneg": 2, "xodd": 3, "txdata": 4, "rxfull": 5,
          "pin": 6, "osre": 7}
@@ -321,6 +327,22 @@ def _operands(mnem, args, rest, defines, labels, here=0):
                 raise AsmError(f"unexpected '{t}'")
         return OP_PUSHPULL, ((mnem == "pull") << 7) | (cond << 6) | (block << 5)
 
+    if mnem in ("mput", "mget"):  # v5 stage 3: mput mac.run, x / mget x, mac.res
+        if len(args) != 2:
+            raise AsmError(f"expected '{mnem} {'mac.<cmd>, <src>' if mnem == 'mput' else '<dst>, mac.<result>'}'")
+        reg, other = (args[0], args[1]) if mnem == "mput" else (args[1], args[0])
+        names = MAC_CMDS if mnem == "mput" else MAC_RESULTS
+        r = reg.lower()
+        r = r[4:] if r.startswith("mac.") else r
+        idx = names[r] if r in names else _num(reg, defines)
+        if not 0 <= idx < 16:
+            raise AsmError("MAC index must be 0-15")
+        regs = MPUT_SRCS if mnem == "mput" else MGET_DSTS
+        if other.lower() not in regs:
+            raise AsmError(f"{mnem} {'source' if mnem == 'mput' else 'destination'} must be one of "
+                           + ", ".join(regs))
+        return OP_PUSHPULL, ((mnem == "mget") << 7) | (regs[other.lower()] << 5) | 16 | idx
+
     if mnem == "page":  # v5: the next instruction's jump goes to this page
         n = _num(rest, defines)
         if not 0 <= n < MAX_WORDS // PAGE_WORDS:
@@ -414,6 +436,19 @@ def disassemble(word, side_count=0):
             return raw
         text = f"out {_OUT_NAMES[(word >> 5) & 7]}, {n}"
     elif op == OP_PUSHPULL:
+        if word & 16:  # v5 stage 3: the MAC
+            idx, r = word & 15, (word >> 5) & 3
+            if word & 128:
+                q = {v: k for k, v in MAC_RESULTS.items()}.get(idx, idx)
+                text = f"mget {[k for k, v in MGET_DSTS.items() if v == r][0]}, " + (f"mac.{q}" if isinstance(q, str) else str(q))
+            else:
+                c = {v: k for k, v in MAC_CMDS.items()}.get(idx, idx)
+                text = "mput " + (f"mac.{c}" if isinstance(c, str) else str(c)) + f", {[k for k, v in MPUT_SRCS.items() if v == r][0]}"
+            if side is not None:
+                text += f" side {side}"
+            if delay:
+                text += f" [{delay}]"
+            return text
         if word & 31:
             return raw
         is_pull, cond, block = (word >> 7) & 1, (word >> 6) & 1, (word >> 5) & 1
