@@ -25,7 +25,8 @@
 #
 # Versions are read at run time from tt-gds-action@ttihp27a itself (LibreLane version, tools ref,
 # precheck PDK commit), and src/config.json is used as committed: the results are the official
-# flow's. The Magic DRC and precheck DRC shards cover the whole cell / every rule between them;
+# flow's. action_ref picks another tt-gds-action commit, e.g. df73a1e7 = the action before its
+# 2026-12-03 bump (LibreLane 3.1.0.dev4, precheck PDK 89d42ee6), which v4's sign-off used. The Magic DRC and precheck DRC shards cover the whole cell / every rule between them;
 # compare a run with the latest gds.yaml run when in doubt (tools/gds_split.py compare).
 #
 # Run:  gh workflow run gds-split.yaml [-f ref=v5] [-f magic_drc_shards=4] [-f gl_shards=5]
@@ -40,6 +41,10 @@ on:
         description: 'Branch, tag or SHA to build (empty = the branch this is dispatched on)'
         type: string
         default: ''
+      action_ref:
+        description: 'tt-gds-action tag/commit whose versions to use (ttihp27a = what gds.yaml uses today)'
+        type: string
+        default: 'ttihp27a'
       magic_drc_shards:
         description: 'Magic DRC jobs (vertical stripes of the cell); 1 = unmodified LibreLane step'
         type: string
@@ -66,7 +71,7 @@ permissions:
 env:
   PDK: ihp-sg13cmos5l
   TT_ACTION: TinyTapeout/tt-gds-action
-  TT_ACTION_REF: ttihp27a
+  TT_ACTION_REF: ${{ inputs.action_ref || 'ttihp27a' }}
   H: .wf/tools/gds_split.py
 
 jobs:
@@ -99,10 +104,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p .split
-          gh api "repos/$TT_ACTION/contents/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/gds-action.yml
-          gh api "repos/$TT_ACTION/contents/precheck/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > .split/precheck-action.yml
-          python3 $H mirror .split/gds-action.yml .split/precheck-action.yml --pdk $PDK
+          mkdir -p gsplit
+          gh api "repos/$TT_ACTION/contents/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > gsplit/gds-action.yml
+          gh api "repos/$TT_ACTION/contents/precheck/action.yml?ref=$TT_ACTION_REF" --jq .content | base64 -d > gsplit/precheck-action.yml
+          python3 $H mirror gsplit/gds-action.yml gsplit/precheck-action.yml --pdk $PDK
 
       - name: Checkout tt-support-tools repo
         uses: actions/checkout@v6
@@ -131,8 +136,8 @@ jobs:
       - name: LibreLane up to the stream-outs (detailed routing, fill, RCX, GDS)
         id: flow
         run: |
-          python $H args route > .split/args.txt
-          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
+          python $H args route > gsplit/args.txt
+          ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
           echo "LibreLane arguments: $ARGS"
           mkdir -p runs/wokwi
           start=$(date +%s)
@@ -141,7 +146,7 @@ jobs:
           timeout --signal=TERM --kill-after=3m 330m \
             python -m librelane --docker-no-tty --dockerized --pdk $PDK \
               --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
-              $ARGS src/config_merged.json 2>&1 | tee .split/route.log
+              $ARGS src/config_merged.json 2>&1 | tee gsplit/route.log
           rc=${PIPESTATUS[0]}
           set -e
           note=""
@@ -202,33 +207,33 @@ jobs:
       - name: Plan the sign-off jobs
         id: plan
         if: steps.flow.outputs.rc == '0'
-        run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out .split/gates.json
+        run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out gsplit/gates.json
 
       - name: Pack the run directory
         if: steps.flow.outputs.rc == '0'
         run: |
-          tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o .split/run.tar.zst
-          ls -la .split/run.tar.zst; du -sh runs/wokwi
+          tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o gsplit/run.tar.zst
+          ls -la gsplit/run.tar.zst; du -sh runs/wokwi
 
       - name: Upload the run directory
         if: steps.flow.outputs.rc == '0'
         uses: actions/upload-artifact@v7
         with:
           name: split-run
-          path: .split/run.tar.zst
+          path: gsplit/run.tar.zst
           compression-level: 0
           retention-days: 7
 
       - name: Summary
         if: always()
         run: |
-          [ -f .split/gates.json ] || echo '{}' > .split/gates.json
+          [ -f gsplit/gates.json ] || echo '{}' > gsplit/gates.json
           python3 - <<'EOF'
-          import json; json.dump({"gates": json.load(open(".split/gates.json"))}, open(".split/extra.json", "w"))
+          import json; json.dump({"gates": json.load(open("gsplit/gates.json"))}, open("gsplit/extra.json", "w"))
           EOF
           python3 $H report route runs/wokwi --rc "${{ steps.flow.outputs.rc || 1 }}" \
             --note "${{ steps.flow.outputs.note }}" --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
-            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --extra .split/extra.json \
+            --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --extra gsplit/extra.json --log gsplit/route.log \
             --out sum/route.json > /dev/null
           python3 -c "import json; d=json.load(open('sum/route.json')); d.pop('steps'); print(json.dumps(d, indent=1))"
 
@@ -248,7 +253,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            .split/*.log
+            gsplit/*.log
             src/config_merged.json
             runs/wokwi/*.log
             runs/wokwi/resolved.json
@@ -341,14 +346,14 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: split-run
-          path: .split
+          path: gsplit
 
       - name: Unpack
         run: |
-          zstd -d -q -c .split/run.tar.zst | tar -xf -
-          rm .split/run.tar.zst
-          python $H state runs/wokwi | tee .split/state.txt
-          basename "$(dirname "$(cat .split/state.txt)")" | cut -d- -f1 > .split/since.txt
+          zstd -d -q -c gsplit/run.tar.zst | tar -xf -
+          rm gsplit/run.tar.zst
+          python $H state runs/wokwi | tee gsplit/state.txt
+          basename "$(dirname "$(cat gsplit/state.txt)")" | cut -d- -f1 > gsplit/since.txt
 
       - name: Magic DRC shard script
         id: shard
@@ -356,22 +361,22 @@ jobs:
         run: |
           IMG=ghcr.io/librelane/librelane:$LL
           ROOT=$(docker run --rm $IMG python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))')
-          docker run --rm $IMG cat $ROOT/scripts/magic/drc.tcl > .split/drc_orig.tcl
-          python $H magic-shard .split/drc_orig.tcl .split/drc_shard.tcl ${{ matrix.k }} ${{ matrix.n }}
-          diff .split/drc_orig.tcl .split/drc_shard.tcl || true
-          echo "mount=--docker-mount $PWD/.split/drc_shard.tcl:$ROOT/scripts/magic/drc.tcl:ro" >> "$GITHUB_OUTPUT"
+          docker run --rm $IMG cat $ROOT/scripts/magic/drc.tcl > gsplit/drc_orig.tcl
+          python $H magic-shard gsplit/drc_orig.tcl gsplit/drc_shard.tcl ${{ matrix.k }} ${{ matrix.n }}
+          diff gsplit/drc_orig.tcl gsplit/drc_shard.tcl || true
+          echo "mount=--docker-mount $PWD/gsplit/drc_shard.tcl:$ROOT/scripts/magic/drc.tcl:ro" >> "$GITHUB_OUTPUT"
 
       - name: LibreLane ${{ matrix.group }}
         id: flow
         run: |
-          python $H args ${{ matrix.group }} --run runs/wokwi > .split/args.txt
-          ARGS=$(sed -n 's/^args=//p' .split/args.txt)
-          echo "LibreLane arguments: $ARGS  (initial state $(cat .split/state.txt))"
+          python $H args ${{ matrix.group }} --run runs/wokwi > gsplit/args.txt
+          ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
+          echo "LibreLane arguments: $ARGS  (initial state $(cat gsplit/state.txt))"
           start=$(date +%s)
           set +e
           python -m librelane ${{ steps.shard.outputs.mount }} --docker-no-tty --dockerized --pdk $PDK \
             --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
-            -i "$(cat .split/state.txt)" $ARGS src/config_merged.json 2>&1 | tee .split/flow.log
+            -i "$(cat gsplit/state.txt)" $ARGS src/config_merged.json 2>&1 | tee gsplit/flow.log
           rc=${PIPESTATUS[0]}
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
@@ -382,8 +387,8 @@ jobs:
         if: always()
         run: |
           python3 $H report ${{ matrix.group }} runs/wokwi --label ${{ matrix.label }} --shard ${{ matrix.k }} \
-            --since "$(cat .split/since.txt 2>/dev/null || echo 0)" --rc "${{ steps.flow.outputs.rc || 1 }}" \
-            --flow-secs "${{ steps.flow.outputs.secs || 0 }}" \
+            --since "$(cat gsplit/since.txt 2>/dev/null || echo 0)" --rc "${{ steps.flow.outputs.rc || 1 }}" \
+            --flow-secs "${{ steps.flow.outputs.secs || 0 }}" --log gsplit/flow.log \
             --job-secs $(( $(date +%s) - ${{ steps.t0.outputs.t }} )) --out sum/${{ matrix.label }}.json
 
       - uses: actions/upload-artifact@v7
@@ -401,8 +406,8 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            .split/*.log
-            .split/*.tcl
+            gsplit/*.log
+            gsplit/*.tcl
             runs/wokwi/flow.log
             runs/wokwi/error.log
             runs/wokwi/warning.log
