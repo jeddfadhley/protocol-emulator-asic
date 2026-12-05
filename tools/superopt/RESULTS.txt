@@ -1,0 +1,166 @@
+PEMU superoptimiser: results
+============================
+
+Tool: tools/superopt/superopt.py (method in its docstring; S and C in
+engine.py's docstring; the specs in specs.py). Machine: Apple M-series
+laptop, SHARED with other heavy jobs during these runs (load average
+80-220 on 10 cores), so wall-clock times are 2-5x what an idle machine
+gives. yices-smt2 2.x for the synthesis queries, z3 4.x (python) for
+everything else.
+
+What "minimal" means here
+-------------------------
+"No program of k-1 words exists" means: no sequence of k-1 instruction
+words from subset S, with any engine configuration from C, makes the
+engine meet the spec on the listed test environments (short prefixes of
+real runs). A correct program has to pass those tests, so none exists for
+the full spec either; and a shorter program padded with an unreachable
+word would be a (k-1)-word one, so none exists for any smaller k.
+
+S (engine.py): every canonical encoding of jmp (8 conditions), wait
+gpio/pin/edge/any-edge (no flag source, no timeout), in (all 8 sources,
+1-16 bits), out pins/x/y/null (1-16 bits), push/pull (all variants),
+mov to pins/x/y/crc/isr/osr with none/invert/bit-reverse and
+mov x|y, x|y + src, set pins/x/y, nop, skip on the 8 non-flag conditions;
+any delay, any side-set value. Not in S: event flags, wake, wait
+timeouts, writes to PC or PINDIRS, out isr, mov pins late.
+C: OUT/SET/SIDE/IN_BASE, JMP_PIN, OUT_COUNT, SET_COUNT, SIDE_COUNT (0-3,
+no SIDE_PINDIR), IN/OUT shift direction, AUTOPUSH/AUTOPULL and both
+thresholds, initial X/Y/CRC (any 16-bit values), WRAP_BOTTOM/TOP; ORIGIN
+0, CLKDIV 0 (ticks; CLKDIV only scales them), no CRC feed, no DIFF.
+Also required of every program: the PC never leaves the program's own k
+words, and no pin other than the signal pin is ever written (none at all
+for the input specs).
+
+Correctness of each program found ("proved") means all of:
+  (1) bounded proof (z3): for every environment of the spec's symbolic
+      families -- every pair of 16-bit TX words pushed back-to-back, one
+      tick apart, mid-frame, just before / at / after the end of a frame;
+      every input waveform of up to 48-54 ticks with the spec's edge
+      spacing and TIME starting anywhere -- the trace meets the spec;
+  (2) replay on sw/pemu/model.py of 42 environments (independent of the
+      z3 encoding);
+  (3) long run: 1.1M ticks on model.py beside the shipped program, all-ones,
+      all-zeros and random data (or edges as fast as allowed): identical
+      up to a constant latency;
+  (4) the project's existing scenarios for that protocol, unchanged,
+      with the program swapped in (scenario_check.py);
+  (5) uart_tx_min only: the shipped uart_tx's formal proof on the REAL
+      engine RTL (formal/prog/uart_tx_spec.v, copied as
+      formal/superopt/uart_tx_min_spec.v), yosys-smtbmc + yices, 110 clocks.
+
+The z3 encoding was checked against model.py on 1500 random programs from
+S with random configurations and environments: all agree
+(python3 tools/superopt/check_encoding.py 1500 7, about 14 min).
+
+Results
+-------
+spec            shipped  found  smaller k proved impossible   program file
+--------------  -------  -----  ----------------------------  ------------------------------------
+edge_stamp         4       3    k=2 UNSAT (z3, 182 s)         sw/programs/edge_stamp_min.pasm
+edge_stamp_any     -       2    k=1 UNSAT (z3, 4 s)           sw/programs/edge_stamp_any_min.pasm
+ws2812             4       4    k=3 UNSAT (yices, 156 s)      (shipped ws2812 is minimal)
+uart_tx            6       5    k=4 not finished (*2)        sw/programs/uart_tx_min.pasm
+irda_tx            8       7    not finished                  sw/programs/irda_tx_min.pasm (*)
+sent_rx            5       -    k=4 not finished              -
+spi_master         2       -    trivially minimal: needs an `out` and an `in`, two opcodes
+
+(*2) uart k=4 (yices, 5 parallel cubes): 4 CEGIS rounds, then the 5th
+query ran 1 h 45 min on the overloaded machine without an answer; stopped.
+So "5 is minimal" is NOT proved; 5 < 6 (shipped) is.
+
+(*) irda_tx_min was derived by hand during this work (the same PULL_THRESH
+trick the solver found for uart) and then proved by the tool; the solver's
+own k=7 search did not finish within the compute budget.
+
+edge_stamp (shipped 4 -> 3, solver-found; no 2-word program exists)
+    wait 1 edge 0 ; .wrap_target ; in time, 16 ; wait any edge 0 ; .wrap
+  The solver's trick: after the first rising edge every edge is the
+  opposite of the last, so `wait any edge` replaces the rising/falling pair.
+  Spec: stamp every edge from the first rising edge on, TIME+c (c = 1 as
+  shipped), in order, each word within 2 ticks of its edge, edges >= 3
+  ticks apart. Same config as edge_stamp.
+  Commands / output:
+    python3 tools/superopt/superopt.py edge_stamp --kmin 2 --kmax 2
+      k=2: UNSAT on 2 test environments after 1 round(s), 181.7 s
+    python3 tools/superopt/superopt.py edge_stamp --kmin 3 --kmax 3 --yices
+      k=3: FOUND after 4 round(s), 485.4 s; bounded proof ... passed
+      model.py replay: 42/42; candidate wait 1 edge 3 / in time,16 /
+      wait any edge 3 with in_base = 5 (= pin 8); saved normalised to
+      in_base = 8, index 0 and re-proved:
+    python3 tools/superopt/superopt.py edge_stamp --check sw/programs/edge_stamp_min.pasm --cfg in_base=8 autopush=1
+      bounded proof: PROVED (8.1 s); model.py replay 42/42;
+      long run vs shipped edge_stamp: identical up to latency (30 s)
+    python3 tools/superopt/scenario_check.py edge_stamp_min
+      PASS edge_stamp_min in pemu.scenarios.edge_stamp (826 clocks)
+
+edge_stamp_any (variant spec: also stamps an initial falling edge; 2 words)
+    .wrap_target ; wait any edge 0 ; in time, 16 ; .wrap
+    superopt.py edge_stamp_any: k=1 UNSAT (3.6 s), k=2 FOUND (66 s, 1 round)
+    --check: bounded proof PROVED (33 s), replay 42/42, long run identical
+    up to latency (151 s; one extra leading word allowed);
+    scenarios.edge_stamp PASS (825 clocks).
+
+ws2812 (shipped 4 is minimal)
+    superopt.py ws2812 --kmin 3 --kmax 3 --yices
+      k=3: UNSAT on 3 test environments after 2 round(s), 155.6 s
+    The shipped program meets the same spec (--hand: PROVED, 25 s).
+    The k=4 search also found a 4-word program, but it used `jmp y--` with
+    Y = 32768 as a hidden counter that misbehaves after 32768 one-bits --
+    invisible to a short bounded proof; this is why the long-run check
+    (longrun.py) was added: it rejects that program ("ones: pin waveform
+    differs") and accepts the shipped one.
+
+uart_tx (shipped 6 -> 5)
+    .wrap_target
+        pull
+        set pins, 0      [7]    ; start bit
+    bitloop:
+        out pins, 1      [6]
+        jmp !osre, bitloop      ; PULL_THRESH = 8: exits after 8 bits
+        set pins, 1      [6]    ; stop bit (+1 tick of pull)
+    .wrap
+  Config: shipped config without X = 7, plus PULL_THRESH = 8. The trick is
+  to count bits with the OSR shift counter (`jmp !osre`) instead of X,
+  which also removes the `set x, 7` reload. Provenance: derived by hand
+  while building the tool (many solver candidates used the same
+  `jmp !osre` loop) and then proved by it; the solver's own k=5 search was
+  stopped to free the machine before it converged.
+    python3 tools/superopt/superopt.py uart_tx --check sw/programs/uart_tx_min.pasm --cfg out_base=8 set_base=8 set_count=1 out_right=1 pull_thresh=8
+      bounded proof: PROVED (18.4 s); model.py replay 42/42;
+      long run vs shipped uart_tx: identical up to latency (40 s)
+    python3 tools/superopt/scenario_check.py uart_tx_min
+      PASS uart_tx_min in pemu.scenarios.uart_tx (2893 clocks)
+      PASS uart_tx_min in pemu.scenarios.uart_tx_timing (317 clocks)
+      PASS uart_tx_min in pemu.scenarios.uart_loopback (1332 clocks)
+    formal/superopt/run.sh   (real engine RTL, shipped uart_tx spec)
+      yosys-smtbmc BMC with the shipped uart_tx_spec assertions: no
+      assertion failed in steps 0-107 (of the 110 the shipped proof uses);
+      stopped at step 108 after 2 h 11 min (steps were taking 30+ min each
+      on the shared machine). The cover run (non-vacuity) was not reached.
+      To finish: sh formal/superopt/run.sh   (idle machine; the shipped
+      uart_tx proof takes a similar time).
+
+irda_tx (shipped 8 -> 7)
+    --check (out_base=8 set_base=8 set_count=1 out_right=1 pull_thresh=9):
+      bounded proof PROVED (193 s); replay 42/42; long run identical up
+      to latency (172 s)
+    scenario_check.py irda_tx_min: PASS pemu.more.irda.irda_tx (2572
+      clocks), PASS pemu.more.irda.irda_loopback (5299 clocks)
+
+Limitations
+-----------
+- Minimality is relative to S x C (above): e.g. programs using event
+  flags, wake or wait timeouts were not searched, and CLKDIV is fixed.
+- Correctness proofs are bounded (windows of 48-250 ticks, the listed push
+  timings); the long run and the scenarios are tests, not proofs. The RTL
+  proof of uart_tx_min reached 107 of 110 clocks (not completed).
+- The specs are formal readings of each program's header comment; e.g.
+  the serial TX specs allow up to 3 ticks of start latency (the shipped
+  programs take 1-3) and edge/sent specs bound the push latency.
+- In a short window a program could truncate TIME or an interval to fewer
+  than 16 bits and still pass; the found programs were read and all use
+  16-bit pushes, and the long run (TIME wraps 16 times) would catch it.
+- Run time: UNSAT proofs 4 s - 4 min, finds 1-10 min on yices; harder
+  queries (uart k=4, sent_rx k=4, irda k<=7) ran 1-2 h on the shared,
+  overloaded machine without finishing in some cases (see table).

@@ -1,0 +1,114 @@
+"""Cross-check the z3 engine encoding (engine.py) against the reference model
+(sw/pemu/model.py) on random programs from subset S with random
+configurations and random environments.
+
+    python3 tools/superopt/check_encoding.py [N] [seed]
+
+Every program is run both ways; the pin-P trace, the RX pushes and the
+"PC stays inside the program" flag must agree on every tick. The minimality
+results rest on engine.py being faithful, so this is run before trusting
+them (N = 3000 takes about 5 minutes).
+"""
+
+import random
+import sys
+
+import z3
+
+from engine import CFG_FIELDS, Config, Env, run, word_in_S
+from modelrun import run_model
+
+
+def rand_word(rng, k):
+    """A random canonical word of S (rejection sampling, biased to useful ops)."""
+    while True:
+        op = rng.choice([0, 0, 1, 2, 3, 4, 5, 5, 7, 7])
+        sd = rng.randrange(32) if rng.random() < 0.5 else rng.randrange(4)
+        lo = rng.randrange(256)
+        if op == 0:
+            lo = (lo & 0xE0) | rng.randrange(k)
+        if op == 4:
+            lo &= 0xE0
+        w = op << 13 | sd << 8 | lo
+        if z3.is_true(z3.simplify(word_in_S(z3.BitVecVal(w, 16), k))):
+            return w
+
+
+def rand_cfg(rng, k):
+    c = {}
+    for name, w in CFG_FIELDS.items():
+        if w == "bool":
+            c[name] = rng.random() < 0.5
+        else:
+            c[name] = rng.randrange(1 << w)
+    for f in ("out_count", "push_thresh", "pull_thresh"):
+        c[f] = rng.randint(1, 16)
+    for f in ("out_base", "set_base", "side_base", "in_base", "jmp_pin"):
+        if rng.random() < 0.6:
+            c[f] = 8 - rng.randrange(3) if f != "in_base" else 8
+    c["set_count"] = rng.randrange(6)
+    c["side_count"] = rng.randrange(4)
+    c["wrap_bottom"] = rng.randrange(k)
+    c["wrap_top"] = rng.randrange(k)
+    for f in ("x", "y"):
+        if rng.random() < 0.5:
+            c[f] = rng.randrange(8)
+    return c
+
+
+def rand_env(rng, T):
+    q, lvl = [], rng.randrange(2)
+    for _ in range(T):
+        if rng.random() < 0.15:
+            lvl ^= 1
+        q.append(lvl)
+    tx, t = [], 0
+    for _ in range(rng.randrange(5)):
+        t += rng.randrange(1, 25)
+        tx.append((t, rng.randrange(65536)))
+    return Env(T, q=q, tx=tx, line0=rng.randrange(2))
+
+
+def one(rng, T=60):
+    k = rng.randint(2, 6)
+    words = [rand_word(rng, k) for _ in range(k)]
+    cfg = rand_cfg(rng, k)
+    env = rand_env(rng, T)
+    line_m, rx_m, ok_m = run_model(words, cfg, env)
+    tr = run([z3.BitVecVal(w, 16) for w in words], Config(k, fixed=cfg), env)
+    # compare up to the first tick at which the PC leaves the program
+    nm = len(line_m)
+    for t in range(nm):
+        v_enc = z3.is_true(z3.simplify(tr.valid[t + 1]))
+        v_mod = ok_m or t < nm - 1
+        if v_enc != v_mod:
+            return f"PC-inside differs after tick {t}", words, cfg, env
+        le = z3.is_true(z3.simplify(tr.line[t]))
+        if int(le) != line_m[t]:
+            return f"line differs at tick {t}", words, cfg, env
+        pz = z3.simplify(tr.push[t][0])
+        pm = [v for (tt, v) in rx_m if tt == t]
+        if z3.is_true(pz) != bool(pm):
+            return f"push differs at tick {t}", words, cfg, env
+        if pm and z3.simplify(tr.push[t][1]).as_long() != pm[0]:
+            return f"push value differs at tick {t}", words, cfg, env
+    return True
+
+
+if __name__ == "__main__":
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+    rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    bad = 0
+    for i in range(N):
+        r = one(rng)
+        if r is not True:
+            bad += 1
+            msg, words, cfg, env = r
+            from pemu.asm import disassemble
+            print("MISMATCH", msg)
+            print("  ", [disassemble(w, cfg["side_count"]) for w in words])
+            print("  ", cfg, env.tx, env.line0)
+            if bad > 5:
+                break
+    print(f"{N} random programs: {N - bad if bad <= 5 else '?'} agree, {bad} differ")
+    sys.exit(1 if bad else 0)
