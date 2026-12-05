@@ -47,7 +47,7 @@ module pe_core (
              // v5 stage 3
              A_MAC_CTRL = 7'h7A, A_MAC_ACC0 = 7'h7B, A_MAC_ACC1 = 7'h7C;
   localparam [15:0] CHIP_ID = 16'h5045, VERSION = 16'h0005;
-  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b0, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 three engines
+  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b1, 1'b1, 1'b1};  // S2, S3, S4 (3 engines), S5
 
   // One instruction memory per engine, each read only by its engine's fetch.
   // The host writes them through the 0x00-0x3F window (IMEM_SEL picks which)
@@ -215,8 +215,22 @@ module pe_core (
       .ram_rdata (pram_rdata)
   );
 
-  // HOOK:S5 one pe_line per engine (receive decoding), its outputs into the
-  // engine's pin view
+  // v5 S5: one pe_line per engine (receive decoding). With LINECFG.EN its
+  // outputs replace the engine's view of pins 12-14 (the host SPI pins,
+  // useless to engines). Its registers are the block's offsets 0-3 with
+  // BANK.EXT. HOOK:S3 pe_mac, owned by one engine at a time
+  wire        lsel  = ext && bus_addr[3:2] == 2'b00;
+  wire [15:0] lrd0, lrd1;
+  wire        len0, len1;
+  wire [2:0]  lrx0, lrx1;
+  pe_line u_l0 (.clk(clk), .rst_n(rst_n), .sel(esel[0] && lsel), .we(bus_we),
+                .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd0), .pin_in(pin_in),
+                .en(len0), .rx(lrx0));
+  pe_line u_l1 (.clk(clk), .rst_n(rst_n), .sel(esel[1] && lsel), .we(bus_we),
+                .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd1), .pin_in(pin_in),
+                .en(len1), .rx(lrx1));
+  wire [15:0] pin_e0 = len0 ? {pin_in[15], lrx0, pin_in[11:0]} : pin_in;
+  wire [15:0] pin_e1 = len1 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;
   pe_engine u_e0 (
       .clk       (clk),
       .rst_n     (rst_n),
@@ -236,7 +250,7 @@ module pe_core (
       .fetch_addr(fetch0),
       .pc_out    (pc0),
       .instr     (instr0),
-      .pin_in    (pin_in),
+      .pin_in    (pin_e0),
       .flags     (flags),
       .out_mask  (om0),
       .out_val   (ov0),
@@ -277,7 +291,7 @@ module pe_core (
       .fetch_addr(fetch1),
       .pc_out    (pc1),
       .instr     (instr1),
-      .pin_in    (pin_in),
+      .pin_in    (pin_e1),
       .flags     (flags),
       .out_mask  (om1),
       .out_val   (ov1),
@@ -568,8 +582,8 @@ module pe_core (
     if (!bus_addr[6]) begin
       bus_rdata = 16'h0000;  // instruction memory is write-only
     end else if (eng_blk) begin
-      // with BANK.ENG: engine 2, and 0 for the absent engine 3
-      bus_rdata = bank[0] ? (bus_addr[4] ? 16'h0000 : rdata2) : bus_addr[4] ? rdata1 : rdata0;
+      bus_rdata = bank[0] ? (bus_addr[4] ? 16'h0000 : rdata2) :
+                  lsel ? (bus_addr[4] ? lrd1 : lrd0) : bus_addr[4] ? rdata1 : rdata0;
     end else begin
       case (bus_addr)
         A_CTRL:    bus_rdata = {13'd0, ctrl};

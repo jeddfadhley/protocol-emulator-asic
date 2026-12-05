@@ -51,11 +51,11 @@ expect_cex false_claim  ""              's/assert (tm_a == tm_b);/assert (tm_a =
 # v5: one mutation per stage, planted in the engine RTL, that the engine's
 # own properties (formal/run.sh) must catch
 expect_rtl_cex() {
-  name=$1; edit=$2
-  sed "$edit" ../src/pe_engine.v > build/pe_engine_$name.v
-  if cmp -s ../src/pe_engine.v build/pe_engine_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
-  yosys -q -p "read_verilog -formal -DFORMAL ../src/pe_fifo.v build/pe_engine_$name.v; prep -top pe_engine; async2sync; dffunmap; write_smt2 -wires build/pe_engine_$name.smt2" 2>/dev/null
-  if yosys-smtbmc -s "$SOLVER" -t 6 --presat build/pe_engine_$name.smt2 > build/pe_engine_$name.log; then
+  name=$1; edit=$2; mod=${3:-pe_engine}; extra=${4:-../src/pe_fifo.v}
+  sed "$edit" ../src/$mod.v > build/${mod}_$name.v
+  if cmp -s ../src/$mod.v build/${mod}_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
+  yosys -q -p "read_verilog -formal -DFORMAL $extra build/${mod}_$name.v; prep -top $mod; async2sync; dffunmap; write_smt2 -wires build/${mod}_$name.smt2" 2>/dev/null
+  if yosys-smtbmc -s "$SOLVER" -t 6 --presat build/${mod}_$name.smt2 > build/${mod}_$name.log; then
     echo "!! $name: no counterexample (the property would be vacuous)"; fail=1
   else
     echo "ok $name: counterexample found, as it should be"
@@ -65,6 +65,10 @@ expect_rtl_cex() {
 expect_rtl_cex s2_race    's/) | ev_timed_out;/) | (ev_timed_out \&\& !(host_w \&\& off == R_STATUS \&\& wdata[12]));/'
 # ...and the hidden half H leaks into V with CRC32 = 0 (not v4's CRC)
 expect_rtl_cex s2_crc16   's/{c\[14:0\], w32 \& h\[15\]}/{c[14:0], h[15]}/'
+# Stage 5 (pe_line): the write-1 clear of LINESTAT beats a new event
+expect_rtl_cex s5_race 's/stat <= (stat \& ~/stat <= ((stat | {ev_se0, ev_viol, ev_serr}) \& ~/; s/^              | {ev_se0, ev_viol, ev_serr};/;/' pe_line ""
+# ...and RX_CLK toggles on an edge, not only on a sample
+expect_rtl_cex s5_clk  's/wire deliver = en \&\& sample/wire deliver = en \&\& (sample || edg)/' pe_line ""
 
 [ $fail = 0 ] && echo "Sanity: every assumption is needed and the proofs are not vacuous."
 exit $fail
