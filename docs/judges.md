@@ -33,6 +33,8 @@ It fits in an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
 Each of these runs in your browser on a simulator that is checked against
 the chip's reference model on every clock.
 
+**New to hardware?** Start with the five-minute [guided tour](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#tour): six short steps, from one program to writing your own.
+
 **A video signal from a protocol chip.** Open the
 [VGA example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#vga):
 two programs, and no video hardware, produce a full 640×480 picture. Change
