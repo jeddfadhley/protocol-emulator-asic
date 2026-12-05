@@ -5,7 +5,10 @@ the RTL (cocotb + Icarus), and write the results table.
     python3 sealed/run.py <folder-or-zip> --round round1
     python3 sealed/run.py sealed/selftest --round selftest
     python3 sealed/run.py sealed/received/round1/files --round round1 --results-as round1-on-v5
-    options: --model-only, --rtl-only, --only <substring>, --results-as <name>
+    python3 sealed/run.py ~/Downloads/astra_tests_round1b.zip --round round1b --kit kit1b
+    python3 sealed/run.py sealed/selftest1b --round selftest1b --kit kit1b --received-dir sealed/build/received
+    options: --model-only, --rtl-only, --only <substring>, --results-as <name>,
+             --kit <folder>, --received-dir <folder>
 
 Steps:
 1. Copy the received files byte for byte into sealed/received/<round>/files/
@@ -63,8 +66,9 @@ def _list_files(root):
     return out
 
 
-def receive(src, round_name):
-    rdir = os.path.join(HERE, "received", round_name)
+def receive(src, round_name, received_root=None):
+    rdir = os.path.join(os.path.abspath(received_root) if received_root
+                        else os.path.join(HERE, "received"), round_name)
     files_dir = os.path.join(rdir, "files")
     manifest = os.path.join(rdir, "MANIFEST.sha256")
     src_abs = os.path.abspath(src)
@@ -238,7 +242,7 @@ def chip_revision():
         return "unknown"
 
 
-def report(round_name, src, files_dir, manifest, tests, backends, model, rtl):
+def report(round_name, src, files_dir, manifest, tests, backends, model, rtl, kit="kit"):
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     path = os.path.join(HERE, "results", f"{round_name}.md")
     mdig = sha256(manifest)
@@ -267,9 +271,9 @@ def report(round_name, src, files_dir, manifest, tests, backends, model, rtl):
          f"- Run: {datetime.datetime.now().isoformat(timespec='seconds')}",
          f"- Chip revision: `{chip_revision()}` (VERSION register 0x0004 = v4)",
          f"- Received from: `{src}`",
-         "- Assembler behind bench.assemble() identical to the kit's tools/pemu_asm.py: "
+         f"- Assembler behind bench.assemble() identical to the kit's tools/pemu_asm.py{'' if kit == 'kit' else f' ({kit}/)'}: "
          + ("yes" if sha256(os.path.join(REPO, "sw", "pemu", "asm.py"))
-            == sha256(os.path.join(HERE, "kit", "tools", "pemu_asm.py")) else
+            == sha256(os.path.join(HERE, kit, "tools", "pemu_asm.py")) else
             "NO (the assembler changed since the kit was made; see README)"),
          f"- Manifest: `{os.path.relpath(manifest, REPO)}` (sha256 of the manifest: `{mdig}`)",
          f"- Tests run unmodified: {len(tests)}",
@@ -332,9 +336,13 @@ def main():
     ap.add_argument("--only", help="run only test files whose path contains this")
     ap.add_argument("--results-as", help="name of the results file (default: the round), "
                     "e.g. round1-on-v5 when rerunning an old round on a new chip")
+    ap.add_argument("--kit", default="kit", help="the kit folder the round was sent with "
+                    "(kit, kit1b, ...): its tools/pemu_asm.py is compared with the assembler in use")
+    ap.add_argument("--received-dir", help="where the received copy and manifest go "
+                    "(default sealed/received; self-tests may use sealed/build/received)")
     a = ap.parse_args()
 
-    files_dir, manifest = receive(a.source, a.round)
+    files_dir, manifest = receive(a.source, a.round, a.received_dir)
     tests = find_tests(files_dir, a.only)
     if not tests:
         sys.exit("no test_*.py files found")
@@ -347,7 +355,7 @@ def main():
     model = run_model(tests, workdir) if "model" in backends else {}
     rtl = run_rtl(tests, workdir) if "rtl" in backends else {}
     verify(files_dir, manifest)   # the tests were not changed by running them
-    path = report(name, a.source, files_dir, manifest, tests, backends, model, rtl)
+    path = report(name, a.source, files_dir, manifest, tests, backends, model, rtl, a.kit)
     print(f"results: {path}")
 
 

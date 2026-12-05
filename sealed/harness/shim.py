@@ -18,6 +18,20 @@ STREAM_PORTS = {0x4F, 0x5F, 0x69}   # engine FIFO ports and RAM_DATA (isa.md 4)
 SPI_PINS = 0x7000                   # pins 12-14 = ui_in[4..6] carry host SPI
 DEFAULT_BUDGET = 200_000            # clocks per test (4 ms of chip time)
 
+# Aligned host access (kit1b/API.md section 4a). All three are API constants,
+# identical on every backend that supports aligned access:
+ALIGN_LEAD = 400     # write_at/read_at(t): t must be >= bench.now + ALIGN_LEAD
+READ_COMMIT = 124    # a read loaded at edge t commits (pops / advances) at t + 124
+READ_RELOAD = 128    # ... and the SPI slave loads again (data discarded) at t + 128
+# _RTL_OFFSETS: on the RTL (SPI at clk/8), the clocks from the start of the
+# SPI transaction (CS_N driven low) to the clock in which the first bus strobe
+# is high (it acts at the rising edge that ends that clock): bus_we for a
+# 3-byte write, bus_re for a 3-byte read (then bus_rc 124 clocks later, and
+# bus_re again 128 clocks later on the trailing SCK fall, whose data is
+# discarded). Measured with RtlBench.transfer, and re-checked on every aligned
+# access by probing pe_spi's strobes: a mismatch raises a harness error.
+_RTL_OFFSETS = {"we": 195, "re": 70}
+
 
 class Unsupported(Exception):
     """The backend cannot do this (for example raw SPI on the model)."""
@@ -137,6 +151,31 @@ class SealedBench:
         self._check()
         return [v & 0xFFFF for v in out]
 
+    # ----- aligned host access (kit1b/API.md 4a) -----
+
+    def _aligned_check(self, t):
+        if not hasattr(self._b, "write_at"):
+            raise Unsupported("aligned host access is not available on this backend")
+        t = int(t)
+        if t < self._b.cycles + ALIGN_LEAD:
+            raise ValueError(f"aligned access at clock {t} requested at bench.now = "
+                             f"{self._b.cycles}: needs t >= now + {ALIGN_LEAD}")
+        if t + READ_COMMIT + 50 > self.budget:
+            raise BudgetExceeded(f"aligned access at clock {t} would exceed the "
+                                 f"{self.budget}-clock budget")
+        return t
+
+    async def write_at(self, t, addr, value):
+        t = self._aligned_check(t)
+        await self._b.write_at(t, addr & 0x7F, value & 0xFFFF)
+        self._check()
+
+    async def read_at(self, t, addr):
+        t = self._aligned_check(t)
+        v = await self._b.read_at(t, addr & 0x7F)
+        self._check()
+        return v & 0xFFFF
+
     async def spi(self, tx, bits=None):
         if not hasattr(self._b, "raw_spi"):
             raise Unsupported("raw SPI transactions are not available on this backend")
@@ -235,6 +274,30 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
             self._cycle()
             return v
 
+        # Aligned access. A bus cycle issued while self.cycles == k acts at
+        # rising edge k + 1 (the pins of clock k are sampled before it), so a
+        # write or read load "at edge t" is issued at k = t - 1, and the read
+        # commit READ_COMMIT clocks after the load, as the SPI slave does it.
+        def _idle_until(self, k):
+            while self.cycles < k:
+                self._cycle()
+
+        async def write_at(self, t, addr, value):
+            self._idle_until(t - 1)
+            self._cycle(we=True, addr=addr, wdata=value)
+            self._cycle()
+            self._cycle()
+
+        async def read_at(self, t, addr):
+            self._idle_until(t - 1)
+            v = self._cycle(re=True, addr=addr)
+            self._idle_until(t - 1 + READ_COMMIT)
+            self._cycle(rc=True, addr=addr)
+            self._idle_until(t - 1 + READ_RELOAD)
+            self._cycle(re=True, addr=addr)   # the SPI slave's trailing load
+            self._cycle()
+            return v
+
     backend = _ModelBackend(Core(strap=strap))
     return SealedBench(backend, budget)
 
@@ -270,10 +333,50 @@ async def rtl_bench(dut, strap=0, budget=DEFAULT_BUDGET):
                 _, uio, ui = resolve(o2[0], o2[1], low, ui)
                 d.uio_in.value = uio
                 d.ui_in.value = (ui & ~HOST_MASK) | self.spi_bits
+                if self.probe is not None:
+                    spi = d.user_project.u_spi
+                    for name in ("bus_we", "bus_re", "bus_rc"):
+                        if int(getattr(spi, name).value):
+                            self.probe.append((name, self.cycles))
                 self.cycles += 1
 
         async def _half_clock(self):
             return
+
+        probe = None
+
+        async def _aligned(self, t, offset, tx):
+            """Start the SPI transaction so that its first bus strobe is high
+            during clock t - 1 (it acts at rising edge t). The pin loop
+            counts clock c at the falling edge of c + 5 ns, so after a
+            falling edge self.cycles is the index of the current clock."""
+            start = t - 1 - offset
+            await FallingEdge(self.dut.clk)
+            if self.cycles > start:
+                raise RuntimeError(f"harness: aligned access to clock {t} started too late")
+            while self.cycles < start:
+                await FallingEdge(self.dut.clk)
+            self.probe = []
+            try:
+                rx = await self.transfer(tx)
+            finally:
+                probe, self.probe = self.probe, None
+            return rx, probe
+
+        async def write_at(self, t, addr, value):
+            _, probe = await self._aligned(t, _RTL_OFFSETS["we"],
+                                           [addr & 0x7F, (value >> 8) & 0xFF, value & 0xFF])
+            if probe != [("bus_we", t - 1)]:
+                raise RuntimeError(f"harness: aligned write to clock {t} strobed at {probe}")
+
+        async def read_at(self, t, addr):
+            rx, probe = await self._aligned(t, _RTL_OFFSETS["re"], [0x80 | (addr & 0x7F), 0, 0])
+            want = [("bus_re", t - 1), ("bus_rc", t - 1 + READ_COMMIT),
+                    ("bus_re", t - 1 + READ_RELOAD)]
+            if probe != want:
+                raise RuntimeError(f"harness: aligned read at clock {t} strobed at {probe}, "
+                                   f"expected {want}")
+            return rx[1] << 8 | rx[2]
 
         async def raw_spi(self, tx, bits=None):
             """One SPI transaction, optionally cut short after `bits` bits."""

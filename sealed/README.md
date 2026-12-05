@@ -16,6 +16,8 @@ Python model and the RTL, and publish every result.
 | `run.py` | runs a returned set of tests on the model and the RTL | no |
 | `harness/` | the adapter from API.md to our benches (`shim.py`), the model runner, the cocotb module | no |
 | `selftest/` | tests we wrote from the spec as if we were Astra, to check the kit and the harness | no |
+| `kit1b/`, `kit1b.zip`, `PROMPT1b.md` | round 1b (guided): same layout as `kit/`, with the current spec, a brief naming coverage areas, and API.md section 4a (aligned host access) | the kit, yes |
+| `selftest1b/` | our tests of the round-1b kit and of aligned access, run on model and RTL | no |
 | `received/<round>/` | Astra's files exactly as received, and `MANIFEST.sha256` | published |
 | `results/<round>.md` | the generated results table | published |
 | `results/<round>-triage.md` | our classification of every failure | published |
@@ -124,3 +126,50 @@ in `src/`, `sw/` or `test/` is changed. An FPGA backend can implement the same
 `python3 sealed/run.py sealed/selftest --round selftest` runs five tests we
 wrote from the spec only, as Astra would, plus a copy of the kit's worked
 example. Results: `results/selftest.md` and `results/selftest-triage.md`.
+
+## Round 1b (guided, v4)
+
+Round 1 was open (the tester picked the areas). The mutant run
+(`results/round1-mutants.md`) showed the round-1 tests are strong on single
+features and thin on interactions and same-clock collisions, which API.md
+could not express: an ordinary host access lands at an unspecified clock.
+Round 1b is a **guided** round on the same chip:
+
+- `kit1b/BRIEF.md` names eight **coverage areas**, written as a coverage
+  plan (same-clock host/engine/DMA interactions; every condition through
+  every instruction form; differential pairs; late flags through every write
+  path; DMA lengths and end conditions; configuration writes while running;
+  wait timeouts; combinations of v4 features). It never names a mutant, a
+  mutant's description, or which round-1 test missed what; every expected
+  value must still come from the spec. Rules otherwise as round 1; up to 120
+  tests.
+- `kit1b/spec/` holds the **current** `docs/isa.md` and `docs/programming.md`
+  (with the "Clarifications after an outside review" section). isa.md now
+  names `sw/tests/test_spec_clarifications.py`; that file is not in the kit.
+  `kit1b/tools/pemu_asm.py` is unchanged from round 1.
+- `kit1b/API.md` = round 1's API.md plus **section 4a, aligned host access**:
+  `bench.write_at(t, addr, value)` takes effect at rising edge `t` (the
+  register holds the new value from clock `t`, a pin shows it in `pins` of
+  clock `t`, a CTRL pulse acts at `t + 1`); `bench.read_at(t, addr)` loads
+  at edge `t` (returns the value from just before edge `t`), commits at edge
+  `t + 124` (FIFO pop, RAM_ADDR increment) and loads once more at
+  `t + 128` (the SPI slave's trailing load; data discarded). `t` must be at
+  least `bench.now + 400` (else `ValueError`).
+- Harness (`harness/shim.py`): on the model, the bus cycles are issued at
+  `self.cycles == t - 1` (and `t - 1 + 124`, `t - 1 + 128` for a read). On
+  the RTL, the SPI transaction starts 195 (write) or 70 (read) clocks before
+  the strobe clock, and **every aligned access is checked** by probing
+  `pe_spi`'s `bus_we`/`bus_re`/`bus_rc`: if a strobe is not exactly where
+  4a says, the test ERRORs with a harness message. Ordinary accesses and
+  the per-clock pin loop are unchanged (the probe is off outside aligned
+  accesses): round 1 re-run after the change gives the same status and the
+  same clock count for every test on both backends
+  (`results/round1-harness1b.md`: model 58 pass + 2 skip, RTL 60 pass).
+- `run.py` gained `--kit kit1b` (which kit's assembler copy to compare) and
+  `--received-dir` (self-tests keep their manifest under `build/`).
+- Self-test: `python3 sealed/run.py sealed/selftest1b --round selftest1b --kit kit1b --received-dir sealed/build/received`
+  (six tests: the kit's two examples, three same-clock collision tests
+  derived from the spec, and the lead-time rule). Results:
+  `results/selftest1b.md`.
+- When the zip comes back: `python3 sealed/run.py ~/Downloads/astra_tests_round1b.zip --round round1b --kit kit1b`,
+  then `python3 sealed/mutants.py --round round1b`.
