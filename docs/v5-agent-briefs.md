@@ -16,3 +16,6 @@ Third engine via the bank bit; IMEM 512x16 macro placement per design; parameter
 
 ## Branch C: stage 3 (shared multiplier/MAC) + on-chip recogniser firmware
 pe_mac.v per design (fixed latency, lowest RAM priority, DMA-fed RUN); prove fixed latency and non-interference (MAC state free in the miter). Firmware: the 128-run-window feature extractor + MLP inference using the artefacts from sw/pemu/nn (weights layout, bit-exact Python reference) — firmware result must equal the Python reference bit-for-bit on VAL recordings; end-to-end scenario: record unknown signal -> classify on chip -> load matching decoder -> decoder's checks confirm -> decode, with "not sure" when they disagree. Report cycles per inference.
+
+### Branch C addendum (2026-12-05, from the 128-run check, sw/pemu/nn/WIN128.md)
+Use weights128.json / recogniser.{hex,bin,json} / onchip.py, not weights.json. Design changes vs docs/v5-stage-designs.md stage 3: logits are 32-bit (two words each, stored over the feature area after the hidden layer; 0x373 holds votes); read the line level once after the first stored edge; shift level/period sums into 16 bits before LOG; a window that times out before 128 runs is discarded. Firmware must match recogniser_vectors.json bit-for-bit.
