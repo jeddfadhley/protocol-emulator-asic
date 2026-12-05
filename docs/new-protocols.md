@@ -68,6 +68,82 @@ correctness proof (bounded solver checks and tests only):
 | [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
 | [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
 
+## What does not fit, and why
+
+A list of protocols that fit means more next to a list of those that don't.
+The table below takes the protocols a reviewer is most likely to ask
+about and works out, from the chip's fixed numbers, which limit stops each
+one. Where a row says **fits** and no program existed, we wrote one and
+tested it at the limit (on the Python model and the RTL). Rows marked
+*untested* are worked out on paper and have not been run.
+
+**The fixed numbers.** Every row below comes back to one of these.
+
+| Resource | Limit | What it means |
+|---|---|---|
+| Clock | 50 MHz (20 ns) | one instruction per clock per engine |
+| Output edges | one pin write per instruction, placed on a 10 ns grid (`late`) | the fastest square wave is 25 MHz; an edge can be off its ideal time by up to 5 ns |
+| Input | 2-flop synchronizer, sampled every 20 ns | the engine sees a pin 2 clocks after it changes. A device's reply comes back late by a fixed amount, and firmware has to account for it |
+| Program | 64 instructions per engine, 2 engines | `can_rx` (NRZ CAN, with stuffing, CRC and ACK) already uses all 64 |
+| Arithmetic | add, compare, a CRC unit of at most 16 bits | the CRC unit is the only XOR on the chip. No multiply, divide, popcount or wider CRC |
+| Packet RAM | 128 × 16 bits = 2,048 bits | DMA moves up to one word per clock. On the model, an engine streams 4 bits per clock to or from the RAM with no stalls |
+| Host link | SPI at clk/8 = 6.25 Mbit/s at most; about 5 µs per register access | anything faster than 6.25 Mbit/s sustained has to fit in the RAM. A reply that needs the host takes microseconds, not clocks |
+| Pins | 20 usable after the host SPI: 8 bidirectional, 7 output, 5 input | no wide parallel buses |
+| Analog | none: digital pads only | line drivers, comparators, 3-level or CML signalling and bus power are external |
+
+**The table.** *Fits*: shown by a program and scenarios. *Fits with host
+help*: the chip keeps the timing and the host does the arithmetic.
+*Should fit (untested)*: worked out on paper, not run. *Partial*: some
+roles or modes fit and others don't. *Does not fit*: no firmware can make
+it work on this chip.
+
+| Protocol | Verdict | Binding limit | The numbers |
+|---|---|---|---|
+| **USB full speed** (12 Mbit/s) | does not fit | bit rate vs clock; reply time; RAM | A bit is 4.17 clocks. Transmit: edges fall on a 10 ns grid, so the best placement (80/90/80 ns bits) is up to 3.3 ns off, and USB allows 3.5 ns of jitter in total (TDJ1), which leaves 0.2 ns for everything else. Receive: re-timing a bit with no edge takes at least 4 instructions (the trap path in `usb_ls_rx`), and a bit lasts 4.17 clocks. A device must reply within 6.5 bit times (27 clocks). Raw capture at one sample per clock fills the RAM in 41 µs (about 490 bits), and a 64-byte data packet is 540-630 bits |
+| **USB low speed, as a device (enumeration)** | does not fit | reply time vs host latency; program size | Transmit and sniffing work (`usb_ls_tx`, `usb_ls_rx`). A device must start its reply within 6.5 bit times (4.3 µs) of the host's packet ending, and one host register access takes about 5 µs. Replying on the chip means NRZI decoding, destuffing, checking PID, address and CRC, and choosing ACK, NAK or DATA, all in one 64-word engine. NRZ CAN alone needed all 64. As a USB *host* (to a keyboard), the only reply with a time limit is a fixed ACK, which could be staged in advance as `eth_trigger` does: should fit (untested) |
+| **100BASE-TX** (line side) | does not fit | symbol rate vs clock | 125 Mbaud MLT-3 is 2.5 symbols per clock, and an engine changes a pin at most once per clock. The three levels themselves exist (`DIFF`, plus releasing both wires, as 10BASE-T idle does), but not at that rate. The 4B5B coding and scrambler would also need XOR |
+| **100 Mbit/s through an external PHY** (RMII) | partial, should fit (untested) for frames up to about 270 bytes | RAM + host link | RMII is 2 bits per 50 MHz clock, so the chip must be clocked from the PHY's reference clock. On the model, a 1-instruction `out pins, 2` / `in pins, 2` loop streams to and from the RAM with no stalls. But 128 words is 256 bytes (20 µs at 100 Mbit/s), and the host refills at 6.25 Mbit/s at most. The FCS is computed on the host, and the host also finds where a frame ends: a 1-instruction loop cannot watch CRS_DV |
+| **1000BASE-T** | does not fit | everything | 4 pairs × 125 Mbaud PAM-5 with echo cancellation: 20 bits per clock, plus analog signal processing |
+| **10BASE-T full duplex** | should fit (untested) | none found | The engines already transmit and receive independently. What is missing is announcing full duplex: auto-negotiation's Fast Link Pulse burst (a 16-bit code word sent as pulses 62.5 µs apart, every 16 ms) in place of `eth_tx`'s single link pulse. `eth_tx` uses 16 of its 64 words. Frames stay at 124 / 117 bytes with the RAM split between directions |
+| **10BASE-T full-size frames** (1,518 bytes) | does not fit | RAM + host link | The RAM holds 2,048 bits and the host drains at most 6.25 of the 10 Mbit/s, so the longest frame is 2,048 / (1 − 0.625) ≈ 5,460 bits ≈ 680 bytes. That assumes a perfect host and the whole RAM given to one direction (about 340 bytes each way when it is split). Shown: 124 bytes received, 117 sent. IP still works with a small MTU |
+| **Ethernet ARP + ping with no host** | does not fit (a staged reply fits) | CRC width; DMA is host-only | The FCS is CRC-32, and the CRC unit is 16 bits. A ping reply needs IP and ICMP checksums recomputed over the received data, and the engines can't read the RAM back (only the host programs DMA). What fits is [`eth_trigger`](ethernet.md#trigger-a-reply-at-a-fixed-time-with-no-host): a reply the host staged, FCS included, sent 9.70 µs after a matching frame every time |
+| **CAN FD** | partial | CRC width; program size; data-phase bit time | CRC-17 and CRC-21 don't fit the 16-bit CRC unit, so the chip can't decide on its own whether to acknowledge. `can_rx` already uses 64 of 64 words for classic CAN. Transmit with the frame built on the host (CRC, stuff count, fixed stuff bits), switching to a data phase of up to 5 Mbit/s (10 clocks per bit): should fit (untested), but without the data-phase bit checking (transmitter delay compensation). 8 Mbit/s is 6.25 clocks per bit, which can't be built from 10 ns steps |
+| **FlexRay** (10 Mbit/s) | does not fit | sampling rate; CRC width; arithmetic | The standard samples 8 times per bit (80 MHz) and takes a majority vote; the chip can sample 5 times. The frame CRC is 24 bits. Clock synchronisation needs a fault-tolerant midpoint (sorting and dividing). A full frame (254 bytes, 10 bits per byte) is about 2,600 bits, more than the RAM, and the host can't drain 10 Mbit/s |
+| **SPI at 25 MHz** | fits | the clock: one pin write per clock | [`spi_fast`](../sw/programs/spi_fast.pasm), 2 instructions. Scenario `limits.spi_25mhz`: 256 bytes from the RAM by DMA with no gaps, every SCK period exactly 2 clocks, 20 ns of MOSI setup and hold. 25 MHz is the ceiling. Reads arrive 2 periods late (the synchronizer); see QSPI. Found while writing this table: the shipped `spi_master` reads correctly only up to 6.25 MHz (CLKDIV 1). At 12.5 MHz its sample lands one bit early (checked on the model) |
+| **Quad SPI flash** | fits, at 25 MHz | the clock; RAM | [`qspi_read`](../sw/programs/qspi_read.pasm), 13 instructions: command 0x6B (Fast Read Quad Output), 25 MHz SCK, 100 Mbit/s into the RAM. The 2-period input lag is fixed, so two extra samples after the last clock absorb it. Scenarios: `limits.qspi` (255 and 7 bytes; the flash's output valid up to 40 ns after SCK falls; no contention on the IO lines) and `limits.qspi_too_slow` (output after 40-60 ns: the data comes back half a byte off, as predicted). At most 255 bytes per command (the RAM). Sustained reads run at the host's speed. DTR and QPI modes were not tried |
+| **I2C Fast-mode Plus** (1 MHz) | fits (logic) | pad drive, not logic | `i2c_master` takes 10 ticks per bit, so CLKDIV 4 gives 1 MHz. The scenarios already run it at 2.5 MHz against the target model. Fm+ requires 20 mA of sink current; we have not characterised the pads, so plan on an external Fm+ buffer |
+| **I2C High-speed mode** (3.4 MHz) | partial (untested) | bit timing; electrical | With 10-tick bits the choices are 5 MHz (too fast) or 2.5 MHz, which HS mode allows. HS mode also needs an active (current-source) pull-up on SCL from the controller and a speed change after the master code (a host write while SCL is held low). Neither has been written |
+| **SMBus with PEC** | fits | none: CRC-8 fits the CRC unit | [`smbus_pec`](../sw/programs/smbus_pec.pasm), 32 instructions: `i2c_master` with the PEC computed on the chip from every data bit on SDA, in both directions. ACK bits are sampled 2 bits wide, so they stay out of the CRC. Scenarios: `limits.smbus_pec` (Write Word and Read Word with PEC to a target that requires it) and `limits.smbus_pec_errors` (a wrong PEC is NACKed and the write discarded; a bit flipped on a read is caught). For a write, the host reads the PEC from the CRC register while SCL is held low, and sends it as the last byte |
+| **SD card, 4-bit bus** | fits with host help (untested) | CRC count; RAM | Each of the 4 data lines carries its own CRC-16, and there is one CRC unit per engine, so the host checks them. A 512-byte block (4,096 bits) is twice the RAM, so the host drains it mid-block and SD's clock stop absorbs the wait. Throughput is the host's (6.25 Mbit/s at most). 25 MHz SCK itself is reachable (QSPI above). The command line already works (`sd_cmd`, CRC-7 on the chip) |
+| **DVI / HDMI (TMDS), MIPI D-PHY** | does not fit | bit rate; encoding; signalling | 640×480 TMDS is 252 Mbit/s per lane × 3 lanes: 5 times the clock per lane. TMDS coding needs XOR and popcount, and the signalling is CML. D-PHY is at least 80 Mbit/s per lane, with separate low-power and high-speed levels. What does fit is analog VGA at a 25 MHz pixel clock (`vga_sync`, `vga_pixels`) |
+| **PCIe, SATA** | does not fit | bit rate | 2.5 and 1.5 Gbit/s are 50 and 30 times the clock, with a SerDes, clock recovery and 8b/10b coding |
+| **JTAG at speed** | fits at 6.25 MHz; 12.5 MHz should fit (untested) | input synchronizer; host link | `jtag` at CLKDIV 1. At 12.5 MHz the shipped program samples TDO before it has passed the synchronizer. Sampling with a fixed lag (as `qspi_read` does) would fix it. TMS and TDI are 2 bits per TCK from the host, so long scans average at most about 3 MHz |
+| **SWD at speed** | fits at 6.25 MHz (12.5 MHz in simulation) | host round trips | `swd` samples a full period after the target's edge. The host builds each packet and checks each ACK, so throughput depends on SPI round trips (about 5 µs per register access), not on SWCLK |
+| **I3C** | partial (untested) | program size; double-data-rate sampling | SDR at 12.5 MHz push-pull: the clock fits, and reads need fixed-lag sampling (the target's output delay is at most 12 ns). The parity bit can come from the CRC unit (a 1-bit CRC, as `sbus_rx` uses). Dynamic address assignment (64-bit open-drain arbitration) could be host-driven shifts, as in `swd`, and in-band interrupts could use `wake`. A complete controller, with HDR-DDR (data on both edges), won't fit in 64 instructions |
+| **DALI-2** | partial | multi-controller collision detection not written | DALI forward and backward frames work (`dali`). DALI-2's 24-bit frames for input devices are a different loop count: should fit (untested). A system with several controllers needs collision detection: per-bit read-back and back-off, which `can_tx` does for CAN but nobody has written for DALI. Bus power and isolation are external |
+| **Manchester at 20 Mbit/s** | does not fit | clock; instructions per bit | A half bit is 25 ns (1.25 clocks), so edges land up to 5 ns off (20% of a half bit). `eth_tx` needs 4 instructions per bit and `eth_rx` about 5 clocks per bit, and a bit here is 2.5 clocks. Shown: 10 Mbit/s (10BASE-T). Exactly 25 Mbit/s can be sent from half bits encoded in advance, one per clock from the RAM, up to 128 bytes per burst (transmit only, untested) |
+| **RS-485 with collision detection** | should fit (untested) | the transceiver, not the chip | The driver enable comes from side-set, and the per-bit read-back with back-off is what `can_tx` does. RS-485 drivers are push-pull, though: two drivers fighting give an undefined level, so detection is only reliable with dominant/recessive wiring (drive only 0s, bias resistors for idle). That makes it CAN-like |
+| **PS/2, device side** | should fit (untested) | none found | The device makes the clock (10-16.7 kHz), checks before each pulse whether the host is holding the clock low (`jmp pin`), and clocks in host commands with the ACK bit. That is about the size of `ps2_host` (29 words). Microsecond timing is easy |
+| **CRC-32 framing on the chip** (also CRC-17/21/24) | does not fit | CRC width | The CRC register is 16 bits and is the only XOR on the chip, and the two engines' CRC units can't be chained. Widths up to 16 fit: CRC-5 (USB), CRC-7 (SD), CRC-8 (SMBus), CRC-15 (CAN), CRC-16, the X.25 FCS, and parity as a 1-bit CRC |
+| **Wide parallel buses** (SDRAM, parallel SRAM/NOR, RGB LCD) | does not fit | pin count | 20 usable pins. SDRAM needs about 39 and an RGB panel about 28. An 8-bit 8080-style LCD (8 data and 4 control lines) fits the pins (untested) |
+
+**What the table says.** Three limits account for almost every "no":
+
+- The clock: one pin write per clock means a 25 MHz ceiling and a 10 ns grid.
+- The 128-word RAM behind a 6.25 Mbit/s host link: bursts are fast, but
+  sustained throughput is the host's.
+- The 16-bit CRC unit, which is the chip's only XOR.
+
+Program space bites only for the largest receivers (CAN, and so CAN FD and
+USB device replies). The input synchronizer looks like a limit at 25 MHz,
+but it costs a fixed delay that firmware can absorb (`qspi_read`), so it is
+not one. Analog front ends (10BASE-T receive, CAN, RS-485, DALI) are outside
+the chip by design.
+
+The three new programs were written after sign-off for this table. Their
+scenarios are in [`sw/pemu/more/limits.py`](../sw/pemu/more/limits.py)
+(`cd sw && python3 -m pemu.more limits`) and pass on the model and the RTL.
+
 
 ## The blind test: five protocols after the first freeze
 
