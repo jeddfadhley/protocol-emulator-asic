@@ -7,8 +7,8 @@ hardware.
 
 from dataclasses import dataclass
 
-from .model import (A_CTRL, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY, R_PINCFG, R_PINMAP,
-                    R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, engine_base)
+from .model import (A_BANK, A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
+                    R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, bank_of, engine_base)
 
 
 @dataclass
@@ -55,8 +55,14 @@ class EngineConfig:
 def load_writes(engine, program, origin=0):
     """Register writes that place a program in an engine's instruction memory.
 
-    `engine` is 0, 1, or "both" (the same program into both memories)."""
-    sel = 3 if engine == "both" else 1 << engine
+    `engine` is 0, 1, 2, "both" (the same program into engines 0 and 1) or a
+    list of engines (the same program into each)."""
+    if engine == "both":
+        sel = 3
+    elif isinstance(engine, (list, tuple)):
+        sel = sum(1 << e for e in engine)
+    else:
+        sel = 1 << engine
     if len(program) > IMEM_WORDS:  # v5: a program over several pages, at 0
         if origin:
             raise ValueError("a program of more than 64 words must be at origin 0")
@@ -71,7 +77,20 @@ def load_writes(engine, program, origin=0):
 
 
 def config_writes(engine, program, origin, cfg):
-    """Register writes that configure an engine to run `program` at `origin`."""
+    """Register writes that configure an engine to run `program` at `origin`.
+    Engine 2 (v5 stage 4) is reached with BANK.ENG, which is set back to 0."""
+    return banked(engine, _config_writes(engine, program, origin, cfg))
+
+
+def banked(engine, writes):
+    """`writes` to engine `engine`'s register block, with BANK set around
+    them when the engine is behind BANK.ENG (engines 2, 3)."""
+    if not bank_of(engine):
+        return list(writes)
+    return [(A_BANK, bank_of(engine))] + list(writes) + [(A_BANK, 0)]
+
+
+def _config_writes(engine, program, origin, cfg):
     b = engine_base(engine)
     return [
         (b + R_CLKDIV, cfg.clkdiv),
@@ -89,9 +108,26 @@ def config_writes(engine, program, origin, cfg):
 
 
 def ctrl(enable=0, loopback=False, restart=0, step=0, flush=0):
-    """CTRL register value. enable/restart/step/flush are engine bitmasks."""
+    """CTRL register value. enable/restart/step/flush are engine bitmasks;
+    CTRL holds engines 0/1, plus RESTART for engines 2/3 in [11:10] (v5
+    stage 4: one CTRL write restarts every engine on the same clock)."""
     return (enable & 3) | int(loopback) << 2 | (restart & 3) << 4 \
-        | (step & 3) << 6 | (flush & 3) << 8
+        | (step & 3) << 6 | (flush & 3) << 8 | ((restart >> 2) & 3) << 10
+
+
+def ctrl2(enable=0, restart=0, step=0, flush=0):
+    """CTRL2 register value (v5 stage 4) for engines 2/3; the masks are
+    engine bitmasks like ctrl()'s (bit 2 = engine 2)."""
+    return ((enable >> 2) & 3) | ((restart >> 2) & 3) << 4 \
+        | ((step >> 2) & 3) << 6 | ((flush >> 2) & 3) << 8
+
+
+def start_writes(mask, loopback=False):
+    """Enable and restart the engines in `mask` (and disable engines 0/1
+    outside it), all on the same clock. Engine 2 is enabled (and restarted)
+    first through CTRL2, then the CTRL write restarts every engine together."""
+    pre = [(A_CTRL2, ctrl2(enable=mask, restart=mask))] if mask >> 2 else []
+    return pre + [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))]
 
 
 def setup_writes(engine, program, origin, cfg):

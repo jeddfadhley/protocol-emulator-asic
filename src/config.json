@@ -52,7 +52,7 @@
   "//": "github.com/MarcosAsh/protocol-emulator (three 512x16 along the bottom edge of an 8x4 block).",
   "//": "Instances: the flattened names Yosys gives them (checked with a local synthesis).",
   "//": "Placement: along the bottom edge, orientation FS, so the signal pins (all on one edge, Metal2)",
-  "//": "face the logic above. y = 40 as loom. x = 12 + 67.44 k (k = 0, 11, 20): the 1024x16 has the",
+  "//": "face the logic above. y = 40 as loom. x = 12 + 67.44 k (k = 0, 6, 11, 20): the 1024x16 has the",
   "//": "same power columns in x as the 512x16 (checked in both LEFs), so at these x every Metal4",
   "//": "stripe of the grid below lies inside a same-net power column of each macro (src/pdn_cfg.tcl",
   "//": "derives the numbers and checks it in the flow). The die is 1724.16 x 710.64, core x from 2.88.",
@@ -61,11 +61,14 @@
   "//": "failed its connectivity check (PSM-0069, first CI run). At k = 20 they meet x 1647.8.",
   "//": "Chip art: v4's four Metal4 panels sat between the old stripe pairs (pitch 50); the new pitch",
   "//": "moves the stripes, so the art is left out for now (macros/pemu_art_* kept).",
+  "//": "v5 stage 4: engine 2's 512x16 at k = 6 (x 416.64), between imem0 (12..248.8) and the packet RAM",
+  "//": "(753.84..990.64), per docs/v5-stage-designs.md section 4; gaps of 167.8 and 100.4 um for routing.",
   "MACROS": {
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
         "u_core.u_imem0.g512.sram": {"location": [12, 40], "orientation": "FS"},
-        "u_core.u_imem1.g512.sram": {"location": [1360.80, 40], "orientation": "FS"}
+        "u_core.u_imem1.g512.sram": {"location": [1360.80, 40], "orientation": "FS"},
+        "u_core.u_imem2.g512.sram": {"location": [416.64, 40], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"],
@@ -100,6 +103,8 @@
     "u_core.u_imem0.g512.sram VPWR VGND VDDARRAY! VSS!",
     "u_core.u_imem1.g512.sram VPWR VGND VDD! VSS!",
     "u_core.u_imem1.g512.sram VPWR VGND VDDARRAY! VSS!",
+    "u_core.u_imem2.g512.sram VPWR VGND VDD! VSS!",
+    "u_core.u_imem2.g512.sram VPWR VGND VDDARRAY! VSS!",
     "u_core.u_pram.g1024.sram VPWR VGND VDD! VSS!",
     "u_core.u_pram.g1024.sram VPWR VGND VDDARRAY! VSS!"
   ],

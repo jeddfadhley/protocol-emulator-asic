@@ -22,7 +22,7 @@ HOST_MASK = (1 << CS_BIT) | (1 << SCK_BIT) | (1 << MOSI_BIT)
 # v5: the SRAM macros, by instance (the flattened names src/config.json
 # places), and the words each holds.
 SRAMS = (("u_core.u_imem0", "g512", 512), ("u_core.u_imem1", "g512", 512),
-         ("u_core.u_pram", "g1024", 1024))
+         ("u_core.u_imem2", "g512", 512), ("u_core.u_pram", "g1024", 1024))
 
 
 def _sram_memory(top, inst, gen):

@@ -35,11 +35,13 @@ IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
  A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
  A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
  A_PC0, A_PC1, A_BANK) = range(0x60, 0x79)
+A_CTRL2 = 0x79       # v5 stage 4: CTRL's layout for engines 2/3
 A_FEATURES = 0x7D
 CHIP_ID = 0x5045
 VERSION = 0x0005
+ENGINES = 3          # v5 stage 4: the chip's engine count
 # FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
-FEATURES = 2 << 3
+FEATURES = ENGINES << 3
 DMA_FOREVER = 0x7FF
 
 # Engine register offsets
@@ -51,7 +53,14 @@ SHIFT_MASK = 0x3FFF
 
 
 def engine_base(e):
-    return 0x40 + 16 * e
+    """The register block of engine e: engines 2/3 share 0x40/0x50 with
+    engines 0/1 and are reached with BANK.ENG = 1 (see bank_of)."""
+    return 0x40 + 16 * (e & 1)
+
+
+def bank_of(e):
+    """BANK value that makes engine e's block (and its DMA/PC registers) visible."""
+    return e >> 1
 
 
 def is_port(addr):
@@ -518,27 +527,34 @@ class Engine:
 
 
 class Core:
-    """The PEMU core: two engines with their instruction memories, pins and flags."""
+    """The PEMU core: engines (v5 stage 4: three) with their instruction
+    memories, pins and flags. `engines` = 2 models a two-engine build."""
 
-    def __init__(self, strap=0):
+    def __init__(self, strap=0, engines=ENGINES):
+        self.n = engines
         self.reset(strap)
+
+    @property
+    def features(self):
+        return (FEATURES & ~(7 << 3)) | self.n << 3
 
     def reset(self, strap=0):
         """Reset. `strap` is ui_in[7] while reset is held: when 1, the
         dedicated outputs uo_out[6:0] (pins 8-14) start high (v4)."""
-        n = IMEM_WORDS * IMEM_PAGES
-        self.imem = [[0] * n, [0] * n]  # one per engine
+        n, ne = IMEM_WORDS * IMEM_PAGES, self.n
+        self.imem = [[0] * n for _ in range(ne)]  # one per engine
         self.imem_sel = 3   # IMEM_SEL: memories a host write reaches
         self.imem_page = 0  # IMEM_PAGE (v5): the page the 0x00-0x3F window writes
-        self.freeze = [0, 0]  # v5: the engine's memory was written last clock
+        self.freeze = [0] * ne  # v5: the engine's memory was written last clock
         self.ram = [0] * PRAM_WORDS
         self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
-        self.dma_land = [None, None]  # v5: TX word read last clock, landing now
+        self.dma_land = [None] * ne  # v5: TX word read last clock, landing now
         self.ram_addr = 0
-        self.dch = [DmaChannel(), DmaChannel()]  # v5 1b
+        self.dch = [DmaChannel() for _ in range(ne)]  # v5 1b
         self.bank = 0       # v5 1b BANK: [0] ENG, [1] EXT
-        self.engines = [Engine(), Engine()]
+        self.engines = [Engine() for _ in range(ne)]
         self.ctrl = 0
+        self.ctrl2 = 0      # v5 stage 4 CTRL2: [0] EN2, [1] EN3
         self.flags = 0
         self.pin_out = 0x7F00 if strap else 0
         self.pin_oe = 0
@@ -546,14 +562,25 @@ class Core:
         self.pin_prev = self.pin_out  # PIN_OUT one clock ago: what late pins show first
         self.sync1 = 0
         self.sync2 = 0
-        self.pulses = 0     # CTRL pulse bits [9:4] written last clock
+        self.pulses = ([0] * ne, [0] * ne, [0] * ne)  # restart, step, flush, written last clock
 
     # ----- combinational views -----
 
     @property
     def dma(self):
-        """The legacy DMA0/DMA1 register views."""
+        """The legacy register views (DMA0/DMA1 are the first two)."""
         return [ch.legacy_word() for ch in self.dch]
+
+    def enabled(self, i):
+        return (self.ctrl >> i) & 1 if i < 2 else (self.ctrl2 >> (i - 2)) & 1
+
+    def block_engine(self, addr):
+        """The engine whose register block the host address 0x40-0x5F
+        reaches under BANK (None: an extension register or no such engine)."""
+        if self.bank & 2:
+            return None
+        i = (self.bank & 1) * 2 + ((addr >> 4) & 1)
+        return i if i < self.n else None
 
     @property
     def loopback(self):
@@ -579,9 +606,10 @@ class Core:
         if addr < 0x40:
             return 0  # instruction memory is write-only
         if addr < 0x60:
-            if self.bank & 3:
-                return 0  # engines 2/3 or extension registers: none yet (v5 1b)
-            e = self.engines[(addr >> 4) & 1]
+            i = self.block_engine(addr)
+            if i is None:
+                return 0  # extension registers (none yet) or an absent engine
+            e = self.engines[i]
             off = addr & 15
             return {
                 R_CLKDIV: e.clkdiv, R_PROG: e.prog, R_PINMAP: e.pinmap,
@@ -596,12 +624,22 @@ class Core:
             A_RAM_ADDR: self.ram_addr, A_RAM_DATA: self.pram_dout or 0,
             A_DMA0: self.dma[0], A_DMA1: self.dma[1], A_VERSION: VERSION,
             A_PIN_LATE: self.pin_late, A_IMEM_SEL: self.imem_sel,
-            A_IMEM_PAGE: self.imem_page, A_BANK: self.bank, A_FEATURES: FEATURES,
-            **({} if self.bank & 1 else {
-                A_DMA0_ADDR: self.dch[0].rx << 15 | self.dch[0].addr, A_DMA0_COUNT: self.dch[0].count,
-                A_DMA1_ADDR: self.dch[1].rx << 15 | self.dch[1].addr, A_DMA1_COUNT: self.dch[1].count,
-                A_PC0: self.engines[0].pc, A_PC1: self.engines[1].pc}),
+            A_IMEM_PAGE: self.imem_page, A_BANK: self.bank, A_FEATURES: self.features,
+            A_CTRL2: self.ctrl2,
+            **self._banked_reads(),
         }.get(addr, 0)
+
+    def _banked_reads(self):
+        """DMAn_ADDR/COUNT and PCn: channels/engines 0/1, or 2/3 with BANK.ENG."""
+        out = {}
+        for k in range(2):
+            i = (self.bank & 1) * 2 + k
+            if i < self.n:
+                ch = self.dch[i]
+                out[A_DMA0_ADDR + 2 * k] = ch.rx << 15 | ch.addr
+                out[A_DMA0_COUNT + 2 * k] = ch.count
+                out[A_PC0 + k] = self.engines[i].pc
+        return out
 
     # ----- one clock -----
 
@@ -612,18 +650,29 @@ class Core:
         wdata &= M16
         rdata = self.read(addr)
         pin_in = self.pin_in()
-        # CTRL pulses act on the clock after the write
-        p = self.pulses
-        restart = [(p >> (4 + i)) & 1 for i in range(2)]
-        step = [(p >> (6 + i)) & 1 for i in range(2)]
-        flush = [(p >> (8 + i)) & 1 for i in range(2)]
-        self.pulses = wdata & 0x3F0 if (we and addr == A_CTRL) else 0
+        # CTRL/CTRL2 pulses act on the clock after the write. CTRL[10]/[11]
+        # restart engines 2/3, so one CTRL write restarts every engine.
+        restart, step, flush = self.pulses
+        ne = self.n
+        p = [[0] * ne, [0] * ne, [0] * ne]
+        if we and addr == A_CTRL:
+            for i in range(ne):
+                if i < 2:
+                    for j, b in enumerate((4, 6, 8)):
+                        p[j][i] = (wdata >> (b + i)) & 1
+                else:
+                    p[0][i] = (wdata >> (10 + i - 2)) & 1
+        elif we and addr == A_CTRL2:
+            for i in range(2, ne):
+                for j, b in enumerate((4, 6, 8)):
+                    p[j][i] = (wdata >> (b + i - 2)) & 1
+        self.pulses = tuple(p)
 
         fxs = []
         for i, e in enumerate(self.engines):
             fx = Effects()
             fxs.append(fx)
-            en = (self.ctrl >> i) & 1
+            en = self.enabled(i)
             if restart[i]:
                 e.restart()
                 continue
@@ -638,7 +687,7 @@ class Core:
             if tick:
                 e.execute(pin_in, self.flags, self.imem[i], fx)
 
-        # Shared state: engine 0, then engine 1, then the host.
+        # Shared state: engine 0, then 1, then 2, then the host.
         pin_out, pin_oe, flags = self.pin_out, self.pin_oe, self.flags
         pin_late = self.pin_late
         for fx in fxs:
@@ -647,30 +696,30 @@ class Core:
             pin_oe = (pin_oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
             flags = (flags & ~fx.flag_clr) | fx.flag_set
 
-        # DMA: at most one transfer per clock, channel 0 first. v5: the
+        # DMA: at most one transfer per clock, channel 0 first, then 1, 2. v5: the
         # packet RAM has one port, and the host's write or pre-read has it
         # first. A TX transfer reads the word now; it lands next clock, and
         # the room test counts it. A channel also stands aside when the host
         # uses the same FIFO in this clock.
         ram_we = we and addr == A_RAM_DATA
         ram_pre = pre and addr == A_RAM_DATA
-        dma_push, dma_pop = self.dma_land, [False, False]
-        land = [None, None]
+        dma_push, dma_pop = self.dma_land, [False] * ne
+        land = [None] * ne
         dch = [DmaChannel(**vars(ch)) for ch in self.dch]
         ram = self.ram
         if ram_pre:
             self.pram_dout = self.ram[self.ram_addr]
-        for c in range(2):
+        fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
+        for c in range(ne):
             ch = self.dch[c]
-            fifo = engine_base(c) + R_FIFO
             e = self.engines[c]
             if ch.count == 0 or ram_we or ram_pre:
                 continue
             if ch.rx:
-                ok = e.rxf and not (rc and addr == fifo and not self.bank & 3)
+                ok = e.rxf and not (rc and fifo_eng == c)
             else:
                 room = len(e.txf) + (dma_push[c] is not None) < FIFO_DEPTH
-                ok = room and not (we and addr == fifo and not self.bank & 3)
+                ok = room and not (we and fifo_eng == c)
             if not ok:
                 continue
             if ch.rx:
@@ -684,8 +733,7 @@ class Core:
 
         # FIFOs
         for i, (e, fx) in enumerate(zip(self.engines, fxs)):
-            base = engine_base(i)
-            port = addr == base + R_FIFO and not self.bank & 3  # v5 1b: BANK moves the block
+            port = fifo_eng == i  # v5 1b: BANK moves the block
             tx_push = we and port
             rx_load = re and port
             rx_commit = rc and port
@@ -716,18 +764,17 @@ class Core:
             self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
 
         # Host writes override everything else this cycle.
-        self.freeze = [0, 0]
+        self.freeze = [0] * ne
         if we:
             if addr < 0x40:
-                for i in range(2):
+                for i in range(ne):
                     if self.imem_sel >> i & 1:
                         self.imem[i][self.imem_page * IMEM_WORDS + addr] = wdata
                         self.freeze[i] = 1
             elif addr < 0x60:
-                if self.bank & 3:
-                    e = Engine()  # absent engines / extension registers: writes go nowhere
-                else:
-                    e = self.engines[(addr >> 4) & 1]
+                i = self.block_engine(addr)
+                # absent engines / extension registers: writes go nowhere
+                e = Engine() if i is None else self.engines[i]
                 off = addr & 15
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
@@ -746,8 +793,10 @@ class Core:
                     if wdata >> 14 & 1: e.tx_ovf = 0
             elif addr == A_CTRL:
                 self.ctrl = wdata & 7
+            elif addr == A_CTRL2:
+                self.ctrl2 = wdata & ((1 << max(ne - 2, 0)) - 1)
             elif addr == A_IMEM_SEL:
-                self.imem_sel = wdata & 3
+                self.imem_sel = wdata & ((1 << ne) - 1)
             elif addr == A_IMEM_PAGE:
                 self.imem_page = wdata & 7
             elif addr == A_FLAGS:
@@ -770,11 +819,14 @@ class Core:
                 self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
             elif addr in (A_DMA0, A_DMA1):
                 self.dch[addr - A_DMA0].write_legacy(wdata)
-            elif addr in (A_DMA0_ADDR, A_DMA1_ADDR) and not self.bank & 1:
-                ch = self.dch[(addr - A_DMA0_ADDR) >> 1]
-                ch.addr, ch.rx, ch.legacy = wdata & 1023, wdata >> 15 & 1, 0
-            elif addr in (A_DMA0_COUNT, A_DMA1_COUNT) and not self.bank & 1:
-                self.dch[(addr - A_DMA0_COUNT) >> 1].count = wdata & DMA_FOREVER
+            elif addr in (A_DMA0_ADDR, A_DMA1_ADDR, A_DMA0_COUNT, A_DMA1_COUNT):
+                c = (self.bank & 1) * 2 + ((addr - A_DMA0_ADDR) >> 1)  # BANK.ENG: channels 2/3
+                if c < ne:
+                    ch = self.dch[c]
+                    if (addr - A_DMA0_ADDR) & 1:
+                        ch.count = wdata & DMA_FOREVER
+                    else:
+                        ch.addr, ch.rx, ch.legacy = wdata & 1023, wdata >> 15 & 1, 0
             elif addr == A_BANK:
                 self.bank = wdata & 3
             elif addr == A_FLAG_SET:
