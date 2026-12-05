@@ -1,0 +1,335 @@
+{
+ "round": "selftest2",
+ "chip": "pemu-v5-astra",
+ "control": {
+  "id": -1,
+  "stage": "-",
+  "file": "-",
+  "desc": "control: unmutated chip",
+  "tests_run": 14,
+  "verdict": "survived",
+  "seconds": 3,
+  "n_tests": 14
+ },
+ "rows": [
+  {
+   "id": 0,
+   "stage": "S1",
+   "file": "pe_core.v",
+   "desc": "an IMEM write does not stop engine 0 for a clock",
+   "tests_run": 4,
+   "verdict": "killed",
+   "by": "test_example_imem_write_costs_a_clock.py",
+   "status": "fail",
+   "message": "AssertionError: TIME = 999, expected 998 (one tick lost to the IMEM write)  [line 28: assert t1 == 998, f\"TIME = {t1}, expected 998 (one tick lost to the IMEM write)\"]",
+   "seconds": 2
+  },
+  {
+   "id": 1,
+   "stage": "S1",
+   "file": "pe_core.v",
+   "desc": "IMEM_SEL bit 1 ignored: every IMEM write also reaches engine 1",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 2,
+   "stage": "S1",
+   "file": "pe_core.v",
+   "desc": "IMEM_PAGE ignored: the window always writes page 0",
+   "tests_run": 3,
+   "verdict": "killed",
+   "by": "test_example_far_jump.py",
+   "status": "error",
+   "message": "TimeoutError: condition not met within 5000 clocks | TimeoutError: condition not met within 5000 clocks",
+   "seconds": 4
+  },
+  {
+   "id": 3,
+   "stage": "S1",
+   "file": "pe_core.v",
+   "desc": "a RAM_ADDR write drops bit 9",
+   "tests_run": 14,
+   "verdict": "killed",
+   "by": "test_v5_wide_dma_wraps_at_1024.py",
+   "status": "fail",
+   "message": "AssertionError:  [line 31: assert await bench.read(0x68) == 0x001]",
+   "seconds": 4
+  },
+  {
+   "id": 4,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "OUT PC ignores an armed page",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 5,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "a page cancelled by skip still arms",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 6,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "restart keeps an armed page",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 7,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "PC does not step into the next page (63 wraps to 0 of the same page)",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 4
+  },
+  {
+   "id": 8,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "WRAP_TOP's page bits (TRAP[11:9]) ignored",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 9,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "ORIGIN offset carries into the page instead of wrapping inside it",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 10,
+   "stage": "S1b",
+   "file": "pe_engine.v",
+   "desc": "trap address limited to page 0",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 4
+  },
+  {
+   "id": 11,
+   "stage": "S1b",
+   "file": "pe_dma.v",
+   "desc": "legacy DMAn read shows COUNT's low 8 bits instead of saturating at 254",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 5
+  },
+  {
+   "id": 12,
+   "stage": "S1b",
+   "file": "pe_dma.v",
+   "desc": "a DMAn_COUNT write moves a legacy channel to the wide window",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 4
+  },
+  {
+   "id": 13,
+   "stage": "S1b",
+   "file": "pe_dma.v",
+   "desc": "a DMAn_ADDR/COUNT write in the clock of a transfer loses the other field's advance",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 3
+  },
+  {
+   "id": 14,
+   "stage": "S1b",
+   "file": "pe_core.v",
+   "desc": "with BANK.EXT the FIFO ports 0x4F/0x5F still push and pop",
+   "tests_run": 14,
+   "verdict": "survived",
+   "seconds": 3
+  },
+  {
+   "id": 15,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "32-bit CRC: the bit carried from H into V is H[14], not H[15]",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 16,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "H shifts in 16-bit mode too (CRC32 = 0)",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 17,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "CRC_FCS view not complemented",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 18,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "mov crc, crc swap copies H into V but loses V",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 19,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "RX_OVERFLOW: a same-clock clear still wins (the v4 race, not fixed)",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 20,
+   "stage": "S2",
+   "file": "pe_engine.v",
+   "desc": "a host write to CRC (offset 8, BANK.EXT = 0) also overwrites CRC_X",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 21,
+   "stage": "S3",
+   "file": "pe_core.v",
+   "desc": "engine 1 uses the MAC whatever OWNER says",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 22,
+   "stage": "S3",
+   "file": "pe_engine.v",
+   "desc": "mput/mget do not wait while the MAC is busy",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 23,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "RES shifts in zeros (logical, not arithmetic, shift)",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 24,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "CLAMP8 turns a negative result into 255",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 25,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "INC wraps 0xFFFF to 0 instead of saturating",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 26,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "MULA ignores CFG.UA (always sign-extends)",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 27,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "RUN with A8 and odd n does not skip the half-used word",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 28,
+   "stage": "S3",
+   "file": "pe_mac.v",
+   "desc": "a MAC_CTRL write does not abandon the running command",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 29,
+   "stage": "S4",
+   "file": "pe_core.v",
+   "desc": "engine 1 wins over engine 2 on a pin both write",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 30,
+   "stage": "S4",
+   "file": "pe_core.v",
+   "desc": "CTRL[10] RESTART2 ignored",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 31,
+   "stage": "S4",
+   "file": "pe_core.v",
+   "desc": "CTRL2 FLUSH2 ignored",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 32,
+   "stage": "S4",
+   "file": "pe_dma.v",
+   "desc": "DMA channel 2 can move in the same clock as channel 1",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 33,
+   "stage": "S4",
+   "file": "pe_core.v",
+   "desc": "with BANK.ENG, DMA0_ADDR/COUNT writes also reach channel 0",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 34,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "SYNC_FALL ignored: NRZ/NRZI re-sync on rising edges too",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 35,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "Manchester accepts boundary edges instead of mid-bit edges",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 36,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "NRZI/biphase-mark decode inverted (a transition is a 1)",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 37,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "destuffing with ONES also counts runs of 0s",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 38,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "LINECFG.INV ignored",
+   "verdict": "not-applicable"
+  },
+  {
+   "id": 39,
+   "stage": "S5",
+   "file": "pe_line.v",
+   "desc": "sample taken one clock late when the phase lands exactly on SAMPLE",
+   "verdict": "not-applicable"
+  }
+ ]
+}
