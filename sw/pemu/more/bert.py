@@ -19,23 +19,42 @@ CLKDIV (4.545 Mbit/s at 50 MHz, CLKDIV 0).
 
 Sequences (`ref_prbs`), checked here against the chip:
   PRBS-7  x^7 + x^6 + 1, s[n] = s[n-6] ^ s[n-7], not inverted: the PRBS7 of
-          IEEE 802.3 / OIF-CEI test patterns and most pattern generators.
-          (O.150 is cited below for PRBS-15; it is not the source for PRBS-7.)
+          OIF-CEI test patterns and of FPGA transceiver PRBS generators and
+          checkers. (O.150 is cited below for PRBS-15 only.)
   PRBS-15 x^15 + x^14 + 1, s[n] = s[n-14] ^ s[n-15], output inverted, as
           ITU-T O.150 gives the 2^15-1 pattern. inverted=False gives the
           non-inverted variant some equipment uses.
 Bit order: the first bit on the wire is s[0]; the sequences are compared
 up to their phase (any non-zero seed is one phase of the same sequence).
 
-Limits: 11 ticks per bit, so at most 4.545 Mbit/s at 50 MHz (CLKDIV 0).
-The bit phase is set once, from the first edge, so both ends need the same
-clock (or crystals close enough not to slip half a bit over the run), and
-the edge jitter, plus the error of that first edge, must stay under about
-half a bit: at CLKDIV 1 (22 clocks per bit) +-4 clocks per edge passes at
-every cable delay tried. TIME is 16 bits: read the results (and TIME)
-at least every 65,536 RX ticks, and use the RAM as a ring (DMA COUNT 255)
-for long runs; the scenarios here stay inside one TIME period. Self-sync
-needs the first 7 (PRBS-7) or 15 (PRBS-15) received bits to be clean.
+Host side (`run_bert`, `Poller`): the reports go into the packet RAM by a
+one-shot DMA of 127 words that the host re-arms when it is full, so no
+report is ever overwritten; if the RAM and the RX FIFO fill, the chip sets
+RX_OVERFLOW and the host reports where the record stops (`lost_after`).
+The host polls (TIME, DMA, new words, TIME, ISR, STATUS) at least once per
+65,536 RX ticks (1.3 ms at CLKDIV 0; or it can resolve TIME wraps with its
+own clock), which unwraps TIME, so runs have no length limit. Correct
+whatever a poll costs: the checker keeps running during the SPI reads. `decode_full` finds errors in the
+sync window too, and re-anchors (an `event`) after a bit slip.
+
+Limits, all measured on the model:
+- 11 ticks per bit: at most 4.545 Mbit/s at 50 MHz (CLKDIV 0).
+- No clock recovery: the bit phase is set once, at the first edge. Both
+  ends must be frequency-locked (same chip, or a shared clock) or close:
+  the first slip comes after about 0.5 bit / offset (20 ppm: clean for
+  20,000+ bits; 100 ppm: ~5,500 bits; 200 ppm: ~2,700), then one per
+  1 / offset bits. Each slip is reported as an event, and the checker
+  re-locks by itself.
+- Edge jitter: +-0.18 bit (+-4 clocks at 22 clocks per bit, +-2 at 11)
+  passes every seed and delay tried; failures appear between +-0.23 and
+  +-0.32 bit depending on the run, because the first edge's jitter also
+  sets the sampling point. Claim about +-0.2 bit.
+- Lowest demonstrated BER: 0 errors in 49,996 clean bits of a 50,000-bit
+  run (BER < 6e-5 at 95%). On silicon only run time limits it: 3e9 bits
+  (BER < 1e-9 at 95%) take 11 minutes at 4.545 Mbit/s.
+- An all-zero line satisfies the recurrence, so a dead line is caught by
+  the history check (`stuck_after`), not by the syndromes.
+- Bit 0 (the bit after the aligning edge) cannot be checked.
 
 Pins: TX = uo_out[0] (pin 8). RX = pin 8 itself in loopback, otherwise
 ui_in[1] (pin 9), where an external wire (`Wire`) brings the TX back.
@@ -47,7 +66,7 @@ import re
 
 from ..asm import assemble
 from ..host import EngineConfig, ctrl
-from ..model import A_CTRL, R_TIME, engine_base
+from ..model import A_CTRL, R_ISR, R_STATUS, R_TIME, engine_base
 from . import PROGRAMS
 
 TX_PIN = 8           # uo_out[0]
@@ -83,16 +102,102 @@ def is_phase_of(bits, ref_period):
     return want in "".join(map(str, ext))
 
 
-def decode(syndromes, order, nbits):
-    """Exact error positions from the checker's syndromes. s[n] = E[n] ^
-    E[n-a] ^ E[n-b], so E[n] = s[n] ^ E[n-a] ^ E[n-b], with the first
-    `order` bits (the sync window) taken as clean."""
+class Decoded:
+    """errors: bit positions; events: bits where the received pattern jumped
+    to another phase (a bit slip, a restart, a stuck line) and the decoder
+    re-anchored: errors within a few bits of an event are uncertain."""
+
+    def __init__(self, errors, events):
+        self.errors, self.events = errors, events
+
+
+def _forward(s, e, start, end, a, b):
+    for n in range(start, end):
+        e[n] = s[n] ^ e[n - a] ^ e[n - b]
+
+
+def _best_window(s, e, p, end, a, b, count_window):
+    """The window e[p-b:p] that makes e[p:end] sparsest (all 2^b tried, by
+    linearity: base response XOR a combination of unit responses).
+    Returns (weight, window bits, segment as a list)."""
+    def segment(win, syn):
+        t = [0] * (end - p + b)
+        t[:b] = win
+        for n in range(b, len(t)):
+            t[n] = (syn[p - b + n] if syn else 0) ^ t[n - a] ^ t[n - b]
+        return t
+
+    def as_int(t):
+        v = 0
+        for k, bit in enumerate(t if count_window else t[b:]):
+            v |= bit << k
+        return v
+    base = as_int(segment([0] * b, s))
+    units = [as_int(segment([int(k == i) for k in range(b)], None)) for i in range(b)]
+    best_w, best_c, v, c = bin(base).count("1"), 0, base, 0
+    for g in range(1, 1 << b):                     # Gray code: one XOR per step
+        i = (g & -g).bit_length() - 1
+        v ^= units[i]
+        c ^= 1 << i
+        w = bin(v).count("1")
+        if w < best_w:
+            best_w, best_c = w, c
+    win = [(best_c >> i) & 1 for i in range(b)]
+    return best_w, win, segment(win, s)
+
+
+def decode_full(syndromes, order, nbits, seg=64):
+    """Error positions from the checker's syndromes s[n] = E[n] ^ E[n-a] ^
+    E[n-b] (n >= order; the first `order` syndromes see an empty history).
+
+    E[n] = s[n] ^ E[n-a] ^ E[n-b] needs the first `order` error bits, which
+    the syndromes do not give: all 2^order choices fit them, and differ by a
+    whole PRBS (about half the bits). So the sparsest choice is the answer,
+    and errors inside the sync window are found too. The same search
+    re-anchors the decoder when a stretch decodes dense (a bit slip, a stuck
+    line): it then picks the switch point that explains the most, and
+    records it as an event instead of reporting a run of phantom errors."""
     (a, b), _ = PRBS[order]
-    s = set(syndromes)
+    s = [0] * nbits
+    for n in syndromes:
+        if order <= n < nbits:
+            s[n] = 1
     e = [0] * nbits
-    for n in range(order, nbits):
-        e[n] = int(n in s) ^ e[n - a] ^ e[n - b]
-    return [n for n in range(nbits) if e[n]]
+    if nbits <= b:
+        return Decoded([], [])
+    head = min(nbits, max(4 * seg, 16 * b))
+    _, _, t = _best_window(s, e, b, head, a, b, True)
+    e[:head] = t
+    events = []
+    p = head
+    while p < nbits:
+        end = min(nbits, p + seg)
+        _forward(s, e, p, end, a, b)
+        w = sum(e[p:end])
+        if w > (end - p) // 4:
+            w2, win, t = _best_window(s, e, p, end, a, b, False)
+            if w2 * 2 < w:
+                # the new solution, extended backwards over the last segment
+                lo = max(b, p - seg)
+                e2 = {p - b + k: t[k] for k in range(len(t))}
+                for n in range(p + b - 1, lo + b - 1, -1):
+                    e2[n - b] = s[n] ^ e2[n] ^ e2[n - a]
+                best = None
+                for q in range(lo, p + 1):
+                    cost = sum(e[lo:q]) + sum(e2[k] for k in range(q, p))
+                    if best is None or cost < best[0]:
+                        best = (cost, q)
+                q = best[1]
+                for k in range(q, end):
+                    e[k] = e2[k]
+                events.append(q)
+        p = end
+    return Decoded([n for n in range(nbits) if e[n]], events)
+
+
+def decode(syndromes, order, nbits):
+    """Just the error positions (see decode_full)."""
+    return decode_full(syndromes, order, nbits).errors
 
 
 # ----- programs -----
@@ -137,8 +242,10 @@ class Wire:
     +-`jitter` per edge), and it flips the bits listed in `flips`, counted
     from the stream's first edge (the receiver's bit 0)."""
 
-    def __init__(self, src, period, delay=0, flips=(), jitter=0, rng=None):
+    def __init__(self, src, period, delay=0, flips=(), jitter=0, rng=None, dead_at=None,
+                 dead_level=0):
         self.src, self.period, self.delay, self.jitter = src, period, delay, jitter
+        self.dead_at, self.dead_level = dead_at, dead_level
         self.flips = set(flips)
         self.rng = rng or random.Random(1)
         self.t, self.prev, self.first = 0, None, None
@@ -151,8 +258,11 @@ class Wire:
         if self.prev is None:
             self.out = v
         self.prev = v
-        if self.first is not None and (self.t - self.first) // self.period in self.flips:
+        k = (self.t - self.first) // self.period if self.first is not None else -1
+        if k in self.flips:
             v ^= 1
+        if self.dead_at is not None and k >= self.dead_at:
+            v = self.dead_level
         if v != self.level_in:
             if self.level_in is not None:
                 j = self.rng.randint(-self.jitter, self.jitter) if self.jitter else 0
@@ -175,13 +285,18 @@ class BitSource:
         self.bits, self.period, self.level = list(bits), period, idle
         self.go, self.t = False, 0
 
+    def restart(self, bits=None, period=None):
+        self.bits = list(bits) if bits is not None else self.bits
+        self.period = period or self.period
+        self.go, self.t = False, 0
+
     @property
     def done(self):
         return self.go and self.t >= len(self.bits) * self.period
 
     def step(self, wires):
         if self.go:
-            k = self.t // self.period
+            k = int(self.t // self.period)
             if k < len(self.bits):
                 self.level = self.bits[k]
             self.t += 1
@@ -212,32 +327,144 @@ class PinSampler:
 
 # ----- the host side -----
 
-async def rx_results(b, order, words):
-    """RX words (start mark, syndrome TIMEs) -> (bits checked, errors)."""
-    now = await b.read(engine_base(1) + R_TIME, pop=False)
-    start, stamps = words[0], words[1:]
-    nbits = ((now - start - SAMPLE) & 0xFFFF) // TICKS + 1
-    syn = []
-    for t in stamps:
-        d = (t - start - REPORT) & 0xFFFF
-        assert d % TICKS == 0, f"report off the bit grid: {d}"
-        syn.append(d // TICKS)
-    return nbits, decode(syn, order, nbits), syn
+DMA_WORDS = 127
+
+
+class BertResult:
+    """What the host knows after a run. Unpacks as (nbits, errors, syndromes).
+
+    nbits: bits checked (only those whose reports are known complete).
+    errors / events: from decode_full, over bits < nbits; errors from 8
+        bits before to 24 after an event are moved to `uncertain`.
+    lost_after: None, or the bit after which reports were lost (the RAM and
+        the RX FIFO were full: RX_OVERFLOW): nothing after it is reported.
+    stuck_after: None, or the bit after which the line was seen stuck (16
+        equal bits in the history, which no PRBS-7/15 has): the link is down.
+    """
+
+    def __init__(self, nbits, decoded, syndromes, lost_after, stuck_after):
+        self.nbits, self.syndromes = nbits, syndromes
+        self.events = decoded.events
+        near = lambda n: any(-8 <= n - e < 24 for e in self.events)  # noqa: E731
+        self.errors = [n for n in decoded.errors if not near(n)]
+        self.uncertain = [n for n in decoded.errors if near(n)]
+        self.lost_after, self.stuck_after = lost_after, stuck_after
+
+    def __iter__(self):
+        return iter((self.nbits, self.errors, self.syndromes))
+
+    def ber(self):
+        return len(self.errors) / self.nbits if self.nbits else None
+
+
+class Poller:
+    """Follows the RX DMA and TIME, correct whatever a poll costs (on real
+    hardware every SPI read takes hundreds of clocks while the checker keeps
+    running).
+
+    The DMA is one-shot, 127 words, never a ring, so a word in the RAM is
+    never overwritten before the host has read it: when the RAM is full the
+    reports wait in the 4-word RX FIFO, and if that fills too the checker
+    drops a report and sets the sticky RX_OVERFLOW, which the hardware
+    itself flags; nothing is lost silently. Each poll:
+
+        T1 = TIME; DMA address and count; the new words; T2 = TIME; STATUS
+
+    Every word read was written before T2, so each is unwrapped against T2.
+    Reports of bits up to T1 are in the RAM by the address read, unless the
+    DMA was full (they may wait in the FIFO; then only bits up to the last
+    report read count as complete). A full DMA is re-armed at RAM word 0
+    (safe: the channel is idle). RX_OVERFLOW: the result stops at the last
+    complete bit (`lost_after`). Poll at least once per 65,536 RX ticks
+    (TIME wraps) and, to lose nothing, before 131 reports pile up."""
+
+    def __init__(self, b, order):
+        self.b, self.order = b, order
+        self.eb = engine_base(1)
+        self.addr = 0
+        self.abs_now, self.now = None, 0
+        self.start, self.last_t, self.syn = None, None, []
+        self.complete = 0           # bits whose reports are surely read
+        self.lost_after = self.stuck_after = None
+
+    def bits_before(self, tick):
+        """Bits sampled and reported (report at start + 9 + 11 n) by `tick`."""
+        if self.start is None or tick < self.start + REPORT:
+            return 0
+        return (tick - self.start - REPORT) // TICKS + 1
+
+    def _abs(self, now):
+        self.abs_now = now if self.abs_now is None else \
+            self.abs_now + ((now - self.now) & 0xFFFF)
+        self.now = now
+        return self.abs_now
+
+    async def _time(self):
+        return self._abs(await self.b.read(self.eb + R_TIME, pop=False))
+
+    async def poll(self):
+        b = self.b
+        prev_complete = self.complete
+        t1 = await self._time()
+        a1, count = await b.dma_state(1)
+        n = a1 - self.addr
+        words = await b.ram_read(self.addr, n) if n > 0 else []
+        t2 = await self._time()
+        isr = await b.read(self.eb + R_ISR, pop=False)
+        status = await b.status(1)
+        if self.lost_after is not None:
+            return
+        if status >> 13 & 1:                               # RX_OVERFLOW
+            self.lost_after = prev_complete
+            return
+        for w in words:
+            t = t2 - ((self.now - w) & 0xFFFF)
+            assert self.last_t is None or t > self.last_t, "reports out of order"
+            self.last_t = t
+            if self.start is None:
+                self.start = t
+                continue
+            d = t - self.start - REPORT
+            assert d % TICKS == 0, f"report off the bit grid: {d}"
+            self.syn.append(d // TICKS)
+        self.addr = a1
+        if count:
+            self.complete = max(prev_complete, self.bits_before(t1 - 8))
+        else:                                              # full: some may wait in the FIFO
+            last = self.syn[-1] + 1 if self.syn else 0
+            self.complete = max(prev_complete, last)
+            await b.dma(1, 0, DMA_WORDS, rx=True)
+            self.addr = 0
+        if (self.stuck_after is None and self.start is not None and isr in (0, 0xFFFF)
+                and self.complete >= 16):
+            self.stuck_after = prev_complete
+
+    def result(self):
+        nbits = self.complete if self.lost_after is None else self.lost_after
+        syn = [n for n in self.syn if n < nbits]
+        return BertResult(nbits, decode_full(syn, self.order, nbits), syn,
+                          self.lost_after, self.stuck_after)
 
 
 async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, wire=None,
-                   seed=1, tx=True, rx_after=0, source=None):
-    """Run the tester for `clocks`; return (bits checked, error positions,
-    raw syndromes). Keep runs under 65,536 RX ticks (TIME wraps)."""
+                   seed=1, tx=True, rx_after=0, source=None, poll_bits=2000):
+    """Run the tester for `clocks`, polling at least every `poll_bits` bit
+    times (plus whatever a poll costs); then stop the checker and read the
+    rest. Return a BertResult covering every bit up to `clocks`. Any
+    length: the poller unwraps TIME."""
     in_pin = TX_PIN if loopback else RX_PIN
-    if wire is not None:
-        b.ui(wire, RX_PIN - 8)
-    if source is not None:
-        b.ui(source, RX_PIN - 8)
+    poll_clocks = poll_bits * bit_clocks(clkdiv)
+    assert poll_clocks // (clkdiv + 1) < 40_000, "poll at least once per TIME period"
+    for dev in (wire, source):
+        if dev is not None and getattr(dev, "bench", None) is not b:
+            dev.bench = b                             # attach once: runs can repeat
+            b.ui(dev, RX_PIN - 8)
     if tx:
         await b.setup(0, tx_program(order, inverted), 0, tx_cfg(order, seed, clkdiv))
     await b.setup(1, rx_program(order, inverted), 0, rx_cfg(in_pin, clkdiv))
-    await b.dma(1, 0, 127, rx=True)                  # reports into RAM words 0-126
+    await b.write(engine_base(1) + R_STATUS, 0x7000)  # clear the sticky flags
+    await b.dma(1, 0, DMA_WORDS, rx=True)            # one-shot: never overwrites
+    poller = Poller(b, order)
     if rx_after:                                      # transmitter first, checker later
         await b.write(A_CTRL, ctrl(enable=1, loopback=loopback, restart=1))
         await b.run(rx_after)
@@ -246,13 +473,16 @@ async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, w
         await b.start(3 if tx else 2, loopback=loopback)
     if source is not None:
         source.go = True
-    await b.run(clocks)
-    addr, _ = await b.dma_state(1)
-    assert 0 < addr < 127, f"{addr} words: the RAM ring would be full"
-    words = await b.ram_read(0, addr)
-    result = await rx_results(b, order, words)
-    await b.write(A_CTRL, ctrl(enable=0))
-    return result
+    deadline = b.cycles + clocks
+    while deadline - b.cycles > poll_clocks:
+        await b.run(poll_clocks)
+        await poller.poll()
+    await b.run(max(0, deadline - b.cycles))
+    await b.write(A_CTRL, ctrl(enable=0))             # stop: TIME and the ring freeze
+    for _ in range(2):                                # twice: a re-armed DMA drains the FIFO
+        await b.run(8)
+        await poller.poll()
+    return poller.result()
 
 
 def bit_clocks(clkdiv):
@@ -311,8 +541,9 @@ async def bert_errors(b):
     6 apart, a burst of 5): the host gets exactly those bit positions."""
     flips = [40, 41, 300, 306, 307, 600, 601, 602, 603, 604, 1100, 1999]
     wire = Wire(TX_PIN, bit_clocks(1), delay=3, flips=flips)
-    nbits, errs, syn = await run_bert(b, bit_clocks(1) * 2100, clkdiv=1,
-                                      loopback=False, wire=wire)
+    r = await run_bert(b, bit_clocks(1) * 2100, clkdiv=1, loopback=False, wire=wire)
+    nbits, errs, syn = r
+    assert r.events == [] and r.uncertain == [], r.events
     assert nbits >= 2050, nbits
     assert errs == flips, (errs, flips)
 
@@ -322,8 +553,9 @@ async def bert_external(b):
     (1.7 bits) of cable delay and +-3 clocks of jitter on every edge, CLKDIV 1
     (22 clocks per bit). The checker samples mid-bit and sees no errors."""
     wire = Wire(TX_PIN, bit_clocks(1), delay=37, jitter=3, rng=random.Random(5))
-    nbits, errs, _ = await run_bert(b, bit_clocks(1) * 2500, clkdiv=1, loopback=False,
-                                    wire=wire)
+    r = await run_bert(b, bit_clocks(1) * 2500, clkdiv=1, loopback=False, wire=wire)
+    nbits, errs, _ = r
+    assert r.events == [] and r.uncertain == [], r.events
     assert nbits >= 2490, nbits
     assert errs == [], errs
 
@@ -357,6 +589,92 @@ async def bert_wrong_sequence(b):
     assert 20 < len(bad) < 80, (nbits, len(bad))
 
 
+async def bert_sync_window(b):
+    """Errors inside the 7-bit sync window (bits 2 and 5) and one later:
+    the decoder solves for the window and reports exactly those three.
+    (Bit 0 is the bit after the edge the receiver aligns to, so a flip
+    there moves the alignment instead.)"""
+    flips = [2, 5, 300]
+    wire = Wire(TX_PIN, bit_clocks(1), delay=3, flips=flips)
+    r = await run_bert(b, bit_clocks(1) * 600, clkdiv=1, loopback=False, wire=wire)
+    assert r.errors == flips and r.events == [], (r.errors, r.events)
+
+
+async def bert_ram_full(b):
+    """More reports between two polls than the RAM (127 words) and the RX
+    FIFO (4) hold: 600 bits all inverted, one report per bit. The chip
+    flags RX_OVERFLOW and the result stops at the last bit whose reports
+    are known complete, instead of inventing or hiding errors. The errors
+    before it are exact."""
+    flips = [300, 400] + list(range(1000, 1600))
+    wire = Wire(TX_PIN, bit_clocks(0), delay=3, flips=flips)
+    r = await run_bert(b, bit_clocks(0) * 2000, loopback=False, wire=wire, poll_bits=200)
+    # the last complete poll before the burst: 200 bits apart plus the poll's
+    # own cost (hundreds of clocks per SPI read on the RTL bench)
+    assert r.lost_after is not None and 450 <= r.lost_after <= 1000, r.lost_after
+    assert r.nbits == r.lost_after and r.errors == [300, 400], (r.nbits, r.errors)
+
+
+async def bert_line_stuck(b):
+    """The cable dies (stuck low) after bit 500. An all-zero line satisfies
+    the PRBS recurrence, so a self-synchronising checker alone would call
+    it clean; the host also checks the receiver's 16-bit history (no PRBS-7
+    or PRBS-15 has 16 equal bits) and reports the link down."""
+    wire = Wire(TX_PIN, bit_clocks(0), delay=3, dead_at=500)
+    r = await run_bert(b, bit_clocks(0) * 2000, loopback=False, wire=wire, poll_bits=250)
+    assert r.stuck_after is not None and 150 <= r.stuck_after <= 800, r.stuck_after
+    assert [n for n in r.errors if n < 500] == [], r.errors[:5]
+
+
+async def bert_long_run(b):
+    """50,000 bits at CLKDIV 0 (TIME wraps 8 times; the host polls every
+    2000 bits and unwraps it) with four flipped bits spread over the run:
+    exactly those four come back. 0 errors in the other 49,996 bits bounds
+    the BER below 6e-5 (95%); the length is limited only by simulation time."""
+    flips = [123, 20_000, 41_234, 49_000]
+    wire = Wire(TX_PIN, bit_clocks(0), delay=3, flips=flips)
+    r = await run_bert(b, bit_clocks(0) * 50_000, loopback=False, wire=wire)
+    assert r.nbits >= 49_900, r.nbits
+    assert r.errors == flips and r.events == [] and r.lost_after is None, r.errors
+
+
+async def bert_jitter(b):
+    """Edge jitter of +-4 clocks at CLKDIV 1 (22 clocks per bit: +-0.18 bit)
+    on every edge, over 9 runs (3 jitter seeds x 3 cable delays, each run
+    re-aligning on a fresh first edge): no errors and no events. In wider
+    sweeps (12 runs per point) +-0.27 bit still passed at 22 clocks per bit
+    but half the runs failed at +-0.32; at 11 clocks per bit half failed at
+    +-0.27 (+-3 clocks). Claim: about +-0.2 bit."""
+    wire = Wire(TX_PIN, bit_clocks(1), jitter=4)
+    for seed in range(3):
+        for delay in (3, 40, 45):
+            wire.rng, wire.delay = random.Random(seed), delay
+            r = await run_bert(b, bit_clocks(1) * 1000, clkdiv=1, loopback=False, wire=wire)
+            assert r.nbits >= 990 and r.errors == r.events == r.uncertain == [], \
+                (seed, delay, r.errors[:5], r.events)
+
+
+async def bert_frequency_offset(b):
+    """No clock recovery: the bit phase is set at the first edge. A source
+    20 ppm slow stays clean over 20,000 bits (4.4 ticks of drift). At
+    200 ppm the sampling point reaches the bit edge after ~2700 bits and
+    then slips one bit every 5000: each slip is reported as a resync
+    event (the checker re-locks by itself), not as a run of errors."""
+    period = bit_clocks(0)
+    src = BitSource(ref_prbs(7, 21_000, seed=0x33), period * (1 + 20e-6))
+    r = await run_bert(b, period * 20_000, loopback=False, tx=False, source=src)
+    assert r.nbits >= 19_900 and r.errors == [] and r.events == [], (r.errors[:5], r.events)
+
+    src.restart(ref_prbs(7, 12_100, seed=0x33), period * (1 + 200e-6))
+    r = await run_bert(b, period * 12_000, loopback=False, tx=False, source=src)
+    assert len(r.events) == 2, r.events
+    # the first slip when the drift (11 ticks x 200 ppm per bit) uses up the
+    # 5-6 tick margin; then one every 1 / 200 ppm = 5000 bits
+    assert 2000 < r.events[0] < 3500 and abs(r.events[1] - r.events[0] - 5000) < 50, r.events
+    assert r.errors == [], r.errors
+
+
 SCENARIOS = [bert_prbs7_reference, bert_prbs15_reference, bert_loopback, bert_errors,
              bert_external, bert_late_start, bert_foreign_source,
-             bert_wrong_sequence]
+             bert_wrong_sequence, bert_sync_window, bert_ram_full, bert_line_stuck,
+             bert_long_run, bert_jitter, bert_frequency_offset]

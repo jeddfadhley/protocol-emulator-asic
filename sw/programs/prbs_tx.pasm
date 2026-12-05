@@ -6,11 +6,12 @@
 ; The CRC unit is the generator. With SHIFT.CRC_IN set, `in null, 1` steps
 ; it as a free-running Galois LFSR (input bit 0), and CRC bit 15 is the next
 ; output bit. For the standard PRBS-7 (s[n] = s[n-6] ^ s[n-7], the sequence
-; usually written x^7 + x^6 + 1, e.g. IEEE 802.3 / OIF PRBS7), the Galois
-; form uses the reciprocal polynomial x^7 + x + 1: CRCPOLY = 0x0600 and
-; CRC = seed << 9 (any non-zero 7-bit seed). For PRBS-15 (ITU-T O.150,
-; s[n] = s[n-14] ^ s[n-15]): CRCPOLY = 0x0006, CRC = seed << 1; O.150 also
-; inverts the output: replace `crc` with `~crc` below (pemu.more.bert does).
+; usually written x^7 + x^6 + 1: the PRBS7 of OIF-CEI test patterns and FPGA
+; transceiver pattern generators), the Galois form uses the reciprocal
+; polynomial x^7 + x + 1: CRCPOLY = 0x0600 and CRC = seed << 9 (any
+; non-zero 7-bit seed). For PRBS-15 (ITU-T O.150, s[n] = s[n-14] ^ s[n-15]):
+; CRCPOLY = 0x0006, CRC = seed << 1; O.150 also inverts the output:
+; replace `crc` with `~crc` below (pemu.more.bert does).
 ;
 ; One bit is exactly 11 ticks (1 + 9 + 1) whatever the data: no branch, so
 ; data cannot move an edge. 11 ticks matches `bert_rx`; at 50 MHz, CLKDIV 0

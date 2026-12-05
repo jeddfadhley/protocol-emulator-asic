@@ -6,13 +6,18 @@ DMA, every interval exact to the engine tick; two wires use both engines,
 started on the same clock so their timelines line up). The host then:
 
 1. classifies the recording. Every protocol has a *fitter* that tries to
-   explain the recording as that protocol: it estimates the timing (bit
-   time, unit, tick...), slices the edges into bits and frames, and checks
-   the protocol's own redundancy (stop bits, parity, NEC's inverted bytes,
-   SENT's CRC-4, DShot's checksum, 1-Wire slot shapes, the Ethernet SFD,
-   I2C START/STOP...). Its score is the fraction of the recorded edges that
-   land inside frames that pass those checks. The highest score wins; any
-   other protocol within 0.05 of it is reported as an ambiguity.
+   explain the recording as that protocol: it estimates the timing with a
+   glitch-robust grid fit (bit time, unit, tick...), slices the edges into
+   bits and frames, and checks the protocol's own redundancy (stop bits
+   and parity, NEC's inverted bytes, SENT's CRC-4, DShot's checksum, a
+   PRBS's recurrence, LIN's protected ID, a real Ethernet preamble before
+   the SFD, PS/2 parity, Wiegand H10301 parity, I2C START/STOP, SPI clock
+   phase). Its score is the fraction of recorded edges inside frames that
+   pass those checks. The highest score wins; any other protocol within
+   0.05 of it, or a winner with thin evidence (`weak`: e.g. UART on a line
+   that never rests at its idle level, so it could be any NRZ code), is
+   reported as ambiguous. Below 0.6: "unknown". Each fitter also runs on a
+   glitch-filtered copy (`deglitch`) and keeps the better result.
 2. loads the matching decoder program from sw/programs/ into engine 0,
    configured from the measured parameters (CLKDIV from the bit time,
    timeouts, sampling point...), and
@@ -21,13 +26,31 @@ started on the same clock so their timelines line up). The host then:
     det = await what_is_this_wire(b, wait_capture, wait_live)
     print(report(det))
 
-Decoders loaded on the chip:   UART 8N1/8N2 -> uart_rx, DMX512 -> dmx_rx,
-S.BUS -> sbus_rx, NEC IR -> nec_ir, SENT -> sent_rx (+ host CRC),
-IrDA SIR -> irda_rx, DShot/WS2812 -> pulse_bits (new), Manchester with an
-Ethernet-style preamble/SFD -> eth_rx (at CLKDIV = bit/5 - 1).
-Decoded by the host from a fresh live recording (no receiver program for
-them on the chip): UART with parity or inverted 8N1, PWM/servo, 1-Wire,
-I2C and SPI (two wires).
+Supported, with the program loaded for the live decode:
+  UART 8N1/8N2 -> uart_rx, DMX512 -> dmx_rx, S.BUS -> sbus_rx, NEC IR ->
+  nec_ir, SENT -> sent_rx (+ host CRC), IrDA SIR -> irda_rx, DShot and
+  WS2812 -> pulse_bits (new), Manchester with an Ethernet-style preamble
+  and SFD -> eth_rx (CLKDIV = bit/5 - 1), PRBS-7/15 at 11 ticks per bit ->
+  bert_rx. Each only when the measured rate fits the program's fixed
+  ticks-per-bit (uart_rx within 1% for gap-free streams, 4% otherwise).
+Decoded by the host from a fresh live recording (no receiver program, or
+the rate does not fit): UART with 7 data bits, parity or inverted, LIN,
+PWM/servo, 1-Wire, PRBS-7/9/15/23/31, generic Manchester (RC-5 and DALI
+are reported as this), I2C, SPI modes 0-3, PS/2 (device to host), Wiegand.
+
+Limits. The host does not choose CLKDIV: the caller does (CLKDIV 0 gives
+20 ns resolution at 50 MHz and gaps up to 1.3 ms; a gap over 65,535 ticks
+wraps silently). One recording holds 127 edges on one wire, 63 per wire
+on two, so a long frame (an S.BUS frame, a 26-bit Wiegand frame per wire
+pair) may not fit whole. Edges closer than 6 ticks are lost, and a pulse
+that short can invert every level recorded after it, so real 10 Mbit/s
+10BASE-T and USB full speed cannot be recorded. UART data bits are 7 or 8
+(9-bit frames come out "unknown"); 7N1 and 8N1-with-the-top-bit-set, or
+8N2 and 8N1 followed by idle, cannot be told apart. Not recognised: CAN,
+USB, Sony SIRC, RC-6, 1-Wire overdrive, I2S, SWD, JTAG, anything on more
+than two wires. All of this was checked in simulation only (see
+sw/tests/test_autodetect.py for what was simulated and the declared
+evaluation); no real wire has been classified yet.
 
 `to_vcd()` writes any recording as a VCD file for PulseView or GTKWave:
 PEMU as a logic analyser.
@@ -107,6 +130,40 @@ class Recording:
         return clocks * 1e9 / self.clk_hz
 
 
+def deglitch(rec):
+    """A glitch filter: pulses shorter than half the signal's 10th-
+    percentile run, if they are rare (at most 4% of the runs, or 2), are
+    removed with both their edges. A glitch next to a real edge leaves two
+    short runs (a sliver of the real level, then the glitch); of those, the
+    one whose removal leaves the merged run closest to a whole number of
+    the signal's time unit (grid_T) goes. Returns (Recording, count); count 0 means nothing
+    looked like a glitch."""
+    L = [r[2] for r in rec.runs()]
+    if len(L) < 10:
+        return rec, 0
+    srt = sorted(L)
+    lim = 0.5 * srt[len(srt) // 10]
+    short = [k for k, x in enumerate(L) if x < lim]
+    if not short or len(short) > max(2, 0.04 * len(L)):
+        return rec, 0
+    typ = grid_T(L, rec.tick)[0] or _median(srt)       # the signal's time unit
+
+    def cost(k):                             # run k lies between edges k and k + 1
+        if k == 0 or k + 1 >= len(L):
+            return 1.0
+        m = (L[k - 1] + L[k] + L[k + 1]) / typ
+        return abs(m - round(m))
+
+    drop = set()
+    for k in sorted(short, key=cost):
+        if not {k, k + 1} & drop and not {k - 1, k + 2} & drop:
+            drop |= {k, k + 1}
+    keep = [x for i, x in enumerate(rec.times) if i not in drop]
+    iv = [keep[0] / rec.tick] + [(b - a) / rec.tick for a, b in zip(keep, keep[1:])] if keep else []
+    out = Recording(rec.level0, iv, rec.clkdiv, end=rec.end, clk_hz=rec.clk_hz, name=rec.name)
+    return out, len(drop) // 2
+
+
 # ======================================================================
 # Fits
 # ======================================================================
@@ -118,6 +175,7 @@ class Fit:
     params: dict
     data: list
     notes: list = field(default_factory=list)
+    weak: bool = False           # fits, but the evidence is thin: always reported
 
 
 @dataclass
@@ -161,9 +219,55 @@ def std_baud(baud, tol=0.025):
     return best if abs(baud / best - 1) <= tol else None
 
 
-# ----- asynchronous serial: UART, DMX512, S.BUS -----
+# ----- time grids -----
 
-def _uart_parse(rec, inv, T):
+def grid_T(lengths, tick=1, kmax=12, tol=0.25):
+    """The bit time of a signal whose runs are whole multiples of it,
+    robust to glitches and jitter: candidates are short runs divided by
+    1-3; a candidate's fit is the fraction of runs (up to kmax bits long)
+    within `tol` bits of a whole multiple. The largest candidate within
+    0.05 of the best fit wins (so not a sub-multiple), then it is refined by
+    least squares over the runs that fit. Returns (T, fit)."""
+    L = sorted(x for x in lengths if x > 0)
+    if len(L) < 4:
+        return None, 0.0
+    low = L[:max(4, int(0.6 * len(L)))]
+    cands = sorted({round(x / k, 3) for x in low for k in (1, 2, 3)
+                    if x / k >= MIN_GAP * tick - 0.5})
+    scored = []
+    for T in cands:
+        use = [x for x in L if x <= (kmax + 0.5) * T]
+        if len(use) < 0.6 * len(L):
+            continue
+        tl = max(tol, 1.5 * tick / T)
+        fit = sum(abs(x / T - round(x / T)) <= tl and round(x / T) >= 1 for x in use) / len(use)
+        scored.append((fit, T))
+    if not scored:
+        return None, 0.0
+    top = max(f for f, _ in scored)
+    T = max(T for f, T in scored if f >= top - 0.05)
+    num = den = 0.0
+    for x in L:
+        k = round(x / T)
+        if 1 <= k <= kmax and abs(x / T - k) <= max(tol, 1.5 * tick / T):
+            num, den = num + k * x, den + k * k
+    return (num / den if den else T), top
+
+
+# ----- asynchronous serial: UART, DMX512, S.BUS, LIN -----
+
+FRAMINGS = [(8, "N"), (8, "E"), (8, "O"), (7, "N"), (7, "E"), (7, "O")]
+GRID_TOL = 0.3           # an edge inside a frame may be 0.3 bit off the grid (jitter)
+PASS_RATE = 0.9          # frames that must pass their stop/parity checks
+
+
+def _span(nb, par):
+    return 1 + nb + (par != "N") + 1           # start + data + parity + stop
+
+
+def _uart_parse(rec, inv, T, span):
+    """Frames of `span` bits: each starts at an edge to the active level;
+    the next is searched for from the middle of this one's stop bit."""
     act = 1 if inv else 0
     t, n = rec.times, len(rec.times)
     frames, breaks = [], []
@@ -174,153 +278,188 @@ def _uart_parse(rec, inv, T):
             continue
         t0 = t[i]
         run = (t[i + 1] if i + 1 < n else rec.end) - t0
-        if run > 10.5 * T:
+        if run > (span + 0.5) * T:
             if i + 1 < n:
                 breaks.append(dict(t0=t0, length=run, i0=i))
             i += 2
             continue
-        if t0 + 10.6 * T > rec.end:
+        if t0 + (span + 0.6) * T > rec.end:
             break                                    # cut by the window
-        bits = [rec.level_at(t0 + (k + 0.5) * T) ^ inv for k in range(11)]
+        bits = [rec.level_at(t0 + (k + 0.5) * T) ^ inv for k in range(span)]
         j = i + 1
-        while j < n and t[j] < t0 + 9.5 * T:
+        while j < n and t[j] < t0 + (span - 0.5) * T:
             j += 1
         frames.append(dict(t0=t0, i0=i, i1=j, bits=bits))
         i = j
     return frames, breaks
 
 
-def _uart_refine(rec, frames, T0):
-    num = den = 0.0
+def _uart_framing(rec, inv, T, nb, par):
+    span = _span(nb, par)
+    frames, breaks = _uart_parse(rec, inv, T, span)
+    t, n = rec.times, len(rec)
+    mask = [False] * n
+    ok = []
     for f in frames:
-        for m in range(f["i0"] + 1, f["i1"]):
-            dt = rec.times[m] - f["t0"]
-            k = round(dt / T0)
-            if k >= 1 and abs(dt / T0 - k) < 0.3:
-                num += k * dt
-                den += k * k
-    return num / den if den else T0
-
-
-def _uart_eval(rec, inv, T):
-    frames, breaks = _uart_parse(rec, inv, T)
-    t, n = rec.times, len(rec.times)
-    best = None
-    for framing in ("N", "E", "O"):
-        span = 10 if framing == "N" else 11
-        mask = [False] * n
-        ok = []
-        for f in frames:
-            b = f["bits"]
-            data = sum(b[1 + k] << k for k in range(8))
-            if b[0] != 0:
-                continue
-            if framing == "N" and b[9] != 1:
-                continue
-            if framing == "E" and (b[9] != _parity_even(data) or b[10] != 1):
-                continue
-            if framing == "O" and (b[9] != 1 - _parity_even(data) or b[10] != 1):
-                continue
-            m, edges = f["i0"], []
-            while m < n and t[m] - f["t0"] < (span - 0.4) * T:
-                edges.append(m)
-                m += 1
-            tol = max(0.15, 2.0 * rec.tick / T)
-            if not all(abs((t[e] - f["t0"]) / T - round((t[e] - f["t0"]) / T)) < tol
-                       for e in edges):
-                continue
+        b = f["bits"]
+        data = sum(b[1 + k] << k for k in range(nb))
+        good = b[0] == 0 and b[span - 1] == 1
+        if par != "N":
+            good = good and b[1 + nb] == _parity_even(data) ^ (par == "O")
+        edges, m = [], f["i0"]
+        while m < n and t[m] - f["t0"] < (span - 0.4) * T:
+            edges.append(m)
+            m += 1
+        good = good and all(abs((t[e] - f["t0"]) / T - round((t[e] - f["t0"]) / T)) < GRID_TOL
+                            for e in edges)
+        if good:
             for e in edges:
                 mask[e] = True
             ok.append(dict(f, data=data))
-        plain = _score(mask, 12)
-        for br in breaks:
-            mask[br["i0"]] = True
-            if br["i0"] + 1 < n:
-                mask[br["i0"] + 1] = True
-        cand = (len(ok), _score(mask, 12), framing, ok, plain)
-        if best is None or cand[0] > best[0]:
-            best = cand
-        if framing == "N":
-            n_counts = {"N": len(ok)}
-        else:
-            n_counts[framing] = len(ok)
-    count, score, framing, ok, plain = best
-    alts = [f for f, c in n_counts.items() if f != framing and c == count and count]
-    return dict(score=score, plain=plain, framing=framing, frames=ok, breaks=breaks, T=T, inv=inv,
-                framing_alts=alts)
+    plain = _score(mask, 2 * span)
+    for br in breaks:
+        mask[br["i0"]] = True
+        if br["i0"] + 1 < n:
+            mask[br["i0"] + 1] = True
+    return dict(nb=nb, par=par, span=span, frames=ok, tried=len(frames), breaks=breaks,
+                plain=plain, score=_score(mask, 2 * span), T=T, inv=inv)
+
+
+def _lin_pid_ok(p):
+    i = [(p >> k) & 1 for k in range(8)]
+    return i[6] == i[0] ^ i[1] ^ i[2] ^ i[4] and i[7] == 1 - (i[1] ^ i[3] ^ i[4] ^ i[5])
 
 
 def fit_serial(rec):
     """Asynchronous serial in all its forms: UART (any bit time, either idle
-    level, 8 data bits, no/even/odd parity, 1 or 2 stop bits), DMX512
-    (UART 8N2 with breaks) and S.BUS (inverted 8E2, frames from 0x0F)."""
-    runs = [r[2] for r in rec.runs()]
+    level, 7 or 8 data bits, no/even/odd parity, 1 or 2 stop bits), DMX512
+    (8N2 with breaks), LIN (break, sync 0x55, protected ID) and S.BUS
+    (inverted 8E2, frames from 0x0F).
+
+    Evidence required beyond "the edges sit on a grid": at least
+    PASS_RATE of the frames must pass their stop bit (and parity) check;
+    random NRZ data passes about half. A recording in which the line never
+    rests at the idle level for a whole frame is flagged `weak`: a gap-free
+    bit stream could equally be any NRZ code (a PRBS, for example)."""
+    runs = rec.runs()
     if len(runs) < 8:
         return None
-    m = min(runs)
-    T0 = _median([r for r in runs if r <= 1.5 * m])
+    T0, gfit = grid_T([r[2] for r in runs], rec.tick)
+    if T0 is None or gfit < 0.6:
+        return None
     best = None
     for inv in (0, 1):
-        for T in (T0, T0 / 2):
-            if T < MIN_GAP * rec.tick - 0.5:
+        for nb, par in FRAMINGS:
+            r = _uart_framing(rec, inv, T0, nb, par)
+            if not r["frames"]:
                 continue
-            frames, _ = _uart_parse(rec, inv, T)
-            T1 = _uart_refine(rec, frames, T)
-            r = _uart_eval(rec, inv, T1)
-            # the recording starts on the idle level, unless it starts mid-frame
-            r["key"] = r["score"] + (0.03 if rec.level0 == 1 - inv else 0)
+            # refine the bit time from the edges inside the passing frames
+            num = den = 0.0
+            for f in r["frames"]:
+                for m in range(f["i0"] + 1, f["i1"]):
+                    dt = rec.times[m] - f["t0"]
+                    k = round(dt / T0)
+                    if k >= 1 and abs(dt / T0 - k) < GRID_TOL:
+                        num, den = num + k * dt, den + k * k
+            if den:
+                r = _uart_framing(rec, inv, num / den, nb, par)
+            if not r["frames"]:
+                continue
+            # rank: passing frames, then more checks (parity), then the
+            # polarity whose idle level the recording starts on
+            # (a parity framing beats "N" only when the data varies: a
+            # repeated byte matches some parity by chance every time)
+            # On a tie the shorter frame wins: a longer framing that also
+            # passes only relies on idle bits after the frame (7E1 followed
+            # by idle is a valid 8O1).
+            varied = len({f["data"] for f in r["frames"]}) >= 6
+            rate_ok = len(r["frames"]) >= PASS_RATE * r["tried"]
+            r["key"] = (rate_ok, len(r["frames"]), varied and par != "N", -r["span"], nb == 8,
+                        rec.level0 == 1 - inv)
+            r["alts"] = []
             if best is None or r["key"] > best["key"]:
+                if best is not None and best["key"][:2] == r["key"][:2]:
+                    r["alts"] = best["alts"] + [best]
                 best = r
+            elif best["key"][:2] == r["key"][:2]:
+                best["alts"].append(r)
     if best is None or len(best["frames"]) < 2:
         return None
-    T, inv, frames, framing = best["T"], best["inv"], best["frames"], best["framing"]
-    span = 10 if framing == "N" else 11
+    T, inv, frames, nb, par, span = (best[k] for k in ("T", "inv", "frames", "nb", "par", "span"))
+    rate = len(frames) / max(1, best["tried"])
+    if rate < PASS_RATE:
+        return None
     # Plausibility: in real serial data both line levels have single-bit
-    # runs somewhere. An "explanation" in which one level never lasts less
-    # than 1.6 bits (bytes that are nearly all 0xFF, say) only means the
-    # edges happen to sit on some grid; it is down-weighted.
+    # runs somewhere; if one level never lasts less than 1.6 bits (bytes
+    # nearly all 0xFF, say) the edges only happen to sit on some grid.
     shortest = {0: [], 1: []}
-    for lvl, _, L in rec.runs():
+    for lvl, _, L in runs:
         shortest[lvl].append(L)
-    degenerate = any(not v or min(v) > 1.6 * T for v in shortest.values())
-    if degenerate:
+    if any(not v or min(v) > 1.6 * T for v in shortest.values()):
         best["score"] *= 0.5
         best["plain"] *= 0.5
+    idle = 1 - inv
+    idle_runs = [L for lvl, _, L in runs if lvl == idle]
+    idle_runs.append(rec.intervals[0] * rec.tick if rec.level0 == idle and rec.intervals else 0)
+    idle_runs.append(rec.end - rec.times[-1] if rec.after(len(rec) - 1) == idle else 0)
+    rested = max(idle_runs) >= (span + 1) * T
     gaps = [(g["t0"] - f["t0"]) / T - (span - 1) for f, g in zip(frames, frames[1:])
-            if g["t0"] - f["t0"] < (span + 4) * T]
+            if g["t0"] - f["t0"] < (span + 8) * T]
     stop = None if not gaps else (2 if min(gaps) >= 1.75 else 1)
     baud = rec.clk_hz / T
-    params = dict(bit_clocks=T, baud=baud, std_baud=std_baud(baud), idle_level=1 - inv,
-                  inverted=bool(inv), data_bits=8, parity=framing,
-                  stop_bits=stop, framing=f"8{framing}{stop or 1}")
+    framing = f"{nb}{par}{stop or 1}"
+    params = dict(bit_clocks=T, baud=baud, std_baud=std_baud(baud), idle_level=idle,
+                  inverted=bool(inv), data_bits=nb, parity=par,
+                  stop_bits=stop, framing=framing, frames_checked=best["tried"],
+                  frames_passed=len(frames))
     notes = []
-    if best["framing_alts"]:
-        notes.append("framing also consistent with 8%s: every parity bit matched "
-                     "(too few frames to tell)" % "/8".join(best["framing_alts"]))
-    long_breaks = [br for br in best["breaks"] if br["length"] >= 20 * T]
+    alts = sorted({f"{a['nb']}{a['par']}" + ("/inverted" if a["inv"] != inv else "")
+                   for a in best["alts"]})
+    if alts:
+        notes.append("framing also consistent with " + ", ".join(alts)
+                     + f" (all {len(frames)} frames pass either way)")
+    if stop is None:
+        notes.append("stop bits unknown: no two frames close enough to measure the gap")
+    weak = not rested or bool(alts)
+    if weak:
+        notes.append("the line never rests at the idle level for a whole frame: a gap-free "
+                     "stream could also be some other NRZ code")
     data = [f["data"] for f in frames]
+    long_breaks = [br for br in best["breaks"] if br["length"] >= 11 * T]
     spacing = _median([(g["t0"] - f["t0"]) / T for f, g in zip(frames, frames[1:])])
-    if long_breaks and not inv and framing == "N" and len(frames) >= 2 * len(long_breaks) \
-            and spacing <= 14:
-        # DMX512 (a console sends its slots nearly back to back)
-        # break, mark-after-break, start code + slots
+    if long_breaks and not inv and (nb, par) == (8, "N"):
+        events = sorted([(br["t0"], "brk", br) for br in long_breaks]
+                        + [(f["t0"], "slot", f["data"]) for f in frames], key=lambda e: e[0])
         groups, cur = [], None
-        events = sorted([(br["t0"], "brk", None) for br in long_breaks]
-                        + [(f["t0"], "slot", f["data"]) for f in frames])
-        complete = []
         for _, kind, v in events:
             if kind == "brk":
                 if cur is not None:
-                    complete.append(cur)
+                    groups.append(cur)
                 cur = []
             elif cur is not None:
                 cur.append(v)
-        groups = complete
-        params.update(break_clocks=min(br["length"] for br in long_breaks),
-                      channels=max((len(g) - 1 for g in groups), default=None),
-                      start_code=groups[0][0] if groups and groups[0] else None)
-        return Fit("DMX512", best["score"], params, [g[1:] for g in groups if g], notes)
-    if inv and framing == "E":
+        # the last group counts too once the line has rested 8 bits after it
+        rested_after = bool(cur) and rec.end - frames[-1]["t0"] >= (span + 8) * T
+        if rested_after:
+            groups.append(cur)
+        lin = [g for g in groups + ([] if rested_after or not cur else [cur])
+               if len(g) >= 2 and g[0] == 0x55]
+        if lin and all(_lin_pid_ok(g[1]) for g in lin) and len(lin) >= 0.5 * len(long_breaks):
+            params.update(break_clocks=min(br["length"] for br in long_breaks))
+            return Fit("LIN", best["score"], params,
+                       [(g[1] & 0x3F, g[2:]) for g in groups if len(g) >= 2 and g[0] == 0x55],
+                       notes)
+        dmx_breaks = [br for br in long_breaks if br["length"] >= 20 * T]
+        if dmx_breaks and len(frames) >= 2 * len(dmx_breaks) and spacing <= 14:
+            # DMX512: break, mark-after-break, start code + slots
+            # (a console sends its slots nearly back to back)
+            groups = [g for g in groups]
+            params.update(break_clocks=min(br["length"] for br in dmx_breaks),
+                          channels=max(set(len(g) - 1 for g in groups),
+                                       key=[len(g) - 1 for g in groups].count) if groups else None,
+                          start_code=groups[0][0] if groups and groups[0] else None)
+            return Fit("DMX512", best["score"], params, [g[1:] for g in groups if g], notes)
+    if inv and (nb, par) == (8, "E"):
         # S.BUS: 100 kbaud inverted 8E2; frames of 25 bytes from 0x0F after a gap
         starts = [k for k, f in enumerate(frames)
                   if f["data"] == 0x0F and (k == 0 or frames[k]["t0"] - frames[k - 1]["t0"] > 20 * T)]
@@ -329,9 +468,9 @@ def fit_serial(rec):
             seg = data[starts[0]:starts[0] + 25]
             return Fit("S.BUS", best["plain"], params, [seg], notes)
     if best["breaks"]:
-        notes.append(f"{len(best['breaks'])} low periods longer than a frame (breaks?) "
-                     "are not explained")
-    return Fit("UART", best["plain"], params, data, notes)
+        notes.append(f"{len(best['breaks'])} active-level periods longer than a frame "
+                     "(breaks?) are not explained")
+    return Fit("UART", best["plain"] * (0.97 if weak else 1), params, data, notes, weak=weak)
 
 
 # ----- NEC infrared -----
@@ -605,9 +744,9 @@ def fit_pwm(rec):
     rt = [t[k] for k in rises]
     per = [b - a for a, b in zip(rt, rt[1:])]
     P = _median(per)
-    tol = max(1.5 * rec.tick, 0.01 * P)
+    tol = max(2.5 * rec.tick, 0.02 * P)
     good = sum(abs(p - P) <= tol for p in per)
-    if good < 0.95 * len(per) or max(per) > 1.5 * P:
+    if good < 0.9 * len(per) or max(per) > 1.5 * P:
         return None
     highs = [t[k + 1] - t[k] for k in rises if k + 1 < n]
     ms = rec.ns(P) / 1e6
@@ -666,7 +805,7 @@ def fit_onewire(rec):
         for a, b in zip(g["slots"], g["slots"][1:]):
             if t[b[0]] - t[a[0]] < 0.85 * S:
                 ok = False
-        if not g.get("last") and len(bits) % 8:
+        if not g.get("last") and (len(bits) % 8 or not bits):
             ok = False
         if not ok:
             continue
@@ -685,6 +824,7 @@ def fit_onewire(rec):
 # ----- Manchester (10BASE-T-like) -----
 
 SFD_BITS = [1, 0, 1, 0, 1, 0, 1, 1]
+PREAMBLE_MIN = 12
 
 
 def fit_manchester(rec):
@@ -692,20 +832,24 @@ def fit_manchester(rec):
     runs = rec.runs()
     if len(runs) < 16:
         return None
-    m = min(r[2] for r in runs)
-    h = _median([r[2] for r in runs if r[2] <= 1.5 * m])
+    h, _ = grid_T([r[2] for r in runs], rec.tick, kmax=2)
+    if h is None:
+        return None
     T = 2 * h
+    # bursts are separated by idle (6 half-bits or more); a run of 2.4-6
+    # half-bits cannot occur in Manchester and breaks the burst
     bursts, cur = [], [0]
     for k in range(1, n):
-        if t[k] - t[k - 1] > 2.6 * h:
-            bursts.append(cur)
+        gap = t[k] - t[k - 1]
+        if gap > 2.4 * h:
+            bursts.append(cur if gap >= 6 * h else [])
             cur = []
         cur.append(k)
     bursts.append(cur)
     mask = [False] * n
     frames, conv, spans = [], None, []
     for br in bursts:
-        if len(br) < 8:
+        if len(br) < 16:
             continue
         lens = [t[b] - t[a] for a, b in zip(br, br[1:])]
         if not all(0.6 * h <= x <= 1.4 * h or 1.6 * h <= x <= 2.4 * h for x in lens):
@@ -741,8 +885,11 @@ def fit_manchester(rec):
         if len(mids) >= 2:
             spans.append((mids[-1] - mids[0], len(mids) - 1))
         for c, bb in (("IEEE 802.3", bits), ("G.E. Thomas", [1 - b for b in bits])):
-            for i in range(len(bb) - 7):
-                if bb[i:i + 8] == SFD_BITS:
+            for i in range(PREAMBLE_MIN, len(bb) - 7):
+                # an SFD counts only after a real preamble: PREAMBLE_MIN
+                # alternating bits (random data has a 10101011 every 256 bits)
+                if bb[i:i + 8] == SFD_BITS and all(bb[j] != bb[j + 1]
+                                                   for j in range(i - PREAMBLE_MIN, i)):
                     conv = conv or c
                     pay = bb[i + 8:]
                     frames.append([sum(pay[8 * q + k] << k for k in range(8))
@@ -761,7 +908,57 @@ def fit_manchester(rec):
                _score(mask, 20), params, frames)
 
 
-FITTERS = [fit_serial, fit_nec, fit_sent, fit_irda, fit_pulse_code, fit_pwm, fit_onewire,
+# ----- PRBS (pseudo-random bit sequences, e.g. the chip's own prbs_tx) -----
+
+# taps (a, b): s[n] = s[n-a] ^ s[n-b]; both the polynomial and its reciprocal
+PRBS_TAPS = {7: [(6, 7), (1, 7)], 9: [(5, 9), (4, 9)], 15: [(14, 15), (1, 15)],
+             23: [(18, 23), (5, 23)], 31: [(28, 31), (3, 31)]}
+
+
+def nrz_bits(rec, T, kmax=40):
+    """The bits of an NRZ line on a grid of T (runs rounded to whole bits;
+    the partial first run is skipped). Returns (bits, fraction on grid)."""
+    bits, good, runs = [], 0, rec.runs()
+    for lvl, _, L in runs:
+        k = round(L / T)
+        good += 1 <= k <= kmax and abs(L / T - k) <= GRID_TOL
+        bits += [lvl] * min(max(k, 1), kmax)
+    return bits, good / max(1, len(runs))
+
+
+def fit_prbs(rec):
+    """A PRBS-7/9/15/23/31 at any bit rate: every bit must obey the
+    sequence's linear recurrence (random data obeys it half the time).
+    Up to 5% of the bits may break it (bit errors, glitches)."""
+    runs = rec.runs()
+    if len(runs) < 16:
+        return None
+    T, gfit = grid_T([r[2] for r in runs], rec.tick, kmax=32)
+    if T is None or gfit < 0.8:
+        return None
+    bits, on = nrz_bits(rec, T)
+    best = None
+    for order, taps in PRBS_TAPS.items():
+        for a, b in taps:
+            total = len(bits) - b
+            if total < 2 * order + 16:
+                continue
+            for c in (0, 1):
+                bad = [n for n in range(b, len(bits)) if bits[n] != bits[n - a] ^ bits[n - b] ^ c]
+                if len(bad) <= 0.05 * total and (best is None or len(bad) / total < best[0]):
+                    best = (len(bad) / total, order, (a, b), c, total, len(bad))
+    if best is None:
+        return None
+    _, order, taps, c, total, nbad = best
+    # one bit error breaks the recurrence at up to 3 places
+    params = dict(bit_clocks=T, bitrate=rec.clk_hz / T, order=order,
+                  recurrence=f"s[n] = s[n-{taps[0]}] ^ s[n-{taps[1]}]" + (" ^ 1" if c else ""),
+                  taps=taps, inverted=bool(c), bits_checked=total)
+    mask = [True] * len(rec)
+    return Fit(f"PRBS-{order}", on * _score(mask, 2), params, [(nbad + 2) // 3])
+
+
+FITTERS = [fit_serial, fit_prbs, fit_nec, fit_sent, fit_irda, fit_pulse_code, fit_pwm, fit_onewire,
            fit_manchester]
 
 
@@ -771,9 +968,10 @@ FITTERS = [fit_serial, fit_nec, fit_sent, fit_irda, fit_pulse_code, fit_pwm, fit
 # any signal whose edges sit on one time grid is *also* a valid UART byte
 # stream (at some baud rate, with "breaks"), which is reported as an
 # ambiguity rather than hidden.
-SPECIFICITY = ["SENT", "NEC IR", "DShot", "S.BUS", "1-Wire", "DMX512", "IrDA SIR",
-               "Manchester (Ethernet-style framing)", "WS2812", "I2C", "SPI", "Servo PWM",
-               "UART", "PWM", "Manchester"]
+SPECIFICITY = ["SENT", "NEC IR", "DShot", "S.BUS", "PRBS-7", "PRBS-9", "PRBS-15", "PRBS-23",
+               "PRBS-31", "LIN", "1-Wire", "DMX512", "IrDA SIR",
+               "Manchester (Ethernet-style framing)", "WS2812", "I2C", "PS/2", "Wiegand", "SPI",
+               "Servo PWM", "UART", "PWM", "Manchester"]
 
 
 def _rank(f):
@@ -784,7 +982,7 @@ def _decide(fits, recs):
     fits = sorted([f for f in fits if f], key=lambda f: -f.score)
     if fits:
         top = [f for f in fits if fits[0].score - f.score <= AMBIGUOUS]
-        win = min(top, key=_rank)
+        win = min(top, key=lambda f: (f.weak, _rank(f)))
         fits.remove(win)
         fits.insert(0, win)
     if not fits or fits[0].score < MIN_SCORE:
@@ -793,17 +991,33 @@ def _decide(fits, recs):
                          ["no protocol explains the recording"], recs)
     best = fits[0]
     alts = [(f.protocol, round(f.score, 3)) for f in fits[1:]]
-    amb = any(abs(best.score - f.score) <= AMBIGUOUS for f in fits[1:])
+    close = [(p, s) for p, s in alts if abs(best.score - s) <= AMBIGUOUS]
+    amb = bool(close) or best.weak
     notes = list(best.notes)
-    if amb:
-        notes.append("ambiguous: " + ", ".join(f"{p} also fits ({s:.2f})" for p, s in alts
-                                               if abs(best.score - s) <= AMBIGUOUS))
+    if close:
+        notes.append("ambiguous: " + ", ".join(f"{p} also fits ({s:.2f})" for p, s in close))
+    elif best.weak:
+        notes.append("ambiguous: weak evidence (see the notes above)")
     return Detection(best.protocol, best.score, best.params, best.data, alts, amb, notes, recs)
+
+
+def _both(fitter, rec, clean, n):
+    """The better of a fit on the raw and on the deglitched recording."""
+    a = fitter(rec)
+    if not n:
+        return a
+    b = fitter(clean)
+    if b and (not a or b.score > a.score):
+        b.notes = b.notes + [f"{n} glitch(es) filtered out"]
+        b.params["glitches_filtered"] = n
+        return b
+    return a
 
 
 def classify(rec):
     """Name the protocol on one recorded wire."""
-    return _decide([f(rec) for f in FITTERS], [rec])
+    clean, n = deglitch(rec)
+    return _decide([_both(f, rec, clean, n) for f in FITTERS], [rec])
 
 
 # ----- two wires: I2C and SPI -----
@@ -872,6 +1086,10 @@ def fit_i2c(ra, rb, clk):
 
 
 def fit_spi(ra, rb, clk):
+    """SPI clock + one data line, modes 0-3. The clock's idle level is
+    CPOL; CPHA is whichever edge the data changes on (it is sampled on the
+    other). Inside a frame every data edge must sit on a clock edge of the
+    changing kind (10% slack), and the clock must be regular (+-25%)."""
     ck, dt = (ra, rb) if clk == 0 else (rb, ra)
     if len(ck) < 8:
         return None
@@ -879,59 +1097,160 @@ def fit_spi(ra, rb, clk):
     ct = ck.times
     lead_t = [t for k, t in enumerate(ct) if ck.after(k) != cpol]
     trail_t = [t for k, t in enumerate(ct) if ck.after(k) == cpol]
-    per = _median([b - a for a, b in zip(lead_t, lead_t[1:])])
-    if not per:
+    if len(lead_t) < 4 or not trail_t:
         return None
-    tol = max(1.5 * ck.tick, 0.1 * per)
-    kinds = []                                 # where each data edge falls
-    for t in dt.times:
-        nl = min(lead_t, key=lambda x: abs(x - t))
-        nt = min(trail_t, key=lambda x: abs(x - t)) if trail_t else 1e18
-        if abs(nt - t) <= tol:
-            kinds.append("trail")
-        elif abs(nl - t) <= tol:
-            kinds.append("lead")
-        else:
-            kinds.append("idle" if ck.level_at(t) == cpol else "active")
-    # CPHA 0: data moves at the trailing edge or while the clock idles, and
-    # is sampled on the leading edge; CPHA 1 the other way round. A data
-    # edge in the wrong phase (an I2C START/STOP, say) is not SPI.
-    v0 = sum(k in ("trail", "idle") for k in kinds)
-    v1 = sum(k in ("lead", "active") for k in kinds)
-    cpha = 0 if v0 >= v1 else 1
-    bad = sum(k == ("active" if cpha == 0 else "idle") for k in kinds)
-    sample = lead_t if cpha == 0 else trail_t
-    frames, cur = [], [sample[0]] if sample else []
-    for a, b in zip(sample, sample[1:]):
-        if b - a > 4 * per:
+    per = _median([b - a for a, b in zip(lead_t, lead_t[1:])])
+    tol = max(1.5 * ck.tick, 0.15 * per)
+    # frames: runs of clock pulses separated by more than 4 periods
+    frames, cur = [], [0]
+    for k in range(1, len(lead_t)):
+        if lead_t[k] - lead_t[k - 1] > 4 * per:
             frames.append(cur)
             cur = []
-        cur.append(b)
-    if cur:
-        frames.append(cur)
-    data = []
-    span_ok = []
-    for f in frames:
+        cur.append(k)
+    frames.append(cur)
+    spans = [(lead_t[f[0]] - tol, max(x for x in trail_t if x <= lead_t[f[-1]] + 4 * per) + tol)
+             for f in frames]
+    kinds = []
+    for t in dt.times:
+        if not any(a <= t <= b for a, b in spans):
+            continue                           # between frames: anything goes
+        nl = min(abs(x - t) for x in lead_t)
+        nt = min(abs(x - t) for x in trail_t)
+        kinds.append("trail" if nt <= tol else "lead" if nl <= tol else "mid")
+    if not kinds:
+        return None                            # a clock and a silent line
+    cpha = 0 if kinds.count("trail") >= kinds.count("lead") else 1
+    good = kinds.count("trail" if cpha == 0 else "lead")
+    if good < 0.9 * len(kinds):
+        return None
+    sample = lead_t if cpha == 0 else trail_t
+    data, span_ok = [], []
+    for (a, b) in spans:
+        f = [x for x in sample if a <= x <= b]
+        per_f = [y - x for x, y in zip(f, f[1:])]
+        if per_f and any(abs(p / _median(per_f) - 1) > 0.25 for p in per_f):
+            continue
         bits = [dt.level_at(t) for t in f]
-        if len(bits) % 8:
+        if not bits or len(bits) % 8:
             continue
         data.append([sum(bits[8 * i + j] << (7 - j) for j in range(8)) for i in range(len(bits) // 8)])
-        span_ok.append((f[0] - per, f[-1] + per))
+        span_ok.append((a, b))
     if not data:
         return None
     ev = _events(ra, rb)
-    mask = [any(a <= e[0] <= b for a, b in span_ok) for e in ev]
-    if bad:
-        mask = [False] * len(mask)
+    mask = [any(a - per <= e[0] <= b + per for a, b in span_ok) for e in ev]
     params = dict(sck="a" if clk == 0 else "b", mosi="b" if clk == 0 else "a",
                   mode=cpol * 2 + cpha, sck_period_clocks=per, sck_hz=ck.clk_hz / per)
     return Fit("SPI", _score(mask, 20), params, data)
 
 
+def fit_ps2(ra, rb, clk):
+    """PS/2 device-to-host: CLK and DATA idle high; 11 bits per frame read
+    on the falling CLK edge: start 0, 8 data bits LSB first, odd parity,
+    stop 1."""
+    ck, dt = (ra, rb) if clk == 0 else (rb, ra)
+    if ck.level0 != 1 or dt.level0 != 1 or len(ck) < 22:
+        return None
+    falls = [t for k, t in enumerate(ck.times) if ck.after(k) == 0]
+    per = _median([b - a for a, b in zip(falls, falls[1:])])
+    frames, cur = [], [falls[0]]
+    for a, b in zip(falls, falls[1:]):
+        if b - a > 3 * per:
+            frames.append(cur)
+            cur = []
+        cur.append(b)
+    frames.append(cur)
+    ev = _events(ra, rb)
+    mask = [False] * len(ev)
+    data = []
+    for f in frames:
+        if len(f) != 11:
+            continue
+        if any(min(abs(x - t) for x in f) < max(1.5 * ck.tick, 0.1 * per) for t in dt.times):
+            continue                           # data must not move at a falling edge
+        bits = [dt.level_at(t) for t in f]
+        v = sum(bits[1 + k] << k for k in range(8))
+        if bits[0] != 0 or bits[10] != 1 or bits[9] != 1 - _parity_even(v):
+            continue
+        data.append(v)
+        for k, e in enumerate(ev):
+            if f[0] - per <= e[0] <= f[-1] + per:
+                mask[k] = True
+    if not data:
+        return None
+    params = dict(clock="a" if clk == 0 else "b", data="b" if clk == 0 else "a",
+                  clock_period_clocks=per, clock_hz=ck.clk_hz / per, direction="device to host")
+    return Fit("PS/2", _score(mask, 44), params, data)
+
+
+def fit_wiegand(ra, rb, d0):
+    """Wiegand: D0 and D1 idle high; each bit is a short low pulse on D0 (a
+    0) or D1 (a 1), never both. Frames end at a long quiet gap. 26-bit
+    frames are checked against the H10301 parity bits."""
+    w0, w1 = (ra, rb) if d0 == 0 else (rb, ra)
+    if w0.level0 != 1 or w1.level0 != 1:
+        return None
+    pulses = []
+    for bit, w in ((0, w0), (1, w1)):
+        for k in range(len(w) - 1):
+            if w.after(k) == 0:
+                pulses.append((w.times[k], w.times[k + 1] - w.times[k], bit))
+    pulses.sort()
+    if len(pulses) < 8:
+        return None
+    width = _median([p[1] for p in pulses])
+    space = _median([b[0] - a[0] for a, b in zip(pulses, pulses[1:])])
+    if space < 2 * width or any(abs(p[1] / width - 1) > 0.3 for p in pulses):
+        return None
+    if any(b[0] < a[0] + a[1] for a, b in zip(pulses, pulses[1:])):
+        return None                            # both lines low at once
+    frames, cur = [], [pulses[0]]
+    for a, b in zip(pulses, pulses[1:]):
+        if b[0] - a[0] > 5 * space:
+            frames.append(cur)
+            cur = []
+        cur.append(b)
+    frames.append(cur)
+    data, checked, bad = [], 0, 0
+    for f in frames:
+        bits = [p[2] for p in f]
+        if len(bits) == 26:
+            checked += 1
+            bad += bits[0] != sum(bits[1:13]) % 2 or bits[25] != 1 - sum(bits[13:25]) % 2
+        data.append(bits)
+    checked -= bad
+    params = dict(d0="a" if d0 == 0 else "b", d1="b" if d0 == 0 else "a", pulse_clocks=width,
+                  interval_clocks=space, bits=[len(f) for f in data],
+                  parity_checked=checked)
+    ev = _events(ra, rb)
+    return Fit("Wiegand", _score([True] * len(ev), 4), params, data,
+               ([f"{bad} 26-bit frame(s) fail the H10301 parity"] if bad else [])
+               + ([] if checked else ["no 26-bit frame with good parity: D0/D1 may be swapped"]),
+               weak=not checked)
+
+
 def classify2(ra, rb):
-    """Name the bus on two recorded wires (I2C or SPI clock + data)."""
-    return _decide([fit_i2c(ra, rb, 0), fit_i2c(ra, rb, 1), fit_spi(ra, rb, 0),
-                    fit_spi(ra, rb, 1)], [ra, rb])
+    """Name the bus on two recorded wires: I2C, SPI (clock + one data
+    line), PS/2 (device to host) or Wiegand."""
+    (ca, na), (cb, nb) = deglitch(ra), deglitch(rb)
+
+    def both(f, k):
+        a = f(ra, rb, k)
+        if not (na or nb):
+            return a
+        b = f(ca, cb, k)
+        if b and (not a or b.score > a.score):
+            b.notes = b.notes + [f"{na + nb} glitch(es) filtered out"]
+            b.params["glitches_filtered"] = na + nb
+            return b
+        return a
+
+    fits = [both(f, k) for f in (fit_i2c, fit_spi, fit_ps2) for k in (0, 1)]
+    w = [f for f in (both(fit_wiegand, k) for k in (0, 1)) if f]
+    if len(w) == 2:                            # keep the assignment the parity bits confirm
+        w = [max(w, key=lambda f: f.params["parity_checked"])]
+    return _decide(fits + w, [ra, rb])
 
 
 # ======================================================================
@@ -989,7 +1308,7 @@ def decoder_for(det):
     # start bit, so on a stream with no idle between frames it only keeps up
     # with a sender within ~1% of its own bit time (measured: 1.5% fails).
     tol = 0.01 if q.get("stop_bits") == 1 else 0.04
-    if p == "UART" and not q["inverted"] and q["parity"] == "N" \
+    if p == "UART" and not q["inverted"] and q["parity"] == "N" and q["data_bits"] == 8 \
             and _div(q["bit_clocks"], 8, tol) is not None:
         return "uart_rx"
     if p == "DMX512" and _div(q["bit_clocks"], 8) is not None and q.get("channels"):
@@ -1007,6 +1326,9 @@ def decoder_for(det):
     if p.startswith("Manchester") and q["sfd"] and q["convention"] == "IEEE 802.3" \
             and _div(q["bit_clocks"], 5, 0.15) is not None:
         return "eth_rx"
+    if p in ("PRBS-7", "PRBS-15") and q["taps"] in ((6, 7), (14, 15)) \
+            and _div(q["bit_clocks"], 11, 0.003) is not None:
+        return "bert_rx"                       # needs the exact rate: it never re-syncs
     return "host"                              # live recording, decoded by the host
 
 
@@ -1038,15 +1360,22 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
     q, pin = det.params, pins[0]
     if name == "host":
         recs = await capture(b, wait, clkdiv, pins)
-        if len(pins) == 2:
-            fit = {"I2C": fit_i2c, "SPI": fit_spi}[det.protocol](
-                *recs, 0 if q.get("scl", q.get("sck")) == "a" else 1)
+        if len(pins) == 2:                     # the same fitter, same wire assignment
+            keys = [k for k in ("scl", "sck", "clock", "d0") if k in q]
+            cl = [deglitch(r)[0] for r in recs]
+            fits = [f(*rr, k) for rr in (cl, recs)
+                    for f in (fit_i2c, fit_spi, fit_ps2, fit_wiegand) for k in (0, 1)]
+            fit = next((f for f in fits if f and f.protocol == det.protocol
+                        and all(f.params.get(k) == q[k] for k in keys)), None)
         else:                                  # the fitter that named it decodes it
-            fit = next((f for f in (g(recs[0]) for g in FITTERS)
+            clean, n = deglitch(recs[0])
+            fit = next((f for f in (_both(g, recs[0], clean, n) for g in FITTERS)
                         if f and f.protocol == det.protocol), None)
         det.live = fit.data if fit else []
         return det.live
 
+    if name == "bert_rx":
+        return await _bert_live(b, det, wait, pin)
     prog = program(name)
     words_n = 128
     pre = []
@@ -1124,6 +1453,35 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
         out = _eth_frames(words, cfg.x)
     det.live = out
     return out
+
+
+async def _bert_live(b, det, wait, pin):
+    """bert_rx (another firmware-only program) checks every bit of the live
+    PRBS on the chip; the host turns its syndromes into bit errors."""
+    from .model import R_TIME, engine_base
+    from .more import bert
+    q = det.params
+    order, inv = q["order"], q["inverted"]
+    cfg = bert.rx_cfg(pin, _div(q["bit_clocks"], 11, 0.003))
+    await b.setup(0, bert.rx_program(order, inv), 0, cfg)
+    await b.dma(0, 0, 128, rx=True)
+    await b.start(1)
+    await wait()
+    now = await b.read(engine_base(0) + R_TIME, pop=False)
+    addr, left = await b.dma_state(0)
+    await b.start(0)
+    await b.dma(0, addr, 0)
+    words = await b.ram_read(0, 128 - left) if left < 128 else []
+    if not words:
+        det.live = None
+        return None
+    start = words[0]
+    nbits = ((now - start - bert.SAMPLE) & 0xFFFF) // bert.TICKS + 1
+    syn = [((t - start - bert.REPORT) & 0xFFFF) // bert.TICKS for t in words[1:]]
+    errors = bert.decode(syn, order, nbits)
+    det.live = [len(errors)]
+    det.params["live_bits_checked"] = nbits
+    return det.live
 
 
 async def what_is_this_wire(b, wait_capture, wait_live, clkdiv=0, two_wire=False):

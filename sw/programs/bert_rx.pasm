@@ -14,8 +14,10 @@
 ; 7 bits, from any phase, with no seed and no handshake.
 ; One flipped bit n shows as three syndromes (n, n+6, n+7); the host
 ; recovers the exact error positions with E[n] = s[n] ^ E[n-6] ^ E[n-7]
-; (pemu.more.bert.decode). The first 7 syndromes (empty history) are
-; ignored by the host.
+; (pemu.more.bert.decode_full, which also solves for errors in the first
+; 7 bits, whose own syndromes see an empty history and are ignored).
+; A dead line (all zeros) also satisfies the recurrence: the host reads
+; the ISR (16 equal bits never occur in a PRBS-7/15) to catch it.
 ;
 ; Bit timing: it waits for the first edge of the stream, then samples each
 ; bit 6 ticks after the bit's start (mid-bit; a bit is 11 ticks), whatever
@@ -23,8 +25,10 @@
 ; Every path takes the same 11 ticks (`skip`, no branches).
 ;
 ; Output: word 0 = TIME at the start; then the TIME of each syndrome,
-; bit n -> start + 9 + 11 n (mod 65536). Use an RX DMA into the packet RAM;
-; with the FIFO full a report is dropped (RX_OVERFLOW), the timing never slips.
+; bit n -> start + 9 + 11 n (mod 65536). Use an RX DMA ring into the packet
+; RAM; with the FIFO full a report is dropped (RX_OVERFLOW, which the host
+; checks); the timing never slips. No clock recovery: the sender must be
+; frequency-locked or within a few tens of ppm (see bert.py).
 ; Config: in_base = the input pin, crc_in, crc_poly = 0x8000, no autopush.
 ; PRBS-15: SHIFT = 1. An inverted PRBS (O.150): `mov x, ~crc` (bert.py).
 .define SHIFT 9                 ; 16 - 7: puts r[n-7] at bit 15

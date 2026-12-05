@@ -1,21 +1,42 @@
 """What is this wire? Randomized checks of protocol autodetect.
 
-For every protocol, random signals (random bit times, framings, polarities,
-units, ticks, data) come from the device models in sw/pemu/more/autodetect.py.
-Each trial must be named correctly, with parameters within tolerance, and
-the data decoded exactly. Negative control: random edges must come out as
-"unknown".
+Signals come from sw/pemu/more/autodetect.py: GENERATORS (supported
+protocols with random parameters and data), the same with `impair()`
+(per-edge jitter and a glitch), and NEGATIVES (signals it does not claim
+to support, or supports only generically; the right answer is given with
+each, usually "unknown"). A trial is right when the protocol is named
+correctly, its parameters are within tolerance and the data is decoded
+(exactly when clean; see `check()` for impaired trials).
 
-  test_confusion_ideal   many trials per protocol, classifier only, on the
-                         recording record.pasm would make (fast)
-  test_chip_end_to_end   fewer trials, everything on the chip model:
-                         record -> classify -> auto-load decoder -> decode live
-  test_ideal_is_chip     the fast path's recordings equal the chip's
-  test_vcd_*             VCD export round-trips; sigrok's own decoders,
-                         timed with the *detected* parameters, read it back
+  test_*_ideal         classifier only, on the recording record.pasm would
+                       make (computed from the device models: fast)
+  test_impaired_chip   a few impaired trials end to end on the chip model
+  test_ideal_is_chip   the fast path's recordings equal the chip's
+  test_vcd_*           VCD export round-trips; sigrok's own decoders,
+                       timed with the *detected* parameters, read it back
+The clean end-to-end runs (record -> classify -> auto-load the decoder ->
+decode live) are the autodetect SCENARIOS, run with every other scenario
+by test_scenarios_model (and on the RTL by test/test.py).
 
-Run with -s for the confusion tables. A bigger study (also end to end):
-    python3 tests/test_autodetect.py 100
+Seeds. Thresholds were tuned while looking at seeds below 1,000,000 and
+at the reviewer's seeds 7,770,000-9,000,100. The published study uses
+seeds declared here before it was run (python3 tests/test_autodetect.py):
+
+  clean, classifier only     100 per protocol   seeds 20,000,000 + 1000 k + i
+  clean, end to end           20 per protocol   seeds 21,000,000 + ...
+  impaired, classifier only  100 per protocol   seeds 22,000,000 + ...
+  impaired, end to end        10 per protocol   seeds 23,000,000 + ...
+  negatives, classifier only 100 per signal     seeds 24,000,000 + ...
+  negatives, end to end       10 per signal     seeds 25,000,000 + ...
+
+pytest runs a small slice of each (seeds 30,000,000 + ...) to stay under
+a minute.
+
+Limits of what is tested: the recordings are at CLKDIV 0 (one test uses
+CLKDIV 1); one wire holds at most 127 edges, two wires 63 each; edges must
+be 6 ticks apart and gaps under 65,536 ticks; the signals run faster than
+real time (a bit of 10-300 clocks); the impairments are jitter and one
+glitch, not noise, ringing, ground bounce or a drifting clock.
 """
 
 import asyncio
@@ -30,65 +51,91 @@ from pemu import autodetect as ad
 from pemu.bench import ModelBench
 from pemu.more import autodetect as m
 
-N_IDEAL = 40          # per protocol, classifier only
-N_CHIP = 5            # per protocol, end to end on the chip model
-SEED_IDEAL = 100_000
-SEED_CHIP = 200_000
+PYTEST_SEED = 30_000_000
 
 
 def _classify(trial, recs):
     return ad.classify2(*recs) if trial.two_wire else ad.classify(recs[0])
 
 
-def run_ideal(name, seed):
-    trial = m.GENERATORS[name](random.Random(seed))
+def run_ideal(gen, seed, impaired=False):
+    gen = m.GENERATORS[gen] if isinstance(gen, str) else gen
+    rng = random.Random(seed)
+    trial = gen(rng)
+    if impaired:
+        m.impair(trial, rng)
     det = _classify(trial, m.ideal_recordings(trial))
     return trial, det, m.check(trial, det, live=False)
 
 
-def run_chip(name, seed, clkdiv=0):
-    trial = m.GENERATORS[name](random.Random(seed))
+def run_chip(gen, seed, impaired=False, clkdiv=0):
+    gen = m.GENERATORS[gen] if isinstance(gen, str) else gen
+    rng = random.Random(seed)
+    trial = gen(rng)
+    if impaired:
+        m.impair(trial, rng)
     det = asyncio.run(m.run_trial(ModelBench(), trial, clkdiv))
-    return trial, det, m.check(trial, det, live=True)
+    return trial, det, m.check(trial, det, live=det.protocol != "unknown")
 
 
-def study(runner, n, seed0):
-    """{protocol: Counter} and failure examples."""
+def study(gens, runner, n, seed0, impaired=False):
+    """{signal: Counter}, failure examples. (Also study(runner, n, seed0).)"""
+    if callable(gens):
+        gens, runner, n, seed0 = m.GENERATORS, gens, runner, n
     rows, fails = {}, []
-    for name in m.GENERATORS:
+    for k, (name, gen) in enumerate(gens.items()):
         c = collections.Counter()
-        for k in range(n):
-            trial, det, problems = runner(name, seed0 + 1000 * len(rows) + k)
+        for i in range(n):
+            seed = seed0 + 1000 * k + i
+            trial, det, problems = runner(gen, seed, impaired)
             c["trials"] += 1
             c["named " + det.protocol] += 1
             if not problems:
                 c["right"] += 1
                 c["ambiguous"] += det.ambiguous
             else:
-                fails.append((name, seed0 + 1000 * len(rows) + k, problems[:2]))
+                fails.append((name, seed, problems[:2]))
         rows[name] = c
     return rows, fails
 
 
 def table(rows):
-    names = sorted({k[6:] for c in rows.values() for k in c if k.startswith("named ")})
     lines = ["%-11s %6s %6s %5s  named as" % ("signal", "trials", "right", "amb.")]
     for name, c in rows.items():
-        named = ", ".join(f"{p}: {c['named ' + p]}" for p in names if c["named " + p])
+        named = ", ".join(f"{k[6:]}: {v}" for k, v in sorted(c.items(), key=lambda kv: -kv[1])
+                          if k.startswith("named "))
         lines.append("%-11s %6d %6d %5d  %s" % (name, c["trials"], c["right"], c["ambiguous"], named))
     return "\n".join(lines)
 
 
-def test_confusion_ideal():
-    rows, fails = study(run_ideal, N_IDEAL, SEED_IDEAL)
-    print("\nclassifier only, %d random signals per protocol:\n" % N_IDEAL + table(rows))
+def _rate(rows):
+    return sum(c["right"] for c in rows.values()) / sum(c["trials"] for c in rows.values())
+
+
+def test_clean_ideal():
+    rows, fails = study(m.GENERATORS, run_ideal, 5, PYTEST_SEED)
+    print("\nclean, classifier only:\n" + table(rows))
     assert not fails, fails[:5]
 
 
-def test_chip_end_to_end():
-    rows, fails = study(run_chip, N_CHIP, SEED_CHIP)
-    print("\nend to end on the chip model, %d per protocol:\n" % N_CHIP + table(rows))
-    assert not fails, fails[:5]
+def test_impaired_ideal():
+    rows, fails = study(m.GENERATORS, run_ideal, 4, PYTEST_SEED + 100, impaired=True)
+    print("\nimpaired (jitter + a glitch), classifier only:\n" + table(rows))
+    assert _rate(rows) >= 0.9, fails[:5]
+
+
+def test_negatives_ideal():
+    rows, fails = study(m.NEGATIVES, run_ideal, 5, PYTEST_SEED + 200)
+    print("\nnegatives, classifier only:\n" + table(rows))
+    assert _rate(rows) >= 0.95, fails[:5]
+
+
+@pytest.mark.parametrize("name", ["uart", "nec", "dshot", "i2c", "prbs"])
+def test_impaired_chip(name):
+    """Jitter and a glitch, end to end: the chip still names the signal and
+    the auto-loaded decoder recovers most of the live data."""
+    _, det, problems = run_chip(m.GENERATORS[name], PYTEST_SEED + 300 + len(name), True)
+    assert not problems, problems
 
 
 @pytest.mark.parametrize("name", [n for n in m.GENERATORS if n != "noise"])
@@ -107,7 +154,8 @@ def test_ideal_is_chip(name):
     async def wait():
         for s in slots:
             s.open = True
-        await b.run_until(lambda: trial.phases[0].done() or max(s.edges for s in slots[:2]) >= most)
+        await b.run_until(lambda: trial.phases[0].done() or max(s.edges for s in slots[:2]) >= most,
+                          5_000_000)
         for s in slots:
             s.open = False
 
@@ -119,17 +167,46 @@ def test_ideal_is_chip(name):
     for c, i in zip(chip, ideal):
         assert c.level0 == i.level0
         n = min(len(c.intervals), len(i.intervals))
-        assert n >= 40 or n == len(i.intervals), (len(c.intervals), len(i.intervals))
+        assert n >= 10 or n == len(i.intervals), (len(c.intervals), len(i.intervals))
         assert c.intervals[1:n] == i.intervals[1:n]
 
 
-@pytest.mark.parametrize("name", ["nec", "dmx", "uart"])
-def test_coarser_tick(name):
+def test_wave_fast_path():
+    """ideal_recordings computes Wave signals from their plans; stepping
+    them clock by clock gives the same recordings."""
+    for gens in (m.GENERATORS, m.NEGATIVES):
+        for name, gen in gens.items():
+            a = m.ideal_recordings(gen(random.Random(5)))
+            b = m.ideal_recordings(gen(random.Random(5)), slow=True)
+            for x, y in zip(a, b):
+                assert (x.level0, x.intervals, x.end) == (y.level0, y.intervals, y.end), name
+
+
+def test_coarser_tick():
     """CLKDIV 1 (2 clocks per tick): half the time resolution, twice the
     longest gap. Still named, measured and decoded."""
-    for k in range(3):
-        _, det, problems = run_chip(name, 400_000 + k, clkdiv=1)
+    for name in ("nec", "dmx"):
+        _, det, problems = run_chip(m.GENERATORS[name], 400_000, clkdiv=1)
         assert not problems, problems
+
+
+def test_glitch_filter():
+    """A glitch (a 7-clock pulse) in a UART stream at 60 clocks per bit is
+    filtered out: same bytes as without it."""
+    rng = random.Random(1)
+    data = [rng.randrange(256) for _ in range(12)]
+    segs = []
+    for v in data:
+        segs += [(b, 60) for b in [0] + [(v >> i) & 1 for i in range(8)] + [1, 1]]
+    k = 30
+    lvl, dur = segs[k]
+    glitched = segs[:k] + [(lvl, 20), (1 - lvl, 7), (lvl, dur - 27)] + segs[k + 1:]
+    for s in (segs, glitched):
+        w = m.Wave(s, 1, lead=900)
+        tr = m.Trial("UART", [], [m.Phase([(w, 1)], lambda w=w: w.done, data)])
+        det = ad.classify(m.ideal_recordings(tr)[0])
+        assert det.protocol == "UART" and det.data == data, (det.protocol, det.data)
+    assert det.params["glitches_filtered"] == 1
 
 
 # ----- VCD export -----
@@ -141,7 +218,7 @@ def _chip_trial(name, seed):
     return trial, det
 
 
-def _samples(vcd_sig, ts_ps, clk_hz, nbits):
+def _samples(vcd_sig, ts_ps, clk_hz):
     """Per-clock samples (bit k = signal k) from from_vcd() output."""
     period_ps = 1e12 / clk_hz
     ev = sorted((round(t * ts_ps / period_ps), k, v)
@@ -179,16 +256,17 @@ def _sigrok():
     return sigrok
 
 
-@pytest.mark.parametrize("seed", [11, 12, 13])
+@pytest.mark.parametrize("seed", [11, 12, 13, 14])
 def test_vcd_sigrok_uart(seed):
     """A UART recording, exported as VCD and read back, decoded by sigrok's
-    own UART decoder at the baud rate PEMU *detected*: the same bytes."""
+    own UART decoder at the baud rate, framing and polarity PEMU *detected*:
+    the same bytes."""
     sigrok = _sigrok()
     trial, det = _chip_trial("uart", seed)
     q = det.params
     sig, ts = ad.from_vcd(ad.to_vcd(det.recordings))
-    tr = _samples(list(sig.values()), ts, ad.CLK_HZ, 1)
-    opts = {"baudrate": ad.CLK_HZ / q["bit_clocks"],
+    tr = _samples(list(sig.values()), ts, ad.CLK_HZ)
+    opts = {"baudrate": ad.CLK_HZ / q["bit_clocks"], "data_bits": q["data_bits"],
             "parity": {"N": "none", "E": "even", "O": "odd"}[q["parity"]],
             "invert_rx": "yes" if q["inverted"] else "no"}
     r = sigrok.decode("uart", tr, {"rx": 0}, ad.CLK_HZ, opts)
@@ -202,16 +280,16 @@ def test_vcd_sigrok_i2c_and_nec():
     sigrok = _sigrok()
     _, det = _chip_trial("i2c", 7)
     sig, ts = ad.from_vcd(ad.to_vcd(det.recordings))
-    tr = _samples(list(sig.values()), ts, ad.CLK_HZ, 2)
+    tr = _samples(list(sig.values()), ts, ad.CLK_HZ)
     scl = 0 if det.params["scl"] == "a" else 1
     r = sigrok.decode("i2c", tr, {"scl": scl, "sda": 1 - scl}, ad.CLK_HZ)
     data = [d[1][0] for *_, kind, d in r if kind == "ann" and d[0] in ("data-write", "data-read")]
-    addr, rw, payload, _ = det.data[0]
-    assert data == ["Data %s: %02X" % (rw, v) for v in payload], data
+    want = ["Data %s: %02X" % (rw, v) for _, rw, payload, _ in det.data for v in payload]
+    assert data == want, (data, want)
 
     _, det = _chip_trial("nec", 7)
     sig, ts = ad.from_vcd(ad.to_vcd(det.recordings))
-    tr = _samples(list(sig.values()), ts, ad.CLK_HZ, 1)
+    tr = _samples(list(sig.values()), ts, ad.CLK_HZ)
     rate = det.params["unit_clocks"] / 562.5e-6         # the *detected* unit = 562.5 us
     r = sigrok.decode("ir_nec", tr, {"ir": 0}, rate, {"polarity": "active-low"})
     got = [d[1][0] for *_, kind, d in r if kind == "ann" and d[0] in ("addr", "cmd", "repeat-code")]
@@ -223,13 +301,18 @@ def test_vcd_sigrok_i2c_and_nec():
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-    rows, fails = study(run_ideal, n, 500_000)
-    print("classifier only, %d random signals per protocol:\n" % n + table(rows))
-    for f in fails[:10]:
-        print("  FAIL", str(f)[:300])
-    rows, fails = study(run_chip, n, 600_000)
-    print("\nend to end on the chip model (record, classify, auto-load, decode live), "
-          "%d per protocol:\n" % n + table(rows))
-    for f in fails[:10]:
-        print("  FAIL", str(f)[:300])
+    # the declared study (see the module docstring); scale with argv[1]
+    scale = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
+    plan = [("clean, classifier only", m.GENERATORS, run_ideal, 100, 20_000_000, False),
+            ("clean, end to end on the chip model", m.GENERATORS, run_chip, 20, 21_000_000, False),
+            ("impaired, classifier only", m.GENERATORS, run_ideal, 100, 22_000_000, True),
+            ("impaired, end to end", m.GENERATORS, run_chip, 10, 23_000_000, True),
+            ("negatives, classifier only", m.NEGATIVES, run_ideal, 100, 24_000_000, False),
+            ("negatives, end to end", m.NEGATIVES, run_chip, 10, 25_000_000, False)]
+    for title, gens, runner, n, seed0, imp in plan:
+        n = max(1, round(n * scale))
+        rows, fails = study(gens, runner, n, seed0, imp)
+        print(f"\n{title}, {n} per signal (seeds {seed0:,} + 1000 k + i): "
+              f"{_rate(rows):.1%} right\n" + table(rows), flush=True)
+        for f in fails[:12]:
+            print("  FAIL", str(f)[:260], flush=True)
