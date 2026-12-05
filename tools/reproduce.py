@@ -265,7 +265,7 @@ def stage_chip(c):
 
 def stage_mutation(c):
     why = need("iverilog", "cocotb-config")
-    claim = "59 of 59 planted bugs caught"
+    claim = "60 of 60 planted bugs caught"
     if why:
         return "SKIP", why, claim, None
     sys.path.insert(0, os.path.join(REAL_ROOT, "test"))
@@ -296,8 +296,8 @@ def stage_mutation(c):
     got = f"{killed}/{len(picks)} caught" + ("" if c.full else f" (a sample of {total})")
     if bad:
         got += "; " + "; ".join(bad[:5])
-    if total != 59:
-        got += f" [test/mutate.py lists {total} mutations; the write-up says 59]"
+    if total != 60:
+        got += f" [test/mutate.py lists {total} mutations; the write-up says 60]"
     return ("PASS" if not bad else "FAIL"), got, claim, (killed == total) if c.full else None
 
 
@@ -453,7 +453,7 @@ def main():
         if not claim:
             continue
         verdict = {True: "REPRODUCED", False: "NOT reproduced", None: "not checked here"}[match]
-        if match is None and st == "PASS" and claim.startswith("59") and not args.full:
+        if match is None and st == "PASS" and claim.startswith("60") and not args.full:
             verdict = "sample only (--full: all)"
         lines.append(f"  {verdict:31} {claim}")
     lines += ["", "Not reproducible without the chip toolchain or hardware (see the CI runs):"]

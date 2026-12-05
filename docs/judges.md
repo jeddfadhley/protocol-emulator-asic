@@ -124,7 +124,11 @@ docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh
 ```
 
 The [reproduce workflow](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/reproduce.yaml)
-runs `./reproduce.sh --full` in the same container on GitHub.
+runs `./reproduce.sh --full` in the same container on GitHub. Its [latest full run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47523455856)
+passed every stage: 342 model tests, the RTL proofs, both non-interference
+theorems (9/9 weakened versions refuted), 150-program lockstep, 129/129 chip
+tests, 60/60 mutations, 26/26 sigrok checks and 28/28 runs identical under
+real sigrok-cli, and the program proofs.
 
 Not covered by the script: the layout sign-off and gate-level runs need
 the IHP PDK and the LibreLane flow (see the
