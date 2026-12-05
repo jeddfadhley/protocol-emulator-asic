@@ -101,11 +101,17 @@ def random_bus_op(rng):
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
-                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68])
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x78, 0x68, 0x79, 0x76, 0x77])
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
-        wdata = rng.choice([0x3, 0x7, 0x3, 0x7, wdata & 0x3FF])
+        # (v5 stage 4: [10] restarts engine 2 too)
+        wdata = rng.choice([0x3, 0x7, 0x3, 0x7, wdata & 0x3FF, wdata & 0xFFF])
+    if addr == 0x79:
+        # CTRL2 (stage 4): mostly keep engine 2 enabled; sometimes pulses
+        wdata = rng.choice([0x1, 0x1, 0x1, 0x11, wdata & 0x3FF, 0])
+    if addr == 0x70:  # IMEM_SEL: any of the three memories
+        wdata = rng.randrange(8)
     if addr in (0x6A, 0x6B):
         wdata = random_dma(rng)
     if addr == 0x71:  # v5 IMEM_PAGE: mostly page 0, where the engines fetch
@@ -116,8 +122,8 @@ def random_bus_op(rng):
         wdata = rng.randrange(1024) | rng.randrange(2) << 15
     if addr in (0x73, 0x75):  # DMAn_COUNT: short, or forever
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
-    if addr == 0x78:  # BANK: back to 0 most of the time
-        wdata = rng.choice([0, 0, 0, 1, 2, 3])
+    if addr == 0x78:  # BANK: 0 or engine 2 (stage 4) most of the time
+        wdata = rng.choice([0, 0, 0, 1, 1, 2, 3])
     return 1, 0, 0, addr, wdata
 
 
@@ -139,13 +145,20 @@ async def run_seed(dut, seed, coverage):
     else:                   # a different program for each engine
         for e in (0, 1):
             script += [(0x70, 1 << e)] + [(a, random_instr(rng, profile)) for a in range(64)]
-    # v5 1b: page 1 too (both engines), for far jumps and wraps
-    script += [(0x70, 3), (0x71, 1)] + [(a, random_instr(rng, profile)) for a in range(64)] + [(0x71, 0)]
+    # v5 stage 4: engine 2 gets its own program, or engine 0's or 1's again
+    if rng.random() < 0.5:
+        script += [(0x70, 4)] + [(a, random_instr(rng, profile)) for a in range(64)]
+    # v5 1b: page 1 too (every engine), for far jumps and wraps
+    script += [(0x70, 7), (0x71, 1)] + [(a, random_instr(rng, profile)) for a in range(64)] + [(0x71, 0)]
     script += random_engine_config(rng, 0) + random_engine_config(rng, 1)
+    script += [(0x78, 1)] + random_engine_config(rng, 2)  # engine 2 behind BANK.ENG
+    script += [(0x72, rng.randrange(1024) | rng.randrange(2) << 15),
+               (0x73, rng.choice([0, 3, 9, 0x7FF, rng.randrange(2048)])), (0x78, 0)]
     script += [(0x63, rng.randrange(1 << 16)), (0x64, rng.randrange(1 << 16))]
     script += [(0x68, 0)] + [(0x69, rng.randrange(1 << 16)) for _ in range(RAM_WORDS)]
     script += [(0x6A, random_dma(rng)), (0x6B, random_dma(rng))]
-    script += [(0x60, rng.choice([0x33, 0x37]))]  # restart + enable both
+    script += [(0x79, rng.choice([0x11, 0x11, 0x10]))]          # engine 2: enable + restart
+    script += [(0x60, rng.choice([0x433, 0x437, 0x33]))]        # restart + enable all
     await run_lockstep(dut, rng, script, CYCLES, coverage, f"seed {seed}")
 
 
@@ -231,9 +244,10 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         assert sig(dut, "dut.ram_addr") == model.ram_addr, f"{ctx}: ram_addr"
         assert sig(dut, "dut.dma0") == model.dma[0], f"{ctx}: dma0 {sig(dut, 'dut.dma0'):#x} {model.dma[0]:#x} {model.dch[0]}"
         assert sig(dut, "dut.dma1") == model.dma[1], f"{ctx}: dma1 {sig(dut, 'dut.dma1'):#x} {model.dma[1]:#x} {model.dch[1]} {hist}"
+        chs = sig(dut, "dut.u_dma.chs")
         for c, ch in enumerate(model.dch):  # v5 1b: the whole channel state
-            assert sig(dut, f"dut.u_dma.ch{c}") == (ch.legacy << 22 | ch.rx << 21 | ch.count << 10
-                                                   | ch.addr), f"{ctx}: dma channel {c}"
+            assert (chs >> (23 * c)) & ((1 << 23) - 1) == (ch.legacy << 22 | ch.rx << 21 | ch.count << 10
+                                                          | ch.addr), f"{ctx}: dma channel {c}"
         k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
         for i, e in enumerate(model.engines):
@@ -244,9 +258,10 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     f"{ctx}: engine {i} {attr} rtl={got:#x} model={getattr(e, attr):#x}"
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
-            if (model.ctrl >> i) & 1 and e.delay == 0 and e.divcnt >= e.clkdiv:
+            if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv:
                 ins = model.imem[i][e.fetch_index()]
                 coverage[f"op{ins >> 13}"] += 1
+                coverage[f"eng{i}_ticks"] += 1
                 if ins >> 13 == 1 and (ins >> 5) & 3 == 3:
                     coverage["wait_any_edge" if ins & 8 else "wait_edge"] += 1
                 if e.diff and ins >> 13 in (0b011, 0b101, 0b111):
@@ -264,20 +279,23 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["add"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
-        dma_before = list(model.dma)
+        dma_before = [(ch.addr, ch.count, ch.rx) for ch in model.dch]
         for i, e in enumerate(model.engines):
-            coverage["freeze"] += model.freeze[i] and (model.ctrl >> i) & 1
+            coverage["freeze"] += model.freeze[i] and model.enabled(i)
+            coverage[f"freeze{i}"] += model.freeze[i] and model.enabled(i)
         coverage["pre_ram"] += pre and addr == 0x69
         model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr,
                     wdata=wdata, rc=bool(rc), pre=bool(pre))
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
-        for c in range(2):
-            moved = (model.dma[c] >> 7) & 255 == ((dma_before[c] >> 7) & 255) - 1
+        for c in range(len(model.dch)):
+            a0, n0, rx0 = dma_before[c]
+            ch = model.dch[c]
+            moved = n0 and (ch.addr, ch.rx) != (a0, rx0) or ch.count == n0 - 1
             coverage["page_jump"] += model.engines[c].pc >> 6 != before[c][0] >> 6
-            if moved and not (we and addr == 0x6A + c):
-                coverage[f"dma{c}_{'rx' if dma_before[c] >> 15 else 'tx'}"] += 1
+            if moved and not we:
+                coverage[f"dma{c}_{'rx' if rx0 else 'tx'}"] += 1
         await RisingEdge(dut.clk)
         await cocotb.triggers.ReadOnly()
         assert int(dut.pin_pad.value) == model.pad_early(), f"{ctx}: pad (first half)"
@@ -302,9 +320,9 @@ async def test_lockstep_random(dut):
     for op in (0, 1, 2, 3, 4, 5, 7):
         assert coverage[f"op{op}"] > 0, f"opcode {op} never executed"
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
-                 "dma1_tx", "dma1_rx", "late_pins", "skip_taken", "skip_not_taken",
-                 "wake_armed", "wait_woken", "add", "strap0", "strap1",
-                 "freeze", "pre_ram", "page_jump"):
+                 "dma1_tx", "dma1_rx", "dma2_tx", "dma2_rx", "late_pins", "skip_taken",
+                 "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
+                 "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
@@ -393,9 +411,10 @@ async def test_lockstep_features(dut):
         for trial in range(10):
             k = rng.randrange(8)
             prog = assemble(src.format(k=k))
-            script = [(0x60, 0)] + list(enumerate(prog.code))
-            for e in range(2):
-                b = 0x40 + 16 * e
+            script = [(0x60, 0), (0x70, 7)] + list(enumerate(prog.code))
+            for e in range(3):  # v5 stage 4: engine 2 too, behind BANK.ENG
+                b = 0x40 + 16 * (e & 1)
+                script += [(0x78, e >> 1)]
                 ob = rng.randrange(16)
                 pincfg = (rng.choice([1, 2, 3]) | rng.choice([1, 2]) << 4
                           | prog.side_count << 7 | int(prog.side_pindir) << 9
@@ -406,7 +425,7 @@ async def test_lockstep_features(dut):
                            (b + 4, 0x3 | rng.choice([0, 0xC])), (b + 5, rng.choice([3, 8, 30])),
                            (b + 0, rng.choice([0, 0, 1, 2])),
                            (b + 9, rng.randrange(1 << 16)), (b + 10, rng.randrange(1 << 16))]
-            script += [(0x64, rng.randrange(1 << 16)), (0x60, 0x33)]
+            script += [(0x78, 0), (0x64, rng.randrange(1 << 16)), (0x79, 0x11), (0x60, 0x433)]
             await run_lockstep(dut, rng, script, 400, coverage, f"feature {kind} {trial}",
                                toggle=(0xFFFF, 0.3), quiet_bus=(trial % 2 == 0))
     assert coverage["late_pins"] > 100, coverage["late_pins"]
