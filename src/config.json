@@ -64,7 +64,7 @@
   "MACROS": {
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
-        "u_core.u_imem0.g512.sram": {"location": [12, 40], "orientation": "FS"},
+        "u_core.u_imem0.g512.sram": {"location": [686.40, 40], "orientation": "FS"},
         "u_core.u_imem1.g512.sram": {"location": [1360.80, 40], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
@@ -79,7 +79,7 @@
     },
     "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
       "instances": {
-        "u_core.u_pram.g1024.sram": {"location": [753.84, 40], "orientation": "FS"}
+        "u_core.u_pram.g1024.sram": {"location": [1023.60, 40], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"],
