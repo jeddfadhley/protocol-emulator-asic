@@ -327,6 +327,10 @@ module pe_engine (
   reg [15:0] smask, sval, mb, mm;
 
   always @(*) begin
+    // crc_view is read only through source(); name it here so that this
+    // block's @(*) sensitivity includes it (simulators do not look inside
+    // functions). Overwritten below.
+    data = crc_view;
     x_n = x;
     y_n = y;
     isr_n = isr;
