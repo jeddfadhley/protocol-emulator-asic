@@ -49,7 +49,7 @@ on:
         type: string
         default: ''
       slow:
-        description: 'tests left out (comma-separated; empty: none)'
+        description: 'tests left out (comma-separated; "none" to leave none out: an empty value falls back to this default)'
         type: string
         default: 'test_bert_long_run,test_bert_jitter,test_bert_frequency_offset'
       clk_ns:
@@ -182,7 +182,8 @@ jobs:
           m = importlib.import_module("test")
           tests = [v.name for v in vars(m).values()
                    if type(v).__name__ == "Test" and not getattr(v, "skip", False)]
-          slow = {s.strip() for s in os.environ["SLOW"].split(",") if s.strip()}
+          # "none": an empty workflow_dispatch input is replaced by its default
+          slow = {s.strip() for s in os.environ["SLOW"].split(",") if s.strip() and s.strip() != "none"}
           flt = os.environ["FILTER"].strip()
           sel = [t for t in tests if t not in slow and (not flt or re.search(flt, t))]
           left = sorted(t for t in tests if t in slow)
@@ -193,7 +194,9 @@ jobs:
                       ns[c.get("name")] = float(c.get("sim_time_ns"))
           med = statistics.median(ns.values()) if ns else 1.0
           w = {t: ns.get(t, med) + 50_000 for t in sel}   # +50 us: per-test overhead
-          n = max(1, min(int(os.environ["SHARDS"]), len(sel)))
+          if not sel:
+              sys.exit(f"::error::no test selected (filter {flt!r}, left out {sorted(slow)})")
+          n = min(int(os.environ["SHARDS"]), len(sel))
           bins = [[0.0, []] for _ in range(n)]
           for t in sorted(sel, key=lambda t: -w[t]):          # longest first
               b = min(bins, key=lambda b: b[0]); b[0] += w[t]; b[1].append(t)
