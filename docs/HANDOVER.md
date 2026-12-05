@@ -35,6 +35,11 @@ linked files; this page only points at them.
   label `nightly-report`).
 - On demand: `gds-quick`, `gds-sweep`, `gl-timed`, `lockstep-long`,
   `mutation`, `nn-search`, `sigrok`, `reproduce`, `verilator`.
+- `gds-split`: the official sign-off (same tt-gds-action versions and
+  config) split into parallel jobs: route, then Magic DRC stripes, LVS, STA,
+  precheck shards and GL shards, and one verdict table. `gh workflow run
+  gds-split.yaml [-f ref=v5]`; `-f route_run_id=<run> -f jobs=gl` re-runs
+  only some checks on an earlier run's routed layout.
 - Nightly skips a heavy job when its branch has no new commit since that
   job's last successful run (pages always runs; `-f force=true` by hand
   overrides). Batches 1 and 3 also run `gds-quick` on up to 4 other `v5*`

@@ -3,6 +3,8 @@
 #   batch 1 = 01:00 UTC, 2 = 04:00, 3 = 07:00, weekly = Sunday 02:00
 # Example (remove the leading '# ' to queue it):
 # 2 gds-sweep.yaml --ref v5-b -f mode=nosignoff
+# Full sign-off of v5 split into parallel jobs (gds-split; its workflow file is on main):
+# 1 gds-split.yaml -f ref=v5
 # The batch starts its lines and commits this file back with them removed.
 # Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
 # --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
