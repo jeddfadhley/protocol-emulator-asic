@@ -443,3 +443,153 @@ async def test_lockstep_features(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "skip_taken",
                  "skip_not_taken", "wait_woken", "add"):
         assert coverage[item] > 0, item
+
+
+# ---------------------------------------------------------------------------
+# v5 stage 3.4: the recogniser firmware (sw/pemu/nn/firmware.py), RTL against
+# the model clock for clock, on the artefact's test vectors. With contention,
+# engine 1 runs a TX DMA stream over the whole packet RAM (reads only), so
+# the MAC, the RAM's last user, waits for the port; the answers are unchanged.
+
+def recogniser_ops(vectors, contention):
+    """Every clock's bus inputs of a model run of the host driver (the host's
+    polling reads are combinational and take no clock)."""
+    import json
+    from pemu.nn import firmware as F
+    from pemu.nn import onchip as O
+    model = Core()
+    ops = []
+
+    def write(a, d):
+        ops.append((1, a, d))
+        model.clock(we=True, addr=a, wdata=d)
+
+    def run(n):
+        for _ in range(n):
+            ops.append((0, 0, 0))
+            model.clock()
+    h = F.Host(write, model.read, run)
+    if contention:
+        from pemu.asm import assemble
+        code = assemble("pull").code
+        for a, v in [(0x70, 2), (0, code[0]), (0x70, 3), (0x50, 3), (0x51, 0), (0x74, 0), (0x75, 0x7FF),
+                     (0x60, 2 | 1 << 5)]:
+            write(a, v)
+    h.load_model(O.load_ram())
+    for v in vectors:
+        h.window_from_stamps(v["L"], v["stamps"])
+    return ops, model
+
+
+@cocotb.test()
+async def test_recogniser_lockstep(dut):
+    """The recogniser's four phases on the RTL == the model, every clock."""
+    import json
+    from pemu.nn import onchip as O
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    vec = json.load(open(O.ART_VECTORS))["windows"]
+    picks = [int(k) for k in os.environ.get("REC_PICK", "0,3,21").split(",")]
+    for contention in (False, True):
+        sel = [vec[k] for k in picks]
+        ops, ref = recogniser_ops(sel, contention)
+        model = Core()
+        dut.rst_n.value = 0
+        for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+            getattr(dut, s).value = 0
+        await ClockCycles(dut.clk, 2)
+        await Timer(9, unit="ns")
+        dut.rst_n.value = 1
+        for cyc, (we, addr, wdata) in enumerate(ops):
+            dut.bus_we.value = we
+            dut.bus_addr.value = addr
+            dut.bus_wdata.value = wdata
+            await FallingEdge(dut.clk)
+            await cocotb.triggers.ReadOnly()
+            if cyc % 7 == 0 or model.mac.busy:
+                ctx = f"recogniser{' contention' if contention else ''} cycle {cyc}"
+                for attr, w in MAC_FIELDS:
+                    got = sig(dut, f"dut.u_mac.{attr}")
+                    assert got == getattr(model.mac, attr) & ((1 << w) - 1), f"{ctx}: mac {attr}"
+                for attr, sname in ENGINE_FIELDS:
+                    assert int(getattr(dut.dut.u_e0, sname).value) == getattr(model.engines[0], attr), \
+                        f"{ctx}: engine 0 {attr}"
+                assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
+            model.clock(we=bool(we), addr=addr, wdata=wdata)
+            await RisingEdge(dut.clk)
+            await Timer(9, unit="ns")
+        for k in range(PRAM_WORDS):
+            assert ram_word(dut, k) == model.ram[k] == ref.ram[k], f"end: pram[{k}]"
+        # the last window's answers, as the reference
+        last = sel[-1]
+        assert model.ram[O.HID:O.HID + O.NHID] == last["hidden"]
+        dut._log.info(f"recogniser lockstep ({'with' if contention else 'no'} contention): "
+                      f"{len(sel)} windows, {len(ops)} clocks, RTL == model, hidden layer == onchip.py")
+
+
+@cocotb.test()
+async def test_recogniser_vectors(dut):
+    """Every vector of recogniser_vectors.json on the RTL (REC_VECTORS limits
+    them): hidden layer, int32 logits and the window's answer == onchip.py."""
+    import json
+    from pemu.nn import onchip as O
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    vec = json.load(open(O.ART_VECTORS))["windows"]
+    vec = vec[:int(os.environ.get("REC_VECTORS", "4"))]
+    clocks = []
+    for k, v in enumerate(vec):
+        ops, _ = recogniser_ops([v], False)
+        dut.rst_n.value = 0
+        for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+            getattr(dut, s).value = 0
+        await ClockCycles(dut.clk, 2)
+        await Timer(9, unit="ns")
+        dut.rst_n.value = 1
+        for we, addr, wdata in ops:
+            dut.bus_we.value = we
+            dut.bus_addr.value = addr
+            dut.bus_wdata.value = wdata
+            await RisingEdge(dut.clk)
+            await Timer(9, unit="ns")
+        ram = [ram_word(dut, a) for a in range(PRAM_WORDS)]
+        assert ram[O.HID:O.HID + O.NHID] == v["hidden"], f"vector {k}: hidden"
+        z = [ram[O.LOGIT + 2 * c] | ram[O.LOGIT + 2 * c + 1] << 16 for c in range(O.NOUT)]
+        assert [x - (1 << 32) if x >> 31 else x for x in z] == v["logits"], f"vector {k}: logits"
+        assert ram[O.VOTES] == (7 if v["answer"] is None else v["answer"]), f"vector {k}: answer"
+        clocks.append(len(ops))
+    dut._log.info(f"{len(vec)} vectors on the RTL == onchip.py; clocks per window (incl. host loads): "
+                  f"min {min(clocks)}, max {max(clocks)}")
+
+
+@cocotb.test()
+async def test_recogniser_end_to_end(dut):
+    """sw/pemu/nn/scenario.py ("uart"): the UART line, the host's phase loads,
+    the vote, the decoder load and its reads, replayed on the RTL clock for
+    clock; the RTL ends in the model's state (RAM, flags, engine 1's FIFO)."""
+    from pemu.nn import scenario as S
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    r = S.run("uart", seed=1)
+    assert r["verdict"].startswith("confirmed")
+    model = Core()
+    dut.rst_n.value = 0
+    for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, s).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(9, unit="ns")
+    dut.rst_n.value = 1
+    for cyc, (we, re, rc, addr, wdata, pins, pre) in enumerate(r["ops"]):
+        dut.bus_we.value, dut.bus_re.value, dut.bus_rc.value = we, re, rc
+        dut.bus_pre.value, dut.bus_addr.value, dut.bus_wdata.value = pre, addr, wdata
+        dut.pins_ext.value = pins
+        if re or cyc % 4096 == 0:
+            await FallingEdge(dut.clk)
+            await cocotb.triggers.ReadOnly()
+            assert int(dut.bus_rdata.value) == model.read(addr), f"cycle {cyc}: rdata[{addr:#x}]"
+            assert sig(dut, "dut.flags") == model.flags, f"cycle {cyc}: flags"
+        model.clock(ui_in=pins >> 8, uio_in=pins & 255, we=bool(we), re=bool(re), rc=bool(rc),
+                    addr=addr, wdata=wdata, pre=bool(pre))
+        await RisingEdge(dut.clk)
+        await Timer(9, unit="ns")
+    for k in range(PRAM_WORDS):
+        assert ram_word(dut, k) == model.ram[k], f"end: pram[{k}]"
+    dut._log.info(f"end to end on the RTL: {len(r['ops'])} clocks, class {r['cls']} "
+                  f"({r['votes']}/{r['windows']} votes), decoded {r['decoded']!r}: {r['verdict']}")

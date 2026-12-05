@@ -680,3 +680,41 @@ The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
 - **Local synthesis** (Yosys, IHP cmos5l typical library): 11,663 standard
   cells, 156,500 µm² (v4: 20,400 cells, 347,000 µm²), plus 170,300 µm² of
   macros.
+
+## v5 stage 3: shared MAC and the on-chip recogniser (branch `v5-c`)
+
+- **Formal.** `formal/run.sh` adds `pe_mac` (BMC + k-induction: sequencer
+  invariants, pointers move only as specified, RES is always RES of the
+  current accumulator and CFG) and, in `pe_core`, the MAC's grant is exactly
+  "it asks and neither the host nor a DMA channel uses the port", and a
+  non-owner engine never waits on the MAC. `formal/mac_run.sh`: the
+  constant-time theorem (`formal/mac_ct.v`, two copies, every operand, RAM
+  word and accumulator free per copy: BUSY and the RAM request trace are
+  equal), unbounded, with 5 sanity mutations (data-dependent RUN length, INC
+  skipping its write, early MUL, skipped A8 read, a command accepted while
+  busy), each giving a counterexample. `ni_timing.v`: `mput`/`mget` are
+  decisions in theorem 1 (MAC busy and results free per copy) and excluded
+  in theorem 2; new sanity mutation `v5_mac`.
+- **Lockstep.** `test_cosim.py` compares the MAC's whole state every clock
+  (profile `mac`: random `mput`/`mget`, random `MAC_CTRL` writes, RAM
+  contention from the host and DMA).
+- **Recogniser firmware** (`sw/pemu/nn/firmware.py`, four phases on the MAC
+  owner engine, loaded by the host): all 80 vectors of
+  `recogniser_vectors.json` bit-exact (hidden layer, int32 logits, answer)
+  on the model (`sw/tests/test_recogniser_fw.py`) and on the RTL
+  (`test_recogniser_vectors`); the K = 5 vote word; capture from the pin
+  with the timeout close, counted timeouts and abandonment against
+  `onchip.capture`; RTL == model clock for clock with and without a DMA
+  stream competing for the RAM (`test_recogniser_lockstep`).
+- **Cycles per window** (from the stamps, CLKDIV 0, host loads excluded;
+  80 vectors): mean 44,318, max 55,033 (0.89 / 1.10 ms at 50 MHz). MLP
+  inference (phase d) about 4,250 clocks (85 us). The host loads about
+  1,390 instruction words per window.
+- **End to end** (`sw/pemu/nn/scenario.py`, model and RTL replay): a UART
+  line is classified NRZ (3 of 5 votes), the host loads `uart_rx` at the
+  rate from the recogniser's unit U, 24 bytes decode to the sent text with
+  no framing error: "confirmed". 8E1 frames: NRZ, but the 8N1 stop-bit check
+  fails: "not sure". Random toggles: no majority, "not sure".
+- **Quick layout** (gds-quick, run 47571890246): utilisation 41.0% (std cells
+  31.3%), 26,888 cells, setup WS +4.18 ns typ / +5.23 slow / +5.51 fast at
+  20 ns, 0 setup violations, antenna 0, max slew 12 (typ).

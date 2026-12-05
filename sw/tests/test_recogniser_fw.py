@@ -154,3 +154,16 @@ def test_capture_timeouts(case):
     rb = core.ram[O.FEAT + F.S_RB]
     assert n1 == len(runs) - 1 and rb & 1 == ref[2][0] & 1
     assert core.ram[rb:rb + len(runs)] == runs
+
+
+@pytest.mark.parametrize("kind,seed,cls,verdict", [
+    ("uart", 1, "NRZ", "confirmed"),          # classify -> uart_rx -> decodes the text
+    ("uart_8e1", 11, "NRZ", "not sure"),      # NRZ, but the 8N1 stop-bit check fails
+    ("noise", 1, None, "not sure"),           # random toggles: no majority
+])
+def test_end_to_end(kind, seed, cls, verdict):
+    from pemu.nn import scenario as S
+    r = S.run(kind, seed=seed)
+    assert r["cls"] == cls and r["verdict"].startswith(verdict), r["verdict"]
+    if verdict == "confirmed":
+        assert len(r["decoded"]) == 24 and not r["framing_error"]
