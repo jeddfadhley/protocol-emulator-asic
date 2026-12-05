@@ -36,6 +36,8 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
     python3 -m pemu.fpga music --song gut-genug --voices 2   two voices (JA10 + JA9)
+    python3 -m pemu.fpga dac --song smooth-grooves   the sound card: every note, mixed by the
+                                            PC, streamed as 1-bit audio to JA10 (RC filter)
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
     python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
     python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
@@ -674,7 +676,7 @@ def cmd_music(args, out):
         title = f"{song['title']} (my own composition)"
         song = dict(song, bpm=bpm)
         if args.voices == 2:
-            return _music_voices(chip, song, title, out)
+            return _music_voices(chip, song, title, out, args.arp)
         words, step_s, _, tk = arrange.song_box(song)
         step = music.step_crc(step_s)
         tone_cfg = music.tone_config(clkdiv=50 * tk - 1, gap=312 // tk)
@@ -685,17 +687,18 @@ def cmd_music(args, out):
     return 0
 
 
-def _music_voices(chip, song, title, out):
-    """Two voices, played by the PC: the melody on PEMU pin 7, the chords
-    as a fast arpeggio on pin 6."""
+def _music_voices(chip, song, title, out, arp=False):
+    """Two voices, played by the PC: the melody on PEMU pin 7, the bass on
+    pin 6 (with `arp`, the rest of each chord as a fast arpeggio)."""
     from . import arrange, music
     bench = _Bench(chip)
     tk = arrange.song_tick_us(song)
     _run(music.voices_start(bench, 2, clkdiv=50 * tk - 1,
                             gaps=[g // tk for g in music.VOICE_GAPS]))
-    events = arrange.song_events(song, 2)
+    events = arrange.song_events(song, 2, arp=arp)
     print(f"playing {title} at {song['bpm']:g} bpm on two voices, sent by the PC: melody on "
-          "PEMU pin 7 (Pmod JA10), chords on pin 6 (JA9); join them through 1 kOhm each",
+          f"PEMU pin 7 (Pmod JA10), {'chords' if arp else 'bass'} on pin 6 (JA9); join them "
+          "through 1 kOhm each",
           file=out, flush=True)
     start = time.monotonic()
     try:
@@ -709,6 +712,38 @@ def _music_voices(chip, song, title, out):
         for v in range(2):
             while not _run(music.voice_play(bench, v, None, tick_s=tk * 1e-6)):
                 pass
+    return 0
+
+
+def cmd_dac(args, out):
+    """The sound card: the PC mixes every note and streams a 1-bit signal."""
+    from . import dac, songs
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    clk = link.clock_hz() or dac.CLK_HZ
+    baud = getattr(link.ser, "baudrate", BAUD)
+    clkdiv = args.clkdiv
+    if clkdiv is None:                  # the fastest stream the wire can carry, with 2% to spare
+        clkdiv = 0
+        while dac.bytes_per_second(clkdiv, clk) > 0.98 * baud / 10:
+            clkdiv += 1
+    if args.song.endswith((".mid", ".midi")):
+        perf, title = dac.performance(args.song), os.path.basename(args.song)
+    else:
+        song = songs.SONGS[args.song]
+        title = song["title"]
+        mid = os.path.join(_BOARD, "songs", args.song + ".mid")
+        perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
+    print(f"mixing {title}: {len(perf)} notes, every one of them ...", file=out, flush=True)
+    words, _, rate = dac.render(perf, clkdiv, clk)
+    print(f"streaming {len(words) * 2 / 1e6:.2f} MB at {rate / 1e3:.2f} kbit/s "
+          f"({dac.bytes_per_second(clkdiv, clk) / (baud / 10):.1%} of the link) to PEMU pin 7 "
+          "(Pmod JA10): through 1 kOhm, with 10 nF to ground, to the amplifier", file=out,
+          flush=True)
+    low = dac.play_bridge(link, words, clkdiv)
+    print("done" + ("" if low > 4 else f" (the ring ran low: {low:.0f} words)"), file=out)
     return 0
 
 
@@ -896,10 +931,22 @@ def build_parser():
                         "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=None,
                     help="tempo (default: the song's own; Ode to Joy 120)")
-    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug"], default="ode-to-joy")
+    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug", "smooth-grooves", "ode-to-joy-3"],
+                    default="ode-to-joy")
     mu.add_argument("--voices", type=int, choices=[1, 2], default=1,
-                    help="2: melody on pin 7 and chords on pin 6, sent by the PC")
+                    help="2: melody on pin 7 and bass on pin 6, sent by the PC")
+    mu.add_argument("--arp", action="store_true",
+                    help="with --voices 2: the rest of each chord as a fast arpeggio on pin 6 "
+                         "(the default holds the bass and drops the other notes)")
     mu.set_defaults(func=cmd_music)
+    da = sub.add_parser("dac", help="the sound card: every note of a song, mixed by the PC "
+                        "and streamed as a 1-bit signal to PEMU pin 7 (Pmod JA10, through "
+                        "an RC filter: see docs/fpga.md)")
+    da.add_argument("--song", default="smooth-grooves",
+                    help="a song (gut-genug, smooth-grooves, ode-to-joy-3) or a .mid file")
+    da.add_argument("--clkdiv", type=int, default=None,
+                    help="dac.pasm's CLKDIV (default 63: 781 kbit/s, 97.7%% of the link)")
+    da.set_defaults(func=cmd_dac)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")
     mi.add_argument("--polls", type=int, default=None, help="stop after this many polls")

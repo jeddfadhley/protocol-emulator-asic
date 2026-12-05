@@ -2,23 +2,33 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MIDI to PEMU</title>
-<meta name="description" content="Turn a MIDI file into the note words PEMU's music programs play, and hear it the way the chip would. Runs in your browser; the file is never uploaded.">
+<meta name="description" content="Turn a MIDI file into what PEMU plays, and hear it the way the chip would. Runs in your browser; the file is never uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
 :root {
   --paper: #F3F5F4; --ink: #17191C; --rule: #CFD5D6; --muted: #4A5157;
   --model: #B4315C; --edge: #1B7A5A;
   --body: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: "Archivo", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { font-size: 17px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.55; }
-nav { border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; }
-nav div { max-width: 920px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 18px; flex-wrap: wrap; }
-nav a { color: var(--ink); text-decoration: none; }
-nav a.brand { font-weight: 700; }
+/* the pictures (viz.js) */
+.pemu-viz { margin: 4px 0 0; }
+.pv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 0.8rem var(--sans); color: var(--muted); margin: 0 0 6px; }
+.pv-legend i { display: inline-block; width: 14px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+.pv-legend i.pv-hollow { border: 1px solid #9AA3A8; background: transparent; }
+.pv-legend i.pv-line { height: 2px; vertical-align: 3px; }
+.pv-roll, .pv-scope { display: block; width: 100%; border: 1px solid var(--rule); }
+.pv-roll { cursor: pointer; }
+.pv-scope { margin-top: 6px; }
+label.check { flex-direction: row; align-items: center; gap: 6px; }
+select#voices { width: auto; max-width: 100%; }
 main { max-width: 920px; margin: 0 auto; padding: 24px 16px 60px; }
 h1 { font-family: var(--sans); font-size: 1.9rem; margin: 0 0 6px; }
 h2 { font-family: var(--sans); font-size: 1.1rem; margin: 28px 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -44,14 +54,15 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
 @media (max-width: 560px) { html { font-size: 16px; } .facts { grid-template-columns: 1fr; } }
 </style></head>
 <body>
-<nav><div><a class="brand" href="../index.html">PEMU</a><a href="../listen.html">Listen</a><a href="../playground/index.html">Playground</a><a href="../fpga.html">FPGA</a></div></nav>
+<header id="site-nav"></header>
 <main>
 <h1>MIDI to PEMU</h1>
-<p class="lede">Turn a MIDI file into the note words PEMU's <code>tone</code> and <code>conductor</code> programs play, and hear it the way the chip's pins would play it. Everything happens in your browser: the file is never uploaded.</p>
+<p class="lede">Turn a MIDI file into what PEMU plays (note words for its <code>tone</code> voices, or a 1-bit stream for its <code>dac</code> "sound card") and hear it the way the chip's pins would play it, with a piano roll of who plays what and a scope on the pins. Everything happens in your browser: the file is never uploaded.</p>
 
 <div class="panel">
   <div id="drop" tabindex="0">Drop a <b>.mid</b> file here, or click to choose one<input id="file" type="file" accept=".mid,.midi,audio/midi" hidden></div>
   <div class="examples">Or try one of my own compositions:
+    <button class="quiet" data-song="smooth-grooves">Smooth Grooves</button>
     <button class="quiet" data-song="gut-genug">Gut Genug</button></div>
   <p id="status"></p>
 </div>
@@ -60,13 +71,15 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
   <div class="row">
     <label>Voices
       <select id="voices">
+        <option value="3" selected>3 voices: melody, bass, inner (v5, planned)</option>
+        <option value="2">2 voices: melody, bass (v4)</option>
         <option value="1">1: music box (v4, chip alone)</option>
-        <option value="2" selected>2: host-driven (v4)</option>
-        <option value="3">3: host-driven (v5, planned)</option>
+        <option value="dac">Sound card: every note, 1-bit DAC (v4)</option>
       </select></label>
     <label>From bar <input id="bar0" type="number" min="1" value="1"></label>
     <label>To bar <input id="bar1" type="number" min="1" value="16"></label>
-    <label>Arpeggio step (ms) <input id="arp" type="number" min="5" max="200" value="20"></label>
+    <label class="check"><input id="arpon" type="checkbox"> Arpeggio (older way)</label>
+    <label>Arpeggio step (ms) <input id="arp" type="number" min="5" max="200" value="20" disabled></label>
     <button id="convert" disabled>Convert</button>
     <button id="play" disabled>Play</button>
     <button id="stop" class="quiet" disabled>Stop</button>
@@ -74,22 +87,27 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
 </div>
 
 <div id="result" hidden>
+<h2>Who plays what</h2>
+<div class="panel"><div id="viz"></div>
+<p class="note">Press Play; click the piano roll to jump. The scope shows the pins at the playhead: each voice's square wave, or the sound card's bits and what the RC filter makes of them. SIMULATION, not a recording.</p></div>
 <h2>What PEMU would load</h2>
 <div class="panel"><div class="facts" id="facts"></div></div>
 <h2 id="listing-title">Words</h2>
 <pre id="listing"></pre>
-<p class="note">How the notes are shared out (the same rules as <code>sw/board/midi2pemu.py</code>): notes are rounded to 16th notes; the highest note is the melody, on voice 0. With 2 voices, the rest of each chord is arpeggiated on voice 1 (its notes in turn, lowest first). With 3, voices 1 and 2 take a chord note each; extra notes an octave from another are dropped first, and anything still left is arpeggiated on voice 2. On one voice (the music box), the melody is interleaved with the chord notes in 32nd notes if that fits the packet RAM's 127 notes, else the melody plays alone. Songs with notes below B2 play at 2 µs ticks (CLKDIV 99).</p>
+<p class="note">How the notes are shared out (the same rules as <code>sw/board/midi2pemu.py</code>): notes are rounded to 16th notes, and every voice holds one steady note. The highest note is the melody (voice 0), the lowest the bass (voice 1); a third voice takes the chord's most important other note: its 3rd or 7th first, then a colour note (9th, 11th, 6th), the root, the 5th, and last a note that doubles one already playing. Between equals, the note nearest the voice's last one wins, so it moves smoothly. The rest are left out (hollow in the piano roll). <i>Arpeggio</i> brings back the 8-bit way: the left-out notes in turn on the last voice, which buzzes at the switching rate. On one voice (the music box), the melody is interleaved with the chord notes in 32nd notes if that fits the packet RAM's 127 notes, else the melody plays alone. Songs with notes below B2 play at 2 µs ticks (CLKDIV 99).</p>
+<p class="note">The sound card plays every note: the host mixes them (soft square and triangle waves with envelopes, at their exact times), a 4th-order sigma-delta modulator turns the mix into one bit per tick, and <code>dac.pasm</code> puts each bit on pin 7 (781,250 a second). A 1 kΩ resistor and a 10 nF capacitor after the pin turn the bits back into sound. The Basys 3's 1 Mbaud link can carry this stream in real time (it needs 97.7% of it); the demo board's bit-banged SPI cannot (it would need its hardware SPI).</p>
 <p class="note">Playback: each voice is a square wave with <code>tone</code>'s exact half periods and its gap of silence before each note, changing note only at the end of a whole wave, as the chip does; the voices are mixed as if each pin drove the speaker through its own resistor. It is a model of the pins (SIMULATION), not a recording of a chip.</p>
 </div>
 </main>
 <script src="midi2pemu.js"></script>
 <script src="songs.js"></script>
+<script src="viz.js"></script>
 <script>
 (function () {
   "use strict";
-  const M = window.Midi2Pemu;
+  const M = window.Midi2Pemu, V = window.PemuViz;
   const $ = id => document.getElementById(id);
-  let bytes = null, ctx = null, src = null;
+  let bytes = null, ctx = null, src = null, viz = null, startAt = 0, offset = 0, dacCache = null;
 
   function status(text, err) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -120,27 +138,45 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     load(u.buffer, s.title + " (my own composition)", s.bars);
   });
-  ["voices", "bar0", "bar1", "arp"].forEach(id => $(id).onchange = () => { if (bytes) convert(); });
+  ["voices", "bar0", "bar1", "arp", "arpon"].forEach(id => $(id).onchange = () => {
+    $("arp").disabled = !$("arpon").checked || $("voices").value === "dac";
+    $("arpon").disabled = $("voices").value === "dac" || $("voices").value === "1";
+    if (bytes) convert();
+  });
   $("convert").onclick = convert;
 
   let last = null;
+  const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function convert() {
     stop();
-    const voices = +$("voices").value, bars = [+$("bar0").value, +$("bar1").value];
-    const arpUs = Math.round(+$("arp").value * 1000);
-    let song, conv;
+    const mode = $("voices").value, dac = mode === "dac", voices = dac ? 0 : +mode;
+    const bars = [+$("bar0").value, +$("bar1").value];
+    const arp = $("arpon").checked, arpUs = Math.round(+$("arp").value * 1000);
+    let song, conv = null;
     try {
       song = M.readMidi(bytes, bars, 4);
       if (!song.notes.length) throw new Error("no notes in those bars");
-      conv = M.convert(song, voices, arpUs);
+      if (!dac) conv = M.convert(song, voices, arpUs, arp);
     } catch (e) { status(e.message, true); $("result").hidden = true; $("play").disabled = true; return; }
-    last = { song, conv };
+    last = { song, conv, dac, voices, arp };
+    dacCache = null;
     const f = [], pins = M.VOICE_PINS;
-    const tick = conv.tick_us + " µs (CLKDIV " + conv.clkdiv + ")";
     const length = (song.notes.reduce((m, n) => Math.max(m, n[0] + n[1]), 0) * 60 / (song.bpm * 4)).toFixed(1);
     f.push(["Song", song.notes.length + " notes, " + song.bpm + " bpm, " + length + " s"]);
-    f.push(["Tone tick", tick]);
-    if (voices === 1) {
+    if (dac) {
+      const most = Math.max(...song.raw.map(([s]) => song.raw.filter(([a, b]) => a <= s && s < b).length));
+      f.push(["Sound card", "every note mixed by the host (up to " + most + " at once), at its exact time and velocity"]);
+      f.push(["Engine 0", "dac.pasm (one instruction: out pins, 1), CLKDIV 63: one bit every 1.28 µs on pin 7"]);
+      f.push(["Stream", "781,250 bits = 97,656 bytes a second, through the packet RAM as a 128-word ring (DMA0, count 255)"]);
+      f.push(["Basys 3", "1 Mbaud UART = 100,000 bytes a second: the stream fits (97.7%), in real time"]);
+      f.push(["Demo board", "bit-banged SPI, a few kB/s: too slow (needs the RP2040's SPI peripheral, untested)"]);
+      f.push(["Wiring", "pin 7 → 1 kΩ → amplifier input, with 10 nF from there to ground"]);
+      $("listing-title").textContent = "Sigma-delta modulator";
+      $("listing").textContent = "4th order, noise transfer (1 - 1/z)^4 / D(z), D = Butterworth high-pass, gain 1.5\n" +
+        "about 64 dB signal to noise in 20 Hz-10 kHz after the RC filter (sw/pemu/dac.py)\n" +
+        "the mix peaks at half scale; fades of 20 ms from and to the pin low";
+    } else if (voices === 1) {
+      f.push(["Tone tick", conv.tick_us + " µs (CLKDIV " + conv.clkdiv + ")"]);
       if (!conv.words) {
         f.push(["Music box", "does not fit: even the melody alone needs more than 127 notes. Pick fewer bars."]);
         $("listing").textContent = "";
@@ -159,23 +195,32 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
         }).join("\n");
       }
     } else {
+      f.push(["Tone tick", conv.tick_us + " µs (CLKDIV " + conv.clkdiv + ")"]);
       f.push(["Host writes", conv.events.length + " (push a word to engine v, then set flag v)"]);
       for (let v = 0; v < voices; v++)
         f.push(["Engine " + v, "tone on flag " + v + ", pin " + pins[v] + ", CLKDIV " + conv.clkdiv +
           ", gap CRC " + conv.gaps[v] + (v === 2 ? " (needs v5's third engine)" : "")]);
+      const segs = M.voicing(song.notes, voices, arp);
+      const left = segs.reduce((n, s) => n + s[3].length, 0), total = segs.reduce((n, s) => n + s[2].flat().length + s[3].length, 0);
+      if (!arp) f.push(["Left out", left + " of " + total + " segment notes (hollow in the piano roll)"]);
       f.push(["Wiring", "each pin through ~1 kΩ to one speaker or amplifier input"]);
       $("listing-title").textContent = "Host writes (time, voice, word)";
       $("listing").textContent = conv.events.map(([t, v, w], i) =>
         (t / 1000).toFixed(1).padStart(9) + " ms  voice " + v + "  0x" + w.toString(16).padStart(4, "0") + "  " +
         (conv.notes[i] === null ? "rest" : M.noteName(conv.notes[i]))).join("\n");
     }
-    $("facts").innerHTML = f.map(([k, v]) => "<b>" + k + "</b><span>" + v.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>").join("");
+    $("facts").innerHTML = f.map(([k, v]) => "<b>" + k + "</b><span>" + esc(v) + "</span>").join("");
     $("result").hidden = false;
     $("play").disabled = voices === 1 && !conv.words;
+    // the pictures (the music box is one voice: shown as voice 0)
+    viz = new V.Viz($("viz"), { song, mode: dac ? "dac" : "voices", voices: dac ? 0 : Math.max(voices, 1), arp,
+      conv: dac ? null : (voices === 1 ? M.convert(song, 2) : conv),   // the music box: its melody
+      seek: t => { if (src) play(t); else viz.draw(t); } });
+    viz.follow(() => src && ctx ? ctx.currentTime - startAt - offset : null);
     status("Converted.");
   }
 
-  function render() {
+  function renderVoices() {
     const { song, conv } = last;
     const tk = conv.tick_us;
     const lenUs = song.notes.reduce((m, n) => Math.max(m, n[0] + n[1]), 0) * 60e6 / (song.bpm * 4) + 200000;
@@ -183,23 +228,31 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
     const pins = M.pins(conv, song, ticks);
     const rate = ctx.sampleRate, perSample = 1e6 / tk / rate;
     const n = Math.floor(ticks / perSample), out = new Float32Array(n);
-    // average of the pins (a resistor each), box-filtered to the audio rate
-    let acc = 0, k = 0;
     const mix = new Float32Array(ticks);
     for (const p of pins) for (let i = 0; i < ticks; i++) mix[i] += p[i] / pins.length;
     for (let i = 0; i < n; i++) {
       const a = Math.floor(i * perSample), b = Math.floor((i + 1) * perSample);
-      acc = 0; for (k = a; k < b; k++) acc += mix[k];
+      let acc = 0; for (let k = a; k < b; k++) acc += mix[k];
       out[i] = acc / Math.max(b - a, 1);
     }
+    return [out, rate, 0];
+  }
+
+  function render() {
+    let out, rate, off;
+    if (last.dac) {
+      if (!dacCache) { const r = M.renderDac(last.song.raw); dacCache = [r.audio, r.rate, r.offset]; }
+      [out, rate, off] = dacCache;
+      out = out.slice();
+    } else [out, rate, off] = renderVoices();
     // remove the DC level (a 10 Hz high-pass) and set the volume
-    const c = 1 - 2 * Math.PI * 10 / rate;
+    const c = 1 - 2 * Math.PI * 10 / rate, n = out.length;
     let px = out[0], py = 0, peak = 1e-9;
     for (let i = 0; i < n; i++) { const x = out[i]; py = c * (py + x - px); px = x; out[i] = py; peak = Math.max(peak, Math.abs(py)); }
     for (let i = 0; i < n; i++) out[i] *= 0.5 / peak;
     const buf = ctx.createBuffer(1, n, rate);
     buf.copyToChannel(out, 0);
-    return buf;
+    return [buf, off];
   }
 
   function stop() {
@@ -207,21 +260,28 @@ pre { font-family: var(--mono); font-size: 0.78rem; background: var(--paper); bo
     $("stop").disabled = true;
   }
   $("stop").onclick = stop;
+  let rendered = null;
+  function play(from) {
+    stop();
+    src = ctx.createBufferSource();
+    src.buffer = rendered[0];
+    offset = rendered[1];
+    src.connect(ctx.destination);
+    const me = src;
+    src.onended = () => { if (src === me) { src = null; $("stop").disabled = true; } };
+    const at = Math.max(0, (from || 0) + offset);
+    startAt = ctx.currentTime - at;
+    src.start(0, at);
+    $("stop").disabled = false;
+    status("Playing (SIMULATION of the pins).");
+  }
   $("play").onclick = () => {
     if (!last) return;
     stop();
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
-    status("Rendering...");
-    setTimeout(() => {
-      src = ctx.createBufferSource();
-      src.buffer = render();
-      src.connect(ctx.destination);
-      src.onended = () => { $("stop").disabled = true; };
-      src.start();
-      $("stop").disabled = false;
-      status("Playing (SIMULATION of the pins).");
-    }, 10);
+    status(last.dac ? "Mixing every note and running the modulator (a few seconds)..." : "Rendering...");
+    setTimeout(() => { rendered = render(); play(0); }, 20);
   };
 })();
 </script>

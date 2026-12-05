@@ -76,6 +76,38 @@ class TTBoardSpi:
         return rx
 
 
+class HwSpi:
+    """The RP2040's own SPI peripheral instead of bit-banging: about 780 kB/s
+    on the wire at 6.25 MHz (PEMU's limit at 50 MHz is clk / 8), enough to
+    stream the sound card (Pemu.dac_play). This assumes the demo board's
+    RP2040 pins: ui_in[4] (CS_N) GPIO 17, ui_in[5] (SCK) GPIO 18, ui_in[6]
+    (MOSI) GPIO 19, uo_out[7] (MISO) GPIO 16, which are SPI0's SCK, TX and
+    RX. UNTESTED: check the pin map of your board's revision first."""
+
+    def __init__(self, baudrate=6_250_000, cs=17, sck=18, mosi=19, miso=16,
+                 project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
+        from machine import SPI, Pin
+        try:
+            from ttboard.demoboard import DemoBoard
+            tt = DemoBoard.get()
+            getattr(tt.shuttle, project).enable()
+            tt.clock_project_PWM(clock_hz)
+            tt.reset_project(True)
+            tt.reset_project(False)
+        except ImportError:
+            pass
+        self.cs = Pin(cs, Pin.OUT, value=1)
+        self.spi = SPI(0, baudrate=baudrate, polarity=0, phase=0, bits=8, firstbit=SPI.MSB,
+                       sck=Pin(sck), mosi=Pin(mosi), miso=Pin(miso))
+
+    def transfer(self, data):
+        rx = bytearray(len(data))
+        self.cs(0)
+        self.spi.write_readinto(data, rx)
+        self.cs(1)
+        return rx
+
+
 class Pemu:
     """Register-level access to the chip over any transport with transfer()."""
 
@@ -168,8 +200,9 @@ class Pemu:
         self.load_demo("MUSIC" if song == "ODE_TO_JOY" else "MUSIC_" + song)
 
     def music2(self, song="GUT_GENUG"):
-        """A song on two voices, played by this host ("GUT_GENUG"):
-        the melody on uio[7], the chords (a fast arpeggio) on uio[6]. Mix the two pins into one
+        """A song on two voices, played by this host ("GUT_GENUG" or
+        "SMOOTH_GROOVES", my own compositions): the melody on uio[7], the
+        bass on uio[6], one steady note each. Mix the two pins into one
         speaker or amplifier input through a ~1 kOhm resistor each."""
         self.load_demo("MUSIC2")
         arp_us, parts = SONGS2[song]
@@ -215,6 +248,56 @@ class Pemu:
             self.write(engine_base(voice) + R_FIFO, word)
             self.write(A_FLAG_SET, 1 << voice)
         return send
+
+    # ----- the sound card (sw/programs/dac.pasm, sw/pemu/dac.py) -----
+
+    def dac_play(self, stream, clkdiv=63, chunk=96):
+        """Play a 1-bit stream made by the PC (midi2pemu.py --dac --pdm FILE:
+        big-endian 16-bit words) on uio[7]: `stream` is an open file (or
+        bytes). Keeps the packet RAM ring topped up, reading DMA0's address
+        to see how far the chip has got. Needs a fast link (HwSpi): at the
+        default CLKDIV 63 the chip takes 97,656 bytes a second, and the
+        ring holds 2.6 ms. -> the number of words played."""
+        if isinstance(stream, (bytes, bytearray)):
+            import io
+            stream = io.BytesIO(stream)
+        self.load_demo("DAC")
+        if clkdiv != 63:
+            self.write(engine_base(0), clkdiv)
+        buf = bytearray(2 * chunk)
+        n = stream.readinto(buf)
+        first = bytes(buf[:n])
+        self.write(A_RAM_ADDR, 0)
+        self.link.transfer(bytes([A_RAM_DATA]) + first)
+        written = n // 2
+        self.dma(0, 0, 255)
+        self.write(A_CTRL, 1 | 1 << 4)
+        cmd = bytearray([A_RAM_DATA])
+        done = False
+        while not done:
+            fill = (written - (self.read(A_DMA0) & 127)) & 127
+            room = 120 - fill
+            if room < 16:
+                continue
+            room = min(room, chunk)
+            mv = memoryview(buf)[:2 * room]
+            n = stream.readinto(mv)
+            if not n:
+                n, done = 2 * room, True       # the end: the pin low, all round the ring
+                for i in range(n):
+                    buf[i] = 0
+            self.link.transfer(cmd + bytes(buf[:n]))
+            written += n // 2
+        for _ in range(2):                     # zeros all round the ring, then stop
+            while (written - (self.read(A_DMA0) & 127)) & 127 > 56:
+                pass
+            self.link.transfer(cmd + bytes(128))
+            written += 64
+        while (written - (self.read(A_DMA0) & 127)) & 127 > 8:
+            pass
+        self.write(A_CTRL, 0)
+        self.dma(0, 0, 0)
+        return written
 
     # ----- packet RAM and DMA -----
 

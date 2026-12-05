@@ -1,0 +1,522 @@
+"""The "sound card": PEMU as a 1-bit DAC (sw/programs/dac.pasm).
+
+The host mixes every note of a song (any number at once, softer waveforms
+than a bare square, with envelopes), turns the mix into a 1-bit stream
+with a fourth-order sigma-delta modulator, and streams the bits to PEMU,
+which puts one on the pin every tick. An RC low-pass after the pin turns
+the density of ones back into audio.
+
+Why sigma-delta (PDM) and not PWM: for the same bytes per second the two
+reach about the same resolution in the audio band, but PDM is one
+instruction (`out pins, 1`, autopull), so the pin is bit-for-bit the
+stream and the timing is exact by construction; its noise is pushed to
+hundreds of kHz, far above what the RC passes and what anyone hears. PWM
+would need a counting loop per sample and puts a strong tone at its own
+carrier frequency.
+
+Rates (PEMU at 50 MHz): CLKDIV 63 is 781,250 bits a second, 97,656 bytes a
+second of stream. The words come from the packet RAM by DMA, used as a
+128-word ring (DMA count 255) that the host keeps topped up: 2.6 ms of
+slack. What each host link can carry:
+
+* Basys 3 (sw/pemu/fpga.py): a 1,000,000 baud UART, 10 bits a byte, so
+  100,000 bytes a second on the wire, of which a long RAM_DATA burst is
+  99% payload. The stream needs 97.7% of the wire: it fits, with ~1.3%
+  to spare after the bursts' headers and the read-backs. The host keeps
+  the wire busy and works out the ring's fill from the byte count (the
+  wire is the clock), corrected by reading DMA0's address now and then
+  (`BridgeStream`). Not yet run on the board.
+* Tiny Tapeout demo board (sw/board/pemu_board.py): the shipped driver
+  bit-bangs SPI from MicroPython, roughly a few kB/s (estimated, not
+  measured): far too slow to stream, and the packet RAM holds only 2.6 ms
+  of stream, so there is no useful clip mode either. With the RP2040's
+  SPI peripheral (`pemu_board.HwSpi`, 6.25 MHz: 780 kB/s on the wire)
+  the link is fast enough; the stream (2 MB for 20 s at full rate) then
+  has to come from the board's flash.
+
+Preview: `rc_preview()` runs the bits through the RC filter (R_OHM,
+C_FARAD: 1 kOhm and 10 nF, a 15.9 kHz corner) exactly, bit by bit, and
+resamples to 44.1 kHz (an ideal recorder; nothing above 22 kHz fits in
+the file anyway). The bits are the pin, tick for tick: the tests run
+dac.pasm on the model and compare.
+"""
+
+import math
+
+from .host import EngineConfig
+from .music import SPEAKER_PIN, frequency
+
+CLK_HZ = 50_000_000
+CLKDIV = 63                     # 781.25 kbit/s
+ENGINE = 0
+RING = 128                      # the packet RAM, as a ring
+PREFILL = 64                    # words in the ring when the engine starts
+R_OHM, C_FARAD = 1_000, 10e-9   # the RC low-pass after the pin
+WAV_RATE = 44_100
+LEVEL = 0.5                     # the mix's peak, as a fraction of full scale
+
+
+def bit_rate(clkdiv=CLKDIV, clk_hz=CLK_HZ):
+    return clk_hz / (clkdiv + 1)
+
+
+def bytes_per_second(clkdiv=CLKDIV, clk_hz=CLK_HZ):
+    return bit_rate(clkdiv, clk_hz) / 8
+
+
+def config(clkdiv=CLKDIV, pin=SPEAKER_PIN):
+    return EngineConfig(clkdiv=clkdiv, out_base=pin, out_count=1, autopull=True, pull_thresh=16)
+
+
+# ----- the music: every note, unquantised -----
+
+def performance(path):
+    """A MIDI file's notes as played: [(start s, end s, MIDI note,
+    velocity 1-127)], times from the start of the first note's bar."""
+    import mido
+    mid = mido.MidiFile(path)
+    tpb = mid.ticks_per_beat
+    num, den = 4, 4
+    out, on, sec = [], {}, 0.0
+    tempo = 500_000
+    ticks = 0
+    for msg in mido.merge_tracks(mid.tracks):
+        sec += msg.time * tempo / 1e6 / tpb
+        ticks += msg.time
+        if msg.type == "set_tempo":
+            tempo = msg.tempo
+        elif msg.type == "time_signature" and not out and not on:
+            num, den = msg.numerator, msg.denominator
+        elif msg.type == "note_on" and msg.velocity:
+            on.setdefault((msg.channel, msg.note), []).append((sec, ticks, msg.velocity))
+        elif msg.type in ("note_on", "note_off"):
+            starts = on.get((msg.channel, msg.note))
+            if starts:
+                s, st, v = starts.pop(0)
+                out.append((s, sec, msg.note, v, st))
+    if not out:
+        raise ValueError("no notes in " + path)
+    bar = tpb * num * 4 // den
+    first = min(st for *_, st in out) // bar * bar
+    # seconds at the bar line: tempo changes before the first note are rare;
+    # take the first note's own time minus its ticks into the bar
+    s0, st0 = min((s, st) for s, _, _, _, st in out)
+    origin = s0 - (st0 - first) * tempo / 1e6 / tpb
+    return sorted((s - origin, e - origin, n, v) for s, e, n, v, _ in out)
+
+
+def song_performance(song, velocity=90):
+    """A song from sw/pemu/songs.py (chords on a grid) as a performance."""
+    step = 60.0 / (song["bpm"] * song["steps_per_beat"])
+    return sorted((s * step, (s + n) * step, p, velocity)
+                  for s, n, ps in song["chords"] for p in ps)
+
+
+ATTACK, DECAY, SUSTAIN, RELEASE = 0.006, 0.30, 0.55, 0.12
+BRIGHT = 9_000                  # no harmonic above this (band-limited waves)
+TABLE = 2048
+
+
+def _table(note):
+    """One cycle of the note's waveform, band-limited: a soft square (odd
+    harmonics 1/k) for the upper notes, a triangle (1/k^2) under C3."""
+    import numpy as np
+    f = frequency(note)
+    ph = np.arange(TABLE) * (2 * np.pi / TABLE)
+    w = np.zeros(TABLE)
+    top = max(1, int(BRIGHT / f))
+    for k in range(1, top + 1, 2):
+        sigma = math.sin(math.pi * k / (top + 2)) / (math.pi * k / (top + 2))   # Lanczos: no ringing
+        if note < 48:
+            w += sigma * (-1) ** (k // 2) * np.sin(k * ph) / (k * k)
+        else:
+            w += sigma * np.sin(k * ph) / k
+    return w / np.max(np.abs(w))
+
+
+def envelope(n, rate, held_s, release=RELEASE):
+    """ADSR for a note held `held_s` seconds, `n` samples long (with its release)."""
+    import numpy as np
+    t = np.arange(n) / rate
+    a = np.minimum(t / ATTACK, 1.0)
+    d = SUSTAIN + (1 - SUSTAIN) * np.exp(-np.maximum(t - ATTACK, 0) / DECAY)
+    env = a * d
+    after = t >= held_s
+    if after.any():
+        i = int(np.argmax(after))
+        env[i:] = env[max(i - 1, 0)] * np.exp(-(t[i:] - held_s) / (release / 4))
+    return env
+
+
+def mix(perf, rate, end_s=None):
+    """Every note of a performance, mixed at `rate` samples a second ->
+    float array, peak at +-LEVEL. Each note: its waveform (a table read
+    with linear interpolation), its envelope, its velocity."""
+    import numpy as np
+    end_s = end_s or max(e for _, e, _, _ in perf) + RELEASE + 0.05
+    n = int(end_s * rate)
+    out = np.zeros(n)
+    tables = {}
+    for s, e, note, vel in perf:
+        tab = tables.get(note)
+        if tab is None:
+            tab = tables[note] = np.append(_table(note), _table(note)[0])
+        a = int(s * rate)
+        b = min(int((e + RELEASE) * rate), n)
+        if b <= a:
+            continue
+        k = np.arange(b - a)
+        pos = (k * (frequency(note) * TABLE / rate)) % TABLE
+        i = pos.astype(np.int64)
+        frac = pos - i
+        wave = tab[i] * (1 - frac) + tab[i + 1] * frac
+        out[a:b] += wave * envelope(b - a, rate, e - s) * (vel / 127) ** 1.5
+    peak = np.max(np.abs(out)) or 1.0
+    return out * (LEVEL / peak)
+
+
+FADE_S, LEAD_S = 0.02, 0.03
+
+
+def fade(rate, fade_s=FADE_S):
+    """The pin starts low (-1): a gentle ramp to the middle (0) so the
+    speaker does not click. (Reversed, the ramp back down at the end.)"""
+    import numpy as np
+    return -0.5 - 0.5 * np.cos(np.linspace(0, np.pi, int(fade_s * rate)))
+
+
+# ----- the 1-bit stream -----
+
+# The modulator's noise transfer function: (1 - z^-1)^4 / D(z), a 4th-order
+# Butterworth high-pass with its gain held to 1.5 (the usual limit for a
+# stable 1-bit modulator). Computed with scipy.signal.butter by a bisection
+# on the cut-off; the numbers are fixed here (and in docs/midi/midi2pemu.js).
+NTF_N = (1.0, -4.0, 6.0, -4.0, 1.0)
+NTF_D = (1.0, -3.194364315776008, 3.892021387732837, -2.13583636537729, 0.44444459778053336)
+
+
+def sigma_delta(x):
+    """4th-order sigma-delta (error feedback through NTF - 1) -> bytes of
+    0/1, one per sample. Input within +-0.6 (the mix peaks at LEVEL);
+    +1 is the pin high. If the loop ever overloads, its state is reset."""
+    out = bytearray(len(x))
+    c1, c2, c3, c4 = (NTF_N[i] - NTF_D[i] for i in range(1, 5))
+    d1, d2, d3, d4 = NTF_D[1:]
+    e1 = e2 = e3 = e4 = u1 = u2 = u3 = u4 = 0.0
+    xs = x.tolist() if hasattr(x, "tolist") else list(x)
+    for i, v in enumerate(xs):
+        u = c1 * e1 + c2 * e2 + c3 * e3 + c4 * e4 - d1 * u1 - d2 * u2 - d3 * u3 - d4 * u4
+        w = v + u
+        if w > 4.0 or w < -4.0:          # overload: start again (never seen at LEVEL)
+            e1 = e2 = e3 = e4 = u1 = u2 = u3 = u4 = 0.0
+            w = v
+            u = 0.0
+        if w >= 0.0:
+            out[i] = 1
+            e = 1.0 - w
+        else:
+            e = -1.0 - w
+        e4, e3, e2, e1 = e3, e2, e1, e
+        u4, u3, u2, u1 = u3, u2, u1, u
+    return out
+
+
+def sigma_delta_2(x):
+    """2nd-order sigma-delta, (1 - z^-1)^2, stable right up to full scale:
+    for the fades from and to the pin low."""
+    out = bytearray(len(x))
+    e1 = e2 = 0.0
+    xs = x.tolist() if hasattr(x, "tolist") else list(x)
+    for i, v in enumerate(xs):
+        w = v - 2.0 * e1 + e2
+        if w >= 0.0:
+            out[i] = 1
+            e2, e1 = e1, 1.0 - w
+        else:
+            e2, e1 = e1, -1.0 - w
+    return out
+
+
+def pack(bits):
+    """0/1 per bit -> 16-bit words, the first bit in bit 15; the tail is
+    padded with zeros (the pin low)."""
+    import numpy as np
+    b = np.frombuffer(bytes(bits), dtype=np.uint8)
+    pad = (-len(b)) % 16
+    if pad:
+        b = np.concatenate([b, np.zeros(pad, dtype=np.uint8)])
+    return np.packbits(b).view(">u2").astype(np.uint16).tolist()
+
+
+def unpack(words):
+    import numpy as np
+    return np.unpackbits(np.array(words, dtype=">u2").view(np.uint8))
+
+
+def render(perf, clkdiv=CLKDIV, clk_hz=CLK_HZ):
+    """A performance -> (stream words, the mix it was made from, bit rate)."""
+    import numpy as np
+    rate = bit_rate(clkdiv, clk_hz)
+    lead = np.zeros(int(LEAD_S * rate))
+    music = np.concatenate([lead, mix(perf, rate), lead])
+    f = fade(rate)
+    bits = sigma_delta_2(f) + sigma_delta(music) + sigma_delta_2(f[::-1])
+    return pack(bits), np.concatenate([f, music, f[::-1]]), rate
+
+
+def silence_words(n=RING + 32):
+    """The end of every stream: the pin low, enough to fill the whole ring
+    (the ring DMA never stops, so what is left in it plays on)."""
+    return [0] * n
+
+
+# ----- what the pin does, through the RC filter -----
+
+def rc_filter(levels, rate, r=R_OHM, c=C_FARAD):
+    """The capacitor's voltage (in units of the pin's high level) at the
+    end of each bit: exact for a pin that holds each level for a whole bit."""
+    import numpy as np
+    a = math.exp(-1.0 / (rate * r * c))
+    x = np.asarray(levels, dtype=np.float64) * (1 - a)
+    try:
+        from scipy.signal import lfilter
+        return lfilter([1.0], [1.0, -a], x)
+    except ImportError:              # slow but the same
+        y = np.empty_like(x)
+        v = 0.0
+        for i, u in enumerate(x.tolist()):
+            v = a * v + u
+            y[i] = v
+        return y
+
+
+def to_audio(signal, rate, out_rate=WAV_RATE):
+    """A signal at `rate` -> `out_rate`, with a proper anti-alias filter
+    (scipy's polyphase resampler; without scipy, cascaded box filters)."""
+    import numpy as np
+    from fractions import Fraction
+    fr = Fraction(out_rate) / Fraction(rate).limit_denominator(1000)
+    try:
+        from scipy.signal import resample_poly
+        return resample_poly(signal, fr.numerator, fr.denominator)
+    except ImportError:
+        y = np.asarray(signal, dtype=np.float64)
+        k = max(1, int(rate / out_rate))
+        for _ in range(4):
+            c = np.concatenate([[0.0], np.cumsum(y)])
+            y = (c[k:] - c[:-k]) / k
+        t = np.arange(int(len(y) * out_rate / rate)) * (rate / out_rate)
+        return np.interp(t, np.arange(len(y)), y)
+
+
+def rc_preview(words, clkdiv=CLKDIV, clk_hz=CLK_HZ, r=R_OHM, c=C_FARAD):
+    """Stream words -> the RC filter's output at 44.1 kHz (pin levels 0/1)."""
+    rate = bit_rate(clkdiv, clk_hz)
+    return to_audio(rc_filter(unpack(words), rate, r, c), rate)
+
+
+def snr_db(words, x, clkdiv=CLKDIV, clk_hz=CLK_HZ, band=(20, 10_000), skip_s=FADE_S + LEAD_S):
+    """How close the filtered pin is to the mix it was made from, within
+    the audio band: the mix and the pin through the same RC, both at 44.1
+    kHz, compared in the band. -> dB."""
+    import numpy as np
+    rate = bit_rate(clkdiv, clk_hz)
+    want = to_audio(rc_filter((np.asarray(x) + 1) / 2, rate), rate)
+    got = rc_preview(words, clkdiv, clk_hz)
+    n = min(len(want), len(got))
+    k = int(skip_s * WAV_RATE)            # the fades: not music
+    want, got, n = want[k:n - k], got[k:n - k], n - 2 * k
+    W, G = np.fft.rfft(want), np.fft.rfft(got)
+    f = np.fft.rfftfreq(n, 1 / WAV_RATE)
+    inb = (f >= band[0]) & (f <= band[1])
+    sig = np.sum(np.abs(W[inb]) ** 2)
+    err = np.sum(np.abs(G[inb] - W[inb]) ** 2)
+    return 10 * math.log10(sig / max(err, 1e-30))
+
+
+# ----- starting the engine (any bench) -----
+
+async def start(b, words, clkdiv=CLKDIV, pin=SPEAKER_PIN, prefill=PREFILL, run=True):
+    """Load dac.pasm on engine 0, put the first `prefill` words in the
+    ring, point DMA0 at it (forever) and start (unless `run` is False:
+    BridgeStream starts it). -> words written."""
+    from .model import A_PIN_OE
+    from .scenarios import program
+    await b.write(A_PIN_OE, 1 << pin)
+    await b.setup(ENGINE, program("dac"), 0, config(clkdiv, pin))
+    first = list(words[:prefill])
+    await b.ram_write(0, first)
+    await b.dma(ENGINE, 0, 255)
+    if run:
+        await b.start(1 << ENGINE)
+    return len(first)
+
+
+async def feed(b, words, written, poll_clocks=200, margin=8):
+    """Keep the ring topped up from a bench (synchronous host: model or
+    demo board): read DMA0's address, write what fits. -> when done."""
+    from .model import A_RAM_DATA
+    n = len(words)
+    while written < n:
+        addr, _ = await b.dma_state(ENGINE)
+        fill = (written - addr) % RING
+        room = RING - margin - fill
+        if room >= 16:
+            chunk = words[written:written + room]
+            for w in chunk:
+                await b.write(A_RAM_DATA, w)
+            written += len(chunk)
+        else:
+            await b.run(poll_clocks)
+    return written
+
+
+# ----- streaming over the Basys 3's UART bridge -----
+
+class BridgeStream:
+    """Plans the byte stream for the FPGA's UART-to-SPI bridge ('S' len
+    bytes), keeping PEMU's ring between half and nearly full with no
+    waiting on replies.
+
+    The wire is the clock: with the host always ahead, byte k of the
+    stream reaches PEMU at k * 10 bits / baud, so the host knows how many
+    words PEMU has used by the time each byte lands. Every few bursts it
+    reads DMA0 (the reply comes back much later, but the host knows where
+    in the stream the read happened, so it is an exact fix of the fill at
+    that byte) and corrects its estimate; that absorbs the two crystals'
+    drift. When the ring is fuller than the target it sends padding (a
+    write to an unused register) instead of music.
+
+    Call `start_bytes()` once (after the setup writes, with the ring
+    pre-filled: RAM_ADDR at `prefill`), then `next()` until it returns
+    None, passing each read's reply value to `reply(tag, value)` whenever
+    it arrives. `next()` -> (bytes, read tag or None)."""
+
+    PAD_ADDR = 0x71              # unused: writes are ignored
+    BURST = 256                  # words per RAM_DATA burst
+    READ_EVERY = 4               # bursts between DMA0 reads
+    TARGET = 64
+
+    def __init__(self, words, written, clkdiv=CLKDIV, clk_hz=CLK_HZ, baud=1_000_000,
+                 prefetched=4):
+        self.words, self.w = words, written
+        self.c = (clk_hz * 10 / baud) / (16 * (clkdiv + 1))   # words used per wire byte
+        self.pos = 0
+        self.fix = None
+        self.prefetched = prefetched
+        self.bursts = 0
+        self.reads = {}
+        self.low = RING
+        self.fills = []         # (stream byte, fill measured) for each fix
+
+    @staticmethod
+    def _cmd(payload):
+        return b"S" + len(payload).to_bytes(2, "big") + payload
+
+    def start_bytes(self):
+        from .model import A_CTRL
+        from .host import ctrl
+        v = ctrl(enable=1 << ENGINE, restart=1 << ENGINE)
+        out = self._cmd(bytes([A_CTRL, v >> 8, v & 0xFF]))
+        self.pos += len(out)
+        self.fix = (self.pos, self.w, self.w - self.prefetched)
+        return out
+
+    def fill(self):
+        """The ring's fill (words not yet taken by the DMA) when the byte
+        at the current stream position lands."""
+        b0, w0, f0 = self.fix
+        return f0 + (self.w - w0) - (self.pos - b0) * self.c
+
+    def reply(self, tag, value):
+        b0, w0 = self.reads.pop(tag)
+        f = (w0 - (value & 127)) % RING
+        self.fills.append((b0, f))
+        if self.fix is None or b0 >= self.fix[0]:
+            self.fix = (b0, w0, f)
+
+    def next(self):
+        from .model import A_DMA0, A_RAM_DATA
+        if self.w >= len(self.words):
+            return None
+        f = self.fill()
+        self.low = min(self.low, f)
+        if self.bursts >= self.READ_EVERY:
+            self.bursts = 0
+            out = self._cmd(bytes([0x80 | (A_DMA0 + ENGINE), 0, 0]))
+            self.pos += len(out)
+            tag = len(self.fills) + len(self.reads)
+            self.reads[tag] = (self.pos, self.w)
+            return out, tag
+        if f >= self.TARGET:
+            n = max(4, int((f - self.TARGET) / self.c) + 4) // 2 * 2
+            out = self._cmd(bytes([self.PAD_ADDR]) + bytes(min(n, 512)))
+            self.pos += len(out)
+            return out, None
+        chunk = self.words[self.w:self.w + self.BURST]
+        data = bytearray([A_RAM_DATA])
+        for word in chunk:
+            data += bytes((word >> 8, word & 0xFF))
+        out = self._cmd(bytes(data))
+        self.pos += len(out)
+        self.w += len(chunk)
+        self.bursts += 1
+        return out, None
+
+
+def play_bridge(link, words, clkdiv=CLKDIV, out=None):
+    """Stream `words` to PEMU through an fpga.SerialLink (Basys 3).
+    -> the lowest fill the host estimated (words; 0 would be an underrun)."""
+    import sys
+    sys.path.insert(0, __file__.rsplit("/", 2)[0] + "/board")
+    import pemu_board
+    chip = pemu_board.Pemu(link)
+    clk_hz = link.clock_hz() or CLK_HZ
+    chip.write(pemu_board.A_CTRL, 0)
+    chip.write(pemu_board.A_PIN_OE, 1 << SPEAKER_PIN)
+    from .scenarios import program
+    from .host import load_writes, config_writes
+    for a, v in load_writes(ENGINE, program("dac"), 0) + config_writes(
+            ENGINE, program("dac"), 0, config(clkdiv)):
+        chip.write(a, v)
+    words = list(words) + silence_words()
+    chip.ram_write(0, words[:PREFILL])
+    chip.dma(ENGINE, 0, 255)
+    link._drain()
+    ser = link.ser
+    st = BridgeStream(words, PREFILL, clkdiv, clk_hz, getattr(ser, "baudrate", 1_000_000))
+    expect = []                       # (reply bytes, read tag or None), in order
+    got = bytearray()
+
+    def collect(block=False):
+        """Read the replies that have come back (one thread: write, then
+        take what is waiting; the wire paces both directions alike)."""
+        while expect:
+            waiting = getattr(ser, "in_waiting", None)
+            want = expect[0][0] - len(got)
+            chunk = ser.read(min(want, waiting) if waiting is not None and not block else want)
+            got.extend(chunk)
+            if len(got) < expect[0][0]:
+                if not block or not chunk and waiting is None:
+                    return
+                continue
+            n, tag = expect.pop(0)
+            if tag is not None:
+                st.reply(tag, got[n - 2] << 8 | got[n - 1])
+            del got[:n]
+
+    first = st.start_bytes()
+    expect.append((len(first) - 3, None))
+    ser.write(first)
+    while True:
+        nxt = st.next()
+        if nxt is None:
+            break
+        data, tag = nxt
+        expect.append((len(data) - 3, tag))
+        ser.write(data)
+        collect()
+    collect(block=True)
+    chip.write(pemu_board.A_CTRL, 0)
+    chip.write(pemu_board.A_DMA0 + ENGINE, 0)
+    return st.low

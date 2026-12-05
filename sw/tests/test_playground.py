@@ -182,12 +182,21 @@ def test_examples_decode_what_they_send():
     assert out["vga"]["vga"]["rows"] == "".join(str(b) for row in img for b in row)
     assert out["vga"]["vga"]["linesOk"]
     names = [n for n, _ in music.ODE_TO_JOY]
-    assert [n[0] for n in out["music"]["notes"]] == names
-    for (name, hz, length), (_, steps) in zip(out["music"]["notes"], music.ODE_TO_JOY):
+    got = [n[0] for n in out["music"]["notes"]]      # the first 4 bars, by default
+    assert len(got) >= 14 and got == names[:len(got)]
+    for (name, hz, length), (_, steps) in zip(out["music"]["notes"][:-1], music.ODE_TO_JOY):   # the last: cut off
         assert abs(hz - music.played_frequency(music.half_period_x(music.note_number(name)))) < 0.2
         # each step is 0.25 s at 120 bpm; the simulation clock stands for 1 us
         assert abs(length / 1e6 - 0.25 * steps) < 0.03, (name, length, steps)
     assert out["music"]["audio"]["rms"] > 0.1
+    # three voices (the third on a second chip): the melody pin plays the
+    # melody the host sent, at the song's tick
+    from pemu import arrange, songs
+    want = [music.note_name(n) for t, v, n in arrange.song_events(songs.SMOOTH_GROOVES, 3)
+            if v == 0 and n is not None and t < 4 * 4 * 60e6 / 95]
+    melody = [n[0] for n in out["songs"]["notes"]]
+    assert len(melody) >= len(want) - 2 and melody[:10] == want[:10]
+    assert out["songs"]["audio"]["rms"] > 0.05
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

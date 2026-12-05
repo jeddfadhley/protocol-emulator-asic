@@ -6,14 +6,24 @@ a 16th note). PEMU plays one note per voice, so the song is cut into
 segments (a new segment wherever any note starts or stops) and each
 segment's notes are shared out between the voices:
 
-- voice 0 always plays the melody: the highest note;
-- with 2 voices, voice 1 plays the rest of the chord as a fast arpeggio
-  (the notes in turn, lowest first, about 50 times a second: the 8-bit
-  console trick that makes one voice sound like a chord);
-- with 3 or more voices, the other voices take one chord note each
-  (highest first). If there are more notes than voices, notes that are an
-  octave of another note still playing are dropped first, and whatever is
-  still left over is arpeggiated on the last voice.
+By default (`voice()`, no arpeggio) every voice holds one steady note:
+
+- voice 0 plays the melody: the highest note;
+- voice 1 plays the bass: the lowest note;
+- voices 2.. take the most important of the other chord notes (the root
+  is found from the accompaniment, without the melody, when there are at
+  least three other notes): the 3rd
+  and the 7th of the chord first, then colour notes (9th, 11th, 6th), then
+  the root (when the bass is not the root), then the 5th, and last any note
+  whose pitch class is already playing (an octave double). Ties go to the
+  note closest to what the inner voices played before (smooth voice
+  leading: no jumps), then to the higher note. The rest are dropped.
+
+With `arp=True` (`allocate()`, the older 8-bit console way), voice 0 plays
+the melody and the rest of the chord is shared out with a fast arpeggio on
+the last voice (the notes in turn, lowest first, about 50 times a second).
+The arpeggio's switching rate is audible as a buzz, which is why it is no
+longer the default.
 
 `actions()` turns the segments into what each voice must do at each
 segment's start; `schedule()` turns those into timed host writes (the
@@ -76,7 +86,68 @@ def allocate(sounding, voices):
     return out
 
 
-def actions(segs, voices):
+# importance of a chord note by its interval above the chord's root
+_IMPORTANCE = {3: 3, 4: 3, 10: 3, 11: 3,            # 3rd, 7th
+               1: 2, 2: 2, 5: 2, 6: 2, 8: 2, 9: 2,  # 9th, 11th, b5, 6th/13th
+               0: 1.5,                              # the root (if not in the bass)
+               7: 1}                                # the 5th
+
+
+def chord_root(notes):
+    """The root of a chord (MIDI notes): the pitch class with the best
+    stack of a 3rd (3 points), a 5th (2) and a 7th (1) above it; the bass
+    wins ties (half a point), then the lowest pitch class."""
+    pcs = {n % 12 for n in notes}
+    bass = min(notes) % 12
+
+    def score(r):
+        return (3 * ((r + 3) % 12 in pcs or (r + 4) % 12 in pcs) + 2 * ((r + 7) % 12 in pcs)
+                + ((r + 10) % 12 in pcs or (r + 11) % 12 in pcs) + 0.5 * (r == bass))
+    return max(sorted(pcs), key=lambda r: (score(r), -r))
+
+
+def voice(sounding, voices, prev=None):
+    """The notes of one segment for `voices` voices, one steady note each
+    (no arpeggio): [(note,) or ()] per voice. voice 0 the melody (highest),
+    voice 1 the bass (lowest), voices 2.. the most important inner notes
+    (see the module notes); `prev` is the note each voice played before
+    (None: silent), for smooth voice leading."""
+    notes = sorted(set(sounding))
+    out = [() for _ in range(voices)]
+    if not notes:
+        return out
+    out[0] = (notes[-1],)
+    if voices == 1 or len(notes) == 1:
+        return out
+    out[1] = (notes[0],)
+    inner, k = notes[1:-1], voices - 2
+    if k <= 0 or not inner:
+        return out
+    root = chord_root(notes[:-1] if len(notes) > 3 else notes)   # the melody may pass
+    taken = {notes[0] % 12, notes[-1] % 12}
+    before = [p for p in (prev or [])[2:] if p is not None]
+    pick = []
+    while len(pick) < k and inner:
+        def key(n):
+            imp = 0 if n % 12 in taken else _IMPORTANCE[(n - root) % 12]
+            dist = min(abs(n - p) for p in before) if before else 0
+            return (-imp, dist, -n)
+        best = min(inner, key=key)
+        pick.append(best)
+        inner.remove(best)
+        taken.add(best % 12)
+    for i, n in enumerate(sorted(pick, reverse=True)):
+        out[2 + i] = (n,)
+    return out
+
+
+def dropped(sounding, voices, prev=None):
+    """The notes `voice()` leaves out of a segment."""
+    kept = {p[0] for p in voice(sounding, voices, prev) if p}
+    return sorted(set(sounding) - kept)
+
+
+def actions(segs, voices, arp=False):
     """Per segment: (length in steps, [action per voice]). An action is None
     (keep playing what it plays), a 1-tuple of notes (play this note; None
     in it is a rest), or a longer tuple (an arpeggio, restarted at its
@@ -84,7 +155,11 @@ def actions(segs, voices):
     out, now = [], [None] * voices
     for _, length, sounding, onsets in segs:
         acts = []
-        for v, part in enumerate(allocate(sounding, voices)):
+        if arp:
+            parts = allocate(sounding, voices)
+        else:
+            parts = voice(sounding, voices, [n[0] if n and len(n) == 1 else None for n in now])
+        for v, part in enumerate(parts):
             if len(part) > 1:
                 acts.append(part)
                 now[v] = part
@@ -238,12 +313,12 @@ def song_box(song):
     return words, step_us(song["bpm"], song["steps_per_beat"] * sub) / 1e6, sub, tk
 
 
-def song_parts(song, voices):
+def song_parts(song, voices, arp=False):
     """Timed actions for `voices` host-driven voices (see timed())."""
-    acts = actions(segments(song_notes(song)), voices)
+    acts = actions(segments(song_notes(song)), voices, arp)
     return timed(acts, step_us(song["bpm"], song["steps_per_beat"]))
 
 
-def song_events(song, voices, arp_us=20_000):
+def song_events(song, voices, arp_us=20_000, arp=False):
     """Host writes for `voices` voices: [(time us, voice, note or None)]."""
-    return schedule(song_parts(song, voices), arp_us)
+    return schedule(song_parts(song, voices, arp), arp_us)

@@ -49,6 +49,61 @@ def test_allocation():
     assert arrange.allocate((60,), 3) == [(60,), (), ()]
 
 
+def test_voicing_melody_bass_and_the_important_notes():
+    """No arpeggio: melody (highest) on voice 0, bass (lowest) on voice 1,
+    then 3rds and 7ths before colour notes, the root, the 5th, and octave
+    doubles; the rest are dropped."""
+    v = arrange.voice
+    c_major = (48, 55, 60, 64)
+    assert v(c_major, 1) == [(64,)]
+    assert v(c_major, 2) == [(64,), (48,)]
+    assert v(c_major, 3) == [(64,), (48,), (55,)]           # G (5th) before C4 (an octave double)
+    assert v((48, 52, 55, 59, 72), 3) == [(72,), (48,), (59,)]   # Cmaj7: E or B (3rd, 7th) ...
+    assert v((48, 52, 55, 59, 72), 4) == [(72,), (48,), (59,), (52,)]   # ... both, never the 5th
+    assert v((52, 55, 60, 67), 3) == [(67,), (52,), (60,)]  # C/E: the root (not in the bass)
+    assert v((50, 57, 62, 66), 3) == [(66,), (50,), (57,)]  # D: A (5th), not D4 (a double)
+    assert v((60,), 3) == [(60,), (), ()]
+    assert v((), 2) == [(), ()]
+    assert v((48, 64), 3) == [(64,), (48,), ()]
+    assert arrange.dropped(c_major, 3) == [60]
+    assert arrange.dropped(c_major, 2) == [55, 60]
+
+
+def test_voicing_root_and_ties():
+    """The root comes from the accompaniment (the melody may be a passing
+    note); between equally important notes the one nearest to the inner
+    voice's last note wins (no jumps), then the higher."""
+    assert arrange.chord_root((46, 50, 53, 57)) == 10        # B-flat maj7
+    assert arrange.chord_root((50, 53, 55, 58)) == 7         # G minor 7 over D
+    assert arrange.chord_root((48, 52, 57)) == 9             # A minor over C
+    chord = (48, 51, 53, 57, 74)                             # F7 over C, melody D
+    assert arrange.voice(chord, 3, [None, None, 55]) == [(74,), (48,), (57,)]   # A: 2 away
+    assert arrange.voice(chord, 3, [None, None, 50]) == [(74,), (48,), (51,)]   # E-flat: 1 away
+    assert arrange.voice(chord, 3) == [(74,), (48,), (57,)]                     # no history: higher
+
+
+def test_no_arpeggio_anywhere():
+    """By default every action is one note (or a rest): nothing switches
+    faster than the song's own notes; inner voices move by small steps."""
+    for song in (GUT, songs.SMOOTH_GROOVES, songs.ODE_TO_JOY_3):
+        for voices in (2, 3):
+            acts = arrange.actions(arrange.segments(arrange.song_notes(song)), voices)
+            assert all(a is None or len(a) == 1 for _, per in acts for a in per)
+            events = arrange.song_events(song, voices)
+            steps = arrange.step_us(song["bpm"], song["steps_per_beat"])
+            times = sorted({t for t, v, _ in events})
+            assert all(abs(t / steps - round(t / steps)) < 0.001 for t in times)   # on the grid
+    inner = [a[0] for _, per in arrange.actions(arrange.segments(arrange.song_notes(
+        songs.SMOOTH_GROOVES)), 3) for a in per[2:] if a and a[0] is not None]
+    jumps = [abs(b - a) for a, b in zip(inner, inner[1:])]
+    assert max(jumps) <= 12 and sum(jumps) / len(jumps) < 5
+
+
+def test_arp_option_keeps_the_old_way():
+    acts = arrange.actions(arrange.segments(NOTES), 2, arp=True)
+    assert acts[0][1] == [(64,), (48, 55, 60)]
+
+
 def test_segments_and_held_notes():
     # a long bass under two melody notes: the bass is not struck again
     notes = [(0, 4, 48), (0, 2, 64), (2, 2, 67), (6, 2, 60)]
@@ -96,7 +151,7 @@ def test_low_song_fits():
         assert sorted(p[0] for p in parts if p) == list(sounding)
 
 
-@pytest.mark.parametrize("name", ["GUT_GENUG"])
+@pytest.mark.parametrize("name", ["GUT_GENUG", "SMOOTH_GROOVES"])
 def test_board_driver_writes_match_the_schedule(name):
     """Pemu.music2's loop (MicroPython) makes the same writes as arrange.schedule."""
     sent = []
@@ -105,7 +160,7 @@ def test_board_driver_writes_match_the_schedule(name):
     want = [(t, v, music.word(n, 1, 2e-6))
             for t, v, n in arrange.song_events(getattr(songs, name), 2, arp)]
     assert sent == want
-    assert len(want) > 300
+    assert len(want) > 50
 
 
 def _expected(events, voice):
@@ -130,9 +185,10 @@ def test_music_box_plays_the_melody():
 
 
 def test_two_voices_play_the_schedule():
-    """Host-driven, real timing: the first two 8th notes (melody on uio[7],
-    the chord's arpeggio on uio[6]) are exactly the notes scheduled."""
-    events = [e for e in arrange.song_events(GUT, 2) if e[0] < 491_803]
+    """Host-driven, real timing, with --arp: the first two 8th notes (melody
+    on uio[7], the chord's arpeggio on uio[6]) are exactly the notes
+    scheduled."""
+    events = [e for e in arrange.song_events(GUT, 2, arp=True) if e[0] < 491_803]
     assert _expected(events, 1)[:3] == [music.half_period_x(n) for n in (48, 55, 60)]
     log = asyncio.run(midi2pemu._host_voices(events, [0, 1], music.VOICE_PINS[:2], [0, 1],
                                              music.VOICE_GAPS[:2], 495_000))

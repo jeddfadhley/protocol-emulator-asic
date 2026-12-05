@@ -10,8 +10,14 @@
 
 Notes are quantised to a grid (--grid steps per beat, default 4: 16th
 notes); a note shorter than a step lasts one step. Voices are shared out
-by sw/pemu/arrange.py: the melody (the highest note) on voice 0, the rest
-of each chord arpeggiated (2 voices) or one note per voice (3 voices).
+by sw/pemu/arrange.py, one steady note per voice: the melody (the highest
+note) on voice 0, the bass on voice 1, then the chord's most important
+other notes (3rd and 7th first); the rest are dropped. --arp brings back
+the older way: the rest of each chord as a fast arpeggio on the last voice.
+
+    # the "sound card": every note, mixed by the host and played as a 1-bit
+    # stream (sw/programs/dac.pasm, sw/pemu/dac.py):
+    python3 sw/board/midi2pemu.py song.mid --dac --wav out.wav
 Every note must be in `tone`'s range at 1 us ticks (MIDI 47, B2, upward).
 
 Rendering runs the reference model with 1-clock ticks (CLKDIV 0) and
@@ -163,7 +169,7 @@ def music_box_words(song):
     return arrange.song_box(song)[:3]
 
 
-def model_logs(song, voices, arp_us=20_000):
+def model_logs(song, voices, arp_us=20_000, arp=False):
     """Run the model; -> (list of (EdgeLog, pins), length in clocks, us per clock)."""
     tk = song_tick_us(song)
     if voices == 1:
@@ -171,7 +177,7 @@ def model_logs(song, voices, arp_us=20_000):
         steps = sum(1 + (w >> 12) for w in words[:-1])
         end = (round(steps * step_s * 1e6) + 50_000) // tk
         return [(asyncio.run(_music_box(words, step_s, end, tk)), [music.SPEAKER_PIN])], end, tk
-    events = song_events(song, voices, arp_us)
+    events = song_events(song, voices, arp_us, arp)
     end = (events[-1][0] + 50_000) // tk
     pins = music.VOICE_PINS[:voices]
     gaps = music.VOICE_GAPS
@@ -241,6 +247,13 @@ def write_wav(path, signal_1mhz, us_per_sample=1):
     edges = (np.arange(n + 1) * rate_in / RATE).astype(np.int64)
     edges[-1] = min(edges[-1], len(signal_1mhz))
     x = (c[edges[1:]] - c[edges[:-1]]) / np.maximum(edges[1:] - edges[:-1], 1)
+    write_wav_44k(path, x)
+
+
+def write_wav_44k(path, x):
+    """A 44.1 kHz signal -> 16-bit WAV: DC removed, peak at -3 dBFS."""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
     # DC block: a one-pole high-pass at about 10 Hz
     a = 1 - 2 * np.pi * 10 / RATE
     y = np.empty_like(x)
@@ -274,13 +287,51 @@ def reference_signal(raw, end_s):
     return total / most
 
 
+def dac_main(a):
+    """--dac: the sound card's stream and its preview."""
+    from pemu import dac
+    if a.midi:
+        perf, what = dac.performance(a.midi), os.path.basename(a.midi)
+    else:
+        song = getattr(songs, a.render)
+        key = [k for k, v in songs.SONGS.items() if v is song]
+        mid = os.path.join(os.path.dirname(os.path.abspath(__file__)), "songs",
+                           (key[0] if key else "-") + ".mid")
+        perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
+        what = song["title"]
+    clkdiv = dac.CLKDIV if a.clkdiv is None else a.clkdiv
+    words, x, rate = dac.render(perf, clkdiv)
+    print(f"{what}: {len(perf)} notes, all of them mixed; {len(words)} words "
+          f"({len(words) * 2 / 1e6:.2f} MB) at {rate / 1e3:.2f} kbit/s (CLKDIV {clkdiv}), "
+          f"{dac.bytes_per_second(clkdiv):.0f} bytes a second")
+    if a.pdm:
+        with open(a.pdm, "wb") as f:
+            f.write(b"".join(w.to_bytes(2, "big") for w in words))
+        print(f"{a.pdm}: the stream, for Pemu.dac_play")
+    if a.wav:
+        write_wav_44k(a.wav, dac.rc_preview(words, clkdiv))
+        print(f"{a.wav}: the pin through R = {dac.R_OHM} Ohm, C = {dac.C_FARAD * 1e9:g} nF, "
+              f"{dac.snr_db(words, x, clkdiv):.1f} dB signal to noise in 20 Hz-10 kHz")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("midi", nargs="?", help="a MIDI file")
     ap.add_argument("--bars", default=None, help="bar range, e.g. 1-16 (bar 1 = the first note's)")
     ap.add_argument("--grid", type=int, default=4, help="quantise to this many steps a beat")
     ap.add_argument("--voices", type=int, default=1, help="1 (music box), 2 (v4) or 3 (v5)")
-    ap.add_argument("--arp-ms", type=float, default=20, help="arpeggio step (ms)")
+    ap.add_argument("--arp", action="store_true",
+                    help="arpeggiate the chord notes that do not get a voice of their own "
+                         "(the default holds one steady note per voice and drops the rest)")
+    ap.add_argument("--arp-ms", type=float, default=20, help="arpeggio step (ms), with --arp")
+    ap.add_argument("--dac", action="store_true",
+                    help="the sound card: mix every note on the host, play it as a 1-bit "
+                         "stream (dac.pasm); with --wav, the preview after the RC filter")
+    ap.add_argument("--pdm", help="with --dac: also write the stream words (big-endian 16-bit) "
+                                  "to this file, for the demo board (Pemu.dac_play)")
+    ap.add_argument("--clkdiv", type=int, default=None,
+                    help="with --dac: dac.pasm's CLKDIV (default 63: 781.25 kbit/s at 50 MHz)")
     ap.add_argument("--module", help="print a sw/pemu/songs.py entry with this name")
     ap.add_argument("--title", default="Untitled")
     ap.add_argument("--render", help="a song in sw/pemu/songs.py to render (e.g. GUT_GENUG), "
@@ -298,6 +349,8 @@ def main(argv=None):
         write_wav(a.wav, reference_signal(song["raw"], end))
         print(f"{a.wav}: {len(song['raw'])} notes, {end:.1f} s, ideal square waves")
         return 0
+    if a.dac:
+        return dac_main(a)
     if a.render == "ODE_TO_JOY":                  # the original music box demo
         words = music.song_words(music.ODE_TO_JOY)
         end = sum(s for _, s in music.ODE_TO_JOY) * 250_000 + 50_000
@@ -311,10 +364,10 @@ def main(argv=None):
             song["chords"] = [(s, n, (p,)) for s, n, p in song["notes"]]
         else:
             song = getattr(songs, a.render)
-        logs, end, tk = model_logs(song, a.voices, arp_us)
+        logs, end, tk = model_logs(song, a.voices, arp_us, a.arp)
         ok = True
         if a.voices > 1:
-            events = song_events(song, a.voices, arp_us)
+            events = song_events(song, a.voices, arp_us, a.arp)
             for log, pins in logs:
                 for p in pins:
                     v = music.VOICE_PINS.index(p)
@@ -350,7 +403,7 @@ def main(argv=None):
               f"conductor step CRC {music.step_crc(step_s)}")
         print(", ".join(f"{w:#06x}" for w in words))
         return 0
-    events = song_events(song, a.voices, arp_us)
+    events = song_events(song, a.voices, arp_us, a.arp)
     print(f"# {a.voices} voices, host-driven: {len(events)} writes (time us, voice, word)")
     for t, v, note in events:
         print(t, v, f"{music.word(note, 1, tk * 1e-6):#06x}",

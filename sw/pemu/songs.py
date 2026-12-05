@@ -84,4 +84,98 @@ GUT_GENUG = {
 }
 
 
-SONGS = {"gut-genug": GUT_GENUG}
+# "Smooth Grooves": an original composition of mine. The whole of my
+# export (sw/board/songs/smooth-grooves.mid): 8 bars, 95 bpm, 4/4, about
+# 20 s, up to 6 notes at once (MIDI 46-77). Played by hand, so the notes are
+# rounded to 16th-note steps here (the sound card version keeps the exact
+# timing). Its B-flat bass needs 2 us ticks.
+# python3 sw/board/midi2pemu.py sw/board/songs/smooth-grooves.mid \
+#     --module SMOOTH_GROOVES --title "Smooth Grooves"
+SMOOTH_GROOVES = {
+    "title": 'Smooth Grooves',
+    "bpm": 95,
+    "steps_per_beat": 4,
+    "tick_us": 2,     # tone's tick: CLKDIV 99
+    # (start step, length in steps, MIDI notes); from smooth-grooves.mid
+    "chords": [
+        (0, 13, (50, 53, 57)),
+        (0, 14, (46,)),
+        (6, 1, (76,)),
+        (6, 4, (77,)),
+        (10, 1, (75,)),
+        (11, 2, (74,)),
+        (14, 6, (75,)),
+        (16, 13, (46, 50, 53, 56)),
+        (20, 2, (77,)),
+        (22, 6, (72,)),
+        (28, 2, (74,)),
+        (30, 6, (70,)),
+        (32, 12, (55, 58, 62)),
+        (32, 13, (51,)),
+        (38, 1, (73,)),
+        (38, 4, (74,)),
+        (42, 2, (72,)),
+        (44, 3, (70,)),
+        (46, 6, (66,)),
+        (48, 12, (61,)),
+        (48, 13, (51, 54, 58)),
+        (54, 1, (73,)),
+        (54, 4, (74,)),
+        (58, 1, (72,)),
+        (59, 3, (70,)),
+        (62, 8, (65,)),
+        (64, 12, (57, 60)),
+        (64, 13, (50, 53)),
+        (68, 2, (65,)),
+        (70, 1, (67,)),
+        (71, 3, (69,)),
+        (74, 2, (70,)),
+        (78, 1, (71,)),
+        (78, 4, (72,)),
+        (80, 14, (50, 53, 55, 58)),
+        (82, 4, (70,)),
+        (86, 5, (74,)),
+        (96, 14, (48, 51, 55, 58)),
+        (106, 1, (76,)),
+        (107, 1, (77,)),
+        (108, 2, (75,)),
+        (110, 10, (74,)),
+        (112, 14, (48, 51, 53, 57)),
+    ],
+}
+
+
+SONGS = {"gut-genug": GUT_GENUG, "smooth-grooves": SMOOTH_GROOVES}
+
+
+# "Ode to Joy" (Beethoven, Symphony No. 9; public domain), arranged by us in
+# three parts: the melody of music.ODE_TO_JOY, a bass and an inner voice,
+# one chord every half bar. Steps are 8th notes (2 a beat), 120 bpm.
+_ODE_HARMONY = [   # (bass, inner) per half bar (4 steps)
+    (48, 60), (47, 62), (48, 60), (43, 59), (48, 55), (52, 55), (43, 59), (43, 59),   # bars 1-4
+    (48, 60), (47, 62), (48, 60), (43, 59), (48, 55), (52, 55), (43, 53), (48, 52),   # 5-8
+    (43, 59), (48, 55), (43, 59), (48, 55), (43, 59), (45, 60), (50, 54), (43, 47),   # 9-12
+    (48, 60), (47, 62), (48, 60), (43, 59), (48, 55), (52, 55), (43, 53), (48, 52),   # 13-16
+]
+
+
+def _ode_three():
+    from .music import ODE_TO_JOY, note_number
+    chords, t = [], 0
+    for name, steps in ODE_TO_JOY:
+        chords.append((t, steps, (note_number(name),)))
+        t += steps
+    for i, (bass, inner) in enumerate(_ODE_HARMONY):
+        chords.append((4 * i, 4, (bass, inner)))
+    return sorted(chords)
+
+
+ODE_TO_JOY_3 = {
+    "title": "Ode to Joy (three voices)",
+    "bpm": 120,
+    "steps_per_beat": 2,
+    "chords": _ode_three(),
+}
+
+
+SONGS["ode-to-joy-3"] = ODE_TO_JOY_3

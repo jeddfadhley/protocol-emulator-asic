@@ -32,6 +32,7 @@
     if (tpb & 0x8000) throw new Error("SMPTE-timed MIDI files are not supported");
     p = 8 + hlen;
     const evs = [];   // [tick, order, kind, a, b]
+    const vel = new Map();   // "tick:note" -> velocity
     let order = 0;
     for (let t = 0; t < ntracks && p < bytes.length; t++) {
       while (p < bytes.length && tag() !== "MTrk") { p += 4; p += u32(); }
@@ -55,7 +56,7 @@
         } else {
           const kind = status & 0xF0, ch = status & 15;
           const a = u8(), c = (kind === 0xC0 || kind === 0xD0) ? 0 : u8();
-          if (kind === 0x90 && c) evs.push([tick, order++, "on", ch * 128 + a]);
+          if (kind === 0x90 && c) { evs.push([tick, order++, "on", ch * 128 + a]); vel.set(tick + ":" + a, c); }
           else if (kind === 0x80 || kind === 0x90) evs.push([tick, order++, "off", ch * 128 + a]);
         }
       }
@@ -85,7 +86,7 @@
       const a = pyRound((s - first) / step);
       const b = Math.max(pyRound((e - first) / step), a + 1);
       notes.push([a, b - a, n]);
-      raw.push([(s - first) * sec, (e - first) * sec, n]);
+      raw.push([(s - first) * sec, (e - first) * sec, n, vel.get(s + ":" + n) || 90]);
     }
     const bpm = pyRound(60e6 / tempo * 1000) / 1000;
     return { bpm, steps_per_beat: grid, notes, raw, num, den, bars: Math.ceil(Math.max(0, ...events.map(e => e[1] - origin)) / bar) };
@@ -148,14 +149,66 @@
     return out;
   }
 
+  // ----- voicing with no arpeggio (arrange.voice) -----
+
+  const IMPORTANCE = { 3: 3, 4: 3, 10: 3, 11: 3, 1: 2, 2: 2, 5: 2, 6: 2, 8: 2, 9: 2, 0: 1.5, 7: 1 };
+  const mod12 = n => ((n % 12) + 12) % 12;
+
+  function chordRoot(notes) {
+    const pcs = new Set(notes.map(mod12));
+    const bass = mod12(Math.min(...notes));
+    const score = r => 3 * ((pcs.has((r + 3) % 12) || pcs.has((r + 4) % 12)) ? 1 : 0) +
+      2 * (pcs.has((r + 7) % 12) ? 1 : 0) + ((pcs.has((r + 10) % 12) || pcs.has((r + 11) % 12)) ? 1 : 0) +
+      0.5 * (r === bass ? 1 : 0);
+    let best = null;
+    for (const r of [...pcs].sort((a, b) => a - b)) if (best === null || score(r) > score(best)) best = r;
+    return best;
+  }
+
+  function voice(sounding, voices, prev) {
+    const notes = [...new Set(sounding)].sort((a, b) => a - b);
+    const out = Array.from({ length: voices }, () => []);
+    if (!notes.length) return out;
+    out[0] = [notes[notes.length - 1]];
+    if (voices === 1 || notes.length === 1) return out;
+    out[1] = [notes[0]];
+    const inner = notes.slice(1, -1), k = voices - 2;
+    if (k <= 0 || !inner.length) return out;
+    const root = chordRoot(notes.length > 3 ? notes.slice(0, -1) : notes);
+    const taken = new Set([mod12(notes[0]), mod12(notes[notes.length - 1])]);
+    const before = (prev || []).slice(2).filter(p => p !== null && p !== undefined);
+    const pick = [];
+    while (pick.length < k && inner.length) {
+      const key = n => [-(taken.has(mod12(n)) ? 0 : IMPORTANCE[mod12(n - root)]),
+        before.length ? Math.min(...before.map(p => Math.abs(n - p))) : 0, -n];
+      let best = inner[0], bk = key(best);
+      for (const n of inner.slice(1)) {
+        const nk = key(n);
+        if (nk[0] < bk[0] || (nk[0] === bk[0] && (nk[1] < bk[1] || (nk[1] === bk[1] && nk[2] < bk[2])))) { best = n; bk = nk; }
+      }
+      pick.push(best);
+      inner.splice(inner.indexOf(best), 1);
+      taken.add(mod12(best));
+    }
+    pick.sort((a, b) => b - a).forEach((n, i) => { out[2 + i] = [n]; });
+    return out;
+  }
+
+  function dropped(sounding, voices, prev) {
+    const kept = new Set(voice(sounding, voices, prev).filter(p => p.length).map(p => p[0]));
+    return [...new Set(sounding)].filter(n => !kept.has(n)).sort((a, b) => a - b);
+  }
+
   const isRest = a => a === null || (a.length === 1 && a[0] === null);
   const same = (a, b) => a !== null && b !== null && a.length === b.length && a.every((x, i) => x === b[i]);
 
-  function actions(segs, voices) {
+  function actions(segs, voices, arp) {
     const out = [], now = Array(voices).fill(null);
     for (const [, length, sounding, onsets] of segs) {
       const acts = [];
-      allocate(sounding, voices).forEach((part, v) => {
+      const parts = arp ? allocate(sounding, voices)
+        : voice(sounding, voices, now.map(n => (n && n.length === 1) ? n[0] : null));
+      parts.forEach((part, v) => {
         if (part.length > 1) { acts.push(part); now[v] = part; }
         else if (!part.length) { acts.push(isRest(now[v]) ? null : [null]); now[v] = [null]; }
         else if (same(part, now[v]) && !onsets.has(part[0])) acts.push(null);
@@ -261,7 +314,7 @@
   }
 
   // A whole conversion, as the page shows it and the test compares it.
-  function convert(song, voices, arpUs) {
+  function convert(song, voices, arpUs, arp) {
     arpUs = arpUs || 20000;
     const tk = pyRound(tickFor(song.notes) * 1e6), tickS = tk * 1e-6;
     const out = { tick_us: tk, clkdiv: 50 * tk - 1, voices };
@@ -272,7 +325,7 @@
       out.conductor_crc = stepCrc(stepUs(song.bpm, song.steps_per_beat * sub) / 1e6);
       out.gap = Math.floor(TONE_GAP / tk);
     } else {
-      const parts = timed(actions(segments(song.notes), voices), stepUs(song.bpm, song.steps_per_beat));
+      const parts = timed(actions(segments(song.notes), voices, arp), stepUs(song.bpm, song.steps_per_beat));
       out.events = schedule(parts, arpUs).map(([t, v, n]) => [t, v, word(n, 1, tickS)]);
       out.notes = schedule(parts, arpUs).map(e => e[2]);
       out.gaps = VOICE_GAPS.slice(0, voices).map(g => Math.floor(g / tk));
@@ -319,7 +372,151 @@
     });
   }
 
-  const api = { readMidi, convert, pins, segments, allocate, actions, timed, schedule, melody,
+
+  // ----- which voice plays which note (for the piano roll) -----
+  // The same loop as actions(): per segment [start step, length, parts
+  // (one array per voice: [] or [note] or an arpeggio), dropped notes].
+  function voicing(notes, voices, arp) {
+    const out = [], now = Array(voices).fill(null);
+    for (const [start, length, sounding] of segments(notes)) {
+      const parts = arp ? allocate(sounding, voices)
+        : voice(sounding, voices, now.map(n => (n && n.length === 1) ? n[0] : null));
+      parts.forEach((p, v) => { now[v] = p.length ? p : [null]; });
+      const kept = new Set([].concat(...parts));
+      out.push([start, length, parts, sounding.filter(n => !kept.has(n))]);
+    }
+    return out;
+  }
+
+  // ----- the sound card (sw/pemu/dac.py) -----
+  // Every note mixed (soft square or triangle tables with envelopes), then
+  // a 4th-order sigma-delta modulator makes one bit per tick of dac.pasm
+  // (CLKDIV 63: 781.25 kbit/s), as the host does before streaming.
+  const DAC = { CLKDIV: 63, RATE: CLK_HZ / 64, LEVEL: 0.5, ATTACK: 0.006, DECAY: 0.30, SUSTAIN: 0.55,
+    RELEASE: 0.12, BRIGHT: 9000, TABLE: 2048, R: 1000, C: 10e-9, FADE: 0.02, LEAD: 0.03 };
+  const NTF_D = [1.0, -3.194364315776008, 3.892021387732837, -2.13583636537729, 0.44444459778053336];
+  const NTF_N = [1.0, -4.0, 6.0, -4.0, 1.0];
+  const tableCache = new Map();
+  function dacTable(note) {
+    if (tableCache.has(note)) return tableCache.get(note);
+    const f = frequency(note), T = DAC.TABLE, w = new Float64Array(T + 1);
+    const top = Math.max(1, Math.floor(DAC.BRIGHT / f));
+    for (let k = 1; k <= top; k += 2) {
+      const a = Math.PI * k / (top + 2), sigma = Math.sin(a) / a;
+      const amp = note < 48 ? sigma * ((Math.floor(k / 2) % 2) ? -1 : 1) / (k * k) : sigma / k;
+      for (let i = 0; i < T; i++) w[i] += amp * Math.sin(k * 2 * Math.PI * i / T);
+    }
+    let peak = 0;
+    for (let i = 0; i < T; i++) peak = Math.max(peak, Math.abs(w[i]));
+    for (let i = 0; i < T; i++) w[i] /= peak;
+    w[T] = w[0];
+    tableCache.set(note, w);
+    return w;
+  }
+  function envelope(t, held) {
+    const a = Math.min(t / DAC.ATTACK, 1);
+    const d = DAC.SUSTAIN + (1 - DAC.SUSTAIN) * Math.exp(-Math.max(t - DAC.ATTACK, 0) / DAC.DECAY);
+    if (t < held) return a * d;
+    const ah = Math.min(held / DAC.ATTACK, 1);
+    const dh = DAC.SUSTAIN + (1 - DAC.SUSTAIN) * Math.exp(-Math.max(held - DAC.ATTACK, 0) / DAC.DECAY);
+    return ah * dh * Math.exp(-(t - held) / (DAC.RELEASE / 4));
+  }
+  // perf: [[start s, end s, note, velocity]]. Adds the notes sounding in
+  // samples [i0, i0 + out.length) at `rate` into out (unscaled).
+  function mixInto(out, perf, rate, i0) {
+    const n = out.length, t0 = i0 / rate, t1 = (i0 + n) / rate;
+    for (const [s, e, note, vel] of perf) {
+      if (s >= t1 || e + DAC.RELEASE <= t0) continue;
+      const tab = dacTable(note), step = frequency(note) * DAC.TABLE / rate, g = Math.pow(vel / 127, 1.5);
+      const a = Math.max(Math.floor(s * rate), i0), b = Math.min(Math.floor((e + DAC.RELEASE) * rate), i0 + n);
+      const k0 = Math.floor(s * rate);
+      for (let i = a; i < b; i++) {
+        const k = i - k0, pos = (k * step) % DAC.TABLE, j = Math.floor(pos), fr = pos - j;
+        out[i - i0] += (tab[j] * (1 - fr) + tab[j + 1] * fr) * envelope(k / rate, e - s) * g;
+      }
+    }
+    return out;
+  }
+  function mixPeak(perf) {               // the mix's peak, from a 48 kHz pass
+    const rate = 48000, end = Math.max(...perf.map(p => p[1])) + DAC.RELEASE;
+    const x = mixInto(new Float64Array(Math.ceil(end * rate)), perf, rate, 0);
+    let m = 1e-9;
+    for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+    return m;
+  }
+  // The modulators (state carried in `st` across blocks).
+  function sdm4(x, bits, st) {
+    const c = [0, NTF_N[1] - NTF_D[1], NTF_N[2] - NTF_D[2], NTF_N[3] - NTF_D[3], NTF_N[4] - NTF_D[4]];
+    let [e1, e2, e3, e4, u1, u2, u3, u4] = st;
+    for (let i = 0; i < x.length; i++) {
+      let u = c[1] * e1 + c[2] * e2 + c[3] * e3 + c[4] * e4 - NTF_D[1] * u1 - NTF_D[2] * u2 - NTF_D[3] * u3 - NTF_D[4] * u4;
+      let w = x[i] + u;
+      if (w > 4 || w < -4) { e1 = e2 = e3 = e4 = u1 = u2 = u3 = u4 = 0; w = x[i]; u = 0; }
+      let e;
+      if (w >= 0) { bits[i] = 1; e = 1 - w; } else { bits[i] = 0; e = -1 - w; }
+      e4 = e3; e3 = e2; e2 = e1; e1 = e; u4 = u3; u3 = u2; u2 = u1; u1 = u;
+    }
+    st.splice(0, 8, e1, e2, e3, e4, u1, u2, u3, u4);
+  }
+  function sdm2(x, bits) {
+    let e1 = 0, e2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const w = x[i] - 2 * e1 + e2;
+      if (w >= 0) { bits[i] = 1; e2 = e1; e1 = 1 - w; } else { bits[i] = 0; e2 = e1; e1 = -1 - w; }
+    }
+  }
+  // The whole song as the pin plays it, through the RC filter, at
+  // RATE / 16 = 48,828 samples a second: bits -> a 4-stage CIC decimator
+  // (exact integer sums) -> the RC low-pass. -> { audio, rate, bits, offset }
+  // (offset: where the song's time 0 is, in seconds: after the fade-in).
+  function renderDac(perf) {
+    const rate = DAC.RATE, scale = DAC.LEVEL / mixPeak(perf);
+    const nf = Math.floor(DAC.FADE * rate), nl = Math.floor(DAC.LEAD * rate);
+    const end = Math.max(...perf.map(p => p[1])) + DAC.RELEASE + 0.05;
+    const nm = Math.floor(end * rate), total = nf + nl + nm + nl + nf;
+    const bits = new Uint8Array(total);
+    const fade = new Float64Array(nf);
+    for (let i = 0; i < nf; i++) fade[i] = -0.5 - 0.5 * Math.cos(Math.PI * i / Math.max(nf - 1, 1));
+    sdm2(fade, bits.subarray(0, nf));
+    const st = [0, 0, 0, 0, 0, 0, 0, 0], B = 1 << 16;
+    const music = nl + nm + nl;
+    for (let i = 0; i < music; i += B) {
+      const n = Math.min(B, music - i), x = new Float64Array(n);
+      mixInto(x, perf, rate, i - nl);
+      for (let k = 0; k < n; k++) x[k] *= scale;
+      sdm4(x, bits.subarray(nf + i, nf + i + n), st);
+    }
+    const back = fade.slice().reverse();
+    sdm2(back, bits.subarray(nf + music));
+    const R = 16, out = new Float32Array(Math.floor(total / R));
+    let i1 = 0, i2 = 0, i3 = 0, i4 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+    const a = Math.exp(-1 / (rate / R * DAC.R * DAC.C));
+    let y = 0;
+    for (let j = 0; j < out.length; j++) {
+      for (let k = j * R; k < j * R + R; k++) { i1 = (i1 + bits[k]) | 0; i2 = (i2 + i1) | 0; i3 = (i3 + i2) | 0; i4 = (i4 + i3) | 0; }
+      const d1 = (i4 - c1) | 0; c1 = i4; const d2 = (d1 - c2) | 0; c2 = d1;
+      const d3 = (d2 - c3) | 0; c3 = d2; const d4 = (d3 - c4) | 0; c4 = d3;
+      y = a * y + (1 - a) * d4 / 65536;
+      out[j] = y;
+    }
+    return { audio: out, rate: rate / R, bits, offset: (nf + nl) / rate };
+  }
+  // A short window of the stream for the scope: the bits around song time
+  // t (from a modulator started a little earlier), and the RC output.
+  function dacWindow(perf, peak, t, nBits) {
+    const rate = DAC.RATE, warm = 800, i0 = Math.floor(t * rate) - warm;
+    const x = mixInto(new Float64Array(warm + nBits), perf, rate, i0);
+    const scale = DAC.LEVEL / peak;
+    for (let k = 0; k < x.length; k++) x[k] *= scale;
+    const bits = new Uint8Array(x.length);
+    sdm4(x, bits, [0, 0, 0, 0, 0, 0, 0, 0]);
+    const a = Math.exp(-1 / (rate * DAC.R * DAC.C)), rc = new Float32Array(x.length);
+    let y = 0.5;
+    for (let k = 0; k < x.length; k++) { y = a * y + (1 - a) * bits[k]; rc[k] = y; }
+    return { bits: bits.subarray(warm), rc: rc.subarray(warm), mix: x.subarray(warm) };
+  }
+
+  const api = { voicing, DAC, renderDac, dacWindow, mixPeak, mixInto, sdm4, readMidi, convert, pins, segments, allocate, voice, dropped, chordRoot, actions, timed, schedule, melody,
     interleaved, musicBox, tickFor, word, halfPeriodX, frequency, noteName, stepCrc, stepUs,
     pyRound, VOICE_PINS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

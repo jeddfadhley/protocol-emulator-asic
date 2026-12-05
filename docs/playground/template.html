@@ -362,7 +362,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 
   // ------------------------------------------------------------ time units
   function timeText(clocks) {
-    const scale = state.ex && state.ex.timeScale ? state.ex.timeScale : 1;
+    const ts = state.ex && state.ex.timeScale;
+    const scale = typeof ts === "function" ? ts(state.inputs) : ts || 1;
     const s = clocks * scale / PL.CLK_HZ;
     if (s >= 1) return s.toFixed(3) + " s";
     if (s >= 1e-3) return (s * 1e3).toFixed(s >= 0.1 ? 1 : 3) + " ms";
@@ -408,9 +409,17 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     (ex.inputs || []).forEach((inp) => {
       const l = document.createElement("label");
       l.textContent = inp.label;
-      const f = document.createElement("input");
-      f.id = "in-" + inp.id; f.value = inp.value; f.spellcheck = false;
-      f.style.width = Math.max(16, inp.value.length + 4) + "ch";
+      let f;
+      if (inp.options) {                 // a choice: a menu
+        f = document.createElement("select");
+        inp.options.forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; f.appendChild(o); });
+        f.id = "in-" + inp.id; f.value = inp.value;
+        f.onchange = () => { state.inputs[inp.id] = f.value; run(); };
+      } else {
+        f = document.createElement("input");
+        f.id = "in-" + inp.id; f.value = inp.value; f.spellcheck = false;
+        f.style.width = Math.max(16, inp.value.length + 4) + "ch";
+      }
       f.oninput = () => { state.inputs[inp.id] = f.value; };
       f.onkeydown = (e) => { if (e.key === "Enter") run(); };
       l.appendChild(f);
@@ -681,7 +690,21 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const notes = document.createElement("div");
       notes.className = "notes"; notes.id = "notes";
       notes.innerHTML = r.notes.map((n, i) => `<span data-i="${i}" title="${n.hz.toFixed(1)} Hz">${n.name}</span>`).join("");
-      box.append(bar, notes);
+      box.append(bar);
+      state.viz = null;
+      if (r.song && window.PemuViz && D.songs[r.song.key]) {   // the piano roll and the pins' scope
+        const sd = D.songs[r.song.key];
+        const holder = document.createElement("div");
+        box.appendChild(holder);
+        state.viz = new window.PemuViz.Viz(holder, {
+          song: { bpm: sd.bpm, steps_per_beat: sd.steps_per_beat, notes: sd.notes },
+          mode: "voices", voices: r.song.voices, conv: { events: sd.events, tick_us: sd.tick_us } });
+        state.viz.speed = r.song.speed || 1;
+      } else box.appendChild(notes);
+      const more = document.createElement("p");
+      more.className = "caption";
+      more.innerHTML = 'More music: <a href="../listen.html">Listen</a> (every song, three voices and the sound card) · <a href="../midi/index.html">MIDI to PEMU</a> (your own MIDI file).';
+      box.appendChild(more);
     }
     box.hidden = false;
     if (!box.childElementCount) {
@@ -708,7 +731,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     const startAt = audioCtx.currentTime;
     playing = src;
     btn.textContent = "■ Stop";
-    src.onended = () => { playing = null; btn.textContent = "▶ Play the speaker pin"; mark(-1); };
+    src.onended = () => { playing = null; btn.textContent = "▶ Play the speaker pin"; mark(-1); if (state.viz) state.viz.draw(0); };
     src.start();
     const clockS = r.audio.clockS;
     const tick = () => {
@@ -716,6 +739,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const t = (audioCtx.currentTime - startAt) / clockS;
       const i = r.notes.findIndex((n) => n.start <= t && t < n.end);
       mark(i);
+      if (state.viz) state.viz.draw((audioCtx.currentTime - startAt) * state.viz.speed);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

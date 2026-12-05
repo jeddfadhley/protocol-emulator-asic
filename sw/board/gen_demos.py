@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from pemu.host import EngineConfig, config_writes, load_writes  # noqa: E402
 from pemu.ethhost import MAX_RX_BYTES  # noqa: E402
-from pemu import arrange, music, songs, vga  # noqa: E402
+from pemu import arrange, dac, music, songs, vga  # noqa: E402
 from pemu.model import (A_DMA0, A_DMA1, A_FLAG_SET, A_PIN_OE, A_RAM_ADDR,  # noqa: E402
                         A_RAM_DATA, dma_word)
 from pemu.scenarios import (ETH_RD, ETH_TD,  # noqa: E402
@@ -140,6 +140,13 @@ def demos():
                                        gap=music.VOICE_GAPS[v] // MUSIC2_TICK_US, pin=pins[v]))
                for v in range(2)), []),
         0x3, False, 0)
+    yield "DAC", (
+        f"The sound card: dac.pasm on engine 0, one bit a tick on uio[{music.SPEAKER_PIN}] "
+        "(CLKDIV 63: 781.25 kbit/s) from the packet RAM as a ring; through 1 kOhm with 10 nF to "
+        "ground into the amplifier. Not started: Pemu.dac_play() fills the ring and starts it.",
+        [(A_PIN_OE, 1 << music.SPEAKER_PIN)]
+        + setup(0, program("dac"), 0, dac.config()),
+        0x0, False, 0)
 
 
 ARP_US = 20_000
@@ -151,7 +158,7 @@ def songs2():
     (voice 0 action, voice 1 action))]); an action is None (no change) or a
     tuple of `tone` words (one: play it; several: arpeggiate them)."""
     out = {}
-    for name, song in (("GUT_GENUG", songs.GUT_GENUG),):
+    for name, song in (("GUT_GENUG", songs.GUT_GENUG), ("SMOOTH_GROOVES", songs.SMOOTH_GROOVES)):
         out[name] = (ARP_US, [
             (t0, t1, tuple(None if a is None else
                            tuple(music.word(n, 1, MUSIC2_TICK_US * 1e-6) for n in a)
