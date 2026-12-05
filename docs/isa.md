@@ -173,6 +173,46 @@ bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
 31 first; after a good frame and its FCS, `{V, H}` = `0xC704DD7B`.
 `eth_tx_fcs.pasm` and `eth_rx_fcs.pasm` generate and check the FCS on chip.
 
+### 2.6 Receive line decoding (v5)
+
+Each engine has a line decoder (`src/pe_line.v`). With `LINECFG.EN` it
+replaces that engine's view of input pins 12-14 (the host SPI pins, which
+engines cannot use anyway):
+
+| Pin | Signal |
+|-----|--------|
+| 12  | RX_BIT: the decoded, destuffed data bit, held |
+| 13  | RX_CLK: toggles once per delivered bit or event |
+| 14  | RX_EVT: stuff error, code violation or SE0; high until the next delivered bit |
+
+**Clock recovery.** A 16-bit phase adds `BITINC` every clock. An accepted
+edge on `RX_PIN` re-synchronises it: to 0 (a bit boundary) for NRZ and NRZI
+(only falling edges with `SYNC_FALL`) and for biphase-mark edges outside the
+mid-bit window; to 0x8000 for Manchester edges inside the mid-bit window
+(phase 0x4000-0xBFFF). After a code violation any edge is accepted, so the
+decoder re-acquires. The line is sampled in the clock the phase passes
+`SAMPLE` x 256.
+
+**Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
+the level at the previous sample (no transition between samples; for
+biphase-mark, sampled after the mid-bit point, that means a mid-bit
+transition). Manchester: the level after the mid-bit transition (`INV` for
+the other convention). A Manchester or biphase-mark bit without its
+transition is a code violation. With `SE0`, RX_PIN and RX_PIN + 1 both low
+at the sample is an SE0 event.
+
+**Destuffing.** After `STUFF` equal bits (1s only with `ONES`) the next bit
+must differ and is dropped; if it does not differ, that is a stuff error.
+After any event, destuffing waits for the first 0 (CAN's SOF, USB's SYNC, an
+HDLC flag's last bit), so an idle line of 1s is not a stream of errors.
+
+Every delivered bit or event toggles RX_CLK, so a loop of `wait any edge 1`
+(or alternating `wait 1 pin 1` / `wait 0 pin 1`) and `in pins, 1` with
+`IN_BASE` = 12 receives one bit per pass, and `jmp pin` with `JMP_PIN` = 14
+catches events. Write `LINECFG` without `EN` first (RX_PIN), then with it,
+so the decoder has seen the line's level. Firmware: `usb_fs_rx.pasm`,
+`eth_rx_line.pasm`, `can_rx_line.pasm`.
+
 ### 2.4 FIFOs and shift registers
 
 - `IN` shifts bits into `ISR`, by default MSB-first (shift left, new bits at
@@ -458,7 +498,7 @@ as 0 without losing a word that arrives during the read.
 | 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | **v5** [10:0] COUNT (words); 0x7FF never runs out. A transfer in the same clock still advances ADDR. |
 | 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC |
 | 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (none yet: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (below; others read 0, no FIFO effect). Reset 0. |
-| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0011. |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0015. |
 
 Engine block offsets:
 
@@ -488,6 +528,10 @@ other offsets read 0 and ignore writes):
 
 | Off | Name      | Reset | Fields |
 |-----|-----------|-------|--------|
+| 0x0 | LINECFG   | 0     | receive line decoder (2.6): [3:0] RX_PIN, [4] EN, [6:5] CODE (0 NRZ, 1 NRZI, 2 Manchester, 3 biphase-mark), [7] INV, [10:8] STUFF n (0 = off), [11] ONES (count only 1s: USB, HDLC; else either level: CAN), [12] SE0 (also watch RX_PIN + 1), [13] SYNC_FALL (re-sync only on falling edges: CAN) |
+| 0x1 | BITINC    | 0     | phase increment per clock: bit rate = clk x BITINC / 65536 |
+| 0x2 | LINEPH    | 0     | [7:0] SAMPLE, the sample point in 1/256 bit |
+| 0x3 | LINESTAT  | -     | [0] STUFF_ERR, [1] CODE_VIOL, [2] SE0 (write 1 to clear; an event in the same clock wins), [3] LOCKED (read only) |
 | 0x7 | CRCPOLY_X | 0     | the CRC polynomial's low half (2.3) |
 | 0x8 | CRC_X     | 0     | the CRC's low half `H`, read/write (2.3) |
 

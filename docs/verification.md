@@ -718,3 +718,38 @@ The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
   both theorems still prove. `ni_sanity.sh` adds two RTL mutations caught by
   the engine properties (`s2_race`: the clear wins again; `s2_crc16`: H
   leaks into V with CRC32 = 0). `test/mutate.py` adds three S2 mutations.
+
+## v5 stage 5: receive line decoding and clock recovery (branch `v5-a`)
+
+- **RTL** (`src/pe_line.v`, one per engine; `pe_core.v` only at the S5
+  hook): phase accumulator with edge re-sync, NRZ/NRZI/Manchester/biphase-mark
+  decoding, destuffing (n equal bits, or 1s only), SE0, sync on falling edges
+  only, LINESTAT with the stage-2 race rule. With `LINECFG.EN` the engine's
+  pins 12-14 are RX_BIT/RX_CLK/RX_EVT (a 2:1 mux on three bits per engine).
+  No ISA or `pe_engine` change.
+- **Model** `Line` in `sw/pemu/model.py`, mirrored in the playground's
+  `pemu.js` (the JS-vs-Python traces now write BANK and the line registers
+  and digest the line state).
+- **Decoder tests** (`sw/tests/test_line.py`): Manchester and biphase-mark
+  at +-1% rate with +-1 clock edge jitter (16 clocks per bit), NRZI with
+  HDLC-style stuffing (flag = stuff-error event), USB full speed over a
+  sweep of rate (+-1%) and phase, LINESTAT write-1-clear vs event.
+- **Firmware scenarios** (model and RTL over SPI; none tested on hardware):
+  `usb_fs_rx` / `usb_fs_rx_slow` (12 Mbit/s at 50 MHz, 4.17 clocks per bit,
+  sender +-0.25% with 4 ns jitter; tokens, handshakes and DATA packets, the
+  CRC-16 checked on chip, one corrupted packet caught), `eth_rx_line`
+  (10BASE-T, 3 instructions per 5-clock bit, the FCS checked on chip with
+  stage 2's CRC-32, one bad frame), `can_rx_line` / `can_rx_line_bad_crc`
+  (1 Mbit/s, the chip acknowledges every good frame; a bad CRC is reported
+  and not acknowledged).
+- **Lockstep**: every pe_line register and state bit is compared each clock;
+  the random bus writes the line registers with BANK.EXT;
+  `test_lockstep_line` runs both engines on decoders with random
+  configuration over busy pins (thousands of delivered bits and events).
+- **Formal** (`formal/run.sh`, `pe_line`): RX_CLK toggles only in a sample
+  clock; a delivered bit clears RX_EVT and an event sets it; the phase
+  update depends only on the pin, the configuration and the phase; every
+  event lands in LINESTAT (also against a clear); one bit or one event per
+  sample. `ni_timing.v` unchanged (pins are already free); `ni_pad.v`
+  elaborates with pe_line (it drives no pad). `ni_sanity.sh` adds two
+  pe_line mutations; `test/mutate.py` adds three.
