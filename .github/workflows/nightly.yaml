@@ -1,30 +1,32 @@
 # Overnight jobs on GitHub (free for a public repository; no Claude usage).
-# Every night at 01:00 UTC, on the v5 branch (or the ref given by hand):
-#   - layout sweep (gds-sweep.yaml, nosignoff mode, the default variants)
-#   - full rerun of every check (reproduce.yaml: ./reproduce.sh --full)
-#   - long lockstep co-simulation (lockstep-long.yaml, 20 shards x 50 seeds)
-#   - neural-net settings search (nn-search.yaml, grid "hp", 20 shards; VAL only)
-# Every Sunday at 02:00 UTC, on main:
-#   - mutation testing: hand-mutant kill matrix + automated campaign (mutation.yaml)
-# Jobs queue when more than ~20 run at once; they all finish by morning.
+# Three batches a night, each on the newest commit of the branch at the time
+# it starts (v5 by default):
+#   01:00 UTC  layout sweep (gds-sweep, nosignoff) + full rerun of every check (reproduce --full)
+#   04:00 UTC  long lockstep co-simulation (lockstep-long) + neural-net settings search (nn-search, grid hp, VAL only)
+#   07:00 UTC  quick layout check (gds-quick) + full rerun, on the newest v5, for the morning report
+# Sunday 02:00 UTC, on main: mutation testing (hand-mutant kill matrix + automated campaign).
+# Jobs queue when more than ~20 run at once.
 # Results: each run's summary page, e.g.  gh run list --workflow gds-sweep.yaml -L 1
-# By hand:  gh workflow run nightly.yaml [-f ref=main] [-f weekly=true]
+# By hand:  gh workflow run nightly.yaml -f batch=1|2|3|weekly [-f ref=main]
 name: nightly
 
 on:
   schedule:
     - cron: '0 1 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 7 * * *'
     - cron: '0 2 * * 0'
   workflow_dispatch:
     inputs:
+      batch:
+        description: 'which batch to start: 1, 2, 3 or weekly'
+        type: choice
+        options: ['1', '2', '3', weekly]
+        default: '1'
       ref:
         description: 'branch to test'
         type: string
         default: v5
-      weekly:
-        description: 'also run the weekly mutation campaign'
-        type: boolean
-        default: false
 
 permissions:
   actions: write
@@ -34,22 +36,30 @@ jobs:
   start:
     runs-on: ubuntu-24.04
     steps:
-      - name: Start the overnight runs
+      - name: Start this batch
         env:
           GH_TOKEN: ${{ github.token }}
           REF: ${{ inputs.ref || 'v5' }}
-          WEEKLY: ${{ github.event.schedule == '0 2 * * 0' || inputs.weekly == true }}
-          NIGHTLY: ${{ github.event.schedule != '0 2 * * 0' }}
+          SCHED: ${{ github.event.schedule }}
+          BATCH_IN: ${{ inputs.batch }}
         run: |
           set -u
+          case "$SCHED" in
+            '0 1 * * *') B=1 ;;
+            '0 4 * * *') B=2 ;;
+            '0 7 * * *') B=3 ;;
+            '0 2 * * 0') B=weekly ;;
+            *) B="$BATCH_IN" ;;
+          esac
           r="$GITHUB_REPOSITORY"
+          echo "## Nightly batch $B on $REF" >> "$GITHUB_STEP_SUMMARY"
           start() { echo "start: $*"; gh workflow run "$@" --repo "$r" && echo "- started \`$*\`" >> "$GITHUB_STEP_SUMMARY" || echo "- FAILED to start \`$*\`" >> "$GITHUB_STEP_SUMMARY"; }
-          if [ "$NIGHTLY" = "true" ]; then
-            start gds-sweep.yaml --ref "$REF" -f mode=nosignoff
-            start reproduce.yaml --ref "$REF"
-            start lockstep-long.yaml --ref "$REF"
-            start nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round="nightly-$(date -u +%Y%m%d)"
-          fi
-          if [ "$WEEKLY" = "true" ]; then
-            start mutation.yaml --ref main
-          fi
+          case "$B" in
+            1) start gds-sweep.yaml --ref "$REF" -f mode=nosignoff
+               start reproduce.yaml --ref "$REF" ;;
+            2) start lockstep-long.yaml --ref "$REF"
+               start nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round="nightly-$(date -u +%Y%m%d)" ;;
+            3) start gds-quick.yaml --ref "$REF"
+               start reproduce.yaml --ref "$REF" ;;
+            weekly) start mutation.yaml --ref main ;;
+          esac
