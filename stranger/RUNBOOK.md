@@ -32,6 +32,9 @@ Tools (all in this directory):
    `claude --version` works. Choose the model (the same for all ten) and
    note it. With `ANTHROPIC_API_KEY` set, `run_agents.sh` adds `--bare`.
 5. No time or turn limit: the rules set none (rule 5 is "one agent session").
+   For scale, the dress rehearsal (REHEARSAL.md, ps2, an easier protocol
+   than the pool's) took one Opus agent 3 to 4 minutes and about $0.8 at
+   list price; budget several times that per pool protocol.
 
 ## 1. Fetch the beacon (at or after 12:00:00 UTC)
 
@@ -81,10 +84,24 @@ above it) holding only: `docs/isa.md`, `docs/programming.md`,
 `sw/programs/`, `sw/pemu/`, `stranger/judge.py`,
 `stranger/example_uart/attempt.py`, `decoder/<proto>/`, `decoder/common/`,
 an empty `stranger/<proto>/`, and `PROMPT.txt` (prompt.txt filled in). The
-copied files are read-only. Each agent runs `claude -p` with no MCP
-servers, no web tools and no subagents, and writes its whole session to
+copied files are read-only. Each agent runs `claude -p` with only the
+Read, Write, Edit, Glob, Grep and Bash tools (no MCP servers, web tools,
+subagents, skills or slash commands), and writes its whole session to
 `transcript.jsonl` (rule 5), plus `stderr.txt` and `times.txt`. The script
-waits for all ten.
+waits for all ten: run it from a terminal (or as a background task), not as
+a foreground command with a time limit, and do not edit `run_agents.sh`
+while it runs (bash reads a script as it goes, so an edit breaks the run).
+
+Rule 2 is enforced by the OS, not only by the prompt: each agent gets
+`<run-dir>/settings/<proto>.json`, a Claude Code settings file that runs
+every Bash command in Claude Code's sandbox with no network, writes only in
+its own directory and temp dirs, and no reads in the home directory, the
+repository's folder or Claude Code's records of it, except its own
+directory, the decoder checkout and Python. Read/Glob/Grep/Write/Edit are
+allowed only in its own directory. The judge's pinned decoder checkout is a
+copy at `<run-dir>/.libsigrokdecode` (so `PEMU_SIGROK_DIR` does not point
+into the repository). Publish the settings files with the run (they name
+local paths: check them first).
 
 Do not talk to the agents. If a session dies of an infrastructure error
 (API outage, rate limit; see `stderr.txt` and the last `result` event in
@@ -92,8 +109,11 @@ the transcript), resume that same session once with only `Continue.`:
 
 ```sh
 cd ~/stranger-run/<proto>
-claude -p "Continue." --resume <session_id> --model <model> --strict-mcp-config \
-  --allowedTools "Read Write Edit Glob Grep Bash" \
+export PEMU_SIGROK_DIR=~/stranger-run/.libsigrokdecode GIT_CONFIG_GLOBAL=/dev/null
+claude -p "Continue." --resume <session_id> --model <model> \
+  --settings ~/stranger-run/settings/<proto>.json --strict-mcp-config --disable-slash-commands \
+  --tools "Read,Write,Edit,Glob,Grep,Bash" \
+  --allowedTools "Bash" \
   --disallowedTools "WebFetch WebSearch Agent Workflow RemoteTrigger CronCreate" \
   --output-format stream-json --verbose >> transcript.jsonl 2>> stderr.txt
 ```
@@ -116,7 +136,8 @@ done
 `stranger/<proto>/`, and the tool calls that reach outside the sandbox
 (absolute paths elsewhere, `..`, network, git, tools other than
 Read/Write/Edit/Glob/Grep/Bash). Review every flagged call by hand (reading
-the pinned decoder checkout through `PEMU_SIGROK_DIR` is outside rule 2;
+the decoder checkout `<run-dir>/.libsigrokdecode` (`PEMU_SIGROK_DIR`), beyond
+the judge itself, is outside rule 2;
 running the judge is not), and publish the review. Run `check` before
 changing the repo's working tree, since it compares with it. Before
 publishing the transcripts, look for anything private in them (paths,
@@ -153,10 +174,11 @@ difference from the run's log into the table.
 
 What the workflow's colours mean on the day:
 
-- `export` fails only if some `attempt.py` cannot be loaded at all (syntax
-  error, missing `DECODER`/`CHANNELS`/`SAMPLERATE`/`ANNOTATION`/`scenario`).
-  That attempt is a FAIL, but then no attempt reaches sigrok-cli in that
-  run; see "Known limits" below.
+- An `attempt.py` that cannot be loaded at all (syntax error, missing
+  `DECODER`/`CHANNELS`/`SAMPLERATE`/`ANNOTATION`/`scenario`) is a FAIL. The
+  `export` job then shows a warning and goes on; the others are still
+  judged by sigrok-cli, and that attempt is listed as "not in the sigrok-cli
+  run" by `collect.py --ci`.
 - `apt` and `source` fail if **any** attempt fails either judge. With ten
   protocols that is likely, so a red run is expected; read the per-protocol
   verdicts (`**<proto>** (stranger verdict): stand-in X, sigrok-cli Y`) in
@@ -208,17 +230,16 @@ Then carry the table and the per-protocol notes into the write-up
 
 ## Known limits of the harness
 
-- An `attempt.py` that does not load fails sigrok.yaml's `export` job, so
-  that run judges nothing with sigrok-cli. The unloadable attempt is a FAIL
-  regardless; to get sigrok-cli verdicts for the others, the workflow's
-  export step would have to tolerate it (not changed here, since the
-  workflow is part of the published judge setup).
 - `judge.py` runs all attempts in one process in CI; an attempt that
   monkey-patches `pemu` could affect the ones after it. `collect.py` runs
   each in its own process, so compare the two if a CI verdict is surprising.
 - No timeout in CI apart from GitHub's 6 hours per job.
-- The agent can technically run any shell command; rule 2 is enforced by
-  the sandbox's contents, the prompt and the audit, not by the OS.
+- The OS sandbox (section 2) blocks the network, the home directory and the
+  repository for Bash, but the agent can still read system paths outside
+  the home directory (e.g. `/usr`, `/opt`) and write in temp dirs. A run dir
+  under a temp dir (as in the rehearsal) also lets Bash write next to the
+  sandbox; use one under the home directory (`~/stranger-run`). The audit
+  (`sandbox.py check`) is still the record of what the agent tried.
 
 ## The prompt (`prompt.txt`)
 

@@ -144,7 +144,7 @@ def check(proto, dest):
     dest = os.path.abspath(dest)
     src = sources(proto)
     own = f"stranger/{proto}/"
-    ours = {"PROMPT.txt", "SOURCE.txt", "transcript.jsonl", "stderr.txt"}
+    ours = {"PROMPT.txt", "SOURCE.txt", "transcript.jsonl", "stderr.txt", "times.txt"}
     seen, changed, added = set(), [], []
     for dirpath, dirs, files in os.walk(dest):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
