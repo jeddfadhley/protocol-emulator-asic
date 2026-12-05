@@ -32,6 +32,15 @@ ENGINE_FIELDS = [
 ]
 
 
+LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
+    ("cfg", "cfg"), ("bitinc", "bitinc"), ("sample_at", "sample_at"), ("stat", "stat"),
+    ("phase", "phase"), ("prev_in", "prev_in"), ("prev_lvl", "prev_lvl"), ("seen", "seen"),
+    ("unlocked", "unlocked"), ("quiet", "quiet"), ("run_val", "run_val"), ("run_len", "run_len"),
+    ("stuff_pend", "stuff_pend"), ("hold", "hold"), ("rx_bit", "rx_bit"), ("rx_clk", "rx_clk"),
+    ("rx_evt", "rx_evt"),
+]
+
+
 PROFILES = {
     # opcode weights:  JMP WAIT IN OUT P/P MOV JMP_HI SET
     "mixed":          [8, 10, 12, 12, 8, 14, 8, 14],
@@ -103,7 +112,8 @@ def random_bus_op(rng):
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
                       + [0x72, 0x73, 0x74, 0x75, 0x78, 0x68]
-                      + [0x47, 0x48, 0x57, 0x58, 0x44, 0x54])  # v5 S2: CRC_X/CRCPOLY_X, SHIFT
+                      + [0x47, 0x48, 0x57, 0x58, 0x44, 0x54]  # v5 S2: CRC_X/CRCPOLY_X, SHIFT
+                      + [0x40, 0x41, 0x42, 0x43, 0x50, 0x51, 0x52, 0x53])  # v5 S5 (with BANK.EXT)
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -119,7 +129,7 @@ def random_bus_op(rng):
     if addr in (0x73, 0x75):  # DMAn_COUNT: short, or forever
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
     if addr == 0x78:  # BANK: back to 0 most of the time
-        wdata = rng.choice([0, 0, 0, 1, 2, 3])
+        wdata = rng.choice([0, 0, 0, 1, 2, 2, 3])
     return 1, 0, 0, addr, wdata
 
 
@@ -248,6 +258,13 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                 got = int(getattr(rtl, sname).value)
                 assert got == getattr(e, attr), \
                     f"{ctx}: engine {i} {attr} rtl={got:#x} model={getattr(e, attr):#x}"
+            ln, lrtl = model.lines[i], getattr(dut.dut, f"u_l{i}")
+            for attr, sname in LINE_FIELDS:
+                got = int(getattr(lrtl, sname).value)
+                assert got == getattr(ln, attr), \
+                    f"{ctx}: line {i} {attr} rtl={got:#x} model={getattr(ln, attr):#x}"
+            if ln.en:
+                coverage["line_en"] += 1
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
             if (model.ctrl >> i) & 1 and e.delay == 0 and e.divcnt >= e.clkdiv:
@@ -275,6 +292,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["crc32_step"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
+        line_clk = [ln.rx_clk for ln in model.lines]
         sticky = [(e.timed_out, e.rx_ovf) for e in model.engines]
         dma_before = list(model.dma)
         for i, e in enumerate(model.engines):
@@ -285,6 +303,9 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
+        for c, ln in enumerate(model.lines):
+            if ln.rx_clk != line_clk[c]:
+                coverage["line_event" if ln.rx_evt else "line_bit"] += 1
         # v5 S2: a write-1 clear met the engine's event in the same clock
         if we and addr in (0x4D, 0x5D) and not model.bank:
             e = model.engines[(addr >> 4) & 1]
@@ -465,3 +486,43 @@ async def test_lockstep_race(dut):
         await run_lockstep(dut, rng, script, len(ops), coverage, f"race {trial}", ops=ops)
     dut._log.info(f"race coverage: {dict(sorted(coverage.items()))}")
     assert coverage["race_timed_out"] > 0 and coverage["race_rx_ovf"] > 0, coverage
+
+
+@cocotb.test()
+async def test_lockstep_line(dut):
+    """v5 S5: both engines read pe_line (every code, stuffing, SE0, sync on
+    falling edges, inversion) from busy random pins; the host pokes the line
+    registers and LINESTAT. RTL == model every clock."""
+    from pemu.asm import assemble
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    coverage = Counter()
+    rng = random.Random(555)
+    prog = assemble("wake pin\nwait any edge 1\nin pins, 1\njmp pin, 0\nin pins, 3\npush noblock")
+    for trial in range(40):
+        script = [(0x60, 0)] + list(enumerate(prog.code))
+        for e in range(2):
+            b = 0x40 + 16 * e
+            script += [(b + 1, (len(prog.code) - 1) << 10), (b + 2, 12 << 12), (b + 3, 14 << 12),
+                       (b + 4, 0x4 | rng.choice([0, 1]) | rng.choice([0, 0x1000]))]
+        script += [(0x78, 2)]
+        for e in range(2):
+            b = 0x40 + 16 * e
+            cfg = (rng.randrange(12) | 1 << 4 | rng.randrange(4) << 5 | rng.randrange(2) << 7
+                   | rng.choice([0, 0, 5, 6, rng.randrange(8)]) << 8 | rng.randrange(8) << 11)
+            script += [(b + 1, rng.choice([4096, 6554, 13107, 15729, rng.randrange(1 << 16)])),
+                       (b + 2, rng.choice([0x80, 0xC0, 0x60, rng.randrange(256)])),
+                       (b + 0, cfg & ~0x10), (b + 0, cfg)]
+        script += [(0x78, 0), (0x60, 0x33)]
+        ops = []
+        for k in range(800):
+            r = rng.random()
+            if r < 0.01:
+                ops.append((1, 0, 0, 0x78, rng.choice([0, 2])))
+            elif r < 0.03:
+                ops.append((1, 0, 0, rng.choice([0x43, 0x53, 0x40, 0x50, 0x41]), rng.randrange(1 << 16)))
+            else:
+                ops.append((0, 0, 0, rng.choice([0x43, 0x53, 0x62, rng.randrange(128)]), 0))
+        await run_lockstep(dut, rng, script, len(ops), coverage, f"line {trial}",
+                           toggle=(0x0FFF, rng.choice([0.05, 0.15, 0.4])), ops=ops)
+    dut._log.info(f"line coverage: {dict(sorted(coverage.items()))}")
+    assert coverage["line_bit"] > 1000 and coverage["line_event"] > 100, coverage

@@ -1,0 +1,231 @@
+/*
+ * Copyright (c) 2026 Jedd Fadhley
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+`default_nettype none
+
+// v5 stage 5: receive line decoding and clock recovery, one per engine.
+//
+// A 16-bit phase accumulator adds BITINC every clock (bit rate = clk x
+// BITINC / 65536). An edge on RX_PIN re-synchronises it: to 0 (a bit
+// boundary) for NRZ, NRZI and biphase-mark, to 0x8000 (mid-bit) for
+// Manchester when the edge falls in the mid-bit window. The line is sampled
+// when the phase passes SAMPLE; the sample is decoded (NRZI, Manchester,
+// biphase), destuffed, and delivered to the engine on its pins 12-14:
+//   12 RX_BIT  the decoded data bit, held
+//   13 RX_CLK  toggles once per delivered bit or event
+//   14 RX_EVT  stuff error, code violation or SE0; high until the next bit
+// Nothing here depends on an engine; the engine only sees three pins.
+// Behaviour must match sw/pemu/model.py (Line) clock for clock.
+module pe_line (
+    input  wire        clk,
+    input  wire        rst_n,
+    // host port: this engine's block with BANK.EXT, offsets 0-3
+    input  wire        sel,
+    input  wire        we,
+    input  wire [1:0]  off,
+    input  wire [15:0] wdata,
+    output reg  [15:0] rdata,
+    input  wire [15:0] pin_in,   // the inputs the engines see
+    output wire        en,       // LINECFG.EN: pins 12-14 are replaced
+    output wire [2:0]  rx        // {RX_EVT, RX_CLK, RX_BIT}
+);
+
+  localparam C_NRZ = 2'd0, C_NRZI = 2'd1, C_MAN = 2'd2, C_BIPH = 2'd3;
+
+  reg [13:0] cfg;      // LINECFG
+  reg [15:0] bitinc;   // BITINC
+  reg [7:0]  sample_at;  // LINEPH.SAMPLE
+  reg [2:0]  stat;     // LINESTAT [0] STUFF_ERR, [1] CODE_VIOL, [2] SE0
+
+  reg [15:0] phase;
+  reg        prev_in;  // line level last clock (edge detection)
+  reg        prev_lvl; // line level at the last sample (NRZI, biphase)
+  reg        seen;     // Manchester/biphase: the bit's transition was seen
+  reg        unlocked; // Manchester/biphase: the last sample was a violation
+  reg [3:0]  quiet;    // samples since the last accepted edge (saturates)
+  reg        run_val, stuff_pend;
+  reg        hold;     // destuffing waits for the first 0 after an event
+                       // (CAN SOF, USB SYNC, HDLC flag), so an idle line
+                       // of ones is not a stream of stuff errors
+  reg [2:0]  run_len;
+  reg        rx_bit, rx_clk, rx_evt;
+
+  wire [3:0] rx_pin    = cfg[3:0];
+  assign     en        = cfg[4];
+  wire [1:0] code      = cfg[6:5];
+  wire       inv       = cfg[7];
+  wire [2:0] stuff_n   = cfg[10:8];
+  wire       ones      = cfg[11];
+  wire       se0_on    = cfg[12];
+  wire       sync_fall = cfg[13];
+  wire       locked    = !unlocked && !quiet[3];
+
+  assign rx = {rx_evt, rx_clk, rx_bit};
+
+  wire lvl  = pin_in[rx_pin] ^ inv;
+  wire edg  = lvl != prev_in;
+  wire fall = prev_in && !lvl;
+  wire in_win = phase[15] ^ phase[14];   // 0x4000-0xBFFF: the mid-bit window
+  wire biphase_like = code[1];           // Manchester and biphase-mark
+
+  reg        accept;
+  reg [15:0] resync;
+  always @(*) begin
+    case (code)
+      C_MAN:   begin accept = edg && (in_win || unlocked);  resync = 16'h8000; end
+      C_BIPH:  begin accept = edg && (!in_win || unlocked); resync = 16'h0000; end
+      default: begin accept = edg && (!sync_fall || fall);  resync = 16'h0000; end
+    endcase
+  end
+
+  wire [15:0] base   = accept ? resync : phase;
+  wire [16:0] nxt    = {1'b0, base} + {1'b0, bitinc};
+  wire [16:0] thr    = {1'b0, sample_at, 8'h00};
+  wire        sample = (base < thr[15:0]) ? (nxt >= thr) : (nxt >= thr + 17'h10000);
+
+  // the sample, decoded
+  wire seen_now = seen || (accept && biphase_like);
+  wire viol     = biphase_like && !seen_now;
+  wire se0      = se0_on && !pin_in[rx_pin] && !pin_in[rx_pin + 4'd1];
+  wire raw      = (code == C_NRZI || code == C_BIPH) ? (lvl == prev_lvl) : lvl;
+  // destuffing: after STUFF equal bits (ones only with ONES) the next bit
+  // must differ and is dropped
+  wire       stuffing = stuff_n != 3'd0;
+  wire       drop     = stuffing && stuff_pend && !hold;
+  wire       serr     = drop && raw == run_val;
+  wire [2:0] len_n    = (raw == run_val && run_len != 3'd7) ? run_len + 3'd1 : 3'd1;
+  wire       pend_n   = stuffing && len_n == stuff_n && (!ones || raw) && !(hold && raw);
+
+  wire ev_se0  = en && sample && se0;
+  wire ev_viol = en && sample && !se0 && viol;
+  wire ev_serr = en && sample && !se0 && !viol && serr;
+  wire deliver = en && sample && !se0 && !viol && !drop;
+  wire event_  = ev_se0 || ev_viol || ev_serr;
+
+  wire host_w = sel && we;
+
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      cfg <= 14'd0;
+      bitinc <= 16'd0;
+      sample_at <= 8'd0;
+      stat <= 3'd0;
+      phase <= 16'd0;
+      prev_in <= 1'b0;
+      prev_lvl <= 1'b0;
+      seen <= 1'b0;
+      unlocked <= 1'b1;
+      quiet <= 4'd15;
+      run_val <= 1'b0;
+      run_len <= 3'd0;
+      stuff_pend <= 1'b0;
+      hold <= 1'b1;
+      rx_bit <= 1'b0;
+      rx_clk <= 1'b0;
+      rx_evt <= 1'b0;
+    end else begin
+      prev_in <= lvl;
+      if (!en) begin
+        phase <= 16'd0;
+        prev_lvl <= lvl;
+        seen <= 1'b0;
+        unlocked <= 1'b1;
+        quiet <= 4'd15;
+        run_val <= 1'b0;
+        run_len <= 3'd0;
+        stuff_pend <= 1'b0;
+        hold <= 1'b1;
+      end else begin
+        phase <= nxt[15:0];
+        if (event_) hold <= 1'b1;
+        else if (deliver && !raw) hold <= 1'b0;
+        if (accept) quiet <= 4'd0;
+        else if (sample && quiet != 4'd15) quiet <= quiet + 4'd1;
+        seen <= sample ? 1'b0 : seen_now;
+        if (sample) begin
+          if (biphase_like) unlocked <= viol;
+          if (se0) begin
+            prev_lvl <= 1'b1;  // the idle state (J) follows an SE0
+            run_val <= 1'b0;
+            run_len <= 3'd0;
+            stuff_pend <= 1'b0;
+          end else begin
+            prev_lvl <= lvl;
+            if (!viol) begin
+              if (drop) begin
+                run_val <= raw;
+                run_len <= 3'd1;
+                stuff_pend <= 1'b0;
+              end else begin
+                run_val <= raw;
+                run_len <= len_n;
+                stuff_pend <= pend_n;
+              end
+            end
+          end
+        end
+      end
+      if (deliver) begin
+        rx_bit <= raw;
+        rx_clk <= !rx_clk;
+        rx_evt <= 1'b0;
+      end else if (event_) begin
+        rx_clk <= !rx_clk;
+        rx_evt <= 1'b1;
+      end
+
+      // host writes; LINESTAT is write-1-to-clear, and an event in the
+      // same clock wins (as STATUS, stage 2)
+      stat <= (stat & ~((host_w && off == 2'd3) ? wdata[2:0] : 3'd0))
+              | {ev_se0, ev_viol, ev_serr};
+      if (host_w) begin
+        case (off)
+          2'd0: cfg <= wdata[13:0];
+          2'd1: bitinc <= wdata;
+          2'd2: sample_at <= wdata[7:0];
+          default: ;
+        endcase
+      end
+    end
+  end
+
+  always @(*) begin
+    case (off)
+      2'd0: rdata = {2'b00, cfg};
+      2'd1: rdata = bitinc;
+      2'd2: rdata = {8'd0, sample_at};
+      default: rdata = {12'd0, locked, stat};
+    endcase
+  end
+
+`ifdef FORMAL
+  reg f_past_valid = 1'b0;
+  always @(posedge clk) f_past_valid <= 1'b1;
+  always @(*) if (!f_past_valid) assume (!rst_n);
+
+  always @(posedge clk) begin
+    if (f_past_valid && $past(rst_n) && rst_n) begin
+      // RX_CLK toggles at most once per sample, and only on one
+      if (rx_clk != $past(rx_clk)) assert ($past(en && sample));
+      // a delivered bit clears RX_EVT; an event sets it
+      if ($past(deliver)) assert (!rx_evt && rx_bit == $past(raw));
+      if ($past(event_)) assert (rx_evt);
+      // the phase depends only on the pin, the configuration and itself
+      if ($past(en)) assert (phase == $past(nxt[15:0]));
+      // events always land in LINESTAT, even against a clear
+      if ($past(ev_se0)) assert (stat[2]);
+      if ($past(ev_viol)) assert (stat[1]);
+      if ($past(ev_serr)) assert (stat[0]);
+    end
+  end
+  always @(*) begin
+    // a sample is a bit, a dropped stuff bit or one event, never two
+    assert (!(deliver && event_));
+    assert ((ev_se0 + ev_viol + ev_serr) <= 2'd1);
+    if (rst_n && f_past_valid) assert (run_len <= 3'd7);
+  end
+`endif
+
+endmodule

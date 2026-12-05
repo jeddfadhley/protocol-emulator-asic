@@ -27,11 +27,14 @@ def digest(c, rdata):
           g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl, g.to_cnt, g.wake,
           g.annul, g.pop_armed, g.page, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
          for g in c.engines]
+    ln = [[n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl, n.seen,
+           n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk,
+           n.rx_evt] for n in c.lines]
     ram = 0
     for i, w in enumerate(c.ram):
         ram = (ram * 31 + w + i) % 1000000007
     return json.dumps([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.dma[0],
-                       c.dma[1], c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e],
+                       c.dma[1], c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e, ln],
                       separators=(",", ":"))
 
 
@@ -55,8 +58,11 @@ def trace(seed, clocks):
         r = rng.random()
         if r < 0.03:
             addr = rng.choice([rng.randrange(0x40, 0x71), engine_base(rng.randrange(2)) + 15,
-                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL])
+                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL, 0x78,
+                               rng.choice([0x40, 0x41, 0x42, 0x50, 0x51, 0x52, 0x43])])
             value = rng.randrange(1 << 16)
+            if addr == 0x78:  # v5: BANK.EXT (line and CRC extension registers) or 0
+                value = rng.choice([0, 2])
             if addr == A_CTRL:
                 value = ctrl(enable=3, loopback=value & 4, restart=value >> 4 & 3,
                              step=value >> 6 & 3, flush=value >> 8 & 3)

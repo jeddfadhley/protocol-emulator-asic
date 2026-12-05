@@ -19,7 +19,7 @@
   const A_FEATURES = 0x7d;
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
-  const FEATURES = (2 << 3) | 1;  // v5 1b: [5:3] engines; S2: [0] CRC32
+  const FEATURES = (2 << 3) | 1 | 4;  // v5 1b: [5:3] engines; S2: [0] CRC32; S5: [2] LINE
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -340,6 +340,85 @@
     }
   }
 
+  // v5 S5: one engine's receive line decoder (src/pe_line.v, model.py Line)
+  class Line {
+    constructor() {
+      this.cfg = 0; this.bitinc = 0; this.sample_at = 0; this.stat = 0;
+      this.phase = 0; this.prev_in = 0; this.prev_lvl = 0; this.seen = 0; this.unlocked = 1;
+      this.quiet = 15; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
+      this.rx_bit = 0; this.rx_clk = 0; this.rx_evt = 0;
+    }
+    get en() { return (this.cfg >> 4) & 1; }
+    get locked() { return !this.unlocked && this.quiet < 8 ? 1 : 0; }
+    view(pinIn) {
+      if (!this.en) return pinIn;
+      return (pinIn & ~0x7000) | (this.rx_bit << 12) | (this.rx_clk << 13) | (this.rx_evt << 14);
+    }
+    read(off) { return [this.cfg, this.bitinc, this.sample_at, (this.locked << 3) | this.stat][off & 3]; }
+    step(pinIn, wOff, wdata) {
+      const cfg = this.cfg;
+      const rxPin = cfg & 15, code = (cfg >> 5) & 3, inv = (cfg >> 7) & 1;
+      const stuffN = (cfg >> 8) & 7, ones = (cfg >> 11) & 1, se0On = (cfg >> 12) & 1, syncFall = (cfg >> 13) & 1;
+      const lvl = ((pinIn >> rxPin) & 1) ^ inv;
+      const edge = lvl !== this.prev_in;
+      const fall = this.prev_in && !lvl;
+      const inWin = ((this.phase >> 15) ^ (this.phase >> 14)) & 1;
+      const bil = code >= 2;
+      let accept, resync = 0;
+      if (code === 2) { accept = edge && (inWin || this.unlocked); resync = 0x8000; }
+      else if (code === 3) accept = edge && (!inWin || this.unlocked);
+      else accept = edge && (!syncFall || fall);
+      const base = accept ? resync : this.phase;
+      const nxt = base + this.bitinc;
+      const thr = this.sample_at << 8;
+      const sample = base < thr ? nxt >= thr : nxt >= thr + 0x10000;
+      const seenNow = this.seen || (accept && bil);
+      const viol = bil && !seenNow;
+      const se0 = se0On && !((pinIn >> rxPin) & 1) && !((pinIn >> ((rxPin + 1) & 15)) & 1);
+      const raw = code === 1 || code === 3 ? (lvl === this.prev_lvl ? 1 : 0) : lvl;
+      const drop = stuffN !== 0 && this.stuff_pend && !this.hold;
+      const serr = drop && raw === this.run_val;
+      const lenN = raw === this.run_val && this.run_len !== 7 ? this.run_len + 1 : 1;
+      const pendN = stuffN !== 0 && lenN === stuffN && (!ones || raw) && !(this.hold && raw);
+      const en = this.en;
+      const evSe0 = en && sample && se0;
+      const evViol = en && sample && !se0 && viol;
+      const evSerr = en && sample && !se0 && !viol && serr;
+      const deliver = en && sample && !se0 && !viol && !drop;
+      this.prev_in = lvl;
+      if (!en) {
+        this.phase = 0; this.prev_lvl = lvl; this.seen = 0; this.unlocked = 1; this.quiet = 15;
+        this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
+      } else {
+        this.phase = nxt & M16;
+        if (evSe0 || evViol || evSerr) this.hold = 1;
+        else if (deliver && !raw) this.hold = 0;
+        if (accept) this.quiet = 0;
+        else if (sample && this.quiet !== 15) this.quiet += 1;
+        this.seen = sample ? 0 : (seenNow ? 1 : 0);
+        if (sample) {
+          if (bil) this.unlocked = viol ? 1 : 0;
+          if (se0) { this.prev_lvl = 1; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; }
+          else {
+            this.prev_lvl = lvl;
+            if (!viol) {
+              this.run_val = raw;
+              this.run_len = drop ? 1 : lenN;
+              this.stuff_pend = drop ? 0 : (pendN ? 1 : 0);
+            }
+          }
+        }
+      }
+      if (deliver) { this.rx_bit = raw; this.rx_clk ^= 1; this.rx_evt = 0; }
+      else if (evSe0 || evViol || evSerr) { this.rx_clk ^= 1; this.rx_evt = 1; }
+      const clr = wOff === 3 ? wdata & 7 : 0;
+      this.stat = (this.stat & ~clr) | ((evSe0 ? 1 : 0) << 2) | ((evViol ? 1 : 0) << 1) | (evSerr ? 1 : 0);
+      if (wOff === 0) this.cfg = wdata & 0x3fff;
+      else if (wOff === 1) this.bitinc = wdata;
+      else if (wOff === 2) this.sample_at = wdata & 0xff;
+    }
+  }
+
   class Core {
     constructor(strap = 0) { this.reset(strap); }
     reset(strap = 0) {
@@ -355,6 +434,7 @@
       this.dch = [new DmaChannel(), new DmaChannel()];  // v5 1b
       this.bank = 0;
       this.engines = [new Engine(), new Engine()];
+      this.lines = [new Line(), new Line()];  // v5 S5
       this.ctrl = 0; this.flags = 0;
       this.pin_out = strap ? 0x7f00 : 0;
       this.pin_oe = 0; this.pin_late = 0;
@@ -378,7 +458,8 @@
       if (addr < 0x60) {
         if (this.bank & 1) return 0;  // v5 1b: engines 2/3, none yet
         const e = this.engines[(addr >> 4) & 1];
-        if (this.bank & 2) {  // extension registers (v5 S2: 7, 8)
+        if (this.bank & 2) {  // extension registers (v5 S5: 0-3, S2: 7, 8)
+          if ((addr & 15) < 4) return this.lines[(addr >> 4) & 1].read(addr & 15);
           if ((addr & 15) === R_CRCPOLY) return e.crcpoly_x;
           return (addr & 15) === R_CRC ? e.crc_x : 0;
         }
@@ -461,7 +542,7 @@
           e.divcnt = 0;
           tick = (p >> (6 + i)) & 1;
         }
-        if (tick) e.execute(pinIn, this.flags, this.imem[i], fx);
+        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx);
       }
 
       let pinOut = this.pin_out, pinOe = this.pin_oe, flags = this.flags, pinLate = this.pin_late;
@@ -585,6 +666,12 @@
         } else if (addr === A_BANK) this.bank = wdata & 3;
         else if (addr === A_FLAG_SET) flags |= wdata & 0xff;
         else if (addr === A_FLAG_CLR) flags &= ~wdata & 0xff;
+      }
+
+      // v5 S5: the line decoders see this clock's pins; a host write lands last
+      for (let i = 0; i < 2; i++) {
+        const hit = we && addr >= 0x40 && addr < 0x60 && this.bank === 2 && ((addr >> 4) & 1) === i && (addr & 15) < 4;
+        this.lines[i].step(pinIn, hit ? addr & 3 : null, wdata);
       }
 
       // v5 S2: an event raised this clock lands after a write-1 clear
@@ -965,7 +1052,7 @@
     A_DMA1_COUNT, A_PC0, A_PC1, A_BANK, A_FEATURES, FEATURES,
     R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY, R_CRC, R_X,
     R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO,
-    engineBase, isPort, dmaWord, Core, Engine, AsmError, assemble, disassemble, progReg, trapReg, condName,
+    engineBase, isPort, dmaWord, Core, Engine, Line, AsmError, assemble, disassemble, progReg, trapReg, condName,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU = api;
