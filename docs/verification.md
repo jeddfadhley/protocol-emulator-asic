@@ -344,8 +344,9 @@ command, output and run time):
 | WS2812, looser timing | - | 3 | yes: no 2-word program (yices) | solver, under an *assumed* LED tolerance window (not from a datasheet); checked on the model only |
 | Edge timestamper | 4 | **3** ([`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm)) | yes: no 2-word program | solver |
 | Edge timestamper, may stamp a first falling edge | - | 2 ([`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm)) | yes: no 1-word program | solver |
-| UART transmit | 6 | **5** ([`uart_tx_min`](../sw/programs/uart_tx_min.pasm)) | not finished | by hand, then tool-checked |
-| IrDA transmit | 8 | **7** ([`irda_tx_min`](../sw/programs/irda_tx_min.pasm)) | not finished | by hand, then tool-checked |
+| SENT interval timer | 5 | 5 | not shown: 4-word search stopped at a 90-minute cap | - |
+| UART transmit | 6 | **5** ([`uart_tx_min`](../sw/programs/uart_tx_min.pasm)) | not shown (searches stopped at a 90-minute cap) | by hand, then tool-checked |
+| IrDA transmit | 8 | **7** ([`irda_tx_min`](../sw/programs/irda_tx_min.pasm)) | not shown (6-word search stopped at a 90-minute cap) | by hand, then tool-checked |
 
 The solver's edge-timestamp trick: after the first rising edge every edge
 is the opposite of the last, so one `wait any edge` replaces the shipped

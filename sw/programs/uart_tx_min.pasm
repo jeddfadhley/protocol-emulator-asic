@@ -9,6 +9,8 @@
 ; spec, a 1.1M-tick run on the model beside uart_tx, and the uart_tx /
 ; uart_tx_timing / uart_loopback scenarios. Like the shipped proof it is
 ; bounded (110 clocks from reset), not inductive.
+; Whether 4 words could do it is OPEN: the 4-word searches were stopped at
+; their 90-minute caps (tools/superopt/RESULTS.txt).
 ;
 ;   CLKDIV = clk / (8 * baud) - 1
 ; Config: out_base = set_base = TX pin, set_count = 1, out_right, and

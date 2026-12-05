@@ -4,9 +4,9 @@
 ; Provenance: derived by hand during the superoptimiser work (the same
 ; PULL_THRESH trick as uart_tx_min) and CHECKED, not proved, by the tool
 ; (superopt.py irda_tx --check: bounded z3 check, model.py replay, 1.1M-tick
-; differential run vs irda_tx, the irda scenarios); the solver's own k = 7
-; search, and any proof that 7 is minimal, did not finish in the time
-; budget.
+; differential run vs irda_tx, the irda scenarios). Whether 6 words could
+; do it is OPEN: the 6-word search was stopped at its 90-minute cap
+; (tools/superopt/RESULTS.txt).
 ;
 ; One bit is 16 ticks; a 0 bit (and the start bit) is a 3-tick flash at the
 ; start of its slot, a 1 bit is dark: CLKDIV = clk / (16 * baud) - 1.

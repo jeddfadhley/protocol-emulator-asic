@@ -73,22 +73,51 @@ spec            shipped  found  smaller k shown impossible    program file
 --------------  -------  -----  ----------------------------  ------------------------------------
 edge_stamp         4       3    k=2 UNSAT (z3, 182 s)         sw/programs/edge_stamp_min.pasm
 edge_stamp_any     -       2    k=1 UNSAT (z3, 4 s)           sw/programs/edge_stamp_any_min.pasm
-ws2812             4       4    k=3 UNSAT (yices only, 156 s)  shipped minimal FOR ITS EXACT WAVEFORM (*3)
+ws2812             4       4    k=3 UNSAT (yices 156 s; z3 cubes) shipped minimal FOR ITS EXACT WAVEFORM (*3)
 uart_tx            6       5    k=4 not finished (*2)        sw/programs/uart_tx_min.pasm
-irda_tx            8       7    not finished                  sw/programs/irda_tx_min.pasm (*)
-sent_rx            5       -    k=4 not finished              -
+irda_tx            8       7    k=6 not finished (*4)         sw/programs/irda_tx_min.pasm (*)
+sent_rx            5       -    k=4 not finished (*5)         -
 spi_master         2       -    trivially minimal: needs an `out` and an `in`, two opcodes
 
-(*2) uart k=4 (yices, 5 parallel cubes): 4 CEGIS rounds, then the 5th
-query ran 1 h 45 min on the overloaded machine without an answer; stopped.
-So "5 is minimal" is NOT shown; only that a correct-by-bounded-check 5-word program exists.
+(*2) uart k=4: NOT shown. Attempts (each stopped at its time cap):
+  - yices, whole space, 5 parallel opcode cubes: 4 CEGIS rounds, then the
+    5th query ran 1 h 45 min (overloaded machine) without an answer.
+  - yices, whole space, one process (quiet machine): 3 rounds in ~50 min,
+    stopped to free its slot for the cube method.
+  - z3 over all 2401 four-word opcode cubes with splitting
+    (cube_search.py uart_tx 4 --depth 4 --solver z3, 85 min cap):
+    NOT FINISHED: 43 cube leaves UNSAT, 3 of the 2401 top-level
+    cubes fully covered, no program FOUND in them, in 85 min. The early
+    cubes (several jumps plus one data instruction) are among the hardest,
+    each needing repeated splitting; finishing the space this way would
+    take many hours.
+  So "5 is minimal" is NOT shown; only that a 5-word program exists and
+  passes the checks.
 
-(*3) Second-solver re-run with z3 (python3 tools/superopt/superopt.py ws2812
---kmin 3 --kmax 3, no --yices): it repeated yices's first candidate and
-counterexample, then its second query ran 2 h 20 min without an answer and
-was stopped. So the k=3 UNSAT has been confirmed by one solver only (yices).
-The same pipeline's other UNSAT results (edge_stamp k=2, edge_stamp_any
-k=1) were obtained with z3.
+(*3) Confirmed by a second, independent solver (z3), by a different route:
+the 3-word space was cut into 343 cubes (the opcodes of all three words
+fixed) and CEGIS run on each with z3 (tools/superopt/cube_search.py; a cube
+over its 120 s budget is split into 8 sub-cubes on the next free 3-bit
+field, so the sub-cubes still cover it exactly). Every cube came back
+UNSAT, no program FOUND:
+    python3 tools/superopt/cube_search.py ws2812 3 --depth 3 --solver z3
+    (plus a --reverse run and an --only 7,5,3 --rev-split helper for the
+    slowest cube; one process each)
+    python3 tools/superopt/cube_merge.py 3 3 tools/superopt/logs/ws2812_k3_z3*.log
+      343/343 top-level cubes covered (UNSAT); 0 FOUND
+  About 85 min wall (most cubes 2-20 s; cube (7,5,3) = set / mov / out
+  had to be split, down to 37 smaller cubes). The logs are in
+  tools/superopt/logs/. (A plain z3 run without cubes had not answered
+  after 2 h 20 min.)
+
+(*4) irda k=6 (yices, one process, quiet machine): 5 CEGIS rounds in the
+90 min cap, no answer; stopped. So 7 is not shown minimal.
+
+(*5) sent_rx k=4: yices, one process (twice, ~65 and ~13 min; its first
+query alone took ~40 min): no answer; z3 over all 2401 opcode cubes with splitting
+(85 min cap): NOT FINISHED, 84 cube leaves UNSAT, 2 of 2401
+top-level cubes covered, none FOUND. So the shipped 5-word sent_rx is not
+shown minimal.
 
 (*) irda_tx_min was derived by hand during this work (the same PULL_THRESH
 trick as uart_tx_min) and then checked (bounded) by the tool; the solver's
@@ -152,8 +181,14 @@ constant 10-tick bits, high 2 or 7 ticks)
       model.py, 300 random words, run-length check: meets the relaxed spec
       the reviewer's out x,1 side 0 [4] / jmp !x,0 side 1 [1] /
         jmp 0 side 1 [3]: also meets it on model.py
-  Not a bounded check, and no UNSAT for k=2 under the loose spec was run.
-  So "ws2812 needs 4 words" holds only for the shipped bit-exact waveform.
+    python3 tools/superopt/ws2812_relaxed.py 2   (yices, 1 process)
+      yices, k=2, relaxed spec on 2 streams: unsat (141 s)
+      -> under this window no 2-word program exists, so 3 is the minimum.
+  (The relaxed spec constrains only the test window, bits starting after it
+  are free, so its UNSAT is a sound impossibility result.) The k=3 programs
+  are checked on the model only, not by a bounded z3 check.
+  So "ws2812 needs 4 words" holds only for the shipped bit-exact waveform;
+  under the assumed LED tolerance window the minimum is 3.
 
 uart_tx (shipped 6 -> 5)
     .wrap_target
@@ -204,6 +239,9 @@ Limitations
 - In a short window a program could truncate TIME or an interval to fewer
   than 16 bits and still pass; the found programs were read and all use
   16-bit pushes, and the long run (TIME wraps 16 times) would catch it.
+- uart_tx k=4, irda_tx k=6 and sent_rx k=4 were each tried by several
+  routes with a ~90 min cap per search and stayed open (see the notes
+  above); the method does not prove those within this budget.
 - Run time: UNSAT results 4 s - 4 min, finds 1-10 min on yices; harder
   queries (uart k=4, sent_rx k=4, irda k<=7) ran 1-2 h on the shared,
   overloaded machine without finishing in some cases (see table).

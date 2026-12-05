@@ -1,0 +1,60 @@
+uart_tx k=4 [z3]: 2401 cubes (opcodes of words 0..3), 1 at a time, cap 85.0 min
+  cube (0, 0, 0, 0): UNSAT (1 rounds, 1 s; 1/2401 done, 0.0 min)
+  cube (0, 0, 0, 1): UNSAT (1 rounds, 9 s; 2/2401 done, 0.2 min)
+  cube (0, 0, 0, 2): UNSAT (1 rounds, 2 s; 3/2401 done, 0.2 min)
+  cube (0, 0, 0, 3): over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=0: UNSAT (1 rounds, 32 s; 4/2422 done, 6.7 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=1: UNSAT (1 rounds, 63 s; 5/2422 done, 7.8 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=2: UNSAT (1 rounds, 34 s; 6/2422 done, 8.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=3: UNSAT (1 rounds, 36 s; 7/2422 done, 9.0 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=4: UNSAT (1 rounds, 35 s; 8/2422 done, 9.5 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=5: UNSAT (1 rounds, 109 s; 9/2422 done, 11.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=6: UNSAT (1 rounds, 21 s; 10/2422 done, 11.7 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=0 w2[7:5]=7: UNSAT (1 rounds, 29 s; 11/2422 done, 12.2 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=0: UNSAT (1 rounds, 59 s; 12/2429 done, 15.2 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=1: UNSAT (1 rounds, 50 s; 13/2429 done, 16.0 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=2: UNSAT (1 rounds, 84 s; 14/2429 done, 17.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=3: UNSAT (1 rounds, 64 s; 15/2429 done, 18.5 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=4: UNSAT (1 rounds, 85 s; 16/2429 done, 19.9 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=0: UNSAT (1 rounds, 48 s; 17/2436 done, 22.7 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=1: UNSAT (1 rounds, 35 s; 18/2436 done, 23.3 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=2: UNSAT (1 rounds, 105 s; 19/2436 done, 25.0 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=3: UNSAT (1 rounds, 28 s; 20/2436 done, 25.5 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=4: UNSAT (1 rounds, 13 s; 21/2436 done, 25.7 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=5: UNSAT (1 rounds, 6 s; 22/2436 done, 25.8 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=6: UNSAT (1 rounds, 7 s; 23/2436 done, 25.9 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=5 w3[7:5]=7: UNSAT (1 rounds, 7 s; 24/2436 done, 26.0 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=6: UNSAT (1 rounds, 35 s; 25/2436 done, 26.6 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=1 w2[7:5]=7: UNSAT (1 rounds, 58 s; 26/2436 done, 27.6 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=0: UNSAT (1 rounds, 61 s; 27/2443 done, 30.6 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=1: UNSAT (1 rounds, 78 s; 28/2443 done, 31.9 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=2: UNSAT (1 rounds, 91 s; 29/2443 done, 33.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=3: UNSAT (1 rounds, 74 s; 30/2443 done, 34.7 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=4: UNSAT (1 rounds, 95 s; 31/2443 done, 36.3 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=0: UNSAT (1 rounds, 39 s; 32/2485 done, 73.0 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=1: UNSAT (1 rounds, 23 s; 33/2485 done, 73.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=2: UNSAT (1 rounds, 23 s; 34/2485 done, 73.8 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=3: UNSAT (1 rounds, 19 s; 35/2485 done, 74.1 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0: over budget, split into 8
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=0: UNSAT (1 rounds, 118 s; 36/2499 done, 80.1 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=1: UNSAT (1 rounds, 44 s; 37/2499 done, 80.8 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=2: UNSAT (1 rounds, 38 s; 38/2499 done, 81.5 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=3: UNSAT (1 rounds, 35 s; 39/2499 done, 82.1 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=4: UNSAT (1 rounds, 43 s; 40/2499 done, 82.8 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=5: UNSAT (1 rounds, 36 s; 41/2499 done, 83.4 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=6: UNSAT (1 rounds, 31 s; 42/2499 done, 83.9 min)
+  cube (0, 0, 0, 3) w0[7:5]=0 w1[7:5]=2 w2[7:5]=5 w3[7:5]=0 w0[4:2]=0 w1[4:2]=0 w2[4:2]=0 w3[4:2]=0 w0[12:10]=4 w1[12:10]=0 w2[12:10]=7: UNSAT (1 rounds, 42 s; 43/2499 done, 84.6 min)
+RESULT uart_tx k=4: NOT FINISHED, 43/2499 cubes UNSAT, 2456 unresolved after 85.1 min
+python3 -u cube_search.py uart_tx 4 --depth 4 --procs 1 --solver z3 --budget   3564.97s user 78.75s system 71% cpu 1:25:06.31 total

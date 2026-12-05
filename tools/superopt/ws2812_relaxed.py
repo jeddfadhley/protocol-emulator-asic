@@ -10,7 +10,7 @@ the part actually used before relying on it:
     dry: low for as long as the FIFO is empty).
 Bits are MSB first from TX word bits [15:8] (autopull, threshold free).
 
-    python3 tools/superopt/ws2812_relaxed.py
+    python3 tools/superopt/ws2812_relaxed.py [k]     (default 3)
 
 1. asks the solver (yices) for a 3-word program meeting this on two concrete streams;
 2. checks the candidate and a hand-written 3-word program on model.py over
@@ -55,13 +55,13 @@ def relaxed(tr, env, bits):
         starts.append(s)
         highs.append(h)
         s = s + h + lo
-    last_end = starts[-1] + highs[-1]
     for t in range(T):
         tt = z3.BitVecVal(t, 16)
         hi = z3.Or(*[z3.And(z3.ULE(st, tt), z3.ULT(tt, st + h)) for st, h in zip(starts, highs)])
         cs.append(line[t] == hi)
-    # after the last bit (FIFO empty): low, at least LO[0] ticks fit in the window
-    cs.append(z3.ULE(last_end + LO[0], T))
+    # Only the window is constrained (a prefix: bits that would start after
+    # tick T are free), so UNSAT on it is a sound impossibility result.
+    # After the last bit the line is low (the FIFO is empty).
     return z3.And(*cs)
 
 
@@ -114,7 +114,7 @@ def model_check(words, cfg, n_words=300, seed=3):
 
 
 def main():
-    k = 3
+    k = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     t0 = time.time()
     words = [z3.BitVec(f"w{i}", 16) for i in range(k)]
     cfg = Config(k, fixed=dict(in_base=0, jmp_pin=0))
@@ -127,7 +127,11 @@ def main():
     decls = [v for v in list(words) + list(cfg.v.values())
              if z3.is_const(v) and v.decl().kind() == z3.Z3_OP_UNINTERPRETED]
     r, m = SO.yices_check(smt, decls, words)
-    print(f"yices, k=3, relaxed spec on 2 streams: {r} ({time.time() - t0:.0f} s)")
+    print(f"yices, k={k}, relaxed spec on 2 streams: {r} ({time.time() - t0:.0f} s)")
+    if r == z3.unsat:
+        print(f"  no {k}-word program from S x C meets the relaxed spec even on these"
+              " two streams, so none meets it at all")
+        return
     if r == z3.sat:
         wv = [m.eval(w, model_completion=True).as_long() for w in words]
         cv = cfg.value(m)

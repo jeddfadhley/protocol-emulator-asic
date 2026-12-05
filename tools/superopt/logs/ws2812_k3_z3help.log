@@ -1,0 +1,14 @@
+ws2812 k=3 [z3]: 1 cubes (opcodes of words 0..2), 1 at a time, cap 60.0 min
+  cube (7, 5, 3): over budget, split into 8
+  cube (7, 5, 3) w0[7:5]=7: UNSAT (1 rounds, 53 s; 1/8 done, 2.9 min)
+  cube (7, 5, 3) w0[7:5]=6: UNSAT (1 rounds, 53 s; 2/8 done, 3.8 min)
+  cube (7, 5, 3) w0[7:5]=5: UNSAT (1 rounds, 20 s; 3/8 done, 4.1 min)
+  cube (7, 5, 3) w0[7:5]=4: UNSAT (1 rounds, 18 s; 4/8 done, 4.4 min)
+  cube (7, 5, 3) w0[7:5]=3: UNSAT (1 rounds, 20 s; 5/8 done, 4.8 min)
+  cube (7, 5, 3) w0[7:5]=2: UNSAT (1 rounds, 42 s; 6/8 done, 5.4 min)
+  cube (7, 5, 3) w0[7:5]=1: UNSAT (1 rounds, 55 s; 7/8 done, 6.4 min)
+  cube (7, 5, 3) w0[7:5]=0: over budget, split into 8
+  cube (7, 5, 3) w0[7:5]=0 w1[7:5]=7: UNSAT (1 rounds, 76 s; 8/15 done, 9.6 min)
+  cube (7, 5, 3) w0[7:5]=0 w1[7:5]=6: UNSAT (1 rounds, 56 s; 9/15 done, 10.6 min)
+  cube (7, 5, 3) w0[7:5]=0 w1[7:5]=5: UNSAT (1 rounds, 7 s; 10/15 done, 10.7 min)
+  cube (7, 5, 3) w0[7:5]=0 w1[7:5]=4: UNSAT (1 rounds, 7 s; 11/15 done, 10.8 min)

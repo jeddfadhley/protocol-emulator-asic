@@ -260,14 +260,24 @@ def yices_check(smt, decls, words):
     return z3.sat, YicesModel(vals)
 
 
-def cegis(spec, k, max_iter=80):
-    """Returns (words, cfg, globals, stats) or (None, examples, None, stats) if UNSAT."""
+class CubeTimeout(Exception):
+    pass
+
+
+def cegis(spec, k, max_iter=80, ops=None, seed_envs=(), fields=(), timeout_s=None):
+    """Returns (words, cfg, globals, stats) or (None, examples, None, stats) if UNSAT.
+    ops: optional opcodes for words 0.. (a cube of the search space).
+    seed_envs: extra test environments to start from (e.g. counterexamples
+    found by other cubes; any real environment is a valid test)."""
     t0 = time.time()
     words = [z3.BitVec(f"w{i}", 16) for i in range(k)]
     cfg = Config(k, fixed=spec.fixed)
     s = z3.Solver()
     smt = SmtText()
     base = list(cfg.cons) + [word_in_S(w, k) for w in words]
+    base += [z3.Extract(15, 13, words[i]) == op for i, op in enumerate(ops or ())]
+    # fields: extra cube constraints (word index, hi bit, lo bit, value)
+    base += [z3.Extract(hi, lo, words[i]) == v for i, hi, lo, v in fields]
     s.add(*base)
     if BACKEND == "yices":
         smt.add(*base)
@@ -286,13 +296,33 @@ def cegis(spec, k, max_iter=80):
     # so UNSAT on prefixes still proves that no k-word program exists.
     for env in spec.initial_envs():
         add(truncate(env, min(env.T, PREFIX0)))
+    for env in seed_envs:
+        add(env)
     decls = [v for v in list(words) + list(cfg.v.values()) + list(spec.g.values())
              if z3.is_const(v) and v.decl().kind() == z3.Z3_OP_UNINTERPRETED]
     for it in range(max_iter):
         if BACKEND == "yices":
             r, m = yices_check(smt, decls, words)
+        elif CUBES > 1:
+            # z3, one opcode cube of word 0 at a time (sequential, one process)
+            ops = [0, 1, 2, 3, 4, 5, 7] + ([6] if k > 32 else [])
+            r, m = z3.unsat, None
+            for op in ops:
+                rc = s.check(z3.Extract(15, 13, words[0]) == op)
+                log(f"    z3 cube op0={op}: {rc} ({time.time() - t0:.0f} s)")
+                assert rc in (z3.sat, z3.unsat), rc
+                if rc == z3.sat:
+                    r, m = z3.sat, s.model()
+                    break
         else:
+            if timeout_s is not None:
+                left = timeout_s - (time.time() - t0)
+                if left <= 0:
+                    raise CubeTimeout(examples)
+                s.set("timeout", int(left * 1000))
             r = s.check()
+            if r == z3.unknown and timeout_s is not None:
+                raise CubeTimeout(examples)
             m = s.model() if r == z3.sat else None
         if r == z3.unsat:
             return None, examples, None, dict(iters=it + 1, secs=time.time() - t0)
@@ -413,7 +443,8 @@ def main():
     ap.add_argument("--random", type=int, default=40, help="random model.py replays")
     ap.add_argument("--yices", action="store_true", help="synthesis queries with yices-smt2")
     ap.add_argument("--cubes", type=int, default=1, metavar="N",
-                    help="with --yices: split queries on word 0's opcode, N solvers at once")
+                    help="split queries on word 0's opcode: with --yices, N solvers at once; "
+                         "with z3, the cubes one after another in this process")
     ap.add_argument("--check", metavar="PASM",
                     help="only prove this program (with --cfg) against the spec")
     ap.add_argument("--cfg", nargs="*", default=[], metavar="FIELD=VALUE",
