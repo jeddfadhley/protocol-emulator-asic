@@ -151,19 +151,10 @@ footer { max-width:1083px; margin:0 auto; padding:17px 17px 51px;
   border-top:1px solid var(--rule); }
 footer a { text-decoration:underline; }
 
-/* the judges' page: a video slot, and dark mode (its only colours are
-   the tokens, so it can follow the system setting) */
+/* the judges' page: a slot for a short video */
 .video { position:relative; aspect-ratio:16 / 9; margin:25.5px 0;
   border:1px solid var(--rule); }
 .video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
-html.themed { color-scheme:light; }
-html.themed td:nth-child(3) { font-family:var(--font-serif); font-size:15.9375px;
-  line-height:23.9px; min-width:16em; }
-@media (prefers-color-scheme: dark) {
-  html.themed:not([data-theme="light"]) { --paper:#14171A; --ink:#E4E7E8; --rule:#323A40;
-    color-scheme:dark; } }
-html.themed[data-theme="dark"] { --paper:#14171A; --ink:#E4E7E8; --rule:#323A40;
-  color-scheme:dark; }
 """
 
 # The front page's fact rail: label, value. Keep in step with the write-up
@@ -220,7 +211,7 @@ def inline_svg(m):
 
 def rail(viewer):
     out = ['<aside class="rail"><div class="rail-name">PEMU</div>',
-           '<a class="cta judges" href="judges.html">For judges: PEMU in ten minutes →</a>']
+           '<a class="cta judges" href="judges.html">For judges: a ten-minute tour →</a>']
     for label, value in RAIL:
         out.append(f'<span class="rail-label">{html.escape(label)}</span>'
                    f'<span class="rail-value">{html.escape(value)}</span>')
@@ -268,9 +259,8 @@ def page(title, body, here, viewer):
     front = here == "index.html"
     main = (f'<div class="page layout-rail">{rail(viewer)}<main>{body}</main></div>'
             if front else f'<div class="page"><main>{body}</main></div>')
-    themed = ' class="themed"' if here == "judges.html" else ""
     return f"""<!doctype html>
-<html lang="en"{themed}><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">

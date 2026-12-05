@@ -2,7 +2,7 @@
 
 # PEMU: a programmable protocol emulator ASIC
 
-**For judges: [PEMU in ten minutes](docs/judges.md)**
+**For judges: [a ten-minute tour](docs/judges.md)**
 ([on the web](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html)):
 three demos in the browser, every check with the run that proves it, the
 limits, and `./reproduce.sh`, one command that reruns the checks.
