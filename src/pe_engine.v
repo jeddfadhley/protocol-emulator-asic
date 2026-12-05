@@ -23,7 +23,7 @@ module pe_engine (
     input  wire        freeze,
     // v5 1b: BANK.EXT. The block's offsets address extension registers, so
     // this engine ignores the host port entirely (no write, no FIFO side
-    // effect, reads 0). HOOK:S2 answers offsets 7 and 8 here.
+    // effect, reads 0), except offsets 7 (CRCPOLY_X) and 8 (CRC_X) (v5 S2).
     input  wire        ext,
 
     // Host register port (sel = this engine's block is addressed)
@@ -103,6 +103,19 @@ module pe_engine (
     end
   endfunction
 
+  // v5 S2: the 32-bit CRC, {V, H} = {crc, crc_x}, polynomial {crcpoly,
+  // crcpoly_x}. With w32 = 0 this is crc_step on V and H holds. The feedback
+  // tap is V[15] ^ b in both modes.
+  function [31:0] crc_step32(input [15:0] c, input [15:0] h, input [15:0] poly,
+                             input [15:0] polyx, input w32, input b);
+    reg fb;
+    begin
+      fb = c[15] ^ b;
+      crc_step32[31:16] = {c[14:0], w32 & h[15]} ^ (fb ? poly : 16'h0000);
+      crc_step32[15:0]  = w32 ? ({h[14:0], 1'b0} ^ (fb ? polyx : 16'h0000)) : h;
+    end
+  endfunction
+
   // 4-bit count field, 0 means 16
   function [4:0] nfield(input [3:0] f);
     begin
@@ -120,7 +133,8 @@ module pe_engine (
 
   reg [15:0] clkdiv, prog, pinmap, timeout, crcpoly;
   reg [15:0] pincfg;  // only bits in 0xF7FF are stored
-  reg [13:0] shiftcfg;
+  reg [15:0] shiftcfg;  // v5 S2: [14] CRC32, [15] CRC_FCS (v4 stored 0)
+  reg [15:0] crcpoly_x, crc_x;  // v5 S2: the CRC's low halves (extension registers 7, 8)
   reg [14:0] trap;  // v5 1b: [8:0] trap address, [11:9] WRAP_TOP, [14:12] WRAP_BOTTOM high bits
 
   reg [15:0] crc, x, y, isr, osr, to_cnt, time_cnt, divcnt;
@@ -154,6 +168,11 @@ module pe_engine (
   wire [4:0] pull_thresh = nfield(shiftcfg[11:8]);
   wire       crc_in      = shiftcfg[12];
   wire       crc_out     = shiftcfg[13];
+  wire       crc32       = shiftcfg[14];
+  wire       crc_fcs     = shiftcfg[15];
+  // v5 S2: what firmware reads as source CRC: with CRC_FCS the next 16 bits
+  // of an Ethernet FCS (complemented, bit-reversed), so OUT_RIGHT sends them
+  wire [15:0] crc_view   = crc_fcs ? bitrev16(~crc) : crc;
 
   // ---------------------------------------------------------------------
   // FIFOs
@@ -230,7 +249,7 @@ module pe_engine (
         3'd1: source = x;
         3'd2: source = y;
         3'd3: source = 16'h0000;
-        3'd4: source = crc;
+        3'd4: source = crc_view;
         3'd5: source = time_cnt;
         3'd6: source = isr;
         default: source = osr;
@@ -264,7 +283,9 @@ module pe_engine (
   wire [2:0] jpage   = page[3] ? page[2:0] : pc[8:6];
 
   // Next-state values computed by the executor
-  reg [15:0] x_n, y_n, isr_n, osr_n, crc_n, to_cnt_n, time_n;
+  reg [15:0] x_n, y_n, isr_n, osr_n, crc_n, crc_x_n, to_cnt_n, time_n;
+  reg [31:0] crc_w;  // a CRC step's result
+  reg        ev_timed_out, ev_rx_ovf;  // v5 S2: this clock raises the sticky bit
   reg [8:0]  pc_n;
   reg [5:0]  wake_n;
   reg [3:0]  page_n;
@@ -313,6 +334,10 @@ module pe_engine (
     osr_n = osr;
     osr_cnt_n = osr_cnt;
     crc_n = crc;
+    crc_x_n = crc_x;
+    crc_w = 32'h0;
+    ev_timed_out = 1'b0;
+    ev_rx_ovf = 1'b0;
     pc_n = pc;
     delay_n = delay;
     armed_n = armed;
@@ -441,7 +466,11 @@ module pe_engine (
               isr_n = wide[15:0];
               isr_cnt_n = cnt_sum[4:0];
             end
-            if (done && crc_in && n_ins == 5'd1) crc_n = crc_step(crc, crcpoly, data[0]);
+            if (done && crc_in && n_ins == 5'd1) begin
+              crc_w = crc_step32(crc, crc_x, crcpoly, crcpoly_x, crc32, data[0]);
+              crc_n = crc_w[31:16];
+              crc_x_n = crc_w[15:0];
+            end
           end
 
           // ---------------- OUT
@@ -493,7 +522,11 @@ module pe_engine (
                 end
                 default: ;
               endcase
-              if (crc_out && n_ins == 5'd1) crc_n = crc_step(crc, crcpoly, data[0]);
+              if (crc_out && n_ins == 5'd1) begin
+                crc_w = crc_step32(crc, crc_x, crcpoly, crcpoly_x, crc32, data[0]);
+                crc_n = crc_w[31:16];
+                crc_x_n = crc_w[15:0];
+              end
             end
           end
 
@@ -509,6 +542,7 @@ module pe_engine (
                   isr_n = 16'h0000;
                   isr_cnt_n = 5'd0;
                   rx_ovf_n = 1'b1;
+                  ev_rx_ovf = 1'b1;
                 end
               end else begin
                 rx_push = 1'b1;
@@ -549,7 +583,11 @@ module pe_engine (
               // op 3 with X or Y: add (mov x, x + src)
               3'd1: x_n = (instr[4:3] == 2'd3) ? x + v : v;
               3'd2: y_n = (instr[4:3] == 2'd3) ? y + v : v;
-              3'd3: crc_n = v;
+              // v5 S2: op 3 (`mov crc, crc swap`) exchanges V and H
+              3'd3: if (instr[4:3] == 2'd3) begin
+                      crc_n = crc_x;
+                      crc_x_n = crc;
+                    end else crc_n = v;
               3'd4: begin
                 i_oe_mask = rotl16(wmask, out_base);
                 i_oe_val  = rotl16(v & wmask, out_base);
@@ -646,6 +684,7 @@ module pe_engine (
           to_cnt_n = 16'h0000;
           armed_n = 1'b0;
           timed_out_n = 1'b1;
+          ev_timed_out = 1'b1;
           stalled_n = 1'b1;
           wake_n = 6'd0;
           page_n = 4'd0;
@@ -668,7 +707,9 @@ module pe_engine (
       prog <= 16'hFC00;
       pinmap <= 16'h0000;
       pincfg <= 16'h0000;
-      shiftcfg <= 14'h0000;
+      shiftcfg <= 16'h0000;
+      crcpoly_x <= 16'h0000;
+      crc_x <= 16'h0000;
       timeout <= 16'hFFFF;
       trap <= 15'd0;
       crcpoly <= 16'h0000;
@@ -718,6 +759,7 @@ module pe_engine (
         x <= x_n;
         y <= y_n;
         crc <= crc_n;
+        crc_x <= crc_x_n;
         pc <= pc_n;
         delay <= delay_n;
         isr <= isr_n;
@@ -729,8 +771,6 @@ module pe_engine (
         to_cnt <= to_cnt_n;
         time_cnt <= time_n;
         stalled <= stalled_n;
-        timed_out <= timed_out_n;
-        rx_ovf <= rx_ovf_n;
         wake <= wake_n;
         page <= page_n;
         annul <= annul_n;
@@ -738,8 +778,18 @@ module pe_engine (
       divcnt  <= divcnt_d;
       div_hit <= divcnt_d >= clkdiv_d;
 
+      // v5 S2: the sticky bits. A write-1 clear in the clock the engine
+      // raises the bit leaves it set: the new event wins. (v4: the clear won.)
+      timed_out <= (timed_out & ~(host_w && off == R_STATUS && wdata[12])) | ev_timed_out;
+      rx_ovf    <= (rx_ovf & ~(host_w && off == R_STATUS && wdata[13])) | ev_rx_ovf;
+
       // v5: a host write that meets a DMA word landing is lost, as if full
       if (host_push && (tx_count == 3'd4 || dma_push)) tx_ovf <= 1'b1;
+
+      // v5 S2: with BANK.EXT the block's offsets 7 and 8 are the CRC's low
+      // halves; written last, so the host wins
+      if (sel && ext && we && off == R_CRCPOLY) crcpoly_x <= wdata;
+      if (sel && ext && we && off == R_CRC) crc_x <= wdata;
 
       if (host_w) begin
         case (off)
@@ -747,18 +797,14 @@ module pe_engine (
           R_PROG:    prog <= wdata;
           R_PINMAP:  pinmap <= wdata;
           R_PINCFG:  pincfg <= wdata & 16'hF7FF;
-          R_SHIFT:   shiftcfg <= wdata[13:0];
+          R_SHIFT:   shiftcfg <= wdata;
           R_TIMEOUT: timeout <= wdata;
           R_TRAP:    trap <= wdata[14:0];
           R_CRCPOLY: crcpoly <= wdata;
           R_CRC:     crc <= wdata;
           R_X:       x <= wdata;
           R_Y:       y <= wdata;
-          R_STATUS: begin
-            if (wdata[12]) timed_out <= 1'b0;
-            if (wdata[13]) rx_ovf <= 1'b0;
-            if (wdata[14]) tx_ovf <= 1'b0;
-          end
+          R_STATUS: if (wdata[14]) tx_ovf <= 1'b0;
           default: ;
         endcase
       end
@@ -769,13 +815,13 @@ module pe_engine (
   // Host read port
 
   always @(*) begin
-    if (ext) rdata = 16'h0000;  // HOOK:S2 extension registers 7, 8
+    if (ext) rdata = (off == R_CRCPOLY) ? crcpoly_x : (off == R_CRC) ? crc_x : 16'h0000;
     else case (off)
       R_CLKDIV:  rdata = clkdiv;
       R_PROG:    rdata = prog;
       R_PINMAP:  rdata = pinmap;
       R_PINCFG:  rdata = pincfg;
-      R_SHIFT:   rdata = {2'b00, shiftcfg};
+      R_SHIFT:   rdata = shiftcfg;
       R_TIMEOUT: rdata = timeout;
       R_TRAP:    rdata = {1'b0, trap};
       R_CRCPOLY: rdata = crcpoly;
@@ -844,7 +890,9 @@ module pe_engine (
     if (tick && delay == 5'd0 && done && jump && page[3]) assert (pc_n[8:6] == page[2:0]);
     if (tick && delay == 5'd0 && done && !jump) assert (pc_n == pc_inc1);
     // the host port does nothing while BANK.EXT is set
-    if (ext) assert (!host_push && !host_load && !host_commit && !host_w && rdata == 16'h0);
+    if (ext) assert (!host_push && !host_load && !host_commit && !host_w);
+    // ...except the extension registers 7, 8 (v5 S2)
+    if (ext && off != R_CRCPOLY && off != R_CRC) assert (rdata == 16'h0);
     // A frozen engine does nothing
     if (en && freeze) assert (!tick);
 
@@ -857,7 +905,7 @@ module pe_engine (
       assert (flag_set == 8'h0 && flag_clr == 8'h0);
       assert (!tx_pop && !rx_push);
       assert (pc_n == pc && delay_n == delay && time_n == time_cnt);
-      assert (x_n == x && y_n == y && crc_n == crc);
+      assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x);
       assert (isr_n == isr && osr_n == osr && to_cnt_n == to_cnt);
     end
 
@@ -898,7 +946,7 @@ module pe_engine (
       assert (done && !trapped && pc_n == pc_inc1 && delay_n == dly && !annul_n);
       assert (i_out_mask == 16'h0 && i_oe_mask == 16'h0 && wake_n == 6'd0);
       assert (flag_set == 8'h0 && flag_clr == 8'h0 && !tx_pop && !rx_push);
-      assert (x_n == x && y_n == y && crc_n == crc && isr_n == isr && osr_n == osr);
+      assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x && isr_n == isr && osr_n == osr);
       assert (isr_cnt_n == isr_cnt && osr_cnt_n == osr_cnt && rx_ovf_n == rx_ovf);
     end
     // The annul flag only changes when an instruction is evaluated
@@ -907,6 +955,40 @@ module pe_engine (
     if (tick && delay == 5'd0 && !annul && op == 3'd5 && instr[4:3] == 2'd3) begin
       if (instr[7:5] == 3'd1) assert (x_n == x + source(instr[2:0]) && y_n == y);
       if (instr[7:5] == 3'd2) assert (y_n == y + source(instr[2:0]) && x_n == x);
+    end
+  end
+
+  // v5 S2: the CRC unit. With CRC32 = 0, V steps exactly as v4's crc_step
+  // and H changes only by a swap or a host write.
+  wire f_eval_ok = tick && delay == 5'd0 && !annul && done;
+  wire f_swap    = f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3 && instr[4:3] == 2'd3;
+  wire f_step    = f_eval_ok && n_ins == 5'd1 &&
+                   ((op == 3'd2 && crc_in) || (op == 3'd3 && crc_out));
+  always @(*) begin
+    if (!crc32 && !f_swap) assert (crc_x_n == crc_x);
+    if (f_step && !crc32) assert (crc_n == crc_step(crc, crcpoly, data[0]));
+    if (f_step) assert (crc_n == crc_w[31:16] && crc_x_n == crc_w[15:0]);
+    if (f_swap) assert (crc_n == crc_x && crc_x_n == crc);
+    if (!f_step && !f_swap && !(f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3))
+      assert (crc_n == crc && crc_x_n == crc_x);
+    // the FCS view
+    if (crc_fcs) assert (source(3'd4) == bitrev16(~crc));
+    else assert (source(3'd4) == crc);
+    // events come only from a trap or a dropped push
+    if (ev_timed_out) assert (trapped && tick);
+    if (ev_rx_ovf) assert (tick && op == 3'd4 && !instr[7] && rx_full);
+  end
+
+  always @(posedge clk) begin
+    if (f_past_valid && $past(rst_n) && rst_n) begin
+      // v5 S2: an event always lands, even against a write-1 clear
+      if ($past(ev_timed_out)) assert (timed_out);
+      if ($past(ev_rx_ovf)) assert (rx_ovf);
+      // ...and a clear without an event clears
+      if ($past(f_host_status_w && !ext && wdata[12]) && !$past(ev_timed_out)) assert (!timed_out);
+      if ($past(f_host_status_w && !ext && wdata[13]) && !$past(ev_rx_ovf)) assert (!rx_ovf);
+      // H moves only by the executor or an extension write
+      if (!$past(sel && ext && we && off == R_CRC)) assert (crc_x == $past(restart ? crc_x : crc_x_n));
     end
   end
 
@@ -929,7 +1011,7 @@ module pe_engine (
       if ($past(trapped) && $past(tick)) begin
         assert (pc == $past(trap_addr));
         assert (delay == 5'd0);
-        if (!$past(f_host_status_w && wdata[12])) assert (timed_out);
+        assert (timed_out);  // v5 S2: even against a clear in the same clock
       end
       // With the divider running, consecutive ticks are CLKDIV + 1 clocks apart
       if ($past(en) && en && $past(tick)) assert (divcnt == 16'h0);

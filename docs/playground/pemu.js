@@ -19,7 +19,7 @@
   const A_FEATURES = 0x7d;
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
-  const FEATURES = 2 << 3;  // v5 1b: [5:3] engines
+  const FEATURES = (2 << 3) | 1;  // v5 1b: [5:3] engines; S2: [0] CRC32
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -40,7 +40,7 @@
   const [R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
     R_CRC, R_X, R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO] = Array.from({ length: 16 }, (_, i) => i);
   const PINCFG_MASK = 0xf7ff;
-  const SHIFT_MASK = 0x3fff;
+  const SHIFT_MASK = 0xffff;  // v5 S2: [14] CRC32, [15] CRC_FCS
 
   const engineBase = (e) => 0x40 + 16 * e;
   const isPort = (addr) => {
@@ -58,11 +58,21 @@
     crc = (crc << 1) & M16;
     return fb ? crc ^ poly : crc;
   };
+  // v5 S2: one bit into the CRC {V, H}; with w32 = 0, crcStep on V and H holds
+  const crcStep32 = (v, h, poly, polyx, w32, bit) => {
+    const fb = ((v >> 15) & 1) ^ (bit & 1);
+    let nv = ((v << 1) & M16) | (w32 ? (h >> 15) & 1 : 0);
+    if (fb) nv ^= poly;
+    if (!w32) return [nv, h];
+    const nh = (h << 1) & M16;
+    return [nv, fb ? nh ^ polyx : nh];
+  };
 
   class Effects {
     constructor() {
       this.out_mask = 0; this.out_val = 0; this.oe_mask = 0; this.oe_val = 0;
       this.late_val = 0; this.flag_set = 0; this.flag_clr = 0;
+      this.ev_timed_out = false; this.ev_rx_ovf = false;  // v5 S2
       this.tx_pop = false; this.rx_push = null;
     }
     mirror(base) {
@@ -94,8 +104,8 @@
   class Engine {
     constructor() {
       this.clkdiv = 0; this.prog = 0xfc00; this.pinmap = 0; this.pincfg = 0; this.shift = 0;
-      this.timeout = 0xffff; this.trap = 0; this.crcpoly = 0;
-      this.crc = 0; this.x = 0; this.y = 0; this.pc = 0; this.delay = 0;
+      this.timeout = 0xffff; this.trap = 0; this.crcpoly = 0; this.crcpoly_x = 0;
+      this.crc = 0; this.crc_x = 0; this.x = 0; this.y = 0; this.pc = 0; this.delay = 0;
       this.isr = 0; this.isr_cnt = 0; this.osr = 0; this.osr_cnt = 16;
       this.armed = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
       this.stalled = 0; this.timed_out = 0; this.rx_ovf = 0; this.tx_ovf = 0; this.pop_armed = 0;
@@ -125,6 +135,12 @@
     get pull_thresh() { return nfield(this.shift >> 8); }
     get crc_in() { return (this.shift >> 12) & 1; }
     get crc_out() { return (this.shift >> 13) & 1; }
+    get crc32() { return (this.shift >> 14) & 1; }
+    get crc_fcs() { return (this.shift >> 15) & 1; }
+    get crc_view() { return this.crc_fcs ? bitrev16(~this.crc & M16) : this.crc; }
+    crcFeed(bit) {
+      [this.crc, this.crc_x] = crcStep32(this.crc, this.crc_x, this.crcpoly, this.crcpoly_x, this.crc32, bit);
+    }
 
     status() {
       return ((this.pc & 31) | (this.txf.length << 5) | (this.rxf.length << 8) | (this.stalled << 11)
@@ -142,7 +158,7 @@
         case 1: return this.x;
         case 2: return this.y;
         case 3: return 0;
-        case 4: return this.crc;
+        case 4: return this.crc_view;
         case 5: return this.now;
         case 6: return this.isr;
         default: return this.osr;
@@ -225,7 +241,7 @@
         } else {
           this.isr = nisr; this.isr_cnt = ncnt;
         }
-        if (done && this.crc_in && n === 1) this.crc = crcStep(this.crc, this.crcpoly, data);
+        if (done && this.crc_in && n === 1) this.crcFeed(data);
       } else if (op === 3) { // OUT
         const dst = (ins >> 5) & 7, n = nfield(ins);
         let src, base;
@@ -251,7 +267,7 @@
           else if (dst === 4) pins.writePins(1, this.out_base, n, data);
           else if (dst === 5) jump = jpage | (data & 63);
           else if (dst === 6) { this.isr = data; this.isr_cnt = n; }
-          if (this.crc_out && n === 1) this.crc = crcStep(this.crc, this.crcpoly, data);
+          if (this.crc_out && n === 1) this.crcFeed(data);
         }
       } else if (op === 4) { // PUSH / PULL
         const isPull = (ins >> 7) & 1, cond = (ins >> 6) & 1, block = (ins >> 5) & 1;
@@ -259,7 +275,7 @@
           if (cond && this.isr_cnt < this.push_thresh) { /* nothing */ }
           else if (this.rxf.length >= FIFO_DEPTH) {
             if (block) done = false;
-            else { this.isr = 0; this.isr_cnt = 0; this.rx_ovf = 1; }
+            else { this.isr = 0; this.isr_cnt = 0; this.rx_ovf = 1; fx.ev_rx_ovf = true; }
           } else {
             fx.rx_push = this.isr; this.isr = 0; this.isr_cnt = 0;
           }
@@ -280,7 +296,10 @@
         if (dst === 0) pins.writePins(0, this.out_base, this.out_count, v, mop === 3);
         else if (dst === 1) this.x = mop === 3 ? (this.x + v) & M16 : v;
         else if (dst === 2) this.y = mop === 3 ? (this.y + v) & M16 : v;
-        else if (dst === 3) this.crc = v;
+        else if (dst === 3) {
+          if (mop === 3) [this.crc, this.crc_x] = [this.crc_x, this.crc];  // v5 S2: swap
+          else this.crc = v;
+        }
         else if (dst === 4) pins.writePins(1, this.out_base, this.out_count, v);
         else if (dst === 5) jump = jpage | (v & 63);
         else if (dst === 6) { this.isr = v; this.isr_cnt = 0; }
@@ -313,7 +332,7 @@
         this.annul = skip ? 1 : 0;
       } else if (trapped) {
         this.pc = this.trap_addr; this.delay = 0; this.to_cnt = 0; this.armed = 0;
-        this.timed_out = 1; this.stalled = 1; this.wake = 0; this.page = 0;
+        this.timed_out = 1; fx.ev_timed_out = true; this.stalled = 1; this.wake = 0; this.page = 0;
       } else {
         this.to_cnt = (this.to_cnt + 1) & M16;
         this.stalled = 1;
@@ -357,8 +376,12 @@
       addr &= 0x7f;
       if (addr < 0x40) return 0;
       if (addr < 0x60) {
-        if (this.bank & 3) return 0;  // v5 1b: engines 2/3 / extension registers, none yet
+        if (this.bank & 1) return 0;  // v5 1b: engines 2/3, none yet
         const e = this.engines[(addr >> 4) & 1];
+        if (this.bank & 2) {  // extension registers (v5 S2: 7, 8)
+          if ((addr & 15) === R_CRCPOLY) return e.crcpoly_x;
+          return (addr & 15) === R_CRC ? e.crc_x : 0;
+        }
         switch (addr & 15) {
           case R_CLKDIV: return e.clkdiv;
           case R_PROG: return e.prog;
@@ -514,8 +537,14 @@
             }
           }
         } else if (addr < 0x60) {
-          const e = this.bank & 3 ? new Engine() : this.engines[(addr >> 4) & 1];
-          switch (addr & 15) {
+          let e = this.bank & 1 ? new Engine() : this.engines[(addr >> 4) & 1];
+          let off = addr & 15;
+          if (this.bank & 2) {  // extension registers (v5 S2: 7, 8)
+            if (off === R_CRCPOLY) e.crcpoly_x = wdata;
+            else if (off === R_CRC) e.crc_x = wdata;
+            e = new Engine(); off = -1;
+          }
+          switch (off) {
             case R_CLKDIV: e.clkdiv = wdata; break;
             case R_PROG: e.prog = wdata; break;
             case R_PINMAP: e.pinmap = wdata; break;
@@ -556,6 +585,12 @@
         } else if (addr === A_BANK) this.bank = wdata & 3;
         else if (addr === A_FLAG_SET) flags |= wdata & 0xff;
         else if (addr === A_FLAG_CLR) flags &= ~wdata & 0xff;
+      }
+
+      // v5 S2: an event raised this clock lands after a write-1 clear
+      for (let i = 0; i < 2; i++) {
+        if (fxs[i].ev_timed_out) this.engines[i].timed_out = 1;
+        if (fxs[i].ev_rx_ovf) this.engines[i].rx_ovf = 1;
       }
 
       this.pin_prev = this.pin_out;
@@ -835,6 +870,7 @@
         if (m[1] !== args[0].toLowerCase()) throw new AsmError("add form is 'mov x, x + src' or 'mov y, y + src'");
         return [5, (dst << 5) | (3 << 3) | lookup(SOURCES, m[2])];
       }
+      if (args[0].toLowerCase() === "crc" && src === "crcswap") return [5, (dst << 5) | (3 << 3) | SOURCES.crc];
       if (src.endsWith("late")) {
         if (args[0].toLowerCase() !== "pins") throw new AsmError("'late' only applies to mov pins");
         return [5, (dst << 5) | (3 << 3) | lookup(SOURCES, src.slice(0, -4))];
@@ -902,7 +938,8 @@
         else if (dst === 1 || dst === 2) {
           const r = MOV_NAMES[dst];
           text = `mov ${r}, ${r} + ${SRC_NAMES[word & 7]}`;
-        } else return raw;
+        } else if (dst === 3 && (word & 7) === 4) text = "mov crc, crc swap";
+        else return raw;
       } else {
         text = `mov ${MOV_NAMES[(word >> 5) & 7]}, ${["", "~", "::"][mop]}${SRC_NAMES[word & 7]}`;
       }

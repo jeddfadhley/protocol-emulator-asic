@@ -43,7 +43,7 @@ module pe_core (
   localparam [15:0] CHIP_ID = 16'h5045, VERSION = 16'h0005;
   // FEATURES: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM size
   // (0 = 1,024 words). Each stage sets its bit. HOOK:S2 HOOK:S3 HOOK:S4 HOOK:S5
-  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd2, 1'b0, 1'b0, 1'b0};
+  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd2, 1'b0, 1'b0, 1'b1};  // S2: CRC32
 
   // One instruction memory per engine, each read only by its engine's fetch.
   // The host writes them through the 0x00-0x3F window (IMEM_SEL picks which)

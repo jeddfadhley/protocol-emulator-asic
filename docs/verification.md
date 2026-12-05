@@ -680,3 +680,41 @@ The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
 - **Local synthesis** (Yosys, IHP cmos5l typical library): 11,663 standard
   cells, 156,500 µm² (v4: 20,400 cells, 347,000 µm²), plus 170,300 µm² of
   macros.
+
+## v5 stage 2: CRC-32 and the sticky-bit race (branch `v5-a`)
+
+- **CRC-32** (`pe_engine.v`, docs/isa.md 2.3): the CRC register gained a
+  hidden low half `H` (`CRC_X`) and polynomial half (`CRCPOLY_X`), extension
+  registers 8 and 7 (`BANK.EXT`). `SHIFT.CRC32` (bit 14) steps all 32 bits,
+  `SHIFT.CRC_FCS` (bit 15) makes source `CRC` read `bitrev16(~V)`, and
+  `mov crc, crc swap` (MOV CRC op 3, unused by every shipped v4 binary:
+  `test_free_encodings.py`) exchanges the halves. With `CRC32` = 0 the unit
+  is v4's (model: `test_crc16_mode_is_v4`; formal below).
+- **Ethernet FCS on chip**: `eth_tx_fcs.pasm` appends the FCS from the CRC
+  register in eth_tx's exact 5-tick cadence (the FCS loop shifts `{V, H}` by
+  feeding back V[15], so it needs no swap), and `eth_rx_fcs.pasm` checks the
+  residue 0xC704DD7B on chip and reports good/bad per frame. Scenarios
+  (`sw/pemu/scenarios_v5.py`, model and RTL over SPI): `eth_tx_fcs` (link
+  partner checks every bit, link pulses and the FCS), `eth_rx_fcs` (good
+  frames pass, a flipped data bit or FCS bit fails, with clock offset and
+  jitter), `eth_rx_fcs_full` (a 1,518-byte frame, 763 words, into the
+  1,024-word RAM), `eth_loopback_fcs` (no FCS computed on the host).
+  Model tests against `zlib.crc32` on random frames, the residue, and
+  CRC-24/OpenPGP left-justified (`sw/tests/test_crc32.py`).
+- **Race fix**: `timed_out <= (timed_out & ~clear) | event`, the same for
+  `rx_ovf`: a write-1 clear in the clock an engine raises the bit leaves it
+  set (v4: the clear won). Model test on every clock offset -3..+3 for both
+  bits; lockstep test `test_lockstep_race` clears STATUS at every period
+  and phase against engines that trap and overflow constantly (coverage:
+  hundreds of same-clock races, RTL == model on every clock).
+- **Lockstep**: compares `crc_x`, `crcpoly_x` and the 16-bit `SHIFT`; the
+  random bus writes the extension registers and SHIFT; coverage adds
+  `crc_swap` and `crc32_step`.
+- **Formal** (`pe_engine`): with `CRC32` = 0 a CRC step equals v4's
+  `crc_step` and `H` changes only by a swap or a host extension write; the
+  FCS view; a raised event always lands in the sticky bit (also against a
+  clear) and a clear without one clears. `ni_timing.v`: SHIFT is 16 bits,
+  `ext` is an input common to both copies, CRC_X/CRCPOLY_X are free data;
+  both theorems still prove. `ni_sanity.sh` adds two RTL mutations caught by
+  the engine properties (`s2_race`: the clear wins again; `s2_crc16`: H
+  leaks into V with CRC32 = 0). `test/mutate.py` adds three S2 mutations.
