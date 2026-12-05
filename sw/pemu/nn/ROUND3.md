@@ -55,3 +55,11 @@ h. optional tiny sequence model; i. multi-snapshot voting.
 Selection: the variant and threshold t (grid 0..128) with the largest VAL coverage at
 VAL AwA >= 95% and VAL negatives rejected >= 80% (voted per wire); ties -> fewer MACs.
 Then one run with R3_FINAL=1.
+
+## Amendment 1 (2026-12-05, before any round-3 result was produced)
+Pooling FRESH-IR (~10,000 IR entries) with the sigrok FRESH wires (~150) would make
+the gate almost entirely an IR test. Amended: gate items 1 and 2 must hold on the
+**sigrok FRESH-TEST wires** (voted per wire); FRESH-IR is reported separately and must
+also reach AwA >= 95% with coverage >= 70% (it has no negatives). Likewise selection
+uses sigrok VAL (voted per wire), with IRDB-VAL reported beside it. A wire counts as
+degenerate when most of its windows are.
