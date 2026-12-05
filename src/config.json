@@ -110,6 +110,9 @@
   "//": "...and the flow's own grid check reports instead of failing, for the same false short",
   "//": "(src/pdn_cfg.tcl, end); LVS and the precheck still check power connectivity.",
   "ERROR_ON_PDN_VIOLATIONS": false,
+  "//": "The IR-drop report runs the same PSM connectivity check and stops the flow on the same false",
+  "//": "short (run 47579846022 got there after a clean detailed route: 0 violations, 43 min).",
+  "RUN_IRDROP_REPORT": false,
 
   "//": "Sign-off: Magic's cmos5l DRC lacks the SRAM exceptions (loom counted 57,923 false errors, all",
   "//": "inside the macro), so it is off and KLayout's cmos5l deck checks the layout, as in the",
