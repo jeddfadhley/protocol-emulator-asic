@@ -1,0 +1,317 @@
+# Timed gate-level simulation on GitHub: the chip tests (test/test.py) on the
+# routed netlist with the layout's own cell delays (SDF) at each process
+# corner, the same thing test/sdf.mk does locally (docs/verification.md,
+# "Timed gate-level simulation"), split over many parallel jobs.
+#
+#   plan   - picks the GDS run (default: the latest successful gds.yaml run on
+#            the branch), takes the final netlist + SDFs from its GDS_logs
+#            artifact (runs/wokwi/final/{nl,sdf}; artifacts are kept 90 days),
+#            fetches the PDK's standard-cell Verilog + UDP models at the exact
+#            IHP-Open-PDK commit that GDS run used (its tt_submission/pdk.json),
+#            and splits the tests into shards balanced by each test's simulated
+#            time in the latest test.yaml run (longest first).
+#   shard  - one job per (corner, shard): make -f sdf.mk on its slice.
+#   merge  - a pass/fail table per corner in the run summary; fails the run if
+#            any selected test failed or never reported.
+#
+# By default every chip test runs except the SLOW list (long BERT runs: each
+# would take many hours with gate delays; they pass on the RTL every push).
+# The tests come from the commit this workflow runs on (or `ref`), which may
+# be newer than the GDS run: on main the chip is frozen and later commits are
+# firmware and tests only.
+#
+# v5: nothing to change here. v5's test/sdf.mk already adds the SRAM macros'
+# behavioural models (macro/RM_IHPSG13_1P_*.v, -DFUNCTIONAL); they run
+# without timing (the SDF's macro entries are not applied to them), so the
+# macro's own setup/hold and access time are covered only by the layout flow's
+# timing analysis.
+#
+# Run: gh workflow run gl-timed.yaml [--ref v5] [-f gds_run_id=<id>] [-f corners=typ] [-f shards=12]
+name: gl-timed
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist/SDF from (empty: latest successful on this branch)'
+        type: string
+        default: ''
+      corners:
+        description: 'corners (comma-separated: typ, slow, fast)'
+        type: string
+        default: 'typ,slow,fast'
+      shards:
+        description: 'parallel jobs per corner'
+        type: number
+        default: 12
+      filter:
+        description: 'only tests whose name matches this regex (empty: all)'
+        type: string
+        default: ''
+      slow:
+        description: 'tests left out (comma-separated; empty: none)'
+        type: string
+        default: 'test_bert_long_run,test_bert_jitter,test_bert_frequency_offset'
+      clk_ns:
+        description: 'clock period (ns)'
+        type: string
+        default: '20'
+  workflow_call:
+    inputs:
+      ref:
+        description: 'branch or commit whose tests run (default: the caller''s)'
+        type: string
+        default: ''
+      branch:
+        description: 'branch to look for the latest successful gds run on (default: the caller''s)'
+        type: string
+        default: ''
+      gds_run_id:
+        type: string
+        default: ''
+      corners:
+        type: string
+        default: 'typ,slow,fast'
+      shards:
+        type: number
+        default: 12
+      filter:
+        type: string
+        default: ''
+      slow:
+        type: string
+        default: 'test_bert_long_run,test_bert_jitter,test_bert_frequency_offset'
+      clk_ns:
+        type: string
+        default: '20'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      gds_run: ${{ steps.gds.outputs.id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || '' }}
+
+      - name: Pick the GDS run
+        id: gds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+          BRANCH: ${{ inputs.branch || github.ref_name }}
+        run: |
+          if [ -z "$ID" ]; then
+            ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow gds.yaml --branch "$BRANCH" \
+                 --status success -L 1 --json databaseId -q '.[0].databaseId')
+          fi
+          [ -n "$ID" ] || { echo "::error::no successful gds.yaml run on $BRANCH"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID/artifacts" \
+             -q '.artifacts[] | select(.name=="GDS_logs") | "GDS_logs: \(.size_in_bytes) bytes, expires \(.expires_at), expired=\(.expired)"' | tee -a gds.txt
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Netlist, SDFs and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.gds.outputs.id }}
+        run: |
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in/sdf
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          cp logs/runs/wokwi/final/sdf/*/*.sdf in/sdf/
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $LIB" >> in/gds.txt
+          ls -la in in/sdf; cat in/gds.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gl-timed-inputs
+          path: in/
+          retention-days: 7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Simulated time of each test in the latest RTL run (for balancing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch || github.ref_name }}
+        run: |
+          T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch "$BRANCH" --status success -L 1 --json databaseId -q '.[0].databaseId')
+          [ -n "$T" ] || T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch main --status success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$T" -R "$GITHUB_REPOSITORY" -n test-results -D rtl || echo "no RTL timings: shards are balanced by count"
+
+      - name: Choose the tests and split them into shards
+        id: split
+        env:
+          CORNERS: ${{ inputs.corners }}
+          SHARDS: ${{ inputs.shards }}
+          FILTER: ${{ inputs.filter }}
+          SLOW: ${{ inputs.slow }}
+        run: |
+          python3 - <<'EOF'
+          import importlib, json, os, re, sys, statistics
+          import xml.etree.ElementTree as ET
+          sys.path[:0] = ["test", "sw"]
+          m = importlib.import_module("test")
+          tests = [v.name for v in vars(m).values()
+                   if type(v).__name__ == "Test" and not getattr(v, "skip", False)]
+          slow = {s.strip() for s in os.environ["SLOW"].split(",") if s.strip()}
+          flt = os.environ["FILTER"].strip()
+          sel = [t for t in tests if t not in slow and (not flt or re.search(flt, t))]
+          left = sorted(t for t in tests if t in slow)
+          ns = {}
+          if os.path.exists("rtl/results.xml"):
+              for c in ET.parse("rtl/results.xml").getroot().iter("testcase"):
+                  if c.get("sim_time_ns"):
+                      ns[c.get("name")] = float(c.get("sim_time_ns"))
+          med = statistics.median(ns.values()) if ns else 1.0
+          w = {t: ns.get(t, med) + 50_000 for t in sel}   # +50 us: per-test overhead
+          n = max(1, min(int(os.environ["SHARDS"]), len(sel)))
+          bins = [[0.0, []] for _ in range(n)]
+          for t in sorted(sel, key=lambda t: -w[t]):          # longest first
+              b = min(bins, key=lambda b: b[0]); b[0] += w[t]; b[1].append(t)
+          corners = [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]
+          inc = [{"corner": c, "shard": i, "n": len(b[1]), "us": round(b[0] / 1000),
+                  "filter": r"\.(" + "|".join(b[1]) + r")\Z"}
+                 for c in corners for i, b in enumerate(bins)]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": inc}) + "\n")
+          json.dump({"selected": sel, "left_out": left,
+                     "shards": [b[1] for b in bins]}, open("plan.json", "w"), indent=1)
+          print(f"{len(sel)} tests selected, {len(left)} left out ({', '.join(left)}), "
+                f"{n} shards x {len(corners)} corners; shard loads (RTL us): {[round(b[0]/1000) for b in bins]}")
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gl-timed-plan
+          path: plan.json
+          retention-days: 30
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.corner }} ${{ matrix.shard }} (${{ matrix.n }} tests)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || '' }}
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: gl-timed-inputs
+          path: in
+
+      - name: Timed gate-level simulation
+        env:
+          CORNER: ${{ matrix.corner }}
+          SHARD: ${{ matrix.shard }}
+          FILTER: ${{ matrix.filter }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          IN=$PWD/in
+          SDF=$(ls $IN/sdf/*nom_${CORNER}_*.sdf | head -1)
+          [ -f "$SDF" ] || { echo "::error::no SDF for corner $CORNER"; ls $IN/sdf; exit 1; }
+          echo "corner $CORNER: $SDF"
+          mkdir -p out
+          start=$(date +%s)
+          cd test
+          set +e
+          make -f sdf.mk NETLIST=$IN/netlist.v SDF=$SDF CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS COCOTB_TEST_FILTER="'$FILTER'" > ../out/log_${CORNER}_${SHARD}.txt 2>&1
+          set -e
+          echo "$(( $(date +%s) - start ))" > ../out/secs_${CORNER}_${SHARD}.txt
+          grep -E "PASS|FAIL|SKIP|TESTS=" ../out/log_${CORNER}_${SHARD}.txt | tail -60 || true
+          cp sim_build/sdf/results.xml ../out/results_${CORNER}_${SHARD}.xml
+          python -m cocotb_tools.check_results sim_build/sdf/results.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gl-timed-${{ matrix.corner }}-${{ matrix.shard }}
+          path: out/
+          retention-days: 30
+
+  merge:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gl-timed-*
+          path: res
+          merge-multiple: true
+
+      - name: Per-corner table
+        env:
+          CORNERS: ${{ inputs.corners }}
+          CLK_NS: ${{ inputs.clk_ns }}
+          GDS_RUN: ${{ needs.plan.outputs.gds_run }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, re
+          import xml.etree.ElementTree as ET
+          plan = json.load(open("res/plan.json"))
+          sel = plan["selected"]
+          corners = [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]
+          print(f"## Timed gate-level simulation, {os.environ['CLK_NS']} ns clock\n")
+          print("Netlist and SDF: " + open("res/gds.txt").read().replace("\n", "; ") + "\n")
+          print(f"Tests: {len(sel)} selected; left out: {', '.join(plan['left_out']) or 'none'}.\n")
+          print("| corner | pass | fail | no result | slowest shard |")
+          print("|---|---:|---:|---:|---:|")
+          bad = []
+          for c in corners:
+              status = {}
+              for f in glob.glob(f"res/results_{c}_*.xml"):
+                  for tc in ET.parse(f).getroot().iter("testcase"):
+                      if tc.find("skipped") is not None:
+                          continue      # excluded by this shard's filter
+                      ok = tc.find("failure") is None and tc.find("error") is None
+                      status[tc.get("name")] = "pass" if ok else "FAIL"
+              secs = [int(open(f).read()) for f in glob.glob(f"res/secs_{c}_*.txt")]
+              p = sum(status.get(t) == "pass" for t in sel)
+              fl = [t for t in sel if status.get(t) == "FAIL"]
+              miss = [t for t in sel if t not in status]
+              s = max(secs, default=0)
+              print(f"| {c} | {p} / {len(sel)} | {len(fl)} | {len(miss)} | {s//3600}h{s%3600//60:02d}m |")
+              bad += [f"{c}: {t} FAIL" for t in fl] + [f"{c}: {t} no result" for t in miss]
+          if bad:
+              print("\n**Problems:**\n\n" + "\n".join(f"- {b}" for b in bad))
+          else:
+              print(f"\n**{len(sel)} / {len(sel)} pass at every corner ({', '.join(corners)}).**")
+          open("verdict", "w").write("fail" if bad else "ok")
+          EOF
+          cat "$GITHUB_STEP_SUMMARY"
+          test "$(cat verdict)" = ok
