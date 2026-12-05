@@ -12,6 +12,11 @@ engines drive and sample pins with timing exact to the clock. UART, SPI,
 I2C, CAN and 10 Mbit/s Ethernet are programs of 2 (SPI) to 64 (CAN
 receive) instructions, and a new protocol needs no new silicon.
 
+![The PEMU emu, drawn in metal on the chip's own layout: an emu, a sun, an egg and the letters PEMU in the top-right corner of the routed design](figures/chip-art.jpg)
+
+*The emu on the chip: drawn in top-layer metal in a free corner of the
+signed-off layout, between the power stripes.*
+
 **Its one promise: data cannot move an edge.** The clock on which a pin
 changes is fixed by the program. Data can alter it only where the program
 explicitly branches on that data. We prove this for every program and
