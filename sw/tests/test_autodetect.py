@@ -209,6 +209,91 @@ def test_glitch_filter():
     assert det.params["glitches_filtered"] == 1
 
 
+# ----- live decode hygiene -----
+
+async def _run_keep_going(b, trial, extra, flush=True, clock=None, live_clocks=None):
+    """Like more.autodetect.run_trial, but the signal keeps going after the
+    recording's 128 words are full (as a real one does), for `extra` more
+    clocks, so the recorder leaves words in its RX FIFO."""
+    slots = m._slots(b)
+    p1, p2 = trial.phases
+    m._load(slots, p1)
+
+    async def wait1():
+        for s in slots:
+            s.open = True
+        await b.run_until(lambda: slots[0].edges >= 127, 5_000_000)
+        await b.run(extra)                     # still open: more edges are recorded
+
+    saved = ad.flush_fifos
+    if not flush:                              # the bug, for the control run
+        async def nothing(b):
+            pass
+        ad.flush_fifos = nothing
+    try:
+        recs = await ad.capture(b, wait1, 0, (ad.SIG_IN,))
+        det = ad.classify(recs[0])
+        m._load(slots, p2)
+
+        async def wait2():
+            for s in slots:
+                s.open = True
+            if live_clocks:
+                await b.run(live_clocks)
+            else:
+                await b.run_until(p2.done, 5_000_000)
+
+        await ad.live_decode(b, det, wait2, (ad.SIG_IN,), 0, clock)
+    finally:
+        ad.flush_fifos = saved
+    return det
+
+
+def test_live_ignores_leftover_recording():
+    """Regression: a signal that goes on after the recording left up to 4
+    words in the recorder's RX FIFO, and the decoder's DMA took them as
+    live data (on the board, a PRBS check reported false bit errors). Now
+    both FIFOs are flushed between the phases. The control runs without
+    the flush show the test can see the bug: a UART byte stream decoded
+    with stray bytes, and a PRBS check started from a stale mark (the bit
+    count is wrong)."""
+    trial = m.GENERATORS["uart"](random.Random(1))       # 8N1 from UartSource -> uart_rx
+    det = asyncio.run(_run_keep_going(ModelBench(), trial, 3000))
+    assert det.decoder == "uart_rx" and not m.check(trial, det), m.check(trial, det)
+    trial = m.GENERATORS["uart"](random.Random(1))
+    det = asyncio.run(_run_keep_going(ModelBench(), trial, 3000, flush=False))
+    assert m.check(trial, det), "without the flush the stale words should show"
+
+    want = (20_000 - 15 * 33) / 33                       # PRBS-15 at 33 clocks/bit, 15 idle bits
+    for flush in (True, False):
+        trial = m.GENERATORS["prbs"](random.Random(0))
+        det = asyncio.run(_run_keep_going(ModelBench(), trial, 3000, flush, live_clocks=20_000))
+        assert det.decoder == "bert_rx" and det.live == [0], det.live
+        ok = abs(det.params["live_bits_checked"] - want) < 2
+        assert ok == flush, (flush, det.params["live_bits_checked"], want)
+
+
+def test_prbs_bits_checked_unwrapped():
+    """bert_rx's bit count is TIME (16 bits) unwrapped with the host's
+    clock: right over a run 2.5 TIME periods long (TIME read once, at the
+    end), and None, not a wrong number, when the host's clock is too
+    coarse to tell how often TIME wrapped."""
+    trial = m.GENERATORS["prbs"](random.Random(0))       # PRBS-15, 33 clocks/bit, CLKDIV 2
+    b = ModelBench()
+    run = 3 * 65536 * 5 // 2                             # 2.5 TIME periods of 3-clock ticks
+    det = asyncio.run(_run_keep_going(b, trial, 0, live_clocks=run))
+    assert det.decoder == "bert_rx" and det.live == [0], (det.decoder, det.live)
+    want = (run - 15 * 33) / 33                          # the source idles 15 bits first
+    assert abs(det.params["live_bits_checked"] - want) < 3, det.params["live_bits_checked"]
+    assert det.params["live_exact"] is False                 # longer than one TIME period
+
+    trial = m.GENERATORS["prbs"](random.Random(0))
+    b = ModelBench()
+    coarse = lambda: (b.cycles // 400_000) * 400_000 / ad.CLK_HZ   # ticks every 8 ms
+    det = asyncio.run(_run_keep_going(b, trial, 0, clock=coarse, live_clocks=run))
+    assert det.params["live_bits_checked"] is None and det.live == [0], det.params
+
+
 # ----- VCD export -----
 
 def _chip_trial(name, seed):

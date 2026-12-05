@@ -1257,6 +1257,21 @@ def classify2(ra, rb):
 # On the chip: capture, classify, auto-load the decoder
 # ======================================================================
 
+async def flush_fifos(b):
+    """Stop both engines and empty their FIFOs. A signal that goes on after
+    a recording's DMA is full leaves up to 4 words in the RX FIFO; the next
+    program's DMA would otherwise take them first as if they were its own.
+    A bench with its own flush() (one that keeps a demo generator running
+    on engine 1, say) is asked to do it."""
+    flush = getattr(b, "flush", None)         # a bench may need to keep an engine running
+    if flush:
+        await flush()
+        return
+    from .host import ctrl
+    from .model import A_CTRL
+    await b.write(A_CTRL, ctrl(flush=3))
+
+
 def rec_cfg(pin, clkdiv):
     return EngineConfig(clkdiv=clkdiv, in_base=pin, autopush=True, push_thresh=16)
 
@@ -1268,6 +1283,7 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     prog = program("record")
     two = len(pins) == 2
     count = 64 if two else 128
+    await flush_fifos(b)
     for e, pin in enumerate(pins):
         await b.setup(e, prog, 0, rec_cfg(pin, clkdiv))
         await b.dma(e, 64 * e, count, rx=True)
@@ -1288,6 +1304,8 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     out = []
     for e, addr, n in recs:
         await b.dma(e, addr, 0)
+    await flush_fifos(b)                       # words recorded after the DMA was full
+    for e, addr, n in recs:
         words = await b.ram_read(64 * e, n) if n else [0]
         out.append(Recording.from_words(words, clkdiv, end=end, clk_hz=clk_hz,
                                         name=f"ui_in[{pins[e] - 8}]"))
@@ -1349,10 +1367,12 @@ def _eth_frames(words, x_init):
     return out
 
 
-async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
+async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0, clock=None):
     """Load the decoder for `det` into engine 0, start it, let the live
     traffic run (`wait`), and return what it decoded (same form as
-    det.data). Sets det.live and det.decoder."""
+    det.data). Sets det.live and det.decoder. Both FIFOs are flushed
+    first, so nothing the recorder left behind is decoded as live.
+    `clock`: the host's clock in seconds (only the PRBS check uses it)."""
     from .more import sbus as sb
     from .more.dshot import dshot_crc
     name = decoder_for(det)
@@ -1375,7 +1395,7 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
         return det.live
 
     if name == "bert_rx":
-        return await _bert_live(b, det, wait, pin)
+        return await _bert_live(b, det, wait, pin, clock)
     prog = program(name)
     words_n = 128
     pre = []
@@ -1410,6 +1430,7 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
         x = 8 * 30 - 1
         cfg = EngineConfig(clkdiv=_div(q["bit_clocks"], 5, 0.15), in_base=pin, jmp_pin=pin,
                            in_right=True, autopush=True, timeout=4, x=x, y=x)
+    await flush_fifos(b)                       # nothing stale reaches the decoder
     await b.setup(0, prog, 0, cfg)
     for w in pre:
         await b.push(0, w)
@@ -1455,32 +1476,74 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0):
     return out
 
 
-async def _bert_live(b, det, wait, pin):
+async def _bert_live(b, det, wait, pin, clock=None):
     """bert_rx (another firmware-only program) checks every bit of the live
-    PRBS on the chip; the host turns its syndromes into bit errors."""
+    PRBS on the chip; the host turns its syndromes into bit errors.
+
+    The number of bits checked comes from engine TIME (16 bits, reset by
+    the restart), unwrapped with the host's clock: `clock()` in seconds is
+    read on both sides of the restart and of the final TIME read (default:
+    the bench's `clock` if it has one, else b.cycles at 50 MHz on a
+    simulated bench, where it is exact, else time.monotonic). If that bracket
+    leaves more than one possible count of TIME wraps (a host as slow as
+    USB at a fast CLKDIV), the count is reported as None and no error
+    positions are claimed. Syndrome TIMEs are unwrapped in order; if the
+    run is longer than one TIME period that assumes no two reports are a
+    whole period apart, and live_exact is False."""
     from .model import R_TIME, engine_base
     from .more import bert
     q = det.params
     order, inv = q["order"], q["inverted"]
-    cfg = bert.rx_cfg(pin, _div(q["bit_clocks"], 11, 0.003))
-    await b.setup(0, bert.rx_program(order, inv), 0, cfg)
+    div = _div(q["bit_clocks"], 11, 0.003)
+    tick_s = (div + 1) / CLK_HZ
+    if clock is None:
+        clock = getattr(b, "clock", None)
+    if clock is None:
+        if hasattr(b, "core") or hasattr(b, "dut"):    # a simulation: cycles are exact
+            clock = lambda: b.cycles / CLK_HZ          # noqa: E731
+        else:                                          # a board: real time
+            import time
+            clock = time.monotonic
+    await flush_fifos(b)
+    await b.setup(0, bert.rx_program(order, inv), 0, bert.rx_cfg(pin, div))
     await b.dma(0, 0, 128, rx=True)
-    await b.start(1)
+    c0 = clock()
+    await b.start(1)                           # TIME = 0 from here (between c0 and c0b)
+    c0b = clock()
     await wait()
+    c1 = clock()
     now = await b.read(engine_base(0) + R_TIME, pop=False)
+    c2 = clock()
     addr, left = await b.dma_state(0)
     await b.start(0)
     await b.dma(0, addr, 0)
     words = await b.ram_read(0, 128 - left) if left < 128 else []
+    await flush_fifos(b)
     if not words:
         det.live = None
         return None
-    start = words[0]
-    nbits = ((now - start - bert.SAMPLE) & 0xFFFF) // bert.TICKS + 1
-    syn = [((t - start - bert.REPORT) & 0xFFFF) // bert.TICKS for t in words[1:]]
-    errors = bert.decode(syn, order, nbits)
-    det.live = [len(errors)]
+    # absolute TIME of the final read: now + 65536 k, within the host's bracket
+    lo, hi = (c1 - c0b) / tick_s - 4, (c2 - c0) / tick_s + 4
+    ks = [k for k in range(max(0, int(lo // 65536) - 1), int(hi // 65536) + 2)
+          if lo <= now + 65536 * k <= hi]
+    start = words[0]                           # the first edge, soon after the restart
+    abs_t, prev = [], start
+    for t in words[1:]:                        # reports come in time order
+        prev += (t - prev) & 0xFFFF
+        abs_t.append(prev)
+    syn = [(t - start - bert.REPORT) // bert.TICKS for t in abs_t]
+    if len(ks) != 1:
+        det.params["live_bits_checked"] = None
+        det.params["live_exact"] = False
+        det.notes.append("bits checked unknown: the host's clock cannot tell how often TIME "
+                         "wrapped; errors counted from the reports")
+        real = [n for n in syn if n >= order]   # the first `order` reports: empty history
+        det.live = [(len(real) + 2) // 3]      # each bit error gives up to 3 reports
+        return det.live
+    nbits = (now + 65536 * ks[0] - start - bert.SAMPLE) // bert.TICKS + 1
     det.params["live_bits_checked"] = nbits
+    det.params["live_exact"] = now + 65536 * ks[0] - start < 65536
+    det.live = [len(bert.decode(syn, order, nbits))]
     return det.live
 
 
