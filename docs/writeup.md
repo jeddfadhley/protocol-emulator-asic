@@ -3,6 +3,10 @@
 *Entry for the Jane Street protocol emulator ASIC competition. This is the
 overview, about five pages; each section links to the detailed document.*
 
+**For judges:** [PEMU in ten minutes](judges.md), a timed path through
+the demos, every check with its evidence, the limits, and one command to
+rerun the checks.
+
 **PEMU is a chip that speaks hardware protocols in firmware.** Two small
 engines drive and sample pins with timing exact to the clock. UART, SPI,
 I2C, CAN and 10 Mbit/s Ethernet are programs of 2 (SPI) to 64 (CAN
@@ -30,7 +34,7 @@ cryptography from its code.
   amount and infers how its receiver is built from where it stops
   understanding ([section 4](#4-measuring-other-chips-the-timing-x-ray)).
 - **Checked from every side:** formal proofs, a reference model compared
-  on every clock, 129 chip tests, 59 of 59 planted bugs caught, and code we
+  on every clock, 129 chip tests, 60 of 60 planted bugs caught, and code we
   did not write: sigrok's open-source decoders agree with PEMU in all 26
   cross-checks ([section 5](#5-how-we-know-it-works)).
 
@@ -173,7 +177,7 @@ glitch). Details: [instruments.md](instruments.md).
 | **Programs against their specs** | On the engine RTL, the UART transmitter gives an exact 8N1 frame for every byte, and the Ethernet transmitter exact Manchester code, to 10 ns, for every 18-bit frame (bounded proofs). |
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run). |
 | **Protocol tests** | 129 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols). |
-| **Mutation testing** | 59 realistic bugs planted one at a time; all 59 caught. This checks the tests themselves. |
+| **Mutation testing** | 60 realistic bugs planted one at a time; all 60 caught. This checks the tests themselves. |
 | **Timed gate-level** | 126 of the 129 tests pass on the routed netlist at three process corners at 50 MHz, none failing (the other 3, long bit-error-rate runs, ran on the RTL only). This simulation applies cell delays but not wire delays or setup checks; static timing puts the slow corner at about 49.5 MHz. |
 | **FPGA** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
 

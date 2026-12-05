@@ -18,7 +18,7 @@ locally with `test/sdf.mk`.
  (model)                       │      RTL driven through its real SPI pins
                                │
                      formal proofs (BMC + k-induction)
-                     mutation testing (59 planted bugs)
+                     mutation testing (60 planted bugs)
                      gate-level re-run of the chip tests (CI)
                      superoptimiser: z3 model of the engine,
                      cross-checked against the Python model
@@ -334,7 +334,7 @@ command, output and run time):
 | Program | Shipped | Now | Shorter shown impossible? | How the new one was made |
 |---|---:|---:|---|---|
 | WS2812 LED driver | 4 | 4 | yes: no 3-word program gives the shipped exact waveform (one solver, yices) | - |
-| WS2812, looser timing | - | 3 | not searched | solver, under an *assumed* LED tolerance window (not from a datasheet) |
+| WS2812, looser timing | - | 3 | yes: no 2-word program (yices) | solver, under an *assumed* LED tolerance window (not from a datasheet); checked on the model only |
 | Edge timestamper | 4 | **3** ([`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm)) | yes: no 2-word program | solver |
 | Edge timestamper, may stamp a first falling edge | - | 2 ([`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm)) | yes: no 1-word program | solver |
 | UART transmit | 6 | **5** ([`uart_tx_min`](../sw/programs/uart_tx_min.pasm)) | not finished | by hand, then tool-checked |
@@ -365,7 +365,7 @@ programs are unchanged; the shorter ones are in `sw/programs/*_min.pasm`.
 ## 5. Mutation testing (`test/mutate.py`)
 
 Mutation testing asks whether the tests would notice a bug. The script
-plants 59 realistic bugs, one at a time, and reruns the relevant tests. The
+plants 60 realistic bugs, one at a time, and reruns the relevant tests. The
 bugs include an off-by-one in a threshold, a missing decrement, a wrong CRC
 tap, a missing synchronizer stage, broken engine priority, and an SPI pop on
 the wrong clock edge (25 in all), plus 13 for v2: DMA priority and
@@ -374,11 +374,11 @@ that is not inverted, an any-edge wait compared with the wrong level; 7 for
 the timing work (late pins that are not late, a mis-wired STEP pulse, a
 fetch address that misses a restart...); and three for v3 (a TX transfer that takes the packet RAM's read port while the host
 is reading, a latch-memory word that opens half a clock early, and a
-packet RAM read that misses a write still waiting to be stored); and 11
+packet RAM read that misses a write still waiting to be stored); and 12
 for v4 (x<y computed as x<=y, negation ignored, the wrong flag tested, a
 skip that never cancels or a cancelled instruction that still runs, a wake
 that never wakes or stays armed, add that overwrites, an ignored reset
-strap...). **All 59 are caught.**
+strap...). **All 60 are caught** (CI prints "60/60 mutations killed"; earlier versions of this page said 59, an undercount of the v4 group).
 
 The first v4 run caught 58: `x<y` computed as `x<=y` survived, because
 random X and Y are almost never equal. A directed co-simulation program

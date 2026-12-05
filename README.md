@@ -2,6 +2,11 @@
 
 # PEMU: a programmable protocol emulator ASIC
 
+**For judges: [PEMU in ten minutes](docs/judges.md)**
+([on the web](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html)):
+three demos in the browser, every check with the run that proves it, the
+limits, and `./reproduce.sh`, one command that reruns the checks.
+
 PEMU is an open-source chip that speaks hardware protocols in firmware. Two
 small engines run programs that drive and sample pins with timing exact to
 the clock, and a new protocol needs no new silicon. Built for the
@@ -60,7 +65,7 @@ PIO and TI's PRU offer no such proof.
   chip's SPI pins. 126 also pass on the routed netlist with cell delays at
   three corners (the other 3, long bit-error-rate runs, on the RTL only);
   that simulation leaves out wire delays and setup checks.
-- **Mutation testing:** 59 of 59 planted RTL bugs caught.
+- **Mutation testing:** 60 of 60 planted RTL bugs caught.
 - **FPGA:** on a Basys 3 board the self-tests pass, and the FPGA matches
   the model register for register over 18,000 single-stepped ticks.
 - **Sign-off:** DRC, LVS, antenna and precheck clean.
@@ -68,6 +73,7 @@ PIO and TI's PRU offer no such proof.
 ## Quick start
 
 ```bash
+./reproduce.sh                               # every check below, with a summary table
 pip install -r test/requirements.txt         # cocotb, pytest; needs Icarus Verilog
 cd sw && python -m pytest -q tests           # model, assembler, firmware
 python -m pemu.asm programs/uart_tx.pasm     # assemble a program
@@ -77,8 +83,12 @@ make TB=core                                 # RTL vs model co-simulation
 ../formal/ni_run.sh                          # timing non-interference proof
 ```
 
-cocotb cannot handle a space in the project path; run from a path without
-one. On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
+`./reproduce.sh --full` runs at CI scale; the dev container in
+`.devcontainer/` (or a GitHub Codespace) has every tool it needs. cocotb
+cannot handle a space in the project path; run from a path without one
+(`./reproduce.sh` works around it).
+
+On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
 RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on a
 Basys 3 FPGA board, see [docs/fpga.md](docs/fpga.md).
 

@@ -1,0 +1,35 @@
+# ./reproduce.sh --full inside the dev container (.devcontainer/Dockerfile),
+# the same environment a judge gets in a GitHub Codespace. It reruns every
+# check that needs no chip toolchain and prints the write-up's numbers.
+#
+# Run it by hand (it never runs on push):
+#     gh workflow run reproduce.yaml && gh run watch
+name: reproduce
+on: [workflow_dispatch]
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the dev container image
+        run: docker build -f .devcontainer/Dockerfile -t pemu-dev .
+
+      - name: ./reproduce.sh --full (inside the dev container)
+        run: |
+          docker run --rm -v "$PWD":/work -w /work pemu-dev \
+            sh -c 'nproc; python3 --version; iverilog -V | head -1; yosys -V; sigrok-cli --version | head -1; ./reproduce.sh --full'
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f build/reproduce/summary.txt ]; then
+            { echo '```'; cat build/reproduce/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reproduce-logs
+          path: build/reproduce/

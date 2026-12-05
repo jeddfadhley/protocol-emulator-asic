@@ -24,11 +24,18 @@ import markdown
 
 DOCS = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/jeddfadhley/protocol-emulator-asic"
+SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
+
+# The judges' page (judges.md) has a slot for a short video, marked by an
+# HTML comment starting "<!-- VIDEO". Set this to a YouTube or Vimeo link,
+# or to a .mp4/.webm file, to show it there; empty shows nothing.
+VIDEO_URL = ""
 BLOB = REPO + "/blob/main/docs/"
 PDK = "ihp-sg13cmos5l"
 
 # (file, page, menu label); the order is the menu order
 PAGES = [
+    ("judges.md", "judges.html", "For judges"),
     ("writeup.md", "index.html", "Write-up"),
     ("isa.md", "isa.html", "Instruction set"),
     ("programming.md", "programming.html", "Programming"),
@@ -89,13 +96,16 @@ nav .brand { font-weight:700; margin-right:8px; }
 .rail-value { display:block; font-family:var(--font-mono); font-size:13.8125px;
   line-height:20.7px; }
 .rail .cta { display:block; margin-top:8.5px; }
-.rail .cta:first-of-type { margin-top:25.5px; }
+.rail .cta.first { margin-top:25.5px; }
+.rail .cta.judges { margin-top:8.5px; padding:6px 8.5px; border:1px solid var(--ink);
+  text-decoration:none; }
 @media (max-width:990px) {
   .page.layout-rail { grid-template-columns:1fr; }
   .rail { position:static; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
     gap:0 17px; padding-bottom:21.25px; margin-bottom:8.5px;
     border-bottom:1px solid var(--rule); }
-  .rail-name { grid-column:1 / -1; } }
+  .rail-name, .rail .cta.judges { grid-column:1 / -1; }
+  .rail .cta.judges { justify-self:start; margin-bottom:8.5px; } }
 
 /* headings: Archivo titles, condensed section heads, no fills */
 h1 { font-family:var(--font-sans); font-weight:700; font-size:2.5rem;
@@ -140,6 +150,20 @@ blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
 footer { max-width:1083px; margin:0 auto; padding:17px 17px 51px;
   border-top:1px solid var(--rule); }
 footer a { text-decoration:underline; }
+
+/* the judges' page: a video slot, and dark mode (its only colours are
+   the tokens, so it can follow the system setting) */
+.video { position:relative; aspect-ratio:16 / 9; margin:25.5px 0;
+  border:1px solid var(--rule); }
+.video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+html.themed { color-scheme:light; }
+html.themed td:nth-child(3) { font-family:var(--font-serif); font-size:15.9375px;
+  line-height:23.9px; min-width:16em; }
+@media (prefers-color-scheme: dark) {
+  html.themed:not([data-theme="light"]) { --paper:#14171A; --ink:#E4E7E8; --rule:#323A40;
+    color-scheme:dark; } }
+html.themed[data-theme="dark"] { --paper:#14171A; --ink:#E4E7E8; --rule:#323A40;
+  color-scheme:dark; }
 """
 
 # The front page's fact rail: label, value. Keep in step with the write-up
@@ -157,7 +181,7 @@ RAIL = [
     ("Protocols", "27"),
     ("Chip tests, 3 corners", "126 / 126"),
     ("Timing", "proven data-independent"),
-    ("Planted bugs caught", "59 / 59"),
+    ("Planted bugs caught", "60 / 60"),
     ("Layout signed off", "2026-12-02"),
 ]
 
@@ -166,6 +190,8 @@ def fix_links(text, src):
     """Point each relative link at the right place on the site or GitHub."""
     def repl(m):
         bang, label, target = m.group(1), m.group(2), m.group(3)
+        if target.startswith(SITE):            # our own site: keep it relative
+            return f"{bang}[{label}]({target[len(SITE):]})"
         if re.match(r"[a-z]+:|#|/", target):
             return m.group(0)
         path, _, frag = target.partition("#")
@@ -193,11 +219,12 @@ def inline_svg(m):
 
 
 def rail(viewer):
-    out = ['<aside class="rail"><div class="rail-name">PEMU</div>']
+    out = ['<aside class="rail"><div class="rail-name">PEMU</div>',
+           '<a class="cta judges" href="judges.html">For judges: PEMU in ten minutes →</a>']
     for label, value in RAIL:
         out.append(f'<span class="rail-label">{html.escape(label)}</span>'
                    f'<span class="rail-value">{html.escape(value)}</span>')
-    out.append('<a class="cta" href="playground/index.html">Open the playground →</a>')
+    out.append('<a class="cta first" href="playground/index.html">Open the playground →</a>')
     out.append('<a class="cta" href="xray-explorer/index.html">Try the timing X-ray →</a>')
     if viewer:
         out.append('<a class="cta" href="viewer.html">The chip in 3D →</a>')
@@ -218,12 +245,32 @@ def nav(here, viewer):
     return "<nav><div>" + "".join(links) + "</div></nav>"
 
 
+def video_embed():
+    """The judges' page video, or nothing when VIDEO_URL is empty."""
+    url = VIDEO_URL.strip()
+    if not url:
+        return ""
+    yt = re.search(r"(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([\w-]{11})", url)
+    vimeo = re.search(r"vimeo\.com/(?:video/)?(\d+)", url)
+    if yt:
+        src = f"https://www.youtube-nocookie.com/embed/{yt.group(1)}"
+    elif vimeo:
+        src = f"https://player.vimeo.com/video/{vimeo.group(1)}"
+    else:
+        return (f'<div class="video"><video controls preload="metadata" '
+                f'src="{html.escape(url)}"></video></div>')
+    return (f'<div class="video"><iframe src="{src}" title="PEMU in a few minutes" '
+            'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'loading="lazy"></iframe></div>')
+
+
 def page(title, body, here, viewer):
     front = here == "index.html"
     main = (f'<div class="page layout-rail">{rail(viewer)}<main>{body}</main></div>'
             if front else f'<div class="page"><main>{body}</main></div>')
+    themed = ' class="themed"' if here == "judges.html" else ""
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"{themed}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,6 +302,7 @@ def main(out, viewer_dir=None):
         text = fix_links((DOCS / src).read_text(), src)
         md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
         body = md.convert(text)
+        body = re.sub(r"<!-- VIDEO.*?-->", lambda _: video_embed(), body)
         body = re.sub(r'<img alt="([^"]*)" src="(figures/[^"]+\.svg)" ?/?>', inline_svg, body)
         m = re.search(r"^#\s+(.+)$", text, re.M)
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"

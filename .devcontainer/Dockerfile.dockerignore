@@ -1,0 +1,3 @@
+# The image needs only the Python requirements from the repository
+*
+!test/requirements.txt

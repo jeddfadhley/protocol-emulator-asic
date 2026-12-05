@@ -109,7 +109,7 @@ result in these documents comes from a tool, not from the AI's say-so.
   independent check.
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
-- **Tests of the tests.** Mutation testing plants 59 realistic bugs in the
+- **Tests of the tests.** Mutation testing plants 60 realistic bugs in the
   RTL, one at a time; the suite must catch every one. This guards against
   tests that pass because they check too little, which is easy to write and
   hard to notice.
