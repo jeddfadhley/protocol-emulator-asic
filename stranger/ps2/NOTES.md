@@ -1,63 +1,76 @@
-# PS/2 on PEMU — notes
+# PS/2 on PEMU: notes
 
-**Claimed grade: pass**
+**Claimed grade: pass.** The firmware computes the odd parity on-chip, so the
+host gives no help.
 
-Judge's last output line:
+Judge's last output line: `ps2: PASS  (597281 clocks, decoder ps2)`
 
-    ps2: PASS  (855782 clocks, decoder ps2)
-
-I also ran six other rng seeds (0-5) with a throwaway script. All passed, and
-the only annotations were bit, start-bit, word, parity-ok and stop-bit (no
-parity errors). sigrok-cli is not installed on this machine, so I could not
-run the second judge (`--export` + `pemu.sigrok_cli compare`) here.
+The real sigrok-cli could not be run here because `sigrok-cli` is not
+installed, so `pemu.sigrok_cli compare` stopped with FileNotFoundError. The
+export step (`judge.py --export`) worked and printed PASS. The second judge
+has not been run.
 
 ## Firmware
 
-`ps2_device_tx.pasm` has **15 instructions** and runs on engine 0.
+`ps2_dev_tx.pasm` is 13 instructions on engine 0, and engine 1 is not used.
 
-PEMU plays the PS/2 *device* (keyboard or mouse) sending to the host. This is
-the side that sigrok's decoder assumes is transmitting: it samples DATA on
-CLK falling edges. In PS/2 the device generates the clock, so the firmware
-produces every edge on both lines:
+- **Role.** The chip is the PS/2 device (keyboard or mouse) sending to the
+  host. sigrok's decoder only reads this direction: it samples DATA on CLK
+  falling edges and says "assume the device is the transmitter".
+- **Pins.** DATA is uio[0] and CLK is uio[1]. Both are open drain:
+  `PIN_OUT` stays 0 and the program drives `PIN_OE`. CLK uses side-set with
+  `pindirs`, and DATA uses `set pindirs` and `out pindirs`. A released line
+  reads high through the bench pull-up. Because of this the bus is idle high
+  from reset and the host never writes `PIN_OUT`/`PIN_SET`.
+- **Frame.** Each frame is a start bit (0), 8 data bits LSB first, odd
+  parity and a stop bit (1). DATA changes in the middle of CLK high, 35 µs
+  before the falling edge.
+- **Timing.** CLKDIV 249 gives 5 µs per tick. CLK is low for 40 µs and high
+  for 40 µs, so the clock runs at 12.5 kHz, inside the PS/2 range of
+  10–16.7 kHz. Before each start bit CLK stays high for 60 µs.
+- **Inverted data.** Open drain means a 1 in pindirs drives a 0 on the line,
+  so the firmware inverts the byte itself with `mov osr, ~osr`.
+- **Parity.** The CRC unit computes it. With `CRCPOLY = 0x8000` and
+  `CRC_OUT` set, CRC[15] is the running XOR of the bits shifted out. Over the
+  8 inverted bits that XOR equals the XOR of the data bits, which is the
+  inverted odd-parity bit. That is exactly the pindir value to send, so the
+  program uses `mov osr, ::crc` followed by `out pindirs, 1`. The firmware
+  clears the CRC with `mov crc, null` at the start of each frame.
 
-- **Wiring:** DATA is pin 0 and CLK is pin 1 (uio). Both are open drain:
-  PIN_OUT stays 0 and the program drives directions. CLK uses
-  `.side_set 1 pindirs`.
-- **Timing:** one tick is 5 µs (CLKDIV = 249) and one bit is 16 ticks (80 µs,
-  12.5 kHz). CLK is low for 40 µs, then high for 40 µs. DATA changes in the
-  middle of the high half. There is a 110 µs high gap between frames.
-- **Frame:** start 0, 8 data bits LSB first (`out_right`), odd parity, stop 1.
-- **Parity on chip:** the CRC unit works as a 1-bit CRC (CRCPOLY = 0x8000,
-  `crc_out`). It is cleared per byte with `mov crc, null` and fed by
-  `out x, 1`, so CRC[15] ends up as the XOR of the data bits.
-  `mov pindirs, ::crc` puts CRC[15] on DATA's direction. A 1 pulls DATA low,
-  which gives the odd parity bit directly.
+## Host
 
-## What the host does
+- Loads the program and sets the configuration: `out_right`, `crc_out` and
+  `crc_poly=0x8000`, with set, out and side bases as above.
+- Enables engine 0.
+- Pushes one byte per TX FIFO word.
 
-It loads and configures the engine, starts it, and pushes one random byte per
-TX FIFO word. It does nothing else: no checksum or parity is computed on the
-host, and no pins are written. The idle-high levels come from the pull-ups on
-the released open-drain lines.
+The host computes nothing else.
 
-## Hard, unclear or decided
+## Test
 
-- **Which side to emulate.** The task says "the sending side (the controller
-  or transmitter)". In PS/2 the host controller mostly receives, and the
-  decoder only decodes device-to-host frames. I decided the transmitter is the
-  device. No stimulus from the other side is needed.
-- **Annotation class.** `sigrok.texts` matches the annotation id, so I used
-  `ANNOTATION = "word"`, whose texts are "Data: xx" in lowercase hex.
-- **Parity in hardware.** Neither manual names a parity feature. I worked out
-  from isa.md §2.3 (CRC unit) that a polynomial of 0x8000 with the low bits
-  kept at 0 acts as a parity accumulator, because the shift brings in CRC[14],
-  which is 0. A short note in programming.md would help.
-- **Inverting DATA.** With open drain, a pindir of 1 means the line is low, so
-  data must be inverted. `mov pindirs, ~x` (isa.md §3, MOV ops) handles this.
-  isa.md says `mov pindirs` writes `OUT_COUNT` bits at `OUT_BASE`; I set
-  `out_count = 1` so that only DATA is touched.
-- **Released uio pins.** isa.md §1 describes them as pulled up only in
-  loopback mode ("a released pin reads as pulled up"). That they read high on
-  the bench comes from `periph.resolve`, not from the manual.
-- **Rule slip.** I wrote my seed-test script to `/tmp`, which is outside
-  stranger/ps2/. I deleted it after use. It changed nothing.
+- `scenario` sends 8–16 random bytes from rng.
+- It expects the `word` annotation texts `Data: xx`, where xx is lower-case
+  hex as the decoder formats it.
+- On 20 extra seeds every frame decoded correctly, and every parity
+  annotation was `parity-ok`.
+- I chose `word` as the ANNOTATION because it carries the message. The other
+  field annotations, `Start bit`, `Parity OK` and `Stop bit`, are also
+  present for every frame.
+
+## Manual: hard, missing or unclear
+
+- **isa.md §2.3 (CRC unit)** says "every completed `OUT dst, 1` feeds its
+  bit" but does not say outright that `OUT PINDIRS` counts. I assumed it does
+  for any destination, and the model confirmed it.
+- **Parity.** Neither document mentions parity. The CRC unit used as a 1-bit
+  LFSR (poly 0x8000) for parity is an idiom I worked out myself. A sentence
+  in §2.3 would help.
+- **ANNOTATION.** The judge's docstring calls ANNOTATION "the annotation
+  class". It is matched against the annotation *id* (`word`), not the row
+  name (`fields`). I only found this by reading `sigrok.texts`.
+- **Delay field.** programming.md says that with `.side_set n` the delay
+  field shrinks to `5 - n` bits. This means a maximum delay of 15 with one
+  side-set bit, which set the tick length (CLKDIV 249).
+- **Open-drain reads.** That a released uio pin reads high (pull-up) is in
+  isa.md §1 for loopback only. For the bench I took it from
+  `sw/pemu/periph.py resolve()`.
