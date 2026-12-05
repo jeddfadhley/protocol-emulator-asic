@@ -6,7 +6,7 @@ sw/programs, wires up device models and asserts on what the devices saw.
 
 import os
 
-from .asm import assemble_file
+from .asm import assemble, assemble_file
 from .host import EngineConfig, ctrl
 from .model import (A_CTRL, A_FLAGS, A_ID, A_PIN_CLR, A_PIN_OE, A_PIN_SET,
                     CHIP_ID, R_STATUS, R_X, engine_base)
@@ -113,8 +113,8 @@ async def uart_loopback(b):
     assert await b.drain(1, len(msg)) == msg
 
 
-def spi_cfg(**kw):
-    return EngineConfig(clkdiv=3, out_base=MOSI, in_base=MISO, side_base=SCK,
+def spi_cfg(clkdiv=3, **kw):
+    return EngineConfig(clkdiv=clkdiv, out_base=MOSI, in_base=MISO, side_base=SCK,
                         autopull=True, autopush=True, push_thresh=8, pull_thresh=8, **kw)
 
 
@@ -131,6 +131,137 @@ async def spi(b):
     await b.write(A_PIN_SET, 1 << CS)
     assert dev.received == sent, dev.received
     assert got == [0xFF, 0xEF, 0x40, 0x18], [hex(g) for g in got]
+
+
+class SlowSpiSlave(SpiSlave):
+    """SpiSlave whose MISO answers `tco` clocks late.
+
+    With tco = 0 the answer reaches the chip's input pin within 2 clocks
+    (40 ns at 50 MHz) of the clock edge that dropped SCK on the Python
+    model, and within 1 clock on the RTL bench (whose devices step on the
+    falling clock edge). Each unit of `tco` adds one clock."""
+
+    def __init__(self, *a, tco=0, **k):
+        super().__init__(*a, **k)
+        self.line = [0] * tco
+
+    def step(self, wires):
+        self.line.append(super().step(wires))
+        return self.line.pop(0)
+
+
+# The v4 spi_master (2 instructions, MISO sampled on the rising edge), kept
+# to show what the current one (4 instructions) fixes.
+SPI_MASTER_V4 = """
+.program spi_master_v4
+.side_set 1
+.wrap_target
+    out pins, 1     side 0 [1]
+    in pins, 1      side 1 [1]
+.wrap
+"""
+
+SPI_READ_DATA = [0xA5, 0x3C, 0x81, 0x7E, 0x00, 0xFF, 0x96, 0x01]
+
+
+def one_bit_late(data):
+    """What a read returns when every sample catches the bit before: each
+    byte shifted right by one, the previous byte's last bit on top (MISO
+    idles high before the first)."""
+    return [(1 if i == 0 else data[i - 1] & 1) << 7 | d >> 1 for i, d in enumerate(data)]
+
+
+def read_late(got):
+    """True when bits 6-1 of every byte read are the bit before. The first
+    and last bits can still be right: where the engine waits for a FIFO
+    (TX empty between bytes, RX full at the last bit's push or, for the
+    current version, before the next byte's first bit) the device gets
+    the time it needs."""
+    late = one_bit_late(SPI_READ_DATA)
+    return got != SPI_READ_DATA and [g & 0x7E for g in got] == [w & 0x7E for w in late]
+
+
+async def spi_read_at(b, clkdiv, tco=0, prog=None):
+    """Exchange 8 bytes with an SPI device at CLKDIV `clkdiv` and return the
+    bytes read. The host drains the RX FIFO late, so the engine waits for
+    it mid-transfer. Asserts that the device received every byte written,
+    and that SCK is at least 2 ticks low and 2 ticks high with MOSI set up
+    at least one tick before each rising edge and held 2 ticks after it."""
+    from .more.limits import SpiTimingDevice
+    tick = clkdiv + 1
+    dev = b.gpio(SlowSpiSlave(SCK, MOSI, MISO, CS, responses=SPI_READ_DATA, tco=tco))
+    timing = b.gpio(SpiTimingDevice(SCK, MOSI, CS))
+    await b.setup(0, prog or program("spi_master"), 0, spi_cfg(clkdiv=clkdiv))
+    await b.write(A_PIN_SET, 1 << CS)
+    await b.write(A_PIN_OE, (1 << SCK) | (1 << MOSI) | (1 << CS))
+    await b.start(1)
+    await b.write(A_PIN_CLR, 1 << CS)
+    sent = [0x9F, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE]
+    await b.send(0, [x << 8 for x in sent])
+    await b.run(64 * tick)                  # let the RX FIFO fill: the engine waits
+    got = await b.drain(0, len(sent))
+    await b.run(4 * tick)                   # the v4 version pushes with SCK high
+    await b.write(A_PIN_SET, 1 << CS)
+    await b.write(A_CTRL, 0)                # stop, so the next call can load
+    b.gpio_devs.remove(dev)
+    b.gpio_devs.remove(timing)
+    assert dev.received == sent, dev.received
+    assert timing.min_high == timing.min_low == 2 * tick, (timing.min_high, timing.min_low)
+    assert timing.min_setup >= tick and timing.min_hold >= 2 * tick, \
+        (timing.min_setup, timing.min_hold)
+    return got
+
+
+async def spi_master_fast_read(b):
+    """spi_master reads at CLKDIV 0, 12.5 MHz SCK at 50 MHz: every byte is
+    right with a device answering within 2 clocks (40 ns) of SCK falling.
+    The v4 version read every bit one bit late here (spi_master_v4_read)."""
+    got = await spi_read_at(b, 0)
+    assert got == SPI_READ_DATA, bytes(got).hex(' ')
+
+
+async def spi_master_read_6mhz(b):
+    """spi_master reads at CLKDIV 1 (6.25 MHz) with a device answering
+    within 2 and within 6 clocks (120 ns) of SCK falling."""
+    for tco in (0, 4):
+        got = await spi_read_at(b, 1, tco)
+        assert got == SPI_READ_DATA, (tco, bytes(got).hex(' '))
+
+
+async def spi_master_read_3mhz(b):
+    """spi_master reads at CLKDIV 3 (3.125 MHz, the `spi` scenario's
+    speed) with a device answering within 2 and within 14 clocks."""
+    for tco in (0, 12):
+        got = await spi_read_at(b, 3, tco)
+        assert got == SPI_READ_DATA, (tco, bytes(got).hex(' '))
+
+
+async def spi_master_read_limit(b):
+    """The limit, tested: a device slower than 4 * (CLKDIV + 1) - 2 clocks
+    from SCK falling to MISO at the chip is caught one bit late. At
+    CLKDIV 0 the limit is 2 clocks and the device takes 3-4; at CLKDIV 1
+    the limit is 6 and it takes 7-8 (the ranges cover both benches)."""
+    for clkdiv, tco in ((0, 2), (1, 6)):
+        got = await spi_read_at(b, clkdiv, tco)
+        assert read_late(got), (clkdiv, bytes(got).hex(' '))
+
+
+async def spi_master_v4_read(b):
+    """The bug the current spi_master fixes. The v4 version sampled MISO on
+    the rising edge, which the 2-flop input synchronizer turns into the
+    value from 2 clocks before it: at CLKDIV 0 that is the moment SCK
+    fell, before any device can answer, so the bits read are the ones
+    before. It reads right at
+    CLKDIV 3 and 1 with a fast device, and at CLKDIV 1 fails with a device
+    taking 3-4 clocks (60-80 ns), which the current version reads."""
+    old = assemble(SPI_MASTER_V4)
+    assert await spi_read_at(b, 3, 0, old) == SPI_READ_DATA
+    assert await spi_read_at(b, 1, 0, old) == SPI_READ_DATA
+    got = await spi_read_at(b, 0, 0, old)
+    assert read_late(got), bytes(got).hex(' ')
+    got = await spi_read_at(b, 1, 2, old)
+    assert read_late(got), bytes(got).hex(' ')
+    assert await spi_read_at(b, 1, 2) == SPI_READ_DATA
 
 
 async def sd_cmd(b):
@@ -576,6 +707,8 @@ async def program_memory(b):
 
 
 SCENARIOS = [check_id, uart_tx, uart_tx_timing, uart_rx, uart_loopback, spi, sd_cmd,
+             spi_master_fast_read, spi_master_read_6mhz, spi_master_read_3mhz,
+             spi_master_read_limit, spi_master_v4_read,
              i2c, i2c_timeout, ws2812, edge_stamp, single_step, program_memory, usb_ls_tx,
              eth_loopback, eth_tx, eth_rx, eth_rx_drift, eth_rx_long, eth_ping,
              usb_ls_rx, usb_ls_rx_slow, usb_ls_rx_fast, usb_loopback]

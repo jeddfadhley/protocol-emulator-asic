@@ -161,7 +161,7 @@ bit-banged SPI from MicroPython.
 | Program | What it shows |
 |---------|---------------|
 | `uart_tx.pasm`, `uart_rx.pasm` | basic timing, framing-error flag |
-| `spi_master.pasm` | side-set clock, autopush/autopull, 2 instructions |
+| `spi_master.pasm` | side-set clock, autopush/autopull, 4 instructions; MISO sampled on the falling edge (the input synchronizer's 2-clock delay), SCK held high while the RX FIFO is full |
 | `i2c_master.pasm` | open drain, clock stretching, repeated START, bus-timeout trap |
 | `ws2812.pasm` | sub-microsecond pulse timing |
 | `sd_cmd.pasm` | CRC unit generating SD-card CRC7 on the fly |
@@ -229,5 +229,3 @@ at robust protocols and at being verifiable:
   necessary.
 - **Small.** Two 16-bit engines plus the packet RAM fit in the 8x4-tile
   slot. PRU is a full 32-bit RISC core.
-
-## Architecture
