@@ -113,3 +113,53 @@ AwA and negatives there).
 Training on GitHub's runners (`nn-search.yaml`, CI.md): one config per candidate,
 `{"r4": NAME, "name": NAME}`; `ci_search prepare` builds TRAIN4-REAL (TRAIN captures
 only). Evaluation and selection locally (<= 4 processes): `python3 -m pemu.nn.round4 eval`.
+
+## Results (2026-12-05; declarations committed in 64bea41 before any of these)
+
+Training on GitHub (nn-search run 47564388404, 3 shards: r4_len 538 s, r4_cap 848 s,
+r4_sim 1,288 s). TRAIN4-REAL (identical in CI and locally): 18,247 chip windows =
+sigrok-dumps 2,637 (NRZ 962, PERIODIC 1,221, UNKNOWN 262, PULSE 155, MANCH 20, ONEWIRE 17),
+VEVOR NRZ 29, IRDB-TRAIN frames 15,581 (PULSE 14,743, MANCH 838); rounds 1-3 had 1,722
+(226 sigrok + 1,496 IRDB). Generated: 2.33M windows (g3 + g4), 3.50M for r4_sim.
+VAL4 at N_MIN 48: 49 scored wires + 10 negative wires, 176 windows (55 of 128 runs, 30
+shorter, 91 abandoned: bursty traffic with < 48 runs between gaps); at N_MIN 32: 26
+abandoned.
+
+Thresholds chosen on VAL4 per row; old VAL at the same t / t_short (continuity only).
+
+| model | shape, B | N_MIN | t / t_short | **VAL4 AwA / cov / neg** | VAL4 1 window | old VAL AwA / cov / neg | IRDB-VAL AwA / cov | sim 128 | sim 48..128 |
+|---|---|---|---|---|---|---|---|---|---|
+| vl48_len (incumbent) | 83-16-7, 1534 | 48 | 8 / 4 | 1.00 / .551 / 1.00 | .918 / .562 / 1.00 | .959 / .723 / .65 | .992 / .732 | .926 | .912 |
+| w128_min32 | 83-16-7, 1534 | 32 | 8 / 24 | 1.00 / .306 / .80 | 1.00 / .328 / .82 | .958 / .713 / .87 | .993 / .738 | .917 | .898 |
+| w128_min48 | 83-16-7, 1534 | 48 | 8 / 4 | .950 / .408 / 1.00 | .944 / .415 / 1.00 | .961 / .762 / .65 | .982 / .733 | .917 | .906 |
+| r4_len | 83-16-7, 1534 | 48 | 0 / 4 | .966 / .592 / 1.00 | .922 / .592 / 1.00 | .900 / .891 / .52 | .993 / .728 | .907 | .893 |
+| r4_sim | 83-16-7, 1534 | 48 | 0 / 8 | .962 / .531 / 1.00 | .870 / .592 / 1.00 | .898 / .871 / .55 | .985 / .714 | .920 | .906 |
+| **r4_cap (winner)** | **64-20-7, 1530** | 48 | **0 / 0** | **.971 / .694 / 1.00** | .906 / .654 / 1.00 | .945 / .901 / .48 | .992 / .738 | .916 | .911 |
+
+Winner by the declared rule: **r4_cap** (t 0, t_short 0); per family (n, answered,
+correct): BUS (11, 10, 10), NRZ (24, 12, 11), PERIODIC (14, 12, 12). It beats vl48_len on
+VAL4 (coverage .694 vs .551, both AwA >= .95 and negatives >= .80).
+
+Against the gates (on VAL4, not a gate set): AwA .971 pass; coverage .694 < .70 **fail**
+(by .006, i.e. less than one wire of 49); negatives 1.00 pass; sim (128 runs) .916 < .95
+**fail**; 1,530 B pass.
+
+Stated plainly:
+- VAL4 is small (59 wires) and narrow: its 10 negative wires all come from one capture
+  directory (caliper), and it has no PULSE / PWMBIT / ONEWIRE / MANCH wire. Its
+  negatives score says little.
+- On old VAL (directory-clean, 31 negative wires) every retrained candidate rejects far
+  fewer negatives (.48-.55) at its VAL4 thresholds; r4_cap's old-VAL coverage is high
+  (.901) but AwA .945 and negatives .48 would fail there. The winner runs with no margin
+  threshold at all (t = t_short = 0), which VAL4's easy negatives allow. This looks like
+  VAL4 being too easy on negatives, not a better recogniser - and the per-file split
+  (siblings of most VAL4 files are in TRAIN) favours the retrained models.
+- More real data raised coverage on both sets but did not move simulation (.907-.920),
+  and no candidate clears the gates.
+
+**Artefacts: not changed.** The winner is 64-20-7, which needs a new RAM layout
+(64-feature index map, 20 hidden neurons), so, as declared, the firmware artefacts
+(recogniser.hex/.bin/.json, vectors, weights_varlen.json) are not regenerated in this
+round; vl48_len stays on the chip. The winner's weights: `weights_r4_cap.json` (inputs
+in its `cols`). Full table: build/nn/round4/round4.json; rerun:
+`python3 -m pemu.nn.round4 eval DUMPS IRDB VEVOR --weights DIR`. FRESH4 stays sealed.
