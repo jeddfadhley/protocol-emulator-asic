@@ -1,0 +1,166 @@
+# Fast layout feedback: the same LibreLane flow as gds.yaml (TinyTapeout/tt-gds-action@ttihp27a,
+# i.e. tt-support-tools main + LibreLane 3.1.0.dev8, dockerized, PDK ihp-sg13cmos5l), but it can
+# stop early and it writes a metrics table to the run summary (tools/gds_summary.py).
+#
+# Where the time goes (full v4 gds run 46779093346, gds job 1h55m; precheck ~61 min and gl_test
+# ~56 min ran after it in parallel):
+#   setup (pip, docker pull, PDK)                                   ~2.5 min
+#   synth -> floorplan -> PDN -> GPL -> CTS -> resizer -> GRT -> antenna repair   ~4 min
+#   OpenROAD.DetailedRouting                                          45 min
+#   fill / RCX / STAPostPNR / IR drop / stream-out                    ~4 min
+#   Magic.DRC                                                         57 min  (off in v5: RUN_MAGIC_DRC false)
+#   SpiceExtraction + LVS                                             ~1 min
+#
+# Modes:
+#   quick      stop after post-GRT STA (OpenROAD.STAMidPNR-3): placement, CTS, global routing
+#              (congestion), timing on estimated parasitics at every corner. ~8-10 min.
+#   nosignoff  full flow (detailed routing, RCX, STAPostPNR, LVS) with Magic and KLayout DRC
+#              off; no precheck / gl_test. ~55 min. (TT precheck does KLayout DRC anyway.)
+#   full       full flow with src/config.json as committed (plus overrides).
+# to_step overrides the stop step (LibreLane --to), e.g. OpenROAD.STAMidPNR-2 (post-CTS STA,
+# before global routing) or OpenROAD.DetailedRouting.
+#
+# Launch:  gh workflow run gds-quick.yaml --ref v5 -f overrides='{"PL_TARGET_DENSITY_PCT":60}'
+# Also called by gds-sweep.yaml (workflow_call) once per variant.
+
+name: gds-quick
+
+on:
+  workflow_dispatch:
+    inputs:
+      overrides:
+        description: 'JSON object merged into src/config.json, e.g. {"PL_TARGET_DENSITY_PCT":60,"CLOCK_PERIOD":20}'
+        type: string
+        default: '{}'
+      mode:
+        description: 'quick (to post-GRT STA) | nosignoff (full, no DRC) | full'
+        type: choice
+        options: [quick, nosignoff, full]
+        default: quick
+      to_step:
+        description: 'Optional LibreLane --to step (overrides the mode default)'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      overrides:
+        type: string
+        default: '{}'
+      mode:
+        type: string
+        default: quick
+      to_step:
+        type: string
+        default: ''
+      label:
+        type: string
+        default: quick
+
+jobs:
+  layout:
+    name: layout (${{ inputs.label || 'quick' }}, ${{ inputs.mode || 'quick' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PDK: ihp-sg13cmos5l
+      LIBRELANE_VERSION: 3.1.0.dev8   # what tt-gds-action@ttihp27a installs for cmos5l
+      MODE: ${{ inputs.mode || 'quick' }}
+      OVERRIDES: ${{ inputs.overrides || '{}' }}
+      TO_STEP: ${{ inputs.to_step }}
+      LABEL: ${{ inputs.label || 'quick' }}
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Checkout tt-support-tools repo
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: main
+          path: tt
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install tt-support-tools dependencies and LibreLane
+        run: |
+          pip install -r tt/requirements.txt
+          pip install librelane==$LIBRELANE_VERSION
+
+      - name: Apply config overrides
+        run: python tools/gds_summary.py apply src/config.json --mode "$MODE" --overrides "$OVERRIDES"
+
+      - name: Fetch verilog and build config
+        run: ./tt/tt_tool.py --create-user-config --pdk $PDK
+
+      - name: Run LibreLane
+        id: flow
+        run: |
+          case "$MODE" in
+            quick) DEFAULT_TO=OpenROAD.STAMidPNR-3 ;;
+            *)     DEFAULT_TO= ;;
+          esac
+          TO="${TO_STEP:-$DEFAULT_TO}"
+          TO_ARG=""
+          if [ -n "$TO" ]; then TO_ARG="--to $TO"; fi
+          echo "to_step=$TO" >> $GITHUB_OUTPUT
+          mkdir -p runs/wokwi
+          start=$(date +%s)
+          set +e
+          python -m librelane --docker-no-tty --dockerized --pdk $PDK \
+            --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+            $TO_ARG src/config_merged.json
+          rc=$?
+          set -e
+          echo "rc=$rc" >> $GITHUB_OUTPUT
+          echo "runtime=$(( $(date +%s) - start ))" >> $GITHUB_OUTPUT
+          echo "LibreLane exit code: $rc"
+
+      - name: Summary
+        if: always()
+        run: |
+          mkdir -p gds-summary
+          python tools/gds_summary.py report runs/wokwi \
+            --label "$LABEL" --mode "$MODE" --overrides "$OVERRIDES" \
+            --to-step "${{ steps.flow.outputs.to_step }}" \
+            --rc "${{ steps.flow.outputs.rc }}" --runtime "${{ steps.flow.outputs.runtime }}" \
+            --json gds-summary/$LABEL.json --md gds-summary/$LABEL.md
+          cat gds-summary/$LABEL.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gds-summary-${{ env.LABEL }}
+          path: gds-summary/
+          if-no-files-found: warn
+
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gds-logs-${{ env.LABEL }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            src/config_merged.json
+            runs/wokwi/*.log
+            runs/wokwi/resolved.json
+            runs/wokwi/*/*.log
+            runs/wokwi/*/*.rpt
+            runs/wokwi/*/reports/
+            runs/wokwi/*/state_out.json
+            runs/wokwi/final/metrics.*
+            runs/wokwi/final/def/
+            runs/wokwi/final/odb/
+
+      - name: Fail if the flow failed
+        if: steps.flow.outputs.rc != '0'
+        run: |
+          echo "LibreLane exited with ${{ steps.flow.outputs.rc }} (see the summary for the failing step)"
+          exit 1

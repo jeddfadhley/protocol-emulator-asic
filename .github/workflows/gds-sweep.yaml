@@ -1,0 +1,96 @@
+# Parallel layout sweep: one gds-quick.yaml run per override set (each on its own runner), then
+# a comparison table of all variants in the summary of the final "compare" job.
+#
+# variants: a JSON list of objects, each merged into src/config.json for one run. {} = baseline.
+# mode: quick (~8-10 min, stops after post-GRT STA), nosignoff (~55 min: detailed routing, RCX,
+#       STAPostPNR, LVS; no Magic/KLayout DRC), full (the committed config, KLayout DRC on).
+#       See the header of gds-quick.yaml for where the time goes.
+#
+# LibreLane 3.1 has no placement seed variable; PL_WIRE_LENGTH_COEF / GPL_CELL_PADDING perturb
+# global placement the way a seed would.
+#
+# Launch:
+#   gh workflow run gds-sweep.yaml --ref v5                    # default 4 variants, nosignoff
+#   gh workflow run gds-sweep.yaml --ref v5 -f mode=quick \
+#     -f variants='[{"PL_TARGET_DENSITY_PCT":50},{"PL_TARGET_DENSITY_PCT":60},{"CLOCK_PERIOD":22}]'
+
+name: gds-sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: 'JSON list of override objects, one run each'
+        type: string
+        default: '[{}, {"PL_TARGET_DENSITY_PCT":50}, {"PL_TARGET_DENSITY_PCT":62}, {"PL_WIRE_LENGTH_COEF":0.35}]'
+      mode:
+        description: 'quick | nosignoff | full'
+        type: choice
+        options: [quick, nosignoff, full]
+        default: nosignoff
+      to_step:
+        description: 'Optional LibreLane --to step for every variant'
+        type: string
+        default: ''
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          VARIANTS: ${{ inputs.variants }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          variants = json.loads(os.environ["VARIANTS"])
+          assert isinstance(variants, list) and variants, "variants must be a non-empty JSON list"
+          include = []
+          for i, v in enumerate(variants, 1):
+              assert isinstance(v, dict), f"variant {i} is not a JSON object: {v!r}"
+              include.append({"label": f"v{i}", "overrides": json.dumps(v, separators=(",", ":"))})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": include}) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("| variant | overrides |\n|---|---|\n")
+              for m in include:
+                  f.write(f"| {m['label']} | `{m['overrides']}` |\n")
+          EOF
+
+  run:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/gds-quick.yaml
+    with:
+      overrides: ${{ matrix.overrides }}
+      mode: ${{ inputs.mode }}
+      to_step: ${{ inputs.to_step }}
+      label: ${{ matrix.label }}
+
+  compare:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: gds-summary-*
+          merge-multiple: true
+          path: summaries
+      - name: Comparison table
+        run: |
+          python3 tools/gds_summary.py combine summaries --mode "${{ inputs.mode }}" > comparison.md
+          cat comparison.md >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gds-sweep-comparison
+          path: |
+            comparison.md
+            summaries/
