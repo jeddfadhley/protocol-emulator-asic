@@ -55,11 +55,20 @@ def read_meta(path):
     return rate, unit, probes, members
 
 
+# Round 5 (ROUND5.md) reads captures of unitsize 3/5/6/7 (z80/kc85: 5) by
+# widening each sample to 64 bits. Off by default, so every earlier set
+# (and the locked FRESH-TEST, whose sdcard and midi captures have unitsize 5)
+# reads exactly as before; round5.py turns it on.
+WIDE_UNITS = False
+
+
 def edges(path, chans, max_edges=6000, chunk=1 << 24):
     """{chan: (initial level, [sample index of each edge])} for the given
     0-based channels, stopping once every channel has max_edges edges."""
     rate, unit, probes, members = read_meta(path)
-    dt = {1: np.uint8, 2: np.uint16, 4: np.uint32, 8: np.uint64}[unit]
+    dt = {1: np.uint8, 2: np.uint16, 4: np.uint32, 8: np.uint64}.get(unit)
+    if dt is None and not WIDE_UNITS:
+        raise KeyError(unit)
     out = {c: [None, []] for c in chans}
     base, prev = 0, None
     with zipfile.ZipFile(path) as z:
@@ -73,7 +82,13 @@ def edges(path, chans, max_edges=6000, chunk=1 << 24):
                     buf = rest + buf
                     n = len(buf) // unit
                     rest = buf[n * unit:]
-                    a = np.frombuffer(buf[:n * unit], dtype=dt)
+                    if dt is None:        # unitsize 3, 5, 6, 7 (z80/kc85: 5): widen to 64 bits
+                        raw = np.frombuffer(buf[:n * unit], dtype=np.uint8).reshape(n, unit)
+                        a = np.zeros((n, 8), dtype=np.uint8)
+                        a[:, :unit] = raw
+                        a = a.view("<u8").ravel()
+                    else:
+                        a = np.frombuffer(buf[:n * unit], dtype=dt)
                     if prev is None:
                         for c in chans:
                             out[c][0] = int((a[0] >> c) & 1)

@@ -35,3 +35,31 @@ The sim gate is expected to be missed and will be reported as missed, not redefi
 ## Compute and stop rule
 One nn-search run on GitHub (3 shards, ~25 min, free); evaluation locally. Expected: SEL5 negatives .80+ across sources at coverage .62-.70; sim unchanged ~.92.
 No round 6, no reruns, no added candidates. The final run happens by 13 Dec (classifier data gate 14 Dec), whatever SEL5 shows. Artefacts are regenerated once (layout 2), then NN work stops. Firmware stage 3.4 proceeds against layout 2 from today.
+
+## Counts and notes (2026-12-05, committed before any round-5 training or evaluation)
+Code: `round5.py` (catalogue, split, data, candidates, evaluation), `data.py` (NEG5, servo, pwm_sweep), `ci_search.py` (`{"r5": NAME}` configs).
+`python3 -m pemu.nn.round5 counts DUMPS VEVOR` (metadata only).
+
+**Deviation (parallel/display lines).** Every vfd, lens_mounts (sony_emount), sdcard and nonstandard_eeproms capture, and led/hub75, sits in a round-3 FRESH-TEST directory, which stays locked (this file, "Splits"). The other led directories (ws281x, ws2801, ws281x_rgbw, ws2812b_neopixel24, 5050rgbset_led_strip) name no parallel or display line in their READMEs (5050: R/G/B PWM, an EEPROM's SDA/SCL, an IR receiver). So this source adds no wire.
+
+**Deviation (z80 reader).** Both z80/kc85 captures have unitsize 5, which `sigrok_dumps.edges` could not read (every earlier round silently dropped them). round5 turns on `sigrok_dumps.WIDE_UNITS` (samples widened to 64 bits); it stays off elsewhere, so earlier sets and the locked FRESH-TEST (whose sdcard and one midi capture are also unitsize 5) read exactly as before. No TRAIN capture has an odd unitsize.
+
+Readings of the declaration (fixed now):
+- Source = the NEGATIVE directory's name as declared (z80, hd44780, gpib, mcs48, graycode, stepper_motor, caliper); control lines are grouped as `ctl:<top-level directory>` and inherit their capture's split (old VAL / RESERVE -> SEL5, round-4 TRAIN -> TRAIN; VAL4, OLD-TEST, FRESH, FRESH4 captures: not used). The hash applies to the NEGATIVE sources other than gpib / stepper_motor / caliper. A source's files keep a locked split where they have one (OLD-TEST, FRESH, FRESH4); all its other files (TRAIN, old VAL, RESERVE, VAL4) take the source's split.
+- Control-line probe names: CS, SS, NSS, EN, RST, RESET, IRQ, INT, RTS, CTS, DIR, BUSY, WR, RD, STROBE, STB, with a leading n or /, a trailing # / _N / n, or a prefix ("3_CS#", "Sender PAN1321 RTS#"); channels already labelled in the capture are skipped, and avr_pdi (its "reset" is PDI_CLK) is excluded.
+- A negative wire whose voted windows are mostly degenerate counts as rejected when it answers "not sure" or PERIODIC.
+- Generated mix: g3 + g4 as in round 4 (each source once) plus servo and pwm_sweep (aug 4, seed 73,000,000, 1,000 bases x 65 windows: as many as a g3 + g4 source); NEG3 (from g3 + g4) and the five trained NEG5 generators (aug 4, same seed, plus short windows as NEG3) subsampled to equal shares that make 25% of all generated windows.
+- Real mix: TRAIN windows (<= 20 per wire, as round 4) + IRDB-TRAIN (first 3 raw entries per file; r5_irall: every entry); positives x 20 (as r4_len); negative windows (short ones x 2 as before) repeated by one factor so they are 30% of the real mass.
+- w128_min32 runs at N_MIN 32, but N_MIN is frozen at 48, so it is reported and cannot be emitted. The incumbent is evaluated at N_MIN 48.
+- Sim: round 3's 128-run set (SIM_SEED, 40 x 10 per source; rebuilt per source, identical to sim128.npz) split into trained and held-out (data.HELD_OUT) sources, per-source errors; NEG5 + servo + pwm_sweep on seed 74,000,000 (40 x 10), argmax accuracy.
+
+Counts (metadata; files / wires; a pair = one BUS wire + its clock):
+
+| split | labelled (sigrok) | negatives by source |
+|---|---|---|
+| SEL5 | 162 files: NRZ 136, BUS 34, MANCH 10, ONEWIRE 9, PULSE 1, PWMBIT 1 | gpib 6 / 96, z80 2 / 68, hd44780 7 / 44, stepper_motor 6 / 35, ctl:spi 8 / 12 (CS, CS#, INT, RESET#); mcs48 (hash SEL5) has only an OLD-TEST file |
+| TRAIN | round 4's TRAIN, unchanged: sigrok NRZ 273, BUS 150, PERIODIC 33, PULSE 12, ONEWIRE 5, MANCH 1; VEVOR 13 files (NRZ 26) | caliper 11 / 22, graycode 5 / 28, ctl:uart 42 / 162 (RTS#, CTS#), ctl:spi 65 / 65, ctl:i2c 12 / 12 (INT#), ctl:nfc 4 / 8, ctl:sle44xx 4 / 4 (RST) |
+| not used | VAL4 (reported), OLD-TEST, FRESH, FRESH4, RESERVE outside SEL5: none | caliper OLD-TEST 2 + FRESH4 1, hd44780 OLD-TEST 2 + FRESH4 1, mcs48 OLD-TEST 1 |
+
+Hash: z80, hd44780, mcs48 -> SEL5; graycode -> TRAIN. SEL5 holds 5 negative sources of >= 5 wires (no source added). Wires a capture actually yields (>= 16 runs, chip windows at N_MIN 48; read after this table was fixed, before training): SEL5 175 scored wires + 154 negative wires (z80 58, gpib 41, hd44780 33, stepper_motor 15, ctl:spi 7): still 5 sources of >= 5. TRAIN-REAL: 4,124 chip windows (sigrok 2,375 labelled + 224 negative: ctl:spi 88, graycode 124, ctl:nfc 12; caliper, ctl:uart, ctl:i2c, ctl:sle44xx give no complete window; VEVOR 29; IRDB 1,496), 18,209 with every IRDB entry.
+Seen before: six SEL5 negative files (gpib hp1631d / hp33120a, stepper_motor grbl_cnc 1 / 3; z80 kc85 x2, unreadable then) were in round-3 TRAIN-REAL, which vl48_len and weights128 trained on; round-4 VAL4's caliper negatives are now TRAIN, so VAL4's negatives score says nothing for the round-5 models. Both favour the incumbent / are stated, not fixed.

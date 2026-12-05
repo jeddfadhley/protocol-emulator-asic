@@ -78,7 +78,7 @@ NEG3 = list(getattr(D, "NEG3", []))
 
 DEFAULT = dict(blocks="base,unit", hidden=[16, 16], lr=3e-3, lr2=None, epochs=[40, 30], l2=1e-4,
                batch=512, seed=1, cw_power=1.0, aug=2, n_base=200, n_aug=15, neg=False, real=False,
-               real_repeat=20, data_seed=T.TRAIN_SEED, r4=None)
+               real_repeat=20, data_seed=T.TRAIN_SEED, r4=None, r5=None)
 
 
 def _grid(**axes):
@@ -186,6 +186,12 @@ def prepare(sigrok, irdb, out, workers=None):
     try:
         from . import round4
         round4.prepare_ci(sigrok, irdb, os.path.join(out, "r4"))
+    except Exception:
+        traceback.print_exc()
+    # round 5 (ROUND5.md): TRAIN-REAL for {"r5": NAME} configs; TRAIN captures only
+    try:
+        from . import round5
+        round5.prepare_ci(sigrok, irdb, os.path.join(out, "r5"))
     except Exception:
         traceback.print_exc()
 
@@ -342,6 +348,11 @@ def check_config(c):
         if c["r4"] not in round4.CANDIDATES:
             raise ValueError(f"unknown round-4 candidate {c['r4']}")
         return c
+    if c["r5"]:
+        from . import round5
+        if c["r5"] not in round5.CANDIDATES:
+            raise ValueError(f"unknown round-5 candidate {c['r5']}")
+        return c
     for b in c["blocks"].split(","):
         if b not in F.BLOCKS:
             raise ValueError(f"unknown feature block {b}")
@@ -359,6 +370,9 @@ def run_one(cfg, data, out, workers):
     if c["r4"]:                      # a round-4 candidate: trained here, evaluated locally (VAL4)
         from . import round4
         return round4.ci_train(c["r4"], data["dir"], out, workers)
+    if c["r5"]:                      # a round-5 candidate: trained here, evaluated locally (SEL5)
+        from . import round5
+        return round5.ci_train(c["r5"], data["dir"], out, workers)
     name = config_name(cfg)
     t0 = time.time()
     srcs = D.TRAIN_SOURCES + (NEG3 if c["neg"] else [])
@@ -427,7 +441,7 @@ def run(configs, shard, shards, data_dir, out, round_label="", workers=None):
             r = dict(name=name, config=c, ok=False, error=traceback.format_exc())
         r.update(round=round_label, shard=shard, sha=sha)
         json.dump(r, open(os.path.join(out, name + ".json"), "w"), indent=1)
-        if r["ok"] and r.get("r4"):
+        if r["ok"] and (r.get("r4") or r.get("r5")):
             print(f"{name}: trained {r['shape']} {r['bytes']} B in {r['seconds']} s", flush=True)
         elif r["ok"]:
             v = r["val"]
@@ -457,7 +471,8 @@ def merge(results_dir, summary=None, out_json=None):
                 if isinstance(r, dict) and "config" in r and "name" in r:
                     rs.append(r)
     r4 = [r for r in rs if r.get("ok") and r.get("r4")]
-    ok = sorted((r for r in rs if r.get("ok") and not r.get("r4")), key=rank_key, reverse=True)
+    r5 = [r for r in rs if r.get("ok") and r.get("r5")]
+    ok = sorted((r for r in rs if r.get("ok") and not r.get("r4") and not r.get("r5")), key=rank_key, reverse=True)
     bad = [r for r in rs if not r.get("ok")]
     lines = [f"## Classifier search: {len(ok)} configs ranked ({len(bad)} failed)", "",
              "VAL only (sigrok VAL wires voted over K = 5 windows; IRDB-VAL and simulation beside). "
@@ -481,6 +496,9 @@ def merge(results_dir, summary=None, out_json=None):
     for r in r4:
         lines += ["", f"round 4 `{r['name']}`: trained {r['shape']} {r['bytes']} B in {r['seconds']} s "
                   f"(weights {r['weights']}; evaluated locally on VAL4, ROUND4.md)"]
+    for r in r5:
+        lines += ["", f"round 5 `{r['name']}`: trained {r['shape']} {r['bytes']} B in {r['seconds']} s "
+                  f"(weights {r['weights']}; evaluated locally on SEL5, ROUND5.md)"]
     for r in bad:
         lines += ["", f"FAILED `{r['name']}`:", "```", r["error"][-1500:], "```"]
     text = "\n".join(lines) + "\n"

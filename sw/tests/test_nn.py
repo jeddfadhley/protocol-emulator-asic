@@ -391,6 +391,21 @@ def test_pruned_inputs_model():
         assert net.infer([int(X[i, k]) for k in cols]) == (c[i], m[i])
 
 
+def test_neg5_sources():
+    """Round 5's generators (NEG5: UNKNOWN; servo, pwm_sweep: PERIODIC) give
+    full aug-4 windows, and the earlier source lists (seeds, vectors) are
+    unchanged by them."""
+    assert len(D.SINGLE) == 35 and len(D.TRAIN_SOURCES) == 28
+    assert not set(D.NEG5 + D.PER5) & set(D.SINGLE)
+    assert list(D.SOURCES).index("grid_noise") == 37
+    for src in D.NEG5 + D.PER5:
+        assert D.SOURCES[src][1] == ("PERIODIC" if src in D.PER5 else "UNKNOWN")
+        b = D.base(src, PYTEST_SEED)
+        rng = random.Random(1)
+        got = [D.augment(b, rng, aug=4, nfix=rng.randint(48, 128)) for _ in range(8)]
+        assert sum(w is not None and len(w) - 2 >= 48 for w in got) >= 6, src
+
+
 # ----- the study -----
 
 def _fit(args):

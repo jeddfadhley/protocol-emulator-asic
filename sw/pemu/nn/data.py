@@ -290,6 +290,189 @@ _GEN = {"clock_burst": _clock_burst, "pwm_fixed": _pwm_fixed,
 NEG3 = ["rand_switch", "glitchy_idle", "mains", "chirp", "noise_burst"]
 
 
+# NEG5 (round 5, ROUND5.md): more signals that are no line code (UNKNOWN),
+# shaped after the real negatives (control lines, parallel buses, switches),
+# and two more PERIODIC sources. Durations in native units (>= 100 for any
+# pulse: Wave rounds to whole units); the unit is taken from the edges.
+def _gpio_toggle(rng):
+    """A GPIO driven by software: single pulses or level changes at
+    irregular times (exponential gaps whose mean wanders over 2 decades),
+    pulse widths spread over 2 decades."""
+    out, idle = [], 1
+    mu = 100 * math.exp(rng.uniform(math.log(3), math.log(300)))
+    for _ in range(60):
+        if rng.random() < 0.15:
+            mu = 100 * math.exp(rng.uniform(math.log(3), math.log(300)))
+        out.append((idle, max(100.0, rng.expovariate(1 / mu))))
+        if rng.random() < 0.6:                          # a pulse (and back)
+            out.append((1 - idle, 100 * math.exp(rng.uniform(0, math.log(100)))))
+        else:                                           # a level change
+            idle = 1 - idle
+    return out
+
+
+def _parallel_bit(rng):
+    """One line of a parallel data/address bus: a value per bus cycle (wait
+    states: 1-3 cycles), random biased data or an address-counter bit
+    (period 2^(k+1) cycles, with jumps), in bursts of 4-64 cycles."""
+    T = rng.uniform(100, 300)
+    mode = rng.choice(["data", "data", "addr"])
+    p1, k = rng.uniform(0.1, 0.9), rng.randint(0, 5)
+    a, out = rng.randrange(1 << 12), []
+    for _ in range(rng.randint(6, 14)):
+        for _ in range(rng.randint(4, 64)):
+            if mode == "addr":
+                a = a + 1 if rng.random() < 0.9 else rng.randrange(1 << 12)
+                v = (a >> k) & 1
+            else:
+                v = int(rng.random() < p1)
+            d = T * rng.choice([1, 1, 1, 1, 2, 3])
+            if out and out[-1][0] == v:
+                out[-1] = (v, out[-1][1] + d)
+            else:
+                out.append((v, d))
+        v = out[-1][0]                                  # the bus idles at its last value
+        out[-1] = (v, out[-1][1] + T * math.exp(rng.uniform(math.log(5), math.log(500))))
+    return out
+
+
+def _bounce_burst(rng):
+    """Mechanical switch presses: each change of state is a burst of 2-30
+    bounces (widths drifting), then a level held for 20-5,000 units."""
+    out, lvl = [], 1
+    for _ in range(rng.randint(6, 14)):
+        w = rng.uniform(100, 500)
+        for _ in range(rng.randint(2, 30)):
+            out.append((1 - lvl, max(100.0, w * rng.uniform(0.3, 1.5))))
+            out.append((lvl, max(100.0, w * rng.uniform(0.3, 2.0))))
+            w *= rng.uniform(0.85, 1.1)
+        lvl = 1 - lvl
+        out.append((lvl, 100 * math.exp(rng.uniform(math.log(20), math.log(5000)))))
+    return out
+
+
+def _random_burst(rng):
+    """Bursts of random edges, widths log-uniform over 0.5-2 decades (per
+    burst), short gaps between bursts."""
+    out = []
+    for _ in range(rng.randint(4, 10)):
+        hi = 100.0 * math.exp(rng.uniform(math.log(3), math.log(100)))
+        for k in range(2 * rng.randint(4, 30)):
+            out.append(((k & 1) ^ 1, math.exp(rng.uniform(math.log(100), math.log(hi)))))
+        out.append((1, hi * rng.uniform(2, 30)))
+    return out
+
+
+def _keyscan(rng):
+    """A keyboard-matrix column line: in each scan frame (R row slots of T)
+    low during the slots of the keys held; the held set changes every few
+    frames, with contact bounce at some presses."""
+    R, T = rng.choice([4, 5, 6, 8, 12, 16]), rng.uniform(100, 400)
+    held, out = set(), []
+    pk = rng.uniform(0.05, 0.4)
+    for f in range(rng.randint(20, 60)):
+        if f == 0 or rng.random() < 0.4:
+            held = {r for r in range(R) if rng.random() < pk}
+        for r in range(R):
+            if r in held and rng.random() < 0.15:      # contact bounce
+                out += [(0, T * 0.4), (1, max(100.0, T * 0.3)), (0, T * 0.5)]
+            else:
+                out.append((0 if r in held else 1, T))
+        out.append((1, max(100.0, T * rng.uniform(0, 3))))      # idle between frames
+    return out
+
+
+def _quadrature(rng):
+    """One channel of a hand-turned rotary encoder: the speed wanders,
+    direction reverses (a short or long run there), contact bounce at some
+    edges, rests between turns."""
+    out, lvl = [], 0
+    for _ in range(rng.randint(3, 8)):
+        v = 100 * math.exp(rng.uniform(0, math.log(30)))      # half period
+        for _ in range(rng.randint(5, 40)):
+            v *= math.exp(rng.uniform(-0.25, 0.25))
+            d = max(100.0, v * rng.uniform(0.6, 1.4))
+            if rng.random() < 0.1:                             # a reversal
+                d *= rng.choice([0.5, 1.5, 2.0])
+            if rng.random() < 0.1:                             # bounce
+                out += [(1 - lvl, 100.0), (lvl, 100.0)]
+            lvl = 1 - lvl
+            out.append((lvl, max(100.0, d)))
+        out.append((lvl, 100 * math.exp(rng.uniform(math.log(50), math.log(5000)))))
+    return out
+
+
+def _threshold_chatter(rng):
+    """A slow noisy level through a comparator without hysteresis: long
+    runs of random length and 0-20 chatter pulses at every crossing."""
+    out, lvl = [], 0
+    for _ in range(rng.randint(10, 40)):
+        for _ in range(rng.randint(0, rng.choice([0, 1, 2, 4, 8, 20]))):
+            out += [(1 - lvl, rng.uniform(100, 400)), (lvl, rng.uniform(100, 600))]
+        lvl = 1 - lvl
+        out.append((lvl, 100 * math.exp(rng.uniform(math.log(10), math.log(2000)))))
+    return out
+
+
+def _servo(rng):
+    """RC servo: a 1-2 ms pulse every 14-25 ms (100 units per ms), the width
+    sweeping (ramp or sine) or held with small jitter."""
+    P = rng.uniform(14, 25) * 100
+    mode = rng.choice(["ramp", "sine", "hold"])
+    w0, ph, rate = rng.uniform(100, 200), rng.uniform(0, 6.3), rng.uniform(0.01, 0.2)
+    segs = []
+    for k in range(150):
+        if mode == "ramp":
+            w = 100 + 100 * ((w0 / 100 - 1 + rate * k / 5) % 1.0)
+        elif mode == "sine":
+            w = 150 + 50 * math.sin(ph + rate * k)
+        else:
+            w = w0 + rng.uniform(-2, 2)
+        segs += [(1, w), (0, P - w)]
+    return segs
+
+
+def _pwm_sweep(rng):
+    """PWM whose duty sweeps (2-98%, ramp or triangle) over the traffic."""
+    P = m._logu(rng, 400, 5000)
+    lo, hi = rng.uniform(0.02, 0.3), rng.uniform(0.7, 0.98)
+    n, tri = rng.randint(40, 300), rng.random() < 0.5
+    segs = []
+    for k in range(300):
+        x = (k % n) / n
+        if tri:
+            x = 1 - abs(2 * x - 1)
+        d = lo + (hi - lo) * x
+        segs += [(1, max(100.0, P * d)), (0, max(100.0, P * (1 - d)))]
+    return segs
+
+
+def _trial5(segs_fn, idle=1, unit=None):
+    def gen(rng):
+        def phase():
+            w = m.Wave(segs_fn(rng), idle)
+            return m.Phase([(w, idle)], lambda: w.done, [])
+        return m.Trial("unknown", [], [phase(), phase()], name_only=True,
+                       info={} if unit is None else dict(unit=unit))
+    return gen
+
+
+NEG5 = ["gpio_toggle", "parallel_bit", "bounce_burst", "random_burst", "keyscan", "quadrature",
+        "threshold_chatter"]
+NEG5_HELD = ["quadrature", "threshold_chatter"]          # held out of training (ROUND5.md)
+NEG5_TRAIN = [s for s in NEG5 if s not in NEG5_HELD]
+PER5 = ["servo", "pwm_sweep"]                            # PERIODIC: answering PERIODIC is right
+_GEN.update({"gpio_toggle": _trial5(_gpio_toggle), "parallel_bit": _trial5(_parallel_bit),
+             "bounce_burst": _trial5(_bounce_burst), "random_burst": _trial5(_random_burst),
+             "keyscan": _trial5(_keyscan), "quadrature": _trial5(_quadrature, 0),
+             "threshold_chatter": _trial5(_threshold_chatter, 0),
+             "servo": _trial5(_servo, 0, 100.0), "pwm_sweep": _trial5(_pwm_sweep, 0)})
+# appended after SINGLE / TRAIN_SOURCES were fixed: earlier sets, seeds and
+# vectors (list(SOURCES).index, SINGLE, TRAIN_SOURCES) are unchanged
+SOURCES.update({s: (None, "UNKNOWN", "unknown", "a") for s in NEG5})
+SOURCES.update({"servo": (None, "PERIODIC", "pwm", "a"), "pwm_sweep": (None, "PERIODIC", "pwm", "a")})
+
+
 def base(src, seed, mode=None):
     """Native timing of one trial: (idle level, [phase edge lists], unit,
     [phase end times]) for the wire the source names; also the other wire
@@ -420,6 +603,7 @@ DOC_US = {
     "rc5": (800, 950), "dali": (400, 440), "pwm": (1, 5000), "pwm_fixed": (1, 5000),
     "square": (0.05, 10000), "clock_burst": (0.05, 1000), "i2c_scl": (0.4, 50), "spi_sck": (0.05, 50),
     "ps2_clk": (30, 50),
+    "servo": (1000, 1000), "pwm_sweep": (1, 5000),          # round 5
 }
 
 
