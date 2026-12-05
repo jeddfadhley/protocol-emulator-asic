@@ -128,6 +128,13 @@ loopback). The orange line is predicted from the program's instruction
 timing alone; the staircase is the receiver's own tick. 3,483 cells, none
 differ from the prediction.*
 
+The same maps can be computed live in a browser with the
+[X-ray explorer](xray-explorer/index.html): the real firmware on the
+playground's chip model, the prediction overlaid with a running count of
+matching cells, and simulated receivers whose hidden sample tick and clock
+error can be changed with sliders (checked against this Python by
+[`test_xray_explorer.py`](../sw/tests/test_xray_explorer.py)).
+
 ![The same three maps for sigrok's uart decoder at 115200 baud: the orange prediction follows the blue boundary, and a dashed line marks the source's sample point 217 clocks into the bit.](figures/xray-sigrok-uart.png)
 
 *Figure 3. sigrok's UART decoder, which we did not write. The failing band

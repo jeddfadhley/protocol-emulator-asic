@@ -5,7 +5,9 @@
 - docs/writeup.md becomes index.html; the other docs become <name>.html.
 - Links between docs point at the .html pages; links to code (../sw/...)
   point at the file on GitHub, so every link works on the site.
-- docs/figures and the browser playground (docs/playground) are copied.
+- docs/figures, the browser playground (docs/playground) and the timing
+  X-ray explorer (docs/xray-explorer, which uses the playground's scripts)
+  are copied.
 - <viewer_dir>, if given, holds a GDS run's tinytapeout.oas, tinytapeout.gds
   and gds_render.png; they are copied and viewer.html opens Tiny Tapeout's
   3D viewer on them.
@@ -170,7 +172,7 @@ def fix_links(text, src):
         frag = "#" + frag if frag else ""
         if path in PAGE_OF:
             new = PAGE_OF[path] + frag
-        elif path.startswith("playground/"):
+        elif path.startswith(("playground/", "xray-explorer/")):
             new = target
         elif path.startswith("figures/") and not path.endswith(".py"):
             new = target
@@ -196,6 +198,7 @@ def rail(viewer):
         out.append(f'<span class="rail-label">{html.escape(label)}</span>'
                    f'<span class="rail-value">{html.escape(value)}</span>')
     out.append('<a class="cta" href="playground/index.html">Open the playground →</a>')
+    out.append('<a class="cta" href="xray-explorer/index.html">Try the timing X-ray →</a>')
     if viewer:
         out.append('<a class="cta" href="viewer.html">The chip in 3D →</a>')
     out.append(f'<a class="cta" href="{REPO}">Source on GitHub →</a></aside>')
@@ -208,6 +211,7 @@ def nav(here, viewer):
         cls = ' class="here"' if page == here else ""
         links.append(f'<a{cls} href="{page}">{label}</a>')
     links.append('<a href="playground/index.html">Playground</a>')
+    links.append('<a href="xray-explorer/index.html">X-ray explorer</a>')
     if viewer:
         links.append('<a href="viewer.html">3D chip</a>')
     links.append(f'<a href="{REPO}">GitHub</a>')
@@ -261,6 +265,8 @@ def main(out, viewer_dir=None):
     shutil.copytree(DOCS / "playground", out / "playground",
                     ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js",
                                                   "template.html"))
+    shutil.copytree(DOCS / "xray-explorer", out / "xray-explorer",
+                    ignore=shutil.ignore_patterns("check*.js"))
     if viewer:
         (out / "viewer.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Opening the 3D viewer...</title></head>

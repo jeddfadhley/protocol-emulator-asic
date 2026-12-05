@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing X-ray explorer</title>
+<meta name="description" content="PEMU's timing X-ray, live in the browser: the real firmware on the chip model maps where a UART receiver stops understanding a glitched frame.">
+<style>
+:root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6;
+  --pass:#2F5D8C; --fail:#E2E6E7; --hatch:#8E989C; --pred:#B4315C; --mark:#17191C;
+  --serif:"Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --sans:"Archivo", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; color-scheme:light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper:#14171A; --ink:#E4E7E8; --muted:#9AA3A8; --rule:#323A40;
+    --pass:#5E9BD6; --fail:#252B30; --hatch:#5D6870; --pred:#F27BA0; --mark:#E4E7E8; color-scheme:dark; } }
+:root[data-theme="dark"] { --paper:#14171A; --ink:#E4E7E8; --muted:#9AA3A8; --rule:#323A40;
+  --pass:#5E9BD6; --fail:#252B30; --hatch:#5D6870; --pred:#F27BA0; --mark:#E4E7E8; color-scheme:dark; }
+* { box-sizing:border-box; }
+html { font-size:17px; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif);
+  font-size:1.05rem; line-height:1.6; }
+a { color:inherit; text-underline-offset:2px; }
+nav { border-bottom:1px solid var(--rule); }
+nav div { max-width:1100px; margin:0 auto; padding:8px 16px; display:flex; flex-wrap:wrap; gap:0 16px;
+  font-family:var(--sans); font-size:15px; }
+nav a { text-decoration:none; padding:4px 0; }
+nav .brand { font-weight:700; }
+main { max-width:1100px; margin:0 auto; padding:28px 16px 64px; }
+h1 { font-family:var(--sans); font-size:2.1rem; line-height:1.15; letter-spacing:-.02em; margin:0 0 12px; }
+h2 { font-family:var(--sans); font-size:1.25rem; margin:40px 0 12px; padding-top:20px;
+  border-top:1px solid var(--rule); }
+.lead { max-width:760px; margin:0 0 20px; }
+.lbl { font-family:var(--sans); font-size:12px; font-weight:600; text-transform:uppercase;
+  letter-spacing:.05em; color:var(--muted); }
+code, .num { font-family:var(--mono); font-size:.85em; overflow-wrap:anywhere; }
+main { overflow-wrap:break-word; }
+@media (max-width:520px) { h1 { font-size:1.7rem; } .stat .v { font-size:1.15rem; } .slider { min-width:0; width:100%; } }
+
+/* controls: one row of groups, wrapping on narrow screens */
+.controls { display:flex; flex-wrap:wrap; gap:16px 28px; align-items:flex-end; padding:16px 0;
+  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font-family:var(--sans);
+  font-size:15px; }
+.controls fieldset { border:0; margin:0; padding:0; min-width:0; }
+.controls legend { padding:0; margin-bottom:4px; }
+.controls label { display:block; cursor:pointer; }
+.slider { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:center; min-width:220px; }
+.slider input { width:100%; accent-color:var(--pass); }
+.slider output { font-family:var(--mono); font-size:13px; }
+.slider[aria-disabled="true"] { opacity:.45; }
+select, button { font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--ink);
+  padding:5px 12px; border-radius:0; }
+button { cursor:pointer; font-weight:600; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--pred); outline-offset:2px; }
+
+/* the headline numbers */
+.stats { display:flex; flex-wrap:wrap; gap:8px 36px; margin:18px 0 6px; font-family:var(--sans); }
+.stat .v { display:block; font-family:var(--mono); font-size:1.5rem; font-weight:600; line-height:1.25; }
+.stat .v.good::before { content:"✓ "; }
+.stat .v.bad::before { content:"✗ "; }
+#statusline { font-family:var(--sans); font-size:14px; color:var(--muted); min-height:1.4em; }
+
+/* the maps */
+.maps { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:14px 0 8px; }
+@media (max-width:820px) { .maps { grid-template-columns:1fr; } }
+figure { margin:0; position:relative; }
+figcaption { font-family:var(--sans); font-weight:600; font-size:15px; margin-bottom:4px; }
+canvas { display:block; width:100%; height:auto; touch-action:none; }
+.tip { position:absolute; pointer-events:none; background:var(--paper); color:var(--ink);
+  border:1px solid var(--ink); padding:6px 9px; font-family:var(--sans); font-size:13px; line-height:1.4;
+  max-width:260px; z-index:2; display:none; }
+
+/* legend */
+.legend { display:flex; flex-wrap:wrap; gap:6px 24px; font-family:var(--sans); font-size:14px; margin:6px 0 0; padding:0; list-style:none; }
+.legend li { display:flex; align-items:center; gap:7px; }
+.sw { width:18px; height:14px; border:1px solid var(--rule); display:inline-block; flex:none; }
+.sw.pass { background:var(--pass); border-color:var(--pass); }
+.sw.part { background:color-mix(in srgb, var(--pass) 45%, var(--fail)); }
+.sw.fail { background:repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, var(--fail) 1.5px 5px); }
+.sw.none { background:var(--paper); background-image:radial-gradient(var(--hatch) 1.2px, transparent 1.4px); background-size:7px 7px; }
+.sw.pred { border:0; height:0; border-top:3px solid var(--pred); }
+.sw.samp { border:0; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent;
+  border-top:9px solid var(--mark); }
+
+.tells { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:4px 28px; margin:0; padding:0; list-style:none; }
+.tells li { border-top:2px solid var(--ink); padding-top:8px; margin-bottom:14px; }
+.tells strong { font-family:var(--sans); display:block; }
+.note { border:1px solid var(--rule); padding:12px 16px; font-size:.95rem; max-width:860px; }
+footer { max-width:1100px; margin:0 auto; padding:16px 16px 48px; border-top:1px solid var(--rule);
+  font-family:var(--sans); font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav><div>
+  <a class="brand" href="../index.html">PEMU</a>
+  <a href="../index.html">Write-up</a>
+  <a href="../instruments.html">Instruments</a>
+  <a href="../playground/index.html">Playground</a>
+  <a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a>
+</div></nav>
+<main>
+<h1>Timing X-ray explorer</h1>
+<p class="lead">PEMU sends a UART receiver a byte of all 1s (<code>0xFF</code>) with one short low
+glitch in it, placed and sized to the clock, and checks whether the byte still arrives. It does this
+for every glitch position and width. The map of where the receiver stops understanding gives
+away how it samples each bit. This page computes the maps live in your browser.</p>
+<p class="lead">For PEMU's own receiver it runs the <strong>real firmware</strong> on the
+<a href="../playground/index.html">playground's</a> clock-exact model of the chip: engine 1 plays
+the glitched frames with <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/replay.pasm"><code>replay</code></a>,
+engine 0 reads them back through the on-chip loopback with
+<a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/uart_rx.pasm"><code>uart_rx</code></a>,
+the same as <code>python3 -m pemu.xray_cli self --sim</code>. The line is the map predicted
+from <code>uart_rx</code>'s instruction timing alone.</p>
+
+<div class="controls">
+  <fieldset>
+    <legend class="lbl">Receiver</legend>
+    <label><input type="radio" name="dev" value="uart_rx" checked> PEMU <code>uart_rx</code> (real firmware)</label>
+    <label><input type="radio" name="dev" value="16x-3vote"> Simulated: 16 ticks a bit, 3-sample vote</label>
+    <label><input type="radio" name="dev" value="16x-1sample"> Simulated: 16 ticks a bit, one sample</label>
+    <label><input type="radio" name="dev" value="8x-1sample"> Simulated: 8 ticks a bit, one sample</label>
+  </fieldset>
+  <fieldset id="hidden">
+    <legend class="lbl">Hidden parameters (simulated receivers)</legend>
+    <div class="slider" id="tickbox"><label for="tick">Sample tick</label><output id="tickv" for="tick"></output>
+      <input id="tick" type="range" min="1" max="14" step="1" value="8" style="grid-column:1/-1"></div>
+    <div class="slider" id="errbox" style="margin-top:6px"><label for="err">Clock error</label><output id="errv" for="err"></output>
+      <input id="err" type="range" min="-4" max="4" step="0.1" value="1.5" style="grid-column:1/-1"></div>
+  </fieldset>
+  <fieldset>
+    <legend class="lbl">Show</legend>
+    <label><input type="checkbox" id="showpred" checked> prediction from <code>uart_rx</code>'s code</label>
+    <label><input type="checkbox" id="showsamp"> the hidden sample instants</label>
+    <label style="margin-top:6px">Grid <select id="grid">
+      <option value="fine" selected>fine: 80 × 18 per map</option>
+      <option value="coarse">coarse: 27 × 9 per map</option></select></label>
+  </fieldset>
+  <div><button id="run" type="button">Run again</button></div>
+</div>
+
+<div class="stats" aria-live="polite">
+  <div class="stat"><span class="lbl">Cells matching prediction</span><span class="v" id="match">–</span></div>
+  <div class="stat"><span class="lbl">Cells computed</span><span class="v" id="done">–</span></div>
+  <div class="stat"><span class="lbl">Chip clocks simulated</span><span class="v" id="clocks">–</span></div>
+  <div class="stat"><span class="lbl">Time</span><span class="v" id="time">–</span></div>
+</div>
+<div id="statusline"></div>
+
+<div class="maps">
+  <figure><figcaption>Glitch in frame bit 1 (data bit 0)</figcaption><canvas id="map1" width="520" height="380"
+    role="img" aria-label="Map of glitch position against width for frame bit 1"></canvas><div class="tip"></div></figure>
+  <figure><figcaption>Glitch in frame bit 8 (data bit 7), 7 bits later</figcaption><canvas id="map8" width="520" height="380"
+    role="img" aria-label="Map of glitch position against width for frame bit 8"></canvas><div class="tip"></div></figure>
+</div>
+<ul class="legend">
+  <li><span class="sw pass"></span>byte arrived as <code>0xFF</code></li>
+  <li><span class="sw part"></span>arrived for some clock phases (simulated receivers: 8 phases a cell)</li>
+  <li><span class="sw fail"></span>byte broken (hatched)</li>
+  <li><span class="sw none"></span>not playable: edges under 6 clocks apart</li>
+  <li><span class="sw pred"></span>predicted boundary (<code>uart_rx</code>)</li>
+  <li><span class="sw samp"></span>hidden sample instants</li>
+</ul>
+
+<h2>What the shape tells you</h2>
+<ul class="tells">
+  <li><strong>The apex is the sample point.</strong> A glitch breaks the byte only if it covers the
+    moment the receiver samples the bit, so the broken wedge's straight right edge, and the tip it
+    narrows to, sit at the sample point: 44 clocks (55%) into the bit for <code>uart_rx</code>,
+    which waits 12 of its ticks from the start edge to the middle of data bit 0.</li>
+  <li><strong>The ramp's width is one tick: 1/N of a bit.</strong> A receiver with its own clock sees
+    the start edge up to one tick late, so its samples wander over one tick from frame to frame. The
+    soft edge is that wander; 16 ticks a bit gives a ramp half as wide as 8. <code>uart_rx</code>
+    starts on PEMU's own clock edge, so its edge is sharp, a staircase of 10-clock ticks.</li>
+  <li><strong>A flat floor is a majority vote.</strong> With three samples a glitch must cover two of
+    them, so narrow glitches never break the byte: the wedge has a flat bottom two sample spacings
+    wide instead of a point.</li>
+  <li><strong>The shift from bit 1 to bit 8 is the clock error.</strong> A receiver whose clock runs
+    fast samples a little earlier in each later bit. After 7 more bits the wedge has moved by 7 × the
+    error × a bit. Move the clock-error slider and watch the right map slide.</li>
+</ul>
+
+<h2>How honest is this?</h2>
+<div class="note">
+<p><strong>Simulation only.</strong> No real chip is measured on this page. PEMU's
+<code>uart_rx</code> map is the real firmware on <code>pemu.js</code>, the playground's model of
+the chip, which the tests check clock by clock against the Python model; the page's maps for it
+are checked cell for cell and byte for byte against the Python X-ray
+(<code>sw/tests/test_xray_explorer.py</code>). The prediction is computed from
+<code>uart_rx</code>'s instruction timing alone and is never fitted to the map: if a constant in
+it were one clock off, whole rows would disagree.</p>
+<p style="margin-bottom:0">The simulated receivers are tick-level models from
+<code>sw/pemu/more/xray_devices.py</code>, with <strong>invented parameters</strong>: they are
+plausible designs, not models of particular products. They are driven straight from the same
+edge lists PEMU plays (bit time 80 clocks, 625 kbaud). How the X-ray infers a receiver's design
+from maps like these, and where it fails, is in <a href="../instruments.html">Instruments</a>.</p>
+</div>
+</main>
+<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm ·
+<a href="https://github.com/jeddfadhley/protocol-emulator-asic">Source, tests and layout on GitHub</a></footer>
+<script src="../playground/pemu.js"></script>
+<script src="../playground/data.js"></script>
+<script src="../playground/play.js"></script>
+<script src="xray.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

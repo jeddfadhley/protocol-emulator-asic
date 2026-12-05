@@ -123,7 +123,7 @@ adds the 38 kHz carrier: a learning infrared remote. In simulation, a
 remote's button press, recorded and replayed through an LED, is read back
 by the chip's own NEC decoder.
 
-**A reply at a fixed time: the Ethernet trigger.** `eth_trigger` (24
+**A reply at a fixed time: the Ethernet trigger.** `eth_trigger` (21
 instructions) hashes the first 112 bits of each frame in the CRC unit as
 they arrive. On a match it waits the interframe gap and fires `eth_tx` on
 the other engine, which sends a reply staged in advance. It leaves **485
@@ -152,6 +152,12 @@ it said "unknown" for 59 and misnamed 21.
 
 *A 3-sample vote (top) needs the glitch to cover two samples, hence the
 flat floor; one sample (bottom) gives a point. The X-ray named both.*
+
+**Try it in your browser:** the [X-ray explorer](xray-explorer/index.html)
+runs the real `replay` and `uart_rx` firmware on the playground's chip
+model, paints the map as it computes, and counts the cells that match the
+prediction from `uart_rx`'s code; three simulated receivers have sliders
+for their hidden sample tick and clock error.
 
 A **bit-error-rate tester** (3 + 14 instructions) checks every bit of a
 standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s with no shared seed.
