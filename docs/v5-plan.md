@@ -42,3 +42,7 @@ RTL: pe_core.v, new pe_sram.v (macro / behavioural / PEMU_LUTRAM→inferred BRAM
 
 ## Risks
 Engine loop timing via SRAM; macro power/LVS; slew/cap/antenna on macro pins; X from uninitialised SRAM in GL; Metal3 congestion >60%; silent v4 incompatibility; classifier overclaim; schedule.
+
+## Decision 2026-12-05 (owner): the protocol recogniser goes ON the chip, as firmware
+Round 3 (sw/pemu/nn/ROUND3.md): on the fresh real test, voted, 98.3% right when answering at 71.4% coverage; FRESH-IR 97.6% / 80%; failed the declared gate only on simulated accuracy (89.7% < 95%). Owner judged a host-only tool unimpressive and chose on-chip for novelty, paired with the rule-based recogniser.
+Plan: no dedicated NN block. Build the SHARED fixed-latency multiplier (stage 2 item 6) with a MAC path fed by the two DMA streams (weights stream + feature stream, re-read per neuron), so an engine program runs the MLP from packet RAM; features computed live per edge by firmware (histogram counters in RAM), raw recording not stored; weights (1,534 B = 767 words) + features fit the 1,024-word RAM. Pair with rules: the net's class selects a decoder program; the decoder's own parity/CRC/framing confirms; disagreement -> "not sure". Demo on the FPGA with bench recordings (BENCH-TEST). Claim wording: triage on chip, retrainable, honest gate result; "we found no prior art".
