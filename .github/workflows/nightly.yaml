@@ -122,7 +122,7 @@ jobs:
               start("reproduce.yaml", "--ref", ref, branch=ref)
               start("pages.yaml", "--ref", "main", heavy=False)
           elif batch == "weekly":
-              start("mutation.yaml", "--ref", "main", branch="main")
+              pass  # v4 paused (owner, 2026-12-05: all effort on v5); was: start("mutation.yaml", "--ref", "main", branch="main")
               # TODO(v5): also run the automated campaign on v5 once v5 has
               # test/mutate_auto.py, test/mutkit.py and mutation.yaml (missing
               # there on 2026-12-05):
