@@ -46,3 +46,17 @@ Engine loop timing via SRAM; macro power/LVS; slew/cap/antenna on macro pins; X 
 ## Decision 2026-12-05 (owner): the protocol recogniser goes ON the chip, as firmware
 Round 3 (sw/pemu/nn/ROUND3.md): on the fresh real test, voted, 98.3% right when answering at 71.4% coverage; FRESH-IR 97.6% / 80%; failed the declared gate only on simulated accuracy (89.7% < 95%). Owner judged a host-only tool unimpressive and chose on-chip for novelty, paired with the rule-based recogniser.
 Plan: no dedicated NN block. Build the SHARED fixed-latency multiplier (stage 2 item 6) with a MAC path fed by the two DMA streams (weights stream + feature stream, re-read per neuron), so an engine program runs the MLP from packet RAM; features computed live per edge by firmware (histogram counters in RAM), raw recording not stored; weights (1,534 B = 767 words) + features fit the 1,024-word RAM. Pair with rules: the net's class selects a decoder program; the decoder's own parity/CRC/framing confirms; disagreement -> "not sure". Demo on the FPGA with bench recordings (BENCH-TEST). Claim wording: triage on chip, retrainable, honest gate result; "we found no prior art".
+
+## Staged ladder and parallel plan (owner decision 2026-12-05)
+Maximal, but staged: each stage merges only when quick layout + tests + proofs are green; stop at the first stage that breaks. Stages 2-5 are built IN PARALLEL on separate branches off the green stage-1 commit, then merged one at a time (quick layout check after each merge).
+| Stage | Content | Target |
+|---|---|---|
+| 1 | SRAM memories (in progress) | ~8 Dec |
+| 2 | CRC-32 + sticky-flag write-1-clear race fix (new event wins) | parallel, ~12 Dec |
+| 3 | Shared fixed-latency multiplier + DMA-fed MAC; NN recogniser as engine firmware | parallel, ~15 Dec |
+| 4 | Third engine (+512x16 IMEM, DMA channel, bank bit) | parallel, ~15 Dec |
+| 5 | Hardware line coding (NRZI, bit-stuffing, Manchester) + clock recovery helper | parallel, ~17 Dec |
+| 6 | Fourth engine (if room/margin) | ~20 Dec |
+| 7 | Larger memories (if room) | ~20 Dec |
+Gate A 22 Dec (stages 1-4 must be green; else ship last green stage). Gate B 4 Jan hardware freeze. Final GDS + timed GL + FPGA + Astra round 2 by ~8 Jan. Submit 15 Jan.
+Speed-ups: Verilator for RTL tests/lockstep (CI), gds-quick (~17 min) per iteration, gds-sweep, all heavy checking on GitHub, Fable designs all stages up front (docs/v5-stage-designs.md), agents report once and stay quiet (usage budget: owner + father share the plan; halt new agents at 60%).
