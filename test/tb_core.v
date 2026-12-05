@@ -5,11 +5,14 @@
 // (test_cosim.py). The host bus is driven directly, bypassing SPI.
 module tb_core ();
 
+  // NO_DUMP turns the waveform off (Verilator without WAVES=1)
+`ifndef NO_DUMP
   initial begin
     $dumpfile("tb_core.fst");
     $dumpvars(0, tb_core);
     #1;
   end
+`endif
 
   reg         clk;
   reg         rst_n;

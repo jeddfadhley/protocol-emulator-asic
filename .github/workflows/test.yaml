@@ -80,6 +80,12 @@ jobs:
   sigrok:
     uses: ./.github/workflows/sigrok.yaml
 
+  # The RTL tests and the co-simulation on Verilator as well as Icarus: same
+  # result and same clock count for every test (see verilator.yaml; the long
+  # lockstep there runs only by hand)
+  verilator:
+    uses: ./.github/workflows/verilator.yaml
+
   mutation:
     runs-on: ubuntu-24.04
     steps:

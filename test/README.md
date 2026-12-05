@@ -22,6 +22,22 @@ To run the RTL simulation:
 make -B
 ```
 
+The RTL tests and the co-simulation also run on Verilator (5.036 or later),
+a second simulator that is about 1.5-2x faster here (the Python device
+models and reference model, not the simulator, take most of the time).
+Icarus stays the reference; `.github/workflows/verilator.yaml` checks that
+every test gives the same result and the same clock count on both:
+
+```sh
+make SIM=verilator              # chip tests
+make SIM=verilator TB=core      # co-simulation
+make SIM=verilator WAVES=1      # with a waveform (tb.fst)
+make SIM=verilator VERILATOR_RAND=2 VERILATOR_SEED=5   # random starting state
+```
+
+Verilator cannot build in a directory whose path has a space (even through
+a symlink); copy the repository elsewhere.
+
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 
 Then run:
