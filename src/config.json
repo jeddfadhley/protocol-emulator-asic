@@ -108,6 +108,9 @@
   "//": "Metal4 stripes run full height through the macros' Metal4 power columns (the only possible",
   "//": "connection: no TopMetal1 in a Tiny Tapeout block), then every stripe over a macro is checked.",
   "PDN_CFG": "dir::pdn_cfg.tcl",
+  "//": "...and the flow's own grid check reports instead of failing, for the same false short",
+  "//": "(src/pdn_cfg.tcl, end); LVS and the precheck still check power connectivity.",
+  "ERROR_ON_PDN_VIOLATIONS": false,
 
   "//": "Sign-off: Magic's cmos5l DRC lacks the SRAM exceptions (loom counted 57,923 false errors, all",
   "//": "inside the macro), so it is off and KLayout's cmos5l deck checks the layout, as in the",
