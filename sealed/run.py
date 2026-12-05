@@ -184,17 +184,20 @@ def _nospace_repo():
     return link
 
 
-def run_rtl(tests, workdir):
+def run_rtl(tests, workdir, src_dir=None, build=None, extra_env=None, quiet=False):
+    """src_dir/build: another copy of src/ (e.g. a mutant) and its own build
+    directory; extra_env: added to the simulator's environment."""
     root = _nospace_repo()
     sys.path[:0] = [os.path.join(root, "sw"), os.path.join(root, "test"),
                     os.path.join(root, "sealed", "harness")]
     from cocotb_tools.runner import get_runner
 
-    build = os.path.join(root, "sealed", "build", "rtl")
+    src_dir = src_dir or os.path.join(root, "src")
+    build = build or os.path.join(root, "sealed", "build", "rtl")
     runner = get_runner("icarus")
-    runner.build(sources=[os.path.join(root, "src", s) for s in RTL_SOURCES]
+    runner.build(sources=[os.path.join(src_dir, s) for s in RTL_SOURCES]
                  + [os.path.join(root, "test", "tb.v")],
-                 includes=[os.path.join(root, "src")], defines={"NO_DUMP": 1},
+                 includes=[src_dir], defines={"NO_DUMP": 1},
                  hdl_toplevel="tb", build_dir=build, timescale=("1ns", "1ps"), always=True)
     lst = os.path.join(workdir, "tests.json")
     out = os.path.join(workdir, "rtl.jsonl")
@@ -203,7 +206,7 @@ def run_rtl(tests, workdir):
     try:
         runner.test(test_module="cocotb_sealed", hdl_toplevel="tb", build_dir=build,
                     test_dir=workdir, timescale=("1ns", "1ps"),
-                    extra_env={"SEALED_TESTS": lst, "SEALED_OUT": out},
+                    extra_env={"SEALED_TESTS": lst, "SEALED_OUT": out, **(extra_env or {})},
                     log_file=os.path.join(workdir, "rtl.log"))
     except SystemExit:
         pass
@@ -216,7 +219,8 @@ def run_rtl(tests, workdir):
     for path in tests:
         results.setdefault(path, {"status": "error",
                                   "message": "no result: simulation timeout or crash (see rtl.log)"})
-        print(f"  rtl    {results[path]['status']:5s} {os.path.basename(path)}")
+        if not quiet:
+            print(f"  rtl    {results[path]['status']:5s} {os.path.basename(path)}")
     return results
 
 

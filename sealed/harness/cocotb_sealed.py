@@ -14,6 +14,10 @@ from shim import rtl_bench
 TESTS = json.load(open(os.environ["SEALED_TESTS"]))
 OUT = os.environ["SEALED_OUT"]
 TIMEOUT_MS = float(os.environ.get("SEALED_TIMEOUT_MS", "5"))  # sim time per test
+# Mutation runs (sealed/mutants.py): after the first fail/error, record the
+# remaining tests as "notrun" without simulating them.
+STOP_ON_FAIL = os.environ.get("SEALED_STOP_ON_FAIL") == "1"
+_stopped = []
 
 
 def _record(path, status, msg, clocks, t0):
@@ -26,6 +30,9 @@ def _make(i, path):
     async def run(dut):
         t0 = time.time()
         bench = None
+        if _stopped:
+            _record(path, "notrun", f"not run: stopped after {_stopped[0]}", 0, t0)
+            return
         try:
             mod = load(path, f"sealed_test_{i}")
         except BaseException as e:
@@ -39,6 +46,8 @@ def _make(i, path):
             exc = e
         status, msg = classify(exc)
         _record(path, status, msg, bench.now if bench else 0, t0)
+        if STOP_ON_FAIL and status in ("fail", "error"):
+            _stopped.append(os.path.basename(path))
 
     name = "sealed_" + os.path.splitext(os.path.basename(path))[0]
     run.__name__ = run.__qualname__ = name
