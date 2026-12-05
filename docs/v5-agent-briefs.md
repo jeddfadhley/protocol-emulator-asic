@@ -19,3 +19,5 @@ pe_mac.v per design (fixed latency, lowest RAM priority, DMA-fed RUN); prove fix
 
 ### Branch C addendum (2026-12-05, from the 128-run check, sw/pemu/nn/WIN128.md)
 Use weights128.json / recogniser.{hex,bin,json} / onchip.py, not weights.json. Design changes vs docs/v5-stage-designs.md stage 3: logits are 32-bit (two words each, stored over the feature area after the hidden layer; 0x373 holds votes); read the line level once after the first stored edge; shift level/period sums into 16 bits before LOG; a window that times out before 128 runs is discarded. Firmware must match recogniser_vectors.json bit-for-bit.
+
+### Branch C addendum 2 (2026-12-05): variable-length windows per sw/pemu/nn/VARLEN-PLAN.md (32..128 runs, timeout close, two thresholds, layout v2). Firmware must follow the retrained artefacts once produced.
