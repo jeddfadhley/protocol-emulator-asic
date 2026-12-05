@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Cache the chip database
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: fpga/basys3/chipdb
           key: openxc7-chipdb-xc7a35t-v1

@@ -6,6 +6,11 @@
 #     gh workflow run reproduce.yaml && gh run watch
 name: reproduce
 on: [workflow_dispatch]
+# One run per branch: a newer run cancels the older one still running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   reproduce:
     runs-on: ubuntu-24.04

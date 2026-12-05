@@ -103,7 +103,7 @@ jobs:
             python3-dev libsigrok-dev
       - name: Cached build of libsigrokdecode + sigrok-cli
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/srd
           key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1

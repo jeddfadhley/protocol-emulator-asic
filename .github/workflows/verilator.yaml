@@ -56,6 +56,13 @@ on:
         type: string
         default: ''
 
+# One run per branch: a newer run cancels the older one still running.
+# When another workflow calls this one, github.workflow is the CALLER's name;
+# the group is then unique to that call, so calls never wait or cancel.
+concurrency:
+  group: ${{ github.workflow == 'verilator' && format('{0}-{1}', github.workflow, github.ref) || format('verilator-call-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -73,12 +80,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
+      # install 8-26 s. Same package either way (falls back to apt on a miss).
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
       - name: Install iverilog
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
 
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
 
       - name: Install Python packages
         run: pip install -r test/requirements.txt
@@ -86,7 +109,7 @@ jobs:
       - name: Cache OSS CAD Suite
         if: matrix.sim == 'verilator'
         id: oss
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/oss-cad-suite
           key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
@@ -201,13 +224,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
 
       - name: Install Python packages
         run: pip install -r test/requirements.txt
 
       - name: Cache OSS CAD Suite
         id: oss
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/oss-cad-suite
           key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}

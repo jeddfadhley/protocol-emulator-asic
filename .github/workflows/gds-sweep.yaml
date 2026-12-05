@@ -33,6 +33,13 @@ on:
         type: string
         default: ''
 
+# One run per branch at a time: a newer run waits for the running one to
+# finish (GitHub keeps only the newest waiting run; an older waiting one is
+# cancelled).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   plan:
     runs-on: ubuntu-24.04

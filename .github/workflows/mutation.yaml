@@ -39,6 +39,15 @@ on:
         type: number
         default: 20
 
+# One run per branch at a time: a newer run waits for the running one to
+# finish (GitHub keeps only the newest waiting run; an older waiting one is
+# cancelled).
+# When another workflow calls this one, github.workflow is the CALLER's name;
+# the group is then unique to that call, so calls never wait or cancel.
+concurrency:
+  group: ${{ github.workflow == 'mutation' && format('{0}-{1}', github.workflow, github.ref) || format('mutation-call-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: false
+
 env:
   OSS_CAD_DATE: '2026-11-01'
 
@@ -70,25 +79,44 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      # at most 12 shards at once, so a mutation run never takes all ~20 free
+      # runners (the rest queue)
+      max-parallel: 12
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.include) }}
     name: ${{ matrix.campaign }} ${{ matrix.shard }}/${{ matrix.of }}
     steps:
       - uses: actions/checkout@v6
 
+      # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
+      # install 8-26 s. Same package either way (falls back to apt on a miss).
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
       - name: Install iverilog
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
 
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
 
       - name: Install Python packages
         run: pip install -r test/requirements.txt
 
       - name: Cache OSS CAD Suite
         id: oss
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/oss-cad-suite
           key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
@@ -131,7 +159,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: mut-*
           path: shards
