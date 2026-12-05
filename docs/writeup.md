@@ -120,7 +120,7 @@ DShot), with no workaround. All 27:
 
 ![A VGA frame produced by the PEMU RTL: the PEMU emu beside the words PEMU and HELLO, in green on dark blue, with a border](figures/vga-frame.png)
 
-**Protocols nobody wrote: record and replay.** `record` (7 instructions)
+**Protocols nobody wrote: record and replay.** `record` (12 instructions)
 captures any signal into the packet RAM, edge by edge. `replay` (11) plays
 it back by DMA with every interval exact to the clock. `replay_ir` (15)
 adds the 38 kHz carrier: a learning infrared remote. In simulation, a

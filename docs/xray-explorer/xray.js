@@ -76,8 +76,8 @@
         prev = t;
       }
     }
-    words() {
-      const out = [this.level0];
+    words() {                  // record's format: word 0 = the level after the first edge
+      const out = [1 - this.level0];
       let prev = 0;
       for (const t of this.edges) { out.push(t - prev); prev = t; }
       return out;

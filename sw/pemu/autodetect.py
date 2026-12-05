@@ -107,8 +107,9 @@ class Recording:
 
     @classmethod
     def from_words(cls, words, clkdiv=0, **kw):
-        """From the packet RAM words record.pasm wrote (word 0 = level)."""
-        return cls(words[0] & 1, words[1:], clkdiv, **kw)
+        """From the packet RAM words record.pasm wrote (word 0 bit 0 = the
+        level after the first edge, word 1 = the time to it, then intervals)."""
+        return cls(1 - (words[0] & 1), words[1:], clkdiv, **kw)
 
     def __len__(self):
         return len(self.times)
@@ -1272,33 +1273,6 @@ async def flush_fifos(b):
     await b.write(A_CTRL, ctrl(flush=3))
 
 
-# record.pasm (written for record/replay) takes word 0, the starting level,
-# two ticks before its first `wait any edge` arms: on a signal that is
-# already running, an edge in between is taken as the starting level and
-# every level recorded after it comes out inverted (a free-running PRBS
-# was then "inverted", and the PRBS check failed on every bit). This
-# variant reads the level just *after* the first edge instead, so word 0
-# always agrees with the edges that follow. Same loop, same timing (edges
-# at least 6 ticks apart); word 1 is the time from the start to the first
-# edge (the idle before it), then one word per interval as record.pasm.
-RECORD_AD = """
-.program record_ad
-    mov x, ~time            ; S
-    wait any edge 0         ; the first edge, seen at tick E (armed at S + 1)
-    in pins, 16             ; E+1: word 0 = the level after it
-    mov y, ~time            ; E+2: Y = ~(E + 2), as in the loop
-    mov x, x + time         ; E+3: X = E - S + 2, the idle before the first edge
-    in x, 16                ; E+4: word 1
-.wrap_target
-    wait any edge 0         ; an edge, seen at tick E (armed at E' + 5)
-    mov x, y                ; E+1: X = ~(E' + 2)
-    mov y, ~time            ; E+2: Y = ~(E + 2)
-    mov x, x + time         ; E+3: X = E - E'
-    in x, 16                ; push the interval
-.wrap
-"""
-
-
 def rec_cfg(pin, clkdiv):
     return EngineConfig(clkdiv=clkdiv, in_base=pin, autopush=True, push_thresh=16)
 
@@ -1307,8 +1281,7 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     """Record one wire (engine 0, 128 words) or two (both engines, 64 words
     each, started on the same clock). `wait` is an async callable that
     returns when enough signal has gone by."""
-    from .asm import assemble
-    prog = assemble(RECORD_AD, "record_ad")
+    prog = program("record")
     two = len(pins) == 2
     count = 64 if two else 128
     await flush_fifos(b)
@@ -1317,9 +1290,9 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
         await b.dma(e, 64 * e, count, rx=True)
     await b.start(3 if two else 1)
     t0 = b.cycles
-    # record_ad arms its first `wait any edge` 1 tick after the start (plus
-    # the 2-clock input synchronizer); an edge before that is not seen.
-    await b.run(4 * (clkdiv + 1) + 4)          # (gated test signals start after this)
+    # record.pasm arms its first edge wait 6 ticks after the start (plus
+    # the 2-clock input synchronizer); gated test signals start after that.
+    await b.run(8 * (clkdiv + 1) + 4)
     await wait()
     await b.run(8 * (clkdiv + 1) + 4)
     end = b.cycles - t0
@@ -1335,9 +1308,9 @@ async def capture(b, wait, clkdiv=0, pins=(SIG_IN,), clk_hz=CLK_HZ):
     pin_in = None
     for e, addr, n in recs:
         words = await b.ram_read(64 * e, n) if n else []
-        if len(words) >= 2:                    # level after the first edge, idle, intervals
+        if words:                              # the level after the first edge, then intervals
             level0, iv = 1 - (words[0] & 1), words[1:]
-        else:                                  # no edge (or only its level word yet)
+        else:                                  # (no edge yet: read the level)
             if pin_in is None:
                 from .model import A_PIN_IN
                 pin_in = await b.read(A_PIN_IN, pop=False)
@@ -1685,9 +1658,7 @@ def from_vcd(text):
 
 
 def classify_words(words, clkdiv=0, clk_hz=CLK_HZ):
-    """Classify a raw record.pasm RAM dump (e.g. read from a real board).
-    (capture() itself uses RECORD_AD, whose word 0 is taken after the first
-    edge; record.pasm's word 0 can be wrong on a signal already running.)"""
+    """Classify a raw record.pasm RAM dump (e.g. read from a real board)."""
     return classify(Recording.from_words(words, clkdiv, clk_hz=clk_hz))
 
 

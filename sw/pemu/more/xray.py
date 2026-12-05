@@ -121,8 +121,9 @@ class Stim:
             prev = t
 
     def words(self):
-        """The replay words: the level, then the intervals."""
-        prev, out = 0, [self.level0]
+        """The replay words, in record's format: the level after the first
+        edge (the inverse of the starting level), then the intervals."""
+        prev, out = 0, [1 - self.level0]
         for t in self.edges:
             out.append(t - prev)
             prev = t
@@ -284,7 +285,7 @@ class PemuLink:
     def _edges(self, got, after):
         if not got:
             return Response(level0=None, edges=[])
-        level = got[0] & 1
+        level = 1 - (got[0] & 1)            # record: word 0 is the level after the first edge
         out, e = [], -1                     # record: the first interval is from tick -1
         for i, iv in enumerate(got[1:]):
             e += iv
@@ -293,7 +294,7 @@ class PemuLink:
                     e += 65536
             level ^= 1
             out.append((e - self.offset, level))
-        return Response(level0=got[0] & 1, edges=out, words=len(got))
+        return Response(level0=1 - (got[0] & 1), edges=out, words=len(got))
 
     async def calibrate(self, stim=None):
         """With a wire (or the Wire model) from pin 8 to pin 9, find the

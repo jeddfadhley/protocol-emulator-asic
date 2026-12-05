@@ -14,7 +14,7 @@
 .side_set 1
     set y, 3                side 0
     mov y, ~y               side 0  ; Y = -4: the loops' own cost
-    pull                    side 0  ; word 0: the starting level (idle: no light)
+    pull                    side 0  ; word 0: the level after the first edge (unused: idle is no light)
 .wrap_target
     pull                    side 0  ; 1  a space of I ticks
     mov x, osr              side 0  ; 2

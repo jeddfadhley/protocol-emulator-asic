@@ -353,12 +353,13 @@ def replay_selftest(link=None):
     chip.write(A_CTRL, 0)
     for addr, value in writes:
         chip.write(addr, value)
-    chip.write(A_PIN_SET, pins) if first[0] & 1 else chip.write(A_PIN_CLR, pins)
+    # word 0 is the level after the first edge: the replay starts at its inverse
+    chip.write(A_PIN_CLR, pins) if first[0] & 1 else chip.write(A_PIN_SET, pins)
     chip.dma(1, 0, n)
     chip.write(A_CTRL, enable | 4 | enable << 4)
     m = _dma_settle(chip, A_DMA0)
     second = chip.ram_read(64, m - 64)
-    # word 0 is the level and word 1 the time from the start: compare edges
+    # word 0 is a level and word 1 the time from the start: compare edges
     ok = n > 20 and first[2:] == second[2:] and (first[0] ^ second[0]) & 1 == 0
     print("PEMU record/replay self-test", "PASSED (%d edges, every interval exact)" % (n - 1)
           if ok else "FAILED: %r vs %r" % (first, second))

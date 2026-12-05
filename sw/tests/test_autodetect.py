@@ -310,12 +310,12 @@ class _LoopbackBench(ModelBench):
 
 
 def test_recording_level_at_any_start_phase():
-    """Regression (the flaky `wire --demo prbs`): record.pasm read its
-    starting level two ticks before its first edge wait armed, so a signal
-    already running could slip an edge in between and every recorded level
-    came out inverted. capture() now uses RECORD_AD, which reads the level
-    after the first edge. Started at every clock of a 22-clock PRBS bit,
-    the recording is always the true sequence, never its inverse."""
+    """Regression (the flaky `wire --demo prbs`): record.pasm used to read
+    its starting level two ticks before its first edge wait armed, so a
+    signal already running could slip an edge in between and every recorded
+    level came out inverted (see test_replay_race in tests/test_record.py).
+    Started at every clock of a 22-clock PRBS bit, the recording is always
+    the true sequence, never its inverse."""
     from pemu.host import ctrl
     from pemu.model import A_CTRL
     from pemu.more import bert

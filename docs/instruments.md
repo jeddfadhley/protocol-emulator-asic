@@ -8,9 +8,9 @@ only:
 
 | Instrument | What it does | Chip programs | Host code |
 |---|---|---|---|
-| [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (11), `record` (7) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
+| [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (11), `record` (12) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
 | [Bit-error-rate tester](#2-bit-error-rate-tester) | checks every bit of a standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s and reports where each error was | `prbs_tx` (3), `bert_rx` (14) | [`bert.py`](../sw/pemu/more/bert.py) |
-| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 17, and loads the matching decoder | `record` (7), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
+| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 17, and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
 
 **Read this first.** Every result on this page comes from simulation: the
 Python model of the chip and the RTL, driving models of other devices. No
