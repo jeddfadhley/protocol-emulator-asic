@@ -124,10 +124,14 @@ def ctrl2(enable=0, restart=0, step=0, flush=0):
 
 def start_writes(mask, loopback=False):
     """Enable and restart the engines in `mask` (and disable engines 0/1
-    outside it), all on the same clock. Engine 2 is enabled (and restarted)
-    first through CTRL2, then the CTRL write restarts every engine together."""
-    pre = [(A_CTRL2, ctrl2(enable=mask, restart=mask))] if mask >> 2 else []
-    return pre + [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))]
+    outside it). The CTRL write restarts every engine in the mask on the same
+    clock (CTRL[10] for engine 2) and enables engines 0/1; engine 2 is then
+    enabled through CTRL2 by the next write, from its clean restarted state.
+    (Enabling engine 2 first would let it run, and take FIFO words, until the
+    restart.) For a start on the very same clock, enable engine 2 with its
+    program waiting (e.g. on a flag) and restart all through CTRL."""
+    post = [(A_CTRL2, ctrl2(enable=mask))] if mask >> 2 else []
+    return [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))] + post
 
 
 def setup_writes(engine, program, origin, cfg):

@@ -120,9 +120,10 @@
       if (example.setup) example.setup(host, inputs, this);
       const mask = this.progs.reduce((m, p, e) => m | (p ? 1 << e : 0), 0);
       this.recording = true;
-      // engine 2 is enabled through CTRL2; CTRL[10] restarts it with the others
-      if (mask >> 2) host.write(P.A_CTRL2, (mask >> 2) | (mask >> 2) << 4);
+      // CTRL restarts every engine (CTRL[10]: engine 2), then CTRL2 enables
+      // engine 2 from its restarted state (as sw/pemu/host.py start_writes)
       host.write(P.A_CTRL, (mask & 3) | (example.loopback ? 4 : 0) | (mask & 3) << 4 | (mask >> 2) << 10);
+      if (mask >> 2) host.write(P.A_CTRL2, mask >> 2);
     }
 
     clock(bus) {

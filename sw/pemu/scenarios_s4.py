@@ -15,8 +15,6 @@ from . import music
 from .host import EngineConfig
 from .model import A_PIN_CLR, A_PIN_OE, A_PIN_SET, A_FEATURES
 from .periph import PulseRecorder, SpiSlave, UartSink
-from .scenarios import (CS, LED_PIN, MISO, MOSI, SCK, UART_CPB, UART_DIV, UART_TX_PIN, program,
-                        spi_cfg)
 
 
 class Activity:
@@ -60,6 +58,8 @@ LED_RAM = 600      # beyond v4's 128 words: only the wide DMA registers reach it
 
 async def three_protocols(b):
     """UART + SPI + WS2812 on engines 0, 1, 2 at the same time."""
+    from .scenarios import (CS, LED_PIN, MISO, MOSI, SCK, UART_CPB, UART_DIV, UART_TX_PIN,
+                            program, spi_cfg)
     assert (await b.read(A_FEATURES)) >> 3 & 7 == 3, "three engines"
     msg = b"three at once\r\n"
     uart = b.monitor(UartSink(UART_TX_PIN, UART_CPB))
@@ -92,7 +92,10 @@ async def three_protocols(b):
     await b.send(0, list(msg[4:]))
     got = await b.drain(1, 4)
     await b.run_until(lambda: len(uart.bytes) >= len(msg), 400_000)
-    await b.run_until(lambda: len(led.runs) >= 2 * len(grb) * 8, 400_000)
+    try:
+        await b.run_until(lambda: len(led.runs) >= 2 * len(grb) * 8, 400_000)
+    except TimeoutError:
+        raise AssertionError(f"LED: {len(led.runs)} runs, {led.runs[:6]} ... {led.runs[-6:]}")
     await b.run(100)
     await b.write(A_PIN_SET, 1 << CS)
 
