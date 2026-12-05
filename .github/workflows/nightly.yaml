@@ -123,6 +123,10 @@ jobs:
               start("pages.yaml", "--ref", "main", heavy=False)
           elif batch == "weekly":
               start("mutation.yaml", "--ref", "main", branch="main")
+              # TODO(v5): also run the automated campaign on v5 once v5 has
+              # test/mutate_auto.py, test/mutkit.py and mutation.yaml (missing
+              # there on 2026-12-05):
+              #   start("mutation.yaml", "--ref", "v5", "-f", "campaigns=auto", branch="v5")
 
           # batches 1 and 3: gds-quick on other v5* branches with commits in the last 24 h
           if batch in ("1", "3"):
