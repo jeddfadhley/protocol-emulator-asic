@@ -260,7 +260,7 @@ def test_chip_features_equal_reference():
 
 def test_chip_image_and_inference():
     """The packed RAM image holds the shipped model, and inference from it
-    (int16-saturated logits) equals IntMLP on every test window."""
+    (int32 logits) equals IntMLP on every test window."""
     from pemu.nn import onchip as O
     chip = O.net_of()
     ram = O.load_ram()
@@ -273,7 +273,7 @@ def test_chip_image_and_inference():
     for L, r in _chip_windows():
         f = O.extract(L, r)
         c, mg, z = O.infer(ram, f)
-        assert (c, mg) == chip.infer(f) and max(abs(v) for v in z) < 32767
+        assert (c, mg) == chip.infer(f) and z == chip.logits(f)
     ts = [0]
     for x in [100, 200] * 64:
         ts.append((ts[-1] + x) & 0xFFFF)
@@ -292,6 +292,20 @@ def test_chip_artefacts_match_package():
     d = json.load(open(O.ART_JSON))
     assert d["words"] == ram and O.pack(O.net_of(), d["threshold"], d["snapshots"]) == ram
     assert O.net_of().weight_bytes() <= 1536
+
+
+def test_chip_vectors_reproduce():
+    """recogniser_vectors.json (the firmware's test vectors) is what onchip.py
+    computes from the shipped image, and IntMLP agrees on every logit."""
+    import json
+    from pemu.nn import onchip as O
+    ram, chip = O.load_ram(), O.net_of()
+    d = json.load(open(O.ART_VECTORS))
+    for v in d["windows"]:
+        f = O.extract(v["L"], O.runs_from_stamps(v["stamps"]))
+        assert f == v["features"] and O.hidden(ram, f) == v["hidden"]
+        assert list(O.infer(ram, f)) == [v["cls"], v["margin"], v["logits"]] and chip.logits(f) == v["logits"]
+    assert O.recognise(ram, [(v["L"], v["stamps"]) for v in d["windows"][:5]])[0] == d["vote_first5"]
 
 
 def test_chip_vote_rule():

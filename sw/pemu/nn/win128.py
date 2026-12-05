@@ -6,12 +6,13 @@ honesty rules: FRESH-TEST and FRESH-IR stay locked).
     cd sw && python3 -m pemu.nn.win128 SIGROK_DUMPS IRDB [WEIGHTS ...]
 
 Window variants (K = 5 consecutive windows per wire, voted as declared):
-  full     round 3's windows: up to 1,022 runs (CLKDIV auto on the window)
+  r3       round 3's VAL as run (<= 2 windows: see WIN128.md)
+  full5    5 windows of up to 1,022 runs (CLKDIV auto on the window)
   w128     the chip: consecutive windows of exactly 128 runs, CLKDIV auto
            ranged on 128 runs; a window that cannot fill (capture ran out)
-           is a timed-out window: it abstains. Features by onchip.extract,
+           is not a window; a wire with no full window abstains. Features by onchip.extract,
            inference by onchip.infer on the packed RAM image.
-  cut128   the first 128 runs of each full window (CLKDIV of the full window)
+  cut128   the first 128 runs of each full5 window (CLKDIV of that window)
 IRDB-VAL (K = 1): most raw entries are one frame of < 128 runs (median 72),
 so the chip cannot fill a window from one frame. Reported: ir_ge128 (entries
 with >= 128 runs, cut to 128), ir_rep (the frame repeated after a 40 ms gap

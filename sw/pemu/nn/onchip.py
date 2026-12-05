@@ -26,11 +26,15 @@ Inference (pe_mac, per neuron): BIAS (acc <- int32 {RAM[PA+1], RAM[PA]}),
 RUN n with A8 (two signed int8 weights per word, low byte first) against
 the feature/hidden words (one unsigned value per word, UB = 1), then
   hidden: RES with S = S1 and CLAMP8: clamp(acc >> S1, 0, 255)
-  output: the logit saturated to int16 (acc[31:16] / acc[15:0]; equal to
-          the int32 logit whenever it fits, which it does on every window
-          seen: test_nn.py), margin = min(255, (z1 - z2) >> S_out) (the
-          MAC can form z1 - z2 exactly: MUL z1, MACC -1 x z2, RES S_out with
-          CLAMP8).
+  output: the int32 logit z (mget acc[15:0], acc[31:16]), stored as two
+          words over the feature area (free once the hidden layer is done).
+          Logits do NOT fit 16 bits (up to 42,432 seen on training windows;
+          worst case 155,785), so int16 saturation would not be exact.
+          margin = min(255, (z1 - z2) >> S_out). The MAC forms a - b of two
+          stored logits exactly: BIAS from a's two words (acc <- z_a), MULA
+          -1, MACC b_lo (UB = 1), MULA -65536 (17-bit signed), MACC b_hi
+          (signed); the sign is acc[39:32]; RES with S = S_out and CLAMP8 on
+          z1 - z2 is the margin.
   class = the first maximum; second = the largest other (first on ties).
 A window answers its class if class != UNKNOWN and margin >= t; the wire's
 answer is the class with more than half of the K windows' votes (abstentions
@@ -45,7 +49,8 @@ RAM image (words; host loads 0x000-0x30F):
                  layout version, checksum (16-bit sum of 0x000-0x30E)
   0x310 FEAT     83 counters -> 83 features (net input order)
   0x363 HID      16 hidden values
-  0x373 LOGIT    7 logits (int16), then votes
+  0x310 LOGIT    after the hidden layer: 7 int32 logits (lo, hi), over FEAT
+  0x373 VOTES    up to 7 words: the K window answers (class, 7 = none)
   0x37A SCRATCH  5 words
   0x37F TS       129 time-stamps -> 128 runs (0x37F..0x3FE; 0x3FF spare)
 """
@@ -58,7 +63,8 @@ from .model import IntMLP
 
 N_WIN = 128
 LAYOUT_VERSION = 1
-MODEL, PARAMS, FEAT, HID, LOGIT, SCRATCH, TS = 0x000, 0x306, 0x310, 0x363, 0x373, 0x37A, 0x37F
+MODEL, PARAMS, FEAT, HID, VOTES, SCRATCH, TS = 0x000, 0x306, 0x310, 0x363, 0x373, 0x37A, 0x37F
+LOGIT = FEAT
 NIN, NHID, NOUT = 83, 16, 7
 HROW = 2 + (NIN + 1) // 2           # 44 words per hidden neuron
 OROW = 2 + (NHID + 1) // 2          # 10 words per output neuron
@@ -71,7 +77,8 @@ ART_HEX = os.path.join(DIR, "recogniser.hex")
 ART_BIN = os.path.join(DIR, "recogniser.bin")
 
 assert OUT_BASE + NOUT * OROW == PARAMS == 774 and PARAMS + len(PARAM_NAMES) <= FEAT
-assert FEAT + NIN == HID and HID + NHID == LOGIT and LOGIT + NOUT == SCRATCH and TS + N_WIN + 1 <= 0x400
+assert FEAT + NIN == HID and HID + NHID == VOTES and VOTES + NOUT == SCRATCH and TS + N_WIN + 1 <= 0x400
+assert LOGIT + 2 * NOUT <= HID
 
 
 # ----- the MAC unit's primitives -----
@@ -301,7 +308,8 @@ def infer(ram, f):
     z = []
     for c in range(NOUT):
         acc = _run(ram, OUT_BASE + c * OROW, h)
-        z.append(32767 if acc > 32767 else (-32768 if acc < -32768 else acc))
+        assert -(1 << 31) <= acc < 1 << 31
+        z.append(acc)
     top1 = 0
     for c in range(1, NOUT):
         if z[c] > z[top1]:
@@ -362,7 +370,7 @@ def emit(net, t, K=5, path_json=ART_JSON, path_hex=ART_HEX, path_bin=ART_BIN, ex
         layout_version=LAYOUT_VERSION, window_runs=N_WIN, classes=net.classes,
         map=dict(model=MODEL, hidden_rows=dict(base=MODEL, words_per_neuron=HROW, count=NHID),
                  output_rows=dict(base=OUT_BASE, words_per_neuron=OROW, count=NOUT),
-                 params=PARAMS, param_names=PARAM_NAMES, feat=FEAT, hid=HID, logit=LOGIT,
+                 params=PARAMS, param_names=PARAM_NAMES, feat=FEAT, hid=HID, logit_int32=LOGIT, votes=VOTES,
                  scratch=SCRATCH, ts=TS),
         params=params(ram), weight_bytes=net.weight_bytes(), macs=net.macs(),
         W1=W1, b1=b1, S1=S1, W2=W2, b2=b2, S_out=net.S_out, threshold=t, snapshots=K,
@@ -389,3 +397,41 @@ def net_of(path=ART_JSON):
     return IntMLP(dict(classes=d["classes"], features=NIN, blocks=["base", "pair", "unit"],
                        S_out=d["S_out"], layers=[dict(W=d["W1"], b=d["b1"], S=d["S1"]),
                                                  dict(W=d["W2"], b=d["b2"], S=0)]))
+
+
+ART_VECTORS = os.path.join(DIR, "recogniser_vectors.json")
+
+
+def hidden(ram, f):
+    p = params(ram)
+    return [sat8(_run(ram, MODEL + n * HROW, f) >> p["S1"]) for n in range(NHID)]
+
+
+def vectors(ram, seed=64_000_000, per_source=1, path=ART_VECTORS):
+    """Firmware test vectors: one generated 128-run window per source (and
+    NEG3 negatives) as 129 time-stamps, with every intermediate value."""
+    import random
+    from . import data as D
+    out = []
+    for i, src in enumerate(D.SINGLE + D.NEG3):
+        b = D.base(src, seed + i, "uniform")
+        rng = random.Random(seed + i)
+        for _ in range(per_source):
+            w = D.augment(b, rng, nmax=N_WIN, nmin=N_WIN)
+            if w is None or len(w) - 2 < N_WIN:
+                continue
+            L, runs = window_of(w)
+            ts = [rng.randrange(1 << 16)]
+            for x in runs:
+                ts.append((ts[-1] + x) & 0xFFFF)
+            f = extract(L, runs_from_stamps(ts))
+            c, mg, z = infer(ram, f)
+            out.append(dict(source=src, family=b["family"], L=L, stamps=ts, runs=runs, features=f,
+                            hidden=hidden(ram, f), logits=z, cls=c, margin=mg,
+                            answer=window_answer(ram, c, mg)))
+    word, _ = recognise(ram, [(v["L"], v["stamps"]) for v in out[:5]])
+    with open(path, "w") as fh:
+        json.dump(dict(doc="onchip.py vectors: 129 TIME stamps -> runs -> features -> hidden -> int32 "
+                           "logits -> class/margin/answer; 'vote' = recognise() on the first 5",
+                       vote_first5=word, windows=out), fh, separators=(",", ":"))
+    return out
