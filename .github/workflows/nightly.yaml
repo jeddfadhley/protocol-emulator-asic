@@ -3,7 +3,7 @@
 # it starts (v5 by default):
 #   01:00 UTC  layout sweep (gds-sweep, nosignoff) + full rerun of every check (reproduce --full)
 #   04:00 UTC  long lockstep co-simulation (lockstep-long) + neural-net settings search (nn-search, grid hp, VAL only)
-#   07:00 UTC  quick layout check (gds-quick) + full rerun, on the newest v5, for the morning report
+#   07:00 UTC  quick layout check (gds-quick) + full rerun on the newest v5; website rebuild (keeps it fresh)
 # Sunday 02:00 UTC, on main: mutation testing (hand-mutant kill matrix + automated campaign).
 # Jobs queue when more than ~20 run at once.
 # Results: each run's summary page, e.g.  gh run list --workflow gds-sweep.yaml -L 1
@@ -60,6 +60,7 @@ jobs:
             2) start lockstep-long.yaml --ref "$REF"
                start nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round="nightly-$(date -u +%Y%m%d)" ;;
             3) start gds-quick.yaml --ref "$REF"
-               start reproduce.yaml --ref "$REF" ;;
+               start reproduce.yaml --ref "$REF"
+               start pages.yaml --ref main ;;
             weekly) start mutation.yaml --ref main ;;
           esac
