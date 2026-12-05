@@ -19,3 +19,14 @@
 3 basys3.yaml --ref v5
 3 basys3.yaml --ref v5-b
 3 fpga-ports.yaml --ref v5
+# --- added 2026-12-05 late evening ---
+1 test.yaml --ref v5
+1 basys3.yaml --ref v5-a
+1 basys3.yaml --ref v5-c
+2 verilator.yaml --ref main
+2 formal-pads.yaml --ref main
+2 reproduce.yaml --ref v5
+3 lockstep-long.yaml --ref main
+3 fpga-ports.yaml --ref v5-b
+3 fpga-ports.yaml --ref v5-c
+3 sigrok.yaml --ref v5-c
