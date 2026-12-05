@@ -199,6 +199,11 @@ def cmd_report(a):
         "instances": m("design__instance__count"),
         "macros": m("design__instance__count__macros"),
         "utilization": m("design__instance__utilization"),
+        "utilization_stdcell": m("design__instance__utilization__stdcell"),
+        "setup_vio": m("timing__setup_vio__count"),
+        "hold_vio": m("timing__hold_vio__count"),
+        "hold_buffers": m("design__instance__count__hold_buffer"),
+        "grt_wirelength_um": m("global_route__wirelength"),
         "gpl_util": gpl_util(run),
         "area_um2": m("design__instance__area"),
         "macro_status": macro_txt,
@@ -217,7 +222,8 @@ def cmd_report(a):
         "max_slew": m("design__max_slew_violation__count"),
         "max_cap": m("design__max_cap_violation__count"),
         "congestion": cong,
-        "wirelength_um": m("route__wirelength") or m("route__wirelength__estimated"),
+        "wirelength_um": m("route__wirelength"),
+        "est_wirelength_um": m("route__wirelength__estimated"),
         "route_drc": m("route__drc_errors"),
         "antenna": m("route__antenna_violation__count"),
         "magic_drc": m("magic__drc_error__count"),
@@ -244,20 +250,27 @@ def cmd_report(a):
     md.append("| Metric | Value |\n|---|---|")
     rows = [
         ("Std cells (instances)", f"{fmt(rec['cells'])} ({fmt(rec['instances'])})"),
-        ("Utilization", f"{fmt(rec['utilization'], 4)} (GPL {fmt(rec['gpl_util'])})"),
+        ("Utilization (all / std cells)",
+         f"{fmt(rec['utilization'], 3)} / {fmt(rec['utilization_stdcell'], 3)} (GPL log: {fmt(rec['gpl_util'])})"),
         ("Instance area (µm²)", fmt(rec["area_um2"], 0)),
         ("Macros", rec["macro_status"]),
-        ("Worst setup slack (ns)", fmt(rec["setup_ws"])),
-        ("Worst hold slack (ns)", fmt(rec["hold_ws"])),
+        ("Worst setup slack, all corners (ns)", f"{fmt(rec['setup_ws'])} ({fmt(rec['setup_vio'])} violating paths)"),
+        ("Worst hold slack, all corners (ns)", f"{fmt(rec['hold_ws'])} ({fmt(rec['hold_vio'])} violating paths)"),
+        ("Hold buffers", fmt(rec["hold_buffers"])),
         ("Max slew / cap violations", f"{fmt(rec['max_slew'])} / {fmt(rec['max_cap'])}"),
     ]
     if cong:
-        rows.append(("GRT usage / overflow (H/V/total)",
-                     f"{cong['usage_pct']}% / {cong['overflow_h']}/{cong['overflow_v']}/{cong['overflow']}"))
-    for label, key in [("Wire length (µm)", "wirelength_um"), ("Route DRC errors", "route_drc"),
+        rows.append(("Global-route congestion: usage / overflow (max H / max V / total)",
+                     f"{cong['usage_pct']}% / {cong['overflow_h']} / {cong['overflow_v']} / {cong['overflow']}"))
+    for label, key in [("Wire length, estimated / global route / detailed (µm)", None),
+                       ("Route DRC errors", "route_drc"),
                        ("Antenna violations", "antenna"), ("Magic DRC", "magic_drc"),
                        ("KLayout DRC", "klayout_drc"), ("LVS errors", "lvs"), ("Power (W)", "power_w")]:
-        if rec[key] is not None:
+        if key is None:
+            wl = [rec["est_wirelength_um"], rec["grt_wirelength_um"], rec["wirelength_um"]]
+            if any(v is not None for v in wl):
+                rows.append((label, " / ".join(fmt(v, 0) for v in wl)))
+        elif rec[key] is not None:
             rows.append((label, fmt(rec[key], 6 if key == "power_w" else 0)))
     md += [f"| {k} | {v} |" for k, v in rows]
     md.append("")
