@@ -130,6 +130,26 @@ def test_features_corner_cases():
     assert g[32 + 1] > 100 and g[32 + 20] > 100 and sum(g[32:]) == g[33] + g[52]
 
 
+def test_fresh_test_is_locked(monkeypatch):
+    """Round 3: FRESH-TEST cannot be loaded without R3_FINAL=1 (ROUND3.md)."""
+    from pemu.nn import irdb as I
+    from pemu.nn import sigrok_dumps as S
+    monkeypatch.delenv("R3_FINAL", raising=False)
+    with pytest.raises(PermissionError):
+        S.fresh_catalogue("/nonexistent")
+    with pytest.raises(PermissionError):
+        I.fresh_dataset("/nonexistent", "/nonexistent")
+
+
+def test_vote_rule():
+    """The declared multi-snapshot rule: votes > K/2, abstentions count against."""
+    from pemu.nn import evaluate as E
+    assert E.vote([("NRZ", 50, 0)] * 3 + [("PULSE", 50, 0)] * 2, 16) == "NRZ"
+    assert E.vote([("NRZ", 50, 0)] * 2 + [("NRZ", 5, 0)] * 3, 16) is None
+    assert E.vote([("NRZ", 50, 0)], 16) == "NRZ"
+    assert E.vote([("UNKNOWN", 99, 0)] * 3, 0) is None
+
+
 # ----- the integer model -----
 
 @pytest.fixture(scope="module")

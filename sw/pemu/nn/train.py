@@ -124,17 +124,23 @@ def backward(Z, cache, y, cw):
 
 
 def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, log=print,
-          hidden=(HIDDEN,), l2=1e-4):
+          hidden=(HIDDEN,), l2=1e-4, cw_power=1.0, init=None):
+    """cw_power: class weights (N / count) ** cw_power (1 = balanced, 0.5 =
+    sqrt, 0 = none); init: parameters to start from (warm start: the float
+    phase is then skipped if epochs[0] == 0)."""
     rng = np.random.default_rng(seed)
-    Xf = X.astype(np.float64)
+    Xf = X.astype(np.float32)                  # exact for uint8; batches go to float64
     sizes = [X.shape[1]] + list(hidden) + [n_classes]
     params = []
     for i, (a, b) in enumerate(zip(sizes, sizes[1:])):
         last = i == len(sizes) - 2
         params += [rng.normal(0, 1 / math.sqrt(a * (64 if i else 128)), (b, a)),
                    np.zeros(b) if last else np.full(b, 8.0)]
+    if init is not None:
+        params = [p.copy() for p in init]
     counts = np.bincount(y, minlength=n_classes).astype(np.float64)
-    cw = np.where(counts > 0, counts.sum() / np.maximum(counts, 1) / n_classes, 0.0)
+    cw = np.where(counts > 0, (counts.sum() / np.maximum(counts, 1) / n_classes) ** cw_power, 0.0)
+    ev = rng.choice(len(y), min(len(y), 50000), replace=False)
     m = [np.zeros_like(p) for p in params]
     v = [np.zeros_like(p) for p in params]
     step = 0
@@ -146,7 +152,7 @@ def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, 
             tot = 0.0
             for i in range(0, len(y), batch):
                 idx = perm[i:i + batch]
-                Z, cache = forward(params, Xf[idx], qat)
+                Z, cache = forward(params, Xf[idx].astype(np.float64), qat)
                 loss, grads = backward(Z, cache, y[idx], cw)
                 step += 1
                 for k in range(len(params)):
@@ -159,8 +165,8 @@ def train(X, y, n_classes, epochs=(60, 40), lr=(3e-3, 1e-3), seed=1, batch=256, 
                     params[k] -= a * mh / (np.sqrt(vh) + 1e-8)
                 tot += loss * len(idx)
             if ep % 20 == 19 or ep == ne - 1:
-                Z, _ = forward(params, Xf, qat)
-                acc = (Z.argmax(1) == y).mean()
+                Z, _ = forward(params, Xf[ev].astype(np.float64), qat)
+                acc = (Z.argmax(1) == y[ev]).mean()
                 log(f"  {'qat' if qat else 'float'} epoch {ep + 1}: loss {tot / len(y):.4f} acc {acc:.4f}")
     return params
 

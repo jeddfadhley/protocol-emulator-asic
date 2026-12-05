@@ -63,3 +63,34 @@ the gate almost entirely an IR test. Amended: gate items 1 and 2 must hold on th
 also reach AwA >= 95% with coverage >= 70% (it has no negatives). Likewise selection
 uses sigrok VAL (voted per wire), with IRDB-VAL reported beside it. A wire counts as
 degenerate when most of its windows are.
+
+## Results (2026-12-05; declarations 9a02167 + ca0b5b5 predate every result below)
+VAL ablations (sigrok VAL: 101 wires + 31 negative wires; voted, K <= 5; t chosen on VAL;
+OLD-TEST at the same t, for continuity only):
+
+| step | bytes | sim | t | VAL AwA / cov / neg | IRDB-VAL AwA / cov | OLD-TEST AwA / cov / neg |
+|---|---|---|---|---|---|---|
+| S0 round-2 winner | 1343 | .921 | 48 | 1.00 / .31 / .90 | .995 / .10 | .867 / .18 / .96 |
+| S1 + aug3 (208k windows) | 1343 | .906 | 24 | .978 / .45 / .90 | .997 / .66 | .944 / .22 / .96 |
+| S2 + NEG3 negatives, UNKNOWN class | 1343 | .910 | 48 | 1.00 / .01 / 1.00 | 1.00 / .01 | - / .00 / 1.00 |
+| S3 + TRAIN-REAL + IRDB-TRAIN | 1343 | .909 | 32 | .968 / .31 / .87 | .999 / .88 | 1.00 / .15 / .96 |
+| S4 + 1M generated windows | 1343 | .912 | 24 | .979 / .48 / .81 | .999 / .87 | 1.00 / .18 / .85 |
+| S5 + hard-example mining x1 / x2 | 1343 | .916 / .910 | 24 / 32 | .976 / .42 / .87 ; .964 / .28 / .87 | .999 / .82 ; .999 / .73 | 1.00 / .26 / .85 ; 1.00 / .15 / .93 |
+| S6 search, best (base+pair+unit, 83-16-7, lr 3e-3, balanced) | 1534 | .897 | 16 | .954 / .64 / .84 | .993 / .95 | .986 / .43 / .93 |
+
+(QAT is used in every step; the sequence model (h) was not built - time.)
+Winner on VAL: S6 base+pair+unit 83-16-7, 1,534 B, 1,440 MACs (28.8 us at one MAC per
+clock), t = 16.
+
+**FRESH-TEST (the one R3_FINAL=1 run):** sigrok 162 wires: voted AwA **0.983**, coverage
+**0.714**, overall 0.702, negatives rejected 1.00 (only 1 negative wire had >= 16 runs);
+single window AwA 0.980, coverage 0.794. Per family (n, answered, correct): BUS (56, 33, 33),
+MANCH (13, 6, 5), NRZ (28, 23, 23), PERIODIC (64, 53, 52). FRESH-IR 8,653 entries: AwA
+**0.976**, coverage **0.804** (PULSE 6,033/6,184 answered right, MANCH 761/776).
+Simulation **0.897**.
+
+**Gate: FAIL** (sim 0.897 < 0.95). The real-data items pass: AwA 0.983 >= 0.95, coverage
+0.714 >= 0.70, negatives 1.00 >= 0.80, FRESH-IR 0.976 / 0.804, weights 1,534 <= 1,536 B.
+Limits of the pass: FRESH-TEST sigrok has no PULSE, PWMBIT or ONEWIRE wires that recorded
+(the one 1-Wire capture gave no scored wire) and a single scored negative wire; coverage
+clears 70% by 1.4 points; VAL coverage of the same model was 64%.

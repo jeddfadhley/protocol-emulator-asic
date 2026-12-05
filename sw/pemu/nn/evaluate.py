@@ -373,3 +373,101 @@ def choose(rows, hybrid=False, target=0.95, neg_min=None):
             if best is None or key > best[0]:
                 best = (key, t, tc, m)
     return best[1], best[2], best[3]
+
+
+# ----- round 3: wires, multi-snapshot voting -----
+
+def wires(cache, k=5):
+    """[dict(kind, fam, rel, wins, data)] one per wire (pairs: per clock
+    wire, with the data wire's windows in `data`), up to k windows each."""
+    out = []
+    for kind, fam, rel, chans, rate, recs in cache:
+        if kind == "other":
+            continue
+        if kind == "pair":
+            c = [w for w in recs[chans[0]][:k] if len(w) - 2 >= F.MIN_RUNS]
+            if c:
+                d = recs[chans[1]][:k]
+                out.append(dict(kind="pair", fam="BUS", rel=rel, wins=c,
+                                data=[d[i] if i < len(d) else [0, 6] for i in range(len(c))]))
+                out.append(dict(kind="clock", fam="PERIODIC", rel=rel, wins=c, data=None))
+            continue
+        for ch in chans:
+            ws = [w for w in recs[ch][:k] if len(w) - 2 >= F.MIN_RUNS]
+            if ws:
+                out.append(dict(kind=kind, fam=fam, rel=rel, wins=ws, data=None))
+    return out
+
+
+def wire_preds(net, wl):
+    """Per wire: [(pred, margin, degenerate)] per window."""
+    out = []
+    for wr in wl:
+        ps = []
+        for i, w in enumerate(wr["wins"]):
+            if wr["kind"] == "pair":
+                got, _, mg = classify_pair(net, w, wr["data"][i])
+                ps.append((got, mg, False))
+            else:
+                c, mg = net.infer(net.features(w))
+                ps.append((net.classes[c], mg, degenerate(w)))
+        out.append(dict(kind=wr["kind"], fam=wr["fam"], rel=wr["rel"], p=ps))
+    return out
+
+
+def _window_answer(p, mg, t):
+    return p if p not in (None, "UNKNOWN") and mg >= t else None
+
+
+def vote(ps, t):
+    """The declared multi-snapshot rule: the class with votes > K/2."""
+    a = [_window_answer(p, mg, t) for p, mg, _ in ps]
+    c = collections.Counter(x for x in a if x is not None)
+    if c:
+        best, n = c.most_common(1)[0]
+        if n > len(a) / 2:
+            return best
+    return None
+
+
+def score_wires(wp, t, single=False):
+    """AwA, coverage, overall, negatives rejected over wires (voted) or over
+    windows (single=True)."""
+    units = []
+    for w in wp:
+        if single:
+            units += [(w["kind"], w["fam"], _window_answer(p, mg, t), d) for p, mg, d in w["p"]]
+        else:
+            dg = sum(d for _, _, d in w["p"]) * 2 > len(w["p"])
+            units.append((w["kind"], w["fam"], vote(w["p"], t), dg))
+    sc = [u for u in units if u[0] in ("single", "clock", "pair", "ir")]
+    neg = [u for u in units if u[0] == "negative"]
+    ans = sum(u[2] is not None for u in sc)
+    ok = sum(u[2] is not None and (u[2] == u[1] or (u[3] and u[2] == "PERIODIC")) for u in sc)
+    per = collections.defaultdict(lambda: [0, 0, 0])
+    conf = collections.Counter()
+    for u in sc:
+        per[u[1]][0] += 1
+        per[u[1]][1] += u[2] is not None
+        per[u[1]][2] += u[2] is not None and (u[2] == u[1] or (u[3] and u[2] == "PERIODIC"))
+        conf[(u[1], u[2] or "abstain")] += 1
+    n = len(sc)
+    return dict(n=n, awa=ok / ans if ans else 0.0, cov=ans / n if n else 0.0,
+                overall=ok / n if n else 0.0, neg=sum(u[2] is None for u in neg) / len(neg) if neg else 0.0,
+                neg_n=len(neg), per={f: tuple(v) for f, v in per.items()}, conf=conf)
+
+
+T_GRID3 = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128]
+
+
+def choose3(wp, target=0.95, neg_min=0.80, single=False):
+    """ROUND3.md: the largest coverage with AwA >= target and negatives >=
+    neg_min; else the best AwA + negatives."""
+    best = None
+    for t in T_GRID3:
+        m = score_wires(wp, t, single)
+        ok = m["awa"] >= target and m["neg"] >= neg_min
+        key = (ok, m["cov"] if ok else m["awa"] + m["neg"], -t)
+        if best is None or key > best[0]:
+            best = (key, t, m)
+    return best[1], best[2]

@@ -20,6 +20,10 @@ two wires; `augment()` turns it into a recording:
   glitches    p = 0.3: 1-3 pulses of 6..max(6, unit/4) ticks inserted
   wrap        intervals over 65,535 ticks wrap, as record.pasm's do
 
+AUG3 (round 3, aug=3): AUG2 plus ringing (a 6-12 tick double toggle after
+5-50% of edges, on 20% of recordings), a burst of 4-30 random edges (15%),
+sampler grids down to 0.7 samples per shortest pulse (undersampling).
+
 AUG2 (round 2, aug=2): recordings from 16 runs (not 24), a long quiet
 spell (20-5,000 units) after 30% of the traffic repeats, glitches on 40%
 (1-5 of them), sampler grids on 60% down to 1.5 samples per shortest pulse.
@@ -73,6 +77,12 @@ SOURCES = {
     "square": (m.NEGATIVES["square"], "PERIODIC", "square", "a"),
     "clock_burst": (None, "PERIODIC", "unknown", "a"),   # _clock_burst below
     "pwm_fixed": (None, "PERIODIC", "pwm", "a"),        # _pwm_fixed below
+    # round 3 negatives (UNKNOWN), see NEG3
+    "rand_switch": (None, "UNKNOWN", "unknown", "a"),
+    "glitchy_idle": (None, "UNKNOWN", "unknown", "a"),
+    "mains": (None, "UNKNOWN", "unknown", "a"),
+    "chirp": (None, "UNKNOWN", "unknown", "a"),
+    "noise_burst": (None, "UNKNOWN", "unknown", "a"),
     "noise": (m.gen_noise, "UNKNOWN", "noise", "a"),
     "bounce": (m.NEGATIVES["bounce"], "UNKNOWN", "bounce", "a"),
     "grid_noise": (m.NEGATIVES["grid_noise"], "UNKNOWN", "grid_noise", "a"),
@@ -209,7 +219,75 @@ def _pwm_fixed(rng):
     return m.Trial("PWM", [], [phase(), phase()], info=dict(unit=P * min(d, 1 - d)))
 
 
-_GEN = {"clock_burst": _clock_burst, "pwm_fixed": _pwm_fixed}
+def _segs_trial(segs_fn, idle_fn=lambda rng: 1, unit=100.0):
+    def gen(rng):
+        def phase():
+            idle = idle_fn(rng)
+            w = m.Wave(segs_fn(rng), idle)
+            return m.Phase([(w, idle)], lambda: w.done, [])
+        return m.Trial("unknown", [], [phase(), phase()], name_only=True, info=dict(unit=unit))
+    return gen
+
+
+# NEG3 (round 3): signals that are no line code, as the UNKNOWN class.
+def _rand_switch(rng):
+    """Random switching: exponential gaps whose mean wanders by 30x."""
+    out, lvl, mu = [], 1, 100.0
+    for _ in range(300):
+        if rng.random() < 0.05:
+            mu = 100.0 * math.exp(rng.uniform(0, math.log(30)))
+        lvl ^= 1
+        out.append((lvl, max(8.0, rng.expovariate(1 / mu))))
+    return out
+
+
+def _glitchy_idle(rng):
+    """A quiet line with sparse random spikes (crosstalk, ESD)."""
+    out, idle = [], 1
+    for _ in range(80):
+        out.append((idle, 100 * math.exp(rng.uniform(math.log(5), math.log(500)))))
+        out.append((1 - idle, rng.uniform(8, 300)))
+    return out
+
+
+def _mains(rng):
+    """A slow wave through a comparator without hysteresis: a few random
+    chatter edges at every crossing."""
+    P = 100 * rng.uniform(50, 400)
+    out = []
+    for k in range(40):
+        lvl = k & 1
+        n = rng.choice([0, 1, 2, 3, 5])
+        for _ in range(n):
+            out += [(lvl, rng.uniform(8, P / 200)), (1 - lvl, rng.uniform(8, P / 200))]
+        out.append((lvl, P / 2 * rng.uniform(0.8, 1.2)))
+    return out
+
+
+def _chirp(rng):
+    """A square wave whose period sweeps over 2-8x (a VCO, a motor spinning up)."""
+    T0, f = rng.uniform(100, 400), math.exp(rng.uniform(math.log(2), math.log(8)))
+    n = 200
+    return [(k & 1, T0 * f ** (k / n) / 2) for k in range(n)]
+
+
+def _noise_burst(rng):
+    """Bursts of random edges separated by idle."""
+    out = []
+    for _ in range(8):
+        for k in range(rng.randint(6, 40)):
+            out.append((k & 1, rng.uniform(8, 1000)))
+        if len(out) % 2:
+            out.append((0, rng.uniform(8, 1000)))
+        out.append((1, rng.uniform(1e4, 1e5)))
+    return out
+
+
+_GEN = {"clock_burst": _clock_burst, "pwm_fixed": _pwm_fixed,
+        "rand_switch": _segs_trial(_rand_switch), "glitchy_idle": _segs_trial(_glitchy_idle),
+        "mains": _segs_trial(_mains, lambda r: r.randrange(2)), "chirp": _segs_trial(_chirp),
+        "noise_burst": _segs_trial(_noise_burst)}
+NEG3 = ["rand_switch", "glitchy_idle", "mains", "chirp", "noise_burst"]
 
 
 def base(src, seed, mode=None):
@@ -260,6 +338,7 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1):
     """One recording (record.pasm words) from a base trial. aug=2: round 2's
     capture augmentation (see AUG2)."""
     a2 = aug >= 2
+    a3 = aug >= 3
     if a2:
         nmin = 16
     n = round(math.exp(rng.uniform(math.log(nmin), math.log(nmax))))
@@ -285,8 +364,20 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1):
                 at = rng.uniform(t[0], t[-1])
                 t += [at, at + w]
         t.sort()
+        if a3 and rng.random() < 0.2:                       # ringing after edges
+            p = rng.uniform(0.05, 0.5)
+            extra = []
+            for x in t:
+                if rng.random() < p:
+                    d = rng.uniform(6, 12)
+                    extra += [x + d, x + d + rng.uniform(6, 12)]
+            t = sorted(t + extra)
+        if a3 and rng.random() < 0.15:                      # a burst of noise
+            a = rng.uniform(t[0], t[-1])
+            t = sorted(t + [a + rng.uniform(0, 30 * target) for _ in range(2 * rng.randint(2, 15))])
+        lo = 0.7 if a3 else (1.5 if a2 else 2.5)            # a3: undersampling too
         if rng.random() < (0.6 if a2 else 0.5):            # a sampler's grid
-            q = target / math.exp(rng.uniform(math.log(1.5 if a2 else 2.5), math.log(60)))
+            q = target / math.exp(rng.uniform(math.log(lo), math.log(60)))
             if q >= 1.5:
                 ph = rng.uniform(0, q)
                 t = [math.floor((x + ph) / q) * q for x in t]
