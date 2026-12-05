@@ -32,3 +32,27 @@ The final run (R3_FINAL=1, R4_FINAL=1) on the selected model stays a separate st
 
 ## Compute
 One nn-search run on GitHub (`{"r6": NAME, "name": NAME}`, 2 shards; `ci_search prepare` fetches only the TRAIN sources' files, SHA-256 checked, and never opens a SEL6 source). Evaluation locally (<= 4 processes): `python3 -s -E -m pemu.nn.round6 eval DUMPS IRDB VEVOR --weights DIR [--emit]`. No reruns, no added candidates.
+
+## Results (2026-12-05; declarations, split and code in 1fc766a, before any of these)
+
+Training on GitHub (nn-search run 47581557381, 2 shards, all green: r6_irall 710 s, r6_ft 776 s including data generation). TRAIN6-REAL in CI equal to the local build: 23,476 windows = round 5's 18,209 + 5,267 new (NRZ 1,029, PERIODIC 425, PULSE 250, negatives 3,563 from 10 sources: scsi-pce 2,221, edf 613, scottapotamas 393, fw-reference 80, oma68k 77, ble-sync 54, eventos 52, therealdreg 26, flipper-spi 17, ghecko 17, 74hc595 13); negatives repeated to 29.9% of the real mass.
+
+SEL6 at N_MIN 48: 267 scored wires (SEL5 175 + new 92: BUS 36, their clocks 36, NRZ 12, PERIODIC 5, PWMBIT 3) + 207 negative wires (SEL5 154 + new 53: gustavomurta 30, usb4vc 13, dp3364s 7, ti-usbpd / soypat / hutscape 1 each). Thresholds chosen on SEL6 per row; the other sets at the same thresholds, reported only.
+
+| model | t / t_short | **SEL6 AwA / cov / neg** | SEL5 part | new part | negatives per source (z80, gpib, hd44780, stepper, ctl:spi, r6:gustavomurta, r6:usb4vc, r6:dp3364s) | old VAL | VAL4 | IRDB-VAL AwA / cov | sim 128: all / trained / held-out |
+|---|---|---|---|---|---|---|---|---|---|
+| r5_irall (incumbent) | 128 / 8 | .964 / .416 / .86 | .980 / .560 / .87 | .846 / .141 / .83 | 45/58, 39/41, 30/33, 13/15, 7/7, 22/30, 12/13, 7/7 | 1.00 / .347 / .87 | 1.00 / .265 / 1.00 | .992 / .714 | .865 / .897 / .761 |
+| r6_irall | 128 / 8 | .972 / .397 / .86 | .978 / .526 / .87 | .929 / .152 / .83 | 49/58, 38/41, 28/33, 13/15, 6/7, 22/30, 12/13, 7/7 | 1.00 / .347 / .87 | 1.00 / .245 / 1.00 | .998 / .715 | .895 / .924 / .801 |
+| **r6_ft (winner)** | **32 / 8** | **.984 / .472 / .81** | 1.00 / .600 / .83 | .905 / .228 / .74 | 45/58, 37/41, 28/33, 13/15, 5/7, 18/30, 11/13, 7/7 | 1.00 / .406 / .87 | 1.00 / .327 / 1.00 | .998 / .718 | .891 / .917 / .809 |
+
+Every row meets the SEL6 constraints. Winner by the declared rule: **r6_ft** (t 32, t_short 8): SEL6 coverage .472 against r5_irall's .416 at its own SEL6 thresholds (+.056 >= .03). Its tightest constraint is r6:gustavomurta at exactly .60 (18/30). Per family on SEL6 (n, answered, correct): NRZ (108, 68, 67), BUS (65, 23, 23), PERIODIC (70, 26, 25), MANCH (10, 2, 2), ONEWIRE (9, 6, 6), PULSE (1, 1, 1), PWMBIT (4, 0, 0).
+
+Generators (sim, argmax right; NEG5 right = UNKNOWN), r5_irall / r6_ft: parallel_bit .70 / .64, bounce_burst .61 / .54, random_burst .95 / .94, keyscan .62 / .47, held-out quadrature .71 / .68, threshold_chatter .93 / .93, servo .98 / .97, pwm_sweep .89 / .97, gpio_toggle 1.00 / 1.00.
+
+Stated plainly:
+- The new SEL6 slice is hard: every model answers only 14-23% of its wires (bursty traffic: many windows close short or are abandoned), and its negatives (a ROM reader's address lines, keyboard-matrix lines) need t = 128 for r5_irall and r6_irall to pass the per-source rule. On SEL6 as a whole all three stay far below the .70 coverage gate.
+- r6_ft gains coverage mostly on the SEL5 part (.600 at t 32, where r5_irall itself had .611 on SEL5 alone in round 5) and on the new BUS / clock wires; it rejects fewer negatives (.81 pooled, gustavomurta at the .60 floor). The +.056 is real by the rule, but the margin over the constraints is thin.
+- No model answers any PWMBIT wire; the new data added no MANCH or ONEWIRE wire.
+- Simulation improves with the new data (.865 -> .891 for the winner) but stays below the .95 gate, as expected.
+
+**Artefacts: changed** (layout 2, 83-16-7, N_MIN 48, t 32 / t_short 8 as before): recogniser.hex/.bin/.json, recogniser_vectors.json and weights_varlen.json now hold r6_ft; r5_irall is kept as weights_r5_irall.json. tests/test_nn.py passes (21). **Branch C must rerun its vector test.** Full table: build/nn/round6/round6.json; rerun: `python3 -s -E -m pemu.nn.round6 eval DUMPS IRDB VEVOR --weights DIR`. The final locked run (R3_FINAL=1, R4_FINAL=1, now on r6_ft) stays a separate step by 13 Dec; it was not run.
