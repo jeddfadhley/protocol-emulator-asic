@@ -5,6 +5,20 @@ here is **SIMULATION / BROWSER** material or a graphic. None of it is real-hardw
 footage. All video is 1920x1080 H.264 MP4. Each GIF is a smaller copy for the web
 (under 8 MB).
 
+## audio/ (music, SIMULATION)
+
+Two original tunes by the PEMU designer, *Gut Genug* (bars 1-16 of
+`sw/board/songs/gut-genug.mid`, which holds 8 bars) and *Levels*
+(`sw/board/songs/levels.mid`), plus the Ode to Joy demo. Each `.wav` is
+rendered from the reference model's pin output by `sw/board/midi2pemu.py`
+(which also checks every pin played exactly its notes); `.mp3` copies are
+for the website's listen page. `-v4-musicbox`: one voice from the packet
+RAM, no host; `-v4-2voice`: melody + arpeggiated chords, host-driven, pins
+mixed through equal resistors; `-v5-3voice`: three voices (needs v5's third
+engine); `-reference`: the original notes as ideal square waves, not PEMU.
+
+    cd sw && python3 board/midi2pemu.py --render GUT_GENUG --voices 2 --wav ../docs/media/audio/gut-genug-v4-2voice.wav
+
 ## clips/ (screen captures and animations)
 
 | File | Length | What it is | Use in |

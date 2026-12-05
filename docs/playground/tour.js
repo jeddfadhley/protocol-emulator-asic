@@ -224,6 +224,8 @@
         ["../xray-explorer/index.html", "Timing X-ray explorer", "Exact timing used to look inside another chip."],
         [SITE + "index.html", "The write-up", "How PEMU works and how it was checked."],
         [SITE + "judges.html", "For judges", "A ten-minute page with the evidence."],
+        [SITE + "listen.html", "Hear PEMU play", "Two original tunes, rendered from the simulated chip's pins."],
+        [SITE + "midi/index.html", "MIDI to PEMU", "Turn your own MIDI file into PEMU notes and hear it."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },
   ];

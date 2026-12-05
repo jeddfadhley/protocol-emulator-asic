@@ -199,7 +199,7 @@ def test_tour_steps():
     out = json.loads(r.stdout)
     assert [s["id"] for s in out["steps"]] == ["program", "data", "speed", "two", "own", "next"]
     assert all(s["words"] <= 60 for s in out["steps"]), out["steps"]
-    assert out["steps"][-1]["links"] == 4
+    assert out["steps"][-1]["links"] == 6
     # 1: six instructions; every edge on the pin is made by one of them, on a
     # whole bit (8 ticks) after the start bit
     p = out["program"]

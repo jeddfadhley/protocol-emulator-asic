@@ -347,6 +347,17 @@ def test_cli_music(link):
     assert core.engines[0].crc == music.step_crc(30 / 90)
 
 
+def test_cli_music_levels(link):
+    from pemu import arrange, music, songs
+    rc, out = run(["music", "--song", "levels"], link)
+    assert rc == 0 and "Levels" in out and "128 bpm" in out, out
+    core = link.ser.spi.core
+    words, step_s, _, _ = arrange.song_box(songs.LEVELS)
+    assert core.ram[:len(words)] == words
+    assert core.engines[0].crc == music.step_crc(step_s)
+    assert core.engines[1].clkdiv == 99            # 2 us ticks for the low F2
+
+
 def test_cli_midi(link):
     """A MIDI note-on arriving on ui_in[3] at 31,250 baud starts a note."""
     from pemu import music

@@ -8,6 +8,8 @@
 - docs/figures, the browser playground (docs/playground) and the timing
   X-ray explorer (docs/xray-explorer, which uses the playground's scripts)
   are copied.
+- docs/midi (the MIDI -> PEMU page) is copied.
+- The listen page's audio (docs/media/audio/*.mp3; the WAVs stay out) is copied.
 - <viewer_dir>, if given, holds a GDS run's tinytapeout.oas, tinytapeout.gds
   and gds_render.png; they are copied and viewer.html opens Tiny Tapeout's
   3D viewer on them.
@@ -44,6 +46,7 @@ PAGES = [
     ("ethernet.md", "ethernet.html", "Ethernet"),
     ("verification.md", "verification.html", "Verification"),
     ("fpga.md", "fpga.html", "FPGA"),
+    ("listen.md", "listen.html", "Listen"),
     ("info.md", "info.html", "Datasheet"),
     ("ai-usage.md", "ai-usage.html", "AI usage"),
 ]
@@ -99,6 +102,8 @@ nav .brand { font-weight:700; margin-right:8px; }
 .rail .cta.first { margin-top:25.5px; }
 .rail .cta.judges { margin-top:8.5px; padding:6px 8.5px; border:1px solid var(--ink);
   text-decoration:none; }
+.listen audio { width:100%; max-width:520px; margin-top:6px; }
+.listen p { margin:0 0 18px; }
 @media (max-width:990px) {
   .page.layout-rail { grid-template-columns:1fr; }
   .rail { position:static; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
@@ -192,7 +197,7 @@ def fix_links(text, src):
         frag = "#" + frag if frag else ""
         if path in PAGE_OF:
             new = PAGE_OF[path] + frag
-        elif path.startswith(("playground/", "xray-explorer/")):
+        elif path.startswith(("playground/", "xray-explorer/", "midi/")):
             new = target
         elif path.startswith("figures/") and not path.endswith(".py"):
             new = target
@@ -220,6 +225,7 @@ def rail(viewer):
                    f'<span class="rail-value">{html.escape(value)}</span>')
     out.append('<a class="cta first" href="playground/index.html">Open the playground →</a>')
     out.append('<a class="cta" href="xray-explorer/index.html">Try the timing X-ray →</a>')
+    out.append('<a class="cta" href="listen.html">Hear PEMU play →</a>')
     if viewer:
         out.append('<a class="cta" href="viewer.html">The chip in 3D →</a>')
     out.append(f'<a class="cta" href="{REPO}">Source on GitHub →</a></aside>')
@@ -233,6 +239,7 @@ def nav(here, viewer):
         links.append(f'<a{cls} href="{page}">{label}</a>')
     links.append('<a href="playground/index.html">Playground</a>')
     links.append('<a href="xray-explorer/index.html">X-ray explorer</a>')
+    links.append('<a href="midi/index.html">MIDI to PEMU</a>')
     if viewer:
         links.append('<a href="viewer.html">3D chip</a>')
     links.append(f'<a href="{REPO}">GitHub</a>')
@@ -306,6 +313,10 @@ def main(out, viewer_dir=None):
     shutil.copytree(DOCS / "playground", out / "playground",
                     ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js",
                                                   "template.html"))
+    (out / "media" / "audio").mkdir(parents=True)
+    for mp3 in sorted((DOCS / "media" / "audio").glob("*.mp3")):   # the listen page's audio
+        shutil.copy(mp3, out / "media" / "audio" / mp3.name)
+    shutil.copytree(DOCS / "midi", out / "midi")      # the MIDI -> PEMU page
     shutil.copytree(DOCS / "xray-explorer", out / "xray-explorer",
                     ignore=shutil.ignore_patterns("check*.js"))
     if viewer:

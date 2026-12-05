@@ -35,6 +35,7 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
+    python3 -m pemu.fpga music --song gut-genug --voices 2   two voices (JA10 + JA9)
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
     python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
     python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
@@ -653,18 +654,61 @@ def cmd_ir_learn(args, out, wait=input):
 
 
 def cmd_music(args, out):
-    from . import music
+    from . import arrange, music, songs
     from .scenarios import program
     link = args.open_link()
     link.reset()                      # clear flags and engines left by other demos
     chip = pemu_board.Pemu(link)
     chip.check()
-    words = music.song_words(music.ODE_TO_JOY)
-    step = music.step_crc(30 / args.bpm)          # a step is an 8th note
+    if args.song == "ode-to-joy":
+        if args.voices != 1:
+            print("Ode to Joy is a one-voice tune", file=out)
+            return 2
+        bpm = args.bpm or 120
+        words = music.song_words(music.ODE_TO_JOY)
+        step = music.step_crc(30 / bpm)               # a step is an 8th note
+        title, tone_cfg = "Ode to Joy", None
+    else:
+        song = songs.SONGS[args.song]
+        bpm = args.bpm or song["bpm"]
+        title = f"{song['title']} (an original tune by the PEMU designer)"
+        song = dict(song, bpm=bpm)
+        if args.voices == 2:
+            return _music_voices(chip, song, title, out)
+        words, step_s, _, tk = arrange.song_box(song)
+        step = music.step_crc(step_s)
+        tone_cfg = music.tone_config(clkdiv=50 * tk - 1, gap=312 // tk)
     _run(music.music_box(_Bench(chip), words, program("tone"), program("conductor"),
-                         conductor_cfg=music.conductor_config(step=step)))
-    print(f"playing Ode to Joy ({len(words) - 1} notes at {args.bpm} bpm) from the packet "
+                         tone_cfg=tone_cfg, conductor_cfg=music.conductor_config(step=step)))
+    print(f"playing {title} ({len(words) - 1} notes at {bpm:g} bpm) from the packet "
           "RAM, with no help from the PC: speaker on PEMU pin 7 (Pmod JA10)", file=out)
+    return 0
+
+
+def _music_voices(chip, song, title, out):
+    """Two voices, played by the PC: the melody on PEMU pin 7, the chords
+    as a fast arpeggio on pin 6."""
+    from . import arrange, music
+    bench = _Bench(chip)
+    tk = arrange.song_tick_us(song)
+    _run(music.voices_start(bench, 2, clkdiv=50 * tk - 1,
+                            gaps=[g // tk for g in music.VOICE_GAPS]))
+    events = arrange.song_events(song, 2)
+    print(f"playing {title} at {song['bpm']:g} bpm on two voices, sent by the PC: melody on "
+          "PEMU pin 7 (Pmod JA10), chords on pin 6 (JA9); join them through 1 kOhm each",
+          file=out, flush=True)
+    start = time.monotonic()
+    try:
+        for t, v, note in events:
+            wait = start + t / 1e6 - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            while not _run(music.voice_play(bench, v, note, tick_s=tk * 1e-6)):
+                pass
+    except KeyboardInterrupt:
+        for v in range(2):
+            while not _run(music.voice_play(bench, v, None, tick_s=tk * 1e-6)):
+                pass
     return 0
 
 
@@ -848,9 +892,13 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
-    mu = sub.add_parser("music", help="play Ode to Joy from the packet RAM on PEMU pin 7 "
+    mu = sub.add_parser("music", help="play a tune from the packet RAM on PEMU pin 7 "
                         "(Basys 3: Pmod JA10)")
-    mu.add_argument("--bpm", type=int, default=120)
+    mu.add_argument("--bpm", type=int, default=None,
+                    help="tempo (default: the song's own; Ode to Joy 120)")
+    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug", "levels"], default="ode-to-joy")
+    mu.add_argument("--voices", type=int, choices=[1, 2], default=1,
+                    help="2: melody on pin 7 and chords on pin 6, sent by the PC")
     mu.set_defaults(func=cmd_music)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")

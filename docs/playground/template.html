@@ -1243,7 +1243,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
           r.ok = !before && $("tour-res").className.includes("ok");
         } else {
           r.links = document.querySelectorAll("#tour-ctl .tlinks a").length;
-          r.ok = r.links === 4;
+          r.ok = r.links === 6;
         }
       } catch (err) { r.ok = false; r.error = String(err && err.stack || err); }
       out.steps.push(r);

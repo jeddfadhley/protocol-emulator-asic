@@ -17,7 +17,7 @@ NOTE: the TTBoardSpi adapter targets the Tiny Tapeout MicroPython SDK
 tested against the reference model (sw/tests/test_board_driver.py).
 """
 
-from pemu_demos import CLK_HZ, DEMOS, ETH_RX_X
+from pemu_demos import CLK_HZ, DEMOS, ETH_RX_X, SONGS2
 
 try:  # CPython (FPGA host): the package; MicroPython: copy sw/pemu/eth.py as pemu_eth.py
     from pemu import eth
@@ -161,9 +161,61 @@ class Pemu:
         if words:
             self.ram_write(0, words)
 
-    def music(self):
-        """Ode to Joy on a speaker on uio[7], played from the packet RAM."""
-        self.load_demo("MUSIC")
+    def music(self, song="ODE_TO_JOY"):
+        """A tune on a speaker on uio[7], played from the packet RAM with no
+        host help: "ODE_TO_JOY", "GUT_GENUG" or "LEVELS" (original tunes by
+        the PEMU designer; on one voice, Gut Genug plays its melody and Levels
+        its melody interleaved with its chords)."""
+        self.load_demo("MUSIC" if song == "ODE_TO_JOY" else "MUSIC_" + song)
+
+    def music2(self, song="GUT_GENUG"):
+        """A song on two voices, played by this host ("GUT_GENUG" or
+        "LEVELS"): the melody on uio[7], the chords (a fast arpeggio) on uio[6]. Mix the two pins into one
+        speaker or amplifier input through a ~1 kOhm resistor each."""
+        self.load_demo("MUSIC2")
+        arp_us, parts = SONGS2[song]
+        self.play_parts(parts, arp_us)
+
+    def play_parts(self, parts, arp_us, send=None):
+        """Play host-driven voices (see SONGS2 in pemu_demos.py): voice v is
+        engine v, switched on flag v. `send(t_us, voice, word)` replaces
+        the real writes (for tests). Makes the same writes, in the same
+        order, as sw/pemu/arrange.py's schedule()."""
+        if send is None:
+            send = self._voice_sender()
+        for t0, t1, acts in parts:
+            events = []
+            for v, act in enumerate(acts):
+                if act is None:
+                    continue
+                if len(act) == 1:
+                    events.append((t0, v, act[0]))
+                    continue
+                k, t = 0, t0
+                while t < t1 and (k == 0 or t1 - t >= arp_us // 2):   # no stub at the end
+                    events.append((t, v, act[k % len(act)]))
+                    k, t = k + 1, t + arp_us
+            events.sort()
+            for e in events:
+                send(*e)
+
+    def _voice_sender(self):
+        try:
+            from time import ticks_diff, ticks_us   # MicroPython
+        except ImportError:
+            import time
+            ticks_us = lambda: int(time.monotonic() * 1e6)   # noqa: E731
+            ticks_diff = lambda a, b: a - b                    # noqa: E731
+        start = ticks_us()
+
+        def send(t, voice, word):
+            while ticks_diff(ticks_us(), start) < t:
+                pass
+            while self.read(A_FLAGS) >> voice & 1:    # its last note not taken yet
+                pass
+            self.write(engine_base(voice) + R_FIFO, word)
+            self.write(A_FLAG_SET, 1 << voice)
+        return send
 
     # ----- packet RAM and DMA -----
 
