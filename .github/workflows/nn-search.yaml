@@ -1,0 +1,175 @@
+# Classifier (sw/pemu/nn) search on GitHub's free runners: many training
+# configs in parallel, each scored on VAL only. See sw/pemu/nn/CI.md.
+#
+#   gh workflow run nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round=r4-hp
+#   gh workflow run nn-search.yaml --ref v5 -f shards=4 \
+#       -f configs='[{"hidden":[16,16],"seed":1},{"hidden":[24],"seed":1}]'
+#
+# HONESTY: VAL and TRAIN only. This workflow never sets R3_FINAL / R2_FINAL,
+# never clones UberGuidoZ/Flipper-IRDB (FRESH-IR), and ci_search.py refuses
+# to load FRESH-TEST or to read the OLD-TEST directories.
+#
+# The file must also be on main (the default branch) for `gh workflow run`
+# to see it; the run itself uses the copy on --ref.
+name: nn-search
+on:
+  workflow_dispatch:
+    inputs:
+      grid:
+        description: 'Named grid in sw/pemu/nn/ci_search.py (smoke, hp, data, r3); ignored when configs is given'
+        default: smoke
+      configs:
+        description: 'JSON list of config objects (overrides grid); keys in ci_search.py DEFAULT'
+        default: ''
+      shards:
+        description: 'Parallel jobs (configs are dealt round-robin; max useful ~20)'
+        default: '2'
+      round:
+        description: 'Round label (recorded in every result and artifact name)'
+        default: 'ci'
+
+env:
+  # the commits the local round-2/3 studies used (sw/pemu/nn/CI.md)
+  SIGROK_DUMPS_REPO: https://github.com/sigrokproject/sigrok-dumps.git
+  SIGROK_DUMPS_COMMIT: 0ad13477abc959d37fc9a5acbd23901c371c9c76
+  IRDB_REPO: https://github.com/flipperdevices/irdb.git
+  IRDB_COMMIT: f7b15366521cc81ba11b341538f0097bddbb748b
+  PEMU_NN_CACHE: ${{ github.workspace }}/build/nn
+  OMP_NUM_THREADS: '1'
+  PYTHON_VERSION: '3.12'
+  NUMPY_VERSION: '2.2.3'
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - name: Expand and check the configs
+        id: plan
+        env:
+          GRID: ${{ inputs.grid }}
+          CONFIGS: ${{ inputs.configs }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          test -z "$R3_FINAL$R2_FINAL"
+          cd sw && python -m pemu.nn.ci_search plan --grid "$GRID" --configs "$CONFIGS" \
+            --shards "$SHARDS" --out ../out/configs.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn-configs
+          path: out/configs.json
+
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - name: Cache the pinned datasets
+        id: dumps
+        uses: actions/cache@v4
+        with:
+          path: dumps
+          key: nn-dumps-${{ env.SIGROK_DUMPS_COMMIT }}-${{ env.IRDB_COMMIT }}
+      - name: Fetch sigrok-dumps and Flipper IRDB at the pinned commits
+        if: steps.dumps.outputs.cache-hit != 'true'
+        run: |
+          fetch() {   # repo commit dir: shallow fetch of one commit, .git dropped
+            git init -q "$3" && git -C "$3" remote add origin "$1"
+            git -C "$3" fetch -q --depth 1 origin "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+            test "$(git -C "$3" rev-parse HEAD)" = "$2"
+            rm -rf "$3/.git"
+          }
+          fetch "$SIGROK_DUMPS_REPO" "$SIGROK_DUMPS_COMMIT" dumps/sigrok-dumps
+          fetch "$IRDB_REPO" "$IRDB_COMMIT" dumps/irdb
+          du -sh dumps/*
+      - name: Recordings (sigrok VAL + TRAIN dirs, IRDB), simulation set
+        run: |
+          test -z "$R3_FINAL$R2_FINAL"
+          cd sw && python -m pemu.nn.ci_search prepare ../dumps/sigrok-dumps ../dumps/irdb \
+            --out ../out/prepared
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn-prepared
+          path: out/prepared
+          retention-days: 7
+
+  shard:
+    needs: [plan, prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - uses: actions/download-artifact@v7
+        with:
+          name: nn-configs
+          path: out
+      - uses: actions/download-artifact@v7
+        with:
+          name: nn-prepared
+          path: out/prepared
+      - name: Cache generated training sets
+        uses: actions/cache@v4
+        with:
+          path: build/nn
+          key: nn-gen-${{ hashFiles('sw/pemu/**/*.py') }}-${{ inputs.round }}-${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            nn-gen-${{ hashFiles('sw/pemu/**/*.py') }}-${{ inputs.round }}-${{ matrix.shard }}-
+            nn-gen-${{ hashFiles('sw/pemu/**/*.py') }}-
+      - name: Train and evaluate (VAL only)
+        env:
+          SHARD: ${{ matrix.shard }}
+          NSHARDS: ${{ strategy.job-total }}
+          ROUND: ${{ inputs.round }}
+        run: |
+          test -z "$R3_FINAL$R2_FINAL"
+          cd sw && python -m pemu.nn.ci_search run --configs ../out/configs.json \
+            --shard "$SHARD" --shards "$NSHARDS" --data ../out/prepared --out ../out/results \
+            --round "$ROUND"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nn-results-${{ inputs.round }}-${{ matrix.shard }}
+          path: out/results
+          if-no-files-found: warn
+
+  merge:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: nn-results-${{ inputs.round }}-*
+          path: out/results
+          merge-multiple: true
+      - name: Rank by the VAL selection rule
+        run: |
+          cd sw && python -m pemu.nn.ci_search merge ../out/results \
+            --summary "$GITHUB_STEP_SUMMARY" --json ../out/results/ranking.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn-search-${{ inputs.round }}
+          path: out/results
