@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PEMU video cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6;
+  --hw:#1B7A5A; --sim:#2F5D8C; --v5:#B4315C; }
+* { box-sizing:border-box; margin:0; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:transparent; color:var(--ink); }
+body.opaque { background:var(--paper); }
+.lbl { font-family:"Archivo Narrow", sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+.sans { font-family:"Archivo", sans-serif; }
+.serif { font-family:"Source Serif 4", Georgia, serif; }
+.mono { font-family:"JetBrains Mono", monospace; }
+
+/* full cards */
+.card { position:absolute; inset:0; padding:150px 160px; display:flex; flex-direction:column; justify-content:center; }
+.card .kicker { font-size:30px; margin-bottom:28px; }
+.card h1 { font-family:"Archivo", sans-serif; font-weight:700; font-size:150px; line-height:1; letter-spacing:-.03em; }
+.card h2 { font-family:"Archivo", sans-serif; font-weight:700; font-size:76px; line-height:1.08; letter-spacing:-.02em; max-width:1500px; }
+.card p { font-family:"Source Serif 4", serif; font-size:40px; line-height:1.4; margin-top:36px; max-width:1400px; color:var(--ink); }
+.card .foot { position:absolute; left:160px; right:160px; bottom:90px; border-top:1.5px solid var(--rule); padding-top:22px;
+  font-size:24px; color:var(--muted); display:flex; justify-content:space-between; }
+.rule-top { position:absolute; left:160px; right:160px; top:0; height:14px; }
+.nums { display:grid; grid-template-columns:repeat(3, 1fr); gap:60px; margin-top:70px; }
+.nums > div { border-top:4px solid var(--ink); padding-top:26px; }
+.nums .v { font-family:"JetBrains Mono", monospace; font-weight:600; font-size:104px; line-height:1; letter-spacing:-.03em; }
+.nums .a { font-family:"Archivo", sans-serif; font-weight:700; font-size:36px; margin-top:22px; line-height:1.2; }
+.nums .b { font-family:"Source Serif 4", serif; font-size:28px; margin-top:12px; color:var(--muted); line-height:1.35; }
+
+/* lower thirds */
+.lt { position:absolute; left:96px; bottom:92px; max-width:1500px; background:rgba(243,245,244,.95);
+  border-left:10px solid var(--c); padding:22px 34px 24px 28px; box-shadow:0 2px 0 rgba(23,25,28,.08); }
+.lt .tag { font-size:27px; color:var(--c); }
+.lt .line { font-family:"Source Serif 4", serif; font-size:40px; line-height:1.25; margin-top:6px; color:var(--ink); }
+.lt .big { font-family:"JetBrains Mono", monospace; font-weight:600; font-size:64px; line-height:1.05; color:var(--ink); margin-top:4px; }
+.lt .big small { font-family:"Archivo", sans-serif; font-weight:700; font-size:36px; letter-spacing:0; margin-left:18px; }
+/* corner tag (keep on screen for a whole shot) */
+.corner { position:absolute; left:64px; top:56px; background:var(--c); color:#fff; padding:10px 20px 9px; font-size:28px; }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const HW = "var(--hw)", SIM = "var(--sim)", V5 = "var(--v5)";
+const lt = (c, tag, line, big) => `<div class="lt" style="--c:${c}"><div class="lbl tag">${tag}</div>` +
+  (big ? `<div class="big">${big}</div>` : "") + (line ? `<div class="line">${line}</div>` : "") + `</div>`;
+const corner = (c, text) => `<div class="lbl corner" style="--c:${c}">${text}</div>`;
+const SRC = "docs/engineering-log.md, 2026-12-05";
+
+const CARDS = {
+  // ---- full-screen cards (opaque)
+  "card-title": [true, `<div class="card">
+     <div class="lbl kicker" style="color:var(--muted)">A chip for Tiny Tapeout · IHP 130 nm</div>
+     <h1>PEMU</h1>
+     <p style="font-size:52px; margin-top:40px">Data decides <em>whether</em> a pin changes, never <em>when</em>.</p>
+     <div class="foot lbl"><span>A programmable protocol emulator</span><span>github.com/jeddfadhley/protocol-emulator-asic</span></div></div>`],
+  "card-real-hardware": [true, `<div class="card"><div class="rule-top" style="background:var(--hw)"></div>
+     <div class="lbl kicker" style="color:var(--hw)">What you are about to see</div>
+     <h2 style="color:var(--hw); font-size:120px">Real hardware (FPGA)</h2>
+     <p>PEMU's chip design, the same Verilog that was laid out, running on a Basys 3 FPGA board and measured with real instruments.</p>
+     <p style="color:var(--muted); margin-top:18px">It is not the manufactured chip: no chip exists yet.</p></div>`],
+  "card-simulation": [true, `<div class="card"><div class="rule-top" style="background:var(--sim)"></div>
+     <div class="lbl kicker" style="color:var(--sim)">What you are about to see</div>
+     <h2 style="color:var(--sim); font-size:120px">Simulation</h2>
+     <p>The model of the chip, on a computer or in a web browser. It is checked against the chip's reference model on every clock.</p></div>`],
+  "card-numbers": [true, `<div class="card">
+     <div class="lbl kicker" style="color:var(--muted)">Checked by someone else's tools</div>
+     <h2>Tests we did not write, decoders we did not write.</h2>
+     <div class="nums">
+      <div><div class="v">180/180</div><div class="a">outside AI tests pass</div>
+        <div class="b">written by another vendor's AI from the public spec alone; run unmodified on the chip's RTL</div></div>
+      <div><div class="v">56/59</div><div class="a">planted bugs caught by them</div>
+        <div class="b">hand-written RTL mutants (95%); our own suites catch all 59</div></div>
+      <div><div class="v">33/33</div><div class="a">real sigrok-cli matches</div>
+        <div class="b">the real sigrok-cli and our stand-in decode identically, on every CI run</div></div>
+     </div>
+     <div class="foot lbl"><span>Simulation and CI results</span><span>Source: ${SRC}</span></div></div>`],
+  "card-v5": [true, `<div class="card"><div class="rule-top" style="background:var(--v5)"></div>
+     <div class="lbl kicker" style="color:var(--v5)">v5 · work in progress</div>
+     <h2>What is new in the final chip</h2>
+     <p>Not on the submitted chip yet. Shown as designed and simulated; say so in the narration.</p></div>`],
+  "card-end": [true, `<div class="card">
+     <h2 style="font-size:84px">PEMU: data decides whether a pin changes, never when.</h2>
+     <div style="margin-top:56px; font-family:'Source Serif 4',serif; font-size:38px; line-height:1.55">
+       Proven formally · 180/180 outside AI tests pass · 56/59 planted bugs caught by them<br>
+       Real hardware: Basys 3 FPGA. Silicon: not yet made.</div>
+     <div class="mono" style="margin-top:44px; font-size:40px; font-weight:600">github.com/jeddfadhley/protocol-emulator-asic</div>
+     <div class="foot lbl"><span>Built with Claude (Anthropic) · see docs/ai-usage.md</span><span>Everything here can be rerun from the repository</span></div></div>`],
+
+  // ---- corner tags (transparent; keep on screen for the whole shot)
+  "tag-real-hardware": [false, corner(HW, "Real hardware (FPGA)")],
+  "tag-simulation": [false, corner(SIM, "Simulation")],
+  "tag-v5": [false, corner(V5, "v5 · in progress")],
+
+  // ---- lower thirds (transparent)
+  "lt-real-hardware": [false, lt(HW, "Real hardware (FPGA)", "PEMU's chip design on a Basys 3 board · not the manufactured chip")],
+  "lt-simulation": [false, lt(SIM, "Simulation", "The model of the chip, on a computer")],
+  "lt-simulation-browser": [false, lt(SIM, "Simulation · in your browser", "Nothing to install · checked against the chip's reference model on every clock")],
+  "lt-180-tests": [false, lt(SIM, "Outside tests · simulation", "written by another vendor's AI from the spec alone", "180/180<small>pass on the RTL</small>")],
+  "lt-56-59-bugs": [false, lt(SIM, "Mutation testing · simulation", "hand-written RTL bugs caught by those outside tests (95%)", "56/59<small>planted bugs caught</small>")],
+  "lt-33-sigrok": [false, lt(SIM, "Third-party decoders · CI", "the real sigrok-cli and our stand-in decode identically", "33/33<small>sigrok-cli matches</small>")],
+  "lt-shot1-scope": [false, lt(HW, "Real hardware (FPGA)", "PEMU's chip design on a Basys 3 · R&amp;S RTB2004 scope, infinite persistence")],
+  "lt-shot1-grid": [false, lt(HW, "Real hardware (FPGA)", "Random data, 115,741 baud · every edge on a fixed 8.64 µs grid")],
+  "lt-shot1-promise": [false, lt(HW, "Real hardware (FPGA)", "Data decides <em>whether</em> a pin changes, never <em>when</em>")],
+  "lt-shot3-decoders": [false, lt(HW, "Real hardware (FPGA)", "Decoded by the scope, not by our software")],
+  "lt-shot6-remote": [false, lt(HW, "Real hardware (FPGA)", "Record: 12 instructions · replay with 38 kHz carrier: 15")],
+  "lt-shot7-vga": [false, lt(HW, "Real hardware (FPGA)", "640×480 VGA from two short programs")],
+  "lt-shot7-music": [false, lt(HW, "Real hardware (FPGA)", "Ode to Joy · the laptop does nothing once it starts")],
+  "lt-shot5-xray-sim": [false, lt(SIM, "Timing X-ray · simulation", "Simulated receivers; no real part measured on this screen")],
+  "lt-v5": [false, lt(V5, "v5 · work in progress", "Not on the submitted chip")],
+};
+
+const name = new URLSearchParams(location.search).get("c") || "card-title";
+const [opaque, html] = CARDS[name];
+if (opaque) document.body.classList.add("opaque");
+document.getElementById("root").innerHTML = html;
+window.CARD_NAMES = Object.keys(CARDS);
+</script>
+</body></html>

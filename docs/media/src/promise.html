@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Data never moves an edge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6;
+  --a:#B4315C; --b:#2F5D8C; --edge:#1B7A5A; }
+html, body { margin:0; width:1920px; height:1080px; background:var(--paper); overflow:hidden; }
+svg { display:block; }
+.lbl { font-family:"Archivo Narrow", sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.sans { font-family:"Archivo", sans-serif; }
+.serif { font-family:"Source Serif 4", Georgia, serif; }
+.mono { font-family:"JetBrains Mono", monospace; }
+</style></head>
+<body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const S = document.getElementById("s");
+let D = null;
+const X0 = 300, X1 = 1800;               // plot from -1 bit to 11 bits
+const B0 = -1, B1 = 11;
+const xOf = (bit) => X0 + (bit - B0) / (B1 - B0) * (X1 - X0);
+const ROWS = { a: [330, 70], b: [500, 70], c: [700, 150] };   // [top y, height]
+
+function el(tag, attrs, parent = S, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ph = (t, a, b) => ease((t - a) / (b - a));
+
+function path(trace, row) {
+  // level high before the first edge; toggle at each edge
+  const [top, h] = ROWS[row];
+  const yHi = top, yLo = top + h;
+  const bitOf = (clk) => (clk - D.start) / D.cpb;
+  let lvl = 1, d = `M ${xOf(B0)} ${yHi}`;
+  for (const c of trace.edges) {
+    const x = xOf(bitOf(c));
+    d += ` L ${x} ${lvl ? yHi : yLo} L ${x} ${lvl ? yLo : yHi}`;
+    lvl ^= 1;
+  }
+  d += ` L ${xOf(B1)} ${lvl ? yHi : yLo}`;
+  return d;
+}
+const hex = (v) => "0x" + v.toString(16).toUpperCase().padStart(2, "0");
+const bitsOf = (v) => [0, ...Array.from({length: 8}, (_, i) => (v >> i) & 1), 1];
+
+function render(t) {
+  S.innerHTML = "";
+  el("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "var(--paper)" });
+  const A = D.traces[0], B = D.traces[1];
+
+  // header
+  const g0 = el("g", { opacity: ph(t, 0, 0.8) });
+  el("text", { x: 120, y: 92, class: "lbl", "font-size": 24, fill: "var(--b)" }, g0,
+     "Simulation · PEMU's Python reference model · real uart_tx firmware · 115,741 baud");
+  el("text", { x: 120, y: 170, class: "sans", "font-size": 66, "font-weight": 700, fill: "var(--ink)",
+     "letter-spacing": "-1.2" }, g0, "Data decides whether a pin changes,");
+  const never = el("text", { x: 120, y: 248, class: "sans", "font-size": 66, "font-weight": 700,
+     fill: "var(--ink)", "letter-spacing": "-1.2" }, g0, "never when.");
+
+  // grid lines (bit boundaries), drop in after both bytes are drawn
+  const gp = ph(t, 6.0, 7.0);
+  const gridG = el("g", { opacity: gp });
+  for (let k = 0; k <= 10; k++) {
+    const x = xOf(k);
+    el("line", { x1: x, x2: x, y1: 305, y2: 305 + (ROWS.c[0] + ROWS.c[1] + 20 - 305) * gp,
+       stroke: "var(--edge)", "stroke-width": 2, "stroke-dasharray": "6 6" }, gridG);
+    el("text", { x, y: 895, class: "mono", "font-size": 20, fill: "var(--edge)", "text-anchor": "middle" },
+       gridG, (k * 8.64).toFixed(k ? 2 : 0));
+  }
+  el("text", { x: X1, y: 935, class: "sans", "font-size": 22, "font-weight": 500, fill: "var(--edge)", "text-anchor": "end" },
+     gridG, "µs after the start edge · one grid line every 8.64 µs = 432 clocks at 50 MHz");
+
+  // rows A and B: drawn left to right
+  for (const [row, tr, col, t0] of [["a", A, "var(--a)", 0.9], ["b", B, "var(--b)", 3.4]]) {
+    const p = ph(t, t0, t0 + 2.3);
+    if (p <= 0) continue;
+    const [top, h] = ROWS[row];
+    const g = el("g", {});
+    el("text", { x: 120, y: top + 30, class: "sans", "font-size": 30, "font-weight": 700, fill: col }, g,
+       `byte ${hex(tr.byte)}`);
+    el("text", { x: 120, y: top + 64, class: "mono", "font-size": 22, fill: "var(--muted)" }, g,
+       `'${String.fromCharCode(tr.byte)}'`);
+    const id = "clip" + row;
+    const cp = el("clipPath", { id }, g);
+    el("rect", { x: 0, y: top - 10, width: xOf(B0) + (X1 - X0) * p, height: h + 20 }, cp);
+    el("path", { d: path(tr, row), fill: "none", stroke: col, "stroke-width": 5,
+       "stroke-linejoin": "miter", "clip-path": `url(#${id})` }, g);
+    // bit labels under the trace
+    const bits = bitsOf(tr.byte);
+    const names = ["start", "", "", "", "", "", "", "", "", "stop"];
+    bits.forEach((v, i) => {
+      const xc = xOf(i + 0.5);
+      if (xc > xOf(B0) + (X1 - X0) * p) return;
+      el("text", { x: xc, y: top + h + 30, class: "mono", "font-size": 22, fill: col, "text-anchor": "middle",
+         opacity: .9 }, g, names[i] || String(v));
+    });
+  }
+
+  // "whether": grid lines where one byte has an edge and the other does not
+  const wp = ph(t, 7.0, 7.6);
+  if (wp > 0) {
+    const g = el("g", { opacity: wp });
+    const ka = new Set(A.edges.map((c) => Math.round((c - D.start) / D.cpb)));
+    const kb = new Set(B.edges.map((c) => Math.round((c - D.start) / D.cpb)));
+    for (let k = 0; k <= 10; k++) {
+      for (const [set, row, col] of [[ka, "a", "var(--a)"], [kb, "b", "var(--b)"]]) {
+        if (!set.has(k)) continue;
+        const [top, h] = ROWS[row];
+        el("circle", { cx: xOf(k), cy: top + h / 2, r: 9, fill: "var(--paper)", stroke: col, "stroke-width": 4 }, g);
+      }
+    }
+  }
+
+  // row C: persistence, every byte on top of each other
+  const cp = ph(t, 7.6, 11.4);
+  if (t >= 7.4) {
+    const [top, h] = ROWS.c;
+    const g = el("g", {});
+    const n = Math.max(2, Math.round(2 + (D.traces.length - 2) * cp));
+    el("text", { x: 120, y: top + 30, class: "sans", "font-size": 30, "font-weight": 700, fill: "var(--ink)",
+       opacity: ph(t, 7.4, 7.9) }, g, `${n} bytes`);
+    el("text", { x: 120, y: top + 64, class: "serif", "font-size": 24, fill: "var(--muted)",
+       opacity: ph(t, 7.4, 7.9) }, g, "on top of");
+    el("text", { x: 120, y: top + 94, class: "serif", "font-size": 24, fill: "var(--muted)",
+       opacity: ph(t, 7.4, 7.9) }, g, "each other");
+    for (let i = 0; i < n; i++) {
+      el("path", { d: path(D.traces[i], "c"), fill: "none", stroke: "var(--ink)", "stroke-width": 3,
+         "stroke-opacity": 0.10 }, g);
+    }
+    // counter
+    let edges = 0;
+    for (let i = 0; i < n; i++) edges += D.traces[i].edges.length;
+    const cg = el("g", { opacity: ph(t, 7.6, 8.1) });
+    el("text", { x: 120, y: 990, class: "mono", "font-size": 34, "font-weight": 600, fill: "var(--ink)" }, cg,
+       `${edges.toLocaleString("en")} edges`);
+    el("text", { x: 360, y: 990, class: "mono", "font-size": 34, "font-weight": 600, fill: "var(--edge)" }, cg,
+       `✓ 0 off the grid`);
+  }
+
+  // closing caption
+  const fp = ph(t, 11.4, 12.2);
+  if (fp > 0) {
+    el("text", { x: X1, y: 990, class: "serif", "font-size": 30, "font-style": "italic", fill: "var(--ink)",
+       "text-anchor": "end", opacity: fp }, S,
+       "Different data, different edges. Same grid, to the clock.");
+  }
+  // legend for the dots
+  if (wp > 0) {
+    el("text", { x: X1, y: 285, class: "lbl", "font-size": 22, fill: "var(--muted)", "text-anchor": "end",
+       opacity: wp * (1 - ph(t, 11.2, 11.6)) }, S, "○ the data decides whether an edge is here · the grid decides when");
+  }
+}
+
+fetch("traces.json").then((r) => r.json()).then((d) => { D = d; render(13); window.ready = true; });
+</script>
+</body></html>

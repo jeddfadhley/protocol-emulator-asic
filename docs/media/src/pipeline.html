@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Recogniser pipeline</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6; --soft:#E2E6E7;
+  --a:#B4315C; --b:#2F5D8C; --edge:#1B7A5A; }
+html, body { margin:0; width:1920px; height:1080px; background:var(--paper); overflow:hidden; }
+.lbl { font-family:"Archivo Narrow", sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.sans { font-family:"Archivo", sans-serif; }
+.serif { font-family:"Source Serif 4", Georgia, serif; }
+.mono { font-family:"JetBrains Mono", monospace; }
+</style></head>
+<body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const S = document.getElementById("s");
+function el(tag, attrs, parent = S, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ph = (t, a, b) => ease((t - a) / (b - a));
+function lines(g, x, y, arr, attrs, dy) {
+  arr.forEach((s, i) => el("text", { x, y: y + i * dy, ...attrs }, g, s));
+}
+
+// a deterministic pseudo-random wire: UART-ish runs
+let seed = 7;
+const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const RUNS = Array.from({ length: 40 }, () => [1, 1, 2, 1, 3, 1, 1, 2, 4, 1][Math.floor(rnd() * 10)]);
+
+const BOX_Y = 330, BOX_H = 400, BOX_W = 280, GAP = 50, LEFT = 90;
+const bx = (i) => LEFT + i * (BOX_W + GAP);
+const STAGES = [
+  { n: "1", title: "Listen", t0: 1.0,
+    body: ["record: time-stamps", "129 edges → 128 run", "lengths, into the", "packet RAM"] },
+  { n: "2", title: "Fingerprint", t0: 3.0,
+    body: ["83 small numbers:", "run-length bins,", "repeats, periods.", "Shifts and adds"] },
+  { n: "3", title: "Tiny network", t0: 5.0,
+    body: ["83 → 16 → 7, int8", "1,534 bytes in all", "1,440 multiply-adds:", "≈ 29 µs at 50 MHz"] },
+  { n: "4", title: "Load decoder", t0: 7.0,
+    body: ["the family's own", "decoder program", "(serial, Manchester,", "pulse codes, …)"] },
+];
+
+function render(t) {
+  S.innerHTML = "";
+  el("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "var(--paper)" });
+  const head = el("g", { opacity: ph(t, 0, 0.7) });
+  // v5 badge
+  el("rect", { x: 90, y: 58, width: 330, height: 44, fill: "none", stroke: "var(--a)", "stroke-width": 2.5 }, head);
+  el("text", { x: 108, y: 89, class: "lbl", "font-size": 24, fill: "var(--a)" }, head, "v5 · work in progress");
+  el("text", { x: 444, y: 89, class: "lbl", "font-size": 24, fill: "var(--muted)" }, head,
+     "not on the submitted chip · runs as firmware on v5's shared multiplier");
+  el("text", { x: 90, y: 190, class: "sans", "font-size": 64, "font-weight": 700, fill: "var(--ink)",
+     "letter-spacing": "-1.2" }, head, "“What is this wire?”, on the chip");
+  el("text", { x: 92, y: 250, class: "serif", "font-size": 32, fill: "var(--muted)" }, head,
+     "Plug in an unknown signal. PEMU listens, guesses the protocol family, then checks its guess.");
+
+  // stage boxes
+  STAGES.forEach((st, i) => {
+    const x = bx(i), a = ph(t, st.t0 - 0.6, st.t0), on = t >= st.t0 && t < st.t0 + 2.0;
+    const g = el("g", { opacity: 0.25 + 0.75 * a });
+    el("rect", { x, y: BOX_Y, width: BOX_W, height: BOX_H, fill: on ? "#FFFFFF" : "var(--paper)",
+       stroke: "var(--ink)", "stroke-width": on ? 3 : 1.5 }, g);
+    el("text", { x: x + 22, y: BOX_Y + 44, class: "mono", "font-size": 22, fill: "var(--muted)" }, g, st.n);
+    el("text", { x: x + 52, y: BOX_Y + 46, class: "sans", "font-size": 31, "font-weight": 700, fill: "var(--ink)" }, g, st.title);
+    lines(g, x + 22, BOX_Y + 268, st.body, { class: "serif", "font-size": 24, fill: "var(--ink)" }, 32);
+    // mini visual area: x+22 .. x+278, y BOX_Y+76 .. BOX_Y+220
+    const p = ph(t, st.t0, st.t0 + 1.6);
+    const vx = x + 22, vy = BOX_Y + 80, vw = 236, vh = 130;
+    if (i === 0) {           // a wire, edges ticked as they arrive
+      let xx = vx, lvl = 1, d = `M ${vx} ${vy + 25}`, k = 0;
+      const stop = vx + vw * p;
+      for (const r of RUNS) {
+        const nx = Math.min(xx + r * 9, vx + vw);
+        if (xx >= stop) break;
+        const ex = Math.min(nx, stop);
+        d += ` L ${ex} ${lvl ? vy + 25 : vy + 65}`;
+        if (nx <= stop && nx < vx + vw) {
+          d += ` L ${nx} ${lvl ? vy + 65 : vy + 25}`;
+          el("line", { x1: nx, x2: nx, y1: vy + 78, y2: vy + 92, stroke: "var(--b)", "stroke-width": 2 }, g);
+          k++;
+        }
+        lvl ^= 1; xx = nx;
+        if (xx >= vx + vw) break;
+      }
+      el("path", { d, fill: "none", stroke: "var(--ink)", "stroke-width": 3 }, g);
+      el("text", { x: vx, y: vy + 124, class: "mono", "font-size": 20, fill: "var(--b)" }, g,
+         `${Math.round(128 * p)} / 128 runs`);
+    } else if (i === 1) {    // histogram
+      const H = [2, 30, 8, 22, 4, 12, 3, 9, 2, 5, 1, 2];
+      H.forEach((h, j) => {
+        const bh = h / 30 * 100 * ph(t, st.t0 + j * 0.08, st.t0 + 0.6 + j * 0.08);
+        el("rect", { x: vx + j * 19.5, y: vy + 104 - bh, width: 14, height: bh, fill: "var(--b)" }, g);
+      });
+      el("line", { x1: vx, x2: vx + vw, y1: vy + 105, y2: vy + 105, stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+      el("text", { x: vx, y: vy + 132, class: "mono", "font-size": 20, fill: "var(--muted)" }, g, "short → long runs");
+    } else if (i === 2) {    // network
+      const cols = [[...Array(7).keys()], [...Array(5).keys()], [...Array(4).keys()]];
+      const cx = [vx + 20, vx + 118, vx + 216];
+      const pos = cols.map((c, ci) => c.map((r) => [cx[ci], vy + 4 + r * (96 / (c.length - 1))]));
+      for (let ci = 0; ci < 2; ci++)
+        for (const [x1, y1] of pos[ci]) for (const [x2, y2] of pos[ci + 1]) {
+          const lit = ph(t, st.t0 + ci * 0.6, st.t0 + 0.6 + ci * 0.6);
+          el("line", { x1, y1, x2, y2, stroke: lit > 0 ? "var(--b)" : "var(--rule)", "stroke-opacity": 0.15 + 0.35 * lit,
+             "stroke-width": 1.5 }, g);
+        }
+      pos.forEach((c, ci) => c.forEach(([x0, y0], r) => {
+        const lit = ph(t, st.t0 + ci * 0.6, st.t0 + 0.3 + ci * 0.6);
+        const win = ci === 2 && r === 0;
+        el("circle", { cx: x0, cy: y0, r: 8, fill: lit > 0.5 ? (win && t > st.t0 + 1.4 ? "var(--a)" : "var(--b)") : "var(--paper)",
+           stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+      }));
+      if (t > st.t0 + 1.4)
+        el("text", { x: vx + 120, y: vy + 135, class: "mono", "font-size": 20, fill: "var(--a)", "text-anchor": "middle",
+           opacity: ph(t, st.t0 + 1.4, st.t0 + 1.8) }, g, "→ NRZ serial");
+    } else if (i === 3) {    // program loading
+      const prog = ["pull", "set pins, 0 [7]", "out pins, 1", "jmp x--, bit [6]", "set pins, 1 [5]"];
+      prog.forEach((s, j) => {
+        const a2 = ph(t, st.t0 + j * 0.2, st.t0 + 0.3 + j * 0.2);
+        el("text", { x: vx + 8 + (1 - a2) * 30, y: vy + 20 + j * 24, class: "mono", "font-size": 19, fill: "var(--ink)",
+           opacity: a2 }, g, s);
+      });
+      el("text", { x: vx, y: vy + 140, class: "mono", "font-size": 20, fill: "var(--b)", opacity: ph(t, st.t0 + 1, st.t0 + 1.4) }, g,
+         "uart_rx, at its rate");
+    }
+    // arrow to next
+    if (i < 3) {
+      const ax = x + BOX_W + 8, ay = BOX_Y + BOX_H / 2, ap = ph(t, st.t0 + 1.3, st.t0 + 2.0);
+      el("line", { x1: ax, x2: ax + (GAP - 22) * ap, y1: ay, y2: ay, stroke: "var(--ink)", "stroke-width": 3 }, S);
+      if (ap > 0.95) el("path", { d: `M ${ax + GAP - 22} ${ay - 9} L ${ax + GAP - 8} ${ay} L ${ax + GAP - 22} ${ay + 9} Z`, fill: "var(--ink)" }, S);
+    }
+  });
+
+  // stage 5: two outcomes
+  const x5 = bx(4), T5 = 9.0, w5 = 1920 - 90 - x5;
+  const ay = BOX_Y + BOX_H / 2;
+  const split = ph(t, 8.4, 9.0);
+  if (split > 0) {
+    const sx = bx(3) + BOX_W + 8;
+    const yA = BOX_Y + 85, yB = BOX_Y + BOX_H - 85;
+    el("path", { d: `M ${sx} ${ay} L ${sx + 22} ${ay} L ${sx + 22} ${yA} L ${x5 - 10} ${yA}`, fill: "none", stroke: "var(--edge)",
+       "stroke-width": 3, opacity: split }, S);
+    el("path", { d: `M ${sx + 22} ${ay} L ${sx + 22} ${yB} L ${x5 - 10} ${yB}`, fill: "none", stroke: "var(--muted)",
+       "stroke-width": 3, "stroke-dasharray": "8 6", opacity: split }, S);
+    // outcome A
+    const gA = el("g", { opacity: ph(t, T5, T5 + 0.6) });
+    el("rect", { x: x5, y: BOX_Y, width: w5, height: 170, fill: "#FFFFFF", stroke: "var(--edge)", "stroke-width": 3 }, gA);
+    el("text", { x: x5 + 22, y: BOX_Y + 44, class: "mono", "font-size": 22, fill: "var(--muted)" }, gA, "5");
+    el("text", { x: x5 + 52, y: BOX_Y + 46, class: "sans", "font-size": 30, "font-weight": 700, fill: "var(--edge)" }, gA, "Decoder confirms ✓");
+    lines(gA, x5 + 22, BOX_Y + 90, ["the live bytes decode cleanly:", "answer, and keep decoding"],
+          { class: "serif", "font-size": 24, fill: "var(--ink)" }, 32);
+    el("text", { x: x5 + 22, y: BOX_Y + 156, class: "mono", "font-size": 19, fill: "var(--edge)" }, gA,
+       "\"PEMU says hello…\"");
+    // outcome B
+    const gB = el("g", { opacity: ph(t, T5 + 0.9, T5 + 1.5) });
+    el("rect", { x: x5, y: BOX_Y + BOX_H - 170, width: w5, height: 170, fill: "var(--paper)", stroke: "var(--muted)",
+       "stroke-width": 2, "stroke-dasharray": "8 6" }, gB);
+    el("text", { x: x5 + 22, y: BOX_Y + BOX_H - 124, class: "sans", "font-size": 30, "font-weight": 700, fill: "var(--ink)" }, gB,
+       "“Not sure”");
+    lines(gB, x5 + 22, BOX_Y + BOX_H - 82, ["small margin, split vote, or", "the decoder disagrees:", "no guess is made"],
+          { class: "serif", "font-size": 24, fill: "var(--ink)" }, 30);
+  }
+
+  // footer: the honest numbers (engineering log, 2026-12-05, round 3)
+  const f = el("g", { opacity: ph(t, 10.8, 11.6) });
+  el("line", { x1: 90, x2: 1830, y1: 800, y2: 800, stroke: "var(--rule)", "stroke-width": 1.5 }, f);
+  el("text", { x: 90, y: 850, class: "lbl", "font-size": 22, fill: "var(--muted)" }, f, "Measured so far, in software (Python reference of the firmware)");
+  const stats = [
+    ["98.3%", "right when it answers", "162 fresh real wires, 5 recordings each"],
+    ["71%", "of wires answered", "the rest: “not sure”"],
+    ["89.7%", "on simulated signals", "misses its own 95% gate"],
+  ];
+  stats.forEach(([v, a, b], i) => {
+    const x = 90 + i * 590;
+    el("text", { x, y: 920, class: "mono", "font-size": 50, "font-weight": 600, fill: i === 2 ? "var(--a)" : "var(--ink)" }, f, v);
+    el("text", { x: x + (v.length * 31) + 22, y: 905, class: "sans", "font-size": 24, "font-weight": 700, fill: "var(--ink)" }, f, a);
+    el("text", { x: x + (v.length * 31) + 22, y: 936, class: "serif", "font-size": 22, fill: "var(--muted)" }, f, b);
+  });
+  el("text", { x: 90, y: 1010, class: "serif", "font-size": 22, "font-style": "italic", fill: "var(--muted)", opacity: 1 }, f,
+     "Families: NRZ serial · Manchester · pulse codes · pulse-width bits · 1-Wire · periodic · unknown. Animation illustrative; numbers: docs/engineering-log.md, 2026-12-05.");
+}
+render(14);
+</script>
+</body></html>

@@ -243,7 +243,7 @@ Captions: `Stranger test · protocols drawn by a public random beacon on 7 Dec 2
 **Card text:**
 ```
 PEMU: data decides whether a pin changes, never when.
-Proven formally · 129 chip tests · 60/60 planted bugs caught
+Proven formally · 129 chip tests · 59/59 hand-planted bugs caught · 90% of 300 machine-made bugs
 Real hardware: Basys 3 FPGA. Silicon: not yet made.
 github.com/jeddfadhley/protocol-emulator-asic
 Built by [OWNER NAME] with Claude (Anthropic); see docs/ai-usage.md
