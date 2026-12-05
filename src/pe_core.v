@@ -43,11 +43,11 @@ module pe_core (
              A_DMA0_ADDR = 7'h72, A_DMA0_COUNT = 7'h73, A_DMA1_ADDR = 7'h74, A_DMA1_COUNT = 7'h75,
              A_PC0 = 7'h76, A_PC1 = 7'h77, A_BANK = 7'h78, A_FEATURES = 7'h7D,
              // v5 stage 4
-             A_CTRL2 = 7'h79;
+             A_CTRL2 = 7'h79,
+             // v5 stage 3
+             A_MAC_CTRL = 7'h7A, A_MAC_ACC0 = 7'h7B, A_MAC_ACC1 = 7'h7C;
   localparam [15:0] CHIP_ID = 16'h5045, VERSION = 16'h0005;
-  // FEATURES: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM size
-  // (0 = 1,024 words). Each stage sets its bit. HOOK:S2 HOOK:S3 HOOK:S5
-  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b0, 1'b0, 1'b1};  // S2 CRC32, S4 three engines
+  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b0, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 three engines
 
   // One instruction memory per engine, each read only by its engine's fetch.
   // The host writes them through the 0x00-0x3F window (IMEM_SEL picks which)
@@ -173,8 +173,50 @@ module pe_core (
       .pop         ({dpop2, dpop1, dpop0})
   );
 
+  // ---------------------------------------------------------------------
+  // v5 stage 3: the shared MAC (pe_mac), owned by one engine at a time
+  // (MAC_CTRL.OWNER, static). The owner's mput/mget reach it; every other
+  // engine's complete at once and do nothing (mget reads 0), so no engine's
+  // timing depends on another's use of the MAC.
+  wire        cwe0, cwe1;
+  wire [3:0]  cidx0, cidx1;
+  wire [15:0] cwd0, cwd1;
+  wire [1:0]  mac_owner;
+  wire        mac_en, mac_busy;
+  wire [15:0] mac_q;
+  wire [39:0] mac_acc;
+  wire        mac_req, mac_we, mac_gnt;
+  wire [9:0]  mac_addr;
+  wire [15:0] mac_wd;
+  wire [1:0]  own = {mac_en && mac_owner == 2'd1, mac_en && mac_owner == 2'd0};  // HOOK:S4 owners 2, 3
+  wire [1:0]  crdy = ~(own & {2{mac_busy}});
+  wire [15:0] cq0 = own[0] ? mac_q : 16'h0000;
+  wire [15:0] cq1 = own[1] ? mac_q : 16'h0000;
+
+  pe_mac u_mac (
+      .clk       (clk),
+      .rst_n     (rst_n),
+      .ctrl_we   (bus_we && bus_addr == A_MAC_CTRL),
+      .ctrl_wdata(bus_wdata),
+      .owner     (mac_owner),
+      .en        (mac_en),
+      .busy      (mac_busy),
+      .cmd_we    ((own[0] && cwe0) || (own[1] && cwe1)),
+      .cmd_idx   (own[1] ? cidx1 : cidx0),
+      .cmd_data  (own[1] ? cwd1 : cwd0),
+      .q_idx     (own[1] ? cidx1 : cidx0),
+      .q         (mac_q),
+      .acc_o     (mac_acc),
+      .ram_req   (mac_req),
+      .ram_we    (mac_we),
+      .ram_addr  (mac_addr),
+      .ram_wdata (mac_wd),
+      .ram_gnt   (mac_gnt),
+      .ram_rdata (pram_rdata)
+  );
+
   // HOOK:S5 one pe_line per engine (receive decoding), its outputs into the
-  // engine's pin view; HOOK:S3 pe_mac, owned by one engine at a time
+  // engine's pin view
   pe_engine u_e0 (
       .clk       (clk),
       .rst_n     (rst_n),
@@ -208,7 +250,12 @@ module pe_core (
       .dma_pop   (dpop0),
       .tx_level  (txl0),
       .rx_level  (rxl0),
-      .rx_word   (rxw0)
+      .rx_word   (rxw0),
+      .cop_we    (cwe0),
+      .cop_idx   (cidx0),
+      .cop_wdata (cwd0),
+      .cop_ready (crdy[0]),
+      .cop_q     (cq0)
   );
 
   pe_engine u_e1 (
@@ -244,7 +291,12 @@ module pe_core (
       .dma_pop   (dpop1),
       .tx_level  (txl1),
       .rx_level  (rxl1),
-      .rx_word   (rxw1)
+      .rx_word   (rxw1),
+      .cop_we    (cwe1),
+      .cop_idx   (cidx1),
+      .cop_wdata (cwd1),
+      .cop_ready (crdy[1]),
+      .cop_q     (cq1)
   );
 
   pe_engine u_e2 (
@@ -280,7 +332,13 @@ module pe_core (
       .dma_pop   (dpop2),
       .tx_level  (txl2),
       .rx_level  (rxl2),
-      .rx_word   (rxw2)
+      .rx_word   (rxw2),
+      // eval merge: engine 2 is not a MAC owner yet (HOOK:S4 owners 2, 3)
+      .cop_we    (),
+      .cop_idx   (),
+      .cop_wdata (),
+      .cop_ready (1'b1),
+      .cop_q     (16'h0000)
   );
 
   // ---------------------------------------------------------------------
@@ -418,7 +476,9 @@ module pe_core (
   // Packet RAM: one port, one user per clock, in this priority order:
   //   1. host RAM_DATA write    2. host pre-read (a RAM_DATA load next clock)
   //   3. DMA channel 0, then 1, then 2 (pe_dma; it stands aside for 1 and 2)
-  //   HOOK:S3 a lower-priority user (the MAC's RAM reads) goes here, last
+  //   4. the MAC (pe_mac), last: it has the port only when nobody above
+  //      wants it, and nobody above depends on it (pe_dma has no MAC input)
+  assign mac_gnt = mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re;
   reg         pram_we, pram_re;
   reg  [9:0]  pram_a;
   reg  [15:0] pram_wd;
@@ -437,6 +497,11 @@ module pe_core (
     end else if (dma_ram_we || dma_ram_re) begin
       pram_we = dma_ram_we && rst_n;
       pram_re = dma_ram_re;
+    end else if (mac_req) begin
+      pram_we = mac_we && rst_n;
+      pram_re = !mac_we;
+      pram_a  = mac_addr;
+      pram_wd = mac_wd;
     end
   end
   pe_sram #(.AW(10)) u_pram (
@@ -485,6 +550,14 @@ module pe_core (
     end
     // the packet RAM: one access per clock, the host first
     assert (!(pram_we && dma_ram_re) && !((host_ram_we || host_ram_pre) && (dma_ram_we || dma_ram_re)));
+    // v5 stage 3: the MAC has the port exactly when it asks and nobody above
+    // it does; then the port does exactly the MAC's access
+    assert (mac_gnt == (mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re));
+    if (mac_gnt) assert (pram_a == mac_addr && pram_we == (mac_we && rst_n) && pram_re == !mac_we);
+    // only the owner's commands reach it, and an engine waits only on the
+    // MAC it owns
+    if (!own[0]) assert (crdy[0] && cq0 == 16'h0);
+    if (!own[1]) assert (crdy[1] && cq1 == 16'h0);
   end
 `endif
 
@@ -524,6 +597,9 @@ module pe_core (
         A_FEATURES: bus_rdata = FEATURES;
         A_CTRL2:    bus_rdata = {15'd0, ctrl2};
         // HOOK:S3 MAC_CTRL 0x7A, MAC_ACC 0x7B/0x7C
+        A_MAC_CTRL: bus_rdata = {mac_busy, 12'd0, mac_en, mac_owner};
+        A_MAC_ACC0: bus_rdata = mac_acc[15:0];
+        A_MAC_ACC1: bus_rdata = mac_acc[31:16];
         default:   bus_rdata = 16'h0000;
       endcase
     end

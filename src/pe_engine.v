@@ -59,7 +59,17 @@ module pe_engine (
     input  wire        dma_pop,
     output wire [2:0]  tx_level,
     output wire [2:0]  rx_level,
-    output wire [15:0] rx_word
+    output wire [15:0] rx_word,
+
+    // v5 stage 3: the shared MAC (pe_mac), through op 4 with bit 4 set.
+    // mput: cop_we for one clock with the command index and operand; mget
+    // reads cop_q (pe_mac selects it by cop_idx). Both stall while !cop_ready.
+    // An engine that does not own the MAC sees cop_ready = 1, cop_q = 0.
+    output reg         cop_we,
+    output wire [3:0]  cop_idx,
+    output reg  [15:0] cop_wdata,
+    input  wire        cop_ready,
+    input  wire [15:0] cop_q
 );
 
   // ---------------------------------------------------------------------
@@ -257,6 +267,17 @@ module pe_engine (
     end
   endfunction
 
+  // v5 stage 3: mput's operand, a 4:1 mux of registers (X, Y, TIME, ISR)
+  assign cop_idx = instr[3:0];
+  always @(*) begin
+    case (instr[6:5])
+      2'd0: cop_wdata = x;
+      2'd1: cop_wdata = y;
+      2'd2: cop_wdata = time_cnt;
+      default: cop_wdata = isr;
+    endcase
+  end
+
   // Conditions for SKIP and WAKE: [4] negates, [3:0] selects. A SKIP
   // tests its own operand, a WAIT the armed WAKE condition, so one
   // evaluator serves both.
@@ -357,6 +378,7 @@ module pe_engine (
 
     tx_pop = 1'b0;
     rx_push = 1'b0;
+    cop_we = 1'b0;
     rx_data = 16'h0000;
     flag_set = 8'h00;
     flag_clr = 8'h00;
@@ -534,9 +556,27 @@ module pe_engine (
             end
           end
 
-          // ---------------- PUSH / PULL
+          // ---------------- PUSH / PULL; v5: MPUT / MGET (bit 4 set)
           3'd4: begin
-            if (!instr[7]) begin
+            if (instr[4]) begin
+              // the MAC: wait while it is busy, else one tick
+              done = cop_ready;
+              if (!instr[7]) cop_we = cop_ready;
+              else if (cop_ready) begin
+                case (instr[6:5])
+                  2'd0: x_n = cop_q;
+                  2'd1: y_n = cop_q;
+                  2'd2: begin
+                    isr_n = cop_q;
+                    isr_cnt_n = 5'd16;
+                  end
+                  default: begin
+                    osr_n = cop_q;
+                    osr_cnt_n = 5'd0;
+                  end
+                endcase
+              end
+            end else if (!instr[7]) begin
               if (instr[6] && isr_cnt < push_thresh) begin
                 // if-full and not full: nothing to do
               end else if (rx_full) begin
@@ -907,7 +947,7 @@ module pe_engine (
     if (!tick) begin
       assert (out_mask == 16'h0 && oe_mask == 16'h0);
       assert (flag_set == 8'h0 && flag_clr == 8'h0);
-      assert (!tx_pop && !rx_push);
+      assert (!tx_pop && !rx_push && !cop_we);
       assert (pc_n == pc && delay_n == delay && time_n == time_cnt);
       assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x);
       assert (isr_n == isr && osr_n == osr && to_cnt_n == to_cnt);
@@ -932,6 +972,11 @@ module pe_engine (
       assert (!tx_pop && !rx_push);
     end
 
+    // v5 stage 3: an mput reaches the MAC exactly when it completes, and a
+    // MAC op waits exactly while the MAC is busy
+    assert (cop_we == (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4] && !instr[7] && done));
+    if (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4]) assert (done == cop_ready && !trapped);
+
     // Only a WAIT with the T bit can trap
     if (trapped) assert (op == 3'd1 && instr[4]);
 
@@ -949,7 +994,7 @@ module pe_engine (
     if (tick && delay == 5'd0 && annul) begin
       assert (done && !trapped && pc_n == pc_inc1 && delay_n == dly && !annul_n);
       assert (i_out_mask == 16'h0 && i_oe_mask == 16'h0 && wake_n == 6'd0);
-      assert (flag_set == 8'h0 && flag_clr == 8'h0 && !tx_pop && !rx_push);
+      assert (flag_set == 8'h0 && flag_clr == 8'h0 && !tx_pop && !rx_push && !cop_we);
       assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x && isr_n == isr && osr_n == osr);
       assert (isr_cnt_n == isr_cnt && osr_cnt_n == osr_cnt && rx_ovf_n == rx_ovf);
     end

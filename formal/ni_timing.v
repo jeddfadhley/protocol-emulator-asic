@@ -24,7 +24,10 @@
 // Theorem 2 (-DNI_STRAIGHT): no decisions are assumed. Instead the program
 // may use every instruction except those that decide on data: no
 // conditional JMP, no JMP straight after a SKIP, no WAIT, no blocking
-// PUSH/PULL, no OUT/MOV to PC, and autopush/autopull off. For any such
+// PUSH/PULL, no OUT/MOV to PC, and autopush/autopull off. v5 stage 3:
+// no mput/mget either (they wait on the MAC, like a blocking PULL); in
+// theorem 1 they are decisions like any wait, and the MAC's busy bit and
+// results are free per copy. For any such
 // program the whole timing trace is identical for all data and inputs:
 // it is constant-time, like a cryptographic routine.
 //
@@ -59,7 +62,12 @@ module ni_timing (
     input wire [15:0] dma_wdata_a,
     input wire [15:0] dma_wdata_b,
     input wire        dma_pop_a,
-    input wire        dma_pop_b
+    input wire        dma_pop_b,
+    // v5 stage 3: the MAC's state is free per copy (busy and results)
+    input wire        cop_ready_a,
+    input wire        cop_ready_b,
+    input wire [15:0] cop_q_a,
+    input wire [15:0] cop_q_b
 );
 
   wire [8:0]  fa_a, fa_b, pc_a, pc_b, ja_a, ja_b;  // v5 1b: 9-bit PC
@@ -74,7 +82,7 @@ module ni_timing (
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
 
-`define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
+`define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO, CR, CQ) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
       .freeze(freeze_``S), .ext(ext), .pc_out(), .page(pg_``S``_), \
@@ -84,14 +92,15 @@ module ni_timing (
       .flag_set(), .flag_clr(), \
       .dma_push(DPU), .dma_wdata(DWD), .dma_pop(DPO), \
       .tx_level(txl_``S), .rx_level(rxl_``S), .rx_word(), \
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(CR), .cop_q(CQ), \
       .clkdiv(cd_``S), .prog(pg_``S), .pinmap(pm_``S), .timeout(tmo_``S), .pincfg(pcf_``S), \
       .shiftcfg(sc_``S), .trap(trap_``S), .to_cnt(to_``S), .time_cnt(tm_``S), \
       .divcnt(dc_``S), .pc(pc_``S), .delay(dl_``S), .stalled(st_``S), .annul(an_``S), \
       .div_hit(dh_``S), .tick(tick_``S), .done(done_``S), .trapped(trp_``S), \
       .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S));
 
-  `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a)
-  `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b)
+  `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a, cop_ready_a, cop_q_a)
+  `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b, cop_ready_b, cop_q_b)
 
   reg f_past_valid = 1'b0;
   always @(posedge clk) f_past_valid <= 1'b1;
@@ -136,6 +145,7 @@ module ni_timing (
       if (is_jmp) assume (instr[7:5] == 3'd0 && !prev_skip);
       assume (op != 3'd1);                      // no WAIT
       if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
+      if (op == 3'd4) assume (!instr[4]);       // v5: no mput/mget (they wait while the MAC is busy)
       if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
       if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
       if (op == 3'd7 && instr[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
