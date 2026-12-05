@@ -45,6 +45,26 @@ for self-contained jobs:
 - agents built the three instruments and the superoptimiser, and other
   agents reviewed each one adversarially (next section).
 
+**Another vendor's AI, as an outside tester.** To answer the objection
+that Claude wrote both the chip and its tests, so they share its blind
+spots, the owner gave OpenAI's ChatGPT, in agent mode, a sealed kit: the
+public spec, the assembler and a test API, but no RTL, model or tests of
+ours ([sealed/README.md](../sealed/README.md)). It wrote 180 tests in two
+rounds: 60 blind (round 1), then 120 aimed at coverage areas we named,
+never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
+and brought the files back; they are fingerprinted as received and run
+unmodified. Results:
+
+- all 180 pass on the RTL (the Python model passes 178, and skips 2 that
+  need raw SPI pins, which it does not have);
+- against the 59 hand-planted RTL bugs, round 1 catches 43, round 1b 46,
+  and together 56 (95%); the 3 left need same-clock or corner cases;
+- its questions about the spec found 14 unclear places. Each true
+  behaviour was confirmed on the model and the RTL and pinned by tests,
+  and the spec now says it ([isa.md](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+  On one (the input synchronizer) the outside reading was right and ours
+  was not.
+
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
 users who have never seen the chip.
@@ -109,10 +129,15 @@ result in these documents comes from a tool, not from the AI's say-so.
   independent check.
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
-- **Tests of the tests.** Mutation testing plants 60 realistic bugs in the
-  RTL, one at a time; the suite must catch every one. This guards against
-  tests that pass because they check too little, which is easy to write and
-  hard to notice.
+- **Tests of the tests.** Mutation testing plants 59 realistic bugs in the
+  RTL, one at a time, and the tests must notice each one. This guards
+  against tests that pass because they check too little, which is easy to
+  write and hard to notice. The old script's "60 of 60" was wrong (next
+  section); a corrected re-run, recording which check catches each bug,
+  and an automated campaign of 300 machine-generated bugs, with its seed
+  and size declared before running, are in progress (results pending).
+- **Tests from outside.** 180 tests written by another vendor's AI from
+  the spec alone, run unmodified (above).
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
@@ -154,6 +179,11 @@ happened. Each was caught by a check, not by luck.
 | The bit-error-rate tester's host turned one early error into about 194 phantom errors, and lost reports under slow SPI polls on the RTL | a sceptical AI reviewer; exact decode and slow-poll tests followed |
 | The X-ray's "unknown" verdict could never fire | a sceptical AI reviewer testing it on receivers outside its model family |
 | The superoptimiser's write-up called bounded or unfinished checks proofs, and the coordinating session told the owner the solver had found the UART and IrDA programs, which were hand-derived | a sceptical AI reviewer rereading the solver logs |
+| "What is this wire?" was described as 99-100% right, but those were simulated signals; on real public logic-analyser captures it was right on only 23.5% of windows (46.1% after fixes tuned on a separate split, with the test split run once) | an agent review asking for real captures; the documents now give both numbers |
+| The mutation script counted three SPI bugs as caught although no test ran (an unquoted test filter became a shell pipeline, and a missing results file counted as "caught"), and listed one bug twice, so "60 of 60" was really 59 distinct bugs with 3 untested | an agent review of the mutation script; build failures, skips and crashes no longer count as caught |
+| The `record` program could record a signal that was already running inverted (a race between reading the level and arming the edge wait), and replay it inverted | an agent review; the edge wait is now armed first, with a regression test at every start phase, and the affected tests re-run on the timed netlist |
+| The `spi_master` program read MISO one bit early at its fastest setting (CLKDIV 0, 12.5 MHz) | an agent review; it now samples on the falling edge, and scenarios show the old bug and the fix on the model and the RTL |
+| The X-ray reported a -1.8% clock error for a receiver with no error when run over the board link | an agent review; the cause (a refinement window that cut off the estimate, and startup echoes) was fixed with regression tests and the study re-run |
 
 One limit of simulation came up and is stated rather than hidden: a latch
 closing on the wrong clock edge passes every zero-delay test. The design

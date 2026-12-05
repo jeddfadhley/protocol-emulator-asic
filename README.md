@@ -37,7 +37,8 @@ PIO and TI's PRU offer no such proof.
   acknowledge 64, and more ([every program and its size](docs/new-protocols.md#every-program-with-its-size)).
   17 were written for hardware already frozen.
 - **Checked by code we did not write:** sigrok's open-source decoders agree
-  with PEMU in 26 cross-checks covering 21 protocols.
+  with PEMU in 26 cross-checks covering 21 protocols, and the real
+  sigrok-cli matches our runner on every CI run (33 of 33 decoder runs).
 - **Beyond protocols:** 640×480 VGA video, a music box and a MIDI
   synthesizer, with no video or audio hardware.
 - **Record and replay** any signal with every edge on its recorded clock.
@@ -46,14 +47,18 @@ PIO and TI's PRU offer no such proof.
   matching frame; on the FPGA its Ethernet self-test passes in on-chip
   loopback ([docs/ethernet.md](docs/ethernet.md)).
 
-## Instruments ([docs/instruments.md](docs/instruments.md), simulation only)
+## Instruments ([docs/instruments.md](docs/instruments.md))
 
 - **Timing X-ray:** sends another chip precisely damaged signals and
   infers how its receiver is built from where it stops understanding.
 - **Bit-error-rate tester:** checks every bit of a PRBS-7 or PRBS-15 at up
   to 4.5 Mbit/s, with no shared seed.
-- **"What is this wire?":** names an unknown signal among 17 protocols and
-  loads its decoder.
+- **"What is this wire?":** names an unknown signal among 18 protocols and
+  loads its decoder. Right on 99.2% of clean simulated signals, but on
+  real logic-analyser captures only 46.1% (72% when it answers, which is
+  64% of the time).
+
+The X-ray and the bit-error-rate tester are tested in simulation only.
 
 ## Verification ([docs/verification.md](docs/verification.md))
 
@@ -65,7 +70,13 @@ PIO and TI's PRU offer no such proof.
   chip's SPI pins. 126 also pass on the routed netlist with cell delays at
   three corners (the other 3, long bit-error-rate runs, on the RTL only);
   that simulation leaves out wire delays and setup checks.
-- **Mutation testing:** 60 of 60 planted RTL bugs caught.
+- **Mutation testing:** 59 hand-planted RTL bugs; the outside AI's 180
+  tests catch 56 (95%). An earlier "60 of 60" for our own suites was
+  wrong (one bug listed twice, three never run); the script is fixed and
+  a corrected re-run and an automated 300-bug campaign are pending.
+- **Outside tests:** OpenAI's ChatGPT agent wrote 180 tests from the
+  public spec alone; run unmodified, all pass on the RTL, and its
+  questions led to 14 spec clarifications ([sealed/](sealed/README.md)).
 - **FPGA:** on a Basys 3 board the self-tests pass, and the FPGA matches
   the model register for register over 18,000 single-stepped ticks.
 - **Sign-off:** DRC, LVS, antenna and precheck clean.

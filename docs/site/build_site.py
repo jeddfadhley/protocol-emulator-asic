@@ -172,7 +172,8 @@ RAIL = [
     ("Protocols", "27"),
     ("Chip tests, 3 corners", "126 / 126"),
     ("Timing", "proven data-independent"),
-    ("Planted bugs caught", "60 / 60"),
+    ("Outside AI tests", "180 / 180 pass"),
+    ("Planted bugs, outside tests", "56 / 59"),
     ("Layout signed off", "2026-12-02"),
 ]
 

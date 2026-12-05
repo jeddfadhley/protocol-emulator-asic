@@ -72,13 +72,24 @@ rerun from a link.
   [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008/job/145638604008)
 - **Code we did not write agrees with ours.** sigrok's open-source protocol
   decoders read PEMU's pins and agree with what each test sent: 26
-  cross-checks over 21 protocols. The real, unmodified sigrok-cli produces
-  the same annotations as our runner on all 28 decoder runs behind them.
+  cross-checks over 21 protocols. On every CI run, the real, unmodified
+  sigrok-cli produces exactly the same annotations as our runner (33 of 33
+  decoder runs).
   [CI sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47516794077)
+- **Another company's AI tested it from the spec alone.** OpenAI's ChatGPT
+  agent, which never saw our code or tests, wrote 180 tests from the public
+  spec: 60 blind, then 120 aimed at areas we named. Run unmodified, all 180
+  pass on the RTL. Its questions about the spec found 14 unclear places,
+  now clarified in the spec and pinned by tests.
+  [Results and received files](../sealed/README.md)
 - **The tests are tested.** 129 tests run real firmware against device
   models that enforce each protocol's rules, through the chip's real SPI
-  pins. Sixty realistic bugs were planted in the hardware one at a time,
-  and every one made a test fail.
+  pins. 59 realistic bugs were planted in the hardware by hand, one at a
+  time; the outside AI's tests alone catch 56 of them (95%). We used to
+  say our own suites catch "60 of 60". That was wrong: the old script
+  listed one bug twice and counted three as caught whose tests never ran.
+  Both defects are fixed, and a corrected re-run plus an automated
+  300-bug campaign are running (results pending).
   [CI test run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008)
 - **The laid-out chip behaves the same.** 126 of the 129 tests also pass on
   the routed netlist with its cell delays at the typical, fast and slow
@@ -103,10 +114,16 @@ ours and showed our LED driver cannot be shortened. Details are in
 - **No silicon, and little outside equipment so far.** The chip has not
   been manufactured. On the FPGA its self-tests pass, but it has not yet
   talked to a real laptop, sensor or transceiver.
-- **Some results are simulation only:** the timing X-ray and the other
-  instruments, Ethernet answering a laptop, the fixed-time trigger reply,
-  and the learning infrared remote. Outside its model family the X-ray
-  said "unknown" for 59 of 80 receivers and misnamed the other 21.
+- **Some results are simulation only:** the timing X-ray and the
+  bit-error-rate tester, Ethernet answering a laptop, the fixed-time
+  trigger reply, and the learning infrared remote. Outside its model family
+  the X-ray said "unknown" for 59 of 80 receivers and misnamed the other 21.
+- **"What is this wire?" is much weaker on real signals.** It is right on
+  99.2% of clean simulated signals, but on held-out public logic-analyser
+  captures only 46.1% of the time (when it answers, 64% of the time, it is
+  right 72% of the time), and it rejects only 64% of wires with no
+  protocol on them. A neural recogniser that does better on real captures
+  is v5 work in progress, not part of this chip.
 - **About 49.5 MHz at the slowest corner** (1.08 V, 125 °C), against 50 MHz
   on typical silicon. Ethernet needs exactly 50 MHz, so it needs typical
   conditions; the other protocols run at 45 MHz with a recomputed divider.

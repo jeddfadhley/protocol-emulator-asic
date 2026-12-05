@@ -12,9 +12,12 @@ only:
 | [Bit-error-rate tester](#2-bit-error-rate-tester) | checks every bit of a standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s and reports where each error was | `prbs_tx` (3), `bert_rx` (14) | [`bert.py`](../sw/pemu/more/bert.py) |
 | [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 18 (or "a clock"), and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
 
-**Read this first.** Every result on this page comes from simulation: the
-Python model of the chip and the RTL, driving models of other devices. No
-real wire or real part has been measured with these instruments yet. The
+**Read this first.** Almost every result on this page comes from
+simulation: the Python model of the chip and the RTL, driving models of
+other devices. The exception is "What is this wire?", which was also run
+on public real logic-analyser captures (section 3), where it does much
+worse. No live wire or real part has been measured with these instruments
+yet. The
 X-ray's simulated devices have invented parameters; they are not models of
 particular products.
 
@@ -371,6 +374,14 @@ python3 -m pemu.realcaptures SIGROK_DUMPS VAL    # real captures (data not in th
 - On real captures it is right about half the time and answers about two
   thirds of the time; when it answers it is right 72% of the time. It has
   not yet been tried on a live wire with the chip.
+
+**Work in progress for v5 (not on this chip).** A small neural recogniser
+(on the `v5` branch, `sw/pemu/nn/ROUND3.md`), evaluated once on fresh real
+captures under gates declared beforehand: voting over 5 recordings of each
+wire, it was right 98.3% of the time when it answered, on 71% of the 162
+wires. It failed one gate, accuracy on simulated signals (89.7% against
+95%). It is planned as retrainable firmware on v5, alongside the rule-based
+checks above, not as dedicated hardware.
 
 ## How these were checked
 
