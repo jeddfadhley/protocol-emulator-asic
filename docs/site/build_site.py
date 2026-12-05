@@ -84,6 +84,19 @@ nav div { max-width:1083px; margin:0 auto; padding:8.5px 17px;
   font-family:var(--font-sans); font-weight:500; font-size:14.875px;
   line-height:24.5px; letter-spacing:.005em; }
 nav a { text-decoration:none; padding:4px 0; }
+nav div { align-items:baseline; }
+nav div.ref { padding-top:0; font-size:13.8125px; }
+nav div.ref .lbl { font-size:11.6875px; margin-right:-4px; }
+nav .gh { margin-left:auto; }
+@media (max-width:700px) {
+  nav { position:static; }
+  nav div { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+  nav div::-webkit-scrollbar { display:none; }
+  nav .gh { margin-left:0; } }
+.skip { position:absolute; left:-999px; top:0; background:var(--paper); padding:6px 10px; z-index:3; }
+.skip:focus { left:8px; top:8px; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+h2, h3, h4 { scroll-margin-top:96px; }
 nav a.here { text-decoration:underline; text-underline-offset:4px; }
 nav .brand { font-weight:700; margin-right:8px; }
 
@@ -105,12 +118,16 @@ nav .brand { font-weight:700; margin-right:8px; }
 .listen audio { width:100%; max-width:520px; margin-top:6px; }
 .listen p { margin:0 0 18px; }
 @media (max-width:990px) {
-  .page.layout-rail { grid-template-columns:1fr; }
-  .rail { position:static; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
-    gap:0 17px; padding-bottom:21.25px; margin-bottom:8.5px;
-    border-bottom:1px solid var(--rule); }
-  .rail-name, .rail .cta.judges { grid-column:1 / -1; }
-  .rail .cta.judges { justify-self:start; margin-bottom:8.5px; } }
+  /* the text first; the facts follow as a label / value list */
+  .page.layout-rail { grid-template-columns:minmax(0, 1fr); }
+  .page.layout-rail main { order:1; }
+  .rail { order:2; position:static; display:grid;
+    grid-template-columns:minmax(0, max-content) minmax(0, 1fr); gap:2px 17px; align-items:baseline;
+    margin-top:34px; padding-top:25.5px; border-top:1px solid var(--rule); }
+  .rail-label { margin-top:0; }
+  .rail-value { overflow-wrap:anywhere; }
+  .rail-name, .rail .cta { grid-column:1 / -1; justify-self:start; }
+  .rail .cta.judges { margin-bottom:8.5px; } }
 
 /* headings: Archivo titles, condensed section heads, no fills */
 h1 { font-family:var(--font-sans); font-weight:700; font-size:2.5rem;
@@ -146,8 +163,22 @@ td code { font-size:1em; }
 /* figures: outlined images, serif captions */
 img { max-width:100%; height:auto; display:block; margin:25.5px auto 8.5px;
   border:1px solid var(--rule); }
-p > em:only-child { display:block; font-size:15.9375px; line-height:23.9px;
-  margin-top:-8.5px; }
+p.caption { font-size:15.9375px; line-height:23.9px; margin-top:-8.5px; }
+
+/* "where to start": the pages to open, as outlined labels */
+.start { display:flex; flex-wrap:wrap; gap:8.5px; margin:0 0 25.5px; padding:0; list-style:none; }
+.start li { margin:0; }
+.start a { display:block; font-family:var(--font-condensed); font-weight:600; font-size:11.6875px;
+  line-height:17.5px; text-transform:uppercase; letter-spacing:.04em; text-decoration:none;
+  border:1px solid var(--rule); padding:6px 10px; }
+.start a:hover { border-color:var(--ink); }
+.start a.first { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.start a small { font:inherit; text-transform:none; letter-spacing:0; font-weight:500;
+  font-family:var(--font-sans); opacity:.8; margin-left:4px; }
+
+/* short screen recordings and animations: silent loops */
+video.clip { display:block; width:100%; height:auto; margin:25.5px auto 8.5px;
+  border:1px solid var(--rule); background:var(--paper); }
 svg.fig { display:block; max-width:100%; height:auto; margin:25.5px auto 8.5px;
   border:1px solid var(--rule); }
 blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
@@ -161,6 +192,39 @@ footer a { text-decoration:underline; }
   border:1px solid var(--rule); }
 .video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
 """
+
+# Clips in the docs are GIFs (GitHub shows them); the site plays the
+# matching MP4 from docs/media/clips instead: a tenth of the size.
+CLIPS = DOCS / "media" / "clips"
+START = [   # "where to start", on the front and judges' pages: (link, label, note)
+    ("playground/index.html#tour", "Guided tour", "5 min"),
+    ("playground/index.html", "Playground", "program the chip"),
+    ("xray-explorer/index.html", "Timing X-ray", "measure a receiver"),
+    ("listen.html", "Listen", "the chip plays music"),
+    ("midi/index.html", "MIDI to PEMU", "your own song"),
+]
+
+
+def start_row(here):
+    out = ['<ul class="start" aria-label="Where to start">']
+    for i, (href, label, note) in enumerate(START):
+        cls = ' class="first"' if i == 0 else ""
+        out.append(f'<li><a{cls} href="{href}">{label}<small>{note}</small></a></li>')
+    if here != "judges.html":
+        out.append('<li><a href="judges.html">For judges<small>a ten-minute tour</small></a></li>')
+    return "".join(out) + "</ul>"
+
+
+def clip(m):
+    """A GIF from docs/media/clips becomes a silent looping MP4 video."""
+    alt, name = m.group(1), m.group(2)
+    mp4 = CLIPS / (name + ".mp4")
+    if not mp4.exists():
+        return m.group(0)
+    still = CLIPS / (name + "-still.png")
+    poster = f' poster="media/clips/{still.name}"' if still.exists() else ""
+    return (f'<video class="clip" src="media/clips/{name}.mp4"{poster} autoplay muted loop playsinline '
+            f'preload="metadata" aria-label="{alt}" title="{alt}"></video>')
 
 # The front page's fact rail: label, value. Keep in step with the write-up
 # (layout figures from the final gds run, docs/verification.md section 6).
@@ -197,7 +261,7 @@ def fix_links(text, src):
         frag = "#" + frag if frag else ""
         if path in PAGE_OF:
             new = PAGE_OF[path] + frag
-        elif path.startswith(("playground/", "xray-explorer/", "midi/")):
+        elif path.startswith(("playground/", "xray-explorer/", "midi/", "media/clips/")):
             new = target
         elif path.startswith("figures/") and not path.endswith(".py"):
             new = target
@@ -232,18 +296,24 @@ def rail(viewer):
     return "".join(out)
 
 
+MAIN = ("judges.html", "index.html", "listen.html")   # the top row; the rest are reference
+
+
 def nav(here, viewer):
-    links = ['<a class="brand" href="index.html">PEMU</a>']
-    for _, page, label in PAGES:
-        cls = ' class="here"' if page == here else ""
-        links.append(f'<a{cls} href="{page}">{label}</a>')
-    links.append('<a href="playground/index.html">Playground</a>')
-    links.append('<a href="xray-explorer/index.html">X-ray explorer</a>')
-    links.append('<a href="midi/index.html">MIDI to PEMU</a>')
+    def link(page, label):
+        cls = ' class="here" aria-current="page"' if page == here else ""
+        return f'<a{cls} href="{page}">{label}</a>'
+    label = {page: name for _, page, name in PAGES}
+    top = ['<a class="brand" href="index.html">PEMU</a>', link("judges.html", label["judges.html"]),
+           link("index.html", label["index.html"]), '<a href="playground/index.html">Playground</a>',
+           '<a href="xray-explorer/index.html">X-ray explorer</a>', link("listen.html", label["listen.html"]),
+           '<a href="midi/index.html">MIDI to PEMU</a>']
     if viewer:
-        links.append('<a href="viewer.html">3D chip</a>')
-    links.append(f'<a href="{REPO}">GitHub</a>')
-    return "<nav><div>" + "".join(links) + "</div></nav>"
+        top.append('<a href="viewer.html">3D chip</a>')
+    top.append(f'<a class="gh" href="{REPO}">GitHub</a>')
+    ref = ['<span class="lbl">Reference</span>'] + [link(p, n) for _, p, n in PAGES if p not in MAIN]
+    return ('<nav aria-label="Site"><div>' + "".join(top) + '</div><div class="ref">' + "".join(ref)
+            + "</div></nav>")
 
 
 def video_embed():
@@ -267,8 +337,8 @@ def video_embed():
 
 def page(title, body, here, viewer):
     front = here == "index.html"
-    main = (f'<div class="page layout-rail">{rail(viewer)}<main>{body}</main></div>'
-            if front else f'<div class="page"><main>{body}</main></div>')
+    main = (f'<div class="page layout-rail">{rail(viewer)}<main id="content">{body}</main></div>'
+            if front else f'<div class="page"><main id="content">{body}</main></div>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -277,7 +347,9 @@ def page(title, body, here, viewer):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>{CSS}</style></head>
-<body>{nav(here, viewer)}{main}
+<body><a class="skip" href="#content">Skip to the text</a>{nav(here, viewer)}{main}
+<script>if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+document.querySelectorAll("video.clip").forEach(function (v) {{ v.removeAttribute("autoplay"); v.pause(); v.controls = true; }});</script>
 <footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm ·
 <a href="{REPO}">Source, tests and layout on GitHub →</a></footer></body></html>
 """
@@ -304,6 +376,11 @@ def main(out, viewer_dir=None):
         body = md.convert(text)
         body = re.sub(r"<!-- VIDEO.*?-->", lambda _: video_embed(), body)
         body = re.sub(r'<img alt="([^"]*)" src="(figures/[^"]+\.svg)" ?/?>', inline_svg, body)
+        body = re.sub(r'<img alt="([^"]*)" src="media/clips/([\w-]+)\.gif" ?/?>', clip, body)
+        body = body.replace("<p><!-- START --></p>", start_row(dst)).replace("<!-- START -->", start_row(dst))
+        # a paragraph that is all italics is a caption or a standfirst
+        body = re.sub(r'<p><em>((?:(?!</em>).)*)</em></p>', r'<p class="caption"><em>\1</em></p>',
+                      body, flags=re.S)
         m = re.search(r"^#\s+(.+)$", text, re.M)
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"
         (out / dst).write_text(page(title, body, dst, viewer))
@@ -317,6 +394,11 @@ def main(out, viewer_dir=None):
     for mp3 in sorted((DOCS / "media" / "audio").glob("*.mp3")):   # the listen page's audio
         shutil.copy(mp3, out / "media" / "audio" / mp3.name)
     shutil.copytree(DOCS / "midi", out / "midi")      # the MIDI -> PEMU page
+    (out / "media" / "clips").mkdir(parents=True)
+    for built in out.glob("*.html"):                   # the clips the pages show
+        for name in set(re.findall(r'media/clips/([\w.-]+)', built.read_text())):
+            if (CLIPS / name).exists():
+                shutil.copy(CLIPS / name, out / "media" / "clips" / name)
     shutil.copytree(DOCS / "xray-explorer", out / "xray-explorer",
                     ignore=shutil.ignore_patterns("check*.js"))
     if viewer:

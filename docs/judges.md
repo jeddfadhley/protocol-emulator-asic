@@ -6,6 +6,8 @@ The full story is in the [write-up](writeup.md).*
 
 <!-- VIDEO: docs/site/build_site.py puts the video here when VIDEO_URL is set -->
 
+<!-- START -->
+
 ## The idea
 
 **PEMU is a chip that speaks hardware protocols in firmware.** Most chips
@@ -25,6 +27,11 @@ about the RTL that was synthesised; gate-level simulation and static
 timing cover the layout.) It is what makes a 9.70 µs Ethernet reply
 arrive at exactly 9.70 µs, and what lets PEMU measure other chips (below).
 
+![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
+
+*Different data, different edges, same grid (simulation: the real
+`uart_tx` firmware on the reference model).*
+
 It fits in an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
 130 nm: 29,100 cells, 0.46 mm², about 10 mW, 50 MHz.
 
@@ -38,7 +45,14 @@ the chip's reference model on every clock.
 **A video signal from a protocol chip.** Open the
 [VGA example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#vga):
 two programs, and no video hardware, produce a full 640×480 picture. Change
-the text and press Run. Then try the
+the text and press Run.
+
+![Screen recording of the playground's VGA example: new text is typed, Run is pressed and the 640×480 picture redraws](media/clips/playground-vga.gif)
+
+*The VGA example in the playground (simulation, in the browser; the
+recording is slowed down).*
+
+Then try the
 [RGB LEDs](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#leds),
 driven by a 4-instruction program, or the
 [serial example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart),
@@ -55,6 +69,11 @@ is the receiver's clock error. Move the sliders and the map changes. Then
 choose PEMU's own `uart_rx`: its whole map was predicted in advance from
 its instruction timing, and the counter shows every cell matching. (This
 runs on simulated receivers; no real part has been measured yet.)
+
+![Screen recording of the X-ray explorer: switching between simulated receivers with their sample instants shown, then moving the sample-tick and clock-error sliders](media/clips/xray-receivers-sliders.gif)
+
+*Simulated receivers in the X-ray explorer: the map follows the hidden
+sample point and clock error as the sliders move (slowed recording).*
 
 **The chip itself.** [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
 shows the signed-off layout; the [write-up](writeup.md#6-the-chip) has a

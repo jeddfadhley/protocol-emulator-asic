@@ -1,15 +1,15 @@
-# PEMU: write-up
+# PEMU: protocols in firmware, timing in hardware
 
-*Entry for the Jane Street protocol emulator ASIC competition: the
-overview, with links to the detailed documents.*
-
-**For judges:** [a ten-minute tour](judges.md), with browser demos, the
-evidence, the limits and one command to rerun the checks.
+*An entry for the Jane Street protocol emulator ASIC competition. Judges
+short on time: [the ten-minute tour](judges.md) has browser demos, the
+evidence, the limits and one command to rerun the checks.*
 
 **PEMU is a chip that speaks hardware protocols in firmware.** Two small
 engines drive and sample pins with timing exact to the clock. UART, SPI,
 I2C, CAN and 10 Mbit/s Ethernet are programs of 2 (SPI) to 64 (CAN
 receive) instructions, and a new protocol needs no new silicon.
+
+<!-- START -->
 
 ![The PEMU emu, drawn in metal on the chip's own layout: an emu, a sun, an egg and the letters PEMU in the top-right corner of the routed design](figures/chip-art.jpg)
 
@@ -20,6 +20,11 @@ changes, never when, except through a branch, wait or FIFO check the
 program makes on that data. This is proven on the RTL, at the pads, to the
 half clock, for every program and input ([section 5](#5-how-we-know-it-works)):
 the property a trading system wants from its network hardware.
+
+![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
+
+*Different data, different edges, same grid. Simulation: the real
+`uart_tx` firmware on PEMU's reference model; 882 edges, none off the grid.*
 
 - **Flexible.** 27 protocols, each tested against a model of the device
   on the other end; 17 were written for hardware already frozen.
@@ -89,6 +94,12 @@ bitloop:
 .wrap                       ; back to the top, at no cost
 ```
 
+![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
+
+*The same program in the [playground](playground/index.html#uart): type,
+press Run, and engine 1 reads the text back. Simulation, in your browser;
+the recording is slowed down, so its run time is not the real one.*
+
 **Ethernet with no Ethernet hardware.** `eth_tx` (16 instructions) drives
 a differential pair, each mid-bit transition exactly 50 ns in (simulated):
 
@@ -152,6 +163,11 @@ flat floor; one sample (bottom) gives a point. The X-ray named both.*
 runs the real firmware, paints the map, and counts the cells that match
 the prediction; simulated receivers have sliders for their hidden design.
 
+![Screen recording of the X-ray explorer painting both maps live; the counter of cells matching the prediction reaches 2,790 of 2,790](media/clips/xray-paint-live.gif)
+
+*The X-ray explorer painting PEMU's own `uart_rx` map. Simulation; the
+recording is slowed down so the painting is visible.*
+
 A **bit-error-rate tester** (3 + 14 instructions) checks every bit of a
 standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s with no shared seed.
 **"What is this wire?"** names an unknown signal among 18 protocols and
@@ -167,6 +183,10 @@ right 98.3% of the time when it answered (71% of wires), but it missed its
 own pre-declared gate on simulated signals (89.7% against 95%). It is
 planned as retrainable firmware on v5, beside the rule-based checks.
 Details: [instruments.md](instruments.md).
+
+![The v5 recogniser, step by step: listen, fingerprint, tiny network, load decoder, then the decoder confirms or the answer is "not sure"](media/clips/v5-recogniser-pipeline.gif)
+
+*v5, work in progress, not on this chip: how the recogniser names a wire.*
 
 ## 5. How we know it works
 

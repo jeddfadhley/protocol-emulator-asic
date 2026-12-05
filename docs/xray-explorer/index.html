@@ -5,17 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timing X-ray explorer</title>
 <meta name="description" content="PEMU's timing X-ray, live in the browser: the real firmware on the chip model maps where a UART receiver stops understanding a glitched frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
 <style>
 :root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6;
   --pass:#2F5D8C; --fail:#E2E6E7; --hatch:#8E989C; --pred:#B4315C; --mark:#17191C;
   --serif:"Source Serif 4", "Iowan Old Style", Georgia, serif;
   --sans:"Archivo", -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:"JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; color-scheme:light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --paper:#14171A; --ink:#E4E7E8; --muted:#9AA3A8; --rule:#323A40;
-    --pass:#5E9BD6; --fail:#252B30; --hatch:#5D6870; --pred:#F27BA0; --mark:#E4E7E8; color-scheme:dark; } }
-:root[data-theme="dark"] { --paper:#14171A; --ink:#E4E7E8; --muted:#9AA3A8; --rule:#323A40;
-  --pass:#5E9BD6; --fail:#252B30; --hatch:#5D6870; --pred:#F27BA0; --mark:#E4E7E8; color-scheme:dark; }
 * { box-sizing:border-box; }
 html { font-size:17px; }
 body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif);
@@ -26,6 +24,8 @@ nav div { max-width:1100px; margin:0 auto; padding:8px 16px; display:flex; flex-
   font-family:var(--sans); font-size:15px; }
 nav a { text-decoration:none; padding:4px 0; }
 nav .brand { font-weight:700; }
+nav a.here { text-decoration:underline; text-underline-offset:5px; }
+nav div { overflow-x:auto; }
 main { max-width:1100px; margin:0 auto; padding:28px 16px 64px; }
 h1 { font-family:var(--sans); font-size:2.1rem; line-height:1.15; letter-spacing:-.02em; margin:0 0 12px; }
 h2 { font-family:var(--sans); font-size:1.25rem; margin:40px 0 12px; padding-top:20px;
@@ -91,11 +91,13 @@ footer { max-width:1100px; margin:0 auto; padding:16px 16px 48px; border-top:1px
 </style>
 </head>
 <body>
-<nav><div>
+<nav aria-label="Site"><div>
   <a class="brand" href="../index.html">PEMU</a>
+  <a href="../judges.html">For judges</a>
   <a href="../index.html">Write-up</a>
-  <a href="../instruments.html">Instruments</a>
   <a href="../playground/index.html">Playground</a>
+  <a class="here" aria-current="page" href="index.html">X-ray explorer</a>
+  <a href="../instruments.html">Instruments</a>
   <a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a>
 </div></nav>
 <main>
@@ -195,7 +197,7 @@ edge lists PEMU plays (bit time 80 clocks, 625 kbaud). How the X-ray infers a re
 from maps like these, and where it fails, is in <a href="../instruments.html">Instruments</a>.</p>
 </div>
 </main>
-<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm ·
+<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm.
 <a href="https://github.com/jeddfadhley/protocol-emulator-asic">Source, tests and layout on GitHub</a></footer>
 <script src="../playground/pemu.js"></script>
 <script src="../playground/data.js"></script>

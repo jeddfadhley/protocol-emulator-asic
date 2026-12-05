@@ -246,3 +246,23 @@ def test_tour_in_headless_chrome(tmp_path):
     assert out["ok"], out
     assert [s["step"] for s in out["steps"]] == [1, 2, 3, 4, 5, 6]
     assert out["steps"][1]["overlay"] == 8 and out["steps"][2]["bits53"] == 432
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_editor_overlay_in_headless_chrome(tmp_path):
+    """The program editor draws its coloured text in an overlay under a
+    transparent textarea. ?editortest loads an example, types, pastes and
+    scrolls, and checks that the overlay shows exactly the textarea's text
+    at the same place (not clipped), and that highlights sit under the text."""
+    page = tmp_path / "index.html"
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
+    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=10000",
+                        "--dump-dom", page.as_uri() + "?editortest#uart"],
+                       capture_output=True, text=True, timeout=120)
+    m = re.search(r'<pre id="editortest">(.*?)</pre>', r.stdout)
+    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    out = json.loads(html.unescape(m.group(1)))
+    assert out["ok"], out
+    assert [c["name"] for c in out["checks"]] == ["loaded", "typed", "pasted", "scrolled", "middle",
+                                                  "example switched"]

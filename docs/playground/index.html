@@ -55,7 +55,7 @@ button, input, select { font: inherit; color: inherit; }
 .brand h1 { font-family: var(--font-sans); font-weight: 700; font-size: 2.5rem; line-height: 1.1;
   letter-spacing: -0.02em; }
 .brand p { margin: 0; }
-.top nav { display: flex; gap: 17px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 17px; }
 
 /* example strip: outlined labels; the chosen one is ink with paper text */
 .examples { display: flex; gap: 8.5px; flex-wrap: wrap; padding-block: 0 17px; }
@@ -114,12 +114,24 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 .gutter .pc { background: var(--pc-line); }
 .gutter .err { background: var(--err-line); }
 .codebox { position: relative; overflow: hidden; min-width: 0; }
-.codebox pre, .codebox textarea { position: absolute; inset: 0; margin: 0; padding: 8px 10px;
-  font: inherit; line-height: inherit; white-space: pre; tab-size: 4; border: 0; }
-.codebox pre { pointer-events: none; color: var(--ink); overflow: hidden; }
-.codebox textarea { background: transparent; color: transparent; caret-color: var(--ink);
-  resize: none; outline: none; overflow: auto; width: 100%; height: 100%; }
-.codebox textarea::selection { background: var(--rule); color: transparent; }
+/* The coloured text is drawn by #hl underneath a transparent textarea.
+   Both use the same box metrics; #hl is never clipped itself (the codebox
+   clips) and is moved by the textarea's scroll offset, so typed, pasted and
+   loaded text line up at any scroll position. Line highlights are
+   backgrounds of #hl's lines, so they always sit behind the characters. */
+.codebox pre, .codebox textarea { position: absolute; top: 0; left: 0; margin: 0; padding: 8px 10px;
+  font: inherit; font-size: 13px; line-height: 20px; letter-spacing: 0; word-spacing: 0;
+  font-variant-ligatures: none; font-kerning: none; text-rendering: optimizeSpeed;
+  white-space: pre; overflow-wrap: normal; word-break: normal; tab-size: 4; -moz-tab-size: 4;
+  text-indent: 0; text-transform: none; border: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.codebox pre { pointer-events: none; color: var(--ink); overflow: visible; z-index: 0;
+  width: max-content; min-width: 100%; min-height: 100%; will-change: transform; }
+.codebox textarea { position: absolute; z-index: 1; background: transparent; color: transparent;
+  -webkit-text-fill-color: transparent; caret-color: var(--ink); resize: none; outline: none;
+  overflow: auto; width: 100%; height: 100%; -webkit-appearance: none; appearance: none; }
+.codebox textarea:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
+.codebox textarea::selection { background: rgba(47, 93, 140, 0.22); color: transparent; -webkit-text-fill-color: transparent; }
+.codebox textarea::-moz-selection { background: rgba(47, 93, 140, 0.22); color: transparent; }
 .codebox .ln { display: block; height: 20px; }
 .codebox .ln.pc { background: var(--pc-line); }
 .codebox .ln.err { background: var(--err-line); }
@@ -244,7 +256,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       <h1>PEMU Playground</h1>
       <p>Program the protocol engines of a Tiny Tapeout chip and watch every pin, clock by clock.</p>
     </div>
-    <nav><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic" target="_blank" rel="noopener">Source on GitHub</a></nav>
+    <nav aria-label="Site"><a href="../index.html">PEMU home</a><a href="../judges.html">For judges</a><a href="../xray-explorer/index.html">X-ray explorer</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
   </header>
 
   <aside class="tour" id="tour" aria-label="Guided tour" hidden>
@@ -292,7 +304,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">
           <pre id="hl" aria-hidden="true"></pre>
-          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Program source"></textarea>
+          <textarea id="code" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Program source"></textarea>
         </div>
       </div>
       <div class="asm" id="asm"></div>
@@ -1984,7 +1996,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   function showEngine(e) {
     state.engine = e;
     document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.id === "tab-" + e)));
-    $("code").value = state.sources[e];
+    const ta = $("code");
+    if (ta.value !== state.sources[e]) { ta.value = state.sources[e]; ta.scrollTop = 0; ta.scrollLeft = 0; }
     buildCfg();
     refreshEditor();
   }
@@ -2104,8 +2117,15 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     return s;
   }
 
+  function stopRunning() {
+    state.running = false; state.runner = null;
+    $("progress").hidden = true;
+    $("run").disabled = false;
+  }
+
   async function run() {
-    if (state.running) return;
+    if (state.running && state.session === state.runner) return;
+    if (state.running) stopRunning();     // the running session was replaced
     let s;
     try { s = newSession(); }
     catch (err) {
@@ -2114,7 +2134,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       return;
     }
     const total = state.ex.clocks(state.inputs);
-    state.running = true;
+    state.running = true; state.runner = s;
     $("run").disabled = true;
     const bar = $("progress");
     const t0 = performance.now();
@@ -2122,11 +2142,14 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     if (total > CHUNK) { bar.hidden = false; bar.value = 0; }
     for (let done = 0; done < total; done += CHUNK) {
       s.run(Math.min(CHUNK, total - done));
-      if (total > CHUNK) { bar.value = (done + CHUNK) / total; await new Promise((r) => setTimeout(r, 0)); }
+      if (total > CHUNK) {
+        bar.value = (done + CHUNK) / total;
+        await new Promise((r) => setTimeout(r, 0));
+        // another example, an edit or a new run replaced this session: drop it
+        if (state.session !== s) { if (state.runner === s) stopRunning(); return; }
+      }
     }
-    bar.hidden = true;
-    state.running = false;
-    $("run").disabled = false;
+    stopRunning();
     const ms = performance.now() - t0;
     finishRun(`Ran ${fmt(s.length)} clocks (${timeText(s.length)} of chip time) in ${Math.round(ms)} ms`);
     fitView(true);
@@ -2134,7 +2157,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   function step(ticks) {
-    if (!state.session) { run(); return; }
+    if (!state.session || state.running) { run(); return; }
     const s = state.session;
     const e = s.progs[0] ? 0 : 1;
     s.run(ticks * (s.cfgs[e].clkdiv + 1));
@@ -2815,6 +2838,75 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     document.title = "selftest " + (out.ok ? "ok" : "FAILED");
   }
 
+  // ?editortest: the coloured overlay (#hl) must show exactly the textarea's
+  // text, at the same place, after a programmatic load, typing, pasting and
+  // scrolling (sw/tests/test_playground.py runs it in headless Chrome).
+  function editortest() {
+    const ta = $("code"), hl = $("hl"), out = { checks: [] };
+    const check = (name) => {
+      syncScroll();
+      const lines = [...hl.querySelectorAll(".ln")];
+      const want = ta.value.split("\n");
+      const text = lines.map((l) => (l.textContent === " " ? "" : l.textContent));
+      const box = hl.parentNode.getBoundingClientRect(), cs = getComputedStyle(ta), ps = getComputedStyle(hl);
+      const pad = parseFloat(cs.paddingTop), lh = parseFloat(cs.lineHeight);
+      // where the textarea draws line i, and where the overlay drew it
+      const miss = [];
+      [0, want.length - 1, Math.floor(want.length / 2)].forEach((i) => {
+        const r = lines[i].getBoundingClientRect();
+        const y = box.top + pad + i * lh - ta.scrollTop;
+        if (Math.abs(r.top - y) > 0.5) miss.push([i, r.top, y]);
+        // a line inside the visible box must not be cut off by #hl's own clip
+        const shown = r.bottom > box.top && r.top < box.bottom, h = hl.getBoundingClientRect();
+        if (shown && ps.overflow !== "visible" && (r.top < h.top - 0.5 || r.bottom > h.bottom + 0.5)) miss.push([i, "clipped"]);
+      });
+      const span = document.createElement("span");     // x: one character's advance
+      span.textContent = "x".repeat(80); hl.appendChild(span);
+      const adv = span.getBoundingClientRect().width / 80; span.remove();
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+      const r = { name, same: JSON.stringify(text) === JSON.stringify(want), lines: want.length,
+        miss, dx: Math.abs(hl.getBoundingClientRect().left - (box.left - ta.scrollLeft)),
+        adv: Math.abs(adv - ctx.measureText("x".repeat(80)).width / 80),
+        wide: hl.scrollWidth + 1 >= ta.scrollWidth, tall: hl.scrollHeight + 1 >= ta.scrollHeight - 8,
+        font: ["fontFamily", "fontSize", "lineHeight", "letterSpacing", "tabSize", "whiteSpace"]
+          .every((k) => cs[k] === ps[k]) };
+      r.ok = r.same && !miss.length && r.dx < 0.5 && r.adv < 0.01 && r.wide && r.tall && r.font;
+      out.checks.push(r);
+    };
+    selectExample("uart");
+    check("loaded");
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    let typed = "";
+    for (let i = 0; i < 40; i++) typed += `\n    set pins, 1 [3]   ; typed line ${i}, long enough to run well past the right edge\tof the box`;
+    if (!document.execCommand("insertText", false, typed)) {
+      ta.setRangeText(typed, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input"));
+    }
+    check("typed");
+    ta.setRangeText("\n; pasted <b>&amp; tags</b> and ünïcode → µs", 0, 0, "end");
+    ta.dispatchEvent(new Event("input"));
+    check("pasted");
+    ta.scrollTop = 1e6; ta.scrollLeft = 1e6; ta.dispatchEvent(new Event("scroll"));
+    check("scrolled");
+    ta.scrollTop = 120; ta.scrollLeft = 37; ta.dispatchEvent(new Event("scroll"));
+    check("middle");
+    selectExample("vga");
+    check("example switched");
+    // line highlights live in the overlay, under the transparent textarea
+    const sel = getComputedStyle(ta, "::selection").backgroundColor;
+    out.under = getComputedStyle(hl).zIndex < getComputedStyle(ta).zIndex &&
+      getComputedStyle(ta).color.replace(/\s/g, "").endsWith(",0)") || getComputedStyle(ta).color === "transparent";
+    out.selection = sel;
+    out.selOk = !/^rgb\(/.test(sel) && !/^#/.test(sel);   // translucent (rgba / transparent)
+    out.ok = out.checks.every((c) => c.ok) && out.under && out.selOk;
+    const pre = el("pre");
+    pre.id = "editortest";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title = "editortest " + (out.ok ? "ok" : "FAILED");
+  }
+
   // ------------------------------------------------------------ start
   function init() {
     buildExampleStrip();
@@ -2856,6 +2948,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     window.addEventListener("hashchange", route);
     route();
     if (/[?&]selftest\b/.test(location.search)) selftest();
+    if (/[?&]editortest\b/.test(location.search)) editortest();
   }
   init();
 })();

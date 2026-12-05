@@ -354,7 +354,7 @@
   $("showpred").addEventListener("change", drawAll);
   $("showsamp").addEventListener("change", drawAll);
   window.addEventListener("resize", drawAll);
-  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  // light theme only, like the rest of the site
 
   // A link can choose the receiver: #dev=16x-3vote&tick=8&err=1.5&grid=coarse
   try {
