@@ -90,7 +90,7 @@ on:
 # the group is then unique to that call, so calls never wait or cancel.
 concurrency:
   group: ${{ github.workflow == 'gl-timed' && format('{0}-{1}', github.workflow, github.ref) || format('gl-timed-call-{0}-{1}', github.run_id, github.run_attempt) }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   actions: read

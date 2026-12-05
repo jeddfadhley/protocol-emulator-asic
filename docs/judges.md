@@ -105,7 +105,7 @@ rerun from a link.
   pass on the RTL. Its questions about the spec found 14 unclear places,
   now clarified in the spec and pinned by tests.
   [Results and received files](../sealed/README.md)
-- **The tests are tested.** 129 tests run real firmware against device
+- **The tests are tested.** 144 tests run real firmware against device
   models that enforce each protocol's rules, through the chip's real SPI
   pins. 59 realistic bugs were planted in the hardware by hand, one at a
   time: our checks catch all 59, and the outside AI's tests alone catch 56.
@@ -117,9 +117,9 @@ rerun from a link.
   fixed.)
   [Mutation results](verification.md#5-mutation-testing-testmutatepy) ·
   [CI mutation run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043)
-- **The laid-out chip behaves the same.** 126 of the 129 tests also pass on
+- **The laid-out chip behaves the same.** All 144 tests also pass on
   the routed netlist with its cell delays at the typical, fast and slow
-  corners (the other 3 are very long runs, done on the RTL). The layout is
+  corners (the 3 longest in a separate run). The layout is
   DRC, LVS and precheck clean.
   [Gate-level notes](verification.md#timed-gate-level-simulation-testsdfmk) ·
   [CI layout run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/46779093346)
@@ -168,7 +168,7 @@ which has every tool installed, and run:
 ./reproduce.sh --full     # the same at CI scale
 ```
 
-It reruns the tests, the proofs, the co-simulation, the 129 chip tests,
+It reruns the tests, the proofs, the co-simulation, the 144 chip tests,
 the planted bugs and the sigrok checks, and ends with a table of the
 numbers on this page. Docker works too:
 `docker build -f .devcontainer/Dockerfile -t pemu . && docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh`.

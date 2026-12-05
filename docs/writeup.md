@@ -38,7 +38,7 @@ the property a trading system wants from its network hardware.
 - **It measures other chips** by where they stop understanding signals
   damaged by exact amounts ([section 4](#4-measuring-other-chips-the-timing-x-ray)).
 - **Checked from every side:** formal proofs, a reference model compared
-  on every clock, 129 chip tests, 180 tests written from the spec alone by
+  on every clock, 144 chip tests, 180 tests written from the spec alone by
   another company's AI (all pass), and code we did not write: sigrok's
   decoders agree with PEMU in all 26 cross-checks
   ([section 5](#5-how-we-know-it-works)).
@@ -195,10 +195,10 @@ Details: [instruments.md](instruments.md).
 | **Timing non-interference** | Two copies of the whole chip run the same program on different data. Whenever the program's branches, waits and FIFO checks go the same way, each pad can change only in the same half clocks in both. Proven for all programs and any run length; breaking any assumption breaks the proof. It is about the RTL, not the layout. Cycle exactness, FIFO safety, traps and DMA rules are proven too. |
 | **Programs against their specs** | On the engine RTL, the UART transmitter gives an exact 8N1 frame for every byte, and the Ethernet transmitter exact Manchester code, to 10 ns, for every 18-bit frame (bounded proofs). |
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run; 100 million on a second simulator, Verilator). |
-| **Protocol tests** | 129 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols); on every CI run the real sigrok-cli gives exactly our runner's annotations (33 of 33 decoder runs). |
+| **Protocol tests** | 144 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols); on every CI run the real sigrok-cli gives exactly our runner's annotations (33 of 33 decoder runs). |
 | **Tests from another AI** | OpenAI's ChatGPT agent, given only the public spec, wrote 180 tests (60 blind, then 120 aimed at areas we named). We ran them unmodified: all 180 pass on the RTL. Its reading of the spec found 14 unclear places, now clarified ([results](../sealed/README.md)). |
 | **Mutation testing** | Bugs planted one at a time, to test the tests. Our checks catch all 59 written by hand, the outside AI's tests 56. Of 300 bugs chosen by a tool, the pre-declared blind run caught 90.3%. Five tests added afterwards raise that to 93.0%, and every bug left changes nothing visible. (An earlier "60 of 60" was miscounted; the script is fixed.) |
-| **Timed gate-level** | 126 of the 129 tests pass on the routed netlist at three corners at 50 MHz, none failing (3 very long runs: RTL only). Cell delays only, no wire delays or setup checks; static timing covers those. |
+| **Timed gate-level** | All 144 tests pass on the routed netlist at three corners at 50 MHz (the 3 longest in a separate run). Cell delays only, no wire delays or setup checks; static timing covers those. |
 | **FPGA** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
 
 A solver searching for the shortest program found a 3-instruction edge

@@ -69,7 +69,7 @@ The X-ray and the bit-error-rate tester are tested in simulation only.
 - **Lockstep co-simulation** against an independent Python model, every
   register every clock, including 100 million clocks on a second
   simulator (Verilator).
-- **129 chip tests** of real firmware against device models, through the
+- **144 chip tests** of real firmware against device models, through the
   chip's SPI pins. 126 also pass on the routed netlist with cell delays at
   three corners (the other 3, long bit-error-rate runs, on the RTL only);
   that simulation leaves out wire delays and setup checks.
