@@ -192,7 +192,7 @@ DEMOS = {
         ),
         0x3, False, 0x0000),
     'MUSIC_GUT_GENUG': (
-        'Music box: Gut Genug (an original tune by the PEMU designer), its melody, from the packet RAM on uio[7], like MUSIC.',
+        'Music box: Gut Genug (my own composition), its melody, from the packet RAM on uio[7], like MUSIC.',
         (
             (0x64, 0x0080), (0x70, 0x0001), (0x00, 0x80a0), (0x01, 0x6044), (0x02, 0xa024), (0x03, 0x0043),
             (0x04, 0x0082), (0x05, 0xe060), (0x40, 0x01f3), (0x41, 0x1400), (0x42, 0x0000), (0x43, 0x0001),
@@ -216,7 +216,7 @@ DEMOS = {
         ),
         0x3, False, 0x0000),
     'MUSIC_LEVELS': (
-        'Music box: Levels (an original tune by the PEMU designer), its melody and chords, interleaved, from the packet RAM on uio[7], like MUSIC.',
+        'Music box: Levels (my own composition), its melody and chords, interleaved, from the packet RAM on uio[7], like MUSIC.',
         (
             (0x64, 0x0080), (0x70, 0x0001), (0x00, 0x80a0), (0x01, 0x6044), (0x02, 0xa024), (0x03, 0x0043),
             (0x04, 0x0082), (0x05, 0xe060), (0x40, 0x01f3), (0x41, 0x1400), (0x42, 0x0000), (0x43, 0x0001),

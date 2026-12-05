@@ -4,7 +4,7 @@ Made from MIDI files by sw/board/midi2pemu.py --module; played by
 sw/pemu/arrange.py (the music box's melody, or several host-driven voices).
 """
 
-# "Gut Genug": an original tune by the PEMU designer. Bars 1-16 of their
+# "Gut Genug": an original composition of mine. Bars 1-16 of my
 # Logic export (sw/board/songs/gut-genug.mid), which holds 8 bars of notes.
 # 122 bpm, 4/4, C major, up to 4 notes at once; steps are 16th notes.
 # python3 sw/board/midi2pemu.py sw/board/songs/gut-genug.mid --bars 1-16 \
@@ -84,7 +84,7 @@ GUT_GENUG = {
 }
 
 
-# "Levels": an original tune by the PEMU designer (the whole of
+# "Levels": an original composition of mine (the whole of
 # sw/board/songs/levels.mid: 4 bars). 128 bpm, up to 3 notes at once. Its
 # low F2 (87 Hz) is below `tone`'s range at 1 us ticks (from B2, 123 Hz), so
 # it plays at 2 us ticks (CLKDIV 99: from B1, and within 2 cents up to A5).

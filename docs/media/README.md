@@ -7,7 +7,7 @@ footage. All video is 1920x1080 H.264 MP4. Each GIF is a smaller copy for the we
 
 ## audio/ (music, SIMULATION)
 
-Two original tunes by the PEMU designer, *Gut Genug* (bars 1-16 of
+Two original compositions of mine, *Gut Genug* (bars 1-16 of
 `sw/board/songs/gut-genug.mid`, which holds 8 bars) and *Levels*
 (`sw/board/songs/levels.mid`), plus the Ode to Joy demo. Each `.wav` is
 rendered from the reference model's pin output by `sw/board/midi2pemu.py`

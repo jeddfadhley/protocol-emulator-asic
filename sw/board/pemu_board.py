@@ -163,8 +163,8 @@ class Pemu:
 
     def music(self, song="ODE_TO_JOY"):
         """A tune on a speaker on uio[7], played from the packet RAM with no
-        host help: "ODE_TO_JOY", "GUT_GENUG" or "LEVELS" (original tunes by
-        the PEMU designer; on one voice, Gut Genug plays its melody and Levels
+        host help: "ODE_TO_JOY", "GUT_GENUG" or "LEVELS" (my own
+        compositions; on one voice, Gut Genug plays its melody and Levels
         its melody interleaved with its chords)."""
         self.load_demo("MUSIC" if song == "ODE_TO_JOY" else "MUSIC_" + song)
 

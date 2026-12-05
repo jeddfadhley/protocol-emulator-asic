@@ -671,7 +671,7 @@ def cmd_music(args, out):
     else:
         song = songs.SONGS[args.song]
         bpm = args.bpm or song["bpm"]
-        title = f"{song['title']} (an original tune by the PEMU designer)"
+        title = f"{song['title']} (my own composition)"
         song = dict(song, bpm=bpm)
         if args.voices == 2:
             return _music_voices(chip, song, title, out)

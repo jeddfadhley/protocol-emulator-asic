@@ -120,7 +120,7 @@ def demos():
         words, step_s, sub, tk = arrange.song_box(song)
         what = "its melody and chords, interleaved" if sub > 1 else "its melody"
         yield "MUSIC_" + name, (
-            f"Music box: {song['title']} (an original tune by the PEMU designer), {what}, "
+            f"Music box: {song['title']} (my own composition), {what}, "
             f"from the packet RAM on uio[{music.SPEAKER_PIN}], like MUSIC.",
             [(A_PIN_OE, 1 << music.SPEAKER_PIN)]
             + setup(0, program("conductor"), 0, music.conductor_config(step=music.step_crc(step_s)))

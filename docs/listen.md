@@ -16,7 +16,7 @@ each pin played exactly the notes it was given.
 
 ## Gut Genug
 
-*Gut Genug — original tune by the PEMU designer, bars 1–16* (the exported
+*Gut Genug*, an original composition of mine, bars 1–16 (the exported
 file holds 8 bars of music; 122 bpm, up to 4 notes at once).
 
 <div class="listen">
@@ -32,7 +32,7 @@ file holds 8 bars of music; 122 bpm, up to 4 notes at once).
 
 ## Levels
 
-*Levels — original tune by the PEMU designer* (4 bars; 128 bpm, up to 3
+*Levels*, an original composition of mine (4 bars; 128 bpm, up to 3
 notes at once). Its bass goes down to F2 (87 Hz), below `tone`'s lowest
 note at 1 µs ticks, so these play at 2 µs ticks (CLKDIV 99).
 
