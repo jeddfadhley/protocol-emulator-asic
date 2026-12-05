@@ -48,8 +48,12 @@ around something they do not offer: a **proven timing guarantee**.
   - **answer an Ethernet frame 9.70 µs after it ends, every time**, from a
     reply staged in advance, with no host
     ([docs/ethernet.md](docs/ethernet.md#trigger-a-reply-at-a-fixed-time-with-no-host)).
+  - **measure other chips:** the timing X-ray sends another chip
+    precisely damaged signals and infers how its receiver is built from
+    where it stops understanding (so far on simulated devices only;
+    [docs/instruments.md](docs/instruments.md)).
 - **Judged by code we did not write:** sigrok's open-source decoders read
-  PEMU's output on 26 protocols and agree with every value
+  PEMU's output in 26 cross-checks (21 protocols) and agree with every value
   ([docs/verification.md](docs/verification.md#judged-by-code-we-did-not-write-swpemuindependentpy)).
   A [stranger test](stranger/README.md) gives randomly drawn protocols to
   agents that have never seen the chip.
@@ -65,6 +69,7 @@ around something they do not offer: a **proven timing guarantee**.
 | **Pins** | 8 bidirectional (open-drain capable), 7 outputs, 5 inputs; every input has a 2-flop synchronizer |
 | **Host link** | SPI slave: load programs, configure, stream data, debug |
 | **Firmware included** | UART TX/RX, SPI master, I2C master, WS2812, SD CMD + CRC7, edge timestamping, USB low-speed TX and RX (sniffer), 10BASE-T Ethernet TX/RX; added after the hardware freeze: 1-Wire, NEC infrared, PS/2 host, ARM SWD, CAN transmit with arbitration; with v4: a CAN receiver that acknowledges frames, SPI device, rotary encoder, DHT22 sensor, DMX512 receiver ([docs/new-protocols.md](docs/new-protocols.md)); then twelve more on the final chip with no hardware change: LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot600, PDM microphones, IrDA, HDLC, SENT; beyond protocols: **640×480 VGA video**, a **music box** that plays a tune from the packet RAM with no host, and a **MIDI synthesizer** |
+| **Instruments** | firmware and host code on the final chip ([docs/instruments.md](docs/instruments.md)): a **timing X-ray** that infers another chip's receiver design; a **bit-error-rate tester** (PRBS-7/15, up to 4.5 Mbit/s, 17 instructions); **"What is this wire?"**, which names an unknown signal among 17 protocols and loads its decoder; all tested in simulation only |
 | **Timing resolution** | 10 ns on every output pin at 50 MHz (half-clock `late` writes) |
 
 ### Feature by feature, compared with RP2040 PIO and TI PRU
@@ -138,8 +143,9 @@ at robust protocols and at being verifiable:
 - [docs/writeup.md](docs/writeup.md): the competition write-up, start here
 - [docs/isa.md](docs/isa.md): ISA, timing rules and register map (the spec)
 - [docs/programming.md](docs/programming.md): how to write a protocol
-- [docs/new-protocols.md](docs/new-protocols.md): five protocols added after the hardware freeze
-- [docs/verification.md](docs/verification.md): verification strategy and results
+- [docs/new-protocols.md](docs/new-protocols.md): protocols added after the hardware freeze, and every program with its size
+- [docs/instruments.md](docs/instruments.md): PEMU as an instrument: timing X-ray, bit-error-rate tester, protocol autodetect
+- [docs/verification.md](docs/verification.md): verification strategy and results, and the superoptimiser
 - [docs/ethernet.md](docs/ethernet.md): 10BASE-T on PEMU: firmware, wiring, measured tolerance
 - [docs/fpga.md](docs/fpga.md): run PEMU on a Basys 3 FPGA board from your laptop
 - [docs/info.md](docs/info.md): Tiny Tapeout datasheet page
@@ -158,13 +164,21 @@ at robust protocols and at being verifiable:
 - **Formal proofs** (BMC + k-induction) of cycle exactness, FIFO safety and
   ordering, trap behaviour, and that nothing moves between ticks.
 - **Mutation testing.** All deliberately planted RTL bugs are caught (59 in v4).
+- **Superoptimiser.** A z3 model of the engine, cross-checked against the
+  Python model on 2,100 random programs, shows that within its searched
+  instruction subset the WS2812 driver cannot be shorter for its exact
+  waveform, and writes a 3-instruction edge timestamper (4 by hand); see
+  [verification.md](docs/verification.md#shortest-programs-the-superoptimiser-toolssuperopt).
 - **Runs on real hardware:** the same RTL on a Basys 3 FPGA passes the
   UART, USB and Ethernet self-tests (v4, 2026-11-22), and a lockstep run on
   the board matches the Python model register for register over 18,000
   single-stepped ticks of random and v4-feature programs.
 - **Layout signed off** in Tiny Tapeout CI: DRC, LVS, antenna and precheck
-  clean, with the chip tests re-run on the gate-level netlist. Locally they
-  also pass with the layout's real gate delays at all three process corners.
+  clean, with the chip tests re-run on the gate-level netlist. Locally the
+  first 93 also pass with the layout's cell delays at all three process
+  corners (TODO-GL: the 36 instrument tests, pending); that simulation
+  leaves out wire delays and setup checks, and static timing puts the slow
+  corner at about 49.5 MHz.
 
 ## Repository layout
 
@@ -172,6 +186,7 @@ at robust protocols and at being verifiable:
 src/            RTL: project.v (top), pe_spi.v, pe_core.v, pe_engine.v, pe_fifo.v, pe_dma.v
 test/           cocotb: chip-level tests (test.py), co-simulation (test_cosim.py), mutate.py
 formal/         run.sh: Yosys + yosys-smtbmc proofs
+tools/superopt/ superoptimiser: shortest programs for a spec (z3 / yices)
 sw/pemu/        Python: assembler, cycle-accurate model, device models, USB coder, scenarios
 sw/programs/    protocol firmware (*.pasm)
 sw/board/       MicroPython driver and demos for the Tiny Tapeout demo board
@@ -188,6 +203,7 @@ python -m pemu.asm programs/uart_tx.pasm     # assemble a program
 cd ../test && make                           # chip-level tests on the RTL
 make TB=core                                 # RTL vs model co-simulation
 ../formal/run.sh                             # formal proofs (yosys + yices)
+../formal/ni_run.sh                          # timing non-interference proof
 ```
 
 On the demo board, copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py`

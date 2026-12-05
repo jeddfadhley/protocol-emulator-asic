@@ -198,7 +198,7 @@ def fig_uart(quick):
                                                            else " (7 bits later)"), loc="left")
         axs[row, 1].text(1.02, 0.5, f"X-ray says:\nN = {s['n']} ticks/bit\n"
                          f"{'3-sample vote' if s['votes'] == 3 else 'one sample'} at tick "
-                         f"{s['tap']}\nclock {s['err']:+.2%}\n(odds on N\n{s['odds_n']:.0e} : 1)",
+                         f"{s['tap']}\nclock error {s['err']:+.2%}",
                          transform=axs[row, 1].transAxes, va="center", fontsize=8, color=INK)
     fig.suptitle("UART X-ray: a short low glitch inside a run of 1s, at every position and width. "
                  "Blue: the device echoed 0xFF (fraction of 6 frames).\nBlack line: where the "

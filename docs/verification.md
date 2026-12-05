@@ -20,6 +20,8 @@ locally with `test/sdf.mk`.
                      formal proofs (BMC + k-induction)
                      mutation testing (59 planted bugs)
                      gate-level re-run of the chip tests (CI)
+                     superoptimiser: z3 model of the engine,
+                     cross-checked against the Python model
 ```
 
 ## 1. Reference model
@@ -121,6 +123,7 @@ Each scenario runs twice with identical code:
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
 | December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
+| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
 
 The USB receiver also has a tolerance test (`sw/tests/test_usb.py`, on the
 model): it decodes every packet with the sender's clock off by up to ±4%, at
@@ -287,6 +290,76 @@ Notes:
 
 Run: `cd sw && python3 -m pemu.independent` (10 seconds).
 
+## Shortest programs: the superoptimiser (`tools/superopt/`)
+
+The checks above ask whether a program is right. This one asks whether it
+could be shorter, and lets a solver write the shorter one. It is also a
+second, independent statement of the engine's semantics: a formula, not a
+simulator.
+
+**How it works.** [`engine.py`](../tools/superopt/engine.py) turns one
+engine into a z3 formula, tick by tick, with every instruction word of a
+k-word program and every configuration field (pin bases, shift
+directions, autopush and thresholds, wrap points, initial X, Y and CRC)
+left unknown. A spec ([`specs.py`](../tools/superopt/specs.py)) states what
+the pin waveform or the received words must be. The search is
+counterexample-guided ([`superopt.py`](../tools/superopt/superopt.py)):
+
+1. **Synthesise:** ask the solver for k words and a configuration that meet
+   the spec on a few concrete test cases.
+2. **Check:** fix that program and ask the solver for *any* case in the
+   spec's symbolic families on which it fails: every pair of 16-bit words
+   at every listed push time, every input waveform of 48-54 ticks with the
+   allowed edge spacing. A failure becomes a new test case; go back to 1.
+3. **Long run:** a survivor also runs for 1.1 million ticks on the Python
+   model beside the shipped program. This step exists because the solver
+   found a 4-word WS2812 driver that used Y = 32768 as a hidden counter and
+   went wrong after 32,768 one-bits, which no short check could see.
+
+If step 1 has no solution, no k-word program exists. That is the
+minimality result, and it is exhaustive, but only over the searched
+instruction subset (no event flags, `wake`, wait timeouts or writes to PC;
+CLKDIV fixed) and the spec as written.
+
+**Is the formula the chip?** The minimality results rest on `engine.py`
+matching the engine. [`check_encoding.py`](../tools/superopt/check_encoding.py)
+compares it with the Python model, tick by tick, on 1,500 uniformly random
+programs and 600 programs aimed at the risky corners (edge and pin waits,
+`in time` with autopush, `skip` before a wait, TIME near its wrap): all
+agree.
+
+**Results** ([`RESULTS.txt`](../tools/superopt/RESULTS.txt) has every
+command, output and run time):
+
+| Program | Shipped | Now | Shorter shown impossible? | How the new one was made |
+|---|---:|---:|---|---|
+| WS2812 LED driver | 4 | 4 | yes: no 3-word program gives the shipped exact waveform (one solver, yices) | - |
+| WS2812, looser timing | - | 3 | not searched | solver, under an *assumed* LED tolerance window (not from a datasheet) |
+| Edge timestamper | 4 | **3** ([`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm)) | yes: no 2-word program | solver |
+| Edge timestamper, may stamp a first falling edge | - | 2 ([`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm)) | yes: no 1-word program | solver |
+| UART transmit | 6 | **5** ([`uart_tx_min`](../sw/programs/uart_tx_min.pasm)) | not finished | by hand, then tool-checked |
+| IrDA transmit | 8 | **7** ([`irda_tx_min`](../sw/programs/irda_tx_min.pasm)) | not finished | by hand, then tool-checked |
+
+The solver's edge-timestamp trick: after the first rising edge every edge
+is the opposite of the last, so one `wait any edge` replaces the shipped
+rising/falling pair. It gives the same words as the shipped program for
+clean signals (edges at least 3 ticks apart, FIFO drained). After a 1-2
+tick glitch, though, its rising/falling parity can flip for good, where
+the shipped program re-synchronises; so it is not an unconditional
+replacement. The UART and IrDA programs count bits with the shift
+register's own counter (`jmp !osre` with `PULL_THRESH`) instead of X, which
+also saves the counter's reload. They were derived by hand while building
+the tool; the solver's own searches at those sizes did not finish.
+
+**What has and has not been shown.** Every new program passed the bounded
+solver check, 42 replays on the model, the million-tick run beside the
+shipped program, and the project's existing scenarios for its protocol with
+the program swapped in. **None has a complete correctness proof.** The RTL
+proof of `uart_tx_min` against the shipped UART spec
+([`formal/superopt/run.sh`](../formal/superopt/run.sh)) reached step 107 of
+110 with no failure and was stopped; it is not a result. The shipped
+programs are unchanged; the shorter ones are in `sw/programs/*_min.pasm`.
+
 ## 5. Mutation testing (`test/mutate.py`)
 
 Mutation testing asks whether the tests would notice a bug. The script
@@ -391,6 +464,11 @@ that shortfall). The seven tests added afterwards (record and replay, the
 learning IR remote, the Ethernet trigger and the long-frame receiver test)
 were run on the same final netlist: 7 / 7 at all three corners. That makes
 **93 / 93** at every corner.
+
+The 36 instrument scenarios added after that (bit-error-rate tester,
+protocol autodetect, timing X-ray: [instruments.md](instruments.md)) were
+run the same way on the same final netlist: TODO-GL: pending (typical /
+fast / slow at 50 MHz), for a total of TODO-GL: pending / 129.
 
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same
@@ -532,6 +610,7 @@ the timing repair was only run at the typical corner. The fixes:
 (cd test && make)                           # chip-level scenarios over SPI
 formal/run.sh                               # formal proofs (needs yices)
 python3 test/mutate.py                      # mutation testing (~40 minutes)
+python3 tools/superopt/superopt.py --list   # superoptimiser specs (needs z3; see RESULTS.txt)
 ```
 
 Note: cocotb's Makefile cannot handle a space in the project path. Run from a

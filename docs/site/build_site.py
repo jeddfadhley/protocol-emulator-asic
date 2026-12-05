@@ -31,6 +31,7 @@ PAGES = [
     ("isa.md", "isa.html", "Instruction set"),
     ("programming.md", "programming.html", "Programming"),
     ("new-protocols.md", "new-protocols.html", "Protocols"),
+    ("instruments.md", "instruments.html", "Instruments"),
     ("ethernet.md", "ethernet.html", "Ethernet"),
     ("verification.md", "verification.html", "Verification"),
     ("fpga.md", "fpga.html", "FPGA"),
@@ -151,8 +152,8 @@ RAIL = [
     ("Clock, typical", "50 MHz"),
     ("Clock, worst corner", "49.5 MHz"),
     ("Power", "≈ 10 mW"),
-    ("Protocols", "33"),
-    ("Chip tests, 3 corners", "93 / 93"),
+    ("Protocols", "27"),
+    ("Chip tests, 3 corners", "93 / 93"),   # TODO-GL: 129 / 129 once the 36 instrument tests pass
     ("Timing", "proven data-independent"),
     ("Planted bugs caught", "59 / 59"),
     ("Layout signed off", "2026-12-02"),

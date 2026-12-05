@@ -54,6 +54,27 @@ Beyond protocols: VGA video (sync 50 + pixels 30), the music box
 (conductor 6 + tone 13), the MIDI voice `synth` (16), and record (7),
 replay (11), replay_ir (15) and the Ethernet trigger (24).
 
+Instruments, also on the final chip ([instruments.md](instruments.md)):
+
+| Program | Instructions | What it is for |
+|---|---:|---|
+| [`prbs_tx`](../sw/programs/prbs_tx.pasm) | 3 | bit-error-rate tester: PRBS-7 / PRBS-15 generator (the CRC unit is the LFSR) |
+| [`bert_rx`](../sw/programs/bert_rx.pasm) | 14 | bit-error-rate tester: self-synchronising checker, the time of every error |
+| [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect |
+| [`replay`](#record-and-replay-protocols-nobody-wrote) + `record` or `uart_rx` | 11 + 7 or 11 | the timing X-ray: `replay` sends the damaged signal, the other engine reads the device's answer; no new program |
+
+Shorter versions found with the superoptimiser
+([verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt)).
+The shipped programs are unchanged; none of these has a complete
+correctness proof (bounded solver checks and tests only):
+
+| Program | Instructions | Shipped | Made by |
+|---|---:|---:|---|
+| [`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm) | 3 | 4 | the solver, which showed 2 is impossible; same output for clean signals (edges at least 3 ticks apart), but a 1-2 tick glitch can flip its rising/falling parity |
+| [`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm) | 2 | - | the solver (a variant that may stamp an initial falling edge) |
+| [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
+| [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
+
 ## How they are tested
 
 Each protocol has a device model that behaves like the real part and checks

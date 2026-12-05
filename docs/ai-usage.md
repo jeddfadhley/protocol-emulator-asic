@@ -41,7 +41,9 @@ for self-contained jobs:
   independent decoders and the stranger test; the owner chose to do all of
   them;
 - an agent wrote the 26 sigrok cross-checks (`sw/pemu/independent.py`);
-- agents fetched and summarised the competition's pages.
+- agents fetched and summarised the competition's pages;
+- agents built the three instruments and the superoptimiser, and other
+  agents reviewed each one adversarially (next section).
 
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
@@ -52,6 +54,42 @@ do next. Within that direction, Claude made the engineering choices (for
 example how to build the memories, or at which corner to sign off timing)
 and recorded the reasons in the commit messages and in
 [verification.md](verification.md).
+
+## Reviewing the December instruments
+
+The last four features (the timing X-ray, the bit-error-rate tester,
+"What is this wire?" and the superoptimiser:
+[instruments.md](instruments.md), [verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt))
+were made with a builder-and-sceptic workflow:
+
+1. **Design.** A Claude Fable agent proposed each feature and what would
+   count as evidence for it.
+2. **Build.** Claude Opus agents wrote the firmware, host code, device
+   models and tests, and ran them on the model and the RTL.
+3. **Review.** A separate Claude Fable agent, which had not built the
+   feature, was asked to break it: to rerun the evidence, look for tests
+   that check too little, and find every claim stronger than its evidence.
+4. **Fix and restate.** The builders fixed what the review found, and the
+   claims were rewritten to say only what the evidence supports. Seeds and
+   trial counts for the final numbers were declared before the runs.
+
+Every review found real problems. Some examples:
+
+| Feature | What the sceptical review found | What changed |
+|---|---|---|
+| What is this wire? | A PRBS signal was labelled UART in 40 of 40 trials; the classifier had only been tested on the protocols it supports | negative signals (random NRZ, CAN, USB, SIRC, noise, 9-bit UART...) became part of the study; a PRBS fitter was added; seeds declared before the final run |
+| Bit-error-rate tester | One error early in the stream produced about 194 phantom errors in the host's decode; on the RTL, where SPI polls are slow, reports were lost without notice | exact decode including the first 7 bits; the host re-arms the DMA safely and reports lost data, dead lines and slips as such; all 14 scenarios pass on the RTL, where polls are slow |
+| Timing X-ray | The "unknown" verdict could never fire, so every device would be given a name; only devices from its own model family had been tried | a working fit check and 80 out-of-family receivers as controls (59 called "unknown", 21 misnamed: reported, not hidden); calibrated intervals; figures from one recorded run |
+| Superoptimiser | Results called "proved" were bounded checks, or runs that had not finished; the 3-instruction timestamper was not a drop-in replacement; the WS2812 result held only for the exact shipped waveform | every claim restated as bounded or unfinished where it is; the timestamper's glitch caveat documented; a second encoding check aimed at risky programs |
+
+**The coordinator was wrong too.** The Claude session coordinating the
+agents told the project owner that the solver had found the shorter UART
+and IrDA transmitters. It had not: they were derived by hand while the tool
+was being built, and the tool only checked them. The superoptimiser's
+review caught this, and the programs' headers and
+[`RESULTS.txt`](../tools/superopt/RESULTS.txt) now give their provenance.
+
+Timed gate-level runs of the 36 new chip tests: TODO-GL: pending.
 
 ## How the AI's work was checked
 
@@ -112,6 +150,10 @@ happened. Each was caught by a check, not by luck.
 | The first sigrok stand-in stored its own state in names (`_bits`) that a sigrok decoder also uses, so the Wiegand decoder crashed | running the decoder on a real trace; the stand-in's names are now prefixed `_srd_` |
 | The Ethernet trigger test first compared times from two different clocks (the monitor's and the sender's), so a latency read correctly on the model and wrong over SPI | the same test on the RTL, where setup takes longer; both times now use the bench clock |
 | The first music-box check counted the speaker pin's pulled-up level before the program started as a note | the check failing on its first run; it now starts recording after setup |
+| The protocol autodetect called a PRBS signal UART in 40 of 40 trials | a sceptical AI reviewer feeding it signals it does not support |
+| The bit-error-rate tester's host turned one early error into about 194 phantom errors, and lost reports under slow SPI polls on the RTL | a sceptical AI reviewer; exact decode and slow-poll tests followed |
+| The X-ray's "unknown" verdict could never fire | a sceptical AI reviewer testing it on receivers outside its model family |
+| The superoptimiser's write-up called bounded or unfinished checks proofs, and the coordinating session told the owner the solver had found the UART and IrDA programs, which were hand-derived | a sceptical AI reviewer rereading the solver logs |
 
 One limit of simulation came up and is stated rather than hidden: a latch
 closing on the wrong clock edge passes every zero-delay test. The design
