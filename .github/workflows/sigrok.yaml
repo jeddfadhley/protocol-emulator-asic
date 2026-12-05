@@ -16,6 +16,11 @@
 #   source     libsigrokdecode (C and decoders) built at the pinned commit,
 #              sigrok-cli 0.7.2 built against it
 # The last two fail the job on any difference.
+#
+# The stand-in runs on Python 3.12, the version libsigrokdecode embeds on
+# ubuntu-24.04: decoders are Python, and Python 3.12 changed float sum()
+# (compensated summation), which moves one graycode 'average' text by
+# 1 ns (777 vs 778 ns) between 3.11 and 3.12. Same interpreter, same text.
 name: sigrok
 on: [workflow_dispatch]
 jobs:
@@ -30,7 +35,7 @@ jobs:
           dpkg -l | grep -E 'sigrok|libsigrokdecode' | tee versions.txt
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: pip install -r test/requirements.txt
       - name: Export traces (stand-in judges them too)
         run: |
@@ -76,7 +81,7 @@ jobs:
           LD_LIBRARY_PATH=$HOME/srd/lib $HOME/srd/bin/sigrok-cli --version
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: pip install -r test/requirements.txt
       - name: Export traces (stand-in judges them too)
         run: |
