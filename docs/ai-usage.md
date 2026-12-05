@@ -89,7 +89,7 @@ was being built, and the tool only checked them. The superoptimiser's
 review caught this, and the programs' headers and
 [`RESULTS.txt`](../tools/superopt/RESULTS.txt) now give their provenance.
 
-Timed gate-level runs of the 36 new chip tests: TODO-GL: pending.
+Timed gate-level runs of the new chip tests: 33 of the 36 pass at all three corners (typical, slow, fast at 50 MHz), none failing; the 3 longest bit-error-rate runs (50,000 bits, the jitter sweep and the frequency offset) were run on the RTL only, because each would take many hours with gate delays.
 
 ## How the AI's work was checked
 

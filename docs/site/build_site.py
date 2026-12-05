@@ -153,7 +153,7 @@ RAIL = [
     ("Clock, worst corner", "49.5 MHz"),
     ("Power", "≈ 10 mW"),
     ("Protocols", "27"),
-    ("Chip tests, 3 corners", "93 / 93"),   # TODO-GL: 129 / 129 once the 36 instrument tests pass
+    ("Chip tests, 3 corners", "126 / 126"),
     ("Timing", "proven data-independent"),
     ("Planted bugs caught", "59 / 59"),
     ("Layout signed off", "2026-12-02"),

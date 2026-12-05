@@ -175,8 +175,9 @@ at robust protocols and at being verifiable:
   single-stepped ticks of random and v4-feature programs.
 - **Layout signed off** in Tiny Tapeout CI: DRC, LVS, antenna and precheck
   clean, with the chip tests re-run on the gate-level netlist. Locally the
-  first 93 also pass with the layout's cell delays at all three process
-  corners (TODO-GL: the 36 instrument tests, pending); that simulation
+  first 93 and 33 of the 36 instrument tests also pass with the layout's cell
+  delays at all three process corners (126 / 126; the other 3, long
+  bit-error-rate runs, were run on the RTL only); that simulation
   leaves out wire delays and setup checks, and static timing puts the slow
   corner at about 49.5 MHz.
 

@@ -168,7 +168,7 @@ glitch). Details: [instruments.md](instruments.md).
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run). |
 | **Protocol tests** | 129 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols). |
 | **Mutation testing** | 59 realistic bugs planted one at a time; all 59 caught. This checks the tests themselves. |
-| **Timed gate-level** | The first 93 tests pass on the routed netlist at three process corners at 50 MHz (TODO-GL: the 36 instrument tests, pending). This simulation applies cell delays but not wire delays or setup checks; static timing puts the slow corner at about 49.5 MHz. |
+| **Timed gate-level** | 126 of the 129 tests pass on the routed netlist at three process corners at 50 MHz, none failing (the other 3, long bit-error-rate runs, ran on the RTL only). This simulation applies cell delays but not wire delays or setup checks; static timing puts the slow corner at about 49.5 MHz. |
 | **FPGA** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
 
 A solver searches for the shortest program meeting a spec. It found a

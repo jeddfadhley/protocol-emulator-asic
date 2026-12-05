@@ -467,8 +467,11 @@ were run on the same final netlist: 7 / 7 at all three corners. That makes
 
 The 36 instrument scenarios added after that (bit-error-rate tester,
 protocol autodetect, timing X-ray: [instruments.md](instruments.md)) were
-run the same way on the same final netlist: TODO-GL: pending (typical /
-fast / slow at 50 MHz), for a total of TODO-GL: pending / 129.
+run the same way on the same final netlist: 33 of them pass at typical,
+fast and slow at 50 MHz, none failing, for a total of **126 / 126** at every
+corner. The other 3 (the 50,000-bit run, the jitter sweep and the frequency
+offset, about 24 ms of chip time together) pass on the RTL; with gate delays
+each would take many hours.
 
 The first v4 run found one failure at every corner, in the test bench rather
 than the chip: the reset-strap test released reset and the strap on the same

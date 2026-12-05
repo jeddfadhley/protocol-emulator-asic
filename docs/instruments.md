@@ -310,7 +310,7 @@ python3 tests/test_autodetect.py                 # the declared study
 |---|---|---|---|
 | Scenarios, Python model | 14 / 14 | 17 / 17 | 5 / 5 |
 | Scenarios, RTL over the real SPI pins | 14 / 14 | 17 / 17 | 5 / 5 |
-| Timed gate-level, 3 corners | TODO-GL: pending | TODO-GL: pending | TODO-GL: pending |
+| Timed gate-level, 3 corners | 11 / 11 (the 3 longest runs: RTL only) | 17 / 17 | 5 / 5 |
 | Larger study (model and direct simulation) | 50,000-bit run | ~3,000 declared trials | `xray_study.py`, figures above |
 | Third-party decoder | - | sigrok on exported VCDs | sigrok's UART decoder predicted cell by cell |
 
