@@ -43,6 +43,9 @@ Command line (run from the sw/ directory):
                                             protocol (--demo uart: no wiring)
     python3 -m pemu.fpga demo-all           the first hour with the board: every no-wiring
                                             check, one PASS/FAIL line each
+    python3 -m pemu.fpga lab <signal>       one test signal, continuously, for an oscilloscope:
+                                            uart-random, uart-text, spi, i2c, eth, echo
+                                            (prints the pins to probe and the scope settings)
 
 Auto-detection prefers an FPGA board's FTDI UART channel, then any known
 USB-serial chip, then any USB serial port, and asks each tied candidate for
@@ -721,6 +724,16 @@ def cmd_wire(args, out):
                                 else 0.005 if args.demo else 2.0)
 
 
+def cmd_lab(args, out):
+    from . import lab
+    if not args.signal:
+        lab.list_signals(out)
+        return 0
+    lab.run(args.open_link(), args.signal, out, baud=args.signal_baud, khz=args.khz,
+            address=args.address, frames=args.frames, seed=args.seed)
+    return 0
+
+
 def demo_all_steps(bits=100_000, clkdiv=31):
     """(name, pemu.fpga arguments) of every check that needs no wiring."""
     return [
@@ -883,6 +896,20 @@ def build_parser():
     da.add_argument("--bits", type=int, default=100_000, help="bits for the BERT step")
     da.add_argument("--clkdiv", type=int, default=31, help="CLKDIV for the BERT step")
     da.set_defaults(func=cmd_demo_all)
+    lb = sub.add_parser("lab", help="one test signal, continuously (Ctrl-C stops), for an "
+                        "oscilloscope: prints the pins to probe and the scope settings")
+    lb.add_argument("signal", nargs="?",
+                    choices=("uart-random", "uart-text", "spi", "i2c", "eth", "echo"),
+                    help="leave out to list the signals")
+    lb.add_argument("--baud", dest="signal_baud", type=int, default=115200,
+                    help="UART signals: baud rate (default 115200)")
+    lb.add_argument("--khz", type=float, default=None,
+                    help="SPI clock (default 1000) or I2C clock (default 100), in kHz")
+    lb.add_argument("--address", type=_int, default=0x50, help="I2C: 7-bit address (default 0x50)")
+    lb.add_argument("--frames", type=int, default=None,
+                    help="stop after N bytes/lines/messages/frames (default: run until Ctrl-C)")
+    lb.add_argument("--seed", type=int, default=None, help="uart-random: random seed")
+    lb.set_defaults(func=cmd_lab)
     return p
 
 

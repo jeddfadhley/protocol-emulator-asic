@@ -486,6 +486,28 @@ through the packet RAM → `eth_tx` → Ethernet. Expect ping times of roughly
 50-80 ms. Almost all of that is the USB serial chip, which holds small
 replies for up to 16 ms; on the wire a frame takes about 0.1 ms.
 
+### Test signals for an oscilloscope
+
+`python3 -m pemu.fpga lab <signal>` makes PEMU send one known signal
+continuously (until Ctrl-C) and first prints the pins to probe, the scope
+settings and what the screen should show. `python3 -m pemu.fpga lab` lists
+the signals.
+
+| Signal | Pins | What PEMU sends |
+|--------|------|-----------------|
+| `uart-random` | JB7 (pin 12) | random bytes back to back, 115200 8N1 (`--baud`): every edge on a fixed grid |
+| `uart-text` | JB7 (pin 12) | `PEMU says hello 0001` CR LF, counting up |
+| `spi` | JA1 SCK, JA2 MOSI, JA4 CS (pins 0, 1, 3) | `PEMU0001`, ... as SPI controller, mode 0, 1.04 MHz (`--khz`) |
+| `i2c` | JA7 SDA, JA8 SCL (pins 4, 5) | `PEMU` + a counter written to address 0x50 (`--address`), 100 kHz; NACKs with no device |
+| `eth` | JXADC2 / JXADC8 (pins 0, 1) | 10BASE-T frames on the transmit pair, for the eye diagram |
+| `echo` | JC3 in (pin 11), JB7 out (pin 12) | echoes what a USB-serial adapter sends, and prints it |
+
+The wiring card for the lab session with the R&S RTB2004 scope (which
+Pmod pin goes to which channel, the scope settings, what to save) is
+[lab-wiring.md](lab-wiring.md). Tested against the Python model
+(`sw/tests/test_lab.py`: sigrok's decoders read the pin waveforms), not yet
+on the board.
+
 ### New instruments: X-ray, BERT and "What is this wire?"
 
 These were written after the chip was frozen (firmware and PC software
