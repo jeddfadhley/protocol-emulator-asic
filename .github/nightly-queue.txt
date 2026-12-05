@@ -5,3 +5,15 @@
 # 2 gds-sweep.yaml --ref v5-b -f mode=nosignoff
 # The batch starts its lines and commits this file back with them removed.
 # Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
+# --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
+1 test.yaml --ref v5-a
+1 test.yaml --ref v5-b
+1 test.yaml --ref v5-c
+2 reproduce.yaml --ref v5-a
+2 reproduce.yaml --ref v5-b
+2 reproduce.yaml --ref v5-c
+2 formal-pads.yaml --ref v5-b
+2 sigrok.yaml --ref v5-a
+3 basys3.yaml --ref v5
+3 basys3.yaml --ref v5-b
+3 fpga-ports.yaml --ref v5
