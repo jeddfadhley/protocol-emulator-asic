@@ -197,11 +197,14 @@ def _chans(probes, rx):
     return [k for k, v in sorted(probes.items()) if re.search(rx, v)]
 
 
-def catalogue(root):
-    """[(kind, family, relpath, channels)] kind = single / pair / other / negative."""
+def catalogue(root, lists=None, per_dir=None):
+    """[(kind, family, relpath, channels)] kind = single / pair / other / negative.
+    lists = (SINGLE, PAIRS, OTHER, NEGATIVE) (default: rounds 1-2's)."""
+    single, pairs, other, negative = lists or (SINGLE, PAIRS, OTHER, NEGATIVE)
+    n = per_dir or PER_DIR
     out, seen = [], set()
-    for pat, fam, rx in SINGLE:
-        for p in _pick(_glob(root, pat)):
+    for pat, fam, rx in single:
+        for p in _pick(_glob(root, pat), n):
             try:
                 _, _, probes, _ = read_meta(os.path.join(root, p))
             except Exception:
@@ -210,8 +213,8 @@ def catalogue(root):
                 if (p, c) not in seen:
                     seen.add((p, c))
                     out.append(("single", fam, p, (c,)))
-    for pat, crx, drx in PAIRS:
-        for p in _pick(_glob(root, pat)):
+    for pat, crx, drx in pairs:
+        for p in _pick(_glob(root, pat), n):
             try:
                 _, _, probes, _ = read_meta(os.path.join(root, p))
             except Exception:
@@ -219,7 +222,7 @@ def catalogue(root):
             cs, ds = _chans(probes, crx), _chans(probes, drx)
             if cs and ds:
                 out.append(("pair", "BUS", p, (cs[0], ds[0])))
-    for kind, pats in (("other", OTHER), ("negative", NEGATIVE)):
+    for kind, pats in (("other", other), ("negative", negative)):
         for pat in pats:
             for p in _pick(_glob(root, pat), 2):
                 try:
@@ -268,3 +271,83 @@ def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
             pos += nmax + 1
         out[c] = ws
     return out, rate
+
+
+# ----- round 3: the FRESH-TEST catalogue (ROUND3.md) -----
+# Directories of sigrok-dumps that no earlier round evaluated (they were
+# outside the round 1-2 globs, or no probe name matched). Chosen and labelled
+# from probe names and directory names only. Loading it needs R3_FINAL=1.
+FRESH_SINGLE = [
+    ("uart/amulet_lcd/*.sr", "NRZ", r"^Pin [13]$"),
+    ("uart/cyrustek_es51978/*.sr", "NRZ", r"^RX$"),
+    ("uart/gps/mtk3339/*.sr", "NRZ", r"^TX$"),
+    ("uart/maxim_max3232e/*.sr", "NRZ", r"^MAX3232E (DOUT1|DIN1)$"),
+    ("uart/midi/artifically_generated/*.sr", "NRZ", r"^0$"),
+    ("uart/midi/falcosoft_midi_player_3/*.sr", "NRZ", r"^CH1$"),
+    ("uart/modbus_rtu/brainchild_io_16do/*.sr", "NRZ", r"^[01]$"),
+    ("uart/unitsize/zp_a0_*.sr", "NRZ", r"^A0$"),
+    ("uart/unitsize/zp_b4_*.sr", "NRZ", r"^B4$"),
+    ("lens_mounts/sony_emount/*.sr", "NRZ", r"^(RXD|TXD)$"),
+    ("rfid/em4102/rdm630/*.sr", "NRZ", r"^RX$"),
+    ("rfid/fk4100/rdm630/*.sr", "NRZ", r"^RX$"),
+    ("usb_power_delivery/**/*.sr", "MANCH", r"^CC[12]$"),            # BMC
+    ("dsi/**/*.sr", "MANCH", r"^D0$"),
+    ("qi/**/*.sr", "MANCH", r"^0$"),                                   # bi-phase
+    ("onewire/sockit_owm/*.sr", "ONEWIRE", r"^OWR$"),
+    ("misc/1mhz_clock/*.sr", "PERIODIC", r"^\d+$"),
+    ("misc/square_wave_analog/*.sr", "PERIODIC", r"^D[01]$"),
+]
+FRESH_PAIRS = [
+    ("avr_isp/**/*.sr", r"^(SCK|CLK|SPICLK)$", r"^MOSI$"),
+    ("dac/ti_tlc5620/*.sr", r"^CLK$", r"^DATA$"),
+    ("display/nokia_1200/**/*.sr", r"^SCK$", r"^SDA$"),
+    ("display/ssd1306/ssd1306-i2c.sr", r"^SCL$", r"^SDA$"),
+    ("display/ssd1306/ssd1306-spi.sr", r"^CLK$", r"^MOSI$"),
+    ("display/st7735/*.sr", r"^SCLK$", r"^MOSI$"),
+    ("i2c/eeprom_24xx/attiny13_i2c/*.sr", r"SCL$", r"SDA$"),
+    ("i2c/network-transceivers/*.sr", r"^SCL$", r"^SDA$"),
+    ("i2s/**/*.sr", r"^CLOCK$", r"^DATA$"),
+    ("microwire/**/*.sr", r"^(CLK|SK)$", r"^(DI|SI)$"),
+    ("mouse_sensors/avago_adns_2051/*.sr", r"^SCLK$", r"^SDIO$"),
+    ("mouse_sensors/agilent_hdns_2000/*.sr", r"^PS2_C$", r"^PS2_D$"),
+    ("sdcard/**/*.sr", r"^(CLK|SCK)$", r"^(MOSI|CMD)$"),
+    ("spi/adns5020/*.sr", r"^SCK$", r"^SDIO$"),
+    ("tdm_audio/*.sr", r"^Bitclk$", r"^Data$"),
+    ("vfd/**/*.sr", r"^CLK$", r"^DATA$"),
+    ("xy2-100/*.sr", r"^CLK$", r"^DATA$"),
+    ("signature/*.sr", r"^CLOCK$", r"^DATA$"),
+    ("nonstandard_eeproms/**/*.sr", r"^CLK$", r"^D$"),
+    ("led/hub75/*.sr", r"^CLK$", r"^R1$"),
+]
+FRESH_OTHER = ["swim/**/*.sr", "pwm/alsa_test/*.sr", "spdif/2ch-16bit-48khz/*.sr"]
+FRESH_NEGATIVE = ["misc/demo/random_8ch_short.sr", "display/seven_segment/*.sr"]
+# too fast for record.pasm at 50 MHz (bit time under 6 clocks): not scored
+FRESH_EXCLUDED = ["ac97 (12.288 MHz BIT_CLK)", "lpc (33 MHz LCLK)", "flexray (10 Mbit/s)",
+                  "usb full speed (12 Mbit/s)", "arm_trace (trace clock)", "spi/sqi (100 MHz capture of a fast SCK)"]
+PER_DIR_FRESH = 6
+
+
+def fresh_catalogue(root):
+    """FRESH-TEST (round 3). Refuses unless R3_FINAL=1: it is loaded once."""
+    if os.environ.get("R3_FINAL") != "1":
+        raise PermissionError("FRESH-TEST is locked until the final run (set R3_FINAL=1)")
+    return catalogue(root, (FRESH_SINGLE, FRESH_PAIRS, FRESH_OTHER, FRESH_NEGATIVE), PER_DIR_FRESH)
+
+
+def fresh_files(root):
+    """The FRESH-TEST file list and SHA-256 (no recordings are made: safe
+    to call before the final run)."""
+    import hashlib
+    files = set()
+    for pat, *_ in FRESH_SINGLE + FRESH_PAIRS:
+        files.update(_pick(_glob(root, pat), PER_DIR_FRESH))
+    for pat in FRESH_OTHER + FRESH_NEGATIVE:
+        files.update(_pick(_glob(root, pat), 2))
+    out = []
+    for p in sorted(files):
+        h = hashlib.sha256()
+        with open(os.path.join(root, p), "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""):
+                h.update(b)
+        out.append((p, h.hexdigest()[:16]))
+    return out

@@ -31,10 +31,10 @@ import numpy as np
 from . import sigrok_dumps as S
 
 
-def entries(root, per_file=3):
+def entries(root, per_file=3, sub="database"):
     """[(relpath, name, [durations us])] for raw entries (first per_file per file)."""
     out = []
-    for p in sorted(glob.glob(os.path.join(root, "database", "**", "*.ir"), recursive=True)):
+    for p in sorted(glob.glob(os.path.join(root, sub, "**", "*.ir"), recursive=True)):
         rel = os.path.relpath(p, root)
         n, name, raw = 0, None, False
         try:
@@ -122,4 +122,41 @@ def dataset(root, per_file=3):
             skipped += 1
             continue
         out.append((rel, fam, w, split(rel)))
+    return out, skipped
+
+
+# ----- round 3: FRESH-IR, from UberGuidoZ/Flipper-IRDB (CC0 1.0) -----
+# Raw entries whose brand (the directory below the category) is not a brand
+# directory of the official database and whose timing string is not in it.
+# Loading it needs R3_FINAL=1 (ROUND3.md).
+
+def _brand_official(rel):
+    p = rel.split(os.sep)
+    return p[3].lower() if len(p) > 4 else ""
+
+
+def _brand_uber(rel):
+    p = rel.split(os.sep)
+    return p[1].lower() if len(p) > 2 else ""
+
+
+def fresh_entries(uber_root, official_root, per_file=3):
+    off = entries(official_root, per_file=10**6)
+    brands = {_brand_official(r) for r, _, _ in off}
+    seen = {tuple(d) for _, _, d in off}
+    return [(r, n, d) for r, n, d in entries(uber_root, per_file, sub="")
+            if _brand_uber(r) not in brands and tuple(d) not in seen]
+
+
+def fresh_dataset(uber_root, official_root, per_file=3):
+    if os.environ.get("R3_FINAL") != "1":
+        raise PermissionError("FRESH-IR is locked until the final run (set R3_FINAL=1)")
+    out, skipped = [], 0
+    for rel, name, d in fresh_entries(uber_root, official_root, per_file):
+        fam = label(d)
+        w = recording(d) if fam else None
+        if w is None:
+            skipped += 1
+            continue
+        out.append((rel, fam, w, "FRESH"))
     return out, skipped
