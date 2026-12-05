@@ -63,39 +63,6 @@
   "//": "moves the stripes, so the art is left out for now (macros/pemu_art_* kept).",
   "//": "v5 stage 4: engine 2's 512x16 at k = 6 (x 416.64), between imem0 (12..248.8) and the packet RAM",
   "//": "(753.84..990.64), per docs/v5-stage-designs.md section 4; gaps of 167.8 and 100.4 um for routing.",
-  "MACROS": {
-    "RM_IHPSG13_1P_512x16_c2_bm_bist": {
-      "instances": {
-        "u_core.u_imem0.g512.sram": {"location": [12, 40], "orientation": "FS"},
-        "u_core.u_imem1.g512.sram": {"location": [1360.80, 40], "orientation": "FS"},
-        "u_core.u_imem2.g512.sram": {"location": [416.64, 40], "orientation": "FS"}
-      },
-      "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"],
-      "lib": {
-        "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib"],
-        "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib"],
-        "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib"]
-      },
-      "nl": ["dir::./RM_IHPSG13_1P_512x16_c2_bm_bist.v"],
-      "spice": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl"]
-    },
-    "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
-      "instances": {
-        "u_core.u_pram.g1024.sram": {"location": [753.84, 40], "orientation": "FS"}
-      },
-      "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"],
-      "lib": {
-        "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib"],
-        "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_fast_1p32V_m55C.lib"],
-        "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_slow_1p08V_125C.lib"]
-      },
-      "nl": ["dir::./RM_IHPSG13_1P_1024x16_c2_bm_bist.v"],
-      "spice": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.cdl"]
-    }
-  },
-
   "//": "Macro power without USE_POWER_PINS: VDD! (periphery) and VDDARRAY! (bit cells) to VPWR, VSS!",
   "//": "to VGND, as loom and the IHP reference project do.",
   "PDN_MACRO_CONNECTIONS": [
@@ -176,5 +143,13 @@
   "MAGIC_DEF_LABELS": 0,
 
   "//": "Only export pin area in LEF (without any connected nets)",
-  "MAGIC_WRITE_LEF_PINONLY": 1
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "//": "eval branch: F1 mirrored floorplan (k = 8, 12, 16, 20, y 3.78) and routing settings",
+  "SYNTH_STRATEGY": "AREA 0",
+  "GRT_ADJUSTMENT": 0.1,
+  "GRT_LAYER_ADJUSTMENTS": [0, 0.35, 0.1, 0.1, 0],
+  "GRT_ALLOW_CONGESTION": 0,
+  "FP_MACRO_HORIZONTAL_HALO": 17,
+  "PL_TARGET_DENSITY_PCT": 60,
+  "MACROS": {"RM_IHPSG13_1P_512x16_c2_bm_bist": {"instances": {"u_core.u_imem0.g512.sram": {"location": [551.52, 3.78], "orientation": "FS"}, "u_core.u_imem1.g512.sram": {"location": [821.28, 3.78], "orientation": "FS"}, "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"}}, "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"], "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"], "lib": {"*_typ_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib"], "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib"], "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib"]}, "nl": ["dir::./RM_IHPSG13_1P_512x16_c2_bm_bist.v"], "spice": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl"]}, "RM_IHPSG13_1P_1024x16_c2_bm_bist": {"instances": {"u_core.u_pram.g1024.sram": {"location": [1360.8, 3.78], "orientation": "FS"}}, "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"], "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"], "lib": {"*_typ_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib"], "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_fast_1p32V_m55C.lib"], "*_slow_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_slow_1p08V_125C.lib"]}, "nl": ["dir::./RM_IHPSG13_1P_1024x16_c2_bm_bist.v"], "spice": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.cdl"]}}
 }
