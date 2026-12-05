@@ -190,6 +190,25 @@ unless marked `v5`.
   simulation and long lockstep (`gl-timed`, `lockstep-long`), neural-net
   search (`nn-search`), Verilator (*in progress*). `f842b61`, `84f5c16`,
   `b8229ff`, `4efb589`.
+- CI housekeeping (2026-12-05): one run per branch for the heavy on-demand
+  workflows (`gds-quick`, `verilator`, `reproduce`, `gl-timed`: a newer run
+  cancels the older; `gds-sweep`, `lockstep-long`, `mutation`, `nn-search`:
+  wait their turn; a call from another workflow gets its own group, so
+  `test.yaml` and `gds-sweep` calls never cancel each other). `mutation`
+  uses at most 12 runners. Ubuntu's iverilog `.deb` and pip downloads
+  cached; actions moved off Node 20 (`actions/cache@v6`,
+  `setup-oss-cad-suite@v4`, `test-summary@v2.6`, `download-artifact@v8`).
+  Measured setup per job: iverilog install 8-26 s before (apt), 1-7 s with
+  the cache; pip installs 3-6 s either way (already fast). The PDK download
+  (~5 s) was cached and then dropped again (restore took 7 s); the LibreLane
+  Docker pull (1-2 min) is not cacheable for less. Runs 47559932733 (cold),
+  47564161204, 47567465465 (warm, default lockstep parameters: pass).
+- `test.yaml`'s mutation job now installs Yosys (dated OSS CAD Suite
+  2026-11-01, as `mutation.yaml`): `test/mutkit.py` needs it. Run
+  47559937470: mutation job passes.
+- Nightly: queue file `.github/nightly-queue.txt`, skips jobs whose branch
+  has not changed since their last success, and quick layout checks on up
+  to 4 recently changed `v5*` branches (docs/HANDOVER.md, Automation).
 
 ### v5 (branch `v5`, fallback `v4-final`)
 - Stage 1: IHP SRAM macros (two 512x16 instruction memories, one 1024x16
