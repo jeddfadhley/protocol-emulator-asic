@@ -39,7 +39,7 @@ A_FEATURES = 0x7D
 CHIP_ID = 0x5045
 VERSION = 0x0005
 # FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
-FEATURES = 2 << 3
+FEATURES = 2 << 3 | 1   # v5 S2: CRC32
 DMA_FOREVER = 0x7FF
 
 # Engine register offsets
@@ -47,7 +47,7 @@ DMA_FOREVER = 0x7FF
  R_CRC, R_X, R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO) = range(16)
 
 PINCFG_MASK = 0xF7FF
-SHIFT_MASK = 0x3FFF
+SHIFT_MASK = 0xFFFF   # v5 S2: [14] CRC32, [15] CRC_FCS (v4: 0x3FFF)
 
 
 def engine_base(e):
@@ -126,6 +126,19 @@ def crc_step(crc, poly, bit):
     return crc ^ poly if fb else crc
 
 
+def crc_step32(v, h, poly, polyx, w32, bit):
+    """v5 S2: one bit into the CRC {V, H}. With w32 = 0 it is crc_step on V
+    and H holds; the feedback tap is V[15] ^ bit in both modes."""
+    fb = ((v >> 15) & 1) ^ (bit & 1)
+    nv = ((v << 1) & M16) | ((h >> 15) & 1 if w32 else 0)
+    if fb:
+        nv ^= poly
+    if not w32:
+        return nv, h
+    nh = (h << 1) & M16
+    return nv, nh ^ polyx if fb else nh
+
+
 @dataclass
 class Effects:
     """What one engine does to shared state during one clock."""
@@ -138,6 +151,8 @@ class Effects:
     flag_clr: int = 0
     tx_pop: bool = False
     rx_push: int | None = None
+    ev_timed_out: bool = False  # v5 S2: the engine raised a sticky bit this clock
+    ev_rx_ovf: bool = False
 
     def mirror(self, base):
         """Differential pair: pin base+1 follows pin base, value inverted."""
@@ -173,8 +188,10 @@ class Engine:
     timeout: int = 0xFFFF
     trap: int = 0         # v5 1b: [8:0] address, [11:9] WRAP_TOP, [14:12] WRAP_BOTTOM high bits
     crcpoly: int = 0
+    crcpoly_x: int = 0    # v5 S2: the polynomial's low half (extension register 7)
     # architectural state
     crc: int = 0
+    crc_x: int = 0        # v5 S2: the CRC's hidden low half H (extension register 8)
     x: int = 0
     y: int = 0
     pc: int = 0
@@ -249,6 +266,19 @@ class Engine:
     def crc_in(self): return (self.shift >> 12) & 1
     @property
     def crc_out(self): return (self.shift >> 13) & 1
+    @property
+    def crc32(self): return (self.shift >> 14) & 1
+    @property
+    def crc_fcs(self): return (self.shift >> 15) & 1
+
+    @property
+    def crc_view(self):
+        """Source CRC as firmware reads it: with CRC_FCS, bitrev16(~V)."""
+        return bitrev16(~self.crc & M16) if self.crc_fcs else self.crc
+
+    def crc_feed(self, bit):
+        self.crc, self.crc_x = crc_step32(self.crc, self.crc_x, self.crcpoly, self.crcpoly_x,
+                                          self.crc32, bit)
 
     def status(self):
         # PC bits 4:0 at [4:0] and bit 5 at [15], so the v2 layout still holds
@@ -264,7 +294,7 @@ class Engine:
 
     def source(self, src, pin_in):
         return [rotr(pin_in, self.in_base), self.x, self.y, 0,
-                self.crc, self.now, self.isr, self.osr][src]
+                self.crc_view, self.now, self.isr, self.osr][src]
 
     def cond(self, code, pin_in, flags):
         """Evaluate a SKIP/WAKE condition code (docs/isa.md, conditions)."""
@@ -376,7 +406,7 @@ class Engine:
             else:
                 self.isr, self.isr_cnt = nisr, ncnt
             if done and self.crc_in and n == 1:
-                self.crc = crc_step(self.crc, self.crcpoly, data)
+                self.crc_feed(data)
 
         elif op == 3:  # OUT
             dst, n = (ins >> 5) & 7, nfield(ins)
@@ -409,7 +439,7 @@ class Engine:
                 elif dst == 6:
                     self.isr, self.isr_cnt = data, n
                 if self.crc_out and n == 1:
-                    self.crc = crc_step(self.crc, self.crcpoly, data)
+                    self.crc_feed(data)
 
         elif op == 4:  # PUSH / PULL
             is_pull, cond, block = (ins >> 7) & 1, (ins >> 6) & 1, (ins >> 5) & 1
@@ -422,6 +452,7 @@ class Engine:
                     else:
                         self.isr, self.isr_cnt = 0, 0
                         self.rx_ovf = 1
+                        fx.ev_rx_ovf = True
                 else:
                     fx.rx_push = self.isr
                     self.isr, self.isr_cnt = 0, 0
@@ -451,7 +482,10 @@ class Engine:
             elif dst == 2:
                 self.y = (self.y + v) & M16 if mop == 3 else v
             elif dst == 3:
-                self.crc = v
+                if mop == 3:  # v5 S2: `mov crc, crc swap` exchanges V and H
+                    self.crc, self.crc_x = self.crc_x, self.crc
+                else:
+                    self.crc = v
             elif dst == 4:
                 pins.write_pins(1, self.out_base, self.out_count, v)
             elif dst == 5:
@@ -510,6 +544,7 @@ class Engine:
             self.to_cnt = 0
             self.armed = 0
             self.timed_out = 1
+            fx.ev_timed_out = True
             self.stalled = 1
             self.wake = 0
         else:
@@ -579,10 +614,12 @@ class Core:
         if addr < 0x40:
             return 0  # instruction memory is write-only
         if addr < 0x60:
-            if self.bank & 3:
-                return 0  # engines 2/3 or extension registers: none yet (v5 1b)
+            if self.bank & 1:
+                return 0  # engines 2/3: none yet (v5 1b)
             e = self.engines[(addr >> 4) & 1]
             off = addr & 15
+            if self.bank & 2:  # extension registers (v5 S2: 7, 8)
+                return {R_CRCPOLY: e.crcpoly_x, R_CRC: e.crc_x}.get(off, 0)
             return {
                 R_CLKDIV: e.clkdiv, R_PROG: e.prog, R_PINMAP: e.pinmap,
                 R_PINCFG: e.pincfg, R_SHIFT: e.shift, R_TIMEOUT: e.timeout,
@@ -724,11 +761,17 @@ class Core:
                         self.imem[i][self.imem_page * IMEM_WORDS + addr] = wdata
                         self.freeze[i] = 1
             elif addr < 0x60:
-                if self.bank & 3:
-                    e = Engine()  # absent engines / extension registers: writes go nowhere
+                if self.bank & 1:
+                    e = Engine()  # absent engines: writes go nowhere
                 else:
                     e = self.engines[(addr >> 4) & 1]
                 off = addr & 15
+                if self.bank & 2:  # extension registers (v5 S2: 7, 8)
+                    if off == R_CRCPOLY:
+                        e.crcpoly_x = wdata
+                    elif off == R_CRC:
+                        e.crc_x = wdata
+                    e, off = Engine(), -1  # nothing else
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
                 elif off == R_PINMAP: e.pinmap = wdata
@@ -781,6 +824,13 @@ class Core:
                 flags |= wdata & 0xFF
             elif addr == A_FLAG_CLR:
                 flags &= ~wdata & 0xFF
+
+        # v5 S2: an event raised this clock lands after a write-1 clear
+        for e, fx in zip(self.engines, fxs):
+            if fx.ev_timed_out:
+                e.timed_out = 1
+            if fx.ev_rx_ovf:
+                e.rx_ovf = 1
 
         self.pin_prev = self.pin_out
         self.pin_out, self.pin_oe, self.flags = pin_out, pin_oe, flags

@@ -161,6 +161,61 @@ def rx_decode(words, x_init):
     return bytes(out), nbits
 
 
+# ----- v5 stage 2: the FCS on chip (eth_tx_fcs / eth_rx_fcs) -----
+# The engine's CRC register {V, H} with CRC32: bits in wire order into an
+# MSB-first register, polynomial 0x04C11DB7, preset all ones, is the
+# standard (reflected) CRC-32. A good frame leaves the residue 0xC704DD7B.
+
+CRC32_POLY = 0x04C11DB7
+RESIDUE = 0xC704DD7B
+RX_FCS_X = 0x38FB      # eth_rx_fcs: X = ~Y with Y = 0xC704 (14,588 bits of buffer)
+
+
+def crc32_feed(state, bit):
+    """One bit into the 32-bit register (as the engine with CRC32 does)."""
+    fb = (state >> 31 & 1) ^ (bit & 1)
+    state = (state << 1) & 0xFFFFFFFF
+    return state ^ CRC32_POLY if fb else state
+
+
+def _crc32_unfeed(state, bit):
+    """The state before crc32_feed(., bit) gave `state` (the polynomial's
+    bit 0 is 1, so the feedback is the new state's bit 0)."""
+    fb = state & 1
+    if fb:
+        state ^= CRC32_POLY
+    return (state >> 1) | ((fb ^ (bit & 1)) << 31)
+
+
+def tx_preset():
+    """The CRC preset that the 64 preamble/SFD bits turn into 0xFFFFFFFF."""
+    s = 0xFFFFFFFF
+    for b in reversed(bits_lsb_first(PREAMBLE)):
+        s = _crc32_unfeed(s, b)
+    return s
+
+
+def pad(frame):
+    frame = bytes(frame)
+    return frame + bytes(max(0, MIN_FRAME - len(frame)))
+
+
+def tx_fcs_image(frame):
+    """Packet RAM words for eth_tx_fcs: [preset V, preset H, bits - 1, line
+    bits...] for preamble + SFD + the (padded) frame; the chip adds the FCS."""
+    bits = bits_lsb_first(PREAMBLE + pad(frame))
+    s = tx_preset()
+    return [s >> 16, s & 0xFFFF, len(bits) - 1] + pack_bits(bits)
+
+
+def rx_fcs_decode(words):
+    """An eth_rx_fcs buffer: (frame bytes with FCS, bit count, FCS good)."""
+    if len(words) < 3:
+        return b"", 0, False
+    data, nbits = rx_decode(words[:-1], RX_FCS_X)
+    return data, nbits, words[-1] == 0
+
+
 def manchester(bits):
     """Line levels per half bit (1 = TD+ positive): the inverse, then the bit."""
     out = []

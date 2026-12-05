@@ -23,7 +23,7 @@ def newly_used(w):
 def test_shipped_firmware_uses_no_new_encoding():
     for path in sorted(glob.glob(os.path.join(ROOT, "sw", "programs", "*.pasm"))):
         src = open(path).read()
-        if "ljmp" in src or "\npage " in src:
+        if "ljmp" in src or "\npage " in src or "crc swap" in src:
             continue  # written for v5
         for w in assemble(src).code:
             assert newly_used(w) is None, f"{os.path.basename(path)}: {newly_used(w)} in {w:#06x}"
