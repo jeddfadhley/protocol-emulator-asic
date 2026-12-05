@@ -110,6 +110,15 @@ async def test_identify(dut):
 
 
 @cocotb.test()
+async def test_clock_query(dut):
+    """'C' replies the bridge's CLK_HZ (4 bytes, MSB first), then 'I' still works."""
+    p = await pc(dut)
+    assert await p.command(b"C", 4) == (50_000_000).to_bytes(4, "big")
+    assert await p.command(b"I", 4) == b"PEMU"
+    assert await p.command(b"CI", 8) == (50_000_000).to_bytes(4, "big") + b"PEMU"
+
+
+@cocotb.test()
 async def test_chip_id(dut):
     """An 'S' transaction reading register 0x65 returns the chip ID 0x5045."""
     p = await pc(dut)

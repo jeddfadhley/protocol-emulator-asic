@@ -1,12 +1,19 @@
-"""Talk to PEMU running on a Digilent Basys 3 FPGA board over USB.
+"""Talk to PEMU running on an FPGA board over a USB serial link.
 
-The FPGA image (fpga/basys3) puts a UART-to-SPI bridge in front of the
-unmodified chip design. The board's USB cable carries a 1,000,000 baud serial
-link, and this module speaks the bridge's byte protocol:
+The FPGA image (fpga/rtl, wrapped for a board in fpga/basys3, fpga/ulx3s,
+fpga/tangnano20k, ...) puts a UART-to-SPI bridge in front of the unmodified
+chip design. The board's USB cable (or any 3.3 V USB-serial adapter) carries
+a 1,000,000 baud serial link, and this module speaks the bridge's byte
+protocol:
 
     'S' len_hi len_lo <len bytes>   one SPI transaction; returns len bytes
     'R'                             reset PEMU; returns 'R'
     'I'                             returns b"PEMU"
+    'C'                             returns PEMU's clock in Hz (4 bytes, MSB first)
+
+Pure Python plus pyserial: the same on Windows, macOS and Linux. Pin names
+below are the Basys 3's (the reference board); docs/fpga.md has the table
+of PEMU pins for the other boards.
 
 Command line (run from the sw/ directory):
 
@@ -37,8 +44,14 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga demo-all           the first hour with the board: every no-wiring
                                             check, one PASS/FAIL line each
 
-Add --port /dev/tty.usbserial-XXXX1 if auto-detection picks the wrong port.
-pyserial (pip3 install pyserial) is only needed to talk to real hardware.
+Auto-detection prefers an FPGA board's FTDI UART channel, then any known
+USB-serial chip, then any USB serial port, and asks each tied candidate for
+PEMU's 'I' reply. If it picks the wrong port, pass one explicitly:
+    --port COM3                              (Windows)
+    --port /dev/ttyUSB1  or  /dev/ttyACM0    (Linux)
+    --port /dev/cu.usbserial-XXXX1           (macOS)
+or set the environment variable PEMU_PORT. pyserial (python3 -m pip install
+pyserial) is only needed to talk to real hardware.
 """
 
 import argparse
@@ -54,7 +67,26 @@ import pemu_board  # noqa: E402  (sw/board: the shared register-level driver)
 
 BAUD = 1_000_000
 MAX_CHUNK = 65535            # bytes per 'S' command
+NOMINAL_HZ = 50_000_000      # PEMU's firmware and this tool assume a 50 MHz clock
 FTDI_VID, FT2232_PID = 0x0403, 0x6010
+
+# USB-serial chips found on FPGA boards and USB-serial cables:
+# (vid, pid) -> (name, number of channels). On a dual or quad FTDI chip,
+# channel A (interface 0) is usually JTAG for programming and channel B
+# (interface 1) the UART: Digilent Basys 3 / Arty / Nexys / Cmod, Sipeed
+# Tang Nano 20K (its BL616 presents itself as an FT2232), and many others.
+USB_SERIAL = {
+    (0x0403, 0x6010): ("FTDI FT2232", 2),
+    (0x0403, 0x6011): ("FTDI FT4232", 4),
+    (0x0403, 0x6014): ("FTDI FT232H", 1),
+    (0x0403, 0x6015): ("FTDI FT231X", 1),      # ULX3S
+    (0x0403, 0x6001): ("FTDI FT232R", 1),
+    (0x10C4, 0xEA60): ("Silicon Labs CP210x", 1),
+    (0x1A86, 0x7523): ("WCH CH340", 1),
+    (0x1A86, 0x55D4): ("WCH CH9102", 1),
+    (0x067B, 0x2303): ("Prolific PL2303", 1),
+    (0x359F, 0x3101): ("Sipeed BL616 debugger", 2),
+}
 
 
 class LinkError(RuntimeError):
@@ -66,45 +98,110 @@ def _serial():
         import serial
         import serial.tools.list_ports  # noqa: F401
     except ImportError:
-        raise LinkError("pyserial is not installed: run  pip3 install pyserial") from None
+        raise LinkError("pyserial is not installed: run  python3 -m pip install pyserial") from None
     return serial
 
 
+def _interface(p):
+    """USB interface number of a port (0 = channel A, 1 = channel B), or None.
+
+    pyserial's `location` ends in ":<config>.<interface>" on Linux and
+    Windows ("1-2:1.1", "1-2:x.1"). On macOS it has no interface, but the
+    FTDI driver names a dual chip's ports after the serial number plus the
+    channel ("/dev/cu.usbserial-210183A27BA70" and "...A71"). On Windows,
+    FTDI's driver adds the channel letter to the serial number
+    ("210183A27BA7B")."""
+    loc = getattr(p, "location", None) or ""
+    if ":" in loc:
+        tail = loc.rsplit(":", 1)[1]
+        if "." in tail and tail.rsplit(".", 1)[1].isdigit():
+            return int(tail.rsplit(".", 1)[1])
+    dev = p.device or ""
+    if "usbserial-" in dev and dev[-1:].isdigit():
+        return int(dev[-1])
+    sn = getattr(p, "serial_number", None) or ""
+    windows_ftdi = getattr(p, "vid", None) == FTDI_VID and dev.upper().startswith("COM")
+    if windows_ftdi and sn and sn[-1] in "AB":
+        return "AB".index(sn[-1])
+    return None
+
+
+def classify_port(p):
+    """(score, label) for a pyserial ListPortInfo: how likely it is that
+    PEMU's FPGA board is on the other end.
+
+    3  channel B of a dual/quad FTDI chip (the usual FPGA-board UART)
+    2  a known USB-serial chip (FT231X, CP210x, CH340, ...), or a dual FTDI
+       chip whose channel can't be told
+    1  some other USB serial port (USB CDC ACM, unknown chips)
+    0  not a candidate: channel A of a dual FTDI chip (JTAG), Bluetooth and
+       built-in ports, ports with no USB IDs
+    """
+    vid, pid = getattr(p, "vid", None), getattr(p, "pid", None)
+    if vid is None:
+        return 0, ""
+    name, channels = USB_SERIAL.get((vid, pid), (None, 1))
+    if name is None:
+        return 1, "USB serial"
+    if channels == 1:
+        return 2, name
+    iface = _interface(p)
+    if iface is None:
+        return 2, f"{name}, channel unknown"
+    if iface == 0:
+        return 0, f"{name} channel A (JTAG, not the UART)"
+    return 3, f"{name} channel {'ABCD'[iface] if iface < 4 else iface}: FPGA board UART"
+
+
 def list_ports():
-    """[(device, description, is_basys3_uart)] for every serial port."""
+    """[(device, description, label)] for every serial port; `label` is
+    non-empty for ports that could be the FPGA board (see classify_port)."""
     _serial()
     from serial.tools import list_ports as lp
     out = []
     for p in sorted(lp.comports(), key=lambda p: p.device):
-        likely = _looks_like_basys3(p)
-        out.append((p.device, p.description or "", likely))
+        score, label = classify_port(p)
+        out.append((p.device, p.description or "", label if score else ""))
     return out
 
 
-def _looks_like_basys3(p):
-    # The Basys 3's FT2232 has two channels: A is JTAG (programming), B is
-    # the UART. On macOS the UART is the device whose name ends in 1.
-    if p.vid == FTDI_VID and p.pid == FT2232_PID:
-        if p.location and p.location.endswith(".1"):
-            return True
-        return p.device.endswith("1")
-    return False
+def _probe(port, baud, timeout=0.3):
+    """True if the PEMU bridge answers 'I' on this port."""
+    serial = _serial()
+    try:
+        with serial.Serial(port, baud, timeout=timeout) as ser:
+            ser.reset_input_buffer()
+            ser.write(b"I")
+            return ser.read(4) == b"PEMU"
+    except (OSError, serial.SerialException):
+        return False
 
 
-def find_port():
-    _serial()
-    candidates = [dev for dev, _desc, likely in list_ports() if likely]
-    # The Basys 3's FTDI chip shows two channels: 0 is JTAG, 1 is the UART.
-    # Both are marked likely, so prefer the one whose name ends in 1.
-    candidates.sort(key=lambda dev: not dev.endswith("1"))
-    if not candidates:
-        # macOS fallback: the second FTDI channel
-        import glob
-        candidates = sorted(glob.glob("/dev/tty.usbserial-*1")) or sorted(glob.glob("/dev/ttyUSB1"))
-    if not candidates:
-        raise LinkError("no Basys 3 serial port found; is the board plugged in and switched on? "
-                        "(try: python3 -m pemu.fpga ports, then --port)")
-    return candidates[0]
+def find_port(baud=BAUD, ports=None, probe=_probe):
+    """The serial port PEMU's FPGA board is most likely on.
+
+    Prefers channel B of a dual FTDI chip (Basys 3 and most Digilent boards,
+    Tang Nano 20K), then any known USB-serial chip, then any USB serial
+    port. If several ports tie, each is asked for PEMU's 'I' reply and the
+    first that answers wins. `ports` (pyserial ListPortInfo objects) and
+    `probe` are for tests."""
+    if ports is None:
+        _serial()
+        from serial.tools import list_ports as lp
+        ports = lp.comports()
+    ranked = sorted(((classify_port(p)[0], p.device) for p in ports), key=lambda t: (-t[0], t[1]))
+    ranked = [(score, dev) for score, dev in ranked if score > 0]
+    if not ranked:
+        raise LinkError("no USB serial port found: is the board plugged in (with a data "
+                        "cable) and switched on? Run  python3 -m pemu.fpga ports  to see "
+                        "every port, then pass one with --port (e.g. --port COM3, "
+                        "--port /dev/ttyUSB1, --port /dev/cu.usbserial-XXXX1)")
+    best = [dev for score, dev in ranked if score == ranked[0][0]]
+    if len(best) > 1:
+        for dev in best:
+            if probe(dev, baud):
+                return dev
+    return best[0]
 
 
 class SerialLink:
@@ -119,7 +216,7 @@ class SerialLink:
     def __init__(self, port=None, baud=BAUD, ser=None, timeout=1.0):
         if ser is None:
             serial = _serial()
-            port = port or find_port()
+            port = port or os.environ.get("PEMU_PORT") or find_port(baud)
             ser = serial.Serial(port, baud, timeout=timeout)
         self.ser = ser
         self.port = port
@@ -163,6 +260,35 @@ class SerialLink:
         if reply != b"PEMU":
             raise LinkError(f"unexpected reply {reply!r} to 'I': is the PEMU bitstream loaded?")
         return reply
+
+    def clock_hz(self):
+        """PEMU's clock frequency on this board, from the bridge's 'C' reply
+        (4 bytes, most significant first). None if the bitstream is older
+        than the 'C' command, which it then ignores."""
+        if hasattr(self, "_clock_hz"):
+            return self._clock_hz
+        self._drain()
+        old = getattr(self.ser, "timeout", None)
+        if old is not None:
+            self.ser.timeout = min(old, 0.3)
+        try:
+            self.ser.write(b"C")
+            data = bytearray()
+            while len(data) < 4:
+                chunk = self.ser.read(4 - len(data))
+                if not chunk:
+                    break
+                data += chunk
+        finally:
+            if old is not None:
+                self.ser.timeout = old
+        if not data:
+            self._clock_hz = None
+        elif len(data) == 4:
+            self._clock_hz = int.from_bytes(data, "big")
+        else:
+            raise LinkError(f"short reply {bytes(data)!r} to 'C'")
+        return self._clock_hz
 
     def reset(self):
         """Pulse PEMU's reset (all registers back to their reset values)."""
@@ -209,12 +335,32 @@ def _int(s):
     return int(s, 0)
 
 
+def clock_warning(hz):
+    """A warning (or None) for PEMU clocked at hz instead of 50 MHz."""
+    if hz is None or abs(hz - NOMINAL_HZ) <= NOMINAL_HZ * 1e-4:
+        return None
+    ratio = hz / NOMINAL_HZ
+    if abs(ratio - 1) <= 0.003:
+        return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board "
+                f"({(ratio - 1) * 100:+.2f} %): "
+                "every protocol is that much off speed. Fine for UART, I2C, SPI, USB, VGA and "
+                "music; Ethernet asks for 0.01 %, so some receivers may reject it.")
+    return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
+            f"runs at {ratio:.2f} times its normal speed (UART 115200 baud becomes "
+            f"{115200 * ratio:,.0f}). Ethernet, USB, VGA and the music pitch will not work; the "
+            "on-chip self-tests still pass.")
+
+
 def cmd_ports(args, out):
     ports = list_ports()
     if not ports:
         print("no serial ports found", file=out)
-    for dev, desc, likely in ports:
-        print(f"{dev:40s} {desc}{'   <- Basys 3 UART' if likely else ''}", file=out)
+    for dev, desc, label in ports:
+        print(f"{dev:40s} {desc}{'   <- ' + label if label else ''}", file=out)
+    try:
+        print(f"auto-detect picks: {find_port(args.baud)}", file=out)
+    except LinkError:
+        print("auto-detect finds no candidate: use --port", file=out)
     return 0
 
 
@@ -222,6 +368,9 @@ def cmd_check(args, out):
     link = args.open_link()
     chip = pemu_board.Pemu(link)
     chip.check()
+    clock = getattr(link, "clock_hz", lambda: None)()
+    if clock is not None:
+        print(f"FPGA bridge: PEMU clocked at {clock / 1e6:.3f} MHz", file=out)
     print(f"PEMU found: chip ID {chip.read(pemu_board.A_ID):#06x}, "
           f"version {chip.read(pemu_board.A_VERSION)}", file=out)
     return 0
@@ -589,7 +738,7 @@ def cmd_demo_all(args, out):
     """Every check that needs no wiring, one line each, then a summary."""
     import io
     import traceback
-    print("PEMU on the Basys 3: the no-wiring checks (nothing needs to be plugged in)",
+    print("PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)",
           file=out, flush=True)
     results = []
     for name, argv in demo_all_steps(args.bits, args.clkdiv):
@@ -629,14 +778,18 @@ def _relink(link):
 
 def build_parser():
     p = argparse.ArgumentParser(prog="python3 -m pemu.fpga",
-                                description="Control PEMU on a Basys 3 FPGA board.")
-    p.add_argument("--port", help="serial port (default: auto-detect the Basys 3)")
+                                description="Control PEMU on an FPGA board (Basys 3, ULX3S, "
+                                "Tang Nano 20K, or your own port: docs/fpga.md).")
+    p.add_argument("--port", default=os.environ.get("PEMU_PORT"),
+                   help="serial port, e.g. COM3, /dev/ttyUSB1, /dev/cu.usbserial-XXXX1 "
+                   "(default: $PEMU_PORT, else auto-detect)")
     p.add_argument("--baud", type=int, default=BAUD)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ports", help="list serial ports").set_defaults(func=cmd_ports)
     sub.add_parser("check", help="read the chip ID").set_defaults(func=cmd_check)
     sub.add_parser("selftest", help="on-chip UART loopback self-test").set_defaults(func=cmd_selftest)
-    u = sub.add_parser("uart", help="send text at 115200 8N1 out of Pmod JB7 (PEMU pin 12)")
+    u = sub.add_parser("uart", help="send text at 115200 8N1 out of PEMU pin 12 "
+                       "(Basys 3: Pmod JB7)")
     u.add_argument("text")
     u.set_defaults(func=cmd_uart)
     pk = sub.add_parser("peek", help="read register(s): peek ADDR [COUNT]")
@@ -682,10 +835,12 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
-    mu = sub.add_parser("music", help="play Ode to Joy from the packet RAM on Pmod JA10")
+    mu = sub.add_parser("music", help="play Ode to Joy from the packet RAM on PEMU pin 7 "
+                        "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=120)
     mu.set_defaults(func=cmd_music)
-    mi = sub.add_parser("midi", help="MIDI synth: MIDI in on Pmod JC3, speaker on Pmod JA10")
+    mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
+                        "(Basys 3: Pmod JC3, JA10)")
     mi.add_argument("--polls", type=int, default=None, help="stop after this many polls")
     mi.add_argument("--arp-ms", type=float, default=25,
                     help="with several keys held, how long each note of the chord sounds")
@@ -705,9 +860,12 @@ def build_parser():
     be.set_defaults(func=cmd_bert)
     wi = sub.add_parser("wire", help="What is this wire? Record a signal on Pmod JC1, "
                         "name the protocol and decode it")
-    wi.add_argument("--pin", default="JC1", type=str.upper, choices=("JC1", "JC2", "JC3", "JC4"),
-                    help="the Pmod pin the signal is on (default JC1)")
-    wi.add_argument("--second-pin", type=str.upper, choices=("JC1", "JC2", "JC3", "JC4"),
+    wi.add_argument("--pin", default="JC1", type=str.upper,
+                    choices=("JC1", "JC2", "JC3", "JC4", "IN9", "IN10", "IN11", "IN15"),
+                    help="the input the signal is on: a Basys 3 Pmod pin, or on any board a "
+                    "PEMU input pin, in9 = ui_in[1] (default JC1 = in9)")
+    wi.add_argument("--second-pin", type=str.upper,
+                    choices=("JC1", "JC2", "JC3", "JC4", "IN9", "IN10", "IN11", "IN15"),
                     help="a second wire of the same bus (I2C, SPI, PS/2, Wiegand)")
     wi.add_argument("--clkdiv", type=int, default=0,
                     help="recording tick (CLKDIV + 1) x 20 ns; raise it for signals with "
@@ -742,6 +900,9 @@ def main(argv=None, link=None, out=None):
     def open_link():                  # one serial connection, however many commands use it
         if not opened:
             opened.append(link if link is not None else SerialLink(args.port, args.baud))
+            warning = clock_warning(getattr(opened[0], "clock_hz", lambda: None)())
+            if warning:
+                print(f"warning: {warning}", file=sys.stderr)
         return opened[0]
     args.open_link = open_link
     try:

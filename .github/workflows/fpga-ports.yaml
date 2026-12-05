@@ -1,0 +1,77 @@
+name: fpga-ports
+# Bitstreams for the FPGA boards other than the Basys 3 (that one is in
+# basys3.yaml), built with the open-source tools from pip (YoWASP: the same
+# commands work on Windows, macOS and Linux). Each job reports the logic used
+# and nextpnr's maximum-frequency estimate, and fails if timing is not met.
+# These ports are built here but NOT yet tested on real boards.
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'fpga/**'
+      - '.github/workflows/fpga-ports.yaml'
+  workflow_dispatch:
+
+jobs:
+  bitstream:
+    name: ${{ matrix.board }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: ulx3s
+            tools: yowasp-nextpnr-ecp5==0.11.1.0.post826
+            make: NEXTPNR=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
+            bitstream: pemu_ulx3s.bit
+          - board: tangnano20k
+            tools: yowasp-nextpnr-himbaechel-gowin==0.11.1.0.post826 apycula==0.32
+            make: NEXTPNR=yowasp-nextpnr-himbaechel-gowin
+            bitstream: pemu_tangnano20k.fs
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the tools
+        run: pip install yowasp-yosys==0.71.0.0.post1285 ${{ matrix.tools }}
+
+      - name: Build the bitstream
+        shell: bash
+        run: |
+          cd fpga/${{ matrix.board }}
+          # The placement seed changes the timing result a little; try a few.
+          for seed in 2 3 4 5; do
+            echo "::group::seed $seed"
+            make YOSYS=yowasp-yosys SEED=$seed ${{ matrix.make }} && ok=1
+            echo "::endgroup::"
+            [ -n "$ok" ] && { echo "built with seed $seed"; break; }
+          done
+          ls -l ${{ matrix.bitstream }}
+
+      - name: Timing and utilisation summary
+        if: success() || failure()
+        shell: bash
+        run: |
+          cd fpga/${{ matrix.board }}
+          grep "PEMU warning" yosys.log | head -1 || true
+          sed -n '/Device utilisation/,/^Info: *$/p' nextpnr.log | grep -vE ': +0/' || true
+          grep -E "Max frequency" nextpnr.log | tail -1 || true
+          {
+            echo "### ${{ matrix.board }}"
+            echo '```'
+            grep "PEMU warning" yosys.log | head -1 || true
+            sed -n '/Device utilisation/,/^Info: *$/p' nextpnr.log | grep -vE ': +0/' || true
+            grep -E "Max frequency" nextpnr.log | tail -1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload bitstream
+        uses: actions/upload-artifact@v7
+        with:
+          name: pemu_${{ matrix.board }}
+          path: fpga/${{ matrix.board }}/${{ matrix.bitstream }}

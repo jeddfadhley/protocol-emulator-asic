@@ -1,98 +1,314 @@
-# Running PEMU on a Basys 3 FPGA board
+# Running PEMU on an FPGA board
 
-This guide puts the PEMU chip design onto a **Digilent Basys 3** FPGA board,
-so you can use it before (or without) real silicon. It is the same design that
-goes on the chip, unchanged; the FPGA just adds a small adapter so your Mac can
-talk to it over the board's USB cable.
+This guide puts the PEMU chip design onto an FPGA board, so you can use it
+before (or without) real silicon. It is the same design that goes on the
+chip, unchanged; the FPGA just adds a small adapter so your computer can talk
+to it over a USB serial link. Any computer works: Windows, macOS or Linux,
+with Python 3.
 
 ```
-  Mac ──USB cable──► Basys 3: USB-serial ──► UART-to-SPI bridge ──► PEMU (the chip design)
-                                                                     │
-                                         Pmod headers JA, JB, JC ◄───┘  (PEMU's pins)
+  computer ──USB cable──► board: USB-serial ──► UART-to-SPI bridge ──► PEMU (the chip design)
+                                                                        │
+                                               the board's header pins ◄┘  (PEMU's pins)
 ```
+
+The reference board is the **Digilent Basys 3**, which is the one PEMU has
+been tested on. Two more boards are built automatically with open-source
+tools but have not been tried on real hardware yet (see
+[section 2](#2-supported-boards)), and section 1 shows how to put PEMU on
+any other board.
 
 No programming is needed to follow this guide: you copy and paste a few
-commands.
+commands. If you already have a Basys 3, skip to
+[section 3](#3-set-up-your-computer-once).
 
-## 1. What you need
+## 1. Any FPGA board: what a port needs
 
-- A **Digilent Basys 3** board (Artix-7 xc7a35t).
-- A **micro-USB cable** (data, not charge-only). It powers the board and
-  carries both the programming link and the serial link.
-- A Mac (Linux works too) with Python 3.
+PEMU is plain Verilog with no vendor-specific parts. A "port" to a board is
+one short Verilog file (about 50 lines) plus that board's pin list.
 
-Optional, for experiments:
+### What the FPGA needs
 
-- Jumper wires (female-to-female for the Pmod headers).
-- A USB-serial adapter (any 3.3 V one) to see PEMU's UART output.
-- For Ethernet: an **RJ45 MagJack breakout** (an RJ45 socket with built-in
-  transformer, e.g. a HanRun HR911105A breakout board), two 33 Ω resistors,
-  two 49.9 Ω (or 51 Ω) resistors, two 470 Ω resistors, two 2.2 kΩ and one
-  1.5 kΩ resistor, a 100 nF capacitor and jumper wires. Transmit only (the
-  laptop sees the packets in Wireshark) needs just the jack and the two 33 Ω
-  resistors. See [section 7](#7-ethernet-wiring).
+| Need | How much | Notes |
+|------|----------|-------|
+| Logic | about 5,500 LUT6 (Xilinx 7-series) or 8,400-9,800 LUT4 (Lattice ECP5, Gowin, iCE40) | plus about 1,300-1,700 flip-flops; no block RAM or DSP. PEMU's memories become LUT RAM (`-DPEMU_LUTRAM`). |
+| Speed | 50 MHz | See "The clock" below. |
+| A serial link to the computer | 2 pins | most boards have a USB-serial chip on board; otherwise any 3.3 V USB-serial adapter on two header pins |
+| PEMU's pins | 20 pins | 8 bidirectional, 7 outputs, 5 inputs (table below) |
+| A reset button and LEDs | optional | |
 
-## 2. Install the tools (once)
+Measured (open-source tools; the Fmax figures are nextpnr's estimates):
 
-Open the **Terminal** app and paste:
+| FPGA | Logic used | Fmax estimate | Fits? |
+|------|-----------|---------------|-------|
+| Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6, ~1,300 FF | ~64 MHz | yes, 50 MHz |
+| Lattice ECP5 LFE5U-85F, speed -6 (ULX3S) | 8,376 LUT4, 1,309 FF | 33 MHz (41 MHz on speed -8) | yes, at 25 MHz |
+| Gowin GW2AR-18 (Tang Nano 20K) | 9,745 LUT4, 1,718 FF | 49-53 MHz (depends on the placement seed) | yes, at 50.14 MHz (just) |
+| Lattice iCE40 UP5K / HX8K | ~8,200 LUT4 | | no: UP5K has 5,280 LUTs; HX8K (7,680) is too tight |
 
-```bash
-brew install openfpgaloader     # loads designs onto the FPGA (needs Homebrew: https://brew.sh)
-pip3 install pyserial           # lets Python talk to the board's serial port
+Rule of thumb: a board with a Xilinx 7-series FPGA (Artix-7, Spartan-7,
+Zynq-7000) of 10k LUT6 or more should run PEMU at full speed, like the
+Basys 3. LUT4 FPGAs (ECP5, Gowin, iCE40) need about 10k LUTs and reach
+roughly 30-50 MHz with this design, so they may have to run PEMU at a
+lower clock.
+
+### The clock
+
+PEMU's firmware and the PC software assume **50 MHz**. A board port should
+make exactly 50 MHz with the FPGA's PLL (Xilinx: PLLE2/MMCM; Lattice:
+EHXPLLL, `ecppll -i 25 -o 50` writes it; Gowin: rPLL, `gowin_pll -i 27 -o 50`
+finds the closest, 50.14 MHz; Intel: ALTPLL), or feed a 50 MHz oscillator
+straight in.
+
+If your FPGA cannot run at 50 MHz, or no PLL setting gives it exactly, run
+PEMU at another frequency and set `CLK_HZ` to match (that is the generic
+fallback: no PLL needed, just the board's own oscillator). PEMU still
+works, but every protocol runs at `CLK_HZ / 50 MHz` of its normal speed:
+at 25 MHz, the 115200-baud UART demo sends at 57600 baud, and so on. The
+on-chip self-tests, `lockstep` and the slower protocols are fine; Ethernet
+(10BASE-T), USB, VGA and the music pitch need 50 MHz (within about 0.3 %;
+Ethernet's standard asks for 0.01 %). The build prints `PEMU warning:
+clocked at ... Hz`, and the PC tool reads the clock from the board and warns
+too.
+
+### PEMU's pins (the logical pin table)
+
+Every port connects the same signals. "PEMU pin" is the numbering used in
+the rest of this guide (0-7 bidirectional, 8-14 out, 8-11 and 15 in).
+
+| PEMU signal | Direction | Basys 3 | ULX3S | Tang Nano 20K | What it is for |
+|-------------|-----------|---------|-------|---------------|----------------|
+| pin 0-7: `uio[0..7]` | in/out, pull-ups | Pmod JA1-4, JA7-10 | gp[0..7] | header pins 27 28 29 30 31 73 74 75 | general pins: I2C, VGA, speaker, Ethernet TX (0, 1) |
+| pin 8-14: `uo_out[0..6]` | out | Pmod JB1-4, JB7-9 | gn[0..6] | 41 42 48 49 51 54 55 | outputs: UART TX demo (12), WS2812 (13), BERT/X-ray stimulus (8) |
+| pin 8 in: `ui_in[0]` | in | JXADC1/7 (differential) | gp[8] | 56 | Ethernet RX (needs a differential input; Basys 3 only) |
+| pin 9-11 in: `ui_in[1..3]` | in (11: pull-up) | Pmod JC1-3 | gp[9], gp[10], gn[8] | 71 72 76 | the instruments' inputs, USB sniffer, MIDI in (11) |
+| pin 15 in: `ui_in[7]` | in, pull-up | Pmod JC4 | gn[9] | 77 | spare input |
+| host link to PC: UART RX / TX | in / out | RsRx B18 / RsTx A18 | ftdi_txd M1 / ftdi_rxd L4 | 70 / 69 | 1,000,000 baud 8N1 to the board's USB-serial chip |
+| reset | in | btnC | FIRE1 | S1 | resets PEMU |
+| LEDs (optional) | out | LED0-7 pins 0-7, LED8-14 pins 8-14, LED15 serial | led0-6 pins 0-6, led7 serial | LED0-4 pins 0-4, LED5 serial | |
+| clock | in | 100 MHz → PLL → 50 MHz | 25 MHz, used directly | 27 MHz → PLL → 50.14 MHz | |
+
+`ui_in[4..6]` and `uo_out[7]` are PEMU's SPI host port; the bridge drives
+them inside the FPGA, so they need no pins. All pins are 3.3 V. Board
+silkscreen names: the Basys 3 pin map is in [section 7](#7-basys-3-pin-map);
+ULX3S `gp[n]`/`gn[n]` are the names in its official constraint file; Tang
+Nano 20K pins are numbered on the board's headers.
+
+### How to write a port
+
+Everything board-independent is in `fpga/rtl/`:
+
+- `pemu_fpga_top.v`: PEMU, the UART-to-SPI bridge and a power-on reset.
+  Parameters `CLK_HZ` (your clock) and `BAUD` (default 1,000,000; needs
+  `CLK_HZ / BAUD` of at least 8).
+- `uart_spi_bridge.v`: the bridge (section 9 has its byte protocol).
+
+Your board file (`fpga/<board>/pemu_<board>.v`) adds the clock, the pins
+and optional LEDs. This is a complete port for a board with a 50 MHz
+oscillator (with another oscillator, add a PLL in front, or set `CLK_HZ` to
+its frequency):
+
+```verilog
+module pemu_myboard (
+    input  wire       clk50,      // 50 MHz oscillator
+    input  wire       btn,        // reset button, active high
+    input  wire       uart_rx,    // from the USB-serial chip's TX
+    output wire       uart_tx,    // to its RX
+    inout  wire [7:0] uio,        // PEMU pins 0-7
+    output wire [6:0] uo,         // PEMU pins 8-14
+    input  wire [4:0] ui,         // ui_in[0..3] and ui_in[7]
+    output wire       led         // serial activity
+);
+  wire [7:0] uio_out, uio_oe, uo_out;
+  wire       activity;
+
+  pemu_fpga_top #(.CLK_HZ(50_000_000), .BAUD(1_000_000)) u_top (
+      .clk(clk50), .rst_n_in(~btn),
+      .uart_rx(uart_rx), .uart_tx(uart_tx), .uart_activity(activity),
+      .ui_ext({ui[4], 3'b111, ui[3:0]}),   // ui_in[4..6] are the bridge's
+      .uo_out(uo_out),
+      .uio_in(uio), .uio_out(uio_out), .uio_oe(uio_oe));
+
+  genvar i;   // tristate pins: every synthesis tool maps this to I/O buffers
+  generate for (i = 0; i < 8; i = i + 1) begin : g_uio
+    assign uio[i] = uio_oe[i] ? uio_out[i] : 1'bz;
+  end endgenerate
+
+  assign uo  = uo_out[6:0];
+  assign led = activity;     // a one-clock pulse per byte: stretch it to see it
+endmodule
 ```
 
+Then:
+
+1. **Pins:** write the board's constraint file (`.xdc`, `.lpf`, `.pcf`,
+   `.cst`, `.qsf`...) for these ports. Turn on pull-ups for `uio` and for
+   `ui[3]`, `ui[4]` (the music, I2C and MIDI demos expect them).
+2. **Build:** read `fpga/rtl/*.v`, your file and
+   `src/project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v` with
+   the define `PEMU_LUTRAM`, top module `pemu_myboard`, and check that
+   timing is met at your clock. `fpga/ulx3s/Makefile` and
+   `fpga/tangnano20k/Makefile` are short examples for the open-source
+   tools; `fpga/basys3/build_vivado.tcl` for Vivado.
+3. **Talk to it:** `python3 -m pemu.fpga check` (sections 3-6). On another
+   board, find the pins in the logical table above instead of the Basys 3's
+   Pmod names.
+
+## 2. Supported boards
+
+| Board | FPGA | Clock for PEMU | Status | Build |
+|-------|------|----------------|--------|-------|
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | **tested on hardware**: everything in [section 10](#10-what-has-been-tested) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
+| Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 50.14 MHz (27 MHz × 13 / 7; the closest the PLL gets): +0.29 %, fine for everything but strictly-to-spec Ethernet | builds and meets timing with the open-source tools (CI workflow `fpga-ports`; small margin); **not yet tested on hardware**. `make NO_PLL=1` runs PEMU at 27 MHz instead | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
+
+What works at a lower clock: the self-tests, `check`, `lockstep`,
+`demo-all`, the X-ray, BERT and "What is this wire?" (they measure in PEMU
+clocks), and every protocol at proportionally lower speed. What does not:
+Ethernet, USB, VGA and the music pitch.
+
+On the ULX3S, PEMU's input pin 8 is an ordinary input, so Ethernet receive
+(which needs the Basys 3's differential input) is not available on any
+board but the Basys 3.
+
+## 3. Set up your computer (once)
+
+You need **Python 3**, the **pyserial** package, and **openFPGALoader** (or
+the FPGA vendor's own programming tool) to load the design onto the board.
 You also need a copy of this repository (on GitHub: **Code → Download ZIP**,
 then unzip it, or `git clone`).
 
-## 3. Get the FPGA design file (the "bitstream")
+### Windows
 
-The design file is called `pemu_basys3.bit`. GitHub builds it automatically
-with open-source tools every time the code changes.
+1. Install Python from [python.org](https://www.python.org/downloads/)
+   (tick "Add python.exe to PATH" in the installer). In this guide, type
+   `py` wherever it says `python3`.
+2. In PowerShell or Command Prompt: `py -m pip install pyserial`
+3. openFPGALoader: install [MSYS2](https://www.msys2.org), then in its
+   terminal `pacman -S mingw-w64-ucrt-x86_64-openFPGALoader`. Or use the
+   vendor tool: Vivado's Hardware Manager (Basys 3), Gowin Programmer (Tang
+   Nano 20K). Programming over FTDI may need the
+   [Zadig](https://zadig.akeo.ie) WinUSB driver on the board's *first*
+   interface (interface 0, JTAG) only; leave the second one, the serial
+   port, on the FTDI driver.
+4. Serial ports are called `COM3`, `COM4` and so on. Device Manager →
+   Ports (COM & LPT) shows which one appeared when you plugged the board
+   in. Boards with a CH340 or CP210x serial chip may need that maker's
+   driver; FTDI's comes with Windows Update.
 
-1. On the repository's GitHub page, click **Actions**, then the **basys3**
-   workflow on the left.
+### macOS
+
+1. Python 3: `python3` comes with the Xcode command-line tools
+   (`xcode-select --install`) or from [python.org](https://www.python.org/downloads/).
+2. `python3 -m pip install pyserial`
+3. openFPGALoader: `brew install openfpgaloader` (needs
+   [Homebrew](https://brew.sh)).
+4. Serial ports are called `/dev/cu.usbserial-...` (FTDI chips) or
+   `/dev/cu.usbmodem...`. No drivers needed for FTDI chips.
+
+### Linux
+
+1. Python 3 is usually installed. `python3 -m pip install pyserial`, or
+   your distribution's package (`sudo apt install python3-serial`).
+2. openFPGALoader: `sudo apt install openfpgaloader` (Debian 12+, Ubuntu
+   22.04+), or your distribution's package, or the
+   [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build).
+3. Serial ports are called `/dev/ttyUSB0`, `/dev/ttyUSB1` (FTDI, CH340,
+   CP210x) or `/dev/ttyACM0`. To use them without `sudo`, add yourself to
+   the `dialout` group (`sudo usermod -aG dialout $USER`, then log out and
+   in; on Arch and Fedora the group is `uucp`), and install openFPGALoader's
+   udev rules so it can program the board.
+
+### Which serial port is the board?
+
+`python3 -m pemu.fpga ports` lists every serial port, marks the likely ones,
+and says which one the tool would pick by itself. It picks, in order:
+
+1. the second channel of a dual FTDI chip (the UART; the first is JTAG for
+   programming). This is the Basys 3 and most Digilent boards, and the Tang
+   Nano 20K;
+2. any known USB-serial chip (FTDI FT231X as on the ULX3S, FT232, CP210x,
+   CH340, PL2303);
+3. any other USB serial port.
+
+If several ports tie, it sends each one PEMU's "who are you?" byte and
+uses the one that answers. If it picks the wrong one, pass the port
+yourself (or set the `PEMU_PORT` environment variable):
+
+```bash
+python3 -m pemu.fpga --port COM4 check                              # Windows
+python3 -m pemu.fpga --port /dev/ttyUSB1 check                      # Linux
+python3 -m pemu.fpga --port /dev/cu.usbserial-210183A27BA71 check   # macOS
+```
+
+The Basys 3 shows up as two ports; PEMU is on the second one (Linux:
+usually `/dev/ttyUSB1`; macOS: the name ending in **1**; Windows: Device
+Manager shows the COM port that appears when you plug it in).
+
+## 4. Get the FPGA design file (the "bitstream")
+
+GitHub builds the design files automatically with open-source tools every
+time the code changes.
+
+1. On the repository's GitHub page, click **Actions**, then the workflow
+   on the left: **basys3** for the Basys 3, **fpga-ports** for the ULX3S and
+   the Tang Nano 20K.
 2. Click the most recent run with a green tick.
-3. Under **Artifacts** at the bottom, download **pemu_basys3**. It is a zip
-   file; unzip it to get `pemu_basys3.bit`.
+3. Under **Artifacts** at the bottom, download **pemu_basys3**,
+   **pemu_ulx3s** or **pemu_tangnano20k**. It is a zip file; unzip it to get
+   `pemu_basys3.bit`, `pemu_ulx3s.bit` or `pemu_tangnano20k.fs`.
 
-(With the GitHub command-line tool this is one command:
+(With the GitHub command-line tool this is one command, e.g.
 `gh run download --repo jeddfadhley/protocol-emulator-asic -n pemu_basys3`.)
 
-**Alternatively, build it with Vivado** (Xilinx's free tools, Windows or
-Linux only): in `fpga/basys3/` run
-`vivado -mode batch -source build_vivado.tcl`. Vivado also checks the design's
-timing exactly, which the open-source tools can only estimate.
+**Build it yourself:**
 
-## 4. Load the design onto the board
+- Basys 3 with Vivado (Xilinx's free tools, Windows or Linux): in
+  `fpga/basys3/` run `vivado -mode batch -source build_vivado.tcl`. Vivado
+  also checks the design's timing exactly, which the open-source tools can
+  only estimate. Or the open-source build with Docker (section 9).
+- ULX3S and Tang Nano 20K, on any OS, with the open-source tools from pip:
 
-1. Plug the board into your Mac with the micro-USB cable (the port marked
-   PROG/UART) and switch it on (the power switch next to the USB port).
-2. In Terminal, go to the folder with `pemu_basys3.bit` and run:
+  ```bash
+  python3 -m pip install yowasp-yosys yowasp-nextpnr-ecp5 yowasp-nextpnr-himbaechel-gowin apycula
+  cd fpga/ulx3s && make YOSYS=yowasp-yosys NEXTPNR=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
+  cd fpga/tangnano20k && make YOSYS=yowasp-yosys NEXTPNR=yowasp-nextpnr-himbaechel-gowin
+  ```
+
+  (`make` itself comes with Linux and macOS' command-line tools, and with
+  MSYS2 on Windows.) With the [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build)
+  installed, plain `make` works.
+
+## 5. Load the design onto the board
+
+1. Plug the board in with a USB **data** cable (not a charge-only one) and
+   switch it on. On the Basys 3 use the micro-USB port marked PROG/UART and
+   the power switch next to it; on the ULX3S the port marked US1.
+2. In a terminal, go to the folder with the design file and run the line
+   for your board:
 
 ```bash
-openFPGALoader -b basys3 pemu_basys3.bit
+openFPGALoader -b basys3      pemu_basys3.bit
+openFPGALoader -b ulx3s       pemu_ulx3s.bit
+openFPGALoader -b tangnano20k pemu_tangnano20k.fs
 ```
 
-This loads the design into the FPGA's working memory. It takes about a
-second, and is forgotten when the board is switched off.
+This loads the design into the FPGA's working memory. It takes a second or
+so, and is forgotten when the board is switched off. To make it permanent,
+add `-f` to write it to the board's flash memory instead (on the Basys 3,
+then move the programming-mode jumper **JP1** to **QSPI**, and the board
+loads PEMU by itself at every power-up).
 
-To make it permanent, write it to the board's flash memory instead:
+On the Basys 3, when the design is running, LED 15 (far left) blinks
+whenever the computer talks to PEMU, and LEDs 0-7 show the level of PEMU
+pins 0-7 on header JA. With nothing plugged in those eight LEDs are lit,
+because the pins have pull-up resistors. The centre button (**btnC**)
+resets PEMU. The other boards do the same with their LEDs (section 1).
 
-```bash
-openFPGALoader -b basys3 -f pemu_basys3.bit
-```
+## 6. Talk to PEMU
 
-Then move the programming-mode jumper **JP1** to **QSPI**, and the board
-loads PEMU by itself at every power-up.
-
-When the design is running, LED 15 (far left) blinks whenever the Mac talks
-to PEMU, and LEDs 0-7 show the level of PEMU pins 0-7 on header JA. With
-nothing plugged in those eight LEDs are lit, because the pins have pull-up
-resistors. The centre button (**btnC**) resets PEMU.
-
-## 5. Talk to PEMU
-
-In Terminal, go to the `sw` folder of the repository:
+In a terminal (Terminal on macOS, PowerShell on Windows), go to the `sw`
+folder of the repository:
 
 ```bash
 cd path/to/repository/sw
@@ -110,6 +326,17 @@ It prints `PEMU self-test PASSED`: one of PEMU's two engines sends serial
 (UART) data, the other receives it through an internal loopback, and the bytes
 come back intact. No wiring is needed.
 
+On a board whose PEMU clock is not 50 MHz, `check` also prints the clock
+(`FPGA bridge: PEMU clocked at 25.000 MHz`) and every command starts with a
+warning saying which protocols are off speed.
+
+The pin names in the rest of this section (JA, JB, JC) are the Basys 3's.
+On another board, look the PEMU pin up in the logical pin table in
+section 1: for example, Basys 3 **JC1** is PEMU input pin 9 (`ui_in[1]`),
+which is `gp[9]` on the ULX3S and pin 71 on the Tang Nano 20K. Where a
+command takes a pin name (`wire --pin JC1`), you can also give the PEMU pin
+(`--pin in9`).
+
 ### The first hour with the board
 
 One command runs every check that needs no wiring, one after the other,
@@ -124,7 +351,7 @@ You should see something like this (from the Python model of the chip:
 the board has not run it yet, so the times and bit counts will differ):
 
 ```
-PEMU on the Basys 3: the no-wiring checks (nothing needs to be plugged in)
+PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)
   PASS  chip ID                       0.0 s  PEMU found: chip ID 0x5045, version 4
   PASS  UART self-test                0.2 s  PEMU self-test PASSED
   PASS  lockstep with the model       4.5 s  PEMU lockstep PASSED: 240 ticks, every register equal to the model
@@ -137,7 +364,7 @@ ALL 7 PASSED: the board and PEMU work.
 
 | Check | What it shows |
 |-------|---------------|
-| chip ID | the Mac can talk to PEMU over USB |
+| chip ID | the computer can talk to PEMU over USB |
 | UART self-test | one engine sends serial bytes, the other receives them |
 | lockstep with the model | 4 short programs, run one tick at a time on the board and on the Python model, every register equal (the full check is `lockstep`, about 5 minutes) |
 | record/replay self-test | a signal recorded, replayed and recorded again, exact to the clock |
@@ -154,7 +381,7 @@ Other commands:
 
 | Command | What it does |
 |---------|--------------|
-| `python3 -m pemu.fpga ports` | lists serial ports; the Basys 3 one is marked |
+| `python3 -m pemu.fpga ports` | lists serial ports, marks the likely board ones and shows which one auto-detect picks |
 | `python3 -m pemu.fpga check` | reads PEMU's chip ID |
 | `python3 -m pemu.fpga selftest` | on-chip UART loopback test |
 | `python3 -m pemu.fpga uart "Hello\r\n"` | PEMU sends the text as 115200-baud serial out of **Pmod JB7** (PEMU pin 12). Connect JB7 to a USB-serial adapter's RX and a GND pin (JB5 or JB11) to its GND to see it. |
@@ -177,7 +404,7 @@ Ethernet commands:
 
 | Command | What it does |
 |---------|--------------|
-| `python3 -m pemu.fpga vga` | a 640×480 picture on the Basys 3's **VGA port**: plug in any monitor. With no text it shows the PEMU emu. Give your own text: `vga "HI" "THERE"` (one big word of up to 5 letters, then up to two lines of 10), or `vga --emu "HI" "MUM"` to keep the emu (up to 3 lines of 5) |
+| `python3 -m pemu.fpga vga` | a 640×480 picture on the Basys 3's **VGA port** (other boards: a TinyVGA Pmod on PEMU pins 0-7): plug in any monitor. With no text it shows the PEMU emu. Give your own text: `vga "HI" "THERE"` (one big word of up to 5 letters, then up to two lines of 10), or `vga --emu "HI" "MUM"` to keep the emu (up to 3 lines of 5) |
 | `python3 -m pemu.fpga music` | PEMU plays Ode to Joy on a speaker on **Pmod JA10** (PEMU pin 7). The whole tune is in the packet RAM, and the PC does nothing once it starts. `--bpm 90` plays it slower |
 | `python3 -m pemu.fpga midi` | a MIDI synthesizer: play a MIDI keyboard into **Pmod JC3** (PEMU pin 11) and PEMU plays the notes on the speaker, over the whole piano. Hold several keys for a chiptune chord (the notes take turns, 25 ms each; `--arp-ms 40` slows them). Ctrl-C stops it |
 
@@ -240,11 +467,14 @@ that the computer exchanges with the keyboard every 10 ms.
 
 ### Ping the chip
 
-1. Wire the RJ45 jack as in [section 7](#7-ethernet-wiring) and connect it to
+1. Wire the RJ45 jack as in [section 8](#8-ethernet-wiring) and connect it to
    the laptop with an Ethernet cable (a USB-Ethernet adapter is fine).
-2. Give the laptop's Ethernet port a fixed address. On a Mac: System
-   Settings → Network → (the adapter) → Details → TCP/IP → Configure IPv4:
-   Manually, IP address `192.168.7.1`, subnet mask `255.255.255.0`.
+2. Give the laptop's Ethernet port a fixed address, IP address
+   `192.168.7.1`, subnet mask `255.255.255.0`. On a Mac: System Settings →
+   Network → (the adapter) → Details → TCP/IP → Configure IPv4: Manually.
+   On Windows: Settings → Network & Internet → Ethernet → IP assignment →
+   Edit → Manual. On Linux: `sudo ip addr add 192.168.7.1/24 dev eth0`
+   (with your adapter's name from `ip link`).
 3. Run `python3 -m pemu.fpga eth-serve`. Within a second the adapter should
    show a link (10 Mbit/s, half duplex): PEMU is sending link pulses.
 4. In another terminal: `ping 192.168.7.2`. Each ping shows up in the
@@ -289,7 +519,7 @@ Options:
   `--clkdiv 49` records in 1 µs steps instead of 20 ns, for signals with
   pauses longer than 1.3 ms (slow serial, IR remotes, servo pulses).
 
-Wiring (Pmod pins: see [section 6](#6-pin-map); pins 5 and 11 of each
+Wiring (Pmod pins: see [section 7](#7-basys-3-pin-map); pins 5 and 11 of each
 header are GND):
 
 | Signal | PEMU pin | Pmod pin | Used by |
@@ -347,12 +577,16 @@ The first live character may be garbage: the decoder can start in the
 middle of a byte. One recording holds 127 edges, enough for about 20 bytes
 of serial; the live decode keeps up with the signal for much longer.
 
-If a command says the board was not found, check the cable and the power
-switch, run `python3 -m pemu.fpga ports`, and pass the port explicitly, e.g.
-`python3 -m pemu.fpga --port /dev/tty.usbserial-210183A27BA71 check`. The
-Basys 3 shows up as two ports; PEMU is on the one ending in **1**.
+If a command says the board was not found, check the cable (it must carry
+data) and the power switch, run `python3 -m pemu.fpga ports`, and pass the
+port explicitly (section 3): `--port COM4`, `--port /dev/ttyUSB1` or
+`--port /dev/cu.usbserial-210183A27BA71`. If the port opens but PEMU does
+not answer, the design is not loaded (load it again: section 5), or the
+port is the board's other channel.
 
-## 6. Pin map
+## 7. Basys 3 pin map
+
+The other boards' pins are in the logical pin table in section 1.
 
 Pmod pin numbers: each header has two rows of six pins. Pins 1-6 are one row
 (pin 1 is marked on the board) and pins 7-12 the other, with 7 next to 1.
@@ -394,7 +628,11 @@ the chip. All signals are 3.3 V. **The Basys 3 has a 200 Ω resistor in series
 with every JA, JB and JC pin** (protection; see the board schematic), but not
 on JXADC.
 
-## 7. Ethernet wiring
+## 8. Ethernet wiring
+
+This section is for the Basys 3, the only supported board with a
+differential input for the receive pair. On other boards, the transmit half
+(PEMU pins 0 and 1, through 33 Ω resistors) works the same way.
 
 PEMU can produce 10BASE-T Ethernet signals in firmware: the transmit pair comes
 from PEMU pins 0 and 1, and the receive pair goes into the differential input
@@ -468,43 +706,52 @@ which Xilinx allows in a 3.3 V bank. A 10BASE-T signal (up to about ±2.5 V
 between the wires, so about 0.1-2.6 V on each pin with this bias) is larger
 than LVDS but stays inside the pins' safe range.
 
-## 8. How it works (for the curious)
+## 9. How it works (for the curious)
 
 The bridge inside the FPGA (`fpga/rtl/uart_spi_bridge.v`) turns serial
-commands from the Mac into SPI transactions on PEMU's host port, exactly as a
-microcontroller would on the real chip:
+commands from the computer into SPI transactions on PEMU's host port, exactly
+as a microcontroller would on the real chip:
 
-| Mac sends | Bridge does | Reply |
+| Computer sends | Bridge does | Reply |
 |-----------|-------------|-------|
 | `S`, length (2 bytes, high first), then that many bytes | one SPI transaction: CS low, each byte exchanged, CS high | the bytes read back |
 | `R` | resets PEMU | `R` |
 | `I` | nothing | `PEMU` |
+| `C` | nothing | PEMU's clock in Hz, 4 bytes, high first (bitstreams from before December 2026 ignore it) |
 
-PEMU runs at 50 MHz (a PLL makes it from the board's 100 MHz clock), the SPI
-clock is 5 MHz, and the serial link runs at 1,000,000 baud. If the Mac stops
-half way through a transaction, the bridge gives up after half a second.
+On the Basys 3, PEMU runs at 50 MHz (a PLL makes it from the board's
+100 MHz clock), the SPI clock is a tenth of PEMU's clock (5 MHz), and the
+serial link runs at 1,000,000 baud. If the computer stops half way through
+a transaction, the bridge gives up after half a second.
+
+The PC side (`sw/pemu/fpga.py`) is pure Python plus pyserial, with nothing
+specific to one operating system, and works with any USB-serial chip.
 
 Files:
 
 | File | Purpose |
 |------|---------|
 | `fpga/rtl/uart_spi_bridge.v` | UART-to-SPI bridge (portable Verilog) |
-| `fpga/rtl/pemu_fpga_top.v` | PEMU + bridge + power-on reset (portable) |
-| `fpga/basys3/pemu_basys3.v` | Basys 3 top: clock, I/O buffers, LEDs |
-| `fpga/basys3/basys3.xdc` | pin constraints |
-| `fpga/basys3/Makefile` | open-source build (Yosys, nextpnr-xilinx, Project X-Ray) |
-| `fpga/basys3/build_vivado.tcl` | Vivado build |
+| `fpga/rtl/pemu_fpga_top.v` | PEMU + bridge + power-on reset (portable; `CLK_HZ`, `BAUD`) |
+| `fpga/basys3/pemu_basys3.v` | Basys 3 top: clock, I/O buffers, VGA, LEDs |
+| `fpga/basys3/basys3.xdc` | Basys 3 pin constraints |
+| `fpga/basys3/Makefile` | Basys 3 open-source build (Yosys, nextpnr-xilinx, Project X-Ray) |
+| `fpga/basys3/build_vivado.tcl` | Basys 3 Vivado build |
+| `fpga/ulx3s/` | ULX3S top, `.lpf` pins, Makefile (Yosys, nextpnr-ecp5, ecppack) |
+| `fpga/tangnano20k/` | Tang Nano 20K top, `.cst` pins, Makefile (Yosys, nextpnr-himbaechel, gowin_pack) |
 | `fpga/test/` | simulation test: UART in, PEMU out, including the self-test |
 | `sw/pemu/fpga.py` | the `python3 -m pemu.fpga` tool |
 
-The open-source build runs in GitHub Actions in the `regymm/openxc7` Docker
-image. To run it yourself with Docker:
+The Basys 3's open-source build runs in GitHub Actions (workflow `basys3`)
+in the `regymm/openxc7` Docker image; the other boards' builds run in the
+`fpga-ports` workflow with the tools from pip (section 4). To run the
+Basys 3 build yourself with Docker:
 
 ```bash
 docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
 ```
 
-## 9. What has been tested
+## 10. What has been tested
 
 - In simulation (`fpga/test`, run in CI): the bridge, the chip ID, register
   and packet-RAM read/write, reset, recovery from an abandoned
@@ -515,8 +762,17 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
   responder against a simulated laptop (`sw/tests/test_board_driver.py`).
 - The `pemu.fpga` tool, against the Python model of the chip (`sw/tests`).
 - The open-source tools build a bitstream in CI, and their timing estimate
-  says the design runs at about 66 MHz, above the 50 MHz it needs (the
+  says the design runs at about 64-66 MHz, above the 50 MHz it needs (the
   Vivado script also stops if timing is not met).
+- The `C` (clock) command, in simulation (`fpga/test`); port
+  auto-detection with simulated Windows, macOS and Linux port lists, and
+  the clock warning (`sw/tests/test_fpga_host.py`).
+- **ULX3S and Tang Nano 20K: built only** (locally with the open-source
+  tools from pip, and in the `fpga-ports` CI workflow): the
+  bitstreams build and meet timing at their clocks (section 2), but they
+  have **not been loaded onto real boards**. The pin assignments come from
+  the boards' published constraint files and have not been checked with a
+  meter.
 - **On a real Basys 3** (macOS, openFPGALoader, 2026-10-11): the bitstream
   loads, `check` reads the chip ID, the UART and Ethernet self-tests pass,
   all 128 packet-RAM words and 64 instruction words read back correctly (v2;

@@ -33,8 +33,10 @@ from .model import A_CTRL, A_PIN_SET, R_TIME
 from .more import bert
 from .xray_cli import BoardBench, CLK_HZ
 
-# Basys 3 names of PEMU's input pins (docs/fpga.md, section 6).
-IN_PINS = {"JC1": 9, "JC2": 10, "JC3": 11, "JC4": 15}
+# PEMU's input pins: by Basys 3 Pmod name (docs/fpga.md, pin map) or, on any
+# board, by PEMU pin number (in9 = ui_in[1], ..., in15 = ui_in[7]).
+IN_PINS = {"JC1": 9, "JC2": 10, "JC3": 11, "JC4": 15,
+           "IN9": 9, "IN10": 10, "IN11": 11, "IN15": 15}
 PIN_NAME = {9: "PEMU pin 9 = ui_in[1] = Pmod JC1", 10: "PEMU pin 10 = ui_in[2] = Pmod JC2",
             11: "PEMU pin 11 = ui_in[3] = Pmod JC3", 15: "PEMU pin 15 = ui_in[7] = Pmod JC4"}
 

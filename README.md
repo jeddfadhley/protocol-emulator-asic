@@ -89,8 +89,10 @@ cannot handle a space in the project path; run from a path without one
 (`./reproduce.sh` works around it).
 
 On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
-RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on a
-Basys 3 FPGA board, see [docs/fpga.md](docs/fpga.md).
+RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on an
+FPGA board from Windows, macOS or Linux (tested on a Basys 3; ULX3S and
+Tang Nano 20K ports are built in CI but untested), see
+[docs/fpga.md](docs/fpga.md).
 
 ## Documentation
 

@@ -1,0 +1,76 @@
+// PEMU on the Tang Nano 20K: pin constraints (nextpnr-himbaechel / Gowin .cst).
+// Pin numbers from Sipeed's Tang Nano 20K examples and the LiteX board file
+// (headers J5/J6). All pins are 3.3 V.
+
+IO_LOC  "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// USB-C serial (BL616)
+IO_LOC  "uart_rx" 70;
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "uart_tx" 69;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// Button S1: reset
+IO_LOC  "s1" 88;
+IO_PORT "s1" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// LEDs (active low): LED0-4 = PEMU pins 0-4, LED5 = serial activity
+IO_LOC  "led_n[0]" 15;
+IO_LOC  "led_n[1]" 16;
+IO_LOC  "led_n[2]" 17;
+IO_LOC  "led_n[3]" 18;
+IO_LOC  "led_n[4]" 19;
+IO_LOC  "led_n[5]" 20;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "led_n[4]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "led_n[5]" IO_TYPE=LVCMOS33 DRIVE=8;
+
+// PEMU pins 0-7: uio[0..7], bidirectional, pull-ups
+IO_LOC  "uio[0]" 27;
+IO_LOC  "uio[1]" 28;
+IO_LOC  "uio[2]" 29;
+IO_LOC  "uio[3]" 30;
+IO_LOC  "uio[4]" 31;
+IO_LOC  "uio[5]" 73;
+IO_LOC  "uio[6]" 74;
+IO_LOC  "uio[7]" 75;
+IO_PORT "uio[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "uio[7]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// PEMU pins 8-14: uo_out[0..6], outputs
+IO_LOC  "uo[0]" 41;
+IO_LOC  "uo[1]" 42;
+IO_LOC  "uo[2]" 48;
+IO_LOC  "uo[3]" 49;
+IO_LOC  "uo[4]" 51;
+IO_LOC  "uo[5]" 54;
+IO_LOC  "uo[6]" 55;
+IO_PORT "uo[0]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[1]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[2]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[3]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[4]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[5]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "uo[6]" IO_TYPE=LVCMOS33 DRIVE=8;
+
+// PEMU inputs: ui[0..3] = ui_in[0..3], ui[4] = ui_in[7] (pull-ups on ui_in[3], ui_in[7])
+IO_LOC  "ui[0]" 56;
+IO_LOC  "ui[1]" 71;
+IO_LOC  "ui[2]" 72;
+IO_LOC  "ui[3]" 76;
+IO_LOC  "ui[4]" 77;
+IO_PORT "ui[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "ui[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "ui[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "ui[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "ui[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;

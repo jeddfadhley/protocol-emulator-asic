@@ -19,6 +19,9 @@
 //       the bridge; 0 disables the timeout.
 //   'R'  pulse pemu_rst_n low for 32 clocks, then reply 'R'.
 //   'I'  reply "PEMU".
+//   'C'  reply CLK_HZ as 4 bytes, most significant first, so the PC knows
+//        how fast PEMU is clocked on this board (bitstreams from before
+//        2026-12 ignore 'C' and send nothing).
 //   Any other byte outside a command is ignored.
 //
 // SPI: SCK runs at clk / (2 * SCK_HALF). PEMU needs SCK <= clk / 8, so
@@ -121,15 +124,21 @@ module uart_spi_bridge #(
   reg [2:0]    bitn;
   reg [7:0]    wait_cnt;
   reg [TW-1:0] idle_cnt;
-  reg [2:0]    reply_idx;   // 'I': 0..3 -> "PEMU"; 'R': 4
+  reg [3:0]    reply_idx;   // 'I': 0..3 -> "PEMU"; 'R': 4; 'C': 5..8 -> CLK_HZ
+
+  localparam [31:0] CLK_WORD = CLK_HZ;
 
   reg [7:0] reply_byte;
   always @(*) begin
     case (reply_idx)
-      3'd0:    reply_byte = "P";
-      3'd1:    reply_byte = "E";
-      3'd2:    reply_byte = "M";
-      3'd3:    reply_byte = "U";
+      4'd0:    reply_byte = "P";
+      4'd1:    reply_byte = "E";
+      4'd2:    reply_byte = "M";
+      4'd3:    reply_byte = "U";
+      4'd5:    reply_byte = CLK_WORD[31:24];
+      4'd6:    reply_byte = CLK_WORD[23:16];
+      4'd7:    reply_byte = CLK_WORD[15:8];
+      4'd8:    reply_byte = CLK_WORD[7:0];
       default: reply_byte = "R";
     endcase
   end
@@ -152,7 +161,7 @@ module uart_spi_bridge #(
       bitn       <= 3'd0;
       wait_cnt   <= 8'd0;
       idle_cnt   <= {TW{1'b0}};
-      reply_idx  <= 3'd0;
+      reply_idx  <= 4'd0;
     end else begin
       if (wait_cnt != 0) wait_cnt <= wait_cnt - 8'd1;
 
@@ -177,7 +186,11 @@ module uart_spi_bridge #(
               end
               8'h49: begin                             // 'I'
                 state     <= S_REPLY;
-                reply_idx <= 3'd0;
+                reply_idx <= 4'd0;
+              end
+              8'h43: begin                             // 'C'
+                state     <= S_REPLY;
+                reply_idx <= 4'd5;
               end
               default: ;                               // ignore
             endcase
@@ -271,7 +284,7 @@ module uart_spi_bridge #(
         S_RST: begin
           if (wait_cnt == 0) begin
             pemu_rst_n <= 1'b1;
-            reply_idx  <= 3'd4;
+            reply_idx  <= 4'd4;
             state      <= S_REPLY;
           end
         end
@@ -281,8 +294,10 @@ module uart_spi_bridge #(
           if (!txf_full && !txf_push) begin
             txf_push <= 1'b1;
             txf_din  <= reply_byte;
-            if (reply_idx == 3'd3 || reply_idx == 3'd4) state <= S_IDLE;
-            else reply_idx <= reply_idx + 3'd1;
+            if (reply_idx == 4'd3 || reply_idx == 4'd4 || reply_idx == 4'd8)
+              state <= S_IDLE;
+            else
+              reply_idx <= reply_idx + 4'd1;
           end
         end
 

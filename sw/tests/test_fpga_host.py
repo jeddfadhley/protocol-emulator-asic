@@ -1,7 +1,7 @@
-"""The Basys 3 host software (pemu.fpga), run against the reference model.
+"""The FPGA host software (pemu.fpga), run against the reference model.
 
 FakeBridge stands in for the serial port: it parses the FPGA bridge's byte
-protocol ('S'/'R'/'I') exactly as fpga/rtl/uart_spi_bridge.v does and runs
+protocol ('S'/'R'/'I'/'C') exactly as fpga/rtl/uart_spi_bridge.v does and runs
 each SPI transaction on the Python model, so SerialLink's framing and every
 CLI command are checked without hardware or pyserial.
 """
@@ -76,8 +76,9 @@ class ModelSpi:
 class FakeBridge:
     """A serial port with the PEMU FPGA image on the other end."""
 
-    def __init__(self, latency=0):
+    def __init__(self, latency=0, clk_hz=None):
         self.latency = latency
+        self.clk_hz = clk_hz         # None: a bitstream from before the 'C' command
         self.spi = ModelSpi(latency)
         self.inbuf = bytearray()     # PC -> FPGA, not yet consumed
         self.outbuf = bytearray()    # FPGA -> PC
@@ -95,6 +96,9 @@ class FakeBridge:
             if c == ord("I"):
                 del buf[0]
                 self.outbuf += b"PEMU"
+            elif c == ord("C") and self.clk_hz is not None:
+                del buf[0]
+                self.outbuf += self.clk_hz.to_bytes(4, "big")
             elif c == ord("R"):
                 del buf[0]
                 midi, devs = self.spi.midi, self.spi.ui_devs   # what is plugged in stays
@@ -359,3 +363,118 @@ def test_cli_midi(link):
     assert rc == 0 and "playing A4" in out, out
     # `synth` got A4 (440 Hz; its count stays in CRC) and then the closing rest.
     assert link.ser.spi.core.engines[1].crc == music.synth_word(69) & music.X_MAX
+
+
+# ---------------------------------------------------------------- any board, any OS
+
+def test_clock_query_old_bitstream(link):
+    """A bitstream without the 'C' command: no reply, no warning, 50 MHz assumed."""
+    assert link.clock_hz() is None
+    rc, out = run(["check"], link)
+    assert rc == 0 and "MHz" not in out
+
+
+def test_clock_query_and_warning(capsys):
+    link = fpga.SerialLink(ser=FakeBridge(clk_hz=25_000_000))
+    assert link.clock_hz() == 25_000_000
+    rc, out = run(["check"], link)
+    assert rc == 0
+    assert "PEMU clocked at 25.000 MHz" in out
+    assert out.strip().splitlines()[-1].startswith("PEMU found: chip ID 0x5045")
+    err = capsys.readouterr().err
+    assert "warning" in err and "0.50 times" in err and "57,600" in err
+
+
+def test_clock_warning_levels():
+    assert fpga.clock_warning(None) is None
+    assert fpga.clock_warning(50_000_000) is None
+    near = fpga.clock_warning(50_142_857)            # Tang Nano 20K's PLL
+    assert near and "+0.29 %" in near and "Ethernet" in near
+    far = fpga.clock_warning(27_000_000)
+    assert far and "0.54 times" in far
+
+
+def test_bridge_clock_reply_after_identify():
+    """'C' then 'I' on the same link: the replies stay in order."""
+    link = fpga.SerialLink(ser=FakeBridge(clk_hz=50_000_000))
+    assert link.clock_hz() == 50_000_000
+    assert link.identify() == b"PEMU"
+
+
+class Port:
+    """A stand-in for pyserial's ListPortInfo."""
+
+    def __init__(self, device, vid=None, pid=None, location=None, serial_number=None,
+                 description=""):
+        self.device, self.vid, self.pid = device, vid, pid
+        self.location, self.serial_number, self.description = location, serial_number, description
+
+
+def no_probe(dev, baud):
+    raise AssertionError("no probe expected")
+
+
+def test_find_port_basys3_linux():
+    ports = [Port("/dev/ttyS0"),
+             Port("/dev/ttyUSB0", 0x0403, 0x6010, "1-2:1.0"),
+             Port("/dev/ttyUSB1", 0x0403, 0x6010, "1-2:1.1")]
+    assert fpga.find_port(ports=ports, probe=no_probe) == "/dev/ttyUSB1"
+    assert fpga.classify_port(ports[1])[0] == 0          # channel A is JTAG
+    assert fpga.classify_port(ports[0])[0] == 0          # not USB
+
+
+def test_find_port_basys3_macos():
+    ports = [Port("/dev/cu.Bluetooth-Incoming-Port"),
+             Port("/dev/cu.usbserial-210183A27BA70", 0x0403, 0x6010, "20-1"),
+             Port("/dev/cu.usbserial-210183A27BA71", 0x0403, 0x6010, "20-1")]
+    assert fpga.find_port(ports=ports, probe=no_probe) == "/dev/cu.usbserial-210183A27BA71"
+
+
+def test_find_port_basys3_windows():
+    ports = [Port("COM1"),
+             Port("COM4", 0x0403, 0x6010, None, "210183A27BA7B")]
+    assert fpga.find_port(ports=ports, probe=no_probe) == "COM4"
+
+
+def test_find_port_single_channel_bridges():
+    # ULX3S (FT231X) next to a phone's USB ACM port: the known chip wins
+    ports = [Port("/dev/ttyACM0", 0x18D1, 0x4EE7, "1-3:1.0"),
+             Port("/dev/ttyUSB0", 0x0403, 0x6015, "1-1:1.0")]
+    assert fpga.find_port(ports=ports, probe=no_probe) == "/dev/ttyUSB0"
+    # only an unknown USB serial port: still a candidate
+    assert fpga.find_port(ports=ports[:1], probe=no_probe) == "/dev/ttyACM0"
+
+
+def test_find_port_asks_tied_candidates():
+    ports = [Port("COM3", 0x1A86, 0x7523), Port("COM5", 0x10C4, 0xEA60)]
+    asked = []
+
+    def probe(dev, baud):
+        asked.append(dev)
+        return dev == "COM5"
+    assert fpga.find_port(ports=ports, probe=probe) == "COM5"
+    assert asked == ["COM3", "COM5"]
+    # nobody answers: the first one, and SerialLink reports the problem
+    assert fpga.find_port(ports=ports, probe=lambda d, b: False) == "COM3"
+
+
+def test_find_port_nothing_plugged_in():
+    with pytest.raises(fpga.LinkError, match="--port COM3"):
+        fpga.find_port(ports=[Port("/dev/ttyS0"), Port("COM1")], probe=no_probe)
+
+
+def test_port_from_environment(monkeypatch):
+    monkeypatch.setenv("PEMU_PORT", "COM7")
+    args = fpga.build_parser().parse_args(["check"])
+    assert args.port == "COM7"
+    args = fpga.build_parser().parse_args(["--port", "/dev/ttyUSB1", "check"])
+    assert args.port == "/dev/ttyUSB1"
+
+
+def test_no_os_specific_code():
+    """The host tool runs the same on Windows, macOS and Linux."""
+    import inspect
+    src = inspect.getsource(fpga)
+    for bad in ("subprocess", "os.system", "glob.glob", "osascript", "termios", "fcntl",
+                "winreg", "sys.platform"):
+        assert bad not in src, bad

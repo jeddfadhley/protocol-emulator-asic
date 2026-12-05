@@ -8,7 +8,7 @@
 
 Add --sim to run the same command against the Python model of the chip with
 a simulated device (--device names one, e.g. --device 16x-3vote or SK6812),
-and --port to pick the Basys 3's serial port.
+and --port to pick the FPGA board's serial port.
 
 Wiring (Basys 3 / pemu.fpga image; on the Tiny Tapeout demo board use the
 same chip pins):
@@ -210,7 +210,8 @@ def cmd_uart(args, out):
 def build_parser():
     p = argparse.ArgumentParser(prog="python3 -m pemu.xray_cli",
                                 description="PEMU's timing X-ray: how is another chip built?")
-    p.add_argument("--port", help="serial port of the Basys 3 (default: auto-detect)")
+    p.add_argument("--port", help="serial port of the FPGA board, e.g. COM3, /dev/ttyUSB1 "
+                   "(default: auto-detect)")
     p.add_argument("--sim", action="store_true", help="run on the Python model with a simulated device")
     p.add_argument("--device", help="with --sim: the device class (e.g. 16x-3vote, SK6812)")
     p.add_argument("--seed", type=int, default=1)

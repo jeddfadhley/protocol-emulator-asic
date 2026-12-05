@@ -1,4 +1,8 @@
 name: fpga
+# Tiny Tapeout's template job for the iCE40 UP5K on the TT demo board. PEMU
+# does not fit there (about 8,200 LUT4 against 5,280), so it is off. PEMU's
+# own FPGA builds are in basys3.yaml (reference board, tested on hardware)
+# and fpga-ports.yaml (ULX3S, Tang Nano 20K).
 
 on:
   push:

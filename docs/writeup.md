@@ -245,4 +245,5 @@ To try it, open [playground/index.html](playground/index.html) in a
 browser: write a program, press Run and watch the pins. Its simulator is
 checked against the reference model on every clock. The commands to rerun
 every check are in the [README](../README.md#quick-start); the design also
-runs on a Basys 3 FPGA board ([fpga.md](fpga.md)).
+runs on FPGA boards: tested on a Basys 3, with ports for other boards
+([fpga.md](fpga.md)).

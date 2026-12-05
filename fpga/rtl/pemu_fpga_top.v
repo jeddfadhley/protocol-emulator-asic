@@ -10,7 +10,25 @@
 //
 //   PC --UART--> uart_spi_bridge --SPI (ui_in[4..6], uo_out[7])--> PEMU
 //
-// The board-specific top adds the clock, I/O buffers and LEDs.
+// This module is plain Verilog-2005 with no vendor primitives. A board port
+// (fpga/<board>/pemu_<board>.v, about 50 lines) adds only:
+//   - the clock: ideally exactly 50 MHz, from the board's oscillator through
+//     a PLL/MMCM, or straight in if the board has a 50 MHz oscillator;
+//   - I/O pins: uio[7:0] as tristate pins (out = uio_out, enable = uio_oe),
+//     uo_out[6:0] as outputs, ui_ext[3:0] and ui_ext[7] as inputs;
+//   - the board's USB-serial RX/TX, a reset button and optional LEDs.
+// See docs/fpga.md ("Port PEMU to another board").
+//
+// Parameters:
+//   CLK_HZ  the frequency of `clk`. PEMU's firmware and the PC software
+//           assume 50 MHz: at any other frequency every protocol speed
+//           scales by CLK_HZ / 50 MHz. That is fine for experiments with
+//           the slower protocols, but USB, VGA and the music notes need
+//           50 MHz within about 0.3 %, and Ethernet (10BASE-T) within
+//           0.01 % by the standard (many receivers accept more). The PC
+//           reads CLK_HZ from the bridge ('C' command) and warns.
+//   BAUD    the serial link to the PC. Needs CLK_HZ / BAUD >= 8. The PC
+//           tool uses 1,000,000 by default (--baud to change).
 module pemu_fpga_top #(
     parameter integer CLK_HZ       = 50_000_000,
     parameter integer BAUD         = 1_000_000,
@@ -32,6 +50,18 @@ module pemu_fpga_top #(
     output wire [7:0] uio_out,
     output wire [7:0] uio_oe
 );
+
+  // Elaboration-time checks (Yosys, Vivado and Icarus print these).
+  generate
+    if (CLK_HZ / BAUD < 8) begin : g_baud_too_fast
+      // Not a real module: stops the build with its name as the message.
+      PEMU_ERROR_BAUD_too_fast_for_CLK_HZ_need_CLK_HZ_over_BAUD_at_least_8 u_err ();
+    end
+    if (CLK_HZ < 49_850_000 || CLK_HZ > 50_150_000) begin : g_clock_warning
+      initial $display("PEMU warning: clocked at %0d Hz, not 50 MHz: protocol speeds scale by %0d/50000000; Ethernet, USB, VGA and music need 50 MHz",
+                       CLK_HZ, CLK_HZ);
+    end
+  endgenerate
 
   // Power-on reset: held for 256 clocks after configuration and whenever
   // rst_n_in is low (synchronized, released synchronously).

@@ -90,7 +90,7 @@ rerun from a link.
   Python model agree on every register, pin and RAM word over random
   programs, and on a Basys 3 FPGA the hardware matches the model over
   18,000 single-stepped ticks.
-  [FPGA results](fpga.md#9-what-has-been-tested)
+  [FPGA results](fpga.md#10-what-has-been-tested)
 
 Smaller results: two firmware programs proven correct against their
 protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
