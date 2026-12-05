@@ -242,6 +242,8 @@ def recordings(root, entry, nmax=1022, windows=WINDOWS, clkdiv=0):
     kind, fam, rel, chans = entry
     rate, ed = edges(os.path.join(root, rel), list(chans), max_edges=windows * (nmax + 2) + 8)
     out = {}
+    if not rate:
+        raise ValueError("no samplerate")
     for c in chans:
         lvl0, samples = ed[c]
         if lvl0 is None or len(samples) < 3:

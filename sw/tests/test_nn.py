@@ -112,11 +112,13 @@ def test_features_corner_cases():
     assert F.extract([0, 6] + [100] * 10) == [0] * 31 + [2]   # too few runs
     f, d = F.extract([1, 6] + [100] * 64, detail=True)       # a square wave
     assert d["REF"] == F.lg4(100) and f[1] == f[13] == 255 and f[30] == 128
-    assert f[25] == f[26] == f[27] == f[28] == 255
+    assert min(f[25:29]) >= 240                              # (the first 2-3 runs have no predecessor)
     assert [F.lg4(x) for x in (1, 2, 3, 4, 5, 6, 7, 65535)] == [0, 4, 6, 8, 9, 10, 11, 63]
     assert F.RECIP[0] == 512 and F.RECIP[15] == 264
     g = F.extract([1, 6] + [100, 200] * 32, ext=True)        # 1 unit high, 2 units low
-    assert g[32 + 16 + 1] == 0 and g[32 + (1 << 2)] > 100 and g[32 + 16 + (1 << 2)] == 0
+    # low runs follow a short high (class 0 -> 1: index 1); high runs follow
+    # a 2-unit low (class 1 -> 0, level 1: index 16 + 4); nothing else
+    assert g[32 + 1] > 100 and g[32 + 20] > 100 and sum(g[32:]) == g[33] + g[52]
 
 
 # ----- the integer model -----
