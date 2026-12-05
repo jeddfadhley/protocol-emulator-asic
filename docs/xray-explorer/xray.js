@@ -135,6 +135,7 @@
     }
     write(addr, wdata) { this.cycle({ we: true, addr, wdata }); }
     read(addr, pop = true) {
+      this.cycle({ pre: true, addr });  // v5: the SPI slave's pre-read
       const r = this.cycle({ re: true, addr });
       this.cycle({ rc: pop, addr });
       return r;
