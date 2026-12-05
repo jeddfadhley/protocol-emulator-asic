@@ -580,7 +580,10 @@ class Line:
     def en(self): return self.cfg >> 4 & 1
 
     @property
-    def locked(self): return int(not self.unlocked and self.quiet < 8)
+    def locked(self):
+        # an edge within the last 8 samples; Manchester/biphase also need no
+        # violation at the last sample (NRZ/NRZI have none)
+        return int(not ((self.cfg >> 6 & 1) and self.unlocked) and self.quiet < 8)
 
     def view(self, pin_in):
         """The engine's pin view."""

@@ -349,7 +349,7 @@
       this.rx_bit = 0; this.rx_clk = 0; this.rx_evt = 0;
     }
     get en() { return (this.cfg >> 4) & 1; }
-    get locked() { return !this.unlocked && this.quiet < 8 ? 1 : 0; }
+    get locked() { return !(((this.cfg >> 6) & 1) && this.unlocked) && this.quiet < 8 ? 1 : 0; }
     view(pinIn) {
       if (!this.en) return pinIn;
       return (pinIn & ~0x7000) | (this.rx_bit << 12) | (this.rx_clk << 13) | (this.rx_evt << 14);

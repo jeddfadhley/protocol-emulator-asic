@@ -60,7 +60,10 @@ module pe_line (
   wire       ones      = cfg[11];
   wire       se0_on    = cfg[12];
   wire       sync_fall = cfg[13];
-  wire       locked    = !unlocked && !quiet[3];
+  // LOCKED: an edge was accepted within the last 8 samples and, for
+  // Manchester/biphase-mark, the last sample was no code violation. (NRZ and
+  // NRZI have no violations: only the edge rule applies to them.)
+  wire       locked    = !(code[1] && unlocked) && !quiet[3];
 
   assign rx = {rx_evt, rx_clk, rx_bit};
 

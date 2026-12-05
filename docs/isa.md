@@ -168,6 +168,16 @@ works left-justified (CRC-24 in the top 24 bits, for example).
 - `SHIFT.CRC_FCS` (bit 15): the source `CRC` reads `bitrev16(~V)`, the next
   16 bits of an Ethernet FCS in sending order. Host reads are unaffected.
 
+**Host writes against the engine.** A host write to `CRC` (V, offset 8) or
+`CRC_X` (H, extension offset 8) in the same clock as an engine CRC step,
+swap or `MOV CRC` wins for the half it writes (host writes come last); the
+other half takes the engine's new value. The same holds for `CRCPOLY_X`
+(nothing in the engine writes it).
+
+**Discovery.** The sticky-bit race fix (STATUS, below) has no FEATURES bit
+of its own: it shipped together with the 32-bit CRC, so `FEATURES[0]`
+(CRC32) = 1 also means "a new event wins over a write-1 clear".
+
 Ethernet: polynomial `0x04C1`/`0x1DB7`, both halves preset to `0xFFFF`,
 bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
 31 first; after a good frame and its FCS, `{V, H}` = `0xC704DD7B`.
@@ -205,6 +215,30 @@ at the sample is an SE0 event.
 must differ and is dropped; if it does not differ, that is a stuff error.
 After any event, destuffing waits for the first 0 (CAN's SOF, USB's SYNC, an
 HDLC flag's last bit), so an idle line of 1s is not a stream of errors.
+
+**Timing.** All three outputs are registers. The decoder sees the same
+synchronised inputs as the engines (`PIN_IN`, two flops after the pad, or
+the loopback view); a sample taken in clock t (the clock the phase passes
+`SAMPLE`) updates RX_BIT, RX_CLK and RX_EVT at the end of clock t, so an
+engine instruction evaluated in clock t + 1 sees them. An edge is the level
+in clock t differing from the level in clock t - 1. SE0 tests the raw pins
+RX_PIN and RX_PIN + 1 (both low): it ignores `INV`.
+
+**LOCKED** (LINESTAT[3]) is 1 when an edge was accepted within the last 8
+samples and, for Manchester and biphase-mark, the last sample was not a
+code violation. NRZ and NRZI have no code violations, so for them only the
+edge rule applies (a line that stops toggling unlocks after 8 bit times).
+
+**Enabling and corner values.** While `EN` = 0 the decoder tracks the level
+of the configured RX_PIN and holds its phase at 0, so write `LINECFG` with
+the new RX_PIN and `EN` = 0 first, then with `EN` = 1. Enabling in one write
+is allowed but in its first clock the decoder compares the new pin with the
+old pin's level: it may see one false edge (a re-sync) and, for NRZI and
+biphase-mark, decode the first bit wrongly. `SAMPLE` = 0 samples in the clock
+the phase wraps past 0xFFFF (the nominal bit boundary). `BITINC` = 0 never
+samples: no bits and no events are delivered (the phase only moves by
+re-syncs). Host writes to LINECFG, BITINC and LINEPH take effect in the next
+clock.
 
 Every delivered bit or event toggles RX_CLK, so a loop of `wait any edge 1`
 (or alternating `wait 1 pin 1` / `wait 0 pin 1`) and `in pins, 1` with

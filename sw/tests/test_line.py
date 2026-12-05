@@ -148,3 +148,32 @@ def test_line_registers_and_stat_race():
         ln.step(0, 3, 7)
         seen |= ln.stat
     assert seen & 2
+
+
+@pytest.mark.parametrize("code", [0, 1, 2])
+def test_locked(code):
+    """LOCKED (LINESTAT[3]) for NRZ, NRZI and Manchester: set while edges
+    keep arriving, clear 8 samples after the line stops toggling."""
+    rng = random.Random(code)
+    if code == 2:
+        halves = [1] * 4
+        for b in [rng.randrange(2) for _ in range(100)]:
+            halves += [1 - b, b]
+        per = 8
+    else:
+        halves = [rng.randrange(2) for _ in range(100)] + [1, 0] * 4
+        per = 16
+    pins = levels_to_pins(halves, per, 0, 0) + [halves[-1] << PIN] * (16 * 12)
+    ln = Line()
+    cfg = V.linecfg(PIN, code)
+    ln.step(0, 1, 4096)
+    ln.step(0, 2, 0xC0 if code == 2 else 0x80)
+    ln.step(pins[0], 0, cfg & ~0x10)
+    ln.step(pins[0], 0, cfg)
+    seen = []
+    for p in pins:
+        ln.step(p)
+        seen.append(ln.read(3) >> 3 & 1)
+    n = len(pins) - 16 * 12
+    assert all(seen[200:n - 120]), code
+    assert seen[-1] == 0, code

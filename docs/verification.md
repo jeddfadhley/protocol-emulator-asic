@@ -753,3 +753,16 @@ The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
   sample. `ni_timing.v` unchanged (pins are already free); `ni_pad.v`
   elaborates with pe_line (it drives no pad). `ni_sanity.sh` adds two
   pe_line mutations; `test/mutate.py` adds three.
+
+### v5 stages 2 and 5: quick layout (gds-quick, post-GRT STA, typical slack at 50 MHz)
+
+| Build | Std cells | Utilisation (all / std) | Setup WS typ (ns) | Hold WS typ | Slew / cap viol. | GRT usage | Flow time |
+|---|---|---|---|---|---|---|---|
+| v5 base (run 47559926039) | 20,696 | 0.352 / 0.246 | +3.568 | +0.101 | 4 / 0 | – | 20 min |
+| + stage 2 (run 47572068293) | 22,180 | 0.364 / 0.260 | +3.834 | +0.200 | 13 / 5 | 48.8% | 21 min |
+| + stage 5 (run 47574357136) | 23,941 | 0.384 / 0.283 | +3.515 | +0.191 | 14 / 5 | 52.4% | 31 min |
+
+Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
+hold numbers are the same as the base (hold repair runs later in the full
+flow). The slew/cap count rose with stage 2 (estimated parasitics, before
+repair_design after detailed routing); to check in the next full run.
