@@ -4,10 +4,27 @@
 #   01:00 UTC  layout sweep (gds-sweep, nosignoff) + full rerun of every check (reproduce --full)
 #   04:00 UTC  long lockstep co-simulation (lockstep-long) + neural-net settings search (nn-search, grid hp, VAL only)
 #   07:00 UTC  quick layout check (gds-quick) + full rerun on the newest v5; website rebuild (keeps it fresh)
-# Sunday 02:00 UTC, on main: mutation testing (hand-mutant kill matrix + automated campaign).
+# Sunday 02:00 UTC, on main: mutation testing (hand-mutant kill matrix + automated campaign;
+# mutation.yaml runs at most 12 shards at once, so other jobs still get runners).
+#
+# Smarter batches:
+#   * Skip unchanged code: a heavy job is not started when its branch's newest commit is the
+#     one its last SUCCESSFUL run of that workflow already tested. The website rebuild (pages)
+#     always runs. By hand, -f force=true starts everything anyway.
+#   * Other v5 branches: batches 1 and 3 also start gds-quick on every branch named v5*
+#     (other than the batch's own branch) that got a new commit in the last 24 h, newest
+#     first, at most 4 branches (same skip rule).
+#   * Queue: .github/nightly-queue.txt on main, one job per line:
+#         <batch> <workflow file> [--ref <branch>] [-f name=value ...]
+#     e.g.  2 gds-sweep.yaml --ref v5-b -f mode=nosignoff
+#     <batch> is 1, 2, 3 or weekly; '#' starts a comment. The batch starts its lines (always,
+#     no skip rule), then commits the file back to main with those lines removed ([skip ci]).
+#     Only workflow files that exist in .github/workflows (not nightly.yaml) and only the
+#     options --ref and -f/--raw-field are accepted; a rejected line is dropped and named in
+#     the summary. A line that GitHub refused to start stays for the next night.
 # Jobs queue when more than ~20 run at once.
 # Results: each run's summary page, e.g.  gh run list --workflow gds-sweep.yaml -L 1
-# By hand:  gh workflow run nightly.yaml -f batch=1|2|3|weekly [-f ref=main]
+# By hand:  gh workflow run nightly.yaml -f batch=1|2|3|weekly [-f ref=main] [-f force=true]
 name: nightly
 
 on:
@@ -27,40 +44,156 @@ on:
         description: 'branch to test'
         type: string
         default: v5
+      force:
+        description: 'start every job even if its branch has not changed since its last success'
+        type: boolean
+        default: false
 
 permissions:
   actions: write
-  contents: read
+  contents: write   # to commit the queue file back
 
 jobs:
   start:
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout main (for the queue file)
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
       - name: Start this batch
         env:
           GH_TOKEN: ${{ github.token }}
           REF: ${{ inputs.ref || 'v5' }}
           SCHED: ${{ github.event.schedule }}
           BATCH_IN: ${{ inputs.batch }}
+          FORCE: ${{ inputs.force && 'true' || 'false' }}
         run: |
-          set -u
-          case "$SCHED" in
-            '0 1 * * *') B=1 ;;
-            '0 4 * * *') B=2 ;;
-            '0 7 * * *') B=3 ;;
-            '0 2 * * 0') B=weekly ;;
-            *) B="$BATCH_IN" ;;
-          esac
-          r="$GITHUB_REPOSITORY"
-          echo "## Nightly batch $B on $REF" >> "$GITHUB_STEP_SUMMARY"
-          start() { echo "start: $*"; gh workflow run "$@" --repo "$r" && echo "- started \`$*\`" >> "$GITHUB_STEP_SUMMARY" || echo "- FAILED to start \`$*\`" >> "$GITHUB_STEP_SUMMARY"; }
-          case "$B" in
-            1) start gds-sweep.yaml --ref "$REF" -f mode=nosignoff
-               start reproduce.yaml --ref "$REF" ;;
-            2) start lockstep-long.yaml --ref "$REF"
-               start nn-search.yaml --ref v5 -f grid=hp -f shards=20 -f round="nightly-$(date -u +%Y%m%d)" ;;
-            3) start gds-quick.yaml --ref "$REF"
-               start reproduce.yaml --ref "$REF"
-               start pages.yaml --ref main ;;
-            weekly) start mutation.yaml --ref main ;;
-          esac
+          python3 - <<'EOF'
+          import datetime, json, os, re, shlex, subprocess
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          ref = os.environ["REF"]
+          force = os.environ["FORCE"] == "true"
+          batch = {"0 1 * * *": "1", "0 4 * * *": "2", "0 7 * * *": "3",
+                   "0 2 * * 0": "weekly"}.get(os.environ.get("SCHED", ""), os.environ.get("BATCH_IN") or "1")
+          summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          def note(s):
+              print(s); summary.write(s + "\n"); summary.flush()
+
+          def gh(*args):
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              return r.returncode, r.stdout.strip(), r.stderr.strip()
+
+          def head_sha(branch):
+              rc, out, _ = gh("api", f"repos/{repo}/commits/{branch}", "--jq", ".sha")
+              return out if rc == 0 else None
+
+          def last_ok_sha(wf, branch):
+              rc, out, _ = gh("run", "list", "--repo", repo, "--workflow", wf, "--branch", branch,
+                              "--status", "success", "-L", "1", "--json", "headSha", "-q", ".[0].headSha")
+              return out if rc == 0 else None
+
+          def start(wf, *args, branch=None, heavy=True):
+              """gh workflow run wf args; skipped if heavy and branch unchanged since last success."""
+              shown = " ".join([wf, *args])
+              if heavy and branch and not force:
+                  sha = head_sha(branch)
+                  if sha and sha == last_ok_sha(wf, branch):
+                      note(f"- skipped `{shown}` (no new commit on {branch} since its last successful run, {sha[:7]})")
+                      return True
+              rc, out, err = gh("workflow", "run", wf, *args, "--repo", repo)
+              note(f"- started `{shown}`" if rc == 0 else f"- FAILED to start `{shown}`: {err}")
+              return rc == 0
+
+          note(f"## Nightly batch {batch} on {ref}" + (" (force)" if force else ""))
+
+          # the fixed jobs of each batch
+          if batch == "1":
+              start("gds-sweep.yaml", "--ref", ref, "-f", "mode=nosignoff", branch=ref)
+              start("reproduce.yaml", "--ref", ref, branch=ref)
+          elif batch == "2":
+              start("lockstep-long.yaml", "--ref", ref, branch=ref)
+              start("nn-search.yaml", "--ref", "v5", "-f", "grid=hp", "-f", "shards=20",
+                    "-f", "round=nightly-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d"), branch="v5")
+          elif batch == "3":
+              start("gds-quick.yaml", "--ref", ref, branch=ref)
+              start("reproduce.yaml", "--ref", ref, branch=ref)
+              start("pages.yaml", "--ref", "main", heavy=False)
+          elif batch == "weekly":
+              start("mutation.yaml", "--ref", "main", branch="main")
+
+          # batches 1 and 3: gds-quick on other v5* branches with commits in the last 24 h
+          if batch in ("1", "3"):
+              rc, out, _ = gh("api", f"repos/{repo}/branches", "--paginate", "--jq", ".[].name")
+              now = datetime.datetime.now(datetime.timezone.utc)
+              recent = []
+              for b in out.split():
+                  if not b.startswith("v5") or b == ref:
+                      continue
+                  rc, d, _ = gh("api", f"repos/{repo}/commits/{b}", "--jq", ".commit.committer.date")
+                  if rc != 0 or not d:
+                      continue
+                  t = datetime.datetime.fromisoformat(d.replace("Z", "+00:00"))
+                  if now - t <= datetime.timedelta(hours=24):
+                      recent.append((t, b))
+              recent.sort(reverse=True)
+              if recent:
+                  note(f"### Other v5 branches with new commits (24 h): {', '.join(b for _, b in recent)}")
+              if len(recent) > 4:
+                  note(f"- capped at 4; not started: {', '.join(b for _, b in recent[4:])}")
+              for _, b in recent[:4]:
+                  start("gds-quick.yaml", "--ref", b, branch=b)
+
+          # the queue
+          qpath = ".github/nightly-queue.txt"
+          if not os.path.exists(qpath):
+              raise SystemExit(0)
+          workflows = {f for f in os.listdir(".github/workflows")
+                       if f.endswith((".yaml", ".yml"))} - {"nightly.yaml"}
+          lines = open(qpath).read().splitlines(keepends=True)
+          keep, header = [], False
+          for line in lines:
+              body = line.split("#", 1)[0].strip()
+              if not body:
+                  keep.append(line); continue
+              try:
+                  tok = shlex.split(body)
+              except ValueError:
+                  tok = []
+              if not tok or tok[0] != batch:
+                  keep.append(line); continue
+              if not header:
+                  note("### Queue (.github/nightly-queue.txt)"); header = True
+              args, ok, i = tok[2:], len(tok) >= 2 and tok[1] in workflows, 0
+              while ok and i < len(args):
+                  if args[i] in ("--ref", "-f", "--raw-field") and i + 1 < len(args):
+                      if args[i] != "--ref" and "=" not in args[i + 1]:
+                          ok = False
+                      i += 2
+                  else:
+                      ok = False
+              if not ok:
+                  note(f"- REJECTED and removed `{body}` (workflow must be a file in "
+                       ".github/workflows other than nightly.yaml; options --ref, -f name=value only)")
+                  continue
+              if not start(tok[1], *args, heavy=False):
+                  keep.append(line)
+          if keep != lines:
+              open(qpath, "w").write("".join(keep))
+              open(os.environ["GITHUB_ENV"], "a").write("QUEUE_CHANGED=1\n")
+          EOF
+
+      - name: Commit the queue back (started lines removed)
+        if: env.QUEUE_CHANGED == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/nightly-queue.txt
+          git commit -m "nightly: remove started lines from the queue [skip ci]"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main || exit 1
+          done
+          exit 1

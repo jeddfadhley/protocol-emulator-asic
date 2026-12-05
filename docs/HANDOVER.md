@@ -35,6 +35,19 @@ linked files; this page only points at them.
   label `nightly-report`).
 - On demand: `gds-quick`, `gds-sweep`, `gl-timed`, `lockstep-long`,
   `mutation`, `nn-search`, `sigrok`, `reproduce`, `verilator`.
+- Nightly skips a heavy job when its branch has no new commit since that
+  job's last successful run (pages always runs; `-f force=true` by hand
+  overrides). Batches 1 and 3 also run `gds-quick` on up to 4 other `v5*`
+  branches with commits in the last 24 h.
+- Queue for the night: add a line to `.github/nightly-queue.txt` on main,
+  `<batch> <workflow file> [--ref <branch>] [-f name=value ...]`, e.g.
+  `2 gds-sweep.yaml --ref v5-b -f mode=nosignoff` (batch 1/2/3/weekly).
+  The batch starts it and commits the file back without that line. Only
+  existing workflow files and `--ref`/`-f` are accepted.
+- One run per branch per workflow: a new `gds-quick`, `verilator`,
+  `reproduce` or `gl-timed` run cancels the older one on that branch;
+  `gds-sweep`, `lockstep-long`, `mutation`, `nn-search` wait instead (only
+  the newest waiting run is kept). `mutation` uses at most 12 runners.
 - Commit messages: end with `[skip ci]` (a push without it starts a 2.5 h
   layout build) and the Co-Authored-By line.
 

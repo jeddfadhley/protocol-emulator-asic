@@ -1,0 +1,7 @@
+# Nightly queue: jobs to start in a coming nightly batch (see .github/workflows/nightly.yaml).
+# One job per line:  <batch> <workflow file> [--ref <branch>] [-f name=value ...]
+#   batch 1 = 01:00 UTC, 2 = 04:00, 3 = 07:00, weekly = Sunday 02:00
+# Example (remove the leading '# ' to queue it):
+# 2 gds-sweep.yaml --ref v5-b -f mode=nosignoff
+# The batch starts its lines and commits this file back with them removed.
+# Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
