@@ -32,6 +32,9 @@ stand-in's annotations. `python3 -m pemu.sigrok_cli compare
 OUT/manifest.json` (in sw/) then judges the same trace with the real
 sigrok-cli by the same rule; .github/workflows/sigrok.yaml does this on
 Linux. A protocol passes only if both judges say PASS.
+With --export the exit status only says whether every attempt was exported
+(the verdicts are applied again by the compare step); an attempt that raises
+is exported as a FAIL with the trace up to the crash.
 """
 import asyncio
 import importlib.util
@@ -39,6 +42,7 @@ import json
 import os
 import random
 import sys
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sw"))
@@ -53,29 +57,49 @@ def judge(proto, export=None):
     path = os.path.join(HERE, proto, "attempt.py")
     spec = importlib.util.spec_from_file_location(f"attempt_{proto}", path)
     att = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(att)
+    try:
+        spec.loader.exec_module(att)
+        att.DECODER, att.CHANNELS, att.SAMPLERATE, att.ANNOTATION, att.scenario
+    except Exception:
+        # Nothing to decode or export without these: a FAIL, and the export
+        # cannot carry it (main() then exits 1 after writing the others).
+        traceback.print_exc()
+        print(f"{proto}: FAIL  (attempt.py does not load or lacks a required name)")
+        if export is not None:
+            export.missing.append(proto)
+        return False
     beacon = open(BEACON_FILE).read().split()[0] if os.path.exists(BEACON_FILE) else "dry-run"
     rng = random.Random(f"{proto}:{beacon}")
     b = ModelBench()
     tr = b.monitor(sigrok.Trace(b))
-    want = asyncio.run(att.scenario(b, rng))
+    crashed = None
+    try:
+        want = list(asyncio.run(att.scenario(b, rng)))
+    except Exception as e:
+        # A FAIL. The trace up to the crash is still decoded and exported, with
+        # an expected text no decoder emits, so both judges say FAIL and the
+        # other attempts are still judged.
+        traceback.print_exc()
+        crashed = f"scenario raised {e!r}"
+        want = [f"<{proto}: {crashed}>"]
     res = sigrok.decode(att.DECODER, tr.samples, att.CHANNELS, att.SAMPLERATE,
                         getattr(att, "OPTIONS", {}), getattr(att, "STACK", ()))
     got = sigrok.texts(res, att.ANNOTATION)
     bad = [(ss, d[0], d[1][0]) for ss, es, name, kind, d in res
            if kind == "ann" and ("warn" in d[0].lower() or "error" in d[0].lower())]
-    ok = got == list(want) and not bad
-    print(f"{proto}: {'PASS' if ok else 'FAIL'}  ({b.cycles} clocks, decoder {att.DECODER})")
+    ok = got == want and not bad and crashed is None
+    print(f"{proto}: {'PASS' if ok else 'FAIL'}  ({b.cycles} clocks, decoder {att.DECODER})"
+          + (f"  [{crashed}]" if crashed else ""))
     if export is not None:
         call = {"pd": att.DECODER, "trace": tr.samples, "channels": att.CHANNELS,
                 "samplerate": att.SAMPLERATE, "options": getattr(att, "OPTIONS", {}),
                 "stack": list(getattr(att, "STACK", ())), "_results": res,
                 "used": [f"*={att.ANNOTATION}"]}
         export.append(sigrok_cli.save_call(export.outdir, proto, call, {
-            "check": proto, "want": list(want), "annotation": att.ANNOTATION,
+            "check": proto, "want": want, "annotation": att.ANNOTATION,
             "standin_verdict": "PASS" if ok else "FAIL"}))
     if not ok:
-        print("  expected:", list(want)[:20])
+        print("  expected:", want[:20])
         print("  decoded: ", got[:20])
         if bad:
             print("  problems:", bad[:10])
@@ -88,6 +112,7 @@ class Export(list):
     def __init__(self, outdir):
         super().__init__()
         self.outdir = outdir
+        self.missing = []     # attempts that did not load: not in the manifest
         os.makedirs(outdir, exist_ok=True)
 
     def write(self):
@@ -103,5 +128,13 @@ if __name__ == "__main__":
         export, args = Export(args[1]), args[2:]
     verdicts = [judge(p, export) for p in args]
     if export is not None:
+        # With --export the verdicts are applied again, to the stand-in's and
+        # sigrok-cli's annotations, by `pemu.sigrok_cli compare`, which fails
+        # on any FAIL. So a FAIL here must not stop the export (in
+        # sigrok.yaml it would keep every attempt from the second judge);
+        # only an attempt that could not be exported at all fails it.
         export.write()
+        if export.missing:
+            print("not exported (did not load):", ", ".join(export.missing))
+        sys.exit(1 if export.missing else 0)
     sys.exit(0 if all(verdicts) else 1)
