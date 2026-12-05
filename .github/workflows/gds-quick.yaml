@@ -99,14 +99,9 @@ jobs:
           pip install -r tt/requirements.txt
           pip install librelane==$LIBRELANE_VERSION
 
-      # The PDK LibreLane downloads (ciel, ~/.ciel; the PDK commit is pinned by
-      # the LibreLane version). The Docker image (~1 min pull) is not cached:
-      # restoring + docker load of a multi-GB tarball is no faster than ghcr.
-      - name: Cache the PDK
-        uses: actions/cache@v6
-        with:
-          path: ~/.ciel
-          key: ciel-${{ env.PDK }}-librelane-${{ env.LIBRELANE_VERSION }}
+      # Not cached (measured 2026-12-05): the PDK download inside LibreLane takes
+      # ~5 s and restoring it from actions/cache took 7 s; the Docker image pull
+      # (~1-2 min) would need a multi-GB docker save/load, no faster than ghcr.
 
       - name: Apply config overrides
         run: python tools/gds_summary.py apply src/config.json --mode "$MODE" --overrides "$OVERRIDES"
