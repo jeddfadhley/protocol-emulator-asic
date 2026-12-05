@@ -342,6 +342,7 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1, nfix=No
     glitches are dropped."""
     a2 = aug >= 2
     a3 = aug >= 3
+    a4 = aug >= 4
     if a2:
         nmin = 16
     n = round(math.exp(rng.uniform(math.log(nmin), math.log(nmax))))
@@ -349,6 +350,8 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1, nfix=No
         n = nfix
     unit = b["unit"]
     target = math.exp(rng.uniform(math.log(7), math.log(30000)))
+    if a4 and b["src"] in DOC_US and rng.random() < 0.5:
+        target = doc_ticks(b["src"], rng)
     s = target / unit
     start = rng.randrange(0, max(1, min(400, 3 * n)))
     ts = _stream(b["phases"], start + n + 64, rng, 0.3 if a2 else 0.0, unit)[start:]
@@ -380,6 +383,8 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1, nfix=No
         if a3 and rng.random() < 0.15:                      # a burst of noise
             a = rng.uniform(t[0], t[-1])
             t = sorted(t + [a + rng.uniform(0, 30 * target) for _ in range(2 * rng.randint(2, 15))])
+        if a4:
+            t = _aug4(t, level0, target, rng)
         lo = 0.7 if a3 else (1.5 if a2 else 2.5)            # a3: undersampling too
         if rng.random() < (0.6 if a2 else 0.5):            # a sampler's grid
             q = target / math.exp(rng.uniform(math.log(lo), math.log(60)))
@@ -389,6 +394,71 @@ def augment(b, rng, nmax=1022, nmin=24, invert=None, ideal=False, aug=1, nfix=No
     ti = [int(round(x)) for x in t]
     from .sigrok_dumps import record
     return record(level0, ti, max_runs=n)
+
+
+# AUG4 (round 4, aug=4; ROUND4.md): AUG3 plus
+#   documented rates  p = 0.5 (sources in DOC_US): the shortest pulse drawn
+#                     log-uniformly from the protocol's documented range
+#                     (microseconds, +-10%), put on PEMU's 50 MHz clock and
+#                     divided by the CLKDIV that "auto" would pick (the
+#                     smallest 2^k - 1 that keeps 40 units under 65,536
+#                     ticks); at least 7 ticks (faster is what record.pasm
+#                     cannot see at all)
+#   duty distortion   p = 0.4: one level's pulses longer by d, the other's
+#                     shorter, |d| <= 25% of the shortest pulse (slow or
+#                     asymmetric edges, optocouplers, IR receivers)
+#   heavy jitter      p = 0.3: gaussian edge noise, sigma <= 10% of the
+#                     shortest pulse, and 2% of edges moved by up to 30%
+#   idle gaps         p = 0.3: 1-3 gaps of 20-5,000 units inside the traffic
+#   clock drift       p = 0.3: the time base stretched by up to +-5% over the window
+#   more glitches     p = 0.3: 1-8 extra pulses of 6..max(6.5, unit / 3) ticks
+DOC_US = {
+    "uart": (1.0, 3333), "uart9": (1.0, 3333), "dmx": (4, 4), "sbus": (10, 10), "lin": (50, 1000),
+    "prbs": (0.1, 1000), "nrz": (0.1, 1000), "can": (1, 100), "usb_ls": (0.667, 0.667),
+    "nec": (450, 700), "sirc": (500, 700), "sent": (3, 90), "irda": (1.4, 80), "wiegand": (20, 200),
+    "dshot": (0.6, 2.5), "ws2812": (0.3, 0.45), "onewire": (1, 15), "manchester": (0.05, 500),
+    "rc5": (800, 950), "dali": (400, 440), "pwm": (1, 5000), "pwm_fixed": (1, 5000),
+    "square": (0.05, 10000), "clock_burst": (0.05, 1000), "i2c_scl": (0.4, 50), "spi_sck": (0.05, 50),
+    "ps2_clk": (30, 50),
+}
+
+
+def doc_ticks(src, rng):
+    lo, hi = DOC_US[src]
+    us = math.exp(rng.uniform(math.log(lo * 0.9), math.log(hi * 1.1)))
+    clocks = us * 50.0
+    div = next((d for d in [0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023] if clocks / (d + 1) * 40 <= 65535), 1023)
+    return max(7.0, clocks / (div + 1))
+
+
+def _aug4(t, level0, target, rng):
+    """AUG4's extra impairments on sorted edge times t (level0 = the level
+    before t[0])."""
+    if rng.random() < 0.4:                                  # duty distortion
+        d = rng.uniform(-0.25, 0.25) * target
+        up = level0 ^ 1                                     # the level after edge 0
+        t = [x + (d if ((i & 1) == 0) == bool(up) else 0.0) for i, x in enumerate(t)]
+        t.sort()
+    if rng.random() < 0.3:                                  # heavy jitter
+        sg = rng.uniform(0, 0.10) * target
+        t = sorted(x + rng.gauss(0, sg) + (rng.uniform(-0.3, 0.3) * target if rng.random() < 0.02 else 0.0)
+                   for x in t)
+    if rng.random() < 0.3:                                  # idle gaps inside the traffic
+        for _ in range(rng.randint(1, 3)):
+            k = rng.randrange(1, len(t))
+            g = target * math.exp(rng.uniform(math.log(20), math.log(5000)))
+            t = t[:k] + [x + g for x in t[k:]]
+    if rng.random() < 0.3:                                  # clock drift
+        e = rng.uniform(-0.05, 0.05)
+        t0, span = t[0], max(1.0, t[-1] - t[0])
+        t = [x + e * (x - t0) * (x - t0) / (2 * span) for x in t]
+    if rng.random() < 0.3:                                  # more glitches
+        for _ in range(rng.randint(1, 8)):
+            w = rng.uniform(6, max(6.5, target / 3))
+            at = rng.uniform(t[0], t[-1])
+            t += [at, at + w]
+        t.sort()
+    return t
 
 
 def sample_set(sources, n_base, n_aug, seed0, nmax=1022, ideal=False, mode=None, aug=1):

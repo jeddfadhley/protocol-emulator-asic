@@ -78,7 +78,7 @@ NEG3 = list(getattr(D, "NEG3", []))
 
 DEFAULT = dict(blocks="base,unit", hidden=[16, 16], lr=3e-3, lr2=None, epochs=[40, 30], l2=1e-4,
                batch=512, seed=1, cw_power=1.0, aug=2, n_base=200, n_aug=15, neg=False, real=False,
-               real_repeat=20, data_seed=T.TRAIN_SEED)
+               real_repeat=20, data_seed=T.TRAIN_SEED, r4=None)
 
 
 def _grid(**axes):
@@ -182,6 +182,12 @@ def prepare(sigrok, irdb, out, workers=None):
                sim=len(rows), seconds=round(time.time() - t0))
     json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1)
     print(json.dumps(man, indent=1))
+    # round 4 (ROUND4.md): TRAIN4-REAL for {"r4": NAME} configs; reads TRAIN captures only
+    try:
+        from . import round4
+        round4.prepare_ci(sigrok, irdb, os.path.join(out, "r4"))
+    except Exception:
+        traceback.print_exc()
 
 
 # ----- round-3 evaluation (evaluate.py's own when present, else the same rule here) -----
@@ -331,6 +337,11 @@ def check_config(c):
     unknown = set(c) - set(DEFAULT) - {"name"}
     if unknown:
         raise ValueError(f"unknown config keys {sorted(unknown)}")
+    if c["r4"]:
+        from . import round4
+        if c["r4"] not in round4.CANDIDATES:
+            raise ValueError(f"unknown round-4 candidate {c['r4']}")
+        return c
     for b in c["blocks"].split(","):
         if b not in F.BLOCKS:
             raise ValueError(f"unknown feature block {b}")
@@ -345,6 +356,9 @@ def check_config(c):
 
 def run_one(cfg, data, out, workers):
     c = check_config(cfg)
+    if c["r4"]:                      # a round-4 candidate: trained here, evaluated locally (VAL4)
+        from . import round4
+        return round4.ci_train(c["r4"], data["dir"], out, workers)
     name = config_name(cfg)
     t0 = time.time()
     srcs = D.TRAIN_SOURCES + (NEG3 if c["neg"] else [])
@@ -393,7 +407,7 @@ def load_data(d):
     z = np.load(os.path.join(d, "sim.npz"))
     val = [w for w in wires(real, K) if r3_split(w["rel"]) == "VAL"]
     ir_val = [dict(kind="ir", fam=f, rel=r, wins=[w], data=None) for r, f, w, sp in ir if sp == "VAL"]
-    return dict(real=real, ir=ir, val_wires=val, ir_val=ir_val, sim_X=z["X"], sim_y=z["y"], sim_src=z["src"])
+    return dict(dir=d, real=real, ir=ir, val_wires=val, ir_val=ir_val, sim_X=z["X"], sim_y=z["y"], sim_src=z["src"])
 
 
 def run(configs, shard, shards, data_dir, out, round_label="", workers=None):
@@ -413,7 +427,9 @@ def run(configs, shard, shards, data_dir, out, round_label="", workers=None):
             r = dict(name=name, config=c, ok=False, error=traceback.format_exc())
         r.update(round=round_label, shard=shard, sha=sha)
         json.dump(r, open(os.path.join(out, name + ".json"), "w"), indent=1)
-        if r["ok"]:
+        if r["ok"] and r.get("r4"):
+            print(f"{name}: trained {r['shape']} {r['bytes']} B in {r['seconds']} s", flush=True)
+        elif r["ok"]:
             v = r["val"]
             print(f"{name}: VAL AwA {v['awa']:.3f} cov {v['cov']:.2f} neg {v['neg']:.2f} t={r['t']} "
                   f"sim {r['sim']:.3f} {r['bytes']} B {r['seconds']}", flush=True)
@@ -440,7 +456,8 @@ def merge(results_dir, summary=None, out_json=None):
                     continue
                 if isinstance(r, dict) and "config" in r and "name" in r:
                     rs.append(r)
-    ok = sorted((r for r in rs if r.get("ok")), key=rank_key, reverse=True)
+    r4 = [r for r in rs if r.get("ok") and r.get("r4")]
+    ok = sorted((r for r in rs if r.get("ok") and not r.get("r4")), key=rank_key, reverse=True)
     bad = [r for r in rs if not r.get("ok")]
     lines = [f"## Classifier search: {len(ok)} configs ranked ({len(bad)} failed)", "",
              "VAL only (sigrok VAL wires voted over K = 5 windows; IRDB-VAL and simulation beside). "
@@ -461,6 +478,9 @@ def merge(results_dir, summary=None, out_json=None):
         v = ok[0]["val"]
         lines += ["", f"VAL: {v['n']} scored wires + {v['neg_n']} negative wires. "
                   f"Best config: `{json.dumps(ok[0]['config'], sort_keys=True)}`"]
+    for r in r4:
+        lines += ["", f"round 4 `{r['name']}`: trained {r['shape']} {r['bytes']} B in {r['seconds']} s "
+                  f"(weights {r['weights']}; evaluated locally on VAL4, ROUND4.md)"]
     for r in bad:
         lines += ["", f"FAILED `{r['name']}`:", "```", r["error"][-1500:], "```"]
     text = "\n".join(lines) + "\n"

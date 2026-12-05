@@ -366,6 +366,31 @@ def test_chip_vote_rule():
     assert O.result_word(None, 2, 5) == 7 | 2 << 4 | 5 << 8
 
 
+def test_aug4_windows():
+    """Round 4's aug 4 gives full windows for every documented-rate source."""
+    for src in D.DOC_US:
+        b = D.base(src, PYTEST_SEED)
+        rng = random.Random(1)
+        got = [D.augment(b, rng, aug=4, nfix=rng.randint(48, 128)) for _ in range(8)]
+        assert sum(w is not None and len(w) - 2 >= 48 for w in got) >= 6, src
+        assert all(7 <= D.doc_ticks(src, rng) for _ in range(20))
+
+
+def test_pruned_inputs_model():
+    """A model on a column subset (round 4's 64-20-7) infers the same one by one and in batch."""
+    rng = np.random.default_rng(4)
+    cols = sorted(rng.choice(83, 64, replace=False).tolist())
+    d = dict(classes=D.FAMILIES, features=64, blocks=["base", "pair", "unit"], cols=cols, S_out=2,
+             layers=[dict(W=rng.integers(-128, 128, (20, 64)).tolist(), b=rng.integers(-999, 999, 20).tolist(), S=6),
+                     dict(W=rng.integers(-128, 128, (7, 20)).tolist(), b=[0] * 7, S=0)])
+    net = M.IntMLP(d)
+    assert net.weight_bytes() == 1530
+    X = rng.integers(0, 256, (50, 83))
+    c, m = net.infer_np(X)
+    for i in range(50):
+        assert net.infer([int(X[i, k]) for k in cols]) == (c[i], m[i])
+
+
 # ----- the study -----
 
 def _fit(args):

@@ -37,6 +37,8 @@ class IntMLP:
         self.nfeat = int(d.get("features", 32))
         self.blocks = d.get("blocks") or (["base", "pair"] if self.nfeat == 64 else ["base"])
         self.cols = sum((F.BLOCKS[b] for b in self.blocks), [])
+        if d.get("cols") is not None:            # a pruned input set (round 4): absolute columns of the 83
+            self.cols = [int(c) for c in d["cols"]]
         assert len(self.cols) == self.nfeat
         self.layers = [([[int(v) for v in row] for row in L["W"]], [int(v) for v in L["b"]],
                         int(L.get("S", 0))) for L in d["layers"]]

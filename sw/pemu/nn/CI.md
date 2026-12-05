@@ -71,3 +71,16 @@ picks the code that runs.
 
 Only committed code runs: commit (and push) the round's code to v5 first.
 Locally, the same steps: see the docstring of `ci_search.py`.
+
+## Round 4 (ROUND4.md)
+Configs `{"r4": NAME, "name": NAME}` (NAME in `round4.CANDIDATES`) train one round-4
+candidate per config. `prepare` then also runs `round4.prepare_ci`: it fetches
+danshev/VEVOR-TV-Lift-in-Apple-Home at its pinned commit and builds TRAIN4-REAL
+(`prepared/r4/real4_48.npz`) from **TRAIN captures only** (round 4's split: old
+TRAIN-REAL directories plus the 70% of never-used files whose hash says TRAIN, some of
+them in old OLD-TEST directories); it never opens a VAL, VAL4, FRESH, FRESH4, RESERVE or
+round-3 OLD-TEST capture (asserted in `round4.chip_cache4`). Shards only train; VAL4 /
+old VAL evaluation and selection are local (`python3 -m pemu.nn.round4 eval`).
+
+    gh workflow run nn-search.yaml --ref v5 -f shards=3 -f round=r4 \
+        -f configs='[{"r4":"r4_len","name":"r4_len"},{"r4":"r4_sim","name":"r4_sim"},{"r4":"r4_cap","name":"r4_cap"}]'
