@@ -354,10 +354,12 @@ the tool; the solver's own searches at those sizes did not finish.
 **What has and has not been shown.** Every new program passed the bounded
 solver check, 42 replays on the model, the million-tick run beside the
 shipped program, and the project's existing scenarios for its protocol with
-the program swapped in. **None has a complete correctness proof.** The RTL
-proof of `uart_tx_min` against the shipped UART spec
-([`formal/superopt/run.sh`](../formal/superopt/run.sh)) reached step 107 of
-110 with no failure and was stopped; it is not a result. The shipped
+the program swapped in. `uart_tx_min` also passes the same RTL proof as the
+shipped `uart_tx` ([`formal/superopt/run.sh`](../formal/superopt/run.sh)):
+every byte value, pushed at any time, gives the exact UART waveform for 110
+clocks from reset, and its cover check reaches a complete frame at step 95,
+so the proof is not vacuous. Like the shipped proof it is bounded, not
+inductive. The others have no proof on the RTL. The shipped
 programs are unchanged; the shorter ones are in `sw/programs/*_min.pasm`.
 
 ## 5. Mutation testing (`test/mutate.py`)
