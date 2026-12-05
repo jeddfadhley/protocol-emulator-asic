@@ -23,12 +23,14 @@ runs programs and shows the pins clock by clock.
 
 ## The one promise: data cannot move an edge
 
-The clock on which a pin changes is fixed by the program. Data can alter
-it only where the program explicitly branches on that data: two runs on
-different data that take the same branches change every pin on the same
-clock. This is proven for every program and every input, by k-induction on
-the taped-out RTL ([formal/ni_timing.v](formal/ni_timing.v)). The RP2040's
-PIO and TI's PRU offer no such proof.
+Data decides whether a pin changes, never when, except through a branch,
+wait or FIFO check the program makes on that data. This is proven on the
+RTL, at the pads, to the half clock: for every program and every input, by
+k-induction on two copies of the whole chip, with both clock edges
+modelled ([docs/verification.md](docs/verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)).
+The proof is about the RTL that was synthesised, not the gate-level netlist
+or the layout; gate-level simulation and static timing cover those. The
+RP2040's PIO and TI's PRU offer no such proof.
 
 ## Flexibility
 
@@ -65,15 +67,18 @@ The X-ray and the bit-error-rate tester are tested in simulation only.
 - **Formal proofs:** timing non-interference, cycle exactness, FIFO
   safety, traps, DMA; two shipped programs against their specs.
 - **Lockstep co-simulation** against an independent Python model, every
-  register every clock.
+  register every clock, including 100 million clocks on a second
+  simulator (Verilator).
 - **129 chip tests** of real firmware against device models, through the
   chip's SPI pins. 126 also pass on the routed netlist with cell delays at
   three corners (the other 3, long bit-error-rate runs, on the RTL only);
   that simulation leaves out wire delays and setup checks.
-- **Mutation testing:** 59 hand-planted RTL bugs; the outside AI's 180
-  tests catch 56 (95%). An earlier "60 of 60" for our own suites was
-  wrong (one bug listed twice, three never run); the script is fixed and
-  a corrected re-run and an automated 300-bug campaign are pending.
+- **Mutation testing:** our checks catch all 59 hand-planted RTL bugs,
+  and the outside AI's 180 tests catch 56 of them. A pre-declared blind run
+  caught 271 of 300 bugs chosen by a tool (90.3%); 5 tests added
+  afterwards raise that to 93.0%, and every bug left is equivalent
+  ([docs/verification.md](docs/verification.md#5-mutation-testing-testmutatepy)).
+  An earlier "60 of 60" was wrong (one bug listed twice, three never run).
 - **Outside tests:** OpenAI's ChatGPT agent wrote 180 tests from the
   public spec alone; run unmodified, all pass on the RTL, and its
   questions led to 14 spec clarifications ([sealed/](sealed/README.md)).

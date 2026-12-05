@@ -15,11 +15,11 @@ receive) instructions, and a new protocol needs no new silicon.
 
 *The emu, in top-layer metal in a free corner of the signed-off layout.*
 
-**Its one promise: data cannot move an edge.** The clock on which a pin
-changes is fixed by the program. Data can alter it only where the program
-explicitly branches on that data. We prove this for every program and
-every input ([section 5](#5-how-we-know-it-works)): the property a
-trading system wants from its network hardware.
+**Its one promise: data cannot move an edge.** Data decides whether a pin
+changes, never when, except through a branch, wait or FIFO check the
+program makes on that data. This is proven on the RTL, at the pads, to the
+half clock, for every program and input ([section 5](#5-how-we-know-it-works)):
+the property a trading system wants from its network hardware.
 
 - **Flexible.** 27 protocols, each tested against a model of the device
   on the other end; 17 were written for hardware already frozen.
@@ -172,12 +172,12 @@ Details: [instruments.md](instruments.md).
 
 | Check | What it shows |
 |---|---|
-| **Timing non-interference** | Two copies of the engine run the same program on different data. Whenever they take the same branches, every pin changes on the same clock in both. Proven for all programs and any run length; removing any assumption breaks the proof. Cycle exactness, FIFO safety, traps and DMA rules are proven too. |
+| **Timing non-interference** | Two copies of the whole chip run the same program on different data. Whenever the program's branches, waits and FIFO checks go the same way, each pad can change only in the same half clocks in both. Proven for all programs and any run length; breaking any assumption breaks the proof. It is about the RTL, not the layout. Cycle exactness, FIFO safety, traps and DMA rules are proven too. |
 | **Programs against their specs** | On the engine RTL, the UART transmitter gives an exact 8N1 frame for every byte, and the Ethernet transmitter exact Manchester code, to 10 ns, for every 18-bit frame (bounded proofs). |
-| **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run). |
+| **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run; 100 million on a second simulator, Verilator). |
 | **Protocol tests** | 129 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols); on every CI run the real sigrok-cli gives exactly our runner's annotations (33 of 33 decoder runs). |
 | **Tests from another AI** | OpenAI's ChatGPT agent, given only the public spec, wrote 180 tests (60 blind, then 120 aimed at areas we named). We ran them unmodified: all 180 pass on the RTL. Its reading of the spec found 14 unclear places, now clarified ([results](../sealed/README.md)). |
-| **Mutation testing** | 59 realistic bugs planted by hand, one at a time, to test the tests. The outside AI's tests catch 56 (95%): 43 in the first round, 46 in the second. Our earlier "60 of 60" for our own suites was wrong: the script listed one bug twice and counted three as caught whose tests never ran. Both defects are fixed; a re-run naming the check that catches each bug, and an automated 300-bug campaign, are running (results pending). |
+| **Mutation testing** | Bugs planted one at a time, to test the tests. Our checks catch all 59 written by hand, the outside AI's tests 56. Of 300 bugs chosen by a tool, the pre-declared blind run caught 90.3%. Five tests added afterwards raise that to 93.0%, and every bug left changes nothing visible. (An earlier "60 of 60" was miscounted; the script is fixed.) |
 | **Timed gate-level** | 126 of the 129 tests pass on the routed netlist at three corners at 50 MHz, none failing (3 very long runs: RTL only). Cell delays only, no wire delays or setup checks; static timing covers those. |
 | **FPGA** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
 

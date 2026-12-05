@@ -3,7 +3,8 @@
 PEMU is verified in layers. Each layer catches a different kind of mistake,
 and every layer runs in CI on each push: `.github/workflows/test.yaml` for the
 simulations, proofs and mutation testing, `gds.yaml` for the layout and the
-gate-level re-run. The timed gate-level simulation (section 6) is run
+gate-level re-run, `mutation.yaml` for the full mutation campaigns and
+`verilator.yaml` for the second simulator. The timed gate-level simulation (section 6) is run
 locally with `test/sdf.mk`.
 
 ```
@@ -18,7 +19,7 @@ locally with `test/sdf.mk`.
  (model)                       │      RTL driven through its real SPI pins
                                │
                      formal proofs (BMC + k-induction)
-                     mutation testing (60 planted bugs)
+                     mutation testing (59 hand + 300 tool-chosen bugs)
                      gate-level re-run of the chip tests (CI)
                      superoptimiser: z3 model of the engine,
                      cross-checked against the Python model
@@ -67,6 +68,17 @@ levels and sticky flags.
 ```
 cd test && make TB=core COSIM_SEEDS=200 COSIM_CYCLES=3000
 ```
+
+**A second simulator: Verilator (`make SIM=verilator`).** Icarus stays the
+reference, and [`verilator.yaml`](../.github/workflows/verilator.yaml) runs
+the same RTL tests on Verilator too. Its equivalence gate requires the same
+outcome and the same clock count for every test on both simulators: 140/140
+chip tests and 3/3 co-simulation tests matched, with identical coverage
+counts. Verilator was 2.5x faster on the chip tests and 1.9x on the
+co-simulation. Its long lockstep ran 100,254,201 random clocks against the
+model, every clock compared, across 1,000 seeds in 20 shards; all 20
+passed. Half of the shards start every uninitialised bit at a random value
+instead of 0 (GitHub run 47556171170).
 
 **The browser playground's simulator** ([playground](playground/index.html))
 is a JavaScript translation of the model and the assembler
@@ -123,7 +135,7 @@ Each scenario runs twice with identical code:
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
 | December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
-| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
+| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live; on real logic-analyser captures from public sigrok-dumps, a held-out test set run once, it is right on 46.1% of windows, 72% when it answers, which it does on 64% of them, and it rejects 64% of the non-protocol negatives) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
 
 The USB receiver also has a tolerance test (`sw/tests/test_usb.py`, on the
 model): it decodes every packet with the sender's clock off by up to ±4%, at
@@ -552,6 +564,30 @@ about 7 minutes), and for sigrok-cli
 `python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
 `python3 -m pemu.sigrok_cli compare OUT/manifest.json`.
 
+**The real sigrok-cli agrees on 33/33 decoder runs.** All 8 decoders with
+real-world timing are checked at real speed: 3 on every test run, the other
+5 in the sigrok workflow.
+
+## Outside tests written from the spec alone (`sealed/`)
+
+Claude wrote both the chip and its tests, so they could share blind spots.
+To check that, OpenAI's ChatGPT agent wrote tests from the public spec
+only, without seeing our code or tests ([sealed/README.md](../sealed/README.md)).
+We ran them unmodified on the model and the RTL.
+
+- **Round 1 (blind):** 60 tests. **Round 1b (guided):** 120 tests aimed at
+  eight coverage areas we named, never at the mutants.
+- **All 180 pass on the RTL.** On the model, 178 pass and 2 skip (they
+  drive raw SPI, which only the RTL has).
+- **Their strength** against the 59 hand-written mutants (section 5):
+  round 1 kills 43, round 1b kills 46, and together they kill 56 of 59.
+  The 3 left need same-clock collisions or corner cases.
+- **Spec clarified:** the agent's questions found 14 unclear places. Each
+  true behaviour was confirmed on the model and the RTL and pinned by
+  tests ([isa.md, "Clarifications after an outside review"](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+
+Results and the received files, with fingerprints: [`sealed/results/`](../sealed/results/).
+
 ## Shortest programs: the superoptimiser (`tools/superopt/`)
 
 The checks above ask whether a program is right. This one asks whether it
@@ -634,8 +670,13 @@ programs are unchanged; the shorter ones are in `sw/programs/*_min.pasm`.
 
 ## 5. Mutation testing (`test/mutate.py`)
 
-Mutation testing asks whether the tests would notice a bug. The script
-plants 60 realistic bugs, one at a time, and reruns the relevant tests. The
+Mutation testing asks whether the tests would notice a bug. Two campaigns
+run on GitHub ([`mutation.yaml`](../.github/workflows/mutation.yaml), 20
+shards, run 47550608043): bugs written by hand, and bugs chosen by a tool.
+
+### Hand-written bugs: 59/59 caught
+
+The script plants 59 realistic bugs, one at a time, and reruns the relevant tests. The
 bugs include an off-by-one in a threshold, a missing decrement, a wrong CRC
 tap, a missing synchronizer stage, broken engine priority, and an SPI pop on
 the wrong clock edge (25 in all), plus 13 for v2: DMA priority and
@@ -648,7 +689,21 @@ packet RAM read that misses a write still waiting to be stored); and 12
 for v4 (x<y computed as x<=y, negation ignored, the wrong flag tested, a
 skip that never cancels or a cancelled instruction that still runs, a wake
 that never wakes or stays armed, add that overwrites, an ignored reset
-strap...). **All 60 are caught** (CI prints "60/60 mutations killed"; earlier versions of this page said 59, an undercount of the v4 group).
+strap...). **All 59 are caught.** Each mutant is run against every check
+(co-simulation, the chip tests over SPI, and the formal proofs that read
+the mutated file), and the matrix of which check catches which bug is in
+[`test/MUTATION_MATRIX_RESULTS.md`](../test/MUTATION_MATRIX_RESULTS.md):
+co-simulation catches 56, the chip tests 42, and 3 (all in the SPI
+interface) only the chip tests.
+
+This page used to say "60/60". That was wrong. The old script listed one
+mutant twice, and three SPI mutants never ran: an unquoted `a|b|c` test
+filter became a shell pipeline, and a missing results file counted as
+caught. Both defects are fixed (`1279d70`), and build failures, skips and
+crashes no longer count as caught.
+
+These bugs were written by the people who wrote the tests, so the score
+says how well the checks cover the bugs we thought of.
 
 The first v4 run caught 58: `x<y` computed as `x<=y` survived, because
 random X and Y are almost never equal. A directed co-simulation program
@@ -667,6 +722,27 @@ directed threshold sweep in section 2. For v2, the first run caught 10 of
 the 12 bugs planted at the time. The survivors (an any-edge wait compared with the polarity bit, and a
 differential pin whose direction was not mirrored) led to the directed
 feature programs.
+
+### Automated mutation (bugs chosen by a tool)
+
+Yosys `mutate` sampled 300 single-bit netlist mutations (seed 20261205,
+N = 300, Yosys 0.70+286, all fixed before the first run;
+[`test/mutate_auto.py`](../test/mutate_auto.py), GitHub run 47550608043).
+**271/300 (90.3%) were killed**, with no build errors.
+
+All 29 survivors were classified
+([`test/MUTATION_AUTO_RESULTS.md`](../test/MUTATION_AUTO_RESULTS.md)):
+
+- **21 equivalent:** 17 proven by Yosys equivalence checks, 1 with the
+  submodules black-boxed, 1 that changes only a formal assertion, and 2 by
+  written argument.
+- **8 real test gaps:** 4 in SPI (an SCK period other than 8 clocks, a
+  register change during a read's first SCK-low phase, burst reads with
+  address bit 4 set) and 4 rare corner values.
+
+Five new chip tests kill all eight: **279/300 (93.0%) after adding 5
+tests**, and every non-equivalent mutant is killed. The pre-declared
+271/300 remains the blind score.
 
 ## 6. Physical implementation
 
@@ -878,6 +954,22 @@ the timing repair was only run at the typical corner. The fixes:
 - **TIME read semantics.** The model and RTL disagreed on whether an
   instruction sees TIME before or after its own tick. The spec now says
   before, and both implementations follow it.
+- **Recorder race (`record.pasm`, December 2026).** A signal that was
+  already running when recording started could be recorded, and replayed,
+  inverted. The edge wait is now armed before the level is read. Replay,
+  the X-ray, autodetect and the board demos were updated, a regression test
+  covers every start phase, and the 26 affected tests were re-run on the
+  timed netlist at three corners. Firmware only.
+- **`spi_master` at CLKDIV 0 (December 2026).** At its fastest setting
+  (12.5 MHz SCK) the SPI controller read MISO one bit early. It now samples
+  on the falling edge, still in 4 instructions, and holds SCK while the RX
+  FIFO is full. Scenarios show the old bug and the fix on the model and the
+  RTL. Firmware only.
+- **X-ray clock error over the board link (December 2026).** The timing
+  X-ray reported a −1.8% clock error for a receiver with none. Its
+  refinement window cut off part of the estimate, and echoes of the
+  start-up break were read as data. Both are fixed, with regression tests,
+  and the study was re-run (coverage 113/120). Host software only.
 
 ## Running everything locally
 
@@ -887,7 +979,13 @@ the timing repair was only run at the typical corner. The fixes:
 (cd test && make TB=core)                   # lockstep co-simulation
 (cd test && make)                           # chip-level scenarios over SPI
 formal/run.sh                               # formal proofs (needs yices)
-python3 test/mutate.py                      # mutation testing (~40 minutes)
+python3 test/mutate.py                      # hand-written mutants, first check that catches each (~40 minutes)
+python3 test/mutate.py --matrix -j 4        # every check on every mutant (MUTATION_MATRIX_RESULTS.md)
+python3 test/mutate.py --matrix --shard 0/20 --json s0.json  # one CI shard; combine with --merge s*.json
+python3 test/mutate_auto.py --quick         # automated campaign smoke test (20 mutants)
+python3 test/mutate_auto.py -j 8            # the pre-declared 300 (needs Yosys 0.70+286: the dev container)
+python3 test/mutate_auto.py --classify mutate_auto.json  # classify survivors
+(cd test && make SIM=verilator)             # chip tests on Verilator instead of Icarus
 python3 tools/superopt/superopt.py --list   # superoptimiser specs (needs z3; see RESULTS.txt)
 python3 sealed/run.py <returned-tests> --round round1  # outside tests written from the spec only (sealed/README.md)
 ```

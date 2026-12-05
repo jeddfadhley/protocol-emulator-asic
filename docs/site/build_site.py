@@ -171,8 +171,10 @@ RAIL = [
     ("Power", "≈ 10 mW"),
     ("Protocols", "27"),
     ("Chip tests, 3 corners", "126 / 126"),
-    ("Timing", "proven data-independent"),
+    ("Timing", "data-independent, proven on the RTL"),
     ("Outside AI tests", "180 / 180 pass"),
+    ("Hand-planted bugs caught", "59 / 59"),
+    ("Tool-chosen bugs, blind", "271 / 300"),
     ("Planted bugs, outside tests", "56 / 59"),
     ("Layout signed off", "2026-12-02"),
 ]

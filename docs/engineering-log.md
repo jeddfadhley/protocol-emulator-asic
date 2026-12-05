@@ -10,6 +10,47 @@ unless marked `v5`.
 
 ## 2026-12-05
 
+### Timing promise proved at the pads; docs say exactly what is proved
+- **The promise, precisely:** data decides whether a pin changes, never
+  when, except through a branch, wait or FIFO check the program makes on
+  that data; proven on the RTL, at the pads, to the half clock. `712ba22`,
+  `formal/ni_pad*.v`, `formal/ni_uart.v`, `docs/verification.md`
+  "At the pads, on the whole chip".
+- Two copies of the whole chip (`src/` unchanged; only the memories' read
+  data and `pe_spi`'s bus outputs cut into free inputs), both clock edges
+  modelled (one solver step per half clock), assertions on the real output
+  ports; the RTL's `done`/`jump`/`annul` are asserted equal, never assumed.
+  - **Theorem P (any program):** if each control decision reads the same
+    values in both chips, every pad's value and output enable can change
+    only in the same half clocks in both. k-induction, 8 half clocks, 13 min.
+  - **Theorem C (constant-time programs):** no assumption on registers,
+    conditions or `skip` outcomes; pad timing depends only on when inputs
+    and FIFOs answer. 8 half clocks, 22-29 min.
+  - **Shipped UART TX:** each chip pushes its own byte values; nothing
+    about decisions assumed. 6 half clocks, 25 s.
+  - Lemmas (footprint, pin path) and a bounded check that the half-clock
+    model matches Yosys `clk2fflogic` (11 half clocks).
+  - **35/35 sanity mutations** (each assumption weakened or harness piece
+    broken) give a counterexample; covers show real behaviour is left.
+- **Not covered:** wire and gate delays (RTL, ideal clock edges; not an
+  RTL-to-GDS equivalence proof), host SPI timing (`pe_spi` cut), inputs
+  changing near a clock edge, the latch memories' internals, `uo_out[7]`
+  (MISO). *Opp* is an upper bound on when, not a claim about values.
+- **Doc fixes:** README, judges.md, writeup.md, ai-usage.md and the site's
+  fact rail no longer say "every pin changes on the same clock" or "on the
+  taped-out / laid-out RTL"; they state the promise above and that the
+  proof is about the RTL. Mutation results replace "results pending"
+  everywhere: hand 59/59, tool-chosen 271/300 (90.3%) blind, 279/300
+  (93.0%) after 5 tests. `docs/verification.md`: section 5 rewritten (59,
+  not 60; automated campaign; old script's defects), new "Outside tests
+  written from the spec alone" section, Verilator (140/140 chip tests and
+  3/3 co-simulation identical, 2.5x/1.9x faster, 100,254,201 lockstep
+  clocks over 1,000 seeds, run 47556171170), sigrok-cli 33/33 summary,
+  autodetect real-capture numbers, three December bugs, quick commands for
+  `mutate.py --matrix/--shard` and `mutate_auto.py`. Engineering log's
+  "Pin-level timing proof: *in progress*", "Verilator (*in progress*)" and
+  mutation "Results: *pending*" are now resolved by the entries above.
+
 ### Automated mutation campaign: survivors classified, 5 tests added
 - Pre-declared campaign (Yosys `mutate`, seed 20261205, N = 300, Yosys
   0.70+286; GitHub run 47550608043): **271/300 killed (90.3%)**, 0 build

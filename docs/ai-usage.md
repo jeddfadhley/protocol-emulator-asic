@@ -133,9 +133,11 @@ result in these documents comes from a tool, not from the AI's say-so.
   RTL, one at a time, and the tests must notice each one. This guards
   against tests that pass because they check too little, which is easy to
   write and hard to notice. The old script's "60 of 60" was wrong (next
-  section); a corrected re-run, recording which check catches each bug,
-  and an automated campaign of 300 machine-generated bugs, with its seed
-  and size declared before running, are in progress (results pending).
+  section). The corrected re-run catches all 59 and records which check
+  catches each. An automated campaign of 300 bugs chosen by Yosys, with its
+  seed and size declared before running, caught 271 (90.3%) blind; 5 tests
+  written after seeing the survivors raise that to 93.0%, and the rest are
+  equivalent ([verification.md](verification.md#5-mutation-testing-testmutatepy)).
 - **Tests from outside.** 180 tests written by another vendor's AI from
   the spec alone, run unmodified (above).
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,

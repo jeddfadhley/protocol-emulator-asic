@@ -17,12 +17,12 @@ protocol is a short program, from 2 instructions (an SPI controller) to
 program, not new silicon: 17 of its 27 protocols were written after the
 hardware was frozen.
 
-**Its one promise is that data cannot move an edge.** The clock tick on
-which a pin changes is fixed by the program. Data can change it only
-where the program explicitly branches on that data, so two runs on
-different data that take the same branches change every pin on exactly
-the same tick. This is proven, for every program and every input, on the
-same RTL that was laid out. It is what makes a 9.70 µs Ethernet reply
+**Its one promise is that data cannot move an edge.** Data decides
+whether a pin changes, never when, except through a branch, wait or FIFO
+check the program makes on that data. This is proven on the RTL, at the
+pads, to the half clock, for every program and every input. (The proof is
+about the RTL that was synthesised; gate-level simulation and static
+timing cover the layout.) It is what makes a 9.70 µs Ethernet reply
 arrive at exactly 9.70 µs, and what lets PEMU measure other chips (below).
 
 It fits in an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
@@ -65,13 +65,15 @@ labelled picture.
 The claims above are checked in several independent ways, and each can be
 rerun from a link.
 
-- **The promise is a proof, not a test.** Two copies of an engine run the
-  same program on different data; a solver proves that, whenever they take
-  the same branches, every pin changes on the same tick, for runs of any
-  length. Weakening any of its assumptions makes the proof fail, which
+- **The promise is a proof, not a test.** Two copies of the whole chip
+  run the same program on different data. A solver proves that, whenever
+  the program's branches, waits and FIFO checks go the same way, each pad
+  can change only in the same half clocks in both, for runs of any length.
+  The shipped UART transmitter is proven with no such condition at all.
+  Breaking any assumption makes the proof fail (35 of 35 checks), which
   shows each one is needed.
-  [Proof](../formal/ni_timing.v) ·
-  [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008/job/145638604008)
+  [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh) ·
+  [engine-level CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008/job/145638604008)
 - **Code we did not write agrees with ours.** sigrok's open-source protocol
   decoders read PEMU's pins and agree with what each test sent: 26
   cross-checks over 21 protocols. On every CI run, the real, unmodified
@@ -87,12 +89,15 @@ rerun from a link.
 - **The tests are tested.** 129 tests run real firmware against device
   models that enforce each protocol's rules, through the chip's real SPI
   pins. 59 realistic bugs were planted in the hardware by hand, one at a
-  time; the outside AI's tests alone catch 56 of them (95%). We used to
-  say our own suites catch "60 of 60". That was wrong: the old script
-  listed one bug twice and counted three as caught whose tests never ran.
-  Both defects are fixed, and a corrected re-run plus an automated
-  300-bug campaign are running (results pending).
-  [CI test run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008)
+  time: our checks catch all 59, and the outside AI's tests alone catch 56.
+  A tool then chose 300 bugs we did not pick. The pre-declared blind run
+  caught 271 (90.3%). Five tests written after seeing the survivors raise
+  that to 93.0%, and every bug still missed is equivalent: it changes
+  nothing the pins or the bus can show. (We used to say "60 of 60": the
+  old script listed one bug twice and counted three that never ran. It is
+  fixed.)
+  [Mutation results](verification.md#5-mutation-testing-testmutatepy) ·
+  [CI mutation run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043)
 - **The laid-out chip behaves the same.** 126 of the 129 tests also pass on
   the routed netlist with its cell delays at the typical, fast and slow
   corners (the other 3 are very long runs, done on the RTL). The layout is
@@ -101,7 +106,8 @@ rerun from a link.
   [CI layout run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/46779093346)
 - **Two implementations, one behaviour.** The RTL and a separately written
   Python model agree on every register, pin and RAM word over random
-  programs, and on a Basys 3 FPGA the hardware matches the model over
+  programs, including 100 million clocks on a second simulator
+  (Verilator). On a Basys 3 FPGA the hardware matches the model over
   18,000 single-stepped ticks.
   [FPGA results](fpga.md#10-what-has-been-tested)
 
