@@ -354,6 +354,7 @@ def cmd_precheck_report(a):
     if a.rc != 0 and not out.get("precheck_failed"):
         out["precheck_failed"] = [f"exit code {a.rc}"]
     if a.out:
+        os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         open(a.out, "w").write(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "drc_category_names"}, indent=1))
 
@@ -376,6 +377,7 @@ def cmd_gl_report(a):
     if a.rc == 0 and (out["gl_fail"] or not os.path.exists(a.xml)):
         out["rc"] = 1
     if a.out:
+        os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         open(a.out, "w").write(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
@@ -419,15 +421,28 @@ def mins(s):
     return "–" if s is None else f"{s / 60:.1f} min"
 
 
-def cmd_verdict(a):
-    S = []
-    for p in sorted(glob.glob(os.path.join(a.dir, "**", "*.json"), recursive=True)):
+def load_sums(d):
+    out = {}
+    for p in sorted(glob.glob(os.path.join(d, "**", "*.json"), recursive=True)):
         try:
-            d = json.load(open(p))
+            x = json.load(open(p))
         except Exception:
             continue
-        if isinstance(d, dict) and "group" in d:
-            S.append(d)
+        if isinstance(x, dict) and "group" in x and "label" in x:
+            out[x["label"]] = x
+    return out
+
+
+def cmd_verdict(a):
+    # --reused: summaries of an earlier run whose route (and possibly some sign-off jobs) this run
+    # reuses; a job run again in this run replaces that job's earlier summary (same label).
+    merged = {}
+    if a.reused and os.path.isdir(a.reused):
+        for k, v in load_sums(a.reused).items():
+            v["reused"] = True
+            merged[k] = v
+    merged.update(load_sums(a.dir))
+    S = list(merged.values())
     by = {}
     for s in S:
         by.setdefault(s["group"], []).append(s)
@@ -457,6 +472,8 @@ def cmd_verdict(a):
                 detail += f": {r['error']}"
             if drt:
                 detail += f"; detailed routing reached iteration {drt.get('iteration')} with {drt.get('violations')} violations"
+        if r.get("reused") and a.reused_id:
+            detail += f" (from run {a.reused_id})"
         row("route (synth → detailed routing → stream-out)", ok, detail, mins(r["job_secs"]))
 
     gates = (r or {}).get("gates") or {}
@@ -473,7 +490,8 @@ def cmd_verdict(a):
                 row(title, False, f"no summary (job result: {res})")
             return
         ok = all(s["rc"] == 0 for s in L)
-        row(title, ok, detail_fn(L), " / ".join(mins(s["job_secs"]) for s in sorted(L, key=lambda s: s["label"])))
+        reused = " (from run %s)" % a.reused_id if any(s.get("reused") for s in L) and a.reused_id else ""
+        row(title, ok, detail_fn(L) + reused, " / ".join(mins(s["job_secs"]) for s in sorted(L, key=lambda s: s["label"])))
 
     def magic(L):
         n = sum((s.get("magic_drc") or 0) for s in L)
@@ -561,6 +579,7 @@ def main():
     s.add_argument("--rc", type=int, default=0); s.add_argument("--job-secs", type=float); s.add_argument("--out")
     s = sp.add_parser("gl-plan"); s.add_argument("n", type=int); s.add_argument("--rtl")
     s = sp.add_parser("verdict"); s.add_argument("dir"); s.add_argument("--started", type=float)
+    s.add_argument("--reused"); s.add_argument("--reused-id", default="")
     s.add_argument("--action-ref", default=""); s.add_argument("--librelane", default=""); s.add_argument("--tools-sha", default="")
     s = sp.add_parser("compare"); s.add_argument("a"); s.add_argument("b")
     a = p.parse_args()

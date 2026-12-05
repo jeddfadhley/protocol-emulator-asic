@@ -58,6 +58,14 @@ on:
         description: 'Gate-level test jobs'
         type: string
         default: '5'
+      route_run_id:
+        description: 'Reuse the route job of this earlier gds-split run (same ref/action_ref) instead of routing again'
+        type: string
+        default: ''
+      jobs:
+        description: 'Which job groups to run: any of signoff,precheck,gl (others are taken from route_run_id)'
+        type: string
+        default: 'signoff,precheck,gl'
 
 # One run per ref at a time; a newer run waits (only the newest waiting run is kept).
 concurrency:
@@ -78,6 +86,8 @@ jobs:
   route:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    env:
+      REUSE: ${{ inputs.route_run_id }}
     outputs:
       librelane: ${{ steps.mirror.outputs.librelane }}
       precheck_pdk: ${{ steps.mirror.outputs.precheck_pdk }}
@@ -135,7 +145,20 @@ jobs:
 
       - name: LibreLane up to the stream-outs (detailed routing, fill, RCX, GDS)
         id: flow
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -n "$REUSE" ]; then
+            # Reuse an earlier run's route: its run directory and tt_submission stay in that run
+            # (the later jobs download them from it); only its config and summary are needed here.
+            gh run download "$REUSE" -R "$GITHUB_REPOSITORY" -n split-logs-route -D gsplit/old
+            gh run download "$REUSE" -R "$GITHUB_REPOSITORY" -n split-sum-route -D gsplit/oldsum
+            mkdir -p runs/wokwi && cp gsplit/old/runs/wokwi/resolved.json runs/wokwi/
+            rc=$(jq -r .rc gsplit/oldsum/route.json)
+            echo "rc=$rc" >> "$GITHUB_OUTPUT"
+            echo "Reusing the route of run $REUSE (rc $rc)"
+            exit 0
+          fi
           python $H args route > gsplit/args.txt
           ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
           echo "LibreLane arguments: $ARGS"
@@ -162,7 +185,7 @@ jobs:
       # What tt_tool.py --harden writes after LibreLane (commit_id.json, pdk.json), with the
       # same tt-support-tools code, so tt_submission is identical to the action's.
       - name: Commit and PDK info (as tt_tool.py --harden)
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
           python - <<'EOF'
           import json, os, sys
@@ -181,18 +204,18 @@ jobs:
           EOF
 
       - name: Linter, Yosys warnings, routing and cell summaries (as the action)
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
           ./tt/tt_tool.py --print-warnings --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
           ./tt/tt_tool.py --print-stats --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
           ./tt/tt_tool.py --print-cell-category --pdk $PDK >> $GITHUB_STEP_SUMMARY || true
 
       - name: Prepare tt_submission artifact
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: ./tt/tt_tool.py --create-tt-submission --pdk $PDK
 
       - name: Publish tt_submission artifact
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         uses: actions/upload-artifact@v7
         with:
           name: tt_submission
@@ -210,13 +233,13 @@ jobs:
         run: python $H plan runs/wokwi --magic-shards "${{ inputs.magic_drc_shards }}" --gates-out gsplit/gates.json
 
       - name: Pack the run directory
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         run: |
           tar -cf - runs/wokwi src/config_merged.json src/user_config.json | zstd -T0 -3 -q -o gsplit/run.tar.zst
           ls -la gsplit/run.tar.zst; du -sh runs/wokwi
 
       - name: Upload the run directory
-        if: steps.flow.outputs.rc == '0'
+        if: steps.flow.outputs.rc == '0' && env.REUSE == ''
         uses: actions/upload-artifact@v7
         with:
           name: split-run
@@ -227,6 +250,12 @@ jobs:
       - name: Summary
         if: always()
         run: |
+          if [ -n "$REUSE" ]; then
+            mkdir -p sum
+            jq --argjson g "$(cat gsplit/gates.json 2>/dev/null || echo '{}')" '.reused = true | .gates = $g' gsplit/oldsum/route.json > sum/route.json
+            jq 'del(.steps)' sum/route.json
+            exit 0
+          fi
           [ -f gsplit/gates.json ] || echo '{}' > gsplit/gates.json
           python3 - <<'EOF'
           import json; json.dump({"gates": json.load(open("gsplit/gates.json"))}, open("gsplit/extra.json", "w"))
@@ -302,6 +331,7 @@ jobs:
 
   signoff:
     needs: route
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'signoff')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -347,6 +377,8 @@ jobs:
         with:
           name: split-run
           path: gsplit
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Unpack
         run: |
@@ -426,6 +458,7 @@ jobs:
 
   precheck:
     needs: route
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'precheck')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -456,6 +489,8 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: tt_submission
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Set up environment variables
         run: echo "PDK=$(jq -r '.PDK' tt_submission/pdk.json)" >> $GITHUB_ENV
@@ -523,6 +558,7 @@ jobs:
 
   gl:
     needs: [route, gl_plan]
+    if: contains(inputs.jobs || 'signoff,precheck,gl', 'gl')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -550,6 +586,8 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: tt_submission
+          run-id: ${{ inputs.route_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Set up environment variables
         run: |
@@ -581,14 +619,14 @@ jobs:
       - name: Run tests (shard ${{ matrix.shard }})
         id: gl
         env:
-          COCOTB_TEST_FILTER: ${{ matrix.filter }}
+          COCOTB_TEST_FILTER: ${{ matrix.filter }}  # also passed to make, quoted: cocotb's Makefile puts it on a shell line
         run: |
           cp tt_submission/*.v test/gate_level_netlist.v
           cd test
           rm -f tb.vcd tb.fst results.xml
           make clean
           set +e
-          GATES=yes make > ../gl.log 2>&1
+          GATES=yes make COCOTB_TEST_FILTER="'$COCOTB_TEST_FILTER'" > ../gl.log 2>&1
           rc=$?
           set -e
           grep -E "PASS|FAIL|SKIP|TESTS=" ../gl.log | tail -40 || true
@@ -637,6 +675,12 @@ jobs:
           pattern: split-sum-*
           path: sums
 
+      - name: Summaries of the reused run
+        if: inputs.route_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.route_run_id }}" -R "$GITHUB_REPOSITORY" -p 'split-sum-*' -D reused || true
+
       - name: Verdict
         env:
           GH_TOKEN: ${{ github.token }}
@@ -644,7 +688,8 @@ jobs:
         run: |
           STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .run_started_at)
           python3 $H verdict sums --started "$(date -d "$STARTED" +%s)" --action-ref "$TT_ACTION_REF" \
-            --librelane "${{ needs.route.outputs.librelane }}" --tools-sha "${{ needs.route.outputs.tools_sha }}"
+            --librelane "${{ needs.route.outputs.librelane }}" --tools-sha "${{ needs.route.outputs.tools_sha }}" \
+            --reused reused --reused-id "${{ inputs.route_run_id }}"
 
       - uses: actions/upload-artifact@v7
         if: always()
