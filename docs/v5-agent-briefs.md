@@ -21,3 +21,6 @@ pe_mac.v per design (fixed latency, lowest RAM priority, DMA-fed RUN); prove fix
 Use weights128.json / recogniser.{hex,bin,json} / onchip.py, not weights.json. Design changes vs docs/v5-stage-designs.md stage 3: logits are 32-bit (two words each, stored over the feature area after the hidden layer; 0x373 holds votes); read the line level once after the first stored edge; shift level/period sums into 16 bits before LOG; a window that times out before 128 runs is discarded. Firmware must match recogniser_vectors.json bit-for-bit.
 
 ### Branch C addendum 2 (2026-12-05): variable-length windows per sw/pemu/nn/VARLEN-PLAN.md (32..128 runs, timeout close, two thresholds, layout v2). Firmware must follow the retrained artefacts once produced.
+
+## Owner decision 2026-12-05: utilisation sweep 55–75%
+After branches A, B and C are merged (and the stage-1 memory-block congestion is understood/fixed), run a gds-sweep on the merged v5 at target utilisations 55/60/65/70/75% (nosignoff first, then full sign-off on the best two). Report per point: route success, DRC/LVS, worst setup/hold slack at all corners, run time, congestion. Planning ceiling stays 65% until the sweep shows 70–75% is clean; any extra room may go to a larger recogniser or more memory (owner decides).

@@ -84,3 +84,13 @@ old VAL evaluation and selection are local (`python3 -m pemu.nn.round4 eval`).
 
     gh workflow run nn-search.yaml --ref v5 -f shards=3 -f round=r4 \
         -f configs='[{"r4":"r4_len","name":"r4_len"},{"r4":"r4_sim","name":"r4_sim"},{"r4":"r4_cap","name":"r4_cap"}]'
+
+## Round 5 (ROUND5.md)
+Configs `{"r5": NAME, "name": NAME}` (NAME in `round5.CANDIDATES`). `prepare` also runs
+`round5.prepare_ci`: TRAIN-REAL for round 5 (`prepared/r5/real5_cap3_48.npz`, `real5_all_48.npz`)
+from TRAIN captures only (round 4's TRAIN plus the TRAIN negative sources); shards generate
+g3 + g4 + NEG5 / servo / pwm_sweep and train. Selection is local, on SEL5:
+`python3 -m pemu.nn.round5 eval DUMPS IRDB VEVOR --weights DIR [--emit]`.
+
+    gh workflow run nn-search.yaml --ref v5 -f shards=3 -f round=r5 \
+        -f configs='[{"r5":"r5_neg","name":"r5_neg"},{"r5":"r5_ft","name":"r5_ft"},{"r5":"r5_irall","name":"r5_irall"}]'
