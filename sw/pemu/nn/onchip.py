@@ -71,7 +71,7 @@ from . import features as F
 from .model import IntMLP
 
 N_WIN = 128                         # the most runs a window holds
-N_MIN = 32                          # a timeout closes a window with >= N_MIN runs
+N_MIN = 48                          # a timeout closes a window with >= N_MIN runs (VARLEN.md: chosen on VAL)
 TIMEOUT = 1 << 16                   # ticks without an edge
 MAX_TIMEOUTS = 16                   # fewer than N_MIN runs: abandon after this many
 LAYOUT_VERSION = 2
