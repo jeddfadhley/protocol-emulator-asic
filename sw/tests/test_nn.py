@@ -360,9 +360,12 @@ def test_chip_vectors_reproduce():
 
 def test_chip_vote_rule():
     from pemu.nn import onchip as O
-    assert O.vote([0, 0, 0, 2, 2]) == (0, 3)
-    assert O.vote([0, 0, None, None, None]) == (None, 2)
-    assert O.vote([5]) == (5, 1) and O.vote([None]) == (None, 0)
+    # round 7's L1 rule (6 Dec; was a majority of all K): every answering
+    # window agrees and at least 2 answer; abstentions do not count against
+    assert O.vote([0, 0, 0, 2, 2]) == (None, 3)          # majority, but a window disagrees
+    assert O.vote([0, 0, None, None, None]) == (0, 2)    # two agree, three abstain
+    assert O.vote([0, None, None, None, None]) == (None, 1)
+    assert O.vote([5]) == (None, 1) and O.vote([None]) == (None, 0)   # on chip K = 5: 2 needed
     assert O.result_word(None, 2, 5) == 7 | 2 << 4 | 5 << 8
 
 
