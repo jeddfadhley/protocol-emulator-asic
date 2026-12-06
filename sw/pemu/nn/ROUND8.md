@@ -50,3 +50,28 @@ Only on replacement: recogniser.hex/.bin/.json, recogniser_vectors.json, weights
 
 ## Gates and final run (unchanged)
 As ROUND5-7: sigrok FRESH-TEST + FRESH4: AwA >= .95, coverage >= .70, negatives >= .80; FRESH-IR AwA >= .95, coverage >= .70; weights <= 1,536 B; sim >= .95 (expected to be missed). Run once, separately, by 13 Dec; not here.
+
+## Results (2026-12-06; declarations 2dd68f5 and code 273094c before any of these)
+
+**GPU job** (pemu-builds nn-gpu, home-pc, RTX 2070 SUPER, torch 2.5.1+cu124): smoke run 47654952053 (13.5 min, plumbing only, never scored; it also built and cached the training set on the PC: 13 min), then the one full run **47657004384: 24 min** in all (data from cache 3 s, teacher TA 2.3 min, teacher TB 15 min, three students 5.6 min on the CPU in parallel). Two earlier attempts failed before any training for infrastructure reasons and were rerun unchanged: the Docker daemon dropped during the first image pull (the runner went offline and came back), and a checkout was blocked by root-owned bytecode the container had left in the shared workspace (workflow fixed: chown before checkout and after the container, no bytecode). Checks passed in the job: TRAIN7-REAL rebuilt with raw runs = round 7's (21,312 real rows, every one with its raw runs), generated rows = round5.generated5 (2,151,327), the student's matrix = r7_ft's, numpy teacher = torch teacher (max logit difference 6e-6 / 8e-6).
+
+Teachers, out-of-fold accuracy on the training rows (all / real): **TA .911 / .903, TB .943 / .901.**
+
+| model | L0: t / ts, SEL7 AwA / cov / neg | L1: t / ts, SEL7 AwA / cov / neg | answered of n under L0 (L1): NRZ 118 / BUS 71 / PERIODIC 78 / MANCH 11 / ONEWIRE 9 / PWMBIT 5 | sim all / held-out |
+|---|---|---|---|---|
+| **r6_ft (incumbent, stays)** | 32 / 8, **.985 / .444 / .81** | 32 / 8, **.987 / .512 / .82** | 70 / 24 / 27 / 2 / 6 / 0 (75 / 30 / 32 / 4 / 8 / 0) | .891 / .809 |
+| d8_a (TA, warm) | 96 / 16, .962 / .266 / .86 | 96 / 96, 1.00 / .007 / .99 | 43 / 14 / 15 / 2 / 3 / 0 (0 / 0 / 0 / 0 / 1 / 0) | .885 / .813 |
+| d8_b (TB, warm) | 128 / 16, .951 / .352 / .83 | 128 / 24, .959 / .331 / .84 | 61 / 18 / 21 / 2 / 0 / 0 (54 / 18 / 21 / 2 / 1 / 0) | .879 / .814 |
+| d8_b_fresh (TB, fresh) | 128 / 24, .967 / .311 / .90 | 96 / 48, 1.00 / .106 / .94 | 74 / 7 / 8 / 1 / 0 / 0 (28 / 0 / 0 / 1 / 1 / 0) | .909 / .828 |
+| teacher TA (not for the chip) | 96 / 12, .955 / .304 / .82 | 64 / 16, .960 / .341 / .81 | 45 / 18 / 21 / 1 / 3 / 0 (45 / 19 / 23 / 5 / 7 / 0) | .941 / .830 |
+| teacher TB (not for the chip) | 128 / 8, .991 / .399 / .82 | 128 / 8, .956 / .464 / .81 | 72 / 21 / 21 / 2 / 0 / 0 (77 / 24 / 23 / 6 / 5 / 0) | .956 / .850 |
+
+Students beside (L0 thresholds): old VAL d8_a .970 / .327 / .94, d8_b 1.00 / .317 / .84, d8_b_fresh 1.00 / .267 / .90 (r6_ft 1.00 / .406 / .87); VAL4 coverage .204 / .245 / .286 (r6_ft .327); IRDB-VAL .706-.710 (r6_ft .718). Every student is 1,534 B and **bit-exact**: 0 mismatches between IntMLP.infer_np and onchip.infer on the packed RAM image over all 1,494 SEL7 windows (r6_ft too).
+
+**Result: r6_ft stays.** The best student by the declared rule, d8_b, meets every constraint under both rules but its SEL7 coverage is **.092 below** r6_ft's under L0 and **.181 below** under L1 (it needed +.03 above under both). **Artefacts: unchanged** (r6_ft, t 32 / t_short 8); tests/test_nn.py passes (23).
+
+Stated plainly:
+- **The teachers themselves do not beat r6_ft on SEL7.** The sequence teacher TB (about 180,000 parameters, raw runs) answers .399 / .464 (L0 / L1) of SEL7's wires against r6_ft's .444 / .512, though it is clearly better on simulation (.956: the first model of any round above the .95 sim gate, and held-out generators .850 vs .809). So the coverage gap on real traffic is not mainly the student's 16 hidden neurons: it is what the training data teach about real captures. A student cannot learn more than its teacher knows, and here the teachers know less about SEL7 than r6_ft (whose thresholds were chosen on SEL6, part of SEL7, which favours it somewhat).
+- Distillation also made the students' margins less useful: they needed much higher thresholds (96-128) to pass the negatives floors, and under L1 two of them collapsed to almost no answers.
+- What did improve: simulation (d8_b_fresh .909 vs .891, TB .956) and pooled negatives (d8_b_fresh .90). Neither counts for selection.
+- One full run, three students, no reruns because of a result. Full numbers: build/nn/round8/round8.json and the job artifact nn-gpu-r8; rerun locally: `python3 -s -E -m pemu.nn.round8 eval DUMPS IRDB VEVOR --weights DIR/weights --teachers DIR`. The final locked run (R3_FINAL=1, R4_FINAL=1, on r6_ft) stays a separate owner step by 13 Dec; it was not run.
