@@ -194,7 +194,7 @@ def stage_cosim(c):
     if not os.path.exists(res):
         return "FAIL", "did not run (see build/reproduce/cosim.log)", "RTL = model every clock", False
     ok_n, bad, _, fails = junit(res)
-    ok = bad == 0 and ok_n == 3
+    ok = bad == 0 and ok_n >= 3   # every test passed (v4 had 3, v5 has more)
     note = "" if c.full else " (CI: 150)"
     got = f"{ok_n}/{ok_n + bad} co-simulations equal, {seeds} random programs x 3,000 clocks{note}"
     if fails:
