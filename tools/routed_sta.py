@@ -31,7 +31,7 @@ def checks_violations(rpt):
     """(slew, cap, macro slew, macro cap) violator counts from checks.rpt."""
     out = {"slew": 0, "cap": 0, "macro_slew": 0, "macro_cap": 0, "macro_pins": []}
     if not os.path.exists(rpt):
-        return out
+        return {"slew": None, "cap": None, "macro_slew": "?", "macro_cap": "?", "macro_pins": []}
     section = None
     for line in open(rpt, errors="replace"):
         s = line.strip()
