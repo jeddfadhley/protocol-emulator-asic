@@ -8,11 +8,6 @@
 # The batch starts its lines and commits this file back with them removed.
 # Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
 # --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
-2 reproduce.yaml --ref v5-a
-2 reproduce.yaml --ref v5-b
-2 reproduce.yaml --ref v5-c
-2 formal-pads.yaml --ref v5-b
-2 sigrok.yaml --ref v5-a
 3 basys3.yaml --ref v5
 3 basys3.yaml --ref v5-b
 3 fpga-ports.yaml --ref v5
@@ -23,6 +18,5 @@
 # --- halo 17, SYNTH_STRATEGY AREA 0, GRT_ADJUSTMENT 0.1, layer adjustments, no GRT overflow) ---
 # Full sign-off of the best full-content integration (S1 + A + B + C, macros k = 8..20):
 # Density bracket on it (nosignoff = detailed routing time and DRC count):
-2 gds-sweep.yaml --ref int-abc -f mode=nosignoff -f variants=[{"PL_TARGET_DENSITY_PCT":50},{"PL_TARGET_DENSITY_PCT":70}]
 # Stage 1b alone (v5 now has F1 committed) as a split sign-off, in case the 01:00 gds run is still queued:
 3 gds-split.yaml -f ref=v5
