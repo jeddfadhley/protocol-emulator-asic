@@ -78,3 +78,10 @@ nosignoff, densities 55 and 60, RTL `d67dc95`; judged only on routed `STAPostPNR
 overflow 38 at 55 and at 60; 33.0k cells, utilisation 52.5%). No routed numbers. The slow figure
 in that summary (-6.35) is the stale pre-route estimate and is not used. Rerun as 47670051720 with
 `GRT_ALLOW_CONGESTION` (as `v5-speed` does), same targets.
+
+**2026-12-06, result of 47670051720** (`GRT_ALLOW_CONGESTION`, 55 and 60): both passed global
+routing with overflow 38 but detailed routing did not converge (43 violations from iteration 29
+on) and both jobs were cancelled after about 3 h, before `STAPostPNR`. Still no routed numbers.
+This is the merged v5's routing problem (33.2k cells, 52.6%), not specific to the pipeline (+~50
+flip-flops). Next: one run on the home runner (47691499146, density 55, same overrides; it routed
+`v5-speed` in about an hour), queued behind the `v5-speed` job.
