@@ -32,6 +32,15 @@ module pe_engine (
     input  wire        re,
     input  wire        rc,
     input  wire [3:0]  off,
+    // v5-speed: the host's write strobes by offset, decoded and registered
+    // in pe_core (pe_hostdec): hw[k] = a write to offset k of this engine's
+    // block (sel && !ext && we && off == k), hwx = to its extension
+    // registers CRC_X (1) and CRCPOLY_X (0) (sel && ext && we), hfsel = the
+    // FIFO port is addressed (sel && !ext && off == FIFO, for re and rc).
+    // sel, we and off name the same accesses (the formal block assumes it).
+    input  wire [15:0] hw,
+    input  wire [1:0]  hwx,
+    input  wire        hfsel,
     input  wire [15:0] wdata,
     output reg  [15:0] rdata,
 
@@ -195,10 +204,9 @@ module pe_engine (
   // The host pops the RX FIFO when a read of the port commits, provided the
   // FIFO held data when that read was loaded (so the word it saw is the head).
   reg  pop_armed;
-  wire hsel        = sel && !ext;  // v5 1b
-  wire host_push   = hsel && we && off == R_FIFO;
-  wire host_load   = hsel && re && off == R_FIFO;
-  wire host_commit = hsel && rc && off == R_FIFO;
+  wire host_push   = hw[R_FIFO];
+  wire host_load   = hfsel && re;
+  wire host_commit = hfsel && rc;
   wire host_pop    = host_commit && pop_armed;
   reg         tx_pop;
   reg         rx_push;
@@ -239,7 +247,7 @@ module pe_engine (
   wire tick = restart ? 1'b0 : (en ? div_hit && !freeze : step);
   wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 :
                          freeze ? divcnt : divcnt + 16'd1;
-  wire [15:0] clkdiv_d = (hsel && we && off == R_CLKDIV) ? wdata : clkdiv;
+  wire [15:0] clkdiv_d = hw[R_CLKDIV] ? wdata : clkdiv;
 
   // ---------------------------------------------------------------------
   // Execute
@@ -298,6 +306,25 @@ module pe_engine (
   end
   wire cc_true = cc_raw ^ cc[4];
 
+  // v5-speed: the differential-pair rule asks whether pin OUT_BASE is
+  // written this clock (as a value or as a direction). That depends only on
+  // which instruction this is and on registers, so it is decided here, in
+  // parallel with the pin values, not from the finished 16-bit masks (whose
+  // any-bit-set reductions and fan-out sat at the end of the slowest
+  // memory-to-pin path). The formal block checks both ways agree.
+  wire [15:0] dp_mb    = rotl16(16'h0001, out_base);
+  wire [15:0] dp_mm    = rotl16(16'h0002, out_base);
+  wire [15:0] dp_setw  = nmask(set_count);
+  wire [15:0] dp_sidew = nmask({3'b000, side_count});
+  wire        dp_setb  = dp_setw[out_base - set_base];    // SET's pins include OUT_BASE
+  wire        dp_sideb = dp_sidew[out_base - side_base];  // the side-set pins do
+  // an OUT's pin write happens unless it stalls for an empty TX FIFO
+  wire        dp_outok = !(autopull && osr_cnt >= pull_thresh && tx_empty);
+  wire [2:0]  dp_dst   = instr[7:5];
+  wire        dp_ins   = (op == 3'd3 && dp_outok) || op == 3'd5 || (op == 3'd7 && dp_setb);
+  wire        dp_out   = (!annul && dp_ins && dp_dst == 3'd0) || (!side_pindir && dp_sideb);
+  wire        dp_oe    = (!annul && dp_ins && dp_dst == 3'd4) || (side_pindir && dp_sideb);
+
   // Next PC without a jump
   wire [8:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 9'd1;
   // Jumps stay in the current page unless `page` armed another one
@@ -317,7 +344,7 @@ module pe_engine (
   // PC), so the next one goes out a clock early: ORIGIN + the next PC. The
   // adds use only registers and the decoded instruction; the late decisions
   // (done, jump, trapped) only pick among the finished candidates.
-  wire [5:0] origin_d = (hsel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
+  wire [5:0] origin_d = hw[R_PROG] ? {wdata[3:0], 2'b00} : origin;
   wire       f_eval   = tick && delay == 5'd0;
   // ORIGIN offsets within the page, so v4 programs wrap exactly as before
   function [8:0] fa(input [8:0] a, input [5:0] o);
@@ -346,6 +373,7 @@ module pe_engine (
   reg [5:0]  cnt_sum;
   reg [15:0] i_out_mask, i_out_val, i_oe_mask, i_oe_val, i_late;
   reg [15:0] smask, sval, mb, mm;
+  reg [15:0] f_om_pre, f_em_pre;  // the masks before the pair rule (formal check only)
 
   always @(*) begin
     // crc_view is read only through source(); name it here so that this
@@ -409,6 +437,8 @@ module pe_engine (
     cnt_sum = 6'd0;
     smask = 16'h0000;
     sval = 16'h0000;
+    f_om_pre = 16'h0000;
+    f_em_pre = 16'h0000;
     mb = 16'h0000;
     mm = 16'h0000;
 
@@ -695,15 +725,17 @@ module pe_engine (
         end
 
         // Differential pair: pin OUT_BASE+1 follows OUT_BASE, value inverted
+        f_om_pre = out_mask;
+        f_em_pre = oe_mask;
         if (diff) begin
-          mb = rotl16(16'h0001, out_base);
-          mm = rotl16(16'h0002, out_base);
-          if ((out_mask & mb) != 16'h0000) begin
+          mb = dp_mb;
+          mm = dp_mm;
+          if (dp_out) begin
             out_mask = out_mask | mm;
             out_val  = (out_val & ~mm) | (((out_val & mb) != 16'h0000) ? 16'h0000 : mm);
             late_val = (late_val & ~mm) | (((late_val & mb) != 16'h0000) ? mm : 16'h0000);
           end
-          if ((oe_mask & mb) != 16'h0000) begin
+          if (dp_oe) begin
             oe_mask = oe_mask | mm;
             oe_val  = (oe_val & ~mm) | (((oe_val & mb) != 16'h0000) ? mm : 16'h0000);
           end
@@ -742,8 +774,6 @@ module pe_engine (
 
   // ---------------------------------------------------------------------
   // State update. Host writes come last so they win.
-
-  wire host_w = hsel && we;
 
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -824,34 +854,29 @@ module pe_engine (
 
       // v5 S2: the sticky bits. A write-1 clear in the clock the engine
       // raises the bit leaves it set: the new event wins. (v4: the clear won.)
-      timed_out <= (timed_out & ~(host_w && off == R_STATUS && wdata[12])) | ev_timed_out;
-      rx_ovf    <= (rx_ovf & ~(host_w && off == R_STATUS && wdata[13])) | ev_rx_ovf;
+      timed_out <= (timed_out & ~(hw[R_STATUS] && wdata[12])) | ev_timed_out;
+      rx_ovf    <= (rx_ovf & ~(hw[R_STATUS] && wdata[13])) | ev_rx_ovf;
 
       // v5: a host write that meets a DMA word landing is lost, as if full
       if (host_push && (tx_count == 3'd4 || dma_push)) tx_ovf <= 1'b1;
 
       // v5 S2: with BANK.EXT the block's offsets 7 and 8 are the CRC's low
       // halves; written last, so the host wins
-      if (sel && ext && we && off == R_CRCPOLY) crcpoly_x <= wdata;
-      if (sel && ext && we && off == R_CRC) crc_x <= wdata;
+      if (hwx[0]) crcpoly_x <= wdata;
+      if (hwx[1]) crc_x <= wdata;
 
-      if (host_w) begin
-        case (off)
-          R_CLKDIV:  clkdiv <= wdata;
-          R_PROG:    prog <= wdata;
-          R_PINMAP:  pinmap <= wdata;
-          R_PINCFG:  pincfg <= wdata & 16'hF7FF;
-          R_SHIFT:   shiftcfg <= wdata;
-          R_TIMEOUT: timeout <= wdata;
-          R_TRAP:    trap <= wdata[14:0];
-          R_CRCPOLY: crcpoly <= wdata;
-          R_CRC:     crc <= wdata;
-          R_X:       x <= wdata;
-          R_Y:       y <= wdata;
-          R_STATUS: if (wdata[14]) tx_ovf <= 1'b0;
-          default: ;
-        endcase
-      end
+      if (hw[R_CLKDIV])  clkdiv <= wdata;
+      if (hw[R_PROG])    prog <= wdata;
+      if (hw[R_PINMAP])  pinmap <= wdata;
+      if (hw[R_PINCFG])  pincfg <= wdata & 16'hF7FF;
+      if (hw[R_SHIFT])   shiftcfg <= wdata;
+      if (hw[R_TIMEOUT]) timeout <= wdata;
+      if (hw[R_TRAP])    trap <= wdata[14:0];
+      if (hw[R_CRCPOLY]) crcpoly <= wdata;
+      if (hw[R_CRC])     crc <= wdata;
+      if (hw[R_X])       x <= wdata;
+      if (hw[R_Y])       y <= wdata;
+      if (hw[R_STATUS] && wdata[14]) tx_ovf <= 1'b0;
     end
   end
 
@@ -880,6 +905,9 @@ module pe_engine (
     endcase
   end
 
+  // sel and we are read only by the formal block below (hw carries them)
+  wire _unused_bus = &{1'b0, sel, we};
+
   // ---------------------------------------------------------------------
   // Formal properties (formal/run.sh proves these with BMC and k-induction)
 
@@ -898,6 +926,11 @@ module pe_engine (
     // freeze, restart and step come from different host writes in the
     // previous clock (pe_core), one per clock
     assume (!(freeze && (restart || step)));
+    // v5-speed: the decoded strobes name the host's access (pe_core's
+    // pe_hostdec and BANK; formal/hostdec.v proves the registered decode)
+    assume (hw == ((sel && !ext && we) ? (16'h0001 << off) : 16'h0000));
+    assume (hwx == {sel && ext && we && off == R_CRC, sel && ext && we && off == R_CRCPOLY});
+    assume (hfsel == (sel && !ext && off == R_FIFO));
   end
 
   // v5: the SRAM's address register (a ghost copy here), and the next PC
@@ -934,11 +967,17 @@ module pe_engine (
     if (tick && delay == 5'd0 && done && jump && page[3]) assert (pc_n[8:6] == page[2:0]);
     if (tick && delay == 5'd0 && done && !jump) assert (pc_n == pc_inc1);
     // the host port does nothing while BANK.EXT is set
-    if (ext) assert (!host_push && !host_load && !host_commit && !host_w);
+    if (ext) assert (!host_push && !host_load && !host_commit && hw == 16'h0);
     // ...except the extension registers 7, 8 (v5 S2)
     if (ext && off != R_CRCPOLY && off != R_CRC) assert (rdata == 16'h0);
     // A frozen engine does nothing
     if (en && freeze) assert (!tick);
+
+    // v5-speed: the early pair-rule decisions equal the masks' own test
+    if (tick && delay == 5'd0 && diff) begin
+      assert (dp_out == ((f_om_pre & dp_mb) != 16'h0000));
+      assert (dp_oe == ((f_em_pre & dp_mb) != 16'h0000));
+    end
 
     // Late writes only ever mark pins that are being written
     assert ((late_val & ~out_mask) == 16'h0);

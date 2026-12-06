@@ -28,8 +28,9 @@ module tt_um_jeddfadhley_protocol_emu (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  wire        bus_we, bus_re, bus_rc, bus_pre;
-  wire [6:0]  bus_addr;
+  wire        bus_we, bus_re, bus_rc, bus_pre, bus_we_d;
+  wire [6:0]  bus_addr, bus_addr_d;
+  wire [67:0] bus_dec;  // `HD_W (src/pe_core.v)
   wire [15:0] bus_wdata, bus_rdata;
   wire [15:0] pin_out, pin_pad, pin_oe;
   wire        miso;
@@ -47,8 +48,21 @@ module tt_um_jeddfadhley_protocol_emu (
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
-      .bus_rdata(bus_rdata)
+      .bus_rdata(bus_rdata),
+      .bus_we_d (bus_we_d),
+      .bus_addr_d(bus_addr_d)
   );
+
+  // v5-speed: the host bus decode, registered in step with bus_we/bus_addr
+  // (equal to their decode in every clock: formal/hostdec.v). The pad-level
+  // proofs (formal/ni_pad.sh) cut the bus at the SPI slave's outputs and
+  // define PEMU_HOSTDEC_COMB, which decodes those outputs directly instead.
+`ifdef PEMU_HOSTDEC_COMB
+  pe_hostdec #(.REG(0)) u_dec (.clk(clk), .we(bus_we), .addr(bus_addr), .dec(bus_dec));
+  wire _unused_d = &{1'b0, bus_we_d, bus_addr_d};
+`else
+  pe_hostdec #(.REG(1)) u_dec (.clk(clk), .we(bus_we_d), .addr(bus_addr_d), .dec(bus_dec));
+`endif
 
   pe_core u_core (
       .clk      (clk),
@@ -63,7 +77,8 @@ module tt_um_jeddfadhley_protocol_emu (
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
-      .bus_rdata(bus_rdata)
+      .bus_rdata(bus_rdata),
+      .bus_dec  (bus_dec)
   );
 
   assign uo_out  = {miso, pin_pad[14:8]};

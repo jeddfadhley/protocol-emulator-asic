@@ -285,6 +285,28 @@ def cmd_report(a):
     if rec["metrics_source"] and "final" not in rec["metrics_source"]:
         md.append("_Timing is from the last finished step; before RCX it uses estimated parasitics._\n")
 
+    # v5-speed: the ROUTED timing only (STAPostPNR), per corner, with macro-pin slew/cap counts and
+    # the worst paths (tools/routed_sta.py); the per-corner reports go next to the summary, since
+    # the logs artifact does not keep them
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import routed_sta
+        rs = routed_sta.summarise(run, 3)
+        md.append(routed_sta.table("Routed (STAPostPNR only)", rs))
+        md.append("")
+        out_dir = os.path.dirname(a.md or a.json or "") or "."
+        step = routed_sta.find_step(run)
+        if step:
+            import shutil
+            for c in routed_sta.CORNERS:
+                for r in ("max.rpt", "checks.rpt", "min.rpt"):
+                    src = os.path.join(step, c, r)
+                    if os.path.exists(src):
+                        shutil.copy(src, os.path.join(out_dir, f"{c}.{r}"))
+            json.dump(rs, open(os.path.join(out_dir, "routed_sta.json"), "w"), indent=1)
+    except Exception as e:  # never fail the summary on this
+        md.append(f"_routed_sta: {e}_\n")
+
     text = "\n".join(md) + "\n"
     if a.md:
         with open(a.md, "w") as f:

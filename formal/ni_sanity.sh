@@ -54,7 +54,10 @@ expect_rtl_cex() {
   name=$1; edit=$2; mod=${3:-pe_engine}; extra=${4:-../src/pe_fifo.v}
   sed "$edit" ../src/$mod.v > build/${mod}_$name.v
   if cmp -s ../src/$mod.v build/${mod}_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
+  rm -f build/${mod}_$name.smt2
   yosys -q -p "read_verilog -formal -DFORMAL $extra build/${mod}_$name.v; prep -top $mod; async2sync; dffunmap; write_smt2 -wires build/${mod}_$name.smt2" 2>/dev/null
+  # v5-speed: a mutant that does not build proves nothing
+  if [ ! -s build/${mod}_$name.smt2 ]; then echo "!! $name: mutant did not build"; fail=1; return; fi
   if yosys-smtbmc -s "$SOLVER" -t 6 --presat build/${mod}_$name.smt2 > build/${mod}_$name.log; then
     echo "!! $name: no counterexample (the property would be vacuous)"; fail=1
   else
@@ -62,7 +65,7 @@ expect_rtl_cex() {
   fi
 }
 # Stage 2: the write-1 clear wins over a new event again (the v4 race)
-expect_rtl_cex s2_race    's/) | ev_timed_out;/) | (ev_timed_out \&\& !(host_w \&\& off == R_STATUS \&\& wdata[12]));/'
+expect_rtl_cex s2_race    's/) | ev_timed_out;/) | (ev_timed_out \&\& !(hw[R_STATUS] \&\& wdata[12]));/'
 # ...and the hidden half H leaks into V with CRC32 = 0 (not v4's CRC)
 expect_rtl_cex s2_crc16   's/{c\[14:0\], w32 \& h\[15\]}/{c[14:0], h[15]}/'
 # Stage 5 (pe_line): the write-1 clear of LINESTAT beats a new event
