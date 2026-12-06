@@ -1,0 +1,148 @@
+{
+ "split": {
+  "usbpd-jimknopf": "TRAIN",
+  "usbpd-briansune": "TRAIN",
+  "usbpd-saleae": "SEL7",
+  "bep-433": "TRAIN",
+  "govee": "SEL7",
+  "alientek": "TRAIN",
+  "mcs04": "SEL7",
+  "mac-se": "TRAIN",
+  "grbl": "TRAIN",
+  "emotion": "TRAIN",
+  "adamshal": "SEL7",
+  "gardtec": "SEL7",
+  "hla-stream": "TRAIN",
+  "g11-battery": "SEL7",
+  "f-steff": "SEL7",
+  "gptechinno-i2c": "TRAIN",
+  "siddacious": "SEL7",
+  "wuxx-dslogic": "TRAIN",
+  "lazysig": "TRAIN"
+ },
+ "moved": [
+  [
+   "PWMBIT",
+   "alientek",
+   "TRAIN"
+  ]
+ ],
+ "copyleft_left_out": [
+  "ccd-jeep",
+  "crsf",
+  "ds18b20",
+  "jeti",
+  "mvb",
+  "tuya",
+  "usbpd-lukasz",
+  "vidgrok"
+ ],
+ "cap": 300,
+ "table": {
+  "usbpd-jimknopf": {
+   "MANCH:wires": 12,
+   "MANCH:windows": 198
+  },
+  "usbpd-briansune": {
+   "MANCH:wires": 3,
+   "MANCH:windows": 54
+  },
+  "usbpd-saleae": {
+   "MANCH:wires": 1,
+   "MANCH:windows": 15
+  },
+  "bep-433": {
+   "MANCH:wires": 16,
+   "MANCH:windows": 50
+  },
+  "govee": {
+   "PWMBIT:wires": 1,
+   "PWMBIT:windows": 20
+  },
+  "alientek": {
+   "NRZ:wires": 5,
+   "NRZ:windows": 15,
+   "MANCH:wires": 1,
+   "MANCH:windows": 19,
+   "BUS:wires": 1,
+   "BUS:windows": 20,
+   "PWMBIT:wires": 1,
+   "PWMBIT:windows": 20
+  },
+  "mcs04": {
+   "PERIODIC:wires": 2,
+   "PERIODIC:windows": 40,
+   "UNKNOWN:wires": 5,
+   "UNKNOWN:windows": 86
+  },
+  "mac-se": {
+   "UNKNOWN:wires": 64,
+   "UNKNOWN:windows": 1145
+  },
+  "grbl": {
+   "UNKNOWN:wires": 3,
+   "UNKNOWN:windows": 41
+  },
+  "emotion": {
+   "BUS:wires": 4,
+   "BUS:windows": 60,
+   "UNKNOWN:wires": 8,
+   "UNKNOWN:windows": 24
+  },
+  "adamshal": {
+   "NRZ:wires": 2,
+   "NRZ:windows": 10
+  },
+  "gardtec": {
+   "NRZ:wires": 4,
+   "NRZ:windows": 60
+  },
+  "hla-stream": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 20
+  },
+  "g11-battery": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 17
+  },
+  "f-steff": {
+   "NRZ:wires": 3,
+   "NRZ:windows": 41
+  },
+  "gptechinno-i2c": {
+   "BUS:wires": 2,
+   "BUS:windows": 8
+  },
+  "siddacious": {
+   "BUS:wires": 6,
+   "BUS:windows": 111
+  },
+  "lazysig": {
+   "BUS:wires": 1,
+   "BUS:windows": 13,
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 1
+  }
+ },
+ "files": {
+  "usbpd-jimknopf": 12,
+  "usbpd-briansune": 3,
+  "usbpd-saleae": 1,
+  "bep-433": 16,
+  "govee": 1,
+  "alientek": 7,
+  "mcs04": 1,
+  "mac-se": 5,
+  "grbl": 1,
+  "emotion": 8,
+  "adamshal": 1,
+  "gardtec": 2,
+  "hla-stream": 1,
+  "g11-battery": 1,
+  "f-steff": 2,
+  "gptechinno-i2c": 2,
+  "siddacious": 6,
+  "lazysig": 1
+ },
+ "errors": []
+}
