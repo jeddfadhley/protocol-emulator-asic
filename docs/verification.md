@@ -896,15 +896,22 @@ reset; without it nothing changes (zero, as before):
   `src/pe_sram.v`) and `+pemu_meminit_x`, for runs outside cocotb. The chip
   build (macros), the FPGA build and the formal model are untouched.
 
-**Results** (on v5 with stages 3 and 4 merged, `77c38a0` + this branch):
+**Results.** Final runs on v5 with every branch merged (stages 2-5: CRC-32,
+MAC and recogniser, third engine, line decoding; `55d9db2` + this branch):
 
-| Run | Seeds | Result |
+| Run | Fill (seed) | Result |
 |---|---|---|
-| Python model tests (`sw/tests`, all 80 recogniser vectors) | random 1, 2 | 644/644 each |
-| Lockstep co-simulation (150 seeds x 3,000 clocks + directed, features, recogniser x 3) | random 1, 2; zero | 6/6 each |
-| Chip tests over SPI (RTL) | random 1, 2 | 137/137 (seed 1, before the new test below), 138/138 |
-| Chip tests over SPI (RTL) | X | 138/138 |
-| Gate level, routed netlist of run 47584410527 (`50696fa`, stage 1) | X | 135/135 (its own stage-1 tests) |
+| Python model tests (`sw/tests`, all 80 recogniser vectors) | random 3 | 713/713 |
+| Lockstep co-simulation: 150 random seeds x 3,000 clocks, directed, features, race, line decoding, recogniser (lockstep, vectors, end to end) | random 3; random 4 (seeds 2000-2149) | 8/8 each |
+| Chip tests over SPI (RTL) | random 3 | 147/147 |
+| Chip tests over SPI (RTL) | X | 147/147 |
+| Gate level, routed netlist of run 47584410527 (`50696fa`, stage 1, the latest official layout) | X | 135/135 (its own tests) |
+
+Earlier the same day, on v5 with stages 3 and 4 only (`77c38a0`): model
+644/644 (random 1 and 2), lockstep 6/6 (random 1, 2 and zero; the zero run
+takes the same simulated time as before), chip 137/137 (random 1), 138/138
+(random 2 and X). Each random run starts every reset from new contents, so a
+chip run covers about 150 different power-ups.
 
 New test `test_power_up_quiet` (chip level): with the memories arbitrary
 and no host writes, every readable register of both banks reads its reset
