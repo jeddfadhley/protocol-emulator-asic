@@ -81,3 +81,19 @@ first; it touches only pe_engine (no overlap with B).
   merge is identical to v5-b, so v5-b's pad-level proof results carry over. Local checks: pytest
   386 passed; lockstep cosim (150 seeds x 3,000 clocks) 3/3; chip tests over SPI 137 pass, 1 skip;
   formal/run.sh (DEPTH 16), ni_run.sh, ni_sanity.sh pass.
+- 2026-12-06, merge C (`b95f83a`, follow-ups `de18a0d`, `b80f379`, `67ea3bb`). Conflicts resolved
+  for three engines: MAC owner decode for engines 0-2 (OWNER 3 owns nothing until a 4th engine),
+  engine 2 gets the MAC ports, FEATURES 0x001A, model/playground/tests to match; pad-level proof
+  extended for the MAC (outputs cut as free per-chip data, mput/mget a decision in theorem P,
+  excluded from theorem C). Bugs found and fixed: recogniser chip mode on three real engines
+  (X left at the GIVE target; host missed the end of a window, engine 0 consumes flag 3); the
+  playground trace wrote MAC_CTRL, which the playground does not model. Not a firmware bug but a
+  finding: the end-to-end UART test failed on v5-c itself because the shipped weights are now
+  round 6's r6_ft, which answer "not sure" on that line (margins 2-28 < t 32; r5_irall gave 3/5
+  NRZ). Chip == onchip.py reference in every case; decoder-path tests now pin r5_irall, a new test
+  checks r6_ft against the reference (owner decision below). Local checks: pytest 644 passed (all
+  80 recogniser vectors x 3 modes, bit-exact with r6_ft); lockstep cosim 6/6 (150 seeds; recogniser
+  lockstep host + chip modes incl. three engines; 4 vectors on RTL; end to end on RTL); chip tests
+  137 pass, 1 skip; formal/run.sh, ni_run, ni_sanity, mac_run pass; pad-level proofs xh, pins,
+  P, C, uart all pass (26 min) and 46/46 pad sanity mutations caught.
+  **Owner decision:** r6_ft does not recognise the synthetic 8N1 UART demo that r5_irall did.
