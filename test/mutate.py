@@ -152,6 +152,10 @@ MUTATIONS = [
     ("pe_engine.v", "3'd2: y_n = (instr[4:3] == 2'd3) ? y + v : v;", "3'd2: y_n = (instr[4:3] == 2'd3) ? x + v : v;",
      "add to Y adds to X"),
     ("pe_core.v", "pin_out <= {1'b0, {7{pins_ext[15]}}, 8'h00};", "pin_out <= 16'h0000;", "reset strap ignored"),
+    # v5 stage 3 after stage 4: engine 2 can own the MAC
+    ("pe_core.v", "  wire [2:0]  own = {mac_en && mac_owner == 2'd2, mac_en && mac_owner == 2'd1,",
+     "  wire [2:0]  own = {mac_en && mac_owner == 2'd1, mac_en && mac_owner == 2'd1,",
+     "S3: engine 2 owns the MAC with engine 1's OWNER"),
 ]
 
 

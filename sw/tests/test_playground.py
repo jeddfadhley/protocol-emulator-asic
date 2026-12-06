@@ -69,6 +69,11 @@ def trace(seed, clocks):
                 value = rng.choice([0x1, 0x1, 0x11, value & 0x3FF])
             if addr == A_BANK:
                 value = rng.choice([0, 0, 1, 1, 2, 3])
+            if addr == 0x7A:
+                # v5 stage 3: the playground has no MAC (pemu.js: MAC_CTRL
+                # reads 0, mput/mget complete at once), so the host leaves
+                # it disabled, as the playground's users find it
+                continue
             ops.append((ui, uio, 1, 0, 0, addr, value))
         elif r < 0.06:
             addr = rng.choice([rng.randrange(0x40, 0x80), engine_base(rng.randrange(2)) + 15,
