@@ -71,6 +71,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write   # gds-quick's live heartbeat writes to the `progress` branch
     uses: ./.github/workflows/gds-quick.yaml
     with:
       overrides: ${{ matrix.overrides }}

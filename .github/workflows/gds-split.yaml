@@ -86,6 +86,9 @@ jobs:
   route:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: write   # the live heartbeat writes to the `progress` branch only
     env:
       REUSE: ${{ inputs.route_run_id }}
     outputs:
@@ -164,6 +167,11 @@ jobs:
           echo "LibreLane arguments: $ARGS"
           mkdir -p runs/wokwi
           start=$(date +%s)
+          # Live progress every 3 min on the `progress` branch (tools/runs_status.py reads it)
+          rm -f .hb-stop
+          python3 .wf/tools/progress_heartbeat.py --job route --run-dir runs/wokwi \
+            --console gsplit/route.log --stop-file .hb-stop 2> gsplit/heartbeat.log &
+          HB=$!
           set +e
           # 330 min leaves time for the summary and the log upload inside the 350-min job limit
           timeout --signal=TERM --kill-after=3m 330m \
@@ -171,6 +179,8 @@ jobs:
               --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
               $ARGS src/config_merged.json 2>&1 | tee gsplit/route.log
           rc=${PIPESTATUS[0]}
+          echo "$rc" > .hb-stop
+          timeout 90 tail --pid=$HB -f /dev/null; kill $HB 2>/dev/null; tail -n 3 gsplit/heartbeat.log
           set -e
           note=""
           if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
@@ -338,6 +348,9 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.route.outputs.matrix) }}
     name: ${{ matrix.label }}
+    permissions:
+      actions: read
+      contents: write   # the live heartbeat writes to the `progress` branch only
     env:
       LL: ${{ needs.route.outputs.librelane }}
     steps:
@@ -400,16 +413,24 @@ jobs:
 
       - name: LibreLane ${{ matrix.group }}
         id: flow
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python $H args ${{ matrix.group }} --run runs/wokwi > gsplit/args.txt
           ARGS=$(sed -n 's/^args=//p' gsplit/args.txt)
           echo "LibreLane arguments: $ARGS  (initial state $(cat gsplit/state.txt))"
           start=$(date +%s)
+          rm -f .hb-stop
+          python3 .wf/tools/progress_heartbeat.py --job "${{ matrix.label }}" --run-dir runs/wokwi \
+            --console gsplit/flow.log --stop-file .hb-stop 2> gsplit/heartbeat.log &
+          HB=$!
           set +e
           python -m librelane ${{ steps.shard.outputs.mount }} --docker-no-tty --dockerized --pdk $PDK \
             --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
             -i "$(cat gsplit/state.txt)" $ARGS src/config_merged.json 2>&1 | tee gsplit/flow.log
           rc=${PIPESTATUS[0]}
+          echo "$rc" > .hb-stop
+          timeout 90 tail --pid=$HB -f /dev/null; kill $HB 2>/dev/null; tail -n 3 gsplit/heartbeat.log
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           echo "secs=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
