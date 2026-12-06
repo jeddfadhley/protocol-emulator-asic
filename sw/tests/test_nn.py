@@ -526,6 +526,73 @@ def test_capture_readers(tmp_path):
         C.read(str(tmp_path / "x.logicdata"))
 
 
+def test_capture_readers_r7(tmp_path):
+    """Round 7 readers: Digilent WaveForms CSV ('#' comments) and ALIENTEK
+    .atkdl (blocks of 8 Mi samples, LSB first; a block without an edge is
+    left out and continues the level)."""
+    import zipfile
+    from pemu.nn import captures as C
+    rate = 1e6
+    edges = np.array([10, 13, 100, 301, 900, 5000])
+    lvl0 = 1
+    # Digilent WaveForms: comment header, per-sample rows with a time column
+    lv = np.full(5200, lvl0, np.int8)
+    for x in edges:
+        lv[x:] ^= 1
+    rows = "\n".join(f"{(i - 100) / rate:.6f},{v},0" for i, v in enumerate(lv))
+    (tmp_path / "d.csv").write_text("#Digilent WaveForms Logic Analyzer Acquisition\n#Sample rate: 1000000Hz\n#\n"
+                                    "#Transmission 1\nTime (s),DIO 1,DIO 0\n" + rows + "\n")
+    cap = C.read(str(tmp_path / "d.csv"))
+    assert cap.names[0] == "DIO 1" and cap.edges[0][0] == lvl0
+    assert np.allclose(np.asarray(cap.edges[0][1]) / cap.rate, edges / rate, atol=0.5 / rate)
+    # .atkdl: edges in blocks 0 and 2, block 1 left out (no edge), so the
+    # level carries over and the edge at the start of block 2 is kept
+    blk = 8 << 20
+    e2 = np.array([10, 13, 100, 2 * blk, 2 * blk + 50])
+    full = np.full(3 * blk, lvl0, np.uint8)
+    for x in e2:
+        full[x:] ^= 1
+    with zipfile.ZipFile(tmp_path / "a.atkdl", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("channel.ini", "SessionName=DL16 Plus\nSamplingFrequency=1000\n")
+        z.writestr("0/channel.ini", "channel 0\n0\n%d\n" % (3 * blk) + "0,0\n" * 4)
+        for k in (0, 2):
+            z.writestr(f"0/0-{k}.bin", np.packbits(full[k * blk:(k + 1) * blk], bitorder="little").tobytes())
+    cap = C.read(str(tmp_path / "a.atkdl"))
+    assert cap.rate == 1e6 and cap.names[0] == "channel 0" and cap.edges[0][0] == lvl0
+    assert list(cap.edges[0][1]) == list(e2)
+
+
+def test_r7_labels():
+    """r7data's additions: the cleaner of two receivers (best_of), the one
+    active channel (active_one), per-file rules, and same_recording."""
+    from pemu.nn import captures as C
+    from pemu.nn import r7data as R
+    rng = np.random.default_rng(5)
+    half = 1000                                           # samples at 1 MHz: 1 ms half bits
+    clean = np.cumsum(rng.choice([half, 2 * half], 300))
+    noisy = np.sort(np.concatenate([clean, clean[:50] + 30]))
+    cap = C.Capture(1e6, {0: "DIO 1", 1: "DIO 0"}, {0: (0, noisy), 1: (0, clean)}, "test")
+    old = dict(R.SOURCES)
+    try:
+        R.SOURCES["t"] = dict(repo="x/y", files=".", best_of=(r"^DIO [01]$", "MANCH", 300e-6))
+        assert R.label_file("t", cap) == [("single", "MANCH", (1,), "names (cleaner receiver)")]
+        R.SOURCES["t"] = dict(repo="x/y", files=".", best_of=(r"^DIO 1$", "MANCH", 300e-6))
+        assert R.label_file("t", cap) == []                   # the only candidate is noisy
+        R.SOURCES["t"] = dict(repo="x/y", files=".", active_one=(r"^DIO [01]$", "MANCH", 100))
+        assert R.label_file("t", cap) == []                   # two active channels: ambiguous
+        cap1 = C.Capture(1e6, {0: "A0", 1: "A1"}, {0: (0, clean), 1: (0, clean[:3])}, "test")
+        R.SOURCES["t"] = dict(repo="x/y", files=".", active_one=(r"^A[01]$", "MANCH", 100),
+                              per_file=[(r"skip", dict(active_one=None))])
+        assert R.label_file("t", cap1, "d/a.sr")[0][:3] == ("single", "MANCH", (0,))
+        assert R.label_file("t", cap1, "d/skip.sr") == []
+    finally:
+        R.SOURCES.clear()
+        R.SOURCES.update(old)
+    iv = np.diff(clean) / 1e6
+    jit = iv + rng.normal(0, 0.1e-6, len(iv))
+    assert R.same_recording(iv, jit) and not R.same_recording(iv, iv[::-1]) and not R.same_recording(iv, iv[:-1])
+
+
 def test_capture_chip_recordings():
     """captures.chip_recordings over a Capture: full windows, run count, and
     the data wire recorded inside the clock's windows."""
