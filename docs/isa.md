@@ -472,3 +472,99 @@ timeout counter, the edge-armed bit and recorded level, the armed WAKE
 condition, a pending SKIP cancel, TIME and the clock divider. It does not affect the DMA channels. It keeps X, Y,
 CRC and the configuration. **Step** runs one tick of a disabled engine.
 **Flush** empties both FIFOs of an engine.
+## Clarifications after an outside review (2026-12-05)
+
+An independent reviewer wrote tests from this document alone and listed the
+sentences that admit more than one reading. The chip did not change; the
+text now says what the chip (RTL and model, which agree clock for clock)
+does. Each point is pinned by a test in
+[`sw/tests/test_spec_clarifications.py`](../sw/tests/test_spec_clarifications.py) (`test_NN_...`, NN = the
+point number).
+
+1. **Input synchronizer** (section 1). Was: "engines see a pin change two
+   clocks after it happens", without saying when a change happens or which
+   evaluation sees it. Now: a level present at edge k is in `PIN_IN` after
+   edge k + 1 and first seen by the instruction evaluated at edge k + 2.
+2. **Divider phase after enable and restart** (2.1). Was: only "a tick
+   every N+1 clocks". Now: the exact edges of the first ticks; a restart
+   clock is not a tick; engines restarted by one write tick together.
+3. **What restart keeps** (4). Was: FIFO contents, sticky bits and the
+   ISR/OSR values were not listed. Now: FIFOs and sticky bits are kept,
+   `STALLED` is cleared, ISR and OSR become 0; reset values are in the table.
+4. **Step** (4). Was: silent on `CLKDIV`, enabled engines and combined
+   pulses. Now: one tick whatever `CLKDIV` is, nothing on an enabled engine,
+   restart wins over step, flush comes after the step.
+5. **Relative input indexes** (3, WAIT). Was: modulo stated for writes only.
+   Now: `(IN_BASE + index) mod 16` for `pin` and `edge` waits too.
+6. **Differential pairs** (1). Was: pin `OUT_BASE + 1` for base 15, and the
+   order against side-set, were open. Now: the pair is `(OUT_BASE + 1) mod
+   16`; the mirror is taken after side-set wins; others can still write the
+   pair pin.
+7. **What clears the late flag** (1). Was: "any other value write". Now:
+   per written pin, even with the same value; `PIN_SET`/`PIN_CLR` only for
+   their set bits; direction writes never; the winning write of a clock
+   decides.
+8. **Host write to `DMAn` during a transfer** (3a). Was: "wins over the
+   channel's own update", which could mean the transfer is suppressed. Now:
+   the word still moves; only the `ADDR`/`COUNT` update is replaced.
+9. **Shift counts and narrow values** (2.4). Was: overflow past 16 bits and
+   bit placement unstated. Now: counts saturate at 16, an empty OSR gives
+   zeros, `IN` keeps bit order, `OUT` zero-extends.
+10. **Stalls have no side effects** (2.1). Was: implied only. Now: a stall
+    changes nothing but side-set, the WAIT's timeout and edge state, and
+    `STALLED`.
+11. **`STALLED` and clearing sticky bits** (4, `STATUS`). Was: undefined
+    timing. Now: `STALLED` reflects the last tick (a trap tick reads as
+    stalled); a write-1 clear in the clock an engine raises the same bit
+    wins, and that event is lost.
+12. **Flags read in the same clock** (3, event flags). Was: write order only.
+    Now: both engines read the flags from before the clock; a WAIT whose
+    auto-clear loses to a host write still completes.
+13. **Host reads and SPI boundaries** (4). Was: reads of write-only
+    registers, the address after 0x7F and cut-short write words unstated.
+    Now: they read 0 (`CTRL` reads [2:0]); the address wraps to 0x00; a
+    cut-short write word is dropped. (The SPI points need the RTL: checked
+    with a cocotb run, not pinned in the model test.)
+14. **Cancelled instructions and reserved encodings** (2.5, 3). Was: open
+    whether a cancelled `wake`/`skip`/WAIT arms, cancels or keeps anything.
+    Now: a cancelled instruction is a no-op that also drops an armed WAKE;
+    OUT destination 7 is the same as NULL (3); MOV op 3 with a destination
+    other than PINS, X or Y is a plain move.
+
+## v5 clarifications (Astra round-2 review, 2026-12-05)
+
+The test file for points 1-14 comes to v5 with the merge of main. Points 8
+and 14 hold in v5 as written, with one addition to 8: a write to
+`DMAn_ADDR` or `DMAn_COUNT` replaces only the fields it writes, and the
+other fields still advance with a transfer in the same clock. Stage 2
+changes point 11 (a new event wins over a write-1 clear) and point 14 for
+`mov crc` op 3.
+
+15. **PC wrap at the top of memory.** Without `.wrap`, the PC steps from
+    511 to 0 (from 63 to 64 between pages, and so on). `WRAP_TOP` and
+    `WRAP_BOTTOM` are compared and loaded as full 9-bit values.
+16. **Page lifecycle.** `page n` arms page n when it completes (not when it
+    is cancelled by a SKIP). The next instruction to complete or trap
+    disarms it, whether or not that instruction jumps. Delay ticks and
+    stalls do not disarm it: a stalled `wait` keeps it until the wait
+    completes, and a trap disarms it. A RESTART clears it.
+17. **Which PC the host sees.** `STATUS` shows PC[5:0] ([4:0] at [4:0],
+    [5] at [15]), as in v4. `PC0`/`PC1` (0x76/0x77) give all 9 bits.
+18. **The legacy DMA window.** A write to `DMA0`/`DMA1` (0x6A/0x6B) sets
+    ADDR to word 0-127 and keeps the channel in that window: ADDR + 1 wraps
+    from 127 to 0. COUNT 255 there means forever (0x7FF). A later
+    `DMAn_ADDR` write leaves the window. Reading 0x6A/0x6B gives ADDR[6:0],
+    COUNT as 255 for forever, otherwise at most 254, and DIR.
+19. **A host write to the word being fetched.** An `IMEM` write takes the
+    instruction memory's one port in clock t, so an enabled engine of that
+    memory does nothing in clock t+1 (no tick, divider held). Its next
+    instruction is fetched in t+1 and is seen in t+2. If the host rewrote
+    that same word, the engine runs the new word. A disabled engine is
+    unaffected, and a STEP cannot come in t+1 because a CTRL write cannot
+    be in clock t too.
+20. **The pre-read slot.** The SPI slave asks the packet RAM for the word
+    at `RAM_ADDR` one system clock before the SCK falling edge that starts
+    a `RAM_DATA` read word. That clock's RAM access belongs to the host: no
+    DMA transfer happens in it. A pre-read whose word is never clocked out
+    (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
+    the word commits.
