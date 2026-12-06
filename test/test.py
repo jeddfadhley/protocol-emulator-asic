@@ -10,7 +10,7 @@ import random
 
 import cocotb
 
-from pemu.model import (A_FLAGS, A_ID, A_PIN_OE, A_PIN_OUT, A_RAM_ADDR, A_RAM_DATA,
+from pemu.model import (A_FLAGS, A_ID, A_PIN_IN, A_PIN_OE, A_PIN_OUT, A_RAM_ADDR, A_RAM_DATA,
                         A_VERSION, CHIP_ID)
 from pemu.scenarios import SCENARIOS
 from rtl_bench import RtlBench
@@ -30,6 +30,32 @@ async def test_reset_state(dut):
     assert int(dut.uio_out.value) == 0
     assert int(dut.uo_out.value) & 0x7F == 0
     assert await b.read(A_ID) == CHIP_ID
+
+
+@cocotb.test()
+async def test_power_up_quiet(dut):
+    """v5: the SRAMs power up with arbitrary contents (docs/isa.md, v5
+    clarification 21). Before the host writes anything, the disabled engines
+    fetch those words every clock; that must change no register. Every
+    readable register of both banks, read over SPI, equals the model's reset
+    value (the bench fails on any X bit, so with PEMU_MEMINIT=x this shows
+    no unwritten word leaks into a register). RAM_DATA is skipped: it reads
+    the RAM, which is undefined. PIN_IN is read but not compared."""
+    from pemu.model import Core
+    b = await bench(dut)
+    await b.run(300)
+    model = Core()
+    for bank in (0, 1):
+        await b.write(0x78, bank)
+        model.clock(we=True, addr=0x78, wdata=bank)
+        for addr in range(0x40, 0x80):
+            if addr == A_RAM_DATA:
+                continue
+            got = await b.read(addr)
+            if addr != A_PIN_IN:  # the bench's idle-high pins, not modelled here
+                assert got == model.read(addr), \
+                    f"bank {bank} reg {addr:#x}: {got:#06x} != {model.read(addr):#06x}"
+    assert int(dut.uio_oe.value) == 0 and int(dut.uio_out.value) == 0
 
 
 @cocotb.test()
