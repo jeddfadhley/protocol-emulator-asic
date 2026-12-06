@@ -102,3 +102,23 @@ Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quo
   that reduction and its fan-out cost about 3.4 ns at slow). A formal assertion checks the early
   decision equals the masks' own test (three planted mutants caught). Cosim 150 seeds 9/9, chip
   tests 146 pass 1 skip, formal/run.sh, ni_run/ni_sanity, pad proofs and pad sanity pass.
+
+### Option 1 working: repair at the slow corner (6 Dec evening)
+- Several `PNR_CORNERS` stop at STA-0103 even without LAYERS_RC (home run 47675973713, step
+  31). So the repair works at the slow corner alone, with LAYERS_RC (MarcosAsh's values) and
+  the SRAM pin buffers (173: 109 inputs, 64 outputs), slew limit 0.75 ns, fan-out 8, repeaters
+  over 500 um, timing-driven placement, post-GRT timing repair, setup margins 1.0 / 0.5 ns.
+- Target declared before the runs: slow >= 0 with zero macro-pin slew/cap violations.
+- **Layout A**, home run 47685253497 (`445d1f4`, density 55, hold margins 0.35 / 0.3 at slow):
+  slow **+2.13 ns**, typ +4.33, fast +4.75, no failing endpoint, TNS 0; hold +1.10 / +0.60 /
+  +0.31; macro-pin slew/cap 0 at every corner; library slew/cap violations 0 (8 / 2 / 2 pins over
+  our own 0.75 ns limit only); route DRC 0, antenna 0, LVS 0; global-route overflow 0;
+  utilisation **61.1%** (std cells 52.7%; 14,346 repair buffers); flow 58 min. Worst slow path:
+  `u_imem0` A_DOUT[13] -> pin_out[10] (about 48 cells; largest edge time on it 0.37 ns, against
+  0.8-3.1 ns on A+B+C's worst path; x4/x8/x16 drivers now appear on its long nets).
+- **Layout B**, sweep 47675987188 v2 (GitHub runner, `e45daf7` RTL = A's, density 55, default hold
+  margins 0.1 / 0.05): slow **+2.89 ns**, typ +4.35, fast +4.77, no failing endpoint; hold +0.48 /
+  +0.20 / **+0.05** (fast, tight); macro-pin violations 0; utilisation **56.9%**; flow 89 min.
+  Worst slow path `u_imem0` A_DOUT[13] -> pin_oe[11].
+- Cost: utilisation 52% -> 57-61%. The larger hold margin of layout A cost 4 points and is only
+  needed for the fast-corner hold (+0.05 without it).
