@@ -388,7 +388,19 @@ async def test_lockstep_random(dut):
     coverage = Counter()
     for k in range(SEEDS):
         await run_seed(dut, SEED0 + k, coverage)
-    dut._log.info(f"{SEEDS} seeds x {CYCLES} cycles, coverage: {dict(sorted(coverage.items()))}")
+    # Rare items, directed, so every shard has them (lockstep-long runs
+    # 50-seed shards, which sometimes missed an owner's GIVE or a WAIT ended
+    # by its WAKE): engine 0 gives the MAC to engine 1, which gives it back,
+    # and engine 0 waits on a flag nobody sets with `wake pin` armed while
+    # the pins toggle. Same lockstep comparison every clock.
+    from pemu.asm import assemble
+    p0 = assemble("set x, 1\nmput mac.give, x\nwake pin\nwait 1 flag, 3").code
+    p1 = assemble("set x, 0\nmput mac.give, x").code
+    script = ([(0x60, 0), (0x70, 1)] + list(enumerate(p0)) + [(0x70, 2)] + list(enumerate(p1))
+              + [(0x70, 3), (0x41, (len(p0) - 1) << 10), (0x51, (len(p1) - 1) << 10), (0x7A, 4), (0x60, 0x33)])
+    await run_lockstep(dut, random.Random(SEED0 + 999_983), script, 400, coverage, "rare items",
+                       toggle=(0xFFFF, 0.2), quiet_bus=True)
+    dut._log.info(f"{SEEDS} seeds x {CYCLES} cycles + rare items, coverage: {dict(sorted(coverage.items()))}")
     for op in (0, 1, 2, 3, 4, 5, 7):
         assert coverage[f"op{op}"] > 0, f"opcode {op} never executed"
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
