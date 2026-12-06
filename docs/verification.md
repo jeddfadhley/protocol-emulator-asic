@@ -950,3 +950,72 @@ Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
 hold numbers are the same as the base (hold repair runs later in the full
 flow). The slew/cap count rose with stage 2 (estimated parasitics, before
 repair_design after detailed routing); to check in the next full run.
+
+## Memories at power-up: random and X test mode (2026-12-06, branch `v5-meminit`)
+
+**Claim.** Nothing in the chip, the firmware or the host code depends on the
+SRAMs starting at zero. Real SRAM powers up holding arbitrary words, and
+every earlier result (all v5 tests) cleared the memories at reset.
+
+**The test mode.** `PEMU_MEMINIT` picks what the memories hold at every
+reset; without it nothing changes (zero, as before):
+
+- `random:<seed>`: seeded random words in every SRAM word and in the SRAM's
+  output register, different at each reset (`test/rtl_bench.py`
+  `fill_srams`, RTL and gate level; the Python model, `power_up_words` in
+  `sw/pemu/model.py`). The co-simulation fills RTL and model with the same
+  words (`power_up` in `test/test_cosim.py`), so they are still compared
+  every clock, from arbitrary contents.
+- `x`: every word X (Icarus RTL and gate level), so any read of a word
+  nobody wrote shows as X wherever it goes, and the bench stops on any X on
+  a pin or in a word the host reads.
+- The simulation model itself also takes `+pemu_meminit=<seed>` (same words
+  on Icarus and Verilator: the generator is written out in
+  `src/pe_sram.v`) and `+pemu_meminit_x`, for runs outside cocotb. The chip
+  build (macros), the FPGA build and the formal model are untouched.
+
+**Results.** Final runs on v5 with every branch merged (stages 2-5: CRC-32,
+MAC and recogniser, third engine, line decoding; `55d9db2` + this branch):
+
+| Run | Fill (seed) | Result |
+|---|---|---|
+| Python model tests (`sw/tests`, all 80 recogniser vectors) | random 3 | 713/713 |
+| Lockstep co-simulation: 150 random seeds x 3,000 clocks, directed, features, race, line decoding, recogniser (lockstep, vectors, end to end) | random 3; random 4 (seeds 2000-2149) | 8/8 each |
+| Chip tests over SPI (RTL) | random 3 | 147/147 |
+| Chip tests over SPI (RTL) | X | 147/147 |
+| Gate level, routed netlist of run 47584410527 (`50696fa`, stage 1, the latest official layout) | X | 135/135 (its own tests) |
+
+Earlier the same day, on v5 with stages 3 and 4 only (`77c38a0`): model
+644/644 (random 1 and 2), lockstep 6/6 (random 1, 2 and zero; the zero run
+takes the same simulated time as before), chip 137/137 (random 1), 138/138
+(random 2 and X). Each random run starts every reset from new contents, so a
+chip run covers about 150 different power-ups.
+
+New test `test_power_up_quiet` (chip level): with the memories arbitrary
+and no host writes, every readable register of both banks reads its reset
+value over SPI; under X fill this shows the disabled engines' fetches of
+unwritten words leak into no register. Rule written as v5 clarification 21
+in `docs/isa.md`: the host writes every instruction word an engine can
+reach before enabling it, and every RAM word a TX DMA, the MAC or a
+`RAM_DATA` read will use.
+
+**What it found.** No chip bug and no firmware or host bug: no program, host
+driver or recogniser phase reads a memory word before writing it. Three
+test-bench problems, fixed without loosening any check:
+
+1. The chip bench converted all of `uo_out` to a number every clock,
+   including MISO. After a `RAM_DATA` burst the SPI slave reads one word
+   ahead; under X fill that word is X and shows on MISO after the host's
+   last bit (also seen in the 2026-12-06 review). Silicon puts a bit of that
+   word there, which the host ignores. The bench now checks the pins every
+   clock and MISO whenever the host samples it.
+2. `test_playground.py` compared `pemu.js` (memories at zero) with a Python
+   model started random. Both now start from zero memories in that check.
+3. The recogniser co-simulation tests reset the core themselves and relied
+   on `tb_core.v` clearing the SRAMs; they now call `power_up`, and their
+   reference model run starts from the same words.
+
+No RTL change: `src/pe_sram.v` changes only in its simulation branch.
+**CI:** `test.yaml` job `meminit` runs the model tests, the lockstep and the
+chip tests with `random:<run number>` and the chip tests with X, on every
+push. Reproduce a failure with the seed it prints.

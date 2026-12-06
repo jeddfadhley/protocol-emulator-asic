@@ -15,6 +15,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
 from pemu.model import PRAM_WORDS, RAM_WORDS, Core, dma_word, engine_base
+from rtl_bench import fill_srams, meminit_mode
 
 SEEDS = int(os.environ.get("COSIM_SEEDS", "40"))
 CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
@@ -197,10 +198,24 @@ async def run_seed(dut, seed, coverage):
 
 
 def ram_word(dut, k):
-    """Packet RAM word k, from the SRAM's simulation model (pe_sram).
-    (v5: tb_core.v clears every SRAM word when reset is asserted, since
-    the model starts at zero and the SRAMs keep their contents.)"""
+    """Packet RAM word k, from the SRAM's simulation model (pe_sram)."""
     return int(dut.dut.u_pram.mem[k].value)
+
+
+CORE_SRAMS = (("u_imem0", "g512", 512), ("u_imem1", "g512", 512), ("u_imem2", "g512", 512),
+              ("u_pram", "g1024", 1024))
+
+
+def power_up(dut, model):
+    """v5: the SRAMs keep their contents through reset. At every reset the
+    bench sets them as power-up would (PEMU_MEMINIT, test/rtl_bench.py:
+    zero by default, or seeded random) and gives the model the same words,
+    so RTL and model are compared from identical, arbitrary contents."""
+    if meminit_mode()[0] not in ("zero", "random"):
+        raise ValueError("co-simulation needs PEMU_MEMINIT zero or random:<seed>")
+    words = fill_srams(dut, top=dut.dut, srams=CORE_SRAMS)
+    model.imem = [list(words[f"u_imem{e}"]) for e in range(len(model.imem))]
+    model.ram = list(words["u_pram"])
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
@@ -215,6 +230,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     coverage[f"strap{strap}"] += 1
 
     dut.rst_n.value = 0
+    power_up(dut, model)
     dut.bus_we.value = 0
     dut.bus_re.value = 0
     dut.bus_pre.value = 0
@@ -527,13 +543,17 @@ async def test_lockstep_features(dut):
 # engine 1 runs a TX DMA stream over the whole packet RAM (reads only), so
 # the MAC, the RAM's last user, waits for the port; the answers are unchanged.
 
-def recogniser_ops(vectors, contention, chip=False):
+def recogniser_ops(vectors, contention, chip=False, start=None):
     """Every clock's bus inputs of a model run of the host driver (the host's
-    polling reads are combinational and take no clock)."""
+    polling reads are combinational and take no clock). `start`: a model
+    whose power-up memory contents (power_up) this run starts from too."""
     import json
     from pemu.nn import firmware as F
     from pemu.nn import onchip as O
     model = Core()
+    if start is not None:
+        model.imem = [list(m) for m in start.imem]
+        model.ram = list(start.ram)
     ops = []
 
     def write(a, d):
@@ -569,9 +589,10 @@ async def test_recogniser_lockstep(dut):
     picks = [int(k) for k in os.environ.get("REC_PICK", "0,3,21").split(",")]
     for contention, chip in ((False, 0), (True, 0), (False, 2), (False, 3)):
         sel = [vec[k] for k in picks]
-        ops, ref = recogniser_ops(sel, contention, chip)
         model = Core()
         dut.rst_n.value = 0
+        power_up(dut, model)
+        ops, ref = recogniser_ops(sel, contention, chip, start=model)
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
             getattr(dut, s).value = 0
         await ClockCycles(dut.clk, 2)
@@ -657,8 +678,10 @@ async def test_recogniser_vectors(dut):
     vec = vec[:int(os.environ.get("REC_VECTORS", "4"))]
     clocks = []
     for k, v in enumerate(vec):
-        ops, _ = recogniser_ops([v], False)
         dut.rst_n.value = 0
+        start = Core()
+        power_up(dut, start)
+        ops, _ = recogniser_ops([v], False, start=start)
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
             getattr(dut, s).value = 0
         await ClockCycles(dut.clk, 2)
@@ -691,6 +714,7 @@ async def test_recogniser_end_to_end(dut):
     assert r["verdict"].startswith("confirmed") and r["word"] == r["ref_word"]
     model = Core()
     dut.rst_n.value = 0
+    power_up(dut, model)
     for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
         getattr(dut, s).value = 0
     await ClockCycles(dut.clk, 2)

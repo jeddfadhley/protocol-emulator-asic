@@ -88,6 +88,11 @@ def trace(seed, clocks):
         else:
             ops.append((ui, uio, 0, 0, 0, 0, 0))
     c = Core()
+    # pemu.js starts its memories at zero (as the playground shows them); the
+    # two models are compared from the same contents, also when PEMU_MEMINIT
+    # starts the Python model's memories random
+    c.imem = [[0] * len(m) for m in c.imem]
+    c.ram = [0] * len(c.ram)
     digests = []
     for ui_, uio_, we, re, rc, addr, wdata, *pre in ops:
         r = c.clock(ui_, uio_, we=bool(we), re=bool(re), rc=bool(rc), addr=addr, wdata=wdata,

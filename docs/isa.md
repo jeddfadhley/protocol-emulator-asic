@@ -691,6 +691,20 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     DMA transfer happens in it. A pre-read whose word is never clocked out
     (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
     the word commits.
+21. **Memories at power-up: write before use (rule for the host).** The
+    instruction SRAMs and the packet RAM power up holding arbitrary words
+    and keep them through reset. The host must write, before it relies on
+    them: every instruction word an engine can reach (from `ORIGIN` through
+    its wrap window, and every `jmp`/`ljmp`/`page` target) before it
+    enables or steps that engine; every RAM word a TX DMA channel, the MAC
+    (weights, tables) or a later `RAM_DATA` read will read, unless that word
+    is first written by an RX DMA, the MAC or the engines. A read of a word
+    nobody wrote returns an arbitrary value. Reading unwritten words is
+    otherwise harmless: a disabled engine still fetches every clock, and the
+    SPI slave reads ahead one word past the end of a `RAM_DATA` burst, but
+    neither changes a pin, flag, FIFO or register (for the read-ahead, only
+    `MISO` after the host's last clocked bit, which the host ignores).
+    Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
 
 
 ## 8. The shared multiply-accumulate unit (v5 stage 3, normative)

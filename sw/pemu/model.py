@@ -18,9 +18,13 @@ instruction memory takes its port, so an enabled engine that fetches from it
 stands still for the next clock (no tick, divider held). A TX DMA transfer
 reads the RAM in one clock and its word lands in the TX FIFO at the end of
 the next. Memory contents are undefined at power-up on the chip; the model
-starts them at zero, as the testbenches do.
+starts them at zero, as the testbenches do, unless PEMU_MEMINIT says
+random:<seed> (see power_up_words).
 """
 
+import itertools
+import os
+import random
 from dataclasses import dataclass, field
 
 M16 = 0xFFFF
@@ -892,6 +896,22 @@ class Line:
             self.sample_at = wdata & 0xFF
 
 
+_power_ups = itertools.count(1)
+
+
+def power_up_words(n):
+    """n words of SRAM contents at power-up. Zero, as the tests were written
+    for, unless the environment variable PEMU_MEMINIT is random:<seed>: then
+    seeded random words, different at every reset, as real SRAM powers up
+    (test/rtl_bench.py does the same to the RTL and gate-level SRAMs). A
+    program or host that reads a word before writing it then misbehaves."""
+    v = os.environ.get("PEMU_MEMINIT", "").strip().lower()
+    if not v.startswith("random"):
+        return [0] * n
+    rng = random.Random(f"pemu-model-meminit:{v}:{next(_power_ups)}:{n}")
+    return [rng.randrange(1 << 16) for _ in range(n)]
+
+
 class Core:
     """The PEMU core: engines (v5 stage 4: three) with their instruction
     memories, pins and flags. `engines` = 2 models a two-engine build."""
@@ -908,11 +928,11 @@ class Core:
         """Reset. `strap` is ui_in[7] while reset is held: when 1, the
         dedicated outputs uo_out[6:0] (pins 8-14) start high (v4)."""
         n, ne = IMEM_WORDS * IMEM_PAGES, self.n
-        self.imem = [[0] * n for _ in range(ne)]  # one per engine
+        self.imem = [power_up_words(n) for _ in range(ne)]  # one per engine
         self.imem_sel = 3   # IMEM_SEL: memories a host write reaches
         self.imem_page = 0  # IMEM_PAGE (v5): the page the 0x00-0x3F window writes
         self.freeze = [0] * ne  # v5: the engine's memory was written last clock
-        self.ram = [0] * PRAM_WORDS
+        self.ram = power_up_words(PRAM_WORDS)
         self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
         self.dma_land = [None] * ne  # v5: TX word read last clock, landing now
         self.ram_addr = 0
