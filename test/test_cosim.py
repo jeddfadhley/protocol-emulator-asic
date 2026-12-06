@@ -638,10 +638,12 @@ async def test_recogniser_vote_l1(dut):
     vec = json.load(open(O.ART_VECTORS))["windows"]
     sel = [vec[k] for k in (3, 5, 0, 1, 2)]
     for chip in (0, 3):
-        ops, ref = recogniser_ops(sel, False, chip)
+        start = Core()
+        dut.rst_n.value = 0
+        power_up(dut, start)                    # v5-meminit: the SRAMs as power-up leaves them
+        ops, ref = recogniser_ops(sel, False, chip, start=start)
         port = 0x5F if chip else 0x4F           # the vote runs on engine 1 in chip mode
         assert ref.flags & 0x80 and ref.read(port) == O.result_word(0, 2, 5)
-        dut.rst_n.value = 0
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
             getattr(dut, s).value = 0
         await ClockCycles(dut.clk, 2)
