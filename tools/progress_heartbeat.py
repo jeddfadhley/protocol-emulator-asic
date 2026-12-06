@@ -29,7 +29,8 @@ import urllib.error
 import urllib.request
 
 BRANCH = "progress"
-RUNNING = re.compile(r"Running '([^']+)' at '([^']+)'")
+RUNNING = re.compile(r"Running '([^']+)'")
+STEPDIR = re.compile(r"'(?:[^']*/)?(\d+-[a-z0-9-]+)'")
 ITER = re.compile(r"DRT-0195\]\s+Start (\d+)\w* (?:optimization )?iteration")
 VIOL = re.compile(r"DRT-0199\]\s+Number of violations = (\d+)")
 PCT = re.compile(r"Completing (\d+)% with (\d+) violations")
@@ -93,7 +94,8 @@ class Status:
         self.last_line = ""
 
     def _console_path(self):
-        for p in (self.a.console, os.path.join(self.a.run_dir, "flow.log")):
+        # flow.log is plain text; the console (rich) wraps "Running 'X' at\n 'runs/wokwi/NN-x'".
+        for p in (os.path.join(self.a.run_dir, "flow.log"), self.a.console):
             if p and os.path.exists(p):
                 return p
         return None
@@ -101,13 +103,17 @@ class Status:
     def update(self):
         p = self._console_path()
         if p:
-            for line in self.console.new_lines(p):
+            lines = self.console.new_lines(p)
+            for i, line in enumerate(lines):
                 s = line.strip()
                 if s:
                     self.last_line = s[:160]
                 m = RUNNING.search(line)
                 if m:
-                    name, d = m.group(1), os.path.basename(m.group(2).rstrip("/"))
+                    name = m.group(1)
+                    md = STEPDIR.search(line[m.end():]) or (
+                        STEPDIR.search(lines[i + 1]) if i + 1 < len(lines) else None)
+                    d = md.group(1) if md else self._find_dir(name)
                     if (name, d) != self.step:
                         self.step = (name, d)
                         self.steps_seen += 1
@@ -140,6 +146,15 @@ class Status:
                         self.drt_done = True
         if self.grt is None:
             self.grt = self._grt_overflow()
+
+    def _find_dir(self, name):
+        """Newest run-dir entry NN-<step name> (when the log line did not give the path)."""
+        want = "-" + name.lower().replace(".", "-")
+        try:
+            ds = [d for d in os.listdir(self.a.run_dir) if d.endswith(want) and d.split("-", 1)[0].isdigit()]
+        except OSError:
+            return ""
+        return max(ds, key=lambda d: int(d.split("-", 1)[0])) if ds else ""
 
     def _grt_overflow(self):
         try:
