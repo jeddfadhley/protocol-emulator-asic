@@ -13,7 +13,7 @@ from pemu.nn import onchip as O
 
 VEC = json.load(open(O.ART_VECTORS))
 RAM = O.load_ram()
-QUICK = int(os.environ.get("REC_VECTORS", "12"))
+QUICK = int(os.environ.get("REC_VECTORS", "80"))   # all 80 by default (about 3 min); fewer for quick runs
 
 
 def test_phases_fit():
@@ -162,11 +162,28 @@ def test_capture_timeouts(case):
     ("noise", 1, None, "not sure"),           # random toggles: no majority
 ])
 def test_end_to_end(kind, seed, cls, verdict):
+    """The decoder path, end to end, on the r5_irall model (rebuilt from the
+    committed weights_r5_irall.json), which recognises this synthetic UART
+    line. The shipped r6_ft model does not (every window's margin is below
+    t = 32; test_end_to_end_shipped), so this path needs a pinned model."""
     from pemu.nn import scenario as S
-    r = S.run(kind, seed=seed)
+    r = S.run(kind, seed=seed, ram=S.r5_ram())
+    assert r["word"] == r["ref_word"], (hex(r["word"]), hex(r["ref_word"]), r["ref_answers"])
     assert r["cls"] == cls and r["verdict"].startswith(verdict), r["verdict"]
     if verdict == "confirmed":
         assert len(r["decoded"]) == 24 and not r["framing_error"]
+
+
+@pytest.mark.parametrize("kind,seed", [("uart", 1), ("uart_8e1", 11), ("uart_inverted", 1), ("noise", 1)])
+def test_end_to_end_shipped(kind, seed):
+    """The shipped model (recogniser.hex, r6_ft): the chip's result word for
+    the windows it captured equals onchip.py's for the same windows, and the
+    verdict follows from it (only NRZ goes on to the UART decoder)."""
+    from pemu.nn import scenario as S
+    r = S.run(kind, seed=seed)
+    assert r["word"] == r["ref_word"], (hex(r["word"]), hex(r["ref_word"]), r["ref_answers"])
+    if r["cls"] != "NRZ":
+        assert r["verdict"].startswith("not sure") or r["verdict"].endswith("not sure"), r["verdict"]
 
 
 # ----- chip mode: three programs, the MAC handed on by GIVE -----

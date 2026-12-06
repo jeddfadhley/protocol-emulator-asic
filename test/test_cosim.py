@@ -594,8 +594,8 @@ async def test_recogniser_end_to_end(dut):
     clock; the RTL ends in the model's state (RAM, flags, engine 1's FIFO)."""
     from pemu.nn import scenario as S
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
-    r = S.run("uart", seed=1)
-    assert r["verdict"].startswith("confirmed")
+    r = S.run("uart", seed=1, ram=S.r5_ram())   # the model that recognises this line (see sw/tests)
+    assert r["verdict"].startswith("confirmed") and r["word"] == r["ref_word"]
     model = Core()
     dut.rst_n.value = 0
     for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):

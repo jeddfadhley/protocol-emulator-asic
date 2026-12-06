@@ -751,11 +751,17 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
 - **Lockstep.** `test_cosim.py` compares the MAC's whole state every clock
   (profile `mac`: random `mput`/`mget`, random `MAC_CTRL` writes, RAM
   contention from the host and DMA).
-- **Recogniser firmware** (`sw/pemu/nn/firmware.py`, four phases on the MAC
-  owner engine, loaded by the host): all 80 vectors of
-  `recogniser_vectors.json` bit-exact (hidden layer, int32 logits, answer)
-  on the model (`sw/tests/test_recogniser_fw.py`) and on the RTL
-  (`test_recogniser_vectors`); the K = 5 vote word; capture from the pin
+- **Recogniser firmware** (`sw/pemu/nn/firmware.py`, seven segments on the
+  MAC owner engine, loaded by the host; or chip mode, three programs handing
+  the MAC on by GIVE). Weights: the shipped image is round 6's `r6_ft`
+  (t 32 / t_short 8, `sw/pemu/nn/recogniser.json`). All 80 vectors of
+  `recogniser_vectors.json` are bit-exact (hidden layer, int32 logits,
+  answer) on the model in host mode, chip mode with engine 2 emulated, and
+  chip mode on three engines (`sw/tests/test_recogniser_fw.py`, 240 tests,
+  about 3 min, run by default). On the RTL `test_recogniser_vectors` runs the
+  first 4 by default (`REC_VECTORS` sets more; all 80 have not been run on the
+  RTL); `test_recogniser_lockstep` runs 3 windows clock for clock in host mode
+  (with and without DMA contention) and both chip modes. The K = 5 vote word; capture from the pin
   with the timeout close, counted timeouts and abandonment against
   `onchip.capture`; RTL == model clock for clock with and without a DMA
   stream competing for the RAM (`test_recogniser_lockstep`).
@@ -763,11 +769,20 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   80 vectors): mean 44,318, max 55,033 (0.89 / 1.10 ms at 50 MHz). MLP
   inference (phase d) about 4,250 clocks (85 us). The host loads about
   1,390 instruction words per window.
-- **End to end** (`sw/pemu/nn/scenario.py`, model and RTL replay): a UART
-  line is classified NRZ (3 of 5 votes), the host loads `uart_rx` at the
-  rate from the recogniser's unit U, 24 bytes decode to the sent text with
-  no framing error: "confirmed". 8E1 frames: NRZ, but the 8N1 stop-bit check
-  fails: "not sure". Random toggles: no majority, "not sure".
+- **End to end** (`sw/pemu/nn/scenario.py`, model and RTL replay). In every
+  case the chip's result word equals `onchip.py`'s for the windows the chip
+  actually captured. **With the shipped r6_ft weights the synthetic UART
+  line (8N1, 160 clocks per bit) is not recognised**: all five windows answer
+  NRZ but with margins 2-28, below t = 32, so the vote is "not sure". With
+  the previous r5_irall weights (rebuilt from `weights_r5_irall.json`) 3 of 5
+  windows clear the threshold: classified NRZ, the host loads `uart_rx` at
+  the rate from the recogniser's unit U, 24 bytes decode to the sent text
+  with no framing error: "confirmed". 8E1 frames: NRZ, but the 8N1 stop-bit
+  check fails: "not sure". Random toggles: no majority, "not sure". The
+  decoder-path tests therefore pin r5_irall; `test_end_to_end_shipped`
+  checks r6_ft against the reference. (Found at the stage 3 merge on 6 Dec:
+  branch C's end-to-end test had last passed before C moved onto round 6's
+  weights.)
 - **Quick layout** (gds-quick, run 47571890246): utilisation 41.0% (std cells
   31.3%), 26,888 cells, setup WS +4.18 ns typ / +5.23 slow / +5.51 fast at
   20 ns, 0 setup violations, antenna 0, max slew 12 (typ).

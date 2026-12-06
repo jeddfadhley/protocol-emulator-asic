@@ -52,7 +52,7 @@ class Bench:
 
     def __init__(self, edges, idle=1):
         self.core, self.edges, self.idle, self.t = Core(), edges, idle, 0
-        self.ops = []
+        self.ops, self.starts = [], []
 
     def pins(self):
         n = bisect.bisect_right(self.edges, self.t)
@@ -78,12 +78,51 @@ class Bench:
         return v
 
 
-def classify(bench, h, k=5):
-    """K windows from the pin; the result word."""
-    h.load_model(O.load_ram())
-    for _ in range(k):
-        h.window()
+def r5_ram():
+    """The r5_irall model image (t 32 / t_short 8), rebuilt from the committed
+    weights_r5_irall.json exactly as round 6 replaced it. Kept for the end-to-end
+    decoder tests: unlike r6_ft it recognises this synthetic UART line."""
+    from .model import IntMLP
+    return O.pack(IntMLP.load(os.path.join(os.path.dirname(__file__), "weights_r5_irall.json")), 32, 8)
+
+
+def classify(bench, h, k=5, ram=None):
+    """K windows from the pin; the result word. Also records, per window, the
+    clock at which phase a (the capture) started, in bench.starts."""
+    h.load_model(O.load_ram() if ram is None else ram)
+    phase = h.phase
+
+    def tracked(name, *a, **kw):
+        if name == "a":
+            bench.starts.append(bench.t)
+        return phase(name, *a, **kw)
+    h.phase = tracked
+    try:
+        for _ in range(k):
+            h.window()
+    finally:
+        h.phase = phase
     return h.result()
+
+
+def reference_word(ram, edges, idle, starts, k=5):
+    """onchip.py's answer for the windows the chip captured: for each window,
+    the edges after its capture started (CLKDIV 0: one tick per clock), cut
+    by onchip.capture, then features, inference, the window's vote and the
+    K-window vote."""
+    answers = []
+    for s0 in starts[:k]:
+        later = [e - s0 for e in edges if e > s0]
+        level = idle ^ (sum(e <= s0 for e in edges) & 1)
+        w = O.capture(level, later, windows=1)
+        if not w or w[0] is None:
+            answers.append(None)
+            continue
+        L, runs = O.window_of(w[0][2])
+        c, mg, _ = O.infer(ram, O.extract(L, runs))
+        answers.append(O.window_answer(ram, c, mg, len(runs)))
+    cls, nv = O.vote(answers)
+    return O.result_word(cls, nv, len(answers)), answers
 
 
 def decode_uart(bench, unit, nbytes, settle=8, timeout=600_000):
@@ -112,9 +151,10 @@ def decode_uart(bench, unit, nbytes, settle=8, timeout=600_000):
     return got[settle:], bool(bench.core.read(0x61) & 1)
 
 
-def run(kind="uart", seed=1, k=5):
+def run(kind="uart", seed=1, k=5, ram=None):
     """The whole scenario. Returns a dict: class, result word, verdict,
-    decoded text, clocks."""
+    decoded text, clocks, and onchip.py's result word for the same windows
+    (ref_word). ram: the model image (default: the shipped artefact)."""
     rng = random.Random(seed)
     text = b""
     if kind in ("uart", "uart_inverted", "uart_8e1"):
@@ -126,10 +166,13 @@ def run(kind="uart", seed=1, k=5):
     # to the recogniser, but the UART decoder's stop-bit check disagrees
     bench = Bench(edges, idle=0 if kind == "uart_inverted" else 1)
     h = bench.host()
-    word = classify(bench, h, k)
+    ram = O.load_ram() if ram is None else ram
+    word = classify(bench, h, k, ram)
+    ref_word, ref_answers = reference_word(ram, edges, bench.idle, bench.starts, k)
     cls = word & 7
     out = dict(word=word, cls=None if cls == 7 else O.net_of().classes[cls], votes=word >> 4 & 7,
-               windows=word >> 8 & 7, clocks_classify=bench.t, phase_clocks=dict(h.cycles))
+               windows=word >> 8 & 7, clocks_classify=bench.t, phase_clocks=dict(h.cycles),
+               ref_word=ref_word, ref_answers=ref_answers)
     if out["cls"] == "NRZ":
         unit = h.unit
         t0 = bench.t
