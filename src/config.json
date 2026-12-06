@@ -75,12 +75,16 @@
   "//": "with no global-route overflow for stages 2-5 together (docs/v5-layout-notes.md, Tier 0).",
   "//": "The 1024x16 has the 512x16's power columns in x.",
   "//": "Chip art: left out for now (it sat between v4's stripes; macros/pemu_art_* kept).",
+  "//": "E4 TRIAL (v5-e4trial, layout measurement only): u_imem3 at k = 4 (x = 281.76), extending the",
+  "//": "mirrored row left. Stage 6's x = 1091.04 predates the mirrored row (imem2 is there now). The",
+  "//": "33 um gap to u_imem0 is covered by FP_MACRO_HORIZONTAL_HALO 17 (a placement blockage each side).",
   "MACROS": {
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
         "u_core.u_imem0.g512.sram": {"location": [551.52, 3.78], "orientation": "FS"},
         "u_core.u_imem1.g512.sram": {"location": [821.28, 3.78], "orientation": "FS"},
-        "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"}
+        "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"},
+        "u_core.u_imem3.g512.sram": {"location": [281.76, 3.78], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.notched.lef"],
@@ -117,6 +121,8 @@
     "u_core.u_imem1.g512.sram VPWR VGND VDDARRAY! VSS!",
     "u_core.u_imem2.g512.sram VPWR VGND VDD! VSS!",
     "u_core.u_imem2.g512.sram VPWR VGND VDDARRAY! VSS!",
+    "u_core.u_imem3.g512.sram VPWR VGND VDD! VSS!",
+    "u_core.u_imem3.g512.sram VPWR VGND VDDARRAY! VSS!",
     "u_core.u_pram.g1024.sram VPWR VGND VDD! VSS!",
     "u_core.u_pram.g1024.sram VPWR VGND VDDARRAY! VSS!"
   ],
