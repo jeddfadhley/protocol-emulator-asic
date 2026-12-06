@@ -133,3 +133,12 @@ first; it touches only pe_engine (no overlap with B).
   calls power_up, since the bench no longer clears memories). Full local suite on this content:
   pytest 735 passed; cosim 9/9; chip tests 152 pass, 1 skip; formal/run.sh, ni_run, ni_sanity,
   mac_run pass.
+- 2026-12-06 night: merged **v5-speed** (`d57c58d`, head d09a7b1: registered host bus decode, pe_line
+  sample restructure, early differential-pair rule, SRAM pin buffers, slow-corner flow settings;
+  50 MHz after full routing on two layouts, see docs/v5-layout-notes.md). No conflicts;
+  src/config.json and pdn_cfg.tcl exactly as on v5-speed. Checks on the merge: all eight program
+  proofs pass (pe_spi, pe_line and the differential-pin rule changed underneath them); pytest 735
+  passed; cosim 9/9; chip tests 152 pass, 1 skip; formal/run.sh, ni_run, ni_sanity, mac_run pass.
+  reproduce run 47676056618 (before this merge) was cancelled after 4 h; its co-simulation stage
+  read FAIL only because it required exactly 3 tests (fixed). Formal 6/6, NI 2/2 + 13/13 and chip
+  tests 152/152 passed in that run.
