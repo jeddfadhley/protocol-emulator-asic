@@ -884,3 +884,33 @@ Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
 hold numbers are the same as the base (hold repair runs later in the full
 flow). The slew/cap count rose with stage 2 (estimated parasitics, before
 repair_design after detailed routing); to check in the next full run.
+
+## v5 fetch pipeline (branch `v5-pipe`, not merged; 6 Dec 2026)
+
+Option 5 of the speed plan: an instruction register between each instruction SRAM and its
+engine, with prefetch (design `docs/v5-fetch-pipeline.md`, rule `docs/isa.md` 2.1a). Checks on
+`ad59489`:
+- **Model and playground**: `model.py` and `pemu.js` implement the rule; the playground's
+  clock-by-clock comparison with Python passes. The assembler warns on zero-delay redirects.
+- **Formal, engine and core** (`formal/run.sh`): new properties, all proved (BMC 20 / induction):
+  the SRAM holds the prefetch (next PC) while the register is full, PC's own word while it
+  refills; the register holds the word read for ORIGIN + PC; nothing is evaluated without it; a
+  redirect at CLKDIV 0 is followed by a delay tick, never a lost clock; a refill holds the divider
+  only when it stops a tick. `pe_core` (abstract SRAM): the instruction an engine evaluates is the
+  word at ORIGIN + PC as the memory holds it now, even if the host rewrote it after the prefetch.
+- **Timing non-interference** (`formal/ni_run.sh`): both theorems re-proved with the instruction
+  register in the state (asserted equal in both copies; theorem 2's program class reads it).
+  `ni_sanity.sh`: all 17 earlier checks still find counterexamples, plus 4 new: three pipeline RTL
+  mutations caught by the engine properties, and a planted data-dependent extra tick
+  (`pipe_dly && x[0]`) that breaks the theorem, as it must.
+- **Pad level** (`formal/ni_pad.sh`): xh, foot, pins, P, C and uart all pass; the views decode the
+  instruction register; the uart proof gained two invariants (fetch address and register
+  contents). `ni_pad_sanity.sh`: 48/48 caught.
+- **Lockstep** (`make TB=core`): 9/9; the lockstep now compares `iv` every clock and the RTL's
+  instruction register against the model's word whenever it is full; new required coverage
+  `pipe_delay` and `refill_wait`.
+- **pytest** 732 passed (2 new: timeout counting at the 16th-timeout boundary); **chip tests**
+  146 pass, 1 skip.
+- **Not re-run**: `formal/prog` (its harnesses are v4-style, 6-bit fetch with a combinational
+  ROM, and are being updated on `v5`; they must be re-run here after that lands); gate level;
+  the random/X memory start-up mode (not on `v5` yet).

@@ -106,3 +106,29 @@ them for tools.
   `Core.clock` and the end of `Engine.execute`.
 - Not touched: `pe_spi`, `pe_line`, `pe_mac`, `pe_dma`, `pe_sram`, physical
   configuration.
+
+## Programs retimed (6 Dec 2026)
+
+Found by running every scenario and test on the model with the rule; each fix keeps the
+documented protocol timing exact unless a limit is listed. All declare `.pipelined`.
+
+| Program | Why it changed | Fix | Limit change |
+|---|---|---|---|
+| eth_tx | 5-clock bit loop closed by a zero-delay jump | free `.wrap` bit loop counting with Y + ISR; host TIMEOUT - 2 | none |
+| eth_tx_fcs | same, plus the FCS loop | jump fills the bit's last 2 ticks; FCS `.wrap` loop, 2 bits a pass | host image packs 15 bits a word |
+| eth_rx, eth_rx_fcs, eth_trigger | 2-bit sampling loop and hunt | free `.wrap` loop, hunt unrolled; TIMEOUT 4 -> 6 | eth_rx_fcs buffer 17,708 bits (was 14,588); eth_trigger reply still 485 clocks |
+| eth_rx_line | trap path one tick longer missed the next bit | hunt tests the bit before the event | none |
+| usb_ls_rx | sample loop jump | jump removed; host TIMEOUT 29 -> 28 | none |
+| usb_fs_rx | first PID bit a tick late | PID bits 0 and 7 read outside the loop | none |
+| can_rx | bit loop jumps | rewritten with explicit delays, AUTOPUSH | TIMEOUT 19 at CLKDIV 0, 20 at CLKDIV >= 1 |
+| hdlc_tx, hdlc_rx | loop jumps | delays on every jump, `.wrap`, inline WAIT copies | none (RX still 10 clocks a bit) |
+| qspi_read | quad loop | uncounted `.wrap` loop (data phase still 25 MHz) | command/dummy clocks 16.7 MHz; host restarts the engine per read |
+| dshot | delay moved onto the jump | | none |
+| replay | interval loop | one loop per level, 2-tick steps; needs autopull | minimum gap 6 -> 8 ticks |
+| tone, synth, conductor | wave/step loops | split loops, delays on jumps | synth half = (M+1)(X+5)+3; conductor step 2(CRC+3), CONDUCTOR_DIV 499 -> 249 |
+| pulse_bits (autodetect) | sample loop | 2-tick steps | samples at 2X + 4 ticks |
+| recogniser (phase a) | capture loop already `jmp ... [1]`: unchanged | reference counts edges from the arm clock; later timeouts every 65,538 ticks (was 65,536), `onchip.timeouts_in` | the 80 bit-exact vectors unchanged |
+| replay_ir, can_rx_line | not timing-critical at CLKDIV 0 | header notes | none |
+
+25 other programs still contain zero-delay jumps and still warn: they run at CLKDIV >= 1 in
+every scenario (unchanged there); at CLKDIV 0 their taken jumps would cost a tick.
