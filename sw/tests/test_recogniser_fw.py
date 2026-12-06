@@ -163,11 +163,13 @@ def capture_on_model(ticks, level0=0, start=5000, clocks=None):
     return core, h
 
 
-@pytest.mark.parametrize("case", ["gap2", "abandon"])
+@pytest.mark.parametrize("case", ["gap2", "abandon", "keep16", "gone16"])
 def test_capture_timeouts(case):
     """Timeouts while fewer than N_MIN runs are stored are counted (the run
     across the gap is kept mod 2^16); 16 of them abandon the window
-    (onchip.capture)."""
+    (onchip.capture). keep16/gone16 (v5 fetch pipeline): a gap just short
+    of / just past the 16th timeout, which now comes 65,536 + 15 x 65,538
+    ticks after the edge (it was 16 x 65,536: keep16 would have abandoned)."""
     t, ticks = 0, []
     for k in range(20):
         ticks.append(t)
@@ -177,9 +179,16 @@ def test_capture_timeouts(case):
         for k in range(60):
             ticks.append(t)
             t += 60 + 5 * (k % 7)
-    else:
+    elif case == "abandon":
         ticks.append(t)
         ticks.append(t + 1_100_000)     # 16 timeouts first
+    else:
+        ticks.append(t)
+        t += 1_048_590 if case == "keep16" else 1_048_625
+        assert (O.timeouts_in(1_048_590), O.timeouts_in(1_048_625)) == (15, 16)
+        for k in range(60):
+            ticks.append(t)
+            t += 60 + 5 * (k % 7)
     ref = O.capture(0, ticks, windows=1)[0]
     core, h = capture_on_model(ticks, clocks=3_000_000)
     n1 = core.ram[O.FEAT + F.S_RB + 1]

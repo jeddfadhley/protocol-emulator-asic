@@ -14,6 +14,9 @@
 `define NI_POSEDGE always @(posedge clk)
 `endif
 
+// v5 pipe: an engine evaluates its instruction register iq (loaded from the
+// cut memory output a clock after the read), so each view decodes iq.
+//
 // Macros shared by the pad-level proofs: one chip (tt_x, built by
 // formal/ni_pad.sh) with its three engine views (ni_pad_lib.v; v5 stage 4) and its pin
 // opportunities. NI_CHIP(C, ...) declares wires named C_<signal>; it uses
@@ -66,6 +69,8 @@
   wire [15:0] C``_e``E``_oe_mask; \
   wire [15:0] C``_e``E``_shiftcfg; \
   wire [15:0] C``_e``E``_pin_in; \
+  wire        C``_e``E``_iv; \
+  wire [15:0] C``_e``E``_iq; \
   wire [2:0]  C``_e``E``_tx_count, C``_e``E``_rx_count; \
   wire        C``_ev``E, C``_ctl``E, C``_skip``E, C``_sc``E, C``_shop``E, C``_envw``E, C``_cj``E, C``_pcw``E; \
   reg         C``_cn``E; \
@@ -90,7 +95,7 @@
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \
   .e``E``_out_mask(C``_e``E``_out_mask), .e``E``_late_val(C``_e``E``_late_val), \
   .e``E``_oe_mask(C``_e``E``_oe_mask), .e``E``_cop_ready(C``_e``E``_cop_ready), \
-  .e``E``_pin_in(C``_e``E``_pin_in)
+  .e``E``_pin_in(C``_e``E``_pin_in), .e``E``_iv(C``_e``E``_iv), .e``E``_iq(C``_e``E``_iq)
 
 // v5 stages 3 and 5: the extension units' outputs cut by formal/ni_pad.sh
 // (NI_XCUT), fed from one free word X per chip: the MAC's result, busy bit,
@@ -132,9 +137,9 @@
       .c_fetch0(C``_fetch0), .c_fetch1(C``_fetch1), .c_fetch2(C``_fetch2), \
       .c_dma0(C``_dma0), .c_dma1(C``_dma1), .c_imem_sel(C``_imem_sel), .c_bank(C``_bank), \
       .c_freeze(C``_freeze)); \
-  `NI_VIEW(C, 0, I0) \
-  `NI_VIEW(C, 1, I1) \
-  `NI_VIEW(C, 2, I2) \
+  `NI_VIEW(C, 0, C``_e0_iq) \
+  `NI_VIEW(C, 1, C``_e1_iq) \
+  `NI_VIEW(C, 2, C``_e2_iq) \
   wire        C``_hval = rst_n && bus_we && (bus_addr == 7'h63 || bus_addr == 7'h66 || bus_addr == 7'h67); \
   wire        C``_hout = rst_n && bus_we && bus_addr == 7'h63; \
   wire        C``_hoe  = rst_n && bus_we && bus_addr == 7'h64; \

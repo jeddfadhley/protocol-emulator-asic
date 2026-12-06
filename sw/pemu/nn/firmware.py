@@ -184,7 +184,9 @@ def phase_a():
       "wait any edge 0", "mput mac.wr, time", "mov isr, pins [1]",
       "cl: wait any edge 0 timeout", "mput mac.wr, time", "jmp y--, cl [1]", "jmp close",
       # a timeout (TIMEOUT 65531: 65,536 ticks since the last edge, and every
-      # 65,536 ticks after): close if >= 48 runs (y <= 79), else count it
+      # 65,538 ticks after: with the v5 fetch pipeline the trap and the taken
+      # jump back to cl each take a tick more, onchip.timeouts_in): close if
+      # >= 48 runs (y <= 79), else count it
       "trap: out null, 1", "skip x<y", "jmp close", "jmp !osre, cl",
       "mov y, ~null", "jmp store",                              # 16 timeouts: abandoned
       "tentry: mov isr, x",

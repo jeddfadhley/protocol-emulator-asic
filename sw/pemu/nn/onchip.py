@@ -6,7 +6,7 @@ Window (layout version 2, VARLEN-PLAN.md): up to 129 edge time-stamps (16-bit
 TIME at the engine's CLKDIV), differenced in place into N runs (mod 2^16, as
 record.pasm), N_MIN <= N <= 128. A window closes at 128 runs, or at a
 timeout: TIMEOUT = 65,536 ticks without an edge once >= N_MIN runs are
-stored. With fewer runs stored the timeout is counted and capture goes on
+stored (later timeouts in the same gap every 65,538 ticks: v5 fetch pipeline). With fewer runs stored the timeout is counted and capture goes on
 (the run across the gap is stored mod 2^16); after MAX_TIMEOUTS timeouts the
 window is abandoned (a "not sure" vote). capture() is that rule over a
 list of edge times. L = the line level after the first stored edge (the
@@ -74,6 +74,16 @@ N_WIN = 128                         # the most runs a window holds
 N_MIN = 48                          # a timeout closes a window with >= N_MIN runs (VARLEN.md: chosen on VAL)
 TIMEOUT = 1 << 16                   # ticks without an edge
 MAX_TIMEOUTS = 16                   # fewer than N_MIN runs: abandon after this many
+# v5 fetch pipeline (docs/isa.md 2.1a): the firmware's timeout path has a trap
+# and a taken jump, each one tick longer at CLKDIV 0, so after the first
+# timeout (TIMEOUT ticks after the last edge) the next ones come every
+# TIMEOUT_NEXT ticks (v5 without the pipeline: every TIMEOUT)
+TIMEOUT_NEXT = TIMEOUT + 2
+
+
+def timeouts_in(d):
+    """How many timeouts the capture counts in a gap of d ticks between edges."""
+    return 0 if d < TIMEOUT else 1 + (d - TIMEOUT) // TIMEOUT_NEXT
 LAYOUT_VERSION = 2
 MODEL, PARAMS, FEAT, HID, VOTES, SCRATCH, TS = 0x000, 0x306, 0x310, 0x363, 0x373, 0x37A, 0x37F
 LOGIT = FEAT
@@ -173,7 +183,7 @@ def capture(level0, ticks, nmin=N_MIN, windows=5, nmax=N_WIN, min_gap=6):
             if d >= TIMEOUT:
                 if len(runs) >= nmin:
                     break
-                to += d >> 16
+                to += timeouts_in(d)
                 if to >= MAX_TIMEOUTS:
                     gone = True
                     break

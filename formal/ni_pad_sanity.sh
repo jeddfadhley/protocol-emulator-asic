@@ -140,7 +140,7 @@ expect_cex h2_no_e2      H2 ni_pad_chip.vh -e 's/C``_fe1 | C``_fe2 |/C``_fe1 |/'
 # v5 stage 3: an mput/mget's wait on the MAC is a decision (P), and
 # theorem C's programs need the rule that leaves them out
 expect_cex p_no_mac      P ni_pad_lib.v -e 's/if (is_mac) dec\[5\] = cop_ready;/;/'
-expect_cex c_mac         C ni_pad.v -e 's/if (instr0\[15:13\] == 3.d4) assume (!instr0\[4\]);/;/'
+expect_cex c_mac         C ni_pad.v -e 's/if (a_e0_iq\[15:13\] == 3.d4) assume (!a_e0_iq\[4\]);/;/'
 
 # v5 stage 5: an engine decides on its own view of the pins (pins 12-14
 # from its line decoder), not the chip's

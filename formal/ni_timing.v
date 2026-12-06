@@ -174,9 +174,10 @@ module ni_timing (
       // may cancel a `page`; the jump targets it makes are in the premise)
       assert (fa_a == fa_b);
       // v5 pipe: the instruction register: full on the same clocks, with
-      // the same instruction
+      // the same instruction (its contents before the first fill are
+      // whatever the flip-flops powered up with: never evaluated)
       assert (iv_a == iv_b);
-      assert (iq_a == iq_b);
+      if (iv_a) assert (iq_a == iq_b);
       assert (dl_a == dl_b);
       assert (dc_a == dc_b && dh_a == dh_b);
       assert (tick_a == tick_b);

@@ -168,7 +168,9 @@ module ni_pad (
     // (A1) the run starts in reset
     if (!f_past) assume (!rst_n);
     // (A2) the same configuration; with the shared bus_* inputs and
-    // instr0/instr1 above, also the same host access pattern and program
+    // instr0-2 above (the memories' outputs; v5 pipe: each engine's
+    // instruction register loads them, and is asserted equal below), also
+    // the same host access pattern and program
     if (cfg_w) assume (wdata_a == wdata_b);
 `ifdef NI_FOCUS
     // ni_pad_sanity.sh only: narrow the counterexample search to engine 0
@@ -189,22 +191,22 @@ module ni_pad (
       assume (!a_cj0 && !a_pcw0);
       if (a_ctl0) assume (!ps0);
       if (a_shop0) assume (!ps0);
-      if (instr0[15:13] == 3'd7 && instr0[7:5] == 3'd5) assume (a_envw0);
-      if (instr0[15:13] == 3'd4) assume (!instr0[4]);   // v5: no mput/mget (they wait on the MAC)
+      if (a_e0_iq[15:13] == 3'd7 && a_e0_iq[7:5] == 3'd5) assume (a_envw0);
+      if (a_e0_iq[15:13] == 3'd4) assume (!a_e0_iq[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     if (a_ev1) begin
       assume (!a_cj1 && !a_pcw1);
       if (a_ctl1) assume (!ps1);
       if (a_shop1) assume (!ps1);
-      if (instr1[15:13] == 3'd7 && instr1[7:5] == 3'd5) assume (a_envw1);
-      if (instr1[15:13] == 3'd4) assume (!instr1[4]);   // v5: no mput/mget (they wait on the MAC)
+      if (a_e1_iq[15:13] == 3'd7 && a_e1_iq[7:5] == 3'd5) assume (a_envw1);
+      if (a_e1_iq[15:13] == 3'd4) assume (!a_e1_iq[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     if (a_ev2) begin
       assume (!a_cj2 && !a_pcw2);
       if (a_ctl2) assume (!ps2);
       if (a_shop2) assume (!ps2);
-      if (instr2[15:13] == 3'd7 && instr2[7:5] == 3'd5) assume (a_envw2);
-      if (instr2[15:13] == 3'd4) assume (!instr2[4]);   // v5: no mput/mget (they wait on the MAC)
+      if (a_e2_iq[15:13] == 3'd7 && a_e2_iq[7:5] == 3'd5) assume (a_envw2);
+      if (a_e2_iq[15:13] == 3'd4) assume (!a_e2_iq[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     // (C2) the environment agrees where the program reads it for a decision
     assume (a_env0 == b_env0);
@@ -236,7 +238,9 @@ module ni_pad (
       assert (a_e``E``_done == b_e``E``_done && a_e``E``_trapped == b_e``E``_trapped); \
       assert (a_e``E``_jump == b_e``E``_jump); \
       if (a_e``E``_jump) assert (a_e``E``_jump_addr == b_e``E``_jump_addr); \
-      assert (a_e``E``_annul == a_cn``E && b_e``E``_annul == b_cn``E);
+      assert (a_e``E``_annul == a_cn``E && b_e``E``_annul == b_cn``E); \
+      assert (a_e``E``_iv == b_e``E``_iv); \
+      if (a_e``E``_iv) assert (a_e``E``_iq == b_e``E``_iq);
 
   always @(*) begin
     if (f_past && rst_n) begin

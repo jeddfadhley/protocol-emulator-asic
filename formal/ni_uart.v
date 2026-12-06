@@ -137,6 +137,9 @@ module ni_uart (
       assert (a_e2_annul == b_e2_annul && a_e2_wake == b_e2_wake && a_e2_shiftcfg == b_e2_shiftcfg);
       assert (a_ctrl2 == b_ctrl2 && a_bank == b_bank && a_imem_sel == b_imem_sel && a_freeze == b_freeze);
       assert (a_e0_done == b_e0_done && a_e0_jump == b_e0_jump);
+      // v5 pipe: the instruction registers agree
+      assert (a_e0_iv == b_e0_iv && a_e1_iv == b_e1_iv && a_e2_iv == b_e2_iv);
+      if (a_e0_iv) assert (a_e0_iq == b_e0_iq);
       // THE CLAIM: the same opportunities on every clock, and (no SKIP in
       // uart_tx) the very same pin writes
       assert (a_ev0 == b_ev0);

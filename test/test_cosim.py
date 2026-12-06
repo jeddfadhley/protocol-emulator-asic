@@ -29,6 +29,7 @@ ENGINE_FIELDS = [
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
     ("crc_x", "crc_x"), ("crcpoly_x", "crcpoly_x"), ("shift", "shiftcfg"),  # v5 S2
+    ("iv", "iv"),  # v5 pipe: the instruction register is full
 ]
 
 
@@ -308,9 +309,19 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     f"{ctx}: line {i} {attr} rtl={got:#x} model={getattr(ln, attr):#x}"
             if ln.en:
                 coverage["line_en"] += 1
+            # v5 pipe: a full instruction register holds the word at ORIGIN + PC
+            # (the word the model evaluates), even after the host rewrote it
+            if e.iv and not model.freeze[i]:
+                got = int(rtl.iq.value)
+                want = model.imem[i][e.fetch_index()]
+                assert got == want, f"{ctx}: engine {i} iq rtl={got:#06x} model word={want:#06x}"
+            if model.enabled(i) and e.divcnt >= e.clkdiv and e.delay == 0 and not e.iv \
+                    and not model.freeze[i] and not model.pulses[0][i]:
+                coverage["refill_wait"] += 1   # an evaluation waited for the refill
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
-            if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv:
+            if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv and e.iv \
+                    and not model.freeze[i] and not model.pulses[0][i]:
                 ins = model.imem[i][e.fetch_index()]
                 coverage[f"op{ins >> 13}"] += 1
                 coverage[f"eng{i}_ticks"] += 1
@@ -348,6 +359,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         if model.mac.owner != owner_before and not (we and addr == 0x7A):
             coverage["mac_give"] += 1   # an owner's GIVE handed the unit on
         for (pc, st, to), e in zip(before, model.engines):
+            # v5 pipe: a redirect whose delay field is 0 got its delay tick
+            coverage["pipe_delay"] += bool(e.delay == 1 and not e.iv and e.clkdiv == 0)
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
         for c, ln in enumerate(model.lines):
@@ -408,7 +421,7 @@ async def test_lockstep_random(dut):
                  "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
                  "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump", "mac_busy",
                  "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
-                 "mac_give", "mac_busy2", "crc_swap", "crc32_step"):
+                 "mac_give", "mac_busy2", "crc_swap", "crc32_step", "pipe_delay", "refill_wait"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 

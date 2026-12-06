@@ -60,3 +60,16 @@ about 49.5 MHz at slow.
   CTS_APPLY_NDR none, GRT_MACRO_EXTENSION 2, pin buffers.
 - Tang Nano 20K FPGA build misses 50 MHz (47.8 MHz) on the BRAM read path. ULX3S and Basys3 pass.
 - Verilator: pe_sram's simulation array clears to 0 under VERILATOR.
+
+## v5-pipe: fetch pipeline (option 5 of the speed plan), branch `v5-pipe`
+
+**2026-12-06, targets declared before measuring** (gds-sweep run 47664065483,
+nosignoff, densities 55 and 60, RTL `d67dc95`; judged only on routed `STAPostPNR`):
+- The pipeline removes the SRAM clock-to-data (about 6.6 ns at slow) from every path that
+  started at an instruction SRAM output. **Target: the worst routed slow-corner path that starts
+  at an instruction SRAM is at >= -1.0 ns** (A+B+C without the pipeline: -5.80 ns), on both
+  densities, and SRAM-start paths are no longer the worst class.
+- Not a target of this branch: overall slow WNS. The host-bus decode paths (A+B+C: -6.78 ns,
+  377 paths) are untouched here; `v5-speed` fixes them. Expected overall slow WNS on this branch
+  alone: still about -5 to -8 ns, set by the host bus.
+- Typical corner: no worse than the same density without the pipeline.
