@@ -1,0 +1,1 @@
+{"run_id":"47628688812","attempt":"1","workflow":"gds-split","job":"lvs","ref":"main","sha":"5b60d3d1b","state":"running","t":"2026-12-06T10:10:09Z","hb_started":"2026-12-06T10:10:09Z","elapsed_s":0,"step_no":60,"step":"Odb.CheckDesignAntennaProperties","step_started":"2026-12-06T10:10:09Z","steps_run":62,"grt_overflow":0,"last_line":"Flow complete."}
