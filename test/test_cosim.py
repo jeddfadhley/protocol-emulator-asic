@@ -15,6 +15,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
 from pemu.model import PRAM_WORDS, RAM_WORDS, Core, dma_word, engine_base
+from rtl_bench import fill_srams, meminit_mode
 
 SEEDS = int(os.environ.get("COSIM_SEEDS", "40"))
 CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
@@ -197,10 +198,24 @@ async def run_seed(dut, seed, coverage):
 
 
 def ram_word(dut, k):
-    """Packet RAM word k, from the SRAM's simulation model (pe_sram).
-    (v5: tb_core.v clears every SRAM word when reset is asserted, since
-    the model starts at zero and the SRAMs keep their contents.)"""
+    """Packet RAM word k, from the SRAM's simulation model (pe_sram)."""
     return int(dut.dut.u_pram.mem[k].value)
+
+
+CORE_SRAMS = (("u_imem0", "g512", 512), ("u_imem1", "g512", 512), ("u_imem2", "g512", 512),
+              ("u_pram", "g1024", 1024))
+
+
+def power_up(dut, model):
+    """v5: the SRAMs keep their contents through reset. At every reset the
+    bench sets them as power-up would (PEMU_MEMINIT, test/rtl_bench.py:
+    zero by default, or seeded random) and gives the model the same words,
+    so RTL and model are compared from identical, arbitrary contents."""
+    if meminit_mode()[0] not in ("zero", "random"):
+        raise ValueError("co-simulation needs PEMU_MEMINIT zero or random:<seed>")
+    words = fill_srams(dut, top=dut.dut, srams=CORE_SRAMS)
+    model.imem = [list(words[f"u_imem{e}"]) for e in range(len(model.imem))]
+    model.ram = list(words["u_pram"])
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
@@ -215,6 +230,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     coverage[f"strap{strap}"] += 1
 
     dut.rst_n.value = 0
+    power_up(dut, model)
     dut.bus_we.value = 0
     dut.bus_re.value = 0
     dut.bus_pre.value = 0
