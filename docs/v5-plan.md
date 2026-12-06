@@ -97,3 +97,13 @@ first; it touches only pe_engine (no overlap with B).
   137 pass, 1 skip; formal/run.sh, ni_run, ni_sanity, mac_run pass; pad-level proofs xh, pins,
   P, C, uart all pass (26 min) and 46/46 pad sanity mutations caught.
   **Owner decision:** r6_ft does not recognise the synthetic 8N1 UART demo that r5_irall did.
+- 2026-12-06, merge A (`0b93d1f`). Resolved for three engines and the MAC: a pe_line for engine 2
+  (its registers with BANK = 3), read mux for engine 2's block and extension registers,
+  FEATURES 0x001F (CRC32, MAC, LINE, three engines); model/playground per-engine Line and
+  reg_engine(); host ext_writes reach engine 2; lockstep line test drives all three decoders.
+  Pad-level proof extended for stage 5 (line decoder outputs cut as free per-chip data; each
+  engine's decisions read its own pin view; MOV PC from CRC follows CRC_FCS). Local checks: pytest
+  713 passed; cosim 8/8 (incl. S2 race and S5 line lockstep, lines 0/1/2 all exercised); chip
+  tests 146 pass, 1 skip; formal/run.sh, ni_run, ni_sanity, mac_run pass; pad-level proofs
+  xh, foot, pins, P, C, uart pass (28 min); pad sanity 48/48 caught. Every v4 program: the v4
+  scenario/chip tests and lockstep pass unchanged (stage 2's CRC32/CRC_FCS bits default 0).
