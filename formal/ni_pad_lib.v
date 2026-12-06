@@ -160,9 +160,8 @@ module ni_eview (
   wire is_mpc  = op == 3'd5 && dst == 3'd5;
   wire is_wake = op == 3'd7 && dst == 3'd5;
   wire is_page = op == 3'd7 && dst == 3'd7;   // v5 1b: `page n` (a NOP in v4)
-  assign ctl = is_jmp || is_wait || is_blk || is_ain || is_aout || is_opc || is_mpc || is_wake ||
-               is_page ||
-               is_mac;
+  assign ctl = is_mac || is_jmp || is_wait || is_blk || is_ain || is_aout || is_opc || is_mpc || is_wake ||
+               is_page;
   assign is_skip  = op == 3'd7 && dst == 3'd6;
   assign shift_op = op == 3'd2 || op == 3'd3 || op == 3'd4 ||
                     (op == 3'd5 && (dst == 3'd6 || dst == 3'd7));
