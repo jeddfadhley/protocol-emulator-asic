@@ -103,3 +103,15 @@ Selection is local, on SEL6: `python3 -s -E -m pemu.nn.round6 eval DUMPS IRDB VE
 
     gh workflow run nn-search.yaml --ref v5 -f shards=2 -f round=r6 \
         -f configs='[{"r6":"r6_irall","name":"r6_irall"},{"r6":"r6_ft","name":"r6_ft"}]'
+
+## Round 8 (ROUND8.md): the home PC's GPU
+Teachers need a GPU, so round 8 runs on the owner's home PC (self-hosted runner `home-pc`), which is
+attached only to the private repository jeddfadhley/pemu-builds. Its workflow `nn-gpu.yaml` checks out
+this public repository at `ref`, keeps the pinned sigrok-dumps / IRDB copies on the runner, and runs
+`python -m pemu.nn.round8 gpu SIGROK IRDB OUT [--smoke]` in `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime`
+with `--gpus all`: TRAIN7-REAL with raw runs (round 7's TRAIN sources only), the teachers (4 folds each),
+out-of-fold soft targets, and the three students (CPU, in parallel). Artifact `nn-gpu-<label>`: student
+weights, teacher networks (numpy), `round8_gpu.json` (times), the log. Selection is local:
+`python3 -s -E -m pemu.nn.round8 eval DUMPS IRDB VEVOR --weights DIR/weights --teachers DIR`.
+
+    gh workflow run nn-gpu.yaml -R jeddfadhley/pemu-builds -f ref=v5-nn8 -f label=r8
