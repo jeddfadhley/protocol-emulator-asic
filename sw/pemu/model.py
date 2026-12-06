@@ -418,6 +418,7 @@ class Engine:
     wake: int = 0         # armed WAKE condition: 0 = none, else 32 | code
     annul: int = 0        # a SKIP's condition held: cancel the next instruction
     page: int = 0         # v5 1b: armed `page`: 0 = none, else 8 | page
+    iv: int = 0           # v5 pipe: the instruction register holds the word at PC
     now: int = 0
     txf: list = field(default_factory=list)
     rxf: list = field(default_factory=list)
@@ -496,6 +497,7 @@ class Engine:
         self.osr_cnt = 16
         self.armed = self.edge_lvl = self.to_cnt = self.time = self.divcnt = self.stalled = 0
         self.wake = self.annul = self.page = 0
+        self.iv = 0  # v5 pipe: the instruction register refills
 
     def source(self, src, pin_in):
         return [rotr(pin_in, self.in_base), self.x, self.y, 0,
@@ -527,8 +529,10 @@ class Engine:
     def next_pc(self, pc):
         return self.wrap_bottom if pc == self.wrap_top else (pc + 1) & 511
 
-    def execute(self, pin_in, flags, imem, fx, mac=None):
-        """Run one tick. Mutates self; side effects on shared state go in fx."""
+    def execute(self, pin_in, flags, imem, fx, mac=None, en=1):
+        """Run one tick. Mutates self; side effects on shared state go in fx.
+        Returns True when an evaluated instruction redirects the PC (a taken
+        jump, OUT/MOV PC, or a trap), so the instruction register refills."""
         self.now = self.time  # TIME as read by this tick's instruction
         self.time = (self.time + 1) & M16
         if self.delay:
@@ -747,9 +751,14 @@ class Engine:
         if self.diff:
             fx.mirror(self.out_base)
 
+        # v5 pipe (docs/isa.md 2.1): the word after a redirect is fetched in
+        # the next clock, so at CLKDIV 0 on an enabled engine a redirect
+        # with delay 0 takes one delay tick
+        pipe_dly = 1 if (en and self.clkdiv == 0) else 0
         if done:
             if jump is not None:
                 self.pc = jump
+                dly = max(dly, pipe_dly)
             else:
                 self.pc = self.next_pc(self.pc)
             self.delay = dly
@@ -762,7 +771,7 @@ class Engine:
         elif trapped:
             self.pc = self.trap_addr
             self.page = 0
-            self.delay = 0
+            self.delay = pipe_dly
             self.to_cnt = 0
             self.armed = 0
             self.timed_out = 1
@@ -772,6 +781,7 @@ class Engine:
         else:
             self.to_cnt = (self.to_cnt + 1) & M16
             self.stalled = 1
+        return (done and jump is not None) or (not done and trapped)
 
 
 @dataclass
@@ -1056,21 +1066,31 @@ class Core:
             if restart[i]:
                 e.restart()
                 continue
+            # v5 pipe: an evaluation needs the instruction register full; if
+            # it is refilling, the engine stands still (no tick, divider held)
+            bubble = not e.iv and e.delay == 0
             if en and self.freeze[i]:
                 tick = False  # v5: the instruction SRAM was busy with a host write
             elif en:
                 tick = e.divcnt >= e.clkdiv
-                e.divcnt = 0 if tick else (e.divcnt + 1) & M16
+                if tick and bubble:
+                    tick = False
+                else:
+                    e.divcnt = 0 if tick else (e.divcnt + 1) & M16
             else:
                 e.divcnt = 0
-                tick = step[i]
+                tick = step[i] and not bubble
+            redirect = False
             if tick:
                 own = self.mac.en and self.mac.owner == i
                 # v5 S5: with LINECFG.EN, pins 12-14 are the line decoder's
-                e.execute(self.lines[i].view(pin_in), self.flags, self.imem[i], fx,
-                          self.mac if own else None)
+                redirect = e.execute(self.lines[i].view(pin_in), self.flags, self.imem[i], fx,
+                                     self.mac if own else None, en)
                 if not own:
                     fx.mac_cmd = None
+            # v5 pipe: a freeze (the port went to a host write) or a redirect
+            # empties the instruction register; otherwise it is (re)filled
+            e.iv = 0 if (self.freeze[i] or redirect) else 1
 
         # Shared state: engine 0, then 1, then 2, then the host.
         pin_out, pin_oe, flags = self.pin_out, self.pin_oe, self.flags
@@ -1180,6 +1200,8 @@ class Core:
                     elif off == R_CRC:
                         e.crc_x = wdata
                     e, off = Engine(), -1  # nothing else
+                if off in (R_PROG, R_TRAP):
+                    e.iv = 0  # v5 pipe: the prefetched word may be stale; refetch
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
                 elif off == R_PINMAP: e.pinmap = wdata

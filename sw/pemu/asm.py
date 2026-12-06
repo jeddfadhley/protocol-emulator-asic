@@ -59,6 +59,11 @@ class Program:
     side_pindir: bool = False
     trap: int = 0
     defines: dict = field(default_factory=dict)
+    # v5 pipe (docs/isa.md 2.1a): one message per JMP, OUT PC or MOV PC with
+    # delay 0, which takes 2 ticks when taken at CLKDIV 0; empty when the
+    # program declares `.pipelined`
+    warnings: list = field(default_factory=list)
+    pipelined: bool = False
 
     def __len__(self):
         return len(self.code)
@@ -132,6 +137,7 @@ def assemble(source, name=None):
     wrap_bottom = None
     wrap_top = None
     trap_label = None
+    pipelined = False  # v5 pipe: timed for the redirect rule (isa.md 2.1a)
     prog_name = name or "program"
     lines = []  # (lineno, text)
 
@@ -171,6 +177,8 @@ def assemble(source, name=None):
                     wrap_top = len(lines) - 1
                 elif d == ".trap":
                     trap_label = parts[1]
+                elif d == ".pipelined":
+                    pipelined = True
                 else:
                     raise AsmError(f"unknown directive {d}")
                 continue
@@ -185,13 +193,19 @@ def assemble(source, name=None):
 
     # Pass 2: encode.
     code = []
+    warnings = []
     for lineno, text in lines:
         if text is None:
             continue
         try:
-            code.extend(_encode(text, defines, labels, side_count, len(code)))
+            words = _encode(text, defines, labels, side_count, len(code))
         except (AsmError, IndexError, KeyError) as exc:
             raise AsmError(f"line {lineno}: {exc}: '{text}'") from None
+        for w in words:
+            if not pipelined and is_redirect(w) and redirect_delay(w, side_count) == 0:
+                warnings.append(f"line {lineno}: '{text}' has delay 0: when it is taken at "
+                                f"CLKDIV 0 it takes 2 ticks (v5 fetch pipeline, docs/isa.md 2.1a)")
+        code.extend(words)
 
     trap = 0
     if trap_label is not None:
@@ -207,7 +221,22 @@ def assemble(source, name=None):
         side_pindir=side_pindir,
         trap=trap,
         defines=defines,
+        warnings=warnings,
+        pipelined=pipelined,
     )
+
+
+def is_redirect(word):
+    """v5 pipe: the instruction can set PC other than in sequence: JMP (op 0
+    or 6), OUT PC, MOV PC. (A WAIT with a timeout can trap too; its trap
+    always costs the extra tick at CLKDIV 0, whatever its delay.)"""
+    op, dst = word >> 13, (word >> 5) & 7
+    return op in (OP_JMP, OP_JMP_HI) or (op in (OP_OUT, OP_MOV) and dst == 5)
+
+
+def redirect_delay(word, side_count):
+    """The delay field of an instruction word, given the side-set count."""
+    return (word >> 8) & (31 >> side_count)
 
 
 def _encode(text, defines, labels, side_count, here=0):
@@ -521,6 +550,8 @@ def main(argv=None):
             f.write(text)
     else:
         sys.stdout.write(text)
+    for w in prog.warnings:
+        print(f"{args.source}: warning: {w}", file=sys.stderr)
     print(
         f"; {prog.name}: {len(prog)} words, wrap {prog.wrap_bottom}..{prog.wrap_top}, "
         f"side_set {prog.side_count}{' pindirs' if prog.side_pindir else ''}, trap {prog.trap}",

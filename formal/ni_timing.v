@@ -51,7 +51,7 @@ module ni_timing (
     input wire [15:0] wdata_a,
     input wire [15:0] wdata_b,
     // one program: the instruction at the fetch address
-    input wire [15:0] instr,
+    input wire [15:0] instr,      // v5 pipe: the memory's output; it goes into iq
     // everything below is free per copy
     input wire [15:0] pin_a,
     input wire [15:0] pin_b,
@@ -81,6 +81,8 @@ module ni_timing (
   wire [2:0]  txl_a, txl_b, rxl_a, rxl_b;
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
+  wire        iv_a, iv_b;          // v5 pipe: the instruction register is full
+  wire [15:0] iq_a, iq_b;          // v5 pipe: the instruction register
 
 `define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO, CR, CQ) \
   pe_engine_x u_``S ( \
@@ -97,7 +99,7 @@ module ni_timing (
       .shiftcfg(sc_``S), .trap(trap_``S), .to_cnt(to_``S), .time_cnt(tm_``S), \
       .divcnt(dc_``S), .pc(pc_``S), .delay(dl_``S), .stalled(st_``S), .annul(an_``S), \
       .div_hit(dh_``S), .tick(tick_``S), .done(done_``S), .trapped(trp_``S), \
-      .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S));
+      .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S), .iv(iv_``S), .iq(iq_``S));
 
   `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a, cop_ready_a, cop_q_a)
   `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b, cop_ready_b, cop_q_b)
@@ -110,10 +112,13 @@ module ni_timing (
   wire eval_a = tick_a && dl_a == 5'd0;   // an instruction is evaluated
   wire eval_b = tick_b && dl_b == 5'd0;
 
-  // decode of the instruction being evaluated
-  wire [2:0] op       = instr[15:13];
+  // decode of the instruction being evaluated (v5 pipe: the instruction
+  // register, which both copies load from the same memory output on the
+  // same clocks: asserted below)
+  wire [15:0] ins     = iq_a;
+  wire [2:0] op       = ins[15:13];
   wire       is_jmp   = op == 3'd0 || op == 3'd6;
-  wire       is_skip  = op == 3'd7 && instr[7:5] == 3'd6;
+  wire       is_skip  = op == 3'd7 && ins[7:5] == 3'd6;
   reg        prev_skip;  // the last instruction evaluated was a SKIP
   always @(posedge clk)
     if (!rst_n || restart) prev_skip <= 1'b0;
@@ -142,13 +147,13 @@ module ni_timing (
     // Theorem 2: a program that never decides on data
     assume (!sc_a[2] && !sc_a[3]);              // no autopush / autopull
     if (eval_a) begin
-      if (is_jmp) assume (instr[7:5] == 3'd0 && !prev_skip);
+      if (is_jmp) assume (ins[7:5] == 3'd0 && !prev_skip);
       assume (op != 3'd1);                      // no WAIT
-      if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
-      if (op == 3'd4) assume (!instr[4]);       // v5: no mput/mget (they wait while the MAC is busy)
-      if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
-      if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
-      if (op == 3'd7 && instr[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
+      if (op == 3'd4) assume (!ins[5]);         // PUSH/PULL never block
+      if (op == 3'd4) assume (!ins[4]);         // v5: no mput/mget (they wait while the MAC is busy)
+      if (op == 3'd3) assume (ins[7:5] != 3'd5);     // no OUT PC
+      if (op == 3'd5) assume (ins[7:5] != 3'd5);     // no MOV PC
+      if (op == 3'd7 && ins[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
     end
 `else
     // Theorem 1: the copies make the same control decisions
@@ -168,6 +173,10 @@ module ni_timing (
       // (v5 1b: the armed page may differ, like the annul flag, since a SKIP
       // may cancel a `page`; the jump targets it makes are in the premise)
       assert (fa_a == fa_b);
+      // v5 pipe: the instruction register: full on the same clocks, with
+      // the same instruction
+      assert (iv_a == iv_b);
+      assert (iq_a == iq_b);
       assert (dl_a == dl_b);
       assert (dc_a == dc_b && dh_a == dh_b);
       assert (tick_a == tick_b);

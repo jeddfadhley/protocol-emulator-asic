@@ -35,8 +35,10 @@ module pe_engine (
     input  wire [15:0] wdata,
     output reg  [15:0] rdata,
 
-    // Instruction fetch (v5): the address of the next clock's instruction,
-    // which the SRAM registers; instr is that word, a clock later
+    // Instruction fetch (v5): the address the SRAM registers this clock;
+    // instr is that word, a clock later. v5 pipe: instr goes into the
+    // instruction register iq, and the SRAM reads one instruction ahead
+    // (docs/v5-fetch-pipeline.md)
     output wire [8:0]  fetch_addr,
     output wire [8:0]  pc_out,  // v5 1b: PCn
     input  wire [15:0] instr,
@@ -70,6 +72,13 @@ module pe_engine (
     output reg  [15:0] cop_wdata,
     input  wire        cop_ready,
     input  wire [15:0] cop_q
+`ifdef FORMAL
+    ,
+    // v5 pipe: for pe_core's end-to-end fetch check
+    output wire [15:0] f_iq,    // the instruction register...
+    output wire        f_iv,    // ...holds the word at f_pcfa
+    output wire [8:0]  f_pcfa   // ORIGIN + PC, the SRAM address of PC's word
+`endif
 );
 
   // ---------------------------------------------------------------------
@@ -154,6 +163,11 @@ module pe_engine (
   reg        armed, edge_lvl, stalled, timed_out, rx_ovf, tx_ovf;
   reg [5:0]  wake;  // armed WAKE condition: [5] armed, [4:0] condition code
   reg        annul; // a SKIP's condition held: cancel the next instruction
+  // v5 pipe: the instruction register. iv: iq holds the word at ORIGIN + PC
+  // and the SRAM is reading the word at the next PC in sequence. !iv: the
+  // SRAM is reading the word at ORIGIN + PC itself (a refill).
+  reg [15:0] iq;
+  reg        iv;
 
   // Decoded configuration
   wire [5:0] origin      = {prog[3:0], 2'b00};  // in units of 4 words, within the page
@@ -235,21 +249,24 @@ module pe_engine (
 
   // div_hit is (divcnt >= clkdiv), computed one clock ahead from the
   // values both registers are about to take (proven in the formal block).
+  // v5 pipe: an evaluation needs the instruction register; in a refill
+  // clock (bubble) a tick that would evaluate waits, like a freeze.
   reg  div_hit;
-  wire tick = restart ? 1'b0 : (en ? div_hit && !freeze : step);
+  wire bubble = !iv && delay == 5'd0;
+  wire tick = restart ? 1'b0 : (en ? div_hit && !freeze && !bubble : step && !bubble);
   wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 :
-                         freeze ? divcnt : divcnt + 16'd1;
+                         (freeze || (bubble && div_hit)) ? divcnt : divcnt + 16'd1;
   wire [15:0] clkdiv_d = (hsel && we && off == R_CLKDIV) ? wdata : clkdiv;
 
   // ---------------------------------------------------------------------
   // Execute
 
-  wire [2:0] op    = instr[15:13];
-  wire [4:0] sd    = instr[12:8];
+  wire [2:0] op    = iq[15:13];
+  wire [4:0] sd    = iq[12:8];
   wire [4:0] dmask = 5'b11111 >> side_count;
   wire [4:0] dly   = sd & dmask;
   wire [4:0] side_val = sd >> (3'd5 - {1'b0, side_count});
-  wire [4:0] n_ins = nfield(instr[3:0]);
+  wire [4:0] n_ins = nfield(iq[3:0]);
   wire [15:0] pins_rot = rotr16(pin_in, in_base);
 
   function [15:0] source(input [2:0] s);
@@ -268,9 +285,9 @@ module pe_engine (
   endfunction
 
   // v5 stage 3: mput's operand, a 4:1 mux of registers (X, Y, TIME, ISR)
-  assign cop_idx = instr[3:0];
+  assign cop_idx = iq[3:0];
   always @(*) begin
-    case (instr[6:5])
+    case (iq[6:5])
       2'd0: cop_wdata = x;
       2'd1: cop_wdata = y;
       2'd2: cop_wdata = time_cnt;
@@ -281,7 +298,7 @@ module pe_engine (
   // Conditions for SKIP and WAKE: [4] negates, [3:0] selects. A SKIP
   // tests its own operand, a WAIT the armed WAKE condition, so one
   // evaluator serves both.
-  wire [4:0] cc = (op == 3'd1) ? wake[4:0] : instr[4:0];
+  wire [4:0] cc = (op == 3'd1) ? wake[4:0] : iq[4:0];
   reg        cc_raw;
   always @(*) begin
     case (cc[3:0])
@@ -300,6 +317,11 @@ module pe_engine (
 
   // Next PC without a jump
   wire [8:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 9'd1;
+  // v5 pipe: and the one after it, which the SRAM prefetches when PC moves on
+  wire [8:0] pc_inc2 = (pc_inc1 == wrap_top) ? wrap_bottom : pc_inc1 + 9'd1;
+  // v5 pipe: at CLKDIV 0 the clock after a redirect would evaluate, but the
+  // target word is still on its way: a redirect loads delay >= 1 (isa 2.1a)
+  wire       pipe_dly = en && clkdiv == 16'h0000;
   // Jumps stay in the current page unless `page` armed another one
   wire [2:0] jpage   = page[3] ? page[2:0] : pc[8:6];
 
@@ -319,6 +341,10 @@ module pe_engine (
   // (done, jump, trapped) only pick among the finished candidates.
   wire [5:0] origin_d = (hsel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
   wire       f_eval   = tick && delay == 5'd0;
+  // v5 pipe: a PROG or TRAP write moves ORIGIN or the wrap points, so the
+  // prefetched word may be the wrong one: refetch PC's own word
+  wire       cfg_w    = hsel && we && (off == R_PROG || off == R_TRAP);
+  wire       redirect = f_eval && (done ? jump : trapped);
   // ORIGIN offsets within the page, so v4 programs wrap exactly as before
   function [8:0] fa(input [8:0] a, input [5:0] o);
     begin
@@ -327,13 +353,17 @@ module pe_engine (
   endfunction
   wire [8:0] f_hold   = fa(pc, origin_d);
   wire [8:0] f_inc    = fa(pc_inc1, origin_d);
+  wire [8:0] f_inc2   = fa(pc_inc2, origin_d);
   wire [8:0] f_trap   = fa(trap_addr, origin_d);
   wire [8:0] f_jump   = fa(jump_addr, origin_d);
   assign pc_out = pc;
+  // v5 pipe: the word the SRAM reads is the next instruction's (a redirect
+  // target, or PC's own after a freeze or PROG/TRAP write: a refill), or
+  // else the one after it (a prefetch)
   assign fetch_addr = !rst_n ? 9'd0 : restart ? {3'b000, origin_d} :
-                      !f_eval ? f_hold :
-                      done ? (jump ? f_jump : f_inc) :
-                      trapped ? f_trap : f_hold;
+                      !f_eval ? ((freeze || cfg_w) ? f_hold : f_inc) :
+                      done ? (jump ? f_jump : cfg_w ? f_inc : f_inc2) :
+                      trapped ? f_trap : cfg_w ? f_hold : f_inc;
 
   // Scratch
   reg        done, trapped, jump, skip;
@@ -424,7 +454,7 @@ module pe_engine (
         if (!annul) case (op)
           // ---------------- JMP (op 6 is JMP to the upper 32 words)
           3'd0, 3'd6: begin
-            case (instr[7:5])
+            case (iq[7:5])
               3'd0: cond = 1'b1;
               3'd1: cond = (x == 16'h0000);
               3'd2: cond = (x != 16'h0000);
@@ -434,24 +464,24 @@ module pe_engine (
               3'd6: cond = pin_in[jmp_pin];
               default: cond = (osr_cnt < pull_thresh);
             endcase
-            if (instr[7:5] == 3'd2) x_n = x - 16'd1;
-            if (instr[7:5] == 3'd4) y_n = y - 16'd1;
+            if (iq[7:5] == 3'd2) x_n = x - 16'd1;
+            if (iq[7:5] == 3'd4) y_n = y - 16'd1;
             jump = cond;
-            jump_addr = {jpage, op[1], instr[4:0]};
+            jump_addr = {jpage, op[1], iq[4:0]};
           end
 
           // ---------------- WAIT
           3'd1: begin
-            case (instr[6:5])
-              2'd0: done = (pin_in[instr[3:0]] == instr[7]);
-              2'd1: done = (pins_rot[instr[3:0]] == instr[7]);
+            case (iq[6:5])
+              2'd0: done = (pin_in[iq[3:0]] == iq[7]);
+              2'd1: done = (pins_rot[iq[3:0]] == iq[7]);
               2'd2: begin
-                done = (flags[instr[2:0]] == instr[7]);
-                if (done && instr[7]) flag_clr[instr[2:0]] = 1'b1;
+                done = (flags[iq[2:0]] == iq[7]);
+                if (done && iq[7]) flag_clr[iq[2:0]] = 1'b1;
               end
               default: begin
-                p = pins_rot[{1'b0, instr[2:0]}];
-                if (instr[3]) begin
+                p = pins_rot[{1'b0, iq[2:0]}];
+                if (iq[3]) begin
                   // any edge: a change from the level first seen
                   done = armed && (p != edge_lvl);
                   if (!armed) begin
@@ -459,19 +489,19 @@ module pe_engine (
                     edge_lvl_n = p;
                   end
                 end else begin
-                  done = armed && (p == instr[7]);
-                  if (!done && p != instr[7]) armed_n = 1'b1;
+                  done = armed && (p == iq[7]);
+                  if (!done && p != iq[7]) armed_n = 1'b1;
                 end
               end
             endcase
             // An armed WAKE condition also finishes the wait
             if (!done && wake[5] && cc_true) done = 1'b1;
-            trapped = !done && instr[4] && (to_cnt == timeout);
+            trapped = !done && iq[4] && (to_cnt == timeout);
           end
 
           // ---------------- IN
           3'd2: begin
-            data = source(instr[7:5]) & nmask(n_ins);
+            data = source(iq[7:5]) & nmask(n_ins);
             if (in_right) begin
               wide = ({16'h0000, isr} >> n_ins) | ({16'h0000, data} << (5'd16 - n_ins));
             end else begin
@@ -527,7 +557,7 @@ module pe_engine (
               if (cnt_sum > 6'd16) cnt_sum = 6'd16;
               osr_cnt_n = cnt_sum[4:0];
               wmask = nmask(n_ins);
-              case (instr[7:5])
+              case (iq[7:5])
                 3'd0: begin
                   i_out_mask = rotl16(wmask, out_base);
                   i_out_val  = rotl16(data & wmask, out_base);
@@ -558,12 +588,12 @@ module pe_engine (
 
           // ---------------- PUSH / PULL; v5: MPUT / MGET (bit 4 set)
           3'd4: begin
-            if (instr[4]) begin
+            if (iq[4]) begin
               // the MAC: wait while it is busy, else one tick
               done = cop_ready;
-              if (!instr[7]) cop_we = cop_ready;
+              if (!iq[7]) cop_we = cop_ready;
               else if (cop_ready) begin
-                case (instr[6:5])
+                case (iq[6:5])
                   2'd0: x_n = cop_q;
                   2'd1: y_n = cop_q;
                   2'd2: begin
@@ -576,11 +606,11 @@ module pe_engine (
                   end
                 endcase
               end
-            end else if (!instr[7]) begin
-              if (instr[6] && isr_cnt < push_thresh) begin
+            end else if (!iq[7]) begin
+              if (iq[6] && isr_cnt < push_thresh) begin
                 // if-full and not full: nothing to do
               end else if (rx_full) begin
-                if (instr[5]) begin
+                if (iq[5]) begin
                   done = 1'b0;
                 end else begin
                   isr_n = 16'h0000;
@@ -595,10 +625,10 @@ module pe_engine (
                 isr_cnt_n = 5'd0;
               end
             end else begin
-              if (instr[6] && osr_cnt < pull_thresh) begin
+              if (iq[6] && osr_cnt < pull_thresh) begin
                 // if-empty and not empty: nothing to do
               end else if (tx_empty) begin
-                if (instr[5]) begin
+                if (iq[5]) begin
                   done = 1'b0;
                 end else begin
                   osr_n = x;
@@ -614,21 +644,21 @@ module pe_engine (
 
           // ---------------- MOV
           3'd5: begin
-            v = source(instr[2:0]);
-            if (instr[4:3] == 2'd1) v = ~v;
-            else if (instr[4:3] == 2'd2) v = bitrev16(v);
+            v = source(iq[2:0]);
+            if (iq[4:3] == 2'd1) v = ~v;
+            else if (iq[4:3] == 2'd2) v = bitrev16(v);
             wmask = nmask(out_count);
-            case (instr[7:5])
+            case (iq[7:5])
               3'd0: begin
                 i_out_mask = rotl16(wmask, out_base);
                 i_out_val  = rotl16(v & wmask, out_base);
-                if (instr[4:3] == 2'd3) i_late = i_out_mask;  // mov pins, src late
+                if (iq[4:3] == 2'd3) i_late = i_out_mask;  // mov pins, src late
               end
               // op 3 with X or Y: add (mov x, x + src)
-              3'd1: x_n = (instr[4:3] == 2'd3) ? x + v : v;
-              3'd2: y_n = (instr[4:3] == 2'd3) ? y + v : v;
+              3'd1: x_n = (iq[4:3] == 2'd3) ? x + v : v;
+              3'd2: y_n = (iq[4:3] == 2'd3) ? y + v : v;
               // v5 S2: op 3 (`mov crc, crc swap`) exchanges V and H
-              3'd3: if (instr[4:3] == 2'd3) begin
+              3'd3: if (iq[4:3] == 2'd3) begin
                       crc_n = crc_x;
                       crc_x_n = crc;
                     end else crc_n = v;
@@ -654,20 +684,20 @@ module pe_engine (
           // ---------------- SET
           3'd7: begin
             wmask = nmask(set_count);
-            case (instr[7:5])
+            case (iq[7:5])
               3'd0: begin
                 i_out_mask = rotl16(wmask, set_base);
-                i_out_val  = rotl16({11'd0, instr[4:0]} & wmask, set_base);
+                i_out_val  = rotl16({11'd0, iq[4:0]} & wmask, set_base);
               end
-              3'd1: x_n = {11'd0, instr[4:0]};
-              3'd2: y_n = {11'd0, instr[4:0]};
+              3'd1: x_n = {11'd0, iq[4:0]};
+              3'd2: y_n = {11'd0, iq[4:0]};
               3'd3: begin
-                if (instr[4]) flag_clr[instr[2:0]] = 1'b1;
-                else flag_set[instr[2:0]] = 1'b1;
+                if (iq[4]) flag_clr[iq[2:0]] = 1'b1;
+                else flag_set[iq[2:0]] = 1'b1;
               end
               3'd4: begin
                 i_oe_mask = rotl16(wmask, set_base);
-                i_oe_val  = rotl16({11'd0, instr[4:0]} & wmask, set_base);
+                i_oe_val  = rotl16({11'd0, iq[4:0]} & wmask, set_base);
               end
               3'd6: skip = cc_true;  // SKIP: cancel the next instruction, if cond
               default: ;             // 5 (WAKE), 7 (PAGE, v5) are handled at completion
@@ -712,19 +742,19 @@ module pe_engine (
         if (done) begin
           if (jump) pc_n = jump_addr;
           else pc_n = pc_inc1;
-          delay_n = dly;
+          delay_n = (jump && pipe_dly && dly == 5'd0) ? 5'd1 : dly;
           to_cnt_n = 16'h0000;
           armed_n = 1'b0;
           stalled_n = 1'b0;
           // WAKE arms its condition for the next instruction only
-          wake_n = (!annul && op == 3'd7 && instr[7:5] == 3'd5) ? {1'b1, instr[4:0]} : 6'd0;
+          wake_n = (!annul && op == 3'd7 && iq[7:5] == 3'd5) ? {1'b1, iq[4:0]} : 6'd0;
           // v5 1b: PAGE (SET destination 7, a NOP in v4) arms a page for the
           // next instruction's jump, like WAKE
-          page_n = (!annul && op == 3'd7 && instr[7:5] == 3'd7) ? {1'b1, instr[2:0]} : 4'd0;
+          page_n = (!annul && op == 3'd7 && iq[7:5] == 3'd7) ? {1'b1, iq[2:0]} : 4'd0;
           annul_n = skip;
         end else if (trapped) begin
           pc_n = trap_addr;
-          delay_n = 5'd0;
+          delay_n = {4'd0, pipe_dly};
           to_cnt_n = 16'h0000;
           armed_n = 1'b0;
           timed_out_n = 1'b1;
@@ -780,7 +810,15 @@ module pe_engine (
       pop_armed <= 1'b0;
       wake <= 6'd0;
       annul <= 1'b0;
+      iv <= 1'b0;
     end else begin
+      // v5 pipe: the instruction register. It takes the SRAM's word when it
+      // is refilling, or when the instruction completes and PC moves on in
+      // sequence (the word is then the prefetched next one). It empties on
+      // a redirect, a restart, a freeze (the port went to a host write: the
+      // word is missing, and PC's own word may be new) or a PROG/TRAP write.
+      if (!iv || (f_eval && done)) iq <= instr;
+      iv <= !(restart || freeze || cfg_w || redirect);
       if (host_load) pop_armed <= (rx_count != 3'd0);
       else if (host_commit) pop_armed <= 1'b0;
 
@@ -904,6 +942,17 @@ module pe_engine (
   wire [8:0] pc_d = restart ? 9'd0 : pc_n;
   reg [8:0] f_fetch_q;
   always @(posedge clk) f_fetch_q <= fetch_addr;
+  // v5 pipe: whether the instruction register is full next clock, the PC
+  // whose word the SRAM must read now (the next instruction's when the
+  // register empties, else the one after it), and a ghost copy of the
+  // address the word in iq was read from
+  wire       iv_d = !(restart || freeze || cfg_w || redirect);
+  wire [8:0] f_next = iv_d ? ((pc_d == wrap_top) ? wrap_bottom : pc_d + 9'd1) : pc_d;
+  reg  [8:0] f_iqa;
+  always @(posedge clk) if (!iv || (f_eval && done)) f_iqa <= f_fetch_q;
+  assign f_iq = iq;
+  assign f_iv = iv;
+  assign f_pcfa = fa(pc, origin);
 
   always @(*) begin
     if (f_past_valid) begin
@@ -921,13 +970,20 @@ module pe_engine (
     // The precomputed divider compare is always right
     if (f_past_valid && rst_n) assert (div_hit == (divcnt >= clkdiv));
     // ...and so is the fetch address the SRAM registered, and the next one
-    if (f_past_valid && rst_n) assert (f_fetch_q == fa(pc, origin));
-    assert (fetch_addr == (rst_n ? fa(pc_d, origin_d) : 9'd0));
+    // (v5 pipe: with the instruction register full, the SRAM holds the
+    // prefetch, the next PC in sequence; empty, PC's own word)
+    if (f_past_valid && rst_n) assert (f_fetch_q == fa(iv ? pc_inc1 : pc, origin));
+    assert (fetch_addr == (rst_n ? fa(f_next, origin_d) : 9'd0));
+    // v5 pipe: the instruction register holds the word read for ORIGIN + PC,
+    // and nothing is evaluated without it
+    if (f_past_valid && rst_n && iv) assert (f_iqa == fa(pc, origin));
+    if (tick && delay == 5'd0) assert (iv);
+    assert (iv_d == !(restart || freeze || cfg_w || redirect));
     // v5 1b: a page lives for exactly one instruction, like WAKE
     if (tick && delay == 5'd0 && (done || trapped)
-        && !(!annul && op == 3'd7 && instr[7:5] == 3'd7)) assert (page_n == 4'd0);
-    if (tick && delay == 5'd0 && done && !annul && op == 3'd7 && instr[7:5] == 3'd7)
-      assert (page_n == {1'b1, instr[2:0]});
+        && !(!annul && op == 3'd7 && iq[7:5] == 3'd7)) assert (page_n == 4'd0);
+    if (tick && delay == 5'd0 && done && !annul && op == 3'd7 && iq[7:5] == 3'd7)
+      assert (page_n == {1'b1, iq[2:0]});
     if (!(tick && delay == 5'd0)) assert (page_n == page);
     // ...and only moves a jump: the next PC is in the armed page exactly
     // when the instruction jumps
@@ -963,8 +1019,12 @@ module pe_engine (
     end
 
     // Cycle exactness: a completing instruction loads exactly its delay
-    // field, so it occupies 1 + delay ticks
-    if (tick && delay == 5'd0 && done) assert (delay_n == dly);
+    // field, so it occupies 1 + delay ticks; v5 pipe: except a redirect
+    // with delay 0 on an enabled engine at CLKDIV 0, which loads 1
+    if (tick && delay == 5'd0 && done && !(jump && en && clkdiv == 16'h0 && dly == 5'd0))
+      assert (delay_n == dly);
+    if (tick && delay == 5'd0 && done && jump && en && clkdiv == 16'h0 && dly == 5'd0)
+      assert (delay_n == 5'd1);
 
     // A stalled instruction is retried: PC holds, no delay is started
     if (tick && delay == 5'd0 && !done && !trapped) begin
@@ -974,20 +1034,20 @@ module pe_engine (
 
     // v5 stage 3: an mput reaches the MAC exactly when it completes, and a
     // MAC op waits exactly while the MAC is busy
-    assert (cop_we == (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4] && !instr[7] && done));
-    if (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4]) assert (done == cop_ready && !trapped);
+    assert (cop_we == (tick && delay == 5'd0 && !annul && op == 3'd4 && iq[4] && !iq[7] && done));
+    if (tick && delay == 5'd0 && !annul && op == 3'd4 && iq[4]) assert (done == cop_ready && !trapped);
 
     // Only a WAIT with the T bit can trap
-    if (trapped) assert (op == 3'd1 && instr[4]);
+    if (trapped) assert (op == 3'd1 && iq[4]);
 
     // v4. A WAKE condition lives for exactly one instruction: any other
     // instruction that completes, or a trap, disarms it
     if (tick && delay == 5'd0 && (done || trapped)
-        && !(!annul && op == 3'd7 && instr[7:5] == 3'd5)) assert (wake_n == 6'd0);
-    if (tick && delay == 5'd0 && done && !annul && op == 3'd7 && instr[7:5] == 3'd5)
-      assert (wake_n == {1'b1, instr[4:0]});
+        && !(!annul && op == 3'd7 && iq[7:5] == 3'd5)) assert (wake_n == 6'd0);
+    if (tick && delay == 5'd0 && done && !annul && op == 3'd7 && iq[7:5] == 3'd5)
+      assert (wake_n == {1'b1, iq[4:0]});
     // A SKIP cancels the next instruction exactly when its condition holds
-    if (tick && delay == 5'd0 && !annul && op == 3'd7 && instr[7:5] == 3'd6)
+    if (tick && delay == 5'd0 && !annul && op == 3'd7 && iq[7:5] == 3'd6)
       assert (annul_n == cc_true && pc_n == pc_inc1);
     // A cancelled instruction completes in 1 + delay ticks like any other,
     // drives its side-set, and does nothing else
@@ -1001,16 +1061,16 @@ module pe_engine (
     // The annul flag only changes when an instruction is evaluated
     if (!(tick && delay == 5'd0)) assert (annul_n == annul);
     // The add form changes only its own register, by exactly the source
-    if (tick && delay == 5'd0 && !annul && op == 3'd5 && instr[4:3] == 2'd3) begin
-      if (instr[7:5] == 3'd1) assert (x_n == x + source(instr[2:0]) && y_n == y);
-      if (instr[7:5] == 3'd2) assert (y_n == y + source(instr[2:0]) && x_n == x);
+    if (tick && delay == 5'd0 && !annul && op == 3'd5 && iq[4:3] == 2'd3) begin
+      if (iq[7:5] == 3'd1) assert (x_n == x + source(iq[2:0]) && y_n == y);
+      if (iq[7:5] == 3'd2) assert (y_n == y + source(iq[2:0]) && x_n == x);
     end
   end
 
   // v5 S2: the CRC unit. With CRC32 = 0, V steps exactly as v4's crc_step
   // and H changes only by a swap or a host write.
   wire f_eval_ok = tick && delay == 5'd0 && !annul && done;
-  wire f_swap    = f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3 && instr[4:3] == 2'd3;
+  wire f_swap    = f_eval_ok && op == 3'd5 && iq[7:5] == 3'd3 && iq[4:3] == 2'd3;
   wire f_step    = f_eval_ok && n_ins == 5'd1 &&
                    ((op == 3'd2 && crc_in) || (op == 3'd3 && crc_out));
   always @(*) begin
@@ -1018,14 +1078,14 @@ module pe_engine (
     if (f_step && !crc32) assert (crc_n == crc_step(crc, crcpoly, data[0]));
     if (f_step) assert (crc_n == crc_w[31:16] && crc_x_n == crc_w[15:0]);
     if (f_swap) assert (crc_n == crc_x && crc_x_n == crc);
-    if (!f_step && !f_swap && !(f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3))
+    if (!f_step && !f_swap && !(f_eval_ok && op == 3'd5 && iq[7:5] == 3'd3))
       assert (crc_n == crc && crc_x_n == crc_x);
     // the FCS view
     if (crc_fcs) assert (source(3'd4) == bitrev16(~crc));
     else assert (source(3'd4) == crc);
     // events come only from a trap or a dropped push
     if (ev_timed_out) assert (trapped && tick);
-    if (ev_rx_ovf) assert (tick && op == 3'd4 && !instr[7] && rx_full);
+    if (ev_rx_ovf) assert (tick && op == 3'd4 && !iq[7] && rx_full);
   end
 
   always @(posedge clk) begin
@@ -1043,9 +1103,9 @@ module pe_engine (
 
   // A woken WAIT completes on the tick its condition is seen, never earlier
   // and never without one: its own condition, or the armed WAKE condition
-  wire f_own_wait = (instr[6:5] == 2'd0) ? (pin_in[instr[3:0]] == instr[7]) :
-                    (instr[6:5] == 2'd1) ? (pins_rot[instr[3:0]] == instr[7]) :
-                    (instr[6:5] == 2'd2) ? (flags[instr[2:0]] == instr[7]) : 1'b1;
+  wire f_own_wait = (iq[6:5] == 2'd0) ? (pin_in[iq[3:0]] == iq[7]) :
+                    (iq[6:5] == 2'd1) ? (pins_rot[iq[3:0]] == iq[7]) :
+                    (iq[6:5] == 2'd2) ? (flags[iq[2:0]] == iq[7]) : 1'b1;
   always @(*) begin
     if (tick && delay == 5'd0 && !annul && op == 3'd1 && done)
       assert (f_own_wait || (wake[5] && cc_true));
@@ -1056,19 +1116,26 @@ module pe_engine (
     if (f_past_valid && $past(rst_n) && rst_n && !$past(restart)) begin
       // TIME counts ticks exactly
       assert (time_cnt == $past(time_cnt) + {15'd0, $past(tick)});
-      // A trap lands on the TRAP address and raises TIMED_OUT
+      // A trap lands on the TRAP address and raises TIMED_OUT (v5 pipe:
+      // with one delay tick on an enabled engine at CLKDIV 0)
       if ($past(trapped) && $past(tick)) begin
         assert (pc == $past(trap_addr));
-        assert (delay == 5'd0);
+        assert (delay == {4'd0, $past(en && clkdiv == 16'h0)});
         assert (timed_out);  // v5 S2: even against a clear in the same clock
       end
       // With the divider running, consecutive ticks are CLKDIV + 1 clocks apart
       if ($past(en) && en && $past(tick)) assert (divcnt == 16'h0);
+      // v5 pipe: a redirect at CLKDIV 0 never costs a lost clock: the clock
+      // after it is a delay tick, which needs no instruction
+      if ($past(redirect) && $past(en && clkdiv == 16'h0)) assert (delay != 5'd0 && !bubble);
     end
     if (f_past_valid && $past(rst_n) && rst_n && $past(en) && !$past(restart)
-        && !$past(tick) && !$past(freeze) && $past(clkdiv) == clkdiv) begin
+        && !$past(tick) && !$past(freeze) && !$past(bubble && div_hit) && $past(clkdiv) == clkdiv) begin
       assert (divcnt == $past(divcnt) + 16'd1);
     end
+    // v5 pipe: a refill holds the divider only when it stops a tick
+    if (f_past_valid && $past(rst_n) && rst_n && $past(en) && !$past(restart) && $past(bubble && div_hit))
+      assert (divcnt == $past(divcnt));
     // v5: a freeze holds the divider, so it only stretches the gap between
     // ticks by one clock
     if (f_past_valid && $past(rst_n) && rst_n && $past(en) && !$past(restart) && $past(freeze))

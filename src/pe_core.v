@@ -243,6 +243,12 @@ module pe_core (
   wire [15:0] pin_e0 = len0 ? {pin_in[15], lrx0, pin_in[11:0]} : pin_in;
   wire [15:0] pin_e1 = len1 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;
   wire [15:0] pin_e2 = len2 ? {pin_in[15], lrx2, pin_in[11:0]} : pin_in;
+`ifdef FORMAL
+  // v5 pipe: each engine's instruction register, for the fetch check below
+  wire [15:0] f_iq0, f_iq2;
+  wire        f_iv0, f_iv2;
+  wire [8:0]  f_pcfa0, f_pcfa2;
+`endif
   pe_engine u_e0 (
       .clk       (clk),
       .rst_n     (rst_n),
@@ -282,6 +288,9 @@ module pe_core (
       .cop_wdata (cwd0),
       .cop_ready (crdy[0]),
       .cop_q     (cq0)
+`ifdef FORMAL
+      , .f_iq(f_iq0), .f_iv(f_iv0), .f_pcfa(f_pcfa0)
+`endif
   );
 
   pe_engine u_e1 (
@@ -364,6 +373,9 @@ module pe_core (
       .cop_wdata (cwd2),
       .cop_ready (crdy[2]),
       .cop_q     (cq2)
+`ifdef FORMAL
+      , .f_iq(f_iq2), .f_iv(f_iv2), .f_pcfa(f_pcfa2)
+`endif
   );
 
   // ---------------------------------------------------------------------
@@ -534,9 +546,11 @@ module pe_core (
       .wdata(pram_wd), .rdata(pram_rdata));
 
 `ifdef FORMAL
-  // Every instruction engine 0 executes is the word at the address its fetch
-  // presented a clock earlier (pe_engine proves that address is ORIGIN + PC),
-  // and no engine ever executes the clock after its memory was written.
+  // Every word engine 0's memory returns is the word at the address its fetch
+  // presented a clock earlier (pe_engine proves that address is ORIGIN + PC,
+  // or with the v5 pipe the next PC's), and every instruction it evaluates
+  // is the word at ORIGIN + PC; no engine ever executes the clock after its
+  // memory was written.
   // The SRAM's abstract model tracks one arbitrary word f_ia0 exactly; f_fa0
   // is a ghost copy of its address register. Engine 2 (stage 4) is checked
   // the same way; engine 1 is wired exactly like them.
@@ -564,6 +578,11 @@ module pe_core (
       assert (f_fa2 == f_fetch2);
       if (f_fa2 == f_ia2) assert (instr2 == f_iw2);
     end
+    // v5 pipe: the instruction an engine evaluates (its instruction register,
+    // full and not frozen) is the word at ORIGIN + PC as the memory holds it
+    // now, even if the host rewrote that word after it was prefetched
+    if (f_past_valid && rst_n && f_iv0 && !freeze[0] && f_pcfa0 == f_ia0) assert (f_iq0 == f_iw0);
+    if (f_past_valid && rst_n && f_iv2 && !freeze[2] && f_pcfa2 == f_ia2) assert (f_iq2 == f_iw2);
     // a written memory freezes its engine the next clock, and that clock has
     // no RESTART or STEP pulse (pe_engine assumes this, and proves that a
     // frozen enabled engine does not tick)

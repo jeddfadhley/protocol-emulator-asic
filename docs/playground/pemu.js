@@ -114,6 +114,7 @@
       this.armed = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
       this.stalled = 0; this.timed_out = 0; this.rx_ovf = 0; this.tx_ovf = 0; this.pop_armed = 0;
       this.wake = 0; this.annul = 0; this.now = 0; this.page = 0;
+      this.iv = 0;  // v5 pipe: the instruction register holds the word at PC
       this.txf = []; this.rxf = [];
     }
     get origin() { return (this.prog & 15) << 2; }
@@ -155,6 +156,7 @@
       this.osr_cnt = 16;
       this.armed = this.edge_lvl = this.to_cnt = this.time = this.divcnt = this.stalled = 0;
       this.wake = this.annul = this.page = 0;
+      this.iv = 0;  // v5 pipe: the instruction register refills
     }
     source(src, pinIn) {
       switch (src) {
@@ -184,13 +186,15 @@
     }
     nextPc(pc) { return pc === this.wrap_top ? this.wrap_bottom : (pc + 1) & 511; }
 
-    execute(pinIn, flags, imem, fx) {
+    // Returns true when an evaluated instruction redirects the PC (taken
+    // jump, OUT/MOV PC, trap): the instruction register then refills.
+    execute(pinIn, flags, imem, fx, en = 1) {
       this.now = this.time;
       this.time = (this.time + 1) & M16;
       if (this.delay) {
         this.delay -= 1;
         this.stalled = 0;
-        return;
+        return false;
       }
       const ins = imem[this.fetchIndex()];
       const jpage = (this.page ? this.page & 7 : this.pc >> 6) << 6;  // jumps stay in the page
@@ -336,20 +340,23 @@
       if (sc) fx.writePins(this.side_pindir, this.side_base, sc, sd >> (5 - sc));
       if (this.diff) fx.mirror(this.out_base);
 
+      // v5 pipe: at CLKDIV 0 a redirect with delay 0 takes one delay tick
+      const pipeDly = (en && this.clkdiv === 0) ? 1 : 0;
       if (done) {
         this.pc = jump !== null ? jump : this.nextPc(this.pc);
-        this.delay = dly;
+        this.delay = jump !== null ? Math.max(dly, pipeDly) : dly;
         this.to_cnt = 0; this.armed = 0; this.stalled = 0;
         this.wake = wake;
         this.page = page;
         this.annul = skip ? 1 : 0;
       } else if (trapped) {
-        this.pc = this.trap_addr; this.delay = 0; this.to_cnt = 0; this.armed = 0;
+        this.pc = this.trap_addr; this.delay = pipeDly; this.to_cnt = 0; this.armed = 0;
         this.timed_out = 1; fx.ev_timed_out = true; this.stalled = 1; this.wake = 0; this.page = 0;
       } else {
         this.to_cnt = (this.to_cnt + 1) & M16;
         this.stalled = 1;
       }
+      return (done && jump !== null) || (!done && trapped);
     }
   }
 
@@ -572,17 +579,23 @@
         fxs.push(fx);
         const en = this.enabled(i);
         if (restart[i]) { e.restart(); continue; }
+        // v5 pipe: an evaluation needs the instruction register full; while it
+        // refills the engine stands still (no tick, divider held)
+        const bubble = !e.iv && e.delay === 0;
         let tick;
         if (en && this.freeze[i]) {
           tick = 0;  // v5: the instruction SRAM was busy with a host write
         } else if (en) {
           tick = e.divcnt >= e.clkdiv;
-          e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
+          if (tick && bubble) tick = 0;
+          else e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
         } else {
           e.divcnt = 0;
-          tick = step[i];
+          tick = step[i] && !bubble;
         }
-        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx);
+        let redirect = false;
+        if (tick) redirect = e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx, en);
+        e.iv = (this.freeze[i] || redirect) ? 0 : 1;
       }
 
       let pinOut = this.pin_out, pinOe = this.pin_oe, flags = this.flags, pinLate = this.pin_late;
@@ -666,6 +679,7 @@
             else if (off === R_CRC) e.crc_x = wdata;
             e = new Engine(); off = -1;
           }
+          if (off === R_PROG || off === R_TRAP) e.iv = 0;  // v5 pipe: refetch
           switch (off) {
             case R_CLKDIV: e.clkdiv = wdata; break;
             case R_PROG: e.prog = wdata; break;

@@ -16,6 +16,12 @@
 > No v4 binary uses SET destination 7, and v4 register values keep their
 > meaning, so v4 programs and host code behave as before.
 >
+> **v5, fetch pipeline (branch `v5-pipe`, not merged).** At `CLKDIV` 0 a
+> taken jump, `out pc`, `mov pc` or trap with delay 0 takes 2 ticks instead
+> of 1, and a RESTART or a host write to `IMEM`, `PROG` or `TRAP` can cost a
+> clock (2.1a). Everything else, and everything at `CLKDIV` >= 1, runs clock
+> for clock as in v4.
+>
 > **v5, stage 4.** A third engine (engine 2, with its own 512-word
 > instruction memory and DMA channel 2), reached through `BANK.ENG`;
 > `CTRL2` (0x79) enables it; `CTRL[10]` restarts it with engines 0/1;
@@ -129,12 +135,56 @@ evaluated, including stalled ticks. They are not written during delay ticks.
 **Next PC:** if the instruction does not jump and `PC == WRAP_TOP`, the next PC
 is `WRAP_BOTTOM`. Otherwise it is `PC + 1` (mod 64). Wrapping costs no cycles.
 
+### 2.1a Fetch pipeline: the cost of a redirect (v5, branch `v5-pipe`)
+
+**v5 (fetch pipeline).** The engine executes from an instruction register
+that is loaded from its instruction memory one clock after the memory reads
+the word, and the memory always reads one instruction ahead: the next PC in
+sequence (`WRAP_TOP` to `WRAP_BOTTOM` included). Design note:
+[`docs/v5-fetch-pipeline.md`](v5-fetch-pipeline.md). The rule:
+
+1. A **redirect** is an evaluated instruction that sets PC other than to
+   the next PC in sequence: a JMP whose condition holds, `out pc`, `mov pc`,
+   or a WAIT timeout trap (2.2). A JMP whose condition fails, a JMP
+   cancelled by `skip`, and `.wrap` are not redirects.
+2. On an **enabled engine with `CLKDIV` = 0**, a redirect whose delay field
+   is 0 loads the delay counter with 1 instead: it takes **2 ticks** instead
+   of 1, exactly as if it were written `[1]`. A trap likewise loads 1
+   instead of 0. A redirect with a delay of 1 or more is unchanged, and so
+   is every redirect at `CLKDIV` >= 1 (the clock after it is not a tick).
+   `TIME` counts every tick, so at `CLKDIV` 0 it still counts clocks.
+3. The instruction register **refills** in the clock after a redirect, a
+   RESTART pulse, the frozen clock after a host `IMEM` write to the engine's
+   memory, and a host write of the engine's `PROG` or `TRAP`. If a tick in
+   a refill clock would evaluate an instruction (delay counter 0), the
+   engine stands still for that clock as for a freeze: no tick, `TIME` and
+   the divider hold. Rule 2 makes this impossible after a redirect in normal
+   running; it happens after a RESTART at `CLKDIV` 0 (the first instruction
+   is evaluated in the second clock after the pulse, not the first), after
+   an `IMEM` write (up to 2 clocks instead of 1), after a `PROG`/`TRAP`
+   write (up to 1 clock), and if the host writes `CLKDIV` to 0 in the very
+   clock of a redirect. A STEP pulse in a refill clock is ignored; it cannot
+   occur over SPI, whose writes are many clocks apart.
+
+Every one of these is fixed by the program text, by a decision the program
+asks for (a conditional jump being taken, a WAIT timing out) or by when the
+host writes, never by data in any other way: the timing non-interference
+theorems (`formal/ni_run.sh`, `formal/ni_pad.sh`) hold as stated.
+
+**Compatibility.** Every v4 program runs. At `CLKDIV` >= 1 it runs clock for
+clock as in v4. At `CLKDIV` 0 each taken redirect with delay 0 costs one
+extra tick; programs whose timing depends on that are retimed (move the
+delay onto the jump, or loop with `.wrap`, which stays free). The assembler
+warns on every JMP, OUT PC and MOV PC with delay 0; a program written for
+this rule declares `.pipelined` to silence it.
+
 ### 2.2 Wait timeouts (trap)
 
 A WAIT with the `T` bit set gives up after a bounded time. While it is
 stalled, an internal counter counts stall ticks. On a stall tick where the
 counter equals `TIMEOUT`, the engine jumps to `TRAP` (relative address) with no
-delay, and sets the sticky `TIMED_OUT` status bit. The trap therefore fires on
+delay (**v5 pipe:** one delay tick on an enabled engine at `CLKDIV` 0, 2.1a),
+and sets the sticky `TIMED_OUT` status bit. The trap therefore fires on
 evaluation number `TIMEOUT + 1`. The counter and the edge-armed bit clear
 whenever any instruction completes.
 
@@ -525,7 +575,7 @@ as 0 without losing a word that arrives during the read.
 
 | Addr        | Name     | Description |
 |-------------|----------|-------------|
-| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a write to the memory of an enabled engine stops that engine for the next clock (no tick; its divider holds), because the write takes the memory's one port and the instruction for that clock is not fetched. Loading a disabled engine is unaffected. |
+| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a write to the memory of an enabled engine stops that engine for the next clock (no tick; its divider holds), because the write takes the memory's one port and the instruction for that clock is not fetched. Loading a disabled engine is unaffected. **v5 pipe:** the engine's instruction register then refills, so an enabled engine can stand still for a second clock (2.1a). |
 | 0x40 + 16e  | engine e block, below | **v5** with `BANK.ENG` = 1: 0x40 is engine 2's block (its FIFO port 0x4F), 0x50 engine 3's (absent: reads 0, writes ignored) |
 | 0x60        | CTRL     | [0] EN0, [1] EN1, [2] LOOPBACK. Write-only pulses, acting on the clock after the write: [4] RESTART0, [5] RESTART1, [6] STEP0, [7] STEP1, [8] FLUSH0, [9] FLUSH1; **v5** [10] RESTART2, [11] RESTART3 (so one write restarts every engine on the same clock) |
 | 0x61        | FLAGS    | [7:0] event flags |
