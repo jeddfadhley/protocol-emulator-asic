@@ -66,3 +66,18 @@ Speed-ups: Verilator for RTL tests/lockstep (CI), gds-quick (~17 min) per iterat
 2. Recogniser stores a 128-run window (bit-exact with the trained net); re-run VAL on 128-run windows first, retrain if accuracy drops.
 3. Stage 5 = receive-side line-coding/clock-recovery helpers only.
 4. Stages 6 and 7 are either/or (fourth engine OR larger RAM), decided by measured utilisation/slack.
+
+## Merge log (A/B/C into v5)
+Order B (stage 4) -> C (stage 3) -> A (stages 2 + 5). B first because it changes the structure the
+others plug into (three engines: the MAC owner decode and pe_line are then built for three engines
+once, as docs/v5-stage-designs.md section 7 intends). C before A follows the design's 3-before-5.
+A is one branch with stage 2 and stage 5 commits interleaved, so stage 2 lands with it instead of
+first; it touches only pe_engine (no overlap with B).
+
+- 2026-12-06, merge B (`8d17c9b`). Conflict only in src/config.json + src/pdn_cfg.tcl (forced: v5's
+  floorplan F1 vs B's engine-2 macro on the old spread floorplan). Resolved with the four-macro
+  mirrored F1 row (k = 8, 12, 16, 20, y 3.78), the only 4-macro placement with zero global-route
+  overflow for A+B+C in docs/v5-layout-notes.md; all other layout settings unchanged. RTL after the
+  merge is identical to v5-b, so v5-b's pad-level proof results carry over. Local checks: pytest
+  386 passed; lockstep cosim (150 seeds x 3,000 clocks) 3/3; chip tests over SPI 137 pass, 1 skip;
+  formal/run.sh (DEPTH 16), ni_run.sh, ni_sanity.sh pass.
