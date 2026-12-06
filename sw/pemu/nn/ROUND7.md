@@ -77,3 +77,41 @@ Windows over all of SEL7 (505 wires; K = 5 for L0 / L1, K = 7 otherwise):
 | csat (L6) | 7 | 2,235 | 1,292 | 731 | 212 | 47 |
 
 Plainly: most wires already give their windows; abandoned windows are about 10%; N_MIN 32 halves the wires with no window (47 -> 23); 64 timeouts cut abandoned windows by about 40%; the restart rule abandons more. csat changes the stored gap runs only (same window counts as c0).
+
+## Results (2026-12-06; declarations, split and code in 56e1893, before any of these)
+
+Training on GitHub (nn-search run 47644209381, 3 shards, all green: r7_irall 581 s, r7_ft 766 s, r7_ft_r40 606 s including data generation). TRAIN7-REAL built in CI equal to the local build (18,209 + 3,103 windows, same per-source counts after the cap); real negatives 30.1% of the real mass. The only code change after the declarations: a guard in a log line of `evaluate_all` (no effect on any number).
+
+Check: the evaluation code gives r6_ft exactly its round-6 SEL6 numbers (.984 / .472 / .81 at t 32 / t_short 8).
+
+### Part A (rule L0, today's firmware)
+| model | t / t_short | **SEL7 AwA / cov / neg** | SEL5 part | SEL6 slice | SEL7 slice | old VAL | VAL4 | IRDB-VAL AwA / cov | sim all / trained / held-out |
+|---|---|---|---|---|---|---|---|---|---|
+| **r6_ft (incumbent, stays)** | 32 / 8 | **.985 / .444 / .81** | 1.00 / .600 / .83 | .905 / .228 / .74 | 1.00 / .154 / 1.00 | 1.00 / .406 / .87 | 1.00 / .327 / 1.00 | .998 / .718 | .891 / .917 / .809 |
+| r7_ft | 24 / 8 | .984 / .423 / .84 | .990 / .594 / .86 | .941 / .185 / .77 | 1.00 / .115 / 1.00 | 1.00 / .426 / .90 | 1.00 / .224 / 1.00 | .991 / .719 | .865 / .882 / .810 |
+| r7_irall | 32 / 12 | .982 / .375 / .85 | .990 / .549 / .89 | .917 / .130 / .72 | 1.00 / .077 / 1.00 | .973 / .366 / .87 | 1.00 / .286 / 1.00 | .998 / .689 | .885 / .908 / .807 |
+| r7_ft_r40 | 32 / 8 | .975 / .413 / .84 | 1.00 / .600 / .86 | .786 / .152 / .77 | 1.00 / .077 / 1.00 | 1.00 / .396 / .94 | 1.00 / .327 / 1.00 | .999 / .712 | .866 / .885 / .801 |
+
+Every row meets the constraints (tightest: r6:gustavomurta 18-21 / 30). Per family, answered / correct of n (r6_ft; r7_ft): NRZ 70/69, 65/63 of 118; BUS 24/24, 21/21 of 71; PERIODIC 27/26, 22/22 of 78; MANCH 2/2, 5/5 of 11; ONEWIRE 6/6, 8/8 of 9; PULSE 1/1 of 1; PWMBIT 0, 2/2 of 5.
+
+**Part A result: r6_ft stays.** The best retrained model, r7_ft, has SEL7 coverage .423, below r6_ft's .444 (it needed +.03). The new data did what it could for the weak families (r7_ft answers 5 of 11 MANCH and 2 of 5 PWMBIT wires, all correctly, against 2 and 0), and rejects more negatives (.84), but it answers fewer BUS / clock / NRZ wires, so total coverage fell. Fresh training (r7_irall) and doubling real positives (r7_ft_r40) were worse. Simulation also fell (.891 -> .865). **Artefacts: unchanged** (recogniser.hex/.bin/.json, recogniser_vectors.json, weights_varlen.json still hold r6_ft, t 32 / t_short 8); tests/test_nn.py passes (23).
+
+### Part B (listening rules, r6_ft)
+| rule | t / t_short | SEL7 AwA / cov / neg | SEL6 slice cov | SEL7 slice cov | answered of n: NRZ / BUS / PERIODIC / MANCH / ONEWIRE / PWMBIT |
+|---|---|---|---|---|---|
+| L0 (today) | 32 / 8 | .985 / .444 / .81 | .228 | .154 | 70 / 24 / 27 / 2 / 6 / 0 |
+| L1 agree vote, K 5 | 32 / 8 | .987 / .512 / .82 | .359 | .192 | 75 / 30 / 32 / 4 / 8 / 0 |
+| L2 + K 7 | 32 / 8 | .987 / .515 / .81 | .380 | .192 | 76 / 30 / 32 / 4 / 8 / 0 |
+| L3 + 64 timeouts | 32 / 12 | .986 / .498 / .84 | .380 | .192 | 71 / 30 / 32 / 4 / 8 / 0 |
+| L4 + restart at gaps | 32 / 8 | .993 / .488 / .83 | .359 | .192 | 71 / 30 / 31 / 2 / 8 / 0 |
+| L5 + N_MIN 32 | 32 / 12 | .987 / .515 / .82 | .380 | .192 | 73 / 31 / 33 / 4 / 9 / 0 |
+| **L6 + gap run saturated** | 32 / 8 | **.987 / .519 / .80** | .380 | .231 | 77 / 30 / 32 / 4 / 8 / 0 |
+
+**Part B result: L6 is recommended by the declared rule** (+.075 coverage over L0, AwA .987), i.e. for the firmware: the "agree" vote, K = 7, and the run across a gap stored as 65,535. Stated plainly:
+- Almost all of the gain is the vote rule alone: **L1 (vote change only, K = 5) gives .512 (+.068)** with the smallest firmware change (the vote segment) and slightly more negative margin (.82). K = 7 and the saturated gap add .007 between them, inside noise for 293 wires, and L6 sits exactly on the .80 negatives floor.
+- On the bursty round-6 slice coverage rises from .228 to .36-.38: the windows were there, but one or two abstaining windows vetoed every wire under the majority rule.
+- Longer listening (L3) and restart-at-gaps (L4) help less than the vote; N_MIN 32 halves the wires with no window but adds little coverage.
+- Seven rules on one set: the gain is optimistic; the models were not retrained for any rule. Coverage stays far below the .70 gate on SEL7 under every rule.
+- Nothing in Part B changes an artefact. The firmware (branch C) would have to change the vote (and, for L6, K and capture) before the recommended thresholds apply; until then the chip runs L0 with r6_ft, t 32 / t_short 8.
+
+Full numbers: build/nn/round7/round7.json and eval.log; rerun: `python3 -s -E -m pemu.nn.round7 eval DUMPS IRDB VEVOR --weights DIR`. The final locked run (R3_FINAL=1, R4_FINAL=1, on r6_ft) stays a separate step by 13 Dec; it was not run.

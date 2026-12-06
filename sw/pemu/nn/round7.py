@@ -640,7 +640,7 @@ def evaluate_all(dumps, irroot, vevor, wdir, emit=False):
     br = resA[best] if best else None
     replace = bool(br and br["ok"] and br["sel"]["cov"] >= inc["sel"]["cov"] + GATE["cov_gain"])
     win = best if replace else "r6_ft"
-    log(f"\nPart A: best retrained {best} (SEL7 cov {br['sel']['cov']:.3f}, ok {br['ok']}); incumbent r6_ft "
+    log(f"\nPart A: best retrained {best} (SEL7 cov {br['sel']['cov'] if br else 0:.3f}, ok {br and br['ok']}); incumbent r6_ft "
         f"SEL7 cov {inc['sel']['cov']:.3f} (ok {inc['ok']}); winner {win}")
     # Part B: listening rules for the Part-A winner (and the incumbent, reported)
     resB = {}
