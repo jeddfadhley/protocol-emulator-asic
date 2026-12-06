@@ -31,8 +31,23 @@ MUTATIONS = [
     ("pe_engine.v", "          pc_n = trap_addr;", "          pc_n = pc;", "trap does not jump"),
     ("pe_engine.v", "trapped = !done && instr[4] && (to_cnt == timeout);",
      "trapped = !done && (to_cnt == timeout);", "every wait can trap"),
-    ("pe_engine.v", "crc_step = {c[14:0], 1'b0} ^ ((c[15] ^ b) ? poly : 16'h0000);",
-     "crc_step = {c[14:0], 1'b0} ^ ((c[14] ^ b) ? poly : 16'h0000);", "CRC feedback tap wrong"),
+    ("pe_engine.v", "      fb = c[15] ^ b;", "      fb = c[14] ^ b;", "CRC feedback tap wrong"),
+    # v5 S2
+    ("pe_engine.v", "      timed_out <= (timed_out & ~(host_w && off == R_STATUS && wdata[12])) | ev_timed_out;",
+     "      timed_out <= (timed_out | ev_timed_out) & ~(host_w && off == R_STATUS && wdata[12]);",
+     "S2: a write-1 clear beats a new TIMED_OUT event (v4 race)"),
+    ("pe_engine.v", "                      crc_x_n = crc;", "                      crc_x_n = crc_x;",
+     "S2: mov crc, crc swap loses V"),
+    ("pe_engine.v", "  wire [15:0] crc_view   = crc_fcs ? bitrev16(~crc) : crc;",
+     "  wire [15:0] crc_view   = crc_fcs ? ~crc : crc;", "S2: FCS view not bit-reversed"),
+    # v5 S5
+    ("pe_line.v", "  wire in_win = phase[15] ^ phase[14];", "  wire in_win = phase[15];",
+     "S5: Manchester mid-bit window wrong"),
+    ("pe_line.v", "  wire       drop     = stuffing && stuff_pend && !hold;",
+     "  wire       drop     = 1'b0;", "S5: no destuffing"),
+    ("pe_core.v", "  wire [15:0] pin_e1 = len1 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;",
+     "  wire [15:0] pin_e1 = len0 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;",
+     "S5: engine 1's pin overlay keyed on line 0"),
     ("pe_engine.v", "          delay_n = dly;", "          delay_n = dly - (dly != 0);", "delay one tick short"),
     ("pe_engine.v", "div_hit <= divcnt_d >= clkdiv_d;",
      "div_hit <= divcnt_d > clkdiv_d;", "clock divider off by one"),
@@ -156,6 +171,10 @@ MUTATIONS = [
     ("pe_core.v", "  wire [2:0]  own = {mac_en && mac_owner == 2'd2, mac_en && mac_owner == 2'd1,",
      "  wire [2:0]  own = {mac_en && mac_owner == 2'd1, mac_en && mac_owner == 2'd1,",
      "S3: engine 2 owns the MAC with engine 1's OWNER"),
+    # v5 stage 5 after stage 4: engine 2's line decoder
+    ("pe_core.v", "  wire [15:0] pin_e2 = len2 ? {pin_in[15], lrx2, pin_in[11:0]} : pin_in;",
+     "  wire [15:0] pin_e2 = len1 ? {pin_in[15], lrx2, pin_in[11:0]} : pin_in;",
+     "S5: engine 2's pin overlay keyed on line 1"),
 ]
 
 

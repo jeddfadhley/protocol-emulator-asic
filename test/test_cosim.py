@@ -28,6 +28,16 @@ ENGINE_FIELDS = [
     ("time", "time_cnt"), ("divcnt", "divcnt"), ("stalled", "stalled"),
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
+    ("crc_x", "crc_x"), ("crcpoly_x", "crcpoly_x"), ("shift", "shiftcfg"),  # v5 S2
+]
+
+
+LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
+    ("cfg", "cfg"), ("bitinc", "bitinc"), ("sample_at", "sample_at"), ("stat", "stat"),
+    ("phase", "phase"), ("prev_in", "prev_in"), ("prev_lvl", "prev_lvl"), ("seen", "seen"),
+    ("unlocked", "unlocked"), ("quiet", "quiet"), ("run_val", "run_val"), ("run_len", "run_len"),
+    ("stuff_pend", "stuff_pend"), ("hold", "hold"), ("rx_bit", "rx_bit"), ("rx_clk", "rx_clk"),
+    ("rx_evt", "rx_evt"),
 ]
 
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)
@@ -120,7 +130,9 @@ def random_bus_op(rng):
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
-                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x78, 0x68, 0x79, 0x76, 0x77, 0x7A])
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x78, 0x68, 0x79, 0x76, 0x77, 0x7A]
+                      + [0x47, 0x48, 0x57, 0x58, 0x44, 0x54]  # v5 S2: CRC_X/CRCPOLY_X, SHIFT
+                      + [0x40, 0x41, 0x42, 0x43, 0x50, 0x51, 0x52, 0x53])  # v5 S5 (with BANK.EXT)
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -141,8 +153,8 @@ def random_bus_op(rng):
         wdata = rng.randrange(1024) | rng.randrange(2) << 15
     if addr in (0x73, 0x75):  # DMAn_COUNT: short, or forever
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
-    if addr == 0x78:  # BANK: 0 or engine 2 (stage 4) most of the time
-        wdata = rng.choice([0, 0, 0, 1, 1, 2, 3])
+    if addr == 0x78:  # BANK: 0 most of the time; ENG (engine 2), EXT (S2/S5) or both
+        wdata = rng.choice([0, 0, 0, 1, 1, 2, 2, 3])
     if addr == 0x7A:  # v5 stage 3 MAC_CTRL
         wdata = random_mac_ctrl(rng)
     return 1, 0, 0, addr, wdata
@@ -191,10 +203,12 @@ def ram_word(dut, k):
     return int(dut.dut.u_pram.mem[k].value)
 
 
-async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False):
+async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
+                       ops=None):
     """Apply `script` (register writes), then random traffic, comparing the
     RTL with the model every clock. `toggle` = (pin mask, probability) makes
-    those input pins change often; `quiet_bus` keeps the host idle."""
+    those input pins change often; `quiet_bus` keeps the host idle; `ops`
+    gives the bus traffic after the script instead (writes only)."""
     # Strap (v4): ui_in[7] (pin 15) during reset sets uo_out's starting level
     strap = int(rng.random() < 0.3)
     model = Core(strap)
@@ -225,6 +239,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         pre = 0
         if cyc < len(script):
             we, re, rc, addr, wdata = 1, 0, 0, *script[cyc]
+        elif ops is not None:
+            we, re, rc, addr, wdata = ops[cyc - len(script)]
         elif pending:
             (we, re, rc, addr, wdata), pending = pending, None
         elif quiet_bus:
@@ -285,6 +301,13 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                 got = int(getattr(rtl, sname).value)
                 assert got == getattr(e, attr), \
                     f"{ctx}: engine {i} {attr} rtl={got:#x} model={getattr(e, attr):#x}"
+            ln, lrtl = model.lines[i], getattr(dut.dut, f"u_l{i}")
+            for attr, sname in LINE_FIELDS:
+                got = int(getattr(lrtl, sname).value)
+                assert got == getattr(ln, attr), \
+                    f"{ctx}: line {i} {attr} rtl={got:#x} model={getattr(ln, attr):#x}"
+            if ln.en:
+                coverage["line_en"] += 1
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
             if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv:
@@ -306,9 +329,15 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["wait_woken"] += 1
                 if ins >> 13 == 5 and (ins >> 3) & 3 == 3 and (ins >> 5) & 7 in (1, 2):
                     coverage["add"] += 1
+                if ins >> 13 == 5 and (ins >> 3) & 3 == 3 and (ins >> 5) & 7 == 3:
+                    coverage["crc_swap"] += 1
+                if (ins >> 13 in (2, 3) and ins & 15 == 1 and e.shift >> 14 & 1
+                        and e.shift >> (12 if ins >> 13 == 2 else 13) & 1):
+                    coverage["crc32_step"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
         owner_before = model.mac.owner
+        line_clk = [ln.rx_clk for ln in model.lines]
         dma_before = [(ch.addr, ch.count, ch.rx) for ch in model.dch]
         for i, e in enumerate(model.engines):
             coverage["freeze"] += model.freeze[i] and model.enabled(i)
@@ -321,6 +350,17 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
+        for c, ln in enumerate(model.lines):
+            if ln.rx_clk != line_clk[c]:
+                coverage["line_event" if ln.rx_evt else "line_bit"] += 1
+                coverage[f"line{c}"] += 1
+        # v5 S2: a write-1 clear met the engine's event in the same clock
+        if we and 0x40 <= addr < 0x60 and addr & 15 == 0xD and not model.bank & 2:
+            i = model.reg_engine(addr)
+            if i is not None:
+                e = model.engines[i]
+                coverage["race_timed_out"] += bool(wdata >> 12 & 1 and e.timed_out)
+                coverage["race_rx_ovf"] += bool(wdata >> 13 & 1 and e.rx_ovf)
         for c in range(len(model.dch)):
             a0, n0, rx0 = dma_before[c]
             ch = model.dch[c]
@@ -356,7 +396,7 @@ async def test_lockstep_random(dut):
                  "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
                  "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump", "mac_busy",
                  "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
-                 "mac_give", "mac_busy2"):
+                 "mac_give", "mac_busy2", "crc_swap", "crc32_step"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
@@ -620,3 +660,80 @@ async def test_recogniser_end_to_end(dut):
         assert ram_word(dut, k) == model.ram[k], f"end: pram[{k}]"
     dut._log.info(f"end to end on the RTL: {len(r['ops'])} clocks, class {r['cls']} "
                   f"({r['votes']}/{r['windows']} votes), decoded {r['decoded']!r}: {r['verdict']}")
+
+@cocotb.test()
+async def test_lockstep_race(dut):
+    """v5 S2: write-1 clears of TIMED_OUT and RX_OVERFLOW on every clock
+    offset against engines that raise them often: the new event wins, and
+    the RTL matches the model on every clock."""
+    from pemu.asm import assemble
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    coverage = Counter()
+    rng = random.Random(77)
+    progs = ["wait 1 flag 7 timeout\npush noblock\npush noblock",
+             "push noblock [1]\nwait 0 flag 6 timeout\npush noblock"]
+    for trial in range(24):
+        script = [(0x60, 0)]
+        for e in range(2):
+            prog = assemble(progs[(trial + e) % 2])
+            script += [(0x70, 1 << e)] + list(enumerate(prog.code))
+            b = 0x40 + 16 * e
+            script += [(b + 1, (len(prog.code) - 1) << 10), (b + 5, rng.choice([0, 1, 2, 3])),
+                       (b + 0, rng.choice([0, 0, 1]))]
+        script += [(0x61, 0x40), (0x60, 0x33)]
+        period = 3 + trial % 7
+        ops = []
+        for k in range(600):
+            if k % period == trial % period:
+                ops.append((1, 0, 0, rng.choice([0x4D, 0x5D]), rng.choice([0x1000, 0x2000, 0x3000, 0x7000])))
+            elif k % 50 == 7:
+                ops.append((1, 0, 0, 0x60, 0x0303))  # flush: the RX FIFOs fill again
+            else:
+                ops.append((0, 0, 0, rng.randrange(128), 0))
+        await run_lockstep(dut, rng, script, len(ops), coverage, f"race {trial}", ops=ops)
+    dut._log.info(f"race coverage: {dict(sorted(coverage.items()))}")
+    assert coverage["race_timed_out"] > 0 and coverage["race_rx_ovf"] > 0, coverage
+
+
+@cocotb.test()
+async def test_lockstep_line(dut):
+    """v5 S5: every engine reads pe_line (every code, stuffing, SE0, sync on
+    falling edges, inversion) from busy random pins; the host pokes the line
+    registers and LINESTAT (engine 2's through BANK.ENG + EXT, stage 4).
+    RTL == model every clock."""
+    from pemu.asm import assemble
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    coverage = Counter()
+    rng = random.Random(555)
+    prog = assemble("wake pin\nwait any edge 1\nin pins, 1\njmp pin, 0\nin pins, 3\npush noblock")
+    for trial in range(40):
+        script = [(0x60, 0), (0x79, 0), (0x70, 7)] + list(enumerate(prog.code)) + [(0x70, 3)]
+        for e in range(3):
+            b = 0x40 + 16 * (e & 1)
+            script += [(0x78, e >> 1)]
+            script += [(b + 1, (len(prog.code) - 1) << 10), (b + 2, 12 << 12), (b + 3, 14 << 12),
+                       (b + 4, 0x4 | rng.choice([0, 1]) | rng.choice([0, 0x1000]))]
+        for e in range(3):
+            b = 0x40 + 16 * (e & 1)
+            script += [(0x78, 2 | e >> 1)]
+            cfg = (rng.randrange(12) | 1 << 4 | rng.randrange(4) << 5 | rng.randrange(2) << 7
+                   | rng.choice([0, 0, 5, 6, rng.randrange(8)]) << 8 | rng.randrange(8) << 11)
+            script += [(b + 1, rng.choice([4096, 6554, 13107, 15729, rng.randrange(1 << 16)])),
+                       (b + 2, rng.choice([0x80, 0xC0, 0x60, rng.randrange(256)])),
+                       (b + 0, cfg & ~0x10), (b + 0, cfg)]
+        # restart all three on one clock, then enable engine 2 (stage 4)
+        script += [(0x78, 0), (0x60, 0x433), (0x79, 0x1)]
+        ops = []
+        for k in range(800):
+            r = rng.random()
+            if r < 0.01:
+                ops.append((1, 0, 0, 0x78, rng.choice([0, 2, 3])))
+            elif r < 0.03:
+                ops.append((1, 0, 0, rng.choice([0x43, 0x53, 0x40, 0x50, 0x41]), rng.randrange(1 << 16)))
+            else:
+                ops.append((0, 0, 0, rng.choice([0x43, 0x53, 0x62, rng.randrange(128)]), 0))
+        await run_lockstep(dut, rng, script, len(ops), coverage, f"line {trial}",
+                           toggle=(0x0FFF, rng.choice([0.05, 0.15, 0.4])), ops=ops)
+    dut._log.info(f"line coverage: {dict(sorted(coverage.items()))}")
+    assert coverage["line_bit"] > 1000 and coverage["line_event"] > 100, coverage
+    assert min(coverage["line0"], coverage["line1"], coverage["line2"]) > 100, coverage

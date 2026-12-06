@@ -48,7 +48,7 @@ module ni_eview (
     input wire [5:0]  wake,
     input wire [15:0] pinmap,
     input wire [15:0] pincfg,
-    input wire [13:0] shiftcfg,
+    input wire [15:0] shiftcfg,   // v5 S2: [14] CRC32, [15] CRC_FCS
     input wire [15:0] x,
     input wire [15:0] y,
     input wire [15:0] osr,
@@ -60,7 +60,7 @@ module ni_eview (
     input wire [2:0]  tx_count,
     input wire [2:0]  rx_count,
     input wire [15:0] tx_head,
-    input wire [15:0] pin_in,
+    input wire [15:0] pin_in,     // the engine's own view (v5 S5: pins 12-14 from its line decoder)
     input wire [7:0]  flags,
     input wire        cop_ready,  // v5 stage 3: the MAC lets an mput/mget complete
     output wire       eval,
@@ -233,7 +233,7 @@ module ni_eview (
       3'd1: v = x;
       3'd2: v = y;
       3'd3: v = 16'h0;
-      3'd4: v = crc;
+      3'd4: v = shiftcfg[15] ? bitrev(~crc) : crc;   // v5 S2: CRC_FCS
       3'd5: v = time_cnt;
       3'd6: v = isr;
       default: v = osr;

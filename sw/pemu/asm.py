@@ -364,6 +364,9 @@ def _operands(mnem, args, rest, defines, labels, here=0):
             if m.group(1) != args[0].lower():
                 raise AsmError("add form is 'mov x, x + src' or 'mov y, y + src'")
             return OP_MOV, (dst << 5) | (3 << 3) | SOURCES[m.group(2)]
+        if args[0].lower() == "crc" and src == "crcswap":
+            # v5 S2: exchange the CRC's halves V and H (op 3; source ignored, 4 emitted)
+            return OP_MOV, (dst << 5) | (3 << 3) | SOURCES["crc"]
         if src.endswith("late"):
             # half a clock late (pins only): no ~ or :: with it
             if args[0].lower() != "pins":
@@ -465,6 +468,8 @@ def disassemble(word, side_count=0):
             elif dst in (1, 2):
                 r = _MOV_NAMES[dst]
                 text = f"mov {r}, {r} + {_SRC_NAMES[word & 7]}"
+            elif dst == 3 and word & 7 == 4:
+                text = "mov crc, crc swap"
             else:
                 return raw
         else:

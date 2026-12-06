@@ -142,6 +142,12 @@ expect_cex h2_no_e2      H2 ni_pad_chip.vh -e 's/C``_fe1 | C``_fe2 |/C``_fe1 |/'
 expect_cex p_no_mac      P ni_pad_lib.v -e 's/if (is_mac) dec\[5\] = cop_ready;/;/'
 expect_cex c_mac         C ni_pad.v -e 's/if (instr0\[15:13\] == 3.d4) assume (!instr0\[4\]);/;/'
 
+# v5 stage 5: an engine decides on its own view of the pins (pins 12-14
+# from its line decoder), not the chip's
+expect_cex p_line_view   P ni_pad_chip.vh -e 's/.pin_in(C``_e``E``_pin_in), \\$/.pin_in(C``_pin_in), \\/'
+# v5 stage 2: with SHIFT.CRC_FCS, MOV PC from CRC jumps by bitrev16(~CRC)
+expect_cex p_crc_fcs     P ni_pad_lib.v -e 's/v = shiftcfg\[15\] ? bitrev(~crc) : crc;/v = crc;/'
+
 # ---- uart_tx: the claim really compares timing: a start bit seven ticks
 # shorter in chip b must be caught. (That the byte itself changes the line
 # is proven bit by bit in formal/prog/uart_tx_spec.v.)

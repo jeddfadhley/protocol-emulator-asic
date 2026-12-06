@@ -32,6 +32,10 @@ class EngineConfig:
     crc_out: bool = False
     crc_poly: int = 0
     crc_init: int = 0
+    crc32: bool = False      # v5 S2: SHIFT.CRC32, the 32-bit CRC {CRC, CRC_X}
+    crc_fcs: bool = False    # v5 S2: SHIFT.CRC_FCS, source CRC reads bitrev16(~CRC)
+    crc_poly_x: int = 0      # v5 S2: CRCPOLY_X, CRC_X (extension registers 7, 8)
+    crc_init_x: int = 0
     timeout: int = 0xFFFF
     x: int = 0
     y: int = 0
@@ -49,7 +53,7 @@ class EngineConfig:
         return (int(self.in_right) | int(self.out_right) << 1 | int(self.autopush) << 2
                 | int(self.autopull) << 3 | (self.push_thresh & 15) << 4
                 | (self.pull_thresh & 15) << 8 | int(self.crc_in) << 12
-                | int(self.crc_out) << 13)
+                | int(self.crc_out) << 13 | int(self.crc32) << 14 | int(self.crc_fcs) << 15)
 
 
 def load_writes(engine, program, origin=0):
@@ -104,7 +108,15 @@ def _config_writes(engine, program, origin, cfg):
         (b + R_CRC, cfg.crc_init),
         (b + R_X, cfg.x),
         (b + R_Y, cfg.y),
-    ]
+    ] + (ext_writes(engine, {R_CRCPOLY: cfg.crc_poly_x, R_CRC: cfg.crc_init_x})
+         if cfg.crc32 or cfg.crc_poly_x or cfg.crc_init_x else [])
+
+
+def ext_writes(engine, regs):
+    """v5: writes to an engine's extension registers ({offset: value}):
+    BANK.EXT on (with BANK.ENG for engines 2/3), the writes, BANK back to 0."""
+    b = engine_base(engine)
+    return [(A_BANK, 2 | bank_of(engine))] + [(b + off, v) for off, v in regs.items()] + [(A_BANK, 0)]
 
 
 def ctrl(enable=0, loopback=False, restart=0, step=0, flush=0):

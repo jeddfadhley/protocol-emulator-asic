@@ -34,7 +34,7 @@ SRC_DIR := ../../src
 RTL_DIR := ../rtl
 SOURCES := $(PROJECT).v \
            $(RTL_DIR)/pemu_fpga_top.v $(RTL_DIR)/uart_spi_bridge.v \
-           $(addprefix $(SRC_DIR)/,project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v pe_mac.v pe_sram.v)
+           $(addprefix $(SRC_DIR)/,project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v pe_mac.v pe_line.v pe_sram.v)
 CST     := tangnano20k.cst
 
 .DELETE_ON_ERROR:

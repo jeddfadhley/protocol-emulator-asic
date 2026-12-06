@@ -42,7 +42,7 @@
       .shiftcfg(C``_e``E``_shiftcfg), .x(C``_e``E``_x), .y(C``_e``E``_y), .osr(C``_e``E``_osr), \
       .isr(C``_e``E``_isr), .crc(C``_e``E``_crc), .time_cnt(C``_e``E``_time_cnt), \
       .osr_cnt(C``_e``E``_osr_cnt), .isr_cnt(C``_e``E``_isr_cnt), .tx_count(C``_e``E``_tx_count), \
-      .rx_count(C``_e``E``_rx_count), .tx_head(C``_e``E``_tx_head), .pin_in(C``_pin_in), \
+      .rx_count(C``_e``E``_rx_count), .tx_head(C``_e``E``_tx_head), .pin_in(C``_e``E``_pin_in), \
       .flags(C``_flags), .cop_ready(C``_e``E``_cop_ready), .eval(C``_ev``E), .fe(C``_fe``E), .fl(C``_fl``E), .fo(C``_fo``E), \
       .ctl(C``_ctl``E), .is_skip(C``_skip``E), .skip_cond(C``_sc``E), .shift_op(C``_shop``E), .env_wake(C``_envw``E), \
       .cond_jmp(C``_cj``E), .pc_write(C``_pcw``E), .dec(C``_dec``E), .env(C``_env``E)); \
@@ -64,7 +64,8 @@
   wire [15:0] C``_e``E``_smask, C``_e``E``_x, C``_e``E``_y, C``_e``E``_osr, C``_e``E``_isr; \
   wire [15:0] C``_e``E``_tx_head, C``_e``E``_crc, C``_e``E``_out_mask, C``_e``E``_late_val; \
   wire [15:0] C``_e``E``_oe_mask; \
-  wire [13:0] C``_e``E``_shiftcfg; \
+  wire [15:0] C``_e``E``_shiftcfg; \
+  wire [15:0] C``_e``E``_pin_in; \
   wire [2:0]  C``_e``E``_tx_count, C``_e``E``_rx_count; \
   wire        C``_ev``E, C``_ctl``E, C``_skip``E, C``_sc``E, C``_shop``E, C``_envw``E, C``_cj``E, C``_pcw``E; \
   reg         C``_cn``E; \
@@ -88,16 +89,21 @@
   .e``E``_isr_cnt(C``_e``E``_isr_cnt), .e``E``_tx_count(C``_e``E``_tx_count), \
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \
   .e``E``_out_mask(C``_e``E``_out_mask), .e``E``_late_val(C``_e``E``_late_val), \
-  .e``E``_oe_mask(C``_e``E``_oe_mask), .e``E``_cop_ready(C``_e``E``_cop_ready)
+  .e``E``_oe_mask(C``_e``E``_oe_mask), .e``E``_cop_ready(C``_e``E``_cop_ready), \
+  .e``E``_pin_in(C``_e``E``_pin_in)
 
-// v5 stage 3: the extension units' outputs cut by formal/ni_pad.sh
+// v5 stages 3 and 5: the extension units' outputs cut by formal/ni_pad.sh
 // (NI_XCUT), fed from one free word X per chip: the MAC's result, busy bit,
-// owner, enable, accumulator and packet-RAM request.
-`define NI_XW 88
+// owner, enable, accumulator and packet-RAM request; each line decoder's
+// enable, decoded pins 12-14 and register read data.
+`define NI_XW 148
 `define NI_XPORTS(X) \
   .in_mac_q(X[15:0]), .in_mac_busy(X[16]), .in_mac_owner(X[18:17]), .in_mac_en(X[19]), \
   .in_mac_acc(X[59:20]), .in_mac_req(X[60]), .in_mac_we(X[61]), .in_mac_addr(X[71:62]), \
-  .in_mac_wd(X[87:72])
+  .in_mac_wd(X[87:72]), \
+  .in_len0(X[88]), .in_len1(X[89]), .in_len2(X[90]), \
+  .in_lrx0(X[93:91]), .in_lrx1(X[96:94]), .in_lrx2(X[99:97]), \
+  .in_lrd0(X[115:100]), .in_lrd1(X[131:116]), .in_lrd2(X[147:132])
 
 `define NI_CHIP(C, WD, UI, UIO, PRAM, MISO, I0, I1, I2, XF) \
   `NI_ENG_WIRES(C, 0) \

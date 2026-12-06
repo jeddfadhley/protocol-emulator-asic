@@ -786,3 +786,89 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
 - **Quick layout** (gds-quick, run 47571890246): utilisation 41.0% (std cells
   31.3%), 26,888 cells, setup WS +4.18 ns typ / +5.23 slow / +5.51 fast at
   20 ns, 0 setup violations, antenna 0, max slew 12 (typ).
+
+## v5 stage 2: CRC-32 and the sticky-bit race (branch `v5-a`)
+
+- **CRC-32** (`pe_engine.v`, docs/isa.md 2.3): the CRC register gained a
+  hidden low half `H` (`CRC_X`) and polynomial half (`CRCPOLY_X`), extension
+  registers 8 and 7 (`BANK.EXT`). `SHIFT.CRC32` (bit 14) steps all 32 bits,
+  `SHIFT.CRC_FCS` (bit 15) makes source `CRC` read `bitrev16(~V)`, and
+  `mov crc, crc swap` (MOV CRC op 3, unused by every shipped v4 binary:
+  `test_free_encodings.py`) exchanges the halves. With `CRC32` = 0 the unit
+  is v4's (model: `test_crc16_mode_is_v4`; formal below).
+- **Ethernet FCS on chip**: `eth_tx_fcs.pasm` appends the FCS from the CRC
+  register in eth_tx's exact 5-tick cadence (the FCS loop shifts `{V, H}` by
+  feeding back V[15], so it needs no swap), and `eth_rx_fcs.pasm` checks the
+  residue 0xC704DD7B on chip and reports good/bad per frame. Scenarios
+  (`sw/pemu/scenarios_v5.py`, model and RTL over SPI): `eth_tx_fcs` (link
+  partner checks every bit, link pulses and the FCS), `eth_rx_fcs` (good
+  frames pass, a flipped data bit or FCS bit fails, with clock offset and
+  jitter), `eth_rx_fcs_full` (a 1,518-byte frame, 763 words, into the
+  1,024-word RAM), `eth_loopback_fcs` (no FCS computed on the host).
+  Model tests against `zlib.crc32` on random frames, the residue, and
+  CRC-24/OpenPGP left-justified (`sw/tests/test_crc32.py`).
+- **Race fix**: `timed_out <= (timed_out & ~clear) | event`, the same for
+  `rx_ovf`: a write-1 clear in the clock an engine raises the bit leaves it
+  set (v4: the clear won). Model test on every clock offset -3..+3 for both
+  bits; lockstep test `test_lockstep_race` clears STATUS at every period
+  and phase against engines that trap and overflow constantly (coverage:
+  hundreds of same-clock races, RTL == model on every clock).
+- **Lockstep**: compares `crc_x`, `crcpoly_x` and the 16-bit `SHIFT`; the
+  random bus writes the extension registers and SHIFT; coverage adds
+  `crc_swap` and `crc32_step`.
+- **Formal** (`pe_engine`): with `CRC32` = 0 a CRC step equals v4's
+  `crc_step` and `H` changes only by a swap or a host extension write; the
+  FCS view; a raised event always lands in the sticky bit (also against a
+  clear) and a clear without one clears. `ni_timing.v`: SHIFT is 16 bits,
+  `ext` is an input common to both copies, CRC_X/CRCPOLY_X are free data;
+  both theorems still prove. `ni_sanity.sh` adds two RTL mutations caught by
+  the engine properties (`s2_race`: the clear wins again; `s2_crc16`: H
+  leaks into V with CRC32 = 0). `test/mutate.py` adds three S2 mutations.
+
+## v5 stage 5: receive line decoding and clock recovery (branch `v5-a`)
+
+- **RTL** (`src/pe_line.v`, one per engine; `pe_core.v` only at the S5
+  hook): phase accumulator with edge re-sync, NRZ/NRZI/Manchester/biphase-mark
+  decoding, destuffing (n equal bits, or 1s only), SE0, sync on falling edges
+  only, LINESTAT with the stage-2 race rule. With `LINECFG.EN` the engine's
+  pins 12-14 are RX_BIT/RX_CLK/RX_EVT (a 2:1 mux on three bits per engine).
+  No ISA or `pe_engine` change.
+- **Model** `Line` in `sw/pemu/model.py`, mirrored in the playground's
+  `pemu.js` (the JS-vs-Python traces now write BANK and the line registers
+  and digest the line state).
+- **Decoder tests** (`sw/tests/test_line.py`): Manchester and biphase-mark
+  at +-1% rate with +-1 clock edge jitter (16 clocks per bit), NRZI with
+  HDLC-style stuffing (flag = stuff-error event), USB full speed over a
+  sweep of rate (+-1%) and phase, LINESTAT write-1-clear vs event.
+- **Firmware scenarios** (model and RTL over SPI; none tested on hardware):
+  `usb_fs_rx` / `usb_fs_rx_slow` (12 Mbit/s at 50 MHz, 4.17 clocks per bit,
+  sender +-0.25% with 4 ns jitter; tokens, handshakes and DATA packets, the
+  CRC-16 checked on chip, one corrupted packet caught), `eth_rx_line`
+  (10BASE-T, 3 instructions per 5-clock bit, the FCS checked on chip with
+  stage 2's CRC-32, one bad frame), `can_rx_line` / `can_rx_line_bad_crc`
+  (1 Mbit/s, the chip acknowledges every good frame; a bad CRC is reported
+  and not acknowledged).
+- **Lockstep**: every pe_line register and state bit is compared each clock;
+  the random bus writes the line registers with BANK.EXT;
+  `test_lockstep_line` runs both engines on decoders with random
+  configuration over busy pins (thousands of delivered bits and events).
+- **Formal** (`formal/run.sh`, `pe_line`): RX_CLK toggles only in a sample
+  clock; a delivered bit clears RX_EVT and an event sets it; the phase
+  update depends only on the pin, the configuration and the phase; every
+  event lands in LINESTAT (also against a clear); one bit or one event per
+  sample. `ni_timing.v` unchanged (pins are already free); `ni_pad.v`
+  elaborates with pe_line (it drives no pad). `ni_sanity.sh` adds two
+  pe_line mutations; `test/mutate.py` adds three.
+
+### v5 stages 2 and 5: quick layout (gds-quick, post-GRT STA, typical slack at 50 MHz)
+
+| Build | Std cells | Utilisation (all / std) | Setup WS typ (ns) | Hold WS typ | Slew / cap viol. | GRT usage | Flow time |
+|---|---|---|---|---|---|---|---|
+| v5 base (run 47559926039) | 20,696 | 0.352 / 0.246 | +3.568 | +0.101 | 4 / 0 | – | 20 min |
+| + stage 2 (run 47572068293) | 22,180 | 0.364 / 0.260 | +3.834 | +0.200 | 13 / 5 | 48.8% | 21 min |
+| + stage 5 (run 47574357136) | 23,941 | 0.384 / 0.283 | +3.515 | +0.191 | 14 / 5 | 52.4% | 31 min |
+
+Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
+hold numbers are the same as the base (hold repair runs later in the full
+flow). The slew/cap count rose with stage 2 (estimated parasitics, before
+repair_design after detailed routing); to check in the next full run.

@@ -23,16 +23,19 @@ NODE = shutil.which("node")
 
 
 def digest(c, rdata):
-    e = [[g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt, g.crc, g.time, g.divcnt,
+    e = [[g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt, g.crc, g.crc_x, g.time, g.divcnt,
           g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl, g.to_cnt, g.wake,
           g.annul, g.pop_armed, g.page, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
          for g in c.engines]
+    ln = [[n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl, n.seen,
+           n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk,
+           n.rx_evt] for n in c.lines]
     ram = 0
     for i, w in enumerate(c.ram):
         ram = (ram * 31 + w + i) % 1000000007
     dch = [[ch.addr, ch.count, ch.rx, ch.legacy] for ch in c.dch]
     return json.dumps([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
-                       c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e],
+                       c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e, ln],
                       separators=(",", ":"))
 
 
@@ -60,7 +63,8 @@ def trace(seed, clocks):
         r = rng.random()
         if r < 0.03:
             addr = rng.choice([rng.randrange(0x40, 0x80), engine_base(rng.randrange(2)) + 15,
-                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL, A_BANK, A_CTRL2])
+                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL, A_BANK, A_CTRL2,
+                               rng.choice([0x40, 0x41, 0x42, 0x50, 0x51, 0x52, 0x43])])  # v5 S5 with BANK.EXT
             value = rng.randrange(1 << 16)
             if addr == A_CTRL:
                 value = ctrl(enable=3, loopback=value & 4, restart=value >> 4 & 7,
