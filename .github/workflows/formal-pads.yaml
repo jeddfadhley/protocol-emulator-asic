@@ -1,0 +1,39 @@
+# Timing non-interference proved at the chip's pads (two-chip miter, both clock edges).
+# Theorem P + UART + lemmas + model check, and the 44 sanity mutations; theorem C in parallel.
+# See docs/verification.md (non-interference section). By hand: gh workflow run formal-pads.yaml
+name: formal-pads
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formal-pads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Timing non-interference at the pads (P, UART, lemmas, model check)
+        run: NI_PAD_ONLY="xh foot pins P uart" formal/ni_pad.sh
+      - name: Pad-level sanity (44 checks that must each find a counterexample)
+        run: NI_JOBS=4 formal/ni_pad_sanity.sh
+
+  formal-pads-ct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Timing non-interference at the pads, constant-time programs (theorem C)
+        run: NI_PAD_ONLY=C formal/ni_pad.sh

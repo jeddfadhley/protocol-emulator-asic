@@ -32,6 +32,7 @@ module tb_core ();
     for (k = 0; k < 512; k = k + 1) begin
       dut.u_imem0.mem[k] = 16'h0000;
       dut.u_imem1.mem[k] = 16'h0000;
+      dut.u_imem2.mem[k] = 16'h0000;
     end
     for (k = 0; k < 1024; k = k + 1) dut.u_pram.mem[k] = 16'h0000;
   end

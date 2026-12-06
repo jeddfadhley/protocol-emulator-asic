@@ -262,3 +262,49 @@ async def midi_synth_play(b, note, tick_s=(TONE_DIV + 1) / CLK_HZ):
     await b.push(1, synth_word(note, tick_s))
     await b.write(A_FLAG_SET, 1 << NEXT)
     return True
+
+
+# ----- Several voices, played by the host (from main, sw/pemu/music.py) -----
+# Each voice is an engine running `tone`, assembled to wait on its own flag
+# (voice v on flag v) and sounding on its own pin. Mix the pins into one
+# speaker or amplifier input through a resistor each (about 1 kOhm).
+# v5 stage 4: the third voice is engine 2 (behind BANK.ENG; the host helpers
+# set BANK for it), on uio[5].
+
+VOICE_PINS = (7, 6, 5)          # uio[7] (as the music box), uio[6], uio[5]
+VOICE_GAPS = (312, 62, 62)      # silence before each note: 5 ms on the melody, 1 ms on the others
+
+
+def tone_program(flag=NEXT):
+    """`tone`, switched on flag `flag` instead of flag 0."""
+    import os
+    from .asm import assemble
+    path = os.path.join(os.path.dirname(__file__), "..", "programs", "tone.pasm")
+    with open(path) as f:
+        src = f.read()
+    return assemble(src.replace(".define NEXT 0", f".define NEXT {flag}"), "tone")
+
+
+async def voices_start(b, voices=2, clkdiv=TONE_DIV, pins=VOICE_PINS, gaps=VOICE_GAPS,
+                       flags=None):
+    """Engine v plays voice v on pins[v], switched on flags[v] (default: v)."""
+    flags = flags or list(range(voices))
+    oe = 0
+    for v in range(voices):
+        oe |= 1 << pins[v]
+    await b.write(A_PIN_OE, oe)
+    for v in range(voices):
+        await b.setup(v, tone_program(flags[v]), 0,
+                      tone_config(clkdiv=clkdiv, gap=gaps[v], pin=pins[v]))
+    await b.start((1 << voices) - 1)
+
+
+async def voice_play(b, engine, note, flag=None, tick_s=(TONE_DIV + 1) / CLK_HZ):
+    """Give voice `engine` its next note (None = silence). Returns False,
+    doing nothing, while its last note has not been taken yet."""
+    flag = engine if flag is None else flag
+    if await b.read(A_FLAGS) >> flag & 1:
+        return False
+    await b.push(engine, word(note, 1, tick_s))
+    await b.write(A_FLAG_SET, 1 << flag)
+    return True

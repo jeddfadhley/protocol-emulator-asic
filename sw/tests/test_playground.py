@@ -14,8 +14,8 @@ import pytest
 
 from pemu import hwcheck
 from pemu.asm import AsmError, assemble, disassemble
-from pemu.host import ctrl
-from pemu.model import A_CTRL, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, engine_base
+from pemu.host import ctrl, ctrl2
+from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, engine_base
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 CHECK = os.path.join(ROOT, "docs", "playground", "check.js")
@@ -30,8 +30,9 @@ def digest(c, rdata):
     ram = 0
     for i, w in enumerate(c.ram):
         ram = (ram * 31 + w + i) % 1000000007
-    return json.dumps([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.dma[0],
-                       c.dma[1], c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e],
+    dch = [[ch.addr, ch.count, ch.rx, ch.legacy] for ch in c.dch]
+    return json.dumps([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
+                       c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e],
                       separators=(",", ":"))
 
 
@@ -40,13 +41,17 @@ def trace(seed, clocks):
     run freely while the host pokes registers, FIFOs, the RAM and DMA."""
     rng = random.Random(seed)
     if seed % 3 == 0:
-        pair = [hwcheck.directed_program(rng, rng.choice(hwcheck.V4_PROGRAMS)) for _ in range(2)]
+        pair = [hwcheck.directed_program(rng, rng.choice(hwcheck.V4_PROGRAMS)) for _ in range(3)]
     else:
-        pair = [hwcheck.random_program(rng) for _ in range(2)]
+        pair = [hwcheck.random_program(rng) for _ in range(3)]  # v5 stage 4: three engines
     ops = [(0, 0, 1, 0, 0, a, v) for a, v in hwcheck.setup_writes(rng, pair)[:-1]]
-    for e in range(2):
+    for e in range(3):
+        if e == 2:
+            ops.append((0, 0, 1, 0, 0, A_BANK, 1))
         ops.append((0, 0, 1, 0, 0, engine_base(e), rng.choice([0, 0, 1, 2, 5])))
-    ops.append((0, 0, 1, 0, 0, A_CTRL, ctrl(enable=3, loopback=rng.random() < 0.5, restart=3)))
+    ops.append((0, 0, 1, 0, 0, A_BANK, 0))
+    ops.append((0, 0, 1, 0, 0, A_CTRL2, ctrl2(enable=4, restart=4)))
+    ops.append((0, 0, 1, 0, 0, A_CTRL, ctrl(enable=3, loopback=rng.random() < 0.5, restart=7)))
     ui, uio = rng.randrange(256), rng.randrange(256)
     while len(ops) < clocks:
         r = rng.random()
@@ -54,15 +59,19 @@ def trace(seed, clocks):
             ui, uio = rng.randrange(256), rng.randrange(256)
         r = rng.random()
         if r < 0.03:
-            addr = rng.choice([rng.randrange(0x40, 0x71), engine_base(rng.randrange(2)) + 15,
-                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL])
+            addr = rng.choice([rng.randrange(0x40, 0x80), engine_base(rng.randrange(2)) + 15,
+                               A_RAM_DATA, A_RAM_ADDR, A_DMA0, A_DMA0 + 1, A_CTRL, A_BANK, A_CTRL2])
             value = rng.randrange(1 << 16)
             if addr == A_CTRL:
-                value = ctrl(enable=3, loopback=value & 4, restart=value >> 4 & 3,
+                value = ctrl(enable=3, loopback=value & 4, restart=value >> 4 & 7,
                              step=value >> 6 & 3, flush=value >> 8 & 3)
+            if addr == A_CTRL2:
+                value = rng.choice([0x1, 0x1, 0x11, value & 0x3FF])
+            if addr == A_BANK:
+                value = rng.choice([0, 0, 1, 1, 2, 3])
             ops.append((ui, uio, 1, 0, 0, addr, value))
         elif r < 0.06:
-            addr = rng.choice([rng.randrange(0x40, 0x71), engine_base(rng.randrange(2)) + 15,
+            addr = rng.choice([rng.randrange(0x40, 0x80), engine_base(rng.randrange(2)) + 15,
                                A_RAM_DATA])
             ops.append((ui, uio, 0, 0, 0, addr, 0, 1))  # v5: the pre-read
             ops.append((ui, uio, 0, 1, 0, addr, 0))

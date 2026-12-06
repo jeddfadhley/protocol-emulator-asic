@@ -91,13 +91,17 @@
       this.progs = sources.map((s, e) => (s && s.trim() ? P.assemble(s, `engine ${e}`) : null));
       this.cfgs = cfgs.map(cfgOf);
       this.trace = new Trace();  // the pins, from the clock the engines start
-      this.received = [[], []]; // words the host read from each RX FIFO
-      this.queue = [[], []];    // words the host still has to push
+      const n = this.core.engines.length;  // v5 stage 4: three
+      this.received = Array.from({ length: n }, () => []); // words the host read from each RX FIFO
+      this.queue = Array.from({ length: n }, () => []);    // words the host still has to push
+      // engine 2's registers are behind BANK.ENG (v5 stage 4)
+      const banked = (e, f) => { if (e >> 1) host.write(P.A_BANK, e >> 1); const r = f(); if (e >> 1) host.write(P.A_BANK, 0); return r; };
       this.ui = 0xff;
       const host = this.host = {
         write: (a, v) => this.clock({ we: true, addr: a, wdata: v }),
         read: (a) => { this.clock({ pre: true, addr: a }); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
-        push: (e, w) => host.write(P.engineBase(e) + P.R_FIFO, w),
+        push: (e, w) => banked(e, () => host.write(P.engineBase(e) + P.R_FIFO, w)),
+        pop: (e) => banked(e, () => host.read(P.engineBase(e) + P.R_FIFO)),
         send: (e, words) => { this.queue[e].push(...words); },
         ramWrite: (addr, words) => { host.write(P.A_RAM_ADDR, addr); words.forEach((w) => host.write(P.A_RAM_DATA, w)); },
         dma: (ch, addr, count, rx = false) => host.write(P.A_DMA0 + ch, P.dmaWord(addr, count, rx)),
@@ -111,12 +115,15 @@
         if (!p) return;
         host.write(P.A_IMEM_SEL, 1 << e);
         p.code.forEach((w, i) => host.write(i, w));
-        configWrites(e, p, this.cfgs[e]).forEach(([a, v]) => host.write(a, v));
+        banked(e, () => configWrites(e, p, this.cfgs[e]).forEach(([a, v]) => host.write(a, v)));
       });
       if (example.setup) example.setup(host, inputs, this);
       const mask = this.progs.reduce((m, p, e) => m | (p ? 1 << e : 0), 0);
       this.recording = true;
-      host.write(P.A_CTRL, mask | (example.loopback ? 4 : 0) | mask << 4);
+      // CTRL restarts every engine (CTRL[10]: engine 2), then CTRL2 enables
+      // engine 2 from its restarted state (as sw/pemu/host.py start_writes)
+      host.write(P.A_CTRL, (mask & 3) | (example.loopback ? 4 : 0) | (mask & 3) << 4 | (mask >> 2) << 10);
+      if (mask >> 2) host.write(P.A_CTRL2, mask >> 2);
     }
 
     clock(bus) {
@@ -131,12 +138,12 @@
     // the queues and empty the RX FIFOs, like the RP2040 on the demo board.
     service() {
       const c = this.core;
-      for (let e = 0; e < 2; e++) {
+      for (let e = 0; e < c.engines.length; e++) {
         const eng = c.engines[e];
         while (this.queue[e].length && eng.txf.length < P.FIFO_DEPTH) this.host.push(e, this.queue[e].shift());
         if (this.example.drain && this.example.drain[e]) {
           let n = eng.rxf.length;
-          while (n-- > 0) this.received[e].push(this.host.read(P.engineBase(e) + P.R_FIFO));
+          while (n-- > 0) this.received[e].push(this.host.pop(e));
         }
       }
     }
