@@ -349,7 +349,9 @@ def stage_programs(c):
     why = need("yosys", "yosys-smtbmc", "yices-smt2")
     if why:
         return "SKIP", why, claim, None
-    rc, out = c.run(["sh", "formal/prog/run.sh"], ".", "program-proofs.log")
+    # the two programs this stage claims; formal/prog/run.sh with no names
+    # also proves six more (about 3 hours, docs/verification.md)
+    rc, out = c.run(["sh", "formal/prog/run.sh", "yices", "uart_tx", "eth_tx"], ".", "program-proofs.log")
     n = len(re.findall(r"^== ", out, re.M))
     return ("PASS" if rc == 0 else "FAIL"), f"{n}/4 bounded proofs and covers pass", claim, rc == 0
 

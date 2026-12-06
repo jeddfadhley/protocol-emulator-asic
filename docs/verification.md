@@ -250,6 +250,72 @@ reaches the end of the frame and its TP_IDL at clock 132. A checker whose
 half-bits are 40 ns instead of 50 fails at once. As far as we know, no
 other entry proves 10 Mbit/s Ethernet line coding on its RTL.
 
+**Six more programs.** The same method now covers `ws2812`, `spi_master`,
+`uart_rx`, `i2c_master`, `irda_tx` and `sent_rx`. Each spec in
+[`formal/prog/`](../formal/prog) runs the shipped words on the real engine
+RTL after the real host setup. Input pins go through the chip's 2-flop
+synchronizer, as on silicon. Inputs marked ANY are free: the solver tries
+every value, and every timing within the stated limits.
+
+| Program | Proven (bounded, from reset) | Depth | Time | Cover step |
+|---|---|---|---|---|
+| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 2 ticks (0) or 7 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
+| `spi_master` | Mode 0 at CLKDIV 0, 1, 2 and 3. Two bytes of ANY value (at CLKDIV 0 pushed at ANY clocks). A device returns ANY two bytes and takes ANY time up to the documented 4(CLKDIV+1)-2 clocks after each SCK fall, with garbage on MISO until then. Proven: 8 SCK pulses per byte, high exactly 2 ticks, low exactly 2; MOSI right at every rise, set up at least 1 tick and held at least 2; the program never drives CS or a direction; every byte read is exactly the device's byte, in the FIFO within 2 ticks of its last fall | 90, 150, 215, 285 | 30 min, 16 s, 21 s, 34 s | 79, 142, 206, 270 |
+| `uart_rx` | CLKDIV 3 (32 clocks a bit). A frame of ANY byte and ANY stop bit; every edge ANY clock within +-12 of nominal (37% of a bit, so any baud error up to 3.7% either way, plus jitter). A good frame gives exactly its byte and no error flag; a low stop bit raises flag 0 and gives no byte | 365 | 12.5 min | 343 (good and bad frame) |
+| `i2c_master` | START, ANY byte, ACK or NAK from the target, STOP, at CLKDIV 0. The target releases ACK up to 3 clocks late and stretches SCL by ANY amount up to 3 clocks after each fall; a second run allows one stretch of up to 8 after every fall. Proven: idle until START; exactly 9 pulses; SDA never moves while SCL is high except START and STOP; the bits MSB first, then the ACK slot with SDA released; STOP, then idle for good. Timing in ticks: t_HD;STA >= 4, t_LOW >= 5, t_HIGH >= 3, t_SU;DAT >= 4, SDA moved only while SCL low and not on its fall, t_SU;STO >= 4. Never drives a line high; no bus error; the RX word is exactly {byte, ACK} | 185, 235 | 33 s, 24 min | 146 |
+| `irda_tx` | Two bytes of ANY value, back to back: each a SIR frame, 16-tick slots, the start bit and each 0 lit for exactly 3/16, a 1 and the stop bit dark, exactly one stop bit between frames, no light otherwise | 345 | 1 min | 339 |
+| `sent_rx` | ANY waveform on the line (pulses at least 2 clocks, falling edges at least 6 apart): one word per falling edge, in the FIFO within 7 clocks, and from the second on each word is exactly the time since the edge before, to the clock | 80 | 7 min | 50 |
+
+Each proof has a cover check, which finds a run where the whole exchange
+is completed and checked, so the assertions are not vacuous. At these
+depths a cover over free inputs is slow, so the cover runs fix the inputs
+to one concrete case (bytes A5 3C 81, the slowest device, the longest
+stretch...) and start near the step where it completes. CLKDIV is 0 except
+where stated; the engine's ticks are CLKDIV + 1 clocks apart for any
+CLKDIV, proven in `formal/run.sh`.
+
+[`formal/prog/sanity.sh`](../formal/prog/sanity.sh) plants a bug in each
+program, or stretches a limit by one clock, and every one must fail. All
+do:
+
+- `ws2812`: a 1 high for 6 ticks instead of 7. Caught in 1 s.
+- `spi_master`: the v4 program, which sampled on the rising edge. Caught
+  in 1 s: it changes MOSI on the clock SCK falls.
+- `spi_master`: a device one clock slower than 4(CLKDIV+1)-2 (CLKDIV 0).
+  Caught in 44 s: a byte is read wrong. So the documented limit is exact.
+- `uart_rx`: sampling 4 ticks early. Caught in 4 min (a good frame
+  flagged as an error).
+- `uart_rx`: edges +-13 clocks instead of +-12. Caught in 8 min (a wrong
+  byte), so +-12 is the exact limit for this model.
+- `i2c_master`: 8 clock pulses instead of 9 (the ACK slot forgotten).
+  Caught in 8 s.
+- `irda_tx`: a 4/16 pulse instead of 3/16. Caught in 1 s.
+- `sent_rx`: waiting for a low level instead of a falling edge. Caught in
+  2 s (a wrong interval).
+
+Not done:
+
+- `can_tx`. The program waits 11 idle bits (275 ticks) before it sends,
+  and a frame is around 100 bits of 25 ticks. That is thousands of clocks,
+  far beyond what this method can check. Bit stuffing and the CRC are done
+  by the host (`sw/pemu/can.py`), not by the program.
+- `dshot`. A frame is 16 bits of 83 ticks: 1,328 clocks, also too deep.
+  Proving it would need an inductive proof (one bit at a time) rather
+  than a bounded one.
+- The `spi_master` path that holds SCK high while the RX FIFO is full is
+  not reached: it needs five bytes unread.
+- These are bounded proofs: they cover what fits in the depth (1-2 frames,
+  1-2 bytes), not every possible run.
+
+Run them with `formal/prog/run.sh` (about 3 hours, one solver), or name
+the programs to run, for example `formal/prog/run.sh yices spi_master`.
+
+On v5 the same eight proofs run on v5's engine (`formal/prog/*_spec.v`
+adapted: the 9-bit fetch address, the instruction SRAM's address register
+modelled, so each word arrives a clock after its address as on the chip,
+no host IMEM writes, the extension bank off and the MAC idle). Results on
+v5 are in the stage merge log (`docs/v5-plan.md`).
+
 ## Judged by code we did not write (`sw/pemu/independent.py`)
 
 Every check above uses device models and decoders written by us, so a
