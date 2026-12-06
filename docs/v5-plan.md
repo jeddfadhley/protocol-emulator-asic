@@ -128,3 +128,8 @@ first; it touches only pe_engine (no overlap with B).
   prove, 8/8 sanity caught. reproduce's program stage now runs uart_tx + eth_tx. **r6_ft decision**
   recorded in ROUND6.md (`e9ecade`). Layout: gds-quick 47652748555 at density 60 (run-time
   override) also stopped at global routing, overflow 838 (65: 1,735).
+- 2026-12-06 evening: merged **v5-meminit** (`bdd0584`; SRAMs start random or X in a test mode,
+  write-before-use rule, test_power_up_quiet, a meminit CI job) plus `a582388` (the L1 RTL test
+  calls power_up, since the bench no longer clears memories). Full local suite on this content:
+  pytest 735 passed; cosim 9/9; chip tests 152 pass, 1 skip; formal/run.sh, ni_run, ni_sanity,
+  mac_run pass.
