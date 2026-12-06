@@ -13,16 +13,25 @@
 ; Per frame: the bits after the SFD, LSB first, 16 per word (an odd last
 ; byte is followed by 0xFF), then a status word: [15:8] 0xFF when the byte
 ; count is even, 0 when odd; [0] 1 when the FCS is bad. Flag 1 is raised.
+;
+; v5 fetch pipeline (docs/isa.md 2.1a): a trap now takes a delay tick, so
+; the bit test comes right after the RX_CLK edge (clock t + 1): a 0 traps
+; and the hunt waits again from t + 3, before the next RX_CLK edge (4 or
+; more clocks after t; v4 tested the bit at t + 2, which would now re-wait
+; at t + 4 and miss an edge 4 clocks later). The event test follows at
+; t + 2. Data loop: 3 instructions, a free .wrap, per 5-clock bit; the
+; jumps taken at the end of a frame or on an event are not timed.
+.pipelined
 .trap hunt
     pull                          ; OSR = 0xDD7B
     jmp preset
 hunt:                             ; also the TRAP target: a 0 restarts the search
     wait any edge 1               ; a bit or an event
-    jmp pin, hunt                 ; event: idle line
     wait 1 pin 0 timeout          ; a 0 traps back to hunt
+    jmp pin, hunt                 ; event: idle line
     wait any edge 1
-    jmp pin, hunt
-    wait 1 pin 0 timeout          ; 1, 1: the end of the SFD
+    wait 1 pin 0 timeout
+    jmp pin, hunt                 ; 1, 1: the end of the SFD
 .wrap_target
 data:
     wait any edge 1

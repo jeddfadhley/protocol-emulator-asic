@@ -325,7 +325,7 @@
       const c = m.cells[i], v = m.measured[i], p = m.predicted[i];
       if (v === undefined) return hide();
       let what;
-      if (v === null) what = "Not playable: two edges closer than 6 clocks.";
+      if (v === null) what = "Not playable: two edges closer than 8 clocks.";
       else if (typeof v === "number") what = `Received 0xFF for ${Math.round(v * 8)} of 8 clock phases.`;
       else what = v ? "Received 0xFF." : "Byte broken.";
       if (job && job.dev === "uart_rx" && v !== null && p !== undefined && p !== null) {

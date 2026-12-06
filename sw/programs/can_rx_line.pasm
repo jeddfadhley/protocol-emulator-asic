@@ -1,4 +1,5 @@
 .program can_rx_line
+.pipelined
 ; CAN 2.0A receiver with ACK using the line helper (v5 stage 5): bit timing
 ; (hard sync on falling edges, sample point), destuffing and the end of
 ; frame (a stuff error on the recessive EOF) in pe_line. Compare can_rx.pasm,
@@ -12,6 +13,10 @@
 ; DLC (4 bits), the data and CRC bits 16 at a time, the remainder (0-15
 ; bits, possibly an empty word), then 0xFFFF (acknowledged) or 0xFFFE.
 ; Standard data frames only, as can_rx.
+; Timing under the v5 fetch pipeline (docs/isa.md 2.1a): every taken jump
+; at CLKDIV 0 takes 2 ticks, but every path here ends in a WAIT for the
+; line helper's next bit (50 clocks apart), so none is timing-critical;
+; the ACK is timed from the CRC delimiter's WAIT with no jump in between.
 .define ACK_WAIT 5
 .define ACK_HOLD 16
 start:

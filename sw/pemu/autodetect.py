@@ -1433,11 +1433,11 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0, clock=None):
         thr = thr / 2 * P / tk
         cfg = EngineConfig(clkdiv=pdiv, in_base=pin, autopush=True,
                            push_thresh=16 if det.protocol == "DShot" else 8,
-                           x=max(0, round(thr) - 3), timeout=round(1.2 * P / tk))
+                           x=max(0, round((thr - 4) / 2)), timeout=round(1.2 * P / tk))
     elif name == "eth_rx":
         x = 8 * 30 - 1
         cfg = EngineConfig(clkdiv=_div(q["bit_clocks"], 5, 0.15), in_base=pin, jmp_pin=pin,
-                           in_right=True, autopush=True, timeout=4, x=x, y=x)
+                           in_right=True, autopush=True, timeout=6, x=x, y=x)   # as eth_rx_cfg
     await flush_fifos(b)                       # nothing stale reaches the decoder
     await b.setup(0, prog, 0, cfg)
     for w in pre:

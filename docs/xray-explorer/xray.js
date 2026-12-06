@@ -17,7 +17,7 @@
   const PLAY = root.PEMU_PLAY || require("../playground/play.js");
 
   const STIM_PIN = 8;          // uo_out[0]
-  const MIN_GAP = 6, MAX_GAP = 65535;
+  const MIN_GAP = 8, MAX_GAP = 65535;  // replay's minimum gap (v5 pipe: 8)
   const SELF_DIV = 9;          // uart_rx at CLKDIV 9: 80 clocks a bit
   const PER_SHOT = 12;         // glitch frames packed into one shot
   const CLK_NS = 20;
@@ -156,7 +156,7 @@
       if (this.mode === div) return;
       this.write(P.A_CTRL, 0);
       this.setup(1, P.assemble(DATA.programs.replay),
-        { clkdiv: 0, out_base: STIM_PIN, out_count: 1, out_right: true });
+        { clkdiv: 0, out_base: STIM_PIN, out_count: 1, out_right: true, autopull: true });
       this.setup(0, P.assemble(DATA.programs.uart_rx),
         { clkdiv: div, in_base: STIM_PIN, jmp_pin: STIM_PIN, in_right: true });
       this.write(P.A_PIN_SET, 1 << STIM_PIN);
@@ -189,18 +189,19 @@
   }
 
   const selfTail = (div) => 100 * (div + 1);
+  const START = -10;           // replay's starting level in the stim timeline (xray_fit.START)
 
   // uart_rx's answer from its instruction timing alone (xray_fit.predict_uart_rx).
   function predictUartRx(stim, div, prevLevel = 1) {
     const edges = stim.edges;
     const limit = stim.end + selfTail(div);
     const line = (u) => {
-      if (u < 1) return prevLevel;
+      if (u < START + 1) return prevLevel;
       let n = 0;
       for (const e of edges) { if (e + 1 <= u) n++; else break; }
       return stim.level0 ^ (n & 1);
     };
-    const tick = (j) => div - 4 + j * (div + 1);
+    const tick = (j) => div - 17 + j * (div + 1);
     const firstTick = (j, level) => {
       while (tick(j) <= limit) { if (line(tick(j)) === level) return j; j++; }
       return null;

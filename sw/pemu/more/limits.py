@@ -11,10 +11,11 @@ tested where it can be.
   (one pin write per clock). Writes are exact. Reads lag the clock by
   2 SCK periods (the device's output delay plus the 2-flop input
   synchronizer); `qspi_read` shows how a read handles that.
-- `qspi_read` (13 instructions): a quad-SPI flash read (0x6B, Fast Read
-  Quad Output) at 25 MHz SCK, 4 bits per clock, 100 Mbit/s into the
-  packet RAM by DMA, with the 2-period lag absorbed by two trailing
-  samples.
+- `qspi_read` (10 instructions): a quad-SPI flash read (0x6B, Fast Read
+  Quad Output) at 25 MHz SCK in the data phase, 4 bits per clock,
+  100 Mbit/s into the packet RAM by DMA. The 2-period lag makes the first
+  received byte junk; the uncounted quad loop runs on until the DMA has
+  the data, and the host restarts the engine for the next read.
 - `smbus_pec` (32 instructions): an SMBus controller whose PEC (CRC-8) is
   computed on the chip from every data bit seen on SDA.
 
@@ -23,8 +24,8 @@ The device models are written from the parts' and standards' own rules
 3.x PEC), independently of the firmware.
 """
 
-from ..host import EngineConfig
-from ..model import A_PIN_CLR, A_PIN_SET, R_CRC, engine_base
+from ..host import EngineConfig, ctrl
+from ..model import A_CTRL, A_PIN_CLR, A_PIN_SET, R_CRC, engine_base
 from ..periph import bit
 from . import program
 
@@ -201,15 +202,18 @@ async def qspi_setup(b, mem, tco):
 
 async def qspi_read(b, flash, addr, nbytes, ram=0):
     """Read nbytes (odd) from addr into the packet RAM at `ram`; return them.
-    nq = 2 * nbytes quad clocks; with the 2 trailing samples that is
-    nbytes + 1 bytes, (nbytes + 1) / 2 words, and the first byte is junk."""
+    The quad loop has no count (a `.wrap` loop, so every SCK period is 2
+    ticks under the v5 fetch pipeline): the RX DMA takes (nbytes + 1) / 2
+    words, the first byte of which is junk (the 2-sample lag), and the loop
+    then fills the RX FIFO and stalls. So each read starts by flushing the
+    FIFOs and restarting the engine (it keeps its enable)."""
     assert nbytes % 2 == 1
-    nq = 2 * nbytes
     words = (nbytes + 1) // 2
+    await b.write(A_CTRL, ctrl(enable=1, restart=1, flush=1))
     await b.dma(0, ram, words, rx=True)
     await b.write(A_PIN_CLR, 1 << CS)
     cmd = FAST_READ_QUAD_OUT << 24 | addr
-    await b.send(0, [31, cmd >> 16, cmd & 0xFFFF, DUMMY - 1, nq - 1])
+    await b.send(0, [31, cmd >> 16, cmd & 0xFFFF, DUMMY - 1])
     for _ in range(1000):
         if (await b.dma_state(0))[1] == 0:
             break

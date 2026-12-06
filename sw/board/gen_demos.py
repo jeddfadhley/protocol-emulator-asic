@@ -101,7 +101,8 @@ def demos():
     yield "REPLAY", (
         "Engine 1 replays RAM words 0.. on OUT10 (uo_out[2]); engine 0 records that into "
         "RAM 64... Loopback, no wiring. Set DMA1's count to the recording's length.",
-        setup(1, program("replay"), 0, EngineConfig(out_base=10, out_count=1, out_right=True))
+        setup(1, program("replay"), 0, EngineConfig(out_base=10, out_count=1, out_right=True,
+                                                    autopull=True))
         + setup(0, program("record"), 0, rec)
         + [(A_DMA0, dma_word(64, 60, True))],
         0x3, True, 1 << 10)

@@ -362,8 +362,9 @@ def test_cli_midi(link):
     link.ser.spi.midi = Keyboard(1600)
     rc, out = run(["midi", "--polls", "400"], link)
     assert rc == 0 and "playing A4" in out, out
-    # `synth` got A4 (440 Hz; its count stays in CRC) and then the closing rest.
-    assert link.ser.spi.core.engines[1].crc == music.synth_word(69) & music.X_MAX
+    # `synth` got A4 (440 Hz; half its count, K = X / 2, stays in CRC) and then
+    # the closing rest.
+    assert link.ser.spi.core.engines[1].crc == (music.synth_word(69) & music.X_MAX) >> 1
 
 
 # ---------------------------------------------------------------- any board, any OS

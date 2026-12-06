@@ -280,7 +280,7 @@ def usb_tx_cfg():
 
 
 def usb_rx_cfg(dp_pin=USB_RX_DP):
-    return EngineConfig(in_base=dp_pin, in_right=True, autopush=True, timeout=29, x=15, y=15)
+    return EngineConfig(in_base=dp_pin, in_right=True, autopush=True, timeout=28, x=15, y=15)
 
 
 def usb_example_packets():
@@ -373,16 +373,19 @@ async def usb_loopback(b):
 
 def eth_tx_cfg(timeout=0xFFFF, nlp_div=11):
     """eth_tx config. Link pulses are (nlp_div + 1) * (timeout + 2) + 8 ticks
-    apart: 12 x 65537 + 8 ticks = 15.7 ms at 50 MHz with the defaults."""
+    apart: 12 x 65537 + 8 ticks = 15.7 ms at 50 MHz with the defaults. (v5
+    pipe: each link-timer step costs TIMEOUT + 4 ticks, so TIMEOUT is set to
+    timeout - 2; timeout must be at least 2.)"""
+    assert timeout >= 2, timeout
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
                         set_count=1, diff=True, out_right=True, autopull=True,
-                        timeout=timeout, crc_init=nlp_div, y=nlp_div)
+                        timeout=timeout - 2, crc_init=nlp_div, y=nlp_div)
 
 
 def eth_rx_cfg(rd_pin, max_bytes):
     _, x = eth.rx_words(max_bytes)
     return EngineConfig(in_base=rd_pin, jmp_pin=rd_pin, in_right=True, autopush=True,
-                        timeout=4, x=x, y=x)
+                        timeout=6, x=x, y=x)
 
 
 async def eth_send(b, frame, origin=0):

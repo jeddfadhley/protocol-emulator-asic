@@ -8,7 +8,7 @@ only:
 
 | Instrument | What it does | Chip programs | Host code |
 |---|---|---|---|
-| [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (11), `record` (12) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
+| [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (27), `record` (12) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
 | [Bit-error-rate tester](#2-bit-error-rate-tester) | checks every bit of a standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s and reports where each error was | `prbs_tx` (3), `bert_rx` (14) | [`bert.py`](../sw/pemu/more/bert.py) |
 | [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 17, and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
 
@@ -180,8 +180,10 @@ try. Wiring and level shifting are in the docstring of
 - Inference is only as good as the model family. Outside it, the X-ray
   says "unknown" about three times in four, and otherwise names the
   nearest class (see above).
-- Replay needs edges at least 6 clocks (120 ns) apart, which limits the
-  narrowest glitch.
+- Replay needs edges at least 8 clocks (160 ns) apart, which limits the
+  narrowest glitch. (It was 6 clocks, 120 ns, before the v5 fetch pipeline,
+  where a taken jump costs 2 clocks at CLKDIV 0: replay now counts in
+  2-clock steps and pays a tick for each interval's odd clock.)
 - Its 95% intervals cover the truth 94% of the time.
 
 ## 2. Bit-error-rate tester

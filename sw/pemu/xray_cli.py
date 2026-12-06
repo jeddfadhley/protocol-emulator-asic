@@ -96,12 +96,12 @@ def _sim(dev=None):
 
 
 def _link(args, dev_factory):
-    from .more.xray import PemuLink
+    from .more.xray import BENCH_OFFSET, PemuLink
     if args.sim:
         dev = dev_factory()
         return PemuLink(_sim(dev)), dev
     b = _board(args)
-    return PemuLink(b, offset=args.offset if args.offset is not None else 8), None
+    return PemuLink(b, offset=args.offset if args.offset is not None else BENCH_OFFSET), None
 
 
 def cmd_self(args, out):

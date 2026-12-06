@@ -203,7 +203,7 @@ def test_cli_sim():
     from pemu import xray_cli
     out = io.StringIO()
     assert xray_cli.main(["--sim", "calibrate"], out=out) == 0
-    assert "8 clocks" in out.getvalue()
+    assert "20 clocks" in out.getvalue()
     out = io.StringIO()
     assert xray_cli.main(["--sim", "self", "--clkdiv", "4", "--quick"], out=out) == 0
     assert "0 shots differ" in out.getvalue()

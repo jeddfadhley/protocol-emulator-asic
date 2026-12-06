@@ -1,4 +1,5 @@
 .program dshot
+.pipelined
 ; DShot600 flight-controller output to one ESC (firmware-only, frozen v4 chip).
 ; A frame is 16 bits, MSB first: 11-bit throttle (0 = stop, 1-47 commands,
 ; 48-2047 throttle), 1 telemetry-request bit, 4-bit CRC
@@ -21,8 +22,10 @@
 bit:
     set pins, 1         [30]    ; 31 ticks high: every bit starts high
     out pins, 1         [30]    ; 31 ticks of the data bit (high for a 1)
-    set pins, 0         [19]    ; low for the rest of the bit ...
-    jmp !osre, bit              ; ... 20 + 1 = 21 ticks
+    set pins, 0         [18]    ; low for the rest of the bit ...
+    jmp !osre, bit      [1]     ; ... 19 + 2 = 21 ticks (the delay is
+                                ; explicit so the bit is 83 ticks at every
+                                ; CLKDIV; v5 fetch pipeline, docs/isa.md 2.1a)
     mov x, y                    ; frame gap
 gap:
     jmp x--, gap        [31]

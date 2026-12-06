@@ -25,7 +25,7 @@ MIDI_PIN = 11
 CLK_HZ = 50_000_000
 MIDI_BAUD = 31_250
 TONE_DIV = 49                   # 1 us ticks
-CONDUCTOR_DIV = 499             # 10 us ticks
+CONDUCTOR_DIV = 249             # 5 us ticks (a conductor step is 2 * (CRC + 3) ticks)
 NEXT = 0                        # the flag that moves `tone` to its next note
 X_MAX = 4095
 
@@ -82,9 +82,15 @@ def song_words(song, tick_s=(TONE_DIV + 1) / CLK_HZ):
     return words
 
 
+def step_ticks(crc):
+    """`conductor`'s step length in ticks for its CRC value."""
+    return 2 * (crc + 3)
+
+
 def step_crc(step_s, tick_s=(CONDUCTOR_DIV + 1) / CLK_HZ):
-    """`conductor`'s CRC value for a step length (a step is CRC + 3 ticks)."""
-    return round(step_s / tick_s) - 3
+    """`conductor`'s CRC value for a step length (a step is 2 * (CRC + 3)
+    ticks)."""
+    return round(step_s / (2 * tick_s)) - 3
 
 
 # Beethoven, Symphony No. 9 ("Ode to Joy"), public domain. Steps are 8th notes.
@@ -219,7 +225,7 @@ SYNTH_M_MAX = 15
 def synth_half(word_):
     """Ticks in each half wave for a `synth` word."""
     m, x = word_ >> 12, word_ & X_MAX
-    return (m + 1) * (x + 3) + 3
+    return (m + 1) * (x + 5) + 3
 
 
 def synth_word(note, tick_s=(TONE_DIV + 1) / CLK_HZ):
@@ -231,7 +237,7 @@ def synth_word(note, tick_s=(TONE_DIV + 1) / CLK_HZ):
     half = 1 / (2 * frequency(note) * tick_s)
     best = None
     for m in range(SYNTH_M_MAX + 1):
-        x = min(max(round((half - 3) / (m + 1) - 3), 1), X_MAX)
+        x = min(max(round((half - 3) / (m + 1) - 5), 1), X_MAX)
         w = m << 12 | x
         err = abs(synth_half(w) - half)
         if best is None or err < best[0] - 1e-9:

@@ -227,12 +227,13 @@ def snap(probe, bit):
 
 
 def playable(probe, bit):
-    """Every edge at least 6 clocks from the next (replay's minimum; edges
-    are rounded from absolute times, so a gap of g >= 6 stays >= 6)."""
+    """Every edge at least 8 clocks from the next (replay's minimum, MIN_GAP;
+    edges are rounded from absolute times, so a gap of g >= 8 stays >= 8)."""
+    from .xray import MIN_GAP
     if probe[0] == "G":
-        return min(probe[2], probe[3], 1 - probe[2] - probe[3]) * bit >= 6
+        return min(probe[2], probe[3], 1 - probe[2] - probe[3]) * bit >= MIN_GAP
     if probe[0] == "S":
-        return probe[1] * bit >= 6
+        return probe[1] * bit >= MIN_GAP
     return True
 
 
@@ -551,22 +552,26 @@ def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
 #   R2 Restart resets the PC, TIME and the clock divider; with CLKDIV = D a
 #      tick happens every D + 1 clocks (2.1). The divider counts the clocks
 #      after the restart clock, so the first tick is D + 1 clocks after it.
+#      v5 pipe (2.1a): at CLKDIV 0 the first instruction is evaluated one
+#      clock later, in the second clock after the restart clock.
 #   R3 Every instruction takes 1 + delay ticks (2.1); a WAIT re-checks its
 #      condition every tick.
 #   R4 Loopback: a pin reads PIN_OUT with no synchronizer (1), so a value
 #      written on clock c is read from clock c + 1.
 #
 # Let clock R be the restart clock (R1). Engine 1 (replay, CLKDIV 0) ticks
-# on R + 1, R + 2, ... (R2). replay.pasm runs set, mov, pull, out, then
-# `mov pins, isr` on its 5th tick (R + 5): the starting level. Each later
-# edge k costs exactly its interval I_k (6 loop ticks + a countdown of
-# I_k - 6, replay.pasm), so edge k is written on clock R + 5 + S_k, where
+# on R + 2, R + 3, ... (R2): tick n is clock R + 1 + n. replay.pasm writes
+# the starting level on its 7th tick (R + 8), and the first edge word 1 +
+# 10 ticks later; each later edge k costs exactly its interval I_k
+# (replay.pasm), so edge k is written on clock R + 18 + S_k, where
 # S_k = I_1 + ... + I_k is the edge's time in the Stim (stim.edges[k-1]).
-# So: measure clocks u from R + 5; edge k is written at u = S_k and, by R4,
-# engine 0 reads it from u = S_k + 1. (That is the "+ 1" in line() below.)
+# So: measure clocks u from R + 18; the starting level is written at
+# u = START (-10), edge k at u = S_k, and by R4 engine 0 reads each from
+# one clock later. (That is the "+ 1" in line() below.)
 #
-# Engine 0 (uart_rx, CLKDIV D) ticks on R + (D + 1) * (j + 1) (R2), that is
-# u = D + 1 + j (D + 1) - 5 = D - 4 + j (D + 1). (That is tick() below.)
+# Engine 0 (uart_rx, CLKDIV D >= 1) ticks on R + (D + 1) * (j + 1) (R2),
+# that is u = D + 1 + j (D + 1) - 18 = D - 17 + j (D + 1). (That is tick()
+# below.)
 #
 # uart_rx.pasm, tick by tick (R3), from the tick W on which `wait 0 pin 0`
 # sees the line low:
@@ -580,6 +585,9 @@ def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
 # model (and, later, the RTL): any slip in these constants would show up as
 # whole rows of mismatched cells, and there are none.
 
+START = -10    # replay's starting level, in the stim timeline (see above)
+
+
 def self_tail(div):
     """Clocks to run after the last stimulus edge in "self" mode."""
     return 100 * (div + 1)
@@ -592,7 +600,7 @@ def predict_uart_rx(stim, div, prev_level=1, limit=None):
     limit = limit if limit is not None else stim.end + self_tail(div)
 
     def line(u):
-        if u < 1:
+        if u < START + 1:
             return prev_level
         n = 0
         for e in edges:
@@ -603,7 +611,7 @@ def predict_uart_rx(stim, div, prev_level=1, limit=None):
         return stim.level0 ^ (n & 1)
 
     def tick(j):
-        return div - 4 + j * (div + 1)
+        return div - 17 + j * (div + 1)
 
     def first_tick(j, level):
         while tick(j) <= limit:

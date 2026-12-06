@@ -2,7 +2,7 @@
 
 PEMU speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
 on the chip. Two short programs do the line coding: `eth_tx`
-(16 instructions) and `eth_rx` (15 instructions). The packet RAM and DMA
+(20 instructions) and `eth_rx` (30 instructions). The packet RAM and DMA
 feed them at wire speed. The aim: plug the chip into a laptop, and the
 laptop sees a link, can `ping` the chip, and receives the chip's UDP packets
 in Wireshark. In simulation all of that works against a laptop model
@@ -31,14 +31,17 @@ a real laptop has not been connected yet.
 **Transmit.** 10BASE-T sends each bit as two halves: the inverse of the bit,
 then the bit. Every bit therefore has a transition in its middle, and the
 receiver locks onto those. At 50 MHz one bit is 5 clocks. The inner loop is
-4 instructions and exactly 5 ticks:
+5 one-tick instructions, a free `.wrap` loop (on the v5 fetch pipeline a
+taken jump costs 2 ticks, docs/isa.md 2.1a, so the loop has none):
 
 ```
-bit:
-    mov pins, ~x       side 1 [1]   ; first half: inverted bit (2.5 ticks)
-    mov pins, x late   side 1       ; second half: the bit, half a tick late
-    out x, 1           side 1       ; next bit from the OSR (refilled by autopull + DMA)
-    jmp y--, bit       side 1
+.wrap_target
+    mov pins, x late   side 1       ; t2: second half: the bit, half a tick late
+    jmp !y, last       side 1       ; t3: last bit? (taken: 2 ticks, then TP_IDL)
+    out x, 1           side 1       ; t4: next bit from the OSR (refilled by autopull + DMA)
+    mov pins, ~x       side 1       ; t0: first half: inverted bit (2.5 ticks)
+    mov y, y + isr     side 1       ; t1: count down (ISR = 0xFFFF)
+.wrap
 ```
 
 `PINCFG.DIFF` makes GPIO1 the inverse of GPIO0, so one `mov pins` drives
@@ -47,7 +50,10 @@ frames both wires are released, which puts 0 V across the transformer
 (10BASE-T idle). After the last bit the line stays positive for 300 ns
 (TP_IDL). While no frame is waiting, the `wait 1 flag 0 timeout` that
 waits for the host doubles as a timer: every 12th timeout sends a 100 ns
-normal link pulse, one every 15.7 ms (the standard asks for 16 ± 8 ms).
+normal link pulse, one every 15.7 ms (the standard asks for 16 ± 8 ms). (On
+the v5 pipeline each timeout step costs 2 ticks more, the trap's delay tick
+and the taken `jmp y--`; `eth_tx_cfg` sets `TIMEOUT` 2 lower, so the period
+is the same.)
 
 A bit is 5 clocks, so each half has to be 2.5 clocks. The mid-bit write is
 `mov pins, x late`: its pins change half a clock after the instruction, on
@@ -61,21 +67,33 @@ it. The receiver waits for an edge (`wait any edge`), samples the line,
 and starts waiting again exactly 3 clocks later. That skips the possible
 transition at the bit boundary (2-3 clocks after the edge) and catches the
 next mid-bit edge (4-6 clocks after). Because it re-locks on every bit, a
-clock error between the two sides never builds up:
+clock error between the two sides never builds up. A bit has room for the
+wait, the sample and one more one-tick instruction, and on the v5 pipeline
+a counting jump takes 2 ticks, so the loop is a free `.wrap` over two bits:
 
 ```
-data:
+.wrap_target
     wait any edge 0 timeout   ; mid-bit edge
     in pins, 1                ; the bit is the level just after it
-    jmp x--, data             ; back exactly 3 clocks after the edge
+    mov x, x + osr            ; count both bits (OSR = 0xFFFE)
+    wait any edge 0 timeout   ; exactly 3 clocks after the edge
+    in pins, 1
+    jmp !x, drain             ; buffer full? (not taken: free)
+.wrap
 ```
 
 To find the start of a frame, the receiver hunts for two 1 bits in a row:
 the preamble is 1010...10 and the SFD ends in 11. Each hunting path re-waits
-exactly 3 clocks after its edge, using free wraps and fall-throughs. When
-the line stops toggling, the data WAIT times out. The trap handler then
-pushes the last partial word and the number of unused bits, and raises
-flag 1 for the host.
+exactly 3 clocks after its edge, using jumps with one delay tick and
+fall-throughs; the "0 after 0" path is unrolled three times (a fourth 0 in
+a row, never seen in a preamble, re-waits a clock late). When the buffer is
+full, the jump to the drain lands a clock late; the drain (a wait and a jump
+back, re-waiting 3 clocks after each edge) re-locks onto the mid-bit edges
+by itself, and `TIMEOUT` 6 (it was 4) keeps it from taking a gap for the end
+of the frame meanwhile: the longest wait is then 7 ticks. When the line
+stops toggling, the data WAIT times out. The trap handler then pushes the
+last partial word and the number of unused bits, and raises flag 1 for the
+host.
 
 ## Measured tolerance (receive)
 
@@ -132,7 +150,7 @@ engine 0 transmits, engine 1 receives through the on-chip loopback.
 
 ## Trigger: a reply at a fixed time, with no host
 
-[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (21 instructions) is
+[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (39 instructions) is
 the receiver with a different job. While each bit arrives, the CRC unit
 hashes the first 112 bits of the frame (both MAC addresses and the
 EtherType) at no cost in instructions. When the frame ends, that 16-bit
@@ -164,6 +182,10 @@ a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
 - Frames up to 124 bytes are received whole (longer ones are captured up to
   124 bytes and the rest skipped). Frames up to 117 bytes, FCS included, can
   be sent. A default ping (98 bytes plus FCS) fits both ways.
+- Bits are counted in pairs (see above), so a frame that ends after an odd
+  number of bits (never a valid frame: frames are whole bytes) is reported
+  one bit longer, and its last partial word comes out shifted by one bit.
+  v4 counted single bits.
 - Half duplex, no collision detection. On a point-to-point cable to a laptop
   this does not matter.
 - The host computes the FCS and handles every protocol above Ethernet. The

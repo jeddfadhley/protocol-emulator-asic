@@ -8,8 +8,7 @@ Packet RAM layouts:
 
 * transmit image: word 0 = number of line bits - 1, then the bits of
   preamble + SFD + frame + FCS, LSB first, 16 per word. One extra bit is read
-  after the last one (the firmware fetches ahead), so the image always has
-  room for it.
+  after the last one (and dropped), so the image always has room for it.
 * receive buffer: the bits after the SFD, LSB first, 16 per word, then the
   partial last word, then the number of unused bits (see eth_rx.pasm).
 """
@@ -168,7 +167,9 @@ def rx_decode(words, x_init):
 
 CRC32_POLY = 0x04C11DB7
 RESIDUE = 0xC704DD7B
-RX_FCS_X = 0x38FB      # eth_rx_fcs: X = ~Y with Y = 0xC704 (14,588 bits of buffer)
+RX_FCS_X0 = 0xE3EE     # eth_rx_fcs: X = ~(2 Y) x 2 with Y = 0xC704; it adds
+RX_FCS_STEP = 0xDD7B   # the residue's low half per bit pair, reaching 0 (buffer
+RX_FCS_BITS = 2 * ((-RX_FCS_X0 * pow(RX_FCS_STEP, -1, 0x10000)) & 0xFFFF)   # full)
 
 
 def crc32_feed(state, bit):
@@ -200,19 +201,38 @@ def pad(frame):
     return frame + bytes(max(0, MIN_FRAME - len(frame)))
 
 
+def pack_bits15(bits):
+    """15 bits per word, first bit in bit 0; bit 15 repeats the next word's
+    first bit (eth_tx_fcs reads it one tick before the OSR refills)."""
+    words = []
+    for i in range(0, len(bits), 15):
+        w = 0
+        for k, b in enumerate(bits[i:i + 16]):
+            w |= b << k
+        words.append(w)
+    return words
+
+
 def tx_fcs_image(frame):
     """Packet RAM words for eth_tx_fcs: [preset V, preset H, bits - 1, line
-    bits...] for preamble + SFD + the (padded) frame; the chip adds the FCS."""
+    bits...] for preamble + SFD + the (padded) frame, 15 bits per word (see
+    pack_bits15); the chip adds the FCS."""
     bits = bits_lsb_first(PREAMBLE + pad(frame))
     s = tx_preset()
-    return [s >> 16, s & 0xFFFF, len(bits) - 1] + pack_bits(bits)
+    return [s >> 16, s & 0xFFFF, len(bits) - 1] + pack_bits15(bits)
+
+
+def rx_fcs_bits(x):
+    """eth_rx_fcs's X after a frame -> the number of bits it received."""
+    return 2 * (((x - RX_FCS_X0) * pow(RX_FCS_STEP, -1, 0x10000)) & 0xFFFF)
 
 
 def rx_fcs_decode(words):
     """An eth_rx_fcs buffer: (frame bytes with FCS, bit count, FCS good)."""
     if len(words) < 3:
         return b"", 0, False
-    data, nbits = rx_decode(words[:-1], RX_FCS_X)
+    nbits = rx_fcs_bits(words[-2])
+    data, nbits = rx_decode(words[:-2] + [(0xFFFF - nbits) & 0xFFFF], 0xFFFF)
     return data, nbits, words[-1] == 0
 
 

@@ -28,7 +28,7 @@ def test_synth_covers_the_piano_in_tune():
 
 @pytest.mark.parametrize("word", [0x0001, 0x0007, 0x1005, 0x3002, 0xF005, 0x7020])
 def test_synth_firmware_half_waves(word):
-    """Every half wave lasts exactly (M + 1) * (X + 3) + 3 ticks, high and low."""
+    """Every half wave lasts exactly (M + 1) * (X + 5) + 3 ticks, high and low."""
     async def go():
         b = ModelBench()
         rec = b.monitor(PulseRecorder(music.SPEAKER_PIN))

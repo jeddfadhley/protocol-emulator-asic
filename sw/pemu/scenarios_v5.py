@@ -26,16 +26,19 @@ async def dma_addr(b, channel):
 
 
 def eth_tx_fcs_cfg(timeout=0xFFFF, nlp_div=11):
-    """eth_tx_fcs: eth_tx's pins and link pulses; the CRC makes the FCS."""
+    """eth_tx_fcs: eth_tx's pins and link pulses ((nlp_div + 1) * (timeout +
+    2) + 8 ticks apart; TIMEOUT = timeout - 2, as eth_tx_cfg); the CRC makes
+    the FCS. The image packs 15 bits per word (PULL_THRESH 15)."""
+    assert timeout >= 2, timeout
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
-                        set_count=1, diff=True, out_right=True, autopull=True,
-                        timeout=timeout, y=nlp_div, crc_out=True, crc32=True, crc_fcs=True,
+                        set_count=1, diff=True, out_right=True, autopull=True, pull_thresh=15,
+                        timeout=timeout - 2, y=nlp_div, crc_out=True, crc32=True, crc_fcs=True,
                         crc_poly=POLY_V, crc_poly_x=POLY_H)
 
 
 def eth_rx_fcs_cfg(rd_pin):
     return EngineConfig(in_base=rd_pin, jmp_pin=rd_pin, in_right=True, autopush=True,
-                        timeout=4, y=RES_V, crc_in=True, crc32=True,
+                        timeout=6, y=RES_V, crc_in=True, crc32=True,
                         crc_poly=POLY_V, crc_poly_x=POLY_H)
 
 

@@ -431,7 +431,7 @@ def sigrok_sample_points(baud):
     return {j: math.ceil((bw - 1) * 0.5 + j * bw) - round(j * bw) for j in (1, 8)}
 
 
-def sigrok_sample_instant(baud, k, width=6):
+def sigrok_sample_instant(baud, k, width=8):
     """Where sigrok samples frame bit k, found by bisection on a glitch's
     position (clocks after the bit's start), knowing nothing of its code.
     A glitch [p, p + width) flips the bit when it covers the sample s, so

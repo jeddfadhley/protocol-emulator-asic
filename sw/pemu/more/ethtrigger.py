@@ -49,7 +49,7 @@ def reply_frame(n):
 
 def trigger_cfg(sig):
     return EngineConfig(in_base=ETH_RD, jmp_pin=ETH_RD, crc_in=True, crc_poly=POLY,
-                        crc_init=0, timeout=4, y=sig)
+                        crc_init=0, timeout=6, y=sig)
 
 
 async def arm(b, frame):

@@ -252,7 +252,7 @@ def fig_self(study):
                  f"uart_rx's instruction timing alone.\n{st_['cells']} cells in {st_['shots']} "
                  f"shots: {st_['mismatched_cells']} cells and {st_['mismatched_shots']} shots differ "
                  f"from the prediction (every byte and the framing flag compared). White: edges "
-                 f"closer than 6 clocks, which replay cannot play.", x=0.01, y=1.06, ha="left",
+                 f"closer than 8 clocks, which replay cannot play.", x=0.01, y=1.06, ha="left",
                  fontsize=9, color=INK)
     save(fig, "xray-self-uart_rx.png")
 

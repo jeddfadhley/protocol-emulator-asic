@@ -21,8 +21,8 @@ chip, firmware only).
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
 | [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
-| [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |
-| [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 16, 15 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
+| [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 8 | USB low speed, transmit and sniffer | with the hardware |
+| [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 20, 30 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
 | [`onewire`](../sw/programs/onewire.pasm) | 18 | 1-Wire (DS18B20) | after the first freeze |
 | [`nec_ir`](../sw/programs/nec_ir.pasm) | 21 | NEC infrared remotes | after the first freeze |
 | [`ps2_host`](../sw/programs/ps2_host.pasm) | 29 | PS/2 keyboard host, both directions | after the first freeze |
@@ -43,14 +43,14 @@ chip, firmware only).
 | [`sbus_rx`](../sw/programs/sbus_rx.pasm) | 21 | S.BUS radio-control receiver | final chip |
 | [`dshot`](../sw/programs/dshot.pasm) | 7 | DShot600 drone motor control | final chip |
 | [`irda_tx`](../sw/programs/irda_tx.pasm), [`irda_rx`](../sw/programs/irda_rx.pasm) | 8, 16 | IrDA infrared | final chip |
-| [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 42, 23 | HDLC with FCS | final chip |
+| [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 39, 40 | HDLC with FCS | final chip |
 | **Beyond protocols** |  |  |  |
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
-| [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | final chip |
-| [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
+| [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 27, 15 | record any signal and play it back; learning IR remote | final chip |
+| [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 39 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
 | [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm) | 50, 30 | 640×480 VGA video | after sign-off |
-| [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 13 | music box | after sign-off |
-| [`synth`](../sw/programs/synth.pasm) | 16 | MIDI synthesizer voice | after sign-off |
+| [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 25 | music box | after sign-off |
+| [`synth`](../sw/programs/synth.pasm) | 32 | MIDI synthesizer voice | after sign-off |
 | **Instruments** ([instruments.md](instruments.md)) |  |  |  |
 | [`prbs_tx`](../sw/programs/prbs_tx.pasm), [`bert_rx`](../sw/programs/bert_rx.pasm) | 3, 14 | bit-error-rate tester: PRBS generator, self-synchronising checker | final chip |
 | [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect | final chip |
@@ -110,7 +110,7 @@ it work on this chip.
 | **CAN FD** | partial | CRC width; program size; data-phase bit time | CRC-17 and CRC-21 don't fit the 16-bit CRC unit, so the chip can't decide on its own whether to acknowledge. `can_rx` already uses 64 of 64 words for classic CAN. Transmit with the frame built on the host (CRC, stuff count, fixed stuff bits), switching to a data phase of up to 5 Mbit/s (10 clocks per bit): should fit (untested), but without the data-phase bit checking (transmitter delay compensation). 8 Mbit/s is 6.25 clocks per bit, which can't be built from 10 ns steps |
 | **FlexRay** (10 Mbit/s) | does not fit | sampling rate; CRC width; arithmetic | The standard samples 8 times per bit (80 MHz) and takes a majority vote; the chip can sample 5 times. The frame CRC is 24 bits. Clock synchronisation needs a fault-tolerant midpoint (sorting and dividing). A full frame (254 bytes, 10 bits per byte) is about 2,600 bits, more than the RAM, and the host can't drain 10 Mbit/s |
 | **SPI at 25 MHz** | fits | the clock: one pin write per clock | [`spi_fast`](../sw/programs/spi_fast.pasm), 2 instructions. Scenario `limits.spi_25mhz`: 256 bytes from the RAM by DMA with no gaps, every SCK period exactly 2 clocks, 20 ns of MOSI setup and hold. 25 MHz is the ceiling. Reads arrive 2 periods late (the synchronizer); see QSPI. Found while writing this table: the shipped `spi_master` reads correctly only up to 6.25 MHz (CLKDIV 1). At 12.5 MHz its sample lands one bit early (checked on the model) |
-| **Quad SPI flash** | fits, at 25 MHz | the clock; RAM | [`qspi_read`](../sw/programs/qspi_read.pasm), 13 instructions: command 0x6B (Fast Read Quad Output), 25 MHz SCK, 100 Mbit/s into the RAM. The 2-period input lag is fixed, so two extra samples after the last clock absorb it. Scenarios: `limits.qspi` (255 and 7 bytes; the flash's output valid up to 40 ns after SCK falls; no contention on the IO lines) and `limits.qspi_too_slow` (output after 40-60 ns: the data comes back half a byte off, as predicted). At most 255 bytes per command (the RAM). Sustained reads run at the host's speed. DTR and QPI modes were not tried |
+| **Quad SPI flash** | fits, at 25 MHz | the clock; RAM | [`qspi_read`](../sw/programs/qspi_read.pasm), 10 instructions: command 0x6B (Fast Read Quad Output), 25 MHz SCK in the data phase, 100 Mbit/s into the RAM. The 2-period input lag is fixed, so the first byte received is junk and the rest is data. v5's fetch pipeline makes a taken jump at CLKDIV 0 take 2 ticks, so the command and dummy clocks run at 16.7 MHz and the data loop is an uncounted `.wrap` loop (free): it runs until the DMA has the data, and the host restarts the engine before the next read. Scenarios: `limits.qspi` (255 and 7 bytes; the flash's output valid up to 40 ns after SCK falls; no contention on the IO lines) and `limits.qspi_too_slow` (output after 40-60 ns: the data comes back half a byte off, as predicted). At most 255 bytes per command (the RAM). Sustained reads run at the host's speed. DTR and QPI modes were not tried |
 | **I2C Fast-mode Plus** (1 MHz) | fits (logic) | pad drive, not logic | `i2c_master` takes 10 ticks per bit, so CLKDIV 4 gives 1 MHz. The scenarios already run it at 2.5 MHz against the target model. Fm+ requires 20 mA of sink current; we have not characterised the pads, so plan on an external Fm+ buffer |
 | **I2C High-speed mode** (3.4 MHz) | partial (untested) | bit timing; electrical | With 10-tick bits the choices are 5 MHz (too fast) or 2.5 MHz, which HS mode allows. HS mode also needs an active (current-source) pull-up on SCL from the controller and a speed change after the master code (a host write while SCL is held low). Neither has been written |
 | **SMBus with PEC** | fits | none: CRC-8 fits the CRC unit | [`smbus_pec`](../sw/programs/smbus_pec.pasm), 32 instructions: `i2c_master` with the PEC computed on the chip from every data bit on SDA, in both directions. ACK bits are sampled 2 bits wide, so they stay out of the CRC. Scenarios: `limits.smbus_pec` (Write Word and Read Word with PEC to a target that requires it) and `limits.smbus_pec_errors` (a wrong PEC is NACKed and the write discarded; a bit flipped on a read is caught). For a write, the host reads the PEC from the CRC register while SCL is held low, and sends it as the last byte |
@@ -349,7 +349,7 @@ caught by a scenario.
 | DShot600 (drone motor controllers) | [`dshot.pasm`](../sw/programs/dshot.pasm) | 7 | 16-bit frames from DMA, 1.66 µs bits, 37.5% / 75% pulses; DShot300/150 by CLKDIV | 4-bit CRC |
 | PDM microphone | [`pdm_mic.pasm`](../sw/programs/pdm_mic.pasm) | 3 | 2.5 MHz clock, data sampled on the rising edge, 2,048 bits into the packet RAM | decimation filter (sinc³) |
 | IrDA SIR (infrared data) | [`irda_tx.pasm`](../sw/programs/irda_tx.pasm), [`irda_rx.pasm`](../sw/programs/irda_rx.pasm) | 8 + 16 | 3/16-bit flashes; the receiver re-times on every flash and flags framing errors | none |
-| HDLC (ISO 13239, X.25 FCS) | [`hdlc_tx.pasm`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx.pasm`](../sw/programs/hdlc_rx.pasm) | 42 + 23 | flags, bit stuffing and the FCS from the CRC unit (bit-reversed for LSB-first); the receiver removes stuffing and finds flags and aborts | receiver: assembling bytes, FCS check |
+| HDLC (ISO 13239, X.25 FCS) | [`hdlc_tx.pasm`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx.pasm`](../sw/programs/hdlc_rx.pasm) | 39 + 40 | flags, bit stuffing and the FCS from the CRC unit (bit-reversed for LSB-first); the receiver removes stuffing and finds flags and aborts | receiver: assembling bytes, FCS check |
 | SENT sensors (SAE J2716, cars) | [`sent_rx.pasm`](../sw/programs/sent_rx.pasm) | 5 | every falling-edge interval measured exactly, no gaps, into the packet RAM by DMA | tick from the sync pulse, nibbles, CRC-4 |
 
 All of them fit in one engine except IrDA and HDLC loopback, which use one
@@ -393,7 +393,7 @@ speak it**, with no host in the loop and no new firmware.
 | Program | Instr. | What it does |
 |---------|-------:|--------------|
 | [`record.pasm`](../sw/programs/record.pasm) | 12 | captures any digital signal into the packet RAM, edge by edge: the level after the first edge, then each edge's time since the last, exact to the tick (race-free even when the signal is already running) |
-| [`replay.pasm`](../sw/programs/replay.pasm) | 11 | plays it back from the RAM by DMA, every edge on its recorded tick |
+| [`replay.pasm`](../sw/programs/replay.pasm) | 27 | plays it back from the RAM by DMA, every edge on its recorded tick (edges at least 8 ticks apart; 6 before the v5 fetch pipeline) |
 | [`replay_ir.pasm`](../sw/programs/replay_ir.pasm) | 15 | a learning infrared remote: plays a recording made from an IR receiver module through an IR LED, adding the 38 kHz carrier during each burst |
 
 Recording uses engine 0 and playback uses engine 1. The host only points
@@ -431,9 +431,9 @@ designed for.
 |---------|-------------:|---------------|-----------|
 | [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 50 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and the background colour. Flags tell the other engine when a line and a picture row begin | `vga` (45 lines, every pixel), `sw/tests/test_vga.py` (two whole frames), `test_vga_frame` on the RTL (one whole frame) |
 | [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines | same |
-| [`tone.pasm`](../sw/programs/tone.pasm) | 13 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
-| [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag | `music_box` |
-| [`synth.pasm`](../sw/programs/synth.pasm) | 16 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 3) + 3 ticks | `midi_synth`, `sw/tests/test_music.py` |
+| [`tone.pasm`](../sw/programs/tone.pasm) | 25 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
+| [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag (a step is 2 × (CRC + 3) ticks) | `music_box` |
+| [`synth.pasm`](../sw/programs/synth.pasm) | 32 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 5) + 3 ticks (X + 3 before the v5 fetch pipeline) | `midi_synth`, `sw/tests/test_music.py` |
 
 **VGA.** The chip has no video hardware. One tick of `vga_sync` is 8 pixels
 and one tick of `vga_pixels` is one pixel (2 clocks, a 25 MHz pixel clock),
@@ -480,7 +480,7 @@ comes out, and that the chord's notes take turns in order.
 Divide the clock for real time: 1-Wire and PS/2 use 1 µs ticks
 (CLKDIV = 49 at 50 MHz), NEC uses 70.3 µs ticks (CLKDIV = 3514), SWD CLKDIV =
 1, and CAN CLKDIV = 1 / 3 / 7 / 15 for 1 Mbit/s / 500 / 250 / 125 kbit/s
-(`can_rx`: 0 / 1 / 3 / 7). The
+(`can_rx`: 0 / 1 / 3 / 7, with TIMEOUT 19 at CLKDIV 0 and 20 above it: v5's fetch pipeline gives its timeout trap one extra tick at CLKDIV 0 only). The
 tests run 1-Wire, NEC and PS/2 faster than real time (each program's timing
 is in ticks, so this scales cleanly) to keep simulations short.
 

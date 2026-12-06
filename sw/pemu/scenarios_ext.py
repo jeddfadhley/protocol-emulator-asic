@@ -376,8 +376,8 @@ CAN_RX_BIT = 50     # can_rx: CLKDIV = 0, 50 ticks per bit: 1 Mbit/s
 
 def can_rx_cfg():
     return EngineConfig(clkdiv=0, set_base=CAN_TXD, set_count=1, in_base=CAN_RXD,
-                        jmp_pin=CAN_RXD, push_thresh=14, pull_thresh=4, crc_in=True,
-                        crc_poly=can.CRC15_POLY << 1, timeout=19)
+                        jmp_pin=CAN_RXD, autopush=True, push_thresh=14, pull_thresh=4,
+                        crc_in=True, crc_poly=can.CRC15_POLY << 1, timeout=19)
 
 
 async def can_rx_run(b, node, give_up_after_error=False):
@@ -611,7 +611,7 @@ async def music_box(b):
                           tone_cfg=music.tone_config(clkdiv=0, gap=gap),
                           conductor_cfg=music.conductor_config(clkdiv=0, step=step))
     rec = b.monitor(PulseRecorder(music.SPEAKER_PIN))
-    total = sum(steps * (step + 3) + 3 for _, steps in notes)
+    total = sum(steps * music.step_ticks(step) + 3 for _, steps in notes)
     await b.run(total + 400)
     # Split the recording into notes at the gaps (low runs longer than a half wave).
     played, current = [], []
@@ -627,7 +627,7 @@ async def music_box(b):
     assert [p[0] for p in played] == [x + 4 for x, _ in want], [p[:2] for p in played]
     for p, (x, steps) in zip(played, want):
         assert set(p) == {x + 4}, p
-        length = steps * (step + 3) + 3 - 16 * (gap + 1) - 6
+        length = steps * music.step_ticks(step) + 3 - 16 * (gap + 1) - 11
         assert abs(len(p) - length / (2 * (x + 4))) <= 1.5, (x, len(p), length / (2 * (x + 4)))
     assert rec.level == 0 and rec.count > 200, "silent after the last note"
 

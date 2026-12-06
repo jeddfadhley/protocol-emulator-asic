@@ -19,7 +19,7 @@ from . import program
 
 SIG_IN = 9          # ui_in[1]
 SIG_OUT = 8         # uo_out[0]
-MIN_GAP = 6         # ticks between edges, for both programs
+MIN_GAP = 8         # ticks between edges: replay's minimum (record takes 6)
 SYNC = 2            # the input synchronizer's delay, in clocks
 
 
@@ -68,7 +68,8 @@ def rec_cfg(clkdiv=0):
 
 
 def play_cfg(clkdiv=0):
-    return EngineConfig(clkdiv=clkdiv, out_base=SIG_OUT, out_count=1, out_right=True)
+    return EngineConfig(clkdiv=clkdiv, out_base=SIG_OUT, out_count=1, out_right=True,
+                        autopull=True)
 
 
 async def record_and_replay(b, level, edges, clkdiv=0, words=128):
@@ -106,7 +107,7 @@ def intervals(times):
 
 async def replay(b):
     """A random signal nobody has written firmware for: 100 edges, gaps of
-    6-400 clocks. Played back, every interval is exact to the clock, and
+    8-400 clocks. Played back, every interval is exact to the clock, and
     the level is right."""
     rng = random.Random(7)
     edges = random_signal(100, rng)
@@ -120,8 +121,8 @@ async def replay(b):
 
 
 async def replay_min_gap(b):
-    """The tightest signal it can take: edges exactly 6 clocks apart, then
-    7, 8 and back. Every interval is still exact; and starting low."""
+    """The tightest signal it can take: edges exactly 8 clocks apart, then
+    9, 10 and back. Every interval is still exact; and starting low."""
     edges, t = [], 0
     for k in range(60):
         t += MIN_GAP + (k % 3)

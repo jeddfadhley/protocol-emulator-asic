@@ -415,7 +415,7 @@
       title: "Music box",
       summary: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host.",
       engines: [
-        { prog: "conductor", cfg: { clkdiv: 9, crc_init: DATA.music.step } },
+        { prog: "conductor", cfg: { clkdiv: 4, crc_init: DATA.music.step } },
         { prog: "tone", cfg: { clkdiv: 0, side_base: 7, crc_init: DATA.music.gap } },
       ],
       pinOE: 1 << 7, timeScale: 50,
@@ -432,7 +432,7 @@
       clocks: (inp) => Math.round(DATA.music.steps * 30 / Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
       view: [0, 1200000],
       pins: [[7, "Speaker (pin 7)"]],
-      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform.",
+      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 4 instead of 49 and 249) and plays the result back 50 times slower, which is exactly the chip's waveform.",
       decode(s) {
         const clockS = 50 / CLK_HZ;
         const notes = decodeNotes(s.trace, 7, clockS);

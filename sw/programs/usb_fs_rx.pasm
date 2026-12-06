@@ -1,8 +1,14 @@
 .program usb_fs_rx
+.pipelined
 ; USB full-speed (12 Mbit/s) receiver at 50 MHz, using the line helper
 ; (v5 stage 5, pe_line): NRZI decoding, bit unstuffing and SE0 in
 ; hardware, clock recovery from the data edges. 4.17 clocks per bit; the
-; data loop is 3 instructions per bit.
+; data loop is 3 instructions per bit, a `.wrap` loop with no taken jump.
+; Timing under the v5 fetch pipeline (docs/isa.md 2.1a: a taken jump at
+; CLKDIV 0 takes 2 ticks): after SYNC's last bit (t0), PID bit 0 is read at
+; t7 on both paths, as before; each PID path reads its first and last bit
+; outside its loop, so no taken jump comes between the last PID bit and the
+; data loop's first WAIT (at most 4 ticks after it, as before).
 ;
 ; Pins (the engine's view with LINECFG.EN): IN_BASE = 12, so `pins` bit 0
 ; is RX_BIT and bit 1 RX_CLK, which toggles once per bit or event;
@@ -17,28 +23,36 @@
 hunt:
     wait 1 pin 0                  ; a 1 (idle J, or a SYNC still to come)
     wait 0 pin 0                  ; SYNC: its zeros
-    wait 1 pin 0                  ; ...and its last bit, 1
+    wait 1 pin 0                  ; ...and its last bit, 1 (t0)
     mov osr, pins                 ; RX_CLK now: the next bit toggles it
     out null, 1
     out x, 1
-    jmp !x, pid_a
-    set x, 3                      ; RX_CLK is 1: the next bit makes it 0
-pid_b:                            ; the PID, 8 bits, outside the CRC
-    wait 0 pin 1
-    in pins, 1
+    jmp !x, pid_a                 ; t4 (taken: t4-t5)
+    set x, 2                      ; RX_CLK is 1: the next bit makes it 0
+    wait 0 pin 1                  ; t6
+    in pins, 1                    ; t7: PID bit 0 (the PID is outside the CRC)
+pid_b:                            ; PID bits 1-6
     wait 1 pin 1
+    in pins, 1
+    wait 0 pin 1
     in pins, 1
     jmp x--, pid_b
-    mov crc, ~null                ; CRC-16 preset for the data
-    jmp d_b
-pid_a:
-    set x, 3
-pid_a1:
     wait 1 pin 1
-    in pins, 1
+    in pins, 1                    ; PID bit 7
+    mov crc, ~null                ; CRC-16 preset for the data
+    jmp d_b                       ; 2 ticks
+pid_a:
+    wait 1 pin 1                  ; t6
+    in pins, 1                    ; t7: PID bit 0
+    set x, 2
+pid_a1:                           ; PID bits 1-6
     wait 0 pin 1
     in pins, 1
+    wait 1 pin 1
+    in pins, 1
     jmp x--, pid_a1
+    wait 0 pin 1
+    in pins, 1                    ; PID bit 7
     mov crc, ~null
 .wrap_target
 d_a:

@@ -11,6 +11,12 @@
 ; 13 us, far inside a receiver's tolerance). The carrier runs from the
 ; burst's first tick, so the receiver sees the burst start on time.
 ; Config: side_base = the LED pin, OUT_RIGHT; DMA (TX) from the packet RAM.
+;
+; Timing (v5 fetch pipeline, docs/isa.md 2.1a): run it at CLKDIV >= 1 (the
+; carrier needs CLKDIV 657 anyway), where every jump takes 1 tick as in v4
+; and the counts above are exact. At CLKDIV 0 each taken jump would take 2
+; ticks: the carrier would be 3 ticks a period and the space 2I - 4.
+.pipelined
 .side_set 1
     set y, 3                side 0
     mov y, ~y               side 0  ; Y = -4: the loops' own cost

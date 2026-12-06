@@ -50,7 +50,8 @@ count:
 .wrap
 """
 
-PERIOD = [7, 9, 8, 13, 7, 11]           # a free-running pattern of half-periods (clocks)
+PERIOD = [8, 9, 8, 13, 8, 11]           # a free-running pattern of half-periods (clocks)
+# (v5 pipe: replay needs 8 ticks between edges, so the 7s this pattern had are 8s)
 
 
 class Running:

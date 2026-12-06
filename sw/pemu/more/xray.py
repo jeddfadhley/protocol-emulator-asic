@@ -39,15 +39,15 @@ from .xray_devices import UartEcho, Wire, Ws2812, drive
 
 STIM_PIN = 8            # uo_out[0]
 RESP_PIN = 9            # ui_in[1]
-MIN_GAP = 6             # replay/record: ticks between edges
+MIN_GAP = 8             # replay: ticks between edges (record takes 6)
 MAX_GAP = 65535
 CLK_NS = 20.0           # one clock at 50 MHz
-BENCH_OFFSET = 8        # record tick -> stimulus timeline, on the model bench
+BENCH_OFFSET = 20       # record tick -> stimulus timeline, on the model bench
                         # (measured by calibrate(); see PemuLink)
 
 
 class ProbeError(ValueError):
-    """A stimulus PEMU cannot play (edges closer than 6 clocks, ...)."""
+    """A stimulus PEMU cannot play (edges closer than 8 clocks, ...)."""
 
 
 # ======================================================================
@@ -180,7 +180,7 @@ class Response:
 # ======================================================================
 
 def _replay_cfg():
-    return EngineConfig(clkdiv=0, out_base=STIM_PIN, out_count=1, out_right=True)
+    return EngineConfig(clkdiv=0, out_base=STIM_PIN, out_count=1, out_right=True, autopull=True)
 
 
 def _record_cfg():
@@ -202,9 +202,11 @@ class PemuLink:
       "self"    uart_rx.pasm on pin 8 itself, in loopback (CTRL.LOOPBACK):
                 PEMU's own receiver is the device under test. No wiring.
     `offset`: record tick minus stimulus time of the same edge. On the model
-    bench it is 8 clocks (the device answers on its next clock, then the
-    2-flop input synchronizer); on hardware run calibrate() with a wire
-    from pin 8 to pin 9.
+    bench it is 20 clocks (fixed by how replay and record start: replay
+    plays its first edge word 1 + 10 ticks after its starting level; then
+    the device answers on its next clock, and the 2-flop input
+    synchronizer); on hardware run calibrate() with a wire from pin 8 to
+    pin 9.
     """
 
     def __init__(self, b, offset=BENCH_OFFSET):
@@ -412,7 +414,7 @@ async def xray_self_glitch(b):
     from .xray_fit import predict_uart_rx, self_glitch_stims, self_tail
     link = PemuLink(b)
     div = 3
-    for stim in self_glitch_stims(div, k=1, positions=range(8, 30, 3), width=6, phases=4):
+    for stim in self_glitch_stims(div, k=1, positions=range(8, 30, 3), width=8, phases=4):
         r = await link.shot(stim, "self", rx_div=div, tail=self_tail(div))
         want, fe = predict_uart_rx(stim, div)
         assert (r.bytes, r.framing) == (want, fe), (stim.meta, r.bytes, want)
