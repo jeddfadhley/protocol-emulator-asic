@@ -531,13 +531,17 @@ async def test_lockstep_features(dut):
 # engine 1 runs a TX DMA stream over the whole packet RAM (reads only), so
 # the MAC, the RAM's last user, waits for the port; the answers are unchanged.
 
-def recogniser_ops(vectors, contention, chip=False):
+def recogniser_ops(vectors, contention, chip=False, start=None):
     """Every clock's bus inputs of a model run of the host driver (the host's
-    polling reads are combinational and take no clock)."""
+    polling reads are combinational and take no clock). `start`: a model
+    whose power-up memory contents (power_up) this run starts from too."""
     import json
     from pemu.nn import firmware as F
     from pemu.nn import onchip as O
     model = Core()
+    if start is not None:
+        model.imem = [list(m) for m in start.imem]
+        model.ram = list(start.ram)
     ops = []
 
     def write(a, d):
@@ -573,9 +577,10 @@ async def test_recogniser_lockstep(dut):
     picks = [int(k) for k in os.environ.get("REC_PICK", "0,3,21").split(",")]
     for contention, chip in ((False, 0), (True, 0), (False, 2), (False, 3)):
         sel = [vec[k] for k in picks]
-        ops, ref = recogniser_ops(sel, contention, chip)
         model = Core()
         dut.rst_n.value = 0
+        power_up(dut, model)
+        ops, ref = recogniser_ops(sel, contention, chip, start=model)
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
             getattr(dut, s).value = 0
         await ClockCycles(dut.clk, 2)
@@ -620,8 +625,10 @@ async def test_recogniser_vectors(dut):
     vec = vec[:int(os.environ.get("REC_VECTORS", "4"))]
     clocks = []
     for k, v in enumerate(vec):
-        ops, _ = recogniser_ops([v], False)
         dut.rst_n.value = 0
+        start = Core()
+        power_up(dut, start)
+        ops, _ = recogniser_ops([v], False, start=start)
         for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
             getattr(dut, s).value = 0
         await ClockCycles(dut.clk, 2)
@@ -654,6 +661,7 @@ async def test_recogniser_end_to_end(dut):
     assert r["verdict"].startswith("confirmed") and r["word"] == r["ref_word"]
     model = Core()
     dut.rst_n.value = 0
+    power_up(dut, model)
     for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
         getattr(dut, s).value = 0
     await ClockCycles(dut.clk, 2)
