@@ -137,10 +137,15 @@ expect_cex p_no_page     P ni_pad_lib.v -e 's/is_wake ||$/is_wake;/' -e 's/^    
 expect_cex p2_no_dec     P2 ni_pad.v -e 's/assume (a_dec2 == b_dec2);/;/'
 expect_cex h2_no_e2      H2 ni_pad_chip.vh -e 's/C``_fe1 | C``_fe2 |/C``_fe1 |/'
 
+# v5 stage 3: an mput/mget's wait on the MAC is a decision (P), and
+# theorem C's programs need the rule that leaves them out
+expect_cex p_no_mac      P ni_pad_lib.v -e 's/if (is_mac) dec\[5\] = cop_ready;/;/'
+expect_cex c_mac         C ni_pad.v -e 's/if (instr0\[15:13\] == 3.d4) assume (!instr0\[4\]);/;/'
+
 # ---- uart_tx: the claim really compares timing: a start bit seven ticks
 # shorter in chip b must be caught. (That the byte itself changes the line
 # is proven bit by bit in formal/prog/uart_tx_spec.v.)
-expect_cex u_short_start uart ni_uart.v -e "s/rom(fq_b), 16'h0000, 16'h0000)/(rom(fq_b) == 16'he700 ? 16'he000 : rom(fq_b)), 16'h0000, 16'h0000)/"
+expect_cex u_short_start uart ni_uart.v -e "s/rom(fq_b), 16'h0000, 16'h0000, xf_b)/(rom(fq_b) == 16'he700 ? 16'he000 : rom(fq_b)), 16'h0000, 16'h0000, xf_b)/"
 
 wait
 res=$(for n in $NAMES; do cat build/mut/$n.res; done)

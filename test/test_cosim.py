@@ -30,12 +30,25 @@ ENGINE_FIELDS = [
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
 ]
 
+# v5 stage 3: the MAC's state (model attribute = RTL signal, width)
+MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 10), ("pb", 10), ("pw", 10), ("ta", 10), ("cfg", 10),
+              ("acc", 40), ("opa", 17), ("opb", 17), ("prod", 34), ("tmp", 16), ("rdq", 16),
+              ("lgq", 16), ("resq", 16), ("cmd", 4), ("ph", 2), ("tl", 2), ("cnt", 10), ("slot", 1),
+              ("ab", 1), ("bb", 1), ("rv", 1), ("rtag", 3), ("rbyte", 1), ("mv", 1), ("macc", 1),
+              ("pv", 1), ("pacc", 1)]
+
+
+def random_mac_ctrl(rng):
+    """MAC_CTRL: mostly enabled, owned by engine 0, 1 or 2 (stage 4)."""
+    return rng.choice([4, 5, 6, 4, 5, 6, 0, rng.randrange(8)])
+
 
 PROFILES = {
     # opcode weights:  JMP WAIT IN OUT P/P MOV JMP_HI SET
     "mixed":          [8, 10, 12, 12, 8, 14, 8, 14],
     "datapath":       [4, 2, 22, 22, 18, 14, 4, 8],
     "control":        [12, 16, 6, 6, 4, 14, 12, 20],
+    "mac":            [6, 3, 8, 6, 40, 14, 4, 10],   # v5 stage 3: mostly mput / mget
 }
 
 
@@ -51,6 +64,12 @@ def random_instr(rng, profile="mixed"):
         operands |= 0x10  # most waits can time out, so engines don't hang forever
     if op == 7 and operands >> 5 == 7:
         operands &= 0xE1  # v5 1b: `page 0` or `page 1`, the pages the bring-up fills
+    if op == 4 and profile == "mac" and rng.random() < 0.85:
+        operands |= 16
+        if not operands & 128 and rng.random() < 0.5:
+            operands = (operands & ~0xF) | rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    if op == 4 and operands & 16 and not operands & 128 and operands & 15 == 5 and rng.random() < 0.7:
+        operands = (operands & ~0x60) | 0x20  # v5 stage 3: mput mac.run takes Y (short runs)
     return (op << 13) | (sd << 8) | operands
 
 
@@ -75,7 +94,7 @@ def random_engine_config(rng, e):
         7: rng.randrange(1 << 16),                                    # CRCPOLY
         8: rng.randrange(1 << 16),                                    # CRC
         9: rng.choice([0, 1, 5, rng.randrange(1 << 16)]),             # X
-        10: rng.choice([0, 1, 5, rng.randrange(1 << 16)]),            # Y
+        10: rng.choice([0, 1, 5, rng.randrange(1 << 16), rng.randrange(8)]),  # Y
     }
     return [(b + k, v) for k, v in regs.items()]
 
@@ -101,7 +120,7 @@ def random_bus_op(rng):
     addr = rng.choice([0x4F, 0x5F] * 6 + [0x60, 0x61, 0x63, 0x64, 0x66, 0x67,
                        0x4D, 0x5D, 0x49, 0x4A, 0x59, 0x5A, rng.randrange(128)]
                       + [0x68, 0x69, 0x69, 0x6A, 0x6B, 0x6A, 0x6B, 0x6C, 0x6D, 0x70, 0x71]
-                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x78, 0x68, 0x79, 0x76, 0x77])
+                      + [0x72, 0x73, 0x74, 0x75, 0x78, 0x78, 0x68, 0x79, 0x76, 0x77, 0x7A])
     wdata = rng.randrange(1 << 16)
     if addr == 0x60:
         # Mostly keep both engines enabled; occasionally pulse restart/step/flush
@@ -124,6 +143,8 @@ def random_bus_op(rng):
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
     if addr == 0x78:  # BANK: 0 or engine 2 (stage 4) most of the time
         wdata = rng.choice([0, 0, 0, 1, 1, 2, 3])
+    if addr == 0x7A:  # v5 stage 3 MAC_CTRL
+        wdata = random_mac_ctrl(rng)
     return 1, 0, 0, addr, wdata
 
 
@@ -158,6 +179,7 @@ async def run_seed(dut, seed, coverage):
     script += [(0x68, 0)] + [(0x69, rng.randrange(1 << 16)) for _ in range(RAM_WORDS)]
     script += [(0x6A, random_dma(rng)), (0x6B, random_dma(rng))]
     script += [(0x79, rng.choice([0x11, 0x11, 0x10]))]          # engine 2: enable + restart
+    script += [(0x7A, random_mac_ctrl(rng))]
     script += [(0x60, rng.choice([0x433, 0x437, 0x33]))]        # restart + enable all
     await run_lockstep(dut, rng, script, CYCLES, coverage, f"seed {seed}")
 
@@ -250,6 +272,13 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                                                           | ch.addr), f"{ctx}: dma channel {c}"
         k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
+        for attr, w in MAC_FIELDS:  # v5 stage 3
+            got = sig(dut, f"dut.u_mac.{attr}")
+            assert got == getattr(model.mac, attr) & ((1 << w) - 1), \
+                f"{ctx}: mac {attr} rtl={got:#x} model={getattr(model.mac, attr):#x}"
+        coverage["mac_busy"] += model.mac.busy
+        coverage["mac_busy2"] += model.mac.busy and model.mac.en and model.mac.owner == 2
+        coverage[f"mac_cmd{model.mac.cmd}"] += model.mac.busy
         for i, e in enumerate(model.engines):
             rtl = getattr(dut.dut, f"u_e{i}")
             for attr, sname in ENGINE_FIELDS:
@@ -279,6 +308,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     coverage["add"] += 1
 
         before = [(e.pc, e.stalled, e.timed_out) for e in model.engines]
+        owner_before = model.mac.owner
         dma_before = [(ch.addr, ch.count, ch.rx) for ch in model.dch]
         for i, e in enumerate(model.engines):
             coverage["freeze"] += model.freeze[i] and model.enabled(i)
@@ -286,6 +316,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         coverage["pre_ram"] += pre and addr == 0x69
         model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr,
                     wdata=wdata, rc=bool(rc), pre=bool(pre))
+        if model.mac.owner != owner_before and not (we and addr == 0x7A):
+            coverage["mac_give"] += 1   # an owner's GIVE handed the unit on
         for (pc, st, to), e in zip(before, model.engines):
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
@@ -322,7 +354,9 @@ async def test_lockstep_random(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "dma0_tx", "dma0_rx",
                  "dma1_tx", "dma1_rx", "dma2_tx", "dma2_rx", "late_pins", "skip_taken",
                  "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
-                 "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump"):
+                 "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump", "mac_busy",
+                 "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
+                 "mac_give", "mac_busy2"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 
@@ -433,3 +467,156 @@ async def test_lockstep_features(dut):
     for item in ("wait_any_edge", "wait_edge", "diff_pin_ops", "skip_taken",
                  "skip_not_taken", "wait_woken", "add"):
         assert coverage[item] > 0, item
+
+
+# ---------------------------------------------------------------------------
+# v5 stage 3.4: the recogniser firmware (sw/pemu/nn/firmware.py), RTL against
+# the model clock for clock, on the artefact's test vectors. With contention,
+# engine 1 runs a TX DMA stream over the whole packet RAM (reads only), so
+# the MAC, the RAM's last user, waits for the port; the answers are unchanged.
+
+def recogniser_ops(vectors, contention, chip=False):
+    """Every clock's bus inputs of a model run of the host driver (the host's
+    polling reads are combinational and take no clock)."""
+    import json
+    from pemu.nn import firmware as F
+    from pemu.nn import onchip as O
+    model = Core()
+    ops = []
+
+    def write(a, d):
+        ops.append((1, a, d))
+        model.clock(we=True, addr=a, wdata=d)
+
+    def run(n):
+        for _ in range(n):
+            ops.append((0, 0, 0))
+            model.clock()
+    # chip: 0 host mode; 2 chip mode with engine 2 emulated on engine 0;
+    # 3 chip mode on three engines (v5 stage 4), each program in its own
+    h = F.ChipHost(write, model.read, run, engines=chip) if chip else F.Host(write, model.read, run)
+    if contention:
+        from pemu.asm import assemble
+        code = assemble("pull").code
+        for a, v in [(0x70, 2), (0, code[0]), (0x70, 3), (0x50, 3), (0x51, 0), (0x74, 0), (0x75, 0x7FF),
+                     (0x60, 2 | 1 << 5)]:
+            write(a, v)
+    h.load_model(O.load_ram())
+    for v in vectors:
+        h.window_from_stamps(v["L"], v["stamps"])
+    return ops, model
+
+
+@cocotb.test()
+async def test_recogniser_lockstep(dut):
+    """The recogniser's four phases on the RTL == the model, every clock."""
+    import json
+    from pemu.nn import onchip as O
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    vec = json.load(open(O.ART_VECTORS))["windows"]
+    picks = [int(k) for k in os.environ.get("REC_PICK", "0,3,21").split(",")]
+    for contention, chip in ((False, 0), (True, 0), (False, 2), (False, 3)):
+        sel = [vec[k] for k in picks]
+        ops, ref = recogniser_ops(sel, contention, chip)
+        model = Core()
+        dut.rst_n.value = 0
+        for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+            getattr(dut, s).value = 0
+        await ClockCycles(dut.clk, 2)
+        await Timer(9, unit="ns")
+        dut.rst_n.value = 1
+        for cyc, (we, addr, wdata) in enumerate(ops):
+            dut.bus_we.value = we
+            dut.bus_addr.value = addr
+            dut.bus_wdata.value = wdata
+            await FallingEdge(dut.clk)
+            await cocotb.triggers.ReadOnly()
+            if cyc % 7 == 0 or model.mac.busy:
+                ctx = f"recogniser{' contention' if contention else ''}{f' chip{chip}' if chip else ''} cycle {cyc}"
+                for attr, w in MAC_FIELDS:
+                    got = sig(dut, f"dut.u_mac.{attr}")
+                    assert got == getattr(model.mac, attr) & ((1 << w) - 1), f"{ctx}: mac {attr}"
+                for i in range(len(model.engines)):
+                    for attr, sname in ENGINE_FIELDS:
+                        assert int(getattr(getattr(dut.dut, f"u_e{i}"), sname).value) == \
+                            getattr(model.engines[i], attr), f"{ctx}: engine {i} {attr}"
+                assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
+            model.clock(we=bool(we), addr=addr, wdata=wdata)
+            await RisingEdge(dut.clk)
+            await Timer(9, unit="ns")
+        for k in range(PRAM_WORDS):
+            assert ram_word(dut, k) == model.ram[k] == ref.ram[k], f"end: pram[{k}]"
+        # the last window's answers, as the reference
+        last = sel[-1]
+        assert model.ram[O.HID:O.HID + O.NHID] == last["hidden"]
+        dut._log.info(f"recogniser lockstep ({f'chip mode ({chip} engines), ' if chip else ''}{'with' if contention else 'no'} contention): "
+                      f"{len(sel)} windows, {len(ops)} clocks, RTL == model, hidden layer == onchip.py")
+
+
+@cocotb.test()
+async def test_recogniser_vectors(dut):
+    """Every vector of recogniser_vectors.json on the RTL (REC_VECTORS limits
+    them): hidden layer, int32 logits and the window's answer == onchip.py."""
+    import json
+    from pemu.nn import onchip as O
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    vec = json.load(open(O.ART_VECTORS))["windows"]
+    vec = vec[:int(os.environ.get("REC_VECTORS", "4"))]
+    clocks = []
+    for k, v in enumerate(vec):
+        ops, _ = recogniser_ops([v], False)
+        dut.rst_n.value = 0
+        for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+            getattr(dut, s).value = 0
+        await ClockCycles(dut.clk, 2)
+        await Timer(9, unit="ns")
+        dut.rst_n.value = 1
+        for we, addr, wdata in ops:
+            dut.bus_we.value = we
+            dut.bus_addr.value = addr
+            dut.bus_wdata.value = wdata
+            await RisingEdge(dut.clk)
+            await Timer(9, unit="ns")
+        ram = [ram_word(dut, a) for a in range(PRAM_WORDS)]
+        assert ram[O.HID:O.HID + O.NHID] == v["hidden"], f"vector {k}: hidden"
+        z = [ram[O.LOGIT + 2 * c] | ram[O.LOGIT + 2 * c + 1] << 16 for c in range(O.NOUT)]
+        assert [x - (1 << 32) if x >> 31 else x for x in z] == v["logits"], f"vector {k}: logits"
+        assert ram[O.VOTES] == (7 if v["answer"] is None else v["answer"]), f"vector {k}: answer"
+        clocks.append(len(ops))
+    dut._log.info(f"{len(vec)} vectors on the RTL == onchip.py; clocks per window (incl. host loads): "
+                  f"min {min(clocks)}, max {max(clocks)}")
+
+
+@cocotb.test()
+async def test_recogniser_end_to_end(dut):
+    """sw/pemu/nn/scenario.py ("uart"): the UART line, the host's phase loads,
+    the vote, the decoder load and its reads, replayed on the RTL clock for
+    clock; the RTL ends in the model's state (RAM, flags, engine 1's FIFO)."""
+    from pemu.nn import scenario as S
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    r = S.run("uart", seed=1)
+    assert r["verdict"].startswith("confirmed")
+    model = Core()
+    dut.rst_n.value = 0
+    for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, s).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(9, unit="ns")
+    dut.rst_n.value = 1
+    for cyc, (we, re, rc, addr, wdata, pins, pre) in enumerate(r["ops"]):
+        dut.bus_we.value, dut.bus_re.value, dut.bus_rc.value = we, re, rc
+        dut.bus_pre.value, dut.bus_addr.value, dut.bus_wdata.value = pre, addr, wdata
+        dut.pins_ext.value = pins
+        if re or cyc % 4096 == 0:
+            await FallingEdge(dut.clk)
+            await cocotb.triggers.ReadOnly()
+            assert int(dut.bus_rdata.value) == model.read(addr), f"cycle {cyc}: rdata[{addr:#x}]"
+            assert sig(dut, "dut.flags") == model.flags, f"cycle {cyc}: flags"
+        model.clock(ui_in=pins >> 8, uio_in=pins & 255, we=bool(we), re=bool(re), rc=bool(rc),
+                    addr=addr, wdata=wdata, pre=bool(pre))
+        await RisingEdge(dut.clk)
+        await Timer(9, unit="ns")
+    for k in range(PRAM_WORDS):
+        assert ram_word(dut, k) == model.ram[k], f"end: pram[{k}]"
+    dut._log.info(f"end to end on the RTL: {len(r['ops'])} clocks, class {r['cls']} "
+                  f"({r['votes']}/{r['windows']} votes), decoded {r['decoded']!r}: {r['verdict']}")

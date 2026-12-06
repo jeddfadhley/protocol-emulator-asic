@@ -5,6 +5,8 @@
 
 `default_nettype none
 
+`include "ni_pad_chip.vh"
+
 // The shipped uart_tx program, on the whole chip, twice. Nothing about its
 // decisions is assumed.
 //
@@ -40,7 +42,9 @@ module ni_uart (
     input wire [15:0] pram_a_i,
     input wire [15:0] pram_b_i,
     input wire        miso_a_i,
-    input wire        miso_b_i
+    input wire        miso_b_i,
+    input wire [`NI_XW-1:0] xf_a_i,   // v5 stage 3: the MAC's outputs, free per chip
+    input wire [`NI_XW-1:0] xf_b_i
 );
 `ifdef NI_HALF
   reg clk = 1'b0;
@@ -61,8 +65,9 @@ module ni_uart (
   `NI_IN(pram_b, 16)
   `NI_IN(miso_a, 1)
   `NI_IN(miso_b, 1)
+  `NI_IN(xf_a, `NI_XW)
+  `NI_IN(xf_b, `NI_XW)
 `include "uart_tx.vh"
-`include "ni_pad_chip.vh"
 
   // ---- the host script
   reg [5:0] cyc = 6'd0;
@@ -93,8 +98,8 @@ module ni_uart (
     fq_a <= a_fetch0;
     fq_b <= b_fetch0;
   end
-  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(fq_a), 16'h0000, 16'h0000)
-  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(fq_b), 16'h0000, 16'h0000)
+  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(fq_a), 16'h0000, 16'h0000, xf_a)
+  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(fq_b), 16'h0000, 16'h0000, xf_b)
 
   always @(*) begin
     // from the end of reset on (both chips see the same writes, so this

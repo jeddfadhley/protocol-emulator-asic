@@ -5,6 +5,8 @@
 
 `default_nettype none
 
+`include "ni_pad_chip.vh"
+
 // Timing non-interference at the pads. The design under proof is the whole
 // chip top level (tt_um_jeddfadhley_protocol_emu: all three engines (v5
 // stage 4), the pin registers and their priority tree, the late
@@ -16,7 +18,11 @@
 //   - the instruction memories' read data (v5: the SRAM macros' outputs;
 //     the program: any word at any clock, so it covers every program, even
 //     one rewritten while running);
-//   - the packet RAM's read data (data, so free per copy).
+//   - the packet RAM's read data (data, so free per copy);
+//   - v5 stage 3: the shared MAC's outputs (free per copy: busy, results,
+//     owner, its packet-RAM requests). An mput/mget is a control decision
+//     (it waits while the MAC is busy): its readiness is in dec for theorem
+//     P, and theorem C's programs use no mput/mget.
 // Ported from main (the v4 proof) for v5 stage 4.
 // uo_out[7] is the SPI MISO line, which carries the host's register reads:
 // it is data by design and is not a timing pin, so it is not claimed.
@@ -68,7 +74,10 @@ module ni_pad (
     input wire [15:0] pram_a_i,
     input wire [15:0] pram_b_i,
     input wire        miso_a_i,
-    input wire        miso_b_i
+    input wire        miso_b_i,
+    // v5 stage 3: the MAC's outputs, free per copy (ni_pad_chip.vh)
+    input wire [`NI_XW-1:0] xf_a_i,
+    input wire [`NI_XW-1:0] xf_b_i
 );
 
 `ifdef NI_HALF
@@ -106,9 +115,10 @@ module ni_pad (
   `NI_IN(miso_a, 1)
   `NI_IN(miso_b, 1)
 
-`include "ni_pad_chip.vh"
+  `NI_IN(xf_a, `NI_XW)
+  `NI_IN(xf_b, `NI_XW)
 
-  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, instr0, instr1, instr2)
+  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, instr0, instr1, instr2, xf_a)
 
 `ifdef NI_FOOT
   // ------------------------------------------------------------------
@@ -127,7 +137,7 @@ module ni_pad (
 `else
   // ------------------------------------------------------------------
   // Two chips
-  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, instr0, instr1, instr2)
+  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, instr0, instr1, instr2, xf_b)
 
   reg f_past = 1'b0;
   `NI_POSEDGE f_past <= 1'b1;
@@ -180,18 +190,21 @@ module ni_pad (
       if (a_ctl0) assume (!ps0);
       if (a_shop0) assume (!ps0);
       if (instr0[15:13] == 3'd7 && instr0[7:5] == 3'd5) assume (a_envw0);
+      if (instr0[15:13] == 3'd4) assume (!instr0[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     if (a_ev1) begin
       assume (!a_cj1 && !a_pcw1);
       if (a_ctl1) assume (!ps1);
       if (a_shop1) assume (!ps1);
       if (instr1[15:13] == 3'd7 && instr1[7:5] == 3'd5) assume (a_envw1);
+      if (instr1[15:13] == 3'd4) assume (!instr1[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     if (a_ev2) begin
       assume (!a_cj2 && !a_pcw2);
       if (a_ctl2) assume (!ps2);
       if (a_shop2) assume (!ps2);
       if (instr2[15:13] == 3'd7 && instr2[7:5] == 3'd5) assume (a_envw2);
+      if (instr2[15:13] == 3'd4) assume (!instr2[4]);   // v5: no mput/mget (they wait on the MAC)
     end
     // (C2) the environment agrees where the program reads it for a decision
     assume (a_env0 == b_env0);

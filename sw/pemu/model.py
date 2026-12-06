@@ -36,12 +36,13 @@ IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
  A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
  A_PC0, A_PC1, A_BANK) = range(0x60, 0x79)
 A_CTRL2 = 0x79       # v5 stage 4: CTRL's layout for engines 2/3
+A_MAC_CTRL, A_MAC_ACC0, A_MAC_ACC1 = 0x7A, 0x7B, 0x7C  # v5 stage 3
 A_FEATURES = 0x7D
 CHIP_ID = 0x5045
 VERSION = 0x0005
 ENGINES = 3          # v5 stage 4: the chip's engine count
 # FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
-FEATURES = ENGINES << 3
+FEATURES = ENGINES << 3 | 1 << 1  # stage 3: MAC; stage 4: engines
 DMA_FOREVER = 0x7FF
 
 # Engine register offsets
@@ -135,6 +136,200 @@ def crc_step(crc, poly, bit):
     return crc ^ poly if fb else crc
 
 
+# ----- v5 stage 3: the shared multiply-accumulate unit (src/pe_mac.v) -----
+
+# mput command indexes and mget result indexes (docs/isa.md section 8)
+(MAC_PA, MAC_PB, MAC_PW, MAC_CFG, MAC_BIAS, MAC_RUN, MAC_WR, MAC_INC, MAC_RD,
+ MAC_MULA, MAC_MUL, MAC_MACC, MAC_LOG, MAC_GIVE) = range(14)
+MACQ_RES, MACQ_ACC0, MACQ_ACC1, MACQ_ACC2, MACQ_RDQ, MACQ_LGQ = range(6)
+_IDLE, _REQ, _GAP, _TAIL = range(4)
+_T_BLO, _T_BHI, _T_A, _T_B, _T_INC, _T_RD = range(6)
+M40 = (1 << 40) - 1
+
+
+def lg8(x):
+    """8 * msb(x) + the 3 bits below the MSB (0 for x = 0): the MAC's LOG."""
+    if x <= 0:
+        return 0
+    e = x.bit_length() - 1
+    return 8 * e + (((x << 3) >> e) & 7)
+
+
+def _sx(v, bits):
+    v &= (1 << bits) - 1
+    return v - (1 << bits) if v >> (bits - 1) else v
+
+
+def mac_res(acc, s, clamp):
+    """RES: acc >>> S (acc 40-bit two's complement), low 16 bits, or 0..255."""
+    t = _sx(acc, 40) >> s
+    if not clamp:
+        return t & M16
+    return 0 if t < 0 else min(t, 255)
+
+
+class Mac:
+    """The MAC, clock for clock as src/pe_mac.v. step() is one clock: the
+    RAM grant for this clock, the read data landing (from a read granted
+    last clock) and the owner engine's command (accepted at the end of the
+    clock). Fixed latency: the sequencer never looks at data."""
+
+    def __init__(self):
+        self.owner = self.en = 0
+        self.pa = self.pb = self.pw = self.ta = self.cfg = 0
+        self.acc = self.opa = self.opb = self.prod = 0
+        self.tmp = self.rdq = self.lgq = self.resq = 0
+        self.cmd = 0
+        self.ph = _IDLE
+        self.tl = self.cnt = self.slot = self.ab = self.bb = 0
+        self.rv = self.rtag = self.rbyte = self.mv = self.macc = self.pv = self.pacc = 0
+        self.rdata = 0      # the word a granted read returns (the SRAM's output next clock)
+
+    @property
+    def busy(self):
+        return int(self.ph != _IDLE)
+
+    def ctrl_word(self):
+        return self.busy << 15 | self.en << 2 | self.owner
+
+    def q(self, idx):
+        a = self.acc
+        return [self.resq, a & M16, (a >> 16) & M16, _sx(a >> 32, 8) & M16, self.rdq, self.lgq
+                ][idx] if idx < 6 else 0
+
+    def request(self):
+        """(req, we, addr, wdata) for this clock: from the sequencer only."""
+        if self.ph != _REQ:
+            return False, False, 0, 0
+        c = self.cmd
+        we = c == MAC_WR or (c == MAC_INC and self.cnt == 0)
+        addr = (self.pa if c == MAC_BIAS else (self.pb if self.slot else self.pa) if c == MAC_RUN
+                else self.pw if c == MAC_WR else self.ta)
+        return True, we, addr, self.tmp
+
+    def _operand(self, w, b8, hi, u):
+        if b8:
+            b = (w >> 8) & 255 if hi else w & 255
+            return b if u else _sx(b, 8)
+        return w if u else _sx(w, 16)
+
+    def step(self, gnt, ram, cmd=None, ctrl=None):
+        """One clock. gnt: the RAM port is ours (we asked); ram: the RAM
+        list (a write goes in place; the caller copies it first); cmd: (idx,
+        data) accepted this clock, or None; ctrl: a MAC_CTRL write."""
+        cfg = self.cfg
+        S, A8, B8, UA, UB = cfg & 31, cfg >> 5 & 1, cfg >> 6 & 1, cfg >> 8 & 1, cfg >> 9 & 1
+        if ctrl is not None:
+            cmd = None
+        req, we, addr, wd = self.request()
+        g = req and gnt
+        rdata = self.rdata     # the read granted last clock
+        # next acc and CFG
+        acc = self.acc
+        if self.pv:
+            acc = ((acc if self.pacc else 0) + self.prod) & M40
+        if self.rv and self.rtag == _T_BHI:
+            acc = _sx(rdata << 16 | self.tmp, 32) & M40
+        if cmd and cmd[0] == MAC_BIAS and cmd[1] & 1:
+            acc = 0
+        ncfg = cmd[1] & 1023 if cmd and cmd[0] == MAC_CFG else cfg
+        n = dict(acc=acc, cfg=ncfg, resq=mac_res(acc, ncfg & 31, ncfg >> 7 & 1))
+        # pipeline
+        n.update(rv=0, mv=0, pv=self.mv, pacc=self.macc)
+        if self.mv:
+            n["prod"] = self.opa * self.opb
+        if self.rv:
+            t = self.rtag
+            if t == _T_BLO:
+                n["tmp"] = rdata
+            elif t == _T_A:
+                n["opa"] = self._operand(rdata, A8, self.rbyte, UA)
+            elif t == _T_B:
+                n.update(opb=self._operand(rdata, B8, self.rbyte, UB), mv=1, macc=1)
+            elif t == _T_INC:
+                n["tmp"] = rdata if rdata == M16 else rdata + 1
+            elif t == _T_RD:
+                n["rdq"] = rdata
+        # sequencer
+        if self.ph == _REQ and g:
+            c = self.cmd
+            if c == MAC_BIAS:
+                n.update(rv=1, rtag=_T_BLO if self.cnt & 2 else _T_BHI, pa=(self.pa + 1) & 1023,
+                         cnt=self.cnt - 1)
+                if self.cnt == 1:
+                    n.update(ph=_TAIL, tl=1)
+            elif c == MAC_RUN:
+                last = self.cnt == 1
+                n.update(rv=1, rtag=_T_B if self.slot else _T_A, rbyte=self.bb if self.slot else self.ab,
+                         slot=1 - self.slot)
+                if not self.slot:
+                    if not A8 or self.ab or last:
+                        n["pa"] = (self.pa + 1) & 1023
+                    n["ab"] = int(bool(A8) and not self.ab and not last)
+                else:
+                    if not B8 or self.bb or last:
+                        n["pb"] = (self.pb + 1) & 1023
+                    n["bb"] = int(bool(B8) and not self.bb and not last)
+                    n["cnt"] = self.cnt - 1
+                    if last:
+                        n.update(ph=_TAIL, tl=3)
+            elif c == MAC_WR:
+                n.update(pw=(self.pw + 1) & 1023, ph=_TAIL, tl=1)
+            elif c == MAC_INC:
+                if self.cnt:
+                    n.update(rv=1, rtag=_T_INC, cnt=0, ph=_GAP)
+                else:
+                    n["ph"] = _IDLE
+            else:
+                n.update(rv=1, rtag=_T_RD, ph=_TAIL, tl=1)
+            if we:
+                ram[addr] = wd
+            else:
+                n["rdata_next"] = ram[addr]
+        elif self.ph == _GAP:
+            n["ph"] = _REQ
+        elif self.ph == _TAIL:
+            if self.cmd == MAC_LOG:
+                n["lgq"] = lg8(self.tmp)
+            n["tl"] = self.tl - 1
+            if self.tl == 1:
+                n["ph"] = _IDLE
+        # a new command
+        if cmd:
+            i, d = cmd
+            n["cmd"] = i
+            if i == MAC_PA:
+                n["pa"] = d & 1023
+            elif i == MAC_PB:
+                n["pb"] = d & 1023
+            elif i == MAC_PW:
+                n["pw"] = d & 1023
+            elif i == MAC_BIAS:
+                n.update(ph=_TAIL if d & 1 else _REQ, tl=1, cnt=2)
+            elif i == MAC_RUN:
+                n.update(ph=_REQ if d & 1023 else _TAIL, tl=3, cnt=d & 1023, slot=0, ab=0, bb=0)
+            elif i == MAC_WR:
+                n.update(tmp=d, ph=_REQ)
+            elif i == MAC_INC:
+                n.update(ta=d & 1023, cnt=1, ph=_REQ)
+            elif i == MAC_RD:
+                n.update(ta=d & 1023, ph=_REQ)
+            elif i == MAC_MULA:
+                n["opa"] = d if UA else _sx(d, 16)
+            elif i in (MAC_MUL, MAC_MACC):
+                n.update(opb=d if UB else _sx(d, 16), mv=1, macc=int(i == MAC_MACC), ph=_TAIL, tl=2)
+            elif i == MAC_LOG:
+                n.update(tmp=d, ph=_TAIL, tl=1)
+            elif i == MAC_GIVE:       # hand the unit to engine d[1:0]
+                n["owner"] = d & 3
+        if ctrl is not None:
+            n.update(owner=ctrl & 3, en=ctrl >> 2 & 1, ph=_IDLE, rv=0, mv=0, pv=0)
+        self.rdata = n.pop("rdata_next", self.rdata)
+        for k, v in n.items():
+            setattr(self, k, v)
+        return g
+
+
 @dataclass
 class Effects:
     """What one engine does to shared state during one clock."""
@@ -147,6 +342,7 @@ class Effects:
     flag_clr: int = 0
     tx_pop: bool = False
     rx_push: int | None = None
+    mac_cmd: tuple | None = None   # v5 stage 3: (index, data) of an accepted mput
 
     def mirror(self, base):
         """Differential pair: pin base+1 follows pin base, value inverted."""
@@ -301,7 +497,7 @@ class Engine:
     def next_pc(self, pc):
         return self.wrap_bottom if pc == self.wrap_top else (pc + 1) & 511
 
-    def execute(self, pin_in, flags, imem, fx):
+    def execute(self, pin_in, flags, imem, fx, mac=None):
         """Run one tick. Mutates self; side effects on shared state go in fx."""
         self.now = self.time  # TIME as read by this tick's instruction
         self.time = (self.time + 1) & M16
@@ -419,6 +615,23 @@ class Engine:
                     self.isr, self.isr_cnt = data, n
                 if self.crc_out and n == 1:
                     self.crc = crc_step(self.crc, self.crcpoly, data)
+
+        elif op == 4 and ins & 16:  # v5 stage 3: MPUT / MGET (the MAC; mac=None: not the owner)
+            if mac is not None and mac.busy:
+                done = False
+            elif not ins & 128:
+                fx.mac_cmd = (ins & 15, [self.x, self.y, self.now, self.isr][(ins >> 5) & 3])
+            else:
+                v = mac.q(ins & 15) if mac is not None else 0
+                dst = (ins >> 5) & 3
+                if dst == 0:
+                    self.x = v
+                elif dst == 1:
+                    self.y = v
+                elif dst == 2:
+                    self.isr, self.isr_cnt = v, 16
+                else:
+                    self.osr, self.osr_cnt = v, 0
 
         elif op == 4:  # PUSH / PULL
             is_pull, cond, block = (ins >> 7) & 1, (ins >> 6) & 1, (ins >> 5) & 1
@@ -553,6 +766,7 @@ class Core:
         self.dch = [DmaChannel() for _ in range(ne)]  # v5 1b
         self.bank = 0       # v5 1b BANK: [0] ENG, [1] EXT
         self.engines = [Engine() for _ in range(ne)]
+        self.mac = Mac()    # v5 stage 3
         self.ctrl = 0
         self.ctrl2 = 0      # v5 stage 4 CTRL2: [0] EN2, [1] EN3
         self.flags = 0
@@ -626,6 +840,8 @@ class Core:
             A_PIN_LATE: self.pin_late, A_IMEM_SEL: self.imem_sel,
             A_IMEM_PAGE: self.imem_page, A_BANK: self.bank, A_FEATURES: self.features,
             A_CTRL2: self.ctrl2,
+            A_MAC_CTRL: self.mac.ctrl_word(), A_MAC_ACC0: self.mac.acc & M16,
+            A_MAC_ACC1: (self.mac.acc >> 16) & M16,
             **self._banked_reads(),
         }.get(addr, 0)
 
@@ -685,7 +901,10 @@ class Core:
                 e.divcnt = 0
                 tick = step[i]
             if tick:
-                e.execute(pin_in, self.flags, self.imem[i], fx)
+                own = self.mac.en and self.mac.owner == i
+                e.execute(pin_in, self.flags, self.imem[i], fx, self.mac if own else None)
+                if not own:
+                    fx.mac_cmd = None
 
         # Shared state: engine 0, then 1, then 2, then the host.
         pin_out, pin_oe, flags = self.pin_out, self.pin_oe, self.flags
@@ -710,6 +929,7 @@ class Core:
         if ram_pre:
             self.pram_dout = self.ram[self.ram_addr]
         fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
+        dma_used = False
         for c in range(ne):
             ch = self.dch[c]
             e = self.engines[c]
@@ -729,7 +949,19 @@ class Core:
             else:
                 land[c] = self.pram_dout = self.ram[ch.addr]
             dch[c].advance()
+            dma_used = True
             break
+
+        # v5 stage 3: the MAC has the RAM port last, when nobody above uses it
+        cmd = next((fx.mac_cmd for fx in fxs if fx.mac_cmd is not None), None)
+        mreq, mwe, maddr, _ = self.mac.request()
+        if mreq and not (ram_we or ram_pre or dma_used):
+            if mwe and ram is self.ram:
+                ram = list(ram)
+            elif not mwe:
+                self.pram_dout = ram[maddr]  # the SRAM's output register
+        self.mac.step(not (ram_we or ram_pre or dma_used), ram, cmd,
+                      wdata if (we and addr == A_MAC_CTRL) else None)
 
         # FIFOs
         for i, (e, fx) in enumerate(zip(self.engines, fxs)):

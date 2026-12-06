@@ -333,6 +333,14 @@ itself). `ORIGIN` offsets within the page: the fetched word is
   `PULL_THRESH`. If the TX FIFO is empty it stalls when blocking; otherwise
   `OSR = X`. The OSR count is cleared.
 
+- **v5 stage 3, bit 4 set: `mput` / `mget`** (the shared MAC, section 8):
+  `mput r, src` ([7] = 0, [6:5] src: X, Y, TIME, ISR, [3:0] command r) and
+  `mget dst, q` ([7] = 1, [6:5] dst: X, Y, ISR (count 16), OSR (count 0),
+  [3:0] result q). Both stall while the MAC is busy and complete in one tick
+  otherwise. On an engine that is not `MAC_CTRL.OWNER`, or with `EN` = 0,
+  they complete at once and do nothing (`mget` gives 0). The v4 assembler
+  never sets bit 4.
+
 ### Pin writes
 
 Writing n bits at base b sets pin `(b + k) mod 16` to bit k of the value.
@@ -442,7 +450,9 @@ as 0 without losing a word that arrives during the read.
 | 0x76, 0x77  | PC0, PC1 | **v5** read only: the engine's 9-bit PC. With `BANK.ENG`: PC2, PC3 |
 | 0x78        | BANK     | **v5** [0] ENG: 0x40-0x5F, 0x72-0x77 address engines/channels 2 and 3 (stage 4: engine 2 and channel 2; engine 3 absent: reads 0, writes ignored). [1] EXT: the engine blocks address extension registers (none yet: reads 0, no FIFO effect). Reset 0. |
 | 0x79        | CTRL2    | **v5** CTRL's layout for engines 2/3: [0] EN2, [1] EN3 (absent, reads 0). Write-only pulses: [4] RESTART2, [6] STEP2, [8] FLUSH2 ([5], [7], [9] for engine 3). Reset 0. |
-| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x0018 (three engines). |
+| 0x7A        | MAC_CTRL | **v5 S3** [1:0] OWNER engine (0-2; 3 owns nothing until a fourth engine), [2] EN, [15] BUSY (read only). A write aborts a running command. Reset 0. |
+| 0x7B, 0x7C  | MAC_ACC0, MAC_ACC1 | **v5 S3** read only: the accumulator [15:0], [31:16] |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x001A (MAC, three engines). |
 
 Engine block offsets:
 
@@ -568,3 +578,130 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     DMA transfer happens in it. A pre-read whose word is never clocked out
     (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
     the word commits.
+
+
+## 8. The shared multiply-accumulate unit (v5 stage 3, normative)
+
+`src/pe_mac.v`; model `sw/pemu/model.py` (`Mac`), clock for clock. One unit
+beside the engines: a 40-bit accumulator `ACC`, a 17-bit operand register
+`A`, three 10-bit packet-RAM pointers `PA`, `PB`, `PW`, a 10-bit `CFG`, and
+the result registers `RDQ` and `LGQ`. It reads and writes the packet RAM as
+its **last** user (host > DMA0 > DMA1 > MAC): it gets the port only in a
+clock no user above takes it, and nothing above depends on it (`pe_dma` has
+no MAC input).
+
+### 8.1 Ownership and host registers
+
+| Addr | Name | Access | Reset | Fields |
+|---|---|---|---|---|
+| 0x7A | MAC_CTRL | read/write | 0 | [1:0] OWNER engine, [2] EN; [15] BUSY (read only); other bits read 0 |
+| 0x7B | MAC_ACC0 | read only | 0 | ACC[15:0] |
+| 0x7C | MAC_ACC1 | read only | 0 | ACC[31:16] |
+
+Only the engine named by OWNER, and only while EN = 1, uses the unit. For
+every other engine, and for all engines when EN = 0, `mput` completes at
+once and does nothing and `mget` completes at once and gives 0: non-owners
+never stall. **OWNER changes only by a host write or the owner's GIVE**
+(`mput mac.give, src`, below): there is no run-time arbitration, so no
+engine's timing depends on another engine's use of the unit. With three
+engines (stage 4), OWNER = 0, 1, 2 names that engine; OWNER = 3 names no
+engine (every `mput`/`mget` is a no-op) until a fourth engine exists.
+
+**A host write to MAC_CTRL abandons the command in progress** (intended:
+it is the host's reset of the unit). In the clock of the write: a RAM
+access the sequencer makes in that clock still happens (a WR or INC write
+lands); an accumulate or a read result that lands in that clock still
+updates ACC/RDQ/tmp; an `mput` the owner completes in that clock is
+**ignored** (the engine still completes it: it saw the unit idle). From the
+next clock the unit is idle; ACC, A, the pointers, CFG, RDQ and LGQ keep
+their values, including any partial update a RUN made.
+
+### 8.2 Instructions
+
+Op 100 (PUSH/PULL) with bit 4 = 1 (the v4 assembler never sets it):
+
+```
+mput r, src    [7] = 0, [6:5] src: 0 X, 1 Y, 2 TIME, 3 ISR;   [4] = 1;  [3:0] r
+mget dst, q    [7] = 1, [6:5] dst: 0 X, 1 Y, 2 ISR, 3 OSR;    [4] = 1;  [3:0] q
+```
+
+Bits [12:8] are side-set/delay as for every instruction.
+
+- **Stall.** On a tick where the owner evaluates `mput` or `mget` while the
+  unit is BUSY, the instruction stalls like a blocking PULL (side-set is
+  driven, PC holds, nothing else changes, it is retried next tick).
+  Otherwise it completes in that tick.
+- `mput r, src` gives the unit command r with the 16-bit value of src (TIME
+  as the instruction reads it: before this tick's increment).
+- `mget dst, q` writes result q to dst; ISR count becomes 16, OSR count 0.
+
+**Exact timing.** An instruction on the tick at clock edge e is evaluated in
+the clock before e and sees the unit's registers as they are during that
+clock. If an `mput` with busy time B completes at edge t, the unit accepts
+the command at edge t, BUSY = 1 during the B clocks after edge t, and the
+command's results (ACC, RES, RDQ, LGQ, pointers, RAM) are in place at edge
+t + B. B = 0 commands take effect at edge t. So an `mput`/`mget` evaluated
+in one of those B clocks stalls; from edge t + B on it completes. With
+CLKDIV = 0, an `mget` right after an `mput` stalls exactly B ticks, and
+`mput ... [d]` with d >= B is never followed by a stall (uncontended).
+
+### 8.3 Commands (`mput r`)
+
+**Operand extension.** A multiplication operand is a 16-bit word, or with
+A8/B8 a byte of one, sign-extended to 17 bits, or zero-extended when UA
+(operand A) / UB (operand B) is set. UA/UB/A8/B8 are read when the operand
+enters the unit: MULA extends its value with the current UA, MUL/MACC
+their value with the current UB, RUN each RAM operand as it is read (CFG
+cannot change during a RUN: `mput` stalls while BUSY). Products are exact
+(17 x 17 bits); ACC wraps modulo 2^40.
+
+| r | Name | Effect | Busy clocks, uncontended |
+|---|---|---|---|
+| 0, 1, 2 | PA, PB, PW | pointer <- value[9:0] | 0 |
+| 3 | CFG | value[9:0]: [4:0] S, [5] A8, [6] B8, [7] CLAMP8, [8] UA, [9] UB | 0 |
+| 4 | BIAS | value[0] = 0: ACC <- sext40 {RAM[PA+1], RAM[PA]}, PA += 2. value[0] = 1: ACC <- 0, no RAM access | 3 (1) |
+| 5 | RUN | n = value[9:0]: n times ACC += A_k * B_k, A_k from the stream at PA, B_k at PB | 2n + 3 (n = 0: 3) |
+| 6 | WR | RAM[PW] <- value, PW += 1 | 2 |
+| 7 | INC | RAM[a] += 1 (0xFFFF stays), a = value[9:0] | 3 |
+| 8 | RD | RDQ <- RAM[a], a = value[9:0] | 2 |
+| 9 | MULA | A <- value | 0 |
+| 10, 11 | MUL, MACC | ACC <- (or +=) A * value | 2 |
+| 12 | LOG | LGQ <- lg8(value) | 1 |
+| 13 | GIVE | OWNER <- value[1:0]: the owner hands the unit to another engine. ACC, A, the pointers, CFG, RDQ and LGQ are kept. Only the owner can issue it (a non-owner's `mput` does nothing), and since `mput` stalls while BUSY it lands only on an idle unit. A host MAC_CTRL write in the same clock wins. The new owner's `mput`/`mget` act from the next clock | 0 |
+| 14-15 | - | nothing | 0 |
+
+Pointer arithmetic is modulo 1,024. **RUN streams:** without A8, A_k is the
+word at PA and PA advances after each term; with A8 each word gives two
+operands, low byte first, and PA advances after the high byte; if n is odd
+the last word's high byte is unused and PA still advances past it (B, PB,
+B8 likewise). Each term reads the RAM exactly twice (A, then B), even when
+a byte comes from a word already read. The last A operand stays in A.
+**lg8(x)** = 8 m + f, m the index of x's top 1 bit, f the three bits below
+it (zeros below bit 0); lg8(0) = 0.
+
+**Contention.** Every RAM access waits for a clock in which no user above
+takes the port; each clock waited adds one clock to BUSY. The sequencer's
+state, BUSY and the RAM request trace depend only on the commands, n, CFG
+and the grants, never on an operand, a RAM word or ACC (proved:
+`formal/mac_ct.v` via `formal/mac_run.sh`).
+
+### 8.4 Results (`mget q`)
+
+| q | Name | Value |
+|---|---|---|
+| 0 | RES | (ACC >>> S)[15:0]; with CLAMP8: 0 if negative, 255 if above 255 |
+| 1, 2 | ACC0, ACC1 | ACC[15:0], ACC[31:16] |
+| 3 | ACC2 | ACC[39:32] sign-extended |
+| 4 | RDQ | the word the last RD read |
+| 5 | LGQ | the last LOG result |
+| 6-15 | - | 0 |
+
+RES is always RES of the current ACC and CFG. Reset: everything 0, EN = 0.
+Restarting an engine does not affect the unit. Assembler names: `mac.pa`,
+`mac.pb`, `mac.pw`, `mac.cfg`, `mac.bias`, `mac.run`, `mac.wr`, `mac.inc`,
+`mac.rd`, `mac.mula`, `mac.mul`, `mac.macc`, `mac.log`, `mac.give`; `mac.res`,
+`mac.acc0`, `mac.acc1`, `mac.acc2`, `mac.rdq`, `mac.lgq`.
+
+Timing proofs: in `formal/ni_timing.v` theorem 1, `mput`/`mget` are
+decisions (BUSY and results free per copy); theorem 2 excludes them like a
+blocking PULL. Firmware on it: `sw/pemu/nn/firmware.py`.

@@ -21,7 +21,7 @@
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
   const ENGINES = 3;        // v5 stage 4
-  const FEATURES = ENGINES << 3;  // v5 1b: [5:3] engines
+  const FEATURES = (ENGINES << 3) | (1 << 1);  // v5 1b: [5:3] engines; stage 3: [1] MAC
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -256,6 +256,15 @@
           else if (dst === 5) jump = jpage | (data & 63);
           else if (dst === 6) { this.isr = data; this.isr_cnt = n; }
           if (this.crc_out && n === 1) this.crc = crcStep(this.crc, this.crcpoly, data);
+        }
+      } else if (op === 4 && (ins & 16)) { // v5 stage 3: mput / mget. The playground
+        // has no MAC (MAC_CTRL.EN = 0): both complete at once, mget gives 0
+        if (ins & 128) {
+          const dst = (ins >> 5) & 3;
+          if (dst === 0) this.x = 0;
+          else if (dst === 1) this.y = 0;
+          else if (dst === 2) { this.isr = 0; this.isr_cnt = 16; }
+          else { this.osr = 0; this.osr_cnt = 0; }
         }
       } else if (op === 4) { // PUSH / PULL
         const isPull = (ins >> 7) & 1, cond = (ins >> 6) & 1, block = (ins >> 5) & 1;
@@ -608,6 +617,10 @@
   const MOV_DSTS = { pins: 0, x: 1, y: 2, crc: 3, pindirs: 4, pc: 5, isr: 6, osr: 7 };
   const SET_DSTS = { pins: 0, x: 1, y: 2, pindirs: 4 };
   const SET_WAKE = 5, SET_SKIP = 6, SET_PAGE = 7;
+  const MAC_CMDS = { pa: 0, pb: 1, pw: 2, cfg: 3, bias: 4, run: 5, wr: 6, inc: 7, rd: 8, mula: 9, mul: 10, macc: 11, log: 12, give: 13 };
+  const MAC_RESULTS = { res: 0, acc0: 1, acc1: 2, acc2: 3, rdq: 4, lgq: 5 };
+  const MPUT_SRCS = { x: 0, y: 1, time: 2, isr: 3 };
+  const MGET_DSTS = { x: 0, y: 1, isr: 2, osr: 3 };
   const CONDS = { "x<y": 0, "x==y": 1, "xneg": 2, "xodd": 3, "txdata": 4, "rxfull": 5, "pin": 6, "osre": 7 };
   const COND_ALIASES = { "x>=y": "!x<y", "x!=y": "!x==y" };
   const MAX_WORDS = 512;  // v5: 8 pages of 64 words
@@ -849,6 +862,19 @@
       }
       return [4, ((mnem === "pull" ? 1 : 0) << 7) | (c << 6) | (block << 5)];
     }
+    if (mnem === "mput" || mnem === "mget") { // v5 stage 3: the shared MAC
+      if (args.length !== 2) throw new AsmError(`bad ${mnem}`);
+      const put = mnem === "mput";
+      const reg = put ? args[0] : args[1], other = put ? args[1] : args[0];
+      const names = put ? MAC_CMDS : MAC_RESULTS;
+      let r = reg.toLowerCase();
+      if (r.startsWith("mac.")) r = r.slice(4);
+      const idx = has(names, r) ? names[r] : num(reg, defines);
+      if (!(idx >= 0 && idx < 16)) throw new AsmError("MAC index must be 0-15");
+      const regs = put ? MPUT_SRCS : MGET_DSTS;
+      if (!has(regs, other.toLowerCase())) throw new AsmError(`bad ${mnem} register`);
+      return [4, ((put ? 0 : 1) << 7) | (regs[other.toLowerCase()] << 5) | 16 | idx];
+    }
     if (mnem === "page") {
       const n = num(rest, defines);
       if (!(n >= 0 && n < MAX_WORDS / PAGE_WORDS)) throw new AsmError("page must be 0-7");
@@ -920,6 +946,16 @@
     } else if (op === 3) {
       if (word & 16 || ((word >> 5) & 7) === 7) return raw;
       text = `out ${OUT_NAMES[(word >> 5) & 7]}, ${n}`;
+    } else if (op === 4 && (word & 16)) { // v5 stage 3
+      const idx = word & 15, r = (word >> 5) & 3;
+      const nameOf = (o, v) => Object.keys(o).find((k) => o[k] === v);
+      if (word & 128) {
+        const q = nameOf(MAC_RESULTS, idx);
+        text = `mget ${nameOf(MGET_DSTS, r)}, ` + (q !== undefined ? `mac.${q}` : `${idx}`);
+      } else {
+        const c = nameOf(MAC_CMDS, idx);
+        text = "mput " + (c !== undefined ? `mac.${c}` : `${idx}`) + `, ${nameOf(MPUT_SRCS, r)}`;
+      }
     } else if (op === 4) {
       if (word & 31) return raw;
       const isPull = (word >> 7) & 1, c = (word >> 6) & 1, block = (word >> 5) & 1;

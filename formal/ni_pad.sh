@@ -18,17 +18,24 @@
 # them); their cells are deleted and their read data (the three instruction
 # memories' and the packet RAM's) cut into free inputs, exactly as main cuts
 # v4's latch memories. Three engines; the SPI slave's pre-read (bus_pre) is
-# a bus output like the others.
+# a bus output like the others. Stage 3: the MAC's outputs are cut (NI_XCUT).
 set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
 S=../src
-NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"}
+NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_mac.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"}
 NI_TOP=${NI_TOP:-tt_um_jeddfadhley_protocol_emu}
 NI_DEL=${NI_DEL:-"t:RM_IHPSG13_*"}
 NI_CORE=${NI_CORE:-u_core}
 NI_ENG=${NI_ENG:-"u_e0 u_e1 u_e2"}
-NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_rdata:in_pram_rdata"}
+# v5 stage 3: the shared MAC's outputs are cut too (its state is free per
+# chip: any busy pattern, any result, any RAM request; pe_mac's own proofs,
+# formal/run.sh and formal/mac_run.sh, cover what it does). ni_pad_chip.vh
+# feeds them from one free word per chip (NI_XW bits, NI_XPORTS).
+NI_XCUT=${NI_XCUT:-"$NI_CORE.mac_q:in_mac_q $NI_CORE.mac_busy:in_mac_busy $NI_CORE.mac_owner:in_mac_owner
+  $NI_CORE.mac_en:in_mac_en $NI_CORE.mac_acc:in_mac_acc $NI_CORE.mac_req:in_mac_req
+  $NI_CORE.mac_we:in_mac_we $NI_CORE.mac_addr:in_mac_addr $NI_CORE.mac_wd:in_mac_wd"}
+NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_rdata:in_pram_rdata $NI_XCUT"}
 # the SPI deserializer's outputs: host traffic becomes free bus inputs
 NI_BUS=${NI_BUS:-"bus_we bus_re bus_rc bus_pre bus_addr bus_wdata miso"}
 mkdir -p build
@@ -36,7 +43,7 @@ mkdir -p build
 # Signals the harness reads, lifted to ports (expose) without touching the RTL
 ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
        stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl
-       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask"
+       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready"
 CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
        dma0 dma1 imem_sel bank freeze"
 REN=""; EXP=""; CUTP=""; e=0

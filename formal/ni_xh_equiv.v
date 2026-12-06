@@ -5,6 +5,8 @@
 
 `default_nettype none
 
+`include "ni_pad_chip.vh"   // NI_XW, NI_XPORTS (v5 stage 3)
+
 // Cross-check of the half-clock model used by the pad proofs. tt_xh is
 // tt_x with every clocked block rewritten to update on a flagged solver
 // step (formal/ni_pad.sh). Here tt_x goes through Yosys's own clk2fflogic,
@@ -27,7 +29,8 @@ module ni_xh_equiv (
     input wire [15:0] instr0_i,
     input wire [15:0] instr1_i,
     input wire [15:0] instr2_i,
-    input wire [15:0] pram_i
+    input wire [15:0] pram_i,
+    input wire [`NI_XW-1:0] xf_i      // v5 stage 3: the MAC's outputs (cut)
 );
   reg clk = 1'b0;
   always @($global_clock) clk <= !clk;
@@ -51,12 +54,13 @@ module ni_xh_equiv (
   `NI_IN(instr1, 16)
   `NI_IN(instr2, 16)
   `NI_IN(pram, 16)
+  `NI_IN(xf, `NI_XW)
 
 `define NI_EQ_PORTS(P) \
       .ui_in(ui_in), .uo_out(P``_uo), .uio_in(uio_in), .uio_out(P``_uio), .uio_oe(P``_uoe), \
       .ena(1'b1), .clk(clk), .rst_n(rst_n), .bus_we(bus_we), .bus_re(bus_re), .bus_rc(bus_rc), \
       .bus_pre(bus_pre), .bus_addr(bus_addr), .bus_wdata(bus_wdata), .miso(miso), \
-      .in_instr0(instr0), .in_instr1(instr1), .in_instr2(instr2), .in_pram_rdata(pram), \
+      .in_instr0(instr0), .in_instr1(instr1), .in_instr2(instr2), .in_pram_rdata(pram), `NI_XPORTS(xf), \
       .c_pin_out(P``_po), .c_pin_neg(P``_pn), .c_pin_late(P``_pl), .c_pin_oe(P``_poe), \
       .e0_pc(P``_pc0), .e1_pc(P``_pc1), .e2_pc(P``_pc2), .e0_tick(P``_t0), .e1_tick(P``_t1), \
       .e2_tick(P``_t2), .e0_delay(P``_d0), .e1_delay(P``_d1), .e2_delay(P``_d2), \

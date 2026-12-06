@@ -43,7 +43,7 @@
       .isr(C``_e``E``_isr), .crc(C``_e``E``_crc), .time_cnt(C``_e``E``_time_cnt), \
       .osr_cnt(C``_e``E``_osr_cnt), .isr_cnt(C``_e``E``_isr_cnt), .tx_count(C``_e``E``_tx_count), \
       .rx_count(C``_e``E``_rx_count), .tx_head(C``_e``E``_tx_head), .pin_in(C``_pin_in), \
-      .flags(C``_flags), .eval(C``_ev``E), .fe(C``_fe``E), .fl(C``_fl``E), .fo(C``_fo``E), \
+      .flags(C``_flags), .cop_ready(C``_e``E``_cop_ready), .eval(C``_ev``E), .fe(C``_fe``E), .fl(C``_fl``E), .fo(C``_fo``E), \
       .ctl(C``_ctl``E), .is_skip(C``_skip``E), .skip_cond(C``_sc``E), .shift_op(C``_shop``E), .env_wake(C``_envw``E), \
       .cond_jmp(C``_cj``E), .pc_write(C``_pcw``E), .dec(C``_dec``E), .env(C``_env``E)); \
   `NI_POSEDGE \
@@ -52,6 +52,7 @@
 
 `define NI_ENG_WIRES(C, E) \
   wire        C``_e``E``_tick, C``_e``E``_done, C``_e``E``_trapped, C``_e``E``_jump, C``_e``E``_annul; \
+  wire        C``_e``E``_cop_ready; \
   wire        C``_e``E``_div_hit, C``_e``E``_stalled, C``_e``E``_armed, C``_e``E``_edge_lvl; \
   wire [4:0]  C``_e``E``_delay, C``_e``E``_osr_cnt, C``_e``E``_isr_cnt; \
   wire [8:0]  C``_e``E``_jump_addr, C``_e``E``_pc; \
@@ -87,9 +88,18 @@
   .e``E``_isr_cnt(C``_e``E``_isr_cnt), .e``E``_tx_count(C``_e``E``_tx_count), \
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \
   .e``E``_out_mask(C``_e``E``_out_mask), .e``E``_late_val(C``_e``E``_late_val), \
-  .e``E``_oe_mask(C``_e``E``_oe_mask)
+  .e``E``_oe_mask(C``_e``E``_oe_mask), .e``E``_cop_ready(C``_e``E``_cop_ready)
 
-`define NI_CHIP(C, WD, UI, UIO, PRAM, MISO, I0, I1, I2) \
+// v5 stage 3: the extension units' outputs cut by formal/ni_pad.sh
+// (NI_XCUT), fed from one free word X per chip: the MAC's result, busy bit,
+// owner, enable, accumulator and packet-RAM request.
+`define NI_XW 88
+`define NI_XPORTS(X) \
+  .in_mac_q(X[15:0]), .in_mac_busy(X[16]), .in_mac_owner(X[18:17]), .in_mac_en(X[19]), \
+  .in_mac_acc(X[59:20]), .in_mac_req(X[60]), .in_mac_we(X[61]), .in_mac_addr(X[71:62]), \
+  .in_mac_wd(X[87:72])
+
+`define NI_CHIP(C, WD, UI, UIO, PRAM, MISO, I0, I1, I2, XF) \
   `NI_ENG_WIRES(C, 0) \
   `NI_ENG_WIRES(C, 1) \
   `NI_ENG_WIRES(C, 2) \
@@ -108,7 +118,7 @@
       .ena(1'b1), .clk(clk), .rst_n(rst_n), \
       .bus_we(bus_we), .bus_re(bus_re), .bus_rc(bus_rc), .bus_pre(bus_pre), .bus_addr(bus_addr), \
       .bus_wdata(WD), .miso(MISO), .in_pram_rdata(PRAM), .in_instr0(I0), .in_instr1(I1), \
-      .in_instr2(I2), \
+      .in_instr2(I2), `NI_XPORTS(XF), \
       `NI_ENG_PORTS(C, 0), `NI_ENG_PORTS(C, 1), `NI_ENG_PORTS(C, 2), \
       .c_pin_out(C``_pin_out), .c_pin_oe(C``_pin_oe), .c_pin_late(C``_pin_late), \
       .c_pin_neg(C``_pin_neg), .c_pin_pad(C``_pin_pad), .c_pin_in(C``_pin_in), .c_ctrl(C``_ctrl), \
