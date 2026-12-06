@@ -54,6 +54,42 @@ def test_vote_first5():
     assert h.result() == VEC["vote_first5"]
 
 
+# Round 7's L1 vote (ROUND7.md, owner decision 6 Dec): window sets from the
+# vectors where it differs from the old majority vote. Answers by vector:
+# 0, 1, 2, 4 abstain; 3, 5, 7 answer class 0 (NRZ); 10 answers class 2.
+L1_CASES = [
+    ([3, 5, 0, 1, 2], 0, 2),        # two agree, three abstain: answers (majority did not)
+    ([3, 5, 10, 0, 1], None, 2),    # two say 0, one says 2: not sure
+    ([3, 0, 1, 2, 4], None, 1),     # one answer only: not sure
+    ([3, 5, 7, 0, 1], 0, 3),        # three agree
+    ([0, 1, 2, 4, 0], None, 0),     # nobody answers
+]
+
+
+@pytest.mark.parametrize("picks,cls,votes", L1_CASES)
+def test_vote_l1_model(picks, cls, votes):
+    answers = [VEC["windows"][k]["answer"] for k in picks]
+    assert O.vote(answers) == (cls, votes)
+    _, nb = O.vote(answers)
+    old_majority = nb * 2 > len(answers)
+    if picks == L1_CASES[0][0]:
+        assert not old_majority          # the case L1 adds
+
+
+@pytest.mark.parametrize("engines", [0, 3])
+@pytest.mark.parametrize("picks,cls,votes", L1_CASES)
+def test_vote_l1_firmware(picks, cls, votes, engines):
+    """The firmware's vote (host mode on engine 0, or chip mode on three
+    engines) gives onchip.result_word for the same five windows."""
+    core = Core(engines=3)
+    h = F.model_host(core) if engines == 0 else chip_host(core, engines)
+    h.load_model(RAM)
+    for k in picks:
+        v = VEC["windows"][k]
+        h.window_from_stamps(v["L"], v["stamps"])
+    assert h.result() == O.result_word(cls, votes, 5)
+
+
 def edges_for(runs, level0, start=200):
     """Edge times (clocks) for a window: the first edge at `start`."""
     t, out = start, [start]

@@ -765,6 +765,18 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   with the timeout close, counted timeouts and abandonment against
   `onchip.capture`; RTL == model clock for clock with and without a DMA
   stream competing for the RAM (`test_recogniser_lockstep`).
+- **Vote rule L1** (round 7, `sw/pemu/nn/ROUND7.md`; owner decision 6 Dec;
+  weights unchanged, r6_ft): after K = 5 windows the wire answers a class
+  when every window that answers names it and at least 2 do; abstaining or
+  abandoned windows no longer count against (the old rule needed a
+  majority of all 5). Round 7 measured +.068 coverage on SEL7 from this rule
+  alone (ROUND7.md). `onchip.vote`, the firmware's vote segment (the MAC sums
+  the answering bins while the histogram is scanned) and the vectors agree:
+  five-window cases where L1 and the majority differ, on the model, in host
+  mode and in chip mode on three engines (`test_vote_l1_*`), and on the RTL
+  (`test_recogniser_vote_l1`: two agree + three abstain = NRZ, 2 of 5).
+  `recogniser_vectors.json` is unchanged (its first-5 vote is "not sure"
+  under both rules). Chip-mode program sizes 477 / 494 / 464 words.
 - **Cycles per window** (from the stamps, CLKDIV 0, host loads excluded;
   80 vectors): mean 44,318, max 55,033 (0.89 / 1.10 ms at 50 MHz). MLP
   inference (phase d) about 4,250 clocks (85 us). The host loads about
@@ -778,7 +790,7 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   windows clear the threshold: classified NRZ, the host loads `uart_rx` at
   the rate from the recogniser's unit U, 24 bytes decode to the sent text
   with no framing error: "confirmed". 8E1 frames: NRZ, but the 8N1 stop-bit
-  check fails: "not sure". Random toggles: no majority, "not sure". The
+  check fails: "not sure". Random toggles: no window answers, "not sure". The
   decoder-path tests therefore pin r5_irall; `test_end_to_end_shipped`
   checks r6_ft against the reference. (Found at the stage 3 merge on 6 Dec:
   branch C's end-to-end test had last passed before C moved onto round 6's

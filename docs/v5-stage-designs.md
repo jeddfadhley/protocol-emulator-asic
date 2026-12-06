@@ -203,7 +203,7 @@ RAM map (1,024 words; a dedicated mode, the host loads the model):
    normalisation is a shift. U and Q by shift-subtract in firmware. About 1 ms *est.*
 3. **Inference:** per neuron `BIAS`, `mput mac.pb`, `RUN 83` (or 16), `mget x, res`, `WR`.
    About 3,100 clocks (62 µs).
-4. **Vote:** up to 5 windows; a window answers when its margin ≥ t (16); majority of answers.
+4. **Vote:** up to 5 windows; a window answers when its margin ≥ t (16); majority of answers. *(Changed 6 Dec to round 7's L1 rule: all answering windows agree, at least 2; ROUND7.md.)*
    The result word goes to the RX FIFO and event flag 7 is set. The host loads the decoder the
    class names; the decoder's own CRC/parity confirms, as the plan says.
 

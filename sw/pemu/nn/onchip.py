@@ -406,13 +406,20 @@ def window_answer(ram, c, margin, n=N_WIN):
 
 
 def vote(answers):
-    """The wire's class (votes > K_avail / 2), or None; and its vote count."""
+    """The wire's class, or None; and the most-voted class's count. Round 7's
+    L1 rule (ROUND7.md; owner decision 6 Dec 2026), replacing the majority
+    vote: the wire answers when every window that answers names the same
+    class (abstaining or abandoned windows, None, do not count against) and
+    at least 2 windows answer. Round 7 lets a wire that gave a single window
+    answer with 1; on chip every wire gives K windows (abandoned ones count
+    as None) and K = 5, so the firmware needs 2 (K = 1 would never answer)."""
     best, nb = None, 0
     for c in range(NOUT):
         n = sum(a == c for a in answers)
         if n > nb:
             best, nb = c, n
-    return (best, nb) if nb * 2 > len(answers) else (None, nb)
+    answering = sum(a is not None for a in answers)
+    return (best, nb) if nb == answering and nb >= 2 else (None, nb)
 
 
 def result_word(cls, votes, windows):

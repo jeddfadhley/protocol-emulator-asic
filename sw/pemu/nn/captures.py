@@ -42,6 +42,7 @@ Not supported (no documented or openly licensed description of the format
 was found; see R6_DATA.md): Saleae Logic 1 .logicdata.
 """
 
+import collections
 import configparser
 import io
 import os
@@ -193,7 +194,7 @@ def read_csv(path, max_edges=None):
     with open(path, "r", errors="replace") as f:
         lines = f.read().splitlines()
     rate, i = None, 0
-    while i < len(lines) and (lines[i].startswith(";") or not lines[i].strip()):
+    while i < len(lines) and (lines[i].startswith((";", "#")) or not lines[i].strip()):   # '#': Digilent WaveForms
         m = _RATE_RX.search(lines[i])
         if m:
             rate = S._rate(m.group(1))
@@ -205,7 +206,7 @@ def read_csv(path, max_edges=None):
     timecol = bool(re.match(r"(?i)^time\s*(\[s\]|\(s\)|s)?$", hdr[0]) or re.match(r"(?i)^time", hdr[0]))
     rows = []
     for ln in lines[i + 1:]:
-        if not ln.strip() or ln.startswith(";"):
+        if not ln.strip() or ln.startswith((";", "#")):
             continue
         rows.append([x.strip().strip('"') for x in ln.split(sepc)])
     if not rows:
@@ -428,6 +429,53 @@ def sal_analyzers(meta):
     return out
 
 
+# ----- ALIENTEK ATK-Logic .atkdl -----
+# Zip (worked out by MichaelMIL/alientek-dl16, docs/protocol.md section 9,
+# MIT, from the vendor's sample sessions): `channel.ini` (SamplingFrequency in
+# kHz); per channel `<ch>/channel.ini` (line 1 the name, line 3 the sample
+# count) and blocks `<ch>/0-<k>.bin` of 1 MiB packed samples, LSB first,
+# samples k * 8 Mi ...; a block without an edge is left out and continues the
+# surrounding level.
+
+_ATK_BLOCK = 8 << 20
+
+
+def read_atkdl(path, max_edges=None, chans=None):
+    with zipfile.ZipFile(path) as z:
+        kv = dict(ln.split("=", 1) for ln in z.read("channel.ini").decode("utf-8", "replace").splitlines() if "=" in ln)
+        rate = float(kv["SamplingFrequency"]) * 1e3
+        blocks = collections.defaultdict(dict)
+        for n in z.namelist():
+            m = re.fullmatch(r"(\d+)/0-(\d+)\.bin", n)
+            if m:
+                blocks[int(m.group(1))][int(m.group(2))] = n
+        names, edges = {}, {}
+        for c in sorted(blocks):
+            if chans is not None and c not in chans:
+                continue
+            lines = z.read(f"{c}/channel.ini").decode("utf-8", "replace").splitlines()
+            total = int(lines[2]) if len(lines) > 2 and lines[2].strip().isdigit() else None
+            l0, prev, found = None, None, []
+            for k in sorted(blocks[c]):
+                bits = np.unpackbits(np.frombuffer(z.read(blocks[c][k]), np.uint8), bitorder="little")
+                base = k * _ATK_BLOCK
+                if total is not None:
+                    bits = bits[:max(0, total - base)]
+                if len(bits) == 0:
+                    break
+                if l0 is None:
+                    l0, prev = int(bits[0]), int(bits[0])
+                lv = np.concatenate(([prev], bits)).astype(np.int8)
+                found.append(np.nonzero(np.diff(lv))[0] + base)
+                prev = int(bits[-1])
+                if max_edges is not None and sum(len(x) for x in found) >= max_edges:
+                    break
+            if l0 is not None:
+                names[c] = lines[0].strip() if lines else f"channel {c}"
+                edges[c] = (l0, _cap(np.concatenate(found) if found else [], max_edges))
+    return Capture(rate, names, edges, "atkdl")
+
+
 # ----- dispatch -----
 
 def read(path, max_edges=None, chans=None):
@@ -446,6 +494,8 @@ def read(path, max_edges=None, chans=None):
         return read_saleae_bins([path], max_edges=max_edges)
     if ext == ".sal":
         return read_sal(path, max_edges, chans)
+    if ext == ".atkdl":
+        return read_atkdl(path, max_edges, chans)
     if ext == ".logicdata":
         raise Unsupported(".logicdata: no documented format (R6_DATA.md)")
     raise Unsupported(ext)

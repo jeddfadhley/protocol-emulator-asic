@@ -598,7 +598,10 @@ def phase_d():
     g("mov y, x")
     g.put(S_W, "y")
     g.cut(abandoned=False)                                      # ---- d1 | vote
-    # ---------------- vote (after K windows): histogram of the K answers (FEAT .. FEAT + 7), majority
+    # ---------------- vote (after K windows): histogram of the K answers (FEAT .. FEAT + 7), then
+    # round 7's L1 rule (owner, 6 Dec): the wire answers with a class when every window that
+    # answers names it (abstaining or abandoned windows do not count against) and at least
+    # 2 do (K >= 2; the model image has K = 5); onchip.vote
     g.get("y", S_W)
     g.get("x", -7)
     g("jmp x!=y, done", "mov isr, y", "mov x, crc", "mput mac.pw, x", "set y, 7", "mov x, null", "vz: mput mac.wr, x", "jmp y--, vz")
@@ -606,15 +609,20 @@ def phase_d():
     g("set y, 3", "mov x, x + y", "mov osr, x", "mov y, isr",   # y = K
       "jmp y--, vh", "vh: mov x, osr", "mov x, x + y", "mput mac.rd, x", "mget x, mac.rdq",
       "mov x, x + crc", "mput mac.inc, x", "jmp y--, vh",
+      # the MAC sums the bins 0-6 as they are read (A = 1; BIAS 1 clears the accumulator)
+      "set x, 1", "mput mac.mula, x", "mput mac.bias, x",
       "set x, 6", "mov isr, x", "mov y, null", "set x, 7", "mov osr, x",
-      "vb: mov x, isr", "mov x, x + crc", "mput mac.rd, x", "mget x, mac.rdq", "skip x<y",
+      "vb: mov x, isr", "mov x, x + crc", "mput mac.rd, x", "mget x, mac.rdq", "mput mac.macc, x", "skip x<y",
       "jmp vbu", "jmp vbn", "vbu: mov y, x", "mov osr, isr",
       "vbn: mov x, isr", "jmp x--, vbc", "jmp vbd", "vbc: mov isr, x", "jmp vb",
-      "vbd: mov isr, y")
+      "vbd: mov isr, y",
+      # every answering window agrees: the best class's count is all the answers
+      "mget x, mac.acc0", "jmp x!=y, vns",
+      # and at least 2 answer
+      "mov x, y", "set y, 2", "skip x<y", "jmp vok",
+      "vns: set x, 7", "mov osr, x", "vok:")
     g.get("y", -7)
-    g("mov x, isr", "mov x, x + x", "skip x<y", "jmp vw1", "jmp vns",
-      "vw1: jmp x!=y, vw2", "vns: set x, 7", "mov osr, x",
-      "vw2: mov x, isr", "mov isr, y", "in x, 4", "mov x, osr", "in x, 4", "push",
+    g("mov x, isr", "mov isr, y", "in x, 4", "mov x, osr", "in x, 4", "push",
       "set flag, 7", "mov y, null")
     g.put(S_W, "y")
     g.done()

@@ -594,6 +594,47 @@ async def test_recogniser_lockstep(dut):
 
 
 @cocotb.test()
+async def test_recogniser_vote_l1(dut):
+    """Round 7's L1 vote on the RTL: five windows where two agree on NRZ and
+    three abstain (the old majority vote said "not sure"), in host mode and in
+    chip mode on three engines; RTL == model at the end (RAM, flags, the result
+    word in the RX FIFO) and the word is NRZ with 2 votes of 5."""
+    import json
+    from pemu.nn import onchip as O
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    vec = json.load(open(O.ART_VECTORS))["windows"]
+    sel = [vec[k] for k in (3, 5, 0, 1, 2)]
+    for chip in (0, 3):
+        ops, ref = recogniser_ops(sel, False, chip)
+        port = 0x5F if chip else 0x4F           # the vote runs on engine 1 in chip mode
+        assert ref.flags & 0x80 and ref.read(port) == O.result_word(0, 2, 5)
+        dut.rst_n.value = 0
+        for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+            getattr(dut, s).value = 0
+        await ClockCycles(dut.clk, 2)
+        await Timer(9, unit="ns")
+        dut.rst_n.value = 1
+        for we, addr, wdata in ops:
+            dut.bus_we.value = we
+            dut.bus_addr.value = addr
+            dut.bus_wdata.value = wdata
+            await RisingEdge(dut.clk)
+            await Timer(9, unit="ns")
+        dut.bus_we.value = 0
+        dut.bus_addr.value = port
+        await FallingEdge(dut.clk)
+        await cocotb.triggers.ReadOnly()
+        assert sig(dut, "dut.flags") == ref.flags, f"chip{chip}: flags"
+        assert int(dut.bus_rdata.value) == ref.read(port), f"chip{chip}: result word"
+        await RisingEdge(dut.clk)
+        await Timer(9, unit="ns")
+        for k in range(PRAM_WORDS):
+            assert ram_word(dut, k) == ref.ram[k], f"chip{chip}: pram[{k}]"
+        dut._log.info(f"L1 vote on the RTL ({'chip mode, 3 engines' if chip else 'host mode'}): "
+                      f"{len(ops)} clocks, result {ref.read(port):#x} == model")
+
+
+@cocotb.test()
 async def test_recogniser_vectors(dut):
     """Every vector of recogniser_vectors.json on the RTL (REC_VECTORS limits
     them): hidden layer, int32 logits and the window's answer == onchip.py."""
