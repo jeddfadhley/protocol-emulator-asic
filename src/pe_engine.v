@@ -306,6 +306,25 @@ module pe_engine (
   end
   wire cc_true = cc_raw ^ cc[4];
 
+  // v5-speed: the differential-pair rule asks whether pin OUT_BASE is
+  // written this clock (as a value or as a direction). That depends only on
+  // which instruction this is and on registers, so it is decided here, in
+  // parallel with the pin values, not from the finished 16-bit masks (whose
+  // any-bit-set reductions and fan-out sat at the end of the slowest
+  // memory-to-pin path). The formal block checks both ways agree.
+  wire [15:0] dp_mb    = rotl16(16'h0001, out_base);
+  wire [15:0] dp_mm    = rotl16(16'h0002, out_base);
+  wire [15:0] dp_setw  = nmask(set_count);
+  wire [15:0] dp_sidew = nmask({3'b000, side_count});
+  wire        dp_setb  = dp_setw[out_base - set_base];    // SET's pins include OUT_BASE
+  wire        dp_sideb = dp_sidew[out_base - side_base];  // the side-set pins do
+  // an OUT's pin write happens unless it stalls for an empty TX FIFO
+  wire        dp_outok = !(autopull && osr_cnt >= pull_thresh && tx_empty);
+  wire [2:0]  dp_dst   = instr[7:5];
+  wire        dp_ins   = (op == 3'd3 && dp_outok) || op == 3'd5 || (op == 3'd7 && dp_setb);
+  wire        dp_out   = (!annul && dp_ins && dp_dst == 3'd0) || (!side_pindir && dp_sideb);
+  wire        dp_oe    = (!annul && dp_ins && dp_dst == 3'd4) || (side_pindir && dp_sideb);
+
   // Next PC without a jump
   wire [8:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 9'd1;
   // Jumps stay in the current page unless `page` armed another one
@@ -354,6 +373,7 @@ module pe_engine (
   reg [5:0]  cnt_sum;
   reg [15:0] i_out_mask, i_out_val, i_oe_mask, i_oe_val, i_late;
   reg [15:0] smask, sval, mb, mm;
+  reg [15:0] f_om_pre, f_em_pre;  // the masks before the pair rule (formal check only)
 
   always @(*) begin
     // crc_view is read only through source(); name it here so that this
@@ -417,6 +437,8 @@ module pe_engine (
     cnt_sum = 6'd0;
     smask = 16'h0000;
     sval = 16'h0000;
+    f_om_pre = 16'h0000;
+    f_em_pre = 16'h0000;
     mb = 16'h0000;
     mm = 16'h0000;
 
@@ -703,15 +725,17 @@ module pe_engine (
         end
 
         // Differential pair: pin OUT_BASE+1 follows OUT_BASE, value inverted
+        f_om_pre = out_mask;
+        f_em_pre = oe_mask;
         if (diff) begin
-          mb = rotl16(16'h0001, out_base);
-          mm = rotl16(16'h0002, out_base);
-          if ((out_mask & mb) != 16'h0000) begin
+          mb = dp_mb;
+          mm = dp_mm;
+          if (dp_out) begin
             out_mask = out_mask | mm;
             out_val  = (out_val & ~mm) | (((out_val & mb) != 16'h0000) ? 16'h0000 : mm);
             late_val = (late_val & ~mm) | (((late_val & mb) != 16'h0000) ? mm : 16'h0000);
           end
-          if ((oe_mask & mb) != 16'h0000) begin
+          if (dp_oe) begin
             oe_mask = oe_mask | mm;
             oe_val  = (oe_val & ~mm) | (((oe_val & mb) != 16'h0000) ? mm : 16'h0000);
           end
@@ -948,6 +972,12 @@ module pe_engine (
     if (ext && off != R_CRCPOLY && off != R_CRC) assert (rdata == 16'h0);
     // A frozen engine does nothing
     if (en && freeze) assert (!tick);
+
+    // v5-speed: the early pair-rule decisions equal the masks' own test
+    if (tick && delay == 5'd0 && diff) begin
+      assert (dp_out == ((f_om_pre & dp_mb) != 16'h0000));
+      assert (dp_oe == ((f_em_pre & dp_mb) != 16'h0000));
+    end
 
     // Late writes only ever mark pins that are being written
     assert ((late_val & ~out_mask) == 16'h0);
