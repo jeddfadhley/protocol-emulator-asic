@@ -107,3 +107,16 @@ first; it touches only pe_engine (no overlap with B).
   tests 146 pass, 1 skip; formal/run.sh, ni_run, ni_sanity, mac_run pass; pad-level proofs
   xh, foot, pins, P, C, uart pass (28 min); pad sanity 48/48 caught. Every v4 program: the v4
   scenario/chip tests and lockstep pass unchanged (stage 2's CRC32/CRC_FCS bits default 0).
+- 2026-12-06, after the merges: round 7's **L1 vote rule** (owner decision; `e788e48`, test
+  `6e6b378`): the wire answers when every answering window names the same class and at least 2 do;
+  weights stay r6_ft. onchip.vote, firmware vote segment, tests (model, host mode, chip mode on
+  three engines, RTL replay) agree; vectors unchanged. Round-7 files from v5-nn7 13fd764 brought
+  over as is (ROUND7.md, R7_DATA.md, round7.py, r7data.py, r7 split/files, captures readers,
+  ci_search hooks, tests); the rest of L6 not adopted. Merged **v5-irdrop** (`423573e`: notched
+  SRAM LEFs, IR-drop report and strict grid check back on). Lockstep: directed rare items so
+  every shard covers GIVE and WAKE-ended WAIT. Local checks on the L1 state: pytest 730 pass;
+  cosim 9/9 (incl. test_recogniser_vote_l1 on RTL); chip tests 146 pass, 1 skip; formal/run.sh,
+  ni_run, ni_sanity, mac_run pass; random lockstep 50 seeds + rare items pass. Mutations: the 8
+  stage 2/3/5 mutants all killed. **Layout:** gds-quick 47647369002 (55d9db2) stopped at global
+  routing, GRT-0116, overflow 1,735 at density 65 (a full home run: 1,733). Density was not
+  changed on v5 (owner decision; int-abc routed at 60).
