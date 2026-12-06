@@ -21,9 +21,9 @@
 module pe_line (
     input  wire        clk,
     input  wire        rst_n,
-    // host port: this engine's block with BANK.EXT, offsets 0-3
-    input  wire        sel,
-    input  wire        we,
+    // host port: this engine's block with BANK.EXT, offsets 0-3 (reads: rdata
+  // by off, which pe_core shows only when this block is addressed)
+    input  wire [3:0]  wr,    // v5-speed: write strobes by offset (pe_core, registered)
     input  wire [1:0]  off,
     input  wire [15:0] wdata,
     output reg  [15:0] rdata,
@@ -83,10 +83,23 @@ module pe_line (
     endcase
   end
 
-  wire [15:0] base   = accept ? resync : phase;
-  wire [16:0] nxt    = {1'b0, base} + {1'b0, bitinc};
-  wire [16:0] thr    = {1'b0, sample_at, 8'h00};
-  wire        sample = (base < thr[15:0]) ? (nxt >= thr) : (nxt >= thr + 17'h10000);
+  // The phase moves from base (the phase, or resync after an accepted edge)
+  // to base + BITINC, and the line is sampled when that step crosses SAMPLE:
+  // base < thr ? base + BITINC >= thr : base + BITINC >= thr + 0x10000,
+  // which is BITINC > (thr - base - 1) mod 0x10000 = BITINC > thr + ~base.
+  // v5-speed: both candidates (from the phase, from resync) are computed from
+  // registers alone, in parallel with the pin path; accept, which waits for
+  // the pin, only picks one. (Before, the pin's edge chose base, and the add
+  // and both compares followed it: the 19.8 ns slow-corner path of A+B+C.)
+  wire [15:0] thr     = {sample_at, 8'h00};
+  wire [15:0] nxt_ph  = phase + bitinc;
+  wire [15:0] nxt_rs  = {bitinc[15] ^ resync[15], bitinc[14:0]};  // resync is 0 or 0x8000
+  wire [15:0] gap_ph  = thr + ~phase;
+  wire [15:0] gap_rs  = thr + ~resync;
+  wire        smp_ph  = bitinc > gap_ph;
+  wire        smp_rs  = bitinc > gap_rs;
+  wire [15:0] nxt     = accept ? nxt_rs : nxt_ph;
+  wire        sample  = accept ? smp_rs : smp_ph;
 
   // the sample, decoded
   wire seen_now = seen || (accept && biphase_like);
@@ -106,8 +119,6 @@ module pe_line (
   wire ev_serr = en && sample && !se0 && !viol && serr;
   wire deliver = en && sample && !se0 && !viol && !drop;
   wire event_  = ev_se0 || ev_viol || ev_serr;
-
-  wire host_w = sel && we;
 
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -141,7 +152,7 @@ module pe_line (
         stuff_pend <= 1'b0;
         hold <= 1'b1;
       end else begin
-        phase <= nxt[15:0];
+        phase <= nxt;
         if (event_) hold <= 1'b1;
         else if (deliver && !raw) hold <= 1'b0;
         if (accept) quiet <= 4'd0;
@@ -181,16 +192,11 @@ module pe_line (
 
       // host writes; LINESTAT is write-1-to-clear, and an event in the
       // same clock wins (as STATUS, stage 2)
-      stat <= (stat & ~((host_w && off == 2'd3) ? wdata[2:0] : 3'd0))
+      stat <= (stat & ~(wr[3] ? wdata[2:0] : 3'd0))
               | {ev_se0, ev_viol, ev_serr};
-      if (host_w) begin
-        case (off)
-          2'd0: cfg <= wdata[13:0];
-          2'd1: bitinc <= wdata;
-          2'd2: sample_at <= wdata[7:0];
-          default: ;
-        endcase
-      end
+      if (wr[0]) cfg <= wdata[13:0];
+      if (wr[1]) bitinc <= wdata;
+      if (wr[2]) sample_at <= wdata[7:0];
     end
   end
 
@@ -216,7 +222,7 @@ module pe_line (
       if ($past(deliver)) assert (!rx_evt && rx_bit == $past(raw));
       if ($past(event_)) assert (rx_evt);
       // the phase depends only on the pin, the configuration and itself
-      if ($past(en)) assert (phase == $past(nxt[15:0]));
+      if ($past(en)) assert (phase == $past(nxt));
       // events always land in LINESTAT, even against a clear
       if ($past(ev_se0)) assert (stat[2]);
       if ($past(ev_viol)) assert (stat[1]);

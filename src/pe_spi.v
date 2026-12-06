@@ -25,7 +25,13 @@ module pe_spi (
     output wire        bus_rc,
     output reg  [6:0]  bus_addr,
     output reg  [15:0] bus_wdata,
-    input  wire [15:0] bus_rdata
+    input  wire [15:0] bus_rdata,
+    // v5-speed: the values bus_we and bus_addr take at the next clock edge,
+    // so pe_hostdec (pe_core.v) can register the decoded write strobes in
+    // step with them: its outputs equal the decode of bus_we/bus_addr in
+    // every clock, with no address decoding after a flip-flop.
+    output wire        bus_we_d,
+    output reg  [6:0]  bus_addr_d
 );
 
   reg [1:0] cs_s;
@@ -59,7 +65,26 @@ module pe_spi (
   assign bus_rc = !cs_n && data_phase && rw && sck_rise && bitcnt == 4'd15;
   assign miso = shift_out[15];
 
+  // Next bus_we and bus_addr (the registers below load exactly these). A
+  // write strobe lasts one clock; the address moves on as it commits, at the
+  // end of a read word, or to the command's address.
+  assign bus_we_d = rst_n && !cs_n && sck_rise && data_phase && bitcnt == 4'd15 && !rw;
+  always @(*) begin
+    bus_addr_d = bus_addr;
+    if (bus_we && !is_port) bus_addr_d = bus_addr + 7'd1;
+    if (!cs_n && sck_rise) begin
+      if (!data_phase) begin
+        if (bitcnt == 4'd7) bus_addr_d = {shift_in[5:0], mosi};
+      end else if (bitcnt == 4'd15 && rw && !is_port) begin
+        bus_addr_d = bus_addr + 7'd1;
+      end
+    end
+    if (!rst_n) bus_addr_d = 7'd0;
+  end
+
   always @(posedge clk) begin
+    bus_we   <= bus_we_d;
+    bus_addr <= bus_addr_d;
     if (!rst_n) begin
       cs_s       <= 2'b11;
       sck_s      <= 3'b000;
@@ -69,17 +94,11 @@ module pe_spi (
       bitcnt     <= 4'd0;
       shift_in   <= 15'd0;
       shift_out  <= 16'h0000;
-      bus_we     <= 1'b0;
-      bus_addr   <= 7'd0;
       bus_wdata  <= 16'h0000;
     end else begin
       cs_s   <= {cs_s[0], cs_n_in};
       sck_s  <= {sck_s[1:0], sck_in};
       mosi_s <= {mosi_s[0], mosi_in};
-
-      // A write strobe lasts one clock; the address moves on as it commits.
-      bus_we <= 1'b0;
-      if (bus_we && !is_port) bus_addr <= bus_addr + 7'd1;
 
       if (cs_n) begin
         data_phase <= 1'b0;
@@ -94,15 +113,9 @@ module pe_spi (
               data_phase <= 1'b1;
               bitcnt     <= 4'd0;
               rw         <= shift_in[6];
-              bus_addr   <= {shift_in[5:0], mosi};
             end
-          end else if (bitcnt == 4'd15) begin
-            if (rw) begin
-              if (!is_port) bus_addr <= bus_addr + 7'd1;
-            end else begin
-              bus_we    <= 1'b1;
-              bus_wdata <= {shift_in, mosi};
-            end
+          end else if (bitcnt == 4'd15 && !rw) begin
+            bus_wdata <= {shift_in, mosi};
           end
         end
         if (load) begin

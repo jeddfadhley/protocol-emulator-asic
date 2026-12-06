@@ -82,11 +82,18 @@ module ni_timing (
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
 
+  // v5-speed: the engine takes the host's writes as decoded strobes
+  // (pe_core's pe_hostdec); here they are the decode of the free access
+  wire [15:0] hw    = (sel && !ext && we) ? (16'h0001 << off) : 16'h0000;
+  wire [1:0]  hwx   = {sel && ext && we && off == 4'h8, sel && ext && we && off == 4'h7};
+  wire        hfsel = sel && !ext && off == 4'hF;
+
 `define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO, CR, CQ) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
       .freeze(freeze_``S), .ext(ext), .pc_out(), .page(pg_``S``_), \
       .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
+      .hw(hw), .hwx(hwx), .hfsel(hfsel), \
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
       .flag_set(), .flag_clr(), \

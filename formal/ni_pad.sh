@@ -43,7 +43,10 @@ NI_XCUT=${NI_XCUT:-"$NI_CORE.mac_q:in_mac_q $NI_CORE.mac_busy:in_mac_busy $NI_CO
   $NI_CORE.lrx0:in_lrx0 $NI_CORE.lrx1:in_lrx1 $NI_CORE.lrx2:in_lrx2
   $NI_CORE.lrd0:in_lrd0 $NI_CORE.lrd1:in_lrd1 $NI_CORE.lrd2:in_lrd2"}
 NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_rdata:in_pram_rdata $NI_XCUT"}
-# the SPI deserializer's outputs: host traffic becomes free bus inputs
+# the SPI deserializer's outputs: host traffic becomes free bus inputs.
+# v5-speed: PEMU_HOSTDEC_COMB (src/project.v) decodes these free outputs
+# directly; on the chip the decode is registered from the SPI slave's next
+# values, and formal/hostdec.v (run.sh) proves the two equal in every clock.
 NI_BUS=${NI_BUS:-"bus_we bus_re bus_rc bus_pre bus_addr bus_wdata miso"}
 mkdir -p build
 
@@ -63,7 +66,7 @@ for c in $NI_CUT; do REN="$REN rename ${c%%:*} ${c##*:};"; CUTP="$CUTP ${c##*:}"
 # tt_x: the chip with the cuts; expose -input removes each cut net's driver.
 # memory maps the FIFOs' storage to plain flip-flops (same behaviour; tt_xh
 # below needs every flip-flop as its own block)
-yosys -q -p "read_verilog $NI_SRC
+yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   hierarchy -top $NI_TOP; delete $NI_DEL; proc; flatten
   cd $NI_TOP; $REN
   expose -input $NI_BUS $CUTP
@@ -100,7 +103,7 @@ PREN=""; PCUT=""; e=0
 for inst in $NI_ENG; do for p in om ov lv em ev; do
   PREN="$PREN rename $NI_CORE.$p$e in_$p$e;"; PCUT="$PCUT in_$p$e"
 done; e=$((e + 1)); done
-yosys -q -p "read_verilog $NI_SRC
+yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   hierarchy -top $NI_TOP; delete $NI_DEL; proc; flatten
   cd $NI_TOP; $PREN
   rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe

@@ -32,6 +32,10 @@ check pe_engine ""                $SRC/pe_fifo.v $SRC/pe_engine.v
 check pe_dma    ""                $SRC/pe_dma.v
 check pe_mac    ""                $SRC/pe_mac.v
 check pe_line   ""                $SRC/pe_line.v   # v5 S5
+# v5-speed: the registered host bus decode (src/project.v) equals the decode
+# of bus_we/bus_addr in every clock, so the checks below, the co-simulation
+# and the pad-level proofs (which all use the plain decode) hold for the chip
+check f_hostdec ""                $SRC/pe_core.v $SRC/pe_spi.v hostdec.v
 # v5: the core with abstract SRAMs (pe_sram): instructions come from the
 # fetched address, never from a clock whose port a host write took; one
 # packet RAM access per clock. Shallower: the whole core is large.

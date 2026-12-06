@@ -50,7 +50,14 @@ module tb_core ();
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
-      .bus_rdata(bus_rdata)
+      .bus_rdata(bus_rdata),
+      .bus_dec  (bus_dec)
   );
+
+  // v5-speed: the bus decode of this clock's bus (on the chip it is
+  // registered from the SPI slave's next values; formal/hostdec.v proves the
+  // two equal)
+  wire [67:0] bus_dec;
+  pe_hostdec #(.REG(0)) u_dec (.clk(clk), .we(bus_we), .addr(bus_addr), .dec(bus_dec));
 
 endmodule

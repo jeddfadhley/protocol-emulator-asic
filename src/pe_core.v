@@ -5,6 +5,9 @@
 
 `default_nettype none
 
+// v5-speed: width of the decoded host bus (pe_hostdec, end of this file)
+`define HD_W 68
+
 // PEMU core: three engines (v5 stage 4; v4 had two), each with its own
 // instruction memory, pin registers, event flags, the packet RAM with its DMA
 // channels and the host register bus. v5: the memories are SRAM macros
@@ -31,7 +34,12 @@ module pe_core (
     input  wire        bus_rc,
     input  wire [6:0]  bus_addr,
     input  wire [15:0] bus_wdata,
-    output reg  [15:0] bus_rdata
+    output reg  [15:0] bus_rdata,
+    // v5-speed: bus_we and bus_addr decoded (pe_hostdec, below): on the chip
+    // registered in step with them, so no write enable waits for an address
+    // compare; it always equals pe_hostdec's decode of this clock's bus_we
+    // and bus_addr (formal/hostdec.v proves it)
+    input  wire [`HD_W-1:0] bus_dec
 );
 
   localparam A_CTRL = 7'h60, A_FLAGS = 7'h61, A_PIN_IN = 7'h62, A_PIN_OUT = 7'h63,
@@ -80,13 +88,29 @@ module pe_core (
   wire [7:0]  lb_low = (pin_out[7:0] & pin_oe[7:0]) | ~pin_oe[7:0];
   wire [15:0] pin_in = loopback ? {pin_out[15:8], lb_low} : sync2;
 
+  // v5-speed: the decoded host bus (pe_hostdec). wc[k]: a write to 0x60 + k;
+  // wlo[k] / whi[k]: to 0x40 + k / 0x50 + k; wim: to the instruction memory
+  // window 0x00-0x3F; a4f, a5f, a69: bus_addr is 0x4F, 0x5F, 0x69 (for the
+  // read strobes). Bank-dependent selects are made from these and BANK.
+  wire [31:0] wc  = bus_dec[31:0];
+  wire [15:0] wlo = bus_dec[47:32];
+  wire [15:0] whi = bus_dec[63:48];
+  wire        wim = bus_dec[64];
+  wire        a4f = bus_dec[65];
+  wire        a5f = bus_dec[66];
+  wire        a69 = bus_dec[67];
+  function [4:0] wcx(input [6:0] a);  // 0x60-0x7F -> index into wc
+    wcx = a[4:0];
+  endfunction
+  `define WC(a) wc[wcx(a)]
+
   // Control pulses from a CTRL or CTRL2 write act on the next clock.
   // Registering them keeps the host bus decode out of the engines' timing
   // paths. CTRL[10] restarts engine 2 too, so one CTRL write restarts all
   // three engines on the same clock; CTRL2 has CTRL's layout for engines
   // 2 (and 3): [0] EN, [4] RESTART, [6] STEP, [8] FLUSH.
-  wire       ctrl_w  = bus_we && bus_addr == A_CTRL;
-  wire       ctrl2_w = bus_we && bus_addr == A_CTRL2;
+  wire       ctrl_w  = `WC(A_CTRL);
+  wire       ctrl2_w = `WC(A_CTRL2);
   reg  [2:0] restart, step, flush;
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -125,25 +149,25 @@ module pe_core (
   // BANK.ENG, 0x4F is engine 2's
   wire        hfifo        = bank == 2'b00;
   wire        hfifo2       = bank == 2'b01;
-  wire        host_push0   = hfifo && bus_we && bus_addr == 7'h4F;
-  wire        host_push1   = hfifo && bus_we && bus_addr == 7'h5F;
-  wire        host_push2   = hfifo2 && bus_we && bus_addr == 7'h4F;
-  wire        host_commit0 = hfifo && bus_rc && bus_addr == 7'h4F;
-  wire        host_commit1 = hfifo && bus_rc && bus_addr == 7'h5F;
-  wire        host_commit2 = hfifo2 && bus_rc && bus_addr == 7'h4F;
-  wire        host_ram_we  = bus_we && bus_addr == A_RAM_DATA;
+  wire        host_push0   = hfifo && wlo[15];
+  wire        host_push1   = hfifo && whi[15];
+  wire        host_push2   = hfifo2 && wlo[15];
+  wire        host_commit0 = hfifo && bus_rc && a4f;
+  wire        host_commit1 = hfifo && bus_rc && a5f;
+  wire        host_commit2 = hfifo2 && bus_rc && a4f;
+  wire        host_ram_we  = `WC(A_RAM_DATA);
   wire [15:0] dma0, dma1;
   wire [9:0]  dma_addr;
   wire [15:0] dmaa0, dmaa1, dmaa2, dmac0, dmac1, dmac2;
-  wire        dreg  = bus_we && !bank[0];  // v5 1b registers of channels 0/1...
-  wire        dreg2 = bus_we && bank[0];   // ...and, with BANK.ENG, channel 2 (0x72/0x73)
+  wire        dreg  = !bank[0];  // v5 1b registers of channels 0/1...
+  wire        dreg2 = bank[0];   // ...and, with BANK.ENG, channel 2 (0x72/0x73)
   wire        dma_ram_we, dma_ram_re, dpush0, dpush1, dpush2, dpop0, dpop1, dpop2;
   wire [1:0]  dma_sel;
   wire [68:0] dma_chs;
   // v5: the packet RAM has one port for both directions. The host takes it
   // for a RAM_DATA write, and for the read the SPI slave issues the clock
   // before a RAM_DATA read loads (bus_pre); the DMA has it otherwise.
-  wire        host_ram_pre = bus_pre && bus_addr == A_RAM_DATA;
+  wire        host_ram_pre = bus_pre && a69;
   wire [15:0] pram_rdata;
   wire [15:0] dma_rdata    = pram_rdata;
 
@@ -156,11 +180,11 @@ module pe_core (
       .host_commit ({host_commit2, host_commit1, host_commit0}),
       .host_ram_we (host_ram_we),
       .host_ram_pre(host_ram_pre),
-      .reg_we      ({bus_we && bus_addr == A_DMA1, bus_we && bus_addr == A_DMA0}),
-      .addr_we     ({dreg2 && bus_addr == A_DMA0_ADDR, dreg && bus_addr == A_DMA1_ADDR,
-                     dreg && bus_addr == A_DMA0_ADDR}),
-      .count_we    ({dreg2 && bus_addr == A_DMA0_COUNT, dreg && bus_addr == A_DMA1_COUNT,
-                     dreg && bus_addr == A_DMA0_COUNT}),
+      .reg_we      ({`WC(A_DMA1), `WC(A_DMA0)}),
+      .addr_we     ({dreg2 && `WC(A_DMA0_ADDR), dreg && `WC(A_DMA1_ADDR),
+                     dreg && `WC(A_DMA0_ADDR)}),
+      .count_we    ({dreg2 && `WC(A_DMA0_COUNT), dreg && `WC(A_DMA1_COUNT),
+                     dreg && `WC(A_DMA0_COUNT)}),
       .wdata       (bus_wdata),
       .dma0        (dma0),
       .dma1        (dma1),
@@ -204,7 +228,7 @@ module pe_core (
   pe_mac u_mac (
       .clk       (clk),
       .rst_n     (rst_n),
-      .ctrl_we   (bus_we && bus_addr == A_MAC_CTRL),
+      .ctrl_we   (`WC(A_MAC_CTRL)),
       .ctrl_wdata(bus_wdata),
       .owner     (mac_owner),
       .en        (mac_en),
@@ -228,16 +252,27 @@ module pe_core (
   // useless to engines). Its registers are the block's offsets 0-3 with
   // BANK.EXT (with BANK.ENG as well: engine 2's).
   wire        lsel  = ext && bus_addr[3:2] == 2'b00;
+  // v5-speed: each block's write strobes by offset, BANK applied: an
+  // engine's own registers (BANK.EXT clear), its extension registers and
+  // its line decoder (BANK.EXT set)
+  wire [15:0] hw0  = (bank == 2'b00) ? wlo : 16'h0000;
+  wire [15:0] hw1  = (bank == 2'b00) ? whi : 16'h0000;
+  wire [15:0] hw2  = (bank == 2'b01) ? wlo : 16'h0000;
+  wire [15:0] xw0  = (bank == 2'b10) ? wlo : 16'h0000;
+  wire [15:0] xw1  = (bank == 2'b10) ? whi : 16'h0000;
+  wire [15:0] xw2  = (bank == 2'b11) ? wlo : 16'h0000;
+  // the FIFO port is addressed (reads: with bus_re / bus_rc)
+  wire [2:0]  fsel = {bank == 2'b01 && a4f, bank == 2'b00 && a5f, bank == 2'b00 && a4f};
   wire [15:0] lrd0, lrd1, lrd2;
   wire        len0, len1, len2;
   wire [2:0]  lrx0, lrx1, lrx2;
-  pe_line u_l0 (.clk(clk), .rst_n(rst_n), .sel(esel[0] && lsel), .we(bus_we),
+  pe_line u_l0 (.clk(clk), .rst_n(rst_n), .wr(xw0[3:0]),
                 .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd0), .pin_in(pin_in),
                 .en(len0), .rx(lrx0));
-  pe_line u_l1 (.clk(clk), .rst_n(rst_n), .sel(esel[1] && lsel), .we(bus_we),
+  pe_line u_l1 (.clk(clk), .rst_n(rst_n), .wr(xw1[3:0]),
                 .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd1), .pin_in(pin_in),
                 .en(len1), .rx(lrx1));
-  pe_line u_l2 (.clk(clk), .rst_n(rst_n), .sel(esel[2] && lsel), .we(bus_we),
+  pe_line u_l2 (.clk(clk), .rst_n(rst_n), .wr(xw2[3:0]),
                 .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd2), .pin_in(pin_in),
                 .en(len2), .rx(lrx2));
   wire [15:0] pin_e0 = len0 ? {pin_in[15], lrx0, pin_in[11:0]} : pin_in;
@@ -257,6 +292,9 @@ module pe_core (
       .re        (bus_re),
       .rc        (bus_rc),
       .off       (bus_addr[3:0]),
+      .hw        (hw0),
+      .hwx       ({xw0[8], xw0[7]}),
+      .hfsel     (fsel[0]),
       .wdata     (bus_wdata),
       .rdata     (rdata0),
       .fetch_addr(fetch0),
@@ -298,6 +336,9 @@ module pe_core (
       .re        (bus_re),
       .rc        (bus_rc),
       .off       (bus_addr[3:0]),
+      .hw        (hw1),
+      .hwx       ({xw1[8], xw1[7]}),
+      .hfsel     (fsel[1]),
       .wdata     (bus_wdata),
       .rdata     (rdata1),
       .fetch_addr(fetch1),
@@ -339,6 +380,9 @@ module pe_core (
       .re        (bus_re),
       .rc        (bus_rc),
       .off       (bus_addr[3:0]),
+      .hw        (hw2),
+      .hwx       ({xw2[8], xw2[7]}),
+      .hfsel     (fsel[2]),
       .wdata     (bus_wdata),
       .rdata     (rdata2),
       .fetch_addr(fetch2),
@@ -402,6 +446,18 @@ module pe_core (
   wire [15:0] lt_e  = merge(pin_late, om_a, lv_a);
   wire [7:0]  fl_e  = flag_merge(flags, fc_a, fs_a);
 
+  // Host writes to PIN_OUT (all pins, late flags cleared), PIN_SET / PIN_CLR
+  // (the written ones, their late flags cleared), PIN_OE, FLAGS, FLAG_SET,
+  // FLAG_CLR. At most one strobe is set in a clock.
+  wire        w_pin_out = `WC(A_PIN_OUT), w_pin_set = `WC(A_PIN_SET), w_pin_clr = `WC(A_PIN_CLR);
+  wire        w_pin_oe  = `WC(A_PIN_OE);
+  wire        w_flags = `WC(A_FLAGS), w_flag_set = `WC(A_FLAG_SET), w_flag_clr = `WC(A_FLAG_CLR);
+  wire [15:0] pout_keep  = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));
+  wire [15:0] pout_set   = {16{w_pin_out || w_pin_set}} & bus_wdata;
+  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_set || w_pin_clr}} & bus_wdata));
+  wire [7:0]  flag_keep  = ~(({8{w_flags}}) | ({8{w_flag_clr}} & bus_wdata[7:0]));
+  wire [7:0]  flag_setm  = {8{w_flags || w_flag_set}} & bus_wdata[7:0];
+
   always @(posedge clk) begin
     if (!rst_n) begin
       ctrl    <= 3'b000;
@@ -422,39 +478,20 @@ module pe_core (
     end else begin
       sync1   <= pins_ext;
       sync2   <= sync1;
-      pin_out <= out_e;
-      pin_late <= lt_e;
-      pin_oe  <= oe_e;
-      flags   <= fl_e;
-      if (bus_we) begin
-        case (bus_addr)
-          A_CTRL:    ctrl <= bus_wdata[2:0];
-          A_CTRL2:   ctrl2 <= bus_wdata[0];
-          A_IMEM_SEL: imem_sel <= bus_wdata[2:0];
-          A_IMEM_PAGE: imem_page <= bus_wdata[2:0];
-          A_FLAGS:   flags <= bus_wdata[7:0];
-          A_PIN_OUT: begin
-            pin_out  <= bus_wdata;
-            pin_late <= 16'h0000;
-          end
-          A_PIN_OE:  pin_oe <= bus_wdata;
-          A_PIN_SET: begin
-            pin_out  <= out_e | bus_wdata;
-            pin_late <= lt_e & ~bus_wdata;
-          end
-          A_PIN_CLR: begin
-            pin_out  <= out_e & ~bus_wdata;
-            pin_late <= lt_e & ~bus_wdata;
-          end
-          A_FLAG_SET: flags <= fl_e | bus_wdata[7:0];
-          A_FLAG_CLR: flags <= fl_e & ~bus_wdata[7:0];
-          A_RAM_ADDR: ram_addr <= bus_wdata[9:0];
-          A_RAM_DATA: ram_addr <= ram_addr + 10'd1;
-          A_BANK:     bank <= bus_wdata[1:0];
-          default: ;
-        endcase
-      end
-      if (bus_rc && bus_addr == A_RAM_DATA) ram_addr <= ram_addr + 10'd1;
+      // v5-speed: host writes to the pins and flags enter last, as a keep
+      // mask and a set mask made from the strobes and the write data alone,
+      // so the engines' late result passes one AND-OR, not the decode
+      pin_out <= (out_e & pout_keep) | pout_set;
+      pin_late <= lt_e & plate_keep;
+      pin_oe  <= w_pin_oe ? bus_wdata : oe_e;
+      flags   <= (fl_e & flag_keep) | flag_setm;
+      if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
+      if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
+      if (`WC(A_IMEM_SEL))  imem_sel <= bus_wdata[2:0];
+      if (`WC(A_IMEM_PAGE)) imem_page <= bus_wdata[2:0];
+      if (`WC(A_RAM_ADDR))  ram_addr <= bus_wdata[9:0];
+      if (`WC(A_RAM_DATA) || (bus_rc && a69)) ram_addr <= ram_addr + 10'd1;
+      if (`WC(A_BANK))      bank <= bus_wdata[1:0];
     end
   end
 
@@ -468,7 +505,7 @@ module pe_core (
   // for the next clock is then missing, so an enabled engine whose memory was
   // written stands still for that clock (freeze; no tick, divider held).
   // Loading a disabled engine, as host software does, costs nothing.
-  wire       imem_we = rst_n && bus_we && !bus_addr[6];
+  wire       imem_we = rst_n && wim;
   wire       iwe0    = imem_we && imem_sel[0];
   wire       iwe1    = imem_we && imem_sel[1];
   wire       iwe2    = imem_we && imem_sel[2];
@@ -541,6 +578,8 @@ module pe_core (
   // is a ghost copy of its address register. Engine 2 (stage 4) is checked
   // the same way; engine 1 is wired exactly like them.
   reg        f_past_valid = 1'b0;
+  wire [`HD_W-1:0] f_dec;
+  pe_hostdec #(.REG(0)) f_hostdec (.clk(clk), .we(bus_we), .addr(bus_addr), .dec(f_dec));
   reg  [8:0] f_fa0, f_fa2;
   reg  [8:0] f_fetch0, f_fetch2;
   reg  [2:0] f_wr;
@@ -554,6 +593,8 @@ module pe_core (
   end
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
+    // v5-speed: the decoded bus is the decode of this clock's bus
+    assume (bus_dec == f_dec);
     // one bus operation per clock, as pe_spi issues them
     assume ({1'b0, bus_we} + bus_re + bus_rc + bus_pre <= 2'd1);
     if (f_past_valid && rst_n && !f_wr[0]) begin
@@ -633,4 +674,48 @@ module pe_core (
     end
   end
 
+`undef WC
+endmodule
+
+// v5-speed: the host bus write decode. dec = {a69, a5f, a4f, wim, whi[15:0],
+// wlo[15:0], wc[31:0]}: wc[k] = a write to 0x60 + k, wlo[k] / whi[k] = to
+// 0x40 + k / 0x50 + k, wim = to the instruction memory window (0x00-0x3F);
+// a4f, a5f, a69 = the address is 0x4F, 0x5F, 0x69. REG = 0: of we and addr
+// as they are. REG = 1 (the chip, src/project.v): we and addr are the values
+// the SPI slave's bus_we and bus_addr registers load next (bus_we_d,
+// bus_addr_d), registered here, so dec always equals the REG = 0 decode of
+// bus_we and bus_addr and every strobe comes straight from a flip-flop
+// (formal/hostdec.v proves this). Before v5-speed every block compared
+// bus_addr itself: 377 of the 605 paths that failed at the slow corner
+// started at bus_addr (docs/v5-layout-notes.md).
+module pe_hostdec #(parameter REG = 1) (
+    input  wire                clk,
+    input  wire                we,
+    input  wire [6:0]          addr,
+    output wire [`HD_W-1:0]    dec
+);
+  wire [`HD_W-1:0] d;
+  genvar k;
+  generate
+    for (k = 0; k < 32; k = k + 1) begin : g_wc
+      assign d[k] = we && addr == (7'h60 + k);
+    end
+    for (k = 0; k < 16; k = k + 1) begin : g_wb
+      assign d[32 + k] = we && addr == (7'h40 + k);
+      assign d[48 + k] = we && addr == (7'h50 + k);
+    end
+  endgenerate
+  assign d[64] = we && !addr[6];
+  assign d[65] = addr == 7'h4F;
+  assign d[66] = addr == 7'h5F;
+  assign d[67] = addr == 7'h69;
+  generate
+    if (REG) begin : g_reg
+      reg [`HD_W-1:0] q;
+      always @(posedge clk) q <= d;
+      assign dec = q;
+    end else begin : g_comb
+      assign dec = d;
+    end
+  endgenerate
 endmodule
