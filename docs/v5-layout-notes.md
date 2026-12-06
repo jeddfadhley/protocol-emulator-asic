@@ -85,3 +85,4 @@ on) and both jobs were cancelled after about 3 h, before `STAPostPNR`. Still no 
 This is the merged v5's routing problem (33.2k cells, 52.6%), not specific to the pipeline (+~50
 flip-flops). Next: one run on the home runner (47691499146, density 55, same overrides; it routed
 `v5-speed` in about an hour), queued behind the `v5-speed` job.
+- 2026-12-07: home run 47691499146 cancelled after about 3 h (owner approved, to free the home PC for the v5 sign-off run). No routed numbers for v5-pipe. The pipeline is shelved: v5-speed closed 50 MHz at slow without it.
