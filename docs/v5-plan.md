@@ -120,3 +120,11 @@ first; it touches only pe_engine (no overlap with B).
   stage 2/3/5 mutants all killed. **Layout:** gds-quick 47647369002 (55d9db2) stopped at global
   routing, GRT-0116, overflow 1,735 at density 65 (a full home run: 1,733). Density was not
   changed on v5 (owner decision; int-abc routed at 60).
+- 2026-12-06 evening: **program proofs** (owner decision). Main's uncommitted formal/prog work
+  finished (i2c cover step 146) and run: on main all eight programs prove and 8/8 sanity mutants
+  are caught (committed on main as `e8dae0d`, not pushed: pushing main was not permitted to this
+  agent). On v5 the specs were adapted (9-bit fetch, the instruction SRAM's address register,
+  new engine ports tied off) and v5 got main's fixed spi_master (594c26c as `d6d1b24`); all eight
+  prove, 8/8 sanity caught. reproduce's program stage now runs uart_tx + eth_tx. **r6_ft decision**
+  recorded in ROUND6.md (`e9ecade`). Layout: gds-quick 47652748555 at density 60 (run-time
+  override) also stopped at global routing, overflow 838 (65: 1,735).
