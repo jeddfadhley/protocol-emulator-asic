@@ -865,6 +865,7 @@
             if (!lines.length) throw new AsmError(".wrap before any instruction");
             wrapTop = lines.length - 1;
           } else if (d === ".trap") trapLabel = need(1);
+          else if (d === ".pipelined") { /* v5 pipe: timed for isa 2.1a; silences warnings */ }
           else throw new AsmError(`unknown directive ${d}`);
           return;
         }

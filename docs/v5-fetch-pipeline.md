@@ -29,7 +29,7 @@ every one of those paths (a flip-flop's clock-to-output is about 0.5 ns):
   `.wrap` therefore run exactly as before: one instruction per clock at
   CLKDIV 0.
 - **Redirect.** A taken JMP (any condition), OUT PC, MOV PC, or a WAIT
-  timeout trap presents its target address to the SRAM in the clock it is
+  timeout trap (even one whose target is the next address) presents its target address to the SRAM in the clock it is
   evaluated (as v5 does now) and clears `iv`. The target word is in the
   SRAM output in the next clock, which loads it into `instr_q` (the
   **refill** clock), and it can be evaluated the clock after.

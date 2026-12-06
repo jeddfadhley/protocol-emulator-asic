@@ -143,10 +143,11 @@ the word, and the memory always reads one instruction ahead: the next PC in
 sequence (`WRAP_TOP` to `WRAP_BOTTOM` included). Design note:
 [`docs/v5-fetch-pipeline.md`](v5-fetch-pipeline.md). The rule:
 
-1. A **redirect** is an evaluated instruction that sets PC other than to
-   the next PC in sequence: a JMP whose condition holds, `out pc`, `mov pc`,
-   or a WAIT timeout trap (2.2). A JMP whose condition fails, a JMP
-   cancelled by `skip`, and `.wrap` are not redirects.
+1. A **redirect** is an evaluated instruction that loads PC from a target:
+   a JMP whose condition holds, `out pc`, `mov pc`, or a WAIT timeout trap
+   (2.2). This holds even when the target happens to be the next PC in
+   sequence. A JMP whose condition fails, a JMP cancelled by `skip`, and
+   `.wrap` are not redirects.
 2. On an **enabled engine with `CLKDIV` = 0**, a redirect whose delay field
    is 0 loads the delay counter with 1 instead: it takes **2 ticks** instead
    of 1, exactly as if it were written `[1]`. A trap likewise loads 1

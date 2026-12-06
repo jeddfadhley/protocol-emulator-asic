@@ -73,3 +73,8 @@ nosignoff, densities 55 and 60, RTL `d67dc95`; judged only on routed `STAPostPNR
   377 paths) are untouched here; `v5-speed` fixes them. Expected overall slow WNS on this branch
   alone: still about -5 to -8 ns, set by the host bus.
 - Typical corner: no worse than the same density without the pipeline.
+
+**2026-12-06, result of 47664065483:** both densities stopped at global routing (GRT-0116,
+overflow 38 at 55 and at 60; 33.0k cells, utilisation 52.5%). No routed numbers. The slow figure
+in that summary (-6.35) is the stale pre-route estimate and is not used. Rerun as 47670051720 with
+`GRT_ALLOW_CONGESTION` (as `v5-speed` does), same targets.

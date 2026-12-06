@@ -94,6 +94,15 @@ module ni_uart (
   // takes the engine's next fetch address every clock (no host writes it
   // here); the word comes out a clock later. fq_a/fq_b are that register.
   reg [8:0] fq_a = 9'd0, fq_b = 9'd0;
+  // v5 pipe: the address the SRAM should hold, per pe_engine's fetch rule
+  function [8:0] f_want(input iv, input [8:0] pc, input [15:0] prog, input [14:0] trap);
+    reg [8:0] n;
+    begin
+      n = (pc == {trap[11:9], prog[15:10]}) ? {trap[14:12], prog[9:4]} : pc + 9'd1;
+      if (!iv) n = pc;
+      f_want = {n[8:6], n[5:0] + {prog[3:0], 2'b00}};
+    end
+  endfunction
   `NI_POSEDGE begin
     fq_a <= a_fetch0;
     fq_b <= b_fetch0;
@@ -140,6 +149,15 @@ module ni_uart (
       // v5 pipe: the instruction registers agree
       assert (a_e0_iv == b_e0_iv && a_e1_iv == b_e1_iv && a_e2_iv == b_e2_iv);
       if (a_e0_iv) assert (a_e0_iq == b_e0_iq);
+      // ...and hold the program's word at ORIGIN + PC (pe_engine proves iq
+      // is the word read for that address): an inductive invariant
+      if (a_e0_iv) assert (a_e0_iq == rom(f_want(1'b0, a_e0_pc, a_e0_prog, a_e0_trap)));
+      if (b_e0_iv) assert (b_e0_iq == rom(f_want(1'b0, b_e0_pc, b_e0_prog, b_e0_trap)));
+      // the SRAM's address register holds the prefetch (the next PC in
+      // sequence) while the register is full, else PC's own word
+      assert (fq_a == f_want(a_e0_iv, a_e0_pc, a_e0_prog, a_e0_trap));
+      if (a_e1_iv) assert (a_e1_iq == 16'h0000 && b_e1_iq == 16'h0000);
+      if (a_e2_iv) assert (a_e2_iq == 16'h0000 && b_e2_iq == 16'h0000);
       // THE CLAIM: the same opportunities on every clock, and (no SKIP in
       // uart_tx) the very same pin writes
       assert (a_ev0 == b_ev0);
