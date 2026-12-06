@@ -3,7 +3,9 @@ proof runs exactly the words and register writes the real host sends.
 
     python3 formal/prog/gen.py <program> <out.vh> key=value ...
 
-key=value are EngineConfig fields (out_base=8 out_right=1 ...). The include
+<program> is a name in sw/programs, or a path to a .pasm file (the mutated
+programs of formal/prog/sanity.sh). key=value are EngineConfig fields
+(out_base=8 out_right=1 ...). The include
 defines ROM(a) (the instruction at fetch address a), CFG_N and CFG_OFF(i) /
 CFG_VAL(i), the i-th configuration write."""
 import os
@@ -15,7 +17,10 @@ from pemu.asm import assemble_file          # noqa: E402
 from pemu.host import EngineConfig, config_writes   # noqa: E402
 
 name, out, *kv = sys.argv[1:]
-prog = assemble_file(os.path.join(HERE, "..", "..", "sw", "programs", name + ".pasm"))
+src = name if name.endswith(".pasm") else \
+    os.path.join(HERE, "..", "..", "sw", "programs", name + ".pasm")
+prog = assemble_file(src)
+name = os.path.basename(name)
 cfg = EngineConfig(**{k: int(v, 0) for k, v in (a.split("=") for a in kv)})
 writes = config_writes(0, prog, 0, cfg)
 with open(out, "w") as f:
