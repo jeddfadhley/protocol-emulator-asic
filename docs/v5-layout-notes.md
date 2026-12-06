@@ -122,3 +122,8 @@ Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quo
   Worst slow path `u_imem0` A_DOUT[13] -> pin_oe[11].
 - Cost: utilisation 52% -> 57-61%. The larger hold margin of layout A cost 4 points and is only
   needed for the fast-corner hold (+0.05 without it).
+- A third layout (density 50, home run 47691419943) was cancelled to free the home runner for
+  the pipe run and the full sign-off run of layout A (home run 47695327041, queued by the
+  coordinator: DRC/LVS/precheck-level result).
+- Not done (by choice, numbers already met): option 4's other items (OSR/ISR flags, next-address
+  narrowing), option 1d/1e. Remaining worst path is memory -> pin registers.
