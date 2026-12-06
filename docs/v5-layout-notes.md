@@ -60,3 +60,45 @@ about 49.5 MHz at slow.
   CTS_APPLY_NDR none, GRT_MACRO_EXTENSION 2, pin buffers.
 - Tang Nano 20K FPGA build misses 50 MHz (47.8 MHz) on the BRAM read path. ULX3S and Basys3 pass.
 - Verilator: pe_sram's simulation array clears to 0 under VERILATOR.
+
+## v5-speed (branch `v5-speed`, 6 Dec 2026): closing 50 MHz at the slow corner
+Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quoted here
+(OpenROAD.STAPostPNR after detailed routing and RCX, corner nom_slow_1p08V_125C), read with
+`tools/routed_sta.py`; CI summaries now print the same table and keep the per-corner reports.
+
+### Baseline (merged v5 `b816fe1`, unchanged flow)
+- Density 60 does not route: global-route overflow 838 (home run 47663633983); 52: overflow 26
+  (47664531002). With `GRT_ALLOW_CONGESTION` at 55 it routes (home run 47665348548):
+  slow **-7.50 ns**, TNS -1,603 ns, 650 failing endpoints; typ +2.91, fast +4.73; hold +0.64 /
+  +0.29 / +0.09; slew violations 451 / 88 / 25, cap 75 / 78 / 80; utilisation 51.8%.
+
+### Options 2 + 3 (RTL, no visible change), commit `8c7b02b`
+- Claim: the host bus decode is registered (`pe_hostdec`, fed by the SPI slave's next-state values),
+  so no write enable waits for an address compare; pin/flag host writes enter the merge last.
+  `pe_line` computes both sample candidates from registers; the pin's edge only picks one. The
+  plan allowed +1 clock in the line decoder; it was not needed, so the Line model is unchanged.
+- Method: `formal/hostdec.v` proves the registered decode equals the plain decode in every clock;
+  the refactored `pe_spi` and `pe_line` were proven equal to the old ones (k-induction miters, in
+  the scratchpad); formal/run.sh, ni_run, ni_sanity (its stage-2 mutant had silently stopped
+  building: fixed, and a mutant that does not build now fails), mac_run, pad proofs (xh, foot,
+  pins, P, C, uart) and pad sanity pass; chip tests 146 pass 1 skip; cosim 9/9; pytest 725 pass.
+- Measured (RTL only, old flow, density 55, sweep 47665495407 v4): slow **-6.78 ns** (from -7.50),
+  TNS -782, failing 368 (from 650), slew violations 246; typ +3.42, fast +4.34; hold +0.64 /
+  +0.30 / +0.11. Target was "host-bus paths gone": the count fell by 282; worst path not yet
+  identified (that run predates the per-corner report upload).
+
+### Option 1 (flow) - first attempt failed
+- `PNR_CORNERS` (all three) together with `LAYERS_RC` stops at the first STA step: OpenROAD
+  STA-0103 "-scene keyword required" (sweep 47665495407 v1-v3). Kept PNR_CORNERS, dropped
+  LAYERS_RC, raised the repair margins instead (`a3059f6`); single-corner + LAYERS_RC is a sweep
+  variant.
+- The nightly batch's gds-quick on v5-* branches cancels a gds-quick already running on the same
+  branch (run 47667852954 was cancelled that way); v5-speed measurements use gds-sweep and the
+  home runner.
+
+### Option 4b (executor), commit `a3059f6`
+- The differential-pair rule's "is pin OUT_BASE written" tests are decided from the decoded
+  instruction and registers, not from the finished 16-bit masks (on A+B+C's worst memory path
+  that reduction and its fan-out cost about 3.4 ns at slow). A formal assertion checks the early
+  decision equals the masks' own test (three planted mutants caught). Cosim 150 seeds 9/9, chip
+  tests 146 pass 1 skip, formal/run.sh, ni_run/ni_sanity, pad proofs and pad sanity pass.
