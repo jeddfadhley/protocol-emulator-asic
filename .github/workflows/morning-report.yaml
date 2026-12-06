@@ -17,6 +17,10 @@ jobs:
   report:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools
+
       - name: Summarise the last 14 hours of workflow runs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,5 +50,8 @@ jobs:
               res = x["conclusion"] or x["status"]
               print(f"| {x['workflowName']} | {x['headBranch']} | {res} | {x['createdAt'][11:16]} | [run]({x['url']}) |")
           EOF
+          # What is still running now, with live layout progress (tools/runs_status.py)
+          { echo; echo "### Still running at $(date -u +%H:%M) UTC"; echo
+            python3 tools/runs_status.py -R "$r" --markdown | tail -n +3 || echo "(status unavailable)"; } >> body.md
           gh label create nightly-report --repo "$r" --color 0E8A16 --description "Automatic overnight summary" 2>/dev/null || true
           gh issue create --repo "$r" --title "Overnight report $day" --label nightly-report --body-file body.md
