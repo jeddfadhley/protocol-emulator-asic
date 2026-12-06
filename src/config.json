@@ -71,7 +71,7 @@
         "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"],
+      "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.notched.lef"],
       "lib": {
         "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib"],
         "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib"],
@@ -85,7 +85,7 @@
         "u_core.u_pram.g1024.sram": {"location": [1360.80, 3.78], "orientation": "FS"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.gds"],
-      "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef"],
+      "lef": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.notched.lef"],
       "lib": {
         "*_typ_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib"],
         "*_fast_*": ["dir::../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_fast_1p32V_m55C.lib"],
@@ -113,12 +113,13 @@
   "//": "Metal4 stripes run full height through the macros' Metal4 power columns (the only possible",
   "//": "connection: no TopMetal1 in a Tiny Tapeout block), then every stripe over a macro is checked.",
   "PDN_CFG": "dir::pdn_cfg.tcl",
-  "//": "...and the flow's own grid check reports instead of failing, for the same false short",
-  "//": "(src/pdn_cfg.tcl, end); LVS and the precheck still check power connectivity.",
-  "ERROR_ON_PDN_VIOLATIONS": false,
-  "//": "The IR-drop report runs the same PSM connectivity check and stops the flow on the same false",
-  "//": "short (run 47579846022 got there after a clean detailed route: 0 violations, 43 min).",
-  "RUN_IRDROP_REPORT": false,
+  "//": "Macro LEFs (6 Dec): *.notched.lef, made by tools/sram_obs_notch.py from the vendored LEF.",
+  "//": "The vendored LEF's Metal4 OBS crosses each VDD!/VDDARRAY! gap; our VPWR stripes cross it",
+  "//": "too, and OpenROAD PSM (LibreLane dev8) calls that a short (PSM-0043/0069). The macro GDS has",
+  "//": "no Metal4 in the gaps (the script checks it), so the notched LEF only removes OBS that has",
+  "//": "no metal under it. With it the grid check and the IR-drop report run as in the default flow.",
+  "ERROR_ON_PDN_VIOLATIONS": true,
+  "RUN_IRDROP_REPORT": true,
 
   "//": "Sign-off: Magic's cmos5l DRC lacks the SRAM exceptions (loom counted 57,923 false errors, all",
   "//": "inside the macro), so it is off and KLayout's cmos5l deck checks the layout, as in the",
@@ -128,7 +129,7 @@
   "RUN_KLAYOUT_DRC": true,
   "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
   "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*"],
-  "//": "loom: one checked case of a stripe crossing the macro's own Metal4 OBS (src/pdn_cfg.tcl).",
+  "//": "loom: stripes crossing the macro's Metal4 OBS. With the notched LEF there should be none; kept off until a run shows 0.",
   "ERROR_ON_ILLEGAL_OVERLAPS": false,
 
   "//": "Routing (5 Dec): area-oriented synthesis (the default DELAY 4 added about 4,000 buffers and",
