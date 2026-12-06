@@ -24,3 +24,7 @@ Use weights128.json / recogniser.{hex,bin,json} / onchip.py, not weights.json. D
 
 ## Owner decision 2026-12-05: utilisation sweep 55–75%
 After branches A, B and C are merged (and the stage-1 memory-block congestion is understood/fixed), run a gds-sweep on the merged v5 at target utilisations 55/60/65/70/75% (nosignoff first, then full sign-off on the best two). Report per point: route success, DRC/LVS, worst setup/hold slack at all corners, run time, congestion. Planning ceiling stays 65% until the sweep shows 70–75% is clean; any extra room may go to a larger recogniser or more memory (owner decides).
+
+## Owner decision 2026-12-06: stage 6 (FOURTH ENGINE) is the chosen fill feature (not stage 7)
+Purpose: recogniser on engines 0–2 while engine 3 decodes concurrently (fully standalone listen→identify→decode), 4 protocols at once, 4-voice music.
+Go/no-go decided after the A/B/C merges (target ~10–12 Dec) against the stage-6 gates in docs/v5-stage-designs.md: utilisation ≤ 52% before it, typical slack ≥ +1.5 ns, slow corner ≥ 47 MHz (currently ~46.4 MHz: the −1.56 ns slow path must be fixed first), CI layout ≤ 3.5 h, detailed routing converges with zero violations, no slew/cap/antenna violations on macro pins. Branch can be built in parallel (same files as stage 4) starting once B is merged; merge only on Go.
