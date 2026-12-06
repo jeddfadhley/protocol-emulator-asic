@@ -8,9 +8,6 @@
 # The batch starts its lines and commits this file back with them removed.
 # Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
 # --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
-3 basys3.yaml --ref v5
-3 basys3.yaml --ref v5-b
-3 fpga-ports.yaml --ref v5
 # --- 2026-12-05 late evening: useful overnight work (v5 evidence) ---
 # Long randomised lockstep (chip vs reference, every clock) on each v5 branch's new feature:
 # FPGA builds of the new features (does each still fit and meet 50 MHz on the Basys 3?):
@@ -19,4 +16,3 @@
 # Full sign-off of the best full-content integration (S1 + A + B + C, macros k = 8..20):
 # Density bracket on it (nosignoff = detailed routing time and DRC count):
 # Stage 1b alone (v5 now has F1 committed) as a split sign-off, in case the 01:00 gds run is still queued:
-3 gds-split.yaml -f ref=v5
