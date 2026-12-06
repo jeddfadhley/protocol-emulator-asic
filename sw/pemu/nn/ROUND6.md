@@ -56,3 +56,15 @@ Stated plainly:
 - Simulation improves with the new data (.865 -> .891 for the winner) but stays below the .95 gate, as expected.
 
 **Artefacts: changed** (layout 2, 83-16-7, N_MIN 48, t 32 / t_short 8 as before): recogniser.hex/.bin/.json, recogniser_vectors.json and weights_varlen.json now hold r6_ft; r5_irall is kept as weights_r5_irall.json. tests/test_nn.py passes (21). **Branch C must rerun its vector test.** Full table: build/nn/round6/round6.json; rerun: `python3 -s -E -m pemu.nn.round6 eval DUMPS IRDB VEVOR --weights DIR`. The final locked run (R3_FINAL=1, R4_FINAL=1, now on r6_ft) stays a separate step by 13 Dec; it was not run.
+
+## After the stage 3 merge (6 Dec 2026): the end-to-end UART demo
+The on-chip end-to-end scenario (`sw/pemu/nn/scenario.py`, an 8N1 UART line at 160 clocks per bit)
+is **not recognised with r6_ft**: all five windows answer NRZ but with margins 2-28, below t = 32,
+so 0 of 5 windows count and the chip says "not sure" (with round 7's L1 vote too). The previous
+model r5_irall recognised it (3 of 5 windows over the threshold, decoded as UART). The firmware is
+not the cause: the chip's result word equals `onchip.py`'s for exactly the windows it captured,
+with both models. **Owner decision (6 Dec): r6_ft stays the shipped model; no weight swap.** The
+decoder-path tests (`test_end_to_end`, RTL `test_recogniser_end_to_end`) therefore run on
+r5_irall, rebuilt from the committed `weights_r5_irall.json`; `test_end_to_end_shipped` checks
+r6_ft against the reference. Any demo of the full listen-identify-decode chain with the shipped
+weights must use a signal r6_ft recognises, and say so.
