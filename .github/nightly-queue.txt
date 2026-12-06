@@ -22,7 +22,6 @@
 # --- 2026-12-05 night: v5 layout after the floorplan fix (macros together on stripe slots, y 3.78,
 # --- halo 17, SYNTH_STRATEGY AREA 0, GRT_ADJUSTMENT 0.1, layer adjustments, no GRT overflow) ---
 # Full sign-off of the best full-content integration (S1 + A + B + C, macros k = 8..20):
-1 gds-split.yaml -f ref=int-abc
 # Density bracket on it (nosignoff = detailed routing time and DRC count):
 2 gds-sweep.yaml --ref int-abc -f mode=nosignoff -f variants=[{"PL_TARGET_DENSITY_PCT":50},{"PL_TARGET_DENSITY_PCT":70}]
 # Stage 1b alone (v5 now has F1 committed) as a split sign-off, in case the 01:00 gds run is still queued:
