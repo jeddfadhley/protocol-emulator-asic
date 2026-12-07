@@ -6,8 +6,8 @@ stranger grid, 50 MHz timing) as plain SVG with real text.
 Owner rules (7 Dec): white background, light colours only, no dark variant.
 Sized for the site's ~800 px content column: viewBox 800 wide, body text at
 least 14 px, titles at least 16 px. A few words per box; details live in the
-captions in the markdown pages. Pink marks only what v5 added over v4; one
-blue accent. Every number is copied from the repo (sources in the comments);
+captions in the markdown pages. The figures describe the chip as it is:
+pink is only an accent (the engine), blue marks what the engines share. Every number is copied from the repo (sources in the comments);
 nothing is measured here.
 """
 import os
@@ -70,25 +70,19 @@ class Svg:
             f.write(self.head + "".join(self.o) + "</svg>\n")
 
 
-def legend(s, x, y):
-    s.box(x, y - 13, 18, 16, "n", 3); s.text(x + 26, y, "new in v5", 14, "nt")
-    s.box(x + 120, y - 13, 18, 16, "f", 3); s.text(x + 146, y, "from v4", 14)
-
-
 # ---------------------------------------------------------------- 1. block
 def block_v5():
     # structure: src/pe_core.v, src/pe_engine.v, src/pe_line.v, src/pe_mac.v, docs/isa.md
-    s = Svg(420, "PEMU v5 block diagram",
+    s = Svg(388, "PEMU v5 block diagram",
             "A host talks SPI to the chip's host port. The chip has three identical engine slices; each has an "
             "engine, a 512 by 16 instruction SRAM, a CRC-32 unit and a pe_line line decoder, and drives the pins. "
-            "All three share one 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA. "
-            "Pink marks what v5 added over v4.")
+            "All three share one 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA.")
     s.title(124, 30, "PEMU v5 chip  ·  IHP 130 nm  ·  50 MHz")
     s.box(124, 44, 672, 328, "fr", 10)
     # host + port
     s.box(12, 108, 96, 100); s.label(12, 108, 96, 100, "Host", ("PC or", "RP2040"))
     s.arrow(108, 158, 140, 158, both=True); s.text(124, 150, "SPI", 14, "t", "middle", True)
-    s.box(140, 108, 110, 100, "n"); s.label(140, 108, 110, 100, "SPI", ("host port",), "nt")
+    s.box(140, 108, 110, 100); s.label(140, 108, 110, 100, "SPI", ("host port",))
     s.arrow(250, 158, 282, 158, both=True)
     # one engine slice, drawn once, with x3 badge and stacked shadows
     for d in (16, 8):
@@ -96,20 +90,19 @@ def block_v5():
     s.box(282, 78, 410, 160, "f", 10)
     s.title(296, 102, "Engine slice")
     s.box(620, 86, 58, 26, "k", 13); s.text(649, 105, "× 3", 16, "w", "middle", True)
-    s.box(296, 118, 100, 106); s.label(296, 118, 100, 106, "Engine", ("runs the", "program"))
-    s.box(410, 118, 140, 46, "n"); s.label(410, 116, 140, 46, "Program SRAM", ("512 × 16",), "nt")
-    s.box(410, 178, 140, 46, "n"); s.label(410, 178, 140, 46, "CRC-32", (), "nt")
-    s.box(564, 118, 114, 106, "n"); s.label(564, 118, 114, 106, "pe_line", ("reads the", "wire"), "nt")
+    s.box(296, 118, 100, 106, "n"); s.label(296, 118, 100, 106, "Engine", ("runs the", "program"), "nt")
+    s.box(410, 118, 140, 46); s.label(410, 116, 140, 46, "Program SRAM", ("512 × 16",))
+    s.box(410, 178, 140, 46); s.label(410, 178, 140, 46, "CRC-32", ())
+    s.box(564, 118, 114, 106); s.label(564, 118, 114, 106, "Line decoder", ("reads the", "wire"))
     s.arrow(396, 141, 410, 141); s.arrow(396, 201, 410, 201); s.arrow(550, 171, 564, 171)
     # pins
     s.arrow(692, 158, 722, 158, both=True)
     s.box(722, 78, 64, 160); s.label(722, 78, 64, 160, "Pins")
     # shared units
-    s.box(282, 290, 190, 64, "n"); s.label(282, 290, 190, 64, "Shared MAC", ("16 × 16 multiply-add",), "nt")
-    s.box(502, 290, 190, 64, "n"); s.label(502, 290, 190, 64, "Packet RAM", ("1,024 × 16 + DMA",), "nt")
+    s.box(282, 290, 190, 64, "b"); s.label(282, 290, 190, 64, "Shared MAC", ("16 × 16 multiply-add",), "bt")
+    s.box(502, 290, 190, 64, "b"); s.label(502, 290, 190, 64, "Packet RAM", ("1,024 × 16 + DMA",), "bt")
     s.arrow(377, 238, 377, 290, both=True); s.arrow(597, 238, 597, 290, both=True)
     s.text(487, 270, "shared by all 3", 14, "m", "middle")
-    legend(s, 124, 404)
     s.save("v5-block-diagram.svg")
 
 
@@ -171,16 +164,17 @@ def stranger():
     # stranger/README.md (v4 official grades) and stranger/V5RUN.md (v5-stranger branch)
     rows = (("swim", "not judged", "not judged"), ("cec", "pass", "pass"), ("aud", "pass", "pass"),
             ("lfast", "pass", "pass"), ("seven_segment", "pass", "pass"),
-            ("usb_power_delivery", "pass, host help", "pass, no host help"),
+            ("usb_power_delivery", "pass, host help", "pass, CRC-32 on chip"),
             ("morse", "pass, host help", "all judges pass"), ("rc_encode", "pass", "pass"),
             ("sda2506", "pass", "pass"), ("microwire", "pass", "pass"))
     s = Svg(470, "Stranger test: ten drawn protocols",
-            "Ten protocols were drawn at random. Official v4 run: nine of ten pass every required judge "
-            "including the real sigrok-cli (USB Power Delivery and morse with host help); swim was not judged "
-            "because of a harness bug. Separate v5 run of the same ten: nine of ten pass, USB Power Delivery "
-            "with no host help, using the CRC-32 unit; swim again not judged.")
+            "Ten protocols were drawn at random. Official pre-registered run, written against the previous "
+            "revision's manual: nine of ten pass every required judge including the real sigrok-cli (USB Power "
+            "Delivery and morse with host help); swim was not judged because of a harness bug. Run on v5 "
+            "of the same ten: nine of ten pass, USB Power Delivery with its CRC-32 on the chip; swim again "
+            "not judged.")
     s.title(16, 30, "Stranger test: 10 protocols drawn at random", size=18)
-    s.title(220, 66, "Official run on v4"); s.title(510, 66, "Separate run on v5", "nt")
+    s.title(220, 66, "Official pre-registered run"); s.title(510, 66, "Run on v5", "nt")
     for i, (p, a, b) in enumerate(rows):
         y = 78 + i * 32
         s.text(16, y + 19, p, 14)
@@ -192,7 +186,7 @@ def stranger():
             s.text(x + 12, y + 18, g, 14, "m" if g == "not judged" else "t")
     s.line(16, 408, 784, 408, "fr")
     s.title(16, 434, "Result"); s.title(222, 434, "9 of 10"); s.title(512, 434, "9 of 10", "nt")
-    s.text(16, 460, "The official result is the v4 run; the v5 run does not replace it.", 14, "m")
+    s.text(16, 460, "The official run used the previous revision's manual; the v5 run does not replace it.", 14, "m")
     s.save("v5-stranger-grid.svg")
 
 
@@ -226,5 +220,33 @@ def timing():
     s.save("v5-timing.svg")
 
 
+# ---------------------------------------------------------------- 6. band
+def band():
+    # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm; pins as in docs/band.md
+    s = Svg(300, "The PEMU band: what each engine plays",
+            "Engine 0 plays the chord, up to four notes at once, on pins 0 to 3. Engine 1 plays the bass and the "
+            "melody on pins 4 to 7. Engine 2 plays the drums, a kick on pin 8 and snare and hat noise on pin 9. "
+            "All ten pins go through equal resistors into one speaker input.")
+    s.title(16, 30, "The PEMU band: three engines, ten pins, one speaker", size=18)
+    cols = (("Engine 0", "chord", "up to 4 notes at once", "pins 0-3"),
+            ("Engine 1", "bass + melody", "2 voices, each doubled", "pins 4-7"),
+            ("Engine 2", "drums", "kick, snare, hat", "pins 8-9"))
+    for i, (e, role, sub, pins) in enumerate(cols):
+        x = 16 + i * 200
+        s.box(x, 52, 184, 110, "n" if i == 2 else "f")
+        s.label(x, 52, 184, 110, e, (role, sub), "nt" if i == 2 else "t")
+        s.arrow(x + 92, 162, x + 92, 196)
+        s.text(x + 92, 190, pins, 14, "m", "middle")
+    s.box(16, 200, 584, 36, "g"); s.label(16, 200, 584, 36, "resistors, one per pin, joined")
+    s.arrow(308, 236, 308, 262)
+    s.box(228, 262, 160, 28, "b"); s.label(228, 262, 160, 28, "speaker or amplifier", (), "bt")
+    s.box(630, 52, 154, 110, "g")
+    s.text(707, 80, "Never an arpeggio:", 14, "t", "middle", True)
+    s.text(707, 104, "every note has its", 14, "t", "middle")
+    s.text(707, 124, "own pin and sounds", 14, "t", "middle")
+    s.text(707, 144, "the whole time", 14, "t", "middle")
+    s.save("v5-band.svg")
+
+
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing()
+    block_v5(); recogniser(); split(); stranger(); timing(); band()

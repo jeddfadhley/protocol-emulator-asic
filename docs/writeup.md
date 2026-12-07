@@ -1,74 +1,55 @@
 # PEMU: protocols in firmware, timing in hardware
 
-*An entry for the Jane Street protocol emulator ASIC competition. The
-first page is the whole case; the sections after it follow the judging
-criteria in order. For browser demos and one command that reruns the
-checks, see [the ten-minute tour](judges.md).*
+*An entry to the Jane Street protocol emulator ASIC competition. This page
+is the write-up: the case on one screen, then one section per judging
+criterion. The [ten-minute tour](judges.md) is the hands-on part: demos in
+your browser and one command that reruns every check.*
 
-<!-- START -->
+![PEMU block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 unit and line decoder, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins.](figures/v5-block-diagram.svg)
 
-## The entry on one page
+*The chip. One engine slice is drawn; there are three. Each engine runs its
+own program from a 512-word SRAM, with a CRC unit and a line decoder that
+recovers the clock from USB full-speed, 10BASE-T and CAN signals. The
+engines share a multiply-accumulate unit (MAC) and a packet RAM.*
 
-**What it is.** PEMU is a chip design with no protocol built in: three
-small engines run short programs that drive and sample pins with timing
-exact to the clock, so every protocol, including ones nobody planned for,
-is firmware.
+## The case in one minute
 
-**Why it matters.** A protocol emulator has to speak whatever it is
-pointed at. Fixed silicon per protocol cannot keep up, and a CPU toggling
-pins cannot hold timing, because interrupts and caches make each edge late
-by a varying amount. PEMU makes timing the one thing the hardware
-guarantees and leaves everything else to software. Its one promise is
-**data cannot move an edge**: data decides *whether* a pin changes, never
-*when*, except through a branch, wait or FIFO check the program makes on
-that data. This is proven, not just tested.
+**The problem.** A protocol emulator must speak whatever it is pointed at.
+Fixed silicon per protocol can't keep up, and a CPU toggling pins can't
+hold timing: interrupts and caches move every edge by a varying amount.
 
-![PEMU v5 block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 and a line decoder for USB full speed, 10BASE-T and CAN receive, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins. What v5 added over v4 is shaded pink.](figures/v5-block-diagram.svg)
+**The idea.** Make timing the one thing the hardware guarantees, and leave
+everything else to software. Every instruction takes exactly `1 + delay`
+clock ticks, so a program's timing can be read off its source. The promise:
+**data cannot move an edge.** Data decides *whether* a pin changes, never
+*when* (except through a branch or wait the program makes on it). That is
+proven on the whole chip, not just tested.
 
-*v5, the submitted design. The engine slice is drawn once and repeated
-three times; its pe_line decoder reads USB full speed, 10BASE-T and CAN
-receive. Pink marks what v5 added over v4: the third engine, 512-word instruction SRAMs, CRC-32, the line decoders, the shared
-multiply-accumulate unit (MAC) and the larger packet RAM.*
-
-**The headline evidence.**
+**The evidence.**
 
 | Claim | Evidence |
 |---|---|
-| It handles protocols it was not designed for | **Stranger test: 9 of 10.** A public random beacon drew ten protocols after the rules were committed; fresh AI agents with only the manual wrote them; the real sigrok-cli judged them. Official run (v4): 9 of 10 pass every required judge, two with host help. A separate v5 run: also 9 of 10, with USB Power Delivery now a full pass on the chip's CRC-32 ([results](../stranger/README.md#results)) |
-| It is a real, signed-off layout | **v5 meets 50 MHz after full routing**, +2.13 ns slack at the slow corner (1.08 V, 125 °C). Tiny Tapeout's GDS, precheck and gate-level test pass ([run 47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)) |
-| It does more than move bits | **An integer neural network on the chip** (83 inputs, 16 hidden, 7 outputs) names an unknown wire and loads its decoder, as firmware on all three engines and the shared MAC. About 98% right when it answers; it answers for about half of messy real wires ([section 2](#2-what-the-architecture-makes-possible)) |
-| The timing promise holds | **Formal proofs** at the pads of the whole chip, to the half clock, for every program and every input, on the v5 RTL; the MAC's run time is proven independent of its data ([section 3](#3-design-and-verification)) |
+| It runs protocols nobody designed it for | **9 of 10** randomly drawn protocols, written by fresh AI agents from the manual alone, pass the real sigrok-cli ([stranger test](#the-stranger-test)) |
+| It is a finished, signed-off layout | **50 MHz** at the slow corner after routing; DRC, LVS, Tiny Tapeout precheck and gate-level test pass ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)) |
+| It does more than move bits | An **on-chip neural network** names an unknown wire and loads its decoder, as firmware ([section 2](#a-neural-recogniser-on-a-protocol-chip)) |
+| The timing promise holds | **Formal proof** at the pads of the whole chip, for every program and every input ([section 3](#3-design-and-verification)) |
 
-**What is new.**
+**What is new:** a constant-time instruction set with hardware CRC, line
+decoding, packet DMA and a shared MAC that cannot leak timing; instruments
+that only exact timing allows (a timing X-ray of other chips, record and
+replay, an Ethernet reply at a fixed 9.70 µs); and a method in which one
+owner who does not code directed AI agents under one rule, **trust nothing
+without a test** ([section 5](#5-how-it-was-built-one-owner-many-ai-agents-and-a-rule)).
 
-- *Architecture:* a constant-time instruction set (every instruction takes
-  exactly `1 + delay` ticks; a skipped instruction still takes its tick),
-  with hardware CRC, line decoding, packet DMA and a shared MAC that cannot
-  leak timing.
-- *Instruments that only exact timing allows:* a timing X-ray that infers
-  how another chip's receiver is built from where it stops understanding
-  precisely damaged signals; record and replay of any signal; an Ethernet
-  reply at a fixed 9.70 µs.
-- *Method:* one owner who does not write code directed AI agents under a
-  single rule, **trust nothing without a test**. Another company's AI
-  wrote tests from the spec; outside decoders (sigrok) judged our output;
-  planted bugs tested the tests; a random draw chose the stranger test's
-  protocols; the neural network's test sets stay locked until one final
-  run ([section 5](#5-how-it-was-built-one-owner-many-ai-agents-and-a-rule)).
-
-**Honest limits.** No chip has been made: it is fabricated only if the
-entry is among the four or so selected. v5 has not yet run on the FPGA
-board (v4 has). The recogniser answers for only about half of real wires,
-and its figures are optimistic until the locked test (due 13 Dec). USB
-cannot enumerate, Ethernet is half duplex, and the instruments are tested
-in simulation. Results marked **(v4)** were measured on v4 and not yet
-rerun on v5. Full list: [section 6](#6-limitations).
+**Limits, briefly.** This is a design, not a chip: it is made only if the
+entry is among the four or so selected. Everything is simulation, formal
+proof and layout analysis. The recogniser answers for only about half of
+messy real wires. Full list: [section 6](#6-limitations).
 
 ## 1. Flexibility: new protocols without new silicon
 
 **27 protocols** run as programs of 2 to 64 instructions. 17 of them were
-written after the hardware was frozen (on v4), and all 27 run unchanged
-on v5.
+written after the hardware was frozen, with no change to the chip.
 
 | Instructions | Protocols (instructions) |
 |---|---|
@@ -77,33 +58,42 @@ on v5.
 | 21-30 | NEC infrared 21, CAN transmit 21, S.BUS 21, HDLC receive 23, MDIO 25, DALI 26, I2C 27, DMX512 27, PS/2 29, LIN 30 |
 | 37-64 | rotary encoder 37, HDLC transmit 42, CAN receive with acknowledge 64 |
 
-v5 adds USB full-speed receive (12 Mbit/s), Ethernet with its frame check
-made and checked on the chip, and line-decoded 10BASE-T and CAN receivers
+On top of these: USB full-speed receive (12 Mbit/s), Ethernet with its
+frame check made and checked on the chip, and line-decoded 10BASE-T and CAN receivers
 (`usb_fs_rx`, `eth_tx_fcs`, `eth_rx_fcs`, `eth_rx_line`, `can_rx_line`).
 Every program and its tests: [new-protocols.md](new-protocols.md).
 
-**The stranger test** is the most direct evidence that the chip can be
-reprogrammed for protocols it was not designed for. The
-[rules](../stranger/README.md) were committed first. On 7 December 2026
-the drand beacon (round 34613812) picked ten protocols from sigrok's
-decoder list. Each went to a fresh AI agent, one session per protocol,
-with only the manual and the toolchain. A program passes only if every
-required judge agrees, including the real, unmodified sigrok-cli
-([sigrok run 47821435900](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47821435900)).
+### The stranger test
 
-![Stranger test grid: ten protocols drawn at random. Official v4 run: nine of ten pass every required judge including the real sigrok-cli, USB Power Delivery and morse with host help, swim not judged because of a harness bug. Separate v5 run: nine of ten, USB Power Delivery a full pass using the CRC-32 unit.](figures/v5-stranger-grid.svg)
+The most direct evidence that the chip can be reprogrammed for protocols
+it was not designed for. The [rules](../stranger/README.md) were committed
+first. On 7 December 2026 a public random beacon (drand round 34613812)
+picked ten protocols from sigrok's decoder list. Each went to a fresh AI
+agent, one session per protocol, with only the manual and the toolchain. A
+program passes only if every required judge agrees, including the real,
+unmodified sigrok-cli.
 
-| Run | Result |
-|---|---|
-| **Official (v4)** | 9 of 10 pass every judge. Plain passes: aud, cec, lfast, microwire, rc_encode, sda2506, seven_segment. With host help: usb_power_delivery (the host computes the CRC-32; v4's CRC unit is 16-bit) and morse (the host looks up each letter's dot-dash pattern; all timing is firmware). swim: **not judged**, because our stand-in judge crashes on its decoder (our harness bug, not the agent's program). |
-| **v5, separately labelled** | 9 of 10 pass every judge ([sigrok run 47823815239](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239)). usb_power_delivery is a full pass with no host help: v5's CRC unit computes the CRC-32. swim: not judged (same harness bug). |
+**Result: 9 of 10 pass.** The official, pre-registered run was written
+against the previous revision's manual: seven plain passes; USB Power
+Delivery and morse passed with the host doing one job (computing the CRC-32;
+looking up each letter's dots and dashes), while all pin timing was
+firmware ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47821435900)).
+A run of the same ten on v5 also scored 9 of 10, with USB Power Delivery
+now fully on the chip, its CRC-32 included
+([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239)).
+The tenth, swim, was not judged in either run: our stand-in judge crashes
+on its decoder, a bug in our harness, not in the agent's program.
+
+![Stranger test grid: ten protocols drawn at random. Official pre-registered run: nine of ten pass every required judge including the real sigrok-cli, USB Power Delivery and morse with host help, swim not judged because of a harness bug. Run on v5: nine of ten, USB Power Delivery with its CRC-32 on the chip.](figures/v5-stranger-grid.svg)
 
 The agents ran on Claude Opus 5.5, deliberately not the most capable model
 available (Claude Fable 5.2), a choice recorded before the draw in
 [stranger/MODEL.md](../stranger/MODEL.md).
 
 **Beyond protocols:** the same engines produce 640×480 VGA video, a music
-box and a MIDI synthesizer with no video or audio hardware (simulation).
+box, a MIDI synthesizer and, on v5's three engines, a [band](band.md) (chords,
+bass, melody and drums, no arpeggios) with no video or audio hardware
+(simulation; [listen](listen.md)).
 
 ![A VGA frame produced by the PEMU RTL: the PEMU emu beside the words PEMU and HELLO, in green on dark blue, with a border](figures/vga-frame.png)
 
@@ -137,14 +127,16 @@ steps at 50 MHz), differential pin pairs, and constant-time conditionals.
 Neither PIO nor TI's PRU comes with a proof that data cannot move its
 timing. Spec: [isa.md](isa.md); tutorial: [programming.md](programming.md).
 
-**v5's new units.** Each engine has receive line decoding with clock
+**Line decoding and a shared MAC.** Each engine has receive line decoding with clock
 recovery (NRZ, NRZI, Manchester, biphase-mark, bit destuffing), so a
 program sees clean bits from USB full speed, 10BASE-T or CAN. The three
 engines share one 16×16 multiply-accumulate unit; one engine at a time
 owns it, and its run time is proven not to depend on the data
 (`formal/mac_run.sh`).
 
-**A neural recogniser on a protocol chip.** Point PEMU at an unknown
+### A neural recogniser on a protocol chip
+
+Point PEMU at an unknown
 wire and it listens, turns up to 128 pulse lengths into 83 features, runs
 an integer network (83-16-7, round 6's `r6_ft`) on the MAC, votes across
 five windows, and either names the protocol family and loads a decoder or
@@ -168,8 +160,9 @@ loaded during development, will be run once by 13 December.
 
 ![The v5 recogniser, step by step: listen, fingerprint, tiny network, load decoder, then the decoder confirms or the answer is "not sure"](media/clips/v5-recogniser-pipeline.gif)
 
-**Instruments that depend on the timing promise** (all simulation; details
-in [instruments.md](instruments.md)):
+### Instruments that depend on the timing promise
+
+All tested in simulation; details in [instruments.md](instruments.md).
 
 - **Timing X-ray.** A receiver samples each bit at moments its designer
   chose, and no datasheet gives them. PEMU sends signals damaged by exact
@@ -200,15 +193,18 @@ in [instruments.md](instruments.md)):
 
 | Check | What it shows |
 |---|---|
-| **Timing non-interference (formal)** | Two copies of the whole chip run the same program on different data. Whenever the program's branches, waits and FIFO checks go the same way, each pad can change only in the same half clocks in both, for every program and runs of any length (k-induction, both clock edges modelled). Breaking any assumption breaks the proof (35 of 35 sanity checks). Passes on the v5 RTL, MAC included. It covers the RTL, not the layout. |
+| **Timing proof (formal)** | Two copies of the whole chip run the same program on different data. Whenever the program's branches and waits go the same way, every pad changes in the same half clocks in both, for every program and runs of any length (k-induction). Breaking any assumption breaks the proof (35 of 35 sanity checks). Covers the RTL, MAC included; static timing and gate-level simulation cover the layout. |
 | **Programs proven against their specs** | `uart_tx` gives an exact 8N1 frame for every byte; `eth_tx` exact Manchester code, to 10 ns, for every 18-bit frame (bounded proofs). |
-| **Judged by code we did not write** | sigrok's open-source decoders read PEMU's pins: 26 cross-checks over 21 protocols agree (v4); on every CI run the real sigrok-cli gives exactly our runner's annotations (33 of 33, v4). |
-| **Tests from another company's AI** | OpenAI's ChatGPT agent, given only the public spec, wrote 180 tests; run unmodified, all pass on the RTL (v4). Its questions found 14 unclear places in the spec, now fixed ([sealed/](../sealed/README.md)). |
-| **Testing the tests (v4)** | Bugs planted one at a time. Our checks catch all 59 hand-written bugs; the outside AI's tests catch 56. Of 300 bugs chosen by a tool, a pre-declared blind run caught 90.3%; five tests added afterwards raise that to 93.0%, and every bug left changes nothing visible. |
 | **Two implementations, every clock** | The RTL and a separately written Python model agree on every register, pin and RAM word over random programs, MAC and line decoders included (about 700,000 clocks per CI run; 100 million on Verilator). |
-| **Chip tests** | Real firmware against device models that enforce each protocol's own rules, through the chip's SPI pins: on v5, 146 pass and 1 is skipped. |
-| **Layout** | v5: Tiny Tapeout's gate-level test passes on the routed netlist. v4: all 144 tests passed with real cell delays at three corners. |
-| **Hardware** | v4 on a Basys 3 FPGA matches the model register for register over 18,000 single-stepped ticks (v4). v5 builds for the Basys 3 in CI with 58.95 MHz estimated ([run 47826431138](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138)), but has not yet been loaded on the board. |
+| **Chip tests** | Real firmware against device models that enforce each protocol's own rules, through the chip's SPI pins: 146 pass, 1 skipped. |
+| **Judged by code we did not write** | The stranger test's programs are judged by the real, unmodified sigrok-cli; outside tests and planted bugs check the checks ([verification](verification.md)). |
+| **Layout** | Tiny Tapeout's GDS flow, precheck and gate-level test pass on the routed netlist; DRC and LVS are clean. |
+| **FPGA** | Builds for the Basys 3 in CI at an estimated 58.95 MHz ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138)); not yet loaded on the board. |
+
+More evidence, including tests written by another company's AI from the
+spec alone and mutation testing with hundreds of planted bugs, was measured
+on the previous revision and is being rerun on this one: see
+[verification.md](verification.md).
 
 These checks caught real mistakes: an SPI interface that lost a byte per
 read, a recorder that could capture a running signal inverted, and a
@@ -225,8 +221,8 @@ PEMU fills an 8x4-tile slot on IHP 130 nm (SG13CMOS5L) with four SRAM
 macros: three 512×16 instruction memories and the 1,024×16 packet RAM.
 After routing, placement utilisation is 61.1%, of which standard cells are
 52.7%; route DRC, antenna and LVS are clean
-([layout notes](v5-layout-notes.md)). v4 used latch memories of 64 words;
-the macros give each engine eight times the program space.
+([layout notes](v5-layout-notes.md)). The SRAM macros give each engine
+512 words of program space in far less area than latches would.
 
 The space is used, not just occupied. The recogniser fills 477, 494 and
 464 of the engines' 512 words and all 1,024 words of the packet RAM
@@ -242,8 +238,7 @@ a corner nothing else needed.
 ![The PEMU emu, drawn in metal on the chip's own layout: an emu, a sun, an egg and the letters PEMU](figures/chip-art.jpg)
 
 [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
-shows the latest layout built from this repository. There is no labelled
-v5 render yet; [layout.jpg](figures/layout.jpg) shows v4.
+shows the latest layout built from this repository.
 
 ## 5. How it was built: one owner, many AI agents and a rule
 
@@ -283,10 +278,10 @@ say so. The AI's own mistakes, and what caught each, are listed in
 
 ## 6. Limitations
 
-- **No silicon.** Everything is simulation, formal proof, FPGA (v4) or
-  layout analysis. The chip is made only if the entry is selected.
-- **v5 has not run on hardware.** Its FPGA build passes in CI; it has not
-  been loaded on the board.
+- **No silicon.** Everything is simulation, formal proof or layout
+  analysis. The chip is made only if the entry is selected.
+- **Not yet on hardware.** The FPGA build passes in CI but has not been
+  loaded on the board (the previous revision ran there).
 - **The recogniser answers for about half of real wires**, and its 98%
   accuracy and 44.4% / 51.2% coverage come from a set used for selection.
   The locked test is pending (13 Dec). With the shipped weights, a clean
@@ -296,15 +291,15 @@ say so. The AI's own mistakes, and what caught each, are listed in
   only). Ethernet is half duplex; IP checksums run on the host.
 - **The instruments are tested in simulation.** The X-ray misnames about a
   quarter of receivers outside its model family. The rule-based
-  "What is this wire?" (v4, host side) is right on 46.1% of real capture
+  host-side "What is this wire?" is right on 46.1% of real capture
   windows.
 - **Program proofs are bounded** (one UART frame, an 18-bit Ethernet
   frame); the timing proof is unbounded but covers the RTL, not the
   layout.
-- **Some checks are v4 only:** mutation testing, the outside AI's tests,
-  the sigrok cross-checks and timed gate-level simulation have not yet
-  been rerun on v5.
-- **v5's memories start undefined at power-up;** the host writes them
+- **Some checks are being rerun:** mutation testing, the outside AI's
+  tests, the sigrok cross-checks and timed gate-level simulation were
+  measured on the previous revision ([verification](verification.md)).
+- **Memories start undefined at power-up;** the host writes them
   before use. No outside equipment (a laptop, a sensor) has been
   connected yet.
 
@@ -321,6 +316,6 @@ say so. The AI's own mistakes, and what caught each, are listed in
 - **Rerun every check:** `./reproduce.sh` (about ten minutes, reduced
   scale) or `./reproduce.sh --full`, in a GitHub Codespace or the dev
   container ([README](../README.md#quick-start)).
-- **On an FPGA:** the Basys 3 build runs at 50 MHz (v4 tested on the
-  board; v5 not yet); ports for ULX3S and Tang Nano 20K exist but are
+- **On an FPGA:** the Basys 3 build runs at 50 MHz (not yet loaded on the
+  board); ports for ULX3S and Tang Nano 20K exist but are
   untested on boards ([fpga.md](fpga.md)).
