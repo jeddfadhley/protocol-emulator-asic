@@ -15,6 +15,10 @@ locally with `test/sdf.mk`.
 > v5 runs every previous-revision program unchanged and passes its tests.
 > The v5 additions have their own sections at the end.
 
+**At a glance:** the [write-up's verification section](writeup.md#3-design-and-verification)
+sums up the v5 results in three tables (formal methods, constrained random
+testing, AI-assisted verification), each row linking back here.
+
 ```
             docs/isa.md (spec)
                   │

@@ -160,34 +160,118 @@ def split():
 
 
 # ------------------------------------------------------------- 4. stranger
+# Real sigrok-cli verdict for test 2: None while the sigrok.yaml run is in
+# progress, else the run id (all ten PASS on every required judge).
+SIGROK2 = None
+
+
 def stranger():
-    # stranger/README.md (v4 official grades) and stranger/V5RUN.md (v5-stranger branch)
-    rows = (("swim", "not judged", "not judged"), ("cec", "pass", "pass"), ("aud", "pass", "pass"),
-            ("lfast", "pass", "pass"), ("seven_segment", "pass", "pass"),
-            ("usb_power_delivery", "pass, host help", "pass, CRC-32 on chip"),
-            ("morse", "pass, host help", "all judges pass"), ("rc_encode", "pass", "pass"),
-            ("sda2506", "pass", "pass"), ("microwire", "pass", "pass"))
-    s = Svg(470, "Stranger test: ten drawn protocols",
-            "Ten protocols were drawn at random. Official pre-registered run, written against the previous "
-            "revision's manual: nine of ten pass every required judge including the real sigrok-cli (USB Power "
-            "Delivery and morse with host help); swim was not judged because of a harness bug. Run on v5 "
-            "of the same ten: nine of ten pass, USB Power Delivery with its CRC-32 on the chip; swim again "
-            "not judged.")
-    s.title(16, 30, "Stranger test: 10 protocols drawn at random", size=18)
-    s.title(220, 66, "Official pre-registered run"); s.title(510, 66, "Run on v5", "nt")
-    for i, (p, a, b) in enumerate(rows):
-        y = 78 + i * 32
-        s.text(16, y + 19, p, 14)
-        for x, g in ((210, a), (500, b)):
-            cls = "g" if g == "not judged" else ("f" if "host help" in g and "no host" not in g else "b")
-            if x == 500 and g != a:
-                cls = "n"
-            s.box(x, y, 274, 26, cls, 4)
-            s.text(x + 12, y + 18, g, 14, "m" if g == "not judged" else "t")
-    s.line(16, 408, 784, 408, "fr")
-    s.title(16, 434, "Result"); s.title(222, 434, "9 of 10"); s.title(512, 434, "9 of 10", "nt")
-    s.text(16, 460, "The official run used the previous revision's manual; the v5 run does not replace it.", 14, "m")
+    # stranger/README.md "Results of test 2", stranger/results2/results.md,
+    # stranger/<p>/NOTES.md (instruction counts, host help); decoder names from
+    # each sigrok decoder's longname/desc.
+    rows = (("sle44xx", "smart-card memory (SLE 44xx)", "9"),
+            ("em4305", "125 kHz RFID tag (EM4305)", "18 + 62"),
+            ("ir_sirc", "Sony infrared remote", "15"),
+            ("ir_rc6", "RC-6 infrared remote", "22"),
+            ("tdm_audio", "multi-channel audio (TDM)", "5"),
+            ("t55xx", "125 kHz RFID tag (T55xx)", "26"),
+            ("maple_bus", "Sega Dreamcast controller bus", "42"),
+            ("xy2-100", "laser scanner mirrors", "12"),
+            ("flexray", "car network, 10 Mbit/s, 2 CRCs", "80 + 14"),
+            ("dsi", "lighting control (DSI)", "11"))
+    real = "PASS" if SIGROK2 else "running"
+    s = Svg(512, "Stranger test 2: ten protocols drawn at random",
+            "Ten protocols drawn by a public random beacon on 7 December 2026, each written for PEMU v5 by a "
+            "fresh AI agent from the manual alone. All ten pass our stand-in judge with no host help; "
+            + ("all ten also pass the real, unmodified sigrok-cli." if SIGROK2 else
+               "the real sigrok-cli confirmation was still running when this figure was drawn."))
+    s.title(16, 30, "Stranger test 2: 10 protocols drawn at random, 7 Dec 2026", size=18)
+    s.text(16, 52, "Each written for PEMU v5 by a fresh AI agent from the manual alone, one session each.", 14, "m")
+    for x, h in ((16, "Protocol"), (346, "Instructions"), (470, "Our judge"), (582, "Real sigrok-cli"),
+                 (710, "Grade")):
+        s.title(x, 84, h, size=14)
+    for i, (p, d, n) in enumerate(rows):
+        y = 94 + i * 34
+        s.text(16, y + 19, p, 14, bold=True)
+        s.text(110, y + 19, d, 14, "m")
+        s.text(346, y + 19, n, 14)
+        s.box(470, y + 2, 98, 26, "b", 4); s.text(482, y + 20, "PASS", 14, "bt", bold=True)
+        s.box(582, y + 2, 116, 26, "b" if SIGROK2 else "g", 4)
+        s.text(594, y + 20, real, 14, "bt" if SIGROK2 else "m", bold=bool(SIGROK2))
+        s.box(710, y + 2, 74, 26, "b" if SIGROK2 else "g", 4)
+        s.text(722, y + 20, "pass" if SIGROK2 else "pending", 14, "bt" if SIGROK2 else "m")
+    s.line(16, 440, 784, 440, "fr")
+    s.title(16, 466, ("Result: 10 of 10 pass every judge, with no host help" if SIGROK2 else
+                      "10 of 10 on our judge, with no host help; sigrok-cli confirmation running"), size=16)
+    s.text(16, 492, "Host help = the host computes something the protocol needs. Here it only loads programs "
+           "and feeds data.", 14, "m")
     s.save("v5-stranger-grid.svg")
+
+
+# ------------------------------------------------- 6. how the evidence is made
+def flows():
+    # stranger/README.md (rules, test 2), docs/programming.md, docs/verification.md
+    def chain(s, y, steps, w, gap, accent=None):
+        x = 16
+        for k, (head, sub) in enumerate(steps):
+            s.box(x, y, w, 74, "n" if k == accent else "f", 6)
+            s.label(x, y, w, 74, head, sub)
+            if k < len(steps) - 1:
+                s.arrow(x + w + 2, y + 37, x + w + gap - 2, y + 37)
+            x += w + gap
+
+    s = Svg(150, "How a protocol becomes a PEMU program",
+            "A protocol's rules become a short assembly program, the assembler turns it into 16-bit "
+            "instruction words, the host loads them into an engine over SPI, and the engine drives the "
+            "pins on exact clock ticks.")
+    s.title(16, 30, "How a protocol becomes a program")
+    chain(s, 52, (("Protocol rules", ("bits, timing,", "checksums")),
+                  ("Program", ("2 to 64 lines of", "PEMU assembly")),
+                  ("Assembler", ("16-bit words,", "timing exact")),
+                  ("Host loads it", ("over SPI into", "an engine")),
+                  ("Engine drives pins", ("every edge on", "its clock tick"))), 140, 17, 4)
+    s.save("v5-protocol-flow.svg")
+
+    s = Svg(150, "How the stranger test works",
+            "Rules committed first; a public random beacon picks ten protocols; ten fresh AI agents each "
+            "write one program from the manual alone; two judges, our stand-in and the real sigrok-cli, "
+            "decode the pin trace; everything is published, failures included.")
+    s.title(16, 30, "How the stranger test works")
+    chain(s, 52, (("Rules first", ("committed before", "the draw")),
+                  ("Public beacon", ("drand picks 10", "of sigrok's list")),
+                  ("Fresh AI agents", ("one session each,", "manual only")),
+                  ("Two judges", ("our stand-in and", "real sigrok-cli")),
+                  ("All published", ("grades, transcripts,", "failures too"))), 140, 17)
+    s.save("v5-stranger-flow.svg")
+
+
+# ------------------------------------------------- 7. verification layers
+def layers():
+    # docs/verification.md, docs/writeup.md "Design and verification"
+    s = Svg(330, "Three kinds of verification",
+            "Formal methods prove properties for every input: the pad-level timing proof, engine, FIFO and "
+            "DMA proofs, program proofs. Constrained random testing compares the RTL with a separate Python "
+            "model on every clock, with coverage gates and random memory start-up. AI-assisted "
+            "verification: tests written by another company's AI, the stranger test judged by sigrok, and "
+            "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test.")
+    s.title(16, 30, "Three kinds of verification, one chip")
+    cols = (("Formal methods", "proof for every input",
+             ("Timing proof at the pads", "Engine, FIFO, DMA proofs", "Programs vs their specs")),
+            ("Constrained random", "RTL vs model, every clock",
+             ("Lockstep co-simulation", "Coverage gates", "Random memory start-up")),
+            ("AI-assisted", "AI checking AI's work",
+             ("Outside AI's tests", "Stranger test + sigrok", "Sceptical reviewer agents")))
+    for k, (head, sub, items) in enumerate(cols):
+        x = 16 + k * 260
+        s.box(x, 48, 248, 200, "f", 6)
+        s.title(x + 124, 76, head, anchor="middle")
+        s.text(x + 124, 98, sub, 14, "m", "middle")
+        for j, it in enumerate(items):
+            s.box(x + 14, 112 + j * 44, 220, 34, "b", 4)
+            s.text(x + 124, 134 + j * 44, it, 14, "t", "middle")
+    s.box(16, 262, 768, 52, "g", 6)
+    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, 50 MHz slow corner")
+    s.save("v5-verification-layers.svg")
 
 
 # ------------------------------------------------------------- 5. timing
@@ -254,4 +338,4 @@ def band():
 
 
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing(); band()
+    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers()

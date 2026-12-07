@@ -277,3 +277,81 @@ Nothing here changes test 1 or its results.
 - **Prediction:** [PREDICTION2.md](PREDICTION2.md), made from the 28 before
   the draw.
 - **Procedure:** [RUNBOOK.md](RUNBOOK.md), section "Test 2".
+
+## Results of test 2
+
+Recorded per [RUNBOOK.md](RUNBOOK.md), "Test 2", step 5. The rules above
+are unchanged. Test 1's results above stay as they are; neither test
+replaces the other.
+
+### The draw
+
+drand quicknet round 34621612 (2026-12-07 18:30:00 UTC), randomness
+`8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f`, checked
+on a second drand server ([draw2.txt](draw2.txt), [beacon2.json](beacon2.json)).
+The ten protocols: sle44xx, em4305, ir_sirc, ir_rc6, tdm_audio, t55xx,
+maple_bus, xy2-100, flexray, dsi.
+
+### How it ran
+
+- Chip and manual: **v5**, sandboxes made from the draw commit `24db797`
+  on branch `stranger2`, whose manual and `sw/` are those of the
+  pre-registration tag `stranger-test-2-prereg` (`34f42db`).
+- Model `claude-opus-5-5` (every model call in the ten transcripts), one
+  fresh session per protocol, no human help. All ten started at 18:30:39 to
+  18:30:40 UTC and finished between 18:32:48 (xy2-100) and 18:48:42 UTC
+  (ir_rc6). No session had to be resumed.
+- Audit ([results2/audit.txt](results2/audit.txt)): in all ten sandboxes, 0
+  read-only files changed, 0 removed, 0 files added outside the protocol's
+  own directory. Tool calls flagged for review are listed there.
+- Transcripts: [transcripts2/](transcripts2/). The judges' table and logs:
+  [results2/results.md](results2/results.md).
+
+### Grades
+
+| protocol | stand-in | real sigrok-cli | grade | why |
+|---|---|---|---|---|
+| sle44xx | PASS | not read yet | pending (claimed: pass) | 9 instructions; the host computes nothing (NOTES.md) |
+| em4305 | PASS | not read yet | pending (claimed: pass) | 18 + 62, two engines instructions; the host computes nothing (NOTES.md) |
+| ir_sirc | PASS | not read yet | pending (claimed: pass) | 15 instructions; the host computes nothing (NOTES.md) |
+| ir_rc6 | PASS | not read yet | pending (claimed: pass) | 22 instructions; the host computes nothing (NOTES.md) |
+| tdm_audio | PASS | not read yet | pending (claimed: pass) | 5 instructions; the host computes nothing (NOTES.md) |
+| t55xx | PASS | not read yet | pending (claimed: pass) | 26 instructions; the host computes nothing (NOTES.md) |
+| maple_bus | PASS | not read yet | pending (claimed: pass) | 42; XOR checksum made by the CRC unit instructions; the host computes nothing (NOTES.md) |
+| xy2-100 | PASS | not read yet | pending (claimed: pass) | 12; parity bit made by the CRC unit instructions; the host computes nothing (NOTES.md) |
+| flexray | PASS | not read yet | pending (claimed: pass) | 80 + 14, two engines; 24-bit frame CRC and 11-bit header CRC both on the chip instructions; the host computes nothing (NOTES.md) |
+| dsi | PASS | not read yet | pending (claimed: pass) | 11 instructions; the host computes nothing (NOTES.md) |
+
+**Stand-in judge: 10 of 10 PASS**, every expected message shown, no other
+texts, no warnings ([results2/results.md](results2/results.md)). Every agent's
+`NOTES.md` says the host only loads, configures and feeds data and computes
+nothing the protocol needs; the transcripts agree. **Real sigrok-cli:**
+[sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685) was started on branch `stranger2` and had not
+finished when this was written. By the rules a grade needs every judge, so
+the official grades wait for it; they will be added here, whatever they are.
+
+What the agents found unclear in the manual (from each `NOTES.md`): which
+side-set bit drives which pin (tdm_audio, xy2-100; both assumed bit k drives
+`SIDE_BASE + k`, which the passing traces confirm); that the CRC unit can make
+an XOR checksum (polynomial x^8 + 1), which isa.md 2.3 does not mention
+(maple_bus, em4305), or a parity bit as a 1-bit CRC (xy2-100); whether an explicit `pull`
+restarts the output count (ir_sirc, isa.md 2.4); that the assembler rejects
+a `jmp` to another page (flexray; programming.md does not say "use `ljmp`");
+how a flag set by one engine and cleared by another in the same clock
+interact (em4305, isa.md 3); the delay field's 4-bit limit with side-set
+(sle44xx); and that `HostApi.send` gives up after 100,000 status reads, too
+few for slow protocols, so four agents polled STATUS themselves (ir_sirc,
+ir_rc6, t55xx, dsi).
+Several agents (ir_rc6, t55xx) said the sigrok decoder, not the chip or
+manual, was the hard part. Each agent's full notes are in
+`stranger/<protocol>/NOTES.md`.
+
+**Against the prediction** ([PREDICTION2.md](PREDICTION2.md), committed
+before the draw: "7 to 10, most likely 8 or 9"): FlexRay, named there as
+hard and most likely to need host help, passed with both CRCs made on the
+chip (the 24-bit frame CRC by engine 0's CRC unit, the 11-bit header CRC by
+engine 1's). maple_bus, named as medium risk, made its XOR checksum on the
+chip with the CRC unit.
+
+Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
+separate step and has not been done yet.

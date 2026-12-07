@@ -83,21 +83,19 @@ shows the signed-off layout; the [write-up](writeup.md#4-area-using-the-8x4-tile
 Each claim is checked in an independent way, and each check links to the
 run that shows it.
 
-- **Protocols nobody prepared for: 9 of 10.** In the stranger test, a
-  public random beacon (drand round 34613812) drew ten protocols after the
-  rules were published, and fresh AI agents wrote them with only the
-  manual. 9 of 10 pass every required judge, including the real, unmodified
-  sigrok-cli. The official pre-registered run used the previous revision's
-  manual (USB Power Delivery and morse needed the host for one step each); a
-  run on v5 also scored 9 of 10, with USB Power Delivery fully on the chip.
-  swim was not judged: our stand-in judge crashes on its decoder.
-  [Results, failures included](../stranger/README.md#results)
+- **Protocols nobody prepared for: 10 of 10 on our judge.** In the stranger test, a
+  public random beacon drew ten protocols after the rules were published,
+  and fresh AI agents wrote them for v5 with only the manual. All ten pass
+  with no host help: the host only loads the programs and feeds data.
+  That includes FlexRay, a 10 Mbit/s car network with two checksums, both
+  made on the chip. Confirmation by the real, unmodified sigrok-cli is in progress.
+  [Results, transcripts and grades](../stranger/README.md#results-of-test-2)
 - **The promise is a proof, not a test.** Two copies of the whole chip
   run the same program on different data. A solver proves that, whenever
   the program's branches and waits go the same way, each pad changes only
   in the same half clocks in both, for runs of any length. Breaking any
-  assumption makes the proof fail (35 of 35 checks), which shows each one
-  is needed.
+  assumption makes the proof fail (44 of 44 checks), which shows each one
+  is needed ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
   [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 - **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
   and gate-level test pass
@@ -106,21 +104,19 @@ run that shows it.
   spare ([layout notes](v5-layout-notes.md)).
 - **Two implementations, one behaviour.** The RTL and a separately written
   Python model agree on every register, pin and RAM word over random
-  programs, including 100 million clocks on a second simulator
-  (Verilator). 146 chip tests run real firmware against device models
-  through the chip's SPI pins.
-- **Checks from outside, first run on the previous revision** (being rerun
-  on this one): another company's AI (OpenAI's ChatGPT agent) wrote 180
-  tests from the public spec alone, and all pass; 59 of 59 hand-planted bugs
-  are caught, and a pre-declared blind run caught 271 of 300 tool-chosen
-  bugs; sigrok's decoders agree with PEMU in 26 cross-checks over 21
-  protocols; on an FPGA the hardware matched the model over 18,000
-  single-stepped ticks.
-  [Details](verification.md)
+  programs, about 700,000 compared clocks per run, and the run fails
+  unless every opcode and 34 named situations actually happened. 146 chip
+  tests run real firmware against device models through the chip's SPI
+  pins, also with memories that start full of random junk.
+- **Checks from outside** (being rerun on v5): tests written by another
+  company's AI from the spec alone, and campaigns of planted bugs.
+  [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#3-design-and-verification)
 
-![Stranger test grid: ten protocols drawn at random. Official pre-registered run: nine of ten pass every required judge including the real sigrok-cli, USB Power Delivery and morse with host help, swim not judged because of a harness bug. Run on v5: nine of ten, USB Power Delivery with its CRC-32 on the chip.](figures/v5-stranger-grid.svg)
+![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
 
-*Stranger test, protocol by protocol.*
+![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass our judge with no host help.](figures/v5-stranger-grid.svg)
+
+*Stranger test 2, protocol by protocol.*
 
 ![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
 
