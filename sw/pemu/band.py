@@ -22,7 +22,7 @@ from .host import EngineConfig
 from .model import A_DMA0_COUNT, A_PIN_OE
 from .scenarios import program
 
-CHORD_PINS, LINE_PINS = (0, 1, 2, 3), (4, 5, 6, 7)   # engine 0 / engine 1 (bass 5 and 7, melody 4 and 6)
+CHORD_PINS, LINE_PINS = (0, 1, 2, 3), (4, 5, 6, 7)   # engine 0 / engine 1 (melody 4 and 7, bass 5, counter-melody 6)
 KICK_PIN, NOISE_PIN = 8, 9                           # uo_out[0], uo_out[1]: always driven
 ALL_PINS = tuple(range(10))
 MIN_STRETCH, MAX_STRETCH = 3, 4095 + 3               # ticks a word can last
@@ -34,10 +34,16 @@ KICK, SNARE, HAT = 1, 2, 3
 RELEASE_US = 3_000                                   # silence at the end of a note (repeated notes stay apart)
 
 # envelope: pulse width (duty) as a share of the period. Full volume is 50%.
+# The loudness of a pulse's fundamental goes as sin(pi * duty): 50% is full,
+# 25% is -3 dB, 14% is -8 dB. So the chord decays like a plucked string
+# (about 8 dB over a second), the bass and melody less (5 and 4 dB). A
+# narrower pulse is also brighter; the 5 kHz low-pass of the mix (MIX_RC)
+# keeps that from turning into buzz.
 ENVELOPES = {            # (attack ms, start duty, decay tau ms, end duty)
-    "chord": (6, 0.50, 450, 0.22),
-    "bass": (4, 0.50, 600, 0.32),
-    "melody": (8, 0.50, 700, 0.30),
+    "chord": (6, 0.50, 380, 0.14),
+    "bass": (4, 0.50, 500, 0.20),
+    "melody": (8, 0.50, 800, 0.24),
+    "counter": (8, 0.50, 800, 0.24),
 }
 VIBRATO = (5.5, 17.5, 160)    # melody notes: Hz, depth in cents, start delay in ms
 
@@ -226,9 +232,13 @@ def build_parts(p, hits):
     chord_edges = [voice_edges(c, "chord") for c in p["chord"]]
     mel, bas = voice_edges(p["melody"], "melody"), voice_edges(p["bass"], "bass")
     w0, s0 = edge_words(chord_edges)
-    w1, s1 = edge_words([mel, bas, mel, bas])      # pins 4 and 6: melody, 5 and 7: bass
+    # pins 4 and 7: the melody (two pins: louder); 5: the bass; 6: the
+    # counter-melody, or the bass again when there is none
+    cnt = voice_edges(p["counter"], "counter") if p.get("counter") else bas
+    w1, s1 = edge_words([mel, bas, cnt, mel])
     w2, played, dropped = drum_words(hits)
-    end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"]))
+    end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"], p.get("counter", [])))
+    end = max([end] + [t + DRUM_TICKS[k] for t, k in played])
     return {"chord": (w0, s0), "line": (w1, s1), "drums": (w2, played, dropped),
             "end_us": int(end) + 100_000}
 
@@ -309,11 +319,32 @@ async def play(plan, end_us, clkdiv=0, poll=40):
     return log, t0
 
 
+# The mixer (docs/band.md, wiring): one resistor per pin, all joined; the join
+# goes to a high-impedance amplifier input and through MIX_C to ground. The
+# resistors set the balance: the melody loudest, the bass a little under it,
+# the four chord notes together about 6 dB under the melody (so a full chord
+# does not drown the tune), and the drums up front. Values in kilohms; the
+# levels were measured on Gut Genug's render (reasoning: chord 4 pins of
+# 20k, together like one 10k pin since their notes are not in phase).
+MIX_KOHM = {0: 20, 1: 20, 2: 20, 3: 20,       # chord
+            4: 10, 7: 10,                     # melody (two pins)
+            5: 6.8,                           # bass
+            6: 12,                            # counter-melody (or the bass again)
+            KICK_PIN: 4.7, NOISE_PIN: 3.9}    # kick, snare/hat noise
+MIX_C_NF = 33                                  # join to ground: with the resistors in parallel (909 ohms), a 5.3 kHz low-pass
+
+
+def mix_rc_hz():
+    r = 1e3 / sum(1 / k for k in MIX_KOHM.values())
+    return 1 / (2 * math.pi * r * MIX_C_NF * 1e-9)
+
+
 def signal(log, end):
-    """The pin log mixed like the other previews: every pin through an equal
-    resistor into one input (midi2pemu.mix)."""
+    """The pin log through the mixer above, a sample per clock (1 us): each
+    pin weighted by its resistor's conductance, then the join's RC low-pass."""
     import numpy as np
     total = np.zeros(end, dtype=np.float32)
+    g = {p: 1 / MIX_KOHM[p] for p in ALL_PINS}
     for p in ALL_PINS:
         sig = np.zeros(end + 1, dtype=np.float32)
         lv, t_prev = 0.0, 0
@@ -323,8 +354,12 @@ def signal(log, end):
             sig[t_prev:t] = lv
             lv, t_prev = float(w >> p & 1), t
         sig[t_prev:end] = lv
-        total += sig[:end]
-    return total / len(ALL_PINS)
+        total += g[p] * sig[:end]
+    total /= sum(g.values())
+    # the join's one-pole RC low-pass, exact for a 1 us step
+    from scipy.signal import lfilter
+    a = math.exp(-2 * math.pi * mix_rc_hz() * 1e-6)
+    return lfilter([1 - a], [1, -a], total).astype(np.float32)
 
 
 def group_edges(log, pins, t0):
