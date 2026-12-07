@@ -15,8 +15,126 @@
  ],
  "missing": [],
  "not_drawn": [],
- "ci_run": "47819266812",
- "ci": {},
+ "ci_run": "47823815239",
+ "ci": {
+  "aud": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "cec": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "first difference at #1: stand-in [17934, 20334, 'cec', 'bit', '1'] / sigrok-cli [17934, 20334, 'cec', 'bits', '1']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "example_uart": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [61, 93, 'uart', 'tx-data-bit', '1'] / sigrok-cli [61, 93, 'uart', 'tx-data-bits', '1']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "lfast": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: [\"srd: ModuleNotFoundError: Failed to load decoder lfast: import by name failed: No module named 'lfast'\"]"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "microwire": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "morse": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [269, 749, 'morse', 'unit', '3.0*3.2e-06'] / sigrok-cli [269, 749, 'morse', 'units', '3.0*3.2e-06']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "rc_encode": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: []"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "sda2506": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [108, 408, 'sda2506', 'databyte', 'data: F3'] / sigrok-cli [108, 408, 'sda2506', 'data', 'data: F3']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "seven_segment": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "first difference at #1: stand-in [50, 690, 'seven_segment', 'decoded-digit', 'v'] / sigrok-cli [690, 1020, 'seven_segment', 'decoded-digit', ' ']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "usb_power_delivery": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  }
+ },
  "results": [
   {
    "protocol": "aud",
