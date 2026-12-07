@@ -39,13 +39,14 @@ module mac_ct (
 );
 
   wire        busy_a, busy_b, req_a, req_b, we_a, we_b;
-  wire [9:0]  addr_a, addr_b;
+  wire [10:0] addr_a, addr_b;   // v5-pram: 11-bit packet RAM address
   wire [1:0]  own_a, own_b;
   wire        en_a, en_b;
   // the sequencer and pointers, lifted to ports by formal/mac_run.sh (expose)
   wire [3:0]  cmd_a_, cmd_b_;
   wire [1:0]  ph_a, ph_b, tl_a, tl_b;
-  wire [9:0]  cnt_a, cnt_b, pa_a, pa_b, pb_a, pb_b, pw_a, pw_b, cfg_a, cfg_b;
+  wire [9:0]  cnt_a, cnt_b, cfg_a, cfg_b;
+  wire [10:0] pa_a, pa_b, pb_a, pb_b, pw_a, pw_b;   // v5-pram: 11-bit pointers
   wire [2:0]  rtag_a, rtag_b;
   wire        slot_a, slot_b, ab_a, ab_b, bb_a, bb_b, rv_a, rv_b, mv_a, mv_b, pv_a, pv_b;
 
