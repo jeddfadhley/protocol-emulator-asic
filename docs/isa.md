@@ -639,20 +639,23 @@ point number).
 11. **`STALLED` and clearing sticky bits** (4, `STATUS`). Was: undefined
     timing. Now: `STALLED` reflects the last tick (a trap tick reads as
     stalled); a write-1 clear in the clock an engine raises the same bit
-    wins, and that event is lost.
+    wins, and that event is lost (v4; **v5**: the new event wins, see
+    `STATUS`).
 12. **Flags read in the same clock** (3, event flags). Was: write order only.
     Now: both engines read the flags from before the clock; a WAIT whose
     auto-clear loses to a host write still completes.
 13. **Host reads and SPI boundaries** (4). Was: reads of write-only
     registers, the address after 0x7F and cut-short write words unstated.
-    Now: they read 0 (`CTRL` reads [2:0]); the address wraps to 0x00; a
+    Now: they read 0 (`CTRL` reads [2:0]; **v5** uses 0x71-0x7D, so only
+    0x7E-0x7F are unused); the address wraps to 0x00; a
     cut-short write word is dropped. (The SPI points need the RTL: checked
     with a cocotb run, not pinned in the model test.)
 14. **Cancelled instructions and reserved encodings** (2.5, 3). Was: open
     whether a cancelled `wake`/`skip`/WAIT arms, cancels or keeps anything.
     Now: a cancelled instruction is a no-op that also drops an armed WAKE;
     OUT destination 7 is the same as NULL (3); MOV op 3 with a destination
-    other than PINS, X or Y is a plain move.
+    other than PINS, X or Y is a plain move (v4; **v5**: MOV CRC op 3 is
+    `mov crc, crc swap`, and SET destination 7 is `page`).
 
 ## v5 clarifications (Astra round-2 review, 2026-12-05)
 

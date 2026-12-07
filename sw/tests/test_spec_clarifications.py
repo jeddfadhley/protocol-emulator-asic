@@ -323,8 +323,11 @@ def test_08_host_dma_write_in_a_transfer_clock_keeps_the_transfer():
     ch.write(A_DMA0, dma_word(0, 1, rx=False))       # moves word 0 on the next clock
     # the transfer of word 0 happens at the same edge as this host write
     ch.write(A_DMA0, dma_word(1, 1, rx=False))
-    assert ch.eng(0).txf == [0xAAAA], "the word still moved"
+    # v5: a TX DMA word reaches the TX FIFO one clock after its transfer
+    assert ch.eng(0).txf == []
     assert ch.read(A_DMA0) == dma_word(1, 1, rx=False), "the host value replaced the update"
+    ch.clock()
+    assert ch.eng(0).txf == [0xAAAA], "the word still moved"
     ch.clock()
     assert ch.eng(0).txf == [0xAAAA, 0xBBBB]
     assert ch.read(A_DMA0) == dma_word(2, 0, rx=False)
@@ -416,7 +419,9 @@ def test_11_clearing_a_sticky_bit_in_the_clock_it_is_raised_loses_it():
     ch.write(A_CTRL, STEP0)                        # the step happens next clock
     ch.wreg(0, R_STATUS, TIMED_OUT)                # ... the same clock as this
     assert ch.eng(0).pc == 0 and ch.eng(0).stalled, "the trap happened"
-    assert not ch.reg(0, R_STATUS) & TIMED_OUT, "the clear won"
+    # v4: the clear won and the event was lost; v5 (isa.md, STATUS): the
+    # new event wins
+    assert ch.reg(0, R_STATUS) & TIMED_OUT, "v5: the event won"
 
 
 # 12. Event flags: engines read the flags from before the clock ---------------
@@ -454,11 +459,11 @@ def test_13_write_only_and_unused_addresses_read_0_ctrl_reads_only_its_levels():
     ch = Chip()
     ch.write(A_PIN_OUT, 0xFFFF)
     ch.write(A_FLAGS, 0xFF)
-    for a in [0x00, 0x3F, A_PIN_SET, A_PIN_CLR, A_FLAG_SET, A_FLAG_CLR] + list(range(0x71, 0x80)):
+    for a in [0x00, 0x3F, A_PIN_SET, A_PIN_CLR, A_FLAG_SET, A_FLAG_CLR] + [0x7E, 0x7F]:  # v5 uses 0x71-0x7D
         assert ch.read(a) == 0, hex(a)
     ch.write(A_CTRL, 0x3FF)
     assert ch.read(A_CTRL) == 7
-    assert ch.read(A_ID) == 0x5045 and ch.read(A_VERSION) == 4 and ch.read(A_IMEM_SEL) == 3
+    assert ch.read(A_ID) == 0x5045 and ch.read(A_VERSION) == 5 and ch.read(A_IMEM_SEL) == 3
 
 
 def test_13_writes_to_read_only_registers_are_ignored():
@@ -524,5 +529,7 @@ def test_14_reserved_encodings():
     ch = Chip()
     ch.setup(0, ".word 0xA079\n.word 0xE0FF\nmov osr, x\n.word 0x60E4\n", x=0xC3A5)
     _run_steps(ch, 4)
-    assert ch.reg(0, R_CRC) == 0xC3A5        # 0xA079 = MOV dst CRC, op 3, src X
+    # 0xA079 = MOV dst CRC, op 3, src X: v4 a plain move; v5 `mov crc, crc
+    # swap` (the CRC's halves exchanged: the low half H is 0 here)
+    assert ch.reg(0, R_CRC) == 0
     assert ch.reg(0, R_OSR) == 0x3A50 and ch.eng(0).osr_cnt == 4
