@@ -32,3 +32,59 @@ class BufferSram(DetailedPlacement):
 
     def get_script_path(self):
         return os.path.join(HERE, "src", "openroad_sram_buffers.tcl")
+
+
+# PEMU v5-clock (7 Dec 2026): useful clock skew after CTS (src/openroad_sram_clock_advance.tcl,
+# ported from github.com/josusanmartin/wirelingo, Apache-2.0). Opt-in from src/config.json "meta":
+# "+OpenROAD.CTS": "Project.SramClockAdvance".
+from typing import Optional
+
+from librelane.config import Variable
+from librelane.steps.openroad import OpenROADStep
+from librelane.steps.step import CompositeStep
+
+
+@Step.factory.register()
+class SramClockAdvanceTcl(OpenROADStep):
+    id = "Project.SramClockAdvanceTcl"
+    name = "Advance the SRAM clocks, delay chosen registers' clocks"
+
+    config_vars = OpenROADStep.config_vars + [
+        Variable(
+            "PEMU_SRAM_ADVANCE",
+            bool,
+            "Drive each SRAM macro's A_CLK from a new buffer on the net after the clock port's "
+            "first buffer, skipping CTS's balancing chain.",
+            default=True,
+        ),
+        Variable(
+            "PEMU_SRAM_ADVANCE_TOWARD",
+            float,
+            "Where each SRAM's advance buffer goes: this fraction of the way from that net's "
+            "driver to the macro's A_CLK pin (0 = at the driver).",
+            default=0.5,
+        ),
+        Variable(
+            "PEMU_LATE_CLOCK_REGEX",
+            Optional[str],
+            "Registers whose Q net name matches this regular expression get "
+            "PEMU_LATE_CLOCK_STAGES more clock buffers (empty: none).",
+            default=None,
+        ),
+        Variable(
+            "PEMU_LATE_CLOCK_STAGES",
+            int,
+            "Clock buffers added in front of the PEMU_LATE_CLOCK_REGEX registers.",
+            default=0,
+        ),
+    ]
+
+    def get_script_path(self):
+        return os.path.join(HERE, "src", "openroad_sram_clock_advance.tcl")
+
+
+@Step.factory.register()
+class SramClockAdvance(CompositeStep):
+    id = "Project.SramClockAdvance"
+    name = "Useful clock skew, then legalize"
+    Steps = [SramClockAdvanceTcl, DetailedPlacement]

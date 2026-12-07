@@ -4,7 +4,8 @@
   "meta": {
     "flow": "Classic",
     "substituting_steps": {
-      "+OpenROAD.DetailedPlacement": "Project.BufferSram"
+      "+OpenROAD.DetailedPlacement": "Project.BufferSram",
+      "+OpenROAD.CTS": "Project.SramClockAdvance"
     }
   },
 
@@ -189,6 +190,17 @@
   "//": "the SRAM pin buffers' macro-side nets (src/openroad_sram_buffers.tcl): no repair may buffer",
   "//": "them again or remove their buffer (the buffer cells themselves can still be resized)",
   "RSZ_DONT_TOUCH_RX": "^sram_(in|out)_[0-9]+$",
+
+  "//": "v5-clock (7 Dec, trial branch, private/floorplan-redesign.md run 1): useful clock skew after",
+  "//": "CTS (librelane_plugin_pemu_sram.py Project.SramClockAdvance, src/openroad_sram_clock_advance.tcl,",
+  "//": "ported from Wirelingo). The SRAMs' clock skips CTS's balancing chain (reads launch earlier);",
+  "//": "the pin_out / pin_oe registers (not pin_neg) capture 4 buffers later. No RTL change: same",
+  "//": "netlist, one edge per cycle at every sink, fixed data-independent arrival shifts.",
+  "PEMU_SRAM_ADVANCE": true,
+  "PEMU_SRAM_ADVANCE_TOWARD": 0.5,
+  "PEMU_LATE_CLOCK_REGEX": "^pin_(out|oe)\\\\?\\[[0-9]+\\\\?\\]$",
+  "PEMU_LATE_CLOCK_STAGES": 4,
+  "CTS_APPLY_NDR": "none",
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
