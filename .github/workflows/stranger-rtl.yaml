@@ -1,0 +1,187 @@
+# Stranger tests, rule 8: every passing attempt rerun on the RTL and on the
+# gate-level netlist (stranger/README.md, "Rule 8: reruns on the RTL").
+#
+# One job per attempt (test 1's ten from stranger/, test 2's ten, and test 1's
+# separately labelled v5 run from branch v5-stranger):
+#   rtl  test/test_stranger_rtl.py on Verilator: the attempt, unchanged, with
+#        the judge's seed, every host access over SPI; the RTL's pins compared
+#        with the reference model every clock; the stand-in sigrok decoder's
+#        verdict on the RTL's trace. Full length (cec is about 38 million
+#        clocks, ~1 h).
+#   gl   the same attempt on the gate-level netlist of the gds run (Icarus,
+#        functional cell models, no delays), its trace compared clock for
+#        clock with the RTL's, and the decoder's verdict. Capped at gl_cap
+#        clocks (the long attempts then compare and decode a prefix; the
+#        result says so).
+# summary: one table in the run summary. Fails if the RTL ever differs from
+# the model, the gate level from the RTL, or a verdict differs from the one
+# published in stranger/rule8-verdicts.txt.
+#
+# Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
+name: stranger-rtl
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run whose netlist the gate-level runs use'
+        type: string
+        default: '47723215536'
+      gl_cap:
+        description: 'gate level: clocks per attempt at most (0 = no cap)'
+        type: string
+        default: '1000000'
+  schedule:
+    - cron: '17 3 * * 0'    # weekly
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'sw/pemu/model.py'
+      - 'sw/pemu/sigrok.py'
+      - 'stranger/*/attempt.py'
+      - 'stranger/*/*.pasm'
+      - 'test/test_stranger_rtl.py'
+      - 'test/stranger_rtl.py'
+      - 'test/rtl_bench.py'
+      - '.github/workflows/stranger-rtl.yaml'
+
+concurrency:
+  group: stranger-rtl-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  GDS_RUN: ${{ inputs.gds_run_id || '47723215536' }}
+  GL_CAP: ${{ inputs.gl_cap || '1000000' }}
+
+jobs:
+  attempt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [test1, test2, v5run]
+        proto: [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]
+    name: ${{ matrix.group }} ${{ matrix.proto }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Which attempt
+        id: which
+        env:
+          GROUP: ${{ matrix.group }}
+          SLOT: ${{ matrix.proto }}
+        run: |
+          k=${SLOT#a}
+          case $GROUP in
+            test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
+            test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
+            v5run) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=v5run/stranger
+                   mkdir -p v5run && git archive origin/v5-stranger stranger | tar -x -C v5run ;;
+          esac
+          p=$(echo "$list" | sed -n "$((k + 1))p")
+          echo "proto=$p" >> "$GITHUB_OUTPUT"; echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "$GROUP slot $k: $p from $dir"
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - run: pip install -r test/requirements.txt
+
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          PROTO: ${{ steps.which.outputs.proto }}
+          DIR: ${{ steps.which.outputs.dir }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python test/stranger_rtl.py --sim verilator --dir "$DIR" --out out "$PROTO" || true
+          tail -3 out/$PROTO.rtl.log
+
+      - name: Gate-level netlist and cell models from the gds run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          cp sub/tt_submission/tt_um_*.v test/gate_level_netlist.v
+          SHA=$(jq -r .commit sub/tt_submission/commit_id.json)
+          git diff --quiet "$SHA" HEAD -- src macro \
+            && echo "gds run $GDS_RUN ($SHA): src/ and macro/ identical to this commit" | tee out/gds.txt \
+            || echo "::warning::src/ or macro/ changed since gds run $GDS_RUN ($SHA)" | tee out/gds.txt
+          PDK=$(jq -r .PDK sub/tt_submission/pdk.json); VER=$(jq -r .PDK_VERSION sub/tt_submission/pdk.json)
+          L=pdk/$PDK/libs.ref; B="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref"
+          C=${PDK#ihp-}
+          mkdir -p $L/${C}_stdcell/verilog $L/${C}_io/verilog
+          curl -fsSL "$B/${C}_stdcell/verilog/${C}_stdcell.v" -o $L/${C}_stdcell/verilog/${C}_stdcell.v
+          curl -fsSL "$B/${C}_stdcell/verilog/${C}_udp.v" -o $L/${C}_stdcell/verilog/${C}_udp.v
+          curl -fsSL "$B/${C}_io/verilog/${C}_io.v" -o $L/${C}_io/verilog/${C}_io.v
+
+      - name: Gate level (Icarus), compared with the RTL trace
+        env:
+          PROTO: ${{ steps.which.outputs.proto }}
+          DIR: ${{ steps.which.outputs.dir }}
+        run: |
+          export PDK_ROOT=$PWD/pdk
+          python test/stranger_rtl.py --sim icarus --gates --cap "$GL_CAP" --dir "$DIR" --out out "$PROTO" || true
+          tail -3 out/$PROTO.gl.log
+
+      - name: Label and upload
+        if: always()
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p up/$GROUP && cp out/*.json out/*.log out/*.txt up/$GROUP/ 2>/dev/null || true
+          cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stranger-rtl-${{ matrix.group }}-${{ matrix.proto }}
+          path: up/
+          retention-days: 30
+
+  summary:
+    needs: attempt
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stranger-rtl-*
+          path: up
+          merge-multiple: true
+      - name: Table
+        run: |
+          rc=0
+          for g in test1 test2 v5run; do
+            { echo "### $g"; echo; cat up/$g/gds.txt 2>/dev/null | head -1; echo
+              python3 test/stranger_rtl.py --table up/$g || true; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          python3 test/stranger_rtl.py --check up stranger/rule8-verdicts.txt | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          exit $rc
