@@ -40,7 +40,8 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 HARNESS = os.path.join(HERE, "harness")
-RTL_SOURCES = ["project.v", "pe_spi.v", "pe_core.v", "pe_engine.v", "pe_fifo.v", "pe_dma.v"]
+RTL_SOURCES = ["project.v", "pe_spi.v", "pe_core.v", "pe_engine.v", "pe_fifo.v", "pe_dma.v",
+               "pe_mac.v", "pe_line.v", "pe_sram.v"]   # v5: + MAC, line receivers, SRAM wrappers
 SYMLINK_DEFAULT = ("/private/tmp/claude-504/-Users-jedd-IdeaProjects-tiny-tapeout/"
                    "9471bfbc-2f16-4400-bb36-d2cbdb4bac68/scratchpad/tt")
 
@@ -269,7 +270,7 @@ def report(round_name, src, files_dir, manifest, tests, backends, model, rtl, ki
 
     L = [f"# Sealed outside tests: {round_name}", "",
          f"- Run: {datetime.datetime.now().isoformat(timespec='seconds')}",
-         f"- Chip revision: `{chip_revision()}` (VERSION register 0x0004 = v4)",
+         f"- Chip revision: `{chip_revision()}` (VERSION register: 0x0004 on v4, 0x0005 on v5)",
          f"- Received from: `{src}`",
          f"- Assembler behind bench.assemble() identical to the kit's tools/pemu_asm.py{'' if kit == 'kit' else f' ({kit}/)'}: "
          + ("yes" if sha256(os.path.join(REPO, "sw", "pemu", "asm.py"))

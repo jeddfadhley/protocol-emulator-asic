@@ -666,8 +666,21 @@ We ran them unmodified on the model and the RTL.
 
 - **Round 1 (blind):** 60 tests. **Round 1b (guided):** 120 tests aimed at
   eight coverage areas we named, never at the mutants.
-- **All 180 pass on the RTL.** On the model, 178 pass and 2 skip (they
-  drive raw SPI, which only the RTL has).
+- **On v4 (the revision they were written for), all 180 pass on the RTL.**
+  On the model, 178 pass and 2 skip (they drive raw SPI, which only the RTL
+  has).
+- **On v5, unchanged (2026-12-07, locally; not a CI job): 164 of 180 pass
+  on the RTL** (round 1: 56/60, round 1b: 108/120), and the model gives the
+  same verdict as the RTL on all 180 (162 pass, 2 skip, the same 16 fail).
+  Each of the 16 is a documented v5 difference from v4, not a bug: 11 stream
+  the host's RAM pointer across word 127, which v5 no longer wraps
+  (`RAM_ADDR` is 10 bits), 2 pin a same-clock write-1 clear that v5 lets a
+  new event win, 2 pin the DMA/host arbitration at the read's load clock
+  (v5's SRAM reads one clock earlier) and 1 reads `VERSION` = 4. Per-test
+  triage: [`round1-on-v5-triage.md`](../sealed/results/round1-on-v5-triage.md),
+  [`round1b-on-v5-triage.md`](../sealed/results/round1b-on-v5-triage.md).
+  The harness needed v5's extra source files and the SPI pre-read clock on
+  its model backend; no test was edited.
 - **Their strength** against the 59 hand-written mutants (section 5):
   round 1 kills 43, round 1b kills 46, and together they kill 56 of 59.
   The 3 left need same-clock collisions or corner cases.
