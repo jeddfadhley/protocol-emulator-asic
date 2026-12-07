@@ -24,7 +24,7 @@ more) are firmware, so new protocols can be added after the chip is made.
   check is made and checked on chip); edge-triggered waits; a
   timestamp counter; relocatable programs; single-step debugging; and an **on-chip loopback mode**, in which
   one engine can test the other with no external hardware.
-- **Compare, add and wait-for-either (v4):** `skip <cond>` cancels the next instruction when a
+- **Compare, add and wait-for-either:** `skip <cond>` cancels the next instruction when a
   condition holds (X < Y, X == Y, a pin, a flag, FIFO levels) while keeping its time slot, so branches
   stay constant-time; `mov x, x + src` adds; `wake <cond>` lets a wait also end on a second event. With
   these, a CAN receiver that checks the CRC and acknowledges frames fits in 64 instructions.

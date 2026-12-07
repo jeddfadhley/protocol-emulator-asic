@@ -3,8 +3,10 @@
 PEMU was designed to *speak* protocols. Because its timing is exact to the
 clock, and proven not to depend on data ([verification.md](verification.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
-instruments built on the frozen v4 chip, with firmware and host software
-only:
+instruments made with firmware and host software only, no extra hardware.
+(They were built and measured on the previous revision, which v5 runs
+unchanged; the on-chip neural recogniser is in the
+[write-up](writeup.md#a-neural-recogniser-on-a-protocol-chip).)
 
 | Instrument | What it does | Chip programs | Host code |
 |---|---|---|---|

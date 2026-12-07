@@ -12,12 +12,12 @@ drives a pin with exact timing. Each song below is played two ways:
   into one square-wave note on its own pin. Each voice holds one steady
   note (no arpeggio): the melody, the bass, and the chord's most important
   other note. Notes that do not get a voice are left out (hollow in the
-  piano roll). Three engines need v5; today's chip (v4) has two.
+  piano roll).
 - **Sound card**: the host mixes *every* note (softer waveforms with
   envelopes, at their exact times), turns the mix into a stream of single
   bits, and `dac.pasm` puts one bit on pin 7 every 1.28 µs (781,250 a
   second). A resistor and a capacitor after the pin turn the bits back
-  into sound. This runs on v4 as it is.
+  into sound. It needs only one engine.
 
 - **The band** (v5, three engines): chords on engine 0, bass and melody on
   engine 1, drums on engine 2, ten pins mixed by equal resistors. Several

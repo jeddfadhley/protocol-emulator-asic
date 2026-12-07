@@ -193,7 +193,7 @@ blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
 .btn.primary:hover { background:#000; }
 .btn.second { border:0; padding:12px 0; text-decoration:underline; text-underline-offset:3px; font-weight:500; }
 .hero svg.fig { max-width:min(860px, 100%); margin:30px auto 8.5px; }
-.hero p.caption { max-width:860px; margin:0 auto; text-align:center; }
+.hero p.caption { max-width:860px; margin:0 auto; }
 @media (max-width:760px) {
   .hero { padding-top:26px; }
   .hero h1 { font-size:2.05rem; }
@@ -416,12 +416,19 @@ def video_embed():
             'loading="lazy"></iframe></div>')
 
 
+DESC = ("PEMU, an entry to the Jane Street protocol emulator ASIC competition: a Tiny Tapeout chip "
+        "design whose three engines run any protocol as firmware, with timing proven exact to the clock.")
+
+
 def page(title, body, here, viewer):
     front = here == "index.html"
     hero = ""
     if front:   # the hero takes the page's h1 and the first figure (the block diagram)
         body = re.sub(r"<h1[^>]*>.*?</h1>\s*", "", body, count=1, flags=re.S)
-        m = re.search(r'<svg class="fig".*?</svg>\s*(<p class="caption">.*?</p>)?', body, re.S)
+        # the standfirst before the diagram says what the hero says: drop it
+        body = re.sub(r'^\s*<p class="caption">.*?</p>\s*', "", body, count=1, flags=re.S)
+        m = re.search(r'(?:<p>\s*)?<svg class="fig".*?</svg>\s*(?:</p>\s*)?(<p class="caption">.*?</p>)?',
+                      body, re.S)
         hero = HERO.replace("DIAGRAM", m.group(0) if m else "")
         if m:
             body = body.replace(m.group(0), "", 1)
@@ -431,6 +438,9 @@ def page(title, body, here, viewer):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
+<meta name="description" content="{DESC}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{DESC}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">

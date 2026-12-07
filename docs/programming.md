@@ -6,9 +6,8 @@ in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
 ## The model in one paragraph
 
 An engine runs a program in a loop. Each of the three engines has its own
-512-word instruction memory: 8 pages of 64 words (v4: two engines, 64 words
-each). A program up to 64 instructions fits in one page and behaves exactly
-as on v4; a longer one runs on into the next page, and a jump to another page
+512-word instruction memory: 8 pages of 64 words. A program up to 64
+instructions fits in one page; a longer one runs on into the next page, and a jump to another page
 is `page n` then `jmp` (the assembler's `ljmp`); see "v5 pages" in [isa.md](isa.md). Each
 instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
 clocks. You set protocol timing by counting ticks. Data arrives from the host
@@ -64,12 +63,12 @@ carry a `side` value, and the delay field shrinks to `5 - n` bits.
 | `mov pins, <src> late` | like `mov pins`, but the pins change half a clock later (10 ns resolution at 50 MHz) |
 | `set <dst>, <0-31>` | dst: `pins x y pindirs` |
 | `set flag, <n>` / `clr flag, <n>` | raise or clear event flag n |
-| `mov x, x + <src>` / `mov y, y + <src>` | add (v4), modulo 2^16 |
-| `skip <cond>` | cancel the next instruction if cond holds; it still takes its ticks (v4) |
-| `wake <cond>` | the next `wait` also ends when cond holds (v4) |
+| `mov x, x + <src>` / `mov y, y + <src>` | add, modulo 2^16 |
+| `skip <cond>` | cancel the next instruction if cond holds; it still takes its ticks |
+| `wake <cond>` | the next `wait` also ends when cond holds |
 | `nop` | `mov y, y` |
 
-Conditions for `skip` and `wake` (v4): `x<y`, `x>=y`, `x==y`, `x!=y`,
+Conditions for `skip` and `wake`: `x<y`, `x>=y`, `x==y`, `x!=y`,
 `xneg` (X bit 15), `xodd` (X bit 0), `txdata` (TX FIFO not empty),
 `rxfull`, `pin` (JMP_PIN high), `osre` (OSR empty), `flag <n>`, and any of
 them with `!` in front. See isa.md section 2.5.
@@ -118,16 +117,16 @@ bit-banged SPI from MicroPython.
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
-- **Compare and branch on anything** (v4): `skip <cond>` then `jmp`.
+- **Compare and branch on anything:** `skip <cond>` then `jmp`.
   A cancelled instruction still takes its tick, so both outcomes take the
   same time: `skip x>=y` + `jmp short` classifies a measured pulse in two
   ticks either way.
-- **Measure time** (v4): `mov x, ~time` at the start, `mov x, x + time` at
+- **Measure time:** `mov x, ~time` at the start, `mov x, x + time` at
   the end: X = elapsed ticks - 1. Add with `mov x, x + y`.
-- **Wait for either of two things** (v4): `wake txdata` then `wait 0 pin 1`
+- **Wait for either of two things:** `wake txdata` then `wait 0 pin 1`
   ends on whichever happens first. Re-test afterwards (`jmp pin`) to see
   which it was.
-- **Safe power-up levels** (v4): tie `ui_in[7]` high and the dedicated
+- **Safe power-up levels:** tie `ui_in[7]` high and the dedicated
   outputs start high instead of low.
 - **Open-drain** (I2C, 1-Wire): keep `PIN_OUT` at 0 and drive `pindirs`.
   Side-set can drive directions too (`.side_set 1 pindirs`).
@@ -154,7 +153,7 @@ bit-banged SPI from MicroPython.
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you
   don't want (see `eth_rx.pasm`).
-- **Each engine has its own 512-word memory** (v5; 64 words on v4).
+- **Each engine has its own 512-word memory.**
   `load_writes(engine, prog)` selects it through `IMEM_SEL` (engine 0, 1 or
   2); `load_writes("both", prog)` loads the same program into engines 0 and 1
   in one pass (two UARTs, say), and a list such as `[0, 1, 2]` loads it into
@@ -218,15 +217,15 @@ at robust protocols and at being verifiable:
   one bit (10BASE-T, RS-485), and `wait any edge` re-locks a receiver's
   timing on every transition, which is how `eth_rx` decodes Manchester at
   only 5 samples per bit.
-- **Constant-time conditionals (v4).** `skip <cond>` cancels the next
+- **Constant-time conditionals.** `skip <cond>` cancels the next
   instruction, but the cancelled instruction still takes its tick and drives
   its side-set, so both outcomes of a branch take the same time. PIO's
   conditional jumps are also single-cycle, but have far fewer conditions;
   PEMU's include X < Y, X == Y, FIFO levels and any event flag.
-- **Wait for either of two events (v4).** `wake txdata` + `wait 0 pin 1`
+- **Wait for either of two events.** `wake txdata` + `wait 0 pin 1`
   ends on whichever comes first: a device starting to talk or the host
   having something to send.
-- **Safe power-up (v4).** `ui_in[7]` held high during reset (and for two
+- **Safe power-up.** `ui_in[7]` held high during reset (and for two
   clocks after) starts the dedicated outputs high, the idle level of UART
   and CAN.
 - **On-chip loopback.** One engine can drive a protocol while the other

@@ -1,8 +1,8 @@
 # Protocols and programs
 
 Every program PEMU runs, with its size, and what the protocols added after
-the hardware was frozen taught us. Each engine holds 64 instructions, and
-any two programs can run at once, one per engine. Sizes are assembled
+the hardware was frozen taught us. Each engine holds 512 instructions, and
+three programs can run at once, one per engine. Sizes are assembled
 instruction counts.
 
 ## Every program, with its size
@@ -44,6 +44,10 @@ chip, firmware only).
 | [`dshot`](../sw/programs/dshot.pasm) | 7 | DShot600 drone motor control | final chip |
 | [`irda_tx`](../sw/programs/irda_tx.pasm), [`irda_rx`](../sw/programs/irda_rx.pasm) | 8, 16 | IrDA infrared | final chip |
 | [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 42, 23 | HDLC with FCS | final chip |
+| [`usb_fs_rx`](../sw/programs/usb_fs_rx.pasm) | 36 | USB full-speed (12 Mbit/s) receiver, using the line decoder (NRZI, unstuffing, clock recovery) | v5 |
+| [`eth_tx_fcs`](../sw/programs/eth_tx_fcs.pasm), [`eth_rx_fcs`](../sw/programs/eth_rx_fcs.pasm) | 31, 28 | 10BASE-T with the frame check sequence (CRC-32) made and checked on the chip | v5 |
+| [`eth_rx_line`](../sw/programs/eth_rx_line.pasm) | 31 | 10BASE-T receiver using the line decoder (Manchester, clock recovery), FCS checked on chip | v5 |
+| [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 42 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | v5 |
 | **Beyond protocols** |  |  |  |
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
 | [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | final chip |
@@ -71,6 +75,14 @@ correctness proof (bounded solver checks and tests only):
 ## What does not fit, and why
 
 A list of protocols that fit means more next to a list of those that don't.
+
+> **Read with care.** This analysis was worked out for the previous
+> revision (two engines, 64 instructions each, a 128-word packet RAM and a
+> 16-bit CRC unit). v5 lifts several of its limits: CRC-32 framing now fits
+> (`eth_tx_fcs`, `eth_rx_fcs`), USB full-speed *receive* fits (`usb_fs_rx`),
+> each engine holds 512 instructions and the packet RAM is 1,024 words. The
+> resource table below gives v5's numbers; the rows that depended on the old
+> limits are marked.
 The table below takes the protocols a reviewer is most likely to ask
 about and works out, from the chip's fixed numbers, which limit stops each
 one. Where a row says **fits** and no program existed, we wrote one and
@@ -84,9 +96,9 @@ tested it at the limit (on the Python model and the RTL). Rows marked
 | Clock | 50 MHz (20 ns) | one instruction per clock per engine |
 | Output edges | one pin write per instruction, placed on a 10 ns grid (`late`) | the fastest square wave is 25 MHz; an edge can be off its ideal time by up to 5 ns |
 | Input | 2-flop synchronizer, sampled every 20 ns | the engine sees a pin 2 clocks after it changes. A device's reply comes back late by a fixed amount, and firmware has to account for it |
-| Program | 64 instructions per engine, 2 engines | `can_rx` (NRZ CAN, with stuffing, CRC and ACK) already uses all 64 |
-| Arithmetic | add, compare, a CRC unit of at most 16 bits | the CRC unit is the only XOR on the chip. No multiply, divide, popcount or wider CRC |
-| Packet RAM | 128 × 16 bits = 2,048 bits | DMA moves up to one word per clock. On the model, an engine streams 4 bits per clock to or from the RAM with no stalls |
+| Program | 512 instructions per engine, 3 engines | on the previous revision (64 words) `can_rx` used all 64; with the line decoder, `can_rx_line` needs 42 |
+| Arithmetic | add, compare, a CRC unit of up to 32 bits, one shared 16×16 multiply-accumulate | the CRC unit is the only XOR on the chip. No divide or popcount |
+| Packet RAM | 1,024 × 16 bits = 16,384 bits | DMA moves up to one word per clock. On the model, an engine streams 4 bits per clock to or from the RAM with no stalls |
 | Host link | SPI at clk/8 = 6.25 Mbit/s at most; about 5 µs per register access | anything faster than 6.25 Mbit/s sustained has to fit in the RAM. A reply that needs the host takes microseconds, not clocks |
 | Pins | 20 usable after the host SPI: 8 bidirectional, 7 output, 5 input | no wide parallel buses |
 | Analog | none: digital pads only | line drivers, comparators, 3-level or CML signalling and bus power are external |
@@ -99,7 +111,7 @@ it work on this chip.
 
 | Protocol | Verdict | Binding limit | The numbers |
 |---|---|---|---|
-| **USB full speed** (12 Mbit/s) | does not fit | bit rate vs clock; reply time; RAM | A bit is 4.17 clocks. Transmit: edges fall on a 10 ns grid, so the best placement (80/90/80 ns bits) is up to 3.3 ns off, and USB allows 3.5 ns of jitter in total (TDJ1), which leaves 0.2 ns for everything else. Receive: re-timing a bit with no edge takes at least 4 instructions (the trap path in `usb_ls_rx`), and a bit lasts 4.17 clocks. A device must reply within 6.5 bit times (27 clocks). Raw capture at one sample per clock fills the RAM in 41 µs (about 490 bits), and a 64-byte data packet is 540-630 bits |
+| **USB full speed** (12 Mbit/s) | receive fits on v5 (`usb_fs_rx`, line decoder); transmit and device replies do not fit | bit rate vs clock; reply time | A bit is 4.17 clocks. Transmit: edges fall on a 10 ns grid, so the best placement (80/90/80 ns bits) is up to 3.3 ns off, and USB allows 3.5 ns of jitter in total (TDJ1), which leaves 0.2 ns for everything else. Receive: re-timing a bit with no edge takes at least 4 instructions (the trap path in `usb_ls_rx`), and a bit lasts 4.17 clocks. A device must reply within 6.5 bit times (27 clocks). Raw capture at one sample per clock fills the RAM in 41 µs (about 490 bits), and a 64-byte data packet is 540-630 bits |
 | **USB low speed, as a device (enumeration)** | does not fit | reply time vs host latency; program size | Transmit and sniffing work (`usb_ls_tx`, `usb_ls_rx`). A device must start its reply within 6.5 bit times (4.3 µs) of the host's packet ending, and one host register access takes about 5 µs. Replying on the chip means NRZI decoding, destuffing, checking PID, address and CRC, and choosing ACK, NAK or DATA, all in one 64-word engine. NRZ CAN alone needed all 64. As a USB *host* (to a keyboard), the only reply with a time limit is a fixed ACK, which could be staged in advance as `eth_trigger` does: should fit (untested) |
 | **100BASE-TX** (line side) | does not fit | symbol rate vs clock | 125 Mbaud MLT-3 is 2.5 symbols per clock, and an engine changes a pin at most once per clock. The three levels themselves exist (`DIFF`, plus releasing both wires, as 10BASE-T idle does), but not at that rate. The 4B5B coding and scrambler would also need XOR |
 | **100 Mbit/s through an external PHY** (RMII) | partial, should fit (untested) for frames up to about 270 bytes | RAM + host link | RMII is 2 bits per 50 MHz clock, so the chip must be clocked from the PHY's reference clock. On the model, a 1-instruction `out pins, 2` / `in pins, 2` loop streams to and from the RAM with no stalls. But 128 words is 256 bytes (20 µs at 100 Mbit/s), and the host refills at 6.25 Mbit/s at most. The FCS is computed on the host, and the host also finds where a frame ends: a 1-instruction loop cannot watch CRS_DV |
@@ -124,15 +136,16 @@ it work on this chip.
 | **Manchester at 20 Mbit/s** | does not fit | clock; instructions per bit | A half bit is 25 ns (1.25 clocks), so edges land up to 5 ns off (20% of a half bit). `eth_tx` needs 4 instructions per bit and `eth_rx` about 5 clocks per bit, and a bit here is 2.5 clocks. Shown: 10 Mbit/s (10BASE-T). Exactly 25 Mbit/s can be sent from half bits encoded in advance, one per clock from the RAM, up to 128 bytes per burst (transmit only, untested) |
 | **RS-485 with collision detection** | should fit (untested) | the transceiver, not the chip | The driver enable comes from side-set, and the per-bit read-back with back-off is what `can_tx` does. RS-485 drivers are push-pull, though: two drivers fighting give an undefined level, so detection is only reliable with dominant/recessive wiring (drive only 0s, bias resistors for idle). That makes it CAN-like |
 | **PS/2, device side** | should fit (untested) | none found | The device makes the clock (10-16.7 kHz), checks before each pulse whether the host is holding the clock low (`jmp pin`), and clocks in host commands with the ACK bit. That is about the size of `ps2_host` (29 words). Microsecond timing is easy |
-| **CRC-32 framing on the chip** (also CRC-17/21/24) | does not fit | CRC width | The CRC register is 16 bits and is the only XOR on the chip, and the two engines' CRC units can't be chained. Widths up to 16 fit: CRC-5 (USB), CRC-7 (SD), CRC-8 (SMBus), CRC-15 (CAN), CRC-16, the X.25 FCS, and parity as a 1-bit CRC |
+| **CRC-32 framing on the chip** (also CRC-17/21/24) | fits on v5 (`eth_tx_fcs`, `eth_rx_fcs`); "does not fit" was the previous revision | CRC width (previous revision) | The CRC register is 16 bits and is the only XOR on the chip, and the two engines' CRC units can't be chained. Widths up to 16 fit: CRC-5 (USB), CRC-7 (SD), CRC-8 (SMBus), CRC-15 (CAN), CRC-16, the X.25 FCS, and parity as a 1-bit CRC |
 | **Wide parallel buses** (SDRAM, parallel SRAM/NOR, RGB LCD) | does not fit | pin count | 20 usable pins. SDRAM needs about 39 and an RGB panel about 28. An 8-bit 8080-style LCD (8 data and 4 control lines) fits the pins (untested) |
 
 **What the table says.** Three limits account for almost every "no":
 
 - The clock: one pin write per clock means a 25 MHz ceiling and a 10 ns grid.
-- The 128-word RAM behind a 6.25 Mbit/s host link: bursts are fast, but
-  sustained throughput is the host's.
-- The 16-bit CRC unit, which is the chip's only XOR.
+- The packet RAM behind a 6.25 Mbit/s host link: bursts are fast, but
+  sustained throughput is the host's (v5's RAM is eight times the
+  previous revision's, which moves the frame-length rows up).
+- On the previous revision, the 16-bit CRC unit; v5's reaches 32 bits.
 
 Program space bites only for the largest receivers (CAN, and so CAN FD and
 USB device replies). The input synchronizer looks like a limit at 25 MHz,
