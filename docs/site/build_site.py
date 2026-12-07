@@ -200,6 +200,13 @@ blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
   text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px; }
 .hero h1 { font-size:2.6rem; margin:0 0 14px; }
 .hero .claim { font-size:1.3rem; line-height:1.5; max-width:46em; margin:0 0 28px; }
+.hero-top { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:8px 26px;
+  align-items:center; }
+.hero-chip { margin:0 0 20px; padding:0; border:0; background:none; box-shadow:none; }
+.hero-chip img, .hero-chip video { display:block; width:100%; height:auto; margin:0; padding:0; border:0;
+  background:none; mix-blend-mode:multiply; }
+@media (max-width:990px) { .hero-top { grid-template-columns:minmax(0, 1fr); }
+  .hero-chip { max-width:640px; margin:-12px auto 18px; } }
 .tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:17px; margin:0 0 26px; }
 .tile { display:block; text-decoration:none; background:#fff; border:1px solid var(--rule);
   border-top:4px solid var(--model); padding:16px 18px 18px; }
@@ -330,7 +337,7 @@ def fix_links(text, src):
         frag = "#" + frag if frag else ""
         if path in PAGE_OF:
             new = PAGE_OF[path] + frag
-        elif path.startswith(("playground/", "xray-explorer/", "midi/", "media/clips/")):
+        elif path.startswith(("playground/", "xray-explorer/", "midi/", "media/clips/", "media/render/")):
             new = target
         elif path.startswith("figures/") and not path.endswith(".py"):
             new = target
@@ -361,14 +368,23 @@ def rail(viewer):
     return "".join(out)
 
 
+# The 3D render of the v5 layout beside the claim (docs/media/render, made on the
+# home PC's GPU by pemu-builds' render3d workflow); multiply blends its white into the paper.
+HEROCHIP = ('<picture><source srcset="media/render/pemu-v5-hero-1200.webp" type="image/webp">'
+            '<img src="media/render/pemu-v5-hero-1200.jpg" width="1200" height="675" '
+            'alt="A 3D render of the PEMU v5 layout: gold top-metal power straps over blue and copper '
+            'wiring, with the four SRAM macros along one edge"></picture>')
+
 # The front page's first screen. Every figure here is in the write-up below
 # (stranger/README.md, docs/v5-layout-notes.md, sw/pemu/nn/ROUND7.md).
 HERO = """<header class="hero">
+<div class="hero-top"><div class="hero-text">
 <p class="eyebrow">An entry to the Jane Street protocol emulator ASIC competition · Tiny Tapeout · IHP 130 nm</p>
 <h1>PEMU: protocols in firmware, timing in hardware</h1>
 <p class="claim">A chip with no protocol built in. Three small engines run short programs that drive
 and sample pins exact to the clock, so a protocol nobody planned for is a new program, not new
-silicon, and it is proven that data cannot move an edge.</p>
+silicon, and it is proven that data cannot move an edge.</p></div>
+<figure class="hero-chip">HEROCHIP</figure></div>
 <div class="tiles">
 <a class="tile" href="STRANGER"><span class="big">9 / 10</span>
 <span class="what">random protocols, sigrok-confirmed</span>
@@ -387,7 +403,7 @@ names its protocol and loads the decoder.</span></a>
 <a class="btn second" href="playground/index.html#tour">or try the chip in your browser</a></div>
 DIAGRAM
 </header>""".replace("STRANGER", REPO + "/blob/main/stranger/README.md#results").replace(
-    "RUN", REPO + "/actions/runs/47723215536")
+    "RUN", REPO + "/actions/runs/47723215536").replace("HEROCHIP", HEROCHIP)
 
 
 
@@ -656,6 +672,8 @@ def main(out, viewer_dir=None):
         for name in set(re.findall(r'media/clips/([\w.-]+)', built.read_text())):
             if (CLIPS / name).exists():
                 shutil.copy(CLIPS / name, out / "media" / "clips" / name)
+    shutil.copytree(DOCS / "media" / "render", out / "media" / "render",   # the 3D layout stills
+                    ignore=shutil.ignore_patterns("*.png"))
     shutil.copytree(DOCS / "xray-explorer", out / "xray-explorer",
                     ignore=shutil.ignore_patterns("check*.js"))
     if viewer:
