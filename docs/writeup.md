@@ -224,6 +224,16 @@ After routing, placement utilisation is 61.1%, of which standard cells are
 ([layout notes](v5-layout-notes.md)). The SRAM macros give each engine
 512 words of program space in far less area than latches would.
 
+![The routed v5 layout from above, rendered in 3D: gold Metal4 power straps over blue Metal3 and copper Metal2 wiring, with the four SRAM macros along the bottom edge](media/render/pemu-v5-layout-top-1200.jpg)
+
+*The v5 layout from above (1,724 × 711 µm). Along the bottom are the four
+SRAM macros: three 512×16 instruction memories and, on the right, the
+taller 1,024×16 packet RAM. The vertical gold lines are the Metal4 power
+straps. Rendered from the GDS of the Tiny Tapeout build with Blender on a home GPU, with
+heights exaggerated
+([full size](media/render/pemu-v5-layout-top-2400.jpg), and a
+[3/4 view](media/render/pemu-v5-hero-2400.jpg)).*
+
 The space is used, not just occupied. The recogniser fills 477, 494 and
 464 of the engines' 512 words and all 1,024 words of the packet RAM
 (model, features, votes and timestamps); a bigger network would not fit
