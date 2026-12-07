@@ -130,13 +130,37 @@
       const c = this.core;
       const w = wires(c);
       const r = c.clock(this.ui, w & 0xff, bus);
-      if (this.recording) this.trace.push(wires(c));
+      if (this.extra) this.extra.clock(0xff, 0xff, null);
+      if (this.recording) {
+        const x = this.extra ? (wires(c) & ~this.extraMask) | (wires(this.extra) & this.extraMask) : wires(c);
+        this.trace.push(x);
+      }
       return r;
+    }
+
+    // A second chip standing in for v5's third engine (the v4 model has
+    // two): its engine 0 runs `prog` on the pins in `mask`, which the trace
+    // takes from it. -> a host for it.
+    addCore(prog, cfg, mask) {
+      const x = new P.Core();
+      const host = {
+        write: (a, v) => { x.clock(0xff, 0xff, { we: true, addr: a, wdata: v }); },
+        read: (a) => { const r = x.clock(0xff, 0xff, { re: true, addr: a }); x.clock(0xff, 0xff, { rc: true, addr: a }); return r; },
+      };
+      host.write(P.A_CTRL, 0);
+      host.write(P.A_PIN_OE, mask);
+      host.write(P.A_IMEM_SEL, 1);
+      prog.code.forEach((w, i) => host.write(i, w));
+      configWrites(0, prog, cfgOf(cfg)).forEach(([a, v]) => host.write(a, v));
+      host.write(P.A_CTRL, 1 | 1 << 4);
+      this.extra = x; this.extraMask = mask; this.extraHost = host;
+      return host;
     }
 
     // The host's background work every 32 clocks: keep the TX FIFOs fed from
     // the queues and empty the RX FIFOs, like the RP2040 on the demo board.
     service() {
+      if (this.example.service) this.example.service(this);
       const c = this.core;
       for (let e = 0; e < c.engines.length; e++) {
         const eng = c.engines[e];
@@ -243,7 +267,15 @@
 
   // The speaker pin as audio: `clockS` seconds per recorded clock. Each
   // sample is the share of its interval the pin spent high (a box filter).
+  // With an array of pins, their average (a resistor from each pin to the
+  // speaker input).
   function audioSamples(tr, pin, clockS, rate) {
+    if (Array.isArray(pin)) {
+      const parts = pin.map((p) => audioSamples(tr, p, clockS, rate));
+      const out = new Float32Array(parts[0].length);
+      for (const a of parts) for (let i = 0; i < out.length; i++) out[i] += a[i] * 1.6 / parts.length;
+      return out;
+    }
     const n = Math.floor(tr.length * clockS * rate);
     const out = new Float32Array(n);
     const per = 1 / (clockS * rate);
@@ -265,6 +297,17 @@
     const f = Math.min(n, Math.floor(0.005 * rate));
     for (let i = 0; i < f; i++) { out[i] *= i / f; out[n - 1 - i] *= i / f; }
     return out;
+  }
+
+  // ---------------------------------------------------------------- songs
+
+  // `tone` switched on flag n (voice n), as sw/pemu/music.py tone_program.
+  const toneOn = (n) => DATA.programs.tone.replace(".define NEXT 0", ".define NEXT " + n);
+  const songOf = (inp) => DATA.songs[inp.song] || DATA.songs["smooth-grooves"];
+  // "4" -> 4 bars, "all" (or anything not a number) -> `all`
+  function barsOf(inp, all) {
+    const n = parseInt(inp.bars, 10);
+    return n > 0 ? n : all;
   }
 
   // ---------------------------------------------------------------- pictures
@@ -419,7 +462,9 @@
         { prog: "tone", cfg: { clkdiv: 0, side_base: 7, crc_init: DATA.music.gap } },
       ],
       pinOE: 1 << 7, timeScale: 50,
-      inputs: [{ id: "bpm", label: "Tempo (bpm)", value: "120" }],
+      inputs: [{ id: "bpm", label: "Tempo (bpm)", value: "120" },
+               { id: "bars", label: "Bars to simulate (of 16, or all)", value: "4" }],
+      song: "ode-to-joy",
       setup: (h, inp, s) => {
         const bpm = Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120));
         h.write(P.engineBase(0) + P.R_CRC, Math.round(30 / bpm / (500 / CLK_HZ)) - 3);
@@ -429,10 +474,11 @@
         h.dma(1, 0, words.length);
         h.flagSet(1);
       },
-      clocks: (inp) => Math.round(DATA.music.steps * 30 / Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
+      clocks: (inp) => Math.round(Math.min(DATA.music.steps, 8 * barsOf(inp, 16)) * 30 /
+        Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
       view: [0, 1200000],
       pins: [[7, "Speaker (pin 7)"]],
-      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform.",
+      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
       decode(s) {
         const clockS = 50 / CLK_HZ;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -444,6 +490,61 @@
           marks: notes.map((n) => ({ start: n.start, end: n.end, pin: 7, label: name(n.hz) })),
           notes: notes.map((n) => ({ ...n, name: name(n.hz) })),
           audio: { pin: 7, clockS },
+          song: { key: "ode-to-joy", voices: 1, speed: Math.min(400, Math.max(30, parseInt(s.inputs.bpm, 10) || 120)) / 120 },
+        };
+      },
+    },
+    {
+      id: "songs",
+      title: "Three voices",
+      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and every engine runs `tone` on its own pin. v4 has two engines, so the third voice (pin 5) runs on a second simulated chip, standing in for v5's third engine. Press Run, then Play.",
+      engines: [
+        { source: toneOn(0), cfg: { clkdiv: 0, side_base: 7 } },
+        { source: toneOn(1), cfg: { clkdiv: 0, side_base: 6 } },
+      ],
+      pinOE: 1 << 7 | 1 << 6,
+      timeScale: (inp) => 50 * songOf(inp).tick_us,
+      inputs: [{ id: "song", label: "Song", value: "smooth-grooves",
+                 options: [["smooth-grooves", "Smooth Grooves (mine)"], ["gut-genug", "Gut Genug (mine)"],
+                           ["ode-to-joy-3", "Ode to Joy, three parts"]] },
+               { id: "bars", label: "Bars to simulate (or all)", value: "4" }],
+      setup: (h, inp, s) => {
+        const song = songOf(inp);
+        h.write(P.engineBase(0) + P.R_CRC, song.gaps[0]);
+        h.write(P.engineBase(1) + P.R_CRC, song.gaps[1]);
+        s.addCore(P.assemble(toneOn(2), "voice 2"), { clkdiv: 0, side_base: 5, crc_init: song.gaps[2] }, 1 << 5);
+        s.song = song; s.next = 0;
+      },
+      service(s) {             // the host's writes, each when it is due (and its voice is ready)
+        const ev = s.song.events, tk = s.song.tick_us;
+        while (s.next < ev.length && ev[s.next][0] / tk <= s.length) {
+          const [, v, w] = ev[s.next];
+          const h = v < 2 ? s.host : s.extraHost, e = v < 2 ? v : 0;
+          if ((h.read(P.A_FLAGS) >> v) & 1) break;          // its last note not taken yet
+          h.write(P.engineBase(e) + P.R_FIFO, w);
+          h.write(P.A_FLAG_SET, 1 << v);
+          s.next++;
+        }
+      },
+      clocks: (inp) => {
+        const song = songOf(inp), bar = 4 * song.steps_per_beat;
+        const steps = Math.min(song.notes.reduce((m, n) => Math.max(m, n[0] + n[1]), 0), bar * barsOf(inp, 1e6));
+        return Math.round(steps * 60e6 / (song.bpm * song.steps_per_beat) / song.tick_us) + 100000;
+      },
+      view: [0, 1200000],
+      pins: [[7, "Melody (pin 7)"], [6, "Bass (pin 6)"], [5, "Inner (pin 5)"]],
+      note: "Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
+      decode(s) {
+        const song = songOf(s.inputs), clockS = song.tick_us * 1e-6;
+        const notes = decodeNotes(s.trace, 7, clockS);
+        const name = (hz) => {
+          const n = Math.round(69 + 12 * Math.log2(hz / 440));
+          return ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][n % 12] + (Math.floor(n / 12) - 1);
+        };
+        return {
+          notes: notes.map((n) => ({ ...n, name: name(n.hz) })),
+          audio: { pin: [7, 6, 5], clockS },
+          song: { key: s.inputs.song, voices: 3, speed: 1 },
         };
       },
     },

@@ -3,7 +3,8 @@
 PEMU is verified in layers. Each layer catches a different kind of mistake,
 and every layer runs in CI on each push: `.github/workflows/test.yaml` for the
 simulations, proofs and mutation testing, `gds.yaml` for the layout and the
-gate-level re-run. The timed gate-level simulation (section 6) is run
+gate-level re-run, `mutation.yaml` for the full mutation campaigns and
+`verilator.yaml` for the second simulator. The timed gate-level simulation (section 6) is run
 locally with `test/sdf.mk`.
 
 ```
@@ -18,7 +19,7 @@ locally with `test/sdf.mk`.
  (model)                       │      RTL driven through its real SPI pins
                                │
                      formal proofs (BMC + k-induction)
-                     mutation testing (60 planted bugs)
+                     mutation testing (59 hand + 300 tool-chosen bugs)
                      gate-level re-run of the chip tests (CI)
                      superoptimiser: z3 model of the engine,
                      cross-checked against the Python model
@@ -67,6 +68,17 @@ levels and sticky flags.
 ```
 cd test && make TB=core COSIM_SEEDS=200 COSIM_CYCLES=3000
 ```
+
+**A second simulator: Verilator (`make SIM=verilator`).** Icarus stays the
+reference, and [`verilator.yaml`](../.github/workflows/verilator.yaml) runs
+the same RTL tests on Verilator too. Its equivalence gate requires the same
+outcome and the same clock count for every test on both simulators: 140/140
+chip tests and 3/3 co-simulation tests matched, with identical coverage
+counts. Verilator was 2.5x faster on the chip tests and 1.9x on the
+co-simulation. Its long lockstep ran 100,254,201 random clocks against the
+model, every clock compared, across 1,000 seeds in 20 shards; all 20
+passed. Half of the shards start every uninitialised bit at a random value
+instead of 0 (GitHub run 47556171170).
 
 **The browser playground's simulator** ([playground](playground/index.html))
 is a JavaScript translation of the model and the assembler
@@ -123,7 +135,7 @@ Each scenario runs twice with identical code:
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
 | December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
-| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
+| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live; on real logic-analyser captures from public sigrok-dumps, a held-out test set run once, it is right on 46.1% of windows, 72% when it answers, which it does on 64% of them, and it rejects 64% of the non-protocol negatives) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
 
 The USB receiver also has a tolerance test (`sw/tests/test_usb.py`, on the
 model): it decodes every packet with the sender's clock off by up to ±4%, at
@@ -203,14 +215,228 @@ constant-time cryptographic code needs, stated for the hardware itself.
   and `skip` all run in constant time.
 
 Both hold in every reachable state (k-induction). The proof runs on the
-taped-out RTL unchanged: Yosys's `expose` lifts the internal decision
-signals to ports, so no proof code was added to the chip.
+RTL in `src/`, unchanged: Yosys's `expose` lifts the internal decision
+signals to ports, so no proof code was added to the chip. (This is the
+source that was synthesised. The proof is about that RTL, not about the
+gate-level netlist or the layout.)
 [`formal/ni_sanity.sh`](../formal/ni_sanity.sh) checks that the proof is not
 vacuous. Each assumption is dropped in turn (allow a `wait`, a conditional
 jump, a jump after a `skip`, a blocking `pull`, autopull, `mov pc`, or stop
 assuming equal decisions), and each time the solver must find two runs whose
 timing differs. A deliberately false claim must fail too. All nine do. Both
 scripts run in CI and take about a minute.
+
+What these two theorems do **not** say, honestly: Theorem 1 assumes the
+engine's own internal `done`/`jump` signals agree, so equal PCs follow
+almost by construction; Theorem 2 excludes `wait`, blocking `pull` and
+autopull, so the shipped UART TX (which starts with a blocking `pull`) is
+not covered by it; both look at the engine's write strobes, not at the
+pads; and the engine is proven alone, without `pe_core`'s pin registers,
+engine/host priority, `late` path and `DIFF` mirror. The pad-level proofs
+below close each of those gaps.
+
+#### At the pads, on the whole chip (`formal/ni_pad.sh`)
+
+**In one sentence:** data decides whether a pad changes, never when,
+except through a branch, wait or FIFO check that the program makes on that
+data. This is proven on the RTL, at the pads, to the half clock.
+
+**Theorem P (any program).** Take two copies of the whole chip
+(`tt_um_jeddfadhley_protocol_emu` from `src/`, unchanged except for the
+three cuts listed under assumption 2: both engines, the pin registers and
+their engine/host priority, the half-clock `late` path with its
+falling-edge register, the `DIFF` mirror, flags, DMA and the host register
+file). Run them on the same program and configuration, with the host
+touching the same registers on the same clocks, and let everything else
+differ at every clock: register, FIFO and packet-RAM contents, DMA
+traffic, the data the host writes, and every input pin. Suppose that
+whenever an instruction makes a control decision, the values the ISA says
+that decision reads are the same in both chips. Then for every pad there
+is one set of half clocks, the same for both chips, and in **either** chip
+the pad's value (`uo_out[6:0]`, `uio_out[7:0]`) and output enable
+(`uio_oe[7:0]`) change only in half clocks in that set. Both clock edges
+are modelled, so `late` edges in the middle of a clock count. The set
+(*Opp*) is the pins that the instructions evaluated in the clock before
+*may* write, by the ISA: their pin footprint (`set`/`out`/`mov` to pins or
+pindirs, side-set, the `DIFF` mirror; early writes after the rising edge,
+`late` writes after the falling edge), plus every pin on a host pin write
+or during reset. So the program and the decisions it makes fix **when** a
+pad can change; data only decides **whether** it does. The assertions are
+on the chips' real output ports, and the RTL's internal `done`, `jump` and
+`annul` signals are **asserted** equal, never assumed.
+
+Assumptions of theorem P, and nothing else:
+
+1. Both chips start in reset (`rst_n` low at the first rising edge).
+   After that, `rst_n` is free but the same in both.
+2. The same program: on every clock each engine gets the same instruction
+   word in both chips. The instruction memories' read data is cut into a
+   free input, so this covers every program, even one rewritten while it
+   runs. The packet RAM's read data is cut too, and is free in each chip
+   (it is data).
+3. The same host access pattern: the register bus (`pe_spi`'s outputs, cut
+   into free inputs) does the same write, read or read-commit to the same
+   address on the same clock in both chips. The data is the same only for
+   writes to `CTRL` and to each engine's `CLKDIV`, `PROG`, `PINMAP`,
+   `PINCFG`, `SHIFT`, `TIMEOUT` and `TRAP`. Everything else the host writes
+   is free in each chip: `X`, `Y`, `CRC`, `CRCPOLY`, `STATUS`, the FIFOs,
+   packet RAM, DMA channels, `FLAGS`, `FLAG_SET`/`FLAG_CLR`, `PIN_OUT`,
+   `PIN_OE`, `PIN_SET`, `PIN_CLR`.
+4. Each control decision reads the same values in both chips. These are
+   the values the ISA says the decision reads, and only on a tick where it
+   reads them ([`ni_pad_lib.v`](../formal/ni_pad_lib.v), `dec`):
+   - `jmp`: its condition (X == 0, X != 0, Y == 0, Y != 0, X != Y, the
+     JMP pin, or OSR count < threshold);
+   - `wait`: the pin or flag it tests, and the armed `wake` condition, but
+     only when the wait's own condition fails;
+   - blocking `push`, and autopush on `in`: "RX FIFO full", on a tick
+     where the count test (if-full, or the autopush threshold) lets it be
+     read, that is, whether the access stalls. The count test itself is not
+     assumed;
+   - blocking `pull`, and autopull on `out`: "TX FIFO empty", likewise;
+   - `out pc` / `mov pc`: the 6-bit target (unless autopull stalls first).
+5. Whether each control instruction (`jmp`, `wait`, `wake`, blocking
+   `push`/`pull`, `in` under autopush, `out` under autopull, `out pc`,
+   `mov pc`) is cancelled by a `skip` is the same in both chips. The
+   harness works this out from the ISA (the conditions the `skip`s before
+   it read), not from the RTL. The RTL's own cancel flip-flop is
+   **asserted** to match. A `skip` in front of any other instruction may
+   go either way in each chip.
+
+**Theorem C (constant-time programs).** Same claim, same assumptions 1-3,
+and **no** assumption about registers, X/Y conditions, targets or `skip`
+outcomes. In place of 4-5:
+
+- C1. The program class: no conditional `jmp`, no `out`/`mov` to PC,
+  `wake` only on a pin, flag or FIFO condition, and no `skip` directly in
+  front of a control instruction or of an instruction that changes a
+  shift count (`in`, `out`, `push`, `pull`, `mov isr/osr`). This is checked
+  on every instruction evaluated, so it is about the program text.
+- C2. The environment answers the same: the pin or flag a `wait` (or its
+  `wake` condition) tests, and the FIFO level a blocking `push`/`pull`,
+  autopush or autopull reads, under the same "only when read" rule as 4.
+
+Such a program's pad timing is a function only of when its inputs and
+FIFOs answer, never of its data, its registers or its `skip` outcomes.
+
+**The shipped UART TX (`formal/ni_uart.v`).** Two chips run the real
+`uart_tx` words after the real host setup (generated from `sw/` by
+`formal/prog/gen.py`). The host pushes bytes on any clocks, the same clocks
+in both chips, with **its own byte values** in each chip, and every input
+pin is free. **Nothing** about decisions is assumed: the FIFO level that
+the blocking `pull` reads and the `jmp x--` bit counter are proven to
+agree. The same pad claim holds, both edges modelled: the TX line's edges
+can fall only in the same half clocks for every byte value, and the
+byte decides only which of them happen. (That the line carries the byte,
+bit by bit, is the separate `uart_tx_spec` proof below.)
+
+**How both clock edges are modelled.** Each solver step is a half clock.
+`ni_pad.sh` derives the half-clock netlist `tt_xh` from the cut netlist
+with one mechanical rewrite. Every clocked block (all of them are on `clk`;
+the script stops if it finds any other kind) updates only on the steps
+that cross its edge: the rising-edge flip-flops on rising edges, and the
+`late` path's one falling-edge register on falling edges. Inputs are held
+for a whole clock, as the chip's own inputs are: the bus comes from
+`pe_spi`'s rising-edge flip-flops, and the instruction from a memory
+addressed by a rising-edge register. This is the semantics of Yosys's
+`clk2fflogic` for a free-running clock, without the extra state that made
+k-induction too slow there (more than 30 minutes, unfinished).
+[`ni_xh_equiv.v`](../formal/ni_xh_equiv.v) cross-checks the two models. From
+one state, with the same inputs, every pad, pin register, the falling-edge
+register, and each engine's PC, tick and delay must agree on every half
+clock. This is a bounded check: 11 half clocks (reset, a `CTRL` write, the
+first instruction and its early and `late` edges), with the engines limited
+to instructions that write constants, because deeper runs are slow. The
+same check must **fail** when the rewrite moves the falling-edge register
+to the rising edge. Theorem P's BMC also passes on the `clk2fflogic` model
+(depth 8).
+
+**Lemmas (one chip, no assumptions).** The footprint is not loose: what
+each engine actually writes on a clock lies inside its footprint, early
+inside early and late inside late (`ni_pad.v` with `NI_FOOT`, every state,
+reachable or not). The pin path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`,
+priority, the falling-edge register, the pad multiplexer), driven by
+**any** engine writes, moves a pad only on a pin some write names
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The theorems above do
+not rely on them. One subtlety the solver found while they were written:
+with `DIFF`, pin `OUT_BASE + 1` can take a `late` mirrored write or, when a
+`skip` cancels the instruction, its own early side-set. So both kinds of
+opportunity are counted there.
+
+**Results.** All the theorems are unbounded: k-induction, with a BMC base
+case of the same depth from reset, so they hold for runs of any length.
+Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
+other jobs were also using.
+
+| Proof | Model | Depth | Result | Time |
+|-------|-------|-------|--------|------|
+| Theorem P, at the pads | 2 chips, both edges | 8 half clocks | proved | 13 min |
+| Theorem C, at the pads | 2 chips, both edges | 8 half clocks | proved | 22-29 min |
+| UART TX, at the pads | 2 chips, both edges | 6 half clocks | proved | 25 s |
+| Footprint lemma | 1 chip | 1 clock (every state) | proved | 3 s |
+| Pin-path lemma | 1 chip, both edges (`clk2fflogic`) | 6 half clocks | proved | 1 s |
+| Half-clock model = `clk2fflogic` | 1 chip each | 11 half clocks, BMC only | passed | 18 s |
+
+`formal/ni_pad.sh` takes about 45 minutes in all, and
+`formal/ni_pad_sanity.sh` about 3 minutes with 4 jobs. Theorem C is the
+slow one: its k-induction is about 20 minutes on its own.
+
+Covers show that the assumptions leave real behaviour. In theorem P, a
+pad changes after a falling edge in one chip and not in the other (found
+at half clock 6). In the UART, a pushed byte reaches the blocking `pull`.
+
+[`formal/ni_pad_sanity.sh`](../formal/ni_pad_sanity.sh) weakens each
+assumption or breaks each piece of the harness in turn, and each time the
+solver must find a counterexample: 35 checks, all of which do. They cover
+the configuration assumption and each decision input of assumption 4. They
+cover two of the "only when read" gates made too narrow (the WAKE
+condition read when the wait's own condition holds instead of when it
+fails, and autopush's RX-full read on the wrong side of its threshold). They cover
+the cancellation assumption, and a harness cancellation
+rule that forgets that a cancelled `skip` cancels nothing (the RTL check
+catches it). They cover each rule of the program class C1 and the
+environment assumption C2. At the pads they cover each piece of *Opp*
+(`late`, `DIFF`, side-set, side-set to pindirs, host writes, and a `DIFF`
+mirror that always replaced the early write). They also cover a claim that
+no pad moves after a falling edge, and chip B with its own `PINMAP`
+(which shows that chip B's pads are checked). For the UART, they cover
+chip B with a shorter start bit. A first version also assumed each FIFO
+access's count test separately. The check found no counterexample without
+that assumption, which showed it was not needed, so it was dropped:
+only whether the access stalls has to agree. The engine-1 and host-priority pieces are
+covered on the pin-path lemma. To keep the two-chip checks short, they
+search only runs where engine 1 stays off and the host does not read. A
+counterexample found there is still a counterexample.
+
+**What this does not cover.**
+
+- **Wire and gate delays.** The proof is on the RTL, with ideal clock
+  edges. The pads of the laid-out chip change after the clock-to-pad delay
+  of each pin, which differs from pin to pin. Timed gate-level simulation
+  and static timing (sections 6-7) cover the netlist, but this proof says
+  nothing about picoseconds and is not an equivalence proof of RTL to GDS.
+- **Host SPI timing.** `pe_spi` is cut out. The theorem assumes the host's
+  register accesses land on the same clocks in both runs. When an access
+  lands depends on the SPI clock against the chip clock, and that is not
+  modelled here (simulation covers `pe_spi`).
+- **Input pins near a clock edge.** Inputs are sampled ideally. A level
+  that changes too close to a clock edge can land a clock early or late
+  in the synchronizer, which changes the decision values, and so falls
+  under assumption 4, not under this proof.
+- **The memories.** The latch RAMs for the instructions and packet RAM
+  are cut. They are checked by simulation and gate-level simulation. Their
+  contents do not matter here, because any instruction word and any RAM
+  data is allowed.
+- **`uo_out[7]`** (SPI MISO) is host read data by design and is not
+  claimed. `ena` is tied high.
+- ***Opp* is an upper bound.** It includes writes that data can cancel
+  (a `skip`) or turn into no change (writing the value a pin already has),
+  and every pin on a host `PIN_SET`/`PIN_CLR`. The theorem is about
+  **when** a pad can change, not about its value. The values differ, by
+  design.
+- **Decisions on data.** Under theorem P, a data-dependent branch can
+  change timing. The theorem says that is the only way. Theorem C is
+  the case where no branch reads data.
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 
@@ -346,15 +572,87 @@ Notes:
   [`sw/pemu/sigrok.py`](../sw/pemu/sigrok.py) provides the decoder API
   (`wait()` and its conditions, `put()`, stacking). It follows
   libsigrokdecode's C source.
-- Decoders with real-world timing built in (1-Wire, NEC, WS2812, DALI,
-  DHT22, DMX512, Wiegand, S.BUS) are given a sample rate that matches the
-  scenario's scaled-down clock.
+- That stand-in is itself judged by the real thing on **every CI test
+  run**: the test workflow calls
+  [`sigrok.yaml`](../.github/workflows/sigrok.yaml), which writes every
+  decoder run of these checks as a sigrok session file (`.sr`) and runs the
+  unmodified sigrok-cli on it, once as Ubuntu's package with the decoders
+  of the pinned commit and once built from source (libsigrokdecode at the
+  pinned commit, sigrok-cli 0.7.2; the build is cached). Every annotation
+  (start sample, end sample, decoder, class, text) must be identical to
+  the stand-in's, or the run fails. The same workflow can be started by
+  hand (`gh workflow run sigrok.yaml`).
+- **Timing.** Every trace is one sample per clock and is handed to sigrok
+  as 50 MHz samples, the chip's real clock. Eight decoders have real-world
+  timing built in (1-Wire, NEC, WS2812, DALI, DHT22, DMX512, Wiegand,
+  S.BUS). Each of them is checked with the scenario running at the real
+  protocol speed, the CLKDIV a 50 MHz chip would use, so sigrok judges
+  real-speed signals at the true sample rate:
+
+  | Decoder | CLKDIV | Real-speed timing | Where |
+  |---|---|---|---|
+  | WS2812 | 5 | 1.2 us bits, 240 / 840 ns highs | every run |
+  | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
+  | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
+  | 1-Wire | 49 | 1 us ticks | sigrok workflow |
+  | S.BUS | 49 | 10 us bits (100 kbaud) | sigrok workflow |
+  | Wiegand | 49 | 1 us ticks | sigrok workflow |
+  | DALI | 1301 | Te = 416.64 us (spec 416.67) | sigrok workflow |
+  | NEC | 3514 | unit = 562.4 us (spec 562.5) | sigrok workflow |
+
+  The last five take from about 10 seconds to 3 minutes each on the model
+  at real speed (NEC is 22 million clocks), so the 26 checks above also
+  keep a fast variant of each: the scenario runs 10 to 880 times faster
+  and the decoder is given a matching "fake" sample rate (the same
+  signal, uniformly sped up, relabelled). The fast variants run in the
+  model tests on every push; the real-speed variants run in the sigrok
+  workflow (stand-in and sigrok-cli both) on every CI test run, and
+  locally with `--timing real`. WS2812 cannot hit 800 kbit/s exactly at
+  50 MHz (that needs CLKDIV 5.25); CLKDIV 5 gives 833 kbit/s, inside the
+  WS2812B-V5 datasheet limits and well inside what sigrok's decoder
+  accepts.
+- The other 18 checks need no fake sample rate. SPI, SD commands, I2C,
+  JTAG, MDIO, I2S, SWD, PS/2 and the encoder are clocked or edge-driven:
+  sigrok follows the clock line and has no absolute timing to check. USB
+  low speed and CAN run at their real rates (1.5 Mbit/s, 1 Mbit/s). UART,
+  LIN and MIDI run faster than their usual rates (UART and MIDI at
+  1.5625 Mbaud, LIN at 781 kbaud), and the decoder is told that baud rate,
+  so the samples are still true 50 MHz samples; LIN and MIDI's own
+  decoders read bytes from the UART layer and check no timing of their own.
 - Where a decoder does not check something (CAN's CRC, 1-Wire's CRC), the
   check adds that from the specification.
 - sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
   Bosch CAN 2.0A. That warning is the only one accepted.
 
-Run: `cd sw && python3 -m pemu.independent` (10 seconds).
+Run: `cd sw && python3 -m pemu.independent` (the 26 checks, 20 seconds),
+`python3 -m pemu.independent --timing real` (the five real-speed variants,
+about 7 minutes), and for sigrok-cli
+`python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
+`python3 -m pemu.sigrok_cli compare OUT/manifest.json`.
+
+**The real sigrok-cli agrees on 33/33 decoder runs.** All 8 decoders with
+real-world timing are checked at real speed: 3 on every test run, the other
+5 in the sigrok workflow.
+
+## Outside tests written from the spec alone (`sealed/`)
+
+Claude wrote both the chip and its tests, so they could share blind spots.
+To check that, OpenAI's ChatGPT agent wrote tests from the public spec
+only, without seeing our code or tests ([sealed/README.md](../sealed/README.md)).
+We ran them unmodified on the model and the RTL.
+
+- **Round 1 (blind):** 60 tests. **Round 1b (guided):** 120 tests aimed at
+  eight coverage areas we named, never at the mutants.
+- **All 180 pass on the RTL.** On the model, 178 pass and 2 skip (they
+  drive raw SPI, which only the RTL has).
+- **Their strength** against the 59 hand-written mutants (section 5):
+  round 1 kills 43, round 1b kills 46, and together they kill 56 of 59.
+  The 3 left need same-clock collisions or corner cases.
+- **Spec clarified:** the agent's questions found 14 unclear places. Each
+  true behaviour was confirmed on the model and the RTL and pinned by
+  tests ([isa.md, "Clarifications after an outside review"](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+
+Results and the received files, with fingerprints: [`sealed/results/`](../sealed/results/).
 
 ## Shortest programs: the superoptimiser (`tools/superopt/`)
 
@@ -438,8 +736,13 @@ programs are unchanged; the shorter ones are in `sw/programs/*_min.pasm`.
 
 ## 5. Mutation testing (`test/mutate.py`)
 
-Mutation testing asks whether the tests would notice a bug. The script
-plants 60 realistic bugs, one at a time, and reruns the relevant tests. The
+Mutation testing asks whether the tests would notice a bug. Two campaigns
+run on GitHub ([`mutation.yaml`](../.github/workflows/mutation.yaml), 20
+shards, run 47550608043): bugs written by hand, and bugs chosen by a tool.
+
+### Hand-written bugs: 59/59 caught
+
+The script plants 59 realistic bugs, one at a time, and reruns the relevant tests. The
 bugs include an off-by-one in a threshold, a missing decrement, a wrong CRC
 tap, a missing synchronizer stage, broken engine priority, and an SPI pop on
 the wrong clock edge (25 in all), plus 13 for v2: DMA priority and
@@ -452,7 +755,21 @@ packet RAM read that misses a write still waiting to be stored); and 12
 for v4 (x<y computed as x<=y, negation ignored, the wrong flag tested, a
 skip that never cancels or a cancelled instruction that still runs, a wake
 that never wakes or stays armed, add that overwrites, an ignored reset
-strap...). **All 60 are caught** (CI prints "60/60 mutations killed"; earlier versions of this page said 59, an undercount of the v4 group).
+strap...). **All 59 are caught.** Each mutant is run against every check
+(co-simulation, the chip tests over SPI, and the formal proofs that read
+the mutated file), and the matrix of which check catches which bug is in
+[`test/MUTATION_MATRIX_RESULTS.md`](../test/MUTATION_MATRIX_RESULTS.md):
+co-simulation catches 56, the chip tests 42, and 3 (all in the SPI
+interface) only the chip tests.
+
+This page used to say "60/60". That was wrong. The old script listed one
+mutant twice, and three SPI mutants never ran: an unquoted `a|b|c` test
+filter became a shell pipeline, and a missing results file counted as
+caught. Both defects are fixed (`1279d70`), and build failures, skips and
+crashes no longer count as caught.
+
+These bugs were written by the people who wrote the tests, so the score
+says how well the checks cover the bugs we thought of.
 
 The first v4 run caught 58: `x<y` computed as `x<=y` survived, because
 random X and Y are almost never equal. A directed co-simulation program
@@ -471,6 +788,27 @@ directed threshold sweep in section 2. For v2, the first run caught 10 of
 the 12 bugs planted at the time. The survivors (an any-edge wait compared with the polarity bit, and a
 differential pin whose direction was not mirrored) led to the directed
 feature programs.
+
+### Automated mutation (bugs chosen by a tool)
+
+Yosys `mutate` sampled 300 single-bit netlist mutations (seed 20261205,
+N = 300, Yosys 0.70+286, all fixed before the first run;
+[`test/mutate_auto.py`](../test/mutate_auto.py), GitHub run 47550608043).
+**271/300 (90.3%) were killed**, with no build errors.
+
+All 29 survivors were classified
+([`test/MUTATION_AUTO_RESULTS.md`](../test/MUTATION_AUTO_RESULTS.md)):
+
+- **21 equivalent:** 17 proven by Yosys equivalence checks, 1 with the
+  submodules black-boxed, 1 that changes only a formal assertion, and 2 by
+  written argument.
+- **8 real test gaps:** 4 in SPI (an SCK period other than 8 clocks, a
+  register change during a read's first SCK-low phase, burst reads with
+  address bit 4 set) and 4 rare corner values.
+
+Five new chip tests kill all eight: **279/300 (93.0%) after adding 5
+tests**, and every non-equivalent mutant is killed. The pre-declared
+271/300 remains the blind score.
 
 ## 6. Physical implementation
 
@@ -682,6 +1020,22 @@ the timing repair was only run at the typical corner. The fixes:
 - **TIME read semantics.** The model and RTL disagreed on whether an
   instruction sees TIME before or after its own tick. The spec now says
   before, and both implementations follow it.
+- **Recorder race (`record.pasm`, December 2026).** A signal that was
+  already running when recording started could be recorded, and replayed,
+  inverted. The edge wait is now armed before the level is read. Replay,
+  the X-ray, autodetect and the board demos were updated, a regression test
+  covers every start phase, and the 26 affected tests were re-run on the
+  timed netlist at three corners. Firmware only.
+- **`spi_master` at CLKDIV 0 (December 2026).** At its fastest setting
+  (12.5 MHz SCK) the SPI controller read MISO one bit early. It now samples
+  on the falling edge, still in 4 instructions, and holds SCK while the RX
+  FIFO is full. Scenarios show the old bug and the fix on the model and the
+  RTL. Firmware only.
+- **X-ray clock error over the board link (December 2026).** The timing
+  X-ray reported a −1.8% clock error for a receiver with none. Its
+  refinement window cut off part of the estimate, and echoes of the
+  start-up break were read as data. Both are fixed, with regression tests,
+  and the study was re-run (coverage 113/120). Host software only.
 
 ## Running everything locally
 
@@ -691,8 +1045,15 @@ the timing repair was only run at the typical corner. The fixes:
 (cd test && make TB=core)                   # lockstep co-simulation
 (cd test && make)                           # chip-level scenarios over SPI
 formal/run.sh                               # formal proofs (needs yices)
-python3 test/mutate.py                      # mutation testing (~40 minutes)
+python3 test/mutate.py                      # hand-written mutants, first check that catches each (~40 minutes)
+python3 test/mutate.py --matrix -j 4        # every check on every mutant (MUTATION_MATRIX_RESULTS.md)
+python3 test/mutate.py --matrix --shard 0/20 --json s0.json  # one CI shard; combine with --merge s*.json
+python3 test/mutate_auto.py --quick         # automated campaign smoke test (20 mutants)
+python3 test/mutate_auto.py -j 8            # the pre-declared 300 (needs Yosys 0.70+286: the dev container)
+python3 test/mutate_auto.py --classify mutate_auto.json  # classify survivors
+(cd test && make SIM=verilator)             # chip tests on Verilator instead of Icarus
 python3 tools/superopt/superopt.py --list   # superoptimiser specs (needs z3; see RESULTS.txt)
+python3 sealed/run.py <returned-tests> --round round1  # outside tests written from the spec only (sealed/README.md)
 ```
 
 Note: cocotb's Makefile cannot handle a space in the project path. Run from a

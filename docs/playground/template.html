@@ -50,7 +50,7 @@ button, input, select { font: inherit; color: inherit; }
 .brand h1 { font-family: var(--font-sans); font-weight: 700; font-size: 2.5rem; line-height: 1.1;
   letter-spacing: -0.02em; }
 .brand p { margin: 0; }
-.top nav { display: flex; gap: 17px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 17px; }
 
 /* example strip: outlined labels; the chosen one is ink with paper text */
 .examples { display: flex; gap: 8.5px; flex-wrap: wrap; padding-block: 0 17px; }
@@ -109,12 +109,24 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 .gutter .pc { background: var(--pc-line); }
 .gutter .err { background: var(--err-line); }
 .codebox { position: relative; overflow: hidden; min-width: 0; }
-.codebox pre, .codebox textarea { position: absolute; inset: 0; margin: 0; padding: 8px 10px;
-  font: inherit; line-height: inherit; white-space: pre; tab-size: 4; border: 0; }
-.codebox pre { pointer-events: none; color: var(--ink); overflow: hidden; }
-.codebox textarea { background: transparent; color: transparent; caret-color: var(--ink);
-  resize: none; outline: none; overflow: auto; width: 100%; height: 100%; }
-.codebox textarea::selection { background: var(--rule); color: transparent; }
+/* The coloured text is drawn by #hl underneath a transparent textarea.
+   Both use the same box metrics; #hl is never clipped itself (the codebox
+   clips) and is moved by the textarea's scroll offset, so typed, pasted and
+   loaded text line up at any scroll position. Line highlights are
+   backgrounds of #hl's lines, so they always sit behind the characters. */
+.codebox pre, .codebox textarea { position: absolute; top: 0; left: 0; margin: 0; padding: 8px 10px;
+  font: inherit; font-size: 13px; line-height: 20px; letter-spacing: 0; word-spacing: 0;
+  font-variant-ligatures: none; font-kerning: none; text-rendering: optimizeSpeed;
+  white-space: pre; overflow-wrap: normal; word-break: normal; tab-size: 4; -moz-tab-size: 4;
+  text-indent: 0; text-transform: none; border: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.codebox pre { pointer-events: none; color: var(--ink); overflow: visible; z-index: 0;
+  width: max-content; min-width: 100%; min-height: 100%; will-change: transform; }
+.codebox textarea { position: absolute; z-index: 1; background: transparent; color: transparent;
+  -webkit-text-fill-color: transparent; caret-color: var(--ink); resize: none; outline: none;
+  overflow: auto; width: 100%; height: 100%; -webkit-appearance: none; appearance: none; }
+.codebox textarea:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
+.codebox textarea::selection { background: rgba(47, 93, 140, 0.22); color: transparent; -webkit-text-fill-color: transparent; }
+.codebox textarea::-moz-selection { background: rgba(47, 93, 140, 0.22); color: transparent; }
 .codebox .ln { display: block; height: 20px; }
 .codebox .ln.pc { background: var(--pc-line); }
 .codebox .ln.err { background: var(--err-line); }
@@ -181,6 +193,54 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 .how p { margin: 0 0 8.5px; max-width: 65ch; }
 .how .facts { font-family: var(--font-mono); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* guided tour: a side panel on wide screens, a block above the bench on
+   narrow ones. Green (--edge) marks what the tour points at. */
+.ex.tourbtn { border-color: var(--ink); }
+.ex.tourbtn::after { content: " →"; }
+.codebox .ln.sel, .gutter .sel { background: rgba(27, 122, 90, 0.16); }
+.tour { border: 1px solid var(--ink); background: var(--paper); margin-bottom: 17px; display: flex; flex-direction: column; }
+.tour[hidden] { display: none; }
+.tour .thead { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8.5px 17px; border-bottom: 1px solid var(--rule); }
+.tour .tbody { padding: 17px; flex: 1; }
+.tour h2 { font-family: var(--font-sans); font-weight: 700; font-size: 1.4rem; line-height: 1.2;
+  letter-spacing: -0.01em; margin-bottom: 10px; }
+.tour p { margin: 0 0 12px; }
+.tour .dots { display: flex; gap: 5px; }
+.tour .dots a { width: 22px; height: 6px; border: 1px solid var(--ink); display: block; }
+.tour .dots a.on { background: var(--ink); }
+.tour .tnav { display: flex; justify-content: space-between; gap: 8px; padding: 12px 17px; border-top: 1px solid var(--rule); }
+.tour .close { border: 0; background: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 4px; }
+.tctl { display: grid; gap: 8.5px; margin: 4px 0 12px; }
+.tctl .row { display: flex; flex-wrap: wrap; gap: 8.5px; align-items: center; }
+.tctl input[type=number] { border: 1px solid var(--ink); background: transparent; padding: 5px 8px; width: 7em;
+  font-family: var(--font-mono); font-size: 15px; }
+.ins { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); text-align: left; width: 100%; cursor: pointer;
+  border: 1px solid var(--rule); background: transparent; padding: 4px 8px; font-family: var(--font-mono); font-size: 13px; }
+.ins:hover { border-color: var(--ink); }
+.ins[aria-pressed="true"] { border-color: var(--edge); background: rgba(27, 122, 90, 0.12); }
+.ins .n { opacity: 0.6; }
+.tres { border-left: 3px solid var(--rule); padding: 6px 10px; font-size: 15.9375px; min-height: 2.4em; }
+.tres.ok { border-left-color: var(--edge); }
+.tres:empty { display: none; }
+.tres .ok { color: var(--edge); font-weight: 600; }
+.tres code, .tres .mono { font-family: var(--font-mono); font-size: 13.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-family: var(--font-mono); font-size: 12.5px; }
+.chips span { border: 1px solid var(--rule); padding: 0 5px; }
+.tled { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.tled i { width: 26px; height: 26px; border: 1px solid var(--ink); display: block; background: transparent; }
+.tled i.on { background: var(--edge); }
+.tlinks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.tlinks a { font-family: var(--font-sans); font-weight: 700; }
+.tlinks span { display: block; font-size: 15.9375px; }
+@media (min-width: 1180px) {
+  body.touring { padding-right: 437px; }
+  body.touring .bench { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  body.touring .editor { height: 340px; }
+  .tour { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; margin: 0; overflow-y: auto;
+    border-width: 0 0 0 1px; z-index: 2; }
+}
 </style>
 
 <div class="wrap">
@@ -189,8 +249,26 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       <h1>PEMU Playground</h1>
       <p>Program the protocol engines of a Tiny Tapeout chip and watch every pin, clock by clock.</p>
     </div>
-    <nav><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic" target="_blank" rel="noopener">Source on GitHub</a></nav>
+    <nav aria-label="Site"><a href="../index.html">PEMU home</a><a href="../judges.html">For judges</a><a href="../xray-explorer/index.html">X-ray explorer</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
   </header>
+
+  <aside class="tour" id="tour" aria-label="Guided tour" hidden>
+    <div class="thead">
+      <span class="lbl" id="tour-count">Guided tour</span>
+      <span class="dots" id="tour-dots"></span>
+      <button class="close" id="tour-close" aria-label="Close the tour" title="Close the tour">×</button>
+    </div>
+    <div class="tbody">
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div class="tctl" id="tour-ctl"></div>
+      <div class="tres" id="tour-res" aria-live="polite"></div>
+    </div>
+    <div class="tnav">
+      <button class="btn" id="tour-back">← Back</button>
+      <button class="btn primary" id="tour-next">Next</button>
+    </div>
+  </aside>
 
   <div class="examples" role="tablist" aria-label="Examples" id="examples"></div>
 
@@ -219,7 +297,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">
           <pre id="hl" aria-hidden="true"></pre>
-          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Program source"></textarea>
+          <textarea id="code" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Program source"></textarea>
         </div>
       </div>
       <div class="asm" id="asm"></div>
@@ -273,17 +351,19 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 <script>
 (function () {
   "use strict";
-  const P = window.PEMU, D = window.PEMU_DATA, PL = window.PEMU_PLAY;
+  const P = window.PEMU, D = window.PEMU_DATA, PL = window.PEMU_PLAY, T = window.PEMU_TOUR;
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("en-US");
   const hex = (v, n = 4) => "0x" + v.toString(16).padStart(n, "0");
 
   const state = { ex: null, engine: 0, sources: [], cfgs: [], inputs: {}, session: null,
-    result: null, view: [0, 1], audio: null, running: false };
+    result: null, view: [0, 1], audio: null, running: false,
+    hl: null, overlay: null, selLine: null };   // the tour's highlights
 
   // ------------------------------------------------------------ time units
   function timeText(clocks) {
-    const scale = state.ex && state.ex.timeScale ? state.ex.timeScale : 1;
+    const ts = state.ex && state.ex.timeScale;
+    const scale = typeof ts === "function" ? ts(state.inputs) : ts || 1;
     const s = clocks * scale / PL.CLK_HZ;
     if (s >= 1) return s.toFixed(3) + " s";
     if (s >= 1e-3) return (s * 1e3).toFixed(s >= 0.1 ? 1 : 3) + " ms";
@@ -294,6 +374,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   // ------------------------------------------------------------ examples
   function buildExampleStrip() {
     const box = $("examples");
+    const t = document.createElement("button");
+    t.className = "ex tourbtn"; t.setAttribute("role", "tab"); t.id = "ex-tour"; t.textContent = "Guided tour";
+    t.setAttribute("aria-selected", "false");
+    t.onclick = () => { location.hash = "tour"; };
+    box.appendChild(t);
     PL.EXAMPLES.forEach((ex) => {
       const b = document.createElement("button");
       b.className = "ex"; b.setAttribute("role", "tab"); b.id = "ex-" + ex.id; b.textContent = ex.title;
@@ -304,9 +389,14 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   function selectExample(id) {
-    const ex = PL.EXAMPLES.find((e) => e.id === id) || PL.EXAMPLES[0];
+    endTour();
+    loadExample(PL.EXAMPLES.find((e) => e.id === id) || PL.EXAMPLES[0]);
+  }
+
+  function loadExample(ex) {
     state.ex = ex;
-    document.querySelectorAll(".ex").forEach((b) => b.setAttribute("aria-selected", String(b.id === "ex-" + ex.id)));
+    document.querySelectorAll(".ex").forEach((b) => b.setAttribute("aria-selected",
+      String(b.id === (ex.tour ? "ex-tour" : "ex-" + ex.id))));
     state.sources = ex.engines.map((e) => (e ? (e.source || D.programs[e.prog]) : ""));
     state.cfgs = ex.engines.map((e) => PL.cfgOf(e ? e.cfg : {}));
     state.inputs = Object.fromEntries((ex.inputs || []).map((i) => [i.id, i.value]));
@@ -319,9 +409,17 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     (ex.inputs || []).forEach((inp) => {
       const l = document.createElement("label");
       l.textContent = inp.label;
-      const f = document.createElement("input");
-      f.id = "in-" + inp.id; f.value = inp.value; f.spellcheck = false;
-      f.style.width = Math.max(16, inp.value.length + 4) + "ch";
+      let f;
+      if (inp.options) {                 // a choice: a menu
+        f = document.createElement("select");
+        inp.options.forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; f.appendChild(o); });
+        f.id = "in-" + inp.id; f.value = inp.value;
+        f.onchange = () => { state.inputs[inp.id] = f.value; run(); };
+      } else {
+        f = document.createElement("input");
+        f.id = "in-" + inp.id; f.value = inp.value; f.spellcheck = false;
+        f.style.width = Math.max(16, inp.value.length + 4) + "ch";
+      }
       f.oninput = () => { state.inputs[inp.id] = f.value; };
       f.onkeydown = (e) => { if (e.key === "Enter") run(); };
       l.appendChild(f);
@@ -349,7 +447,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   function showEngine(e) {
     state.engine = e;
     document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.id === "tab-" + e)));
-    $("code").value = state.sources[e];
+    const ta = $("code");
+    if (ta.value !== state.sources[e]) { ta.value = state.sources[e]; ta.scrollTop = 0; ta.scrollLeft = 0; }
     buildCfg();
     refreshEditor();
   }
@@ -386,12 +485,12 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     if (a.prog) a.prog.lines.forEach((ln, i) => { byLine[ln] = i; });
     const pcLine = state.session ? state.session.pcLine(state.engine) : null;
     $("hl").innerHTML = lines.map((l, i) => {
-      const cls = i + 1 === pcLine ? " pc" : (a.line === i + 1 ? " err" : "");
+      const cls = (i + 1 === pcLine ? " pc" : (a.line === i + 1 ? " err" : "")) + (i + 1 === state.selLine ? " sel" : "");
       return `<span class="ln${cls}">${highlightLine(l) || " "}</span>`;
     }).join("");
     $("gutter").innerHTML = lines.map((l, i) => {
       const n = i + 1, k = byLine[n];
-      const cls = n === pcLine ? "pc" : (a.line === n ? "err" : "");
+      const cls = (n === pcLine ? "pc" : (a.line === n ? "err" : "")) + (n === state.selLine ? " sel" : "");
       const text = k === undefined ? (a.line === n ? "error" : "") :
         `${String(k).padStart(2, "0")} <span class="w">${a.prog.code[k].toString(16).padStart(4, "0")}</span>`;
       return `<div class="${cls}">${n === pcLine ? "▶ " : ""}${text}</div>`;
@@ -469,8 +568,15 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     return s;
   }
 
+  function stopRunning() {
+    state.running = false; state.runner = null;
+    $("progress").hidden = true;
+    $("run").disabled = false;
+  }
+
   async function run() {
-    if (state.running) return;
+    if (state.running && state.session === state.runner) return;
+    if (state.running) stopRunning();     // the running session was replaced
     let s;
     try { s = newSession(); }
     catch (err) {
@@ -479,7 +585,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       return;
     }
     const total = state.ex.clocks(state.inputs);
-    state.running = true;
+    state.running = true; state.runner = s;
     $("run").disabled = true;
     const bar = $("progress");
     const t0 = performance.now();
@@ -487,18 +593,22 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     if (total > CHUNK) { bar.hidden = false; bar.value = 0; }
     for (let done = 0; done < total; done += CHUNK) {
       s.run(Math.min(CHUNK, total - done));
-      if (total > CHUNK) { bar.value = (done + CHUNK) / total; await new Promise((r) => setTimeout(r, 0)); }
+      if (total > CHUNK) {
+        bar.value = (done + CHUNK) / total;
+        await new Promise((r) => setTimeout(r, 0));
+        // another example, an edit or a new run replaced this session: drop it
+        if (state.session !== s) { if (state.runner === s) stopRunning(); return; }
+      }
     }
-    bar.hidden = true;
-    state.running = false;
-    $("run").disabled = false;
+    stopRunning();
     const ms = performance.now() - t0;
     finishRun(`Ran ${fmt(s.length)} clocks (${timeText(s.length)} of chip time) in ${Math.round(ms)} ms`);
     fitView(true);
+    if (tour.step > 0) tourAfterRun();
   }
 
   function step(ticks) {
-    if (!state.session) { run(); return; }
+    if (!state.session || state.running) { run(); return; }
     const s = state.session;
     const e = s.progs[0] ? 0 : 1;
     s.run(ticks * (s.cfgs[e].clkdiv + 1));
@@ -580,10 +690,26 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const notes = document.createElement("div");
       notes.className = "notes"; notes.id = "notes";
       notes.innerHTML = r.notes.map((n, i) => `<span data-i="${i}" title="${n.hz.toFixed(1)} Hz">${n.name}</span>`).join("");
-      box.append(bar, notes);
+      box.append(bar);
+      state.viz = null;
+      if (r.song && window.PemuViz && D.songs[r.song.key]) {   // the piano roll and the pins' scope
+        const sd = D.songs[r.song.key];
+        const holder = document.createElement("div");
+        box.appendChild(holder);
+        state.viz = new window.PemuViz.Viz(holder, {
+          song: { bpm: sd.bpm, steps_per_beat: sd.steps_per_beat, notes: sd.notes },
+          mode: "voices", voices: r.song.voices, conv: { events: sd.events, tick_us: sd.tick_us } });
+        state.viz.speed = r.song.speed || 1;
+      } else box.appendChild(notes);
+      const more = document.createElement("p");
+      more.className = "caption";
+      more.innerHTML = 'More music: <a href="../listen.html">Listen</a> (every song, three voices and the sound card) · <a href="../midi/index.html">MIDI to PEMU</a> (your own MIDI file).';
+      box.appendChild(more);
     }
+    box.hidden = false;
     if (!box.childElementCount) {
       box.innerHTML = '<p class="empty">This example has no decoder: read the pins below.</p>';
+      box.hidden = !!state.ex.tour;   // the tour panel says what to look at
     }
   }
 
@@ -605,7 +731,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     const startAt = audioCtx.currentTime;
     playing = src;
     btn.textContent = "■ Stop";
-    src.onended = () => { playing = null; btn.textContent = "▶ Play the speaker pin"; mark(-1); };
+    src.onended = () => { playing = null; btn.textContent = "▶ Play the speaker pin"; mark(-1); if (state.viz) state.viz.draw(0); };
     src.start();
     const clockS = r.audio.clockS;
     const tick = () => {
@@ -613,6 +739,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const t = (audioCtx.currentTime - startAt) / clockS;
       const i = r.notes.findIndex((n) => n.start <= t && t < n.end);
       mark(i);
+      if (state.viz) state.viz.draw((audioCtx.currentTime - startAt) * state.viz.speed);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -653,7 +780,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   // ------------------------------------------------------------ waveform
-  const LABEL_W = 112, ROW_H = 34, AXIS_H = 24;
+  const LABEL_W = 112, AXIS_H = 24;
+  let ROW_H = 34;   // taller rows during the tour
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
   function fitView(initial) {
@@ -670,8 +798,10 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     const pins = state.ex ? state.ex.pins : [];
     const dpr = window.devicePixelRatio || 1;
     const allMarks = (state.result && state.result.marks) || [];
+    ROW_H = state.ex && state.ex.tour ? 50 : 34;
     const rows = [];
-    let y = AXIS_H;
+    const HL_H = state.hl || state.overlay ? 18 : 0;
+    let y = AXIS_H + HL_H;
     pins.forEach(([pin]) => {
       const lane = allMarks.some((m) => m.pin === pin);
       rows.push({ top: y, lane });
@@ -771,6 +901,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       });
     });
 
+    drawTourMarks(g, col, rows, X, w, h, HL_H);
+
     // end of recording
     if (s.length < v1) {
       const x = X(s.length);
@@ -781,6 +913,72 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const x = Math.round(X(hover)) + 0.5;
       g.strokeStyle = col.muted; g.setLineDash([3, 3]);
       g.beginPath(); g.moveTo(x, AXIS_H); g.lineTo(x, h); g.stroke(); g.setLineDash([]);
+    }
+  }
+
+  // The tour's marks: other runs drawn over the trace, a tick grid, and the
+  // ticks on which a chosen instruction ran, labelled in a lane at the top.
+  function drawTourMarks(g, col, rows, X, w, h, HL_H) {
+    const pins = state.ex.pins;
+    const [v0, v1] = state.view;
+    const green = cssVar("--edge");
+    const rowOf = (pin) => rows[pins.findIndex(([p]) => p === pin)];
+    const laneY = AXIS_H + HL_H / 2;
+    const tickLabel = (x, text, bold) => {
+      g.font = `${bold ? "600 " : ""}11px ${cssVar("--font-mono")}`;
+      const tw = g.measureText(text).width;
+      if (x - tw / 2 < LABEL_W || x + tw / 2 > w) return;
+      g.fillStyle = green; g.fillText(text, x - tw / 2, laneY);
+    };
+    if (HL_H) {
+      g.fillStyle = green; g.font = `12px ${cssVar("--font-sans")}`;
+      g.fillText("Tick", 8, laneY);
+    }
+    const o = state.overlay;
+    if (o) {
+      const r = rowOf(o.pin);
+      if (r) {
+        const top = r.top + 6, hi = top + 3, lo = top + ROW_H - 9;
+        g.save(); g.strokeStyle = green; g.setLineDash([2, 3]); g.lineWidth = 1;
+        for (let k = 0; k <= o.grid.n; k++) {
+          const x = Math.round(X(o.grid.t0 + k * o.grid.step)) + 0.5;
+          if (x < LABEL_W || x > w) continue;
+          g.beginPath(); g.moveTo(x, AXIS_H + HL_H); g.lineTo(x, h); g.stroke();
+          tickLabel(x, String(k * o.grid.ticks));
+        }
+        g.restore();
+        g.save(); g.strokeStyle = col.trace; g.lineWidth = 2; g.globalAlpha = 0.45;
+        o.traces.forEach((tr) => {
+          let lvl = tr.bit(Math.max(0, Math.floor(v0)), o.pin);
+          const Y = (l) => (l ? hi : lo);
+          g.beginPath(); g.moveTo(Math.max(LABEL_W, X(0)), Y(lvl));
+          for (const [t, l] of tr.edges(o.pin)) {
+            if (t <= v0 || l === lvl) continue;
+            if (t > v1) break;
+            g.lineTo(X(t), Y(lvl)); lvl = l; g.lineTo(X(t), Y(lvl));
+          }
+          g.lineTo(Math.min(w, X(tr.length)), Y(lvl));
+          g.stroke();
+        });
+        g.restore();
+      }
+    }
+    const hl = state.hl;
+    if (hl) {
+      const r = rowOf(hl.pin);
+      hl.items.forEach((it) => {
+        const a = X(it.t), b = X(it.t + it.w);
+        if (b < LABEL_W || a > w) return;
+        g.fillStyle = green; g.globalAlpha = 0.14;
+        g.fillRect(Math.max(a, LABEL_W), AXIS_H + HL_H, Math.max(2, b - Math.max(a, LABEL_W)), h - AXIS_H - HL_H);
+        g.globalAlpha = 1;
+        if (it.edge && r) {
+          const top = r.top + 6, hi = top + 3, lo = top + ROW_H - 9;
+          g.strokeStyle = green; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(a, hi - 3); g.lineTo(a, lo + 3); g.stroke();
+        }
+        tickLabel(a, String(it.label), it.edge);
+      });
     }
   }
 
@@ -857,6 +1055,324 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     new MutationObserver(drawWave).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
+  // ------------------------------------------------------------ guided tour
+  // The steps' words and examples are in tour.js; this part draws the panel
+  // and reacts to it. #tour-N opens step N; any example's link closes it.
+  const tour = { step: -1, anat: null, sel: null, bytes: null, ov: null, div: 3, timer: null, led: null, hint: false };
+  const N_STEPS = T.STEPS.length;
+
+  function setupTour() {
+    $("tour-back").onclick = () => { location.hash = "tour-" + Math.max(1, tour.step - 1); };
+    $("tour-next").onclick = () => { location.hash = tour.step < N_STEPS ? "tour-" + (tour.step + 1) : "uart"; };
+    $("tour-close").onclick = () => { location.hash = "uart"; };
+    $("tour-dots").innerHTML = T.STEPS.map((st, i) =>
+      `<a href="#tour-${i + 1}" title="${i + 1}. ${st.title}" aria-label="Step ${i + 1}: ${st.title}"></a>`).join("");
+  }
+
+  function endTour() {
+    if (tour.step < 0) return;
+    tour.step = -1;
+    stopLed();
+    $("tour").hidden = true;
+    document.body.classList.remove("touring");
+    state.hl = null; state.overlay = null; state.selLine = null;
+  }
+
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+  const btn = (text, onclick, cls = "btn") => { const b = el("button", cls); b.textContent = text; b.onclick = onclick; return b; };
+  const res = (html, ok) => { const r = $("tour-res"); r.innerHTML = html; r.className = "tres" + (ok ? " ok" : ""); };
+  const randomBytes = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 256));
+  const hex2 = (v) => v.toString(16).toUpperCase().padStart(2, "0");
+
+  function showTour(n) {
+    n = Math.max(1, Math.min(N_STEPS, n || 1));
+    const st = T.STEPS[n - 1];
+    tour.step = n; tour.anat = null; tour.sel = null; tour.ov = null; tour.hint = false;
+    stopLed();
+    state.hl = null; state.overlay = null; state.selLine = null;
+    document.body.classList.add("touring");
+    $("tour").hidden = false;
+    $("tour-count").textContent = `Guided tour · ${n} of ${N_STEPS}`;
+    document.querySelectorAll("#tour-dots a").forEach((a, i) => a.classList.toggle("on", i < n));
+    $("tour-title").textContent = st.title;
+    $("tour-text").textContent = st.text;
+    $("tour-back").disabled = n === 1;
+    $("tour-next").textContent = n < N_STEPS ? "Next" : "Close the tour";
+    const ctl = $("tour-ctl");
+    ctl.innerHTML = "";
+    res("");
+    if (st.id === "program") {
+      loadExample(T.uartExample({ text: "Hi", rx: false,
+        summary: "Engine 0 runs uart_tx, the program that makes a serial port: it sends the text below on pin 12." }));
+    } else if (st.id === "data") {
+      tour.bytes = randomBytes(8);
+      ctl.append(el("div", "row"));
+      ctl.firstChild.append(btn("Send 8 new random bytes", () => { tour.bytes = randomBytes(8); loadDataStep(); }, "btn primary"));
+      loadDataStep();
+    } else if (st.id === "speed") {
+      const row = el("div", "row");
+      const l = el("label", "lbl", "Clock divider ");
+      const f = el("input");
+      f.type = "number"; f.min = 0; f.max = 9999; f.value = tour.div; f.id = "tour-div";
+      const set = (v) => {
+        tour.div = Math.max(0, Math.min(9999, parseInt(v, 10) || 0)); f.value = tour.div;
+        state.ex.div = tour.div;
+        state.cfgs.forEach((c) => { c.clkdiv = tour.div; });
+        buildCfg();
+        run();
+      };
+      f.onchange = () => set(f.value);
+      f.onkeydown = (e) => { if (e.key === "Enter") set(f.value); };
+      l.appendChild(f);
+      row.append(l, btn("Try 53", () => set(53)), btn("Back to 3", () => set(3)));
+      ctl.appendChild(row);
+      tour.setDiv = set;
+      const ex = T.uartExample({ text: "Hi", div: tour.div,
+        summary: "uart_tx sends the text and uart_rx, on engine 1, reads it back through the chip's internal loopback." });
+      loadExample(ex);
+    } else if (st.id === "two") {
+      ctl.appendChild(el("div", "", "<span class=\"caption\">Use the <b>Engine 0</b> and <b>Engine 1</b> tabs above the program to see each one.</span>"));
+      loadExample(T.dualExample("Hi"));
+    } else if (st.id === "own") {
+      const row = el("div", "row");
+      row.append(btn("Start again", () => { $("code").value = T.BLINK; $("code").dispatchEvent(new Event("input")); }),
+        btn("Hint", () => { tour.hint = true; tourAfterRun(); }));
+      const led = el("div", "tled", '<i id="tour-led"></i><span>The LED, slowed down a million times</span>');
+      ctl.append(row, led);
+      loadExample(T.blinkExample());
+    } else {
+      const ul = el("ul", "tlinks");
+      st.links.forEach(([href, text, what]) => {
+        const li = el("li");
+        const a = el("a");
+        a.href = href; a.textContent = text + " →";
+        if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
+        li.append(a, el("span", "", what));
+        ul.appendChild(li);
+      });
+      ctl.appendChild(ul);
+      if (!state.ex) loadExample(PL.EXAMPLES[0]);
+      else { refreshEditor(); drawWave(); }
+    }
+    document.querySelectorAll(".ex").forEach((b) => b.setAttribute("aria-selected", String(b.id === "ex-tour")));
+  }
+
+  function loadDataStep() {
+    loadExample(T.uartExample({ bytes: [tour.bytes[0]], rx: false,
+      summary: "uart_tx, run once for each byte. The faint lines are the other runs." }));
+  }
+
+  // Called at the end of every run while the tour is open.
+  function tourAfterRun() {
+    const st = T.STEPS[tour.step - 1];
+    const s = state.session;
+    if (!s) return;
+    if (st.id === "program") {
+      try { tour.anat = T.anatomy(state.inputs.text || "Hi", state.sources[0], state.cfgs[0]); }
+      catch (err) { res("This program does not assemble: " + err.message); return; }
+      const a = tour.anat, cpb = 8 * (a.div + 1);
+      state.session = a.session;
+      state.view = [a.t0 - 1.5 * cpb, a.t0 + 10.5 * cpb];
+      const ctl = $("tour-ctl");
+      ctl.innerHTML = "";
+      a.ins.forEach((ins) => {
+        const b = el("button", "ins", `<span class="n">${ins.pc}</span><span></span>`);
+        b.lastChild.textContent = ins.text;
+        b.dataset.pc = ins.pc;
+        b.onclick = () => selectInstruction(ins.pc);
+        ctl.appendChild(b);
+      });
+      ctl.appendChild(el("div", "row")).append(btn("Next instruction ↓", () =>
+        selectInstruction(tour.sel === null ? 0 : (tour.sel + 1) % a.ins.length)));
+      const start = a.ins.find((i) => /^set pins, 0/.test(i.text));
+      selectInstruction(tour.sel !== null ? tour.sel : (start ? start.pc : 0));
+    } else if (st.id === "data") {
+      const ov = tour.ov = T.overlay(tour.bytes, 3);
+      state.overlay = { pin: T.TX, traces: ov.runs.slice(1).map((r) => r.trace), grid: { t0: ov.t0, step: ov.cpb, n: 10, ticks: 8 } };
+      state.result.marks = [];
+      state.view = [ov.t0 - 1.2 * ov.cpb, ov.t0 + 10.6 * ov.cpb];
+      res(`<span class="${ov.ok ? "ok" : ""}">${ov.ok ? "✓ " : "✗ "}${ov.runs.length} runs, ${ov.count} edges: ${ov.ok ? "every one on the 8-tick grid" : "some edges are off the grid"}.</span>` +
+        `<div class="chips">${ov.runs.map((r) => `<span title="${r.byte.toString(2).padStart(8, "0")}">0x${hex2(r.byte)}</span>`).join("")}</div>`, ov.ok);
+      drawWave();
+    } else if (st.id === "speed") {
+      const div = s.cfgs[0].clkdiv, bits = T.bitClocks(s.trace), want = 8 * (div + 1);
+      const got = (state.result.text && state.result.text.value) || "";
+      const ok = bits === want && got === state.inputs.text;
+      res(`One tick = ${div + 1} clock${div ? "s" : ""} = ${timeText(div + 1)}. One bit = 8 ticks = ${timeText(want)}.<br>` +
+        `<b>${fmt(Math.round(T.baud(div)))} baud</b> (bits per second).<br>` +
+        `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin: ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
+    } else if (st.id === "two") {
+      const ind = T.independence(state.inputs.text || "Hi");
+      res(`<span class="${ind.same ? "ok" : ""}">${ind.same ? "✓ All" : "✗ Not all"} ${ind.edges} serial edges fall on the same clocks as when engine 1 sat idle.</span><br>` +
+        `SPI sent <span class="mono">${ind.spi.map(hex2).join(" ")}</span> on its own pins at the same time.`, ind.same);
+    } else if (st.id === "own") {
+      const p = T.blinkPeriod(s.trace);
+      const done = p === T.BLINK_TARGET;
+      res((done ? '<span class="ok">✓ Done: one blink every 8 ticks, twice as fast. You have just written firmware for a chip.</span>'
+        : p === null ? "No steady blink on pin 8 yet."
+        : `Now: one blink every <b>${p}</b> ticks. Target: <b>${T.BLINK_TARGET}</b>.`) +
+        (tour.hint && !done ? "<br>Hint: each instruction lasts 1 tick plus its [delay]. Halve the time of both." : ""), done);
+      startLed(s.trace);
+    }
+  }
+
+  function selectInstruction(pc) {
+    const a = tour.anat;
+    if (!a) return;
+    tour.sel = pc;
+    const ins = a.ins[pc];
+    const runs = (a.by[pc] || []).filter((r) => r.tick >= -1 && r.tick < 80);
+    state.hl = { pin: T.TX, items: runs.map((r) => ({ t: r.clock, w: a.div + 1, edge: r.edge, label: r.tick })) };
+    state.selLine = ins.line;
+    if (state.engine !== 0) showEngine(0); else refreshEditor();
+    document.querySelectorAll("#tour-ctl .ins").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.pc) === pc)));
+    const edges = runs.filter((r) => r.edge).map((r) => r.tick);
+    const list = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1] : String(xs[0]);
+    const what = T.gloss(ins.text);
+    res(`<code>${esc(ins.text)}</code><br>${what ? what + "<br>" : ""}` +
+      (runs.length ? `In the first byte (“${esc((state.inputs.text || "?")[0])}”) it ran on tick${runs.length > 1 ? "s" : ""} ${list(runs.map((r) => r.tick))}` +
+        (edges.length ? `, and made an edge on tick${edges.length > 1 ? "s" : ""} <b>${list(edges)}</b>.` : ", making no edge.")
+        : "It did not run in the first byte."), edges.length > 0);
+    drawWave();
+  }
+
+  function stopLed() { if (tour.led) cancelAnimationFrame(tour.led.raf); tour.led = null; }
+  function startLed(tr) {
+    stopLed();
+    const MS_PER_CLOCK = 20;   // 20 ns shown as 20 ms: a million times slower
+    const t0 = performance.now();
+    const led = tour.led = { raf: 0 };
+    const frame = () => {
+      if (tour.led !== led) return;
+      const box = $("tour-led");
+      if (box && tr.length) box.classList.toggle("on", !!tr.bit(Math.floor((performance.now() - t0) / MS_PER_CLOCK) % tr.length, T.LED));
+      led.raf = requestAnimationFrame(frame);
+    };
+    frame();
+  }
+
+  // ?selftest: walk every step, check what it shows, and write the result
+  // into the page (sw/tests/test_playground.py reads it with headless Chrome).
+  function selftest() {
+    const out = { steps: [] };
+    for (let n = 1; n <= N_STEPS; n++) {
+      const r = { step: n, title: $("tour-title").textContent };
+      try {
+        showTour(n);
+        r.title = $("tour-title").textContent;
+        r.words = $("tour-text").textContent.split(/\s+/).length;
+        const id = T.STEPS[n - 1].id;
+        if (id === "program") {
+          r.instructions = document.querySelectorAll("#tour-ctl .ins").length;
+          r.edgesMarked = state.hl.items.filter((i) => i.edge).length;
+          // every edge of the first frame is claimed by one instruction
+          const a = tour.anat, f0 = a.t0, f1 = a.t0 + 80 * (a.div + 1);
+          const onPin = a.session.trace.edges(T.TX).filter(([t]) => t >= f0 && t < f1).map(([t]) => t);
+          const claimed = Object.values(a.by).flat().filter((x) => x.edge && x.clock >= f0 && x.clock < f1).map((x) => x.clock);
+          r.ok = r.instructions === 6 && r.edgesMarked > 0 && JSON.stringify(onPin) === JSON.stringify(claimed.sort((x, y) => x - y));
+        } else if (id === "data") {
+          r.overlay = state.overlay.traces.length + 1;
+          r.edges = tour.ov.count;
+          r.ok = tour.ov.ok && r.overlay === 8;
+        } else if (id === "speed") {
+          const ok3 = $("tour-res").className.includes("ok");
+          tour.setDiv(53);
+          r.bits53 = T.bitClocks(state.session.trace);
+          r.ok = ok3 && r.bits53 === 432 && $("tour-res").className.includes("ok");
+          tour.setDiv(3);
+        } else if (id === "two") {
+          r.ok = $("tour-res").className.includes("ok") && state.session.progs.every(Boolean);
+        } else if (id === "own") {
+          const before = $("tour-res").className.includes("ok");
+          $("code").value = T.BLINK.replace(/\[7\]/g, "[3]");
+          state.sources[0] = $("code").value;
+          run();
+          r.ok = !before && $("tour-res").className.includes("ok");
+        } else {
+          r.links = document.querySelectorAll("#tour-ctl .tlinks a").length;
+          r.ok = r.links === 6;
+        }
+      } catch (err) { r.ok = false; r.error = String(err && err.stack || err); }
+      out.steps.push(r);
+    }
+    out.ok = out.steps.every((r) => r.ok && (r.words || 0) <= 60);
+    endTour();
+    const pre = el("pre");
+    pre.id = "selftest";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title = "selftest " + (out.ok ? "ok" : "FAILED");
+  }
+
+  // ?editortest: the coloured overlay (#hl) must show exactly the textarea's
+  // text, at the same place, after a programmatic load, typing, pasting and
+  // scrolling (sw/tests/test_playground.py runs it in headless Chrome).
+  function editortest() {
+    const ta = $("code"), hl = $("hl"), out = { checks: [] };
+    const check = (name) => {
+      syncScroll();
+      const lines = [...hl.querySelectorAll(".ln")];
+      const want = ta.value.split("\n");
+      const text = lines.map((l) => (l.textContent === " " ? "" : l.textContent));
+      const box = hl.parentNode.getBoundingClientRect(), cs = getComputedStyle(ta), ps = getComputedStyle(hl);
+      const pad = parseFloat(cs.paddingTop), lh = parseFloat(cs.lineHeight);
+      // where the textarea draws line i, and where the overlay drew it
+      const miss = [];
+      [0, want.length - 1, Math.floor(want.length / 2)].forEach((i) => {
+        const r = lines[i].getBoundingClientRect();
+        const y = box.top + pad + i * lh - ta.scrollTop;
+        if (Math.abs(r.top - y) > 0.5) miss.push([i, r.top, y]);
+        // a line inside the visible box must not be cut off by #hl's own clip
+        const shown = r.bottom > box.top && r.top < box.bottom, h = hl.getBoundingClientRect();
+        if (shown && ps.overflow !== "visible" && (r.top < h.top - 0.5 || r.bottom > h.bottom + 0.5)) miss.push([i, "clipped"]);
+      });
+      const span = document.createElement("span");     // x: one character's advance
+      span.textContent = "x".repeat(80); hl.appendChild(span);
+      const adv = span.getBoundingClientRect().width / 80; span.remove();
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+      const r = { name, same: JSON.stringify(text) === JSON.stringify(want), lines: want.length,
+        miss, dx: Math.abs(hl.getBoundingClientRect().left - (box.left - ta.scrollLeft)),
+        adv: Math.abs(adv - ctx.measureText("x".repeat(80)).width / 80),
+        wide: hl.scrollWidth + 1 >= ta.scrollWidth, tall: hl.scrollHeight + 1 >= ta.scrollHeight - 8,
+        font: ["fontFamily", "fontSize", "lineHeight", "letterSpacing", "tabSize", "whiteSpace"]
+          .every((k) => cs[k] === ps[k]) };
+      r.ok = r.same && !miss.length && r.dx < 0.5 && r.adv < 0.01 && r.wide && r.tall && r.font;
+      out.checks.push(r);
+    };
+    selectExample("uart");
+    check("loaded");
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    let typed = "";
+    for (let i = 0; i < 40; i++) typed += `\n    set pins, 1 [3]   ; typed line ${i}, long enough to run well past the right edge\tof the box`;
+    if (!document.execCommand("insertText", false, typed)) {
+      ta.setRangeText(typed, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input"));
+    }
+    check("typed");
+    ta.setRangeText("\n; pasted <b>&amp; tags</b> and ünïcode → µs", 0, 0, "end");
+    ta.dispatchEvent(new Event("input"));
+    check("pasted");
+    ta.scrollTop = 1e6; ta.scrollLeft = 1e6; ta.dispatchEvent(new Event("scroll"));
+    check("scrolled");
+    ta.scrollTop = 120; ta.scrollLeft = 37; ta.dispatchEvent(new Event("scroll"));
+    check("middle");
+    selectExample("vga");
+    check("example switched");
+    // line highlights live in the overlay, under the transparent textarea
+    const sel = getComputedStyle(ta, "::selection").backgroundColor;
+    out.under = getComputedStyle(hl).zIndex < getComputedStyle(ta).zIndex &&
+      getComputedStyle(ta).color.replace(/\s/g, "").endsWith(",0)") || getComputedStyle(ta).color === "transparent";
+    out.selection = sel;
+    out.selOk = !/^rgb\(/.test(sel) && !/^#/.test(sel);   // translucent (rgba / transparent)
+    out.ok = out.checks.every((c) => c.ok) && out.under && out.selOk;
+    const pre = el("pre");
+    pre.id = "editortest";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title = "editortest " + (out.ok ? "ok" : "FAILED");
+  }
+
   // ------------------------------------------------------------ start
   function init() {
     buildExampleStrip();
@@ -867,8 +1383,15 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       buildTabs();
       document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.id === "tab-" + state.engine)));
       refreshEditor();
+      if (tour.step === 5) { clearTimeout(tour.timer); tour.timer = setTimeout(run, 250); }
     });
     ta.addEventListener("scroll", syncScroll);
+    ta.addEventListener("click", () => {
+      if (tour.step !== 1 || state.engine !== 0 || !tour.anat) return;
+      const line = ta.value.slice(0, ta.selectionStart).split("\n").length;
+      const ins = tour.anat.ins.find((i) => i.line === line);
+      if (ins) selectInstruction(ins.pc);
+    });
     ta.addEventListener("keydown", (ev) => {
       if (ev.key === "Tab" && !ev.shiftKey) {
         ev.preventDefault();
@@ -882,9 +1405,16 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     $("step").onclick = () => step(1);
     $("step100").onclick = () => step(100);
     setupWave();
-    const route = () => selectExample((location.hash || "").slice(1));
+    setupTour();
+    const route = () => {
+      const h = (location.hash || "").slice(1);
+      const m = /^tour(?:-(\d+))?$/.exec(h);
+      if (m) showTour(m[1] ? parseInt(m[1], 10) : 1); else selectExample(h);
+    };
     window.addEventListener("hashchange", route);
     route();
+    if (/[?&]selftest\b/.test(location.search)) selftest();
+    if (/[?&]editortest\b/.test(location.search)) editortest();
   }
   init();
 })();

@@ -54,6 +54,41 @@ TOPLEVEL = tb
 COCOTB_TEST_MODULES = test
 endif
 
+# Verilator (make SIM=verilator): a second, much faster simulator for the RTL
+# chip tests and the co-simulation, alongside Icarus (the reference). The
+# same sources and testbenches; only these flags differ:
+#   --timing           the testbenches' #delays and the clock from cocotb
+#   -Wno-fatal + -Wno-* lint warnings (widths, unused bits, the latch RAM's
+#                      intended latches) are reported by the lint job, not here
+#   --x-assign/--x-initial unique: Verilator has no X. Uninitialised bits
+#                      start at 0 by default (VERILATOR_RAND=0), or at random
+#                      values with VERILATOR_RAND=2 (seed VERILATOR_SEED), so a
+#                      hidden dependence on the starting state shows up. Icarus
+#                      catches X itself (cocotb cannot read X as an integer).
+#                      The default is 0 because the testbench clock is a reg
+#                      too: Icarus sees X->1 at time 0 as a rising edge, and
+#                      so does Verilator from 0, but not from a random 1,
+#                      which shifts the tests by one clock (the lockstep is
+#                      still compared every clock, so verilator.yaml runs half
+#                      its long-lockstep shards with random starting values).
+#   NO_DUMP            no waveform unless WAVES=1 (Verilator needs --trace)
+# A separate build directory, so both simulators' builds can coexist.
+ifeq ($(SIM),verilator)
+SIM_BUILD := $(SIM_BUILD)_vl
+COMPILE_ARGS += --timing -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL \
+                -Wno-LATCH -Wno-MULTIDRIVEN -Wno-UNOPTFLAT -Wno-TIMESCALEMOD \
+                --x-assign unique --x-initial unique -O3
+ifeq ($(WAVES),1)
+COMPILE_ARGS += --trace-fst
+SIM_ARGS += --trace
+else
+COMPILE_ARGS += -DNO_DUMP
+endif
+VERILATOR_RAND ?= 0
+VERILATOR_SEED ?= 1
+SIM_ARGS += +verilator+seed+$(VERILATOR_SEED) +verilator+rand+reset+$(VERILATOR_RAND)
+endif
+
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
 

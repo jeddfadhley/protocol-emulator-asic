@@ -1,23 +1,41 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Mutation testing: does the verification catch deliberately planted bugs?
+"""Mutation testing with hand-written bugs: does the verification catch them?
 
-Each mutation edits one line of RTL in a scratch copy of the repo, then runs
-the lockstep co-simulation (and, for SPI mutations, the SPI-level tests). A
-mutation is "killed" if some test fails. Survivors point at holes in the
-verification.
+Each mutation edits one line of RTL in a scratch copy of the repo (src/ is
+never touched). These 59 bugs were written by the same people (and AI) who
+wrote the tests, so they show the tests catch the bugs we thought of; the
+automated campaign in test/mutate_auto.py samples bugs nobody chose.
 
-    python3 test/mutate.py            # all mutations
-    python3 test/mutate.py 3 7        # selected ones
+    python3 test/mutate.py              # CI: every mutation must be caught
+    python3 test/mutate.py 3 7          # selected ones
+    python3 test/mutate.py --matrix     # which check catches each one (slow:
+                                        # every check on every mutation)
+    python3 test/mutate.py --matrix --shard 3/20 --json s3.json
+                                        # every 20th mutation from #3 (CI shards;
+                                        # .github/workflows/mutation.yaml)
+    python3 test/mutate.py --merge s*.json --out all.json
+                                        # the shards' rows as one run's table
+
+CI mode runs the lockstep co-simulation (and, for SPI mutations, the
+SPI-level tests). A mutation that does not build is reported as a BUILD
+ERROR and fails the run: it is not counted as caught.
+
+--matrix runs every check on every mutation, independently:
+    cosim     lockstep co-simulation (test_cosim.py), 12 seeds x 1500 clocks
+    protocol  all chip tests through the SPI pins (test.py)
+    formal    the BMC + k-induction proofs of formal/run.sh (depth 16, as CI),
+              for mutations in files those proofs read
 """
 
+import argparse
+import json
 import os
 import shutil
-import subprocess
 import sys
-import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import mutkit
 
 # (file, original text, mutated text, description)
 MUTATIONS = [
@@ -143,8 +161,8 @@ MUTATIONS = [
      "  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));", "PIN_SET keeps the late flag"),
     ("pe_engine.v", "late_val = (late_val & ~mm) | (((late_val & mb) != 16'h0000) ? mm : 16'h0000);", "",
      "differential mirror drops the late flag"),
-    ("pe_engine.v", "div_hit <= divcnt_d >= clkdiv_d;", "div_hit <= divcnt_d > clkdiv_d;",
-     "precomputed divider compare off by one"),
+    # (a "precomputed divider compare off by one" was listed here until
+    # December 2026; it had become the same edit as "clock divider off by one")
     ("pe_core.v", "step    <= {ctrl2_w && bus_wdata[6], ctrl_w ? bus_wdata[7:6] : 2'b00};",
      "step    <= {ctrl2_w && bus_wdata[6], ctrl_w ? bus_wdata[5:4] : 2'b00};",
      "STEP pulse wired to the RESTART bits"),
@@ -181,54 +199,133 @@ MUTATIONS = [
 ]
 
 
-def run(cmd, cwd, env):
-    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr
+SPI_TESTS = ["test_spi_registers", "test_fifo_port_burst", "test_uart_rx", "test_eth_loopback"]
 
 
-def failed(test_dir):
-    path = os.path.join(test_dir, "results.xml")
-    if not os.path.exists(path):
-        return True  # did not even build/run: counts as caught
-    return "<failure" in open(path).read()
+def apply(work, fname, orig, mutant):
+    path = os.path.join(work, "src", fname)
+    text = open(path).read()
+    if text.count(orig) != 1:
+        return False
+    open(path, "w").write(text.replace(orig, mutant))
+    return True
 
 
-def main(selected):
-    killed, survived = [], []
-    for i, (fname, orig, mutant, desc) in enumerate(MUTATIONS):
-        if selected and i not in selected:
-            continue
-        work = tempfile.mkdtemp(prefix="pemu_mut_")
-        try:
-            for d in ("src", "test", "sw"):
-                shutil.copytree(os.path.join(ROOT, d), os.path.join(work, d),
-                                ignore=shutil.ignore_patterns("sim_build*", "*.fst", "results.xml", "__pycache__"))
-            path = os.path.join(work, "src", fname)
-            text = open(path).read()
-            if text.count(orig) != 1:
-                print(f"[{i:2}] SKIP  {desc}: original text not found once")
-                continue
-            open(path, "w").write(text.replace(orig, mutant))
-            env = dict(os.environ, COSIM_SEEDS="12", COSIM_CYCLES="1500")
-            test_dir = os.path.join(work, "test")
-            if fname == "pe_spi.v":
-                run(["make", "-s", "COCOTB_TEST_FILTER=test_spi_registers|test_fifo_port_burst|test_uart_rx"
-                     "|test_eth_loopback"],
-                    test_dir, env)
-            else:
-                run(["make", "-s", "TB=core"], test_dir, env)
-            if failed(test_dir):
-                killed.append(desc)
-                print(f"[{i:2}] KILLED   {desc}")
-            else:
-                survived.append(desc)
-                print(f"[{i:2}] SURVIVED {desc}")
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
-    total = len(killed) + len(survived)
-    print(f"\n{len(killed)}/{total} mutations killed")
-    return 1 if survived else 0
+def check_ci(i):
+    """CI mode: build, then co-simulation (or the SPI tests for pe_spi.v)."""
+    fname, orig, mutant, desc = MUTATIONS[i]
+    work = mutkit.workdir()
+    try:
+        if not apply(work, fname, orig, mutant):
+            return i, "SKIP", "original text not found exactly once"
+        b, log = mutkit.build(work)
+        if b != "ok":
+            return i, "BUILD-ERROR", b + ": " + log.strip().splitlines()[-1] if log.strip() else b
+        if fname == "pe_spi.v":
+            v, failed, _ = mutkit.protocol(work, SPI_TESTS)
+        else:
+            v, failed, _ = mutkit.cosim(work)
+        return i, {"killed": "KILLED", "survived": "SURVIVED"}.get(v, v.upper()), ",".join(failed)[:200]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def check_matrix(i):
+    """Every check, independently, on one mutation."""
+    fname, orig, mutant, desc = MUTATIONS[i]
+    work = mutkit.workdir()
+    row = {"id": i, "file": fname, "desc": desc}
+    try:
+        if not apply(work, fname, orig, mutant):
+            row["build"] = "skip"
+            return row
+        row["build"], _ = mutkit.build(work)
+        if row["build"] != "ok":
+            return row
+        row["cosim"], f, _ = mutkit.cosim(work)
+        row["protocol"], f, secs = mutkit.protocol(work)
+        row["protocol_failed"] = f
+        row["formal"] = mutkit.formal(work, [fname])
+        return row
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def summarise(rows):
+    """Kill matrix summary: which checks catch which mutations."""
+    c = mutkit.caught
+    built = [r for r in rows if r.get("build") == "ok"]
+    by = {k: {r["id"] for r in built if c(r[k])} for k in ("cosim", "protocol", "formal")}
+    anyk = by["cosim"] | by["protocol"] | by["formal"]
+    lines = [f"{len(rows)} mutations, {len(built)} build "
+             f"({len(rows) - len(built)} build errors or skips, not counted)",
+             f"caught by any check:        {len(anyk)}/{len(built)}",
+             f"caught by protocol tests:   {len(by['protocol'])}",
+             f"caught by co-simulation:    {len(by['cosim'])}",
+             f"caught by formal proofs:    {len(by['formal'])} "
+             f"(of {sum(r['formal'] != 'n/a' for r in built)} in files the proofs read)",
+             f"only the protocol tests:    {len(by['protocol'] - by['cosim'] - by['formal'])}",
+             f"only co-simulation:         {len(by['cosim'] - by['protocol'] - by['formal'])}",
+             f"only formal:                {len(by['formal'] - by['protocol'] - by['cosim'])}",
+             f"missed by every check:      {len(built) - len(anyk)}"]
+    return "\n".join(lines)
+
+
+def mark(v):
+    return {"killed": "X", "hang": "H", "survived": ".", "n/a": "-", "crash": "C"}.get(v, v)
+
+
+def matrix_line(r):
+    return (f"[{r['id']:2}] build={r['build']:5} cosim={mark(r.get('cosim', '')):2} "
+            f"protocol={mark(r.get('protocol', '')):2} formal={mark(r.get('formal', '')):2} {r['desc']}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("ids", nargs="*", type=int)
+    ap.add_argument("--matrix", action="store_true", help="every check on every mutation")
+    ap.add_argument("-j", "--jobs", type=int, default=1)
+    ap.add_argument("--json", help="write matrix rows to this file")
+    ap.add_argument("--shard", metavar="I/N", help="only mutations I, I+N, I+2N, ... (0 <= I < N)")
+    ap.add_argument("--merge", nargs="+", metavar="JSON", help="combine --matrix shard results and report")
+    ap.add_argument("--out", help="with --merge: write the combined rows here")
+    a = ap.parse_args()
+    if a.merge:
+        rows = mutkit.merge_rows(a.merge, len(MUTATIONS))
+        for r in rows:
+            print(matrix_line(r))
+        if a.out:
+            json.dump(rows, open(a.out, "w"), indent=1)
+        hangs = [r for r in rows if "hang" in (r.get("cosim"), r.get("protocol"), r.get("formal"))]
+        print("\n" + summarise(rows))
+        print("hangs (counted as caught): " + ("; ".join(f"[{r['id']}] {r['desc']}" for r in hangs) or "none"))
+        return 0
+    mutkit.snapshot()
+    ids = mutkit.shard(a.ids or list(range(len(MUTATIONS))), a.shard)
+
+    if not a.matrix:
+        bad = 0
+        with ThreadPoolExecutor(a.jobs) as ex:
+            for i, verdict, info in ex.map(check_ci, ids):
+                print(f"[{i:2}] {verdict:11} {MUTATIONS[i][3]}" + (f"  ({info})" if verdict != "KILLED" else ""),
+                      flush=True)
+                bad += verdict != "KILLED"
+        print(f"\n{len(ids) - bad}/{len(ids)} mutations killed"
+              + (f"; {bad} survived, did not build, or did not apply" if bad else ""))
+        return 1 if bad else 0
+
+    rows = []
+    with ThreadPoolExecutor(a.jobs) as ex:
+        for r in ex.map(check_matrix, ids):
+            rows.append(r)
+            print(matrix_line(r), flush=True)
+            if a.json:   # after every row, so a run cut short keeps what it did
+                json.dump(rows, open(a.json, "w"), indent=1)
+    if a.json:
+        json.dump(rows, open(a.json, "w"), indent=1)
+    print("\n" + summarise(rows))
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main({int(a) for a in sys.argv[1:]}))
+    sys.exit(main())

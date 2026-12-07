@@ -195,7 +195,8 @@ def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
     for c in getattr(cls, "channels", ()):
         if c["id"] not in channels:
             raise KeyError(f"{pd_id} needs channel {c['id']!r}")
-    base._srd_samples, base._srd_cur, base._srd_old = list(trace), 0, 0
+    samples = trace if isinstance(trace, list) else list(trace)   # read only: no copy
+    base._srd_samples, base._srd_cur, base._srd_old = samples, 0, 0
     base._srd_had_conds, base._srd_started = False, False
     sinks = {id(base): (pd_id, base)}
     layer = base
@@ -236,9 +237,12 @@ class Trace:
 
     def __init__(self, bench):
         self.bench, self.samples = bench, []
+        self._same = {}       # one int object per distinct value: real-time traces run
+                              # to tens of millions of samples
 
     def step(self, wires):
-        self.samples.append(wires & 0xFFFF | (self.bench.ui_drive & 0xFF) << 16)
+        v = wires & 0xFFFF | (self.bench.ui_drive & 0xFF) << 16
+        self.samples.append(self._same.setdefault(v, v))
 
     @staticmethod
     def ui(k):

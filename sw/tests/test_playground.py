@@ -4,9 +4,11 @@ with random host traffic and inputs, compared on every clock, plus the
 assembler on every firmware file and on fuzzed source. Needs node."""
 
 import glob
+import html
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 
@@ -205,9 +207,96 @@ def test_examples_decode_what_they_send():
     assert out["vga"]["vga"]["rows"] == "".join(str(b) for row in img for b in row)
     assert out["vga"]["vga"]["linesOk"]
     names = [n for n, _ in music.ODE_TO_JOY]
-    assert [n[0] for n in out["music"]["notes"]] == names
-    for (name, hz, length), (_, steps) in zip(out["music"]["notes"], music.ODE_TO_JOY):
+    got = [n[0] for n in out["music"]["notes"]]      # the first 4 bars, by default
+    assert len(got) >= 14 and got == names[:len(got)]
+    for (name, hz, length), (_, steps) in zip(out["music"]["notes"][:-1], music.ODE_TO_JOY):   # the last: cut off
         assert abs(hz - music.played_frequency(music.half_period_x(music.note_number(name)))) < 0.2
         # each step is 0.25 s at 120 bpm; the simulation clock stands for 1 us
         assert abs(length / 1e6 - 0.25 * steps) < 0.03, (name, length, steps)
     assert out["music"]["audio"]["rms"] > 0.1
+    # three voices (the third on a second chip): the melody pin plays the
+    # melody the host sent, at the song's tick
+    from pemu import arrange, songs
+    want = [music.note_name(n) for t, v, n in arrange.song_events(songs.SMOOTH_GROOVES, 3)
+            if v == 0 and n is not None and t < 4 * 4 * 60e6 / 95]
+    melody = [n[0] for n in out["songs"]["notes"]]
+    assert len(melody) >= len(want) - 2 and melody[:10] == want[:10]
+    assert out["songs"]["audio"]["rms"] > 0.05
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_tour_steps():
+    """The guided tour (docs/playground/tour.js), step by step, in node."""
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_tour.js")],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert [s["id"] for s in out["steps"]] == ["program", "data", "speed", "two", "own", "next"]
+    assert all(s["words"] <= 60 for s in out["steps"]), out["steps"]
+    assert out["steps"][-1]["links"] == 6
+    # 1: six instructions; every edge on the pin is made by one of them, on a
+    # whole bit (8 ticks) after the start bit
+    p = out["program"]
+    assert p["instructions"] == 6 and p["claimedAll"] and p["glossed"] and p["edges"] > 0
+    assert p["ticks"]["set pins, 0 [7]"] == [0, 80]
+    assert p["ticks"]["out pins, 1"] == [8 * k for k in range(1, 9)] + [80 + 8 * k for k in range(1, 9)]
+    # 2: the overlay: 32 different bytes, every edge of every run on one grid
+    d = out["data"]
+    assert d["ok"] and d["sameStart"] and d["onGrid"] and d["decoded"] and d["distinctTraces"] == 30
+    assert d["gridTicks"] == [8 * k for k in range(10)]
+    # 3: one bit is 8 ticks of (divider + 1) clocks, and the text gets through
+    for s in out["speed"]:
+        assert s["bitClocks"] == 8 * (s["div"] + 1) and s["text"] == "Hi", s
+        assert abs(s["baud"] - 50e6 / (8 * (s["div"] + 1))) < 1e-6
+    # 4: engine 1 on SPI does not move a single UART edge
+    assert out["two"]["same"] and out["two"]["edges"] > 0 and out["two"]["spi"] == out["two"]["sent"]
+    # 5: the challenge passes only when the blink period halves
+    o = out["own"]
+    assert o["start"] == 16 and o["halved"] == o["target"] == 8 and o["uneven"] == 8 and o["stuck"] is None
+
+
+def _chrome():
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
+        if shutil.which(name):
+            return shutil.which(name)
+    mac = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    return mac if os.path.exists(mac) else None
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_tour_in_headless_chrome(tmp_path):
+    """The built page in headless Chrome: ?selftest opens every tour step,
+    clicks through it (the overlay, divider 53, the challenge solved) and
+    writes what it saw into the page."""
+    page = tmp_path / "index.html"   # a path without spaces
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
+    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=20000",
+                        "--dump-dom", page.as_uri() + "?selftest#uart"],
+                       capture_output=True, text=True, timeout=120)
+    m = re.search(r'<pre id="selftest">(.*?)</pre>', r.stdout)
+    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    out = json.loads(html.unescape(m.group(1)))
+    assert out["ok"], out
+    assert [s["step"] for s in out["steps"]] == [1, 2, 3, 4, 5, 6]
+    assert out["steps"][1]["overlay"] == 8 and out["steps"][2]["bits53"] == 432
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_editor_overlay_in_headless_chrome(tmp_path):
+    """The program editor draws its coloured text in an overlay under a
+    transparent textarea. ?editortest loads an example, types, pastes and
+    scrolls, and checks that the overlay shows exactly the textarea's text
+    at the same place (not clipped), and that highlights sit under the text."""
+    page = tmp_path / "index.html"
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
+    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=10000",
+                        "--dump-dom", page.as_uri() + "?editortest#uart"],
+                       capture_output=True, text=True, timeout=120)
+    m = re.search(r'<pre id="editortest">(.*?)</pre>', r.stdout)
+    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    out = json.loads(html.unescape(m.group(1)))
+    assert out["ok"], out
+    assert [c["name"] for c in out["checks"]] == ["loaded", "typed", "pasted", "scrolled", "middle",
+                                                  "example switched"]

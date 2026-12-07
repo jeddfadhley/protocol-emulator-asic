@@ -1,0 +1,17 @@
+# After every successful full layout (gds) on v5 or its branches, run the timed
+# gate-level tests on that layout at three corners (gl-timed.yaml).
+name: gl-timed-after-gds
+on:
+  workflow_run:
+    workflows: [gds]
+    types: [completed]
+    branches: [v5, 'v5-*']
+permissions: { actions: read, contents: read }
+jobs:
+  gl:
+    if: github.event.workflow_run.conclusion == 'success'
+    uses: ./.github/workflows/gl-timed.yaml
+    with:
+      ref: ${{ github.event.workflow_run.head_sha }}
+      branch: ${{ github.event.workflow_run.head_branch }}
+      gds_run_id: ${{ github.event.workflow_run.id }}

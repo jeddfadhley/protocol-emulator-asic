@@ -10,11 +10,14 @@ only:
 |---|---|---|---|
 | [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (11), `record` (12) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
 | [Bit-error-rate tester](#2-bit-error-rate-tester) | checks every bit of a standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s and reports where each error was | `prbs_tx` (3), `bert_rx` (14) | [`bert.py`](../sw/pemu/more/bert.py) |
-| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 17, and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
+| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 18 (or "a clock"), and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
 
-**Read this first.** Every result on this page comes from simulation: the
-Python model of the chip and the RTL, driving models of other devices. No
-real wire or real part has been measured with these instruments yet. The
+**Read this first.** Almost every result on this page comes from
+simulation: the Python model of the chip and the RTL, driving models of
+other devices. The exception is "What is this wire?", which was also run
+on public real logic-analyser captures (section 3), where it does much
+worse. No live wire or real part has been measured with these instruments
+yet. The
 X-ray's simulated devices have invented parameters; they are not models of
 particular products.
 
@@ -269,47 +272,116 @@ host:
 3. **exports a VCD file** for PulseView or GTKWave, so PEMU also works as a
    small logic analyser.
 
-**17 protocols:** UART (7 or 8 data bits, with or without parity), DMX512,
-S.BUS, NEC infrared, SENT, IrDA, DShot, WS2812, PWM, 1-Wire,
-Manchester (Ethernet-style preamble), I2C, SPI modes 0-3, PRBS, LIN, PS/2
-and Wiegand. A new 7-instruction program, `pulse_bits`, decodes the
-pulse-width codes (DShot, WS2812).
+**18 protocols, and "a clock":** UART (5 to 9 data bits, with or
+without parity), DMX512, S.BUS, NEC and Sony SIRC infrared, SENT, IrDA,
+DShot, WS2812, PWM, 1-Wire, Manchester (and its Ethernet-style framing),
+I2C, SPI modes 0-3, PRBS, LIN, PS/2 and Wiegand; a wire that is just a
+clock (an SPI or I2C clock alone, a square wave) is named as one. An IR
+LED's drive recorded directly (bursts of a 36-40 kHz carrier) is
+demodulated and its envelope classified. A new 7-instruction program,
+`pulse_bits`, decodes the pulse-width codes (DShot, WS2812).
 
-**Results.** Seeds and trial counts were declared in
-[`test_autodetect.py`](../sw/tests/test_autodetect.py) before the run;
-about 3,000 trials, simulation only.
+**Results in simulation.** Seeds and trial counts were declared in
+[`test_autodetect.py`](../sw/tests/test_autodetect.py) before the first
+run; about 3,000 trials.
 
-| Signals | Result |
-|---|---|
-| Clean signals, 17 protocols | **100%** named and decoded |
-| With per-edge jitter and one glitch | **98.6%** named; 87.8% also decoded live on the chip |
-| Signals it does not support (random NRZ, CAN, USB low speed, Sony SIRC, RC-5, noise, 9-bit UART...) | **99.4%** correctly "unknown" (or the generic class, e.g. RC-5 as Manchester) |
+| Signals | First run | After the real-capture round |
+|---|---|---|
+| Clean signals, 17 protocols (classifier only / end to end on the chip model) | **100%** / 100% | 99.2% / 100% |
+| With per-edge jitter and one glitch (classifier only / end to end) | **98.6%** / 87.8% | 97.7% / 85.6% |
+| Signals it does not support, or only generically (random NRZ, CAN, USB low speed, RC-5, noise...) | **99.4%** right | 99.2% |
+
+The drop after the real-capture round is mostly one tie: 12 of 100
+simulated 1-Wire recordings now come out as DMX512 (both explain every
+edge; DMX now wins ties, which real DMX captures needed). It was left as
+it is because the real-capture TEST split had already been run.
 
 Genuine look-alikes are flagged as ambiguous rather than guessed: an NEC
 infrared frame is also a valid UART signal. sigrok's own decoders, run on
 the exported VCD files with the *detected* parameters, read the same data
-(UART, I2C, NEC).
+(UART, I2C, NEC). The 17 end-to-end scenarios (record, classify, load the
+decoder, decode live) pass on the model and on the RTL.
 
-The 17 end-to-end scenarios (record, classify, load the decoder, decode
-live) pass on the model and on the RTL.
+**Results on real captures.** Simulation flatters: the signals there are
+clean, start idle and are sampled finely. On real logic-analyser captures
+it does much worse. These are public [sigrok-dumps](https://github.com/sigrokproject/sigrok-dumps)
+files, turned into the recordings `record` would make (the neural-net
+classifier's windows: CLKDIV chosen so that at most 1 interval in 32
+wraps, 1,022 runs a window), split into VAL and TEST by directory
+([`realcaptures.py`](../sw/pemu/realcaptures.py)). All changes were
+tuned on VAL only; the TEST metrics were declared before the change, and
+TEST was run once at the end, for the code before and after. "Family" is
+the coarse class (NRZ serial, Manchester, pulse codes, pulse-width bits,
+1-Wire, periodic, two-wire bus); a "clock" row is the clock wire of a bus
+on its own, whose right answer is "periodic".
+
+| TEST (362 windows) | Before | After |
+|---|---:|---:|
+| NRZ serial (89: UART, DMX512, LIN, CAN, USB...) | 65.2% | 65.2% |
+| Manchester (3) | 33.3% | 33.3% |
+| Pulse codes (24: NEC, SIRC, SENT, IrDA, Wiegand) | 8.3% | 8.3% |
+| Pulse-width bits (24: WS2812) | 0% | 8.3% |
+| 1-Wire (4) | 0% | **100%** |
+| Periodic (116, mostly a bus clock alone) | 12.9% | 27.6% |
+| Two-wire bus (102: I2C, SPI, PS/2) | 8.8% | **66.7%** (I2C 59/74) |
+| **Overall** | **23.5%** | **46.1%** |
+| Per-family mean | 18.4% | 44.2% |
+| Answered (not "unknown") | 39.8%, right 59.0% | 63.8%, right **72.3%** |
+| Confident (not unknown, not ambiguous) | 19.3%, right 62.9% | 37.8%, right 76.6% |
+| No line code at all (parallel-bus lines etc., 50), answered "unknown" | 78.0% | **64.0%** (worse) |
+| Fitter crashes (`fit_spi`) | 14 windows | 0 |
+
+VAL (143 windows, the split the changes were tuned on): 29.4% before,
+58.0% after. What changed: a fitter no longer requires the recording to
+start idle (real captures often trigger in the middle of a frame), I2C
+takes same-sample edges in I2C's own order, SPI tolerates two samples per
+half clock, a clock answer, the UART bit time is not doubled when one-bit
+runs are rare, 1-Wire accepts read slots, DMX is not discounted for
+all-zero channels, 5-, 6- and 9-bit UART, Sony SIRC, carrier
+demodulation (repairing gaps that wrapped at 16 bits), a CLKDIV advice
+note when intervals approach the 16-bit limit, and the fit_spi crash.
+
+What still fails on TEST (195 windows): protocols it has no rule for
+(104: a bus clock alone that is not regular enough, CAN, USB low speed,
+RC-6, Wiegand on one wire); captures sampled too coarsely to time the
+edges (29: WS2812 at 4-6 MHz, I2C and SPI at 1-3 samples a half clock);
+intervals that wrapped at 16 bits (16); recordings that still do not
+start where a fitter can (15); IR captures of the LED drive it could not
+demodulate (12); constant data that is just a periodic wave (6); too short
+(3); and 10 that are supported and well sampled but still not accepted.
+It also says something about 36% of non-protocol wires (14 points worse
+than before: more of them now look like a clock or a UART). NEC infrared
+went from 1 to 0 of 15, and 2 UART windows were lost.
 
 ```bash
 cd sw
 python3 -m pemu.autodetect uart --vcd uart.vcd   # one random signal, on the model
 python3 -m pemu.more autodetect                  # the 17 scenarios
-python3 tests/test_autodetect.py                 # the declared study
+python3 tests/test_autodetect.py                 # the declared simulated study
+python3 -m pemu.realcaptures SIGROK_DUMPS VAL    # real captures (data not in the repo)
 ```
 
 **Limits.**
 
-- The caller chooses CLKDIV; the host does not search for it.
+- The caller chooses CLKDIV; the host only advises a larger one when
+  intervals approach the 16-bit limit (a gap of 65,536 ticks or more wraps
+  and reads as a short one).
 - One recording holds 127 edges (63 per wire for two wires), so a long
   frame may not fit whole.
-- Edges closer than 6 ticks are lost, so 10 Mbit/s Ethernet and USB full
-  speed cannot be recorded.
-- CAN and USB are not recognised (they come out "unknown").
-- The impairments tested are jitter and one glitch, not noise, ringing or
-  a drifting clock. It has never been tried on a real wire.
+- Edges closer than 6 ticks are lost, so 10 Mbit/s Ethernet, USB full
+  speed and coarse captures of fast buses cannot be recorded.
+- CAN, USB, RC-6 and S/PDIF are not recognised.
+- On real captures it is right about half the time and answers about two
+  thirds of the time; when it answers it is right 72% of the time. It has
+  not yet been tried on a live wire with the chip.
+
+**Work in progress for v5 (not on this chip).** A small neural recogniser
+(on the `v5` branch, `sw/pemu/nn/ROUND3.md`), evaluated once on fresh real
+captures under gates declared beforehand: voting over 5 recordings of each
+wire, it was right 98.3% of the time when it answered, on 71% of the 162
+wires. It failed one gate, accuracy on simulated signals (89.7% against
+95%). It is planned as retrainable firmware on v5, alongside the rule-based
+checks above, not as dedicated hardware.
 
 ## How these were checked
 
@@ -319,6 +391,7 @@ python3 tests/test_autodetect.py                 # the declared study
 | Scenarios, RTL over the real SPI pins | 14 / 14 | 17 / 17 | 5 / 5 |
 | Timed gate-level, 3 corners | 11 / 11 (the 3 longest runs: RTL only) | 17 / 17 | 5 / 5 |
 | Larger study (model and direct simulation) | 50,000-bit run | ~3,000 declared trials | `xray_study.py`, figures above |
+| Real captures (public logic-analyser files) | - | 362 TEST windows, run once: 46.1% | - |
 | Third-party decoder | - | sigrok on exported VCDs | sigrok's UART decoder predicted cell by cell |
 
 Each instrument was also reviewed by a separate, sceptical AI reviewer

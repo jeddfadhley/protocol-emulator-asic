@@ -1,0 +1,57 @@
+# One morning summary of everything that ran overnight, so results can be read
+# in one place (a GitHub issue labelled "nightly-report", one per day).
+# Runs at 09:00 UTC; by hand: gh workflow run morning-report.yaml
+name: morning-report
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  issues: write
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools
+
+      - name: Summarise the last 14 hours of workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          r="$GITHUB_REPOSITORY"
+          since=$(date -u -d '14 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          day=$(date -u +%Y-%m-%d)
+          gh run list --repo "$r" -L 200 \
+            --json databaseId,workflowName,headBranch,status,conclusion,createdAt,url > runs.json
+          python3 - "$since" > body.md <<'EOF'
+          import json, sys
+          since = sys.argv[1]
+          runs = [x for x in json.load(open("runs.json")) if x["createdAt"] >= since]
+          runs.sort(key=lambda x: (x["workflowName"], x["createdAt"]))
+          bad = [x for x in runs if x["conclusion"] not in ("success", "skipped", "")]
+          print(f"Runs since {since}: **{len(runs)}**; not successful: **{len(bad)}**\n")
+          if bad:
+              print("### Needs attention\n")
+              for x in bad:
+                  print(f"- {x['workflowName']} on `{x['headBranch']}`: **{x['conclusion'] or x['status']}** — {x['url']}")
+              print()
+          print("### All runs\n")
+          print("| Workflow | Branch | Result | Started | Link |")
+          print("|---|---|---|---|---|")
+          for x in runs:
+              res = x["conclusion"] or x["status"]
+              print(f"| {x['workflowName']} | {x['headBranch']} | {res} | {x['createdAt'][11:16]} | [run]({x['url']}) |")
+          EOF
+          # What is still running now, with live layout progress (tools/runs_status.py)
+          { echo; echo "### Still running at $(date -u +%H:%M) UTC"; echo
+            python3 tools/runs_status.py -R "$r" --markdown | tail -n +3 || echo "(status unavailable)"; } >> body.md
+          gh label create nightly-report --repo "$r" --color 0E8A16 --description "Automatic overnight summary" 2>/dev/null || true
+          gh issue create --repo "$r" --title "Overnight report $day" --label nightly-report --body-file body.md

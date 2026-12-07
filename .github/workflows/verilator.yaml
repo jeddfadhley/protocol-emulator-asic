@@ -1,0 +1,331 @@
+# Verilator: a second, much faster simulator for the RTL, alongside Icarus
+# (which stays the reference everywhere else). test/Makefile: make SIM=verilator.
+#
+#   equivalence  the chip tests (make) and the CI co-simulation (make TB=core,
+#                seeds 1..150 x 3,000 clocks) on BOTH simulators; every test
+#                must give the same outcome and the same clock count, and the
+#                co-simulation's coverage counts must be identical
+#                (test/sim_compare.py). Reports the speedup.
+#   lockstep     a long randomised RTL-vs-model lockstep on Verilator:
+#                SHARDS x SEEDS_PER_SHARD seeds x CYCLES clocks (default
+#                20 x 50 x 100,000 = 100,000,000 random clocks), every clock
+#                compared with the Python model. Reports clocks per second.
+#                Odd shards start every uninitialised bit at a random value
+#                (VERILATOR_RAND=2), even shards at 0.
+#
+# Verilator: Ubuntu 24.04's apt package is 5.020, older than cocotb 2.0's
+# minimum (5.036), so it comes from a dated OSS CAD Suite release (the same
+# one, and the same cache, as mutation.yaml and the devcontainer). Its bin/
+# goes at the END of PATH, so setup-python's Python and apt's iverilog stay
+# first.
+#
+# Run: gh workflow run verilator.yaml [-f shards=20 -f seeds_per_shard=50 -f cycles=100000]
+name: verilator
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'lockstep: parallel jobs (0 = skip the long lockstep)'
+        type: number
+        default: 20
+      seeds_per_shard:
+        description: 'lockstep: seeds per job'
+        type: number
+        default: 50
+      cycles:
+        description: 'lockstep: random-traffic clocks per seed'
+        type: number
+        default: 100000
+      seed0:
+        description: 'lockstep: first seed (empty: 1,000,000,000 + 1,000,000 x run number)'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      shards:
+        type: number
+        default: 0
+      seeds_per_shard:
+        type: number
+        default: 50
+      cycles:
+        type: number
+        default: 100000
+      seed0:
+        type: string
+        default: ''
+
+# One run per branch: a newer run cancels the older one still running.
+# When another workflow calls this one, github.workflow is the CALLER's name;
+# the group is then unique to that call, so calls never wait or cancel.
+concurrency:
+  group: ${{ github.workflow == 'verilator' && format('{0}-{1}', github.workflow, github.ref) || format('verilator-call-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sim: [icarus, verilator]
+    name: ${{ matrix.sim }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
+      # install 8-26 s. Same package either way (falls back to apt on a miss).
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Cache OSS CAD Suite
+        if: matrix.sim == 'verilator'
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Verilator)
+        if: matrix.sim == 'verilator' && steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: Co-simulation and chip tests on ${{ matrix.sim }}
+        env:
+          SIM: ${{ matrix.sim }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          which python iverilog; iverilog -V | head -1
+          [ "$SIM" = icarus ] || { which verilator; verilator --version; }
+          mkdir -p out
+          cd test
+          # the build (Verilator: C++ compile) is timed separately from the run
+          for tb in core chip; do
+            make clean > /dev/null
+            [ $tb = core ] && args="TB=core COSIM_SEEDS=150 COSIM_CYCLES=3000" || args=""
+            t0=$(date +%s.%N)
+            make SIM=$SIM $args COCOTB_TEST_FILTER=__nothing__ > /dev/null 2>&1 || true
+            t1=$(date +%s.%N)
+            set +e
+            make SIM=$SIM $args > ../out/${tb}_$SIM.log 2>&1
+            set -e
+            t2=$(date +%s.%N)
+            tail -30 ../out/${tb}_$SIM.log
+            cp results.xml ../out/${tb}_$SIM.xml
+            echo "$tb build=$(echo "$t1 - $t0" | bc) run=$(echo "$t2 - $t1" | bc)" | tee -a ../out/times_$SIM.txt
+          done
+          [ "$SIM" = icarus ] && iverilog -V 2>&1 | head -1 > ../out/version_$SIM.txt || verilator --version > ../out/version_$SIM.txt
+          python -m cocotb_tools.check_results ../out/core_$SIM.xml
+          python -m cocotb_tools.check_results ../out/chip_$SIM.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: vl-${{ matrix.sim }}
+          path: out/
+          retention-days: 14
+
+  equivalence:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: vl-*
+          path: out
+          merge-multiple: true
+      - name: Same outcome and same clock count for every test
+        run: |
+          {
+            echo "## Icarus vs Verilator"
+            echo; echo "Icarus: $(cat out/version_icarus.txt); Verilator: $(cat out/version_verilator.txt)"
+            echo; echo "Build + run wall time (s):"; echo '```'
+            sed 's/^/icarus    /' out/times_icarus.txt; sed 's/^/verilator /' out/times_verilator.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          for tb in core chip; do
+            echo "### $tb" >> "$GITHUB_STEP_SUMMARY"
+            python test/sim_compare.py --md out/${tb}_icarus.xml out/${tb}_icarus.log \
+                out/${tb}_verilator.xml out/${tb}_verilator.log | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          done
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          for s in ("icarus", "verilator"):
+              cs = list(ET.parse(f"out/core_{s}.xml").getroot().iter("testcase"))
+              clk = sum(float(c.get("sim_time_ns", 0)) for c in cs) / 20
+              t = sum(float(c.get("time", 0)) for c in cs)
+              print(f"\nCo-simulation on {s}: {clk:,.0f} clocks in {t:.0f} s = **{clk / t:,.0f} clocks/s**")
+          EOF
+          exit $rc
+
+  plan:
+    runs-on: ubuntu-24.04
+    if: inputs.shards > 0
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      seed0: ${{ steps.p.outputs.seed0 }}
+    steps:
+      - id: p
+        env:
+          SHARDS: ${{ inputs.shards }}
+          SEED0: ${{ inputs.seed0 }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # far from CI's seeds 1..150 and lockstep-long.yaml's 1,000,000 x run
+          [ -n "$SEED0" ] || SEED0=$(( 1000000000 + RUN_NUMBER * 1000000 ))
+          echo "seed0=$SEED0" >> "$GITHUB_OUTPUT"
+          echo "shards=$(python3 -c "import json; print(json.dumps(list(range(int($SHARDS)))))")" >> "$GITHUB_OUTPUT"
+
+  lockstep:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: lockstep ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: Lockstep co-simulation (Verilator)
+        env:
+          SEEDS: ${{ inputs.seeds_per_shard }}
+          CYCLES: ${{ inputs.cycles }}
+          SEED0: ${{ needs.plan.outputs.seed0 }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          FIRST=$(( SEED0 + SHARD * SEEDS ))
+          mkdir -p out
+          cd test
+          make SIM=verilator TB=core COCOTB_TEST_FILTER=__nothing__ > /dev/null 2>&1 || true
+          start=$(date +%s)
+          set +e
+          # odd shards: every uninitialised bit starts random (test/Makefile)
+          RAND=$(( SHARD % 2 * 2 ))
+          make SIM=verilator TB=core COSIM_SEED0=$FIRST COSIM_SEEDS=$SEEDS COSIM_CYCLES=$CYCLES \
+               VERILATOR_RAND=$RAND VERILATOR_SEED=$(( SHARD + 1 )) \
+               COCOTB_TEST_FILTER=test_lockstep_random > cosim.log 2>&1
+          set -e
+          tail -20 cosim.log
+          { echo "first=$FIRST"; echo "rand=$RAND"; echo "seeds=$SEEDS"; echo "cycles=$CYCLES"; echo "secs=$(( $(date +%s) - start ))"; } > ../out/shard_$SHARD.txt
+          cp results.xml ../out/results_$SHARD.xml || true
+          grep -m4 -E "Error|FAIL" cosim.log > ../out/fail_$SHARD.txt || true
+          python -m cocotb_tools.check_results results.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: vlstep-${{ matrix.shard }}
+          path: out/
+          retention-days: 14
+
+  lockstep-summary:
+    needs: [plan, lockstep]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: vlstep-*
+          path: res
+          merge-multiple: true
+      - name: Summary table
+        env:
+          NSHARDS: ${{ inputs.shards }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import os, xml.etree.ElementTree as ET
+          n = int(os.environ["NSHARDS"])
+          print("## Long lockstep co-simulation on Verilator\n")
+          print("| shard | seeds | clocks/seed | init | all clocks | time | clocks/s | result |")
+          print("|---:|---|---:|---|---:|---:|---:|---|")
+          tot_rand = tot_all = tot_t = ok = 0
+          bad = []
+          for i in range(n):
+              f = f"res/shard_{i}.txt"
+              if not os.path.exists(f):
+                  print(f"| {i} | ? | ? | ? | ? | ? | ? | **no result** |"); bad.append(i); continue
+              kv = dict(l.strip().split("=", 1) for l in open(f) if "=" in l)
+              first, s, c, t = int(kv["first"]), int(kv["seeds"]), int(kv["cycles"]), int(kv["secs"])
+              passed, allclk, simt = False, 0, 0.0
+              try:
+                  cases = list(ET.parse(f"res/results_{i}.xml").getroot().iter("testcase"))
+                  allclk = int(sum(float(x.get("sim_time_ns", 0)) for x in cases) // 20)
+                  simt = sum(float(x.get("time", 0)) for x in cases)
+                  # the other two co-simulation tests are filtered out: cocotb lists them as skipped
+                  ran = [x for x in cases if x.find("skipped") is None]
+                  passed = bool(ran) and all(x.find("failure") is None and x.find("error") is None for x in ran)
+              except Exception:
+                  pass
+              res = "pass" if passed else "**FAIL** " + (open(f"res/fail_{i}.txt").read() if os.path.exists(f"res/fail_{i}.txt") else "").replace("\n", " ").replace("|", "/")[:200]
+              rate = f"{allclk / simt:,.0f}" if simt else "-"
+              init = "random" if kv.get("rand") == "2" else "0"
+              print(f"| {i} | {first}..{first+s-1} | {c:,} | {init} | {allclk:,} | {t//60}m{t%60:02d}s | {rate} | {res} |")
+              if passed:
+                  ok += 1; tot_rand += s * c; tot_all += allclk; tot_t += simt
+              else:
+                  bad.append(i)
+          rate = tot_all / tot_t if tot_t else 0
+          print(f"\n**{ok}/{n} shards pass: {tot_rand:,} random-traffic clocks ({tot_all:,} in all, with bring-up writes), "
+                f"every clock compared with the model; {rate:,.0f} clocks/s per job.**" if not bad
+                else f"\n**{len(bad)} of {n} shards FAILED** (shards {bad})")
+          open("verdict", "w").write("ok" if not bad else "fail")
+          EOF
+          test "$(cat verdict)" = ok

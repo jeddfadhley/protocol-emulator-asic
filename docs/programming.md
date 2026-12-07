@@ -5,7 +5,11 @@ in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
 
 ## The model in one paragraph
 
-An engine runs a short program, at most 64 instructions, in a loop. Each
+An engine runs a program in a loop. Each of the three engines has its own
+512-word instruction memory: 8 pages of 64 words (v4: two engines, 64 words
+each). A program up to 64 instructions fits in one page and behaves exactly
+as on v4; a longer one runs on into the next page, and a jump to another page
+is `page n` then `jmp` (the assembler's `ljmp`); see "v5 pages" in [isa.md](isa.md). Each
 instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
 clocks. You set protocol timing by counting ticks. Data arrives from the host
 through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
@@ -129,7 +133,7 @@ bit-banged SPI from MicroPython.
   Side-set can drive directions too (`.side_set 1 pindirs`).
 - **Timeouts** make protocols robust: `wait 1 pin 1 timeout` with
   `.trap recover` handles a stuck bus without help from the host.
-- **Two engines** can cooperate through event flags (`set flag` and
+- **The engines** (three on v5) can cooperate through event flags (`set flag` and
   `wait 1 flag`), for example one engine receiving while the other answers.
 - **Loopback mode** (`CTRL.LOOPBACK`) connects the engines to each other's
   outputs, so you can test a protocol pair entirely on-chip.
@@ -142,17 +146,23 @@ bit-banged SPI from MicroPython.
 - **Continuous capture:** a DMA `COUNT` of 255 never runs out: the channel
   writes the packet RAM as a ring buffer and the host follows `ADDR`
   (`usb_ls_rx` sniffing works this way).
-- **Differential outputs:** set `PINCFG.DIFF` and pin `OUT_BASE + 1` always
-  carries the inverse of `OUT_BASE`, and the same direction.
+- **Differential outputs:** set `PINCFG.DIFF` and every write the engine
+  makes to `OUT_BASE` also goes, inverted, to `OUT_BASE + 1` (mod 16), with
+  the same direction. The other engine or the host can still write that
+  pin.
 - **Re-lock on every edge:** a receiver that runs `wait any edge` before
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you
   don't want (see `eth_rx.pasm`).
-- **Each engine has its own 64-word memory.** `load_writes(engine, prog)`
-  selects it through `IMEM_SEL`; `load_writes("both", prog)` loads the same
-  program into both in one pass (two UARTs, say).
+- **Each engine has its own 512-word memory** (v5; 64 words on v4).
+  `load_writes(engine, prog)` selects it through `IMEM_SEL` (engine 0, 1 or
+  2); `load_writes("both", prog)` loads the same program into engines 0 and 1
+  in one pass (two UARTs, say), and a list such as `[0, 1, 2]` loads it into
+  each. A program longer than 64 words goes at origin 0, written page by
+  page through `IMEM_PAGE`. Memories start undefined at power-up on v5:
+  write before use.
 - **Programs are relocatable.** Jump targets are relative to `ORIGIN` (a
-  multiple of 4), so the same machine code works at any address, and an
+  multiple of 4, an offset within the 64-word page), so the same machine code works at any address, and an
   engine can hold two short programs and switch between them by rewriting
   `PROG`.
 

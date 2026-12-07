@@ -406,6 +406,9 @@ Ethernet commands:
 |---------|--------------|
 | `python3 -m pemu.fpga vga` | a 640×480 picture on the Basys 3's **VGA port** (other boards: a TinyVGA Pmod on PEMU pins 0-7): plug in any monitor. With no text it shows the PEMU emu. Give your own text: `vga "HI" "THERE"` (one big word of up to 5 letters, then up to two lines of 10), or `vga --emu "HI" "MUM"` to keep the emu (up to 3 lines of 5) |
 | `python3 -m pemu.fpga music` | PEMU plays Ode to Joy on a speaker on **Pmod JA10** (PEMU pin 7). The whole tune is in the packet RAM, and the PC does nothing once it starts. `--bpm 90` plays it slower |
+| `python3 -m pemu.fpga music --song gut-genug` | the same music box with *Gut Genug*, an original composition of mine. One voice can't play a chord, so it plays its melody (the packet RAM holds 127 notes: its melody interleaved with its chords would need 256) |
+| `python3 -m pemu.fpga music --song gut-genug --voices 2` | two voices, sent by the PC: the melody on **JA10** (pin 7), the bass on **JA9** (pin 6), one steady note each (`--arp` instead plays the rest of each chord on JA9 as a fast arpeggio, 20 ms a note). Also `--song smooth-grooves` (mine too). Wire both pins to the speaker as below |
+| `python3 -m pemu.fpga dac --song smooth-grooves` | the **sound card**: the PC mixes every note of the song (or of any `.mid` file: `--song my.mid`), turns the mix into a 1-bit sigma-delta stream and sends it; `dac.pasm` puts one bit on **JA10** every 1.28 µs (781,250 a second). The stream needs 97,656 bytes a second, 97.7% of the 1 Mbaud link: the PC keeps the line busy and works out from the byte count how full PEMU's 128-word ring buffer is, checking it now and then. Needs the RC filter below. Worked out and tested on the model with a simulated bridge; not yet run on the board |
 | `python3 -m pemu.fpga midi` | a MIDI synthesizer: play a MIDI keyboard into **Pmod JC3** (PEMU pin 11) and PEMU plays the notes on the speaker, over the whole piano. Hold several keys for a chiptune chord (the notes take turns, 25 ms each; `--arp-ms 40` slows them). Ctrl-C stops it |
 
 **VGA**: nothing to wire; the board's VGA connector is driven from PEMU pins
@@ -417,6 +420,41 @@ JA10 hsync), which is how the real chip would drive a monitor.
 with a 100 Ω resistor in series (the board's own 200 Ω resistor is also in
 the path, so it is quiet but safe). For headphones, add a 1 kΩ resistor and
 a 10 µF capacitor in series and keep the volume down.
+
+**Two voices** (`music --voices 2`): a 1 kΩ resistor from JA10 and another
+from JA9, joined at the far end; that join goes to the speaker (or the
+amplifier's or headphones' input) and the speaker's other side to GND. The
+resistors mix the two square waves (the input sees their average) and stop
+one pin from shorting the other. With an 8 Ω speaker this is quiet; a small
+amplifier module (e.g. a PAM8302 board) or powered speakers on the join are
+much louder. A v5 chip's third voice would add pin 5 (JA8) through a third
+1 kΩ resistor.
+
+**Sound card** (`dac`): the pin carries bits, not a tone, so it needs a
+low-pass filter to turn them into sound. Wire a **1 kΩ** resistor from JA10
+to the amplifier's input and a **10 nF** capacitor from that input to GND
+(JA11):
+
+```
+JA10 (pin 7) ──[ 1 kΩ ]──┬──► amplifier / powered speakers input
+                         │
+                       ═══ 10 nF
+                         │
+JA11 (GND) ──────────────┴──► amplifier ground
+```
+
+That is a 15.9 kHz low-pass (the previews on the [Listen page](listen.md)
+model exactly this). It leaves a little ultrasonic hiss that no ear or
+speaker reproduces; a second identical RC stage after the first removes
+most of it. Use an amplifier or powered speakers: the filtered signal has
+almost no current to drive a bare speaker.
+
+**Low notes**: `tone` makes notes from 123 Hz (B2) at 1 µs ticks. A song
+whose bass goes lower plays at 2 µs ticks (CLKDIV 99, notes from B1 and
+still within 2 cents of the right pitch up to A5).
+`sw/board/midi2pemu.py` picks the tick for each song, turns any MIDI file
+into PEMU's note words, and renders what the model plays to a WAV; previews
+are in `docs/media/audio/`.
 
 **MIDI in**: a MIDI keyboard with a round 5-pin DIN **MIDI OUT** socket, and
 the standard opto-isolated input: a 6N138 optocoupler, a 220 Ω resistor in
@@ -485,6 +523,28 @@ serial → the Python code on the laptop, which builds the reply → back
 through the packet RAM → `eth_tx` → Ethernet. Expect ping times of roughly
 50-80 ms. Almost all of that is the USB serial chip, which holds small
 replies for up to 16 ms; on the wire a frame takes about 0.1 ms.
+
+### Test signals for an oscilloscope
+
+`python3 -m pemu.fpga lab <signal>` makes PEMU send one known signal
+continuously (until Ctrl-C) and first prints the pins to probe, the scope
+settings and what the screen should show. `python3 -m pemu.fpga lab` lists
+the signals.
+
+| Signal | Pins | What PEMU sends |
+|--------|------|-----------------|
+| `uart-random` | JB7 (pin 12) | random bytes back to back, 115200 8N1 (`--baud`): every edge on a fixed grid |
+| `uart-text` | JB7 (pin 12) | `PEMU says hello 0001` CR LF, counting up |
+| `spi` | JA1 SCK, JA2 MOSI, JA4 CS (pins 0, 1, 3) | `PEMU0001`, ... as SPI controller, mode 0, 1.04 MHz (`--khz`) |
+| `i2c` | JA7 SDA, JA8 SCL (pins 4, 5) | `PEMU` + a counter written to address 0x50 (`--address`), 100 kHz; NACKs with no device |
+| `eth` | JXADC2 / JXADC8 (pins 0, 1) | 10BASE-T frames on the transmit pair, for the eye diagram |
+| `echo` | JC3 in (pin 11), JB7 out (pin 12) | echoes what a USB-serial adapter sends, and prints it |
+
+The wiring card for the lab session with the R&S RTB2004 scope (which
+Pmod pin goes to which channel, the scope settings, what to save) is
+[lab-wiring.md](lab-wiring.md). Tested against the Python model
+(`sw/tests/test_lab.py`: sigrok's decoders read the pin waveforms), not yet
+on the board.
 
 ### New instruments: X-ray, BERT and "What is this wire?"
 
@@ -600,8 +660,8 @@ Pins 5 and 11 are GND, pins 6 and 12 are 3.3 V.
 | 3 | uio[3] | JA4 | G2 | bidirectional, pull-up |
 | 4 | uio[4] | JA7 | H1 | bidirectional, pull-up; I2C SDA in the demos |
 | 5 | uio[5] | JA8 | K2 | bidirectional, pull-up; I2C SCL in the demos |
-| 6 | uio[6] | JA9 | H2 | bidirectional, pull-up |
-| 7 | uio[7] | JA10 | G3 | bidirectional, pull-up; speaker in the music demos |
+| 6 | uio[6] | JA9 | H2 | bidirectional, pull-up; second voice in `music --voices 2` |
+| 7 | uio[7] | JA10 | G3 | bidirectional, pull-up; speaker in the music demos, the sound card's bits (`dac`) |
 | 8 (out) | uo_out[0] | JB1 | A14 | output |
 | 9 (out) | uo_out[1] | JB2 | A16 | output |
 | 10 (out) | uo_out[2] | JB3 | B15 | output |

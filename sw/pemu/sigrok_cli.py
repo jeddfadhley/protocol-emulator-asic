@@ -11,6 +11,8 @@ sigrok-cli + libsigrokdecode (C) on the same file and compares.
 
     cd sw
     python3 -m pemu.sigrok_cli export-independent OUT   # the 26 checks of pemu.independent
+    python3 -m pemu.sigrok_cli export-independent --timing all OUT
+                                    # + the 5 real-speed variants (minutes; parallel)
     python3 -m pemu.sigrok_cli compare OUT/manifest.json # needs sigrok-cli on PATH
 
 stranger/judge.py --export OUT does the same for the stranger test.
@@ -28,12 +30,14 @@ Channel names in the .sr file: uio0-uio7 (trace bits 0-7), uo0-uo7 (bits
 """
 
 import argparse
+import array
 import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
+import time
 import zipfile
 
 from . import sigrok
@@ -53,9 +57,13 @@ def write_sr(path, samples, samplerate):
             f"samplerate={int(samplerate)}", "total analog=0"]
     meta += [f"probe{k + 1}={name}" for k, name in enumerate(CHANNELS)]
     meta += [f"unitsize={UNITSIZE}", ""]
+    words = array.array("I", samples)            # 32-bit, then keep the low 3 bytes
+    if sys.byteorder == "big":
+        words.byteswap()
+    wide = words.tobytes()
     raw = bytearray(len(samples) * UNITSIZE)
-    for i, v in enumerate(samples):
-        raw[UNITSIZE * i:UNITSIZE * i + UNITSIZE] = (v & 0xFFFFFF).to_bytes(UNITSIZE, "little")
+    for k in range(UNITSIZE):
+        raw[k::UNITSIZE] = wide[k::4]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("version", "2")
         z.writestr("metadata", "\n".join(meta))
@@ -129,7 +137,8 @@ def recording(module=None):
 
     def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
         res = real_decode(pd_id, trace, channels, samplerate, options, stack)
-        calls.append({"pd": pd_id, "trace": list(trace), "channels": dict(channels),
+        calls.append({"pd": pd_id, "trace": trace if isinstance(trace, list) else list(trace),
+                      "channels": dict(channels),
                       "samplerate": samplerate, "options": dict(options or {}),
                       "stack": [(u, dict(o or {})) for u, o in stack],
                       "_results": res, "used": []})
@@ -175,26 +184,53 @@ def standin_version():
             "decoders_dir": d}
 
 
-# ----- export: the 26 independent checks -----
+# ----- export: the 26 independent checks (and their real-speed variants) -----
 
-def export_independent(outdir):
+def _export_one(outdir, timing, index):
+    """Run check `index` of independent.checks(timing) with recording on and
+    write its decoder runs. Returns (manifest entries, status line)."""
+    from . import independent
+    proto, scen, pd, fn = independent.checks(timing)[index]
+    slug = re.sub(r"[^a-z0-9]+", "_", proto.lower()).strip("_")
+    t0 = time.time()
+    with recording(independent) as calls:
+        try:
+            fn()
+            status = "PASS"
+        except Exception as exc:          # noqa: BLE001 - recorded, reported
+            status = f"FAIL {type(exc).__name__}: {exc}"
+    entries = []
+    for k, call in enumerate(calls):
+        name = slug if len(calls) == 1 else f"{slug}_{k + 1}"
+        entries.append(save_call(outdir, name, call, {
+            "check": proto, "scenario": scen, "decoders": pd, "check_status": status}))
+    rates = sorted({c["samplerate"] for c in calls})
+    line = f"{status[:4]}  {proto:18} {len(calls)} decoder run(s), " \
+           f"{max((len(c['trace']) for c in calls), default=0):>10} samples at " \
+           f"{', '.join('%g Hz' % r for r in rates)} ({time.time() - t0:.0f} s)"
+    return entries, line
+
+
+def export_independent(outdir, timing="fast", jobs=None):
+    """Write the traces of independent.checks(timing). Checks run in `jobs`
+    processes (default: one per CPU): the real-speed ones take minutes."""
     from . import independent
     os.makedirs(outdir, exist_ok=True)
+    n = len(independent.checks(timing))
+    jobs = jobs or os.cpu_count() or 1
+    if jobs > 1 and n > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(jobs) as pool:
+            # longest first (the real-speed variants are at the end)
+            futs = {i: pool.submit(_export_one, outdir, timing, i) for i in reversed(range(n))}
+            results = [futs[i].result() for i in range(n)]
+    else:
+        results = [_export_one(outdir, timing, i) for i in range(n)]
     entries = []
-    for proto, scen, pd, fn in independent.CHECKS:
-        slug = re.sub(r"[^a-z0-9]+", "_", proto.lower()).strip("_")
-        with recording(independent) as calls:
-            try:
-                fn()
-                status = "PASS"
-            except Exception as exc:          # noqa: BLE001 - recorded, reported
-                status = f"FAIL {type(exc).__name__}: {exc}"
-        for k, call in enumerate(calls):
-            name = slug if len(calls) == 1 else f"{slug}_{k + 1}"
-            entries.append(save_call(outdir, name, call, {
-                "check": proto, "scenario": scen, "decoders": pd, "check_status": status}))
-        print(f"{status[:4]}  {proto:13} {len(calls)} decoder run(s)")
-    manifest = {"kind": "independent", **standin_version(), "entries": entries}
+    for e, line in results:
+        entries += e
+        print(line)
+    manifest = {"kind": "independent", "timing": timing, **standin_version(), "entries": entries}
     with open(os.path.join(outdir, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)
     return manifest
@@ -326,6 +362,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export-independent", help="write the 26 checks' traces + manifest")
     e.add_argument("outdir")
+    e.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
+                   help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
+    e.add_argument("--jobs", type=int, default=None, help="processes (default: CPUs)")
     c = sub.add_parser("compare", help="run sigrok-cli on a manifest and compare")
     c.add_argument("manifest")
     c.add_argument("--cli", default="sigrok-cli")
@@ -333,7 +372,7 @@ def main(argv=None):
     c.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY"))
     a = ap.parse_args(argv)
     if a.cmd == "export-independent":
-        m = export_independent(a.outdir)
+        m = export_independent(a.outdir, a.timing, a.jobs)
         bad = [x["check"] for x in m["entries"] if x["check_status"] != "PASS"]
         print(f"{len(m['entries'])} decoder runs written to {a.outdir}")
         return 1 if bad else 0

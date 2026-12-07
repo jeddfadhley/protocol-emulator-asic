@@ -149,8 +149,9 @@ B = [2047, 0, 1023, 1811, 172, 0, 2047, 7, 999, 1500, 250, 1750, 2047, 2047, 0, 
 C = [992] * 4 + [173, 1811] * 6
 
 
-async def sbus(b):
-    """Four frames at 10x real speed (7 ms frame period, scaled):
+async def sbus(b, clkdiv=4):
+    """Four frames at 10x real speed (7 ms frame period, scaled; with
+    clkdiv=REAL_CLKDIV the same four frames at the real 100 kbaud):
     A: channels 0 and 2047 and many in between, no flags.
     B: other values (min/max on different channels), ch17 on, frame lost
        and failsafe set.
@@ -161,7 +162,7 @@ async def sbus(b):
     marks, and the chip's parity verdicts against the host's own."""
     frames = [pack_frame(A), pack_frame(B, FLAG_CH17 | FLAG_LOST | FLAG_FAILSAFE),
               pack_frame(A), pack_frame(C, FLAG_CH18)]
-    words = await _receive(b, frames, clkdiv=4, period_bits=700, bad_parity={(2, 7)})
+    words = await _receive(b, frames, clkdiv=clkdiv, period_bits=700, bad_parity={(2, 7)})
     assert check_parity_bits(words), [hex(w) for w in words]
     got = decode(words)
     assert [d for d, _ in got] == frames, [d for d, _ in got]

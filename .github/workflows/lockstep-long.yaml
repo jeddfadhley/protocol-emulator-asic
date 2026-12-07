@@ -1,0 +1,222 @@
+# Long randomised lockstep co-simulation: the RTL core against the Python
+# model (test/test_cosim.py, test_lockstep_random), every clock compared.
+#
+# CI (test.yaml) runs seeds 1..150 x 3,000 clocks on every push. This runs
+# SHARDS parallel jobs, each SEEDS_PER_SHARD fresh seeds x CYCLES clocks of
+# random bus/pin traffic. Defaults: 20 x 50 x 20,000 = 20,000,000 random
+# clocks (1,000 seeds), plus each seed's bring-up script (~200-450 register
+# writes, also compared every clock but not counted).
+#
+# Seeds: shard i runs SEED0 + i*SEEDS_PER_SHARD ... + SEEDS_PER_SHARD-1. SEED0
+# defaults to 1,000,000 x the run number, so every run covers new seeds and
+# never overlaps CI's 1..150. Reproduce one seed locally with:
+#   cd test && make TB=core COSIM_SEED0=<seed> COSIM_SEEDS=1 COSIM_CYCLES=<cycles> \
+#        COCOTB_TEST_FILTER=test_lockstep_random
+#
+# Run: gh workflow run lockstep-long.yaml [--ref v5] [-f shards=20 -f seeds_per_shard=50 -f cycles=20000]
+name: lockstep-long
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'parallel jobs (max 256)'
+        type: number
+        default: 20
+      seeds_per_shard:
+        description: 'seeds per job'
+        type: number
+        default: 50
+      cycles:
+        description: 'random-traffic clocks per seed'
+        type: number
+        default: 20000
+      seed0:
+        description: 'first seed (empty: 1,000,000 x run number)'
+        type: string
+        default: ''
+      ref:
+        description: 'branch, tag or commit to test (default: this branch)'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        description: 'branch, tag or commit to test (default: the caller''s)'
+        type: string
+        default: ''
+      shards:
+        type: number
+        default: 20
+      seeds_per_shard:
+        type: number
+        default: 50
+      cycles:
+        type: number
+        default: 20000
+      seed0:
+        type: string
+        default: ''
+
+# One run per branch at a time: a newer run waits for the running one to
+# finish (GitHub keeps only the newest waiting run; an older waiting one is
+# cancelled).
+# When another workflow calls this one, github.workflow is the CALLER's name;
+# the group is then unique to that call, so calls never wait or cancel.
+concurrency:
+  group: ${{ github.workflow == 'lockstep-long' && format('{0}-{1}-{2}', github.workflow, github.ref, github.run_id) || format('lockstep-long-call-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      seed0: ${{ steps.p.outputs.seed0 }}
+      label: ${{ steps.p.outputs.label }}
+    steps:
+      - id: p
+        env:
+          SHARDS: ${{ inputs.shards }}
+          SEED0: ${{ inputs.seed0 }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          # artifact names: one run may call this for several branches
+          echo "label=$(echo "$REF" | tr -c 'A-Za-z0-9._\n-' '_')" >> "$GITHUB_OUTPUT"
+          [ -n "$SEED0" ] || SEED0=$(( RUN_NUMBER * 1000000 ))
+          echo "seed0=$SEED0" >> "$GITHUB_OUTPUT"
+          echo "shards=$(python3 -c "import json; print(json.dumps(list(range(int($SHARDS)))))")" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: shard ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || '' }}
+
+      # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
+      # install 8-26 s. Same package either way (falls back to apt on a miss).
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Lockstep co-simulation
+        env:
+          SEEDS: ${{ inputs.seeds_per_shard }}
+          CYCLES: ${{ inputs.cycles }}
+          SEED0: ${{ needs.plan.outputs.seed0 }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          FIRST=$(( SEED0 + SHARD * SEEDS ))
+          echo "first=$FIRST" > shard.txt
+          cd test
+          make clean
+          start=$(date +%s)
+          set +e
+          make TB=core COSIM_SEED0=$FIRST COSIM_SEEDS=$SEEDS COSIM_CYCLES=$CYCLES \
+               COCOTB_TEST_FILTER=test_lockstep_random > cosim.log 2>&1
+          set -e
+          tail -40 cosim.log
+          echo "secs=$(( $(date +%s) - start ))" >> ../shard.txt
+          mkdir -p ../out
+          { cat ../shard.txt; echo "seeds=$SEEDS"; echo "cycles=$CYCLES"; } > ../out/shard_$SHARD.txt
+          cp results.xml ../out/results_$SHARD.xml || true
+          # the failing seed (if any) and the first mismatch
+          grep -m4 -E "Error|FAIL=[1-9]| failed" cosim.log > ../out/fail_$SHARD.txt || true
+          python -m cocotb_tools.check_results results.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lockstep-${{ needs.plan.outputs.label }}-${{ matrix.shard }}
+          path: out/
+          retention-days: 14
+
+  summary:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: lockstep-${{ needs.plan.outputs.label }}-*
+          path: res
+          merge-multiple: true
+
+      - name: Summary table
+        env:
+          NSHARDS: ${{ inputs.shards }}
+          REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, os, xml.etree.ElementTree as ET
+          n = int(os.environ["NSHARDS"])
+          print(f"## Long lockstep co-simulation ({os.environ['REF']}, {os.environ.get('GITHUB_SHA','')[:9]})\n")
+          print("| shard | seeds | clocks/seed | random clocks | all clocks | time | result |")
+          print("|---:|---|---:|---:|---:|---:|---|")
+          tot_clk = tot_all = tot_seeds = ok = 0
+          bad = []
+          for i in range(n):
+              f = f"res/shard_{i}.txt"
+              if not os.path.exists(f):
+                  print(f"| {i} | ? | ? | ? | ? | ? | **no result** |"); bad.append(i); continue
+              kv = dict(l.strip().split("=", 1) for l in open(f) if "=" in l)
+              first, s, c = int(kv["first"]), int(kv["seeds"]), int(kv["cycles"])
+              passed = False
+              allclk = 0
+              try:
+                  r = ET.parse(f"res/results_{i}.xml").getroot()
+                  # the other cosim tests are filtered out (reported as skipped)
+                  cases = [c for c in r.iter("testcase") if c.get("name") == "test_lockstep_random"]
+                  # every clock, bring-up writes included (the test's clock is 20 ns)
+                  allclk = int(sum(float(c.get("sim_time_ns", 0)) for c in cases) // 20)
+                  passed = bool(cases) and all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+              except Exception:
+                  pass
+              if passed:
+                  res = "pass"
+              else:
+                  why = open(f"res/fail_{i}.txt").read() if os.path.exists(f"res/fail_{i}.txt") else ""
+                  res = "**FAIL** " + why.replace("\n", " ").replace("|", "/")[:200]
+              t = int(kv.get("secs", 0))
+              print(f"| {i} | {first}..{first+s-1} | {c:,} | {s*c:,} | {allclk:,} | {t//60}m{t%60:02d}s | {res} |")
+              if passed:
+                  ok += 1; tot_clk += s * c; tot_all += allclk; tot_seeds += s
+              else:
+                  bad.append(i)
+          print(f"\n**{ok}/{n} shards pass: {tot_seeds:,} seeds, {tot_clk:,} random-traffic clocks ({tot_all:,} clocks in all, with each seed's bring-up writes) compared clock-by-clock with the model, no mismatch.**" if not bad
+                else f"\n**{len(bad)} of {n} shards FAILED** (shards {bad}); passing shards covered {tot_seeds:,} seeds, {tot_clk:,} clocks.")
+          open("verdict", "w").write("ok" if not bad else "fail")
+          EOF
+          test "$(cat verdict)" = ok

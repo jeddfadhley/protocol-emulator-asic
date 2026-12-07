@@ -35,6 +35,9 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
+    python3 -m pemu.fpga music --song gut-genug --voices 2   two voices (JA10 + JA9)
+    python3 -m pemu.fpga dac --song smooth-grooves   the sound card: every note, mixed by the
+                                            PC, streamed as 1-bit audio to JA10 (RC filter)
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
     python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
     python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
@@ -43,6 +46,9 @@ Command line (run from the sw/ directory):
                                             protocol (--demo uart: no wiring)
     python3 -m pemu.fpga demo-all           the first hour with the board: every no-wiring
                                             check, one PASS/FAIL line each
+    python3 -m pemu.fpga lab <signal>       one test signal, continuously, for an oscilloscope:
+                                            uart-random, uart-text, spi, i2c, eth, echo
+                                            (prints the pins to probe and the scope settings)
 
 Auto-detection prefers an FPGA board's FTDI UART channel, then any known
 USB-serial chip, then any USB serial port, and asks each tied candidate for
@@ -650,18 +656,94 @@ def cmd_ir_learn(args, out, wait=input):
 
 
 def cmd_music(args, out):
-    from . import music
+    from . import arrange, music, songs
     from .scenarios import program
     link = args.open_link()
     link.reset()                      # clear flags and engines left by other demos
     chip = pemu_board.Pemu(link)
     chip.check()
-    words = music.song_words(music.ODE_TO_JOY)
-    step = music.step_crc(30 / args.bpm)          # a step is an 8th note
+    if args.song == "ode-to-joy":
+        if args.voices != 1:
+            print("Ode to Joy is a one-voice tune", file=out)
+            return 2
+        bpm = args.bpm or 120
+        words = music.song_words(music.ODE_TO_JOY)
+        step = music.step_crc(30 / bpm)               # a step is an 8th note
+        title, tone_cfg = "Ode to Joy", None
+    else:
+        song = songs.SONGS[args.song]
+        bpm = args.bpm or song["bpm"]
+        title = f"{song['title']} (my own composition)"
+        song = dict(song, bpm=bpm)
+        if args.voices == 2:
+            return _music_voices(chip, song, title, out, args.arp)
+        words, step_s, _, tk = arrange.song_box(song)
+        step = music.step_crc(step_s)
+        tone_cfg = music.tone_config(clkdiv=50 * tk - 1, gap=312 // tk)
     _run(music.music_box(_Bench(chip), words, program("tone"), program("conductor"),
-                         conductor_cfg=music.conductor_config(step=step)))
-    print(f"playing Ode to Joy ({len(words) - 1} notes at {args.bpm} bpm) from the packet "
+                         tone_cfg=tone_cfg, conductor_cfg=music.conductor_config(step=step)))
+    print(f"playing {title} ({len(words) - 1} notes at {bpm:g} bpm) from the packet "
           "RAM, with no help from the PC: speaker on PEMU pin 7 (Pmod JA10)", file=out)
+    return 0
+
+
+def _music_voices(chip, song, title, out, arp=False):
+    """Two voices, played by the PC: the melody on PEMU pin 7, the bass on
+    pin 6 (with `arp`, the rest of each chord as a fast arpeggio)."""
+    from . import arrange, music
+    bench = _Bench(chip)
+    tk = arrange.song_tick_us(song)
+    _run(music.voices_start(bench, 2, clkdiv=50 * tk - 1,
+                            gaps=[g // tk for g in music.VOICE_GAPS]))
+    events = arrange.song_events(song, 2, arp=arp)
+    print(f"playing {title} at {song['bpm']:g} bpm on two voices, sent by the PC: melody on "
+          f"PEMU pin 7 (Pmod JA10), {'chords' if arp else 'bass'} on pin 6 (JA9); join them "
+          "through 1 kOhm each",
+          file=out, flush=True)
+    start = time.monotonic()
+    try:
+        for t, v, note in events:
+            wait = start + t / 1e6 - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            while not _run(music.voice_play(bench, v, note, tick_s=tk * 1e-6)):
+                pass
+    except KeyboardInterrupt:
+        for v in range(2):
+            while not _run(music.voice_play(bench, v, None, tick_s=tk * 1e-6)):
+                pass
+    return 0
+
+
+def cmd_dac(args, out):
+    """The sound card: the PC mixes every note and streams a 1-bit signal."""
+    from . import dac, songs
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    clk = link.clock_hz() or dac.CLK_HZ
+    baud = getattr(link.ser, "baudrate", BAUD)
+    clkdiv = args.clkdiv
+    if clkdiv is None:                  # the fastest stream the wire can carry, with 2% to spare
+        clkdiv = 0
+        while dac.bytes_per_second(clkdiv, clk) > 0.98 * baud / 10:
+            clkdiv += 1
+    if args.song.endswith((".mid", ".midi")):
+        perf, title = dac.performance(args.song), os.path.basename(args.song)
+    else:
+        song = songs.SONGS[args.song]
+        title = song["title"]
+        mid = os.path.join(_BOARD, "songs", args.song + ".mid")
+        perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
+    print(f"mixing {title}: {len(perf)} notes, every one of them ...", file=out, flush=True)
+    words, _, rate = dac.render(perf, clkdiv, clk)
+    print(f"streaming {len(words) * 2 / 1e6:.2f} MB at {rate / 1e3:.2f} kbit/s "
+          f"({dac.bytes_per_second(clkdiv, clk) / (baud / 10):.1%} of the link) to PEMU pin 7 "
+          "(Pmod JA10): through 1 kOhm, with 10 nF to ground, to the amplifier", file=out,
+          flush=True)
+    low = dac.play_bridge(link, words, clkdiv)
+    print("done" + ("" if low > 4 else f" (the ring ran low: {low:.0f} words)"), file=out)
     return 0
 
 
@@ -719,6 +801,16 @@ def cmd_wire(args, out):
                                 clkdiv=args.clkdiv, vcd=args.vcd, demo=args.demo,
                                 seconds=args.seconds if args.seconds is not None
                                 else 0.005 if args.demo else 2.0)
+
+
+def cmd_lab(args, out):
+    from . import lab
+    if not args.signal:
+        lab.list_signals(out)
+        return 0
+    lab.run(args.open_link(), args.signal, out, baud=args.signal_baud, khz=args.khz,
+            address=args.address, frames=args.frames, seed=args.seed)
+    return 0
 
 
 def demo_all_steps(bits=100_000, clkdiv=31):
@@ -835,10 +927,26 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
-    mu = sub.add_parser("music", help="play Ode to Joy from the packet RAM on PEMU pin 7 "
+    mu = sub.add_parser("music", help="play a tune from the packet RAM on PEMU pin 7 "
                         "(Basys 3: Pmod JA10)")
-    mu.add_argument("--bpm", type=int, default=120)
+    mu.add_argument("--bpm", type=int, default=None,
+                    help="tempo (default: the song's own; Ode to Joy 120)")
+    mu.add_argument("--song", choices=["ode-to-joy", "gut-genug", "smooth-grooves", "ode-to-joy-3"],
+                    default="ode-to-joy")
+    mu.add_argument("--voices", type=int, choices=[1, 2], default=1,
+                    help="2: melody on pin 7 and bass on pin 6, sent by the PC")
+    mu.add_argument("--arp", action="store_true",
+                    help="with --voices 2: the rest of each chord as a fast arpeggio on pin 6 "
+                         "(the default holds the bass and drops the other notes)")
     mu.set_defaults(func=cmd_music)
+    da = sub.add_parser("dac", help="the sound card: every note of a song, mixed by the PC "
+                        "and streamed as a 1-bit signal to PEMU pin 7 (Pmod JA10, through "
+                        "an RC filter: see docs/fpga.md)")
+    da.add_argument("--song", default="smooth-grooves",
+                    help="a song (gut-genug, smooth-grooves, ode-to-joy-3) or a .mid file")
+    da.add_argument("--clkdiv", type=int, default=None,
+                    help="dac.pasm's CLKDIV (default 63: 781 kbit/s, 97.7%% of the link)")
+    da.set_defaults(func=cmd_dac)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")
     mi.add_argument("--polls", type=int, default=None, help="stop after this many polls")
@@ -883,6 +991,20 @@ def build_parser():
     da.add_argument("--bits", type=int, default=100_000, help="bits for the BERT step")
     da.add_argument("--clkdiv", type=int, default=31, help="CLKDIV for the BERT step")
     da.set_defaults(func=cmd_demo_all)
+    lb = sub.add_parser("lab", help="one test signal, continuously (Ctrl-C stops), for an "
+                        "oscilloscope: prints the pins to probe and the scope settings")
+    lb.add_argument("signal", nargs="?",
+                    choices=("uart-random", "uart-text", "spi", "i2c", "eth", "echo"),
+                    help="leave out to list the signals")
+    lb.add_argument("--baud", dest="signal_baud", type=int, default=115200,
+                    help="UART signals: baud rate (default 115200)")
+    lb.add_argument("--khz", type=float, default=None,
+                    help="SPI clock (default 1000) or I2C clock (default 100), in kHz")
+    lb.add_argument("--address", type=_int, default=0x50, help="I2C: 7-bit address (default 0x50)")
+    lb.add_argument("--frames", type=int, default=None,
+                    help="stop after N bytes/lines/messages/frames (default: run until Ctrl-C)")
+    lb.add_argument("--seed", type=int, default=None, help="uart-random: random seed")
+    lb.set_defaults(func=cmd_lab)
     return p
 
 

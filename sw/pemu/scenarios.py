@@ -343,15 +343,20 @@ async def i2c_timeout(b):
     assert [r & 1 for r in res] == [0, 0]
 
 
-async def ws2812(b):
+async def ws2812(b, clkdiv=0):
+    """GRB FF 00 5A out of ws2812.pasm: 10 ticks a bit, high 2 ticks for a
+    0 and 7 for a 1. CLKDIV 0 is fast simulation (10 clocks a bit); at
+    50 MHz the real setting is CLKDIV 5 (1.2 us bits, 240/840 ns highs:
+    pemu.independent's real-timing check runs that)."""
+    t = clkdiv + 1                      # clocks per tick
     rec = b.monitor(PulseRecorder(LED_PIN))
-    cfg = EngineConfig(clkdiv=0, side_base=LED_PIN, autopull=True, pull_thresh=8)
+    cfg = EngineConfig(clkdiv=clkdiv, side_base=LED_PIN, autopull=True, pull_thresh=8)
     await b.setup(0, program("ws2812"), 0, cfg)
     grb = [0xFF, 0x00, 0x5A]
     await b.send(0, [x << 8 for x in grb])  # queue first: no gaps between bytes
     await b.start(1)
-    await b.run_until(lambda: len(rec.runs) >= 2 * 24, 100_000)
-    await b.run(200)
+    await b.run_until(lambda: len(rec.runs) >= 2 * 24, 100_000 * t)
+    await b.run(200 * t)
     runs = rec.runs
     if runs and runs[0][0] == 0:
         runs = runs[1:]  # idle low before the first bit
@@ -359,10 +364,10 @@ async def ws2812(b):
     for i in range(24):
         (hl, hn), (ll, ln) = runs[2 * i], runs[2 * i + 1] if 2 * i + 1 < len(runs) else (0, 999)
         assert hl == 1 and ll == 0
-        assert hn in (2, 7), f"bit {i}: high for {hn}"
+        assert hn in (2 * t, 7 * t), f"bit {i}: high for {hn}"
         if i < 23:
-            assert hn + ln == 10, f"bit {i}: period {hn + ln}"
-        bits.append(int(hn == 7))
+            assert hn + ln == 10 * t, f"bit {i}: period {hn + ln}"
+        bits.append(int(hn == 7 * t))
     value = int("".join(map(str, bits)), 2)
     assert value == (grb[0] << 16 | grb[1] << 8 | grb[2]), hex(value)
 

@@ -1,0 +1,18 @@
+# Nightly queue: jobs to start in a coming nightly batch (see .github/workflows/nightly.yaml).
+# One job per line:  <batch> <workflow file> [--ref <branch>] [-f name=value ...]
+#   batch 1 = 01:00 UTC, 2 = 04:00, 3 = 07:00, weekly = Sunday 02:00
+# Example (remove the leading '# ' to queue it):
+# 2 gds-sweep.yaml --ref v5-b -f mode=nosignoff
+# Full sign-off of v5 split into parallel jobs (gds-split; its workflow file is on main):
+# 1 gds-split.yaml -f ref=v5
+# The batch starts its lines and commits this file back with them removed.
+# Only files in .github/workflows (not nightly.yaml) and the options --ref, -f are accepted.
+# --- queued 2026-12-05 evening (v5 branches A/B/C overnight) ---
+# --- 2026-12-05 late evening: useful overnight work (v5 evidence) ---
+# Long randomised lockstep (chip vs reference, every clock) on each v5 branch's new feature:
+# FPGA builds of the new features (does each still fit and meet 50 MHz on the Basys 3?):
+# --- 2026-12-05 night: v5 layout after the floorplan fix (macros together on stripe slots, y 3.78,
+# --- halo 17, SYNTH_STRATEGY AREA 0, GRT_ADJUSTMENT 0.1, layer adjustments, no GRT overflow) ---
+# Full sign-off of the best full-content integration (S1 + A + B + C, macros k = 8..20):
+# Density bracket on it (nosignoff = detailed routing time and DRC count):
+# Stage 1b alone (v5 now has F1 committed) as a split sign-off, in case the 01:00 gds run is still queued:
