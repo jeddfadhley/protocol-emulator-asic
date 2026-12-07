@@ -169,3 +169,22 @@ lite"). v5 at `9cb8030` (its config, incl. GRT_ALLOW_CONGESTION, density 55, hol
 Checks: lint adds only unused-signal warnings from the cuts; generic Yosys synthesis keeps all 5
 macros under the config's names (33.0k generic cells); chip tests 151 pass / 1 skip / 1 expected
 fail (`test_power_up_quiet`: engine 3 registers read non-zero, the model has three engines).
+
+Home run 47824134906 (pemu-builds, nosignoff, label elite, overrides {}): started 12:50 UTC,
+cancelled by the coordinator at 15:15 (2 h 25 min; v5 routes in about 1 h on this machine),
+in detailed routing (step 47). No routed STAPostPNR numbers. Partial metrics:
+| point | std cells | std-cell util |
+|---|---|---|
+| global placement | 39.7k | 48.8% |
+| CTS | 41.3k | 51.9% |
+| post-CTS timing repair | 48.4k | 63.7% |
+| post-GRT repair (final) | 50.5k | 67.6% (73.8% total) |
+Global route: overflow 4,460 total (max 10 H / 10 V), usage 62.6%, wire 4.13 m. Detailed route:
+iteration 0 took 48.5 min and ended with 91,423 violations (mostly Metal2 spacing); cut during
+iteration 1. Pre-route estimates (STAMidPNR-3): slow setup +0.82 ns, typ +0.16 ns; hold not yet
+repaired at fast/typ (-0.45 / -0.51 ns, as in v5 before routing), 64 slow-corner slew violations.
+Compared with the full E4 trial (overflow 3.5-5.3k, 73% std cells, 130-140k violations after
+iteration 0) the lite cuts and the 64x16 help a little but not enough: every stop criterion of the
+memo fires (overflow > 1,000, > 50k violations after iteration 0, std cells > 65%, cut-off).
+**Stop: no fourth engine** (owner decision 7 Dec). The 64x16 itself integrated cleanly (notch
+check, PDN connected, 5 macros placed); its DRC/LVS/precheck were never reached.
