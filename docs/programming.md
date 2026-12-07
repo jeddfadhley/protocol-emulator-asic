@@ -5,7 +5,7 @@ in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
 
 ## The model in one paragraph
 
-An engine runs a short program, at most 64 instructions, in a loop. Each
+An engine runs a short program, at most 512 instructions on v5 (eight 64-word pages; see docs/isa.md), in a loop. Each
 instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
 clocks. You set protocol timing by counting ticks. Data arrives from the host
 through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
@@ -129,7 +129,7 @@ bit-banged SPI from MicroPython.
   Side-set can drive directions too (`.side_set 1 pindirs`).
 - **Timeouts** make protocols robust: `wait 1 pin 1 timeout` with
   `.trap recover` handles a stuck bus without help from the host.
-- **Two engines** can cooperate through event flags (`set flag` and
+- **Engines** (three on v5) can cooperate through event flags (`set flag` and
   `wait 1 flag`), for example one engine receiving while the other answers.
 - **Loopback mode** (`CTRL.LOOPBACK`) connects the engines to each other's
   outputs, so you can test a protocol pair entirely on-chip.
@@ -148,7 +148,7 @@ bit-banged SPI from MicroPython.
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you
   don't want (see `eth_rx.pasm`).
-- **Each engine has its own 64-word memory.** `load_writes(engine, prog)`
+- **Each engine has its own 512-word memory on v5** (64-word pages; `load_writes` handles programs longer than one page). `load_writes(engine, prog)`
   selects it through `IMEM_SEL`; `load_writes("both", prog)` loads the same
   program into both in one pass (two UARTs, say).
 - **Programs are relocatable.** Jump targets are relative to `ORIGIN` (a
@@ -227,5 +227,5 @@ at robust protocols and at being verifiable:
 - **Lossless host reads.** A FIFO word is only consumed once all 16 bits
   have reached the host. The verification flow found the bug that made this
   necessary.
-- **Small.** Two 16-bit engines plus the packet RAM fit in the 8x4-tile
+- **Small.** Three 16-bit engines plus the packet RAM fit in the 8x4-tile
   slot. PRU is a full 32-bit RISC core.
