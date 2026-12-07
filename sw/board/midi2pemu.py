@@ -544,8 +544,12 @@ def band_run(a, plan, how, what):
     print(f"engine 0 (chord): {len(w0)} words, engine 1 (bass + melody): {len(w1)} words, "
           f"engine 2 (drums): {len(w2)} words ({len(plan['drums'][1])} hits, {len(plan['drums'][2])} dropped); "
           f"{(len(w0) + len(w1)) * 2 / secs:.0f} bytes a second to stream, over {secs:.1f} s")
+    print(f"the host must refill the packet RAM at least every {band.refill_deadline_us(plan) / 1000:.0f} ms")
     if a.wav:
-        log, t0 = _asyncio.run(band.play(plan, plan["end_us"]))
+        st = {}
+        log, t0 = _asyncio.run(band.play(plan, plan["end_us"], stats=st))
+        print(f"host model: acts every {band.HOST_PERIOD / 1000:g} ms + up to {band.HOST_JITTER / 1000:g} ms late; "
+              f"fewest words left in a ring: {min(st['min_words_left'])}")
         ok, report = band.check(plan, log, t0)
         for line in report:
             print(line)

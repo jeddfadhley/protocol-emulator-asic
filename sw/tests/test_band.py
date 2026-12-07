@@ -122,6 +122,96 @@ def test_pins_play_the_plan_exactly():
     assert kick and abs((kick[0] - t0) - 36) <= 3
 
 
+SG = os.path.join(os.path.dirname(__file__), "..", "board", "songs", "smooth-grooves-band")
+
+
+def _smooth_grooves():
+    f = lambda n: os.path.join(SG, n)
+    plan, _ = midi2pemu.band_plan_parts(bass=f("bass.mid"), chords=f("chords.mid"), drums=f("drums.mid"),
+                                        melody=f("trumpet.mid"), counter=f("sax.mid"))
+    return plan
+
+
+def test_streams_stay_in_lockstep():
+    """The two rings share the packet RAM half a ring apart: the streams'
+    word counts stay within LOCK_SLACK (+1), the pins are unchanged, and the
+    host may leave the RAM alone for over 100 ms even at Smooth Grooves'
+    busiest moment."""
+    plan = _smooth_grooves()
+    w0, w1 = plan["chord"][0], plan["line"][0]
+    assert band.lock_drift(w0, w1) <= band.LOCK_SLACK + 1
+    for name, w in (("chord", w0), ("line", w1)):
+        t, end = band._times(w)
+        changes = [(a, x >> 12) for a, x in zip(t, w)]
+        got, last = [], 0
+        for a, m in changes:
+            if m != last:
+                got.append((a, m))
+                last = m
+        want, last = [], 0
+        for a, m in plan[name][1]:
+            if m != last:
+                want.append((a, m))
+                last = m
+        assert got == want
+    assert band.refill_deadline_us(plan) > 100_000
+
+
+def _excerpt(plan, a, b):
+    """The plan's pins and drums from a to b us, as a plan of its own."""
+    out = {}
+    for name in ("chord", "line"):
+        voices = [[] for _ in range(4)]
+        last = 0
+        for t, m in plan[name][1]:
+            if t < a:
+                last = m
+                continue
+            if t >= b:
+                break
+            for i in range(4):
+                if (m ^ last) >> i & 1:
+                    voices[i].append((t - a, m >> i & 1))
+            last = m
+        for i in range(4):
+            voices[i].append((b - a, 0))
+        out[name] = band.edge_words(voices)
+    w0, w1 = band.lockstep(out["chord"][0], out["line"][0])
+    out["chord"], out["line"] = (w0, out["chord"][1]), (w1, out["line"][1])
+    out["drums"] = band.drum_words([(t - a, k) for t, k in plan["drums"][1] if a <= t < b])
+    return out
+
+
+@pytest.mark.parametrize("period,jitter,seed", [(2_000, 3_000, 1), (20_000, 30_000, 2)])
+def test_slow_host_plays_exactly(period, jitter, seed):
+    """The host latency model: the host only acts every `period` us, each
+    time up to `jitter` us late, and a RAM word takes 20 us on the link.
+    Smooth Grooves' busiest 2 s (16.5 to 18.5 s) still play every pin change
+    exactly on time, with words to spare."""
+    plan = _excerpt(_smooth_grooves(), 16_500_000, 18_500_000)
+    end = 2_000_000
+    st = {}
+    log, t0 = asyncio.run(band.play(plan, end, period=period, jitter=jitter, seed=seed, stats=st))
+    for name, pins in (("chord", band.CHORD_PINS), ("line", band.LINE_PINS)):
+        want, last = [], 0
+        for t, m in plan[name][1]:
+            if m != last:
+                want.append((t, m))
+                last = m
+        n = sum(1 for t, _ in want if t < end - 50_000)
+        got = band.group_edges(log, pins, t0)[:n]
+        assert n > 1000 and [m for _, m in got] == [m for _, m in want[:n]]
+        assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {1}
+    assert min(st["min_words_left"]) > 100
+
+
+def test_listen_page_data_is_up_to_date():
+    """docs/midi/band-smooth-grooves.js (the listen page's piano roll) is
+    what sw/board/band2viz.py makes from the plan today."""
+    import band2viz
+    assert band2viz.main(["--check"]) == 0
+
+
 def test_preview_is_deterministic(tmp_path):
     plan, _ = _short()
     outs = []

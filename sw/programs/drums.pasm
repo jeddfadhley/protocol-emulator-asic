@@ -5,8 +5,9 @@
 ; kick pin, out_base = the noise pin (out_count 1), CRCPOLY 0x8005 with
 ; CRC_IN (the CRC unit is the noise source: a 16-bit LFSR stepped by
 ; `in null, 1`).
-;   kick:  a square wave whose half period grows 1,600 -> 7,936 ticks, 400
-;          at a time (312 Hz down to 63 Hz: the fast pitch drop).
+;   kick:  a square wave whose half period grows 2,048 -> 10,496 ticks, 768
+;          at a time (244 Hz down to 48 Hz in 151 ms: the pitch drop). It
+;          stays under a 16th note at 95 bpm (158 ms), so no hit is lost.
 ;   snare: noise bursts, one sample every 8 kHz-ish; each sample the pin
 ;          follows the noise for w ticks and is low for the rest, and w
 ;          shrinks by 1 every 15 samples: the loudness fades out (decay).
@@ -79,29 +80,32 @@ gs: ljmp snare
     mov y, y
     mov y, y
 kick:
-    set x, 25
+    set x, 16
     mov x, x + x
     mov x, x + x
     mov x, x + x
     mov x, x + x
     mov x, x + x
-    mov x, x + x            ; 1,600
+    mov x, x + x
+    mov x, x + x            ; 2,048
     mov isr, x              ; h
-    set x, 25
+    set x, 24
     mov x, x + x
     mov x, x + x
     mov x, x + x
-    mov x, x + x            ; 400
+    mov x, x + x
+    mov x, x + x            ; 768
     mov osr, x              ; dh
-    set x, 31
+    set x, 22
     mov x, x + x
     mov x, x + x
     mov x, x + x
     mov x, x + x
     mov x, x + x
     mov x, x + x
-    mov x, x + x            ; 3,968
-    mov x, x + x            ; 7,936
+    mov x, x + x
+    mov x, x + x
+    mov x, x + x            ; 11,264
     mov crc, x              ; hmax
 kloop:
     mov x, isr
@@ -118,9 +122,6 @@ k2: jmp x--, k2
     skip x>=y
     jmp kloop
     ljmp top
-    mov y, y
-    mov y, y
-    mov y, y
     mov y, y
     mov y, y
     mov y, y

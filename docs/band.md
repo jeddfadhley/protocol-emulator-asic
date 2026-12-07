@@ -24,7 +24,8 @@ board played it, and v5 has not run on a board yet.
   of pin changes at exact microsecond times, four pins per engine and all
   four at once. Each pin carries one note, so a chord is several notes
   sounding together, never an arpeggio.
-- **Fetching its own data** from the packet RAM by DMA.
+- **Fetching its own data:** engines 0 and 1 read the packet RAM by DMA.
+  The drum engine's few words go straight into its FIFO.
 
 **The host computes:**
 
@@ -34,7 +35,7 @@ board played it, and v5 has not run on a board yet.
   vibrato.** These are part of those edges. The firmware (`edges.pasm`,
   3 instructions) does not know what a note is.
 - **Streaming those words** to the chip while the song plays, at about
-  6.1 kB a second for the song on [Listen](listen.md).
+  7.5 kB a second for the song on [Listen](listen.md).
 
 In plain words: for the chords, bass and melody, the host is the
 synthesiser and the chip is a precise player of the pin changes, four
@@ -63,9 +64,14 @@ is:
 
 The sounds:
 
-- **Kick:** one pin, a square wave whose half period grows from 1,600 to
-  7,936 ticks in steps of 400. That is 312 Hz down to 63 Hz in about
-  147 ms: the fast pitch drop.
+- **Kick:** one pin, a square wave whose half period grows from 2,048 to
+  10,496 ticks in steps of 768. That is 244 Hz down to 48 Hz in about
+  151 ms: the pitch drop. It spends about 100 ms below 80 Hz, twice as long
+  as the first version (312 Hz down to 63 Hz in 147 ms), so it is deeper
+  and fuller.
+  - We kept it under 158 ms, a 16th note at 95 bpm. A kick of 180 to
+    220 ms would drop 11 more hits from Smooth Grooves: the hats and the
+    second kicks that come a 16th after a kick.
 - **Snare and hat:** noise from the **CRC unit** used as a 16-bit LFSR
   (polynomial `0x8005`, stepped by `in null, 1`).
   - The pin follows the noise for w ticks of each sample and is low for the
@@ -129,9 +135,10 @@ Grooves*.
 | `edges`: shortest stretch | 3 ticks (3 µs at CLKDIV 49) |
 | `edges`: longest stretch | 4,098 ticks (the host splits longer ones) |
 | `drums`: instruction memory | 224 of 512 words |
-| `drums`: time from a word to the next word | rest 5, kick 147,443, snare 131,939, hat 34,760 ticks (1 µs each) |
-| Smooth Grooves, words sent | chord 25,384 + bass/melody/counter-melody 36,566 + drums 60, in 20.3 s |
-| Smooth Grooves, data rate | about 6.1 kB a second on average, peaks of 9.3 kB a second (over 50 ms) |
+| `drums`: time from a word to the next word | rest 5, kick 150,722, snare 131,939, hat 34,760 ticks (1 µs each) |
+| Smooth Grooves, words sent | chord 38,354 + bass/melody/counter-melody 38,386 + drums 60, in 20.4 s (with the extra words that keep the two streams in step, below) |
+| Smooth Grooves, data rate | about 7.5 kB a second on average, peaks of 11.5 kB a second (over 50 ms) |
+| Smooth Grooves, refill deadline | the host must refill the packet RAM at least every 168 ms |
 | Pins against plan | every pin change of the chord and of the bass/melody lands exactly where planned, one constant tick late |
 
 Every edge time is rounded to a whole microsecond, so a cycle is at most
@@ -142,30 +149,61 @@ Every edge time is rounded to a whole microsecond, so a cycle is at most
 **Bandwidth: yes, on paper.**
 
 - **Basys 3 bridge.** The 1 Mbaud serial line carries 100,000 bytes a
-  second, and `RAM_DATA` takes a burst of words at 2 bytes each. 6.1 kB a
-  second is about 6% of the line (9% at the peaks).
+  second, and `RAM_DATA` takes a burst of words at 2 bytes each. 7.5 kB a
+  second is about 8% of the line (12% at the peaks).
 - **Tiny Tapeout demo board.** The RP2040's bit-banged MicroPython SPI
   manages only a few kB a second. That is **not enough**. The RP2040's PIO
   or hardware SPI would be, but that is untested.
 
-**Latency: not solved yet.** This is the weak point.
+**Latency: solved in the model, not yet tried on a board.**
 
-- The model streams each engine's words through two 128-word halves of the
-  packet RAM.
-- When a half runs out, the host must point the DMA channel at the other
-  half before the engine's 4-word FIFO empties. At the densest moment of
-  Smooth Grooves that is **0.3 ms** for the bass/melody engine and 0.5 ms
-  for the chord engine.
-- The model's host checks every 40 µs, so the preview never misses.
-- A PC behind a USB serial adapter cannot promise 0.3 ms. Every DMA status
-  read is a round trip of a millisecond or more, so **live playback over
-  the Basys 3 link would glitch**.
-- An RP2040 running a tight C or PIO loop probably could keep up.
-- The fix is a ring buffer, as the sound card uses (DMA count 255). The host
-  then only has to stay ahead, which gives tens of milliseconds of slack.
-  The catch: the v5 ring spans the whole 1,024-word RAM, so only one engine
-  can stream that way. Two streamed engines would need a different layout.
-  This is not built.
+The first version gave each streaming engine two 128-word halves of the
+packet RAM. When a half ran out, the host had to point the DMA channel at
+the other half before the engine's 4-word FIFO emptied: **0.3 ms** at the
+busiest moment. A PC behind a USB serial adapter cannot promise that
+(1 ms USB frames, plus the operating system), so live playback would have
+glitched.
+
+Now the deadline is the play time of half the RAM:
+
+- **Two rings in one RAM.** Engines 0 and 1 each read the **whole
+  1,024-word packet RAM as a ring**: `DMAn_ADDR`, and `DMAn_COUNT` 0x7FF,
+  so the channel never stops and the address wraps at 1,024 by itself.
+  Nobody ever re-arms a channel.
+- **Half a ring apart.** Channel 0 starts at word 0 and channel 1 at
+  word 512. Every RAM word is read by one channel, then about 512 words
+  later by the other. The host refills it in between.
+- **In step.** This only works if both streams use words at the same rate.
+  So the converter splits stretches in whichever stream falls behind: one
+  word becomes two words with the same pins, so nothing audible changes.
+  The two streams' word counts never differ by more than 33. The cost is
+  about 24% more words (the 7.5 kB a second above).
+- **The drums need no RAM.** Their words go straight into engine 2's
+  4-word TX FIFO. Each word lasts at least 35 ms, so the FIFO holds well
+  over 100 ms.
+- **The deadline.** After a refill, each channel has about 475 words ahead
+  of it. At Smooth Grooves' busiest moment (at 17.8 s) those last
+  **168 ms**. So the host has to visit at least every 168 ms, instead of
+  every 0.3 ms.
+- **At the end** both streams play silence, and the host stops the two
+  channels (`DMAn_COUNT` 0).
+
+**The host latency model.** `band.play` runs the host as a slow PC would:
+
+- it acts only once every 2 ms, each time up to 3 ms late (random, but
+  seeded, so a render is repeatable);
+- each RAM word it writes takes 20 µs, as on the 1 Mbaud link;
+- at each visit it reads where both channels are, refills what both have
+  finished with, and tops up the drum FIFO.
+
+With that host, the whole of Smooth Grooves renders with **every pin change
+exactly on time**, and a ring never had fewer than 466 words left (of the 512 a refill gives).
+`sw/tests/test_band.py` also plays the busiest 2 s with a much slower host
+(every 20 ms, up to 30 ms late) and checks that it is still exact. A host
+that visits only every 250 ms does glitch, as expected.
+
+So live playback over the Basys 3 link **should now be glitch-free**. That
+is the model's answer. It has **not been tested on a board**.
 
 ## Wiring (not tried on a board)
 
@@ -274,5 +312,5 @@ song's tempo, so it fits the grid to within 2% of a 16th note.
 - The drum engine plays one sound at a time, and the kick wins. So the
   14 snares under a kick are dropped. The engine plays 38 kicks, 6 snares
   and 16 hats.
-- The transcribed part is `drums.mid`. The recording itself is not
-  published.
+- The transcribed part is `drums.mid`. The recording is `drums.wav`, free
+  to use; `sw/tests/test_drums2midi.py` checks the transcription of it.
