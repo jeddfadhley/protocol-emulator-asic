@@ -31,6 +31,7 @@ VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 # its behavioural path); rtl_bench.py clears their contents at reset
 VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v
 VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_64x16_c2/RM_IHPSG13_1P_64x16_c2.v
 VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v
 
 endif

@@ -5,7 +5,8 @@
 
 `default_nettype none
 
-// v5: one single-port synchronous memory of 2^AW 16-bit words (AW = 9 or 10).
+// v5: one single-port synchronous memory of 2^AW 16-bit words (AW = 9 or 10;
+// 6 on the ENGINE-LITE trial branch: RM_IHPSG13_1P_64x16_c2).
 //
 // One access per clock. In clock t, with `we` the word at `addr` is written
 // at the clock edge that ends t; with `re` (and no `we`) it is read, and
@@ -79,7 +80,14 @@ module pe_sram #(
           .A_DIN(wdata), .A_DLY(1'b1), .A_DOUT(rdata), .A_BM(16'hFFFF),
           .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0),
           .A_BIST_REN(1'b0), .A_BIST_ADDR(10'd0), .A_BIST_DIN(16'h0000), .A_BIST_BM(16'h0000));
-    end else begin : g512
+    end
+    if (AW == 6) begin : g64
+      // ENGINE-LITE: the 64x16 has no bit mask and no BIST pins
+      RM_IHPSG13_1P_64x16_c2 sram (
+          .A_CLK(clk), .A_MEN(1'b1), .A_WEN(we), .A_REN(re && !we), .A_ADDR(addr),
+          .A_DIN(wdata), .A_DLY(1'b1), .A_DOUT(rdata));
+    end
+    if (AW != 10 && AW != 6) begin : g512
       RM_IHPSG13_1P_512x16_c2_bm_bist sram (
           .A_CLK(clk), .A_MEN(1'b1), .A_WEN(we), .A_REN(re && !we), .A_ADDR(addr),
           .A_DIN(wdata), .A_DLY(1'b1), .A_DOUT(rdata), .A_BM(16'hFFFF),

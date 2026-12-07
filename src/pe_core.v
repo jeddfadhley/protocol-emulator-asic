@@ -157,17 +157,15 @@ module pe_core (
   wire        host_commit0 = hfifo && bus_rc && a4f;
   wire        host_commit1 = hfifo && bus_rc && a5f;
   wire        host_commit2 = hfifo2 && bus_rc && a4f;
-  wire        host_push3   = hfifo2 && whi[15];
-  wire        host_commit3 = hfifo2 && bus_rc && a5f;
   wire        host_ram_we  = `WC(A_RAM_DATA);
   wire [15:0] dma0, dma1;
   wire [9:0]  dma_addr;
-  wire [15:0] dmaa0, dmaa1, dmaa2, dmaa3, dmac0, dmac1, dmac2, dmac3;
+  wire [15:0] dmaa0, dmaa1, dmaa2, dmac0, dmac1, dmac2;
   wire        dreg  = !bank[0];  // v5 1b registers of channels 0/1...
   wire        dreg2 = bank[0];   // ...and, with BANK.ENG, channel 2 (0x72/0x73)
-  wire        dma_ram_we, dma_ram_re, dpush0, dpush1, dpush2, dpush3, dpop0, dpop1, dpop2, dpop3;
+  wire        dma_ram_we, dma_ram_re, dpush0, dpush1, dpush2, dpop0, dpop1, dpop2;
   wire [1:0]  dma_sel;
-  wire [91:0] dma_chs;
+  wire [68:0] dma_chs;
   // v5: the packet RAM has one port for both directions. The host takes it
   // for a RAM_DATA write, and for the read the SPI slave issues the clock
   // before a RAM_DATA read loads (bus_pre); the DMA has it otherwise.
@@ -175,32 +173,32 @@ module pe_core (
   wire [15:0] pram_rdata;
   wire [15:0] dma_rdata    = pram_rdata;
 
-  pe_dma #(.N(4)) u_dma (
+  pe_dma #(.N(3)) u_dma (
       .clk         (clk),
       .rst_n       (rst_n),
-      .tx_level    ({txl3, txl2, txl1, txl0}),
-      .rx_level    ({rxl3, rxl2, rxl1, rxl0}),
-      .host_push   ({host_push3, host_push2, host_push1, host_push0}),
-      .host_commit ({host_commit3, host_commit2, host_commit1, host_commit0}),
+      .tx_level    ({txl2, txl1, txl0}),
+      .rx_level    ({rxl2, rxl1, rxl0}),
+      .host_push   ({host_push2, host_push1, host_push0}),
+      .host_commit ({host_commit2, host_commit1, host_commit0}),
       .host_ram_we (host_ram_we),
       .host_ram_pre(host_ram_pre),
       .reg_we      ({`WC(A_DMA1), `WC(A_DMA0)}),
-      .addr_we     ({dreg2 && `WC(A_DMA1_ADDR), dreg2 && `WC(A_DMA0_ADDR), dreg && `WC(A_DMA1_ADDR),
+      .addr_we     ({dreg2 && `WC(A_DMA0_ADDR), dreg && `WC(A_DMA1_ADDR),
                      dreg && `WC(A_DMA0_ADDR)}),
-      .count_we    ({dreg2 && `WC(A_DMA1_COUNT), dreg2 && `WC(A_DMA0_COUNT), dreg && `WC(A_DMA1_COUNT),
+      .count_we    ({dreg2 && `WC(A_DMA0_COUNT), dreg && `WC(A_DMA1_COUNT),
                      dreg && `WC(A_DMA0_COUNT)}),
       .wdata       (bus_wdata),
       .dma0        (dma0),
       .dma1        (dma1),
-      .dma_addr    ({dmaa3, dmaa2, dmaa1, dmaa0}),
-      .dma_count   ({dmac3, dmac2, dmac1, dmac0}),
+      .dma_addr    ({dmaa2, dmaa1, dmaa0}),
+      .dma_count   ({dmac2, dmac1, dmac0}),
       .chs         (dma_chs),
       .ram_addr    (dma_addr),
       .ram_we      (dma_ram_we),
       .ram_re      (dma_ram_re),
       .sel         (dma_sel),
-      .push        ({dpush3, dpush2, dpush1, dpush0}),
-      .pop         ({dpop3, dpop2, dpop1, dpop0})
+      .push        ({dpush2, dpush1, dpush0}),
+      .pop         ({dpop2, dpop1, dpop0})
   );
 
   // ---------------------------------------------------------------------
@@ -220,15 +218,14 @@ module pe_core (
   wire [15:0] mac_wd;
   // v5 stage 4: three engines can own it (OWNER 3 owns nothing until a
   // fourth engine exists, HOOK:S6)
-  wire [3:0]  own = {mac_en && mac_owner == 2'd3, mac_en && mac_owner == 2'd2, mac_en && mac_owner == 2'd1,
+  wire [2:0]  own = {mac_en && mac_owner == 2'd2, mac_en && mac_owner == 2'd1,
                      mac_en && mac_owner == 2'd0};
-  wire [3:0]  crdy = ~(own & {4{mac_busy}});
+  wire [2:0]  crdy = ~(own & {3{mac_busy}});
   wire [15:0] cq0 = own[0] ? mac_q : 16'h0000;
   wire [15:0] cq1 = own[1] ? mac_q : 16'h0000;
   wire [15:0] cq2 = own[2] ? mac_q : 16'h0000;
-  wire [15:0] cq3 = own[3] ? mac_q : 16'h0000;
   // the owner's command (one-hot select: at most one engine owns it)
-  wire [3:0]  cidx = own[3] ? cidx3 : own[2] ? cidx2 : own[1] ? cidx1 : cidx0;
+  wire [3:0]  cidx = own[2] ? cidx2 : own[1] ? cidx1 : cidx0;
 
   pe_mac u_mac (
       .clk       (clk),
@@ -238,9 +235,9 @@ module pe_core (
       .owner     (mac_owner),
       .en        (mac_en),
       .busy      (mac_busy),
-      .cmd_we    ((own[0] && cwe0) || (own[1] && cwe1) || (own[2] && cwe2) || (own[3] && cwe3)),
+      .cmd_we    ((own[0] && cwe0) || (own[1] && cwe1) || (own[2] && cwe2)),
       .cmd_idx   (cidx),
-      .cmd_data  (own[3] ? cwd3 : own[2] ? cwd2 : own[1] ? cwd1 : cwd0),
+      .cmd_data  (own[2] ? cwd2 : own[1] ? cwd1 : cwd0),
       .q_idx     (cidx),
       .q         (mac_q),
       .acc_o     (mac_acc),
@@ -270,9 +267,9 @@ module pe_core (
   wire [15:0] xw3  = (bank == 2'b11) ? whi : 16'h0000;
   // the FIFO port is addressed (reads: with bus_re / bus_rc)
   wire [3:0]  fsel = {bank == 2'b01 && a5f, bank == 2'b01 && a4f, bank == 2'b00 && a5f, bank == 2'b00 && a4f};
-  wire [15:0] lrd0, lrd1, lrd2, lrd3;
-  wire        len0, len1, len2, len3;
-  wire [2:0]  lrx0, lrx1, lrx2, lrx3;
+  wire [15:0] lrd0, lrd1, lrd2;
+  wire        len0, len1, len2;
+  wire [2:0]  lrx0, lrx1, lrx2;
   pe_line u_l0 (.clk(clk), .rst_n(rst_n), .wr(xw0[3:0]),
                 .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd0), .pin_in(pin_in),
                 .en(len0), .rx(lrx0));
@@ -284,11 +281,7 @@ module pe_core (
                 .en(len2), .rx(lrx2));
   wire [15:0] pin_e0 = len0 ? {pin_in[15], lrx0, pin_in[11:0]} : pin_in;
   wire [15:0] pin_e1 = len1 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;
-  pe_line u_l3 (.clk(clk), .rst_n(rst_n), .wr(xw3[3:0]),
-                .off(bus_addr[1:0]), .wdata(bus_wdata), .rdata(lrd3), .pin_in(pin_in),
-                .en(len3), .rx(lrx3));
   wire [15:0] pin_e2 = len2 ? {pin_in[15], lrx2, pin_in[11:0]} : pin_in;
-  wire [15:0] pin_e3 = len3 ? {pin_in[15], lrx3, pin_in[11:0]} : pin_in;
   pe_engine u_e0 (
       .clk       (clk),
       .rst_n     (rst_n),
@@ -443,7 +436,7 @@ module pe_core (
       .fetch_addr(fetch3),
       .pc_out    (pc3),
       .instr     (instr3),
-      .pin_in    (pin_e3),
+      .pin_in    (pin_in),  // ENGINE-LITE: no pe_line
       .flags     (flags),
       .out_mask  (om3),
       .out_val   (ov3),
@@ -452,17 +445,17 @@ module pe_core (
       .oe_val    (ev3),
       .flag_set  (fs3),
       .flag_clr  (fc3),
-      .dma_push  (dpush3),
+      .dma_push  (1'b0),  // ENGINE-LITE: no DMA channel
       .dma_wdata (dma_rdata),
-      .dma_pop   (dpop3),
+      .dma_pop   (1'b0),
       .tx_level  (txl3),
       .rx_level  (rxl3),
       .rx_word   (rxw3),
       .cop_we    (cwe3),
       .cop_idx   (cidx3),
       .cop_wdata (cwd3),
-      .cop_ready (crdy[3]),
-      .cop_q     (cq3)
+      .cop_ready (1'b1),  // ENGINE-LITE: never owns the MAC
+      .cop_q     (16'h0000)
   );
 
   // ---------------------------------------------------------------------
@@ -490,16 +483,17 @@ module pe_core (
   // engines 0 and 1 combined, then with engine 2: masks OR, values merge
   wire [15:0] om01 = om0 | om1,  ov01 = merge(ov0, om1, ov1),  lv01 = merge(lv0, om1, lv1);
   wire [15:0] em01 = em0 | em1,  ev01 = merge(ev0, em1, ev1);
-  wire [15:0] om_a = om01 | om2, ov_a = merge(ov01, om2, ov2), lv_a = merge(lv01, om2, lv2);
-  wire [15:0] em_a = em01 | em2, ev_a = merge(ev01, em2, ev2);
-  // E4 trial: engine 3 last (a chain step; the real stage 6 pairs it with engine 2)
-  wire [15:0] om_b = om_a | om3, ov_b = merge(ov_a, om3, ov3), lv_b = merge(lv_a, om3, lv3);
-  wire [15:0] em_b = em_a | em3, ev_b = merge(ev_a, em3, ev3);
+  // ENGINE-LITE: balanced two-level tree, engines 2 and 3 paired, then
+  // (0,1) with (2,3); same result as the chain 0, 1, 2, 3
+  wire [15:0] om23 = om2 | om3,  ov23 = merge(ov2, om3, ov3),  lv23 = merge(lv2, om3, lv3);
+  wire [15:0] em23 = em2 | em3,  ev23 = merge(ev2, em3, ev3);
+  wire [15:0] om_b = om01 | om23, ov_b = merge(ov01, om23, ov23), lv_b = merge(lv01, om23, lv23);
+  wire [15:0] em_b = em01 | em23, ev_b = merge(ev01, em23, ev23);
   // flags: clear then set per engine; combined, a later clear removes an
   // earlier set
   wire [7:0]  fc01 = fc0 | fc1,  fs01 = (fs0 & ~fc1) | fs1;
-  wire [7:0]  fc_a = fc01 | fc2, fs_a = (fs01 & ~fc2) | fs2;
-  wire [7:0]  fc_b = fc_a | fc3, fs_b = (fs_a & ~fc3) | fs3;
+  wire [7:0]  fc23 = fc2 | fc3,  fs23 = (fs2 & ~fc3) | fs3;
+  wire [7:0]  fc_b = fc01 | fc23, fs_b = (fs01 & ~fc23) | fs23;
   wire [15:0] out_e = merge(pin_out, om_b, ov_b);
   wire [15:0] oe_e  = merge(pin_oe, em_b, ev_b);
   wire [15:0] lt_e  = merge(pin_late, om_b, lv_b);
@@ -595,8 +589,9 @@ module pe_core (
 `endif
   );
 
-  pe_sram #(.AW(9)) u_imem3 (
-      .clk(clk), .we(iwe3), .re(1'b1), .addr(iwe3 ? iwa : fetch3),
+  // ENGINE-LITE: 64 words (IHP 64x16); higher pages alias onto page 0
+  pe_sram #(.AW(6)) u_imem3 (
+      .clk(clk), .we(iwe3), .re(1'b1), .addr(iwe3 ? iwa[5:0] : fetch3[5:0]),
       .wdata(bus_wdata), .rdata(instr3));
 
   // Packet RAM: one port, one user per clock, in this priority order:
@@ -612,7 +607,7 @@ module pe_core (
     pram_we = 1'b0;
     pram_re = 1'b0;
     pram_a  = dma_addr;
-    pram_wd = dma_sel == 2'd0 ? rxw0 : dma_sel == 2'd1 ? rxw1 : dma_sel == 2'd2 ? rxw2 : rxw3;
+    pram_wd = dma_sel == 2'd0 ? rxw0 : dma_sel == 2'd1 ? rxw1 : rxw2;
     if (host_ram_we) begin
       pram_we = rst_n;
       pram_a  = ram_addr;
@@ -701,7 +696,7 @@ module pe_core (
     end else if (eng_blk) begin
       // with BANK.ENG: engine 2, and 0 for the absent engine 3; with
       // BANK.EXT, offsets 0-3 are the engine's pe_line (v5 S5)
-      bus_rdata = bank[0] ? (bus_addr[4] ? (lsel ? lrd3 : rdata3) : lsel ? lrd2 : rdata2) :
+      bus_rdata = bank[0] ? (bus_addr[4] ? (lsel ? 16'h0000 : rdata3) : lsel ? lrd2 : rdata2) :
                   lsel ? (bus_addr[4] ? lrd1 : lrd0) :
                   bus_addr[4] ? rdata1 : rdata0;
     end else begin
@@ -723,8 +718,8 @@ module pe_core (
         // v5 1b; with BANK.ENG these are engines 2/3 (3 absent: 0)
         A_DMA0_ADDR:  bus_rdata = bank[0] ? dmaa2 : dmaa0;
         A_DMA0_COUNT: bus_rdata = bank[0] ? dmac2 : dmac0;
-        A_DMA1_ADDR:  bus_rdata = bank[0] ? dmaa3 : dmaa1;
-        A_DMA1_COUNT: bus_rdata = bank[0] ? dmac3 : dmac1;
+        A_DMA1_ADDR:  bus_rdata = bank[0] ? 16'h0000 : dmaa1;
+        A_DMA1_COUNT: bus_rdata = bank[0] ? 16'h0000 : dmac1;
         A_PC0:      bus_rdata = {7'd0, bank[0] ? pc2 : pc0};
         A_PC1:      bus_rdata = {7'd0, bank[0] ? pc3 : pc1};
         A_BANK:     bus_rdata = {14'd0, bank};

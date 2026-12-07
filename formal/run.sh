@@ -23,7 +23,7 @@ check() {
 # The hardening flow rejects designs that fail Yosys's structural checks
 # (e.g. a variable driven from two always blocks): check both build variants.
 for v in "" -DPEMU_LUTRAM; do
-  yosys -q -p "read_verilog $v $SRC/project.v $SRC/pe_spi.v $SRC/pe_core.v $SRC/pe_engine.v $SRC/pe_fifo.v $SRC/pe_dma.v $SRC/pe_mac.v $SRC/pe_line.v $SRC/pe_sram.v $SRC/RM_IHPSG13_1P_512x16_c2_bm_bist.v $SRC/RM_IHPSG13_1P_1024x16_c2_bm_bist.v; hierarchy -top tt_um_jeddfadhley_protocol_emu; proc; check -assert"
+  yosys -q -p "read_verilog $v $SRC/project.v $SRC/pe_spi.v $SRC/pe_core.v $SRC/pe_engine.v $SRC/pe_fifo.v $SRC/pe_dma.v $SRC/pe_mac.v $SRC/pe_line.v $SRC/pe_sram.v $SRC/RM_IHPSG13_1P_512x16_c2_bm_bist.v $SRC/RM_IHPSG13_1P_1024x16_c2_bm_bist.v $SRC/RM_IHPSG13_1P_64x16_c2.v; hierarchy -top tt_um_jeddfadhley_protocol_emu; proc; check -assert"
   echo "== yosys check $v: passed"
 done
 

@@ -153,3 +153,19 @@ and repair recipe.
 Home run 47724942473 (pemu-builds, density 55, GRT_ALLOW_CONGESTION, label e4trial-home):
 still in detailed routing after more than 8 h (v5 with three engines routes in about 1 h on the
 same machine); the owner approved stopping it. No routed result from it either.
+
+## ENGINE-LITE trial (branch `v5-elite`, 7 Dec 2026): engine 3 lite + the IHP 64x16
+Layout measurement only (never merged); memo `private/engine4-options.md` section 5 ("E4-64
+lite"). v5 at `9cb8030` (its config, incl. GRT_ALLOW_CONGESTION, density 55, hold margins
+0.35 / 0.3) plus the E4 trial RTL, with:
+- `u_imem3` = `pe_sram #(.AW(6))` -> `RM_IHPSG13_1P_64x16_c2` (instance `u_core.u_imem3.g64.sram`)
+  at the E4 slot (281.76, 3.78) FS; fetch/host-write use address bits [5:0] (pages alias).
+  Vendored from IHP-Open-PDK `2bbec755` (sg13g2_sram; the cmos5l `sg13cmos5l_sram` directory is a
+  symlink to it, so the macro exists at the pinned commit). `tools/sram_obs_notch.py`: all 16
+  VDD!/VDDARRAY! gaps pass the GDS check; notched LEF written.
+- Lite engine 3, core level only (`pe_engine.v` untouched): no `pe_line`, no DMA channel (pe_dma
+  back to N = 3), never owns the MAC (cop_ready 1, cop_q 0).
+- Pin/flag merge as a balanced tree: (0,1) and (2,3) pairs, then the two pairs.
+Checks: lint adds only unused-signal warnings from the cuts; generic Yosys synthesis keeps all 5
+macros under the config's names (33.0k generic cells); chip tests 151 pass / 1 skip / 1 expected
+fail (`test_power_up_quiet`: engine 3 registers read non-zero, the model has three engines).

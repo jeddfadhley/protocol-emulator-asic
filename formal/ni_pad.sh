@@ -24,7 +24,7 @@ set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
 S=../src
-NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_mac.v $S/pe_line.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"}
+NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_mac.v $S/pe_line.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v $S/RM_IHPSG13_1P_64x16_c2.v"}
 NI_TOP=${NI_TOP:-tt_um_jeddfadhley_protocol_emu}
 NI_DEL=${NI_DEL:-"t:RM_IHPSG13_*"}
 NI_CORE=${NI_CORE:-u_core}
