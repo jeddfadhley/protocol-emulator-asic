@@ -7,6 +7,14 @@ gate-level re-run, `mutation.yaml` for the full mutation campaigns and
 `verilator.yaml` for the second simulator. The timed gate-level simulation (section 6) is run
 locally with `test/sdf.mk`.
 
+> **Which revision.** Most results here are on v5, the submitted design.
+> Some were measured on the previous revision (tag `v4-final`) and are
+> being rerun on v5: the outside AI's 180 tests, mutation testing (59
+> hand-planted and 300 tool-chosen bugs), the sigrok cross-checks, timed
+> gate-level simulation and the FPGA board runs. They are marked (v4).
+> v5 runs every previous-revision program unchanged and passes its tests.
+> The v5 additions have their own sections at the end.
+
 ```
             docs/isa.md (spec)
                   │

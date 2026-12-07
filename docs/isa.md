@@ -1,36 +1,31 @@
-# PEMU architecture and ISA reference (v4; v5 changes marked)
+# PEMU architecture and ISA reference
 
-> **v5, stage 1 (branch `v5`).** The memories are now SRAM macros: a
-> 512-word instruction SRAM per engine (the engines still fetch from its
-> first 64 words, page 0) and a 1,024-word packet RAM (the host and DMA
-> registers still reach its first 128 words). The ISA and every v4 binary
-> are unchanged, and the engines run clock for clock as in v4. What changes
-> for a host (all marked **v5** below): memory contents are undefined at
-> power-up (write before use: v4's memories were cleared by reset); a host
-> write to an enabled engine's instruction memory stalls that engine for one
-> clock; a TX DMA word reaches the TX FIFO one clock later; `VERSION` reads
-> 5; `IMEM_PAGE` (0x71) is new.
->
-> **v5, stage 1b.** 9-bit PC with `page`/`ljmp` (SET destination 7, a NOP
-> in v4), wide `RAM_ADDR` and DMA registers, `PCn`, `BANK`, `FEATURES`.
-> No v4 binary uses SET destination 7, and v4 register values keep their
-> meaning, so v4 programs and host code behave as before.
->
-> **v5, stage 4.** A third engine (engine 2, with its own 512-word
-> instruction memory and DMA channel 2), reached through `BANK.ENG`;
-> `CTRL2` (0x79) enables it; `CTRL[10]` restarts it with engines 0/1;
-> `IMEM_SEL[2]`; `FEATURES` reads 0x0018. Engine 2 is disabled at reset and
-> invisible unless `BANK` or `CTRL2` is written, so v4 host code is
-> unaffected. Pins and flags: engine 0, then 1, then 2, then the host (the
-> later writer wins).
+PEMU is a programmable protocol emulator. Three small **engines**, each
+with its own 512-word instruction SRAM (8 pages of 64 words), run programs
+and drive or sample up to 16 pins with cycle-exact timing. A host (for
+example the RP2040 on the Tiny Tapeout demo board) loads programs and moves
+data over an SPI slave interface. A 1,024-word **packet RAM** with one DMA
+channel per engine feeds the engines at wire speed, so a burst (an Ethernet
+frame, for example) does not depend on how fast the host is. The engines
+share a 16×16 multiply-accumulate unit (MAC), one owner at a time.
 
-PEMU is a programmable protocol emulator. Two small **engines**, each with
-its own 64-word instruction memory, run programs and drive or sample up to 16 pins
-with cycle-exact timing. A host (for example the RP2040 on the Tiny Tapeout
-demo board) loads programs and moves data over an SPI slave interface. A
-128-word **packet RAM** with two DMA channels feeds the engines at wire
-speed, so a burst (an Ethernet frame, for example) does not depend on how
-fast the host is.
+> **Revisions.** This spec describes v5, the submitted design
+> (`VERSION` reads 5). It is a strict superset of the previous revision
+> (tag `v4-final`: two engines, 64-word instruction memories, a 128-word
+> packet RAM): every earlier binary and host routine behaves as before.
+> Where a register or field differs, the difference is noted in place,
+> marked **v5**. Memory contents are undefined at power-up: write before
+> use. Engine 2 is disabled at reset and invisible unless `BANK` or `CTRL2`
+> is written.
+>
+> What else differs for a host: a host write to an enabled engine's
+> instruction memory stalls that engine for one clock; a TX DMA word reaches
+> the TX FIFO one clock later; new are `IMEM_PAGE` (0x71), the 9-bit PC with
+> `page`/`ljmp` (SET destination 7, a NOP before), wide `RAM_ADDR` and DMA
+> registers, `PCn`, `BANK`, `FEATURES`, `CTRL2` (0x79, enables engine 2),
+> `CTRL[10]` (restarts engine 2 with engines 0 and 1) and `IMEM_SEL[2]`.
+> Pins and flags are written by engine 0, then 1, then 2, then the host
+> (the later writer wins).
 
 This document is the normative spec. The Python model (`sw/pemu/model.py`) is
 its executable form, and the RTL is checked against that model cycle by cycle.
@@ -100,8 +95,8 @@ Each engine has:
 | `OSR`      | 16    | output shift register, with a count of 0-16 (16 = empty) |
 | `CRC`      | 16    | left-justified CRC shift register |
 | `TIME`     | 16    | counts engine ticks, wraps |
-| `WAKE`     | 6     | a condition armed by `wake` for the next WAIT (v4) |
-| `ANNUL`    | 1     | set by a `skip` whose condition held: cancel the next instruction (v4) |
+| `WAKE`     | 6     | a condition armed by `wake` for the next WAIT |
+| `ANNUL`    | 1     | set by a `skip` whose condition held: cancel the next instruction |
 | TX FIFO    | 4x16  | host to engine |
 | RX FIFO    | 4x16  | engine to host |
 
@@ -270,7 +265,7 @@ so the decoder has seen the line's level. Firmware: `usb_fs_rx.pasm`,
 
 A threshold field of 0 means 16.
 
-### 2.5 Conditions, skip, wake and add (v4)
+### 2.5 Conditions, skip, wake and add
 
 v3's engines could not compare two numbers or wait for two things at once
 (see `docs/new-protocols.md`). v4 adds three instructions in encodings that

@@ -24,7 +24,8 @@ a real laptop has not been connected yet.
 | Link pulses (so the other side shows "link up") | engine 0 | `eth_tx`, using a WAIT timeout as a 1.3 ms timer |
 | Preamble/SFD detection, end of frame | engine 1 | `eth_rx`: "1, 1" ends the SFD; a WAIT timeout ends the frame |
 | Moving frames to and from memory | DMA | packet RAM words 0-63 receive, 64-127 transmit |
-| FCS (CRC-32), ARP, IPv4, ICMP, UDP | host | `sw/pemu/eth.py`, plain Python (also MicroPython) |
+| FCS (CRC-32) | host, or the chip with `eth_tx_fcs` / `eth_rx_fcs` (v5's 32-bit CRC unit) | `sw/pemu/eth.py`; `sw/programs/eth_tx_fcs.pasm`, `eth_rx_fcs.pasm` |
+| ARP, IPv4, ICMP, UDP | host | `sw/pemu/eth.py`, plain Python (also MicroPython) |
 
 ## How the firmware works
 
