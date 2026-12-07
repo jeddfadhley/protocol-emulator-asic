@@ -108,8 +108,10 @@ run that shows it.
   unless every opcode and 34 named situations actually happened. 146 chip
   tests run real firmware against device models through the chip's SPI
   pins, also with memories that start full of random junk.
-- **Checks from outside** (being rerun on v5): tests written by another
-  company's AI from the spec alone, and campaigns of planted bugs.
+- **Checks from outside.** Another company's AI wrote 180 tests from the
+  spec alone: 164 pass unchanged on this design, and each of the other 16
+  is a documented change from the spec they were written for, not a bug.
+  Campaigns of planted bugs are being rerun.
   [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#3-design-and-verification)
 
 ![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)

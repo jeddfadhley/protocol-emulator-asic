@@ -216,7 +216,7 @@ spots. These checks bring in code and judges we did not write.
 | Tool or technique | What it checks | Result | Link |
 |---|---|---|---|
 | Stranger test | Fresh AI agents write protocols drawn at random; sigrok's decoders, written by other people, judge the pins | 10 of 10 pass our judge, no host help; real sigrok-cli confirmation in progress | [results](../stranger/README.md#results-of-test-2) |
-| Outside AI's tests | OpenAI's ChatGPT agent wrote 180 tests from the public spec alone, never seeing our code | Being rerun on the submitted design | [details](verification.md#outside-tests-written-from-the-spec-alone-sealed) |
+| Outside AI's tests | OpenAI's ChatGPT agent wrote 180 tests from the public spec alone, never seeing our code | 164 of 180 pass on the RTL, unchanged; the model gives the same verdict on all 180. Each of the 16 failures is a documented change from the spec the tests were written for (for example a wider RAM address), not a bug | [details](verification.md#outside-tests-written-from-the-spec-alone-sealed) |
 | Sceptical reviewer agents | Separate agents attacked the instruments' claims; every AI mistake found is listed with what caught it | Published | [AI usage](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it) |
 | Sealed test sets for the neural recogniser | Captures never loaded during development, run once at the end | Scheduled for 13 December; not yet run | [recogniser results](../sw/pemu/nn/ROUND7.md) |
 
@@ -385,8 +385,7 @@ full list of 30 is in [ai-usage.md](ai-usage.md#where-the-ai-was-wrong-and-what-
   windows.
 - **Program proofs are bounded** (one frame or a few bytes each); the
   timing proof is unbounded but covers the RTL, not the layout.
-- **Some checks are being rerun on the submitted design:** the full mutation campaigns, the
-  outside AI's tests, the sigrok cross-checks and timed gate-level
+- **Some checks are being rerun on the submitted design:** the full mutation campaigns, the sigrok cross-checks and timed gate-level
   simulation ([verification](verification.md)).
 - **The stranger programs ran on the reference model** (which matches the
   RTL on every clock); rerunning them on the RTL and the FPGA has not been
