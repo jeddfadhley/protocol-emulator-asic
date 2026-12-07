@@ -127,3 +127,29 @@ Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quo
   coordinator: DRC/LVS/precheck-level result).
 - Not done (by choice, numbers already met): option 4's other items (OSR/ISR flags, next-address
   narrowing), option 1d/1e. Remaining worst path is memory -> pin registers.
+
+## E4 trial (branch `v5-e4trial`, 6-7 Dec 2026): v5 + a fourth engine + a fifth SRAM
+Layout measurement only, not the stage 6 feature (never merged). v5 at `f35601b` plus a
+real fourth `pe_engine` (u_e3, its own `pe_line`, DMA channel 3, MAC owner 3, engine 3 at 0x50
+with BANK.ENG, CTRL2[1], IMEM_SEL[3], merged last into the pin/flag tree) and `u_imem3`, a
+512x16 at k = 4 (x = 281.76, FS), extending the mirrored row left (stage 6's x = 1091.04 is
+imem2's slot since the mirrored row; the 33 um gap to u_imem0 is covered by the macro halo).
+Config otherwise v5's. Lint clean; synthesis keeps 5 macros; chip tests 151 pass / 1 skip /
+1 expected fail (engine 3 regs now read non-zero); recogniser lockstep passes.
+
+Sweep 47711409499 (GitHub runners, nosignoff, all with GRT_ALLOW_CONGESTION):
+| variant | stopped at | cells | util (std cells) | GRT overflow | detailed route |
+|---|---|---|---|---|---|
+| density 55 | watchdog at 180 min, in detailed routing | 52.5k | 78.8% (73.0%) | 5,308 | 139,871 violations after iteration 0 |
+| density 58 | 8 min: post-CTS repair, DPL-0033 (2 cells overlap after legalisation) | 42.7k | 65.0% (55.3%) at CTS | - | - |
+| density 52 | watchdog at 180 min, in detailed routing | 52.5k | 78.8% (72.9%) | 3,480 | 130,061 violations after iteration 0 |
+No routed STAPostPNR numbers exist (no variant finished routing). Pre-route estimates
+(STAMidPNR after post-GRT repair): slow +0.37 / +0.51 ns. For comparison v5 (layout A): overflow
+0, route DRC 0, utilisation 61.1% (std cells 52.7%), slow +2.13 ns, 58 min.
+Reading: global placement sits at 53.5% std-cell, but the post-GRT slew/timing repair on a
+congested route adds about 10k cells (42.7k at CTS -> 52.5k), std-cells 73%. Far past stage 6's
+gate (utilisation <= 52-54%, routing converges, CI layout <= 3.5 h). **No-go** on this floorplan
+and repair recipe.
+Home run 47724942473 (pemu-builds, density 55, GRT_ALLOW_CONGESTION, label e4trial-home):
+still in detailed routing after more than 8 h (v5 with three engines routes in about 1 h on the
+same machine); the owner approved stopping it. No routed result from it either.
