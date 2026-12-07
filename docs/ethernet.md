@@ -1,5 +1,16 @@
 # 10BASE-T Ethernet on PEMU
 
+## At a glance
+
+- Real 10 Mbit/s Ethernet (10BASE-T) with **no Ethernet hardware**: `eth_tx` is 16 instructions, `eth_rx` 15.
+- The packet RAM and DMA feed them at wire speed; the host handles ARP, ping and UDP.
+- A trigger can send a reply exactly 9.70 µs after a matching frame, with no host involved.
+- Tested in simulation against a laptop model; not yet connected to a real laptop.
+
+![10BASE-T waveform from eth_tx: Manchester-coded preamble, start-of-frame delimiter and broadcast address on TD+ and TD-](figures/ethernet.svg)
+
+## Overview
+
 PEMU speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
 on the chip. Two short programs do the line coding: `eth_tx`
 (16 instructions) and `eth_rx` (15 instructions). The packet RAM and DMA

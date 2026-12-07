@@ -1,5 +1,12 @@
 # Protocols and programs
 
+## At a glance
+
+- **27 protocols** run as programs of 2 to 64 instructions; 17 were written after the hardware was frozen.
+- Ten more, drawn at random, were written by fresh AI agents from the manual alone ([stranger test](../stranger/README.md#results-of-test-2)).
+- Each program is tested against a device model that enforces the protocol's rules, and many are also judged by sigrok's decoders.
+- Type in the box below to filter the full list.
+
 Every program PEMU runs, with its size, and what the protocols added after
 the hardware was frozen taught us. Each engine holds 512 instructions, and
 three programs can run at once, one per engine. Sizes are assembled
@@ -11,6 +18,8 @@ instruction counts.
 the first freeze* (the blind test below: no RTL change), *v4* (with the
 last hardware change), *final chip* or *after sign-off* (on the final v4
 chip, firmware only).
+
+<div class="tfilter"></div>
 
 | Program | Instructions | What it does | Written |
 |---|---|---|---|

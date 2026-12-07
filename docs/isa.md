@@ -1,5 +1,18 @@
 # PEMU architecture and ISA reference
 
+## At a glance
+
+- Three **engines** each run their own program from a 512-word memory (8 pages of 64 words).
+- Every instruction is 16 bits and takes exactly `1 + delay` clock ticks.
+- Eight opcodes: `JMP`, `WAIT`, `IN`, `OUT`, `PUSH`/`PULL`, `MOV`, `SET`. **Side-set** changes pins as part of any instruction, at no extra time.
+- Each engine also has a CRC unit and FIFOs to the host; the engines share a packet RAM with DMA and a multiply-accumulate unit.
+
+![One PEMU instruction: 3-bit opcode, 5 bits of side-set and delay, 8 bits of operands; the eight opcodes](figures/v5-encoding.svg)
+
+**Try it:** write and run instructions in the [playground](playground/index.html). The full specification follows.
+
+## Overview
+
 PEMU is a programmable protocol emulator. Three small **engines**, each
 with its own 512-word instruction SRAM (8 pages of 64 words), run programs
 and drive or sample up to 16 pins with cycle-exact timing. A host (for

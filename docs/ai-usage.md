@@ -1,5 +1,14 @@
 # How AI was used
 
+## At a glance
+
+- **The owner** does not write code: they made the decisions and ran the hardware.
+- **Claude** (Anthropic) wrote the RTL, model, firmware, tests, proofs and documents.
+- **The rule:** trust nothing without a test, preferably one the AI did not design. Separate agents reviewed the claims.
+- Every AI mistake found, and the check that caught it, is listed below.
+
+![Who did what: the owner decides, Claude writes, tests and proofs check, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
+
 The competition allows AI tools if the write-up says how they were used.
 This page is that account. In short: an AI wrote nearly everything, a person
 directed it, and the project trusts no claim, from either of them, that a

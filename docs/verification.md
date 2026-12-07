@@ -1,5 +1,16 @@
 # Verification
 
+## At a glance
+
+- Three kinds of check: **formal proofs** (true for every input), **constrained random** testing (the design against a separate model, every clock) and **AI-assisted** checks (tests and judges we did not write).
+- The headline proof: data cannot move an edge, on the whole chip, at its pins.
+- Every result names its CI run; one command, `./reproduce.sh`, reruns them.
+- Summary tables: [the write-up's verification section](writeup.md#3-design-and-verification). Live status: [CI status](ci-status.md).
+
+![Three kinds of verification on one chip: formal methods, constrained random testing and AI-assisted verification, all resting on the layout checks](figures/v5-verification-layers.svg)
+
+## Overview
+
 PEMU is verified in layers. Each layer catches a different kind of mistake,
 and every layer runs in CI on each push: `.github/workflows/test.yaml` for the
 simulations, proofs and mutation testing, `gds.yaml` for the layout and the

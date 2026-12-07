@@ -1,5 +1,15 @@
 # Running PEMU on an FPGA board
 
+## At a glance
+
+- Put the same PEMU design on an FPGA board and talk to it from any computer over USB.
+- Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
+- Reference board: Digilent Basys 3. The current design builds for it in CI but has **not yet been loaded on a board**; ULX3S and Tang Nano 20K builds are untried on boards.
+
+![Run PEMU on an FPGA in three steps: get the bitstream, load it onto the board, talk to PEMU from Python](figures/v5-fpga-steps.svg)
+
+## Overview
+
 This guide puts the PEMU chip design onto an FPGA board, so you can use it
 before (or without) real silicon. It is the same design that goes on the
 chip, unchanged; the FPGA just adds a small adapter so your computer can talk

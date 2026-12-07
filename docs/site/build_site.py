@@ -299,6 +299,19 @@ abbr.gl:hover .gl-d, abbr.gl:focus .gl-d, abbr.gl.open .gl-d { display:block; }
 @media (max-width:640px) {
   abbr.gl .gl-d { position:fixed; left:16px; right:16px; top:auto; bottom:16px; width:auto; max-width:none; }
 }
+details.sec { border-top:1px solid var(--rule); }
+details.sec > summary { cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:10px; }
+details.sec > summary::-webkit-details-marker { display:none; }
+details.sec > summary::before { content:"+"; font-family:var(--font-mono); font-size:1.1rem; width:1ch; flex:none; }
+details.sec[open] > summary::before { content:"\2212"; }
+details.sec > summary h2 { margin:17px 0; border:0; padding:0; font-size:1.35rem; }
+.foldnote { font-family:var(--font-sans); font-size:14.875px; color:#5A6168; margin-top:34px; }
+.foldnote button { font:inherit; color:var(--ink); background:none; border:0; padding:0; text-decoration:underline;
+  text-underline-offset:1.75px; cursor:pointer; }
+.tfilter { display:flex; align-items:center; gap:12px; margin:8.5px 0; }
+.tfilter input { flex:1; max-width:420px; font:inherit; font-family:var(--font-sans); font-size:15px; padding:6px 10px;
+  border:1px solid var(--ink); background:#fff; color:var(--ink); }
+.tfilter .tf-n { font-family:var(--font-sans); font-size:13.6px; color:#5A6168; }
 dl.glossary { display:grid; grid-template-columns:max-content 1fr; gap:4px 17px; font-size:1rem; }
 dl.glossary dt { font-family:var(--font-sans); font-weight:700; }
 dl.glossary dd { margin:0; }
@@ -529,6 +542,7 @@ def page(title, body, here, viewer):
 document.querySelectorAll("video.clip").forEach(function (v) {{ v.removeAttribute("autoplay"); v.pause(); v.controls = true; }});</script>
 <script>{PLAYER_JS}</script>
 <script>{FIG_JS}</script>
+<script>{FOLD_JS}</script>
 <script>var GLOSS = {json.dumps(GLOSSARY)};{GLOSS_JS}</script>
 {footer()}</body></html>
 """
@@ -589,6 +603,71 @@ PLAYER_JS = r"""
 })();
 """
 
+
+INFO_GLANCE = "# Datasheet\n\n## At a glance\n\n| | |\n|---|---|\n" + "".join(
+    f"| {k} | {v} |\n" for k, v in RAIL) + """| Host interface | SPI (mode 0) on ui[4:6] and uo[7] |
+
+![PEMU pinout: inputs ui 0-7 with the host SPI pins, outputs uo 0-7 with MISO, and eight bidirectional engine pins](figures/v5-pinout.svg)
+
+The Tiny Tapeout datasheet text follows.
+"""
+
+
+# Reference pages read in one screen: "At a glance" (the first h2) stays open;
+# every other h2 section folds into a <details> whose summary is the heading.
+# Sections named in OPEN stay open too. Links to an anchor open its section.
+REF_PAGES = {p for _, p, _ in PAGES} - {"index.html", "judges.html", "listen.html"}
+OPEN = {"new-protocols.html": {"every-program-with-its-size"}}
+
+
+def fold(body, page):
+    parts = re.split(r"(?=<h2[ >])", body)
+    out = [parts[0]]
+    for k, sec in enumerate(parts[1:]):
+        m = re.match(r'<h2(?: id="([^"]*)")?>(.*?)</h2>', sec, re.S)
+        if not m or k == 0 or m.group(1) in OPEN.get(page, ()):
+            out.append(sec)
+            continue
+        out.append(f'<details class="sec"><summary>{m.group(0)}</summary>{sec[m.end():]}</details>')
+    if len(parts) > 2:
+        out.insert(2, '<p class="foldnote">The sections below are folded: click a heading to open it, '
+                      'or <button type="button" class="openall">open every section</button>.</p>')
+    return "".join(out)
+
+
+FOLD_JS = r"""
+(function () {
+  function openTo(id) {
+    var t = id && document.getElementById(decodeURIComponent(id)); if (!t) return;
+    for (var e = t; e; e = e.parentElement) if (e.nodeName === "DETAILS") e.open = true;
+    t.scrollIntoView();
+  }
+  openTo(location.hash.slice(1));
+  addEventListener("hashchange", function () { openTo(location.hash.slice(1)); });
+  document.querySelectorAll(".openall").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var all = document.querySelectorAll("details.sec"), open = [].some.call(all, function (d) { return !d.open; });
+      all.forEach(function (d) { d.open = open; });
+      b.textContent = open ? "fold every section" : "open every section";
+    });
+  });
+  // a table filter: <div class="tfilter"></div> filters the next table's rows
+  document.querySelectorAll(".tfilter").forEach(function (box) {
+    var t = box; while (t && t.nodeName !== "TABLE") t = t.nextElementSibling;
+    if (!t) return;
+    var inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "Filter: type a protocol, e.g. CAN or infrared";
+    inp.setAttribute("aria-label", "Filter the table"); box.appendChild(inp);
+    var n = document.createElement("span"); n.className = "tf-n"; box.appendChild(n);
+    function go() {
+      var q = inp.value.trim().toLowerCase(), shown = 0, rows = t.tBodies[0].rows;
+      [].forEach.call(rows, function (r) { var hit = !q || r.textContent.toLowerCase().indexOf(q) >= 0;
+        r.hidden = !hit; if (hit) shown++; });
+      n.textContent = q ? shown + " of " + rows.length + " rows" : "";
+    }
+    inp.addEventListener("input", go);
+  });
+})();
+"""
 
 # Phones: a wide figure keeps its size and scrolls sideways in its own box,
 # with a link to the full SVG (which the phone can pinch-zoom).
@@ -767,6 +846,9 @@ def main(out, viewer_dir=None):
 
     for src, dst, _ in PAGES:
         text = fix_links((DOCS / src).read_text(), src)
+        if src == "info.md":   # Tiny Tapeout builds its datasheet from info.md: the glance is site-only
+            i = text.index("\n## ")
+            text = text[:i] + "\n" + INFO_GLANCE + text[i:]
         md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
         body = md.convert(text)
         body = re.sub(r"<!-- VIDEO.*?-->", lambda _: video_embed(), body)
@@ -780,6 +862,8 @@ def main(out, viewer_dir=None):
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"
         if dst in ("index.html", "judges.html"):
             body += glossary_html()
+        if dst in REF_PAGES:
+            body = fold(body, dst)
         (out / dst).write_text(page(title, body, dst, viewer))
 
     shutil.copytree(DOCS / "figures", out / "figures",

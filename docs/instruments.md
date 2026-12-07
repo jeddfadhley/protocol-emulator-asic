@@ -1,5 +1,18 @@
 # PEMU as an instrument
 
+## At a glance
+
+- Exact timing lets PEMU **measure** other equipment, with firmware and host software only.
+- **Timing X-ray:** send precisely damaged signals and map where a receiver stops understanding; the map's shape gives away its design.
+- **Bit-error-rate tester** and **"What is this wire?"**, which names an unknown signal.
+- All tested in simulation; no real part has been measured yet.
+
+![Screen recording of the X-ray explorer painting both maps live; the counter of cells matching the prediction reaches 2,790 of 2,790](media/clips/xray-paint-live.gif)
+
+**Try it:** the [X-ray explorer](xray-explorer/index.html) paints the maps live in your browser.
+
+## Overview
+
 PEMU was designed to *speak* protocols. Because its timing is exact to the
 clock, and proven not to depend on data ([verification.md](verification.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
 it can also *measure* other equipment. This page describes three

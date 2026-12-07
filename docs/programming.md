@@ -1,5 +1,16 @@
 # Programming PEMU
 
+## At a glance
+
+- A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words.
+- Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source.
+- The host (a PC or the demo board's RP2040) loads the program over SPI and feeds data through FIFOs.
+- Start from a working example in [`sw/programs/`](../sw/programs).
+
+![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
+
+**Edit and run it now:** open the [serial example in the playground](playground/index.html#uart), change the program and press Run.
+
 This guide shows how to write a protocol for PEMU. The normative details are
 in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
 

@@ -1,5 +1,20 @@
 # The PEMU band
 
+## At a glance
+
+<div class="listen">
+<audio id="sg-band" controls preload="none" data-title="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
+<div data-band="smooth-grooves" data-audio="sg-band"></div>
+</div>
+
+<script src="midi/band-smooth-grooves.js"></script>
+<script src="midi/band-viz.js"></script>
+<script>PemuBand.attachAll();</script>
+
+- Three engines play together: chords, bass and melody, drums.
+- The host computes the notes' edges; the chip plays them exact to 1 µs and synthesises the drums itself.
+- **Simulation only:** rendered from the reference model's pins; no chip or board played it.
+
 Three engines play together: **chords** on engine 0, **bass and melody** on
 engine 1 and **drums** on engine 2. It needs v5's three engines. This page
 says what the chip does, what the host does, what we measured and what is

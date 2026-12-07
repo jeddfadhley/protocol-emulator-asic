@@ -364,5 +364,85 @@ def area():
     s.save("v5-area.svg")
 
 
+# ------------------------------------------------- 9. reference-page glance figures
+def encoding():
+    # docs/isa.md section 3 (16-bit word, opcode table)
+    s = Svg(250, "PEMU instruction encoding",
+            "Every instruction is 16 bits: a 3-bit opcode, 5 bits of side-set value and delay, and 8 bits of "
+            "operands. Eight opcodes: JMP (two encodings), WAIT, IN, OUT, PUSH or PULL, MOV, SET. Each "
+            "instruction takes 1 + delay ticks.")
+    s.title(16, 30, "One instruction = 16 bits, and exactly 1 + delay ticks")
+    fields = ((15, 13, "opcode", "n"), (12, 8, "side-set / delay", "b"), (7, 0, "operands", "f"))
+    cw = 768 / 16
+    for hi, lo, name, cls in fields:
+        x = 16 + (15 - hi) * cw; w = (hi - lo + 1) * cw
+        s.box(x, 60, w, 46, cls, 0)
+        s.title(x + w / 2, 89, name, anchor="middle", size=15)
+        s.text(x + 6, 54, str(hi), 12, "m"); s.text(x + w - 6, 54, str(lo), 12, "m", "end")
+    ops = ("000 JMP", "001 WAIT", "010 IN", "011 OUT", "100 PUSH/PULL", "101 MOV", "110 JMP (words 32-63)", "111 SET")
+    for k, o in enumerate(ops):
+        x = 16 + (k % 4) * 192; y = 128 + (k // 4) * 40
+        s.box(x, y, 184, 32, "g", 4); s.text(x + 10, y + 21, o, 14)
+    s.text(16, 232, "The top bits of the side/delay field set pins for free; the rest is the delay (0-31 ticks).", 14, "m")
+    s.save("v5-encoding.svg")
+
+
+def pinout():
+    # info.yaml pinout
+    import re
+    pins = dict(re.findall(r'^\s*(u\w+\[\d\]):\s*"([^"]*)"', open(os.path.join(HERE, "..", "..", "info.yaml")).read(), re.M))
+    s = Svg(420, "PEMU pinout",
+            "Inputs ui 0 to 7: five engine inputs and the host SPI CS, SCK and MOSI. Outputs uo 0 to 7: seven "
+            "engine outputs and the host SPI MISO. Bidirectional uio 0 to 7: eight engine pins.")
+    s.title(16, 30, "Pinout (Tiny Tapeout 24 signal pins)")
+    s.box(300, 50, 200, 340, "n", 6); s.title(400, 210, "PEMU", "nt", "middle", 20)
+    s.text(400, 234, "3 engines", 14, "t", "middle")
+    def short(v):
+        return v.split(" (")[0]
+    for k in range(8):
+        y = 72 + k * 40
+        a, b = f"ui[{k}]", f"uo[{k}]"
+        host = pins[a].startswith("HOST")
+        s.box(16, y - 16, 270, 28, "b" if host else "f", 4)
+        s.text(26, y + 3, f"{a}  {short(pins[a])}", 14, "bt" if host else "t")
+        s.arrow(288, y - 2, 298, y - 2)
+        host = pins[b].startswith("HOST")
+        s.box(514, y - 16, 270, 28, "b" if host else "f", 4)
+        s.text(524, y + 3, f"{b}  {short(pins[b])}", 14, "bt" if host else "t")
+        s.arrow(502, y - 2, 512, y - 2)
+    s.text(400, 270, "uio[0-7]: GPIO0-7,", 14, "t", "middle")
+    s.text(400, 290, "8 bidirectional", 14, "t", "middle")
+    s.text(400, 310, "engine pins", 14, "t", "middle")
+    s.text(16, 410, "Blue: the host's SPI port. Everything else belongs to the engines' programs.", 14, "m")
+    s.save("v5-pinout.svg")
+
+
+def glance_flows():
+    def chain(s, steps, accent=None):
+        x = 16
+        for k, (head, sub) in enumerate(steps):
+            s.box(x, 52, 140, 74, "n" if k == accent else "f", 6)
+            s.label(x, 52, 140, 74, head, sub)
+            if k < len(steps) - 1:
+                s.arrow(x + 142, 89, x + 155, 89)
+            x += 157
+    # docs/ai-usage.md "Who did what"
+    s = Svg(150, "Who did what", "The owner decides; Claude writes the code, proofs and documents; tests and "
+            "proofs check it; separate reviewer agents attack the claims; results are published with run IDs.")
+    s.title(16, 30, "Who did what")
+    chain(s, (("Owner", ("decides, runs", "the hardware")), ("Claude", ("writes RTL, firmware,", "tests, docs")),
+              ("Checks", ("tests, proofs,", "outside judges")), ("Reviewer agents", ("attack the", "claims")),
+              ("Published", ("with CI", "run IDs"))))
+    s.save("v5-who-did-what.svg")
+    # docs/fpga.md sections 4-6
+    s = Svg(150, "Run PEMU on an FPGA in three steps", "Get the bitstream from CI, load it onto the board, "
+            "then talk to PEMU from Python over the USB serial link.")
+    s.title(16, 30, "On an FPGA board: three steps")
+    chain(s, (("Computer", ("Python 3,", "USB cable")), ("1. Get", ("the bitstream", "(CI builds it)")),
+              ("2. Load", ("it onto", "the board")), ("3. Talk", ("python3 -m", "pemu.fpga")),
+              ("PEMU pins", ("on the board's", "headers"))), accent=4)
+    s.save("v5-fpga-steps.svg")
+
+
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers(); area()
+    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers(); area(); encoding(); pinout(); glance_flows()
