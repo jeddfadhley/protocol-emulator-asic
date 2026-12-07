@@ -130,7 +130,7 @@ async def test_v5_pages_and_wide_ram(dut):
     await b.write(A_RAM_ADDR, 900)
     assert await b.read_burst(A_RAM_DATA, 3) == words
     assert await b.read(A_RAM_ADDR) == 903
-    assert await b.read(0x7D) == 0x001F             # FEATURES: CRC32 (S2), MAC (S3), three engines (S4), LINE (S5)
+    assert await b.read(0x7D) == 0x011F             # FEATURES: CRC32 (S2), MAC (S3), three engines (S4), LINE (S5), AUDIO (v5-audio)
 
 
 def _scenario_test(scenario):

@@ -18,10 +18,11 @@
     A_PC0, A_PC1, A_BANK] = Array.from({ length: 25 }, (_, i) => 0x60 + i);
   const A_CTRL2 = 0x79;     // v5 stage 4: CTRL's layout for engines 2/3
   const A_FEATURES = 0x7d;
+  const A_AUDIO = 0x7e, A_AUDIO_LVL = 0x7f;  // v5-audio extension (docs/isa.md section 9)
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
   const ENGINES = 3;        // v5 stage 4
-  const FEATURES = (ENGINES << 3) | (1 << 1) | 1 | 4;  // v5 1b: [5:3] engines; S2: [0] CRC32; S3: [1] MAC; S5: [2] LINE
+  const FEATURES = (ENGINES << 3) | (1 << 1) | 1 | 4 | (1 << 8);  // v5 1b: [5:3] engines; S2: [0] CRC32; S3: [1] MAC; S5: [2] LINE; [8] AUDIO
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -456,6 +457,9 @@
       this.pin_prev = this.pin_out;
       this.sync1 = 0; this.sync2 = 0;
       this.pulses = [many(() => 0), many(() => 0), many(() => 0)];  // restart, step, flush
+      // v5-audio (model.py Core.audio_clock)
+      this.aud_cfg = 0; this.aud_lvl = [0, 0, 0]; this.aud_tap = 0; this.aud_tap2d = 0;
+      this.lfsr = 1; this.aud_acc = 0; this.aud_pdm = 0;
     }
     get dma() { return this.dch.map((ch) => ch.legacyWord()); }
     enabled(i) { return i < 2 ? (this.ctrl >> i) & 1 : (this.ctrl2 >> (i - 2)) & 1; }
@@ -476,7 +480,32 @@
       }
       return this.sync2;
     }
-    padEarly() { return (this.pin_late & this.pin_prev) | (~this.pin_late & this.pin_out) & M16; }
+    audioPad(v) {  // v5-audio: with AUDIO.EN the pad OUT_PIN carries the DAC bit
+      if (!((this.aud_cfg >> 8) & 1)) return v;
+      const b = this.aud_cfg & 15;
+      return (v & ~(1 << b) & M16) | (this.aud_pdm << b);
+    }
+    padEarly() { return this.audioPad((this.pin_late & this.pin_prev) | (~this.pin_late & this.pin_out) & M16); }
+    padLate() { return this.audioPad(this.pin_out); }
+    audioClock(we, addr, wdata) {
+      const cfg = this.aud_cfg, lfsr = this.lfsr, tap = this.aud_tap, lv = this.aud_lvl;
+      const noise = (cfg >> 9) & 1;
+      const v2 = noise ? lfsr & 1 : (tap >> 2) & 1;
+      const total = (tap & 1 ? lv[0] : 0) + ((tap >> 1) & 1 ? lv[1] : 0) + (v2 ? lv[2] : 0);
+      if ((cfg >> 8) & 1) {
+        const nxt = this.aud_acc + total;
+        this.aud_acc = nxt & 1023; this.aud_pdm = nxt >> 10;
+      } else { this.aud_acc = 0; this.aud_pdm = 0; }
+      const step = ((cfg >> 10) & 1) || (noise && ((tap >> 2) & 1) && !this.aud_tap2d);
+      if (we && addr === A_AUDIO_LVL && ((wdata >> 8) & 3) === 3) this.lfsr = 1;
+      else if (step) this.lfsr = (lfsr >>> 1) ^ (lfsr & 1 ? 0xb400 : 0);
+      if (we && addr === A_AUDIO_LVL && ((wdata >> 8) & 3) < 3) {
+        this.aud_lvl = lv.slice(); this.aud_lvl[(wdata >> 8) & 3] = wdata & 0xff;
+      }
+      if (we && addr === A_AUDIO) this.aud_cfg = wdata & 0xfff;
+      this.aud_tap2d = (tap >> 2) & 1;
+      this.aud_tap = rotr(this.pin_out, (cfg >> 4) & 15) & 7;
+    }
 
     read(addr) {
       addr &= 0x7f;
@@ -527,6 +556,8 @@
         case A_BANK: return this.bank;
         case A_FEATURES: return this.features;
         case A_CTRL2: return this.ctrl2;
+        case A_AUDIO: return this.aud_cfg;
+        case A_AUDIO_LVL: return this.lfsr;
         default: break;
       }
       // DMAn_ADDR/COUNT and PCn: channels/engines 0/1, or 2/3 with BANK.ENG
@@ -724,10 +755,13 @@
         if (fxs[i].ev_rx_ovf) this.engines[i].rx_ovf = 1;
       }
 
+      const nin = (this.aud_cfg >> 11) & 1, noiseBit = this.lfsr & 1;
+      this.audioClock(we, addr, wdata);  // v5-audio: from the pre-edge PIN_OUT
+
       this.pin_prev = this.pin_out;
       this.pin_out = pinOut & M16; this.pin_oe = pinOe & M16; this.flags = flags & 0xff;
       this.pin_late = pinLate & M16;
-      this.sync2 = this.sync1;
+      this.sync2 = nin ? ((this.sync1 & 0x7fff) | (noiseBit << 15)) : this.sync1;
       this.sync1 = ((ui_in & 0xff) << 8) | (uio_in & 0xff);
       return rdata;
     }
