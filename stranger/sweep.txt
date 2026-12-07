@@ -1,0 +1,34 @@
+# The catalogue sweep (SWEEP.md): every remaining sigrok logic-level decoder
+# that PEMU could physically drive. One decoder id per line, run in three
+# batches in this order. Seeded by beacon-sweep.txt (drand round 34625212).
+# batch 1
+ac97
+avr_pdi
+caliper
+cjtag
+counter
+dcf77
+em4100
+guess_bitrate
+ieee488
+ir_rc5
+# batch 2
+jitter
+lpc
+mcs48
+miller
+numbers_and_state
+ook
+parallel
+pjdl
+pwm
+qi
+# batch 3
+sae_j1850_vpw
+sdq
+signature
+spdif
+st7735
+stepper_motor
+timing
+tlc5620

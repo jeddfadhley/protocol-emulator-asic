@@ -58,8 +58,23 @@ DRAW2_FILE = os.path.join(HERE, "draw2.txt")
 BEACON2_FILE = os.path.join(HERE, "beacon2.txt")
 
 
+# Catalogue sweep (pre-registered in SWEEP.md): the protocols listed in
+# sweep.txt are seeded with beacon-sweep.txt (drand round 34625212).
+SWEEP_FILE = os.path.join(HERE, "sweep.txt")
+BEACON_SWEEP_FILE = os.path.join(HERE, "beacon-sweep.txt")
+
+
+def sweep_names():
+    """The sweep's decoder ids (sweep.txt: one per line, '#' starts a comment)."""
+    if not os.path.exists(SWEEP_FILE):
+        return []
+    return [ln.split("#")[0].strip() for ln in open(SWEEP_FILE) if ln.split("#")[0].strip()]
+
+
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
+    if os.path.exists(BEACON_SWEEP_FILE) and proto in sweep_names():
+        return open(BEACON_SWEEP_FILE).read().split()[0]
     if os.path.exists(BEACON2_FILE) and os.path.exists(DRAW2_FILE):
         drawn2 = [ln.split(". ", 1)[1].strip() for ln in open(DRAW2_FILE)
                   if ". " in ln and ln.split(".")[0].strip().isdigit()]

@@ -23,3 +23,4 @@ test/results_cosim.xml
 build/
 tt-support-tools/
 ll/
+test/stranger_out/
