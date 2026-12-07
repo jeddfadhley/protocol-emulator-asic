@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/Users/jedd/IdeaProjects/pemu-v5-stranger/stranger/collect.py", line 262, in <module>
+    one(sys.argv[2], sys.argv[3])
+  File "/Users/jedd/IdeaProjects/pemu-v5-stranger/stranger/collect.py", line 83, in one
+    ok = J.judge(proto, exp)
+         ^^^^^^^^^^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/pemu-v5-stranger/stranger/judge.py", line 85, in judge
+    res = sigrok.decode(att.DECODER, tr.samples, att.CHANNELS, att.SAMPLERATE,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/pemu-v5-stranger/stranger/../sw/pemu/sigrok.py", line 187, in decode
+    base = _instance(pd_id, options, sink, samplerate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/pemu-v5-stranger/stranger/../sw/pemu/sigrok.py", line 173, in _instance
+    inst.start()
+  File "/Users/jedd/IdeaProjects/tiny tapeout/ttihp-verilog-template-cmos5l/build/libsigrokdecode/decoders/swim/pd.py", line 116, in start
+    if not self.samplerate:
+           ^^^^^^^^^^^^^^^
+AttributeError: 'Decoder' object has no attribute 'samplerate'
