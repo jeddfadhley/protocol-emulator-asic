@@ -249,23 +249,23 @@ def clip(m):
 # The front page's fact rail: label, value. Keep in step with the write-up
 # (layout figures from the final gds run, docs/verification.md section 6).
 RAIL = [
-    ("Chip", "PEMU v4"),
+    ("Chip", "PEMU v5 (three engines)"),
     ("Process", "IHP 130 nm CMOS"),
     ("Slot", "8x4 tiles"),
     ("Die", "1.72 x 0.71 mm"),
-    ("Cells", "29,100"),
-    ("Memory", "4,096 latches"),
-    ("Clock, typical", "50 MHz"),
-    ("Clock, worst corner", "49.5 MHz"),
-    ("Power", "≈ 10 mW"),
-    ("Protocols", "27"),
-    ("Chip tests, 3 corners", "126 / 126"),
+    ("Std cells", "40,234"),
+    ("Memory", "4 SRAMs: 3 x 512x16 + 1024x16"),
+    ("Clock, typical", "50 MHz (+4.33 ns spare)"),
+    ("Clock, slow corner", "50 MHz (+2.13 ns spare)"),
+    ("Power", "≈ 12.5 mW"),
+    ("Stranger test", "9 / 10 (sigrok-confirmed)"),
+    ("Tiny Tapeout precheck", "pass"),
     ("Timing", "data-independent, proven on the RTL"),
-    ("Outside AI tests", "180 / 180 pass"),
-    ("Hand-planted bugs caught", "59 / 59"),
-    ("Tool-chosen bugs, blind", "271 / 300"),
-    ("Planted bugs, outside tests", "56 / 59"),
-    ("Layout signed off", "2026-12-02"),
+    ("Outside AI tests (v4)", "180 / 180 pass"),
+    ("Hand-planted bugs caught (v4)", "59 / 59"),
+    ("Tool-chosen bugs, blind (v4)", "271 / 300"),
+    ("Planted bugs, outside tests (v4)", "56 / 59"),
+    ("Layout signed off", "2026-12-07"),
 ]
 
 
