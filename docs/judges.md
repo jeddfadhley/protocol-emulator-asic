@@ -154,6 +154,14 @@ rerun from a link.
   thanks to v5's CRC-32.
   [Results, failures included](../stranger/README.md#results).
 
+![Stranger test grid: ten protocols drawn at random. Official v4 run: nine of ten pass every required judge including the real sigrok-cli, USB Power Delivery and morse with host help, swim not judged because of a harness bug. Separate v5 run: nine of ten, USB Power Delivery a full pass using the CRC-32 unit.](figures/v5-stranger-grid.svg)
+
+*Stranger test, grade by grade. The official result is the v4 run; the v5 run is separately labelled.*
+
+![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
+
+*Closing 50 MHz at the slow corner: four fixes took the worst slack from -7.50 ns to +2.13 ns.*
+
 Smaller results: two firmware programs proven correct against their
 protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
 every 18-bit frame); a solver that found a shorter edge timestamper than

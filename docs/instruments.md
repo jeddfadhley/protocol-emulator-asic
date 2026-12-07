@@ -387,6 +387,14 @@ answers for only 44.4% of wires, or 98.7% / 51.2% with the vote rule v5
 ships. SEL7 was used to choose that rule, so these figures are optimistic.
 The final locked test on unseen captures has not been run yet.
 
+![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure. About 98 percent right when it answers; answers 44.4 percent of messy real wires, 51.2 percent with the vote.](figures/v5-recogniser.svg)
+
+*How the chip recognises a wire, with the honest numbers. They were measured on a selection set of real wires; the final locked test has not been run yet.*
+
+![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
+
+*The recogniser is three programs, one per engine, passing the shared MAC along with flags.*
+
 ## How these were checked
 
 | Check | BERT | Autodetect | X-ray |

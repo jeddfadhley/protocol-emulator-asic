@@ -55,7 +55,9 @@ CRC-32, and receive line decoding for USB full speed, 10BASE-T and CAN.
 Every v4 program runs unchanged. Results marked (v4) were measured on v4
 and not yet rerun on v5.
 
-![PEMU block diagram: a host talks SPI to the chip; two engines with their own program memories, a packet RAM with DMA, and a pin block](figures/block-diagram.svg)
+![PEMU v5 block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 and a line decoder for USB full speed, 10BASE-T and CAN receive, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins. What v5 added over v4 is shaded pink.](figures/v5-block-diagram.svg)
+
+*v5 block diagram. Pink marks what v5 added over v4: the third engine, 512-word instruction SRAMs, CRC-32, the line decoders, the shared MAC and the larger packet RAM.*
 
 ## 1. The problem
 
@@ -214,6 +216,14 @@ test on unseen captures has not been run yet. Details:
 
 *v5: how the recogniser names a wire.*
 
+![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure. About 98 percent right when it answers; answers 44.4 percent of messy real wires, 51.2 percent with the vote.](figures/v5-recogniser.svg)
+
+*How the chip recognises a wire, with the honest numbers. They were measured on a selection set of real wires; the final locked test has not been run yet.*
+
+![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
+
+*The recogniser is three programs, one per engine, passing the shared MAC along with flags.*
+
 ## 5. How we know it works
 
 | Check | What it shows |
@@ -247,6 +257,10 @@ Tapeout's own GDS, precheck and gate-level test pass
 ([run 47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
 (v4, latch memories: 29,100 cells, about 10 mW, about 49.5 MHz at the slow
 corner.)
+
+![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
+
+*Closing 50 MHz at the slow corner: four fixes took the worst slack from -7.50 ns to +2.13 ns.*
 
 ![The routed v4 layout, with its three latch memories labelled](figures/layout.jpg)
 
