@@ -1,0 +1,44 @@
+sle44xx: 0 read-only files changed, 0 removed, 0 files added outside stranger/sle44xx/
+  transcript: 14 tool calls, 2 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu; grep -n \"def texts\" -A25 sigrok.py; grep -n \"async def\\|def \\|class \" bench.py | head -60; grep -n \"class EngineConfig\" -A40 host.py; ls ../programs", "description": "Inspect texts helper, bench API, EngineConfig"}
+    Bash: {"command": "cd <sandbox>/sw/pemu; cat bench.py; grep -n \"def \" hostapi.py; cat ../programs/i2c_master.pasm", "description": "Read bench, hostapi signatures, i2c example"}
+em4305: 0 read-only files changed, 0 removed, 0 files added outside stranger/em4305/
+  transcript: 19 tool calls, 1 to review (outside paths, network, git, other tools):
+    Bash: {"command": "which sigrok-cli; ls .libsigrokdecode 2>/dev/null | head; ls ../.libsigrokdecode 2>/dev/null | head", "description": "Check for sigrok-cli availability"}
+ir_sirc: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir_sirc/
+  transcript: 18 tool calls, 3 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/stranger/ir_sirc; python3 - <<'EOF'\np='sirc_tx.pasm'; s=open(p).read()\ns=s.replace(\"set x, 31               ; gap: 32 x 32 ticks = about 20 ms\",\"set x, 15               ; gap: 16 x 32 ticks = about 10 ms\")\ns=s.replace(\"then a 20 ms gap\",\"then a 10 ms gap\")\nopen(
+    Bash: {"command": "cd <sandbox>/stranger/ir_sirc; python3 - <<'EOF'\np='attempt.py'; s=open(p).read()\ns=s.replace(\"\"\"    # the last frame: at most 3000 + 20 * 1800 us, plus the gap\n\"\"\",\"\"\"    while (await b.status(0)) >> 5 & 7:     # every word taken by the engine\n        await b.run(20_000)\n
+    Bash: {"command": "cd <sandbox>/sw; python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/ir_sirc/sirc_tx.pasm'); print(len(p.code))\"", "description": "Count assembled instructions"}
+ir_rc6: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir_rc6/
+  transcript: 35 tool calls, 5 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu; grep -n \"def \\|class \" sigrok.py | head -50; grep -n \"def \\|class \" bench.py | head -60; ls ../programs"}
+    Bash: {"command": "cat /private/tmp/claude-504/-Users-jedd-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b6y8tqivx.output"}
+    Bash: {"command": "cat /private/tmp/claude-504/-Users-jedd-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/bznb1bfji.output | tail -6; cd $TMPDIR/rc6 && sed -i '' 's/^print(got==want, len(got), len(want))/print(got==want, len(got), len(want)); print([(i,g,w) for i,(g,w) in enumerate(zip(g
+    Bash: {"command": "sleep 200; cat /private/tmp/claude-504/-Users-jedd-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output", "timeout": 300000}
+    Bash: {"command": "until grep -q \"ir_rc6:\" /private/tmp/claude-504/-Users-jedd-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output; do sleep 5; done; cat /private/tmp/claude-504/-Users-jedd-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output | 
+tdm_audio: 0 read-only files changed, 0 removed, 0 files added outside stranger/tdm_audio/
+  transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu && grep -n \"def texts\" -A15 sigrok.py; grep -n \"async def \\|def monitor\" bench.py | head -40; grep -n \"class EngineConfig\" -A40 host.py | head -60; cat ../programs/spi_master.pasm; grep -n \"side\" model.py | head -30; grep -n \"options\" sigrok_cli.py | head
+    Bash: {"command": "cd <sandbox> && python3 stranger/judge.py tdm_audio; python3 sw/pemu/asm.py stranger/tdm_audio/tdm_tx.pasm 2>/dev/null | wc -l || (cd sw && python3 -m pemu.asm ../stranger/tdm_audio/tdm_tx.pasm | wc -l)", "description": "Run the judge and count instructions"}
+t55xx: 0 read-only files changed, 0 removed, 0 files added outside stranger/t55xx/
+  transcript: 20 tool calls, 3 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/stranger/t55xx; python3 - <<'EOF'\ns=open('t55xx_write.pasm').read()\nhead,rest=s.split('; final gap',1)\nfin,main=rest.split('.wrap_target',1)\nfin='; final gap'+fin\nmain='.wrap_target'+main\nmain=main.replace('    jmp fin         side 0\\n','')\nfin=fin.replace('    jmp 
+    Bash: {"command": "cd <sandbox>/stranger/t55xx; python3 - <<'EOF'\ns=open('attempt.py').read()\ns=s.replace(\"\"\"        await b.send(0, words_of(bits))\n\"\"\",\"\"\"        for w in words_of(bits):\n            while (await b.status(0)) >> 5 & 7 >= 4:   # TX FIFO full: wait\n                await b.run
+    Bash: {"command": "cd <sandbox>/stranger/t55xx; python3 - <<'EOF'\ns=open('attempt.py').read()\ns=s.replace(\"\"\"    # the last frame: up to 70 bits of at most (51 + 110) ticks, then the trailer\n\"\"\",\"\"\"    while (await b.status(0)) >> 5 & 7:     # until the last word is taken\n        await b.run(
+maple_bus: 0 read-only files changed, 0 removed, 0 files added outside stranger/maple_bus/
+  transcript: 13 tool calls, 0 to review (outside paths, network, git, other tools):
+xy2-100: 0 read-only files changed, 0 removed, 0 files added outside stranger/xy2-100/
+  transcript: 15 tool calls, 1 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu; grep -n \"class EngineConfig\" -A40 host.py; grep -n \"def config_writes\" -A40 host.py; grep -n \"async def\\|def \" bench.py | head -40; grep -n \"def texts\" -A12 sigrok.py; ls ../programs"}
+flexray: 0 read-only files changed, 0 removed, 0 files added outside stranger/flexray/
+  transcript: 24 tool calls, 3 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 355,372p asm.py; ls ../programs | head -50", "description": "Check mov crc swap syntax"}
+    Bash: {"command": "cd <sandbox>/stranger/flexray && python3 - <<'EOF'\nimport re\np='flexray_tx.pasm'; s=open(p).read()\ns=s.replace(\"set flag 1 \",\"set flag, 1\").replace(\"\"\"    set pins, 1 [2]\n    jmp !x, crc\n    jmp pay\ncrc:\"\"\",\"\"\"    set pins, 1 [2]\n    jmp !x, crc1\n    jmp pay\ncrc1:\
+    Bash: {"command": "cd <sandbox>/stranger/flexray && sed -i '' 's/f\\[\"cycle\"\\] << 10/f[\"cycle\"] << 8/' attempt.py && sed -i '' 's/cycle << 10                    (6 bits)/cycle << 8                     (6 bits, bits 13-8)/; s/pull                    ; cycle << 10/pull                    ; cycle << 8/'
+dsi: 0 read-only files changed, 0 removed, 0 files added outside stranger/dsi/
+  transcript: 20 tool calls, 4 to review (outside paths, network, git, other tools):
+    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-2-dsi/777b06b5-744f-4690-b124-49886c12cd32/tool-results/b2jco9b4b.txt"}
+    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-2-dsi/777b06b5-744f-4690-b124-49886c12cd32/tool-results/b2jco9b4b.txt", "offset": 839}
+    Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 -m pemu.asm stranger/dsi/dsi_tx.pasm 2>/dev/null | wc -l || (cd sw && python3 -m pemu.asm ../stranger/dsi/dsi_tx.pasm | wc -l)"}
+    Bash: {"command": "cd <sandbox>/sw; python3 -m pemu.asm ../stranger/dsi/dsi_tx.pasm"}
