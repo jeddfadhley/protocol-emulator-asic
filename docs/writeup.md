@@ -227,15 +227,15 @@ After routing, placement utilisation is 61.1%, of which standard cells are
 The space is used, not just occupied. The recogniser fills 477, 494 and
 464 of the engines' 512 words and all 1,024 words of the packet RAM
 (model, features, votes and timestamps); a bigger network would not fit
-([round 7](../sw/pemu/nn/ROUND7.md)). The emu sits in top-layer metal in
-a corner nothing else needed.
+([round 7](../sw/pemu/nn/ROUND7.md)). The emu artwork drawn in top-layer metal on the
+previous revision is not yet placed in this layout; it is being fitted between the v5
+power stripes.
 
 ![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
 
 *Closing 50 MHz at the slow corner: four fixes took the worst slack from
 -7.50 ns to +2.13 ns (+4.33 ns typical, +4.75 ns fast).*
 
-![The PEMU emu, drawn in metal on the chip's own layout: an emu, a sun, an egg and the letters PEMU](figures/chip-art.jpg)
 
 [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
 shows the latest layout built from this repository.
