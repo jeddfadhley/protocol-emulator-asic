@@ -302,11 +302,14 @@ GM_DRUMS = {35: 1, 36: 1,                       # kick
             42: 3, 44: 3, 46: 3, 49: 3, 51: 3, 52: 3, 53: 3, 55: 3, 57: 3, 59: 3}   # hats and cymbals
 
 
-def read_midi_band(path, bars=None, grid=4):
+def read_midi_band(path, bars=None, grid=4, origin=None, drum_part=False):
     """-> dict(bpm, steps_per_beat, notes=[(start step, length, note, track)],
     drums=[(step, kind)], tracks=[(track, mean pitch)]). Channel 10 (index 9)
     is the drum kit; its notes become kick/snare/hat hits (GM_DRUMS), other
-    drum notes are ignored. Bar 1 is the bar of the first note."""
+    drum notes are ignored (with `drum_part`, every channel is read as the
+    kit: a drums file exported on another channel). Bar 1 is the bar of the
+    first note, or starts at tick `origin` when given (0 for part files
+    exported from one project, so the parts stay aligned)."""
     import mido
     mid = mido.MidiFile(path)
     tpb = mid.ticks_per_beat
@@ -321,19 +324,20 @@ def read_midi_band(path, bars=None, grid=4):
             elif msg.type == "time_signature":
                 num, den = msg.numerator, msg.denominator
             elif msg.type == "note_on" and msg.velocity:
-                if msg.channel == 9:
+                if msg.channel == 9 or drum_part:
                     if msg.note in GM_DRUMS:
                         drums.append((t, GM_DRUMS[msg.note]))
                 else:
                     on.setdefault((ti, msg.channel, msg.note), []).append(t)
-            elif msg.type in ("note_on", "note_off") and msg.channel != 9:
+            elif msg.type in ("note_on", "note_off") and msg.channel != 9 and not drum_part:
                 starts = on.get((ti, msg.channel, msg.note))
                 if starts:
                     notes.append((starts.pop(0), t, msg.note, ti))
     if not notes and not drums:
         raise ValueError("no notes in " + path)
     bar = tpb * num * 4 // den
-    origin = min([s for s, _, _, _ in notes] or [d[0] for d in drums]) // bar * bar
+    if origin is None:
+        origin = min([s for s, _, _, _ in notes] or [d[0] for d in drums]) // bar * bar
     lo, hi = (bars or (1, 10 ** 6))
     first, last = origin + (lo - 1) * bar, origin + hi * bar
     step = tpb // grid
@@ -365,7 +369,7 @@ def band_plan(song, drums="auto"):
     from pemu import band, arrange
     step = arrange.step_us(song["bpm"], song["steps_per_beat"])
     tracks = [t for t, _ in song.get("tracks", [])]
-    notes = song.get("notes") or arrange.song_notes(song)
+    notes = song["notes"] if "notes" in song else arrange.song_notes(song)
     if "chords" in song:
         notes = [(s, n, p, 0) for s, n, p in notes]
     note_tracks = {n[3] for n in notes}
@@ -376,7 +380,10 @@ def band_plan(song, drums="auto"):
         base2 = dict(base, chords=[(s, n, (p,)) for s, n, p, t in sel])
         return band.parts(base2)[0]["chord"]
 
-    if len(tracks) <= 1:
+    if not notes:
+        p = {"chord": [[] for _ in range(4)], "bass": [], "melody": []}
+        how = "no notes, drums only"
+    elif len(tracks) <= 1:
         p, _ = band.parts(dict(base, chords=[(s, n, (p,)) for s, n, p, _ in notes]))
         how = "one track, split by pitch"
     else:
@@ -397,6 +404,94 @@ def band_plan(song, drums="auto"):
     else:
         hits, dh = [(s * step, k) for s, k in drum_steps], "channel 10 (kick, snare, hat)"
     return band.build_parts(p, hits), f"{how}; drums: {dh}"
+
+
+def _first_bar_tick(path):
+    """The tick of the bar of a MIDI file's first note (4/4 assumed if the
+    file says nothing before it)."""
+    import mido
+    mid = mido.MidiFile(path)
+    num, den, first = 4, 4, None
+    for track in mid.tracks:
+        t = 0
+        for msg in track:
+            t += msg.time
+            if msg.type == "time_signature" and (first is None or t <= first):
+                num, den = msg.numerator, msg.denominator
+            elif msg.type == "note_on" and msg.velocity and (first is None or t < first):
+                first = t
+    bar = mid.ticks_per_beat * num * 4 // den
+    return None if first is None else first // bar * bar
+
+
+def band_plan_parts(bass=None, chords=None, drums=None, melody=None, counter=None, bars=None, grid=16):
+    """The band from separate MIDI files, one per part, exported from one
+    project. Bar 1 is the bar of the first note of any of the pitched parts
+    (so a part that comes in late stays in place, and a project that starts
+    at bar 33 works); the drums file starts at the bar of its own first hit.
+    `chords`: every note goes to the chord engine (up to 4 at once); `bass`,
+    `melody` and `counter` are single lines: a new note cuts the one
+    before (legato playing overlaps them); without a melody
+    file the chords' top note is also played as the melody on engine 1.
+    `counter`: a second line (a counter-melody) on engine 1's fourth pin.
+    `drums`: every note is a drum (GM numbers, any channel). The tempo is
+    the first file's. -> (plan, description)."""
+    from pemu import band
+    files = [("bass", bass), ("chords", chords), ("melody", melody), ("counter", counter), ("drums", drums)]
+    files = [(k, f) for k, f in files if f]
+    if not files:
+        raise ValueError("no part files")
+    starts = [_first_bar_tick(f) for k, f in files if k != "drums"]
+    origin = min((x for x in starts if x is not None), default=None)
+    read = {k: read_midi_band(f, bars, grid, origin=None if k == "drums" else origin,
+                              drum_part=(k == "drums")) for k, f in files}
+    first = next(iter(read.values()))
+    bpm, spb = first["bpm"], first["steps_per_beat"]
+    step = arrange.step_us(bpm, spb)
+    us = lambda song: [(s * step, (s + n) * step, p) for s, n, p, _ in song["notes"]]
+    p = {"chord": [[] for _ in range(4)], "bass": [], "melody": [], "counter": []}
+    how = []
+    if read.get("chords", {}).get("notes"):
+        cs = read["chords"]["notes"]
+        split = band.parts({"bpm": bpm, "steps_per_beat": spb, "chords": [(s, n, (q,)) for s, n, q, _ in cs]})[0]
+        p["chord"] = split["chord"]
+        p["melody"] = split["melody"]
+        how.append(f"chords: {len(cs)} notes, up to 4 at once")
+    if "melody" in read:
+        p["melody"] = _mono(us(read["melody"]), max)
+        how.append(f"melody: {len(read['melody']['notes'])} notes")
+    elif p["melody"]:
+        how.append("melody = the chords' top note")
+    if "counter" in read:
+        p["counter"] = _mono(us(read["counter"]), max)
+        how.append(f"counter-melody: {len(read['counter']['notes'])} notes")
+    if "bass" in read:
+        p["bass"] = _mono(us(read["bass"]), min)
+        how.append(f"bass: {len(read['bass']['notes'])} notes")
+    hits = [(s * step, k) for s, k in read["drums"]["drums"]] if "drums" in read else []
+    how.append(f"drums from the drums file ({len(hits)} hits)" if "drums" in read else "no drums")
+    for k, song in read.items():
+        if song["bpm"] != bpm and k != "drums":
+            how.append(f"warning: the {k} file's tempo {song['bpm']} differs, {bpm} used")
+    return band.build_parts(p, hits), "; ".join(how)
+
+
+def _mono(notes, pick):
+    """One instrument's line, played legato by hand: a new note cuts the one
+    before it (last-note priority), as a monophonic synth does; of notes that
+    start together, `pick` (max or min) keeps one."""
+    by = {}
+    for s0, e, n in notes:
+        by.setdefault(s0, []).append((e, n))
+    starts = sorted(by)
+    out = []
+    for i, s0 in enumerate(starts):
+        n = pick(x[1] for x in by[s0])
+        e = max(x[0] for x in by[s0] if x[1] == n)
+        if i + 1 < len(starts):
+            e = min(e, starts[i + 1])
+        out.append((s0, e, n))
+    return out
 
 
 def _highest(notes):
@@ -426,13 +521,23 @@ def _line(notes, pick):
 def band_main(a, bars, mid_song=None):
     import asyncio as _asyncio
     from pemu import band
+    if a.chord_part or a.bass_part or a.drum_part or a.melody_part or a.counter_part:
+        plan, how = band_plan_parts(a.bass_part, a.chord_part, a.drum_part, a.melody_part, a.counter_part,
+                                    bars, a.grid or 16)
+        return band_run(a, plan, how, "the band parts")
     if a.midi and not a.render:
-        song = read_midi_band(a.midi, bars, a.grid)
+        song = read_midi_band(a.midi, bars, a.grid or 4)
         what = os.path.basename(a.midi)
     else:
         song = getattr(songs, a.render)
         what = song["title"]
     plan, how = band_plan(song, a.drums)
+    return band_run(a, plan, how, what)
+
+
+def band_run(a, plan, how, what):
+    import asyncio as _asyncio
+    from pemu import band
     w0, w1, w2 = plan["chord"][0], plan["line"][0], plan["drums"][0]
     secs = plan["end_us"] / 1e6
     print(f"{what}: {how}")
@@ -445,7 +550,7 @@ def band_main(a, bars, mid_song=None):
         for line in report:
             print(line)
         write_wav(a.wav, band.signal(log, plan["end_us"]), 1)
-        print(f"{a.wav}: {plan['end_us'] / 1e6:.1f} s from the model's pins (10 pins, equal resistors), as planned: {ok}")
+        print(f"{a.wav}: {plan['end_us'] / 1e6:.1f} s from the model's pins (10 pins through the band's mixer, docs/band.md), as planned: {ok}")
         return 0 if ok else 1
     return 0
 
@@ -483,7 +588,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("midi", nargs="?", help="a MIDI file")
     ap.add_argument("--bars", default=None, help="bar range, e.g. 1-16 (bar 1 = the first note's)")
-    ap.add_argument("--grid", type=int, default=4, help="quantise to this many steps a beat")
+    ap.add_argument("--grid", type=int, default=None, help="quantise to this many steps a beat (default 4; 16 for --band part files)")
     ap.add_argument("--voices", type=int, default=1, help="1 (music box), 2 (v4) or 3 (v5)")
     ap.add_argument("--arp", action="store_true",
                     help="arpeggiate the chord notes that do not get a voice of their own "
@@ -502,6 +607,10 @@ def main(argv=None):
     ap.add_argument("--drums", choices=("auto", "pattern", "none"), default="auto",
                     help="with --band: drums from channel 10 (auto; a plain backbeat if the file has "
                          "none), always the backbeat, or none")
+    for part in ("chord", "bass", "drum", "melody", "counter"):
+        ap.add_argument(f"--{part}-part", metavar="FILE",
+                        help=f"with --band: the {part} part as a MIDI file of its own (one file per part, "
+                             "exported from one project); replaces the single MIDI file")
     ap.add_argument("--module", help="print a sw/pemu/songs.py entry with this name")
     ap.add_argument("--title", default="Untitled")
     ap.add_argument("--render", help="a song in sw/pemu/songs.py to render (e.g. GUT_GENUG), "
@@ -514,7 +623,7 @@ def main(argv=None):
     arp_us = round(a.arp_ms * 1000)
 
     if a.reference:
-        song = read_midi(a.midi, bars, a.grid)
+        song = read_midi(a.midi, bars, a.grid or 4)
         end = max(e for _, e, _ in song["raw"]) + 0.05
         write_wav(a.wav, reference_signal(song["raw"], end))
         print(f"{a.wav}: {len(song['raw'])} notes, {end:.1f} s, ideal square waves")
@@ -522,8 +631,9 @@ def main(argv=None):
     if a.dac:
         return dac_main(a)
     if a.band:
-        if not (a.midi or a.render):
-            ap.error("--band needs a MIDI file or --render")
+        if not (a.midi or a.render or a.chord_part or a.bass_part or a.drum_part or a.melody_part
+                or a.counter_part):
+            ap.error("--band needs a MIDI file, part files (--chord-part ...) or --render")
         return band_main(a, bars)
     if a.render == "ODE_TO_JOY":                  # the original music box demo
         words = music.song_words(music.ODE_TO_JOY)
@@ -534,7 +644,7 @@ def main(argv=None):
         return 0
     if a.render:
         if a.render == "-":                         # straight from the MIDI file
-            song = read_midi(a.midi, bars, a.grid)
+            song = read_midi(a.midi, bars, a.grid or 4)
             song["chords"] = [(s, n, (p,)) for s, n, p in song["notes"]]
         else:
             song = getattr(songs, a.render)
@@ -562,7 +672,7 @@ def main(argv=None):
         return 0 if ok else 1
     if not a.midi:
         ap.error("give a MIDI file, or --render")
-    song = read_midi(a.midi, bars, a.grid)
+    song = read_midi(a.midi, bars, a.grid or 4)
     if a.module:
         song["tick_us"] = round(arrange.tick_for(song["notes"]) * 1e6)
         print(module_entry(a.module, a.title, song, os.path.basename(a.midi)))

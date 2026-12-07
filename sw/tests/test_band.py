@@ -175,3 +175,69 @@ def test_midi_maps_onto_the_band(tmp_path):
 def test_old_midi_modes_still_work(tmp_path):
     song = midi2pemu.read_midi(_midi(tmp_path))
     assert song["notes"] and "bpm" in song
+
+
+def _file(tmp_path, name, events):
+    mid = mido.MidiFile(ticks_per_beat=480)
+    t, last = mido.MidiTrack(), 0
+    for tick, typ, ch, note in sorted(events):
+        t.append(mido.Message(typ, channel=ch, note=note, velocity=90 if typ == "note_on" else 0,
+                              time=tick - last))
+        last = tick
+    mid.tracks.append(t)
+    path = str(tmp_path / name)
+    mid.save(path)
+    return path
+
+
+_B = 480
+_CHORD = [(i, t, 0, n) for n in (60, 64, 67, 72) for i, t in ((0, "note_on"), (2 * _B, "note_off"))]
+_BASS = [(_B, "note_on", 0, 36), (2 * _B, "note_off", 0, 36)]
+_DRUMS = [(0, "note_on", 0, 36), (10, "note_off", 0, 36), (_B, "note_on", 0, 38), (_B + 10, "note_off", 0, 38)]
+
+
+def test_one_and_two_tracks_and_drums_only(tmp_path):
+    one = midi2pemu.read_midi_band(_file(tmp_path, "one.mid", _CHORD + _BASS))
+    plan, how = midi2pemu.band_plan(one)
+    assert "one track" in how and max(bin(m).count("1") for _, m in plan["chord"][1]) == 4
+    only = midi2pemu.read_midi_band(_file(tmp_path, "d.mid", [(t, y, 9, n) for t, y, _, n in _DRUMS]))
+    plan, how = midi2pemu.band_plan(only)
+    assert "drums only" in how and len(plan["drums"][1]) == 2
+    assert plan["end_us"] > plan["drums"][1][-1][0]
+
+
+def test_separate_part_files(tmp_path):
+    plan, how = midi2pemu.band_plan_parts(bass=_file(tmp_path, "b.mid", _BASS),
+                                          chords=_file(tmp_path, "c.mid", _CHORD),
+                                          drums=_file(tmp_path, "d.mid", _DRUMS))   # drums on channel 1
+    assert "drums from the drums file (2 hits)" in how
+    assert max(bin(m).count("1") for _, m in plan["chord"][1]) == 4          # the whole chord at once
+    # the bass file's note starts a beat in: bar 1 is tick 0 in every part file
+    beat = 60e6 / 120
+    first_bass = min(t for t, m in plan["line"][1] if m & 0b0010)   # pin 5: the bass
+    assert abs(first_bass - beat) < 10
+    assert [k for _, k in plan["drums"][1]] == [band.KICK, band.SNARE]
+
+
+def test_part_files_counter_melody_legato_and_late_start(tmp_path):
+    bar = 4 * _B
+    late = lambda ev: [(t + 32 * bar, y, c, n) for t, y, c, n in ev]     # a project that starts at bar 33
+    mel = late([(0, "note_on", 0, 76), (_B + 60, "note_off", 0, 76),      # legato: overlaps the next note
+                (_B, "note_on", 0, 74), (2 * _B, "note_off", 0, 74)])
+    sax = late([(_B // 2, "note_on", 0, 60), (2 * _B, "note_off", 0, 60)])
+    plan, how = midi2pemu.band_plan_parts(chords=_file(tmp_path, "c.mid", late(_CHORD)),
+                                          melody=_file(tmp_path, "m.mid", mel),
+                                          counter=_file(tmp_path, "s.mid", sax),
+                                          drums=_file(tmp_path, "d.mid", _DRUMS))
+    assert "counter-melody: 1 notes" in how
+    beat = 60e6 / 120
+    states = plan["line"][1]
+    assert abs(min(t for t, m in states if m & 0b0100) - beat / 2) < 10     # pin 6: the sax, half a beat in
+    assert abs(min(t for t, m in states if m & 0b0001)) < 10                # pin 4: the melody, at once
+    first = lambda bit: min(t for t, m in states if m & bit)
+    assert abs(first(0b1000) - first(0b0001)) <= band.MIN_STRETCH          # pin 7 doubles pin 4
+    # the drums file starts at its own first hit: the kick at 0
+    assert plan["drums"][1][0][1] == band.KICK and plan["drums"][1][0][0] < 100
+    # the first melody note was cut where the second starts (a beat in, minus the release gap)
+    p = midi2pemu._mono([(0, beat + 50_000, 76), (beat, 2 * beat, 74)], max)
+    assert p[0][1] == beat and p[1] == (beat, 2 * beat, 74)

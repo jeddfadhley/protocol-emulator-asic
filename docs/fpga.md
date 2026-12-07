@@ -443,8 +443,8 @@ JA10 (pin 7) ──[ 1 kΩ ]──┬──► amplifier / powered speakers inpu
 JA11 (GND) ──────────────┴──► amplifier ground
 ```
 
-That is a 15.9 kHz low-pass (the previews on the [Listen page](listen.md)
-model exactly this). It leaves a little ultrasonic hiss that no ear or
+That is a 15.9 kHz low-pass (the sound card's simulated renders model
+exactly this). It leaves a little ultrasonic hiss that no ear or
 speaker reproduces; a second identical RC stage after the first removes
 most of it. Use an amplifier or powered speakers: the filtered signal has
 almost no current to drive a bare speaker.
@@ -453,8 +453,7 @@ almost no current to drive a bare speaker.
 whose bass goes lower plays at 2 µs ticks (CLKDIV 99, notes from B1 and
 still within 2 cents of the right pitch up to A5).
 `sw/board/midi2pemu.py` picks the tick for each song, turns any MIDI file
-into PEMU's note words, and renders what the model plays to a WAV; previews
-are in `docs/media/audio/`.
+into PEMU's note words, and renders what the model plays to a WAV.
 
 **MIDI in**: a MIDI keyboard with a round 5-pin DIN **MIDI OUT** socket, and
 the standard opto-isolated input: a 6N138 optocoupler, a 220 Ω resistor in

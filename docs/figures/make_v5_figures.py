@@ -222,29 +222,34 @@ def timing():
 
 # ---------------------------------------------------------------- 6. band
 def band():
-    # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm; pins as in docs/band.md
+    # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm; pins and resistors as in docs/band.md
     s = Svg(300, "The PEMU band: what each engine plays",
-            "Engine 0 plays the chord, up to four notes at once, on pins 0 to 3. Engine 1 plays the bass and the "
-            "melody on pins 4 to 7. Engine 2 plays the drums, a kick on pin 8 and snare and hat noise on pin 9. "
-            "All ten pins go through equal resistors into one speaker input.")
+            "Engine 0 plays the chord, up to four notes at once, on pins 0 to 3. Engine 1 plays the melody, the "
+            "bass and a counter-melody on pins 4 to 7. For both, the host computes every note edge and the chip times them. Engine 2 "
+            "makes the drums itself, a kick on pin 8 and snare and hat noise on pin 9. Each pin has its own "
+            "resistor, chosen for the balance, into one speaker input.")
     s.title(16, 30, "The PEMU band: three engines, ten pins, one speaker", size=18)
-    cols = (("Engine 0", "chord", "up to 4 notes at once", "pins 0-3"),
-            ("Engine 1", "bass + melody", "2 voices, each doubled", "pins 4-7"),
-            ("Engine 2", "drums", "kick, snare, hat", "pins 8-9"))
+    cols = (("Engine 0", "chord", "up to 4 notes at once", "pins 0-3, 20k"),
+            ("Engine 1", "melody, bass,", "counter-melody", "pins 4-7, 6.8k-12k"),
+            ("Engine 2", "drums", "made on the chip", "pins 8-9, 4.7k/3.9k"))
     for i, (e, role, sub, pins) in enumerate(cols):
         x = 16 + i * 200
         s.box(x, 52, 184, 110, "n" if i == 2 else "f")
         s.label(x, 52, 184, 110, e, (role, sub), "nt" if i == 2 else "t")
         s.arrow(x + 92, 162, x + 92, 196)
-        s.text(x + 92, 190, pins, 14, "m", "middle")
-    s.box(16, 200, 584, 36, "g"); s.label(16, 200, 584, 36, "resistors, one per pin, joined")
+        s.text(x + 100, 186, pins, 13, "m", "start")
+    s.box(16, 200, 584, 36, "g"); s.label(16, 200, 584, 36, "resistors, one per pin, joined; 33 nF to ground")
     s.arrow(308, 236, 308, 262)
     s.box(228, 262, 160, 28, "b"); s.label(228, 262, 160, 28, "speaker or amplifier", (), "bt")
     s.box(630, 52, 154, 110, "g")
-    s.text(707, 80, "Never an arpeggio:", 14, "t", "middle", True)
-    s.text(707, 104, "every note has its", 14, "t", "middle")
-    s.text(707, 124, "own pin and sounds", 14, "t", "middle")
-    s.text(707, 144, "the whole time", 14, "t", "middle")
+    s.text(707, 80, "Engines 0 and 1:", 14, "t", "middle", True)
+    s.text(707, 104, "the host computes", 14, "t", "middle")
+    s.text(707, 124, "every note edge;", 14, "t", "middle")
+    s.text(707, 144, "the chip times them", 14, "t", "middle")
+    s.box(630, 200, 154, 90, "g")
+    s.text(707, 226, "Never an arpeggio:", 14, "t", "middle", True)
+    s.text(707, 250, "every note has", 14, "t", "middle")
+    s.text(707, 270, "its own pin", 14, "t", "middle")
     s.save("v5-band.svg")
 
 

@@ -7,17 +7,17 @@ footage. All video is 1920x1080 H.264 MP4. Each GIF is a smaller copy for the we
 
 ## audio/ (music, SIMULATION)
 
-An original composition of mine, *Gut Genug* (bars 1-16 of
-`sw/board/songs/gut-genug.mid`, which holds 8 bars), plus the Ode to Joy
-demo. Each `.wav` is
-rendered from the reference model's pin output by `sw/board/midi2pemu.py`
-(which also checks every pin played exactly its notes); `.mp3` copies are
-for the website's listen page. `-v4-musicbox`: one voice from the packet
-RAM, no host; `-v4-2voice`: melody + arpeggiated chords, host-driven, pins
-mixed through equal resistors; `-v5-3voice`: three voices (needs v5's third
-engine); `-reference`: the original notes as ideal square waves, not PEMU.
+`smooth-grooves-band.wav` (and an `.mp3` copy for the website's listen
+page): *Smooth Grooves*, an original composition of mine, played by the
+PEMU band (docs/band.md). It is rendered from the reference model's pin
+output by `sw/board/midi2pemu.py`, which also checks that every pin played
+exactly what it was given. The drums were transcribed from a drum loop
+recording by `sw/board/drums2midi.py`.
 
-    cd sw && python3 board/midi2pemu.py --render GUT_GENUG --voices 2 --wav ../docs/media/audio/gut-genug-v4-2voice.wav
+    python3 sw/board/midi2pemu.py --band --chord-part sw/board/songs/smooth-grooves-band/chords.mid \
+        --bass-part sw/board/songs/smooth-grooves-band/bass.mid --melody-part sw/board/songs/smooth-grooves-band/trumpet.mid \
+        --counter-part sw/board/songs/smooth-grooves-band/sax.mid --drum-part sw/board/songs/smooth-grooves-band/drums.mid \
+        --wav docs/media/audio/smooth-grooves-band.wav
 
 ## clips/ (screen captures and animations)
 
