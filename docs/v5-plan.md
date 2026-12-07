@@ -142,3 +142,13 @@ first; it touches only pe_engine (no overlap with B).
   reproduce run 47676056618 (before this merge) was cancelled after 4 h; its co-simulation stage
   read FAIL only because it required exactly 3 tests (fixed). Formal 6/6, NI 2/2 + 13/13 and chip
   tests 152/152 passed in that run.
+- 2026-12-07: **merged main into v5, then v5 into main: v5 is now the main chip** (owner approved;
+  tags `v4-final` = v4 sign-off, `v4-main-final` = main's last v4 head). Merge `9b8967d`: formal/,
+  isa.md (already had main's 14 clarifications), RTL and config as v5; main's music, sigrok,
+  stranger, Verilator/mutation/nightly workflows taken. Fixes for v5 found by the suite: the sound
+  card's ring (v5's RAM_ADDR no longer wraps at 128: ring = the whole 1,024-word RAM via the wide
+  DMA registers; host chunks <= 64 words since host RAM writes take the one port first) and main's
+  spec-clarification tests updated for v5's documented changes. Local checks: pytest all pass
+  (827, 6 skipped); chip tests 157 pass, 1 skip; cosim 9/9; formal/run.sh, ni_run, ni_sanity,
+  mac_run pass. Program proofs not rerun: the engine RTL and the eight proved programs are
+  unchanged by the merge (only dac.pasm was added).
