@@ -269,8 +269,7 @@ nav.sitenav .brand { font-weight:700; margin-right:8px; }
 nav.sitenav a:focus-visible { outline:2px solid var(--sn-ink); outline-offset:2px; }
 @media (max-width:700px) {
   nav.sitenav { position:static; }
-  nav.sitenav > div { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
-  nav.sitenav > div::-webkit-scrollbar { display:none; }
+  nav.sitenav > div { flex-wrap:wrap; gap:0 13px; padding:6px 16px; }
   nav.sitenav .gh { margin-left:0; } }
 footer.sitefoot { max-width:1083px; margin:0 auto; padding:17px 17px 51px; color:var(--sn-ink);
   border-top:1px solid var(--sn-rule); background:none;
@@ -466,11 +465,12 @@ def nav(here, viewer, up=""):
            link("xray-explorer/index.html", "X-ray explorer"), link("listen.html", label["listen.html"])]
     if viewer:
         top.append(link("viewer.html", "3D chip"))
+    ref = link("reference.html", "Reference")
+    if here in REF_PAGES or here == "midi/index.html":   # a reference page: Reference is where you are
+        ref = ref.replace('<a href', '<a class="here" href', 1)
+    top.append(ref)
     top.append(link(REPO, "GitHub", "gh"))
-    ref = (['<span class="lbl">Reference</span>'] + [link(p, n) for _, p, n in PAGES if p not in MAIN]
-           + [link("midi/index.html", "MIDI to PEMU")])
-    return ('<nav class="sitenav" aria-label="Site"><div>' + "".join(top) + '</div><div class="ref">'
-            + "".join(ref) + "</div></nav>")
+    return '<nav class="sitenav" aria-label="Site"><div>' + "".join(top) + "</div></nav>"
 
 
 def footer(up=""):
@@ -844,8 +844,25 @@ def main(out, viewer_dir=None):
         else:
             print("no layout files in", viewer_dir, "- site built without the 3D viewer")
 
-    for src, dst, _ in PAGES:
-        text = fix_links((DOCS / src).read_text(), src)
+    hub = ["# Reference\n\n*Every topic in about two minutes: the short version of each page, "
+           "with its main picture or demo. Open the full page for the details.*\n"]
+    for src, dst, _ in PAGES + [("reference.md", "reference.html", "Reference")]:
+        if src == "reference.md":
+            text = "\n".join(hub)
+        else:
+            text = fix_links((DOCS / src).read_text(), src)
+        if dst in REF_PAGES:
+            g = INFO_GLANCE.split("## At a glance\n", 1)[1] if src == "info.md" else \
+                (re.search(r"^## At a glance\n(.*?)(?=^## |\Z)", text, re.S | re.M) or [None, ""])[1]
+            g = re.sub(r"^- Type in the box below.*\n", "", g, flags=re.M)
+            g = g.replace("The Tiny Tapeout datasheet text follows.", "").replace("The full specification follows.", "")
+            name = dict((p, n) for _, p, n in PAGES)[dst]
+            hub.append(f"## {name}\n\n{g.strip()}\n\n[Full page: {name} →]({dst})\n")
+            if dst == "ai-usage.html":
+                hub.append("## MIDI to PEMU\n\n- Turn a MIDI file into what PEMU plays, and hear it the way the "
+                           "chip's pins would play it, with a piano roll and a scope on the pins.\n- Everything "
+                           "runs in your browser; the file is never uploaded.\n\n"
+                           "[Open MIDI to PEMU →](midi/index.html)\n")
         if src == "info.md":   # Tiny Tapeout builds its datasheet from info.md: the glance is site-only
             i = text.index("\n## ")
             text = text[:i] + "\n" + INFO_GLANCE + text[i:]
@@ -860,7 +877,7 @@ def main(out, viewer_dir=None):
                       body, flags=re.S)
         m = re.search(r"^#\s+(.+)$", text, re.M)
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"
-        if dst in ("index.html", "judges.html"):
+        if dst in ("index.html", "judges.html", "reference.html"):
             body += glossary_html()
         if dst in REF_PAGES:
             body = fold(body, dst)
