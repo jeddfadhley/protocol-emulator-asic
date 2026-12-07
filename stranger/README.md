@@ -187,3 +187,45 @@ bug). The official result remains the v4 run above.
 
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
 separate step and has not been done yet.
+
+## Stranger test 2, 2026-12-07
+
+Pre-registered before the draw, in the commit that adds this section (tagged
+`stranger-test-2-prereg`). **The rules of test 1 above (rules 1 to 8 and
+both amendments) apply unchanged, except for the changes listed here.**
+Nothing here changes test 1 or its results.
+
+- **Chip and manual:** PEMU v5, the current `main`: `docs/isa.md`,
+  `docs/programming.md`, `sw/programs/` and `sw/pemu/` exactly as of the
+  pre-registration commit (tag `stranger-test-2-prereg`). The sandboxes are
+  made from that commit, so later commits to `main` do not reach the agents.
+- **Pool:** [pool.txt](pool.txt) minus the ten protocols drawn in test 1
+  ([drawn1.txt](drawn1.txt)): 28 protocols, ac97, avr_pdi, caliper, cjtag,
+  dcf77, dsi, em4100, em4305, flexray, ir_rc5, ir_rc6, ir_sirc, lpc,
+  maple_bus, miller, ook, pjdl, qi, sae_j1850_vpw, sdq, sle44xx, spdif,
+  st7735, stepper_motor, t55xx, tdm_audio, tlc5620, xy2-100. Ten are drawn.
+- **Randomness:** round **34621612** of drand quicknet, published at
+  **2026-12-07 18:30:00 UTC** (genesis 1692803367, period 3 s:
+  (1796668200 - 1692803367)/3 + 1 = 34621612). This section is pushed at
+  least 30 minutes before that round exists.
+- **Method:** [draw.py](draw.py), unchanged except for two options:
+  `python3 stranger/draw.py --round 34621612 --exclude-file stranger/drawn1.txt`.
+  Without options it still draws test 1 exactly (checked by
+  `sw/tests/test_stranger_draw.py`). Output: `draw2.txt`, `beacon2.txt`,
+  `beacon2.json`; the judge seeds the ten drawn protocols with `beacon2.txt`.
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`), as in test 1
+  ([MODEL2.md](MODEL2.md)), same prompt ([prompt.txt](prompt.txt)), same
+  tools and OS sandbox ([run_agents.sh](run_agents.sh)).
+- **Judges:** the stand-in (`sw/pemu/sigrok.py`) with the harness fix of
+  2026-12-07 (it now calls each decoder's `metadata()` before `start()`, as
+  libsigrokdecode and sigrok-cli do; see the follow-up below), plus the real
+  sigrok-cli through [sigrok.yaml](../.github/workflows/sigrok.yaml), both
+  as in the amendment of 2026-12-05. All ten are judged; no attempt is left
+  out of the sigrok-cli run. A decoder that raises fails only its own
+  attempt (judge.py).
+- **Results:** published in full, failures included, in a "Results of test
+  2" section below this one. Test 1 and test 2 are reported side by side;
+  neither replaces the other.
+- **Prediction:** [PREDICTION2.md](PREDICTION2.md), made from the 28 before
+  the draw.
+- **Procedure:** [RUNBOOK.md](RUNBOOK.md), section "Test 2".

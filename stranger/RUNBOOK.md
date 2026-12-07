@@ -322,3 +322,98 @@ BUDGET: this one session. When you are done, end your final reply with one
 line:
   RESULT {proto}: <the judge's verdict line> | claimed grade: <grade>
 ```
+
+## Test 2 (draw at drand round 34621612 = 2026-12-07 18:30:00 UTC)
+
+The rules are in README.md, section "Stranger test 2". Everything happens in
+a separate worktree of the pre-registration tag, on a branch `stranger2`, so
+the agents get exactly the pre-registered manual and model whatever lands on
+`main` meanwhile, and the judges run the same code. Every commit carries
+`[skip ci]` (a push to `main` without it starts a 2.5 h layout); sigrok.yaml
+is started by hand.
+
+```sh
+MAIN="/Users/jedd/IdeaProjects/tiny tapeout/ttihp-verilog-template-cmos5l"
+W=/Users/jedd/IdeaProjects/pemu-stranger2      # not under $HOME directly: run_agents.sh
+                                              # denies reads of the repo's parent folder
+CHAIN=52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971
+```
+
+**0. Before 18:30** (any time after the pre-registration push):
+
+```sh
+git -C "$MAIN" fetch -q origin --tags
+git -C "$MAIN" worktree add -b stranger2 "$W" stranger-test-2-prereg
+mkdir -p "$W/build" && cp -R "$MAIN/build/libsigrokdecode" "$W/build/"
+cd "$W"
+python3 stranger/judge.py example_uart          # PASS
+git status --short                              # empty
+claude --version; gh auth status
+```
+
+**1. The draw (at or after 18:30:00 UTC; before that the fetch fails, retry):**
+
+```sh
+cd "$W"
+python3 stranger/draw.py --round 34621612 --exclude-file stranger/drawn1.txt | tee stranger/draw2.txt
+curl -s https://api.drand.sh/$CHAIN/public/34621612 > stranger/beacon2.json
+curl -s https://drand.cloudflare.com/$CHAIN/public/34621612     # same randomness?
+sed -n '1s/^drand round [0-9]*: //p' stranger/draw2.txt > stranger/beacon2.txt
+python3 stranger/draw.py --round 34621612 --exclude-file stranger/drawn1.txt "$(cat stranger/beacon2.txt)"   # same 10
+git add stranger/draw2.txt stranger/beacon2.txt stranger/beacon2.json
+git commit -m "Stranger test 2: the draw (drand round 34621612) [skip ci]"
+git push -u origin stranger2
+```
+
+**2. The ten agents** (from a terminal or a background task; it waits for all ten):
+
+```sh
+cd "$W"
+PROTOS=$(sed -n 's/^ *[0-9]*\. //p' stranger/draw2.txt)
+stranger/run_agents.sh ~/stranger-run-2 claude-opus-5-5 $PROTOS
+```
+
+Each sandbox's `SOURCE.txt` names the draw commit, whose manual and `sw/`
+are those of the tag. If a session dies of an infrastructure error, resume
+it once with `Continue.` as in section 2, with `~/stranger-run-2` in place of
+`~/stranger-run`, and publish that it happened.
+
+**3. Audit and bring the attempts home** (in `$W`, before changing anything):
+
+```sh
+cd "$W"
+mkdir -p stranger/results2 stranger/transcripts2
+for p in $PROTOS; do
+  python3 stranger/sandbox.py check $p ~/stranger-run-2/$p | tee -a stranger/results2/audit.txt
+  python3 stranger/sandbox.py back  $p ~/stranger-run-2/$p
+  cp ~/stranger-run-2/$p/transcript.jsonl stranger/transcripts2/$p.jsonl
+done
+cp ~/stranger-run-2/claude-version.txt stranger/results2/
+```
+
+Review the flagged calls by hand and check the transcripts for anything
+private, as in section 3.
+
+**4. Judge, both judges:**
+
+```sh
+cd "$W"
+python3 stranger/collect.py --test 2            # stand-in: results2/results.md, .json, logs
+git add stranger/ && git commit -m "Stranger test 2: the ten attempts, transcripts, audit, stand-in results [skip ci]"
+git push
+gh workflow run sigrok.yaml --ref stranger2 && sleep 10 && gh run list --workflow sigrok.yaml -L 1
+gh run watch <run-id>
+python3 stranger/collect.py --test 2 --ci <run-id>
+```
+
+`collect.py --test 2` judges the ten protocols of `draw2.txt`, seeded with
+`beacon2.txt` (judge.py), and lists drawn protocols that have no attempt.
+sigrok.yaml exports every attempt on the branch (test 1's too); read test
+2's ten from `results2/results.md`.
+
+**5. Record and publish:** add "Results of test 2" to README.md below the
+test 2 section, as in section 5 (the draw, how it ran, the table with a
+grade column, per protocol, disagreements), next to test 1's (neither
+replaces the other). Commit on `stranger2` with `[skip ci]`, then merge it
+into `main` and `main` into `v5`, each with `[skip ci]` in the merge
+message, and push.

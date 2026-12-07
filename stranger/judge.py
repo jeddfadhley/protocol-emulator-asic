@@ -51,6 +51,21 @@ from pemu import sigrok_cli                 # noqa: E402
 from pemu.bench import ModelBench           # noqa: E402
 
 BEACON_FILE = os.path.join(HERE, "beacon.txt")
+# Stranger test 2 (drawn 2026-12-07 18:30 UTC): the ten protocols listed in draw2.txt are
+# seeded with beacon2.txt; everything else (test 1, the example) with
+# beacon.txt as before. Neither file exists in an agent's sandbox: "dry-run".
+DRAW2_FILE = os.path.join(HERE, "draw2.txt")
+BEACON2_FILE = os.path.join(HERE, "beacon2.txt")
+
+
+def beacon_for(proto):
+    """The word the judge seeds `proto`'s random generator with."""
+    if os.path.exists(BEACON2_FILE) and os.path.exists(DRAW2_FILE):
+        drawn2 = [ln.split(". ", 1)[1].strip() for ln in open(DRAW2_FILE)
+                  if ". " in ln and ln.split(".")[0].strip().isdigit()]
+        if proto in drawn2:
+            return open(BEACON2_FILE).read().split()[0]
+    return open(BEACON_FILE).read().split()[0] if os.path.exists(BEACON_FILE) else "dry-run"
 
 
 def judge(proto, export=None):
@@ -68,7 +83,7 @@ def judge(proto, export=None):
         if export is not None:
             export.missing.append(proto)
         return False
-    beacon = open(BEACON_FILE).read().split()[0] if os.path.exists(BEACON_FILE) else "dry-run"
+    beacon = beacon_for(proto)
     rng = random.Random(f"{proto}:{beacon}")
     b = ModelBench()
     tr = b.monitor(sigrok.Trace(b))
@@ -82,8 +97,18 @@ def judge(proto, export=None):
         traceback.print_exc()
         crashed = f"scenario raised {e!r}"
         want = [f"<{proto}: {crashed}>"]
-    res = sigrok.decode(att.DECODER, tr.samples, att.CHANNELS, att.SAMPLERATE,
-                        getattr(att, "OPTIONS", {}), getattr(att, "STACK", ()))
+    try:
+        res = sigrok.decode(att.DECODER, tr.samples, att.CHANNELS, att.SAMPLERATE,
+                            getattr(att, "OPTIONS", {}), getattr(att, "STACK", ()))
+    except Exception as e:
+        # The decoder (or the stand-in running it) raised: no verdict from
+        # this judge. A FAIL here, and the attempt cannot be exported (no
+        # annotations), but the other attempts are still judged and exported.
+        traceback.print_exc()
+        print(f"{proto}: FAIL  (the stand-in decoder raised {e!r}; not judged)")
+        if export is not None:
+            export.missing.append(proto)
+        return False
     got = sigrok.texts(res, att.ANNOTATION)
     bad = [(ss, d[0], d[1][0]) for ss, es, name, kind, d in res
            if kind == "ann" and ("warn" in d[0].lower() or "error" in d[0].lower())]
@@ -112,7 +137,7 @@ class Export(list):
     def __init__(self, outdir):
         super().__init__()
         self.outdir = outdir
-        self.missing = []     # attempts that did not load: not in the manifest
+        self.missing = []     # attempts that did not load or whose decoder raised: not in the manifest
         os.makedirs(outdir, exist_ok=True)
 
     def write(self):
@@ -135,6 +160,6 @@ if __name__ == "__main__":
         # only an attempt that could not be exported at all fails it.
         export.write()
         if export.missing:
-            print("not exported (did not load):", ", ".join(export.missing))
+            print("not exported (did not load, or the decoder raised):", ", ".join(export.missing))
         sys.exit(1 if export.missing else 0)
     sys.exit(0 if all(verdicts) else 1)

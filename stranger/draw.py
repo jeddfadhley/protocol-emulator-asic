@@ -1,27 +1,43 @@
 """Draw the stranger test's protocols from a public random beacon.
 
-    python3 stranger/draw.py            # fetches the committed drand round
+    python3 stranger/draw.py            # test 1: fetches the committed drand round
     python3 stranger/draw.py <hex>      # or give the randomness by hand
 
-The round was fixed in this file before it existed, so nobody (including us)
-could know or choose the draw. Anyone can rerun this and get the same list.
+    # test 2: its own round (ROUND2), and the pool minus test 1's draw
+    python3 stranger/draw.py --round 34621612 --exclude-file stranger/drawn1.txt [<hex>]
+
+The round was fixed in this file (test 1) or in stranger/README.md (test 2)
+before it existed, so nobody (including us) could know or choose the draw.
+Anyone can rerun this and get the same list. With no options the behaviour
+is exactly that of test 1.
 """
+import argparse
 import hashlib
 import json
 import pathlib
-import sys
 import urllib.request
 
 # drand "quicknet" (League of Entropy), round 34613812 = 2026-12-07 12:00:00 UTC
 CHAIN = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"
 ROUND = 34613812
+# test 2: round 34621612 = 2026-12-07 18:30:00 UTC (pre-registered in README.md)
+ROUND2 = 34621612
 COUNT = 10
 
 
-def pool():
-    text = (pathlib.Path(__file__).parent / "pool.txt").read_text()
-    return sorted(l.strip() for l in text.splitlines()
-                  if l.strip() and not l.startswith("#"))
+def names_in(path):
+    """The names in a file: one per line, '#' starts a comment."""
+    text = pathlib.Path(path).read_text()
+    return [l.split("#")[0].strip() for l in text.splitlines() if l.split("#")[0].strip()]
+
+
+def pool(exclude=()):
+    """pool.txt, sorted, minus the names in `exclude`."""
+    names = sorted(names_in(pathlib.Path(__file__).parent / "pool.txt"))
+    unknown = set(exclude) - set(names)
+    if unknown:
+        raise ValueError(f"excluded names not in the pool: {sorted(unknown)}")
+    return [n for n in names if n not in set(exclude)]
 
 
 def draw(randomness, names):
@@ -32,12 +48,19 @@ def draw(randomness, names):
     return picked
 
 
+def fetch(rnd_round):
+    url = f"https://api.drand.sh/{CHAIN}/public/{rnd_round}"
+    return json.load(urllib.request.urlopen(url))["randomness"]
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        rnd = sys.argv[1]
-    else:
-        url = f"https://api.drand.sh/{CHAIN}/public/{ROUND}"
-        rnd = json.load(urllib.request.urlopen(url))["randomness"]
-    print(f"drand round {ROUND}: {rnd}")
-    for n, name in enumerate(draw(rnd.lower(), pool()), 1):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("randomness", nargs="?", help="the round's randomness (hex); fetched if omitted")
+    ap.add_argument("--round", type=int, default=ROUND, help=f"drand quicknet round (default {ROUND})")
+    ap.add_argument("--exclude-file", help="names to leave out of the pool (one per line)")
+    a = ap.parse_args()
+    exclude = names_in(a.exclude_file) if a.exclude_file else ()
+    rnd = a.randomness or fetch(a.round)
+    print(f"drand round {a.round}: {rnd}")
+    for n, name in enumerate(draw(rnd.lower(), pool(exclude)), 1):
         print(f"{n:2}. {name}")

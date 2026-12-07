@@ -5,8 +5,12 @@
     python3 stranger/collect.py --ci <run-id>      # also read the real
                                                    # sigrok-cli verdicts of that
                                                    # sigrok.yaml run (gh run view)
-Options: --out DIR (default stranger/results), --timeout SECONDS per attempt
-(default 3600).
+    python3 stranger/collect.py --test 2 [--ci <run-id>]
+                                                   # stranger test 2: the ten of
+                                                   # draw2.txt, seeded by
+                                                   # beacon2.txt, into results2/
+Options: --out DIR (default stranger/results, or stranger/results2 with
+--test 2), --timeout SECONDS per attempt (default 3600).
 
 Each attempt runs through stranger/judge.py (the same judge() call, in its
 own process, with a timeout), so the verdict here is the judge's. On top of
@@ -46,19 +50,29 @@ def attempts():
                   if os.path.basename(os.path.dirname(p)) not in SKIP)
 
 
-def beacon_draw():
-    """(randomness, drawn protocols, problem) from stranger/beacon.txt."""
-    path = os.path.join(HERE, "beacon.txt")
+def beacon_draw(test=1):
+    """(randomness, drawn protocols, problem) from stranger/beacon.txt (test 1)
+    or stranger/beacon2.txt (test 2: the pool minus drawn1.txt)."""
+    name = "beacon.txt" if test == 1 else "beacon2.txt"
+    path = os.path.join(HERE, name)
     if not os.path.exists(path):
-        return None, [], "no stranger/beacon.txt: the judge seeds with 'dry-run'"
+        return None, [], f"no stranger/{name}: the judge seeds with 'dry-run'"
     words = open(path).read().split()
     rnd = words[0] if words else ""
     if not re.fullmatch(r"[0-9a-f]{64}", rnd):
-        return rnd, [], (f"stranger/beacon.txt starts with {rnd!r}, not 64 lowercase hex "
+        return rnd, [], (f"stranger/{name} starts with {rnd!r}, not 64 lowercase hex "
                          "digits: the judge would seed with that word")
     sys.path.insert(0, HERE)
     import draw
-    return rnd, draw.draw(rnd, draw.pool()), None
+    if test == 1:
+        return rnd, draw.draw(rnd, draw.pool()), None
+    drawn = draw.draw(rnd, draw.pool(draw.names_in(os.path.join(HERE, "drawn1.txt"))))
+    import judge
+    wrong = [p for p in drawn if judge.beacon_for(p) != rnd]
+    if wrong:
+        return rnd, drawn, (f"draw2.txt does not list {', '.join(wrong)}: the judge would not "
+                            "seed them with beacon2.txt")
+    return rnd, drawn, None
 
 
 # ----- one attempt, in a child process -----
@@ -225,14 +239,19 @@ def table(results, ci, missing, beacon_problem, rnd):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("protocols", nargs="*")
-    ap.add_argument("--out", default=os.path.join(HERE, "results"))
+    ap.add_argument("--test", type=int, choices=[1, 2], default=1)
+    ap.add_argument("--out")
     ap.add_argument("--timeout", type=float, default=3600)
     ap.add_argument("--ci", metavar="RUN_ID")
     a = ap.parse_args(argv)
-    rnd, drawn, beacon_problem = beacon_draw()
+    a.out = a.out or os.path.join(HERE, "results" if a.test == 1 else "results2")
+    rnd, drawn, beacon_problem = beacon_draw(a.test)
     if beacon_problem:
         print("warning:", beacon_problem, file=sys.stderr)
-    protos = a.protocols or attempts()
+    if a.test == 2 and not a.protocols:
+        protos = [p for p in drawn if os.path.exists(os.path.join(HERE, p, "attempt.py"))]
+    else:
+        protos = a.protocols or attempts()
     os.makedirs(a.out, exist_ok=True)
     results = []
     for p in protos:

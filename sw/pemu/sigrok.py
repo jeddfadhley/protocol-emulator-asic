@@ -157,7 +157,9 @@ def _load(pd_id):
     return importlib.import_module(pd_id).Decoder
 
 
-def _instance(pd_id, options, sink, samplerate):
+def _instance(pd_id, options, sink):
+    """A decoder instance with its options set. start() and metadata() are
+    called later by _session_start(), in libsigrokdecode's order."""
     cls = _load(pd_id)
     inst = cls()
     inst._srd_outputs, inst._srd_sink, inst._srd_stacked = [], sink, []
@@ -169,11 +171,37 @@ def _instance(pd_id, options, sink, samplerate):
     inst.samplenum, inst.matched = 0, None
     inst._srd_samples = None
     inst.annotations_list = getattr(cls, "annotations", ())
+    return inst
+
+
+def _send_meta(inst, samplerate):
+    """session.c srd_inst_send_meta(): metadata() to this instance, then to
+    every decoder stacked on it."""
+    if hasattr(inst, "metadata"):
+        inst.metadata(SRD_CONF_SAMPLERATE, int(samplerate))
+    for up in inst._srd_stacked:
+        _send_meta(up, samplerate)
+
+
+def _start(inst):
+    """instance.c srd_inst_start(): start(), then samplenum = 0 and
+    matched = None, then the same for every decoder stacked on it."""
     if hasattr(inst, "start"):
         inst.start()
-    if samplerate and hasattr(inst, "metadata"):
-        inst.metadata(SRD_CONF_SAMPLERATE, int(samplerate))
-    return inst
+    inst.samplenum, inst.matched = 0, None
+    for up in inst._srd_stacked:
+        _start(up)
+
+
+def _session_start(base, samplerate):
+    """What sigrok-cli does before the first sample: it sets the session's
+    samplerate (srd_session_metadata_set, which calls every decoder's
+    metadata()) and only then starts the session (srd_session_start, which
+    calls every decoder's start()). Decoders may read self.samplerate in
+    start() (swim does). The order was start() first until 2026-12-07."""
+    if samplerate:
+        _send_meta(base, samplerate)
+    _start(base)
 
 
 def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
@@ -184,7 +212,7 @@ def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
     (ss, es, decoder id, kind, data) in order, kind = "ann" / "python" /
     "binary" / "meta"; for "ann", data = (annotation name, texts)."""
     sink = []
-    base = _instance(pd_id, options, sink, samplerate)
+    base = _instance(pd_id, options, sink)
     cls = type(base)
     ids = [c["id"] for c in getattr(cls, "channels", ())] + \
           [c["id"] for c in getattr(cls, "optional_channels", ())]
@@ -202,10 +230,11 @@ def decode(pd_id, trace, channels, samplerate, options=None, stack=()):
     layer = base
     for up_id, up_opts in stack:
         up_sink = []
-        up = _instance(up_id, up_opts, up_sink, samplerate)
+        up = _instance(up_id, up_opts, up_sink)
         layer._srd_stacked.append(up)
         sinks[id(up)] = (up_id, up)
         layer = up
+    _session_start(base, samplerate)
     try:
         base.decode()
     except (_Done, EOFError):

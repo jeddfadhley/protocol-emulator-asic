@@ -37,14 +37,14 @@ jobs:
           python-version: '3.12'
       - run: pip install -r test/requirements.txt
       - name: Export traces (the stand-in judges them too; real-speed variants take minutes)
-        # 2026-12-07 (after the draw): swim is left out of the export because the stand-in
-        # judge crashes on its decoder (start() reads samplerate before metadata()), and one
-        # crash stopped the whole export. Recorded in stranger/README.md results; swim is
-        # reported as "not judged (harness bug)".
+        # Every attempt is exported. (On 2026-12-07, after test 1's draw, swim was left out
+        # for a while: the stand-in called start() before metadata(), and the swim decoder,
+        # which reads the samplerate in start(), crashed it. Fixed in sw/pemu/sigrok.py the
+        # same day; a decoder that raises now fails only its own attempt, see judge.py.)
         run: |
           cd sw && python -m pemu.sigrok_cli export-independent --timing all ../out/independent
           cd .. && python stranger/judge.py --export out/stranger \
-            $(for d in stranger/*/attempt.py; do p=$(basename $(dirname $d)); [ "$p" = swim ] || echo $p; done) \
+            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done) \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
       - uses: actions/upload-artifact@v7
         with:
