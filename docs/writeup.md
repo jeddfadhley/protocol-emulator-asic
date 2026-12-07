@@ -97,8 +97,9 @@ required judge agrees, including the real, unmodified sigrok-cli
 | **Official (v4)** | 9 of 10 pass every judge. Plain passes: aud, cec, lfast, microwire, rc_encode, sda2506, seven_segment. With host help: usb_power_delivery (the host computes the CRC-32; v4's CRC unit is 16-bit) and morse (the host looks up each letter's dot-dash pattern; all timing is firmware). swim: **not judged**, because our stand-in judge crashes on its decoder (our harness bug, not the agent's program). |
 | **v5, separately labelled** | 9 of 10 pass every judge ([sigrok run 47823815239](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239)). usb_power_delivery is a full pass with no host help: v5's CRC unit computes the CRC-32. swim: not judged (same harness bug). |
 
-The agents ran on Claude Opus 5.5, not the larger model used to review
-the design.
+The agents ran on Claude Opus 5.5, deliberately not the most capable model
+available (Claude Fable 5.2), a choice recorded before the draw in
+[stranger/MODEL.md](../stranger/MODEL.md).
 
 **Beyond protocols:** the same engines produce 640×480 VGA video, a music
 box and a MIDI synthesizer with no video or audio hardware (simulation).

@@ -257,7 +257,7 @@ RAIL = [
     ("Memory", "4 SRAMs: 3 x 512x16 + 1024x16"),
     ("Clock, typical", "50 MHz (+4.33 ns spare)"),
     ("Clock, slow corner", "50 MHz (+2.13 ns spare)"),
-    ("Power", "≈ 12.5 mW"),
+    ("Power", "≈ 10–13 mW (estimated)"),
     ("Stranger test", "9 / 10 (sigrok-confirmed)"),
     ("Tiny Tapeout precheck", "pass"),
     ("Timing", "data-independent, proven on the RTL"),
