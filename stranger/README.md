@@ -188,6 +188,54 @@ bug). The official result remains the v4 run above.
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
 separate step and has not been done yet.
 
+## Follow-up, 2026-12-07: swim judged after fixing a harness bug
+
+**Post hoc, and not part of test 1's official result.** The official
+result above stays as it is: 9 of 10, swim *not judged*. This section only
+records what happened when swim's two existing attempts were judged after
+the harness bug was fixed. Nothing in either attempt was changed, and no
+agent was rerun.
+
+**The bug and the fix.** The stand-in (`sw/pemu/sigrok.py`) called each
+decoder's `start()` and then `metadata()` (the samplerate). sigrok-cli 0.7.2
+does it the other way round: on the session header it calls
+`srd_session_metadata_set()` (which calls every decoder's `metadata()`,
+session.c) and only then `srd_session_start()` (every decoder's `start()`,
+instance.c `srd_inst_start()`), each passed on to stacked decoders. SWIM's
+decoder reads `self.samplerate` in `start()`, so the stand-in crashed on it
+whatever the trace. The stand-in now follows that order
+(`_session_start()`), tested in `sw/tests/test_sigrok_session_order.py`
+(which fails on the old code). Checked against the old stand-in: the 28
+decoder runs of `pemu/independent.py` and the other ten attempts on `main`
+(test 1's nine plus `example_uart`) give identical annotations, byte for
+byte, before and after. judge.py now fails only the attempt whose decoder
+raises, instead of stopping the whole export, and sigrok.yaml no longer
+leaves swim out.
+
+**The results** (seeded with test 1's beacon, as the official judging was):
+
+| attempt | reference model | stand-in (fixed) | Ubuntu sigrok-cli, pinned decoders | sigrok-cli 0.7.2 at the pinned commit | Ubuntu decoders (report only) | instructions | clocks |
+|---|---|---|---|---|---|---|---|
+| official run (`stranger/swim/`, v4) | v4 (branch `stranger-judge` + the fix: `swim-followup-v4`) | PASS, 60/60 texts, 0 warnings | PASS | PASS | PASS | 16 + 25 (two engines) | 399,476 |
+| v5 run (`v5-stranger`) | v5 (`swim-followup-v5`) | PASS, 58/58 texts, 0 warnings | PASS | PASS | PASS | 21 (one engine) | 81,521 |
+
+sigrok runs: [47872502068](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872502068)
+(official attempt, v4) and
+[47872508289](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872508289)
+(v5 run). The official attempt also passes the fixed stand-in on today's
+`main` (v5 model): same 399,476 clocks, PASS.
+
+What this means, and what it does not: both swim attempts decode correctly
+on every judge once the judge itself works, as both agents claimed in their
+notes (each had found the bug and checked its trace with a private copy of
+the corrected order). By the rules a grade needs a verdict at the time, so
+**test 1's official score stays 9 of 10 with swim not judged**; read
+post hoc, all ten of test 1's protocols decode on every required judge, in
+both runs. Both agents' notes say the host computes nothing the protocol
+signals (the parity comes from the CRC unit used as a 1-bit CRC), so the
+grade they would have earned is *pass*; that is their claim and the
+judges' verdicts, not an official grade.
+
 ## Stranger test 2, 2026-12-07
 
 Pre-registered before the draw, in the commit that adds this section (tagged
