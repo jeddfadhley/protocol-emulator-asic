@@ -9,6 +9,10 @@
                                                    # stranger test 2: the ten of
                                                    # draw2.txt, seeded by
                                                    # beacon2.txt, into results2/
+    python3 stranger/collect.py --test 3 [--ci <run-id>]
+                                                   # the catalogue sweep (SWEEP.md):
+                                                   # sweep.txt, seeded by
+                                                   # beacon-sweep.txt, into results-sweep/
 Options: --out DIR (default stranger/results, or stranger/results2 with
 --test 2), --timeout SECONDS per attempt (default 3600).
 
@@ -53,7 +57,7 @@ def attempts():
 def beacon_draw(test=1):
     """(randomness, drawn protocols, problem) from stranger/beacon.txt (test 1)
     or stranger/beacon2.txt (test 2: the pool minus drawn1.txt)."""
-    name = "beacon.txt" if test == 1 else "beacon2.txt"
+    name = {1: "beacon.txt", 2: "beacon2.txt", 3: "beacon-sweep.txt"}[test]
     path = os.path.join(HERE, name)
     if not os.path.exists(path):
         return None, [], f"no stranger/{name}: the judge seeds with 'dry-run'"
@@ -63,6 +67,13 @@ def beacon_draw(test=1):
         return rnd, [], (f"stranger/{name} starts with {rnd!r}, not 64 lowercase hex "
                          "digits: the judge would seed with that word")
     sys.path.insert(0, HERE)
+    if test == 3:                          # the sweep: no draw, every name in sweep.txt
+        import judge
+        names = judge.sweep_names()
+        wrong = [p for p in names if judge.beacon_for(p) != rnd]
+        if wrong:
+            return rnd, names, f"the judge would not seed {', '.join(wrong)} with {name}"
+        return rnd, names, None
     import draw
     if test == 1:
         return rnd, draw.draw(rnd, draw.pool()), None
@@ -239,16 +250,17 @@ def table(results, ci, missing, beacon_problem, rnd):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("protocols", nargs="*")
-    ap.add_argument("--test", type=int, choices=[1, 2], default=1)
+    ap.add_argument("--test", type=int, choices=[1, 2, 3], default=1,
+                    help="1, 2: stranger tests 1 and 2; 3: the catalogue sweep")
     ap.add_argument("--out")
     ap.add_argument("--timeout", type=float, default=3600)
     ap.add_argument("--ci", metavar="RUN_ID")
     a = ap.parse_args(argv)
-    a.out = a.out or os.path.join(HERE, "results" if a.test == 1 else "results2")
+    a.out = a.out or os.path.join(HERE, {1: "results", 2: "results2", 3: "results-sweep"}[a.test])
     rnd, drawn, beacon_problem = beacon_draw(a.test)
     if beacon_problem:
         print("warning:", beacon_problem, file=sys.stderr)
-    if a.test == 2 and not a.protocols:
+    if a.test in (2, 3) and not a.protocols:
         protos = [p for p in drawn if os.path.exists(os.path.join(HERE, p, "attempt.py"))]
     else:
         protos = a.protocols or attempts()
