@@ -85,7 +85,14 @@ RP2040's PIO and TI's PRU offer no such proof.
   used to choose the rule, so these figures are optimistic). The final
   locked test on unseen captures has not been run yet.
 
-The X-ray and the bit-error-rate tester are tested in simulation only.
+- **Hear it, then repeat it** ([docs/replay.md](docs/replay.md)): the
+  chip recognises an unknown wire as NRZ and records it, the host measures
+  the UART's rate and framing and decodes the bytes, and the chip sends
+  them again on another pin; sigrok's decoder must read back the same
+  bytes. UART only; other wires are refused.
+
+The X-ray, the bit-error-rate tester and hear-it-then-repeat-it are tested
+in simulation only.
 
 ## Verification ([docs/verification.md](docs/verification.md))
 

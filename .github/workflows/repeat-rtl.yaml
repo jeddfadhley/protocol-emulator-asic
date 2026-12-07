@@ -1,0 +1,114 @@
+# Hear it, then repeat it (docs/replay.md) on the chip's RTL: each built-in
+# case of sw/pemu/repeat.py runs on Verilator through test/test_repeat_rtl.py,
+# every host access over the SPI port, the reference model in lockstep every
+# clock. A UART must be repeated with the right rate and framing and judged
+# by sigrok's uart decoder (the stand-in and the real sigrok-cli from
+# Ubuntu, with the decoders of the pinned commit); a wire that is not a
+# UART must be refused.
+#
+# Run: gh workflow run repeat-rtl.yaml [--ref <branch>]
+name: repeat-rtl
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'sw/pemu/model.py'
+      - 'sw/pemu/repeat.py'
+      - 'sw/pemu/autodetect.py'
+      - 'sw/pemu/nn/**'
+      - 'sw/programs/record.pasm'
+      - 'test/test_repeat_rtl.py'
+      - 'test/test_stranger_rtl.py'
+      - 'test/rtl_bench.py'
+      - '.github/workflows/repeat-rtl.yaml'
+
+concurrency:
+  group: repeat-rtl-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+
+jobs:
+  case:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [uart_31250_8n1, uart_57600_7e1, uart_123456_8o2, manchester, noise]
+    name: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - run: pip install -r test/requirements.txt
+
+      - name: Install sigrok-cli (Ubuntu package)
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli && sigrok-cli --version | head -1
+
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          REPEAT_CASE: ${{ matrix.case }}
+          COMPILE_ARGS: -DNO_DUMP
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          # Ubuntu's sigrok-cli with the decoders of the pinned commit (as sigrok.yaml)
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          mkdir -p out
+          cd test
+          export REPEAT_OUT=$PWD/../out REPEAT_SIGROK_CLI=sigrok-cli COCOTB_RESULTS_FILE=$PWD/../out/$REPEAT_CASE.xml
+          make -s SIM=verilator COCOTB_TEST_MODULES=test_repeat_rtl
+          test -f ../out/$REPEAT_CASE.xml && ! grep -q failure ../out/$REPEAT_CASE.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: repeat-rtl-${{ matrix.case }}
+          path: out/*.json
+          retention-days: 30
+
+  summary:
+    needs: case
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: repeat-rtl-*
+          path: up
+          merge-multiple: true
+      - name: Table
+        run: |
+          {
+            echo "| case | chip says | host says | rate, framing | verdict | RTL = model |"
+            echo "|---|---|---|---|---|---|"
+            for f in up/*.rtl.json; do
+              jq -r '"| \(.case) | \(.chip_class) \(.chip_votes) | \(.host_protocol // "-") | \(if .baud then "\(.baud) baud \(.framing)" else "-" end) | \(.verdict) | \(.lockstep.match) |"' "$f"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
