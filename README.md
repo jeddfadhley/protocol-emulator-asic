@@ -71,8 +71,9 @@ RP2040's PIO and TI's PRU offer no such proof.
   judge crashes on its decoder (harness bug). Separate v5 run: also 9 of 10
   on every required judge, USB PD with no host help (v5's CRC-32).
   [All results](stranger/README.md#results).
-- **Beyond protocols:** 640×480 VGA video, a music box and a MIDI
-  synthesizer, with no video or audio hardware.
+- **Beyond protocols:** 640×480 VGA video, a music box, a MIDI
+  synthesizer and (v5) a three-engine [band](docs/band.md) with true chords,
+  with no video or audio hardware.
 - **Record and replay** any signal with every edge on its recorded clock.
 - **Ethernet** with no Ethernet hardware: in simulation PEMU answers ARP
   and ping from a laptop model and sends a pre-staged reply 9.70 µs after a

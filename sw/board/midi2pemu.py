@@ -18,6 +18,14 @@ the older way: the rest of each chord as a fast arpeggio on the last voice.
     # the "sound card": every note, mixed by the host and played as a 1-bit
     # stream (sw/programs/dac.pasm, sw/pemu/dac.py):
     python3 sw/board/midi2pemu.py song.mid --dac --wav out.wav
+    # the band (v5, three engines): chords on engine 0, bass and melody on
+    # engine 1, drums on engine 2 (sw/pemu/band.py, docs/band.md). A
+    # multi-track file maps channel 10 (GM drums) to the drums, the lowest
+    # track to the bass, the highest to the melody and the rest to the chord;
+    # a one-track file is split by pitch. Chords are always true simultaneous
+    # notes on their own pins, never an arpeggio.
+    python3 sw/board/midi2pemu.py song.mid --band --wav out.wav
+    python3 sw/board/midi2pemu.py --render GUT_GENUG --band --wav out.wav
 Every note must be in `tone`'s range at 1 us ticks (MIDI 47, B2, upward).
 
 Rendering runs the reference model with 1-clock ticks (CLKDIV 0) and
@@ -287,6 +295,162 @@ def reference_signal(raw, end_s):
     return total / most
 
 
+# ----- the band: a MIDI file -> chord / bass / melody / drums -----
+
+GM_DRUMS = {35: 1, 36: 1,                       # kick
+            37: 2, 38: 2, 39: 2, 40: 2,         # side stick, snare, clap, electric snare
+            42: 3, 44: 3, 46: 3, 49: 3, 51: 3, 52: 3, 53: 3, 55: 3, 57: 3, 59: 3}   # hats and cymbals
+
+
+def read_midi_band(path, bars=None, grid=4):
+    """-> dict(bpm, steps_per_beat, notes=[(start step, length, note, track)],
+    drums=[(step, kind)], tracks=[(track, mean pitch)]). Channel 10 (index 9)
+    is the drum kit; its notes become kick/snare/hat hits (GM_DRUMS), other
+    drum notes are ignored. Bar 1 is the bar of the first note."""
+    import mido
+    mid = mido.MidiFile(path)
+    tpb = mid.ticks_per_beat
+    tempo, num, den = 500_000, 4, 4
+    on, notes, drums = {}, [], []
+    for ti, track in enumerate(mid.tracks):
+        t = 0
+        for msg in track:
+            t += msg.time
+            if msg.type == "set_tempo":
+                tempo = msg.tempo
+            elif msg.type == "time_signature":
+                num, den = msg.numerator, msg.denominator
+            elif msg.type == "note_on" and msg.velocity:
+                if msg.channel == 9:
+                    if msg.note in GM_DRUMS:
+                        drums.append((t, GM_DRUMS[msg.note]))
+                else:
+                    on.setdefault((ti, msg.channel, msg.note), []).append(t)
+            elif msg.type in ("note_on", "note_off") and msg.channel != 9:
+                starts = on.get((ti, msg.channel, msg.note))
+                if starts:
+                    notes.append((starts.pop(0), t, msg.note, ti))
+    if not notes and not drums:
+        raise ValueError("no notes in " + path)
+    bar = tpb * num * 4 // den
+    origin = min([s for s, _, _, _ in notes] or [d[0] for d in drums]) // bar * bar
+    lo, hi = (bars or (1, 10 ** 6))
+    first, last = origin + (lo - 1) * bar, origin + hi * bar
+    step = tpb // grid
+    out, per = [], {}
+    for s, e, n, ti in sorted(notes):
+        if first <= s < last:
+            a = round((s - first) / step)
+            b = max(round((min(e, last) - first) / step), a + 1)
+            out.append((a, b - a, n, ti))
+            per.setdefault(ti, []).append(n)
+    hits = [(round((s - first) / step), k) for s, k in sorted(drums) if first <= s < last]
+    bpm = round(60e6 / tempo, 3)
+    return {"bpm": int(bpm) if bpm == int(bpm) else bpm, "steps_per_beat": grid, "notes": out,
+            "drums": hits, "tracks": sorted((ti, sum(v) / len(v)) for ti, v in per.items())}
+
+
+def band_plan(song, drums="auto"):
+    """A band song (read_midi_band, or a sw/pemu/songs.py entry) -> the
+    plan `band.play` runs, and a description. Roles:
+      - 3 or more tracks: the lowest track (by average pitch) is the bass
+        (its lowest note), the highest the melody (its highest note), all
+        the other tracks make the chord;
+      - 2 tracks: the lower is the bass, the higher the melody, and the
+        chord is the notes of both (up to 4 at once);
+      - 1 track (or a song entry): by pitch, at every moment the highest note
+        is the melody, the lowest the bass and the chord is all of them.
+    Drums: `drums` = "auto" (channel 10 if the file has it, else the plain
+    backbeat of band.pattern_drums), "pattern", or "none"."""
+    from pemu import band, arrange
+    step = arrange.step_us(song["bpm"], song["steps_per_beat"])
+    tracks = [t for t, _ in song.get("tracks", [])]
+    notes = song.get("notes") or arrange.song_notes(song)
+    if "chords" in song:
+        notes = [(s, n, p, 0) for s, n, p in notes]
+    note_tracks = {n[3] for n in notes}
+    tracks = sorted(note_tracks, key=lambda t: sum(n[2] for n in notes if n[3] == t) / max(1, sum(1 for n in notes if n[3] == t)))
+    base = {"title": song.get("title", ""), "bpm": song["bpm"], "steps_per_beat": song["steps_per_beat"]}
+
+    def chords_of(sel):
+        base2 = dict(base, chords=[(s, n, (p,)) for s, n, p, t in sel])
+        return band.parts(base2)[0]["chord"]
+
+    if len(tracks) <= 1:
+        p, _ = band.parts(dict(base, chords=[(s, n, (p,)) for s, n, p, _ in notes]))
+        how = "one track, split by pitch"
+    else:
+        lo, hi = tracks[0], tracks[-1]
+        bass = [(s * step, (s + n) * step, p) for s, n, p, t in notes if t == lo]
+        mel = [(s * step, (s + n) * step, p) for s, n, p, t in notes if t == hi]
+        rest = [x for x in notes if x[3] not in (lo, hi)] or [x for x in notes]
+        p = {"chord": chords_of(rest), "bass": _lowest(bass), "melody": _highest(mel)}
+        how = f"{len(tracks)} tracks: bass = track {lo}, melody = track {hi}, chord = {'the other tracks' if len(tracks) > 2 else 'both tracks'}"
+    drum_steps = song.get("drums") or []
+    if drums == "none":
+        hits, dh = [], "no drums"
+    elif drums == "pattern" or (drums == "auto" and not drum_steps):
+        end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"]))
+        bar = step * song["steps_per_beat"] * 4
+        hits = [h for h in band.pattern_drums(int(end // bar) + 1, song["bpm"]) if h[0] < end]
+        dh = "the plain backbeat (kick 1 and 3, snare 2 and 4, off-beat hats)"
+    else:
+        hits, dh = [(s * step, k) for s, k in drum_steps], "channel 10 (kick, snare, hat)"
+    return band.build_parts(p, hits), f"{how}; drums: {dh}"
+
+
+def _highest(notes):
+    """Cut overlapping notes so the line is one voice (the highest wins)."""
+    return _line(notes, max)
+
+
+def _lowest(notes):
+    return _line(notes, min)
+
+
+def _line(notes, pick):
+    cuts = sorted({t for s, e, _ in notes for t in (s, e)})
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        sounding = [n for s, e, n in notes if s <= a < e]
+        if not sounding:
+            continue
+        n = pick(sounding)
+        if out and out[-1][2] == n and out[-1][1] == a and not any(s == a and nn == n for s, e, nn in notes):
+            out[-1] = (out[-1][0], b, n)
+        else:
+            out.append((a, b, n))
+    return out
+
+
+def band_main(a, bars, mid_song=None):
+    import asyncio as _asyncio
+    from pemu import band
+    if a.midi and not a.render:
+        song = read_midi_band(a.midi, bars, a.grid)
+        what = os.path.basename(a.midi)
+    else:
+        song = getattr(songs, a.render)
+        what = song["title"]
+    plan, how = band_plan(song, a.drums)
+    w0, w1, w2 = plan["chord"][0], plan["line"][0], plan["drums"][0]
+    secs = plan["end_us"] / 1e6
+    print(f"{what}: {how}")
+    print(f"engine 0 (chord): {len(w0)} words, engine 1 (bass + melody): {len(w1)} words, "
+          f"engine 2 (drums): {len(w2)} words ({len(plan['drums'][1])} hits, {len(plan['drums'][2])} dropped); "
+          f"{(len(w0) + len(w1)) * 2 / secs:.0f} bytes a second to stream, over {secs:.1f} s")
+    if a.wav:
+        log, t0 = _asyncio.run(band.play(plan, plan["end_us"]))
+        ok, report = band.check(plan, log, t0)
+        for line in report:
+            print(line)
+        write_wav(a.wav, band.signal(log, plan["end_us"]), 1)
+        print(f"{a.wav}: {plan['end_us'] / 1e6:.1f} s from the model's pins (10 pins, equal resistors), as planned: {ok}")
+        return 0 if ok else 1
+    return 0
+
+
+
 def dac_main(a):
     """--dac: the sound card's stream and its preview."""
     from pemu import dac
@@ -332,6 +496,12 @@ def main(argv=None):
                                   "to this file, for the demo board (Pemu.dac_play)")
     ap.add_argument("--clkdiv", type=int, default=None,
                     help="with --dac: dac.pasm's CLKDIV (default 63: 781.25 kbit/s at 50 MHz)")
+    ap.add_argument("--band", action="store_true",
+                    help="the band (v5, three engines): chord, bass + melody and drums; "
+                         "with --wav, the preview rendered from the model's pins")
+    ap.add_argument("--drums", choices=("auto", "pattern", "none"), default="auto",
+                    help="with --band: drums from channel 10 (auto; a plain backbeat if the file has "
+                         "none), always the backbeat, or none")
     ap.add_argument("--module", help="print a sw/pemu/songs.py entry with this name")
     ap.add_argument("--title", default="Untitled")
     ap.add_argument("--render", help="a song in sw/pemu/songs.py to render (e.g. GUT_GENUG), "
@@ -351,6 +521,10 @@ def main(argv=None):
         return 0
     if a.dac:
         return dac_main(a)
+    if a.band:
+        if not (a.midi or a.render):
+            ap.error("--band needs a MIDI file or --render")
+        return band_main(a, bars)
     if a.render == "ODE_TO_JOY":                  # the original music box demo
         words = music.song_words(music.ODE_TO_JOY)
         end = sum(s for _, s in music.ODE_TO_JOY) * 250_000 + 50_000

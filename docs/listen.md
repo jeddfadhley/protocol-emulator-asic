@@ -19,6 +19,11 @@ drives a pin with exact timing. Each song below is played two ways:
   second). A resistor and a capacitor after the pin turn the bits back
   into sound. This runs on v4 as it is.
 
+- **The band** (v5, three engines): chords on engine 0, bass and melody on
+  engine 1, drums on engine 2, ten pins mixed by equal resistors. Several
+  notes sound at once, each on its own pin; nothing is an arpeggio. How it
+  works and what we measured: [the band](band.md).
+
 **Every recording on this page is SIMULATION.** Each one was rendered
 from the simulated chip's pin output: the reference model (`sw/pemu`) ran
 the real programs on the real data, and the pins were turned into audio
@@ -31,6 +36,20 @@ card's pin is its stream, bit for bit.
 <div class="listen">
 <p><b>Can the host keep up with the sound card?</b> It needs 97,656 bytes a second. The Basys 3's link (a 1 Mbaud serial line, 100,000 bytes a second) can carry it in real time, with 2% to spare: worked out and simulated, not yet run on the board. The Tiny Tapeout demo board's link, bit-banged from MicroPython, manages only a few kB/s, so there the sound card cannot play in real time (with the RP2040's hardware SPI it could, but that is untested).</p>
 </div>
+
+## The band: Gut Genug
+
+*Gut Genug* again, now as a full band: up to four chord notes at once,
+the bass and the melody, and a kick, snare and hat (a plain backbeat of
+ours; the tune has no drums of its own). Notes have a pulse-width
+attack and decay, and the melody a vibrato.
+
+<div class="listen">
+<p><b>Three engines</b> (<i>v5, planned, simulation</i>): rendered from the reference model's pins with the real `edges` and `drums` firmware; 10 pins mixed through equal resistors, as for the other previews. Not played on a board.<br>
+<audio id="gg-band" controls preload="none" src="media/audio/gut-genug-band.mp3"></audio></p>
+</div>
+
+![Which engine plays what in the band](figures/v5-band.svg)
 
 ## Smooth Grooves
 

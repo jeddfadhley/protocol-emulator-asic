@@ -39,7 +39,7 @@ PDK = "ihp-sg13cmos5l"
 
 # (file, page, menu label); the order is the menu order
 PAGES = [
-    ("judges.md", "judges.html", "For judges"),
+    ("judges.md", "judges.html", "10-minute tour"),
     ("writeup.md", "index.html", "Write-up"),
     ("isa.md", "isa.html", "Instruction set"),
     ("programming.md", "programming.html", "Programming"),
@@ -49,6 +49,7 @@ PAGES = [
     ("verification.md", "verification.html", "Verification"),
     ("fpga.md", "fpga.html", "FPGA"),
     ("listen.md", "listen.html", "Listen"),
+    ("band.md", "band.html", "The band"),
     ("info.md", "info.html", "Datasheet"),
     ("ai-usage.md", "ai-usage.html", "AI usage"),
 ]
@@ -86,14 +87,14 @@ h2, h3, h4 { scroll-margin-top:96px; }
 /* page: the 818px measure; the front page adds the 180px fact rail */
 .page { max-width:852px; margin:0 auto; padding:34px 17px 68px; }
 .page.layout-rail { max-width:1083px; display:grid;
-  grid-template-columns:180px minmax(0, 818px); gap:0 51px; }
+  grid-template-columns:190px minmax(0, 818px); gap:0 41px; }
 .rail { font-size:15.9375px; line-height:23.9px; align-self:start;
   position:sticky; top:68px; }
 .rail-name { font-family:var(--font-sans); font-weight:700; font-size:18.0625px;
   line-height:27.1px; }
 .rail-label { display:block; margin-top:17px; }
-.rail-value { display:block; font-family:var(--font-mono); font-size:13.8125px;
-  line-height:20.7px; }
+.rail-value { display:block; font-family:var(--font-sans); font-size:14.875px;
+  line-height:21px; }
 .rail .cta { display:block; margin-top:8.5px; }
 .rail .cta.first { margin-top:25.5px; }
 .rail .cta.judges { margin-top:8.5px; padding:6px 8.5px; border:1px solid var(--ink);
@@ -135,14 +136,14 @@ pre { border:1px solid var(--rule); padding:17px 21.25px; overflow-x:auto;
 pre code { font-size:13.8125px; }
 
 /* data tables: mono body, label headers over a 2px ink rule, hairline rows */
-table { border-collapse:collapse; font-family:var(--font-mono); font-size:14.875px;
-  line-height:24.5px; margin:8.5px 0 25.5px; display:block; overflow-x:auto;
+table { border-collapse:collapse; font-family:var(--font-sans); font-size:15.3px;
+  line-height:23px; font-variant-numeric:tabular-nums; margin:8.5px 0 25.5px; display:block; overflow-x:auto;
   max-width:100%; }
 th { text-align:left; border-bottom:2px solid var(--ink); padding:5.95px 17px 5.95px 0;
   vertical-align:bottom; }
 td { border-bottom:1px solid var(--rule); padding:5.95px 17px 5.95px 0;
   vertical-align:top; }
-td code { font-size:1em; }
+td code { font-size:.88em; }
 
 /* figures: outlined images, serif captions */
 img { max-width:100%; height:auto; display:block; margin:25.5px auto 8.5px;
@@ -167,6 +168,38 @@ svg.fig { display:block; max-width:100%; height:auto; margin:25.5px auto 8.5px;
   border:1px solid var(--rule); }
 blockquote { margin:0 0 17px; padding:0 0 0 21.25px; font-style:italic; }
 
+
+/* the front page's hero: claim, three result tiles, one primary action, the diagram */
+.hero { max-width:1083px; margin:0 auto; padding:42px 17px 0; }
+.hero .eyebrow { font-family:var(--font-condensed); font-weight:600; font-size:12.5px;
+  text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px; }
+.hero h1 { font-size:2.6rem; margin:0 0 14px; }
+.hero .claim { font-size:1.3rem; line-height:1.5; max-width:46em; margin:0 0 28px; }
+.tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:17px; margin:0 0 26px; }
+.tile { display:block; text-decoration:none; background:#fff; border:1px solid var(--rule);
+  border-top:4px solid var(--model); padding:16px 18px 18px; }
+.tile:nth-child(2) { border-top-color:var(--market); }
+.tile:nth-child(3) { border-top-color:var(--edge); }
+.tile:hover { border-color:var(--ink); border-top-color:inherit; }
+.tile .big { display:block; font-family:var(--font-sans); font-weight:700; font-size:2.6rem;
+  line-height:1.05; letter-spacing:-.02em; }
+.tile .what { display:block; font-family:var(--font-sans); font-weight:700; font-size:1.02rem;
+  line-height:1.3; margin:6px 0 8px; }
+.tile .how { display:block; font-size:.92rem; line-height:1.45; }
+.actions { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; margin:0 0 8px; }
+.btn { font-family:var(--font-sans); font-weight:700; font-size:1.02rem; text-decoration:none;
+  padding:12px 20px; border:1px solid var(--ink); }
+.btn.primary { background:var(--ink); color:var(--paper); }
+.btn.primary:hover { background:#000; }
+.btn.second { border:0; padding:12px 0; text-decoration:underline; text-underline-offset:3px; font-weight:500; }
+.hero svg.fig { max-width:min(860px, 100%); margin:30px auto 8.5px; }
+.hero p.caption { max-width:860px; margin:0 auto; text-align:center; }
+@media (max-width:760px) {
+  .hero { padding-top:26px; }
+  .hero h1 { font-size:2.05rem; }
+  .hero .claim { font-size:1.12rem; }
+  .tiles { grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .tile .big { font-size:2.1rem; } }
 
 /* the judges' page: a slot for a short video */
 .video { position:relative; aspect-ratio:16 / 9; margin:25.5px 0;
@@ -231,7 +264,7 @@ def start_row(here):
         cls = ' class="first"' if i == 0 else ""
         out.append(f'<li><a{cls} href="{href}">{label}<small>{note}</small></a></li>')
     if here != "judges.html":
-        out.append('<li><a href="judges.html">For judges<small>a ten-minute tour</small></a></li>')
+        out.append('<li><a href="judges.html">For judges<small>the ten-minute tour</small></a></li>')
     return "".join(out) + "</ul>"
 
 
@@ -249,23 +282,14 @@ def clip(m):
 # The front page's fact rail: label, value. Keep in step with the write-up
 # (layout figures from the final gds run, docs/verification.md section 6).
 RAIL = [
-    ("Chip", "PEMU v5 (three engines)"),
     ("Process", "IHP 130 nm CMOS"),
-    ("Slot", "8x4 tiles"),
-    ("Die", "1.72 x 0.71 mm"),
-    ("Std cells", "40,234"),
-    ("Memory", "4 SRAMs: 3 x 512x16 + 1024x16"),
-    ("Clock, typical", "50 MHz (+4.33 ns spare)"),
-    ("Clock, slow corner", "50 MHz (+2.13 ns spare)"),
+    ("Slot", "8 × 4 Tiny Tapeout tiles"),
+    ("Die", "1.72 × 0.71 mm"),
+    ("Engines", "3, each 512 × 16 SRAM"),
+    ("Packet RAM", "1,024 × 16, with DMA"),
+    ("Clock", "50 MHz, slow corner"),
     ("Power", "≈ 10–13 mW (estimated)"),
-    ("Stranger test", "9 / 10 (sigrok-confirmed)"),
-    ("Tiny Tapeout precheck", "pass"),
-    ("Timing", "data-independent, proven on the RTL"),
-    ("Outside AI tests (v4)", "180 / 180 pass"),
-    ("Hand-planted bugs caught (v4)", "59 / 59"),
-    ("Tool-chosen bugs, blind (v4)", "271 / 300"),
-    ("Planted bugs, outside tests (v4)", "56 / 59"),
-    ("Layout signed off", "2026-12-07"),
+    ("Sign-off", "DRC, LVS, precheck pass"),
 ]
 
 
@@ -302,18 +326,44 @@ def inline_svg(m):
 
 
 def rail(viewer):
-    out = ['<aside class="rail"><div class="rail-name">PEMU</div>',
-           '<a class="cta judges" href="judges.html">For judges: a ten-minute tour →</a>']
+    out = ['<aside class="rail" aria-label="Chip facts"><div class="rail-name">The chip</div>']
     for label, value in RAIL:
         out.append(f'<span class="rail-label">{html.escape(label)}</span>'
                    f'<span class="rail-value">{html.escape(value)}</span>')
-    out.append('<a class="cta first" href="playground/index.html">Open the playground →</a>')
-    out.append('<a class="cta" href="xray-explorer/index.html">Try the timing X-ray →</a>')
-    out.append('<a class="cta" href="listen.html">Hear PEMU play →</a>')
     if viewer:
-        out.append('<a class="cta" href="viewer.html">The chip in 3D →</a>')
-    out.append(f'<a class="cta" href="{REPO}">Source on GitHub →</a></aside>')
+        out.append('<a class="cta first" href="viewer.html">The layout in 3D →</a>')
+    out.append(f'<a class="cta{"" if viewer else " first"}" href="{REPO}">Source on GitHub →</a></aside>')
     return "".join(out)
+
+
+# The front page's first screen. Every figure here is in the write-up below
+# (stranger/README.md, docs/v5-layout-notes.md, sw/pemu/nn/ROUND7.md).
+HERO = """<header class="hero">
+<p class="eyebrow">An entry to the Jane Street protocol emulator ASIC competition · Tiny Tapeout · IHP 130 nm</p>
+<h1>PEMU: protocols in firmware, timing in hardware</h1>
+<p class="claim">A chip with no protocol built in. Three small engines run short programs that drive
+and sample pins exact to the clock, so a protocol nobody planned for is a new program, not new
+silicon, and it is proven that data cannot move an edge.</p>
+<div class="tiles">
+<a class="tile" href="STRANGER"><span class="big">9 / 10</span>
+<span class="what">random protocols, sigrok-confirmed</span>
+<span class="how">A public random draw picked ten protocols; fresh AI agents wrote them from the manual
+alone; the real sigrok-cli judged the pins.</span></a>
+<a class="tile" href="RUN"><span class="big">50 MHz</span>
+<span class="what">signed off; Tiny Tapeout precheck passes</span>
+<span class="how">At the slow corner (1.08 V, 125 °C) after full routing, with 2.13 ns to spare.
+DRC, LVS and gate-level test pass.</span></a>
+<a class="tile" href="#a-neural-recogniser-on-a-protocol-chip"><span class="big">On-chip</span>
+<span class="what">neural net names unknown wires</span>
+<span class="how">A tiny integer network, run as firmware on the three engines, listens to a wire,
+names its protocol and loads the decoder.</span></a>
+</div>
+<div class="actions"><a class="btn primary" href="judges.html">Take the 10-minute tour →</a>
+<a class="btn second" href="playground/index.html#tour">or try the chip in your browser</a></div>
+DIAGRAM
+</header>""".replace("STRANGER", REPO + "/blob/main/stranger/README.md#results").replace(
+    "RUN", REPO + "/actions/runs/47723215536")
+
 
 
 MAIN = ("judges.html", "index.html", "listen.html")   # the top row; the rest are reference
@@ -329,14 +379,14 @@ def nav(here, viewer, up=""):
         href = page if page.startswith("http") else up + page
         return f'<a{attrs} href="{href}">{label}</a>'
     label = {page: name for _, page, name in PAGES}
-    top = [link("index.html", "PEMU", "brand"), link("judges.html", label["judges.html"]),
-           link("index.html", label["index.html"]), link("playground/index.html", "Playground"),
-           link("xray-explorer/index.html", "X-ray explorer"), link("listen.html", label["listen.html"]),
-           link("midi/index.html", "MIDI to PEMU")]
+    top = [link("index.html", "PEMU", "brand"), link("index.html", label["index.html"]),
+           link("judges.html", label["judges.html"]), link("playground/index.html", "Playground"),
+           link("xray-explorer/index.html", "X-ray explorer"), link("listen.html", label["listen.html"])]
     if viewer:
         top.append(link("viewer.html", "3D chip"))
     top.append(link(REPO, "GitHub", "gh"))
-    ref = ['<span class="lbl">Reference</span>'] + [link(p, n) for _, p, n in PAGES if p not in MAIN]
+    ref = (['<span class="lbl">Reference</span>'] + [link(p, n) for _, p, n in PAGES if p not in MAIN]
+           + [link("midi/index.html", "MIDI to PEMU")])
     return ('<nav class="sitenav" aria-label="Site"><div>' + "".join(top) + '</div><div class="ref">'
             + "".join(ref) + "</div></nav>")
 
@@ -368,7 +418,14 @@ def video_embed():
 
 def page(title, body, here, viewer):
     front = here == "index.html"
-    main = (f'<div class="page layout-rail">{rail(viewer)}<main id="content">{body}</main></div>'
+    hero = ""
+    if front:   # the hero takes the page's h1 and the first figure (the block diagram)
+        body = re.sub(r"<h1[^>]*>.*?</h1>\s*", "", body, count=1, flags=re.S)
+        m = re.search(r'<svg class="fig".*?</svg>\s*(<p class="caption">.*?</p>)?', body, re.S)
+        hero = HERO.replace("DIAGRAM", m.group(0) if m else "")
+        if m:
+            body = body.replace(m.group(0), "", 1)
+    main = (f'{hero}<div class="page layout-rail">{rail(viewer)}<main id="content">{body}</main></div>'
             if front else f'<div class="page"><main id="content">{body}</main></div>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
