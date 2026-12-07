@@ -459,8 +459,9 @@ def test_13_write_only_and_unused_addresses_read_0_ctrl_reads_only_its_levels():
     ch = Chip()
     ch.write(A_PIN_OUT, 0xFFFF)
     ch.write(A_FLAGS, 0xFF)
-    for a in [0x00, 0x3F, A_PIN_SET, A_PIN_CLR, A_FLAG_SET, A_FLAG_CLR] + [0x7E, 0x7F]:  # v5 uses 0x71-0x7D
+    for a in [0x00, 0x3F, A_PIN_SET, A_PIN_CLR, A_FLAG_SET, A_FLAG_CLR, 0x7E]:  # v5 uses 0x71-0x7D
         assert ch.read(a) == 0, hex(a)
+    assert ch.read(0x7F) == 1  # v5-audio: 0x7E AUDIO (reset 0), 0x7F reads the LFSR (reset 1)
     ch.write(A_CTRL, 0x3FF)
     assert ch.read(A_CTRL) == 7
     assert ch.read(A_ID) == 0x5045 and ch.read(A_VERSION) == 5 and ch.read(A_IMEM_SEL) == 3
