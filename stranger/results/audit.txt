@@ -1,0 +1,43 @@
+swim: 0 read-only files changed, 0 removed, 0 files added outside stranger/swim/
+  transcript: 25 tool calls, 4 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cat host.py && ls ../programs && cat ../programs/onewire.pasm && sed -n 120,250p sigrok.py", "description": "Read host config helpers and an example program"}
+    Bash: {"command": "cd <sandbox>/stranger/swim && python3 - <<'EOF'\np='attempt.py'; s=open(p).read()\ns=s.replace(\"\"\"    total = len(frames) + len([i for i in nack if i < len(frames) + len(nack)])\n\"\"\",\"\")\ns=s.replace(\"\"\"    # Self-check: the target received every frame, in order, with good pa
+    Bash: {"command": "sleep 100; cat /private/tmp/claude-504/-Users-jedd-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output | tail -4", "description": "Read judge output"}
+    Bash: {"command": "tail -3 /private/tmp/claude-504/-Users-jedd-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output", "description": "Read background run output"}
+cec: 0 read-only files changed, 0 removed, 0 files added outside stranger/cec/
+  transcript: 18 tool calls, 1 to review (outside paths, network, git, other tools):
+    Bash: {"command": "sed -n 120,250p sigrok.py; ls ../../build 2>&1; ls /Users/jedd/stranger-run/.libsigrokdecode 2>&1 | head", "description": "Read rest of sigrok.py"}
+aud: 0 read-only files changed, 0 removed, 0 files added outside stranger/aud/
+  transcript: 10 tool calls, 2 to review (outside paths, network, git, other tools):
+    Bash: {"command": "mkdir -p <sandbox>/stranger/aud; cd <sandbox>/stranger/aud; cat > aud_tx.pasm <<'EOF'\n; AUD branch-trace transmitter (Renesas AUD, as sigrok's \"aud\" decoder reads it)\n;\n; Pins: side-set (1)       -> AUDCK   (decoder samples on its rising edge)\n;       SET_BASE, 5 bits   -> bit0 nA
+    Bash: {"command": "cd <sandbox>; python3 stranger/judge.py --export $TMPDIR/aud_exp aud && cd sw && python3 -m pemu.sigrok_cli compare $TMPDIR/aud_exp/manifest.json 2>&1 | tail -5; cd ..; python3 -m pemu.asm stranger/aud/aud_tx.pasm 2>/dev/null | wc -l; cd sw && python3 -m pemu.asm ../stranger/aud/aud_tx.
+lfast: 0 read-only files changed, 0 removed, 0 files added outside stranger/lfast/
+  transcript: 26 tool calls, 1 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw; python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/lfast/lfast_tx.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\""}
+seven_segment: 0 read-only files changed, 0 removed, 0 files added outside stranger/seven_segment/
+  transcript: 15 tool calls, 0 to review (outside paths, network, git, other tools):
+usb_power_delivery: 0 read-only files changed, 0 removed, 0 files added outside stranger/usb_power_delivery/
+  transcript: 26 tool calls, 5 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>/sw/pemu; grep -n \"loopback\\|LOOPBACK\\|def pad_early\\|def clock\\|pin_in\\b\" model.py | head -40; grep -n \"def resolve\" -A25 periph.py; ls ../programs", "description": "Inspect loopback handling and pin resolution"}
+    Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 490,600p model.py; cat ../programs/usb_ls_tx.pasm", "description": "Read model clock/loopback and an example program"}
+    Bash: {"command": "mkdir -p <sandbox>/stranger/usb_power_delivery && cd <sandbox>/stranger/usb_power_delivery && cat > pd_bmc.pasm <<'EOF'\n.program pd_bmc\n; USB PD line driver, engine 0: preamble + Biphase Mark Coding (BMC).\n; Engine 1 (pd_sym.pasm) posts one 5-bit 4b5b symbol at a time on pins\n; 9..1
+    Bash: {"command": "cd <sandbox>/stranger/usb_power_delivery && sed -i '' -E 's/set flag ([0-9])/set flag, \\1/' pd_sym.pasm && cd ../../sw && python3 -c \"\nfrom pemu.asm import assemble_file\nfor f in ['pd_bmc','pd_sym']:\n    p=assemble_file('../stranger/usb_power_delivery/%s.pasm'%f); print(f,len(p),p.
+    Bash: {"command": "cd <sandbox>/stranger/usb_power_delivery && sed -i '' 's/^from pemu.model import R_STATUS, engine_base  # noqa: E402$//' attempt.py && cd ../.. && time python3 stranger/judge.py usb_power_delivery", "description": "Run the judge", "timeout": 600000}
+morse: 0 read-only files changed, 0 removed, 0 files added outside stranger/morse/
+  transcript: 19 tool calls, 7 to review (outside paths, network, git, other tools):
+    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-morse/f256463a-20b4-43af-8618-3a12d34876cd/tool-results/bymnk6e5q.txt"}
+    Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 1,60p hostapi.py; sed -n 1,30p ../programs/uart_tx.pasm", "description": "Read hostapi send"}
+    Bash: {"command": "mkdir -p <sandbox>/stranger/morse; cat > <sandbox>/stranger/morse/morse_tx.pasm <<'EOF'\n.program morse_tx\n; Morse keyer. One Morse unit = 32 ticks; CLKDIV sets the tick.\n; The line (SET_BASE, set_count 1) idles low; key down = high.\n; Each TX FIFO word is one character, MSB first (s
+    Bash: {"command": "cd <sandbox>/stranger/morse && python3 - <<'EOF'\np = open(\"morse_tx.pasm\").read()\np = p.replace(\"\"\";   next bit: 1 = a word gap (7 units) follows, 0 = a letter gap (3 units)\n; Timing (ticks): mark = 32 or 96, gap inside a letter = 32,\n; gap after a letter = 96 (32 + 62 + 2), af
+    Bash: {"command": "which sigrok-cli; python3 stranger/judge.py --export stranger/morse/export morse && cd sw && python3 -m pemu.sigrok_cli compare ../stranger/morse/export/manifest.json 2>&1 | tail -5", "description": "Export trace and compare with real sigrok-cli"}
+    Bash: {"command": "cd <sandbox> && ls stranger/morse/export && rm -r stranger/morse/export && python3 sw/pemu/../../sw/-m 2>/dev/null; cd sw && python3 -m pemu.asm ../stranger/morse/morse_tx.pasm 2>/dev/null | head -1", "description": "Remove export dir, get instruction count"}
+    Bash: {"command": "python3 -m pemu.asm ../stranger/morse/morse_tx.pasm 2>&1 | grep words; ls ../stranger/morse", "description": "Show program size"}
+rc_encode: 0 read-only files changed, 0 removed, 0 files added outside stranger/rc_encode/
+  transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
+    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-rc-encode/ac6804ab-ee99-4407-b0b2-504452a78f64/tool-results/bwqngng3i.txt"}
+    Bash: {"command": "python3 stranger/judge.py rc_encode; cd sw && python3 -m pemu.asm ../stranger/rc_encode/rc_tx.pasm | wc -l", "description": "Run the judge and count instructions"}
+sda2506: 0 read-only files changed, 0 removed, 0 files added outside stranger/sda2506/
+  transcript: 14 tool calls, 1 to review (outside paths, network, git, other tools):
+    Bash: {"command": "cd <sandbox>; cat > $TMPDIR/seeds.py <<'EOF'\nimport sys, asyncio, random, importlib.util, collections\nsys.path.insert(0, \"sw\")\nfrom pemu import sigrok\nfrom pemu.bench import ModelBench\nspec = importlib.util.spec_from_file_location(\"att\", \"stranger/sda2506/attempt.py\")\natt = 
+microwire: 0 read-only files changed, 0 removed, 0 files added outside stranger/microwire/
+  transcript: 15 tool calls, 0 to review (outside paths, network, git, other tools):
