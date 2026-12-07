@@ -211,7 +211,8 @@
   "//": "Absolute die size",
   "FP_SIZING": "absolute",
 
-  "GRT_ALLOW_CONGESTION": 0,
+  "//": "7 Dec (owner approved): v5 routes only with GRT_ALLOW_CONGESTION; detailed routing clears it (final overflow 0, DRC/LVS 0; sign-off home run 47713031585).",
+  "GRT_ALLOW_CONGESTION": true,
 
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
