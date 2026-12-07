@@ -644,7 +644,7 @@ point number).
 13. **Host reads and SPI boundaries** (4). Was: reads of write-only
     registers, the address after 0x7F and cut-short write words unstated.
     Now: they read 0 (`CTRL` reads [2:0]; **v5** uses 0x71-0x7D, so only
-    0x7E-0x7F are unused); the address wraps to 0x00; a
+    0x7E-0x7F are unused; **v5-audio** uses them too, section 9); the address wraps to 0x00; a
     cut-short write word is dropped. (The SPI points need the RTL: checked
     with a cocotb run, not pinned in the model test.)
 14. **Cancelled instructions and reserved encodings** (2.5, 3). Was: open
