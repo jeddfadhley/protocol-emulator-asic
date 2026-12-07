@@ -189,7 +189,7 @@ def test_board_dac_play():
     data = b"".join(w.to_bytes(2, "big") for w in words)
     link = _PinLink()
     n = pemu_board.Pemu(link).dac_play(data, clkdiv=15)
-    assert n >= len(words) + dac.RING
+    assert n >= len(words) + 128      # the board driver keeps a 128-word ring
     assert link.core.ctrl & 1 == 0
     _edges_match(link, words + [0] * (n - len(words)), 15)
 

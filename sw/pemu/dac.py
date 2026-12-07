@@ -16,8 +16,11 @@ carrier frequency.
 
 Rates (PEMU at 50 MHz): CLKDIV 63 is 781,250 bits a second, 97,656 bytes a
 second of stream. The words come from the packet RAM by DMA, used as a
-128-word ring (DMA count 255) that the host keeps topped up: 2.6 ms of
-slack. What each host link can carry:
+ring that the host keeps topped up. On v5 the ring is the whole 1,024-word
+packet RAM (DMA0_ADDR/DMA0_COUNT, count 0x7FF = forever; RAM_ADDR and the
+DMA address both wrap at 1,024): 21 ms of slack. (v4 used a 128-word ring,
+2.6 ms; v5's RAM_ADDR no longer wraps at 128, so that layout does not
+carry over.) What each host link can carry:
 
 * Basys 3 (sw/pemu/fpga.py): a 1,000,000 baud UART, 10 bits a byte, so
   100,000 bytes a second on the wire, of which a long RAM_DATA burst is
@@ -49,7 +52,7 @@ from .music import SPEAKER_PIN, frequency
 CLK_HZ = 50_000_000
 CLKDIV = 63                     # 781.25 kbit/s
 ENGINE = 0
-RING = 128                      # the packet RAM, as a ring
+RING = 1024                     # the whole packet RAM (v5), as a ring
 PREFILL = 64                    # words in the ring when the engine starts
 R_OHM, C_FARAD = 1_000, 10e-9   # the RC low-pass after the pin
 WAV_RATE = 44_100
@@ -340,13 +343,13 @@ async def start(b, words, clkdiv=CLKDIV, pin=SPEAKER_PIN, prefill=PREFILL, run=T
     """Load dac.pasm on engine 0, put the first `prefill` words in the
     ring, point DMA0 at it (forever) and start (unless `run` is False:
     BridgeStream starts it). -> words written."""
-    from .model import A_PIN_OE
+    from .model import A_PIN_OE, DMA_FOREVER
     from .scenarios import program
     await b.write(A_PIN_OE, 1 << pin)
     await b.setup(ENGINE, program("dac"), 0, config(clkdiv, pin))
     first = list(words[:prefill])
     await b.ram_write(0, first)
-    await b.dma(ENGINE, 0, 255)
+    await b.dma_wide(ENGINE, 0, DMA_FOREVER)
     if run:
         await b.start(1 << ENGINE)
     return len(first)
@@ -355,14 +358,16 @@ async def start(b, words, clkdiv=CLKDIV, pin=SPEAKER_PIN, prefill=PREFILL, run=T
 async def feed(b, words, written, poll_clocks=200, margin=8):
     """Keep the ring topped up from a bench (synchronous host: model or
     demo board): read DMA0's address, write what fits. -> when done."""
-    from .model import A_RAM_DATA
+    from .model import A_DMA0_ADDR, A_RAM_DATA
     n = len(words)
     while written < n:
-        addr, _ = await b.dma_state(ENGINE)
+        addr = (await b.read(A_DMA0_ADDR + 2 * ENGINE, pop=False)) & 1023
         fill = (written - addr) % RING
         room = RING - margin - fill
         if room >= 16:
-            chunk = words[written:written + room]
+            # at most 64 words at a time: on v5 the host's RAM writes take
+            # the RAM's one port first, so a long burst starves the DMA
+            chunk = words[written:written + min(room, 64)]
             for w in chunk:
                 await b.write(A_RAM_DATA, w)
             written += len(chunk)
@@ -381,7 +386,7 @@ class BridgeStream:
     The wire is the clock: with the host always ahead, byte k of the
     stream reaches PEMU at k * 10 bits / baud, so the host knows how many
     words PEMU has used by the time each byte lands. Every few bursts it
-    reads DMA0 (the reply comes back much later, but the host knows where
+    reads DMA0_ADDR (the reply comes back much later, but the host knows where
     in the stream the read happened, so it is an exact fix of the fill at
     that byte) and corrects its estimate; that absorbs the two crystals'
     drift. When the ring is fuller than the target it sends padding (a
@@ -392,7 +397,7 @@ class BridgeStream:
     None, passing each read's reply value to `reply(tag, value)` whenever
     it arrives. `next()` -> (bytes, read tag or None)."""
 
-    PAD_ADDR = 0x71              # unused: writes are ignored
+    PAD_ADDR = 0x7F              # unused (v4 and v5): writes are ignored
     BURST = 256                  # words per RAM_DATA burst
     READ_EVERY = 4               # bursts between DMA0 reads
     TARGET = 64
@@ -430,20 +435,20 @@ class BridgeStream:
 
     def reply(self, tag, value):
         b0, w0 = self.reads.pop(tag)
-        f = (w0 - (value & 127)) % RING
+        f = (w0 - (value & 1023)) % RING
         self.fills.append((b0, f))
         if self.fix is None or b0 >= self.fix[0]:
             self.fix = (b0, w0, f)
 
     def next(self):
-        from .model import A_DMA0, A_RAM_DATA
+        from .model import A_DMA0_ADDR, A_RAM_DATA
         if self.w >= len(self.words):
             return None
         f = self.fill()
         self.low = min(self.low, f)
         if self.bursts >= self.READ_EVERY:
             self.bursts = 0
-            out = self._cmd(bytes([0x80 | (A_DMA0 + ENGINE), 0, 0]))
+            out = self._cmd(bytes([0x80 | (A_DMA0_ADDR + 2 * ENGINE), 0, 0]))
             self.pos += len(out)
             tag = len(self.fills) + len(self.reads)
             self.reads[tag] = (self.pos, self.w)
@@ -481,7 +486,9 @@ def play_bridge(link, words, clkdiv=CLKDIV, out=None):
         chip.write(a, v)
     words = list(words) + silence_words()
     chip.ram_write(0, words[:PREFILL])
-    chip.dma(ENGINE, 0, 255)
+    from .model import A_DMA0_ADDR, A_DMA0_COUNT, DMA_FOREVER
+    chip.write(A_DMA0_ADDR + 2 * ENGINE, 0)
+    chip.write(A_DMA0_COUNT + 2 * ENGINE, DMA_FOREVER)
     link._drain()
     ser = link.ser
     st = BridgeStream(words, PREFILL, clkdiv, clk_hz, getattr(ser, "baudrate", 1_000_000))

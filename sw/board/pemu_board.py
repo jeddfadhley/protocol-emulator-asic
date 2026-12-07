@@ -251,6 +251,18 @@ class Pemu:
 
     # ----- the sound card (sw/programs/dac.pasm, sw/pemu/dac.py) -----
 
+    def _ring_put(self, written, data):
+        """Write `data` (bytes, 2 per word) into the 128-word ring from word
+        `written`. v5's RAM_ADDR does not wrap at 128 as v4's did, so set it
+        and split the write at the ring's end."""
+        k = written & 127
+        cut = 2 * (128 - k)
+        self.write(A_RAM_ADDR, k)
+        self.link.transfer(bytes([A_RAM_DATA]) + data[:cut])
+        if len(data) > cut:
+            self.write(A_RAM_ADDR, 0)
+            self.link.transfer(bytes([A_RAM_DATA]) + data[cut:])
+
     def dac_play(self, stream, clkdiv=63, chunk=96):
         """Play a 1-bit stream made by the PC (midi2pemu.py --dac --pdm FILE:
         big-endian 16-bit words) on uio[7]: `stream` is an open file (or
@@ -272,7 +284,6 @@ class Pemu:
         written = n // 2
         self.dma(0, 0, 255)
         self.write(A_CTRL, 1 | 1 << 4)
-        cmd = bytearray([A_RAM_DATA])
         done = False
         while not done:
             fill = (written - (self.read(A_DMA0) & 127)) & 127
@@ -286,12 +297,12 @@ class Pemu:
                 n, done = 2 * room, True       # the end: the pin low, all round the ring
                 for i in range(n):
                     buf[i] = 0
-            self.link.transfer(cmd + bytes(buf[:n]))
+            self._ring_put(written, bytes(buf[:n]))
             written += n // 2
         for _ in range(2):                     # zeros all round the ring, then stop
             while (written - (self.read(A_DMA0) & 127)) & 127 > 56:
                 pass
-            self.link.transfer(cmd + bytes(128))
+            self._ring_put(written, bytes(128))
             written += 64
         while (written - (self.read(A_DMA0) & 127)) & 127 > 8:
             pass
