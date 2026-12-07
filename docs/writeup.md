@@ -1,57 +1,91 @@
 # PEMU: protocols in firmware, timing in hardware
 
-*An entry to the Jane Street protocol emulator ASIC competition. This page
-is the write-up: the case on one screen, then one section per judging
-criterion.*
+*An entry to the Jane Street protocol emulator ASIC competition: the whole
+case in one scroll, with links to the detailed pages.*
 
 **Try it first, nothing to install:** run programs in the
 [playground](playground/index.html), paint timing maps in the
 [X-ray explorer](xray-explorer/index.html), or take the
 [ten-minute tour](judges.md).
 
-![PEMU block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 unit and line decoder, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins.](figures/v5-block-diagram.svg)
+<a id="the-case-in-one-minute"></a>
 
-*The chip. One engine slice is drawn; there are three. Each engine runs its
-own program from a 512-word SRAM, with a CRC unit and a line decoder that
-recovers the clock from USB full-speed, 10BASE-T and CAN signals. The
-engines share a multiply-accumulate unit (MAC) and a packet RAM.*
+## The promise, proven
 
-## The case in one minute
+A protocol emulator must speak whatever it is pointed at. Fixed silicon per
+protocol can't keep up, and a CPU toggling pins can't hold timing:
+interrupts and caches move every edge by a varying amount.
 
-**The problem.** A protocol emulator must speak whatever it is pointed at.
-Fixed silicon per protocol can't keep up, and a CPU toggling pins can't
-hold timing: interrupts and caches move every edge by a varying amount.
-
-**The idea.** Make timing the one thing the hardware guarantees, and leave
+PEMU makes timing the one thing the hardware guarantees and leaves
 everything else to software. Every instruction takes exactly `1 + delay`
 clock ticks, so a program's timing can be read off its source. The promise:
 **data cannot move an edge.** Data decides *whether* a pin changes, never
-*when* (except through a branch or wait the program makes on it). That is
-proven on the whole chip, not just tested.
+*when* (except through a branch or wait the program makes on it).
 
-**The evidence.**
+![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
 
-| Claim | Evidence |
-|---|---|
-| It runs protocols nobody designed it for | **10 of 10** randomly drawn protocols, written by fresh AI agents from the v5 manual alone, pass our judge with no host help; independent sigrok-cli confirmation in progress ([stranger test](#the-stranger-test)) |
-| It is a finished, signed-off layout | **50 MHz** at the slow corner after routing; DRC, LVS, Tiny Tapeout precheck and gate-level test pass ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)) |
-| It does more than move bits | An **on-chip neural network** names an unknown wire and loads its decoder, as firmware ([section 2](#a-neural-recogniser-on-a-protocol-chip)) |
-| The timing promise holds | **Formal proof** at the pads of the whole chip, for every program and every input ([section 3](#3-design-and-verification)) |
-| Every claim is checked | Formal methods, constrained random testing and AI-assisted verification, each with its results and runs ([section 3](#3-design-and-verification)); or [verify it yourself](judges.md#verify-it-yourself) with one command |
+*Different data, different edges, same grid (simulation: the real
+`uart_tx` program on the reference model; 882 edges, none off the grid).*
 
-**What is new:** a constant-time instruction set with hardware CRC, line
-decoding, packet DMA and a shared MAC that cannot leak timing; instruments
-that only exact timing allows (a timing X-ray of other chips, record and
-replay, an Ethernet reply at a fixed 9.70 µs); and a method in which one
-owner who does not code directed AI agents under one rule, **trust nothing
-without a test** ([section 5](#5-how-it-was-built-one-owner-many-ai-agents-and-a-rule)).
+This is **proven**, not just tested: a solver shows it for the whole chip,
+at its pins, for every program and every input
+([the proof](#formal-methods), [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)). Here is the complete
+UART transmitter behind the animation:
 
-**Limits, briefly.** This is a design, not a chip: it is made only if the
-entry is among the four or so selected. Everything is simulation, formal
-proof and layout analysis. The recogniser answers for only about half of
-messy real wires. Full list: [section 6](#6-limitations).
+```
+.wrap_target
+    pull                    ; wait for a byte from the host (line idles high)
+    set pins, 0      [7]    ; start bit: 1 + 7 = 8 ticks
+bitloop:
+    out pins, 1             ; next data bit onto the pin ...
+    jmp x--, bitloop [6]    ; ... held for 1 + 1 + 6 = 8 ticks; X counts 8 bits
+    set pins, 1      [5]    ; stop bit: 6 ticks here ...
+    set x, 7                ; ... + 1 here + 1 for the pull = 8
+.wrap                       ; back to the top, at no cost
+```
 
-## 1. Flexibility: new protocols without new silicon
+<a id="1-flexibility-new-protocols-without-new-silicon"></a>
+
+## Flexibility: new protocols without new silicon
+
+<a id="the-stranger-test"></a>
+
+### Ten random protocols, written by strangers
+
+![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
+
+**How it works.** The [rules](../stranger/README.md) were committed first.
+At 18:30 UTC on 7 December 2026 a public random beacon (drand, a randomness
+service nobody can predict) picked ten protocols from the list of sigrok's
+decoders. sigrok is an open-source logic-analyser project; its decoders
+were written by other people. Each protocol went to a fresh AI agent, one
+session each, with only the chip's manual and the toolchain. A program passes
+only if the decoder shows every test message, with no warnings.
+
+**Result: 10 of 10 pass our judge; confirmation by the real, unmodified sigrok-cli is in progress.** All ten programs make
+every signal themselves: the host only loads them and feeds data. That
+includes FlexRay, a 10 Mbit/s car network that needs two checksums (CRCs),
+both computed on the chip. Before the draw we predicted 7 to 10, most
+likely 8 or 9 ([prediction](../stranger/PREDICTION2.md)).
+
+![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass our judge with no host help.](figures/v5-stranger-grid.svg)
+
+Grades, transcripts, audit and what the agents found unclear in the manual:
+[stranger test results](../stranger/README.md#results-of-test-2). The
+agents ran on Claude Opus 5.5, deliberately not the most capable model
+available ([stranger/MODEL2.md](../stranger/MODEL2.md)).
+
+An earlier pre-registered run, on the previous revision, scored 9 of 10;
+the tenth (swim) was blocked by a bug in our judging harness and passes
+every judge once fixed
+([follow-up](../stranger/README.md#follow-up-2026-12-07-swim-judged-after-fixing-a-harness-bug)).
+
+### The whole sigrok catalogue
+
+A sweep of every protocol in sigrok's decoder list is **in progress**; its
+results will appear here when it is finished.
+
+### 27 protocols built in
 
 **27 protocols** run as programs of 2 to 64 instructions. 17 of them were
 written after the hardware was frozen, with no change to the chip.
@@ -70,62 +104,20 @@ frame check made and checked on the chip, and line-decoded 10BASE-T and CAN rece
 (`usb_fs_rx`, `eth_tx_fcs`, `eth_rx_fcs`, `eth_rx_line`, `can_rx_line`).
 Every program and its tests: [new-protocols.md](new-protocols.md).
 
-### The stranger test
-
-The most direct test of whether the chip can be reprogrammed for protocols
-it was not designed for.
-
-![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
-
-**How it works.** The [rules](../stranger/README.md) were committed first.
-At 18:30 UTC on 7 December 2026 a public random beacon (drand, a randomness
-service nobody can predict) picked ten protocols from the list of sigrok's
-decoders. sigrok is an open-source logic-analyser project; its decoders
-were written by other people. Each protocol went to a fresh AI agent, one
-session each, with only the v5 manual and the toolchain. A program passes
-only if the decoder shows every test message, with no warnings.
-
-**Result: 10 of 10 pass our judge; confirmation by the real, unmodified sigrok-cli is in progress.** All ten programs make
-every signal themselves: the host only loads them and feeds data. That
-includes FlexRay, a 10 Mbit/s car network that needs two checksums (CRCs),
-both computed on the chip. Before the draw we predicted 7 to 10, most
-likely 8 or 9 ([prediction](../stranger/PREDICTION2.md)).
-
-![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass our judge with no host help.](figures/v5-stranger-grid.svg)
-
-Grades, transcripts, audit and what the agents found unclear in the manual:
-[stranger test results](../stranger/README.md#results-of-test-2). The
-agents ran on Claude Opus 5.5, deliberately not the most capable model
-available ([stranger/MODEL2.md](../stranger/MODEL2.md)).
-
 **Beyond protocols:** the same engines produce 640×480 VGA video, a music
-box, a MIDI synthesizer and, on v5's three engines, a [band](band.md) (chords,
-bass, melody and drums, no arpeggios) with no video or audio hardware
-(simulation; [listen](listen.md)).
+box, a MIDI synthesizer and a three-engine [band](#the-band), with no video
+or audio hardware (simulation).
 
 ![A VGA frame produced by the PEMU RTL: the PEMU emu beside the words PEMU and HELLO, in green on dark blue, with a border](figures/vga-frame.png)
 
-## 2. What the architecture makes possible
+## How it works
 
-**Exact timing you can read off the source.** The complete UART
-transmitter:
+![PEMU block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 unit and line decoder, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins.](figures/v5-block-diagram.svg)
 
-```
-.wrap_target
-    pull                    ; wait for a byte from the host (line idles high)
-    set pins, 0      [7]    ; start bit: 1 + 7 = 8 ticks
-bitloop:
-    out pins, 1             ; next data bit onto the pin ...
-    jmp x--, bitloop [6]    ; ... held for 1 + 1 + 6 = 8 ticks; X counts 8 bits
-    set pins, 1      [5]    ; stop bit: 6 ticks here ...
-    set x, 7                ; ... + 1 here + 1 for the pull = 8
-.wrap                       ; back to the top, at no cost
-```
-
-![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
-
-*Different data, different edges, same grid (simulation: the real
-`uart_tx` on the reference model; 882 edges, none off the grid).*
+*The chip. One engine slice is drawn; there are three. Each engine runs its
+own program from a 512-word SRAM, with a CRC unit and a line decoder that
+recovers the clock from USB full-speed, 10BASE-T and CAN signals. The
+engines share a multiply-accumulate unit (MAC) and a packet RAM.*
 
 The engines borrow shift registers, side-set and FIFOs from the RP2040's
 PIO, and add what PIO lacks: wait timeouts with a trap (a hung bus is
@@ -142,31 +134,11 @@ engines share one 16×16 multiply-accumulate unit; one engine at a time
 owns it, and its run time is proven not to depend on the data
 (`formal/mac_run.sh`).
 
-### A neural recogniser on a protocol chip
+**Program it in your browser.** The [playground](playground/index.html)
+runs programs and shows the pins clock by clock; its simulator is checked
+against the reference model on every clock.
 
-Point PEMU at an unknown
-wire and it listens, turns up to 128 pulse lengths into 83 features, runs
-an integer network (83-16-7, round 6's `r6_ft`) on the MAC, votes across
-five windows, and either names the protocol family and loads a decoder or
-says "not sure". It is engine firmware, not extra hardware: three programs
-of 477, 494 and 464 of 512 words, passing the MAC between engines, with
-the model and its working data filling the 1,024-word packet RAM.
-
-![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure.](figures/v5-recogniser.svg)
-
-![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
-
-The firmware matches its reference bit for bit on all 80 test vectors on
-the model, and runs clock for clock with the model on the RTL in lockstep
-tests (4 of the 80 vectors run on the RTL by default; all 80 have not been
-run there). On a selection set of messy real captures it is right 98.5%
-of the time when it answers, and answers for 44.4% of wires, or 51.2%
-with the "agree" vote rule (L1) that v5 ships
-([round 7](../sw/pemu/nn/ROUND7.md)). That set was used to choose the
-vote rule, so these numbers are optimistic. Sealed test sets, never
-loaded during development, will be run once by 13 December.
-
-![The v5 recogniser, step by step: listen, fingerprint, tiny network, load decoder, then the decoder confirms or the answer is "not sure"](media/clips/v5-recogniser-pipeline.gif)
+![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
 
 ### Instruments that depend on the timing promise
 
@@ -200,10 +172,12 @@ live in the browser (simulation). Open it and move the sliders.*
 
 ![10BASE-T waveform from eth_tx: Manchester-coded preamble, start-of-frame delimiter and broadcast address on TD+ and TD-](figures/ethernet.svg)
 
-## 3. Design and verification
+<a id="3-design-and-verification"></a>
+
+## Verification
 
 PEMU is checked in three ways, under the headings the judges use. Every
-row below is a result on v5, the submitted design, with a link to where it
+row below is a result on the submitted design, with a link to where it
 is shown. Full method and limits: [verification.md](verification.md).
 
 ![Three kinds of verification on one chip: formal methods (timing proof at the pads; engine, FIFO and DMA proofs; programs against their specs), constrained random testing (lockstep co-simulation, coverage gates, random memory start-up) and AI-assisted verification (the outside AI's tests, the stranger test judged by sigrok, sceptical reviewer agents), all resting on the layout checks.](figures/v5-verification-layers.svg)
@@ -232,7 +206,7 @@ clock.
 | Coverage gates | The random run fails unless every opcode and 34 named situations (DMA in both directions on all channels, half-clock pin writes, MAC commands, page jumps, CRC-32 steps…) actually happened | Pass | [the gates](../test/test_cosim.py) |
 | Random memory start-up | Real memory powers up holding junk: the chip, firmware and host must not depend on zeros | Pass: model 713/713, lockstep 8/8, chip tests 147/147 with random and with unknown (X) memories | [details](verification.md#memories-at-power-up-random-and-x-test-mode-2026-12-06-branch-v5-meminit) |
 | Chip tests | Real firmware against device models that enforce each protocol's rules, through the chip's SPI pins | 146 pass, 1 skipped | [details](verification.md#3-protocol-scenarios-swpemuscenariospy) |
-| Planted bugs (mutation testing) | Would the tests notice a bug? Every planted RTL bug in CI must be caught | Pass in CI; the full campaigns (59 hand-written, 300 tool-chosen bugs) are being rerun on v5 | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47643074279), [details](verification.md#5-mutation-testing-testmutatepy) |
+| Planted bugs (mutation testing) | Would the tests notice a bug? Every planted RTL bug in CI must be caught | Pass in CI; the full campaigns (59 hand-written, 300 tool-chosen bugs) are being rerun on the submitted design | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47643074279), [details](verification.md#5-mutation-testing-testmutatepy) |
 
 ### AI-assisted verification
 
@@ -242,32 +216,67 @@ spots. These checks bring in code and judges we did not write.
 | Tool or technique | What it checks | Result | Link |
 |---|---|---|---|
 | Stranger test | Fresh AI agents write protocols drawn at random; sigrok's decoders, written by other people, judge the pins | 10 of 10 pass our judge, no host help; real sigrok-cli confirmation in progress | [results](../stranger/README.md#results-of-test-2) |
-| Outside AI's tests | OpenAI's ChatGPT agent wrote 180 tests from the public spec alone, never seeing our code | Being rerun on v5 | [details](verification.md#outside-tests-written-from-the-spec-alone-sealed) |
+| Outside AI's tests | OpenAI's ChatGPT agent wrote 180 tests from the public spec alone, never seeing our code | Being rerun on the submitted design | [details](verification.md#outside-tests-written-from-the-spec-alone-sealed) |
 | Sceptical reviewer agents | Separate agents attacked the instruments' claims; every AI mistake found is listed with what caught it | Published | [AI usage](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it) |
-| Sealed test sets for the neural recogniser | Captures never loaded during development, run once at the end | Scheduled for 13 December; not yet run | [round 7](../sw/pemu/nn/ROUND7.md) |
-
-An earlier pre-registered stranger run, on the previous revision, scored 9
-of 10; the tenth (swim) was blocked by a bug in our judging harness and
-passes every judge once fixed
-([follow-up](../stranger/README.md#follow-up-2026-12-07-swim-judged-after-fixing-a-harness-bug)).
+| Sealed test sets for the neural recogniser | Captures never loaded during development, run once at the end | Scheduled for 13 December; not yet run | [recogniser results](../sw/pemu/nn/ROUND7.md) |
 
 ### Layout and reproduction
 
 | Tool or technique | What it checks | Result | Link |
 |---|---|---|---|
 | Tiny Tapeout GDS flow, precheck, gate-level test | The routed layout is buildable, follows the shuttle's rules, and the chip tests pass on its netlist | Pass; DRC and LVS clean; 50 MHz at the slow corner with 2.13 ns to spare | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536) |
-| Timed gate-level simulation | The chip tests with the layout's real wire and cell delays, at three corners | Being rerun on v5 | [details](verification.md#timed-gate-level-simulation-testsdfmk) |
-| Reproduce from scratch (`./reproduce.sh`) | Reruns the tests, proofs, co-simulation, planted bugs and sigrok checks, and prints the numbers in these documents | Pass on v5 | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149) |
+| Timed gate-level simulation | The chip tests with the layout's real wire and cell delays, at three corners | Being rerun on the submitted design | [details](verification.md#timed-gate-level-simulation-testsdfmk) |
+| Reproduce from scratch (`./reproduce.sh`) | Reruns the tests, proofs, co-simulation, planted bugs and sigrok checks, and prints the numbers in these documents | Pass | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149) |
 | FPGA (Basys 3) | The design builds for a real FPGA | Builds at an estimated 58.95 MHz; not yet loaded on the board | [run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) |
 
-These checks caught real mistakes: an SPI interface that lost a byte per
-read, a recorder that could capture a running signal inverted, and a
-mutation script that overcounted its own score. Each one is listed in
-[ai-usage.md](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it).
+Live status of every CI workflow: [CI status](ci-status.md).
 
-## 4. Area: using the 8x4 tiles
+## The band
 
-<a id="6-the-chip"></a>
+Three engines play together: chords on one, bass and melody on another,
+drums on the third. The host computes the notes' edges; the chip plays
+them exact to 1 µs and synthesises the drums itself. Everything here is
+**simulation**, rendered from the reference model's pins
+([how the band works](band.md)).
+
+<div class="listen">
+<audio id="sg-band" controls preload="none" data-title="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
+<div data-band="smooth-grooves" data-audio="sg-band"></div>
+</div>
+
+<script src="midi/band-smooth-grooves.js"></script>
+<script src="midi/band-viz.js"></script>
+<script>PemuBand.attachAll();</script>
+
+<a id="a-neural-recogniser-on-a-protocol-chip"></a>
+
+## What is this wire?
+
+Point PEMU at an unknown wire and it listens, turns up to 128 pulse
+lengths into 83 features, runs a small integer neural network (83 inputs,
+16 hidden, 7 outputs) on the shared multiply-accumulate unit, votes across
+five windows, and either names the protocol family and loads a decoder or
+says "not sure". It is firmware, not extra hardware: three programs of
+477, 494 and 464 of 512 words, with the model and its working data filling
+the 1,024-word packet RAM.
+
+![The recogniser, step by step: listen, fingerprint, tiny network, load decoder, then the decoder confirms or the answer is "not sure"](media/clips/v5-recogniser-pipeline.gif)
+
+**The honest numbers.** The firmware matches its reference bit for bit on
+all 80 test vectors on the model, and runs clock for clock with the model
+on the RTL in lockstep (4 of the 80 vectors run on the RTL by default). On
+a set of messy real captures it is right 98.5% of the time when it
+answers, and answers for 44.4% of wires, or 51.2% with the vote rule it
+ships. That set was used to choose the vote rule, so these numbers are
+optimistic. **The sealed final test**, on captures never loaded during
+development, is pending: it runs once, by 13 December
+([recogniser results](../sw/pemu/nn/ROUND7.md)).
+
+![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure.](figures/v5-recogniser.svg)
+
+<a id="4-area-using-the-8x4-tiles"></a><a id="6-the-chip"></a>
+
+## Chip and area
 
 PEMU fills an 8x4-tile slot on IHP 130 nm (SG13CMOS5L) with four SRAM
 macros: three 512×16 instruction memories and the 1,024×16 packet RAM.
@@ -276,9 +285,9 @@ After routing, placement utilisation is 61.1%, of which standard cells are
 ([layout notes](v5-layout-notes.md)). The SRAM macros give each engine
 512 words of program space in far less area than latches would.
 
-![The routed v5 layout from above, rendered in 3D: gold Metal4 power straps over blue Metal3 and copper Metal2 wiring, with the four SRAM macros along the bottom edge](media/render/pemu-v5-layout-top-1200.jpg)
+![The routed layout from above, rendered in 3D: gold Metal4 power straps over blue Metal3 and copper Metal2 wiring, with the four SRAM macros along the bottom edge](media/render/pemu-v5-layout-top-1200.jpg)
 
-*The v5 layout from above (1,724 × 711 µm). Along the bottom are the four
+*The layout from above (1,724 × 711 µm). Along the bottom are the four
 SRAM macros: three 512×16 instruction memories and, on the right, the
 taller 1,024×16 packet RAM. The vertical gold lines are the Metal4 power
 straps. Rendered from the GDS of the Tiny Tapeout build with Blender on a home GPU, with
@@ -289,8 +298,8 @@ heights exaggerated
 The space is used, not just occupied. The recogniser fills 477, 494 and
 464 of the engines' 512 words and all 1,024 words of the packet RAM
 (model, features, votes and timestamps); a bigger network would not fit
-([round 7](../sw/pemu/nn/ROUND7.md)). The emu artwork drawn in top-layer metal on the
-previous revision is not yet placed in this layout; it is being fitted between the v5
+([recogniser results](../sw/pemu/nn/ROUND7.md)). The emu artwork drawn in top-layer metal on the
+previous revision is not yet placed in this layout; it is being fitted between the
 power stripes.
 
 ![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
@@ -302,14 +311,18 @@ power stripes.
 [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
 shows the latest layout built from this repository.
 
-## 5. How it was built: one owner, many AI agents and a rule
+![What fills the tile: three instruction SRAMs 11.1%, the packet RAM 6.5%, logic and wiring 82.4%](figures/v5-area.svg)
+
+<a id="5-how-it-was-built-one-owner-many-ai-agents-and-a-rule"></a>
+
+## How it was built: one owner, many AI agents and a rule
 
 The owner does not write code. Claude (Anthropic), working through Claude
 Code, wrote the RTL, model, firmware, tests, proofs and documents; the
 owner made the decisions and ran the hardware. A second model reviewed
 the entry against the judging criteria and proposed the timing proof,
 record and replay, the Ethernet trigger and the stranger test. Separate
-agents built v5's stages on their own branches, and sceptical reviewer
+agents built the chip's stages on their own branches, and sceptical reviewer
 agents attacked the instruments.
 
 An AI can write code that looks right and report results it never
@@ -338,7 +351,22 @@ described as 99% right; on real captures it was 46.1%, and the documents
 say so. The AI's own mistakes, and what caught each, are listed in
 [ai-usage.md](ai-usage.md).
 
-## 6. Limitations
+**The bug ledger.** Real mistakes, and the check that caught each (the
+full list of 30 is in [ai-usage.md](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it)):
+
+| Mistake | Caught by |
+|---|---|
+| The first SPI interface lost one byte per read | the UART receive test run over the chip's real SPI pins |
+| The model and RTL disagreed on when an instruction sees the timestamp | the lockstep co-simulation |
+| Four of five protocols added after the freeze had bugs (PS/2, SWD, CAN, infrared) | device models that check each protocol's timing rules |
+| A comparison off by one would have passed every test | mutation testing (a planted bug survived); a boundary test was added |
+| A reset test only worked with zero delays | the timed gate-level simulation |
+| The recorder could capture a running signal inverted | a sceptical AI reviewer; a regression test now covers every start phase |
+| The mutation script overcounted its own score ("60 of 60" was 59, with 3 never run) | an agent review of the script |
+
+<a id="6-limitations"></a>
+
+## Limits
 
 - **No silicon.** Everything is simulation, formal proof or layout
   analysis. The chip is made only if the entry is selected.
@@ -357,7 +385,7 @@ say so. The AI's own mistakes, and what caught each, are listed in
   windows.
 - **Program proofs are bounded** (one frame or a few bytes each); the
   timing proof is unbounded but covers the RTL, not the layout.
-- **Some checks are being rerun on v5:** the full mutation campaigns, the
+- **Some checks are being rerun on the submitted design:** the full mutation campaigns, the
   outside AI's tests, the sigrok cross-checks and timed gate-level
   simulation ([verification](verification.md)).
 - **The stranger programs ran on the reference model** (which matches the
@@ -367,19 +395,17 @@ say so. The AI's own mistakes, and what caught each, are listed in
   before use. No outside equipment (a laptop, a sensor) has been
   connected yet.
 
-## 7. How to try it
+<a id="7-how-to-try-it"></a>
+
+## How to try it
 
 - **In a browser, nothing to install:** the
-  [playground](playground/index.html) runs programs and shows the pins
-  clock by clock (its simulator is checked against the reference model on
-  every clock); the [X-ray explorer](xray-explorer/index.html) paints the
-  maps live. The [ten-minute tour](judges.md) links the best examples.
-
-![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
-
-- **Rerun every check:** `./reproduce.sh` (about ten minutes, reduced
-  scale) or `./reproduce.sh --full`, in a GitHub Codespace or the dev
-  container ([README](../README.md#quick-start)).
+  [playground](playground/index.html) and the
+  [X-ray explorer](xray-explorer/index.html); the
+  [ten-minute tour](judges.md) links the best examples.
+- **Rerun every check:** `./reproduce.sh`
+  ([what it runs, how long, what passing looks like](judges.md#verify-it-yourself)),
+  in a GitHub Codespace or the dev container ([README](../README.md#quick-start)).
 - **On an FPGA:** the Basys 3 build runs at 50 MHz (not yet loaded on the
-  board); ports for ULX3S and Tang Nano 20K exist but are
-  untested on boards ([fpga.md](fpga.md)).
+  board); ports for ULX3S and Tang Nano 20K exist but are untested on
+  boards ([fpga.md](fpga.md)).

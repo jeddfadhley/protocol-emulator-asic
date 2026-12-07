@@ -337,5 +337,32 @@ def band():
     s.save("v5-band.svg")
 
 
+# ------------------------------------------------------------- 8. area
+def area():
+    # die 1,724 x 711 um (docs/writeup.md, layout render caption); macro sizes from
+    # macro/RM_IHPSG13_1P_512x16_c2_bm_bist (236.8 x 191.34 um) and _1024x16_ (236.8 x 336.46 um) LEFs
+    die = 1724 * 711
+    imem, pram = 236.8 * 191.34, 236.8 * 336.46
+    parts = (("3 instruction memories (SRAM, 512 x 16 each)", 3 * imem, "n"),
+             ("Packet RAM (SRAM, 1,024 x 16)", pram, "b"),
+             ("Logic and wiring: engines, CRC, MAC, line decoders, host port, FIFOs", die - 3 * imem - pram, "g"))
+    s = Svg(250, "What fills the tile",
+            "The 1,724 by 711 micrometre tile: the three instruction SRAMs take about 11 percent, the packet RAM "
+            "about 6.5 percent, and the logic, wiring and power straps the remaining 82 percent.")
+    s.title(16, 30, "What fills the tile (1,724 × 711 µm, 1.23 mm²)")
+    x = 16
+    for name, a, cls in parts:
+        w = 768 * a / die
+        s.box(x, 50, w, 56, cls, 0)
+        s.text(x + w / 2, 84, f"{100 * a / die:.1f}%", 15, "t", "middle", True)
+        x += w
+    for k, (name, a, cls) in enumerate(parts):
+        y = 134 + k * 30
+        s.box(16, y - 15, 20, 20, cls, 2)
+        s.text(46, y, f"{name}: {a / 1e6:.3f} mm²", 14)
+    s.text(16, 236, "Memory sizes from the IHP SRAM macros' layout files; the rest is everything else in the tile.", 14, "m")
+    s.save("v5-area.svg")
+
+
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers()
+    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers(); area()

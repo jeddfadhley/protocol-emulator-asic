@@ -414,10 +414,10 @@ and sample pins exact to the clock, so a protocol nobody planned for is a new pr
 silicon, and it is proven that data cannot move an edge.</p></div>
 <figure class="hero-chip">HEROCHIP</figure></div>
 <div class="tiles">
-<a class="tile" href="STRANGER"><span class="big">9 / 10</span>
-<span class="what">random protocols, sigrok-confirmed</span>
+<a class="tile" href="STRANGER"><span class="big">10 / 10</span>
+<span class="what">random protocols pass our judge</span>
 <span class="how">A public random draw picked ten protocols; fresh AI agents wrote them from the manual
-alone; the real sigrok-cli judged the pins.</span></a>
+alone, with no host help. Confirmation by the real sigrok-cli is in progress.</span></a>
 <a class="tile" href="RUN"><span class="big">50 MHz</span>
 <span class="what">signed off; Tiny Tapeout precheck passes</span>
 <span class="how">At the slow corner (1.08 V, 125 °C) after full routing, with 2.13 ns to spare.
@@ -430,7 +430,7 @@ names its protocol and loads the decoder.</span></a>
 <div class="actions"><a class="btn primary" href="judges.html">Take the 10-minute tour →</a>
 <a class="btn second" href="playground/index.html#tour">or try the chip in your browser</a></div>
 DIAGRAM
-</header>""".replace("STRANGER", REPO + "/blob/main/stranger/README.md#results").replace(
+</header>""".replace("STRANGER", "#the-stranger-test").replace(
     "RUN", REPO + "/actions/runs/47723215536").replace("HEROCHIP", HEROCHIP)
 
 
@@ -496,11 +496,8 @@ def page(title, body, here, viewer):
         body = re.sub(r"<h1[^>]*>.*?</h1>\s*", "", body, count=1, flags=re.S)
         # the standfirst before the diagram says what the hero says: drop it
         body = re.sub(r'^\s*<p class="caption">.*?</p>\s*', "", body, count=1, flags=re.S)
-        m = re.search(r'(?:<p>\s*)?<svg class="fig".*?</svg>\s*(?:</p>\s*)?(<p class="caption">.*?</p>)?',
-                      body, re.S)
-        hero = HERO.replace("DIAGRAM", m.group(0) if m else "")
-        if m:
-            body = body.replace(m.group(0), "", 1)
+        # the block diagram now stays in "How it works", in the one long scroll
+        hero = HERO.replace("DIAGRAM", "")
     main = (f'{hero}<div class="page layout-rail">{rail(viewer)}<main id="content">{body}</main></div>'
             if front else f'<div class="page"><main id="content">{body}</main></div>')
     return f"""<!doctype html>
