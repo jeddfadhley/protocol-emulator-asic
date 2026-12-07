@@ -127,3 +127,37 @@ Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quo
   coordinator: DRC/LVS/precheck-level result).
 - Not done (by choice, numbers already met): option 4's other items (OSR/ISR flags, next-address
   narrowing), option 1d/1e. Remaining worst path is memory -> pin registers.
+
+## v5-clock (branch `v5-clock`, 7 Dec 2026): clock skew and repair margins, trial only
+Plan: `private/floorplan-redesign.md` section 4 (runs 0-3). Branch from `v5` `ba097e2`; never
+merged as is. Home-PC runs, mode nosignoff. Numbers are routed STAPostPNR unless marked.
+
+### Run 0: what the v5 sign-off run (47713031585, `f35601b`, density 55) already shows
+Read from its logs artifact (no new layout).
+
+| Step | Std cells | All (incl. macros) |
+|---|---|---|
+| global placement | 39.0% | 49.9% |
+| CTS | 41.5% | 51.9% |
+| post-CTS timing repair | **51.1%** | 59.8% |
+| final (after routing) | 52.7% | 61.1% |
+
+- **Where the area goes.** Post-CTS repair found *no setup violation* even with its 1.0 ns margin
+  (RSZ-0098), and post-GRT repair none with 0.5 ns. All of post-CTS growth is **hold repair at the
+  slow corner with the 0.35 ns margin: 2,294 endpoints, 5,807 hold buffers, +15.1% cell area
+  (about 9.6 points of std-cell utilisation)**. The rest: repair_design 772 (after placement) +
+  882 (after global routing) buffers, CTS 383 clock buffers, 173 SRAM pin buffers, 4 late hold
+  buffers, 2,476 tie cells. So the memo's premise (setup repair is the snowball) does not hold
+  for v5: the setup margins cost nothing here, and the lever on area is the hold margin.
+- **Global routing:** Metal3 58.9%, Metal2 60.3%, Metal4 11.9%; 12 extra congestion iterations,
+  then overflow 0. Detailed routing iteration 0: 30,093 violations, 0 after 7 iterations.
+- **Room for an SRAM clock advance:** CTS gives the four macros their own clock net (4 sinks) and
+  balances it to the 2,219-sink register tree with four delay buffers: slow corner, A_CLK at
+  1.29 ns (port 0.18, after the first delay buffer 0.47) against about 1.22 ns at the flops.
+  So about 0.8 ns can be taken away. Worst slow path *into* an SRAM from a register: +8.33 ns
+  (to `u_pram`); the SRAM -> same SRAM fetch-address loop (+3.27 ns, `u_imem0`) keeps its
+  launch and capture on the same clock and does not change. Worst path *starting* at the packet
+  RAM: +5.64 ns. Worst overall stays `u_imem0` A_DOUT -> pin_out[10], +2.13 ns.
+- Memo's stop rule (worst path into an SRAM pin < 1 ns at slow): not triggered. Continue.
+- What follows for runs 1-2: the clock trick can only buy *setup* slack, which v5 does not spend
+  area on; run 2's setup-margin cut should save nothing, its hold-margin cut is what can.
