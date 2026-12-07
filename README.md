@@ -42,7 +42,7 @@ runs programs and shows the pins clock by clock.
 
 ![PEMU v5 block diagram: a host talks SPI to the chip; three engines, each with its own 512 by 16 instruction SRAM, CRC-32 and a line decoder for USB full speed, 10BASE-T and CAN receive, share a 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA, and drive the pins. What v5 added over v4 is shaded pink.](docs/figures/v5-block-diagram.svg)
 
-*v5 block diagram. Pink marks what v5 added over v4: the third engine, 512-word instruction SRAMs, CRC-32, the line decoders, the shared MAC and the larger packet RAM.*
+*v5 block diagram. The engine slice is drawn once and repeated three times; its pe_line decoder reads USB full speed, 10BASE-T and CAN receive. Pink marks what v5 added over v4: the third engine, 512-word instruction SRAMs, CRC-32, the line decoders, the shared MAC and the larger packet RAM.*
 
 ## The one promise: data cannot move an edge
 
