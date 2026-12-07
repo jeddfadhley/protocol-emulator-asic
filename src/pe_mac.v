@@ -443,7 +443,7 @@ module pe_mac (
       if ($past(cmd_ok) && $past(cmd_idx) == C_GIVE) assert (owner == $past(cmd_data[1:0]));
       // pointers move only as specified
       if (!($past(cmd_ok) && $past(cmd_idx) == C_PW))
-        assert (pw == $past(pw) + {9'd0, $past(gnt && cmd == C_WR)});
+        assert (pw == ($past(gnt && cmd == C_WR) ? ainc($past(pw)) : $past(pw)));
       if (!($past(cmd_ok) && $past(cmd_idx) == C_PB) && !$past(gnt && cmd == C_RUN && slot))
         assert (pb == $past(pb));
       if (!($past(cmd_ok) && $past(cmd_idx) == C_PA) && !$past(gnt && (cmd == C_BIAS || (cmd == C_RUN && !slot))))

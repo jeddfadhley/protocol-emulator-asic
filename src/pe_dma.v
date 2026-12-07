@@ -202,7 +202,7 @@ module pe_dma #(
         assert (!(pop[g] && rxl == 3'd0));
         assert (!(pop[g] && host_commit[g]));
         // a transfer only on an active channel, and the select names it
-        if (go[g]) assert (ch[20:10] != 11'd0 && sel == g);
+        if (go[g]) assert (ch[21:11] != 11'd0 && sel == g);
         // priority: no lower-priority channel moves while this one can
         if (ok[g]) assert (go[N-1:g] >> 1 == {N{1'b0}});
         if (f_past_valid && !f_r) assume (txl == 3'd0);
