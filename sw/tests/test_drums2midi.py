@@ -70,3 +70,20 @@ def test_writes_the_loop_repeated(tmp_path):
     ons = [x for x in m.tracks[0] if x.type == "note_on" and x.velocity]
     assert len(ons) == 3 * len(want) and all(x.channel == 9 for x in ons)
     assert any(x.type == "set_tempo" and x.tempo == mido.bpm2tempo(100) for x in m.tracks[0])
+
+
+SONG = os.path.join(os.path.dirname(__file__), "..", "board", "songs", "smooth-grooves-band")
+
+
+def test_the_real_loop():
+    """Smooth Grooves' drum loop (the recording, free to use): 4 bars at
+    95 bpm, 30 hits, 7 of them a kick and a snare together, and the same
+    pattern as the song's drums.mid (two loops)."""
+    tr = drums2midi.transcribe(os.path.join(SONG, "drums.wav"))
+    assert abs(tr["bpm"] - 95) < 1 and tr["bars"] == 4
+    assert len(tr["raw"]) == 30 and tr["layered"] == 7
+    count = {n: sum(1 for _, k in tr["hits"] if k == n) for n in (36, 38, 42)}
+    assert count == {36: 19, 38: 10, 42: 8}
+    m = mido.MidiFile(os.path.join(SONG, "drums.mid"))
+    ons = [x for t in m.tracks for x in t if x.type == "note_on" and x.velocity]
+    assert len(ons) == 2 * len(tr["hits"])

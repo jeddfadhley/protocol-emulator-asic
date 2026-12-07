@@ -100,6 +100,31 @@ h2, h3, h4 { scroll-margin-top:96px; }
 .rail .cta.judges { margin-top:8.5px; padding:6px 8.5px; border:1px solid var(--ink);
   text-decoration:none; }
 .listen audio { width:100%; max-width:520px; margin-top:6px; }
+/* the site's audio player (PLAYER_JS turns every <audio controls> into one):
+   a play button, a bar to scrub, the time; ink on paper, square, light only */
+.player { display:flex; align-items:center; gap:12px; max-width:560px; margin:8px 0 4px;
+  padding:8px 12px 8px 8px; border:1px solid var(--ink); background:#fff; color-scheme:light;
+  font-family:var(--font-sans); font-size:13.6px; line-height:1; }
+.player button { flex:none; width:40px; height:40px; display:grid; place-items:center; padding:0;
+  border:1px solid var(--ink); background:var(--ink); color:var(--paper); cursor:pointer; }
+.player button:hover { background:#fff; color:var(--ink); }
+.player button svg { width:16px; height:16px; fill:currentColor; }
+.player .pl-name { font-family:var(--font-condensed); font-weight:600; font-size:11.6875px;
+  text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.player input[type=range] { flex:1; min-width:60px; height:24px; margin:0; background:transparent;
+  -webkit-appearance:none; appearance:none; cursor:pointer;
+  --pl-fill:0%; }
+.player input[type=range]::-webkit-slider-runnable-track { height:4px;
+  background:linear-gradient(to right, var(--ink) var(--pl-fill), var(--rule) var(--pl-fill)); }
+.player input[type=range]::-moz-range-track { height:4px; background:var(--rule); }
+.player input[type=range]::-moz-range-progress { height:4px; background:var(--ink); }
+.player input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:18px;
+  margin-top:-7px; background:var(--ink); border:0; border-radius:0; }
+.player input[type=range]::-moz-range-thumb { width:10px; height:18px; background:var(--ink);
+  border:0; border-radius:0; }
+.player .pl-time { flex:none; font-family:var(--font-mono); font-size:12.75px; color:#4A5157;
+  font-variant-numeric:tabular-nums; }
+@media (max-width:480px) { .player .pl-name { display:none; } }
 .listen p { margin:0 0 18px; }
 @media (max-width:990px) {
   /* the text first; the facts follow as a label / value list */
@@ -448,7 +473,64 @@ def page(title, body, here, viewer):
 <body><a class="skip" href="#content">Skip to the text</a>{nav(here, viewer)}{main}
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches)
 document.querySelectorAll("video.clip").forEach(function (v) {{ v.removeAttribute("autoplay"); v.pause(); v.controls = true; }});</script>
+<script>{PLAYER_JS}</script>
 {footer()}</body></html>
+"""
+
+
+# The site's audio player: every <audio controls> on a page becomes a play
+# button, a bar to scrub (a range input: arrow keys work) and the time, in
+# the site's style (CSS .player). The <audio> stays in the page, so other
+# scripts (the listen page's piano roll) still follow its currentTime.
+PLAYER_JS = r"""
+(function () {
+  var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z"/></svg>';
+  function mmss(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }
+  document.querySelectorAll("audio[controls]").forEach(function (a) {
+    var name = a.getAttribute("data-title") || "";
+    if (!name) { var b = a.closest("p") && a.closest("p").querySelector("b"); if (b) name = b.textContent; }
+    var box = document.createElement("div"); box.className = "player";
+    var btn = document.createElement("button"); btn.type = "button";
+    btn.setAttribute("aria-label", "Play" + (name ? " " + name : "")); btn.innerHTML = PLAY;
+    var bar = document.createElement("input"); bar.type = "range"; bar.min = 0; bar.max = 1000; bar.value = 0;
+    bar.step = 1; bar.setAttribute("aria-label", "Position" + (name ? " in " + name : ""));
+    var time = document.createElement("span"); time.className = "pl-time"; time.textContent = "0:00";
+    box.appendChild(btn);
+    if (name) { var n = document.createElement("span"); n.className = "pl-name"; n.textContent = name; box.appendChild(n); }
+    box.appendChild(bar); box.appendChild(time);
+    a.controls = false; a.preload = "metadata"; a.hidden = true;
+    a.parentNode.insertBefore(box, a);
+    var dragging = false;
+    function show() {
+      var d = a.duration || 0, f = d ? a.currentTime / d : 0;
+      if (!dragging) bar.value = Math.round(f * 1000);
+      bar.style.setProperty("--pl-fill", (bar.value / 10) + "%");
+      bar.setAttribute("aria-valuetext", mmss(a.currentTime) + " of " + mmss(d));
+      time.textContent = mmss(a.currentTime) + " / " + mmss(d);
+    }
+    function state() {
+      var on = !a.paused;
+      btn.innerHTML = on ? PAUSE : PLAY;
+      btn.setAttribute("aria-label", (on ? "Pause" : "Play") + (name ? " " + name : ""));
+    }
+    btn.addEventListener("click", function () {
+      if (a.paused) {
+        document.querySelectorAll("audio").forEach(function (o) { if (o !== a) o.pause(); });
+        a.play();
+      } else a.pause();
+    });
+    bar.addEventListener("input", function () {
+      dragging = true;
+      if (a.duration) a.currentTime = bar.value / 1000 * a.duration;
+      bar.style.setProperty("--pl-fill", (bar.value / 10) + "%");
+    });
+    bar.addEventListener("change", function () { dragging = false; show(); });
+    ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(function (e) { a.addEventListener(e, show); });
+    ["play", "pause", "ended"].forEach(function (e) { a.addEventListener(e, state); });
+    show();
+  });
+})();
 """
 
 

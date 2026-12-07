@@ -19,7 +19,7 @@ import os
 from . import arrange, music
 from .bench import ModelBench
 from .host import EngineConfig
-from .model import A_DMA0_COUNT, A_PIN_OE
+from .model import A_DMA0_COUNT, A_PIN_OE, A_RAM_ADDR, A_RAM_DATA
 from .scenarios import program
 
 CHORD_PINS, LINE_PINS = (0, 1, 2, 3), (4, 5, 6, 7)   # engine 0 / engine 1 (melody 4 and 7, bass 5, counter-melody 6)
@@ -29,7 +29,7 @@ MIN_STRETCH, MAX_STRETCH = 3, 4095 + 3               # ticks a word can last
 GAP_UNIT = 1027                                      # drums: ticks per gap unit
 # ticks from a drums word's pull to the next pull (measured on the model,
 # checked by sw/tests/test_band.py): rest, kick, snare, hat
-DRUM_TICKS = {0: 5, 1: 147_443, 2: 131_939, 3: 34_760}
+DRUM_TICKS = {0: 5, 1: 150_722, 2: 131_939, 3: 34_760}
 KICK, SNARE, HAT = 1, 2, 3
 RELEASE_US = 3_000                                   # silence at the end of a note (repeated notes stay apart)
 
@@ -197,7 +197,7 @@ def pattern_drums(bars, bpm, beats=4):
 def drum_words(hits):
     """[(time us, kind)] -> (words, [(start us, kind)] as the chip will play
     them, dropped hits). A hit that arrives while the last one is still
-    playing is dropped (the kick takes 148 ms, the snare 132 ms)."""
+    playing is dropped (the kick takes 151 ms, the snare 132 ms)."""
     words, played, dropped, cur = [], [], [], 0.0
     for t, kind in sorted(hits):
         if t < cur - GAP_UNIT / 2:
@@ -236,17 +236,117 @@ def build_parts(p, hits):
     # counter-melody, or the bass again when there is none
     cnt = voice_edges(p["counter"], "counter") if p.get("counter") else bas
     w1, s1 = edge_words([mel, bas, cnt, mel])
+    w0, w1 = lockstep(w0, w1)
     w2, played, dropped = drum_words(hits)
     end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"], p.get("counter", [])))
     end = max([end] + [t + DRUM_TICKS[k] for t, k in played])
     return {"chord": (w0, s0), "line": (w1, s1), "drums": (w2, played, dropped),
-            "end_us": int(end) + 100_000}
+            "end_us": int(end) + 100_000, "parts": p}
+
+
+# ----- streaming: two rings in one packet RAM -----
+#
+# Engines 0 and 1 both read the whole 1,024-word packet RAM as a ring
+# (DMAn_ADDR + DMAn_COUNT 0x7FF: the channel never stops, ADDR wraps at
+# 1,024). Channel 0 starts at word 0 and channel 1 at word 512, so the two
+# read heads stay half a ring apart. That only holds if both streams use
+# words at the same rate, so `lockstep` splits stretches (one word of X + 3
+# ticks becomes two words with the same pins, so the pins do not change) in
+# whichever stream falls behind. Then every RAM word is read in turn by one
+# channel and, about 512 words later, by the other, and the host refills it
+# in between: it has about 512 words of play time (110 ms or more for Smooth
+# Grooves) to do it, instead of the 4-word FIFO's 0.3 ms. The drums need no
+# RAM: their words go straight into engine 2's TX FIFO (4 words of at least
+# 35 ms each). See docs/band.md.
+
+RING, HALF_RING = 1024, 512
+LOCK_SLACK = 32              # the streams' word counts never differ by more than this (+ a few)
+SILENCE = MAX_STRETCH - MIN_STRETCH   # the word after a stream's end: all pins low, 4,098 ticks
+LINK_US_PER_WORD = 20        # the Basys 3 bridge: 1 Mbaud, 2 bytes a word
+
+
+def _times(words):
+    """word start times (ticks), and the end of the last word."""
+    out, t = [], 0
+    for w in words:
+        out.append(t)
+        t += (w & 0xFFF) + MIN_STRETCH
+    return out, t
+
+
+def lockstep(w0, w1, slack=LOCK_SLACK):
+    """Split stretches so that at every moment the two streams have played
+    the same number of words, within `slack` (+ a few where a stretch is too
+    short to split). Both streams end at the same time with silence. The pins
+    play exactly as before; only the word boundaries move."""
+    ws = [list(w0), list(w1)]
+    ends = [_times(w)[1] for w in ws]
+    end = max(ends)
+    for k in (0, 1):                 # pad the shorter one with silence to the same end
+        gap = end - ends[k]
+        while gap > 0:
+            n = min(gap, MAX_STRETCH)
+            if gap - n and gap - n < MIN_STRETCH:
+                n = gap - MIN_STRETCH
+            ws[k].append(n - MIN_STRETCH)
+            gap -= n
+    # each stream: [start, mask, ticks]
+    src = []
+    for w in ws:
+        t, lst = 0, []
+        for x in w:
+            n = (x & 0xFFF) + MIN_STRETCH
+            lst.append([t, x >> 12, n])
+            t += n
+        src.append(lst)
+    out = [[], []]
+    idx = [0, 0]
+    while idx[0] < len(src[0]) or idx[1] < len(src[1]):
+        if idx[1] >= len(src[1]) or (idx[0] < len(src[0]) and src[0][idx[0]][0] <= src[1][idx[1]][0]):
+            s = 0
+        else:
+            s = 1
+        word = src[s][idx[s]]
+        out[s].append(word)
+        idx[s] += 1
+        o, t = 1 - s, word[0]
+        if len(out[s]) - len(out[o]) > slack and out[o]:
+            # split the other stream's current word at (about) t
+            cur = out[o][-1]
+            lo, hi = cur[0] + MIN_STRETCH, cur[0] + cur[2] - MIN_STRETCH
+            if lo <= hi:
+                at = min(max(t, lo), hi)
+                cur[2], rest = at - cur[0], cur[0] + cur[2] - at
+                out[o].append([at, cur[1], rest])
+    return tuple([m << 12 | (n - MIN_STRETCH) for _, m, n in o_] for o_ in out)
+
+
+def lock_drift(w0, w1):
+    """The largest difference of the two streams' word counts at any moment."""
+    t0, t1 = _times(w0)[0], _times(w1)[0]
+    ev = sorted([(t, 0) for t in t0] + [(t, 1) for t in t1])
+    c, worst = [0, 0], 0
+    for t, s in ev:
+        c[s] += 1
+        worst = max(worst, abs(c[0] - c[1]))
+    return worst
+
+
+def refill_deadline_us(plan):
+    """How long the host may leave the RAM alone at the busiest moment: the
+    shortest play time of the words a channel has buffered right after a
+    refill (half a ring, less the lockstep drift and the FIFO)."""
+    w0, w1 = plan["chord"][0], plan["line"][0]
+    ahead = HALF_RING - lock_drift(w0, w1) - 5
+    best = float("inf")
+    for w in (w0, w1):
+        t, _ = _times(w)
+        for k in range(len(t) - ahead):
+            best = min(best, t[k + ahead] - t[k])
+    return best
 
 
 # ----- running it on the model -----
-
-RAM_WINDOWS = {0: (0, 256), 1: (256, 256), 2: (512, 512)}   # (start, size) in the packet RAM
-HALF = 128
 
 
 def configs(clkdiv=0):
@@ -271,51 +371,87 @@ class PinLog:
         self.t += 1
 
 
-async def _arm(b, e, addr, n):
-    await b.dma_wide(e, addr, n)
+# The host's latency model: it acts once every HOST_PERIOD us, each time a
+# random 0 to HOST_JITTER us late (a PC behind a USB serial adapter: 1 ms USB
+# frames plus the operating system's jitter), and every RAM word it writes
+# takes LINK_US_PER_WORD on the link.
+HOST_PERIOD, HOST_JITTER, HOST_SEED = 2_000, 3_000, 1
 
 
-async def play(plan, end_us, clkdiv=0, poll=40):
-    """Run the band on the model for `end_us` ticks. Engines 0 and 1 are fed
-    from two 128-word buffers each, the host topping the next one up;
-    engine 2's words sit in the packet RAM from the start. -> (PinLog,
+async def play(plan, end_us, clkdiv=0, period=HOST_PERIOD, jitter=HOST_JITTER, seed=HOST_SEED, stats=None):
+    """Run the band on the model for `end_us` ticks, the host acting only
+    every `period` us plus up to `jitter` us (seeded, so a render is
+    repeatable). Engines 0 and 1 read two rings in the packet RAM (above);
+    the host reads where each channel is and refills the words both channels
+    have finished with. Engine 2's words go into its TX FIFO, topped up at
+    each visit. `stats`, if a dict, gets the smallest number of words a
+    channel had left (written but not yet read) at any visit. -> (PinLog,
     clock the engines started)."""
+    import random
+    from .model import A_DMA0_ADDR
+    rng = random.Random(seed)
     b = ModelBench()
     log = b.monitor(PinLog())
     await b.write(A_PIN_OE, 0xFF)
     for e, name in enumerate(("edges", "edges", "drums")):
         await b.setup(e, program(name), 0, configs(clkdiv)[e])
-    streams = {0: plan["chord"][0], 1: plan["line"][0]}
-    pos, buf = {}, {}
-    for e, words in streams.items():
-        base, _ = RAM_WINDOWS[e]
-        await b.ram_write(base, words[:2 * HALF])
-        pos[e], buf[e] = min(len(words), 2 * HALF), 0
-        await _arm(b, e, base, min(len(words), HALF))
+    streams = (plan["chord"][0], plan["line"][0])
+    base = (0, HALF_RING)
+
+    def word(e, k):
+        return streams[e][k] if k < len(streams[e]) else SILENCE
+    written = [HALF_RING, HALF_RING]       # words of each stream in the RAM so far
+    for e in (0, 1):
+        await b.ram_write(base[e], [word(e, k) for k in range(HALF_RING)])
+        await b.dma_wide(e, base[e], 0x7FF)
     dw = plan["drums"][0]
-    assert len(dw) <= RAM_WINDOWS[2][1]
-    await b.ram_write(RAM_WINDOWS[2][0], dw)
-    await _arm(b, 2, RAM_WINDOWS[2][0], len(dw))
+    sent = 0
+    while sent < min(4, len(dw)):
+        await b.push(2, dw[sent])
+        sent += 1
     await b.start(7)
     t0 = b.cycles
-    left = {0: len(streams[0]) - min(len(streams[0]), HALF), 1: len(streams[1]) - min(len(streams[1]), HALF)}
+    done = [0, 0]                          # words each channel has read from the RAM
+    low = [HALF_RING, HALF_RING]
+    stopped = False
+    nxt = t0
     while b.cycles - t0 < end_us:
+        nxt += period
+        wake = nxt + rng.randrange(jitter + 1) if jitter else nxt
+        if wake > b.cycles:
+            await b.run(min(wake, t0 + end_us) - b.cycles)
+        if b.cycles - t0 >= end_us:
+            break
+        if stopped:
+            continue
         for e in (0, 1):
-            if left[e] > 0:
-                n = await b.read(A_DMA0_COUNT + 2 * e, pop=False) & 0x7FF
-                if n == 0:
-                    base, _ = RAM_WINDOWS[e]
-                    buf[e] ^= 1
-                    chunk = min(left[e], HALF)
-                    await _arm(b, e, base + buf[e] * HALF, chunk)
-                    left[e] -= chunk
-                    # refill the half the DMA just finished
-                    words = streams[e]
-                    nxt = words[pos[e]:pos[e] + HALF]
-                    if nxt:
-                        await b.ram_write(base + (buf[e] ^ 1) * HALF, nxt)
-                        pos[e] += len(nxt)
-        await b.run(poll)
+            a = await b.read(A_DMA0_ADDR + 2 * e, pop=False) & (RING - 1)
+            done[e] += (a - base[e] - done[e]) % RING
+            low[e] = min(low[e], written[e] - done[e])
+        if min(done[e] - len(streams[e]) for e in (0, 1)) > 8:
+            for e in (0, 1):              # both streams are into their silence: stop the rings
+                await b.write(A_DMA0_COUNT + 2 * e, 0)
+            stopped = True
+            continue
+        for e in (0, 1):
+            # word k of stream e lives at base + k (mod 1024); the word there
+            # before it is the other stream's word k - 512, which must be read
+            limit = done[1 - e] + HALF_RING
+            if written[e] < limit:
+                k0 = written[e]
+                await b.write(A_RAM_ADDR, (base[e] + k0) % RING)
+                for k in range(k0, limit):      # (RAM_ADDR wraps at 1,024 by itself)
+                    await b.write(A_RAM_DATA, word(e, k))
+                    await b.run(LINK_US_PER_WORD - 1)
+                written[e] = limit
+        if sent < len(dw):
+            level = (await b.status(2)) >> 5 & 7
+            while level < 4 and sent < len(dw):
+                await b.push(2, dw[sent])
+                sent += 1
+                level += 1
+    if stats is not None:
+        stats["min_words_left"] = low
     return log, t0
 
 
