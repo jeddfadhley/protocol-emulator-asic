@@ -27,7 +27,8 @@ import time
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = ["project.v", "pe_spi.v", "pe_core.v", "pe_engine.v", "pe_fifo.v", "pe_dma.v"]
+SOURCES = ["project.v", "pe_spi.v", "pe_core.v", "pe_engine.v", "pe_fifo.v", "pe_dma.v", "pe_mac.v", "pe_line.v", "pe_sram.v",
+           "RM_IHPSG13_1P_512x16_c2_bm_bist.v", "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"]
 TOP = "tt_um_jeddfadhley_protocol_emu"
 
 # Which formal checks (formal/run.sh) read which source file.
