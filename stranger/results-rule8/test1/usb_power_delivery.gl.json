@@ -1,0 +1,33 @@
+{
+ "protocol": "usb_power_delivery",
+ "level": "gl",
+ "dir": "stranger",
+ "seed": "usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 505379,
+ "wall_s": 568.3,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 505379,
+  "rtl_clocks": 505379,
+  "first_difference": null,
+  "match": true
+ },
+ "want": [
+  "H:7a81",
+  "H:1b6f",
+  "H:3126",
+  "H:1967",
+  "H:092a",
+  "H:5d47",
+  "H:6e62",
+  "H:768f"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "protocol": "cec",
+ "level": "rtl",
+ "dir": "stranger (branch v5-stranger)",
+ "seed": "cec:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 1434639,
+ "wall_s": 171.6,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 1434639,
+  "reads_compared": 12398,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "82:f1",
+  "d6:ea:56:39",
+  "b4:4a:8d:76:4f:2a:2a:e2:c5:12:b7:8e:04",
+  "cf:4b:65:36:99:04:45:21:b6",
+  "9f:f9:35:99:f3:63:a5",
+  "07:68:b9:ba:6c:52:73:5c:34:fb:ab:6e",
+  "48:7f:0c:65",
+  "5e:6e"
+ ]
+}

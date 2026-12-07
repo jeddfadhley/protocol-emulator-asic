@@ -1,0 +1,43 @@
+{
+ "protocol": "morse",
+ "level": "gl",
+ "dir": "stranger",
+ "seed": "morse:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 175131,
+ "wall_s": 174.1,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": false,
+ "crashed": null,
+ "expected": 18,
+ "decoded": 18,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 175131,
+  "rtl_clocks": 175131,
+  "first_difference": null,
+  "match": true
+ },
+ "want": [
+  ":)z+l4g",
+  "(q6bg",
+  ")",
+  "rli=",
+  "1r30",
+  "n@=o",
+  "0.4m",
+  "+80y",
+  ",=",
+  "vb1x4z7",
+  "esk-q.?",
+  "gtl=?=w",
+  "s:,",
+  "lp3bl+",
+  "yjo=+kz",
+  "ak",
+  "c))5t",
+  "8"
+ ]
+}

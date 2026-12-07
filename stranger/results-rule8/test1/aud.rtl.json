@@ -1,0 +1,23 @@
+{
+ "protocol": "aud",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "aud:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 22807,
+ "wall_s": 3.2,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 24,
+ "decoded": 24,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 22807,
+  "reads_compared": 30,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null
+}

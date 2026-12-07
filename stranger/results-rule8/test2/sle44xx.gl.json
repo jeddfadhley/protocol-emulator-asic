@@ -1,0 +1,37 @@
+{
+ "protocol": "sle44xx",
+ "level": "gl",
+ "dir": "stranger",
+ "seed": "sle44xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "clocks": 334987,
+ "wall_s": 351.2,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 334987,
+  "rtl_clocks": 334987,
+  "first_difference": null,
+  "match": true
+ },
+ "want": [
+  "read protection memory, addr fe",
+  "unknown, ctrl 6c, addr a9, data 94",
+  "read security memory",
+  "compare verification data, addr e9, data 52",
+  "compare verification data, addr ed, data 9b",
+  "update security memory, addr a9, data 47",
+  "unknown, ctrl 42, addr 0a, data 7f",
+  "read protection memory, addr 80",
+  "read security memory",
+  "read protection memory, addr 76",
+  "update main memory, addr d1, data df",
+  "read protection memory, addr d4"
+ ]
+}

@@ -186,7 +186,8 @@ host help, because v5's CRC unit computes the CRC-32 on the chip (one
 bug). The official result remains the v4 run above.
 
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
-separate step and has not been done yet.
+separate step: the RTL and gate-level reruns are reported below under
+"Rule 8: reruns on the RTL"; the FPGA rerun has not been done yet.
 
 ## Follow-up, 2026-12-07: swim judged after fixing a harness bug
 
@@ -358,4 +359,127 @@ engine 1's). maple_bus, named as medium risk, made its XOR checksum on the
 chip with the CRC unit.
 
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
-separate step and has not been done yet.
+separate step: the RTL and gate-level reruns are reported below under
+"Rule 8: reruns on the RTL"; the FPGA rerun has not been done yet.
+
+## Rule 8: reruns on the RTL
+
+**Separate from the official grades above, which do not change.** Rule 8
+promised that passing programs would be rerun on the RTL in simulation and
+on the FPGA board. Until 2026-12-07 evening only the reference model had
+run them. This section reports the RTL and gate-level reruns; the FPGA
+board rerun has **not** been done (it needs the board on a desk).
+
+**How.** [test/test_stranger_rtl.py](../test/test_stranger_rtl.py) runs each
+`attempt.py`, unchanged, on the full chip (`tb.v`) with the judge's random
+generator and seed (`judge.py`'s `beacon_for`). Every host access, program
+load included, goes over the SPI host port bit by bit at the fastest clock
+the manual allows (SCK = clk/8), as on a board. The pins are recorded every
+clock, exactly as the judge records them, and:
+
+1. **Lockstep with the reference model** (RTL). The Python model is clocked
+   beside the RTL, fed every clock with the same input pins and the same
+   host bus operation that the RTL's SPI slave hands its core. Every clock,
+   the RTL's output pins and output enables must equal the model's, and on
+   every host read the read data must match. (The model has no SPI slave,
+   so it is given the slave's output; a fault in the slave would show in the
+   verdict below.) A self-test flips one model pin at a chosen clock
+   (`STRANGER_SELFTEST`) and the check catches it at that clock.
+2. **The verdict**: the stand-in sigrok decoder decodes the RTL's trace by
+   judge.py's rule.
+3. **Gate level**: the same attempt on the netlist of gds run
+   [47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+   (commit `9cb8030`; `src/` and `macro/` are unchanged since), Icarus,
+   functional cell models without delays, SRAM macros' vendor model. Its
+   pins are compared with the RTL's trace clock for clock, and decoded.
+   **Capped at 1,000,000 clocks**: attempts longer than that are compared
+   and decoded on their first million clocks only (marked *prefix* below).
+
+Run with `python3 test/stranger_rtl.py test1 test2` (Verilator; `--gates
+--sim icarus --cap 1000000` for gate level). CI:
+[stranger-rtl.yaml](../.github/workflows/stranger-rtl.yaml), one job per
+attempt (test 1, test 2 and test 1's v5 run), weekly and on changes to the
+chip, model or attempts; it fails if the RTL ever differs from the model,
+the gate level from the RTL, or a verdict from
+[rule8-verdicts.txt](rule8-verdicts.txt). Its first run,
+[47906589436](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47906589436),
+was still queued behind other jobs when this was written; the numbers
+below are from the same harness run locally (Verilator 5.052, Icarus 12.0)
+on commit `9710d38`.
+
+### Results
+
+**The RTL equals the reference model on every clock of every attempt: 30
+of 30** (test 1's ten, test 2's ten, test 1's v5 run's ten), 100.6 million
+clocks compared in all, with no difference in any pin or any host read.
+**The gate-level netlist equals the RTL on every clock compared: 30 of
+30** (23 attempts in full, 7 on their first million clocks). No chip or
+model bug was found.
+
+**The decoder's verdict on the chip's trace: 18 of 20 official attempts
+PASS** (and 10 of 10 in the v5 run). The two that fail, test 1's `lfast` and
+test 2's `flexray`, fail identically on the RTL, on the gate level and on
+the model given the same host traffic. The cause is the host, not the chip:
+
+- Both attempts feed the transmit FIFO from the host, one SPI write per
+  FIFO word, while the protocol runs. The judge's model bench does a host
+  write in 1 clock; over SPI a write takes about 220 clocks. lfast drains a
+  16-bit word every 160 clocks (10 clocks per bit), FlexRay a byte every 40
+  (5 clocks per bit). Over SPI the FIFO runs dry in the middle of frames,
+  and the decoder sees broken frames (lfast: 144 texts of 192, 58
+  warnings; FlexRay: 610 texts where 296 were expected, none in place).
+- Checked on the model alone, by padding each host access of the model
+  bench with idle clocks: lfast passes up to +100 clocks per access and
+  fails from +150; FlexRay passes at +50 and fails from +100
+  ([test/stranger_slowhost.py](../test/stranger_slowhost.py)). The manual's limit is SCK = clk/8,
+  so no SPI host can feed either attempt as written.
+- The v5 run's lfast attempt (another agent, same protocol) passes on the
+  chip; it makes no host reads at all.
+
+So the stand-in judge of tests 1 and 2 was more generous than the chip on
+one point: its host is about 200 times faster than any real host can be.
+That does not change the official grades (the rules judged on the model),
+but on the chip two of the twenty official passes do not hold up as
+written. The receive-test draft ([RECEIVE-PLAN.md](RECEIVE-PLAN.md)) makes
+the RTL rerun part of the verdict for this reason.
+
+| attempt | RTL = model, every clock | decoder on the RTL trace | gate level = RTL | decoder on the gate-level trace | RTL clocks |
+|---|---|---|---|---|---|
+| test 1: `swim` | yes, 3,728 reads | PASS, 60/60 | yes, 412,865 clocks | PASS, 60/60 | 412,865 |
+| test 1: `cec` | yes, 370,634 reads | PASS, 4/4 | yes, 1,000,007 clocks (prefix) | prefix: 0 of 4 texts in the cap, all right | 38,217,927 |
+| test 1: `aud` | yes, 30 reads | PASS, 24/24 | yes, 22,807 clocks | PASS, 24/24 | 22,807 |
+| test 1: `lfast` | yes, 68 reads | FAIL, 144/192, 58 warnings | yes, 36,403 clocks | FAIL, 144/192, 58 warnings | 36,403 |
+| test 1: `seven_segment` | yes, 18 reads | PASS, 33/33 | yes, 24,563 clocks | PASS, 33/33 | 24,563 |
+| test 1: `usb_power_delivery` | yes, 3,786 reads | PASS, 8/8 | yes, 505,379 clocks | PASS, 8/8 | 505,379 |
+| test 1: `morse` | yes, 1,428 reads | PASS, 18/18 | yes, 175,131 clocks | PASS, 18/18 | 175,131 |
+| test 1: `rc_encode` | yes, 342 reads | PASS, 10/10 | yes, 60,489 clocks | PASS, 10/10 | 60,489 |
+| test 1: `sda2506` | yes, 250 reads | PASS, 24/24 | yes, 44,723 clocks | PASS, 24/24 | 44,723 |
+| test 1: `microwire` | yes, 26 reads | PASS, 288/288 | yes, 23,423 clocks | PASS, 288/288 | 23,423 |
+| test 2: `sle44xx` | yes, 2,576 reads | PASS, 12/12 | yes, 334,987 clocks | PASS, 12/12 | 334,987 |
+| test 2: `em4305` | yes, 49,330 reads | PASS, 34/34 | yes, 1,000,007 clocks (prefix) | prefix: 4 of 34 texts in the cap, all right | 5,833,639 |
+| test 2: `ir_sirc` | yes, 1,198 reads | PASS, 7/7 | yes, 1,008,563 clocks (prefix) | prefix: 0 of 7 texts in the cap, all right | 14,231,783 |
+| test 2: `ir_rc6` | yes, 4,478 reads | PASS, 8/8 | yes, 1,002,939 clocks (prefix) | prefix: 0 of 8 texts in the cap, all right | 13,661,767 |
+| test 2: `tdm_audio` | yes, 20 reads | PASS, 40/40 | yes, 14,711 clocks | PASS, 40/40 | 14,711 |
+| test 2: `t55xx` | yes, 5,502 reads | PASS, 8/8 | yes, 1,001,527 clocks (prefix) | prefix: 0 of 8 texts in the cap, all right | 13,791,523 |
+| test 2: `maple_bus` | yes, 46 reads | PASS, 24/24 | yes, 41,221 clocks | PASS, 24/24 | 41,221 |
+| test 2: `xy2-100` | yes, 50 reads | PASS, 24/24 | yes, 23,735 clocks | PASS, 24/24 | 23,735 |
+| test 2: `flexray` | yes, 110 reads | FAIL, 610/296 | yes, 77,887 clocks | FAIL, 610/296 | 77,887 |
+| test 2: `dsi` | yes, 16 reads | PASS, 16/16 | yes, 1,005,051 clocks (prefix) | prefix: 0 of 16 texts in the cap, all right | 10,458,215 |
+| test 1, v5 run: `swim` | yes, 620 reads | PASS, 58/58 | yes, 89,220 clocks | PASS, 58/58 | 89,220 |
+| test 1, v5 run: `cec` | yes, 12,398 reads | PASS, 8/8 | yes, 1,000,007 clocks (prefix) | prefix: 5 of 8 texts in the cap, all right | 1,434,639 |
+| test 1, v5 run: `aud` | yes, 48 reads | PASS, 40/40 | yes, 29,367 clocks | PASS, 40/40 | 29,367 |
+| test 1, v5 run: `lfast` | yes, 0 reads | PASS, 181/181 | yes, 53,543 clocks | PASS, 181/181 | 53,543 |
+| test 1, v5 run: `seven_segment` | yes, 178 reads | PASS, 58/58 | yes, 33,947 clocks | PASS, 58/58 | 33,947 |
+| test 1, v5 run: `usb_power_delivery` | yes, 518 reads | PASS, 43/43 | yes, 755,459 clocks | PASS, 43/43 | 755,459 |
+| test 1, v5 run: `morse` | yes, 384 reads | PASS, 8/8 | yes, 156,311 clocks | PASS, 8/8 | 156,311 |
+| test 1, v5 run: `rc_encode` | yes, 0 reads | PASS, 12/12 | yes, 25,295 clocks | PASS, 12/12 | 25,295 |
+| test 1, v5 run: `sda2506` | yes, 58 reads | PASS, 16/16 | yes, 20,401 clocks | PASS, 16/16 | 20,401 |
+| test 1, v5 run: `microwire` | yes, 34 reads | PASS, 233/233 | yes, 27,539 clocks | PASS, 233/233 | 27,539 |
+
+*RTL clocks* are more than the judge's: every host access takes about 220
+clocks over SPI instead of 1. *Prefix*: the gate-level run stopped at the
+cap; its pins equal the RTL's for every clock it ran, and the texts that
+fit in it decoded correctly (for most of the long attempts none fits: the
+first message ends after the first million clocks, so those gate-level
+runs check pins, not texts). Per-attempt results (JSON, with the expected
+texts) are in [results-rule8/](results-rule8/).

@@ -1,0 +1,24 @@
+{
+ "protocol": "t55xx",
+ "level": "gl",
+ "dir": "stranger",
+ "seed": "t55xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "clocks": 1001527,
+ "wall_s": 764.6,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": true,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 0,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 1001527,
+  "rtl_clocks": 13791523,
+  "first_difference": null,
+  "match": true
+ },
+ "want": null
+}

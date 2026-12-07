@@ -1,0 +1,23 @@
+{
+ "protocol": "ir_sirc",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_sirc:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "clocks": 14231783,
+ "wall_s": 1633.6,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 7,
+ "decoded": 7,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 14231783,
+  "reads_compared": 1198,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null
+}

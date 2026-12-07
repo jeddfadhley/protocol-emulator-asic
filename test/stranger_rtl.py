@@ -70,8 +70,11 @@ def row(r):
                 f"**NO**: first difference at clock {vs['first_difference']} "
                 f"(RTL {vs['rtl_clocks']:,} clocks)")
     cap = f" (capped at {r['cap']:,})" if r.get("capped") else ""
-    return (f"| `{r['protocol']}` | {r['level']} ({r['sim']}) | {same} | {r['verdict']}, "
-            f"{r['decoded']}/{r['expected']} texts, {r['warnings']} warnings"
+    verdict = (f"{r['verdict']}, {r['decoded']}/{r['expected']} texts, {r['warnings']} warnings"
+               if not r.get("capped") else
+               f"prefix only: {r['decoded']} of {r['expected']} texts fit in the cap, "
+               f"{'all right' if r['verdict'] == 'PASS' else 'NOT all right'}, {r['warnings']} warnings")
+    return (f"| `{r['protocol']}` | {r['level']} ({r['sim']}) | {same} | {verdict}"
             + (f", crashed: {r['crashed']}" if r.get("crashed") else "")
             + f" | {r['clocks']:,}{cap} | {r['wall_s']:,.0f} |")
 
