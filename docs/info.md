@@ -13,20 +13,27 @@ PEMU is a programmable protocol emulator: a tiny processor whose instruction set
 sampling pins with cycle-exact timing. Hardware protocols (UART, SPI, I2C, WS2812, SD card commands and
 more) are firmware, so new protocols can be added after the chip is made.
 
-- **Two engines** run independent programs, each from its own 64-word instruction memory. Each has X/Y
+- **Three engines** run independent programs, each from its own 512-word instruction SRAM (8 pages of
+  64 words). Each has X/Y
   registers, 16-bit input and output shift registers, 4-word TX and RX FIFOs, a clock divider, and
   side-set pins that change in the same cycle as any instruction.
 - **Every instruction takes exactly 1 + delay ticks**, so the timing is set by the program. The core
   properties are proven formally.
 - **Beyond RP2040 PIO:** waits with a hardware timeout that traps to a recovery routine (bus hang
-  detection, presence detect); a CRC unit for any polynomial up to 16 bits; edge-triggered waits; a
+  detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
+  check is made and checked on chip); edge-triggered waits; a
   timestamp counter; relocatable programs; single-step debugging; and an **on-chip loopback mode**, in which
   one engine can test the other with no external hardware.
 - **Compare, add and wait-for-either (v4):** `skip <cond>` cancels the next instruction when a
   condition holds (X < Y, X == Y, a pin, a flag, FIFO levels) while keeping its time slot, so branches
   stay constant-time; `mov x, x + src` adds; `wake <cond>` lets a wait also end on a second event. With
   these, a CAN receiver that checks the CRC and acknowledges frames fits in 64 instructions.
-- **Packet RAM and DMA:** 128 words and one DMA channel per engine, so frames stream at wire speed.
+- **Packet RAM and DMA:** a 1,024-word SRAM and one DMA channel per engine, so frames stream at wire speed.
+- **Shared multiply-accumulate unit:** owned by one engine at a time, constant-time (proven). It runs an
+  on-chip neural protocol recogniser as engine firmware.
+- **Receive line decoding:** per engine, clock recovery plus NRZ, NRZI, Manchester and biphase-mark
+  decoding and bit destuffing, for USB full-speed, 10BASE-T and CAN receivers.
+- **Memories start undefined at power-up:** the host writes every memory before use.
 - **USB low-speed sniffer:** records and decodes USB keyboard/mouse traffic (firmware + ring-buffer DMA).
 - **Half-clock pin timing:** 10 ns output resolution at 50 MHz.
 - **10BASE-T Ethernet in firmware:** the chip can be plugged into a laptop and pinged (see
@@ -47,11 +54,8 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 
 ## How to test
 
-Clock the design at 50 MHz. The layout meets timing at 50 MHz on typical
-silicon (2.1 ns slack at 1.2 V, 25 °C). At the worst-case corner (1.08 V,
-125 °C) it misses by 0.18 ns, so it reaches about 49.5 MHz there; use 45 MHz
-for extra margin in hot, low-voltage conditions. (Ethernet is the exception:
-its firmware needs exactly 50 MHz, so use it at room temperature.)
+Clock the design at 50 MHz. The routed layout meets timing at 50 MHz at the
+slow corner (1.08 V, 125 °C) with 2.13 ns of setup slack.
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from

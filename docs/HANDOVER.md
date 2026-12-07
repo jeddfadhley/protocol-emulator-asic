@@ -1,30 +1,48 @@
-# Handover: where the project stands (updated 2026-12-05 evening)
+# Handover: where the project stands (updated 2026-12-07)
 
 For any new session (local or cloud) picking up the work. Facts live in the
 linked files; this page only points at them.
 
-## Branches
-- `main` = **v4**, the signed-off chip (tag `v4-final`), the fallback submission.
-  `src/` is frozen on main. Work on main is firmware, software, docs, CI.
-- `v5` (local worktree `/Users/jedd/IdeaProjects/pemu-v5`) = the hardware
-  upgrade. Plan and decisions: `docs/v5-plan.md`; stage designs:
-  `docs/v5-stage-designs.md` (both on v5). Merge v5 into main only when it is
-  fully green and the owner agrees.
+## Branches and status
+- `main` = **v5**, the chip being submitted (merged into main on
+  2026-12-07). Tiny Tapeout GDS + precheck + gate-level test pass on v5
+  (run 47723215536 on `v5` at 9cb8030); reproduce passed (47708336149);
+  routed 50 MHz with +2.13 ns slack at the slow corner
+  (`docs/v5-layout-notes.md`). Plan, decisions and merge log:
+  `docs/v5-plan.md`; stage designs: `docs/v5-stage-designs.md`.
+- `v5` (local worktree `/Users/jedd/IdeaProjects/pemu-v5`) holds the same
+  content as main; hardware work continues there and merges into main.
+- History: tag `v4-final` = the v4 chip sign-off; tag `v4-main-final` =
+  main's last v4 head (docs/firmware after sign-off; chip RTL identical).
+- `v5-elite`: the engine-lite trial (a lighter fourth engine) is in
+  progress; not merged.
+- `v5-stranger`: the v5 run of the stranger test (9/10 on every required
+  judge, sigrok run 47823815239; USB PD a full pass with v5's CRC-32). `v5-e4trial`,
+  `v5-pipe`: experiments, not merged.
 
 ## Key dates
-- 2026-12-07 12:00 UTC: stranger-test draw (`stranger/RUNBOOK.md`).
-- v5: stage 1 (SRAM) ~8 Dec, stage 1b ~9 Dec, parallel branches A/B/C
-  (CRC-32+race fix then line-coding RX; third engine; MAC + on-chip
-  recogniser firmware) ~9–17 Dec. Gate A 22 Dec; Gate B (hardware freeze)
-  4 Jan; feature freeze 8 Jan; submit 15 Jan; deadline 18 Jan 2027 AoE.
+- Hardware freeze **4 Jan 2027**; submit **15 Jan**; deadline **18 Jan
+  2027** AoE. Gate A 22 Dec (see `docs/v5-plan.md`).
+- The stranger test ran on 2026-12-07 (`stranger/README.md`, Results).
+
+## To do
+- NN recogniser: the final locked run (unseen captures) by **13 Dec**
+  (`sw/pemu/nn/ROUND7.md`; shipped weights r6_ft with the L1 vote).
+- Fix the lockstep coverage false-fails (`mac_cmd6` and similar coverage
+  items that fail although the behaviour is right).
+- Split mutation testing so each job finishes under 6 hours.
+- Update the lab plan (`docs/bench-plan.md`, `docs/lab-wiring.md`) for v5.
+- Demo programs for v5's new units.
+- MIDI over USB.
+- Stranger test: rerun the passing programs on the RTL and FPGA (rule 8).
 
 ## Where results are recorded
 - Everything done and how it was checked: `docs/engineering-log.md` (keep it
   updated when results land).
 - Independent AI tests (spec only): `sealed/` (README, results/). Rounds 1
   and 1b: 180 tests pass; 95% of hand mutants killed together.
-- Neural recogniser: `sw/pemu/nn/ROUND{2,3}.md` (v5). Decision: on chip as
-  firmware on the shared multiplier, paired with rules.
+- Neural recogniser: `sw/pemu/nn/ROUND{2..7}.md`. On chip as firmware on the
+  shared MAC (r6_ft, L1 vote); coverage .444 / .512 on SEL7.
 - Real-capture protocol detection: `docs/instruments.md` §3.
 - Bench plan for the owner: `docs/bench-plan.md`, `docs/lab-wiring.md`.
 - Drafts (video, form answers, final write-up outline): `docs/drafts/`.

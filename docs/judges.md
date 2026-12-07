@@ -12,7 +12,7 @@ The full story is in the [write-up](writeup.md).*
 
 **PEMU is a chip that speaks hardware protocols in firmware.** Most chips
 that talk to the outside world have each protocol built in: a UART block,
-an SPI block, an Ethernet block. PEMU has none of them. It has two small
+an SPI block, an Ethernet block. PEMU has none of them. It has three small
 engines that switch and sample pins on exact clock ticks, and every
 protocol is a short program, from 2 instructions (an SPI controller) to
 64 (a CAN receiver that acknowledges frames). A new protocol is a new
@@ -33,7 +33,21 @@ arrive at exactly 9.70 µs, and what lets PEMU measure other chips (below).
 `uart_tx` firmware on the reference model).*
 
 It fits in an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
-130 nm: 29,100 cells, 0.46 mm², about 10 mW, 50 MHz.
+130 nm and meets 50 MHz at the slow corner (1.08 V, 125 °C) after full
+routing, with +2.13 ns of setup slack. Tiny Tapeout's own GDS, precheck and
+gate-level checks pass
+([run 47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
+It is a submitted design: no chip has been made, and one is made only if
+the entry places in the top 4.
+
+**What this version (v5) adds** over v4 (tag `v4-final`): a third engine;
+512-word instruction SRAMs (v4: 64 words); a 1,024-word packet RAM; a
+shared multiply-accumulate unit, proven constant-time, that runs an
+on-chip neural protocol recogniser as firmware; CRC-32, so the Ethernet
+frame check is made and checked on the chip; and receive line decoding
+with clock recovery for USB full speed, 10BASE-T and CAN receivers (tested
+on the model and RTL, not on hardware). Every v4 program runs unchanged.
+Results below marked (v4) were measured on v4 and not yet rerun on v5.
 
 ## See it work
 
@@ -93,7 +107,7 @@ rerun from a link.
   shows each one is needed.
   [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh) ·
   [engine-level CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008/job/145638604008)
-- **Code we did not write agrees with ours.** sigrok's open-source protocol
+- **Code we did not write agrees with ours (v4).** sigrok's open-source protocol
   decoders read PEMU's pins and agree with what each test sent: 26
   cross-checks over 21 protocols. On every CI run, the real, unmodified
   sigrok-cli produces exactly the same annotations as our runner (33 of 33
@@ -105,7 +119,7 @@ rerun from a link.
   pass on the RTL. Its questions about the spec found 14 unclear places,
   now clarified in the spec and pinned by tests.
   [Results and received files](../sealed/README.md)
-- **The tests are tested.** 144 tests run real firmware against device
+- **The tests are tested (v4).** 144 tests run real firmware against device
   models that enforce each protocol's rules, through the chip's real SPI
   pins. 59 realistic bugs were planted in the hardware by hand, one at a
   time: our checks catch all 59, and the outside AI's tests alone catch 56.
@@ -117,18 +131,28 @@ rerun from a link.
   fixed.)
   [Mutation results](verification.md#5-mutation-testing-testmutatepy) ·
   [CI mutation run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043)
-- **The laid-out chip behaves the same.** All 144 tests also pass on
-  the routed netlist with its cell delays at the typical, fast and slow
-  corners (the 3 longest in a separate run). The layout is
-  DRC, LVS and precheck clean.
-  [Gate-level notes](verification.md#timed-gate-level-simulation-testsdfmk) ·
-  [CI layout run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/46779093346)
+- **The laid-out chip behaves the same.** On v5, Tiny Tapeout's GDS,
+  precheck and gate-level test pass
+  ([run 47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)),
+  and the routed layout meets 50 MHz at the slow corner with +2.13 ns
+  ([layout notes](v5-layout-notes.md)). (v4: all 144 tests also passed on
+  the routed netlist with cell delays at three corners;
+  [gate-level notes](verification.md#timed-gate-level-simulation-testsdfmk).)
 - **Two implementations, one behaviour.** The RTL and a separately written
   Python model agree on every register, pin and RAM word over random
   programs, including 100 million clocks on a second simulator
   (Verilator). On a Basys 3 FPGA the hardware matches the model over
-  18,000 single-stepped ticks.
+  18,000 single-stepped ticks (v4).
   [FPGA results](fpga.md#10-what-has-been-tested)
+- **Protocols nobody prepared for.** In the stranger test, ten protocols drawn at random after the rules were published (drand round
+  34613812) were given to fresh AI agents with only the manual. On v4 (the
+  official run), 9 of 10 pass every required judge, including the real
+  sigrok-cli; USB Power Delivery needed the host to compute its CRC-32, and
+  swim could not be judged because the stand-in judge crashes on its decoder
+  (a harness bug). A separately labelled v5 run of the same draw: also 9 of 10
+  on every required judge, and USB Power Delivery passes with no host help
+  thanks to v5's CRC-32.
+  [Results, failures included](../stranger/README.md#results).
 
 Smaller results: two firmware programs proven correct against their
 protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
@@ -145,18 +169,21 @@ ours and showed our LED driver cannot be shortened. Details are in
   bit-error-rate tester, Ethernet answering a laptop, the fixed-time
   trigger reply, and the learning infrared remote. Outside its model family
   the X-ray said "unknown" for 59 of 80 receivers and misnamed the other 21.
-- **"What is this wire?" is much weaker on real signals.** It is right on
+- **"What is this wire?" (v4's rule-based version) is much weaker on real signals.** It is right on
   99.2% of clean simulated signals, but on held-out public logic-analyser
   captures only 46.1% of the time (when it answers, 64% of the time, it is
   right 72% of the time), and it rejects only 64% of wires with no
-  protocol on them. A neural recogniser that does better on real captures
-  is v5 work in progress, not part of this chip.
-- **About 49.5 MHz at the slowest corner** (1.08 V, 125 °C), against 50 MHz
-  on typical silicon. Ethernet needs exactly 50 MHz, so it needs typical
-  conditions; the other protocols run at 45 MHz with a recomputed divider.
-- **Scope:** CAN acknowledges standard data frames only; USB is low speed
-  and cannot enumerate; Ethernet is half duplex with frames up to 124 bytes
-  in and 117 out; CRC-32 and IP checksums run on the host.
+  protocol on them.
+- **The on-chip neural recogniser answers for only about half of messy
+  real wires.** When it answers it is right about 98% of the time, but it
+  answers for 44% of real wires (51% with the vote rule v5 ships). These
+  numbers come from the set used to choose the vote rule, so they are
+  optimistic; the final locked test on unseen captures has not been run
+  yet ([round 7](../sw/pemu/nn/ROUND7.md)).
+- **Scope:** CAN acknowledges standard data frames only; USB cannot
+  enumerate (low speed sniffs and injects; full speed receives only);
+  Ethernet is half duplex; IP checksums run on the host. v5's memories
+  start undefined at power-up, so the host writes before use.
 
 ## Check it yourself
 
@@ -168,12 +195,12 @@ which has every tool installed, and run:
 ./reproduce.sh --full     # the same at CI scale
 ```
 
-It reruns the tests, the proofs, the co-simulation, the 144 chip tests,
+It reruns the tests, the proofs, the co-simulation, the chip tests,
 the planted bugs and the sigrok checks, and ends with a table of the
 numbers on this page. Docker works too:
 `docker build -f .devcontainer/Dockerfile -t pemu . && docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh`.
 
-The [latest full run on GitHub](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47523455856)
+The [latest full run on v5](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149)
 passed every stage. Only the layout flow (it needs the IHP process kit),
 the FPGA check (it needs the board) and the superoptimiser (it needs z3)
 are outside the script; their results are linked above.

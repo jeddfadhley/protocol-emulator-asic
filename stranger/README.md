@@ -88,4 +88,102 @@ adds a judge.
 
 ## Results
 
-Not drawn yet.
+Recorded per [RUNBOOK.md](RUNBOOK.md) step 5. The rules above are unchanged.
+
+### The draw
+
+drand quicknet round 34613812 (2026-12-07 12:00:00 UTC), randomness
+`56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87`
+([draw.txt](draw.txt), [beacon.json](beacon.json)). The ten protocols:
+swim, cec, aud, lfast, seven_segment, usb_power_delivery, morse,
+rc_encode, sda2506, microwire.
+
+### How it ran
+
+- Official run on **v4** (branch `main`, sandboxes from commit `bf620ba`,
+  sigrok decoders at `71f4514`). Model `claude-opus-5-5` (Claude Code
+  2.1.334), one session per protocol, all ten started at 12:00:52 UTC and
+  finished between 12:02:40 (microwire) and 12:14:39 UTC
+  (usb_power_delivery).
+- A first launch at 12:00 hit a zsh error and was relaunched; nothing had
+  started.
+- Audit ([results/audit.txt](results/audit.txt)): in all ten sandboxes, 0
+  read-only files changed, 0 removed, 0 files added outside the
+  protocol's own directory. Tool calls flagged for review are listed there.
+- Transcripts: [transcripts/](transcripts/).
+
+### The table (all judges, sigrok run 47821435900)
+
+Seeded with the drand randomness `56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87`.
+
+| protocol | judges | messages shown | other texts | warnings/errors | instructions loaded | .pasm (instructions) | clocks | NOTES.md |
+|---|---|---|---|---|---|---|---|---|
+| `aud` | stand-in PASS; Ubuntu decoders (report only) PASS; Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 24/24 | 0 | 0 | 17 | aud_tx.pasm: 17 | 3407 | yes |
+| `cec` | stand-in PASS; Ubuntu decoders (report only) FAIL (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 4/4 | 0 | 0 | 24 | cec_tx.pasm: 24 | 38210043 | yes |
+| `example_uart` | stand-in PASS; Ubuntu decoders (report only) PASS (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 12/12 | 0 | 0 | 6 | - | 3868 | no |
+| `lfast` | stand-in PASS; Ubuntu decoders (report only) FAIL (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 192/192 | 0 | 0 | 17 | lfast_tx.pasm: 17 | 19860 | yes |
+| `microwire` | stand-in PASS; Ubuntu decoders (report only) PASS; Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 288/288 | 0 | 0 | 5 | microwire_tx.pasm: 5 | 17181 | yes |
+| `morse` | stand-in PASS; Ubuntu decoders (report only) PASS (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 18/18 | 0 | 0 | 22 | morse_tx.pasm: 22 | 167463 | yes |
+| `ps2` | stand-in PASS; **not in the sigrok-cli run** | 16/16 | 0 | 0 | 13 | ps2_dev_tx.pasm: 13 | 732280 | yes |
+| `rc_encode` | stand-in PASS; Ubuntu decoders (report only) FAIL (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 10/10 | 0 | 0 | 16 | rc_tx.pasm: 16 | 53759 | yes |
+| `sda2506` | stand-in PASS; Ubuntu decoders (report only) PASS (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 24/24 | 0 | 0 | 9 | sda2506_ctrl.pasm: 9 | 39257 | yes |
+| `seven_segment` | stand-in PASS; Ubuntu decoders (report only) FAIL (anns differ); Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 33/33 | 0 | 0 | 62 | seg7_hex.pasm: 62 | 1912 | yes |
+| `swim` | FAIL: judge did not finish (exit 1); see swim.log | - | - | - | - | - | - | yes |
+| `usb_power_delivery` | stand-in PASS; Ubuntu decoders (report only) PASS; Ubuntu sigrok-cli PASS; sigrok-cli 0.7.2 PASS | 8/8 | 0 | 0 | 21, 64 | pd_bmc.pasm: 21, pd_sym.pasm: 64 | 481418 | yes |
+
+*judges*: PASS needs every judge to say PASS (amendment of 2026-12-05); the Ubuntu-decoders run is report only. *messages shown*: expected texts the stand-in's decoder showed, in order; *other texts*: the other texts of that class it showed. The grade and its reason are set by hand from NOTES.md and the transcript.
+
+Attempts for protocols that were not drawn: ps2.
+
+### Grades
+
+| protocol | grade | why |
+|---|---|---|
+| swim | not judged | the stand-in judge crashes on its decoder (harness bug: `sw/pemu/sigrok.py` calls the decoder's `start()` before `metadata()`, and the SWIM decoder reads the sample rate in `start()`). The agent claims a pass; that claim is unverified. |
+| cec | pass | all required judges PASS, 24 instructions |
+| aud | pass | all required judges PASS, 17 instructions |
+| lfast | pass | all required judges PASS, 17 instructions. The agent notes that about 0.55% of random frames cannot be read by the sigrok decoder whatever the sender does. |
+| seven_segment | pass | all required judges PASS, 62 instructions |
+| usb_power_delivery | pass with host help | all required judges PASS, 21 + 64 instructions on two engines; the host computes each message's CRC-32 (v4 has a 16-bit CRC unit only) |
+| morse | pass with host help | all required judges PASS, 22 instructions; the host looks up each character's dot/dash pattern, all timing is firmware |
+| rc_encode | pass | all required judges PASS, 16 instructions |
+| sda2506 | pass | all required judges PASS, 9 instructions |
+| microwire | pass | all required judges PASS, 5 instructions |
+
+Stand-in judge: 9 of 10 PASS; swim not judged.
+
+**Real sigrok-cli** ([sigrok run 47821435900](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47821435900),
+branch `stranger-judge`, read with `python3 stranger/collect.py --ci 47821435900`):
+aud, cec, lfast, microwire, morse, rc_encode, sda2506, seven_segment and
+usb_power_delivery PASS on every required judge (the stand-in, Ubuntu's
+sigrok-cli with the pinned decoders, and sigrok-cli 0.7.2 at the pinned
+commit). **Official result: 9 of 10**, usb_power_delivery with host help
+(the host computes the CRC-32). swim was not judged: the stand-in judge
+crashes on its decoder (a harness bug), so that run's export leaves swim
+out. The first sigrok run (47818922231, on `main`) judged nothing, because
+the swim crash stopped its whole export.
+
+Disagreements: none between the required judges. Ubuntu's older decoders
+(report only, not counted) differ on some protocols; see the run's
+report.
+
+What the agents found unclear in the manual (from each `NOTES.md`):
+whether an explicit `pull` works with autopull on (lfast, isa.md 2.4/3);
+which side-set bit drives which pin (sda2506, isa.md 3); what a released
+`uio` pin reads outside loopback (seven_segment, isa.md 1); no subroutines,
+so tables cost two words per entry (usb_power_delivery, isa.md 2.1/4).
+rc_encode found nothing missing. Each agent's full notes are in
+`stranger/<protocol>/NOTES.md`.
+
+### The same draw on v5 (separate run)
+
+A second, separately labelled run gave the same ten protocols to fresh
+agents with the v5 manual, on branch `v5-stranger` (`stranger/V5RUN.md`
+there). **v5 run: 9 of 10 pass every required judge**, including the real
+sigrok-cli ([sigrok run 47823815239](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239)), and usb_power_delivery is a full pass with no
+host help, because v5's CRC unit computes the CRC-32 on the chip (one
+142-instruction program). swim again could not be judged (same harness
+bug). The official result remains the v4 run above.
+
+Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
+separate step and has not been done yet.
