@@ -15,12 +15,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = "Archivo, -apple-system, Helvetica, Arial, sans-serif"
 NARROW = "'Archivo Narrow', Archivo, sans-serif"
 
-LIGHT = dict(P="#F3F5F4", I="#17191C", R="#CFD5D6", N="#B4315C", NB="#F3DCE4", B="#2F5D8C", BB="#DCE6F0")
+LIGHT = dict(P="#FFFFFF", I="#17191C", R="#CFD5D6", N="#B4315C", NB="#F3DCE4", B="#2F5D8C", BB="#DCE6F0")
 DARK = dict(P="#17191C", I="#E8ECEB", R="#4A5258", N="#E56D96", NB="#3E2430", B="#7DB0E3", BB="#22323F")
 _RULES = (".bg{fill:%(P)s}.f{fill:%(P)s;stroke:%(I)s}.n{fill:%(NB)s;stroke:%(N)s;stroke-width:2}"
           ".b{fill:%(BB)s;stroke:%(B)s}.t{fill:%(I)s}.nt{fill:%(N)s}.bt{fill:%(B)s}.r{stroke:%(R)s;fill:none}"
           ".ln{stroke:%(I)s;fill:none}.ar{fill:%(I)s}")
-CSS = (_RULES % LIGHT + "@media (prefers-color-scheme:dark){" + _RULES % DARK + "}")
+CSS = _RULES % LIGHT  # owner (7 Dec): always light, white background, no dark variant
 
 
 class Svg:
