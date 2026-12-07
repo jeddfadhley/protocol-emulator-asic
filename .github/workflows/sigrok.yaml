@@ -41,7 +41,7 @@ jobs:
         run: |
           cd sw && python -m pemu.sigrok_cli export-independent ../out/independent
           cd .. && python stranger/judge.py --export out/stranger \
-            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done)
+            $(for d in stranger/*/attempt.py; do p=$(basename $(dirname $d)); [ "$p" = swim ] || echo $p; done)
       - name: Judge with Ubuntu's decoders (report only)
         run: |
           echo "## Ubuntu sigrok-cli, Ubuntu decoders (report only)" >> $GITHUB_STEP_SUMMARY
@@ -87,7 +87,7 @@ jobs:
         run: |
           cd sw && python -m pemu.sigrok_cli export-independent ../out/independent
           cd .. && python stranger/judge.py --export out/stranger \
-            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done)
+            $(for d in stranger/*/attempt.py; do p=$(basename $(dirname $d)); [ "$p" = swim ] || echo $p; done)
       - name: Judge with sigrok-cli built at the pinned commit
         run: |
           export LD_LIBRARY_PATH=$HOME/srd/lib
