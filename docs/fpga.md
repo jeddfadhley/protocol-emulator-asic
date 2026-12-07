@@ -43,7 +43,7 @@ Measured (open-source tools; the Fmax figures are nextpnr's estimates):
 |------|-----------|---------------|-------|
 | Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6, ~1,300 FF | ~64 MHz | yes, 50 MHz |
 | Lattice ECP5 LFE5U-85F, speed -6 (ULX3S) | 8,376 LUT4, 1,309 FF | 33 MHz (41 MHz on speed -8) | yes, at 25 MHz |
-| Gowin GW2AR-18 (Tang Nano 20K) | 9,745 LUT4, 1,718 FF | 49-53 MHz (depends on the placement seed) | yes, at 50.14 MHz (just) |
+| Gowin GW2AR-18 (Tang Nano 20K) | 9,745 LUT4, 1,718 FF | v5: about 48.5 MHz (v4: 49-53, depending on the placement seed) | yes, at 27 MHz (v5 misses 50.14 MHz) |
 | Lattice iCE40 UP5K / HX8K | ~8,200 LUT4 | | no: UP5K has 5,280 LUTs; HX8K (7,680) is too tight |
 
 Rule of thumb: a board with a Xilinx 7-series FPGA (Artix-7, Spartan-7,
@@ -160,7 +160,7 @@ Then:
 |-------|------|----------------|--------|-------|
 | **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | **tested on hardware**: everything in [section 10](#10-what-has-been-tested) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
-| Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 50.14 MHz (27 MHz × 13 / 7; the closest the PLL gets): +0.29 %, fine for everything but strictly-to-spec Ethernet | builds and meets timing with the open-source tools (CI workflow `fpga-ports`; small margin); **not yet tested on hardware**. `make NO_PLL=1` runs PEMU at 27 MHz instead | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
+| Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): v5 is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7) that v4 used; nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing on v5 and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
 What works at a lower clock: the self-tests, `check`, `lockstep`,
 `demo-all`, the X-ray, BERT and "What is this wire?" (they measure in PEMU
