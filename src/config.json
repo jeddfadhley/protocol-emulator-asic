@@ -74,8 +74,19 @@
   "//": "right (k = 8, 12, 16, 20: imem0, imem1, imem2, packet RAM), is the only placement measured",
   "//": "with no global-route overflow for stages 2-5 together (docs/v5-layout-notes.md, Tier 0).",
   "//": "The 1024x16 has the 512x16's power columns in x.",
-  "//": "Chip art: left out for now (it sat between v4's stripes; macros/pemu_art_* kept).",
+  "//": "Chip art (v5-emu): v4's four Metal4 panels (36 x 181.44 um each, art/make_art.py defaults,",
+  "//": "unchanged), one in each of the gaps between stripe pairs k = 20..23 (gap 59.72 um, panel",
+  "//": "centred, x on the 0.48 site grid), top right above the packet RAM, where Metal4 use is lowest.",
+  "//": "No pins; no circuit change.",
   "MACROS": {
+    "pemu_art_0": {"instances": {"art0": {"location": [1396.32, 521.64], "orientation": "N"}},
+                   "gds": ["dir::../macros/pemu_art_0.gds"], "lef": ["dir::../macros/pemu_art_0.lef"]},
+    "pemu_art_1": {"instances": {"art1": {"location": [1463.52, 521.64], "orientation": "N"}},
+                   "gds": ["dir::../macros/pemu_art_1.gds"], "lef": ["dir::../macros/pemu_art_1.lef"]},
+    "pemu_art_2": {"instances": {"art2": {"location": [1531.20, 521.64], "orientation": "N"}},
+                   "gds": ["dir::../macros/pemu_art_2.gds"], "lef": ["dir::../macros/pemu_art_2.lef"]},
+    "pemu_art_3": {"instances": {"art3": {"location": [1598.88, 521.64], "orientation": "N"}},
+                   "gds": ["dir::../macros/pemu_art_3.gds"], "lef": ["dir::../macros/pemu_art_3.lef"]},
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
         "u_core.u_imem0.g512.sram": {"location": [551.52, 3.78], "orientation": "FS"},
@@ -140,7 +151,9 @@
   "ERROR_ON_MAGIC_DRC": false,
   "RUN_KLAYOUT_DRC": true,
   "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
-  "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*"],
+  "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*", "pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3"],
+  "IGNORE_DISCONNECTED_MODULES": ["pemu_art_0", "pemu_art_1", "pemu_art_2", "pemu_art_3",
+                                  "art0", "art1", "art2", "art3"],
   "//": "loom: stripes crossing the macro's Metal4 OBS. With the notched LEF there should be none; kept off until a run shows 0.",
   "ERROR_ON_ILLEGAL_OVERLAPS": false,
 
