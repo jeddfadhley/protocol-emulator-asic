@@ -247,7 +247,9 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
     from pemu.model import Core
 
     class _ModelBackend(ModelBench):
-        def _cycle(self, we=False, re=False, addr=0, wdata=0, rc=False):
+        def _cycle(self, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
+            # v5: `pre` is the SPI slave's pre-read clock before a read
+            # (ModelBench.read issues it); passed through to the model
             c = self.core
             low, ui = _split_ext(self.sealed._ext)
             second, _, _ = resolve(c.pin_out, c.pin_oe, low, ui)
@@ -256,7 +258,7 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
             low, ui = _split_ext(ext)
             _, uio, ui = resolve(c.pin_out, c.pin_oe, low, ui)
             ui = (ui & 0x8F) | 0x10   # host SPI idle: CS_N=1, SCK=0, MOSI=0
-            rdata = c.clock(ui, uio, we=we, re=re, addr=addr, wdata=wdata, rc=rc)
+            rdata = c.clock(ui, uio, we=we, re=re, addr=addr, wdata=wdata, rc=rc, pre=pre)
             self.cycles += 1
             return rdata
 
@@ -288,12 +290,17 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
             self._cycle()
             self._cycle()
 
+        # v5: the SPI slave strobes bus_pre the clock before each load (so
+        # the packet RAM SRAM can read the word the load returns); the model
+        # needs the same strobe (pe_spi.v, ModelBench.read).
         async def read_at(self, t, addr):
-            self._idle_until(t - 1)
+            self._idle_until(t - 2)
+            self._cycle(pre=True, addr=addr)
             v = self._cycle(re=True, addr=addr)
             self._idle_until(t - 1 + READ_COMMIT)
             self._cycle(rc=True, addr=addr)
-            self._idle_until(t - 1 + READ_RELOAD)
+            self._idle_until(t - 2 + READ_RELOAD)
+            self._cycle(pre=True, addr=addr)
             self._cycle(re=True, addr=addr)   # the SPI slave's trailing load
             self._cycle()
             return v
