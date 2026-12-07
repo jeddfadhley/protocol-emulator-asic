@@ -130,7 +130,63 @@ async def test_v5_pages_and_wide_ram(dut):
     await b.write(A_RAM_ADDR, 900)
     assert await b.read_burst(A_RAM_DATA, 3) == words
     assert await b.read(A_RAM_ADDR) == 903
-    assert await b.read(0x7D) == 0x001F             # FEATURES: CRC32 (S2), MAC (S3), three engines (S4), LINE (S5)
+    assert await b.read(0x7D) == 0x005F             # FEATURES: CRC32 (S2), MAC (S3), three engines (S4), LINE (S5), 1,536-word RAM (v5-pram)
+
+
+
+@cocotb.test()
+async def test_v5_pram_hi(dut):
+    """v5-pram (run 3b): the packet RAM's 512 extra words (0x400-0x5FF, the
+    second SRAM) through every path that reaches the RAM: host RAM_ADDR /
+    RAM_DATA, a TX and an RX DMA channel, and the MAC's WR and RD. An address
+    stays in its part: 0x5FF + 1 = 0x400, 0x3FF + 1 = 0 (as in v5), and a
+    written 0x600-0x7FF is 0x400-0x5FF."""
+    from pemu import assemble, EngineConfig
+    b = await bench(dut)
+    # host: write across the top of both parts, read back
+    await b.write(A_RAM_ADDR, 0x5FE)
+    await b.write_burst(A_RAM_DATA, [0xA5FE, 0xA5FF, 0xA400])
+    assert await b.read(A_RAM_ADDR) == 0x401
+    await b.write(A_RAM_ADDR, 0x3FE)
+    await b.write_burst(A_RAM_DATA, [0x03FE, 0x03FF, 0x0000])
+    assert await b.read(A_RAM_ADDR) == 0x001
+    await b.write(A_RAM_ADDR, 0x7FE)                 # alias of 0x5FE
+    assert await b.read(A_RAM_ADDR) == 0x5FE
+    assert await b.read_burst(A_RAM_DATA, 3) == [0xA5FE, 0xA5FF, 0xA400]
+    await b.write(A_RAM_ADDR, 0x3FE)
+    assert await b.read_burst(A_RAM_DATA, 3) == [0x03FE, 0x03FF, 0x0000]
+    await b.write(A_RAM_ADDR, 0x400)                 # the parts do not alias
+    assert await b.read(A_RAM_DATA) == 0xA400
+
+    # DMA: engines 0 and 1 echo their TX FIFO to their RX FIFO. Channel 0
+    # (TX) reads 0x5FE, 0x5FF, 0x400; channel 1 (RX) writes 0x5FF, 0x400.
+    echo = assemble("pull\nmov isr, osr\npush")
+    await b.setup(0, echo, 0, EngineConfig())
+    await b.setup(1, echo, 0, EngineConfig())
+    await b.dma_wide(0, 0x5FE, 3)
+    await b.dma_wide(1, 0x5FF, 2, rx=True)
+    await b.write_burst(0x5F, [0xD5FF, 0xD400])      # engine 1's TX FIFO
+    await b.start(3)
+    await b.run(60)
+    assert await b.read_burst(0x4F, 3) == [0xA5FE, 0xA5FF, 0xA400]
+    assert await b.read(0x72) == 0x401               # channel 0 ADDR, wrapped in its part
+    assert await b.read(0x74) == 0x8401              # channel 1: DIR (RX) + ADDR
+    await b.write(A_RAM_ADDR, 0x5FF)
+    assert await b.read_burst(A_RAM_DATA, 2) == [0xD5FF, 0xD400]
+
+    # MAC (owner engine 0): WR 0x5FF and, after PW wraps, 0x400; RD 0x5FF
+    await b.write(0x60, 0)                           # engines off
+    prog = assemble("mput mac.pw, x\nmput mac.wr, y\nmput mac.wr, x\nmput mac.rd, x\n"
+                    "mget y, mac.rdq\nloop: jmp loop\n")
+    await b.setup(0, prog, 0, EngineConfig(x=0x5FF, y=0xCAFE))
+    await b.write(0x7A, 4)                           # MAC_CTRL: EN, OWNER 0
+    await b.start(1)
+    await b.run(60)
+    assert await b.read(0x4A) == 0xCAFE              # Y <- RDQ = RAM[0x5FF]
+    await b.write(A_RAM_ADDR, 0x5FF)
+    assert await b.read_burst(A_RAM_DATA, 2) == [0xCAFE, 0x05FF]
+    await b.write(A_RAM_ADDR, 0x3FF)                 # the old part is untouched
+    assert await b.read_burst(A_RAM_DATA, 2) == [0x03FF, 0x0000]
 
 
 def _scenario_test(scenario):

@@ -41,12 +41,12 @@ module pe_dma #(
     input  wire [15:0]   wdata,
     output wire [15:0]   dma0,          // legacy views
     output wire [15:0]   dma1,
-    output wire [16*N-1:0] dma_addr,    // {DIR, 5'b0, ADDR[9:0]}
+    output wire [16*N-1:0] dma_addr,    // {DIR, 4'b0, ADDR[10:0]}
     output wire [16*N-1:0] dma_count,   // {5'b0, COUNT[10:0]}
-    output wire [23*N-1:0] chs,         // every channel's state (testbench and proofs)
+    output wire [24*N-1:0] chs,         // every channel's state (testbench and proofs)
 
     // Transfer for this clock
-    output wire [9:0]    ram_addr,      // RAM word read (TX) or written (RX)
+    output wire [10:0]   ram_addr,      // RAM word read (TX) or written (RX)
     output wire          ram_we,
     output wire          ram_re,        // a TX transfer reads the RAM
     output wire [1:0]    sel,           // the channel the transfer belongs to
@@ -54,71 +54,76 @@ module pe_dma #(
     output wire [N-1:0]  pop
 );
 
-  // v5 1b: each channel is {LEGACY, DIR, COUNT[10:0], ADDR[9:0]}. COUNT
+  // v5 1b: each channel is {LEGACY, DIR, COUNT[10:0], ADDR[10:0]}. COUNT
   // 0x7FF never runs out (ring buffer). A channel set up through its legacy
   // register (LEGACY = 1) keeps v4's 128-word window: ADDR wraps at 128 and
   // COUNT 255 means forever. DMAn_ADDR clears LEGACY.
+  // v5-pram (run 3b): ADDR[10] selects the extra 512 words (0x400-0x5FF,
+  // pe_core u_pram_hi). An address stays in its part: 0x000-0x3FF wraps at
+  // 1,024 as before, 0x400-0x5FF wraps at 512 (written 0x600-0x7FF is
+  // 0x400-0x5FF).
   localparam [10:0] FOREVER = 11'h7FF;
 
-  function [15:0] legacy_view(input [22:0] c);
+  function [15:0] legacy_view(input [23:0] c);
     begin
-      legacy_view = {c[21], (c[20:10] == FOREVER) ? 8'd255 :
-                            (c[20:10] > 11'd254) ? 8'd254 : c[17:10], c[6:0]};
+      legacy_view = {c[22], (c[21:11] == FOREVER) ? 8'd255 :
+                            (c[21:11] > 11'd254) ? 8'd254 : c[18:11], c[6:0]};
     end
   endfunction
 
-  // ADDR + 1 (mod 128 for a legacy channel, else mod 1,024), COUNT - 1
-  // unless forever
-  function [22:0] advance(input [22:0] c);
+  // ADDR + 1 (mod 128 for a legacy channel, else within its part: mod
+  // 1,024 below 0x400, mod 512 above), COUNT - 1 unless forever
+  function [23:0] advance(input [23:0] c);
     begin
-      advance = {c[22:21], (c[20:10] == FOREVER) ? FOREVER : c[20:10] - 11'd1,
-                 c[22] ? {c[9:7], c[6:0] + 7'd1} : c[9:0] + 10'd1};
+      advance = {c[23:22], (c[21:11] == FOREVER) ? FOREVER : c[21:11] - 11'd1,
+                 c[23] ? {c[10:7], c[6:0] + 7'd1} :
+                 c[10] ? {2'b10, c[8:0] + 9'd1} : {1'b0, c[9:0] + 10'd1}};
     end
   endfunction
 
   // Host writes: legacy word, ADDR (with DIR), or COUNT
-  function [22:0] hostw(input [22:0] c, input leg, input aw, input [15:0] w);
+  function [23:0] hostw(input [23:0] c, input leg, input aw, input [15:0] w);
     begin
-      if (leg) hostw = {1'b1, w[15], (w[14:7] == 8'd255) ? FOREVER : {3'd0, w[14:7]}, 3'd0, w[6:0]};
-      else if (aw) hostw = {1'b0, w[15], c[20:10], w[9:0]};
-      else hostw = {c[22:21], w[10:0], c[9:0]};
+      if (leg) hostw = {1'b1, w[15], (w[14:7] == 8'd255) ? FOREVER : {3'd0, w[14:7]}, 4'd0, w[6:0]};
+      else if (aw) hostw = {1'b0, w[15], c[21:11], w[10], w[9] && !w[10], w[8:0]};
+      else hostw = {c[23:22], w[10:0], c[10:0]};
     end
   endfunction
 
   wire         host_ram = host_ram_we || host_ram_pre;
   wire [N-1:0] leg_we = {{(N - 2){1'b0}}, reg_we};
   wire [N-1:0] rxd, ok, go;
-  wire [10*N-1:0] addrs;
+  wire [11*N-1:0] addrs;
 
   genvar g;
   generate
     for (g = 0; g < N; g = g + 1) begin : g_ch
-      reg  [22:0] ch;
+      reg  [23:0] ch;
       wire [2:0]  txl = tx_level[3*g +: 3];
       wire [2:0]  rxl = rx_level[3*g +: 3];
-      wire        act = ch[20:10] != 11'd0;
+      wire        act = ch[21:11] != 11'd0;
       // room for one more TX word, counting the one landing in this clock
       wire        room = push[g] ? txl < 3'd3 : txl != 3'd4;
       wire        hw = leg_we[g] || addr_we[g] || count_we[g];
-      assign rxd[g] = ch[21];
-      assign ok[g]  = act && !host_ram && (ch[21] ? (rxl != 3'd0 && !host_commit[g])
+      assign rxd[g] = ch[22];
+      assign ok[g]  = act && !host_ram && (ch[22] ? (rxl != 3'd0 && !host_commit[g])
                                                   : (room && !host_push[g]));
       if (g == 0) begin : g_first
         assign go[g] = ok[g];
       end else begin : g_rest
         assign go[g] = ok[g] && ok[g-1:0] == {g{1'b0}};
       end
-      assign addrs[10*g +: 10]    = ch[9:0];
-      assign chs[23*g +: 23]      = ch;
-      assign dma_addr[16*g +: 16]  = {ch[21], 5'd0, ch[9:0]};
-      assign dma_count[16*g +: 16] = {5'd0, ch[20:10]};
+      assign addrs[11*g +: 11]    = ch[10:0];
+      assign chs[24*g +: 24]      = ch;
+      assign dma_addr[16*g +: 16]  = {ch[22], 4'd0, ch[10:0]};
+      assign dma_count[16*g +: 16] = {5'd0, ch[21:11]};
 
       always @(posedge clk) begin
         if (!rst_n) begin
-          ch <= 23'd0;
+          ch <= 24'd0;
           push[g] <= 1'b0;
         end else begin
-          push[g] <= go[g] && !ch[21];
+          push[g] <= go[g] && !ch[22];
           // A host write replaces the fields it writes; the others still
           // advance with a transfer in the same clock (a legacy write
           // replaces all of them, as in v4)
@@ -129,8 +134,8 @@ module pe_dma #(
     end
   endgenerate
 
-  assign dma0 = legacy_view(chs[22:0]);
-  assign dma1 = legacy_view(chs[45:23]);
+  assign dma0 = legacy_view(chs[23:0]);
+  assign dma1 = legacy_view(chs[47:24]);
 
   // The first channel that can move a word (a priority encoder: a 2-bit
   // select for up to four channels)
@@ -141,8 +146,8 @@ module pe_dma #(
   endfunction
   wire [3:0] ok4 = {{(4 - N){1'b0}}, ok};
   assign sel      = first(ok4);
-  wire [39:0] addrs4 = {{(40 - 10 * N){1'b0}}, addrs};
-  assign ram_addr = addrs4[10*sel +: 10];
+  wire [43:0] addrs4 = {{(44 - 11 * N){1'b0}}, addrs};
+  assign ram_addr = addrs4[11*sel +: 11];
   assign ram_we   = (go & rxd) != {N{1'b0}};
   assign ram_re   = (go & ~rxd) != {N{1'b0}};
   assign pop      = go & rxd;
@@ -185,8 +190,8 @@ module pe_dma #(
   end
   generate
     for (g = 0; g < N; g = g + 1) begin : g_f
-      wire [22:0] ch = chs[23*g +: 23];
-      wire [22:0] adv = advance(ch);
+      wire [23:0] ch = chs[24*g +: 24];
+      wire [23:0] adv = advance(ch);
       wire [2:0]  txl = tx_level[3*g +: 3];
       wire [2:0]  rxl = rx_level[3*g +: 3];
       wire        hw = leg_we[g] || addr_we[g] || count_we[g];
@@ -216,7 +221,7 @@ module pe_dma #(
             else assert (ch == $past(ch));
           end
           // A legacy channel stays inside v4's 128 words
-          if (ch[22]) assert (ch[9:7] == 3'd0);
+          if (ch[23]) assert (ch[10:7] == 4'd0);
         end
       end
     end

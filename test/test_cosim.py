@@ -42,7 +42,7 @@ LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
 ]
 
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)
-MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 10), ("pb", 10), ("pw", 10), ("ta", 10), ("cfg", 10),
+MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 11), ("pb", 11), ("pw", 11), ("ta", 11), ("cfg", 10),
               ("acc", 40), ("opa", 17), ("opb", 17), ("prod", 34), ("tmp", 16), ("rdq", 16),
               ("lgq", 16), ("resq", 16), ("cmd", 4), ("ph", 2), ("tl", 2), ("cnt", 10), ("slot", 1),
               ("ab", 1), ("bb", 1), ("rv", 1), ("rtag", 3), ("rbyte", 1), ("mv", 1), ("macc", 1),
@@ -148,10 +148,10 @@ def random_bus_op(rng):
         wdata = random_dma(rng)
     if addr == 0x71:  # v5 IMEM_PAGE: mostly page 0, where the engines fetch
         wdata = rng.choice([0, 0, 0, rng.randrange(8)])
-    if addr == 0x68:  # RAM_ADDR: v5 1b reaches all 1,024 words
-        wdata = rng.choice([rng.randrange(128), rng.randrange(1024)])
-    if addr in (0x72, 0x74):  # v5 1b DMAn_ADDR: [9:0] ADDR, [15] DIR
-        wdata = rng.randrange(1024) | rng.randrange(2) << 15
+    if addr == 0x68:  # RAM_ADDR: v5 1b reaches all 1,024 words; v5-pram 0x400-0x7FF too
+        wdata = rng.choice([rng.randrange(128), rng.randrange(1024), rng.randrange(2048)])
+    if addr in (0x72, 0x74):  # v5 1b DMAn_ADDR: [9:0] ADDR, [15] DIR; v5-pram [10]
+        wdata = rng.choice([rng.randrange(1024), rng.randrange(2048)]) | rng.randrange(2) << 15
     if addr in (0x73, 0x75):  # DMAn_COUNT: short, or forever
         wdata = rng.choice([0, 1, 3, 9, 0x7FF, rng.randrange(2048)])
     if addr == 0x78:  # BANK: 0 most of the time; ENG (engine 2), EXT (S2/S5) or both
@@ -198,12 +198,15 @@ async def run_seed(dut, seed, coverage):
 
 
 def ram_word(dut, k):
-    """Packet RAM word k, from the SRAM's simulation model (pe_sram)."""
+    """Packet RAM word k, from the SRAMs' simulation model (pe_sram); v5-pram:
+    0x400-0x5FF are u_pram_hi's."""
+    if k >= 1024:
+        return int(dut.dut.u_pram_hi.mem[k - 1024].value)
     return int(dut.dut.u_pram.mem[k].value)
 
 
 CORE_SRAMS = (("u_imem0", "g512", 512), ("u_imem1", "g512", 512), ("u_imem2", "g512", 512),
-              ("u_pram", "g1024", 1024))
+              ("u_pram", "g1024", 1024), ("u_pram_hi", "g512", 512))
 
 
 def power_up(dut, model):
@@ -215,7 +218,7 @@ def power_up(dut, model):
         raise ValueError("co-simulation needs PEMU_MEMINIT zero or random:<seed>")
     words = fill_srams(dut, top=dut.dut, srams=CORE_SRAMS)
     model.imem = [list(words[f"u_imem{e}"]) for e in range(len(model.imem))]
-    model.ram = list(words["u_pram"])
+    model.ram = list(words["u_pram"]) + list(words["u_pram_hi"])
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
@@ -300,10 +303,12 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         assert sig(dut, "dut.dma1") == model.dma[1], f"{ctx}: dma1 {sig(dut, 'dut.dma1'):#x} {model.dma[1]:#x} {model.dch[1]} {hist}"
         chs = sig(dut, "dut.u_dma.chs")
         for c, ch in enumerate(model.dch):  # v5 1b: the whole channel state
-            assert (chs >> (23 * c)) & ((1 << 23) - 1) == (ch.legacy << 22 | ch.rx << 21 | ch.count << 10
+            assert (chs >> (24 * c)) & ((1 << 24) - 1) == (ch.legacy << 23 | ch.rx << 22 | ch.count << 11
                                                           | ch.addr), f"{ctx}: dma channel {c}"
         k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
+        # v5-pram: an access to the second packet RAM SRAM this clock
+        coverage["pram_hi"] += sig(dut, "dut.pram_hi") and (sig(dut, "dut.pram_we") or sig(dut, "dut.pram_re"))
         for attr, w in MAC_FIELDS:  # v5 stage 3
             got = sig(dut, f"dut.u_mac.{attr}")
             assert got == getattr(model.mac, attr) & ((1 << w) - 1), \
@@ -430,7 +435,7 @@ async def test_lockstep_random(dut):
                  "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
                  "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump", "mac_busy",
                  "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
-                 "mac_give", "mac_busy2", "crc_swap", "crc32_step"):
+                 "mac_give", "mac_busy2", "crc_swap", "crc32_step", "pram_hi"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 

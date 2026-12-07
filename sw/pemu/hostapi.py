@@ -111,7 +111,7 @@ class HostApi:
         k = channel & 1
 
         async def op():
-            await self.write(A_DMA0_ADDR + 2 * k, (addr & 1023) | int(bool(rx)) << 15)
+            await self.write(A_DMA0_ADDR + 2 * k, (addr & 0x7FF) | int(bool(rx)) << 15)
             await self.write(A_DMA0_COUNT + 2 * k, count & 0x7FF)
         await self.banked(channel, op)
 

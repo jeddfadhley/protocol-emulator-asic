@@ -24,7 +24,8 @@
 // OWNER changes only by a host MAC_CTRL write or the owner's GIVE.
 //
 // Commands (mput r):                         busy clocks, uncontended
-//   0 PA, 1 PB, 2 PW   pointer <- data[9:0]   0
+//   0 PA, 1 PB, 2 PW   pointer <- data[10:0] 0  (v5-pram: [10] = the extra
+//                      512 words; a pointer stays in its part, pe_dma)
 //   3 CFG              data[9:0]: [4:0] S, [5] A8, [6] B8, [7] CLAMP8,
 //                      [8] UA, [9] UB         0
 //   4 BIAS             acc <- sext {RAM[PA+1], RAM[PA]}, PA += 2;
@@ -71,7 +72,7 @@ module pe_mac (
     // priority); read data the clock after a granted read
     output wire        ram_req,
     output wire        ram_we,
-    output reg  [9:0]  ram_addr,
+    output reg  [10:0] ram_addr,
     output wire [15:0] ram_wdata,
     input  wire        ram_gnt,
     input  wire [15:0] ram_rdata
@@ -86,7 +87,7 @@ module pe_mac (
   // what a granted read was for (its data arrives next clock)
   localparam [2:0] T_BLO = 3'd0, T_BHI = 3'd1, T_A = 3'd2, T_B = 3'd3, T_INC = 3'd4, T_RD = 3'd5;
 
-  reg [9:0]  pa, pb, pw, ta;
+  reg [10:0] pa, pb, pw, ta;
   reg [9:0]  cfg;
   reg [39:0] acc;
   reg signed [16:0] opa, opb;
@@ -135,6 +136,16 @@ module pe_mac (
   wire gnt = ram_req && ram_gnt;
 
   // ---------------------------------------------------------------------
+  // v5-pram: packet RAM addresses. 0x000-0x3FF as before (+1 wraps at
+  // 1,024); 0x400-0x5FF the extra 512 words (+1 wraps at 512; a written
+  // 0x600-0x7FF is 0x400-0x5FF), as pe_dma's channels
+  function [10:0] aload(input [15:0] d);
+    aload = {d[10], d[9] && !d[10], d[8:0]};
+  endfunction
+  function [10:0] ainc(input [10:0] a);
+    ainc = a[10] ? {2'b10, a[8:0] + 9'd1} : {1'b0, a[9:0] + 10'd1};
+  endfunction
+
   // Data path helpers
 
   function [16:0] ext16(input [15:0] w, input u);
@@ -199,10 +210,10 @@ module pe_mac (
     if (!rst_n) begin
       owner <= 2'd0;
       en    <= 1'b0;
-      pa <= 10'd0;
-      pb <= 10'd0;
-      pw <= 10'd0;
-      ta <= 10'd0;
+      pa <= 11'd0;
+      pb <= 11'd0;
+      pw <= 11'd0;
+      ta <= 11'd0;
       cfg <= 10'd0;
       acc <= 40'd0;
       opa <= 17'd0;
@@ -259,7 +270,7 @@ module pe_mac (
             C_BIAS: begin
               rv <= 1'b1;
               rtag <= cnt[1] ? T_BLO : T_BHI;  // cnt 2: low word, 1: high word
-              pa <= pa + 10'd1;
+              pa <= ainc(pa);
               cnt <= cnt - 10'd1;
               if (cnt == 10'd1) begin
                 ph <= P_TAIL;
@@ -273,10 +284,10 @@ module pe_mac (
               slot <= !slot;
               if (!slot) begin
                 // an A word is used up after its high byte, or at the end
-                if (!cA8 || ab || cnt == 10'd1) pa <= pa + 10'd1;
+                if (!cA8 || ab || cnt == 10'd1) pa <= ainc(pa);
                 ab <= cA8 && !ab && cnt != 10'd1;
               end else begin
-                if (!cB8 || bb || cnt == 10'd1) pb <= pb + 10'd1;
+                if (!cB8 || bb || cnt == 10'd1) pb <= ainc(pb);
                 bb <= cB8 && !bb && cnt != 10'd1;
                 cnt <= cnt - 10'd1;
                 if (cnt == 10'd1) begin
@@ -286,7 +297,7 @@ module pe_mac (
               end
             end
             C_WR: begin
-              pw <= pw + 10'd1;
+              pw <= ainc(pw);
               ph <= P_TAIL;
               tl <= 2'd1;
             end
@@ -321,9 +332,9 @@ module pe_mac (
       if (cmd_ok) begin
         cmd <= cmd_idx;
         case (cmd_idx)
-          C_PA:   pa <= cmd_data[9:0];
-          C_PB:   pb <= cmd_data[9:0];
-          C_PW:   pw <= cmd_data[9:0];
+          C_PA:   pa <= aload(cmd_data);
+          C_PB:   pb <= aload(cmd_data);
+          C_PW:   pw <= aload(cmd_data);
           C_BIAS: begin
             ph  <= cmd_data[0] ? P_TAIL : P_REQ;
             tl  <= 2'd1;
@@ -342,12 +353,12 @@ module pe_mac (
             ph  <= P_REQ;
           end
           C_INC: begin
-            ta  <= cmd_data[9:0];
+            ta  <= aload(cmd_data);
             cnt <= 10'd1;
             ph  <= P_REQ;
           end
           C_RD: begin
-            ta <= cmd_data[9:0];
+            ta <= aload(cmd_data);
             ph <= P_REQ;
           end
           C_MULA: opa <= ext16(cmd_data, cUA);
@@ -438,7 +449,7 @@ module pe_mac (
       if (!($past(cmd_ok) && $past(cmd_idx) == C_PA) && !$past(gnt && (cmd == C_BIAS || (cmd == C_RUN && !slot))))
         assert (pa == $past(pa));
       // a BIAS read always advances PA by one word
-      if ($past(gnt && cmd == C_BIAS)) assert (pa == $past(pa) + 10'd1);
+      if ($past(gnt && cmd == C_BIAS)) assert (pa == ainc($past(pa)));
       // an idle unit accepting nothing stays idle; a command with no RAM
       // access and no tail leaves it idle
       if ($past(!busy && !cmd_ok)) assert (!busy);

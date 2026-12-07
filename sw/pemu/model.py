@@ -30,7 +30,20 @@ from dataclasses import dataclass, field
 M16 = 0xFFFF
 FIFO_DEPTH = 4
 RAM_WORDS = 128      # the packet RAM window RAM_ADDR and the DMA registers reach (v4)
-PRAM_WORDS = 1024    # v5: the packet RAM SRAM
+PRAM_WORDS = 1536    # v5: the packet RAM SRAM; v5-pram: + 512 words at 0x400-0x5FF
+
+
+def pram_load(w):
+    """v5-pram: a packet RAM address as RAM_ADDR, DMAn_ADDR and the MAC
+    pointers take it from 11 bits: 0x000-0x3FF, or 0x400-0x5FF (0x600-0x7FF
+    are the same words)."""
+    return w & 0x5FF if w & 0x400 else w & 0x3FF
+
+
+def pram_inc(a):
+    """v5-pram: the next address, in the same part (0x3FF + 1 = 0, as in v5;
+    0x5FF + 1 = 0x400)."""
+    return 0x400 | ((a + 1) & 0x1FF) if a & 0x400 else (a + 1) & 0x3FF
 IMEM_WORDS = 64      # per engine: one page, all an engine fetches from yet
 IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
 
@@ -45,8 +58,9 @@ A_FEATURES = 0x7D
 CHIP_ID = 0x5045
 VERSION = 0x0005
 ENGINES = 3          # v5 stage 4: the chip's engine count
-# FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
-FEATURES = ENGINES << 3 | 1 << 1 | 1 | 4  # S2: CRC32; S3: MAC; S4: engines; S5: LINE
+# FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words,
+# 1 = 1,536: v5-pram)
+FEATURES = 1 << 6 | ENGINES << 3 | 1 << 1 | 1 | 4  # S2: CRC32; S3: MAC; S4: engines; S5: LINE
 DMA_FOREVER = 0x7FF
 
 # Engine register offsets
@@ -100,7 +114,7 @@ class DmaChannel:
     def advance(self):
         if self.count != DMA_FOREVER:
             self.count -= 1
-        self.addr = (self.addr & ~127) | ((self.addr + 1) & 127) if self.legacy else (self.addr + 1) & 1023
+        self.addr = (self.addr & ~127) | ((self.addr + 1) & 127) if self.legacy else pram_inc(self.addr)
 
 
 def rotl(v, s):
@@ -258,7 +272,7 @@ class Mac:
         if self.ph == _REQ and g:
             c = self.cmd
             if c == MAC_BIAS:
-                n.update(rv=1, rtag=_T_BLO if self.cnt & 2 else _T_BHI, pa=(self.pa + 1) & 1023,
+                n.update(rv=1, rtag=_T_BLO if self.cnt & 2 else _T_BHI, pa=pram_inc(self.pa),
                          cnt=self.cnt - 1)
                 if self.cnt == 1:
                     n.update(ph=_TAIL, tl=1)
@@ -268,17 +282,17 @@ class Mac:
                          slot=1 - self.slot)
                 if not self.slot:
                     if not A8 or self.ab or last:
-                        n["pa"] = (self.pa + 1) & 1023
+                        n["pa"] = pram_inc(self.pa)
                     n["ab"] = int(bool(A8) and not self.ab and not last)
                 else:
                     if not B8 or self.bb or last:
-                        n["pb"] = (self.pb + 1) & 1023
+                        n["pb"] = pram_inc(self.pb)
                     n["bb"] = int(bool(B8) and not self.bb and not last)
                     n["cnt"] = self.cnt - 1
                     if last:
                         n.update(ph=_TAIL, tl=3)
             elif c == MAC_WR:
-                n.update(pw=(self.pw + 1) & 1023, ph=_TAIL, tl=1)
+                n.update(pw=pram_inc(self.pw), ph=_TAIL, tl=1)
             elif c == MAC_INC:
                 if self.cnt:
                     n.update(rv=1, rtag=_T_INC, cnt=0, ph=_GAP)
@@ -303,11 +317,11 @@ class Mac:
             i, d = cmd
             n["cmd"] = i
             if i == MAC_PA:
-                n["pa"] = d & 1023
+                n["pa"] = pram_load(d)
             elif i == MAC_PB:
-                n["pb"] = d & 1023
+                n["pb"] = pram_load(d)
             elif i == MAC_PW:
-                n["pw"] = d & 1023
+                n["pw"] = pram_load(d)
             elif i == MAC_BIAS:
                 n.update(ph=_TAIL if d & 1 else _REQ, tl=1, cnt=2)
             elif i == MAC_RUN:
@@ -315,9 +329,9 @@ class Mac:
             elif i == MAC_WR:
                 n.update(tmp=d, ph=_REQ)
             elif i == MAC_INC:
-                n.update(ta=d & 1023, cnt=1, ph=_REQ)
+                n.update(ta=pram_load(d), cnt=1, ph=_REQ)
             elif i == MAC_RD:
-                n.update(ta=d & 1023, ph=_REQ)
+                n.update(ta=pram_load(d), ph=_REQ)
             elif i == MAC_MULA:
                 n["opa"] = d if UA else _sx(d, 16)
             elif i in (MAC_MUL, MAC_MACC):
@@ -1179,7 +1193,7 @@ class Core:
 
         self.ram, self.dch, self.dma_land = ram, dch, land
         if rc and addr == A_RAM_DATA:
-            self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
+            self.ram_addr = pram_inc(self.ram_addr)
 
         # Host writes override everything else this cycle.
         self.freeze = [0] * ne
@@ -1236,11 +1250,11 @@ class Core:
                 pin_out &= ~wdata & M16
                 pin_late &= ~wdata
             elif addr == A_RAM_ADDR:
-                self.ram_addr = wdata % PRAM_WORDS
+                self.ram_addr = pram_load(wdata)
             elif addr == A_RAM_DATA:
                 self.ram = list(self.ram)
                 self.ram[self.ram_addr] = wdata
-                self.ram_addr = (self.ram_addr + 1) % PRAM_WORDS
+                self.ram_addr = pram_inc(self.ram_addr)
             elif addr in (A_DMA0, A_DMA1):
                 self.dch[addr - A_DMA0].write_legacy(wdata)
             elif addr in (A_DMA0_ADDR, A_DMA1_ADDR, A_DMA0_COUNT, A_DMA1_COUNT):
@@ -1250,7 +1264,7 @@ class Core:
                     if (addr - A_DMA0_ADDR) & 1:
                         ch.count = wdata & DMA_FOREVER
                     else:
-                        ch.addr, ch.rx, ch.legacy = wdata & 1023, wdata >> 15 & 1, 0
+                        ch.addr, ch.rx, ch.legacy = pram_load(wdata), wdata >> 15 & 1, 0
             elif addr == A_BANK:
                 self.bank = wdata & 3
             elif addr == A_FLAG_SET:

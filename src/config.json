@@ -75,13 +75,18 @@
   "//": "right (k = 8, 12, 16, 20: imem0, imem1, imem2, packet RAM), is the only placement measured",
   "//": "with no global-route overflow for stages 2-5 together (docs/v5-layout-notes.md, Tier 0).",
   "//": "The 1024x16 has the 512x16's power columns in x.",
+  "//": "v5-pram (run 3b, private/floorplan-redesign.md 4; measurement build): packet RAM +512 words,",
+  "//": "u_pram_hi (a 512x16) straight above u_pram, same x (k = 20, stripes as below), N (signal pins",
+  "//": "down, toward the core), top edge on the core top: 515.52 + 191.34 = 706.86 = the last row's",
+  "//": "top in the v5 DEF (rows 3.78-706.86, die 710.64 high). Gap to u_pram (top 340.24): 175.28 um.",
   "//": "Chip art: left out for now (it sat between v4's stripes; macros/pemu_art_* kept).",
   "MACROS": {
     "RM_IHPSG13_1P_512x16_c2_bm_bist": {
       "instances": {
         "u_core.u_imem0.g512.sram": {"location": [551.52, 3.78], "orientation": "FS"},
         "u_core.u_imem1.g512.sram": {"location": [821.28, 3.78], "orientation": "FS"},
-        "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"}
+        "u_core.u_imem2.g512.sram": {"location": [1091.04, 3.78], "orientation": "FS"},
+        "u_core.u_pram_hi.g512.sram": {"location": [1360.80, 515.52], "orientation": "N"}
       },
       "gds": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"],
       "lef": ["dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.notched.lef"],
@@ -119,7 +124,9 @@
     "u_core.u_imem2.g512.sram VPWR VGND VDD! VSS!",
     "u_core.u_imem2.g512.sram VPWR VGND VDDARRAY! VSS!",
     "u_core.u_pram.g1024.sram VPWR VGND VDD! VSS!",
-    "u_core.u_pram.g1024.sram VPWR VGND VDDARRAY! VSS!"
+    "u_core.u_pram.g1024.sram VPWR VGND VDDARRAY! VSS!",
+    "u_core.u_pram_hi.g512.sram VPWR VGND VDD! VSS!",
+    "u_core.u_pram_hi.g512.sram VPWR VGND VDDARRAY! VSS!"
   ],
 
   "//": "LibreLane's default PDN script with its macro grid replaced by loom's pdngen wrapper: the",

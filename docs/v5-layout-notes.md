@@ -161,3 +161,30 @@ Read from its logs artifact (no new layout).
 - Memo's stop rule (worst path into an SRAM pin < 1 ns at slow): not triggered. Continue.
 - What follows for runs 1-2: the clock trick can only buy *setup* slack, which v5 does not spend
   area on; run 2's setup-margin cut should save nothing, its hold-margin cut is what can.
+
+## Run 3b: packet RAM +512 (branch `v5-pram`, 7 Dec 2026, measurement build)
+Plan: `private/floorplan-redesign.md` section 4, run 3b. Branch from `v5-clock` `b43a6ba`
+(its flow settings unchanged). Not for merge as is: a layout measurement of using more area.
+
+- **RTL.** A second packet RAM SRAM, `u_core.u_pram_hi` (pe_sram AW 9, a
+  RM_IHPSG13_1P_512x16_c2_bm_bist), at 0x400-0x5FF; address bit 10 picks it. The port's read
+  data is a 2:1 mux on a flop that remembers which SRAM was read last (`pram_hi_q`), so with no
+  address above 0x3FF the port is exactly v5's. Widened to 11 bits: RAM_ADDR, each DMA channel's
+  ADDR (DMAn_ADDR [10]; channel state 23 -> 24 bits), the MAC's PA/PB/PW and INC/RD address.
+  An address stays in its part: 0x3FF + 1 = 0 (as in v5), 0x5FF + 1 = 0x400; a written
+  0x600-0x7FF is 0x400-0x5FF. FEATURES [7:6] = 1 (1,536 words): 0x005F. Only visible change for
+  old software: a value with bit 10 set written to RAM_ADDR / DMAn_ADDR / a MAC pointer used to
+  mean bit 10 clear.
+- **Layout.** `[1360.80, 515.52]` N, straight above `u_pram` (same x, so the same stripes run
+  through both macros' power columns), signal pins down toward the core. Top edge
+  515.52 + 191.34 = 706.86 = the last row's top in the v5 DEFs (rows 3.78-706.86, die 710.64,
+  int-abc tier-0 DEF and the v5 main DEF); gap to `u_pram` (top 340.24) 175.28 um. Two
+  PDN_MACRO_CONNECTIONS lines added; halo is global (FP_MACRO_HORIZONTAL_HALO), nothing else
+  per macro.
+- **Risks to read in the run:** the macro select (pram_a[10]) now gates every packet RAM
+  WEN/REN, and the read mux sits on every path out of the packet RAM (DMA -> TX FIFO, MAC,
+  RAM_DATA). Routing: the top-right corner (x 1360-1600, y 515-707) was std-cell area; its
+  cells and the right-edge rows (x 1614-1721) now squeeze between the two RAM macros.
+- **Dispatch (not run yet):**
+  `gh workflow run home-gds.yaml -R jeddfadhley/pemu-builds -f ref=v5-pram -f mode=nosignoff -f label=pram-3b`
+  Read it against run 2's numbers with the table in the plan (section 4).

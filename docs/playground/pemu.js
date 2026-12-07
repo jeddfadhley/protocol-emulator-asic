@@ -9,7 +9,10 @@
   const M16 = 0xffff;
   const FIFO_DEPTH = 4;
   const RAM_WORDS = 128;    // the window RAM_ADDR and the DMA registers reach
-  const PRAM_WORDS = 1024;  // v5: the packet RAM SRAM
+  const PRAM_WORDS = 1536;  // v5: the packet RAM SRAM; v5-pram: + 512 words at 0x400-0x5FF
+  // v5-pram: an address as RAM_ADDR / DMAn_ADDR take it, and +1 within its part (model.py)
+  const pramLoad = (w) => (w & 0x400 ? w & 0x5ff : w & 0x3ff);
+  const pramInc = (a) => (a & 0x400 ? 0x400 | ((a + 1) & 0x1ff) : (a + 1) & 0x3ff);
   const IMEM_WORDS = 64;    // one page
   const IMEM_PAGES = 8;     // v5: pages in each 512-word instruction SRAM
   const [A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
@@ -21,7 +24,7 @@
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
   const ENGINES = 3;        // v5 stage 4
-  const FEATURES = (ENGINES << 3) | (1 << 1) | 1 | 4;  // v5 1b: [5:3] engines; S2: [0] CRC32; S3: [1] MAC; S5: [2] LINE
+  const FEATURES = (1 << 6) | (ENGINES << 3) | (1 << 1) | 1 | 4;  // v5 1b: [5:3] engines; S2: [0] CRC32; S3: [1] MAC; S5: [2] LINE
   const DMA_FOREVER = 0x7ff;
   // v5 1b: one DMA channel (see model.py DmaChannel)
   class DmaChannel {
@@ -36,7 +39,7 @@
     }
     advance() {
       if (this.count !== DMA_FOREVER) this.count -= 1;
-      this.addr = this.legacy ? (this.addr & ~127) | ((this.addr + 1) & 127) : (this.addr + 1) & 1023;
+      this.addr = this.legacy ? (this.addr & ~127) | ((this.addr + 1) & 127) : pramInc(this.addr);
     }
   }
   const [R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
@@ -646,7 +649,7 @@
       }
 
       this.ram = ram; this.dch = dch; this.dma_land = land;
-      if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
+      if (rc && addr === A_RAM_DATA) this.ram_addr = pramInc(this.ram_addr);
 
       this.freeze = new Array(ne).fill(0);
       if (we) {
@@ -694,18 +697,18 @@
         else if (addr === A_PIN_OE) pinOe = wdata;
         else if (addr === A_PIN_SET) { pinOut |= wdata; pinLate &= ~wdata; }
         else if (addr === A_PIN_CLR) { pinOut &= ~wdata & M16; pinLate &= ~wdata; }
-        else if (addr === A_RAM_ADDR) this.ram_addr = wdata % PRAM_WORDS;
+        else if (addr === A_RAM_ADDR) this.ram_addr = pramLoad(wdata);
         else if (addr === A_RAM_DATA) {
           this.ram = this.ram.slice();
           this.ram[this.ram_addr] = wdata;
-          this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
+          this.ram_addr = pramInc(this.ram_addr);
         } else if (addr === A_DMA0 || addr === A_DMA1) this.dch[addr - A_DMA0].writeLegacy(wdata);
         else if (addr >= A_DMA0_ADDR && addr <= A_DMA1_COUNT) {
           const c = (this.bank & 1) * 2 + ((addr - A_DMA0_ADDR) >> 1);  // BANK.ENG: channels 2/3
           if (c < ne) {
             const ch = this.dch[c];
             if ((addr - A_DMA0_ADDR) & 1) ch.count = wdata & DMA_FOREVER;
-            else { ch.addr = wdata & 1023; ch.rx = (wdata >> 15) & 1; ch.legacy = 0; }
+            else { ch.addr = pramLoad(wdata); ch.rx = (wdata >> 15) & 1; ch.legacy = 0; }
           }
         } else if (addr === A_BANK) this.bank = wdata & 3;
         else if (addr === A_FLAG_SET) flags |= wdata & 0xff;

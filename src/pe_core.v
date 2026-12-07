@@ -12,7 +12,9 @@
 // instruction memory, pin registers, event flags, the packet RAM with its DMA
 // channels and the host register bus. v5: the memories are SRAM macros
 // (pe_sram): 512 words per engine (page 0, the first 64, is the v4 memory)
-// and a 1,024-word packet RAM (the first 128 words are the v4 RAM). Engine 2
+// and a 1,024-word packet RAM (the first 128 words are the v4 RAM).
+// v5-pram (measurement build, run 3b): the packet RAM has 512 more words at
+// 0x400-0x5FF, a second SRAM (u_pram_hi) that address bit 10 selects. Engine 2
 // sits behind BANK.ENG (its registers at 0x40-0x4F, its DMA channel at
 // 0x72/0x73, its PC at 0x76) and has its own control register, CTRL2.
 // Matches sw/pemu/model.py (Core).
@@ -56,8 +58,8 @@ module pe_core (
              A_MAC_CTRL = 7'h7A, A_MAC_ACC0 = 7'h7B, A_MAC_ACC1 = 7'h7C;
   localparam [15:0] CHIP_ID = 16'h5045, VERSION = 16'h0005;
   // FEATURES: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM size
-  // (0 = 1,024 words). Each stage sets its bit.
-  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b1, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 3 engines, S5 LINE
+  // (0 = 1,024 words, 1 = 1,536). Each stage sets its bit.
+  localparam [15:0] FEATURES = {8'd0, 2'd1, 3'd3, 1'b1, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 3 engines, S5 LINE
 
   // One instruction memory per engine, each read only by its engine's fetch.
   // The host writes them through the 0x00-0x3F window (IMEM_SEL picks which)
@@ -65,7 +67,7 @@ module pe_core (
   // 64-to-1 multiplexer, and on this process wiring is the scarce resource.
   // The memories themselves are at the end of this module.
   wire [15:0] instr0, instr1, instr2;  // each engine's fetched instruction
-  reg [9:0]  ram_addr;     // host port address (v5 1b: 10 bits)
+  reg [10:0] ram_addr;     // host port address (v5 1b: 10 bits; v5-pram: 11)
   reg [1:0]  bank;         // v5 1b BANK: [0] ENG (engines 2/3), [1] EXT (extension registers)
   reg [2:0]  ctrl;  // [1:0] engine enables, [2] loopback
   reg        ctrl2; // CTRL2 [0]: engine 2 enable (stage 4)
@@ -157,13 +159,13 @@ module pe_core (
   wire        host_commit2 = hfifo2 && bus_rc && a4f;
   wire        host_ram_we  = `WC(A_RAM_DATA);
   wire [15:0] dma0, dma1;
-  wire [9:0]  dma_addr;
+  wire [10:0] dma_addr;
   wire [15:0] dmaa0, dmaa1, dmaa2, dmac0, dmac1, dmac2;
   wire        dreg  = !bank[0];  // v5 1b registers of channels 0/1...
   wire        dreg2 = bank[0];   // ...and, with BANK.ENG, channel 2 (0x72/0x73)
   wire        dma_ram_we, dma_ram_re, dpush0, dpush1, dpush2, dpop0, dpop1, dpop2;
   wire [1:0]  dma_sel;
-  wire [68:0] dma_chs;
+  wire [71:0] dma_chs;
   // v5: the packet RAM has one port for both directions. The host takes it
   // for a RAM_DATA write, and for the read the SPI slave issues the clock
   // before a RAM_DATA read loads (bus_pre); the DMA has it otherwise.
@@ -212,7 +214,7 @@ module pe_core (
   wire [15:0] mac_q;
   wire [39:0] mac_acc;
   wire        mac_req, mac_we, mac_gnt;
-  wire [9:0]  mac_addr;
+  wire [10:0] mac_addr;
   wire [15:0] mac_wd;
   // v5 stage 4: three engines can own it (OWNER 3 owns nothing until a
   // fourth engine exists, HOOK:S6)
@@ -473,7 +475,7 @@ module pe_core (
       pin_late <= 16'h0000;
       sync1   <= 16'h0000;
       sync2   <= 16'h0000;
-      ram_addr <= 10'd0;
+      ram_addr <= 11'd0;
       bank    <= 2'b00;
     end else begin
       sync1   <= pins_ext;
@@ -489,8 +491,11 @@ module pe_core (
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
       if (`WC(A_IMEM_SEL))  imem_sel <= bus_wdata[2:0];
       if (`WC(A_IMEM_PAGE)) imem_page <= bus_wdata[2:0];
-      if (`WC(A_RAM_ADDR))  ram_addr <= bus_wdata[9:0];
-      if (`WC(A_RAM_DATA) || (bus_rc && a69)) ram_addr <= ram_addr + 10'd1;
+      // v5-pram: [10] the extra 512 words; an address stays in its part
+      // (0x3FF + 1 = 0, as before; 0x5FF + 1 = 0x400), as in pe_dma
+      if (`WC(A_RAM_ADDR))  ram_addr <= {bus_wdata[10], bus_wdata[9] && !bus_wdata[10], bus_wdata[8:0]};
+      if (`WC(A_RAM_DATA) || (bus_rc && a69))
+        ram_addr <= ram_addr[10] ? {2'b10, ram_addr[8:0] + 9'd1} : {1'b0, ram_addr[9:0] + 10'd1};
       if (`WC(A_BANK))      bank <= bus_wdata[1:0];
     end
   end
@@ -542,7 +547,7 @@ module pe_core (
   //      wants it, and nobody above depends on it (pe_dma has no MAC input)
   assign mac_gnt = mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re;
   reg         pram_we, pram_re;
-  reg  [9:0]  pram_a;
+  reg  [10:0] pram_a;
   reg  [15:0] pram_wd;
   always @(*) begin
     pram_we = 1'b0;
@@ -566,9 +571,25 @@ module pe_core (
       pram_wd = mac_wd;
     end
   end
+  // v5-pram: two SRAMs, address bit 10 picks one: u_pram (1,024 words,
+  // 0x000-0x3FF) and u_pram_hi (512 words, 0x400-0x5FF). Each keeps its
+  // output until its next read, so the port shows the SRAM read last
+  // (pram_hi_q); with no address above 0x3FF this is exactly the one-SRAM
+  // port of v5.
+  wire        pram_hi = pram_a[10];
+  reg         pram_hi_q;
+`ifndef SYNTHESIS
+  initial pram_hi_q = 1'b0;
+`endif
+  always @(posedge clk) if (pram_re && !pram_we) pram_hi_q <= pram_hi;
+  wire [15:0] pram_rdata_lo, pram_rdata_hi;
   pe_sram #(.AW(10)) u_pram (
-      .clk(clk), .we(pram_we), .re(pram_re), .addr(pram_a),
-      .wdata(pram_wd), .rdata(pram_rdata));
+      .clk(clk), .we(pram_we && !pram_hi), .re(pram_re && !pram_hi), .addr(pram_a[9:0]),
+      .wdata(pram_wd), .rdata(pram_rdata_lo));
+  pe_sram #(.AW(9)) u_pram_hi (
+      .clk(clk), .we(pram_we && pram_hi), .re(pram_re && pram_hi), .addr(pram_a[8:0]),
+      .wdata(pram_wd), .rdata(pram_rdata_hi));
+  assign pram_rdata = pram_hi_q ? pram_rdata_hi : pram_rdata_lo;
 
 `ifdef FORMAL
   // Every instruction engine 0 executes is the word at the address its fetch
@@ -648,7 +669,7 @@ module pe_core (
         A_PIN_OUT: bus_rdata = pin_out;
         A_PIN_OE:  bus_rdata = pin_oe;
         A_ID:      bus_rdata = CHIP_ID;
-        A_RAM_ADDR: bus_rdata = {6'd0, ram_addr};
+        A_RAM_ADDR: bus_rdata = {5'd0, ram_addr};
         A_RAM_DATA: bus_rdata = pram_rdata;
         A_DMA0:    bus_rdata = dma0;
         A_DMA1:    bus_rdata = dma1;
