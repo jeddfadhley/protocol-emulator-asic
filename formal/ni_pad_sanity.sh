@@ -125,7 +125,7 @@ expect_cex n_no_oe2      pins ni_pins.v -e 's/w_oe    = em0 | em1 | em2/w_oe    
 # ---- v5: the configuration that moves timing, and the third engine
 # IMEM_SEL decides which engines a program write freezes for a clock
 expect_cex p_no_imem_sel P ni_pad.v -e 's/ || bus_addr == 7.h78 ||$/ || bus_addr == 7'"'"'h78 || 1'"'"'b0 ||/' \
-                                    -e 's/^                          bus_addr == 7.h70 ||$/                          1'"'"'b0 ||/'
+                                    -e 's/^                          bus_addr == 7.h70 || bus_addr == 7.h7E ||/                          1'"'"'b0 || bus_addr == 7'"'"'h7E ||/'
 # BANK decides whether a block write configures engine 0 or engine 2
 expect_cex p_no_bank     P ni_pad.v -e 's/ || bus_addr == 7.h78 ||$/ ||/'
 # CTRL2 holds engine 2's enable and pulses
