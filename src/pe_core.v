@@ -53,11 +53,13 @@ module pe_core (
              // v5 stage 4
              A_CTRL2 = 7'h79,
              // v5 stage 3
-             A_MAC_CTRL = 7'h7A, A_MAC_ACC0 = 7'h7B, A_MAC_ACC1 = 7'h7C;
+             A_MAC_CTRL = 7'h7A, A_MAC_ACC0 = 7'h7B, A_MAC_ACC1 = 7'h7C,
+             // v5-audio extension (docs/isa.md section 9)
+             A_AUDIO = 7'h7E, A_AUDIO_LVL = 7'h7F;
   localparam [15:0] CHIP_ID = 16'h5045, VERSION = 16'h0005;
   // FEATURES: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM size
-  // (0 = 1,024 words). Each stage sets its bit.
-  localparam [15:0] FEATURES = {8'd0, 2'd0, 3'd3, 1'b1, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 3 engines, S5 LINE
+  // (0 = 1,024 words), [8] AUDIO (v5-audio). Each stage sets its bit.
+  localparam [15:0] FEATURES = {7'd0, 1'b1, 2'd0, 3'd3, 1'b1, 1'b1, 1'b1};  // S2 CRC32, S3 MAC, S4 3 engines, S5 LINE, AUDIO
 
   // One instruction memory per engine, each read only by its engine's fetch.
   // The host writes them through the 0x00-0x3F window (IMEM_SEL picks which)
@@ -80,7 +82,18 @@ module pe_core (
   // falling edge after the write. The switch between pin_out and pin_neg
   // happens when both hold the same value, so it never glitches.
   always @(negedge clk) pin_neg <= pin_out;
-  assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);
+  wire [15:0] pin_pad_e = (pin_late & pin_neg) | (~pin_late & pin_out);
+
+  // v5-audio extension (docs/isa.md section 9): three voices tapped from
+  // PIN_OUT, mixed at host-set levels into a first-order sigma-delta DAC
+  // whose registered bit replaces one pad while AUDIO.EN = 1, and a noise
+  // LFSR. All reset off; with AUDIO never written nothing below reaches a
+  // pad or an engine. aud_pad: the pad the DAC takes (0 when off).
+  wire [11:0] aud_cfg;
+  wire [15:0] aud_lfsr;
+  wire        aud_pdm;
+  wire [15:0] aud_pad = aud_cfg[8] ? (16'h0001 << aud_cfg[3:0]) : 16'h0000;
+  assign pin_pad = (pin_pad_e & ~aud_pad) | (aud_pad & {16{aud_pdm}});
 
   wire loopback = ctrl[2];
 
@@ -477,7 +490,8 @@ module pe_core (
       bank    <= 2'b00;
     end else begin
       sync1   <= pins_ext;
-      sync2   <= sync1;
+      // v5-audio: AUDIO.NOISE_IN puts the LFSR bit on pin 15's input
+      sync2   <= {aud_cfg[11] ? aud_lfsr[0] : sync1[15], sync1[14:0]};
       // v5-speed: host writes to the pins and flags enter last, as a keep
       // mask and a set mask made from the strobes and the write data alone,
       // so the engines' late result passes one AND-OR, not the decode
@@ -494,6 +508,10 @@ module pe_core (
       if (`WC(A_BANK))      bank <= bus_wdata[1:0];
     end
   end
+
+  pe_audio u_audio (
+      .clk(clk), .rst_n(rst_n), .w_cfg(`WC(A_AUDIO)), .w_lvl(`WC(A_AUDIO_LVL)),
+      .wdata(bus_wdata), .pin_out(pin_out), .cfg(aud_cfg), .lfsr(aud_lfsr), .pdm(aud_pdm));
 
   // Memories (v5): single-port synchronous SRAMs (pe_sram), one access per
   // clock, read data a clock after the address.
@@ -669,6 +687,8 @@ module pe_core (
         A_MAC_CTRL: bus_rdata = {mac_busy, 12'd0, mac_en, mac_owner};
         A_MAC_ACC0: bus_rdata = mac_acc[15:0];
         A_MAC_ACC1: bus_rdata = mac_acc[31:16];
+        A_AUDIO:    bus_rdata = {4'd0, aud_cfg};
+        A_AUDIO_LVL: bus_rdata = aud_lfsr;
         default:   bus_rdata = 16'h0000;
       endcase
     end
@@ -718,4 +738,62 @@ module pe_hostdec #(parameter REG = 1) (
       assign dec = d;
     end
   endgenerate
+endmodule
+
+// v5-audio extension (docs/isa.md section 9). cfg = AUDIO: [3:0] OUT_PIN,
+// [7:4] VBASE, [8] EN, [9] NOISE, [10] NOISE_RUN, [11] NOISE_IN. Every
+// output is a flip-flop: the voice taps are registered from PIN_OUT, so the
+// mixer and the modulator hang off no engine path. Matches sw/pemu/model.py
+// (Core, the aud_* fields).
+module pe_audio (
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire        w_cfg,
+    input  wire        w_lvl,
+    input  wire [15:0] wdata,
+    input  wire [15:0] pin_out,
+    output reg  [11:0] cfg,
+    output reg  [15:0] lfsr,
+    output reg         pdm
+);
+  reg  [7:0] lvl0, lvl1, lvl2;
+  reg  [2:0] tap;     // voice k: PIN_OUT[VBASE + k], a clock late
+  reg        tap2_d;  // tap[2] a clock before: its rising edge clocks the noise
+  reg  [9:0] acc;
+  wire [3:0] vb = cfg[7:4];
+  wire [15:0] rot = (pin_out >> vb) | (pin_out << (5'd16 - {1'b0, vb}));
+  wire       v2 = cfg[9] ? lfsr[0] : tap[2];
+  wire [9:0] sum = {2'd0, tap[0] ? lvl0 : 8'd0} + {2'd0, tap[1] ? lvl1 : 8'd0}
+                 + {2'd0, v2 ? lvl2 : 8'd0};
+  wire [10:0] nxt = {1'b0, acc} + {1'b0, sum};
+  wire       step = cfg[10] || (cfg[9] && tap[2] && !tap2_d);
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      cfg    <= 12'd0;
+      lvl0   <= 8'd0;
+      lvl1   <= 8'd0;
+      lvl2   <= 8'd0;
+      tap    <= 3'd0;
+      tap2_d <= 1'b0;
+      lfsr   <= 16'h0001;
+      acc    <= 10'd0;
+      pdm    <= 1'b0;
+    end else begin
+      tap    <= rot[2:0];
+      tap2_d <= tap[2];
+      if (w_cfg) cfg <= wdata[11:0];
+      if (w_lvl && wdata[9:8] == 2'd0) lvl0 <= wdata[7:0];
+      if (w_lvl && wdata[9:8] == 2'd1) lvl1 <= wdata[7:0];
+      if (w_lvl && wdata[9:8] == 2'd2) lvl2 <= wdata[7:0];
+      if (w_lvl && wdata[9:8] == 2'd3) lfsr <= 16'h0001;
+      else if (step) lfsr <= {1'b0, lfsr[15:1]} ^ (lfsr[0] ? 16'hB400 : 16'h0000);
+      if (cfg[8]) begin
+        acc <= nxt[9:0];
+        pdm <= nxt[10];
+      end else begin
+        acc <= 10'd0;
+        pdm <= 1'b0;
+      end
+    end
+  end
 endmodule

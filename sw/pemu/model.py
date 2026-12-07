@@ -42,11 +42,13 @@ IMEM_PAGES = 8       # v5: pages of 64 words in each 512-word instruction SRAM
 A_CTRL2 = 0x79       # v5 stage 4: CTRL's layout for engines 2/3
 A_MAC_CTRL, A_MAC_ACC0, A_MAC_ACC1 = 0x7A, 0x7B, 0x7C  # v5 stage 3
 A_FEATURES = 0x7D
+A_AUDIO, A_AUDIO_LVL = 0x7E, 0x7F  # v5-audio extension (docs/isa.md section 9)
+LFSR_TAPS = 0xB400   # x^16 + x^14 + x^13 + x^11 + 1, Galois, shifting right
 CHIP_ID = 0x5045
 VERSION = 0x0005
 ENGINES = 3          # v5 stage 4: the chip's engine count
 # FEATURES (v5 1b): [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words)
-FEATURES = ENGINES << 3 | 1 << 1 | 1 | 4  # S2: CRC32; S3: MAC; S4: engines; S5: LINE
+FEATURES = ENGINES << 3 | 1 << 1 | 1 | 4 | 1 << 8  # S2: CRC32; S3: MAC; S4: engines; S5: LINE; [8] AUDIO
 DMA_FOREVER = 0x7FF
 
 # Engine register offsets
@@ -951,6 +953,16 @@ class Core:
         self.sync1 = 0
         self.sync2 = 0
         self.pulses = ([0] * ne, [0] * ne, [0] * ne)  # restart, step, flush, written last clock
+        # v5-audio extension (section 9): AUDIO, the three LEVELs, the voice
+        # taps (PIN_OUT a clock late), tap 2 a clock before that, the LFSR,
+        # the modulator's accumulator and its output bit
+        self.aud_cfg = 0
+        self.aud_lvl = [0, 0, 0]
+        self.aud_tap = 0
+        self.aud_tap2d = 0
+        self.lfsr = 1
+        self.aud_acc = 0
+        self.aud_pdm = 0
 
     # ----- combinational views -----
 
@@ -988,12 +1000,51 @@ class Core:
 
     def outputs(self):
         """(uio_out, uio_oe, uo_out[6:0]) as driven by the core."""
-        return self.pin_out & 0xFF, self.pin_oe & 0xFF, (self.pin_out >> 8) & 0x7F
+        pad = self.pad_late()
+        return pad & 0xFF, self.pin_oe & 0xFF, (pad >> 8) & 0x7F
+
+    def audio_pad(self, v):
+        """v5-audio: with AUDIO.EN the pad OUT_PIN carries the DAC bit."""
+        if not self.aud_cfg >> 8 & 1:
+            return v
+        b = self.aud_cfg & 15
+        return (v & ~(1 << b) & M16) | self.aud_pdm << b
 
     def pad_early(self):
         """Pin values in the first half of the current clock: pins written
         late still show their previous value until the falling edge."""
-        return (self.pin_late & self.pin_prev) | (~self.pin_late & self.pin_out) & M16
+        return self.audio_pad((self.pin_late & self.pin_prev) | (~self.pin_late & self.pin_out) & M16)
+
+    def pad_late(self):
+        """Pad values in the second half of the clock."""
+        return self.audio_pad(self.pin_out)
+
+    def audio_clock(self, we, addr, wdata):
+        """v5-audio: one clock of the mixer, modulator and LFSR, from this
+        clock's (pre-edge) state; host writes to AUDIO / AUDIO_LVL land."""
+        cfg, lfsr, tap = self.aud_cfg, self.lfsr, self.aud_tap
+        noise = cfg >> 9 & 1
+        v2 = lfsr & 1 if noise else tap >> 2 & 1
+        lv = self.aud_lvl
+        total = (lv[0] if tap & 1 else 0) + (lv[1] if tap >> 1 & 1 else 0) + (lv[2] if v2 else 0)
+        if cfg >> 8 & 1:
+            nxt = self.aud_acc + total
+            self.aud_acc, self.aud_pdm = nxt & 1023, nxt >> 10
+        else:
+            self.aud_acc, self.aud_pdm = 0, 0
+        step = cfg >> 10 & 1 or (noise and tap >> 2 & 1 and not self.aud_tap2d)
+        if we and addr == A_AUDIO_LVL and wdata >> 8 & 3 == 3:
+            self.lfsr = 1
+        elif step:
+            self.lfsr = (lfsr >> 1) ^ (LFSR_TAPS if lfsr & 1 else 0)
+        if we and addr == A_AUDIO_LVL and wdata >> 8 & 3 < 3:
+            self.aud_lvl = list(lv)
+            self.aud_lvl[wdata >> 8 & 3] = wdata & 0xFF
+        if we and addr == A_AUDIO:
+            self.aud_cfg = wdata & 0xFFF
+        self.aud_tap2d = tap >> 2 & 1
+        vb = cfg >> 4 & 15
+        self.aud_tap = rotr(self.pin_out, vb) & 7
 
     def read(self, addr):
         addr &= 0x7F
@@ -1026,6 +1077,7 @@ class Core:
             A_CTRL2: self.ctrl2,
             A_MAC_CTRL: self.mac.ctrl_word(), A_MAC_ACC0: self.mac.acc & M16,
             A_MAC_ACC1: (self.mac.acc >> 16) & M16,
+            A_AUDIO: self.aud_cfg, A_AUDIO_LVL: self.lfsr,
             **self._banked_reads(),
         }.get(addr, 0)
 
@@ -1272,9 +1324,13 @@ class Core:
             if fx.ev_rx_ovf:
                 e.rx_ovf = 1
 
+        nin, noise_bit = self.aud_cfg >> 11 & 1, self.lfsr & 1
+        self.audio_clock(we, addr, wdata)  # v5-audio: from the pre-edge PIN_OUT
+
         self.pin_prev = self.pin_out
         self.pin_out, self.pin_oe, self.flags = pin_out, pin_oe, flags
         self.pin_late = pin_late & M16
-        self.sync2 = self.sync1
+        # v5-audio: AUDIO.NOISE_IN puts LFSR[0] on pin 15's input
+        self.sync2 = (self.sync1 & 0x7FFF | noise_bit << 15) if nin else self.sync1
         self.sync1 = ((ui_in & 0xFF) << 8) | (uio_in & 0xFF)
         return rdata

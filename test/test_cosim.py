@@ -49,6 +49,20 @@ MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 10), ("pb", 10), ("pw", 10), ("ta"
               ("pv", 1), ("pacc", 1)]
 
 
+# v5-audio: the extension's state (model attribute, RTL signal in u_audio)
+AUDIO_FIELDS = [("aud_cfg", "cfg"), ("aud_lvl", "lvl0"), ("aud_tap", "tap"), ("aud_tap2d", "tap2_d"),
+                ("lfsr", "lfsr"), ("aud_acc", "acc"), ("aud_pdm", "pdm")]
+
+
+def random_audio(rng):
+    """v5-audio: levels for the three voices (or an LFSR reseed) and AUDIO."""
+    s = [(0x7F, k << 8 | rng.randrange(256)) for k in range(3)]
+    if rng.random() < 0.3:
+        s.append((0x7F, 0x300))
+    cfg = rng.randrange(16) | rng.randrange(16) << 4 | 1 << 8 | rng.randrange(8) << 9
+    return s + [(0x7E, rng.choice([cfg, cfg, 0, rng.randrange(1 << 16)]))]
+
+
 def random_mac_ctrl(rng):
     """MAC_CTRL: mostly enabled, owned by engine 0, 1 or 2 (stage 4)."""
     return rng.choice([4, 5, 6, 4, 5, 6, 0, rng.randrange(8)])
@@ -193,6 +207,8 @@ async def run_seed(dut, seed, coverage):
     script += [(0x6A, random_dma(rng)), (0x6B, random_dma(rng))]
     script += [(0x79, rng.choice([0x11, 0x11, 0x10]))]          # engine 2: enable + restart
     script += [(0x7A, random_mac_ctrl(rng))]
+    # v5-audio: from a separate stream, so the rest of each seed is unchanged
+    script += random_audio(random.Random(seed ^ 0xA0D10))
     script += [(0x60, rng.choice([0x433, 0x437, 0x33]))]        # restart + enable all
     await run_lockstep(dut, rng, script, CYCLES, coverage, f"seed {seed}")
 
@@ -292,7 +308,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             f"{ctx}: rdata[{addr:#x}] {int(dut.bus_rdata.value):#06x} != {exp_rdata:#06x}"
         assert int(dut.pin_out.value) == model.pin_out, f"{ctx}: pin_out"
         assert sig(dut, "dut.pin_late") == model.pin_late, f"{ctx}: pin_late"
-        assert int(dut.pin_pad.value) == model.pin_out, f"{ctx}: pad (second half)"
+        assert int(dut.pin_pad.value) == model.pad_late(), f"{ctx}: pad (second half)"
         assert int(dut.pin_oe.value) == model.pin_oe, f"{ctx}: pin_oe"
         assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
         assert sig(dut, "dut.ram_addr") == model.ram_addr, f"{ctx}: ram_addr"
@@ -308,6 +324,15 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             got = sig(dut, f"dut.u_mac.{attr}")
             assert got == getattr(model.mac, attr) & ((1 << w) - 1), \
                 f"{ctx}: mac {attr} rtl={got:#x} model={getattr(model.mac, attr):#x}"
+        for attr, rtl in AUDIO_FIELDS:  # v5-audio extension
+            got = sig(dut, f"dut.u_audio.{rtl}")
+            exp = getattr(model, attr)
+            if attr == "aud_lvl":
+                got = [got, sig(dut, "dut.u_audio.lvl1"), sig(dut, "dut.u_audio.lvl2")]
+            assert got == exp, f"{ctx}: audio {attr} rtl={got} model={exp}"
+        coverage["audio_on"] += model.aud_cfg >> 8 & 1
+        coverage["audio_pdm1"] += model.aud_pdm
+        coverage["noise_in"] += model.aud_cfg >> 11 & 1
         coverage["mac_busy"] += model.mac.busy
         coverage["mac_busy2"] += model.mac.busy and model.mac.en and model.mac.owner == 2
         coverage[f"mac_cmd{model.mac.cmd}"] += model.mac.busy
@@ -816,3 +841,109 @@ async def test_lockstep_line(dut):
     dut._log.info(f"line coverage: {dict(sorted(coverage.items()))}")
     assert coverage["line_bit"] > 1000 and coverage["line_event"] > 100, coverage
     assert min(coverage["line0"], coverage["line1"], coverage["line2"]) > 100, coverage
+
+
+# ---------------------------------------------------------------------------
+# v5-audio extension (docs/isa.md section 9), checked against the spec
+# directly, not the model: the DAC's density and the LFSR's sequence.
+
+async def _audio_reset(dut):
+    dut.rst_n.value = 0
+    for n in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, n).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(9, unit="ns")
+    dut.rst_n.value = 1
+
+
+async def _audio_write(dut, addr, data):
+    dut.bus_we.value, dut.bus_addr.value, dut.bus_wdata.value = 1, addr, data
+    await RisingEdge(dut.clk)
+    await Timer(9, unit="ns")
+    dut.bus_we.value = 0
+
+
+def _lfsr_ref(n, seed=1):
+    """The spec's Galois LFSR, written independently of pemu.model."""
+    v, out = seed, []
+    for _ in range(n):
+        out.append(v)
+        v = (v >> 1) ^ (0xB400 if v & 1 else 0)
+    return out
+
+
+@cocotb.test()
+async def test_audio_directed(dut):
+    """Density of the PDM pad equals SUM/1024 over a 1,024-clock window, for
+    several level mixes; the LFSR follows the polynomial, has period 65,535,
+    steps on voice 2's rising edges and reaches the engines as pin 15."""
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    core, aud = dut.dut, dut.dut.u_audio
+    await _audio_reset(dut)
+    # PIN_OUT pins 4, 5 high, 6 low: VBASE = 4 taps voices 4, 5, 6
+    await _audio_write(dut, 0x63, 0x0030)
+    for lv, mix in [((0, 0, 0), 0), ((255, 0, 0), 255), ((100, 37, 200), 137), ((255, 255, 9), 510),
+                    ((1, 0, 0), 1), ((128, 0, 0), 128)]:
+        for k in range(3):
+            await _audio_write(dut, 0x7F, k << 8 | lv[k])
+        await _audio_write(dut, 0x7E, 0x04E)           # off (ACC cleared), VBASE 4
+        for _ in range(4):
+            await RisingEdge(dut.clk)
+        assert int(aud.pdm.value) == 0 and int(aud.acc.value) == 0
+        assert int(core.pin_pad.value) == 0x0030
+        await _audio_write(dut, 0x7E, 0x14E)           # EN, VBASE 4, OUT_PIN 14
+        await FallingEdge(dut.clk)
+        ones = 0
+        for _ in range(1024):
+            await FallingEdge(dut.clk)
+            pad = int(core.pin_pad.value)
+            ones += pad >> 14 & 1
+            assert pad & 0x3FFF == 0x0030           # other pads untouched
+        assert ones == mix, (lv, ones, mix)
+    # AUDIO reads back; FEATURES says AUDIO
+    dut.bus_addr.value = 0x7E
+    await FallingEdge(dut.clk)
+    assert int(dut.bus_rdata.value) == 0x14E
+    dut.bus_addr.value = 0x7D
+    await FallingEdge(dut.clk)
+    assert int(dut.bus_rdata.value) == 0x011F
+    # Noise clocked by voice 2 (pin 6, low): the LFSR holds ...
+    await _audio_write(dut, 0x7E, 0x040)
+    await _audio_write(dut, 0x7F, 0x300)               # reseed
+    await _audio_write(dut, 0x7E, 0x240)               # NOISE, VBASE 4
+    for _ in range(10):
+        await RisingEdge(dut.clk)
+    assert int(aud.lfsr.value) == 1
+    # ... and steps once per rising edge of pin 6
+    ref = _lfsr_ref(40)
+    for k in range(1, 40):
+        await _audio_write(dut, 0x66, 0x0040)          # PIN_SET pin 6
+        await _audio_write(dut, 0x67, 0x0040)          # PIN_CLR pin 6
+        for _ in range(3):
+            await RisingEdge(dut.clk)
+        assert int(aud.lfsr.value) == ref[k], k
+    # Free run, read through AUDIO_LVL: every clock one step of the polynomial
+    await _audio_write(dut, 0x7F, 0x300)
+    await _audio_write(dut, 0x7E, 0xC00)               # NOISE_RUN, NOISE_IN
+    dut.bus_addr.value = 0x7F
+    seen = []
+    for _ in range(65):
+        await FallingEdge(dut.clk)
+        seen.append(int(dut.bus_rdata.value))
+    assert seen[0] in _lfsr_ref(8)
+    assert seen == _lfsr_ref(65 + _lfsr_ref(8).index(seen[0]))[-65:], "LFSR sequence"
+    vals = _lfsr_ref(65536)
+    assert len(set(vals[:65535])) == 65535 and 0 not in vals and vals[65535] == 1   # maximal length
+    # the engines' pin 15 is the LFSR bit of the clock before (loopback off)
+    for _ in range(32):
+        await FallingEdge(dut.clk)
+        bit = int(aud.lfsr.value) & 1
+        await FallingEdge(dut.clk)
+        assert int(core.pin_in.value) >> 15 == bit
+    # AUDIO = 0 again: pin 15 is the pin, the pads are PIN_OUT
+    await _audio_write(dut, 0x7E, 0)
+    dut.pins_ext.value = 0x8000
+    for _ in range(3):
+        await FallingEdge(dut.clk)
+    assert int(core.pin_in.value) >> 15 == 1 and int(core.pin_pad.value) == 0x0030
+    dut._log.info("audio: density and LFSR checks passed")

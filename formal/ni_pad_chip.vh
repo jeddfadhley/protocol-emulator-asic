@@ -118,6 +118,7 @@
   wire [2:0]  C``_restart, C``_step; \
   wire [8:0]  C``_fetch0, C``_fetch1, C``_fetch2; \
   wire [15:0] C``_dma0, C``_dma1; \
+  wire [15:0] C``_aud_pad; \
   `NI_TT chip_``C ( \
       `NI_TT_PH \
       .ui_in(UI), .uo_out(C``_uo), .uio_in(UIO), .uio_out(C``_uio), .uio_oe(C``_uoe), \
@@ -131,7 +132,7 @@
       .c_ctrl2(C``_ctrl2), .c_flags(C``_flags), .c_restart(C``_restart), .c_step(C``_step), \
       .c_fetch0(C``_fetch0), .c_fetch1(C``_fetch1), .c_fetch2(C``_fetch2), \
       .c_dma0(C``_dma0), .c_dma1(C``_dma1), .c_imem_sel(C``_imem_sel), .c_bank(C``_bank), \
-      .c_freeze(C``_freeze)); \
+      .c_freeze(C``_freeze), .c_aud_pad(C``_aud_pad)); \
   `NI_VIEW(C, 0, I0) \
   `NI_VIEW(C, 1, I1) \
   `NI_VIEW(C, 2, I2) \
@@ -151,6 +152,11 @@
 // opp_pos/opp_oe of the clock that just ended; after a falling edge,
 // opp_neg (the late writes) and no output enable at all. The harness also
 // asserts a_opp_* == b_opp_*, so Opp is one set for both chips.
+// v5-audio: the pad that carries the sigma-delta DAC (AUDIO.EN, pin
+// OUT_PIN; docs/isa.md section 9) is a data output like MISO and is not
+// claimed: aud_x is that pad in either chip, this half clock or the one
+// before (so the switch to and from the DAC is excluded too). With AUDIO
+// unused it is empty and the claim is exactly the v5 claim.
 `define NI_PAD_CLAIM \
   reg [15:0] opp_pos_q, opp_neg_q, opp_oe_q; \
   `NI_POSEDGE begin \
@@ -168,8 +174,11 @@
     oe_b_q  <= b_uoe; \
     if (f_half != 2'd3) f_half <= f_half + 2'd1; \
   end \
-  wire [14:0] chg_a  = a_pad ^ pad_a_q; \
-  wire [14:0] chg_b  = b_pad ^ pad_b_q; \
+  reg  [15:0] aud_q; \
+  always @($global_clock) aud_q <= a_aud_pad | b_aud_pad; \
+  wire [14:0] aud_x  = a_aud_pad[14:0] | b_aud_pad[14:0] | aud_q[14:0]; \
+  wire [14:0] chg_a  = (a_pad ^ pad_a_q) & ~aud_x; \
+  wire [14:0] chg_b  = (b_pad ^ pad_b_q) & ~aud_x; \
   wire [7:0]  chg_oe = (a_uoe ^ oe_a_q) | (b_uoe ^ oe_b_q); \
   always @(*) begin \
     if (f_half >= 2'd2) begin \

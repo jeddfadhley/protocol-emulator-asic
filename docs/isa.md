@@ -547,7 +547,9 @@ as 0 without losing a word that arrives during the read.
 | 0x79        | CTRL2    | **v5** CTRL's layout for engines 2/3: [0] EN2, [1] EN3 (absent, reads 0). Write-only pulses: [4] RESTART2, [6] STEP2, [8] FLUSH2 ([5], [7], [9] for engine 3). Reset 0. |
 | 0x7A        | MAC_CTRL | **v5 S3** [1:0] OWNER engine (0-2; 3 owns nothing until a fourth engine), [2] EN, [15] BUSY (read only). A write aborts a running command. Reset 0. |
 | 0x7B, 0x7C  | MAC_ACC0, MAC_ACC1 | **v5 S3** read only: the accumulator [15:0], [31:16] |
-| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words). Now 0x001F (CRC32, MAC, LINE, three engines). |
+| 0x7D        | FEATURES | **v5** read only: [0] CRC32, [1] MAC, [2] LINE, [5:3] engines, [7:6] RAM (0 = 1,024 words), **v5-audio** [8] AUDIO (section 9). Now 0x011F (CRC32, MAC, LINE, three engines, AUDIO); 0x001F without the audio extension. |
+| 0x7E        | AUDIO    | **v5-audio extension** (section 9): [3:0] OUT_PIN, [7:4] VBASE, [8] EN, [9] NOISE, [10] NOISE_RUN, [11] NOISE_IN. Reset 0 (off). |
+| 0x7F        | AUDIO_LVL / LFSR | **v5-audio extension** (section 9): write [7:0] LEVEL of voice [9:8] (3: reseed the LFSR to 0x0001); read: the noise LFSR [15:0]. Levels reset to 0, the LFSR to 0x0001. |
 
 Engine block offsets:
 
@@ -830,3 +832,79 @@ Restarting an engine does not affect the unit. Assembler names: `mac.pa`,
 Timing proofs: in `formal/ni_timing.v` theorem 1, `mput`/`mget` are
 decisions (BUSY and results free per copy); theorem 2 excludes them like a
 blocking PULL. Firmware on it: `sw/pemu/nn/firmware.py`.
+
+## 9. Audio output and noise generator (v5-audio extension, trial)
+
+**Status: an extension on branch `v5-audio`, not in v5 unless merged.**
+`FEATURES[8]` = 1 says it is present. Everything resets off: with `AUDIO`
+never written, the chip behaves exactly as without the extension (no pad,
+input or engine changes; the LFSR and the mixer do not reach anything).
+
+### 9.1 Voices and mixer
+
+Three **voices** tap the engines' own pins: voice k (0-2) is
+`PIN_OUT[(VBASE + k) mod 16]`, registered (one clock late). A voice is
+either 0 or its 8-bit `LEVEL` (written through `AUDIO_LVL`), so engines play
+pitch and rhythm exactly as now (square waves, pulse edges) and the host
+sets each voice's **volume** with one register write (envelopes at any rate
+the host likes). With `NOISE` = 1, voice 2 plays the noise bit (`LFSR[0]`)
+instead of its pin, and its pin becomes the noise clock (9.3). A voice
+whose pin is held high plays its LEVEL as a constant, so the host can also
+stream 8-bit samples into a level.
+
+The mixer adds the three voices: `SUM` = v0 + v1 + v2, 0-765 (10 bits).
+
+### 9.2 Sigma-delta DAC
+
+A first-order sigma-delta modulator runs every clock while `EN` = 1:
+
+    {PDM, ACC} <= ACC + SUM        (ACC 10 bits, PDM the carry, registered)
+
+so the density of 1s on PDM is exactly SUM / 1024 (over any N clocks the
+count of 1s is within 1 of N x SUM / 1024 for a constant SUM). With `EN` = 0,
+ACC and PDM are held at 0. Full scale is 765/1024 (three voices at 255).
+
+**Pin.** While `EN` = 1, the pad of pin `OUT_PIN` carries PDM instead of
+`PIN_OUT[OUT_PIN]` (both its early and late value; `PIN_OUT` itself is
+unchanged and engines still see their own writes there). For pins 0-7
+(`uio`) the host must set the pin's `PIN_OE` bit; pins 8-14 (`uo_out`) are
+always outputs. `OUT_PIN` = 15 has no pad (PDM goes nowhere). Board: a
+first-order RC low-pass (e.g. 1 kOhm, 10 nF: corner 16 kHz) from the pin to
+an amplifier. At 50 MHz the bit rate is 50 Mbit/s, so the quantisation noise
+is far above the audio band.
+
+**Timing promise.** An audio pad is a data output, like MISO (`uo_out[7]`):
+its edges follow the mixed levels and are not claimed by the timing proofs.
+Every other pad keeps the promise unchanged, with the extension running
+(`formal/ni_pad.sh`: the claim excludes only the pad that is `OUT_PIN`
+while `EN` = 1, in either chip, this half clock or the one before).
+
+### 9.3 Noise generator (LFSR)
+
+A 16-bit Galois LFSR, polynomial x^16 + x^14 + x^13 + x^11 + 1 (maximal
+length, period 65,535; never 0):
+
+    LFSR <= (LFSR >> 1) ^ (LFSR[0] ? 0xB400 : 0)
+
+It steps once per clock while `NOISE_RUN` = 1, else, while `NOISE` = 1, once
+on every rising edge of voice 2's tapped pin (the registered tap, so the step
+lands two clocks after the engine's pin write). A write to `AUDIO_LVL` with
+[9:8] = 3 reseeds it to 0x0001 (that write wins over a step). It resets to
+0x0001. The host reads it at `AUDIO_LVL` (0x7F).
+
+**Engines read it** as an input pin: while `NOISE_IN` = 1 (and `LOOPBACK` =
+0), the engines' pin 15 input is `LFSR[0]` instead of `ui_in[7]`. It enters
+at the synchroniser's second stage (`sync2[15]` takes `LFSR[0]` in place of
+`sync1[15]`), so engines see the LFSR bit of the clock before. `in pins, 1`
+with `IN_BASE` = 15, `jmp pin` with `JMP_PIN` = 15 and `wait pin` all work
+(16 clocks of `in` collect 16 bits; with `NOISE_RUN` they are 16 different
+LFSR steps). `PIN_IN` (0x62) shows the same view. `ui_in[7]` is still the
+reset strap.
+
+### 9.4 Cost and limits
+
+About 70 flip-flops (12 config, 24 level, 3 taps + 1 edge, 16 LFSR, 10 ACC,
+1 PDM) and three small adders; no engine, instruction encoding or engine
+timing path changes. Three voices only: a band with more lines mixes the
+ones that matter (melody, bass, drum noise) and leaves the others as plain
+square-wave pins.

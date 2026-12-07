@@ -159,7 +159,7 @@ module ni_pad (
   // block write reaches) and IMEM_SEL (which engines a program write
   // freezes for a clock)
   wire cfg_w = bus_we && (bus_addr == 7'h60 || bus_addr == 7'h79 || bus_addr == 7'h78 ||
-                          bus_addr == 7'h70 ||
+                          bus_addr == 7'h70 || bus_addr == 7'h7E ||  // v5-audio: AUDIO
                           ((bus_addr[6:4] == 3'b100 || bus_addr[6:4] == 3'b101) &&
                            bus_addr[3:0] <= 4'h6));
 
@@ -243,6 +243,7 @@ module ni_pad (
       assert (a_ctrl == b_ctrl && a_restart == b_restart && a_step == b_step);
       assert (a_ctrl2 == b_ctrl2 && a_bank == b_bank && a_imem_sel == b_imem_sel);
       assert (a_freeze == b_freeze);
+      assert (a_aud_pad == b_aud_pad);  // v5-audio: one unclaimed pad, the same in both
       assert (a_fetch0 == b_fetch0 && a_fetch1 == b_fetch1 && a_fetch2 == b_fetch2);
       `NI_SAME(0)
       `NI_SAME(1)
