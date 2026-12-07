@@ -62,11 +62,13 @@ were written by other people. Each protocol went to a fresh AI agent, one
 session each, with only the chip's manual and the toolchain. A program passes
 only if the decoder shows every test message, with no warnings.
 
-**Result: 10 of 10 random protocols, sigrok-confirmed.** Every program passes every required judge, including the real, unmodified sigrok-cli ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). All ten programs make
+**Result: 10 of 10 random protocols, sigrok-confirmed (on the reference model).** Every program passes every required judge, including the real, unmodified sigrok-cli ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). All ten programs make
 every signal themselves: the host only loads them and feeds data. That
 includes FlexRay, a 10 Mbit/s car network that needs two checksums (CRCs),
 both computed on the chip. Before the draw we predicted 7 to 10, most
 likely 8 or 9 ([prediction](../stranger/PREDICTION2.md)).
+
+Rerun on the chip's RTL: 18 of 20 also pass; two (lfast, FlexRay) need a faster host link than the real SPI port, a limit of our test bench, now fixed for future tests ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
 
 ![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass every judge, the real sigrok-cli included, with no host help.](figures/v5-stranger-grid.svg)
 
@@ -387,9 +389,10 @@ full list of 30 is in [ai-usage.md](ai-usage.md#where-the-ai-was-wrong-and-what-
   timing proof is unbounded but covers the RTL, not the layout.
 - **Some checks are being rerun on the submitted design:** the full mutation campaigns, the sigrok cross-checks and timed gate-level
   simulation ([verification](verification.md)).
-- **The stranger programs ran on the reference model** (which matches the
-  RTL on every clock); rerunning them on the RTL and the FPGA has not been
-  done yet.
+- **The stranger programs were judged on the reference model.** On the
+  chip's RTL, 18 of 20 also pass; lfast and FlexRay need a faster host link
+  than the real SPI port ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
+  The FPGA rerun has not been done.
 - **Memories start undefined at power-up;** the host writes them
   before use. No outside equipment (a laptop, a sensor) has been
   connected yet.

@@ -83,12 +83,13 @@ shows the signed-off layout; the [write-up](writeup.md#4-area-using-the-8x4-tile
 Each claim is checked in an independent way, and each check links to the
 run that shows it.
 
-- **Protocols nobody prepared for: 10 of 10, sigrok-confirmed.** In the stranger test, a
+- **Protocols nobody prepared for: 10 of 10, sigrok-confirmed (on the reference model).** In the stranger test, a
   public random beacon drew ten protocols after the rules were published,
   and fresh AI agents wrote them for v5 with only the manual. All ten pass
   with no host help: the host only loads the programs and feeds data.
   That includes FlexRay, a 10 Mbit/s car network with two checksums, both
   made on the chip. Every required judge, including the real, unmodified sigrok-cli, says PASS ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)).
+  Rerun on the chip's RTL: 18 of 20 also pass; two (lfast, FlexRay) need a faster host link than the real SPI port, a limit of our test bench, now fixed for future tests ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
   [Results, transcripts and grades](../stranger/README.md#results-of-test-2)
 - **The promise is a proof, not a test.** Two copies of the whole chip
   run the same program on different data. A solver proves that, whenever

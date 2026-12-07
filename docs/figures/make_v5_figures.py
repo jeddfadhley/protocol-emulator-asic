@@ -201,7 +201,7 @@ def stranger():
         s.box(710, y + 2, 74, 26, "b" if SIGROK2 else "g", 4)
         s.text(722, y + 20, "pass" if SIGROK2 else "pending", 14, "bt" if SIGROK2 else "m")
     s.line(16, 440, 784, 440, "fr")
-    s.title(16, 466, ("Result: 10 of 10 pass every judge, with no host help" if SIGROK2 else
+    s.title(16, 466, ("Result: 10 of 10 pass every judge, no host help (on the reference model)" if SIGROK2 else
                       "10 of 10 on our judge, with no host help; sigrok-cli confirmation running"), size=16)
     s.text(16, 492, "Host help = the host computes something the protocol needs. Here it only loads programs "
            "and feeds data.", 14, "m")

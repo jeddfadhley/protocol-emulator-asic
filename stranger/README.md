@@ -328,7 +328,7 @@ maple_bus, xy2-100, flexray, dsi.
 **Stand-in judge: 10 of 10 PASS**, every expected message shown, no other
 texts, no warnings ([results2/results.md](results2/results.md)). Every agent's
 `NOTES.md` says the host only loads, configures and feeds data and computes
-nothing the protocol needs; the transcripts agree. **Real sigrok-cli:** every attempt PASS on every required judge ([sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). **Official result: 10 of 10 pass**, none with host help. Disagreements between the required judges: none. The required judges are the
+nothing the protocol needs; the transcripts agree. **Real sigrok-cli:** every attempt PASS on every required judge ([sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). **Official result: 10 of 10 pass**, none with host help. On the chip's RTL, flexray does not pass: its host program refills the TX FIFO faster than the real SPI port allows (see [Rule 8: reruns on the RTL](#rule-8-reruns-on-the-rtl)); the official grade is unchanged under the published rules. Disagreements between the required judges: none. The required judges are the
 stand-in, Ubuntu's sigrok-cli with the pinned decoders and sigrok-cli 0.7.2 at
 the pinned commit. Ubuntu's older packaged decoders (report only, not counted)
 say FAIL on sle44xx, ir_sirc and xy2-100 and PASS on the other seven; their

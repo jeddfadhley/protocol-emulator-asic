@@ -427,7 +427,7 @@ silicon, and it is proven that data cannot move an edge.</p></div>
 <figure class="hero-chip">HEROCHIP</figure></div>
 <div class="tiles">
 <a class="tile" href="STRANGER"><span class="big">10 / 10</span>
-<span class="what">random protocols, sigrok-confirmed</span>
+<span class="what">random protocols, sigrok-confirmed (on the reference model)</span>
 <span class="how">A public random draw picked ten protocols; fresh AI agents wrote them from the manual
 alone, with no host help; the real sigrok-cli judged the pins.</span></a>
 <a class="tile" href="RUN"><span class="big">50 MHz</span>
