@@ -128,6 +128,30 @@ every 18-bit frame); a solver that found a shorter edge timestamper than
 ours and showed our LED driver cannot be shortened. Details are in
 [verification.md](verification.md).
 
+## Verify it yourself
+
+<div class="verify">
+<p class="lbl">One command reruns every check</p>
+<p>Open the repository in a <a href="https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1">GitHub Codespace</a>
+(every tool is installed), then paste:</p>
+<pre><code>./reproduce.sh</code></pre>
+<dl>
+<dt>What it runs</dt><dd>The model and firmware tests, the formal proofs, the RTL-against-model
+co-simulation, the chip tests over the SPI pins, the planted bugs and the sigrok checks:
+the same commands CI runs.</dd>
+<dt>How long</dt><dd>About 10 to 20 minutes on a laptop. <code>./reproduce.sh --full</code>
+runs at CI scale and adds the program proofs.</dd>
+<dt>What passing looks like</dt><dd>A line per stage as it runs, then a table with
+PASS, FAIL or SKIP for each stage and the numbers this page quotes. It exits with status 0
+only if no stage failed; logs are in <code>build/reproduce/</code>.</dd>
+</dl>
+<p>The <a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149">latest full run</a>
+passed every stage. Docker works too:
+<code>docker build -f .devcontainer/Dockerfile -t pemu . &amp;&amp; docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh</code>.
+Only the layout flow (it needs the IHP process kit), the FPGA check (it needs the board)
+and the superoptimiser (it needs z3) are outside the script; their results are linked above.</p>
+</div>
+
 ## What it does not do yet
 
 - **No silicon, and little outside equipment so far.** The chip has not
@@ -153,22 +177,3 @@ ours and showed our LED driver cannot be shortened. Details are in
   Ethernet is half duplex; IP checksums run on the host. Memories
   start undefined at power-up, so the host writes before use.
 
-## Check it yourself
-
-[Open the repository in a GitHub Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1),
-which has every tool installed, and run:
-
-```
-./reproduce.sh            # every check, at reduced scale (about 10 minutes on a laptop)
-./reproduce.sh --full     # the same at CI scale
-```
-
-It reruns the tests, the proofs, the co-simulation, the chip tests,
-the planted bugs and the sigrok checks, and ends with a table of the
-numbers on this page. Docker works too:
-`docker build -f .devcontainer/Dockerfile -t pemu . && docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh`.
-
-The [latest full run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149)
-passed every stage. Only the layout flow (it needs the IHP process kit),
-the FPGA check (it needs the board) and the superoptimiser (it needs z3)
-are outside the script; their results are linked above.

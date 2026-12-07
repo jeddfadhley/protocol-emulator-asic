@@ -37,7 +37,7 @@ proven on the whole chip, not just tested.
 | It is a finished, signed-off layout | **50 MHz** at the slow corner after routing; DRC, LVS, Tiny Tapeout precheck and gate-level test pass ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)) |
 | It does more than move bits | An **on-chip neural network** names an unknown wire and loads its decoder, as firmware ([section 2](#a-neural-recogniser-on-a-protocol-chip)) |
 | The timing promise holds | **Formal proof** at the pads of the whole chip, for every program and every input ([section 3](#3-design-and-verification)) |
-| Every claim is checked | Formal methods, constrained random testing and AI-assisted verification, each with its results and runs ([section 3](#3-design-and-verification)) |
+| Every claim is checked | Formal methods, constrained random testing and AI-assisted verification, each with its results and runs ([section 3](#3-design-and-verification)); or [verify it yourself](judges.md#verify-it-yourself) with one command |
 
 **What is new:** a constant-time instruction set with hardware CRC, line
 decoding, packet DMA and a shared MAC that cannot leak timing; instruments

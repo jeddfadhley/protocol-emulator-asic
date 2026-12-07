@@ -19,6 +19,7 @@
 Needs the `markdown` package (pip install markdown).
 """
 import html
+import json
 import re
 import shutil
 import sys
@@ -276,6 +277,32 @@ footer.sitefoot { max-width:1083px; margin:0 auto; padding:17px 17px 51px; color
   font-family:var(--sn-cond); font-weight:600; font-size:11.6875px; font-style:normal;
   line-height:17.5px; text-transform:uppercase; letter-spacing:.04em; }
 footer.sitefoot a { color:var(--sn-ink); text-decoration:underline; text-underline-offset:1.75px; }
+/* phones: wide figures scroll sideways in their own box (FIG_JS) */
+.figscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:17px 0 0; border:1px solid var(--rule); background:#fff; }
+.figscroll svg.fig { min-width:680px; max-width:none; margin:0; }
+.figfull { display:inline-block; margin:4px 0 8.5px; font-family:var(--font-sans); font-size:13.6px; }
+/* "Verify it yourself" box on the tour */
+.verify { border:1px solid var(--ink); background:#fff; padding:8.5px 17px 4px; margin:17px 0 25.5px; }
+.verify pre { margin:8.5px 0; }
+.verify dt { font-family:var(--font-condensed); font-weight:600; font-size:11.6875px; text-transform:uppercase;
+  letter-spacing:.04em; margin-top:8.5px; }
+.verify dd { margin:0 0 4px; }
+/* jargon: dotted underline; definition on hover, focus or tap (GLOSS_JS) */
+abbr.gl { position:relative; text-decoration:underline dotted var(--rule); text-decoration-thickness:1.5px;
+  text-underline-offset:3px; cursor:help; }
+abbr.gl:hover, abbr.gl:focus { text-decoration-color:var(--ink); outline:none; }
+abbr.gl .gl-d { display:none; position:absolute; left:0; top:calc(100% + 6px); z-index:5; width:max-content;
+  max-width:300px; padding:6px 10px; background:#fff; color:var(--ink); border:1px solid var(--ink);
+  font-family:var(--font-sans); font-size:13.6px; line-height:1.45; font-weight:400; font-style:normal;
+  text-transform:none; letter-spacing:0; white-space:normal; }
+abbr.gl:hover .gl-d, abbr.gl:focus .gl-d, abbr.gl.open .gl-d { display:block; }
+@media (max-width:640px) {
+  abbr.gl .gl-d { position:fixed; left:16px; right:16px; top:auto; bottom:16px; width:auto; max-width:none; }
+}
+dl.glossary { display:grid; grid-template-columns:max-content 1fr; gap:4px 17px; font-size:1rem; }
+dl.glossary dt { font-family:var(--font-sans); font-weight:700; }
+dl.glossary dd { margin:0; }
+@media (max-width:640px) { dl.glossary { grid-template-columns:1fr; gap:0; } dl.glossary dd { margin-bottom:8.5px; } }
 """
 
 # Clips in the docs are GIFs (GitHub shows them); the site plays the
@@ -353,7 +380,8 @@ def inline_svg(m):
     """Put an SVG figure into the page, so its text uses the page's fonts."""
     svg = (DOCS / m.group(2)).read_text()
     svg = re.sub(r"^<\?xml[^>]*>\s*|<!DOCTYPE[^>]*>\s*", "", svg)
-    svg = re.sub(r"<svg\b", f'<svg class="fig" role="img" aria-label="{m.group(1)}"', svg, count=1)
+    svg = re.sub(r"<svg\b", f'<svg class="fig" role="img" aria-label="{m.group(1)}" data-src="{m.group(2)}"',
+                 svg, count=1)
     return svg
 
 
@@ -482,6 +510,19 @@ def page(title, body, here, viewer):
 <meta name="description" content="{DESC}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{DESC}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}{"" if front else here}">
+<meta property="og:image" content="{SITE}og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D render of the PEMU v5 chip layout">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:description" content="{DESC}">
+<meta name="twitter:image" content="{SITE}og.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -490,6 +531,8 @@ def page(title, body, here, viewer):
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches)
 document.querySelectorAll("video.clip").forEach(function (v) {{ v.removeAttribute("autoplay"); v.pause(); v.controls = true; }});</script>
 <script>{PLAYER_JS}</script>
+<script>{FIG_JS}</script>
+<script>var GLOSS = {json.dumps(GLOSSARY)};{GLOSS_JS}</script>
 {footer()}</body></html>
 """
 
@@ -549,6 +592,88 @@ PLAYER_JS = r"""
 })();
 """
 
+
+# Phones: a wide figure keeps its size and scrolls sideways in its own box,
+# with a link to the full SVG (which the phone can pinch-zoom).
+FIG_JS = r"""
+(function () {
+  if (!matchMedia("(max-width: 640px)").matches) return;
+  document.querySelectorAll("svg.fig[data-src]").forEach(function (s) {
+    var box = document.createElement("div"); box.className = "figscroll";
+    s.parentNode.insertBefore(box, s); box.appendChild(s);
+    var a = document.createElement("a"); a.className = "figfull"; a.href = s.getAttribute("data-src");
+    a.textContent = "Scroll the figure sideways, or open it full size \u2197"; box.parentNode.insertBefore(a, box.nextSibling);
+  });
+})();
+"""
+
+# Jargon: the first use on a page gets a dotted underline; hover, focus or
+# tap shows the definition (no title attribute, so no second, native tooltip).
+GLOSSARY = {
+    "FIFO": "First in, first out: a small queue between the host and an engine.",
+    "side-set": "Setting a few pins as a side effect of any instruction, at no extra time.",
+    "PDM": "Pulse-density modulation: a level or a sound carried by how often one pin is high.",
+    "DMA": "Direct memory access: words move between the packet RAM and an engine without the program copying them.",
+    "MAC": "Multiply-accumulate unit: multiplies two numbers and adds the result to a running total.",
+    "LFSR": "Linear-feedback shift register: a shift register fed back from its own bits; CRCs are built on one.",
+    "CRC": "Cyclic redundancy check: a checksum a protocol appends so the receiver can detect errors.",
+    "lockstep": "Two implementations run side by side and are compared on every clock.",
+    "gate-level": "Simulating the chip as the logic gates the layout tools produced, not its source code.",
+    "precheck": "Tiny Tapeout's automatic checks that a design follows the shuttle's rules.",
+    "slack": "Time left over on the slowest path in a clock period; positive means the clock speed is met.",
+    "RTL": "Register-transfer level: the chip's design written as code (Verilog), before it becomes gates.",
+    "k-induction": "A proof method that shows a property holds in every reachable state, not only the first few clocks.",
+    "sigrok": "An open-source logic-analyser project; its protocol decoders were written by other people.",
+    "drand": "A public randomness beacon: nobody can know its next value in advance.",
+    "SPI": "Serial Peripheral Interface: a simple four-wire bus; the host talks to PEMU over it.",
+    "SRAM": "Static RAM: on-chip memory blocks; PEMU has four.",
+    "DRC": "Design rule check: the layout obeys the factory's geometry rules.",
+    "LVS": "Layout versus schematic: the drawn layout is the intended circuit.",
+    "GDS": "The file format of a finished chip layout.",
+}
+
+
+def glossary_html():
+    items = "".join(f'<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>' for k, v in GLOSSARY.items())
+    return f'<h2 id="glossary">Glossary</h2><dl class="glossary">{items}</dl>'
+
+
+GLOSS_JS = r"""
+(function () {
+  var main = document.getElementById("content"); if (!main || typeof GLOSS !== "object") return;
+  var done = {}, terms = Object.keys(GLOSS).sort(function (a, b) { return b.length - a.length; });
+  var re = new RegExp("(^|[^\w-])(" + terms.map(function (t) { return t.replace(/[-]/g, "\-"); }).join("|") + ")(?![\w-])");
+  var skip = /^(A|CODE|PRE|H1|H2|H3|H4|SVG|ABBR|DT|DD|BUTTON|SCRIPT|STYLE|TH|VIDEO)$/;
+  var walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+    for (var e = n.parentNode; e && e !== main; e = e.parentNode) {
+      if (skip.test(e.nodeName.toUpperCase()) || (e.classList && e.classList.contains("glossary"))) return NodeFilter.FILTER_REJECT;
+    }
+    return NodeFilter.FILTER_ACCEPT; } });
+  var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function (n) {
+    var m = re.exec(n.nodeValue);
+    while (m && done[m[2]]) {   // later uses of a term already marked: look further on
+      var off = m.index + m[0].length, m2 = re.exec(n.nodeValue.slice(off));
+      m = m2 ? { index: off + m2.index, 0: m2[0], 1: m2[1], 2: m2[2] } : null;
+    }
+    if (!m) return;
+    var t = m[2], at = m.index + m[1].length;
+    var rest = n.splitText(at); rest.nodeValue = rest.nodeValue.slice(t.length);
+    var ab = document.createElement("abbr"); ab.className = "gl"; ab.tabIndex = 0; ab.textContent = t;
+    var tip = document.createElement("span"); tip.className = "gl-d"; tip.setAttribute("role", "tooltip");
+    tip.textContent = GLOSS[t]; ab.appendChild(tip);
+    n.parentNode.insertBefore(ab, rest); done[t] = 1;
+  });
+  document.addEventListener("click", function (e) {
+    var ab = e.target.closest && e.target.closest("abbr.gl");
+    document.querySelectorAll("abbr.gl.open").forEach(function (o) { if (o !== ab) o.classList.remove("open"); });
+    if (ab) ab.classList.toggle("open");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") document.querySelectorAll("abbr.gl.open").forEach(function (o) { o.classList.remove("open"); });
+  });
+})();
+"""
 
 # The standalone pages: (path in the site, what to do with their own menu).
 # Their own "Site" menu (or the empty <header id="site-nav"> slot) and
@@ -656,6 +781,8 @@ def main(out, viewer_dir=None):
                       body, flags=re.S)
         m = re.search(r"^#\s+(.+)$", text, re.M)
         title = re.sub(r"[`*]", "", m.group(1)) if m else "PEMU"
+        if dst in ("index.html", "judges.html"):
+            body += glossary_html()
         (out / dst).write_text(page(title, body, dst, viewer))
 
     shutil.copytree(DOCS / "figures", out / "figures",
@@ -681,6 +808,8 @@ def main(out, viewer_dir=None):
     for here, own_nav in TOOLS.items():               # one site: the tools get the menu too
         f = out / here
         f.write_text(skin(f.read_text(), here, viewer, own_nav))
+    for name in ("og.jpg", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
+        shutil.copy(DOCS / "site" / name, out / name)
     (out / ".nojekyll").write_text("")
     print("site in", out, "with 3D viewer" if viewer else "")
 
