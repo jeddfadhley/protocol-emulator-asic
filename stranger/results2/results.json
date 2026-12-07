@@ -15,8 +15,251 @@
  ],
  "missing": [],
  "not_drawn": [],
- "ci_run": null,
- "ci": null,
+ "ci_run": "47897966685",
+ "ci": {
+  "aud": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "cec": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "first difference at #1: stand-in [1090038, 1210038, 'cec', 'bit', '1'] / sigrok-cli [1090038, 1210038, 'cec', 'bits', '1']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "dsi": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "em4305": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "example_uart": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [61, 93, 'uart', 'tx-data-bit', '1'] / sigrok-cli [61, 93, 'uart', 'tx-data-bits', '1']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "flexray": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #226: stand-in [1221, 1230, 'flexray', 'fes', 'Frame end sequence'] / sigrok-cli [1221, 1230, 'flexray', 'cid-delimiter', 'Frame end sequence']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "ir_rc6": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "ir_sirc": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: [\"srd: ModuleNotFoundError: Failed to load decoder ir_sirc: import by name failed: No module named 'ir_sirc'\"]"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "lfast": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: [\"srd: ModuleNotFoundError: Failed to load decoder lfast: import by name failed: No module named 'lfast'\"]"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "maple_bus": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "microwire": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "morse": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [48, 432, 'morse', 'unit', '3.0*2.56e-06'] / sigrok-cli [48, 432, 'morse', 'units', '3.0*2.56e-06']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "rc_encode": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: []"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "sda2506": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS",
+    "differs": "first difference at #1: stand-in [94, 694, 'sda2506', 'databyte', 'data: F3'] / sigrok-cli [94, 694, 'sda2506', 'data', 'data: F3']"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "seven_segment": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: []"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "sle44xx": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: [\"srd: ModuleNotFoundError: Failed to load decoder sle44xx: import by name failed: No module named 'sle44xx'\"]"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "swim": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "t55xx": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "tdm_audio": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "usb_power_delivery": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  },
+  "xy2-100": {
+   "source: Judge with sigrok-cli built at the pinned commit": {
+    "verdict": "PASS"
+   },
+   "apt: Judge with Ubuntu's decoders (report only)": {
+    "verdict": "FAIL",
+    "differs": "sigrok-cli exit 1: [\"srd: ModuleNotFoundError: Failed to load decoder xy2-100: import by name failed: No module named 'xy2-100'\"]"
+   },
+   "apt: Judge with the pinned decoders": {
+    "verdict": "PASS"
+   }
+  }
+ },
  "results": [
   {
    "protocol": "sle44xx",
