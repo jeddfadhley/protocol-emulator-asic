@@ -162,7 +162,7 @@ def split():
 # ------------------------------------------------------------- 4. stranger
 # Real sigrok-cli verdict for test 2: None while the sigrok.yaml run is in
 # progress, else the run id (all ten PASS on every required judge).
-SIGROK2 = None
+SIGROK2 = 47897966685
 
 
 def stranger():

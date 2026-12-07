@@ -309,26 +309,30 @@ maple_bus, xy2-100, flexray, dsi.
 
 ### Grades
 
+(all judges, [sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685), read with `python3 stranger/collect.py --test 2 --ci 47897966685`)
+
 | protocol | stand-in | real sigrok-cli | grade | why |
 |---|---|---|---|---|
-| sle44xx | PASS | not read yet | pending (claimed: pass) | 9 instructions; the host computes nothing (NOTES.md) |
-| em4305 | PASS | not read yet | pending (claimed: pass) | 18 + 62, two engines instructions; the host computes nothing (NOTES.md) |
-| ir_sirc | PASS | not read yet | pending (claimed: pass) | 15 instructions; the host computes nothing (NOTES.md) |
-| ir_rc6 | PASS | not read yet | pending (claimed: pass) | 22 instructions; the host computes nothing (NOTES.md) |
-| tdm_audio | PASS | not read yet | pending (claimed: pass) | 5 instructions; the host computes nothing (NOTES.md) |
-| t55xx | PASS | not read yet | pending (claimed: pass) | 26 instructions; the host computes nothing (NOTES.md) |
-| maple_bus | PASS | not read yet | pending (claimed: pass) | 42; XOR checksum made by the CRC unit instructions; the host computes nothing (NOTES.md) |
-| xy2-100 | PASS | not read yet | pending (claimed: pass) | 12; parity bit made by the CRC unit instructions; the host computes nothing (NOTES.md) |
-| flexray | PASS | not read yet | pending (claimed: pass) | 80 + 14, two engines; 24-bit frame CRC and 11-bit header CRC both on the chip instructions; the host computes nothing (NOTES.md) |
-| dsi | PASS | not read yet | pending (claimed: pass) | 11 instructions; the host computes nothing (NOTES.md) |
+| sle44xx | PASS | PASS | **pass** | all required judges PASS; 9 instructions; the host computes nothing (NOTES.md) |
+| em4305 | PASS | PASS | **pass** | all required judges PASS; 18 + 62 instructions on two engines; the host computes nothing (NOTES.md) |
+| ir_sirc | PASS | PASS | **pass** | all required judges PASS; 15 instructions; the host computes nothing (NOTES.md) |
+| ir_rc6 | PASS | PASS | **pass** | all required judges PASS; 22 instructions; the host computes nothing (NOTES.md) |
+| tdm_audio | PASS | PASS | **pass** | all required judges PASS; 5 instructions; the host computes nothing (NOTES.md) |
+| t55xx | PASS | PASS | **pass** | all required judges PASS; 26 instructions; the host computes nothing (NOTES.md) |
+| maple_bus | PASS | PASS | **pass** | all required judges PASS; 42 instructions; the XOR checksum is made by the CRC unit; the host computes nothing (NOTES.md) |
+| xy2-100 | PASS | PASS | **pass** | all required judges PASS; 12 instructions; the parity bit is made by the CRC unit; the host computes nothing (NOTES.md) |
+| flexray | PASS | PASS | **pass** | all required judges PASS; 80 + 14 instructions on two engines; the 24-bit frame CRC and the 11-bit header CRC are both made on the chip; the host computes nothing (NOTES.md) |
+| dsi | PASS | PASS | **pass** | all required judges PASS; 11 instructions; the host computes nothing (NOTES.md) |
 
 **Stand-in judge: 10 of 10 PASS**, every expected message shown, no other
 texts, no warnings ([results2/results.md](results2/results.md)). Every agent's
 `NOTES.md` says the host only loads, configures and feeds data and computes
-nothing the protocol needs; the transcripts agree. **Real sigrok-cli:**
-[sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685) was started on branch `stranger2` and had not
-finished when this was written. By the rules a grade needs every judge, so
-the official grades wait for it; they will be added here, whatever they are.
+nothing the protocol needs; the transcripts agree. **Real sigrok-cli:** every attempt PASS on every required judge ([sigrok run 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). **Official result: 10 of 10 pass**, none with host help. Disagreements between the required judges: none. The required judges are the
+stand-in, Ubuntu's sigrok-cli with the pinned decoders and sigrok-cli 0.7.2 at
+the pinned commit. Ubuntu's older packaged decoders (report only, not counted)
+say FAIL on sle44xx, ir_sirc and xy2-100 and PASS on the other seven; their
+annotations differ from the pinned decoders on those three and on flexray (see
+[results2/results.md](results2/results.md) and the run's report).
 
 What the agents found unclear in the manual (from each `NOTES.md`): which
 side-set bit drives which pin (tdm_audio, xy2-100; both assumed bit k drives

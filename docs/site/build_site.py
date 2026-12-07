@@ -427,9 +427,9 @@ silicon, and it is proven that data cannot move an edge.</p></div>
 <figure class="hero-chip">HEROCHIP</figure></div>
 <div class="tiles">
 <a class="tile" href="STRANGER"><span class="big">10 / 10</span>
-<span class="what">random protocols pass our judge</span>
+<span class="what">random protocols, sigrok-confirmed</span>
 <span class="how">A public random draw picked ten protocols; fresh AI agents wrote them from the manual
-alone, with no host help. Confirmation by the real sigrok-cli is in progress.</span></a>
+alone, with no host help; the real sigrok-cli judged the pins.</span></a>
 <a class="tile" href="RUN"><span class="big">50 MHz</span>
 <span class="what">signed off; Tiny Tapeout precheck passes</span>
 <span class="how">At the slow corner (1.08 V, 125 °C) after full routing, with 2.13 ns to spare.

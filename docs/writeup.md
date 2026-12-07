@@ -62,13 +62,13 @@ were written by other people. Each protocol went to a fresh AI agent, one
 session each, with only the chip's manual and the toolchain. A program passes
 only if the decoder shows every test message, with no warnings.
 
-**Result: 10 of 10 pass our judge; confirmation by the real, unmodified sigrok-cli is in progress.** All ten programs make
+**Result: 10 of 10 random protocols, sigrok-confirmed.** Every program passes every required judge, including the real, unmodified sigrok-cli ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)). All ten programs make
 every signal themselves: the host only loads them and feeds data. That
 includes FlexRay, a 10 Mbit/s car network that needs two checksums (CRCs),
 both computed on the chip. Before the draw we predicted 7 to 10, most
 likely 8 or 9 ([prediction](../stranger/PREDICTION2.md)).
 
-![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass our judge with no host help.](figures/v5-stranger-grid.svg)
+![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass every judge, the real sigrok-cli included, with no host help.](figures/v5-stranger-grid.svg)
 
 Grades, transcripts, audit and what the agents found unclear in the manual:
 [stranger test results](../stranger/README.md#results-of-test-2). The
@@ -215,7 +215,7 @@ spots. These checks bring in code and judges we did not write.
 
 | Tool or technique | What it checks | Result | Link |
 |---|---|---|---|
-| Stranger test | Fresh AI agents write protocols drawn at random; sigrok's decoders, written by other people, judge the pins | 10 of 10 pass our judge, no host help; real sigrok-cli confirmation in progress | [results](../stranger/README.md#results-of-test-2) |
+| Stranger test | Fresh AI agents write protocols drawn at random; sigrok's decoders, written by other people, judge the pins | 10 of 10 pass every required judge, real sigrok-cli included, no host help ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)) | [results](../stranger/README.md#results-of-test-2) |
 | Outside AI's tests | OpenAI's ChatGPT agent wrote 180 tests from the public spec alone, never seeing our code | 164 of 180 pass on the RTL, unchanged; the model gives the same verdict on all 180. Each of the 16 failures is a documented change from the spec the tests were written for (for example a wider RAM address), not a bug | [details](verification.md#outside-tests-written-from-the-spec-alone-sealed) |
 | Sceptical reviewer agents | Separate agents attacked the instruments' claims; every AI mistake found is listed with what caught it | Published | [AI usage](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it) |
 | Sealed test sets for the neural recogniser | Captures never loaded during development, run once at the end | Scheduled for 13 December; not yet run | [recogniser results](../sw/pemu/nn/ROUND7.md) |
