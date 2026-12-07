@@ -76,7 +76,9 @@ module spi_master_spec (
   wire [15:0] wdata = !in_cfg ? {push_byte, 8'h00} :
                       (cw[19:16] == 4'h0) ? {12'd0, div} : cw[15:0];
 
-  wire [5:0]  fetch_addr;
+  wire [8:0]  fetch_addr;   // v5: 9-bit PC
+  reg  [8:0]  fetch_q = 9'd0;  // v5: the instruction SRAM's address register: the word comes a clock later
+  always @(posedge clk) fetch_q <= fetch_addr;
   wire [15:0] out_mask, out_val, oe_mask;
   wire [2:0]  rx_level;
   wire [15:0] rx_word;
@@ -87,14 +89,15 @@ module spi_master_spec (
 
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
-      .step(1'b0), .flush(1'b0),
+      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
-      .fetch_addr(fetch_addr), .instr(rom(fetch_addr)),
+      .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in({13'd0, sync2, 2'b00}), .flags(8'h0),
       .out_mask(out_mask), .out_val(out_val), .late_val(), .oe_mask(oe_mask), .oe_val(),
       .flag_set(), .flag_clr(),
       .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(pop),
-      .tx_level(), .rx_level(rx_level), .rx_word(rx_word));
+      .tx_level(), .rx_level(rx_level), .rx_word(rx_word),
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
   // ---- SCK and MOSI as pe_core holds them (low after reset)
   reg sck = 1'b0, mosi = 1'b0, sck_p = 1'b0, mosi_p = 1'b0;

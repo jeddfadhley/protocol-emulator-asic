@@ -9,11 +9,13 @@
 # Modes: P and C, the two-chip miter one step per clock (the timing state
 # and Opp are compared); H, the two-chip miter with both clock edges (the
 # pads themselves are compared); foot and pins, the one-chip lemmas; uart.
-# P, C and H add NI_FOCUS (engine 1 off, no host reads) to keep the search
-# short: a counterexample found under more assumptions is still one.
+# P, C and H add NI_FOCUS (engines 1 and 2 off, no host reads) to keep the
+# search short: a counterexample found under more assumptions is still one.
+# v5 stage 4: P2 and H2 are P and H with NI_FOCUS2 (engine 2 alone, engines
+# 0 and 1 off), for the mutations that need the third engine to run.
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
-ONLY=${NI_PAD_ONLY:-"P H C foot pins uart"}
+ONLY=${NI_PAD_ONLY:-"P H C P2 H2 foot pins uart"}
 JOBS=${NI_JOBS:-8}
 NAMES=""
 mkdir -p build/mut
@@ -41,6 +43,8 @@ check() {
     pins) defs="-DNI_HALF";                   top=ni_pins; h=ni_pins.v; flow="clk2fflogic"; t=12; d=tt_pins ;;
     P)    defs="-DNI_FOCUS";                  top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
     H)    defs="-DNI_FOCUS -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v;  flow=$sync; t=14; d=tt_xh ;;
+    P2)   defs="-DNI_FOCUS2";                 top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
+    H2)   defs="-DNI_FOCUS2 -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v; flow=$sync; t=14; d=tt_xh ;;
     C)    defs="-DNI_FOCUS -DNI_CT";          top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
     uart) defs="";                            top=ni_uart; h=ni_uart.v; flow=$sync; t=20 ;;
   esac
@@ -111,13 +115,43 @@ expect_cex f_no_sidedir  foot ni_pad_lib.v -e 's/fo = io | sm;/fo = io;/'
 expect_cex n_no_e1       pins ni_pins.v -e 's/(om0 \& ~lv0) | (om1 \& ~lv1)/(om0 \& ~lv0)/'
 expect_cex n_no_host     pins ni_pins.v -e 's/{16{hval || !rst_n}}/{16{!rst_n}}/'
 expect_cex n_no_oe1      pins ni_pins.v -e 's/w_oe    = em0 | em1/w_oe    = em0/'
-expect_cex n_late_early  pins ni_pins.v -e 's/(om0 \& ~lv0) | (om1 \& ~lv1)/om0 | om1/' \
-                                       -e "s/? ((om0 \& lv0) | (om1 \& lv1)) : 16'h0/? 16'h0 : 16'h0/"
+expect_cex n_late_early  pins ni_pins.v -e 's/(om0 \& ~lv0) | (om1 \& ~lv1) | (om2 \& ~lv2)/om0 | om1 | om2/' \
+                                       -e "s/? ((om0 \& lv0) | (om1 \& lv1) | (om2 \& lv2)) : 16'h0/? 16'h0 : 16'h0/"
+# v5 stage 4: engine 2's writes reach the pads too, early, late and enables
+expect_cex n_no_e2       pins ni_pins.v -e 's/ | (om2 \& ~lv2) | {16{hval/ | {16{hval/'
+expect_cex n_no_e2_late  pins ni_pins.v -e 's/ | (om2 \& lv2)) : 16.h0/) : 16'"'"'h0/'
+expect_cex n_no_oe2      pins ni_pins.v -e 's/w_oe    = em0 | em1 | em2/w_oe    = em0 | em1/'
+
+# ---- v5: the configuration that moves timing, and the third engine
+# IMEM_SEL decides which engines a program write freezes for a clock
+expect_cex p_no_imem_sel P ni_pad.v -e 's/ || bus_addr == 7.h78 ||$/ || bus_addr == 7'"'"'h78 || 1'"'"'b0 ||/' \
+                                    -e 's/^                          bus_addr == 7.h70 ||$/                          1'"'"'b0 ||/'
+# BANK decides whether a block write configures engine 0 or engine 2
+expect_cex p_no_bank     P ni_pad.v -e 's/ || bus_addr == 7.h78 ||$/ ||/'
+# CTRL2 holds engine 2's enable and pulses
+expect_cex p_no_ctrl2    P2 ni_pad.v -e 's/bus_addr == 7.h60 || bus_addr == 7.h79 ||/bus_addr == 7'"'"'h60 ||/'
+# PAGE is a control decision: a SKIP that cancels it in one chip only
+# moves the next jump
+expect_cex p_no_page     P ni_pad_lib.v -e 's/is_wake ||$/is_wake;/' -e 's/^               is_page;$//'
+# engine 2's decisions are needed (P), and its footprint is in Opp (H)
+expect_cex p2_no_dec     P2 ni_pad.v -e 's/assume (a_dec2 == b_dec2);/;/'
+expect_cex h2_no_e2      H2 ni_pad_chip.vh -e 's/C``_fe1 | C``_fe2 |/C``_fe1 |/'
+
+# v5 stage 3: an mput/mget's wait on the MAC is a decision (P), and
+# theorem C's programs need the rule that leaves them out
+expect_cex p_no_mac      P ni_pad_lib.v -e 's/if (is_mac) dec\[5\] = cop_ready;/;/'
+expect_cex c_mac         C ni_pad.v -e 's/if (instr0\[15:13\] == 3.d4) assume (!instr0\[4\]);/;/'
+
+# v5 stage 5: an engine decides on its own view of the pins (pins 12-14
+# from its line decoder), not the chip's
+expect_cex p_line_view   P ni_pad_chip.vh -e 's/.pin_in(C``_e``E``_pin_in), \\$/.pin_in(C``_pin_in), \\/'
+# v5 stage 2: with SHIFT.CRC_FCS, MOV PC from CRC jumps by bitrev16(~CRC)
+expect_cex p_crc_fcs     P ni_pad_lib.v -e 's/v = shiftcfg\[15\] ? bitrev(~crc) : crc;/v = crc;/'
 
 # ---- uart_tx: the claim really compares timing: a start bit seven ticks
 # shorter in chip b must be caught. (That the byte itself changes the line
 # is proven bit by bit in formal/prog/uart_tx_spec.v.)
-expect_cex u_short_start uart ni_uart.v -e "s/rom(b_fetch0), 16'h0000)/(rom(b_fetch0) == 16'he700 ? 16'he000 : rom(b_fetch0)), 16'h0000)/"
+expect_cex u_short_start uart ni_uart.v -e "s/rom(fq_b), 16'h0000, 16'h0000, xf_b)/(rom(fq_b) == 16'he700 ? 16'he000 : rom(fq_b)), 16'h0000, 16'h0000, xf_b)/"
 
 wait
 res=$(for n in $NAMES; do cat build/mut/$n.res; done)

@@ -264,10 +264,12 @@ async def midi_synth_play(b, note, tick_s=(TONE_DIV + 1) / CLK_HZ):
     return True
 
 
-# ----- Several voices, played by the host (sw/pemu/arrange.py) -----
+# ----- Several voices, played by the host (from main, sw/pemu/music.py) -----
 # Each voice is an engine running `tone`, assembled to wait on its own flag
 # (voice v on flag v) and sounding on its own pin. Mix the pins into one
 # speaker or amplifier input through a resistor each (about 1 kOhm).
+# v5 stage 4: the third voice is engine 2 (behind BANK.ENG; the host helpers
+# set BANK for it), on uio[5].
 
 VOICE_PINS = (7, 6, 5)          # uio[7] (as the music box), uio[6], uio[5]
 VOICE_GAPS = (312, 62, 62)      # silence before each note: 5 ms on the melody, 1 ms on the others

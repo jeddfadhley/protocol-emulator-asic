@@ -10,7 +10,7 @@ mkdir -p build
 
 # Lift the engine's internal decision and timing signals to ports, without
 # touching the RTL: the proof runs on the same source that was taped out.
-SIGS="tick delay done trapped jump jump_addr annul pc time_cnt to_cnt divcnt div_hit
+SIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask"
 SEL=$(for s in $SIGS; do printf ' pe_engine/%s' "$s"; done)
 yosys -q -p "read_verilog $SRC/pe_fifo.v $SRC/pe_engine.v; hierarchy -top pe_engine; proc; flatten; expose$SEL; rename pe_engine pe_engine_x; write_verilog -noattr build/pe_engine_x.v"

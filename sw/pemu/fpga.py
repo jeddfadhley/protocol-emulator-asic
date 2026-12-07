@@ -565,7 +565,7 @@ class _Bench:
         from .hostapi import HostApi
         self.chip = chip
         for name in ("apply", "setup", "start", "push", "send", "drain", "status", "pop",
-                     "ram_write", "dma", "flag_set", "flag_clr"):
+                     "ram_write", "dma", "dma_wide", "banked", "flag_set", "flag_clr"):
             setattr(self, name, getattr(HostApi, name).__get__(self))
 
     async def write(self, addr, value):

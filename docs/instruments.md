@@ -375,13 +375,17 @@ python3 -m pemu.realcaptures SIGROK_DUMPS VAL    # real captures (data not in th
   thirds of the time; when it answers it is right 72% of the time. It has
   not yet been tried on a live wire with the chip.
 
-**Work in progress for v5 (not on this chip).** A small neural recogniser
-(on the `v5` branch, `sw/pemu/nn/ROUND3.md`), evaluated once on fresh real
-captures under gates declared beforehand: voting over 5 recordings of each
-wire, it was right 98.3% of the time when it answered, on 71% of the 162
-wires. It failed one gate, accuracy on simulated signals (89.7% against
-95%). It is planned as retrainable firmware on v5, alongside the rule-based
-checks above, not as dedicated hardware.
+**v5: the on-chip neural recogniser.** On v5 a small neural recogniser
+runs on the chip as engine firmware on the shared multiply-accumulate
+unit, bit-exact with its reference on all 80 test vectors. Round 3
+(`sw/pemu/nn/ROUND3.md`, gates declared beforehand) was right 98.3% of the
+time when it answered, on 71% of 162 fresh real wires, but failed its
+simulated-accuracy gate (89.7% against 95%). The shipped network is round
+6's `r6_ft`; on round 7's set of messy real wires (SEL7,
+`sw/pemu/nn/ROUND7.md`) it is right 98.5% of the time when it answers but
+answers for only 44.4% of wires, or 98.7% / 51.2% with the vote rule v5
+ships. SEL7 was used to choose that rule, so these figures are optimistic.
+The final locked test on unseen captures has not been run yet.
 
 ## How these were checked
 

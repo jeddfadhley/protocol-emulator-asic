@@ -5,6 +5,8 @@
 
 `default_nettype none
 
+`include "ni_pad_chip.vh"
+
 // The shipped uart_tx program, on the whole chip, twice. Nothing about its
 // decisions is assumed.
 //
@@ -40,7 +42,9 @@ module ni_uart (
     input wire [15:0] pram_a_i,
     input wire [15:0] pram_b_i,
     input wire        miso_a_i,
-    input wire        miso_b_i
+    input wire        miso_b_i,
+    input wire [`NI_XW-1:0] xf_a_i,   // v5 stage 3: the MAC's outputs, free per chip
+    input wire [`NI_XW-1:0] xf_b_i
 );
 `ifdef NI_HALF
   reg clk = 1'b0;
@@ -61,8 +65,9 @@ module ni_uart (
   `NI_IN(pram_b, 16)
   `NI_IN(miso_a, 1)
   `NI_IN(miso_b, 1)
+  `NI_IN(xf_a, `NI_XW)
+  `NI_IN(xf_b, `NI_XW)
 `include "uart_tx.vh"
-`include "ni_pad_chip.vh"
 
   // ---- the host script
   reg [5:0] cyc = 6'd0;
@@ -78,14 +83,23 @@ module ni_uart (
   wire        bus_we   = in_cfg || set_tx || go || push;
   wire        bus_re   = 1'b0;
   wire        bus_rc   = 1'b0;
+  wire        bus_pre  = 1'b0;
   wire [6:0]  bus_addr = in_cfg ? {3'b100, cw[19:16]} : set_tx ? 7'h66 : go ? 7'h60 : 7'h4F;
   wire [15:0] wfix     = in_cfg ? cw[15:0] : set_tx ? 16'h0100 : 16'h0011;
   wire [15:0] wdata_a  = push ? {8'h00, byte_a} : wfix;
   wire [15:0] wdata_b  = push ? {8'h00, byte_b} : wfix;
 
 
-  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(a_fetch0), 16'h0000)
-  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(b_fetch0), 16'h0000)
+  // v5: the instruction memory is a synchronous SRAM whose address register
+  // takes the engine's next fetch address every clock (no host writes it
+  // here); the word comes out a clock later. fq_a/fq_b are that register.
+  reg [8:0] fq_a = 9'd0, fq_b = 9'd0;
+  `NI_POSEDGE begin
+    fq_a <= a_fetch0;
+    fq_b <= b_fetch0;
+  end
+  `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(fq_a), 16'h0000, 16'h0000, xf_a)
+  `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(fq_b), 16'h0000, 16'h0000, xf_b)
 
   always @(*) begin
     // from the end of reset on (both chips see the same writes, so this
@@ -98,10 +112,15 @@ module ni_uart (
       assert (a_e0_shiftcfg == b_e0_shiftcfg && a_e0_timeout == b_e0_timeout);
       // the state that timing depends on agrees
       assert (a_fetch0 == b_fetch0 && a_e0_pc == b_e0_pc && a_e0_delay == b_e0_delay);
+      assert (fq_a == fq_b);
       assert (a_e0_tick == b_e0_tick && a_e0_divcnt == b_e0_divcnt && a_e0_div_hit == b_e0_div_hit);
       assert (a_e0_time_cnt == b_e0_time_cnt && a_e0_to_cnt == b_e0_to_cnt);
       assert (a_e0_stalled == b_e0_stalled && a_e0_wake == b_e0_wake && a_e0_annul == b_e0_annul);
       assert (a_e0_x == b_e0_x);                         // the bit counter
+      // v5: the armed page, the trap/wrap register and a jump's target
+      assert (a_e0_page == b_e0_page && a_e0_trap == b_e0_trap);
+      assert (a_e1_page == b_e1_page && a_e2_page == b_e2_page);
+      if (a_e0_jump) assert (a_e0_jump_addr == b_e0_jump_addr);
       assert (a_dma0 == 16'h0 && b_dma0 == 16'h0);       // no DMA is set up
       assert (a_dma1 == 16'h0 && b_dma1 == 16'h0);
       assert (a_e0_osr_cnt == b_e0_osr_cnt && a_e0_tx_count == b_e0_tx_count);
@@ -110,6 +129,13 @@ module ni_uart (
       assert (a_e1_clkdiv == b_e1_clkdiv && a_e1_divcnt == b_e1_divcnt && a_e1_div_hit == b_e1_div_hit);
       assert (a_e1_pincfg == b_e1_pincfg && a_e1_pinmap == b_e1_pinmap && a_e1_prog == b_e1_prog);
       assert (a_e1_annul == b_e1_annul && a_e1_wake == b_e1_wake && a_e1_shiftcfg == b_e1_shiftcfg);
+      // v5 stage 4: nor is engine 2 (the script never writes CTRL2 or BANK)
+      assert (!a_ctrl2 && !a_ctrl[1] && a_step[2:1] == 2'b00 && a_bank == 2'b00);
+      assert (a_e2_tick == b_e2_tick && a_e2_delay == b_e2_delay && a_e2_pc == b_e2_pc);
+      assert (a_e2_clkdiv == b_e2_clkdiv && a_e2_divcnt == b_e2_divcnt && a_e2_div_hit == b_e2_div_hit);
+      assert (a_e2_pincfg == b_e2_pincfg && a_e2_pinmap == b_e2_pinmap && a_e2_prog == b_e2_prog);
+      assert (a_e2_annul == b_e2_annul && a_e2_wake == b_e2_wake && a_e2_shiftcfg == b_e2_shiftcfg);
+      assert (a_ctrl2 == b_ctrl2 && a_bank == b_bank && a_imem_sel == b_imem_sel && a_freeze == b_freeze);
       assert (a_e0_done == b_e0_done && a_e0_jump == b_e0_jump);
       // THE CLAIM: the same opportunities on every clock, and (no SKIP in
       // uart_tx) the very same pin writes
@@ -129,5 +155,5 @@ module ni_uart (
   // frame itself is checked bit by bit in formal/prog/uart_tx_spec.v)
   reg pushed = 1'b0;
   `NI_POSEDGE if (push) pushed <= 1'b1;
-  always @(*) cover (pushed && a_e0_pc == 6'd1 && a_ev0);
+  always @(*) cover (pushed && a_e0_pc == 9'd1 && a_ev0);
 endmodule

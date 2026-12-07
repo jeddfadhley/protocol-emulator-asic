@@ -5,9 +5,9 @@ async run(n), async run_until(cond, limit), plus gpio()/ui()/monitor() to
 attach device models. This mixin adds the higher-level host operations.
 """
 
-from .host import config_writes, ctrl, load_writes
-from .model import (A_CTRL, A_DMA0, A_FLAG_CLR, A_FLAG_SET, A_FLAGS, A_RAM_ADDR,
-                    A_RAM_DATA, R_FIFO, R_STATUS, dma_word, engine_base)
+from .host import config_writes, load_writes, start_writes
+from .model import (A_BANK, A_DMA0, A_DMA0_ADDR, A_DMA0_COUNT, A_FLAG_CLR, A_FLAG_SET, A_FLAGS,
+                    A_RAM_ADDR, A_RAM_DATA, R_FIFO, R_STATUS, bank_of, dma_word, engine_base)
 
 
 class HostApi:
@@ -20,16 +20,28 @@ class HostApi:
         await self.apply(config_writes(engine, program, origin, cfg))
 
     async def start(self, mask, loopback=False):
-        await self.write(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))
+        await self.apply(start_writes(mask, loopback))
+
+    # v5 stage 4: engine 2's registers (and DMA channel 2's) are behind
+    # BANK.ENG. These helpers set BANK for the access and put it back to 0,
+    # so every other host access sees the v4 layout.
+    async def banked(self, engine, op):
+        b = bank_of(engine)
+        if b:
+            await self.write(A_BANK, b)
+        r = await op()
+        if b:
+            await self.write(A_BANK, 0)
+        return r
 
     async def push(self, engine, value):
-        await self.write(engine_base(engine) + R_FIFO, value)
+        await self.banked(engine, lambda: self.write(engine_base(engine) + R_FIFO, value))
 
     async def pop(self, engine):
-        return await self.read(engine_base(engine) + R_FIFO)
+        return await self.banked(engine, lambda: self.read(engine_base(engine) + R_FIFO))
 
     async def status(self, engine):
-        return await self.read(engine_base(engine) + R_STATUS, pop=False)
+        return await self.banked(engine, lambda: self.read(engine_base(engine) + R_STATUS, pop=False))
 
     async def send(self, engine, words, polls=100_000):
         """Push words, polling STATUS for TX FIFO space when needed."""
@@ -88,7 +100,20 @@ class HostApi:
         return [await self.read(A_RAM_DATA) for _ in range(n)]
 
     async def dma(self, channel, addr, count, rx=False):
-        await self.write(A_DMA0 + channel, dma_word(addr, count, rx))
+        if channel < 2:
+            await self.write(A_DMA0 + channel, dma_word(addr, count, rx))
+        else:  # v5 stage 4: channel 2 has only the wide registers, behind BANK.ENG
+            await self.dma_wide(channel, addr, count, rx)
+
+    async def dma_wide(self, channel, addr, count, rx=False):
+        """Set a channel up through DMAn_ADDR/DMAn_COUNT (v5 1b): any RAM
+        address, COUNT 0x7FF forever."""
+        k = channel & 1
+
+        async def op():
+            await self.write(A_DMA0_ADDR + 2 * k, (addr & 1023) | int(bool(rx)) << 15)
+            await self.write(A_DMA0_COUNT + 2 * k, count & 0x7FF)
+        await self.banked(channel, op)
 
     async def dma_state(self, channel):
         """(ADDR, COUNT) of a DMA channel."""

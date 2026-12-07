@@ -57,6 +57,69 @@ jobs:
             test/results*.xml
             test/output/*
 
+  # Real SRAM powers up with random contents; every other job starts the
+  # memories at zero. This one runs the model tests, the lockstep and the
+  # chip tests with seeded random contents (a new seed each run: the run
+  # number), and the chip tests with every word X, so anything that reads a
+  # word before it was written fails. Reproduce locally with the printed
+  # seed: PEMU_MEMINIT=random:<seed> (docs/verification.md, power-up section).
+  meminit:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        fill: [random, x]
+    name: meminit (${{ matrix.fill }})
+    env:
+      SEED: ${{ github.run_number }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Model and firmware tests, memories random at power-up
+        if: matrix.fill == 'random'
+        run: |
+          echo "PEMU_MEMINIT=random:$SEED"
+          cd sw && PEMU_MEMINIT=random:$SEED python -m pytest -q tests
+
+      - name: Lockstep co-simulation, memories random at power-up
+        if: matrix.fill == 'random'
+        run: |
+          cd test
+          make clean
+          PEMU_MEMINIT=random:$SEED make TB=core COSIM_SEEDS=150 COSIM_CYCLES=3000
+          test -f results.xml && ! grep failure results.xml
+          cp results.xml results_meminit_cosim.xml
+
+      - name: Chip-level tests, memories ${{ matrix.fill }} at power-up
+        env:
+          FILL: ${{ matrix.fill }}
+        run: |
+          [ "$FILL" = x ] && export PEMU_MEMINIT=x || export PEMU_MEMINIT=random:$SEED
+          echo "PEMU_MEMINIT=$PEMU_MEMINIT"
+          cd test
+          make clean
+          make
+          test -f results.xml && ! grep failure results.xml
+          cp results.xml results_meminit_chip.xml
+
+      - name: Test Summary
+        uses: test-summary/action@v2.6
+        with:
+          paths: "test/results_meminit*.xml"
+        if: always()
+
   formal:
     runs-on: ubuntu-24.04
     steps:

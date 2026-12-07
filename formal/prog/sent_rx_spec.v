@@ -39,7 +39,9 @@ module sent_rx_spec (
   wire restart = cyc == CFG_N + 1;
   wire started = cyc > CFG_N + 1;
 
-  wire [5:0]  fetch_addr;
+  wire [8:0]  fetch_addr;   // v5: 9-bit PC
+  reg  [8:0]  fetch_q = 9'd0;  // v5: the instruction SRAM's address register: the word comes a clock later
+  always @(posedge clk) fetch_q <= fetch_addr;
   wire [2:0]  rx_level;
   wire [15:0] rx_word;
   wire        pop = rst_n && rx_level != 3'd0;
@@ -47,14 +49,15 @@ module sent_rx_spec (
 
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
-      .step(1'b0), .flush(1'b0),
+      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
       .sel(in_cfg), .we(in_cfg), .re(1'b0), .rc(1'b0), .off(cw[19:16]), .wdata(cw[15:0]),
-      .rdata(), .fetch_addr(fetch_addr), .instr(rom(fetch_addr)),
+      .rdata(), .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in({6'd0, sync2, 9'd0}), .flags(8'h0),
       .out_mask(), .out_val(), .late_val(), .oe_mask(), .oe_val(),
       .flag_set(), .flag_clr(),
       .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(pop),
-      .tx_level(), .rx_level(rx_level), .rx_word(rx_word));
+      .tx_level(), .rx_level(rx_level), .rx_word(rx_word),
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
   // ---- the line
   reg       line = 1'b1;

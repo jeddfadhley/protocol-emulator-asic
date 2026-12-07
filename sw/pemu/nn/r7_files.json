@@ -1,0 +1,166 @@
+{
+ "DusterTheFirst__tt07-bep-decode": [
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_long/1.csv", "b492e5bb919b4c391838b92e4a98e3eba59bbeba87b92f40fbc75d001f2e610c", 199938, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_long/2.csv", "fbd015cd9bddaa683f32d93a8cf7e2e7c841c8b6ffd08828058b21733ddc0edf", 199938, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_long/3.csv", "bbe90fd44dad1d2b2739d7240217f03efe1a64a69563f90d056b38501fdd5521", 199938, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/01.csv", "87d4c0727148ae11c378bc56998d278fa453d1e62f24b23d69c0a50517378c3b", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/02.csv", "7bd0e877345979247e438c51063c9a46037ccf368319d986a0f450cf92aa1198", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/03.csv", "9b6c0f701925cbf6f53ced06490db2aa3e7c1999f3e7a260109703592e8edfbe", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/04.csv", "54001e0d35768ae9b4397bd6095bc306000e54b6f4655e26d4a7c42cb01ced46", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/05.csv", "cbd98717861ef87bd4aa947e5b5e70204f9227a24fdebd2f1bf78258c4baa3cd", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/06.csv", "336500ce0287a59acb49f00cd6fcee19ebf88fdd243b71f94353db29a106b17b", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/07.csv", "a36a984a1a12495c33b074c1e2559122c12af6e5e7e1f488bcfed7a8c8cae812", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/08.csv", "6b830b428e30239667481840df656dd278e6981d6adebac62c6ee2bfdb72e0bf", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/09.csv", "5948136d8912cbc2bc0bca0694b210035a51f466ce6920a8dfe1e29ec1634bab", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_repeating/10.csv", "c28078c27f889c3769518ad05129a73275bc65abea934a347ab1bfe9bde34681", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/01.csv", "b51dbd3b658c8eb7c52b3be6ba16d8c6111b6fe328464dd1be5ef35adc955b1a", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/02.csv", "6952c2086ea15d6839d27d74eecf995410f4035971aa36b74c52683bdeeb459a", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/03.csv", "8f837808482adbc48cf786197a1278401068d59648fc04173c56d8923ec9fae4", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/04.csv", "810cce83f1c84331881c3042dcbd1cc4780c6c386e31e435932aeb5f65373923", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/06.csv", "064ddf36cbd6315dcceb84f20f56463c286816c8615b5df6740ca92aeb35a9a4", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/07.csv", "6704c527acbaf6b850a1e0cf699cfaef7312faf7586ec4c4a9db4e91ec82d4d2", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/08.csv", "fdd052a920437de3577827649710e98c4d5196389fc0bf6bee6d8ea431d10742", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/09.csv", "e46558a02130d18b10d0afb2f094f5f878e46ce3293aea37e16de0c2b77d38ed", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/hs_super_long/10.csv", "a7742716801ba10d4359d2e081c25e1d23fdae60941da49486c8e45ccd2eb125", 199916, false],
+  ["DusterTheFirst/tt07-bep-decode", "7a1406469ffcba94d04f1204cea916193393e486", "test/data/transmission_digital_hs.csv", "34d1ebf7a4bf01fee2bad199f4c9fc4f6adcb891c7153a3d024cb111bc3bc2b3", 102106, false]
+ ],
+ "Frimples__macintosh-se-bus-timing": [
+  ["Frimples/macintosh-se-bus-timing", "3d46d9f59f5fc47fdf5b2c8eb84440c7f8d26bd8", "captures/stock/floppy-read/stock-se-floppy-read-16ch-a5a3-drq-100mhz-50m.sr", "99fb1dd8eab940a4522c093f0fd63a7ff29461881424a3d6142974537576c6a1", 4282651, false],
+  ["Frimples/macintosh-se-bus-timing", "3d46d9f59f5fc47fdf5b2c8eb84440c7f8d26bd8", "captures/stock/floppy-write/stock-se-floppy-write-16ch-a5a3-drq-100mhz-50m.sr", "d659cbad99c1d6ee87e810d24bcee56ee493a0a79d47ba97857eb29df2370b6f", 3303175, false],
+  ["Frimples/macintosh-se-bus-timing", "3d46d9f59f5fc47fdf5b2c8eb84440c7f8d26bd8", "captures/stock/idle/stock-se-idle-16ch-a5a3-drq-100mhz-2m.sr", "9ecb7bc76ee59465f43cd3b30a218718af50ab1df837b430133f42b75af4fb1c", 282350, false],
+  ["Frimples/macintosh-se-bus-timing", "3d46d9f59f5fc47fdf5b2c8eb84440c7f8d26bd8", "captures/stock/scsi-read/stock-se-scsi-read-16ch-a5a3-drq-100mhz-20m.sr", "441a3a054ac7c5cb0b58af6e28121092df2641b9b27f935fa114619963ecd22b", 3037994, false],
+  ["Frimples/macintosh-se-bus-timing", "3d46d9f59f5fc47fdf5b2c8eb84440c7f8d26bd8", "captures/stock/scsi-read/stock-se-scsi-read-16ch-drq-dack-a5a3-100mhz-20m.sr", "cf907940f58a6b2a848483bff9ad4114d646f40e92c4ae2294ce9063cb1f241f", 2207365, false]
+ ],
+ "GPTechinno__eeprom-i2c-ihex-hla": [
+  ["GPTechinno/eeprom-i2c-ihex-hla", "04c7a2ff63dffd3dfd31718cd8989b6be40931da", "examples/demo.sal", "aaf5296906ff4c5078afb43ec65fd9c5285d47e6a40d787ac9eab276da481672", 4436, false]
+ ],
+ "GPTechinno__lm75a-i2c-hla": [
+  ["GPTechinno/lm75a-i2c-hla", "71576bd2745176a77aed2615402335a1f86dbd8b", "examples/demo.sal", "408b40a71a6b14e7b79b6d8e4f741f9e9fb10a13e16a3fc61b1d96604020f088", 3661, false]
+ ],
+ "JimKnopfIoT__Sigrok-USB-PD-CC-line-captures": [
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "Bosch36V_ebike-SLS2_PD-sync+D+D-.sr", "2737d6f4015b7bf347a75d3ba540750e8ae3d92722ef66fd0cb79de981a04e7b", 81897, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "Bosch36V_ebike-xperia10iii_PD-sync.sr", "528b40b4d2ec46f693a736aefe5493bd62033cb149599bdb022b8219c547d5bf", 81463, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "Bosch_ebike-SLS2_3_PD-sync.sr", "a42d11831fe7eb71f992c773792cbc47b777d0322bfb44f366b7ff2719981c66", 79778, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "Bosch_ebike-Sony_headset_WH-1000XM4-PD-sync.sr", "af057e1dc50b570dbf2f8f576baebae899964cc936f3674f41531ebdf62bd0ab", 91339, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "INIU-B63-SLS2_PD-sync.sr", "8b57ffe949ffd424de06e1bad7877dad85d19c94c537cd9dbac0be1dfe45a934", 207175, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "INIU-B63-SLS2_PD-sync_2.sr", "9e9c6d8857e2cd90d1f52909018fb3fe7a54db04431cbe8adc8d41725d54b616", 205943, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "INIU-B63-xperia10iii_PD-sync.sr", "ce3a87ffea495903af6ac65ee55032b1f071ecced545f365b3c9af3fe825ef6c", 203608, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-FlipperZero_PD-sync.sr", "727da82e55f2a9823db6874e0081305e049cb52bf7bc6be809e48f5b780bca70", 89331, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-Fuji_Lifebook_PD-sync.sr", "8361ec7733f3c9d146c0ba11e5e6d46e9e7b95661b0bc2b070d8b8c67c9ba53d", 80201, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-SLS2_2_PD-sync.sr", "4beaaea80b3b2d8cc496df3dc507aa9e0765e3fc1fb4eb6ed92b325dd4510276", 80411, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-xperia10iii_2_PD-sync.sr", "b733941225d48bbf9a060a9f9e19537f074c52791ffb3e662a0f847384ab63d5", 40638, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-xperia10iii_3_PD-sync.sr", "992fac23c65a18ba5456185097230e14b0deaacc1db563be0bcc3cb7e01fdeb4", 81056, false],
+  ["JimKnopfIoT/Sigrok-USB-PD-CC-line-captures", "95d82d9cb989a52b2803ec32f602681a1389f8bd", "PinePower-xperia10iii_PD-sync.sr", "45e9c0a6beef6e8e54aa1f66cee3aba35f0bcc9da1c07015c15530cf7ae1cb97", 203556, false]
+ ],
+ "MathewRupp__LazySig": [
+  ["MathewRupp/LazySig", "c4085171f1db75a64026edc3f19b48056aeb9196", "capture.sr", "82986e3491a5a21b2e5e3f75d950c316d0be69c3ff9cb4239528f8a86b07c8b2", 18665, false]
+ ],
+ "MichaelMIL__alientek-dl16": [
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/samples/capture_hello.sr", "38cdd05e01d8e7cb27b1f15c5a6d00609f76573fea99a6cb2accec68caca77dd", 20169, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/USB_PD.atkdl", "8819cbd0dd90479a2f2e40a779588a750be2d3849ff59a18b1e4573a41eb707e", 16821, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/can_500K.atkdl", "01f02f705cfef53b54c5ab736f11c0fb95beea7c399162344ffc26f206fc8e76", 5591, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/eeprom_24c02_i2c.atkdl", "ee7f89a94bc9b1708d65b195b70c245d2a6d732dc61a4de120c4e16bf8149d7e", 20891, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/modbus.atkdl", "a4993581864746c4d23d0b115c2849a78e2507d0473d81aff5796a1b60e2e5a1", 66710, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/rgb_led_ws2812.atkdl", "ee5562f54d781018a4961c5c7202f777c234873c17626ecfdf0bce71600eef62", 13840, false],
+  ["MichaelMIL/alientek-dl16", "292ba79b78e64368c6693e430734d7ea3b1db55a", "data/vendor_samples/uart_tx_115200.atkdl", "c144ca2394412d505e37fe21948086b407c71e39df13682cfb41ce55740e0d2e", 8209, false]
+ ],
+ "SergeyZh__emotion-control-re": [
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/01_poweron_init.sr", "eee88a0f2d81543fea3a8330cb1d5ee65c44bdacdb5db0cd71cf2fba5fd97f0c", 99778, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/01_startup.sr", "783b01233942d86749313f1996759baa70c899c92929a085fd5a4a276b95496d", 760333, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/01_startup_v2.sr", "fb26374f0b68cd0027eb32b5adcee90fe03a74bf61b71cecf32a24b1cd4ff882", 508295, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_S1.sr", "8a37a00efc8636af54febf2559592b94b299256c0a7b6b23f1ffb6e3a356ab56", 149126, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_S2.sr", "12847a2862201bf27123b45270ba3a6421a889ca7a3a4d831c152175ab282860", 106164, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_S2_v2.sr", "26d0da675c9dea74055db8846be2b8550c3590b7228efc92646f2f159aa50d56", 128359, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_S3.sr", "a099b3f8fa99a6be612bbc5394f6492ed0fc42c50bafb563e2a16fbce7d54c10", 113687, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_S3_v2.sr", "9cd6861dafefaaa2dfc6b2ce3e451843ed3c86bd7bf40cd5fce6a77d9b360bb7", 107800, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_W1_left.sr", "b92b08df6c075ab6e772962047ffc9ac2504d0f02513d0bc3a874f13f345c152", 83432, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/02_W1_right.sr", "496d6940e5293d00546f19370d4076c500ca7e4fdd8ad191da5a6a88a845edde", 128785, false],
+  ["SergeyZh/emotion-control-re", "524a2d989464aee3ce06a113d8a77c63a4442874", "captures/03_S1_long.sr", "4b5badc37939b21ee76a8d7e96229b31841a45f02c3aa7eafa8edef33e09d8b1", 214764, false]
+ ],
+ "adamshal__cranium-closed-loop": [
+  ["adamshal/cranium-closed-loop", "46066f8ed4611809a1863707529b23358561dab5", "evidence/logic-demo-2026-11-16/digital.csv", "b724c41cf53276ebc25d7e432c7fbcb21cc4ee0f2fd638241c710338f1a3be05", 19405, false]
+ ],
+ "andreobi__HLA_Stream_Parser": [
+  ["andreobi/HLA_Stream_Parser", "4973c029caf7ec909cac01fa5e79f74539cd097b", "SessionDemo.sal", "212edcf26a097f95a38c86311a4cfba8c5d16ea26cb7d028a4689a94eace60bb", 21377, false]
+ ],
+ "asmirnou__saleae-gardtec": [
+  ["asmirnou/saleae-gardtec", "d7a2f8197c0d9a5cb571aaef10923c5b4b70835b", "samples/session1.sal", "61750eb8000484030b0e33dde9d040ca2cc5a80daf8831f73c5ba80d38e1e2e6", 36449, false],
+  ["asmirnou/saleae-gardtec", "d7a2f8197c0d9a5cb571aaef10923c5b4b70835b", "samples/session2.sal", "b6700c9f0d40ddc6a64ffef779ccc75d630c5f8958ae33e09bc4651f809ae724", 140255, false]
+ ],
+ "briansune__USB-PD-Verilog": [
+  ["briansune/USB-PD-Verilog", "25d932fed1b86dcce594f0c424bed25569c8b34c", "resource/Session 0.sal", "49e5b7dc3d5f337b6278421386d2d5801164ddc0c387cbf4437648a3d1eb7fe9", 8080, false],
+  ["briansune/USB-PD-Verilog", "25d932fed1b86dcce594f0c424bed25569c8b34c", "resource/Session 2.sal", "8dbd3ab038ac5a94aab9d8dec2ebd375f99a1ba9653852d266448fa60d5f28ef", 7897, false],
+  ["briansune/USB-PD-Verilog", "25d932fed1b86dcce594f0c424bed25569c8b34c", "resource/Session 3.sal", "b23b879d9506574a79f8a70cfa2e7519a523778d3fd47d6315f521ed751bc886", 7196617, false]
+ ],
+ "cruwaller__saleae_logic_decoders": [
+  ["cruwaller/saleae_logic_decoders", "91cd65449ddecad1ecbfd3390c769e4af088acff", "crossfire/crsf_v2_420k.sal", "01fc05eaca651133e6827541be1f611eedd1e99ddf7490c3cc64a5696182ded8", 93029, false]
+ ],
+ "f-steff__ASCII_ANSI_Terminal_HighLevelAnalyzer": [
+  ["f-steff/ASCII_ANSI_Terminal_HighLevelAnalyzer", "66ef2752ab56b56c9f265c834a16d1a90cea78a7", "example/ASCII_ANSI_Example.sal", "65523c01286dddd8d4a384575d4ae28c39877ee4acaefd113a36a961e37bbdda", 5210, false]
+ ],
+ "f-steff__ICS_Serial_HighLevelAnalyzer": [
+  ["f-steff/ICS_Serial_HighLevelAnalyzer", "cf471009bd6afe9bfb123a835158b6dcb8e2bf0a", "example/ICS_Serial_Capture_example.sal", "0c1a79977b8833c9932e5236109dee5c71b5dce961ac3140ad22e1b0cbf225a5", 723207, false]
+ ],
+ "jkreucher__sigrok-decoder-tuyamcu": [
+  ["jkreucher/sigrok-decoder-tuyamcu", "ab335fd9d133d6d0b60cd857c6f5f38ffeb33285", "dumps/ac-mode.sr", "b831bf0b342ab5d78df4ad63d70afcef9dd4b24ffaa766c81f7d543225bce721", 21909, false],
+  ["jkreucher/sigrok-decoder-tuyamcu", "ab335fd9d133d6d0b60cd857c6f5f38ffeb33285", "dumps/product-info.sr", "07f57817a19422a76323fa64180c5029d20f61790464a0c82eb82aaa51fde3c9", 666, false],
+  ["jkreucher/sigrok-decoder-tuyamcu", "ab335fd9d133d6d0b60cd857c6f5f38ffeb33285", "dumps/report-status.sr", "ba675f805fecea5c9d1f8113610213876a03cbf89ed43a2e92cb25c0c9074d1e", 1112, false]
+ ],
+ "lukasznowarkiewicz__USB-CC-analyzer-PCB": [
+  ["lukasznowarkiewicz/USB-CC-analyzer-PCB", "f5ad152f857262bf11ce6f6206cffe8c88722bec", "docs/USB PD negotiation.sal", "d465eab989a4252f3f4fc6fdf799f12aa0395b8e03a83a5e1ed768ef70f14d0e", 5865, false]
+ ],
+ "majekw__sigrok-ccd-pd": [
+  ["majekw/sigrok-ccd-pd", "d5521d72eda78728039e56ce8a22110e8767d74d", "dumps/Jeep_ZJ_98/key-in.sr", "77fd161f3d4864ffc581e8123d1facd094afd3686679ab216096096225731add", 54483, false],
+  ["majekw/sigrok-ccd-pd", "d5521d72eda78728039e56ce8a22110e8767d74d", "dumps/Jeep_ZJ_98/kick-start.sr", "3f706e7a4143c8684d97fcfa389749433014de075e6aa3db2d9ed9c5422d53c3", 25197, false]
+ ],
+ "owen282000__govee-tv-backlight-esp32": [
+  ["owen282000/govee-tv-backlight-esp32", "e88208ca8d6de89778c22a8ef2e66ea34203177e", "captures/govee-controller-red.sr", "055eddf86bb2780bfbbc0017c0ec873a1c6900e28e1f24a3476b7bc5449fe8a7", 32888, false]
+ ],
+ "p2l2__JetiExBusSaleaeHLA": [
+  ["p2l2/JetiExBusSaleaeHLA", "f99d72462394b2f7f8e418d3743333595c3af210", "capture/OxsAtRex6.sal", "17a1c21c8de3036ef2728ca132ae7f8523aff840f903c07b298fb39060ea7784", 472254, false],
+  ["p2l2/JetiExBusSaleaeHLA", "f99d72462394b2f7f8e418d3743333595c3af210", "capture/Session 1.sal", "34b59211836b93645ce9aa3002159438fa7a5a9ad2170b04311104699d4130df", 70952, false],
+  ["p2l2/JetiExBusSaleaeHLA", "f99d72462394b2f7f8e418d3743333595c3af210", "capture/Session 2.sal", "537377af34a355173986fcd9f4db26e446e64b61234c8ff244d2853e414e6a25", 83429, false],
+  ["p2l2/JetiExBusSaleaeHLA", "f99d72462394b2f7f8e418d3743333595c3af210", "capture/Session 3.sal", "fd39fe4cca1c56b091c6d875bb1d71a7581929dc39dd534a73ccc1dd6962890a", 86254, false]
+ ],
+ "saleae__hla-usb-pd": [
+  ["saleae/hla-usb-pd", "32642f70c1dcd6d55e81d148afa78078d4f027f0", "example/usb_pd.sal", "cd17b84b1534110cd567997547a1907044fcccf1b858548be169de45885fdd70", 4001, false]
+ ],
+ "saleae__mcs04-analyzer": [
+  ["saleae/mcs04-analyzer", "e6b2e91c45a80636b20ae4db9d46036fcd8a25a0", "sample_data/4004.sal", "b20a7821ba4856a0ec90ec2f0ce2b99e9672ca14da9bb84798d813fb09b3f47c", 2746250, false]
+ ],
+ "sezgynus__g11-battery-protocol-emulation": [
+  ["sezgynus/g11-battery-protocol-emulation", "9576de30b8c4459ff4f387a6ab4f1a49ca02849f", "DOCUMENT/Session 1.sal", "913924b76ab280c1374c0f6231e4b49177581161d168d679bd55894bbc4bde3e", 287081, false]
+ ],
+ "siddacious__i2c_transactions_hla": [
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/ard_led_working.sal", "c6b5f736ab5d5780cc6118b966f8ebdc6173d3f5e84473540baadbed92fcb3d5", 8641, true],
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/as7341_no_busio.sal", "b8ed112c9c0b0d297172861741cc3d4ec38692ff48919f58e23de3516fadc375", 91878, true],
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/bad_cap.sal", "118c5ae84f1f7fb919de18f9e8cdee3dd4290d8a2272a9e5c780d9997de48801", 5136212, true],
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/cp_bulk_spectral_main.sal", "4b5e64af0959a3b2c15b3269f582b4bd866fc7c6f7c50f660c309a1345726868", 98731, true],
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/good_cap.sal", "f71a621f8caf7d2a8d7b366a0d96fd722280780bcbe25b38d0cfe28a46f65ee7", 14209910, true],
+  ["siddacious/i2c_transactions_hla", "83dcccef54130fbd40dfc1c26276b794409ce9ff", "logic_captures/partial_fix.sal", "6017094f0c5da57ef8892964805da763e9a931890c14bc20e6586cb324d7d6da", 19477155, true]
+ ],
+ "stawel__grbl_output_analyzer": [
+  ["stawel/grbl_output_analyzer", "4c457b655db1b2740fb8ef8bcc667ed900710a55", "example/out.sr", "dd7a6b749b9548f9424661aad0fba27313c0eab7399294e618e45424024ae821", 254572, false]
+ ],
+ "stefanschramm__vidgrok": [
+  ["stefanschramm/vidgrok", "b01c9d50380399b81597200693874beab0a2fbf9", "data/acorn_electron_with_lm1881/acorn_electron_vsync_0_hsync_1_red_2_green_3_blue4_12mhz_20m_samples.sr", "de48dd2947df73507c4980d43ca9d9983ebe63b28470a428ffc05da1d6cac01e", 167073, false],
+  ["stefanschramm/vidgrok", "b01c9d50380399b81597200693874beab0a2fbf9", "data/amstrad_cpc_464_with_lm1881/amstrad_cpc_464_vsync_0_hsync_1_red_2_green_3_blue4_12mhz_20m_samples.sr", "b68041035097860fc0dd99fefcaf950b4e5a07a9f788785ff95df53021cd3a92", 183572, false],
+  ["stefanschramm/vidgrok", "b01c9d50380399b81597200693874beab0a2fbf9", "data/atari_1040stf/atari_1040stf_vsync_0_hsync_1_red_2_green_3_blue4_12mhz_10m_samples.sr", "27118db7b9c29cb093c0adc55fc5d8824f45c9c6d68fb8c0b8cbf59ff462d2b4", 91918, false],
+  ["stefanschramm/vidgrok", "b01c9d50380399b81597200693874beab0a2fbf9", "data/robotron_z1013/z1013_vsync_0_hsync_1_data_2_12mhz_50m_samples.sr", "8f3469ec4918eef6920aaee93044b51cf27b687aff6efd01a089849cb9f006e6", 238263, false]
+ ],
+ "villeneuve__libsigrokdecode-ds18b20": [
+  ["villeneuve/libsigrokdecode-ds18b20", "578059461af94d977233467bfee9ec14814472e9", "dumps/AlarmSearch/DS18B20_1u_Arduino_AlarmSearch.sr", "c284b2e7a330e867ea8e9f58c2c85aabe81b07920f1ef5bc4cf84e3185b27c2e", 2857, false],
+  ["villeneuve/libsigrokdecode-ds18b20", "578059461af94d977233467bfee9ec14814472e9", "dumps/GetTemperature/DS18B20_2u_Arduino_1MHz_2MS_trigger.sr", "e321b1f7451147377495224113a72402b7fdcc7c851e00332714f65f2e4f461e", 3412, false],
+  ["villeneuve/libsigrokdecode-ds18b20", "578059461af94d977233467bfee9ec14814472e9", "dumps/ReadROM/DS18B20_1u_Arduino_ReadROM.sr", "0ae24739b2a59dc0341de2a2676a083aa8f6776e106e4ae9e80646a4c7d32d48", 746, false],
+  ["villeneuve/libsigrokdecode-ds18b20", "578059461af94d977233467bfee9ec14814472e9", "dumps/WriteScratchpad/DS18B20_1u_Arduino_WriteScratchpad.sr", "f80303b4f61944d4f099018532a64fd3ec312438135eb46c0119cdec8850e24a", 1237, false],
+  ["villeneuve/libsigrokdecode-ds18b20", "578059461af94d977233467bfee9ec14814472e9", "dumps/ds18s20_GetTemperature/DS18S20_1u_Arduino_GetTemperature.sr", "d586e75b131900ab273a2a9dda38f61f8bd1cf8563be4f51856aa3026acbde4d", 1882, false]
+ ],
+ "wuxx__dslogic": [
+  ["wuxx/dslogic", "4a7c7eccc08c88a574c927afb4958eb0f42e4605", "doc/uart.dsl", "d1bcac62bee7417211c10dd0939ede8a6c21f3cb2d88b14f73d14b55d3c125fc", 10034, false]
+ ],
+ "yeckel__sigrok_mvb_samples": [
+  ["yeckel/sigrok_mvb_samples", "9ad6bdc42f5246fd45cd5acd3d4f4f61163ed685", "dumps/mvb/md_pd_3MHz.sr", "5325d2fb04b67c04378bbc629897e83c21d50d142106b010a6d2e439131a2e5d", 955438, false],
+  ["yeckel/sigrok_mvb_samples", "9ad6bdc42f5246fd45cd5acd3d4f4f61163ed685", "dumps/mvb/pd_24MHz.sr", "6aa893ef258fafdefa1d21defa6136534325d5790888ade13be82fdf64ae8df3", 21053, false],
+  ["yeckel/sigrok_mvb_samples", "9ad6bdc42f5246fd45cd5acd3d4f4f61163ed685", "dumps/mvb/pd_3MHz.sr", "a67b512924073d1c045aca817bdf1886268f7a7cbaf8959b2c89d47ed513f281", 1223, false]
+ ]
+}

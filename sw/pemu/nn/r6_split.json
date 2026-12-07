@@ -1,0 +1,275 @@
+{
+ "split": {
+  "brlumen": "TRAIN",
+  "adrian-stanea": "TRAIN",
+  "enkiusz": "TRAIN",
+  "kamocat": "TRAIN",
+  "jgressmann": "TRAIN",
+  "ghecko": "TRAIN",
+  "gigahawk": "TRAIN",
+  "lrademacher": "TRAIN",
+  "loeriver": "TRAIN",
+  "scottapotamas": "TRAIN",
+  "usb4vc": "SEL6",
+  "levoit": "TRAIN",
+  "eventos": "TRAIN",
+  "gustavomurta": "SEL6",
+  "ti-usbpd": "SEL6",
+  "therealdreg": "TRAIN",
+  "hutscape": "SEL6",
+  "bm13xx": "TRAIN",
+  "mdfu": "TRAIN",
+  "iolink": "TRAIN",
+  "soypat": "SEL6",
+  "fw-reference": "TRAIN",
+  "flipper-spi": "TRAIN",
+  "rc-light": "SEL6",
+  "caesium": "SEL6",
+  "wheelwriter": "TRAIN",
+  "edf": "TRAIN",
+  "ble-sync": "TRAIN",
+  "74hc595": "TRAIN",
+  "dutchmate": "TRAIN",
+  "serialtap": "TRAIN",
+  "open-sent": "TRAIN",
+  "synwit": "TRAIN",
+  "rusty-meter": "TRAIN",
+  "oma68k": "TRAIN",
+  "scsi-pce": "TRAIN",
+  "pic-icsp": "TRAIN",
+  "batteryless": "TRAIN",
+  "dp3364s": "SEL6"
+ },
+ "added": [],
+ "table": {
+  "brlumen": {
+   "NRZ:wires": 4,
+   "NRZ:windows": 1
+  },
+  "adrian-stanea": {
+   "BUS:wires": 6,
+   "BUS:windows": 15,
+   "UNKNOWN:wires": 4,
+   "UNKNOWN:windows": 0
+  },
+  "enkiusz": {
+   "PULSE:wires": 3,
+   "PULSE:windows": 29
+  },
+  "kamocat": {
+   "BUS:wires": 5,
+   "BUS:windows": 42
+  },
+  "jgressmann": {
+   "PULSE:wires": 11,
+   "PULSE:windows": 201
+  },
+  "ghecko": {
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 17
+  },
+  "gigahawk": {
+   "BUS:wires": 1,
+   "BUS:windows": 20
+  },
+  "lrademacher": {
+   "PERIODIC:wires": 6,
+   "PERIODIC:windows": 0
+  },
+  "loeriver": {
+   "BUS:wires": 6,
+   "BUS:windows": 67
+  },
+  "scottapotamas": {
+   "NRZ:wires": 35,
+   "NRZ:windows": 680,
+   "UNKNOWN:wires": 31,
+   "UNKNOWN:windows": 393
+  },
+  "usb4vc": {
+   "BUS:wires": 32,
+   "BUS:windows": 380,
+   "NRZ:wires": 8,
+   "NRZ:windows": 33,
+   "UNKNOWN:wires": 13,
+   "UNKNOWN:windows": 151
+  },
+  "levoit": {
+   "NRZ:wires": 16,
+   "NRZ:windows": 120
+  },
+  "eventos": {
+   "UNKNOWN:wires": 13,
+   "UNKNOWN:windows": 52
+  },
+  "gustavomurta": {
+   "NRZ:wires": 3,
+   "NRZ:windows": 60,
+   "UNKNOWN:wires": 30,
+   "UNKNOWN:windows": 575
+  },
+  "ti-usbpd": {
+   "BUS:wires": 3,
+   "BUS:windows": 59,
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 5
+  },
+  "therealdreg": {
+   "BUS:wires": 3,
+   "BUS:windows": 58,
+   "UNKNOWN:wires": 3,
+   "UNKNOWN:windows": 26,
+   "NRZ:wires": 1,
+   "NRZ:windows": 18
+  },
+  "hutscape": {
+   "BUS:wires": 1,
+   "BUS:windows": 5,
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 20,
+   "PWMBIT:wires": 3,
+   "PWMBIT:windows": 60
+  },
+  "bm13xx": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 0
+  },
+  "mdfu": {
+   "BUS:wires": 1,
+   "BUS:windows": 20,
+   "NRZ:wires": 4,
+   "NRZ:windows": 22
+  },
+  "iolink": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 19
+  },
+  "soypat": {
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 20
+  },
+  "fw-reference": {
+   "BUS:wires": 4,
+   "BUS:windows": 80,
+   "UNKNOWN:wires": 4,
+   "UNKNOWN:windows": 80,
+   "NRZ:wires": 2,
+   "NRZ:windows": 4
+  },
+  "flipper-spi": {
+   "BUS:wires": 1,
+   "BUS:windows": 19,
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 17
+  },
+  "rc-light": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 20,
+   "PERIODIC:wires": 4,
+   "PERIODIC:windows": 60
+  },
+  "caesium": {
+   "PERIODIC:wires": 1,
+   "PERIODIC:windows": 3
+  },
+  "wheelwriter": {
+   "NRZ:wires": 94,
+   "NRZ:windows": 84
+  },
+  "edf": {
+   "UNKNOWN:wires": 61,
+   "UNKNOWN:windows": 613
+  },
+  "ble-sync": {
+   "UNKNOWN:wires": 8,
+   "UNKNOWN:windows": 54
+  },
+  "74hc595": {
+   "BUS:wires": 3,
+   "BUS:windows": 24,
+   "UNKNOWN:wires": 1,
+   "UNKNOWN:windows": 13
+  },
+  "dutchmate": {
+   "NRZ:wires": 15,
+   "NRZ:windows": 57
+  },
+  "serialtap": {
+   "NRZ:wires": 2,
+   "NRZ:windows": 7
+  },
+  "open-sent": {
+   "PULSE:wires": 1,
+   "PULSE:windows": 20
+  },
+  "synwit": {
+   "PERIODIC:wires": 2,
+   "PERIODIC:windows": 40
+  },
+  "rusty-meter": {
+   "NRZ:wires": 1,
+   "NRZ:windows": 17
+  },
+  "oma68k": {
+   "UNKNOWN:wires": 59,
+   "UNKNOWN:windows": 77
+  },
+  "scsi-pce": {
+   "UNKNOWN:wires": 232,
+   "UNKNOWN:windows": 2221
+  },
+  "pic-icsp": {
+   "BUS:wires": 2,
+   "BUS:windows": 40
+  },
+  "batteryless": {
+   "UNKNOWN:wires": 100,
+   "UNKNOWN:windows": 0
+  },
+  "dp3364s": {
+   "UNKNOWN:wires": 7,
+   "UNKNOWN:windows": 130
+  }
+ },
+ "files": {
+  "brlumen": 2,
+  "adrian-stanea": 6,
+  "enkiusz": 3,
+  "kamocat": 5,
+  "jgressmann": 11,
+  "ghecko": 1,
+  "gigahawk": 1,
+  "lrademacher": 1,
+  "loeriver": 6,
+  "scottapotamas": 31,
+  "usb4vc": 40,
+  "levoit": 9,
+  "eventos": 6,
+  "gustavomurta": 7,
+  "ti-usbpd": 3,
+  "therealdreg": 4,
+  "hutscape": 4,
+  "bm13xx": 1,
+  "mdfu": 3,
+  "iolink": 1,
+  "soypat": 1,
+  "fw-reference": 3,
+  "flipper-spi": 1,
+  "rc-light": 1,
+  "caesium": 1,
+  "wheelwriter": 94,
+  "edf": 24,
+  "ble-sync": 4,
+  "74hc595": 3,
+  "dutchmate": 8,
+  "serialtap": 2,
+  "open-sent": 1,
+  "synwit": 1,
+  "rusty-meter": 1,
+  "oma68k": 7,
+  "scsi-pce": 22,
+  "pic-icsp": 2,
+  "batteryless": 14,
+  "dp3364s": 1
+ }
+}

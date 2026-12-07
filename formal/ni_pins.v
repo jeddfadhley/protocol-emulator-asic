@@ -8,10 +8,11 @@
 // The pad half of the timing proof: the chip's pin path, every half clock.
 //
 // The design is the chip top level from src/ unchanged (formal/ni_pad.sh
-// builds it as tt_pins) with the two engines' pin-write outputs (out_mask,
+// builds it as tt_pins) with the engines' pin-write outputs (out_mask,
 // out_val, late_val, oe_mask, oe_val) cut into free inputs, so what is
 // left is exactly the pin path: PIN_OUT/PIN_OE/PIN_LATE with engine and
-// host priority, the falling-edge register of the late path, the pad
+// host priority (v5 stage 4: three engines through the merge tree), the
+// falling-edge register of the late path, the pad
 // multiplexer and the top-level wiring to uo_out/uio_out/uio_oe. Both
 // clock edges are modelled (clk2fflogic): one solver step per half clock.
 //
@@ -27,12 +28,14 @@ module ni_pins (
     input wire        bus_we,
     input wire        bus_re,
     input wire        bus_rc,
+    input wire        bus_pre,
     input wire [6:0]  bus_addr,
     input wire [15:0] bus_wdata,
     input wire [7:0]  ui_in,
     input wire [7:0]  uio_in,
     input wire [15:0] om0, ov0, lv0, em0, ev0,
-    input wire [15:0] om1, ov1, lv1, em1, ev1
+    input wire [15:0] om1, ov1, lv1, em1, ev1,
+    input wire [15:0] om2, ov2, lv2, em2, ev2
 );
   reg clk = 1'b0;
   always @($global_clock) clk <= !clk;
@@ -42,19 +45,20 @@ module ni_pins (
   tt_pins chip (
       .ui_in(ui_in), .uo_out(uo), .uio_in(uio_in), .uio_out(uio), .uio_oe(uoe),
       .ena(1'b1), .clk(clk), .rst_n(rst_n),
-      .bus_we(bus_we), .bus_re(bus_re), .bus_rc(bus_rc), .bus_addr(bus_addr),
+      .bus_we(bus_we), .bus_re(bus_re), .bus_rc(bus_rc), .bus_pre(bus_pre), .bus_addr(bus_addr),
       .bus_wdata(bus_wdata), .miso(1'b0),
       .in_om0(om0), .in_ov0(ov0), .in_lv0(lv0), .in_em0(em0), .in_ev0(ev0),
       .in_om1(om1), .in_ov1(ov1), .in_lv1(lv1), .in_em1(em1), .in_ev1(ev1),
+      .in_om2(om2), .in_ov2(ov2), .in_lv2(lv2), .in_em2(em2), .in_ev2(ev2),
       .c_pin_out(pin_out), .c_pin_oe(pin_oe), .c_pin_late(pin_late), .c_pin_neg(pin_neg));
 
   // what the engines and the host write on this clock
   wire        hval = rst_n && bus_we && (bus_addr == 7'h63 || bus_addr == 7'h66 || bus_addr == 7'h67);
   wire        hout = rst_n && bus_we && bus_addr == 7'h63;
   wire        hoe  = rst_n && bus_we && bus_addr == 7'h64;
-  wire [15:0] w_early = (om0 & ~lv0) | (om1 & ~lv1) | {16{hval || !rst_n}};
-  wire [15:0] w_late  = (rst_n && !hout) ? ((om0 & lv0) | (om1 & lv1)) : 16'h0;
-  wire [15:0] w_oe    = em0 | em1 | {16{hoe || !rst_n}};
+  wire [15:0] w_early = (om0 & ~lv0) | (om1 & ~lv1) | (om2 & ~lv2) | {16{hval || !rst_n}};
+  wire [15:0] w_late  = (rst_n && !hout) ? ((om0 & lv0) | (om1 & lv1) | (om2 & lv2)) : 16'h0;
+  wire [15:0] w_oe    = em0 | em1 | em2 | {16{hoe || !rst_n}};
   wire [14:0] pad     = {uo[6:0], uio};
 
   // the writes of the clock that just ended, held for both halves of the

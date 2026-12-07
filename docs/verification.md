@@ -536,6 +536,12 @@ Not done:
 Run them with `formal/prog/run.sh` (about 3 hours, one solver), or name
 the programs to run, for example `formal/prog/run.sh yices spi_master`.
 
+On v5 the same eight proofs run on v5's engine (`formal/prog/*_spec.v`
+adapted: the 9-bit fetch address, the instruction SRAM's address register
+modelled, so each word arrives a clock after its address as on the chip,
+no host IMEM writes, the extension bank off and the MAC idle). Results on
+v5 are in the stage merge log (`docs/v5-plan.md`).
+
 ## Judged by code we did not write (`sw/pemu/independent.py`)
 
 Every check above uses device models and decoders written by us, so a
@@ -1052,3 +1058,325 @@ python3 sealed/run.py <returned-tests> --round round1  # outside tests written f
 
 Note: cocotb's Makefile cannot handle a space in the project path. Run from a
 path without spaces, for example through a symlink.
+
+## v5 stage 1: SRAM macros (branch `v5`)
+
+The latch memories became IHP SRAM macros (two 512x16, one 1024x16;
+`src/pe_sram.v`, `macro/`). What changed in the checks, and why:
+
+- **Spec changes** (docs/isa.md, marked v5): memory contents are undefined at
+  power-up; a host write to an enabled engine's instruction memory stops it
+  for one clock (the write takes the SRAM's only port); a TX DMA word lands a
+  clock after its read; host `RAM_DATA` reads use a pre-read the SPI slave
+  issues one system clock earlier. Engines run every v4 program clock for
+  clock as before.
+- **Model and co-simulation**: `sw/pemu/model.py` (and the playground's
+  `pemu.js`, checked against it) model the freeze, the TX in-flight word,
+  the port priority (host, DMA0, DMA1) and the RAM's output register. The
+  lockstep now issues a pre-read before every load (plus a few with no load)
+  and compares `RAM_DATA` on every clock. Coverage adds `freeze` and
+  `pre_ram`. All three lockstep tests pass.
+- **Testbench SRAM clear**: v4 relied on reset clearing the memories. The
+  testbenches now clear them at reset instead (`clear_srams` in
+  `test/rtl_bench.py` and `test/test_cosim.py`), in the RTL model or, at gate
+  level, inside the macros' IHP model (found by walking the netlist's
+  escaped instance names). All 134 chip tests pass on RTL; a local gate-level
+  run on a Yosys netlist passed the register, FIFO, strap and UART tests.
+- **Formal**: the engine proves the fetch address the SRAM registered is
+  ORIGIN + PC (a ghost copy of its address register) and that a frozen
+  engine does not tick (the divider holds, so a freeze stretches one tick
+  gap by a clock). `pe_dma` proves one RAM access per clock, host first, a TX
+  word landing exactly a clock after its read, and no TX FIFO overflow with
+  the in-flight word counted. New `pe_core` check (abstract SRAM tracking one
+  word): every executed instruction is the word at the fetched address, and
+  freezes never coincide with RESTART or STEP. The timing non-interference
+  proofs take `freeze` as an input; the sanity run has a tenth mutation
+  (different freezes in the two copies) and still finds every counterexample.
+- **Mutations**: latch-memory mutations replaced by SRAM ones (room test
+  without the in-flight word, DMA during a pre-read, no freeze, divider
+  running through a freeze, pre-read a clock late, host pre-read at the DMA
+  address, next fetch ignoring jumps).
+- **Layout**: macros along the bottom edge, pins up (FS), x = 12 + 67.44 k
+  (k = 0, 11, 20), y = 40, with tt_um_loom's stripe alignment and pdngen
+  wrapper. Two first-run failures: rows right of the third macro reached only
+  a stripe pair that does not fit the core (moved one pitch left), and since
+  the flow moved to LibreLane 3.1.0.dev8 PSM reports a false short where each
+  POWER stripe crosses the macro's LEF Metal4 OBS band (no Metal4 there in
+  the GDS, checked with gdstk), so the grid check reports instead of failing
+  and LVS/precheck carry the connectivity check.
+- **Local synthesis** (Yosys, IHP cmos5l typical library): 11,663 standard
+  cells, 156,500 µm² (v4: 20,400 cells, 347,000 µm²), plus 170,300 µm² of
+  macros.
+
+## v5 stage 4: third engine (branch `v5-b`)
+
+Engine 2 with its own 512x16 instruction SRAM (`u_imem2`, x = 416.64, k = 6,
+FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
+`CTRL[10]` restarts it with engines 0/1; `IMEM_SEL[2]`; `FEATURES` = 0x0018.
+`pe_engine.v` is untouched.
+
+- **RTL**: `pe_dma` is parameterised (`N` channels, priority 0 > 1 > 2,
+  2-bit select, channel state exported as `chs`). The pin/flag merge is a
+  tree: engines 0 and 1 combine, then with engine 2, and only the result
+  meets the register (engine 2's write passes two multiplexer levels).
+- **Model and playground**: `Core(engines=3)` (2 still models a two-engine
+  build); `pemu.js` mirrors it and the node comparison drives all three
+  engines, `BANK` and `CTRL2`. Host helpers set `BANK` around engine-2
+  accesses and start engine 2 from its restarted state (CTRL restarts all
+  engines, then CTRL2 enables engine 2).
+- **Lockstep**: engine 2 runs its own program (or 0's/1's) in every random
+  seed, with channel 2 and random BANK/CTRL2/IMEM_SEL traffic; coverage adds
+  `dma2_tx`, `dma2_rx`, `freeze2`, `eng2_ticks`. 40 seeds x 3,000 clocks,
+  directed and feature tests pass.
+- **Scenarios** (model and RTL, `sw/pemu/scenarios_s4.py`):
+  `three_protocols` (UART TX on engine 0, SPI master on engine 1, a
+  12-LED WS2812 strip on engine 2 fed by DMA channel 2 from RAM word 600,
+  all running at once, each checked bit for bit, WS2812 timing to the clock)
+  and `music_three_voices` (main's `tone_program(v)` on all three engines,
+  voice 2 on uio[5], every half wave checked to the tick). All 136 chip
+  tests pass on RTL.
+- **Formal**: `run.sh` adds the fetch-address and freeze properties for
+  engine 2 and proves `pe_dma` for three channels. `ni_timing.v` (per engine)
+  is unchanged and passes with its 12 sanity mutations. The pad-level proof
+  is ported from main (`formal/ni_pad*.sh/v`, `ni_pins.v`, `ni_uart.v`,
+  `ni_xh_equiv.v`) and extended: SRAM read data cut, three engines, `bus_pre`,
+  `PAGE` treated as a control decision, CTRL2/BANK/IMEM_SEL part of the
+  configuration, the UART harness models the SRAM's address register.
+  Theorem P (BMC 8 + k-induction 8 half clocks), theorem C, the pins lemma,
+  the footprint lemma, the half-clock model check and the UART proof pass;
+  `ni_pad_sanity.sh` has 44 mutations (9 new: engine 2's pin, late and enable
+  writes, IMEM_SEL, BANK, CTRL2, PAGE, engine 2's decisions and footprint),
+  all caught.
+- **Mutations** (`test/mutate.py`): 8 new (engine 2 priority, flag tree,
+  CTRL[10], absent engine 3 block, channel 2 registers, engine 2 freeze,
+  channel 2 RX word); all 28 core/DMA mutations killed.
+- **Quick layout** (gds-quick run 47570854540, stops at
+  `OpenROAD.STAMidPNR-3`, after global routing; flow 60 min): 4 macros
+  placed and PDN connected; 30,179 standard cells; utilisation 0.482 (all) /
+  0.370 (standard cells); instance area 582,366 µm²; setup slack typical
+  +3.604 ns, slow +5.227 ns, fast +5.513 ns (no violating paths); hold:
+  typical +0.261 ns, fast -0.426 ns and slow -0.580 ns before the
+  post-route hold repair the quick run skips; 5 max-slew violations at the
+  typical corner (to be identified on the full run), 0 cap, 0 antenna;
+  global-route usage 77%, overflow 50,673 (H 18 / V 11 max). Detailed
+  routing is not in the quick run: a full run must confirm it converges.
+
+## v5 stage 3: shared MAC and the on-chip recogniser (branch `v5-c`)
+
+- **Formal.** `formal/run.sh` adds `pe_mac` (BMC + k-induction: sequencer
+  invariants, pointers move only as specified, RES is always RES of the
+  current accumulator and CFG) and, in `pe_core`, the MAC's grant is exactly
+  "it asks and neither the host nor a DMA channel uses the port", and a
+  non-owner engine never waits on the MAC. `formal/mac_run.sh`: the
+  constant-time theorem (`formal/mac_ct.v`, two copies, every operand, RAM
+  word and accumulator free per copy: BUSY and the RAM request trace are
+  equal), unbounded, with 5 sanity mutations (data-dependent RUN length, INC
+  skipping its write, early MUL, skipped A8 read, a command accepted while
+  busy), each giving a counterexample. `ni_timing.v`: `mput`/`mget` are
+  decisions in theorem 1 (MAC busy and results free per copy) and excluded
+  in theorem 2; new sanity mutation `v5_mac`.
+- **Lockstep.** `test_cosim.py` compares the MAC's whole state every clock
+  (profile `mac`: random `mput`/`mget`, random `MAC_CTRL` writes, RAM
+  contention from the host and DMA).
+- **Recogniser firmware** (`sw/pemu/nn/firmware.py`, seven segments on the
+  MAC owner engine, loaded by the host; or chip mode, three programs handing
+  the MAC on by GIVE). Weights: the shipped image is round 6's `r6_ft`
+  (t 32 / t_short 8, `sw/pemu/nn/recogniser.json`). All 80 vectors of
+  `recogniser_vectors.json` are bit-exact (hidden layer, int32 logits,
+  answer) on the model in host mode, chip mode with engine 2 emulated, and
+  chip mode on three engines (`sw/tests/test_recogniser_fw.py`, 240 tests,
+  about 3 min, run by default). On the RTL `test_recogniser_vectors` runs the
+  first 4 by default (`REC_VECTORS` sets more; all 80 have not been run on the
+  RTL); `test_recogniser_lockstep` runs 3 windows clock for clock in host mode
+  (with and without DMA contention) and both chip modes. The K = 5 vote word; capture from the pin
+  with the timeout close, counted timeouts and abandonment against
+  `onchip.capture`; RTL == model clock for clock with and without a DMA
+  stream competing for the RAM (`test_recogniser_lockstep`).
+- **Vote rule L1** (round 7, `sw/pemu/nn/ROUND7.md`; owner decision 6 Dec;
+  weights unchanged, r6_ft): after K = 5 windows the wire answers a class
+  when every window that answers names it and at least 2 do; abstaining or
+  abandoned windows no longer count against (the old rule needed a
+  majority of all 5). Round 7 measured +.068 coverage on SEL7 from this rule
+  alone (ROUND7.md). `onchip.vote`, the firmware's vote segment (the MAC sums
+  the answering bins while the histogram is scanned) and the vectors agree:
+  five-window cases where L1 and the majority differ, on the model, in host
+  mode and in chip mode on three engines (`test_vote_l1_*`), and on the RTL
+  (`test_recogniser_vote_l1`: two agree + three abstain = NRZ, 2 of 5).
+  `recogniser_vectors.json` is unchanged (its first-5 vote is "not sure"
+  under both rules). Chip-mode program sizes 477 / 494 / 464 words.
+- **Cycles per window** (from the stamps, CLKDIV 0, host loads excluded;
+  80 vectors): mean 44,318, max 55,033 (0.89 / 1.10 ms at 50 MHz). MLP
+  inference (phase d) about 4,250 clocks (85 us). The host loads about
+  1,390 instruction words per window.
+- **End to end** (`sw/pemu/nn/scenario.py`, model and RTL replay). In every
+  case the chip's result word equals `onchip.py`'s for the windows the chip
+  actually captured. **With the shipped r6_ft weights the synthetic UART
+  line (8N1, 160 clocks per bit) is not recognised**: all five windows answer
+  NRZ but with margins 2-28, below t = 32, so the vote is "not sure". With
+  the previous r5_irall weights (rebuilt from `weights_r5_irall.json`) 3 of 5
+  windows clear the threshold: classified NRZ, the host loads `uart_rx` at
+  the rate from the recogniser's unit U, 24 bytes decode to the sent text
+  with no framing error: "confirmed". 8E1 frames: NRZ, but the 8N1 stop-bit
+  check fails: "not sure". Random toggles: no window answers, "not sure". The
+  decoder-path tests therefore pin r5_irall; `test_end_to_end_shipped`
+  checks r6_ft against the reference. (Found at the stage 3 merge on 6 Dec:
+  branch C's end-to-end test had last passed before C moved onto round 6's
+  weights.)
+- **Quick layout** (gds-quick, run 47571890246): utilisation 41.0% (std cells
+  31.3%), 26,888 cells, setup WS +4.18 ns typ / +5.23 slow / +5.51 fast at
+  20 ns, 0 setup violations, antenna 0, max slew 12 (typ).
+
+## v5 stage 2: CRC-32 and the sticky-bit race (branch `v5-a`)
+
+- **CRC-32** (`pe_engine.v`, docs/isa.md 2.3): the CRC register gained a
+  hidden low half `H` (`CRC_X`) and polynomial half (`CRCPOLY_X`), extension
+  registers 8 and 7 (`BANK.EXT`). `SHIFT.CRC32` (bit 14) steps all 32 bits,
+  `SHIFT.CRC_FCS` (bit 15) makes source `CRC` read `bitrev16(~V)`, and
+  `mov crc, crc swap` (MOV CRC op 3, unused by every shipped v4 binary:
+  `test_free_encodings.py`) exchanges the halves. With `CRC32` = 0 the unit
+  is v4's (model: `test_crc16_mode_is_v4`; formal below).
+- **Ethernet FCS on chip**: `eth_tx_fcs.pasm` appends the FCS from the CRC
+  register in eth_tx's exact 5-tick cadence (the FCS loop shifts `{V, H}` by
+  feeding back V[15], so it needs no swap), and `eth_rx_fcs.pasm` checks the
+  residue 0xC704DD7B on chip and reports good/bad per frame. Scenarios
+  (`sw/pemu/scenarios_v5.py`, model and RTL over SPI): `eth_tx_fcs` (link
+  partner checks every bit, link pulses and the FCS), `eth_rx_fcs` (good
+  frames pass, a flipped data bit or FCS bit fails, with clock offset and
+  jitter), `eth_rx_fcs_full` (a 1,518-byte frame, 763 words, into the
+  1,024-word RAM), `eth_loopback_fcs` (no FCS computed on the host).
+  Model tests against `zlib.crc32` on random frames, the residue, and
+  CRC-24/OpenPGP left-justified (`sw/tests/test_crc32.py`).
+- **Race fix**: `timed_out <= (timed_out & ~clear) | event`, the same for
+  `rx_ovf`: a write-1 clear in the clock an engine raises the bit leaves it
+  set (v4: the clear won). Model test on every clock offset -3..+3 for both
+  bits; lockstep test `test_lockstep_race` clears STATUS at every period
+  and phase against engines that trap and overflow constantly (coverage:
+  hundreds of same-clock races, RTL == model on every clock).
+- **Lockstep**: compares `crc_x`, `crcpoly_x` and the 16-bit `SHIFT`; the
+  random bus writes the extension registers and SHIFT; coverage adds
+  `crc_swap` and `crc32_step`.
+- **Formal** (`pe_engine`): with `CRC32` = 0 a CRC step equals v4's
+  `crc_step` and `H` changes only by a swap or a host extension write; the
+  FCS view; a raised event always lands in the sticky bit (also against a
+  clear) and a clear without one clears. `ni_timing.v`: SHIFT is 16 bits,
+  `ext` is an input common to both copies, CRC_X/CRCPOLY_X are free data;
+  both theorems still prove. `ni_sanity.sh` adds two RTL mutations caught by
+  the engine properties (`s2_race`: the clear wins again; `s2_crc16`: H
+  leaks into V with CRC32 = 0). `test/mutate.py` adds three S2 mutations.
+
+## v5 stage 5: receive line decoding and clock recovery (branch `v5-a`)
+
+- **RTL** (`src/pe_line.v`, one per engine; `pe_core.v` only at the S5
+  hook): phase accumulator with edge re-sync, NRZ/NRZI/Manchester/biphase-mark
+  decoding, destuffing (n equal bits, or 1s only), SE0, sync on falling edges
+  only, LINESTAT with the stage-2 race rule. With `LINECFG.EN` the engine's
+  pins 12-14 are RX_BIT/RX_CLK/RX_EVT (a 2:1 mux on three bits per engine).
+  No ISA or `pe_engine` change.
+- **Model** `Line` in `sw/pemu/model.py`, mirrored in the playground's
+  `pemu.js` (the JS-vs-Python traces now write BANK and the line registers
+  and digest the line state).
+- **Decoder tests** (`sw/tests/test_line.py`): Manchester and biphase-mark
+  at +-1% rate with +-1 clock edge jitter (16 clocks per bit), NRZI with
+  HDLC-style stuffing (flag = stuff-error event), USB full speed over a
+  sweep of rate (+-1%) and phase, LINESTAT write-1-clear vs event.
+- **Firmware scenarios** (model and RTL over SPI; none tested on hardware):
+  `usb_fs_rx` / `usb_fs_rx_slow` (12 Mbit/s at 50 MHz, 4.17 clocks per bit,
+  sender +-0.25% with 4 ns jitter; tokens, handshakes and DATA packets, the
+  CRC-16 checked on chip, one corrupted packet caught), `eth_rx_line`
+  (10BASE-T, 3 instructions per 5-clock bit, the FCS checked on chip with
+  stage 2's CRC-32, one bad frame), `can_rx_line` / `can_rx_line_bad_crc`
+  (1 Mbit/s, the chip acknowledges every good frame; a bad CRC is reported
+  and not acknowledged).
+- **Lockstep**: every pe_line register and state bit is compared each clock;
+  the random bus writes the line registers with BANK.EXT;
+  `test_lockstep_line` runs both engines on decoders with random
+  configuration over busy pins (thousands of delivered bits and events).
+- **Formal** (`formal/run.sh`, `pe_line`): RX_CLK toggles only in a sample
+  clock; a delivered bit clears RX_EVT and an event sets it; the phase
+  update depends only on the pin, the configuration and the phase; every
+  event lands in LINESTAT (also against a clear); one bit or one event per
+  sample. `ni_timing.v` unchanged (pins are already free); `ni_pad.v`
+  elaborates with pe_line (it drives no pad). `ni_sanity.sh` adds two
+  pe_line mutations; `test/mutate.py` adds three.
+
+### v5 stages 2 and 5: quick layout (gds-quick, post-GRT STA, typical slack at 50 MHz)
+
+| Build | Std cells | Utilisation (all / std) | Setup WS typ (ns) | Hold WS typ | Slew / cap viol. | GRT usage | Flow time |
+|---|---|---|---|---|---|---|---|
+| v5 base (run 47559926039) | 20,696 | 0.352 / 0.246 | +3.568 | +0.101 | 4 / 0 | – | 20 min |
+| + stage 2 (run 47572068293) | 22,180 | 0.364 / 0.260 | +3.834 | +0.200 | 13 / 5 | 48.8% | 21 min |
+| + stage 5 (run 47574357136) | 23,941 | 0.384 / 0.283 | +3.515 | +0.191 | 14 / 5 | 52.4% | 31 min |
+
+Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
+hold numbers are the same as the base (hold repair runs later in the full
+flow). The slew/cap count rose with stage 2 (estimated parasitics, before
+repair_design after detailed routing); to check in the next full run.
+
+## Memories at power-up: random and X test mode (2026-12-06, branch `v5-meminit`)
+
+**Claim.** Nothing in the chip, the firmware or the host code depends on the
+SRAMs starting at zero. Real SRAM powers up holding arbitrary words, and
+every earlier result (all v5 tests) cleared the memories at reset.
+
+**The test mode.** `PEMU_MEMINIT` picks what the memories hold at every
+reset; without it nothing changes (zero, as before):
+
+- `random:<seed>`: seeded random words in every SRAM word and in the SRAM's
+  output register, different at each reset (`test/rtl_bench.py`
+  `fill_srams`, RTL and gate level; the Python model, `power_up_words` in
+  `sw/pemu/model.py`). The co-simulation fills RTL and model with the same
+  words (`power_up` in `test/test_cosim.py`), so they are still compared
+  every clock, from arbitrary contents.
+- `x`: every word X (Icarus RTL and gate level), so any read of a word
+  nobody wrote shows as X wherever it goes, and the bench stops on any X on
+  a pin or in a word the host reads.
+- The simulation model itself also takes `+pemu_meminit=<seed>` (same words
+  on Icarus and Verilator: the generator is written out in
+  `src/pe_sram.v`) and `+pemu_meminit_x`, for runs outside cocotb. The chip
+  build (macros), the FPGA build and the formal model are untouched.
+
+**Results.** Final runs on v5 with every branch merged (stages 2-5: CRC-32,
+MAC and recogniser, third engine, line decoding; `55d9db2` + this branch):
+
+| Run | Fill (seed) | Result |
+|---|---|---|
+| Python model tests (`sw/tests`, all 80 recogniser vectors) | random 3 | 713/713 |
+| Lockstep co-simulation: 150 random seeds x 3,000 clocks, directed, features, race, line decoding, recogniser (lockstep, vectors, end to end) | random 3; random 4 (seeds 2000-2149) | 8/8 each |
+| Chip tests over SPI (RTL) | random 3 | 147/147 |
+| Chip tests over SPI (RTL) | X | 147/147 |
+| Gate level, routed netlist of run 47584410527 (`50696fa`, stage 1, the latest official layout) | X | 135/135 (its own tests) |
+
+Earlier the same day, on v5 with stages 3 and 4 only (`77c38a0`): model
+644/644 (random 1 and 2), lockstep 6/6 (random 1, 2 and zero; the zero run
+takes the same simulated time as before), chip 137/137 (random 1), 138/138
+(random 2 and X). Each random run starts every reset from new contents, so a
+chip run covers about 150 different power-ups.
+
+New test `test_power_up_quiet` (chip level): with the memories arbitrary
+and no host writes, every readable register of both banks reads its reset
+value over SPI; under X fill this shows the disabled engines' fetches of
+unwritten words leak into no register. Rule written as v5 clarification 21
+in `docs/isa.md`: the host writes every instruction word an engine can
+reach before enabling it, and every RAM word a TX DMA, the MAC or a
+`RAM_DATA` read will use.
+
+**What it found.** No chip bug and no firmware or host bug: no program, host
+driver or recogniser phase reads a memory word before writing it. Three
+test-bench problems, fixed without loosening any check:
+
+1. The chip bench converted all of `uo_out` to a number every clock,
+   including MISO. After a `RAM_DATA` burst the SPI slave reads one word
+   ahead; under X fill that word is X and shows on MISO after the host's
+   last bit (also seen in the 2026-12-06 review). Silicon puts a bit of that
+   word there, which the host ignores. The bench now checks the pins every
+   clock and MISO whenever the host samples it.
+2. `test_playground.py` compared `pemu.js` (memories at zero) with a Python
+   model started random. Both now start from zero memories in that check.
+3. The recogniser co-simulation tests reset the core themselves and relied
+   on `tb_core.v` clearing the SRAMs; they now call `power_up`, and their
+   reference model run starts from the same words.
+
+No RTL change: `src/pe_sram.v` changes only in its simulation branch.
+**CI:** `test.yaml` job `meminit` runs the model tests, the lockstep and the
+chip tests with `random:<run number>` and the chip tests with X, on every
+push. Reproduce a failure with the seed it prints.

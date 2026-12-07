@@ -17,9 +17,9 @@ import random
 
 from .asm import assemble
 from .host import ModelHost, ctrl
-from .model import (A_CTRL, A_FLAGS, A_IMEM_SEL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV,
+from .model import (A_BANK, A_CTRL, A_FLAGS, A_IMEM_SEL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV,
                     R_CRC, R_CRCPOLY, R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIME, R_TIMEOUT,
-                    R_TRAP, R_X, R_Y, R_FIFO, Core, engine_base)
+                    R_TRAP, R_X, R_Y, R_FIFO, Core, bank_of, engine_base)
 
 # Directed programs for the v4 instructions (as in test/test_cosim.py).
 V4_PROGRAMS = [
@@ -102,6 +102,8 @@ def setup_writes(rng, programs):
         # chip's latch memories but not the FPGA's LUT RAM, see pe_core.v.)
         writes.append((A_IMEM_SEL, 1 << e))
         writes += list(enumerate(code + [random_word(rng) for _ in range(IMEM_WORDS - n)]))
+        if e >= 2:
+            writes.append((A_BANK, bank_of(e)))  # v5 stage 4: engine 2 is behind BANK.ENG
         pincfg = (rng.choice([1, 2, 4, 8]) | rng.randrange(6) << 4 | (side & 3) << 7
                   | (side >> 2) << 9 | rng.randrange(2) << 10 | rng.randrange(16) << 12)
         writes += [
@@ -118,6 +120,8 @@ def setup_writes(rng, programs):
             (b + R_Y, rng.choice([0, 1, rng.randrange(1 << 16)])),
         ]
         writes += [(b + R_FIFO, rng.randrange(1 << 16)) for _ in range(rng.randrange(5))]
+        if e >= 2:
+            writes.append((A_BANK, 0))
     writes += [(A_FLAGS, rng.randrange(256)), (A_PIN_OE, rng.randrange(1 << 16)),
                (A_PIN_OUT, rng.randrange(1 << 16)), (A_CTRL, ctrl(loopback=True, restart=3))]
     return writes

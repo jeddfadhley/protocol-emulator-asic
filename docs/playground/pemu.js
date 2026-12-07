@@ -8,19 +8,45 @@
 
   const M16 = 0xffff;
   const FIFO_DEPTH = 4;
-  const RAM_WORDS = 128;
-  const IMEM_WORDS = 64;
+  const RAM_WORDS = 128;    // the window RAM_ADDR and the DMA registers reach
+  const PRAM_WORDS = 1024;  // v5: the packet RAM SRAM
+  const IMEM_WORDS = 64;    // one page
+  const IMEM_PAGES = 8;     // v5: pages in each 512-word instruction SRAM
   const [A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
     A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION,
-    A_PIN_LATE, A_IMEM_SEL] = Array.from({ length: 17 }, (_, i) => 0x60 + i);
+    A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
+    A_PC0, A_PC1, A_BANK] = Array.from({ length: 25 }, (_, i) => 0x60 + i);
+  const A_CTRL2 = 0x79;     // v5 stage 4: CTRL's layout for engines 2/3
+  const A_FEATURES = 0x7d;
   const CHIP_ID = 0x5045;
-  const VERSION = 0x0004;
+  const VERSION = 0x0005;
+  const ENGINES = 3;        // v5 stage 4
+  const FEATURES = (ENGINES << 3) | (1 << 1) | 1 | 4;  // v5 1b: [5:3] engines; S2: [0] CRC32; S3: [1] MAC; S5: [2] LINE
+  const DMA_FOREVER = 0x7ff;
+  // v5 1b: one DMA channel (see model.py DmaChannel)
+  class DmaChannel {
+    constructor(o = {}) { this.addr = o.addr || 0; this.count = o.count || 0; this.rx = o.rx || 0; this.legacy = o.legacy || 0; }
+    legacyWord() {
+      const c = this.count === DMA_FOREVER ? 255 : Math.min(this.count, 254);
+      return (this.addr & 127) | (c << 7) | (this.rx << 15);
+    }
+    writeLegacy(w) {
+      const c = (w >> 7) & 255;
+      this.addr = w & 127; this.count = c === 255 ? DMA_FOREVER : c; this.rx = (w >> 15) & 1; this.legacy = 1;
+    }
+    advance() {
+      if (this.count !== DMA_FOREVER) this.count -= 1;
+      this.addr = this.legacy ? (this.addr & ~127) | ((this.addr + 1) & 127) : (this.addr + 1) & 1023;
+    }
+  }
   const [R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY,
     R_CRC, R_X, R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO] = Array.from({ length: 16 }, (_, i) => i);
   const PINCFG_MASK = 0xf7ff;
-  const SHIFT_MASK = 0x3fff;
+  const SHIFT_MASK = 0xffff;  // v5 S2: [14] CRC32, [15] CRC_FCS
 
-  const engineBase = (e) => 0x40 + 16 * e;
+  // engines 2/3 share 0x40/0x50 with 0/1, behind BANK.ENG (v5 stage 4)
+  const engineBase = (e) => 0x40 + 16 * (e & 1);
+  const bankOf = (e) => e >> 1;
   const isPort = (addr) => {
     addr &= 0x7f;
     return ((addr & 0x60) === 0x40 && (addr & 15) === R_FIFO) || addr === A_RAM_DATA;
@@ -36,11 +62,21 @@
     crc = (crc << 1) & M16;
     return fb ? crc ^ poly : crc;
   };
+  // v5 S2: one bit into the CRC {V, H}; with w32 = 0, crcStep on V and H holds
+  const crcStep32 = (v, h, poly, polyx, w32, bit) => {
+    const fb = ((v >> 15) & 1) ^ (bit & 1);
+    let nv = ((v << 1) & M16) | (w32 ? (h >> 15) & 1 : 0);
+    if (fb) nv ^= poly;
+    if (!w32) return [nv, h];
+    const nh = (h << 1) & M16;
+    return [nv, fb ? nh ^ polyx : nh];
+  };
 
   class Effects {
     constructor() {
       this.out_mask = 0; this.out_val = 0; this.oe_mask = 0; this.oe_val = 0;
       this.late_val = 0; this.flag_set = 0; this.flag_clr = 0;
+      this.ev_timed_out = false; this.ev_rx_ovf = false;  // v5 S2
       this.tx_pop = false; this.rx_push = null;
     }
     mirror(base) {
@@ -72,17 +108,19 @@
   class Engine {
     constructor() {
       this.clkdiv = 0; this.prog = 0xfc00; this.pinmap = 0; this.pincfg = 0; this.shift = 0;
-      this.timeout = 0xffff; this.trap = 0; this.crcpoly = 0;
-      this.crc = 0; this.x = 0; this.y = 0; this.pc = 0; this.delay = 0;
+      this.timeout = 0xffff; this.trap = 0; this.crcpoly = 0; this.crcpoly_x = 0;
+      this.crc = 0; this.crc_x = 0; this.x = 0; this.y = 0; this.pc = 0; this.delay = 0;
       this.isr = 0; this.isr_cnt = 0; this.osr = 0; this.osr_cnt = 16;
       this.armed = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
       this.stalled = 0; this.timed_out = 0; this.rx_ovf = 0; this.tx_ovf = 0; this.pop_armed = 0;
-      this.wake = 0; this.annul = 0; this.now = 0;
+      this.wake = 0; this.annul = 0; this.now = 0; this.page = 0;
       this.txf = []; this.rxf = [];
     }
     get origin() { return (this.prog & 15) << 2; }
-    get wrap_bottom() { return (this.prog >> 4) & 63; }
-    get wrap_top() { return (this.prog >> 10) & 63; }
+    get wrap_bottom() { return (((this.trap >> 12) & 7) << 6) | ((this.prog >> 4) & 63); }
+    get wrap_top() { return (((this.trap >> 9) & 7) << 6) | ((this.prog >> 10) & 63); }
+    get trap_addr() { return this.trap & 511; }
+    fetchIndex() { return (this.pc & ~63) | ((this.origin + this.pc) & 63); }
     get out_base() { return this.pinmap & 15; }
     get set_base() { return (this.pinmap >> 4) & 15; }
     get side_base() { return (this.pinmap >> 8) & 15; }
@@ -101,16 +139,22 @@
     get pull_thresh() { return nfield(this.shift >> 8); }
     get crc_in() { return (this.shift >> 12) & 1; }
     get crc_out() { return (this.shift >> 13) & 1; }
+    get crc32() { return (this.shift >> 14) & 1; }
+    get crc_fcs() { return (this.shift >> 15) & 1; }
+    get crc_view() { return this.crc_fcs ? bitrev16(~this.crc & M16) : this.crc; }
+    crcFeed(bit) {
+      [this.crc, this.crc_x] = crcStep32(this.crc, this.crc_x, this.crcpoly, this.crcpoly_x, this.crc32, bit);
+    }
 
     status() {
       return ((this.pc & 31) | (this.txf.length << 5) | (this.rxf.length << 8) | (this.stalled << 11)
-        | ((this.pc >> 5) << 15) | (this.timed_out << 12) | (this.rx_ovf << 13) | (this.tx_ovf << 14));
+        | (((this.pc >> 5) & 1) << 15) | (this.timed_out << 12) | (this.rx_ovf << 13) | (this.tx_ovf << 14));
     }
     restart() {
       this.pc = this.delay = this.isr = this.isr_cnt = this.osr = 0;
       this.osr_cnt = 16;
       this.armed = this.edge_lvl = this.to_cnt = this.time = this.divcnt = this.stalled = 0;
-      this.wake = this.annul = 0;
+      this.wake = this.annul = this.page = 0;
     }
     source(src, pinIn) {
       switch (src) {
@@ -118,7 +162,7 @@
         case 1: return this.x;
         case 2: return this.y;
         case 3: return 0;
-        case 4: return this.crc;
+        case 4: return this.crc_view;
         case 5: return this.now;
         case 6: return this.isr;
         default: return this.osr;
@@ -138,7 +182,7 @@
       else r = (flags >> (sel - 8)) & 1;
       return Boolean(r) !== Boolean(code & 16);
     }
-    nextPc(pc) { return pc === this.wrap_top ? this.wrap_bottom : (pc + 1) & 63; }
+    nextPc(pc) { return pc === this.wrap_top ? this.wrap_bottom : (pc + 1) & 511; }
 
     execute(pinIn, flags, imem, fx) {
       this.now = this.time;
@@ -148,7 +192,8 @@
         this.stalled = 0;
         return;
       }
-      const ins = imem[(this.origin + this.pc) & 63];
+      const ins = imem[this.fetchIndex()];
+      const jpage = (this.page ? this.page & 7 : this.pc >> 6) << 6;  // jumps stay in the page
       const op = ins >> 13;
       const sc = this.side_count;
       const sd = (ins >> 8) & 31;
@@ -156,7 +201,7 @@
       const pin = (i) => (pinIn >> (i & 15)) & 1;
       const rel = (i) => pin(this.in_base + i);
 
-      let done = true, trapped = false, jump = null, skip = false, wake = 0;
+      let done = true, trapped = false, jump = null, skip = false, wake = 0, page = 0;
       const pins = new Effects();
       const cancelled = this.annul;
       this.annul = 0;
@@ -169,7 +214,7 @@
           this.x !== this.y, pin(this.jmp_pin) === 1, this.osr_cnt < this.pull_thresh][cond];
         if (cond === 2) this.x = (this.x - 1) & M16;
         if (cond === 4) this.y = (this.y - 1) & M16;
-        if (take) jump = addr;
+        if (take) jump = jpage | addr;
       } else if (op === 1) { // WAIT
         const pol = (ins >> 7) & 1, src = (ins >> 5) & 3, tmo = (ins >> 4) & 1, idx = ins & 15;
         if (src === 0) done = pin(idx) === pol;
@@ -200,7 +245,7 @@
         } else {
           this.isr = nisr; this.isr_cnt = ncnt;
         }
-        if (done && this.crc_in && n === 1) this.crc = crcStep(this.crc, this.crcpoly, data);
+        if (done && this.crc_in && n === 1) this.crcFeed(data);
       } else if (op === 3) { // OUT
         const dst = (ins >> 5) & 7, n = nfield(ins);
         let src, base;
@@ -224,9 +269,18 @@
           else if (dst === 1) this.x = data;
           else if (dst === 2) this.y = data;
           else if (dst === 4) pins.writePins(1, this.out_base, n, data);
-          else if (dst === 5) jump = data & 63;
+          else if (dst === 5) jump = jpage | (data & 63);
           else if (dst === 6) { this.isr = data; this.isr_cnt = n; }
-          if (this.crc_out && n === 1) this.crc = crcStep(this.crc, this.crcpoly, data);
+          if (this.crc_out && n === 1) this.crcFeed(data);
+        }
+      } else if (op === 4 && (ins & 16)) { // v5 stage 3: mput / mget. The playground
+        // has no MAC (MAC_CTRL.EN = 0): both complete at once, mget gives 0
+        if (ins & 128) {
+          const dst = (ins >> 5) & 3;
+          if (dst === 0) this.x = 0;
+          else if (dst === 1) this.y = 0;
+          else if (dst === 2) { this.isr = 0; this.isr_cnt = 16; }
+          else { this.osr = 0; this.osr_cnt = 0; }
         }
       } else if (op === 4) { // PUSH / PULL
         const isPull = (ins >> 7) & 1, cond = (ins >> 6) & 1, block = (ins >> 5) & 1;
@@ -234,7 +288,7 @@
           if (cond && this.isr_cnt < this.push_thresh) { /* nothing */ }
           else if (this.rxf.length >= FIFO_DEPTH) {
             if (block) done = false;
-            else { this.isr = 0; this.isr_cnt = 0; this.rx_ovf = 1; }
+            else { this.isr = 0; this.isr_cnt = 0; this.rx_ovf = 1; fx.ev_rx_ovf = true; }
           } else {
             fx.rx_push = this.isr; this.isr = 0; this.isr_cnt = 0;
           }
@@ -255,9 +309,12 @@
         if (dst === 0) pins.writePins(0, this.out_base, this.out_count, v, mop === 3);
         else if (dst === 1) this.x = mop === 3 ? (this.x + v) & M16 : v;
         else if (dst === 2) this.y = mop === 3 ? (this.y + v) & M16 : v;
-        else if (dst === 3) this.crc = v;
+        else if (dst === 3) {
+          if (mop === 3) [this.crc, this.crc_x] = [this.crc_x, this.crc];  // v5 S2: swap
+          else this.crc = v;
+        }
         else if (dst === 4) pins.writePins(1, this.out_base, this.out_count, v);
-        else if (dst === 5) jump = v & 63;
+        else if (dst === 5) jump = jpage | (v & 63);
         else if (dst === 6) { this.isr = v; this.isr_cnt = 0; }
         else if (dst === 7) { this.osr = v; this.osr_cnt = 0; }
       } else if (op === 7) { // SET
@@ -271,6 +328,7 @@
         } else if (dst === 4) pins.writePins(1, this.set_base, this.set_count, imm);
         else if (dst === 5) wake = 32 | imm;
         else if (dst === 6) skip = this.cond(imm, pinIn, flags);
+        else if (dst === 7) page = 8 | (imm & 7);  // v5 1b: PAGE
       }
 
       fx.out_mask = pins.out_mask; fx.out_val = pins.out_val; fx.late_val = pins.late_val;
@@ -283,10 +341,11 @@
         this.delay = dly;
         this.to_cnt = 0; this.armed = 0; this.stalled = 0;
         this.wake = wake;
+        this.page = page;
         this.annul = skip ? 1 : 0;
       } else if (trapped) {
-        this.pc = this.trap; this.delay = 0; this.to_cnt = 0; this.armed = 0;
-        this.timed_out = 1; this.stalled = 1; this.wake = 0;
+        this.pc = this.trap_addr; this.delay = 0; this.to_cnt = 0; this.armed = 0;
+        this.timed_out = 1; fx.ev_timed_out = true; this.stalled = 1; this.wake = 0; this.page = 0;
       } else {
         this.to_cnt = (this.to_cnt + 1) & M16;
         this.stalled = 1;
@@ -294,20 +353,120 @@
     }
   }
 
+  // v5 S5: one engine's receive line decoder (src/pe_line.v, model.py Line)
+  class Line {
+    constructor() {
+      this.cfg = 0; this.bitinc = 0; this.sample_at = 0; this.stat = 0;
+      this.phase = 0; this.prev_in = 0; this.prev_lvl = 0; this.seen = 0; this.unlocked = 1;
+      this.quiet = 15; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
+      this.rx_bit = 0; this.rx_clk = 0; this.rx_evt = 0;
+    }
+    get en() { return (this.cfg >> 4) & 1; }
+    get locked() { return !(((this.cfg >> 6) & 1) && this.unlocked) && this.quiet < 8 ? 1 : 0; }
+    view(pinIn) {
+      if (!this.en) return pinIn;
+      return (pinIn & ~0x7000) | (this.rx_bit << 12) | (this.rx_clk << 13) | (this.rx_evt << 14);
+    }
+    read(off) { return [this.cfg, this.bitinc, this.sample_at, (this.locked << 3) | this.stat][off & 3]; }
+    step(pinIn, wOff, wdata) {
+      const cfg = this.cfg;
+      const rxPin = cfg & 15, code = (cfg >> 5) & 3, inv = (cfg >> 7) & 1;
+      const stuffN = (cfg >> 8) & 7, ones = (cfg >> 11) & 1, se0On = (cfg >> 12) & 1, syncFall = (cfg >> 13) & 1;
+      const lvl = ((pinIn >> rxPin) & 1) ^ inv;
+      const edge = lvl !== this.prev_in;
+      const fall = this.prev_in && !lvl;
+      const inWin = ((this.phase >> 15) ^ (this.phase >> 14)) & 1;
+      const bil = code >= 2;
+      let accept, resync = 0;
+      if (code === 2) { accept = edge && (inWin || this.unlocked); resync = 0x8000; }
+      else if (code === 3) accept = edge && (!inWin || this.unlocked);
+      else accept = edge && (!syncFall || fall);
+      const base = accept ? resync : this.phase;
+      const nxt = base + this.bitinc;
+      const thr = this.sample_at << 8;
+      const sample = base < thr ? nxt >= thr : nxt >= thr + 0x10000;
+      const seenNow = this.seen || (accept && bil);
+      const viol = bil && !seenNow;
+      const se0 = se0On && !((pinIn >> rxPin) & 1) && !((pinIn >> ((rxPin + 1) & 15)) & 1);
+      const raw = code === 1 || code === 3 ? (lvl === this.prev_lvl ? 1 : 0) : lvl;
+      const drop = stuffN !== 0 && this.stuff_pend && !this.hold;
+      const serr = drop && raw === this.run_val;
+      const lenN = raw === this.run_val && this.run_len !== 7 ? this.run_len + 1 : 1;
+      const pendN = stuffN !== 0 && lenN === stuffN && (!ones || raw) && !(this.hold && raw);
+      const en = this.en;
+      const evSe0 = en && sample && se0;
+      const evViol = en && sample && !se0 && viol;
+      const evSerr = en && sample && !se0 && !viol && serr;
+      const deliver = en && sample && !se0 && !viol && !drop;
+      this.prev_in = lvl;
+      if (!en) {
+        this.phase = 0; this.prev_lvl = lvl; this.seen = 0; this.unlocked = 1; this.quiet = 15;
+        this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
+      } else {
+        this.phase = nxt & M16;
+        if (evSe0 || evViol || evSerr) this.hold = 1;
+        else if (deliver && !raw) this.hold = 0;
+        if (accept) this.quiet = 0;
+        else if (sample && this.quiet !== 15) this.quiet += 1;
+        this.seen = sample ? 0 : (seenNow ? 1 : 0);
+        if (sample) {
+          if (bil) this.unlocked = viol ? 1 : 0;
+          if (se0) { this.prev_lvl = 1; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; }
+          else {
+            this.prev_lvl = lvl;
+            if (!viol) {
+              this.run_val = raw;
+              this.run_len = drop ? 1 : lenN;
+              this.stuff_pend = drop ? 0 : (pendN ? 1 : 0);
+            }
+          }
+        }
+      }
+      if (deliver) { this.rx_bit = raw; this.rx_clk ^= 1; this.rx_evt = 0; }
+      else if (evSe0 || evViol || evSerr) { this.rx_clk ^= 1; this.rx_evt = 1; }
+      const clr = wOff === 3 ? wdata & 7 : 0;
+      this.stat = (this.stat & ~clr) | ((evSe0 ? 1 : 0) << 2) | ((evViol ? 1 : 0) << 1) | (evSerr ? 1 : 0);
+      if (wOff === 0) this.cfg = wdata & 0x3fff;
+      else if (wOff === 1) this.bitinc = wdata;
+      else if (wOff === 2) this.sample_at = wdata & 0xff;
+    }
+  }
+
   class Core {
-    constructor(strap = 0) { this.reset(strap); }
+    constructor(strap = 0, engines = ENGINES) { this.n = engines; this.reset(strap); }
+    get features() { return (FEATURES & ~(7 << 3)) | (this.n << 3); }
     reset(strap = 0) {
-      this.imem = [new Array(IMEM_WORDS).fill(0), new Array(IMEM_WORDS).fill(0)];
+      const n = IMEM_WORDS * IMEM_PAGES, ne = this.n;
+      const many = (f) => Array.from({ length: ne }, f);
+      this.imem = many(() => new Array(n).fill(0));
       this.imem_sel = 3;
-      this.ram = new Array(RAM_WORDS).fill(0);
+      this.imem_page = 0;
+      this.freeze = many(() => 0);      // v5: the engine's memory was written last clock
+      this.ram = new Array(PRAM_WORDS).fill(0);
+      this.pram_dout = null;     // v5: the packet RAM's output register
+      this.dma_land = many(() => null);  // v5: TX word read last clock, landing now
       this.ram_addr = 0;
-      this.dma = [0, 0];
-      this.engines = [new Engine(), new Engine()];
-      this.ctrl = 0; this.flags = 0;
+      this.dch = many(() => new DmaChannel());  // v5 1b
+      this.bank = 0;
+      this.engines = many(() => new Engine());
+      this.lines = many(() => new Line());  // v5 S5
+      this.ctrl = 0; this.ctrl2 = 0; this.flags = 0;
       this.pin_out = strap ? 0x7f00 : 0;
       this.pin_oe = 0; this.pin_late = 0;
       this.pin_prev = this.pin_out;
-      this.sync1 = 0; this.sync2 = 0; this.pulses = 0;
+      this.sync1 = 0; this.sync2 = 0;
+      this.pulses = [many(() => 0), many(() => 0), many(() => 0)];  // restart, step, flush
+    }
+    get dma() { return this.dch.map((ch) => ch.legacyWord()); }
+    enabled(i) { return i < 2 ? (this.ctrl >> i) & 1 : (this.ctrl2 >> (i - 2)) & 1; }
+    // the engine whose block 0x40-0x5F reaches under BANK (null: none)
+    regEngine(addr) {  // the engine a block address reaches under BANK.ENG (EXT or not)
+      const i = (this.bank & 1) * 2 + ((addr >> 4) & 1);
+      return i < this.n ? i : null;
+    }
+    blockEngine(addr) {
+      if (this.bank & 2) return null;
+      return this.regEngine(addr);
     }
     get loopback() { return (this.ctrl >> 2) & 1; }
     pinIn() {
@@ -323,7 +482,14 @@
       addr &= 0x7f;
       if (addr < 0x40) return 0;
       if (addr < 0x60) {
-        const e = this.engines[(addr >> 4) & 1];
+        const ei = this.regEngine(addr);
+        if (ei === null) return 0;  // an absent engine
+        const e = this.engines[ei];
+        if (this.bank & 2) {  // extension registers (v5 S5: 0-3, S2: 7, 8)
+          if ((addr & 15) < 4) return this.lines[ei].read(addr & 15);
+          if ((addr & 15) === R_CRCPOLY) return e.crcpoly_x;
+          return (addr & 15) === R_CRC ? e.crc_x : 0;
+        }
         switch (addr & 15) {
           case R_CLKDIV: return e.clkdiv;
           case R_PROG: return e.prog;
@@ -351,42 +517,72 @@
         case A_PIN_OE: return this.pin_oe;
         case A_ID: return CHIP_ID;
         case A_RAM_ADDR: return this.ram_addr;
-        case A_RAM_DATA: return this.ram[this.ram_addr];
+        case A_RAM_DATA: return this.pram_dout || 0;
         case A_DMA0: return this.dma[0];
         case A_DMA1: return this.dma[1];
         case A_VERSION: return VERSION;
         case A_PIN_LATE: return this.pin_late;
         case A_IMEM_SEL: return this.imem_sel;
-        default: return 0;
+        case A_IMEM_PAGE: return this.imem_page;
+        case A_BANK: return this.bank;
+        case A_FEATURES: return this.features;
+        case A_CTRL2: return this.ctrl2;
+        default: break;
       }
+      // DMAn_ADDR/COUNT and PCn: channels/engines 0/1, or 2/3 with BANK.ENG
+      if (addr >= A_DMA0_ADDR && addr <= A_PC1) {
+        const k = addr >= A_PC0 ? addr - A_PC0 : (addr - A_DMA0_ADDR) >> 1;
+        const i = (this.bank & 1) * 2 + k;
+        if (i >= this.n) return 0;
+        const ch = this.dch[i];
+        if (addr >= A_PC0) return this.engines[i].pc;
+        return (addr - A_DMA0_ADDR) & 1 ? ch.count : (ch.rx << 15) | ch.addr;
+      }
+      return 0;
     }
 
-    // One clock. bus: {we, re, rc, addr, wdata}. Returns this cycle's read data.
+    // One clock. bus: {we, re, rc, pre, addr, wdata}. Returns this cycle's read data.
+    // v5: pre is the SPI slave's pre-read, the clock before a read load.
     clock(ui_in = 0, uio_in = 0, bus = null) {
       const we = !!(bus && bus.we), re = !!(bus && bus.re), rc = !!(bus && bus.rc);
+      const pre = !!(bus && bus.pre);
       const addr = bus ? (bus.addr || 0) & 0x7f : 0;
       const wdata = bus ? (bus.wdata || 0) & M16 : 0;
       const rdata = this.read(addr);
       const pinIn = this.pinIn();
-      const p = this.pulses;
-      this.pulses = we && addr === A_CTRL ? wdata & 0x3f0 : 0;
+      // CTRL/CTRL2 pulses act on the clock after the write; CTRL[10]/[11]
+      // restart engines 2/3, so one CTRL write restarts every engine
+      const ne = this.n;
+      const [restart, step, flush] = this.pulses;
+      const np = [0, 1, 2].map(() => new Array(ne).fill(0));
+      if (we && addr === A_CTRL) {
+        for (let i = 0; i < ne; i++) {
+          if (i < 2) [4, 6, 8].forEach((b, j) => { np[j][i] = (wdata >> (b + i)) & 1; });
+          else np[0][i] = (wdata >> (10 + i - 2)) & 1;
+        }
+      } else if (we && addr === A_CTRL2) {
+        for (let i = 2; i < ne; i++) [4, 6, 8].forEach((b, j) => { np[j][i] = (wdata >> (b + i - 2)) & 1; });
+      }
+      this.pulses = np;
 
       const fxs = [];
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < ne; i++) {
         const e = this.engines[i];
         const fx = new Effects();
         fxs.push(fx);
-        const en = (this.ctrl >> i) & 1;
-        if ((p >> (4 + i)) & 1) { e.restart(); continue; }
+        const en = this.enabled(i);
+        if (restart[i]) { e.restart(); continue; }
         let tick;
-        if (en) {
+        if (en && this.freeze[i]) {
+          tick = 0;  // v5: the instruction SRAM was busy with a host write
+        } else if (en) {
           tick = e.divcnt >= e.clkdiv;
           e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
         } else {
           e.divcnt = 0;
-          tick = (p >> (6 + i)) & 1;
+          tick = step[i];
         }
-        if (tick) e.execute(pinIn, this.flags, this.imem[i], fx);
+        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx);
       }
 
       let pinOut = this.pin_out, pinOe = this.pin_oe, flags = this.flags, pinLate = this.pin_late;
@@ -397,68 +593,87 @@
         flags = (flags & ~fx.flag_clr) | fx.flag_set;
       }
 
+      // v5: one RAM port, the host's write or pre-read first; a TX word
+      // read now lands next clock, and the room test counts it
       const ramWe = we && addr === A_RAM_DATA;
-      const ramRe = re && addr === A_RAM_DATA;
-      const dmaPush = [null, null], dmaPop = [false, false];
-      const dmaNext = this.dma.slice();
+      const ramPre = pre && addr === A_RAM_DATA;
+      const dmaPush = this.dma_land, dmaPop = new Array(ne).fill(false);
+      const land = new Array(ne).fill(null);
+      const dch = this.dch.map((ch) => new DmaChannel(ch));
+      // the engine whose FIFO port this address is (v5 1b: BANK moves the block)
+      const fifoEng = (addr & 0x6f) === 0x40 + R_FIFO ? this.blockEngine(addr) : null;
       let ram = this.ram;
-      for (let c = 0; c < 2; c++) {
-        const d = this.dma[c];
-        const daddr = d & 127, dcount = (d >> 7) & 255, drx = d >> 15;
-        const fifo = engineBase(c) + R_FIFO;
+      if (ramPre) this.pram_dout = this.ram[this.ram_addr];
+      for (let c = 0; c < ne; c++) {
+        const ch = this.dch[c];
         const e = this.engines[c];
-        if (dcount === 0) continue;
-        const ok = drx ? (e.rxf.length > 0 && !(rc && addr === fifo) && !ramWe)
-          : (e.txf.length < FIFO_DEPTH && !(we && addr === fifo) && !ramRe);
+        if (ch.count === 0 || ramWe || ramPre) continue;
+        const room = e.txf.length + (dmaPush[c] !== null ? 1 : 0) < FIFO_DEPTH;
+        const ok = ch.rx ? (e.rxf.length > 0 && !(rc && fifoEng === c))
+          : (room && !(we && fifoEng === c));
         if (!ok) continue;
-        if (drx) {
+        if (ch.rx) {
           ram = ram.slice();
-          ram[daddr] = e.rxf[0];
+          ram[ch.addr] = e.rxf[0];
           dmaPop[c] = true;
         } else {
-          dmaPush[c] = this.ram[daddr];
+          land[c] = this.pram_dout = this.ram[ch.addr];
         }
-        dmaNext[c] = dmaWord(daddr + 1, dcount === 255 ? dcount : dcount - 1, drx);
+        dch[c].advance();
         break;
       }
 
-      for (let i = 0; i < 2; i++) {
-        const e = this.engines[i], fx = fxs[i], base = engineBase(i);
-        const txPush = we && addr === base + R_FIFO;
-        const rxLoad = re && addr === base + R_FIFO;
-        const rxCommit = rc && addr === base + R_FIFO;
+      for (let i = 0; i < ne; i++) {
+        const e = this.engines[i], fx = fxs[i];
+        const port = fifoEng === i;
+        const txPush = we && port;
+        const rxLoad = re && port;
+        const rxCommit = rc && port;
         const txf = e.txf, rxf = e.rxf;
         const rxPop = rxCommit && e.pop_armed && rxf.length > 0;
         if (rxLoad) e.pop_armed = rxf.length > 0 ? 1 : 0;
         else if (rxCommit) e.pop_armed = 0;
         let ntx = fx.tx_pop ? txf.slice(1) : txf.slice();
         if (txPush) {
-          if (txf.length < FIFO_DEPTH) ntx.push(wdata);
-          else e.tx_ovf = 1;
+          if (txf.length < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
+          else e.tx_ovf = 1;  // v5: a DMA word landing in the same clock wins
         }
         if (dmaPush[i] !== null) ntx.push(dmaPush[i]);
         let nrx = (rxPop || dmaPop[i]) && rxf.length ? rxf.slice(1) : rxf.slice();
         if (fx.rx_push !== null) nrx.push(fx.rx_push);
-        if ((p >> (8 + i)) & 1) { ntx = []; nrx = []; }
+        if (flush[i]) { ntx = []; nrx = []; }
         e.txf = ntx; e.rxf = nrx;
       }
 
-      this.ram = ram; this.dma = dmaNext;
-      if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % RAM_WORDS;
+      this.ram = ram; this.dch = dch; this.dma_land = land;
+      if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
 
+      this.freeze = new Array(ne).fill(0);
       if (we) {
         if (addr < 0x40) {
-          for (let i = 0; i < 2; i++) if ((this.imem_sel >> i) & 1) this.imem[i][addr] = wdata;
+          for (let i = 0; i < ne; i++) {
+            if ((this.imem_sel >> i) & 1) {
+              this.imem[i][this.imem_page * IMEM_WORDS + addr] = wdata;
+              this.freeze[i] = 1;
+            }
+          }
         } else if (addr < 0x60) {
-          const e = this.engines[(addr >> 4) & 1];
-          switch (addr & 15) {
+          const ei = this.regEngine(addr);
+          let e = ei === null ? new Engine() : this.engines[ei];  // absent: writes go nowhere
+          let off = addr & 15;
+          if (this.bank & 2) {  // extension registers (v5 S2: 7, 8)
+            if (off === R_CRCPOLY) e.crcpoly_x = wdata;
+            else if (off === R_CRC) e.crc_x = wdata;
+            e = new Engine(); off = -1;
+          }
+          switch (off) {
             case R_CLKDIV: e.clkdiv = wdata; break;
             case R_PROG: e.prog = wdata; break;
             case R_PINMAP: e.pinmap = wdata; break;
             case R_PINCFG: e.pincfg = wdata & PINCFG_MASK; break;
             case R_SHIFT: e.shift = wdata & SHIFT_MASK; break;
             case R_TIMEOUT: e.timeout = wdata; break;
-            case R_TRAP: e.trap = wdata & 63; break;
+            case R_TRAP: e.trap = wdata & 0x7fff; break;
             case R_CRCPOLY: e.crcpoly = wdata; break;
             case R_CRC: e.crc = wdata; break;
             case R_X: e.x = wdata; break;
@@ -471,20 +686,42 @@
             default: break;
           }
         } else if (addr === A_CTRL) this.ctrl = wdata & 7;
-        else if (addr === A_IMEM_SEL) this.imem_sel = wdata & 3;
+        else if (addr === A_CTRL2) this.ctrl2 = wdata & ((1 << Math.max(ne - 2, 0)) - 1);
+        else if (addr === A_IMEM_SEL) this.imem_sel = wdata & ((1 << ne) - 1);
+        else if (addr === A_IMEM_PAGE) this.imem_page = wdata & 7;
         else if (addr === A_FLAGS) flags = wdata & 0xff;
         else if (addr === A_PIN_OUT) { pinOut = wdata; pinLate = 0; }
         else if (addr === A_PIN_OE) pinOe = wdata;
         else if (addr === A_PIN_SET) { pinOut |= wdata; pinLate &= ~wdata; }
         else if (addr === A_PIN_CLR) { pinOut &= ~wdata & M16; pinLate &= ~wdata; }
-        else if (addr === A_RAM_ADDR) this.ram_addr = wdata % RAM_WORDS;
+        else if (addr === A_RAM_ADDR) this.ram_addr = wdata % PRAM_WORDS;
         else if (addr === A_RAM_DATA) {
           this.ram = this.ram.slice();
           this.ram[this.ram_addr] = wdata;
-          this.ram_addr = (this.ram_addr + 1) % RAM_WORDS;
-        } else if (addr === A_DMA0 || addr === A_DMA1) this.dma[addr - A_DMA0] = wdata;
+          this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
+        } else if (addr === A_DMA0 || addr === A_DMA1) this.dch[addr - A_DMA0].writeLegacy(wdata);
+        else if (addr >= A_DMA0_ADDR && addr <= A_DMA1_COUNT) {
+          const c = (this.bank & 1) * 2 + ((addr - A_DMA0_ADDR) >> 1);  // BANK.ENG: channels 2/3
+          if (c < ne) {
+            const ch = this.dch[c];
+            if ((addr - A_DMA0_ADDR) & 1) ch.count = wdata & DMA_FOREVER;
+            else { ch.addr = wdata & 1023; ch.rx = (wdata >> 15) & 1; ch.legacy = 0; }
+          }
+        } else if (addr === A_BANK) this.bank = wdata & 3;
         else if (addr === A_FLAG_SET) flags |= wdata & 0xff;
         else if (addr === A_FLAG_CLR) flags &= ~wdata & 0xff;
+      }
+
+      // v5 S5: the line decoders see this clock's pins; a host write lands last
+      for (let i = 0; i < this.n; i++) {
+        const hit = we && addr >= 0x40 && addr < 0x60 && (this.bank & 2) && this.regEngine(addr) === i && (addr & 15) < 4;
+        this.lines[i].step(pinIn, hit ? addr & 3 : null, wdata);
+      }
+
+      // v5 S2: an event raised this clock lands after a write-1 clear
+      for (let i = 0; i < this.n; i++) {
+        if (fxs[i].ev_timed_out) this.engines[i].timed_out = 1;
+        if (fxs[i].ev_rx_ovf) this.engines[i].rx_ovf = 1;
       }
 
       this.pin_prev = this.pin_out;
@@ -504,10 +741,15 @@
   const OUT_DSTS = { pins: 0, x: 1, y: 2, null: 3, pindirs: 4, pc: 5, isr: 6 };
   const MOV_DSTS = { pins: 0, x: 1, y: 2, crc: 3, pindirs: 4, pc: 5, isr: 6, osr: 7 };
   const SET_DSTS = { pins: 0, x: 1, y: 2, pindirs: 4 };
-  const SET_WAKE = 5, SET_SKIP = 6;
+  const SET_WAKE = 5, SET_SKIP = 6, SET_PAGE = 7;
+  const MAC_CMDS = { pa: 0, pb: 1, pw: 2, cfg: 3, bias: 4, run: 5, wr: 6, inc: 7, rd: 8, mula: 9, mul: 10, macc: 11, log: 12, give: 13 };
+  const MAC_RESULTS = { res: 0, acc0: 1, acc1: 2, acc2: 3, rdq: 4, lgq: 5 };
+  const MPUT_SRCS = { x: 0, y: 1, time: 2, isr: 3 };
+  const MGET_DSTS = { x: 0, y: 1, isr: 2, osr: 3 };
   const CONDS = { "x<y": 0, "x==y": 1, "xneg": 2, "xodd": 3, "txdata": 4, "rxfull": 5, "pin": 6, "osre": 7 };
   const COND_ALIASES = { "x>=y": "!x<y", "x!=y": "!x==y" };
-  const MAX_WORDS = 64;
+  const MAX_WORDS = 512;  // v5: 8 pages of 64 words
+  const PAGE_WORDS = 64;
 
   class AsmError extends Error {}
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -613,6 +855,7 @@
           return;
         }
         lines.push([lineno, text]);
+        if (pyStrip(text).split(/\s+/)[0].toLowerCase() === "ljmp") lines.push([lineno, null]);  // two words
       } catch (exc) {
         if (exc instanceof AsmError) { const e = new AsmError(`line ${lineno}: ${exc.message}`); e.line = lineno; throw e; }
         throw exc;
@@ -623,8 +866,9 @@
     }
     const code = [];
     for (const [lineno, text] of lines) {
+      if (text === null) continue;
       try {
-        code.push(encode(text, defines, labels, sideCount));
+        code.push(...encode(text, defines, labels, sideCount, code.length));
       } catch (exc) {
         if (exc instanceof AsmError) { const e = new AsmError(`line ${lineno}: ${exc.message}: '${text}'`); e.line = lineno; throw e; }
         throw exc;
@@ -641,14 +885,19 @@
   }
 
   function progReg(program, origin) {
-    return ((origin >> 2) & 15) | (program.wrap_bottom << 4) | (program.wrap_top << 10);
+    return ((origin >> 2) & 15) | ((program.wrap_bottom & 63) << 4) | ((program.wrap_top & 63) << 10);
   }
 
-  function encode(text, defines, labels, sideCount) {
+  // v5: TRAP with the wrap points' page bits (just the trap address for <= 64 words)
+  function trapReg(program) {
+    return program.trap | ((program.wrap_top >> 6) << 9) | ((program.wrap_bottom >> 6) << 12);
+  }
+
+  function encode(text, defines, labels, sideCount, here = 0) {
     if (text.toLowerCase().startsWith(".word")) {
       const w = num(text.slice(5), defines);
       if (!(w >= 0 && w < 65536)) throw new AsmError(".word value out of range");
-      return w;
+      return [w];
     }
     let delay = 0;
     let m = /\[([^\]]+)\]\s*$/.exec(text);
@@ -673,8 +922,16 @@
     const mnem = (sp < 0 ? text : text.slice(0, sp)).toLowerCase();
     const rest = sp < 0 ? "" : text.slice(sp + 1);
     const args = pyStrip(rest) ? rest.split(",").map(pyStrip) : [];
-    const [op, operand] = operands(mnem, args, pyStrip(rest), defines, labels);
-    return (op << 13) | (sd << 8) | operand;
+    if (mnem === "ljmp") {  // v5: page + jmp
+      if (!args.length) throw new AsmError("list index out of range");
+      const addr = num(args[args.length - 1], defines, labels);
+      if (!(addr >= 0 && addr < MAX_WORDS)) throw new AsmError("jump target out of range");
+      const [op, operand] = operands("jmp", args.slice(0, -1).concat([String(addr & 63)]), "", defines, {}, here);
+      const page = (7 << 13) | ((sd & ~((1 << (5 - sideCount)) - 1)) << 8) | (SET_PAGE << 5) | (addr >> 6);
+      return [page, (op << 13) | (sd << 8) | operand];
+    }
+    const [op, operand] = operands(mnem, args, pyStrip(rest), defines, labels, here);
+    return [(op << 13) | (sd << 8) | operand];
   }
 
   function arg(args, i) {
@@ -682,15 +939,19 @@
     return args[i];
   }
 
-  function operands(mnem, args, rest, defines, labels) {
+  function operands(mnem, args, rest, defines, labels, here = 0) {
     if (mnem === "nop") return [5, (MOV_DSTS.y << 5) | SOURCES.y];
     if (mnem === "jmp") {
       let c, target;
       if (args.length === 1) { c = ""; target = args[0]; }
       else { c = arg(args, 0).toLowerCase().replace(/ /g, ""); target = arg(args, 1); }
       if (!has(JMP_CONDS, c)) throw new AsmError(`unknown jmp condition '${c}'`);
-      const addr = num(target, defines, labels);
-      if (!(addr >= 0 && addr < MAX_WORDS)) throw new AsmError("jump target out of range");
+      let addr = num(target, defines, labels);
+      if (has(labels, target)) {  // v5: a label must be in the jump's own page
+        if (addr >> 6 !== here >> 6) throw new AsmError("jump target in another page (use ljmp)");
+        addr &= 63;
+      }
+      if (!(addr >= 0 && addr < PAGE_WORDS)) throw new AsmError("jump target out of range");
       return [addr & 32 ? 6 : 0, (JMP_CONDS[c] << 5) | (addr & 31)];
     }
     if (mnem === "wait") {
@@ -726,6 +987,24 @@
       }
       return [4, ((mnem === "pull" ? 1 : 0) << 7) | (c << 6) | (block << 5)];
     }
+    if (mnem === "mput" || mnem === "mget") { // v5 stage 3: the shared MAC
+      if (args.length !== 2) throw new AsmError(`bad ${mnem}`);
+      const put = mnem === "mput";
+      const reg = put ? args[0] : args[1], other = put ? args[1] : args[0];
+      const names = put ? MAC_CMDS : MAC_RESULTS;
+      let r = reg.toLowerCase();
+      if (r.startsWith("mac.")) r = r.slice(4);
+      const idx = has(names, r) ? names[r] : num(reg, defines);
+      if (!(idx >= 0 && idx < 16)) throw new AsmError("MAC index must be 0-15");
+      const regs = put ? MPUT_SRCS : MGET_DSTS;
+      if (!has(regs, other.toLowerCase())) throw new AsmError(`bad ${mnem} register`);
+      return [4, ((put ? 0 : 1) << 7) | (regs[other.toLowerCase()] << 5) | 16 | idx];
+    }
+    if (mnem === "page") {
+      const n = num(rest, defines);
+      if (!(n >= 0 && n < MAX_WORDS / PAGE_WORDS)) throw new AsmError("page must be 0-7");
+      return [7, (SET_PAGE << 5) | n];
+    }
     if (mnem === "skip" || mnem === "wake") {
       if (!rest) throw new AsmError(`${mnem} needs a condition`);
       return [7, ((mnem === "skip" ? SET_SKIP : SET_WAKE) << 5) | cond(rest, defines)];
@@ -739,6 +1018,7 @@
         if (m[1] !== args[0].toLowerCase()) throw new AsmError("add form is 'mov x, x + src' or 'mov y, y + src'");
         return [5, (dst << 5) | (3 << 3) | lookup(SOURCES, m[2])];
       }
+      if (args[0].toLowerCase() === "crc" && src === "crcswap") return [5, (dst << 5) | (3 << 3) | SOURCES.crc];
       if (src.endsWith("late")) {
         if (args[0].toLowerCase() !== "pins") throw new AsmError("'late' only applies to mov pins");
         return [5, (dst << 5) | (3 << 3) | lookup(SOURCES, src.slice(0, -4))];
@@ -792,6 +1072,16 @@
     } else if (op === 3) {
       if (word & 16 || ((word >> 5) & 7) === 7) return raw;
       text = `out ${OUT_NAMES[(word >> 5) & 7]}, ${n}`;
+    } else if (op === 4 && (word & 16)) { // v5 stage 3
+      const idx = word & 15, r = (word >> 5) & 3;
+      const nameOf = (o, v) => Object.keys(o).find((k) => o[k] === v);
+      if (word & 128) {
+        const q = nameOf(MAC_RESULTS, idx);
+        text = `mget ${nameOf(MGET_DSTS, r)}, ` + (q !== undefined ? `mac.${q}` : `${idx}`);
+      } else {
+        const c = nameOf(MAC_CMDS, idx);
+        text = "mput " + (c !== undefined ? `mac.${c}` : `${idx}`) + `, ${nameOf(MPUT_SRCS, r)}`;
+      }
     } else if (op === 4) {
       if (word & 31) return raw;
       const isPull = (word >> 7) & 1, c = (word >> 6) & 1, block = (word >> 5) & 1;
@@ -806,7 +1096,8 @@
         else if (dst === 1 || dst === 2) {
           const r = MOV_NAMES[dst];
           text = `mov ${r}, ${r} + ${SRC_NAMES[word & 7]}`;
-        } else return raw;
+        } else if (dst === 3 && (word & 7) === 4) text = "mov crc, crc swap";
+        else return raw;
       } else {
         text = `mov ${MOV_NAMES[(word >> 5) & 7]}, ${["", "~", "::"][mop]}${SRC_NAMES[word & 7]}`;
       }
@@ -817,6 +1108,7 @@
         text = `${imm & 16 ? "clr" : "set"} flag, ${imm & 7}`;
       } else if (has(SET_NAMES, dst)) text = `set ${SET_NAMES[dst]}, ${imm}`;
       else if (dst === SET_SKIP || dst === SET_WAKE) text = `${dst === SET_SKIP ? "skip" : "wake"} ${condName(imm)}`;
+      else if (dst === SET_PAGE && imm < 8) text = `page ${imm}`;
       else return raw;
     } else return raw;
     if (side !== null) text += ` side ${side}`;
@@ -827,10 +1119,11 @@
   const api = {
     M16, FIFO_DEPTH, RAM_WORDS, IMEM_WORDS, CHIP_ID, VERSION,
     A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR, A_RAM_ADDR,
-    A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION, A_PIN_LATE, A_IMEM_SEL,
+    A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION, A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR,
+    A_DMA1_COUNT, A_PC0, A_PC1, A_BANK, A_CTRL2, A_FEATURES, FEATURES, ENGINES,
     R_CLKDIV, R_PROG, R_PINMAP, R_PINCFG, R_SHIFT, R_TIMEOUT, R_TRAP, R_CRCPOLY, R_CRC, R_X,
     R_Y, R_ISR, R_OSR, R_STATUS, R_TIME, R_FIFO,
-    engineBase, isPort, dmaWord, Core, Engine, AsmError, assemble, disassemble, progReg, condName,
+    engineBase, bankOf, isPort, dmaWord, Core, Engine, Line, AsmError, assemble, disassemble, progReg, trapReg, condName,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU = api;

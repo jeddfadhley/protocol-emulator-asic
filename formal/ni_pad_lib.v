@@ -35,7 +35,9 @@
 //         RTL's own ANNUL flip-flop is asserted equal to it, not assumed).
 //   ctl   the instruction makes a control decision: JMP, WAIT, WAKE,
 //         blocking PUSH/PULL, IN under autopush, OUT under autopull,
-//         OUT/MOV to PC. Only for these does a SKIP's outcome matter.
+//         OUT/MOV to PC, and (v5) PAGE, which decides where the next jump
+//         lands, and (v5 stage 3) mput/mget, which wait while the MAC is
+//         busy. Only for these does a SKIP's outcome matter.
 module ni_eview (
     input wire        tick,
     input wire [4:0]  delay,
@@ -46,7 +48,7 @@ module ni_eview (
     input wire [5:0]  wake,
     input wire [15:0] pinmap,
     input wire [15:0] pincfg,
-    input wire [13:0] shiftcfg,
+    input wire [15:0] shiftcfg,   // v5 S2: [14] CRC32, [15] CRC_FCS
     input wire [15:0] x,
     input wire [15:0] y,
     input wire [15:0] osr,
@@ -58,8 +60,9 @@ module ni_eview (
     input wire [2:0]  tx_count,
     input wire [2:0]  rx_count,
     input wire [15:0] tx_head,
-    input wire [15:0] pin_in,
+    input wire [15:0] pin_in,     // the engine's own view (v5 S5: pins 12-14 from its line decoder)
     input wire [7:0]  flags,
+    input wire        cop_ready,  // v5 stage 3: the MAC lets an mput/mget complete
     output wire       eval,
     output reg  [15:0] fe,
     output reg  [15:0] fl,
@@ -149,13 +152,16 @@ module ni_eview (
   // ---- control decisions
   wire is_jmp  = op == 3'd0 || op == 3'd6;
   wire is_wait = op == 3'd1;
-  wire is_blk  = op == 3'd4 && instr[5];
+  wire is_mac  = op == 3'd4 && instr[4];     // v5 stage 3: mput / mget (isa.md 8)
+  wire is_blk  = op == 3'd4 && !instr[4] && instr[5];
   wire is_ain  = op == 3'd2 && autopush;
   wire is_aout = op == 3'd3 && autopull;
   wire is_opc  = op == 3'd3 && dst == 3'd5;
   wire is_mpc  = op == 3'd5 && dst == 3'd5;
   wire is_wake = op == 3'd7 && dst == 3'd5;
-  assign ctl = is_jmp || is_wait || is_blk || is_ain || is_aout || is_opc || is_mpc || is_wake;
+  wire is_page = op == 3'd7 && dst == 3'd7;   // v5 1b: `page n` (a NOP in v4)
+  assign ctl = is_mac || is_jmp || is_wait || is_blk || is_ain || is_aout || is_opc || is_mpc || is_wake ||
+               is_page;
   assign is_skip  = op == 3'd7 && dst == 3'd6;
   assign shift_op = op == 3'd2 || op == 3'd3 || op == 3'd4 ||
                     (op == 3'd5 && (dst == 3'd6 || dst == 3'd7));
@@ -227,7 +233,7 @@ module ni_eview (
       3'd1: v = x;
       3'd2: v = y;
       3'd3: v = 16'h0;
-      3'd4: v = crc;
+      3'd4: v = shiftcfg[15] ? bitrev(~crc) : crc;   // v5 S2: CRC_FCS
       3'd5: v = time_cnt;
       3'd6: v = isr;
       default: v = osr;
@@ -266,6 +272,8 @@ module ni_eview (
         // copy that looks to find room, and neither copy stalls
         if (reads_rx) dec[3] = rx_full;
         if (reads_tx) dec[4] = tx_empty;
+        // v5 stage 3: an mput/mget waits while the MAC it owns is busy
+        if (is_mac) dec[5] = cop_ready;
         // the target, unless autopull stalls the OUT PC first
         if (pc_write && !(reads_tx && tx_empty)) dec[12:7] = tgt;
       end

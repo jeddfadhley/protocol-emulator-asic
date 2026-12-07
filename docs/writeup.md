@@ -4,7 +4,7 @@
 short on time: [the ten-minute tour](judges.md) has browser demos, the
 evidence, the limits and one command to rerun the checks.*
 
-**PEMU is a chip that speaks hardware protocols in firmware.** Two small
+**PEMU is a chip design that speaks hardware protocols in firmware.** Three small
 engines drive and sample pins with timing exact to the clock. UART, SPI,
 I2C, CAN and 10 Mbit/s Ethernet are programs of 2 (SPI) to 64 (CAN
 receive) instructions, and a new protocol needs no new silicon.
@@ -43,8 +43,17 @@ the property a trading system wants from its network hardware.
   decoders agree with PEMU in all 26 cross-checks
   ([section 5](#5-how-we-know-it-works)).
 
-The layout is signed off in an 8x4-tile Tiny Tapeout slot on IHP 130 nm
-([section 6](#6-the-chip)).
+The layout passes Tiny Tapeout's checks in an 8x4-tile slot on IHP 130 nm
+and meets 50 MHz at the slow corner ([section 6](#6-the-chip)). It is a
+submitted design, not a manufactured chip: it is made only if the entry
+places in the top 4.
+
+**This is v5.** Over v4 (tag `v4-final`) it adds a third engine, 512-word
+instruction SRAMs (v4: 64 words), a 1,024-word packet RAM, a shared
+multiply-accumulate unit with an on-chip neural protocol recogniser,
+CRC-32, and receive line decoding for USB full speed, 10BASE-T and CAN.
+Every v4 program runs unchanged. Results marked (v4) were measured on v4
+and not yet rerun on v5.
 
 ![PEMU block diagram: a host talks SPI to the chip; two engines with their own program memories, a packet RAM with DMA, and a pin block](figures/block-diagram.svg)
 
@@ -57,15 +66,22 @@ amount. PEMU makes **timing the one thing the hardware guarantees**, and leaves 
 
 ## 2. The design
 
-Two engines run programs from their own 64-word memories. **Every
+Three engines run programs from their own 512-word instruction SRAMs
+(8 pages of 64 words; a far jump is `page n` then `jmp`). **Every
 instruction takes exactly `1 + delay` ticks**, stalls only where the
 program asks to wait, and can move its output to the falling clock edge
 for 10 ns resolution at 50 MHz. Around the engines:
 
 - **Shift registers, side-set and FIFOs**, after the RP2040's PIO.
 - **Wait timeouts with a trap**, so a hung bus is handled on the chip.
-- **A CRC unit** (any polynomial up to 16 bits), **edge waits** and a
+- **A CRC unit** (any polynomial up to 32 bits on v5; v4: 16), **edge waits** and a
   **timestamp counter**.
+- **A shared multiply-accumulate unit (v5)** that any one engine at a time
+  owns; its run time does not depend on the data (proven,
+  `formal/mac_run.sh`).
+- **Receive line decoding (v5)** per engine: clock recovery, NRZ, NRZI,
+  Manchester and biphase-mark decoding and bit destuffing, so a program
+  sees clean bits (USB full speed at 12 Mbit/s, 10BASE-T, CAN).
 - **A packet RAM with DMA**, so a whole Ethernet frame streams at wire
   speed, and **differential outputs** for 10BASE-T.
 - **Constant-time conditionals.** `skip <cond>` cancels the next
@@ -141,7 +157,14 @@ long frames and senders 100 ppm off (simulated, to one 20 ns clock).
 
 **The stranger test.** Under committed [rules](../stranger/README.md), a
 public random beacon draws ten protocols from sigrok's list on 7 December
-2026 for fresh AI agents to write. Results will follow the draw.
+2026 for fresh AI agents to write. The ten protocols (drand round
+34613812) were given to fresh AI agents with only the manual. On v4 (the
+official run), 9 of 10 pass every required judge, including the real
+sigrok-cli; USB Power Delivery needed the host to compute its CRC-32, and
+swim could not be judged because the stand-in judge crashes on its decoder
+(a harness bug). A separately labelled v5 run of the same draw: also 9 of 10
+on every required judge, and USB Power Delivery passes with no host help
+thanks to v5's CRC-32. [Results, failures included](../stranger/README.md#results).
 
 ## 4. Measuring other chips: the timing X-ray
 
@@ -177,16 +200,19 @@ held-out public logic-analyser files, run once, it was right on **46.1%**
 of windows. It answers 64% of the time and is then right 72% of the time,
 and it rejected only 64% of wires carrying no protocol.
 
-*Work in progress for v5, not on this chip:* a small neural recogniser.
-On fresh real captures, voting over 5 recordings of each wire, it was
-right 98.3% of the time when it answered (71% of wires), but it missed its
-own pre-declared gate on simulated signals (89.7% against 95%). It is
-planned as retrainable firmware on v5, beside the rule-based checks.
-Details: [instruments.md](instruments.md).
+**On v5, a small neural recogniser runs on the chip** as engine firmware
+on the shared multiply-accumulate unit, bit-exact with its reference in
+every test vector. The shipped network (`r6_ft`) is right about 98% of the
+time when it answers, but on messy real captures it answers for only
+about half of the wires: 44.4%, or 51.2% with the vote rule v5 ships
+([round 7](../sw/pemu/nn/ROUND7.md)). Those figures come from the set
+used to choose the vote rule, so they are optimistic; the final locked
+test on unseen captures has not been run yet. Details:
+[instruments.md](instruments.md).
 
 ![The v5 recogniser, step by step: listen, fingerprint, tiny network, load decoder, then the decoder confirms or the answer is "not sure"](media/clips/v5-recogniser-pipeline.gif)
 
-*v5, work in progress, not on this chip: how the recogniser names a wire.*
+*v5: how the recogniser names a wire.*
 
 ## 5. How we know it works
 
@@ -197,9 +223,9 @@ Details: [instruments.md](instruments.md).
 | **Lockstep co-simulation** | The RTL and a separate Python model agree on every register, pin and RAM word, every clock, over random programs (about 700,000 clocks per CI run; 100 million on a second simulator, Verilator). |
 | **Protocol tests** | 144 tests run real firmware against device models that enforce each protocol's own rules, through the chip's real SPI pins. sigrok's decoders, which we did not write, agree on all 26 cross-checks (21 protocols); on every CI run the real sigrok-cli gives exactly our runner's annotations (33 of 33 decoder runs). |
 | **Tests from another AI** | OpenAI's ChatGPT agent, given only the public spec, wrote 180 tests (60 blind, then 120 aimed at areas we named). We ran them unmodified: all 180 pass on the RTL. Its reading of the spec found 14 unclear places, now clarified ([results](../sealed/README.md)). |
-| **Mutation testing** | Bugs planted one at a time, to test the tests. Our checks catch all 59 written by hand, the outside AI's tests 56. Of 300 bugs chosen by a tool, the pre-declared blind run caught 90.3%. Five tests added afterwards raise that to 93.0%, and every bug left changes nothing visible. (An earlier "60 of 60" was miscounted; the script is fixed.) |
-| **Timed gate-level** | All 144 tests pass on the routed netlist at three corners at 50 MHz (the 3 longest in a separate run). Cell delays only, no wire delays or setup checks; static timing covers those. |
-| **FPGA** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
+| **Mutation testing (v4)** | Bugs planted one at a time, to test the tests. Our checks catch all 59 written by hand, the outside AI's tests 56. Of 300 bugs chosen by a tool, the pre-declared blind run caught 90.3%. Five tests added afterwards raise that to 93.0%, and every bug left changes nothing visible. (An earlier "60 of 60" was miscounted; the script is fixed.) |
+| **Timed gate-level (v4)** | All 144 tests pass on the routed netlist at three corners at 50 MHz (the 3 longest in a separate run). Cell delays only, no wire delays or setup checks; static timing covers those. |
+| **FPGA (v4)** | On a Basys 3 board the FPGA matches the model register for register over 18,000 single-stepped ticks. |
 
 A solver searching for the shortest program found a 3-instruction edge
 timestamper (ours was 4) and showed that the 4-instruction WS2812 driver
@@ -212,13 +238,20 @@ inverted ([verification.md](verification.md); the AI's own mistakes are in
 
 ## 6. The chip
 
-IHP 130 nm (SG13CMOS5L), 8x4 tiles: 29,100 cells (0.46 mm², 39% of the
-area), 4,096 latch bits of memory, about 10 mW; DRC, LVS, antenna and
-precheck clean. Static timing gives 50 MHz on typical silicon (+2.13 ns
-slack) and about 49.5 MHz at the worst corner (1.08 V, 125 °C), where
-45 MHz is advised; Ethernet needs exactly 50 MHz, so typical conditions.
+IHP 130 nm (SG13CMOS5L), 8x4 tiles, with SRAM macros for the three
+instruction memories and the packet RAM. After full routing, static timing
+meets 50 MHz at the slow corner (1.08 V, 125 °C) with +2.13 ns of setup
+slack (+4.33 ns typical, +4.75 ns fast), with no failing path; route DRC,
+antenna and LVS are clean ([layout notes](v5-layout-notes.md)). Tiny
+Tapeout's own GDS, precheck and gate-level test pass
+([run 47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
+(v4, latch memories: 29,100 cells, about 10 mW, about 49.5 MHz at the slow
+corner.)
 
-![The routed PEMU layout, with the three latch memories labelled](figures/layout.jpg)
+![The routed v4 layout, with its three latch memories labelled](figures/layout.jpg)
+
+*The v4 layout. [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
+shows the latest layout built from this repository.*
 
 The hardest problem was wiring: the first 8x4 layouts ran past GitHub's
 6-hour limit. One read port per program memory and latch memories fixed it
@@ -226,18 +259,21 @@ The hardest problem was wiring: the first 8x4 layouts ran past GitHub's
 
 ## 7. Limitations
 
-- **Arithmetic is minimal** (add, compare, the CRC unit); CRC-32 and IP
-  checksums run on the host.
-- **CAN** acknowledges standard data frames only; **USB** is low speed and
-  cannot enumerate; **Ethernet** is half duplex (frames up to 124 bytes in,
+- **Arithmetic is minimal** (add, compare, the CRC unit and the shared
+  multiply-accumulate unit); IP checksums run on the host.
+- **No silicon.** The chip has not been made; it is made only if the
+  entry places in the top 4.
+- **CAN** acknowledges standard data frames only; **USB** cannot enumerate
+  (low speed sniffs and injects, full speed receives only); **Ethernet** is half duplex (frames up to 124 bytes in,
   117 out).
 - **Proofs about programs are bounded** (one UART frame, an 18-bit Ethernet
   frame); the timing non-interference proof is unbounded.
 - **The instruments are tested in simulation**, except autodetect, which
   on real captures is right only about half the time. The X-ray misnames
   about a quarter of receivers outside its model family. The bit-error-rate
-  tester has no clock recovery. Autodetect holds 127 edges and does not
-  recognise CAN or USB.
+  tester has no clock recovery. The rule-based autodetect holds 127 edges
+  and does not recognise CAN or USB; the neural recogniser answers for
+  only about half of real wires.
 - **Not yet tried with outside equipment** (a laptop's Ethernet port,
   sensors); the Tiny Tapeout board driver has run only against the model.
 

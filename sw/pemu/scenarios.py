@@ -719,3 +719,9 @@ from .scenarios_ext import EXT_SCENARIOS  # noqa: E402
 SCENARIOS += EXT_SCENARIOS
 from .more import all_scenarios  # noqa: E402
 SCENARIOS += all_scenarios()
+# v5 stage 4: three engines at once
+from .scenarios_s4 import S4_SCENARIOS  # noqa: E402
+SCENARIOS += S4_SCENARIOS
+# v5 stages (sw/pemu/scenarios_v5.py)
+from .scenarios_v5 import V5_SCENARIOS  # noqa: E402
+SCENARIOS += V5_SCENARIOS

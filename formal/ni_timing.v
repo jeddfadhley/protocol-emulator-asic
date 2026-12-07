@@ -24,7 +24,10 @@
 // Theorem 2 (-DNI_STRAIGHT): no decisions are assumed. Instead the program
 // may use every instruction except those that decide on data: no
 // conditional JMP, no JMP straight after a SKIP, no WAIT, no blocking
-// PUSH/PULL, no OUT/MOV to PC, and autopush/autopull off. For any such
+// PUSH/PULL, no OUT/MOV to PC, and autopush/autopull off. v5 stage 3:
+// no mput/mget either (they wait on the MAC, like a blocking PULL); in
+// theorem 1 they are decisions like any wait, and the MAC's busy bit and
+// results are free per copy. For any such
 // program the whole timing trace is identical for all data and inputs:
 // it is constant-time, like a cryptographic routine.
 //
@@ -36,6 +39,9 @@ module ni_timing (
     input wire        restart,
     input wire        step,
     input wire        flush,
+    input wire        freeze_a,   // v5: the instruction SRAM was written last clock
+    input wire        freeze_b,
+    input wire        ext,        // v5: BANK.EXT, the same host pattern in both
     // host port: same access pattern, data free except config writes
     input wire        sel,
     input wire        we,
@@ -56,36 +62,52 @@ module ni_timing (
     input wire [15:0] dma_wdata_a,
     input wire [15:0] dma_wdata_b,
     input wire        dma_pop_a,
-    input wire        dma_pop_b
+    input wire        dma_pop_b,
+    // v5 stage 3: the MAC's state is free per copy (busy and results)
+    input wire        cop_ready_a,
+    input wire        cop_ready_b,
+    input wire [15:0] cop_q_a,
+    input wire [15:0] cop_q_b
 );
 
-  wire [5:0]  fa_a, fa_b, pc_a, pc_b, trap_a, trap_b, ja_a, ja_b;
+  wire [8:0]  fa_a, fa_b, pc_a, pc_b, ja_a, ja_b;  // v5 1b: 9-bit PC
+  wire [14:0] trap_a, trap_b;
+  wire [3:0]  pg_a_, pg_b_;
   wire [4:0]  dl_a, dl_b;
   wire [15:0] om_a, om_b, oem_a, oem_b, sm_a, sm_b;
   wire [15:0] tm_a, tm_b, to_a, to_b, dc_a, dc_b;
   wire [15:0] cd_a, cd_b, pg_a, pg_b, pm_a, pm_b, pcf_a, pcf_b, tmo_a, tmo_b;
-  wire [13:0] sc_a, sc_b;
+  wire [15:0] sc_a, sc_b;  // v5 S2: SHIFT has 16 bits (CRC32, CRC_FCS)
   wire [2:0]  txl_a, txl_b, rxl_a, rxl_b;
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
 
-`define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO) \
+  // v5-speed: the engine takes the host's writes as decoded strobes
+  // (pe_core's pe_hostdec); here they are the decode of the free access
+  wire [15:0] hw    = (sel && !ext && we) ? (16'h0001 << off) : 16'h0000;
+  wire [1:0]  hwx   = {sel && ext && we && off == 4'h8, sel && ext && we && off == 4'h7};
+  wire        hfsel = sel && !ext && off == 4'hF;
+
+`define NI_COPY(S, WD, PIN, FL, DPU, DWD, DPO, CR, CQ) \
   pe_engine_x u_``S ( \
       .clk(clk), .rst_n(rst_n), .en(en), .restart(restart), .step(step), .flush(flush), \
+      .freeze(freeze_``S), .ext(ext), .pc_out(), .page(pg_``S``_), \
       .sel(sel), .we(we), .re(re), .rc(rc), .off(off), .wdata(WD), .rdata(), \
+      .hw(hw), .hwx(hwx), .hfsel(hfsel), \
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
       .flag_set(), .flag_clr(), \
       .dma_push(DPU), .dma_wdata(DWD), .dma_pop(DPO), \
       .tx_level(txl_``S), .rx_level(rxl_``S), .rx_word(), \
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(CR), .cop_q(CQ), \
       .clkdiv(cd_``S), .prog(pg_``S), .pinmap(pm_``S), .timeout(tmo_``S), .pincfg(pcf_``S), \
       .shiftcfg(sc_``S), .trap(trap_``S), .to_cnt(to_``S), .time_cnt(tm_``S), \
       .divcnt(dc_``S), .pc(pc_``S), .delay(dl_``S), .stalled(st_``S), .annul(an_``S), \
       .div_hit(dh_``S), .tick(tick_``S), .done(done_``S), .trapped(trp_``S), \
       .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S));
 
-  `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a)
-  `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b)
+  `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a, cop_ready_a, cop_q_a)
+  `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b, cop_ready_b, cop_q_b)
 
   reg f_past_valid = 1'b0;
   always @(posedge clk) f_past_valid <= 1'b1;
@@ -109,13 +131,18 @@ module ni_timing (
 
     // The same configuration: writes to the timing and pin-map registers
     // (CLKDIV, PROG, PINMAP, PINCFG, SHIFT, TIMEOUT, TRAP) carry the same
-    // value in both copies. X, Y, CRC, CRCPOLY, STATUS and FIFO writes are free.
+    // value in both copies. X, Y, CRC, CRCPOLY, STATUS and FIFO writes are free,
+    // and so are (v5 S2) CRC_X and CRCPOLY_X, the extension registers 7, 8:
+    // the 32-bit CRC unit is free data like the rest.
     if (sel && we && off <= 4'h6) assume (wdata_a == wdata_b);
 
     // The DMA contract each engine relies on (proven in pe_dma)
-    assume (!(dma_push_a && (txl_a == 3'd4 || host_push)));
+    // v5: host IMEM writes, and so freezes, are the same in both runs
+    assume (freeze_a == freeze_b);
+    assume (!(freeze_a && (restart || step)));
+    assume (!(dma_push_a && txl_a == 3'd4));
     assume (!(dma_pop_a  && (rxl_a == 3'd0 || host_commit)));
-    assume (!(dma_push_b && (txl_b == 3'd4 || host_push)));
+    assume (!(dma_push_b && txl_b == 3'd4));
     assume (!(dma_pop_b  && (rxl_b == 3'd0 || host_commit)));
 
 `ifdef NI_STRAIGHT
@@ -125,8 +152,10 @@ module ni_timing (
       if (is_jmp) assume (instr[7:5] == 3'd0 && !prev_skip);
       assume (op != 3'd1);                      // no WAIT
       if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
+      if (op == 3'd4) assume (!instr[4]);       // v5: no mput/mget (they wait while the MAC is busy)
       if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
       if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
+      if (op == 3'd7 && instr[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
     end
 `else
     // Theorem 1: the copies make the same control decisions
@@ -143,6 +172,8 @@ module ni_timing (
       assert (sc_a == sc_b && tmo_a == tmo_b && trap_a == trap_b);
       // THE CLAIM: the same instruction, on the same clocks
       assert (pc_a == pc_b);
+      // (v5 1b: the armed page may differ, like the annul flag, since a SKIP
+      // may cancel a `page`; the jump targets it makes are in the premise)
       assert (fa_a == fa_b);
       assert (dl_a == dl_b);
       assert (dc_a == dc_b && dh_a == dh_b);
@@ -159,6 +190,7 @@ module ni_timing (
       if (om_b != 16'h0 || oem_b != 16'h0) assert (eval_b);
 `ifdef NI_STRAIGHT
       assert (done_a == done_b && jump_a == jump_b);
+      assert (pg_a_ == pg_b_);         // v5 1b: no SKIP decides a PAGE here
       // only a SKIP can leave an instruction cancelled (inductive invariant)
       if (an_a || an_b) assert (prev_skip);
 `endif

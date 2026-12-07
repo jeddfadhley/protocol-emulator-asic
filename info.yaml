@@ -3,7 +3,7 @@ project:
   title:        "Protocol Emulator"      # Project title
   author:       "Jedd Fadhley"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Programmable protocol emulator: cycle-exact pin engines + DMA run UART/SPI/I2C/USB/10BASE-T Ethernet firmware"      # One line description of what your project does
+  description:  "Programmable protocol emulator: three cycle-exact pin engines, DMA, CRC-32, MAC and line decoding run UART/SPI/I2C/CAN/USB/Ethernet firmware"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000      # Clock frequency in Hz (or 0 if not applicable)
 
@@ -23,6 +23,11 @@ project:
     - "pe_engine.v"
     - "pe_fifo.v"
     - "pe_dma.v"
+    - "pe_mac.v"
+    - "pe_line.v"
+    - "pe_sram.v"
+    - "RM_IHPSG13_1P_512x16_c2_bm_bist.v"
+    - "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).

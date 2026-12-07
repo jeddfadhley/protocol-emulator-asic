@@ -12,7 +12,7 @@ import pytest
 
 from pemu import fpga
 from pemu import eth
-from pemu.model import Core, is_port
+from pemu.model import RAM_WORDS, Core, is_port
 from pemu.periph import EthMonitor, resolve
 
 
@@ -61,6 +61,7 @@ class ModelSpi:
         rx = bytearray(1)
         for i in range(0, len(payload) - 1, 2):
             if rd:
+                self.clock(pre=True, addr=addr)
                 w = self.clock(re=True, addr=addr)
                 self.clock(rc=True, addr=addr)
                 rx += bytes((w >> 8, w & 0xFF))
@@ -175,7 +176,7 @@ def test_sync_recovers_from_stale_bytes():
 
 def test_cli_check(link):
     rc, out = run(["check"], link)
-    assert rc == 0 and "0x5045" in out and "version 4" in out
+    assert rc == 0 and "0x5045" in out and "version 5" in out
 
 
 def test_cli_selftest(link):
@@ -324,14 +325,14 @@ def test_cli_vga(link):
     core = link.ser.spi.core
     assert core.ctrl & 3 == 3 and core.pin_oe & 0xFF == 0xFF
     from pemu import vga
-    assert core.ram == vga.picture(vga.demo_picture())
+    assert core.ram[:RAM_WORDS] == vga.picture(vga.demo_picture())
 
 
 def test_cli_vga_text(link):
     rc, out = run(["vga", "Hi", "there"], link)
     assert rc == 0, out
     from pemu import vga
-    assert link.ser.spi.core.ram == vga.picture(vga.text_picture(["Hi", "there"]))
+    assert link.ser.spi.core.ram[:RAM_WORDS] == vga.picture(vga.text_picture(["Hi", "there"]))
     rc, out = run(["vga", "a~b"], link)
     assert rc == 2 and "font" in out
 
