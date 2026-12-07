@@ -405,12 +405,18 @@ async def test_lockstep_random(dut):
     for k in range(SEEDS):
         await run_seed(dut, SEED0 + k, coverage)
     # Rare items, directed, so every shard has them (lockstep-long runs
-    # 50-seed shards, which sometimes missed an owner's GIVE or a WAIT ended
-    # by its WAKE): engine 0 gives the MAC to engine 1, which gives it back,
+    # 50-seed shards, which sometimes missed an owner's GIVE, a WAIT ended
+    # by its WAKE or a MAC command): engine 0 gives the MAC to engine 1, which gives it back,
     # and engine 0 waits on a flag nobody sets with `wake pin` armed while
-    # the pins toggle. Same lockstep comparison every clock.
+    # the pins toggle. Before its GIVE, engine 0 also issues one of each MAC
+    # command that keeps the unit busy (bias, run, wr, inc, rd, mul, log:
+    # mac_cmd4..12; each MPUT waits until the previous command is done), as
+    # 50-seed shards sometimes drew a program with no such command. Same
+    # lockstep comparison every clock.
     from pemu.asm import assemble
-    p0 = assemble("set x, 1\nmput mac.give, x\nwake pin\nwait 1 flag, 3").code
+    p0 = assemble("set x, 1\nmput mac.bias, x\nmput mac.run, x\nmput mac.wr, x\nmput mac.inc, x\n"
+                  "mput mac.rd, x\nmput mac.mul, x\nmput mac.log, x\n"
+                  "mput mac.give, x\nwake pin\nwait 1 flag, 3").code
     p1 = assemble("set x, 0\nmput mac.give, x").code
     script = ([(0x60, 0), (0x70, 1)] + list(enumerate(p0)) + [(0x70, 2)] + list(enumerate(p1))
               + [(0x70, 3), (0x41, (len(p0) - 1) << 10), (0x51, (len(p1) - 1) << 10), (0x7A, 4), (0x60, 0x33)])

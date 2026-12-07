@@ -11,6 +11,9 @@
 #   pip install yowasp-yosys yowasp-nextpnr-himbaechel-gowin apycula
 #   make YOSYS=yowasp-yosys NEXTPNR=yowasp-nextpnr-himbaechel-gowin
 #
+# v5: the 50.14 MHz build no longer meets timing (nextpnr estimates about
+# 48.5 MHz), so CI (fpga-ports.yaml) builds NO_PLL=1, PEMU at 27 MHz. The
+# notes below are from v4.
 # nextpnr fails the build if its timing estimate misses the PLL's 50.14 MHz.
 # The margin is small and depends on the placement seed: locally (Yosys 0.69,
 # nextpnr 0.11) seed 2 gave 53.0 MHz, seed 3 51.5 MHz and seed 1 49.3 MHz

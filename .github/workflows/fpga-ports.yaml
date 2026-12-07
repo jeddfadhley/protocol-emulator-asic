@@ -24,9 +24,14 @@ jobs:
             tools: yowasp-nextpnr-ecp5==0.11.1.0.post826
             make: NEXTPNR=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
             bitstream: pemu_ulx3s.bit
+          # v5 is too slow for this board's 50.14 MHz PLL clock: nextpnr
+          # estimates 48.55 MHz (v4 reached 49-53). So, like the ULX3S at
+          # 25 MHz, PEMU runs here at a lower clock, straight from the 27 MHz
+          # oscillator (NO_PLL=1), and timing is checked at 27 MHz. See
+          # docs/fpga.md section 2.
           - board: tangnano20k
             tools: yowasp-nextpnr-himbaechel-gowin==0.11.1.0.post826 apycula==0.32
-            make: NEXTPNR=yowasp-nextpnr-himbaechel-gowin
+            make: NEXTPNR=yowasp-nextpnr-himbaechel-gowin NO_PLL=1
             bitstream: pemu_tangnano20k.fs
     steps:
       - name: Checkout repo
