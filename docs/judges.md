@@ -76,7 +76,7 @@ runs on simulated receivers; no real part has been measured yet.)
 sample point and clock error as the sliders move (slowed recording).*
 
 **The chip itself.** [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
-shows the signed-off layout; the [write-up](writeup.md#4-area-using-the-8x4-tiles) explains how the area is used.
+shows the signed-off layout; the [write-up](writeup.md#hardware-and-area) explains how the area is used.
 
 ## Why you can believe it
 
@@ -113,7 +113,7 @@ run that shows it.
   spec alone: 164 pass unchanged on this design, and each of the other 16
   is a documented change from the spec they were written for, not a bug.
   Campaigns of planted bugs are being rerun.
-  [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#3-design-and-verification)
+  [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#verification)
 
 ![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
 

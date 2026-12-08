@@ -6,7 +6,11 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yaml"]
+    paths:
+      - "docs/**"
+      - "stranger/results*/**"
+      - "stranger/maple_bus/maple_tx.pasm"
+      - ".github/workflows/pages.yaml"
   workflow_run:
     workflows: [gds]
     branches: [main]

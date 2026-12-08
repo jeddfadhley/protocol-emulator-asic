@@ -497,7 +497,7 @@
     {
       id: "songs",
       title: "Three voices",
-      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and every engine runs `tone` on its own pin. v4 has two engines, so the third voice (pin 5) runs on a second simulated chip, standing in for v5's third engine. Press Run, then Play.",
+      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and every engine runs `tone` on its own pin. This browser example uses a second simulated core for the third voice on pin 5. Press Run, then Play.",
       engines: [
         { source: toneOn(0), cfg: { clkdiv: 0, side_base: 7 } },
         { source: toneOn(1), cfg: { clkdiv: 0, side_base: 6 } },
@@ -551,7 +551,7 @@
     {
       id: "blink",
       title: "Your own program",
-      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Every instruction takes exactly 1 + its [delay] ticks.",
+      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls.",
       engines: [
         { source: ".program square\n; A square wave on pin 8 (side-set) and a counter on pins 9-11.\n.side_set 1\n.wrap_target\ntop:\n    nop           side 1 [3]   ; high for 4 ticks\n    mov pins, x   side 0       ; X on pins 9-11\n    jmp x--, top  side 0 [2]   ; count down: low for 4 ticks in all\n.wrap\n",
           cfg: { side_base: 8, out_base: 9, out_count: 3, x: 7 } },

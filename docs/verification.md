@@ -3,9 +3,9 @@
 ## At a glance
 
 - Three kinds of check: **formal proofs** (true for every input), **constrained random** testing (the design against a separate model, every clock) and **AI-assisted** checks (tests and judges we did not write).
-- The headline proof: data cannot move an edge, on the whole chip, at its pins.
-- Every result names its CI run; one command, `./reproduce.sh`, reruns them.
-- Summary tables: [the write-up's verification section](writeup.md#3-design-and-verification). Live status: [CI status](ci-status.md).
+- Under matched program, timing configuration, host accesses and control decisions, different payloads have the same permitted protocol-pin edge times. [Assumptions and assertions](../formal/ni_pad.v).
+- The default `./reproduce.sh` quick suite uses 40 random seeds. CI uses 150. [Suite runner](../tools/reproduce.py).
+- [Verification summary](writeup.md#verification) · [Workflow index](https://github.com/jeddfadhley/protocol-emulator-asic/actions).
 
 ![Three kinds of verification on one chip: formal methods, constrained random testing and AI-assisted verification, all resting on the layout checks](figures/v5-verification-layers.svg)
 
@@ -26,9 +26,8 @@ locally with `test/sdf.mk`.
 > v5 runs every previous-revision program unchanged and passes its tests.
 > The v5 additions have their own sections at the end.
 
-**At a glance:** the [write-up's verification section](writeup.md#3-design-and-verification)
-sums up the v5 results in three tables (formal methods, constrained random
-testing, AI-assisted verification), each row linking back here.
+**At a glance:** the [write-up's verification section](writeup.md#verification)
+summarises formal, constrained-random and AI-assisted checks on v5.
 
 ```
             docs/isa.md (spec)
@@ -260,16 +259,12 @@ below close each of those gaps.
 
 #### At the pads, on the whole chip (`formal/ni_pad.sh`)
 
-**In one sentence:** data decides whether a pad changes, never when,
-except through a branch, wait or FIFO check that the program makes on that
-data. This is proven on the RTL, at the pads, to the half clock.
+The two runs have the same permitted edge times for each of the 15 protocol
+outputs under the program, host and control assumptions below. Output enables
+can change on permitted rising edges. SPI MISO is outside the theorem.
+[Pad assertions](../formal/ni_pad_chip.vh)
 
-**Theorem P (any program).** Take two copies of the whole chip
-(`tt_um_jeddfadhley_protocol_emu` from `src/`, unchanged except for the
-three cuts listed under assumption 2: both engines, the pin registers and
-their engine/host priority, the half-clock `late` path with its
-falling-edge register, the `DIFF` mirror, flags, DMA and the host register
-file). Run them on the same program and configuration, with the host
+**Theorem P (any program).** The proof compares two three-engine chip tops. Run them on the same program and configuration, with the host
 touching the same registers on the same clocks, and let everything else
 differ at every clock: register, FIFO and packet-RAM contents, DMA
 traffic, the data the host writes, and every input pin. Suppose that
@@ -288,20 +283,20 @@ pad can change; data only decides **whether** it does. The assertions are
 on the chips' real output ports, and the RTL's internal `done`, `jump` and
 `annul` signals are **asserted** equal, never assumed.
 
-Assumptions of theorem P, and nothing else:
+The [chip harness](../formal/ni_pad.v) makes the following assumptions.
 
-1. Both chips start in reset (`rst_n` low at the first rising edge).
+1. Both chips are enabled and start in reset (`rst_n` low at the first rising edge).
    After that, `rst_n` is free but the same in both.
 2. The same program: on every clock each engine gets the same instruction
    word in both chips. The instruction memories' read data is cut into a
    free input, so this covers every program, even one rewritten while it
    runs. The packet RAM's read data is cut too, and is free in each chip
-   (it is data).
+   (it is data). The harness also abstracts the line decoder and shared MAC outputs.
 3. The same host access pattern: the register bus (`pe_spi`'s outputs, cut
-   into free inputs) does the same write, read or read-commit to the same
+   into free inputs) does the same pre-read, write, read or read-commit to the same
    address on the same clock in both chips. The data is the same only for
-   writes to `CTRL` and to each engine's `CLKDIV`, `PROG`, `PINMAP`,
-   `PINCFG`, `SHIFT`, `TIMEOUT` and `TRAP`. Everything else the host writes
+   writes to `CTRL`, `CTRL2`, `BANK`, `IMEM_SEL` and engine offsets 0–6 (`CLKDIV`, `PROG`, `PINMAP`,
+   `PINCFG`, `SHIFT`, `TIMEOUT` and `TRAP`). Everything else the host writes
    is free in each chip: `X`, `Y`, `CRC`, `CRCPOLY`, `STATUS`, the FIFOs,
    packet RAM, DMA channels, `FLAGS`, `FLAG_SET`/`FLAG_CLR`, `PIN_OUT`,
    `PIN_OE`, `PIN_SET`, `PIN_CLR`.
@@ -317,10 +312,11 @@ Assumptions of theorem P, and nothing else:
      read, that is, whether the access stalls. The count test itself is not
      assumed;
    - blocking `pull`, and autopull on `out`: "TX FIFO empty", likewise;
-   - `out pc` / `mov pc`: the 6-bit target (unless autopull stalls first).
+   - MAC access: readiness when the instruction consults it.
+   - `out pc` / `mov pc`: the target (unless autopull stalls first).
 5. Whether each control instruction (`jmp`, `wait`, `wake`, blocking
    `push`/`pull`, `in` under autopush, `out` under autopull, `out pc`,
-   `mov pc`) is cancelled by a `skip` is the same in both chips. The
+   `mov pc`, MAC accesses) is cancelled by a `skip` is the same in both chips. The
    harness works this out from the ISA (the conditions the `skip`s before
    it read), not from the RTL. The RTL's own cancel flip-flop is
    **asserted** to match. A `skip` in front of any other instruction may
@@ -330,7 +326,7 @@ Assumptions of theorem P, and nothing else:
 and **no** assumption about registers, X/Y conditions, targets or `skip`
 outcomes. In place of 4-5:
 
-- C1. The program class: no conditional `jmp`, no `out`/`mov` to PC,
+- C1. The program class: no conditional `jmp`, no MAC accesses, no `out`/`mov` to PC,
   `wake` only on a pin, flag or FIFO condition, and no `skip` directly in
   front of a control instruction or of an instruction that changes a
   shift count (`in`, `out`, `push`, `pull`, `mov isr/osr`). This is checked
@@ -670,8 +666,7 @@ We ran them unmodified on the model and the RTL.
   On the model, 178 pass and 2 skip (they drive raw SPI, which only the RTL
   has).
 - **On v5, unchanged (2026-12-07, locally; not a CI job): 164 of 180 pass
-  on the RTL** (round 1: 56/60, round 1b: 108/120), and the model gives the
-  same verdict as the RTL on all 180 (162 pass, 2 skip, the same 16 fail).
+  on the RTL** (round 1: 56/60, round 1b: 108/120). The model passed 162, failed the same 16 and skipped two raw-SPI tests.
   Each of the 16 is a documented v5 difference from v4, not a bug: 11 stream
   the host's RAM pointer across word 127, which v5 no longer wraps
   (`RAM_ADDR` is 10 bits), 2 pin a same-clock write-1 clear that v5 lets a

@@ -19,7 +19,7 @@ it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
 (They were built and measured on the previous revision, which v5 runs
 unchanged; the on-chip neural recogniser is in the
-[write-up](writeup.md#a-neural-recogniser-on-a-protocol-chip).)
+[write-up](extras.md#neural-signal-recogniser).)
 
 | Instrument | What it does | Chip programs | Host code |
 |---|---|---|---|

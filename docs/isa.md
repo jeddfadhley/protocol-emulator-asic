@@ -3,7 +3,7 @@
 ## At a glance
 
 - Three **engines** each run their own program from a 512-word memory (8 pages of 64 words).
-- Every instruction is 16 bits and takes exactly `1 + delay` clock ticks.
+- Every instruction is 16 bits and takes `1 + delay` engine ticks plus any stalls.
 - Eight opcodes: `JMP`, `WAIT`, `IN`, `OUT`, `PUSH`/`PULL`, `MOV`, `SET`. **Side-set** changes pins as part of any instruction, at no extra time.
 - Each engine also has a CRC unit and FIFOs to the host; the engines share a packet RAM with DMA and a multiply-accumulate unit.
 

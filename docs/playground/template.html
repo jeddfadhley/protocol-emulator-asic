@@ -1,6 +1,6 @@
 <title>PEMU Playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Program the two protocol engines of the PEMU Tiny Tapeout chip in your browser and watch the pins, cycle by cycle.">
+<meta name="description" content="Run PEMU v5 firmware in your browser and watch the pins, cycle by cycle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -332,13 +332,13 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   <section class="how" id="how">
     <div>
       <h2>What you are running</h2>
-      <p>PEMU is a chip for the Tiny Tapeout shuttle on IHP's 130 nm process. It has two small engines, each with 64 words of program memory, that drive and read up to 16 pins. Every instruction takes exactly 1 + its delay ticks, so a program fixes the timing of a protocol down to one 20 ns clock.</p>
+      <p>PEMU v5 has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
       <p>The protocols are all software. This page runs real firmware from the project: serial, LEDs, VGA video and a music box, with the same register settings the board uses.</p>
     </div>
     <div>
-      <h2>How exact is it?</h2>
-      <p>The simulator here is a JavaScript copy of the project's Python reference model. A test runs the two side by side on random programs and random host traffic and compares every register on every clock. The Python model is in turn compared with the chip's Verilog clock by clock, and with an FPGA build tick by tick.</p>
-      <p class="facts">clock 50 MHz · 2 engines × 64 instructions · 4-word FIFOs · 128-word packet RAM with DMA · CRC unit · 8 bidirectional pins, 7 outputs, 5 inputs</p>
+      <h2>Simulation</h2>
+      <p>This page runs a JavaScript model. Tests compare it with the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>.</p>
+      <p class="facts">clock 50 MHz · 3 engines × 512 words · 4-word FIFOs · 1,024-word packet RAM with DMA · CRC unit · 8 bidirectional pins, 7 outputs, 5 inputs</p>
     </div>
     <div>
       <h2>Writing programs</h2>
@@ -501,7 +501,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     else {
       const p = a.prog;
       box.className = "asm ok";
-      box.textContent = `${p.code.length} of 64 words · wrap ${p.wrap_bottom}–${p.wrap_top}` +
+      box.textContent = `${p.code.length} of 512 words · wrap ${p.wrap_bottom}–${p.wrap_top}` +
         (p.side_count ? ` · side-set ${p.side_count}${p.side_pindir ? " pindirs" : ""}` : "");
     }
     syncScroll();
@@ -703,7 +703,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       } else box.appendChild(notes);
       const more = document.createElement("p");
       more.className = "caption";
-      more.innerHTML = 'More music: <a href="../listen.html">Listen</a> (every song, three voices and the sound card) · <a href="../midi/index.html">MIDI to PEMU</a> (your own MIDI file).';
+      more.innerHTML = '<a href="../extras.html#the-band">Band recording</a> · <a href="../midi/index.html">MIDI to PEMU</a> (your own MIDI file).';
       box.appendChild(more);
     }
     box.hidden = false;

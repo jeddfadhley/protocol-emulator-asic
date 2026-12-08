@@ -8,7 +8,7 @@
   const PL = root.PEMU_PLAY || require("./play.js");
 
   const TX = 12, SCK = 8, MOSI = 9, LED = 8;
-  const SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/";
+  const SITE = "../";
   const bytesOf = (s) => [...s].map((ch) => ch.charCodeAt(0) & 0xff);
   const label = (v) => (v >= 32 && v < 127 ? String.fromCharCode(v) : "0x" + v.toString(16).padStart(2, "0"));
 
@@ -208,23 +208,23 @@
   // ------------------------------------------------------------ steps
 
   const STEPS = [
-    { id: "program", title: "A protocol is a short program",
-      text: "PEMU has no serial-port circuit. The six-instruction program on the left sends serial data instead, and every instruction lasts an exact number of ticks. Click an instruction, here or in the editor, to see the edges it makes on the TX pin and the tick each one lands on." },
-    { id: "data", title: "Change the data, edges stay put",
-      text: "The same program sent eight random bytes, one run each, drawn on top of each other. The bits differ, yet every edge falls on the same 8-tick grid. That is PEMU's promise: data decides whether a pin changes, never when, unless the program branches on it. It is proven for every program." },
+    { id: "program", title: "UART transmitter",
+      text: "PEMU has no serial-port circuit. The six-instruction program on the left sends serial data. Click an instruction, here or in the editor, to see the edges it makes on the TX pin and the tick each one lands on." },
+    { id: "data", title: "UART bit boundaries",
+      text: "The same program sent eight random bytes, one run each, drawn on top of each other. The bits differ, yet every edge falls on the same 8-tick grid. For this UART program, a shared schedule of byte pushes gives the same permitted write times for every byte value." },
     { id: "speed", title: "Change the speed",
       text: "The program counts ticks, not seconds. One number, the clock divider, sets how long a tick is: the chip's 50 MHz clock divided by (divider + 1). Change it and the same program talks at a new speed. Try 53: about 115,200 baud, a PC serial port's speed." },
     { id: "two", title: "Two engines at once",
-      text: "PEMU has two engines, each running its own program. Here engine 0 sends serial text while engine 1 sends bytes over SPI, the clock-and-data bus used by sensors and memory chips. Neither waits for the other: the serial edges land on exactly the ticks they had when it ran alone." },
+      text: "This example uses two of the three engines. Here engine 0 sends serial text while engine 1 sends bytes over SPI, the clock-and-data bus used by sensors and memory chips. Compare the serial trace in this example with its single-engine run." },
     { id: "own", title: "Make your own",
       text: "This program blinks an LED on pin 8: on for 8 ticks, then off for 8. Each [7] means \"wait 7 extra ticks\". Your challenge: make it blink twice as fast. Edit the program on the left; it reruns as you type." },
     { id: "next", title: "Where next",
-      text: "That is the whole idea: a protocol is a short program, data cannot move an edge, and two engines run side by side. The links below go deeper.",
+      text: "Inspect the measurements, try another program or read the timing proof.",
       links: [
         ["../xray-explorer/index.html", "Timing X-ray explorer", "Exact timing used to look inside another chip."],
         [SITE + "index.html", "The write-up", "How PEMU works and how it was checked."],
-        [SITE + "judges.html", "For judges", "A ten-minute page with the evidence."],
-        [SITE + "listen.html", "Hear PEMU play", "Two original tunes, rendered from the simulated chip's pins."],
+        [SITE + "index.html#the-timing-guarantee", "Timing proof", "Assumptions and pad assertions."],
+        [SITE + "extras.html#the-band", "The band", "A recording from the simulated pins."],
         [SITE + "midi/index.html", "MIDI to PEMU", "Turn your own MIDI file into PEMU notes and hear it."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },

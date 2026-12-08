@@ -1,0 +1,74 @@
+"""Build the on-site programming references from the repository manuals."""
+import re
+from html import escape
+
+from components import DOCS, source
+
+
+def excerpt(text, heading):
+    """Body of a Markdown section, including any nested subsections."""
+    depth = len(heading) - len(heading.lstrip("#"))
+    body = text.split("\n" + heading + "\n", 1)[1]
+    return re.split(r"^#{1," + str(depth) + r"} ", body, maxsplit=1, flags=re.M)[0].strip()
+
+
+def manuals(render):
+    isa = (DOCS / "isa.md").read_text()
+    programming = (DOCS / "programming.md").read_text()
+    crc = excerpt(isa, "### 2.3 CRC unit").split("**v5: 32-bit CRC.**")[0]
+    encoding = excerpt(isa, "## 3. Instruction encoding").split("Opcodes 000")[0]
+    topics = [
+        ("overview", "Overview", "Three engines drive seven output pins and eight bidirectional pins. Each engine has a "
+         "512-word instruction memory. The host loads programs and data over SPI. [Architecture](isa.md#overview)"),
+        ("2-engines", "Engine timing", "With `CLKDIV = N`, an engine tick takes N + 1 clocks. An instruction takes "
+         "one tick plus its encoded delay and any stalls. A blocking pull can wait for host data. "
+         "[Engine timing](isa.md#21-ticks-and-timing)"),
+        ("3-instruction-encoding", "Instruction encoding", encoding),
+        ("23-crc-unit", "CRC configuration", crc),
+        ("4-host-interface", "Host interface", "SPI uses mode 0. A host access to instruction memory can freeze "
+         "the selected engine. [Register map](isa.md#register-map) · [Instruction memory](isa.md#overview)"),
+    ]
+    tutorial = [(anchor, name, excerpt(programming, "## " + name)) for anchor, name in [
+        ("assembler", "Assembler"), ("worked-example-uart-transmitter", "Worked example: UART transmitter"),
+        ("host-side", "Host side")]]
+    docs = {}
+    for name, title, items in [("isa", "Instruction set and registers", topics), ("programming", "Assembly programming", tutorial)]:
+        body = f'<header class="extra-title"><h1>{title}</h1></header><article class="manual">'
+        for anchor, label, content in items:
+            body += (f'<details id="{anchor}"><summary>{escape(label)}</summary>'
+                     f'<div class="manual-content">{render(content)}</div></details>')
+        docs[name] = body + '<p>' + source(f"docs/{name}.md", "Complete manual on GitHub") + '</p></article>'
+    inventory = (DOCS / "new-protocols.md").read_text()
+    lines = inventory.split("| **Protocols** |", 1)[1].split("\n")[1:]
+    rows = []
+    for line in lines:
+        if not line.startswith("|") or line.startswith("| **"):
+            break
+        _, firmware, size, role, _, _ = line.split("|")
+        role = role.split(" (2 until the read fix")[0]
+        rows.append(f"|{firmware}|{size}|{role}|")
+    table = "| Firmware | Words | Protocol |\n|---|---|---|\n" + "\n".join(rows)
+    docs["new-protocols"] = ('<header class="extra-title"><h1>Firmware protocol catalogue</h1></header>'
+                             '<article class="manual" id="every-program-with-its-size"><p>'
+                             + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")
+                             + '</p>' + render(table) + '</article>')
+    report = (DOCS / "writeup.md").read_text()
+    pin_table = excerpt((DOCS / "info.md").read_text(), "### Pins").replace(" (v4)", "")
+    specs = {
+        "verification": ("Verification records", excerpt(report, "## Verification")),
+        "ai-usage": ("AI-assisted verification", excerpt(report, "### AI-assisted")),
+        "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),
+                     "## What the chip does, and what the host does")),
+        "info": ("Datasheet and pinout", pin_table),
+        "fpga": ("FPGA setup", "The v5 Basys 3 bitstream was built in CI. The protocol draw has no FPGA pin capture. "
+                 "[Build run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) · "
+                 "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
+                 "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "
+                 "[Load the board](fpga.md#5-load-the-design-onto-the-board) · "
+                 "[Connect the host](fpga.md#6-talk-to-pemu)"),
+    }
+    for name, (title, contents) in specs.items():
+        docs[name] = (f'<header class="extra-title"><h1>{title}</h1></header><article class="manual">'
+                      + render(contents) + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
+                      + '</p></article>')
+    return docs

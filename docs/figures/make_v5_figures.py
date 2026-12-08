@@ -345,10 +345,10 @@ def area():
     imem, pram = 236.8 * 191.34, 236.8 * 336.46
     parts = (("3 instruction memories (SRAM, 512 x 16 each)", 3 * imem, "n"),
              ("Packet RAM (SRAM, 1,024 x 16)", pram, "b"),
-             ("Logic and wiring: engines, CRC, MAC, line decoders, host port, FIFOs", die - 3 * imem - pram, "g"))
+             ("Footprint outside SRAM macros (includes whitespace)", die - 3 * imem - pram, "g"))
     s = Svg(250, "What fills the tile",
             "The 1,724 by 711 micrometre tile: the three instruction SRAMs take about 11 percent, the packet RAM "
-            "about 6.5 percent, and the logic, wiring and power straps the remaining 82 percent.")
+            "about 6.5 percent, and 82.4 percent is outside the SRAM macros, including whitespace.")
     s.title(16, 30, "What fills the tile (1,724 × 711 µm, 1.23 mm²)")
     x = 16
     for name, a, cls in parts:
