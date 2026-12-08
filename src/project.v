@@ -33,7 +33,7 @@ module tt_um_jeddfadhley_protocol_emu (
   wire [67:0] bus_dec;  // `HD_W (src/pe_core.v)
   wire [15:0] bus_wdata, bus_rdata;
   wire [15:0] pin_out, pin_pad, pin_oe;
-  wire        miso;
+  wire        miso, fifo_port;
 
   pe_spi u_spi (
       .clk      (clk),
@@ -49,6 +49,7 @@ module tt_um_jeddfadhley_protocol_emu (
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
       .bus_rdata(bus_rdata),
+      .fifo_port(fifo_port),
       .bus_we_d (bus_we_d),
       .bus_addr_d(bus_addr_d)
   );
@@ -78,7 +79,8 @@ module tt_um_jeddfadhley_protocol_emu (
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
       .bus_rdata(bus_rdata),
-      .bus_dec  (bus_dec)
+      .bus_dec  (bus_dec),
+      .fifo_port(fifo_port)
   );
 
   assign uo_out  = {miso, pin_pad[14:8]};

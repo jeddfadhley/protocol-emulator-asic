@@ -17,7 +17,8 @@ module f_hostdec (
     input wire        cs_n_in,
     input wire        sck_in,
     input wire        mosi_in,
-    input wire [15:0] bus_rdata
+    input wire [15:0] bus_rdata,
+    input wire        fifo_port
 );
   wire        bus_we, bus_re, bus_pre, bus_rc, miso, bus_we_d;
   wire [6:0]  bus_addr, bus_addr_d;
@@ -26,7 +27,7 @@ module f_hostdec (
       .clk(clk), .rst_n(rst_n), .cs_n_in(cs_n_in), .sck_in(sck_in), .mosi_in(mosi_in),
       .miso(miso), .bus_we(bus_we), .bus_re(bus_re), .bus_pre(bus_pre), .bus_rc(bus_rc),
       .bus_addr(bus_addr), .bus_wdata(bus_wdata), .bus_rdata(bus_rdata),
-      .bus_we_d(bus_we_d), .bus_addr_d(bus_addr_d));
+      .fifo_port(fifo_port), .bus_we_d(bus_we_d), .bus_addr_d(bus_addr_d));
   wire [`HD_W-1:0] dec_reg, dec_comb;
   pe_hostdec #(.REG(1)) u_reg  (.clk(clk), .we(bus_we_d), .addr(bus_addr_d), .dec(dec_reg));
   pe_hostdec #(.REG(0)) u_comb (.clk(clk), .we(bus_we), .addr(bus_addr), .dec(dec_comb));

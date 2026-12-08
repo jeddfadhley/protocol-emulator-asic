@@ -12,8 +12,9 @@ pops the RX FIFO at commit, and only if the FIFO was non-empty at load, so
 an aborted or speculative read never loses data.
 
 v5: the memories are single-port synchronous SRAMs. A read of RAM_DATA
-needs a pre-read (`pre`) at RAM_DATA in the clock before its load, as the
-SPI slave issues it; the read helpers here do that. A host write to an
+needs a pre-read (`pre`) at RAM_DATA in the clock before its load. The read
+helpers supply the strobes that the core samples on rising clock edges.
+The SPI synchronizers and MISO pad are outside this bus model. A host write to an
 instruction memory takes its port, so an enabled engine that fetches from it
 stands still for the next clock (no tick, divider held). A TX DMA transfer
 reads the RAM in one clock and its word lands in the TX FIFO at the end of
@@ -68,10 +69,13 @@ def bank_of(e):
     return e >> 1
 
 
-def is_port(addr):
+def is_port(addr, bank=0, engines=ENGINES):
     """Streaming ports: an SPI burst does not advance the address past them."""
     addr &= 0x7F
-    return (addr & 0x60) == 0x40 and (addr & 15) == R_FIFO or addr == A_RAM_DATA
+    if addr == A_RAM_DATA:
+        return True
+    engine = (bank & 1) * 2 + ((addr >> 4) & 1)
+    return (addr & 0x6F) == 0x40 + R_FIFO and not (bank & 2) and engine < engines
 
 
 def dma_word(addr, count, rx):
@@ -1160,6 +1164,8 @@ class Core:
             if rx_load:
                 e.pop_armed = int(len(rxf) > 0)
             elif rx_commit:
+                e.pop_armed = 0
+            if dma_pop[i] or flush[i]:
                 e.pop_armed = 0
             ntx = txf[1:] if fx.tx_pop else list(txf)
             if tx_push:

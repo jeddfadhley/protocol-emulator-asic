@@ -527,7 +527,9 @@ edge after the command byte. No dummy bytes are needed.
 A read of a FIFO port pops the RX FIFO only when the 16th bit of the word
 has been clocked, and only if the FIFO held data when the word started. A
 read that is cut short leaves the data in the FIFO, and an empty FIFO reads
-as 0 without losing a word that arrives during the read.
+as 0 without losing a word that arrives during the read. If RX DMA takes
+the loaded head before commit, the host still receives its snapshot and
+commit leaves the next FIFO word in place.
 
 ### Register map
 

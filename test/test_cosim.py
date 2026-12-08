@@ -21,6 +21,67 @@ SEEDS = int(os.environ.get("COSIM_SEEDS", "40"))
 CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
 SEED0 = int(os.environ.get("COSIM_SEED0", "1"))
 
+
+async def review_bus(dut):
+    """One register-bus operation per rising edge, with pre-edge readback."""
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    dut.rst_n.value = 0
+    for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, s).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(1, unit="ns")
+    dut.rst_n.value = 1
+
+    async def cycle(addr=0, write=None, load=False, commit=False, pre=False):
+        dut.bus_addr.value = addr
+        dut.bus_we.value = int(write is not None)
+        dut.bus_wdata.value = write or 0
+        dut.bus_re.value = int(load)
+        dut.bus_rc.value = int(commit)
+        dut.bus_pre.value = int(pre)
+        await FallingEdge(dut.clk)
+        data = int(dut.bus_rdata.value) if load else None
+        await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
+        return data
+
+    return cycle
+
+
+@cocotb.test()
+async def test_a1_fifo_commit_after_rx_dma(dut):
+    from pemu import assemble
+
+    cycle = await review_bus(dut)
+    for addr, word in enumerate(assemble("mov isr, x\npush\nmov isr, y\npush\nhold: jmp hold").code):
+        await cycle(addr, write=word)
+    await cycle(0x49, write=0x1111)
+    await cycle(0x4A, write=0x2222)
+    await cycle(0x60, write=1)
+    for _ in range(6):
+        await cycle()
+    await cycle(0x6A, write=0x8080)
+    assert await cycle(0x4F, load=True) == 0x1111  # DMA pops on this clock
+    await cycle(0x4F, commit=True)
+    assert ram_word(dut, 0) == 0x1111
+    assert await cycle(0x4F, load=True) == 0x2222
+
+
+@cocotb.test()
+async def test_a13_flush_on_tx_dma_grant(dut):
+    cycle = await review_bus(dut)
+    await cycle(0x69, write=0x1111)
+    await cycle(0x69, write=0x2222)
+    await cycle(0x4F, write=0x3333)
+    await cycle(0x6A, write=2 << 7)
+    await cycle(0x60, write=1 << 8)  # grant the first word, schedule FLUSH
+    await cycle()  # first word lands, FLUSH clears it, second word is granted
+    assert sig(dut, "dut.u_e0.tx_count") == 0
+    assert sig(dut, "dut.dma0") == 2
+    await cycle()
+    assert sig(dut, "dut.u_e0.tx_count") == 1
+    assert sig(dut, "dut.u_e0.tx_head") == 0x2222
+
 ENGINE_FIELDS = [
     # (model attribute, RTL signal)
     ("pc", "pc"), ("delay", "delay"), ("x", "x"), ("y", "y"), ("isr", "isr"),

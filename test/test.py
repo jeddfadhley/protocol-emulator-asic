@@ -245,6 +245,196 @@ async def test_spi_read_snapshot(dut):
 
 
 @cocotb.test()
+async def test_a2_ram_read_short_sck_high(dut):
+    """At clk/8, a one-clock high pulse still starts each RAM pre-read."""
+    b = await bench(dut)
+    await b.write(A_RAM_ADDR, 0)
+    await b.write_burst(A_RAM_DATA, [0x1357, 0x2468, 0xA55A, 0x3CC3])
+    await b.write(A_RAM_ADDR, 0)
+    assert await b.read(A_RAM_DATA) == 0x1357
+    await b.write(A_RAM_ADDR, 2)  # both words differ from the old read-ahead output
+    rx = await _transfer_timed(b, [0xE9, 0, 0, 0, 0], lambda i: 7, lambda i: 1)
+    assert rx[1:] == [0xA5, 0x5A, 0x3C, 0xC3]
+    assert await b.read(A_RAM_ADDR) == 4
+
+
+@cocotb.test()
+async def test_a2_ram_miso_at_physical_rise(dut):
+    """Sample RAM_DATA on mode-0 pad edges at three clk/8 duty cycles."""
+    from cocotb.triggers import FallingEdge, ReadOnly, Timer
+    from rtl_bench import CS_BIT, HOST_MASK, MOSI_BIT, SCK_BIT
+
+    b = await bench(dut)
+    period = float(os.environ.get("PEMU_CLK_NS", "20"))
+    await b.write_burst(A_RAM_DATA, [0xA55A, 0x0000, 0x0000])
+
+    def drive(cs, sck=0, mosi=0):
+        b.spi_bits = cs << CS_BIT | sck << SCK_BIT | mosi << MOSI_BIT
+        dut.ui_in.value = (int(dut.ui_in.value) & ~HOST_MASK) | b.spi_bits
+
+    samples = {}
+    for low, high in ((4, 4), (7, 1), (1, 7)):
+        await b.write(A_RAM_ADDR, 1)
+        assert await b.read(A_RAM_DATA) == 0  # clear the last SRAM read-ahead
+        await b.write(A_RAM_ADDR, 0)
+        await FallingEdge(dut.clk)
+        await Timer(2, unit="ns")  # SPI edges fall between core clock edges
+        drive(0)
+        await Timer(4 * period, unit="ns")
+        before = at_rise = 0
+        for i in range(24):
+            mosi = ((0x80 | A_RAM_DATA) >> (7 - i)) & 1 if i < 8 else 0
+            drive(0, 0, mosi)
+            await Timer(low * period - 1, unit="ns")
+            if i >= 8:
+                before = (before << 1) | b.outputs()[2]
+            await Timer(1, unit="ns")
+            drive(0, 1, mosi)
+            await ReadOnly()
+            if i >= 8:
+                at_rise = (at_rise << 1) | b.outputs()[2]
+            await Timer(high * period, unit="ns")
+        drive(0)
+        await Timer(4 * period, unit="ns")
+        drive(1)
+        await Timer(4 * period, unit="ns")
+        samples[low, high] = (hex(before), hex(at_rise))
+    assert all(pair == ("0xa55a", "0xa55a") for pair in samples.values()), samples
+
+
+@cocotb.test()
+async def test_a3_cs_gap_between_sampling_edges(dut):
+    """End a partial PIN_OUT write while clk is high, then read ID."""
+    from cocotb.triggers import RisingEdge, Timer
+    from rtl_bench import CS_BIT, MOSI_BIT, SCK_BIT
+
+    b = await bench(dut)
+    await b.write(A_PIN_OUT, 0x4321)
+    # RtlBench normally drives pins on falling edges. Apply this CS pulse
+    # directly at the pad, wholly between the rising and falling clk edges.
+    async def pulse_cs():
+        await RisingEdge(dut.clk)
+        period = float(os.environ.get("PEMU_CLK_NS", "20"))
+        await Timer(period / 10, unit="ns")
+        pins = int(dut.ui_in.value)
+        dut.ui_in.value = pins | (1 << CS_BIT)
+        await Timer(period / 5, unit="ns")
+        dut.ui_in.value = pins
+
+    async def frame_bits(data, pulse_before_first_rise=False):
+        b._set(CS_BIT, 0)
+        await b._wait(4)
+        rx = 0
+        for n, byte in enumerate(data):
+            for bit in range(7, -1, -1):
+                b._set(MOSI_BIT, (byte >> bit) & 1)
+                b._set(SCK_BIT, 0)
+                await b._wait(4)
+                if pulse_before_first_rise and n == 0 and bit == 7:
+                    await pulse_cs()
+                b._set(SCK_BIT, 1)
+                await b._wait(1)
+                rx = (rx << 1) | b.outputs()[2]
+                await b._wait(3)
+        b._set(SCK_BIT, 0)
+        await b._wait(4)
+        return rx
+
+    for adjacent in (False, True):
+        await frame_bits([A_PIN_OUT, 0x12])
+        if not adjacent:
+            await pulse_cs()
+        rx = await frame_bits([0x80 | A_ID, 0, 0], pulse_before_first_rise=adjacent)
+        b._set(CS_BIT, 1)
+        await b._wait(4)
+        assert await b.read(A_PIN_OUT) == 0x4321
+        assert (rx & 0xffff) == CHIP_ID, adjacent
+
+
+@cocotb.test()
+async def test_a10_banked_streaming_ports(dut):
+    b = await bench(dut)
+    for bank in (2, 1, 3):
+        await b.write(0x78, bank)
+        await b.write(0x60, 4)
+        assert await b.read_burst(0x5F, 2) == [0, 4]
+        await b.write_burst(0x5F, [0xFFFF, 0])
+        assert await b.read(0x60) == 0
+    # BANK=1 still maps a real FIFO at 0x4F (engine 2).
+    await b.write(0x78, 1)
+    await b.write_burst(0x4F, [0x1234, 0x5678])
+    assert (await b.read(0x4D) >> 5) & 7 == 2
+    # BANK=2 maps extension registers in the next block after 0x4F.
+    await b.write(0x78, 2)
+    await b.write_burst(0x4F, [0xFFFF, 0x10])
+    assert await b.read_burst(0x4F, 2) == [0, 0x10]
+
+
+@cocotb.test(skip=os.environ.get("GATES") == "yes")
+async def test_a14_synchronized_ram_pre_read(dut):
+    """Compare the RAM request with SCK sampled independently at the pad."""
+    from cocotb.triggers import RisingEdge, ReadOnly
+    from rtl_bench import SCK_BIT
+
+    b = await bench(dut)
+    await b.write(A_RAM_DATA, 0xA55A)
+    await b.write(A_RAM_ADDR, 0)
+    samples = []
+
+    async def monitor():
+        while True:
+            await RisingEdge(dut.clk)
+            await ReadOnly()
+            top = dut.user_project
+            samples.append((int(dut.ui_in.value) >> SCK_BIT & 1,
+                            int(top.bus_pre.value), int(top.bus_re.value)))
+
+    watcher = cocotb.start_soon(monitor())
+    assert await b.read(A_RAM_DATA) == 0xA55A
+    watcher.cancel()
+    requests = [i for i, (_, pre, _) in enumerate(samples) if pre]
+    assert len(requests) == 2  # word zero and the uncommitted read-ahead
+    for i in requests:
+        # After edge i, stage two reflects SCK sampled at i-1.
+        assert (samples[i-2][0], samples[i-1][0]) == (1, 0)
+        assert samples[i+1][2] == 1
+
+
+@cocotb.test(skip=os.environ.get("GATES") == "yes")
+async def test_ram_read_arbitration_slot(dut):
+    """Check what SRAM samples at each rising clk, including the trailing load."""
+    from cocotb.triggers import FallingEdge, Timer
+    from rtl_bench import SCK_BIT
+
+    b = await bench(dut)
+    await b.write(A_RAM_DATA, 0xA55A)
+    await b.write(A_RAM_ADDR, 0)
+    samples = []
+    quarter = float(os.environ.get("PEMU_CLK_NS", "20")) / 4
+
+    async def monitor():
+        while True:
+            await FallingEdge(dut.clk)
+            await Timer(quarter, unit="ns")  # pins and strobes settled before rising clk
+            top = dut.user_project
+            samples.append((int(dut.ui_in.value) >> SCK_BIT & 1,
+                            int(top.bus_pre.value), int(top.bus_re.value)))
+
+    watcher = cocotb.start_soon(monitor())
+    try:
+        assert await b.read(A_RAM_DATA) == 0xA55A
+    finally:
+        watcher.cancel()
+    falls = [i for i in range(1, len(samples)) if samples[i-1][0] and not samples[i][0]]
+    assert len(falls) == 24
+    # At each word boundary clk first samples the physical fall, grants SRAM
+    # on the next rising edge, then loads the shifter on the following edge.
+    boundaries = (falls[7], falls[23])
+    assert [i for i, (_, pre, _) in enumerate(samples) if pre] == [f + 1 for f in boundaries]
+    assert [i for i, (_, _, re) in enumerate(samples) if re] == [f + 2 for f in boundaries]
+
+
+@cocotb.test()
 async def test_spi_engine1_bursts(dut):
     """Burst reads and writes through both engines' register blocks (engine
     1's addresses have bit 4 set) and through engine 1's FIFO port."""
