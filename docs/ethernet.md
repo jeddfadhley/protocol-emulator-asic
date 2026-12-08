@@ -153,8 +153,9 @@ engine waits the 9.6 µs interframe gap that 10BASE-T requires and raises
 flag 0. The unchanged `eth_tx` on the other engine then sends a reply that
 the host staged in the packet RAM beforehand.
 
-**The reply leaves 485 clocks (9.70 µs) after the trigger's last edge,
-every time**: for short and long frames, and for senders whose clocks
+**The reply leaves 485 clocks (9.70 µs) after the end of the matching
+frame, every time** (measured from the sender's scheduled end of the frame;
+from the last edge on the receive pin it is 483.5 clocks, 9.67 µs): for short and long frames, and for senders whose clocks
 are 100 ppm off and at other phases (the receiver samples to one clock,
 20 ns). The host decides what to send and when to re-arm. The chip decides
 whether and when to send it, with timing that software cannot match. It is
