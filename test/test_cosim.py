@@ -218,6 +218,44 @@ def power_up(dut, model):
     model.ram = list(words["u_pram"])
 
 
+@cocotb.test()
+async def test_a4_packet_ram_on_reset_edge(dut):
+    """Sample RAM_DATA just after reset, with a one-word TX DMA ready to read."""
+    from pemu.model import A_DMA0, A_RAM_ADDR, A_RAM_DATA
+
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    model = Core()
+    dut.pins_ext.value = 0
+    dut.bus_re.value = dut.bus_rc.value = 0
+
+    async def edge(addr=0, data=None, pre=False, rst_n=True):
+        await FallingEdge(dut.clk)
+        dut.rst_n.value = rst_n
+        dut.bus_we.value = data is not None
+        dut.bus_pre.value = pre
+        dut.bus_addr.value = addr
+        dut.bus_wdata.value = data or 0
+        await RisingEdge(dut.clk)
+        model.clock(addr=addr, we=data is not None, wdata=data or 0, pre=pre, rst_n=rst_n)
+        await Timer(1, unit="ns")
+
+    await edge(rst_n=False)
+    for expected, pre, write in ((0x2222, False, None), (0x3333, True, None),
+                                 (0x1111, False, 0x4444)):
+        await edge(A_RAM_ADDR, 0)
+        for word in (0x1111, 0x2222, 0x3333):
+            await edge(A_RAM_DATA, word)
+        await edge(A_RAM_ADDR, 0)
+        await edge(A_RAM_DATA, pre=True)
+        assert int(dut.bus_rdata.value) == model.read(A_RAM_DATA) == 0x1111
+        await edge(A_RAM_ADDR, 2)
+        await edge(A_DMA0, dma_word(1, 1, rx=False))
+        await edge(A_RAM_DATA, data=write, pre=pre, rst_n=False)
+        assert int(dut.bus_rdata.value) == model.read(A_RAM_DATA) == expected
+        assert ram_word(dut, 2) == model.ram[2] == 0x3333
+        assert sig(dut, "dut.dma0") == model.read(A_DMA0) == 0
+
+
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
                        ops=None):
     """Apply `script` (register writes), then random traffic, comparing the
