@@ -69,6 +69,65 @@ async def test_a1_fifo_commit_after_rx_dma(dut):
 
 
 @cocotb.test()
+async def test_rx_dma_channel_word(dut):
+    """A channel 2 grant must store engine 2's FIFO head when engine 1 also has data."""
+    from pemu import assemble
+    from pemu.host import load_writes, start_writes
+    from pemu.model import A_BANK, A_DMA0_ADDR, A_DMA0_COUNT, R_FIFO, R_X, bank_of
+
+    cycle = await review_bus(dut)
+    program = assemble("mov isr, x\npush\nhold: jmp hold")
+    for addr, data in load_writes([1, 2], program):
+        await cycle(addr, write=data)
+    for engine, word in ((1, 0x1111), (2, 0x2222)):
+        await cycle(A_BANK, write=bank_of(engine))
+        await cycle(engine_base(engine) + R_X, write=word)
+    for addr, data in start_writes(0b110):
+        await cycle(addr, write=data)
+    for _ in range(4):
+        await cycle()
+    await cycle(A_DMA0_ADDR, write=0x8000)  # bank 1: RX channel 2, destination word 0
+    await cycle(A_DMA0_COUNT, write=1)
+    await cycle()  # grant
+    assert ram_word(dut, 0) == 0x2222
+    await cycle(A_BANK, write=bank_of(1))
+    assert await cycle(engine_base(1) + R_FIFO, load=True) == 0x1111
+
+
+@cocotb.test()
+async def test_engine2_flag_priority(dut):
+    """Engine 2 clears a flag on the same clock engine 0 sets it."""
+    from pemu import assemble
+    from pemu.host import ctrl, ctrl2, load_writes
+    from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_FLAGS, R_PROG, bank_of
+
+    cycle = await review_bus(dut)
+    for engine, instr in ((0, "set flag, 3"), (2, "clr flag, 3")):
+        for addr, data in load_writes(engine, assemble(instr)):
+            await cycle(addr, write=data)
+        await cycle(A_BANK, write=bank_of(engine))
+        await cycle(engine_base(engine) + R_PROG, write=0)  # repeat this instruction every tick
+    await cycle(A_CTRL, write=ctrl(enable=1))
+    await cycle()
+    assert await cycle(A_FLAGS, load=True) == 8
+    await cycle(A_CTRL2, write=ctrl2(enable=4))
+    await cycle()
+    assert await cycle(A_FLAGS, load=True) == 0
+
+
+@cocotb.test()
+async def test_absent_engine_write(dut):
+    """A write to the absent engine 3 block leaves engine 2's register intact."""
+    from pemu.model import A_BANK, R_X, bank_of
+
+    cycle = await review_bus(dut)
+    await cycle(A_BANK, write=bank_of(2))
+    await cycle(engine_base(2) + R_X, write=0x2222)
+    await cycle(engine_base(3) + R_X, write=0x3333)
+    assert await cycle(engine_base(2) + R_X, load=True) == 0x2222
+
+
+@cocotb.test()
 async def test_a7_pad_edges_and_readback(dut):
     from pemu import assemble, ctrl
     from pemu.model import A_CTRL, A_PIN_IN, A_PIN_OE, A_PIN_OUT, R_X
@@ -372,13 +431,14 @@ async def test_a4_packet_ram_on_reset_edge(dut):
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
-                       ops=None):
+                       ops=None, strap=None):
     """Apply `script` (register writes), then random traffic, comparing the
     RTL with the model every clock. `toggle` = (pin mask, probability) makes
     those input pins change often; `quiet_bus` keeps the host idle; `ops`
     gives the bus traffic after the script instead (writes only)."""
     # Strap (v4): ui_in[7] (pin 15) during reset sets uo_out's starting level
-    strap = int(rng.random() < 0.3)
+    if strap is None:
+        strap = int(rng.random() < 0.3)
     model = Core(strap)
     coverage[f"strap{strap}"] += 1
 
@@ -553,6 +613,10 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
 @cocotb.test()
 async def test_lockstep_random(dut):
     """RTL == model, every clock, over many random programs."""
+    from pemu.asm import assemble
+    from pemu.host import load_writes, start_writes
+    from pemu.model import A_MAC_CTRL
+
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     coverage = Counter()
     for k in range(SEEDS):
@@ -566,7 +630,6 @@ async def test_lockstep_random(dut):
     # mac_cmd4..12; each MPUT waits until the previous command is done), as
     # 50-seed shards sometimes drew a program with no such command. Same
     # lockstep comparison every clock.
-    from pemu.asm import assemble
     p0 = assemble("set x, 1\nmput mac.bias, x\nmput mac.run, x\nmput mac.wr, x\nmput mac.inc, x\n"
                   "mput mac.rd, x\nmput mac.mul, x\nmput mac.log, x\n"
                   "mput mac.give, x\nwake pin\nwait 1 flag, 3").code
@@ -575,6 +638,13 @@ async def test_lockstep_random(dut):
               + [(0x70, 3), (0x41, (len(p0) - 1) << 10), (0x51, (len(p1) - 1) << 10), (0x7A, 4), (0x60, 0x33)])
     await run_lockstep(dut, random.Random(SEED0 + 999_983), script, 400, coverage, "rare items",
                        toggle=(0xFFFF, 0.2), quiet_bus=True)
+    # The short mutation run can miss the high reset strap and a busy MAC
+    # owned by engine 2. Exercise both straps while engine 2 issues a MAC read.
+    p2 = assemble("mput mac.rd, x\nhold: jmp hold")
+    script = load_writes(2, p2) + [(A_MAC_CTRL, 6)] + start_writes(4)
+    for strap in (0, 1):
+        await run_lockstep(dut, random.Random(0), script, 16, coverage, f"engine 2 MAC strap {strap}",
+                           quiet_bus=True, strap=strap)
     dut._log.info(f"{SEEDS} seeds x {CYCLES} cycles + rare items, coverage: {dict(sorted(coverage.items()))}")
     for op in (0, 1, 2, 3, 4, 5, 7):
         assert coverage[f"op{op}"] > 0, f"opcode {op} never executed"
