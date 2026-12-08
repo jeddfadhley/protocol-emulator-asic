@@ -120,6 +120,19 @@ writes += [(0x66, 1 << 12),                       # PIN_SET: TX idles high
 On the Tiny Tapeout demo board, `sw/board/pemu_board.py` does this over
 bit-banged SPI from MicroPython.
 
+### SPI timing requirements
+
+| Signal interval | Minimum (core clocks) |
+|-----------------|----------------------:|
+| SCK high | 4 |
+| SCK low | 4 |
+| `CS_N` high between frames | 1 |
+
+Use SPI mode 0, MSB first, at up to `clk / 8`. Check both SCK pulse widths
+when using an uneven duty cycle. Hold `CS_N` low through the final SCK falling
+edge of each frame. See the [SPI timing requirements in the ISA](isa.md#spi-timing-requirements)
+for how the core samples these signals.
+
 ## Tips
 
 - **Count ticks per bit first**, then choose `CLKDIV`. Make every path

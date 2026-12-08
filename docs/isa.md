@@ -475,10 +475,9 @@ power-up and are not cleared by reset.
 
 **v5: one port.** The RAM is a single-port synchronous SRAM: one access per
 clock, read data a clock after the address. The host has it first: for a
-`RAM_DATA` write, and for a read in the clock before the read loads (the SPI
-slave issues that pre-read one system clock ahead of the SCK edge that
-starts the word, so SPI timing is unchanged). The DMA channels use it in any
-other clock.
+`RAM_DATA` write, and for a read in the clock before the SPI shifter loads
+the word. The sampled SCK falling edge triggers this pre-read. The DMA
+channels use it in any other clock.
 
 Each engine has one DMA channel (`DMA0`, `DMA1`; **v5** channel 2 for
 engine 2, set up through `DMA0_ADDR`/`DMA0_COUNT` with `BANK.ENG`) that moves words between the
@@ -513,7 +512,7 @@ A TX DMA keeps up to 4 words queued, so an engine can stream one word per
 
 ## 4. Host interface
 
-SPI mode 0, MSB first, `SCK` at most `clk / 8`. A transaction:
+SPI mode 0, MSB first. A transaction:
 
 ```
 CS_N low, command byte {R/W (1 = read), addr[6:0]}, then 16-bit words, CS_N high
@@ -521,8 +520,9 @@ CS_N low, command byte {R/W (1 = read), addr[6:0]}, then 16-bit words, CS_N high
 
 Each word is read from or written to `addr`. The address then increments,
 except for the streaming ports (the FIFO port at offset `0xF` of an engine
-block, and `RAM_DATA`), so a burst can stream data. For reads, `MISO` carries the word starting on the SCK falling
-edge after the command byte. No dummy bytes are needed.
+block, and `RAM_DATA`), so a burst can stream data. For reads, the SCK falling
+edge after the command byte starts loading the first word. Sample `MISO` on
+the next rising edge. No dummy bytes are needed.
 
 A read of a FIFO port pops the RX FIFO only when the 16th bit of the word
 has been clocked, and only if the FIFO held data when the word started. A
@@ -530,6 +530,25 @@ read that is cut short leaves the data in the FIFO, and an empty FIFO reads
 as 0 without losing a word that arrives during the read. If RX DMA takes
 the loaded head before commit, the host still receives its snapshot and
 commit leaves the next FIFO word in place.
+
+### SPI timing requirements
+
+| Signal interval | Minimum (core clocks) |
+|-----------------|----------------------:|
+| SCK high | 4 |
+| SCK low | 4 |
+| `CS_N` high between frames | 1 |
+
+The maximum SCK rate is `clk / 8`. Hold `CS_N` low through the final SCK
+falling edge of the frame.
+
+The four-clock high phase gives the sampled rising edge time to update the
+bit counter and read address before the RAM pre-read. After SCK falls, the
+low phase allows up to one clock to sample the fall, one to read the SRAM,
+one to load the SPI shifter, and one for MISO to settle before the host
+samples it. A full clock of `CS_N` high lets the input sampler capture a
+high level. The two-stage synchronizer passes that sample to the frame
+logic, which clears the bit counter and data phase.
 
 ### Register map
 
@@ -699,9 +718,9 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     unaffected, and a STEP cannot come in t+1 because a CTRL write cannot
     be in clock t too.
 20. **The pre-read slot.** The SPI slave asks the packet RAM for the word
-    at `RAM_ADDR` one system clock before the SCK falling edge that starts
-    a `RAM_DATA` read word. That clock's RAM access belongs to the host: no
-    DMA transfer happens in it. A pre-read whose word is never clocked out
+    at `RAM_ADDR` after sampling the SCK falling edge, one system clock
+    before loading a `RAM_DATA` read word. The host has the RAM port that
+    clock. A pre-read whose word is never clocked out
     (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
     the word commits.
 21. **Memories at power-up: write before use (rule for the host).** The

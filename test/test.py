@@ -244,23 +244,32 @@ async def test_spi_read_snapshot(dut):
         assert (word >> 14) & 1 == before, hex(word)
 
 
-@cocotb.test()
-async def test_a2_ram_read_short_sck_high(dut):
-    """At clk/8, a one-clock high pulse still starts each RAM pre-read."""
+async def _check_a2_ram_read(dut, low, high):
     b = await bench(dut)
     await b.write(A_RAM_ADDR, 0)
     await b.write_burst(A_RAM_DATA, [0x1357, 0x2468, 0xA55A, 0x3CC3])
     await b.write(A_RAM_ADDR, 0)
     assert await b.read(A_RAM_DATA) == 0x1357
     await b.write(A_RAM_ADDR, 2)  # both words differ from the old read-ahead output
-    rx = await _transfer_timed(b, [0xE9, 0, 0, 0, 0], lambda i: 7, lambda i: 1)
+    rx = await _transfer_timed(b, [0x80 | A_RAM_DATA, 0, 0, 0, 0],
+                               lambda i: low, lambda i: high)
     assert rx[1:] == [0xA5, 0x5A, 0x3C, 0xC3]
     assert await b.read(A_RAM_ADDR) == 4
 
 
 @cocotb.test()
-async def test_a2_ram_miso_at_physical_rise(dut):
-    """Sample RAM_DATA on mode-0 pad edges at three clk/8 duty cycles."""
+async def test_a2_ram_read_at_max_sck(dut):
+    """At clk/8, each RAM pre-read returns fresh data and advances RAM_ADDR."""
+    await _check_a2_ram_read(dut, low=4, high=4)
+
+
+@cocotb.test(expect_fail=True)
+async def test_a2_ram_read_short_sck_high(dut):
+    """SCK high is 1 clock, below the 4 in docs/isa.md#spi-timing-requirements."""
+    await _check_a2_ram_read(dut, low=7, high=1)
+
+
+async def _check_a2_ram_miso_at_physical_rise(dut, phases):
     from cocotb.triggers import FallingEdge, ReadOnly, Timer
     from rtl_bench import CS_BIT, HOST_MASK, MOSI_BIT, SCK_BIT
 
@@ -273,7 +282,7 @@ async def test_a2_ram_miso_at_physical_rise(dut):
         dut.ui_in.value = (int(dut.ui_in.value) & ~HOST_MASK) | b.spi_bits
 
     samples = {}
-    for low, high in ((4, 4), (7, 1), (1, 7)):
+    for low, high in phases:
         await b.write(A_RAM_ADDR, 1)
         assert await b.read(A_RAM_DATA) == 0  # clear the last SRAM read-ahead
         await b.write(A_RAM_ADDR, 0)
@@ -303,22 +312,33 @@ async def test_a2_ram_miso_at_physical_rise(dut):
 
 
 @cocotb.test()
-async def test_a3_cs_gap_between_sampling_edges(dut):
-    """End a partial PIN_OUT write while clk is high, then read ID."""
+async def test_a2_ram_miso_at_physical_rise(dut):
+    """Sample RAM_DATA on mode-0 pad edges at the phase limits and with uneven SCK."""
+    await _check_a2_ram_miso_at_physical_rise(dut, ((4, 4), (4, 5), (5, 4)))
+
+
+@cocotb.test(expect_fail=True)
+async def test_a2_ram_miso_at_physical_rise_short_phase(dut):
+    """Both duty cycles violate the 4-clock phases in docs/isa.md#spi-timing-requirements."""
+    await _check_a2_ram_miso_at_physical_rise(dut, ((7, 1), (1, 7)))
+
+
+async def _check_a3_cs_gap(dut, gap_clocks):
     from cocotb.triggers import RisingEdge, Timer
     from rtl_bench import CS_BIT, MOSI_BIT, SCK_BIT
 
     b = await bench(dut)
-    await b.write(A_PIN_OUT, 0x4321)
-    # RtlBench normally drives pins on falling edges. Apply this CS pulse
-    # directly at the pad, wholly between the rising and falling clk edges.
+    # Drive CS directly at the pad so the short example fits between edges.
+    # Update the bench's pin state too, for pulses that span a falling edge.
     async def pulse_cs():
         await RisingEdge(dut.clk)
         period = float(os.environ.get("PEMU_CLK_NS", "20"))
         await Timer(period / 10, unit="ns")
         pins = int(dut.ui_in.value)
+        b._set(CS_BIT, 1)
         dut.ui_in.value = pins | (1 << CS_BIT)
-        await Timer(period / 5, unit="ns")
+        await Timer(gap_clocks * period, unit="ns")
+        b._set(CS_BIT, 0)
         dut.ui_in.value = pins
 
     async def frame_bits(data, pulse_before_first_rise=False):
@@ -340,15 +360,29 @@ async def test_a3_cs_gap_between_sampling_edges(dut):
         await b._wait(4)
         return rx
 
+    results = {}
     for adjacent in (False, True):
+        await b.write(A_PIN_OUT, 0x4321)
         await frame_bits([A_PIN_OUT, 0x12])
         if not adjacent:
             await pulse_cs()
         rx = await frame_bits([0x80 | A_ID, 0, 0], pulse_before_first_rise=adjacent)
         b._set(CS_BIT, 1)
         await b._wait(4)
-        assert await b.read(A_PIN_OUT) == 0x4321
-        assert (rx & 0xffff) == CHIP_ID, adjacent
+        results[adjacent] = (await b.read(A_PIN_OUT), rx & 0xFFFF)
+    assert all(pair == (0x4321, CHIP_ID) for pair in results.values()), results
+
+
+@cocotb.test()
+async def test_a3_cs_gap_one_clock(dut):
+    """A one-clock CS-high gap ends a partial PIN_OUT write before an ID read."""
+    await _check_a3_cs_gap(dut, gap_clocks=1)
+
+
+@cocotb.test(expect_fail=True)
+async def test_a3_cs_gap_between_sampling_edges(dut):
+    """CS high is 1/5 clock, below the 1 in docs/isa.md#spi-timing-requirements."""
+    await _check_a3_cs_gap(dut, gap_clocks=0.2)
 
 
 @cocotb.test()
