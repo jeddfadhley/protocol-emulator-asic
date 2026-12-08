@@ -54,7 +54,7 @@ The host loads three engines over SPI. Each has 512 words of instruction memory,
 
 <!-- area -->
 
-The 8 × 4 tile slot measures 1,724 × 711 µm (1.23 mm²). The routed layout meets 50 MHz at the slow corner with +2.13 ns setup slack. Two placements of this design used 56.9% and 61.1% of the placement area. Their fast-corner hold margins were +0.05 ns and +0.31 ns respectively. The latter layout was submitted. [Footprint calculation](figures/make_v5_figures.py) · [Layout notes](v5-layout-notes.md#option-1-working-repair-at-the-slow-corner-6-dec-evening) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+The routed 8 × 4 tile meets 50 MHz at the slow corner with +2.13 ns setup slack. Two placements of this design used 56.9% and 61.1% of the placement area. Their fast-corner hold margins were +0.05 ns and +0.31 ns respectively. The latter layout was submitted. [Layout notes](v5-layout-notes.md#option-1-working-repair-at-the-slow-corner-6-dec-evening) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
 
 ## Verification
 

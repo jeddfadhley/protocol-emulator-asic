@@ -175,8 +175,21 @@ def draw_results():
             + "".join(f"<li>{item}</li>" for item in repeated) + "</ul></details>")
 
 
-def area():
-    return """<div class="area"><strong>Share of the full tile footprint</strong>
-<div class="area-bar" aria-hidden="true"><i></i><i></i><i></i></div><ul><li><b>11.1%</b> Three instruction SRAMs</li>
-<li><b>6.5%</b> Packet SRAM</li><li><b>82.4%</b> Footprint outside SRAM macros, including whitespace</li></ul>
-<a href="figures/v5-area.svg">Full-size area figure</a> · <a href="figures/v5-block-diagram.svg">Hardware block diagram</a></div>"""
+def area(viewer):
+    data = read_json(DOCS / "figures/v5-area.json")
+    tile, route = data["tile"], data["routing"]
+    rounding_um2 = data["checks"]["nominal_minus_measured_nm2"] / 1_000_000
+    chart = (DOCS / "figures/v5-area.svg").read_text()
+    layout_link = ' · <a href="viewer.html">3D layout viewer</a>' if viewer else ''
+    return (f'<figure class="area">{chart}<figcaption>'
+            f'<p>Both bars cover the same {tile["width_um"]:,.3f} × {tile["height_um"]:,.3f} µm tile '
+            f'({tile["area_mm2"]:.10f} mm²). Multiplying the rounded dimensions of 1,724 × 711 µm gives '
+            f'{rounding_um2:,.4f} µm² more. Unused area includes empty space and filler, decap and tap cells.</p>'
+            '<p>Synthesis replaced the logic gates’ hierarchical instance names with numbers. The first bar uses '
+            'surviving signal names and circuit connections to assign logic to blocks. '
+            'Other glue includes shared logic and cells without an identifiable owner.</p>'
+            f'<p>Detailed routing used {route["wirelength_um"]:,} µm of wire and {route["vias"]:,} vias. '
+            'The sign-off metrics give no percentage of routing tracks used.</p>'
+            '<p><a href="figures/v5-area.svg">Full-size figure</a> · <a href="figures/v5-area.json">Area data (JSON)</a> · '
+            '<a href="figures/measure_v5_area.py">Measurement script</a> · '
+            f'<a href="figures/v5-block-diagram.svg">Hardware block diagram</a>{layout_link}</p></figcaption></figure>')

@@ -17,6 +17,7 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
 .mast,.foot {font:14px/1.4 var(--sans);color:var(--ink);background:var(--paper)}
 .mast {border-top:4px solid var(--ink);border-bottom:1px solid var(--rule)}
 .mast .inner,.foot .inner {max-width:1168px;padding:13px 28px;margin:auto;display:flex;align-items:center;gap:22px}
+.mast .inner {flex-wrap:wrap;overflow:visible}
 .mast a {text-decoration:none}
 .mast .wordmark {font:700 21px/1 var(--sans);letter-spacing:-.055em;margin-right:auto;display:flex;gap:9px;align-items:center}
 .wordmark svg {width:25px;height:25px}
@@ -92,12 +93,11 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
 .other-draw {border-block:1px solid var(--rule);padding:14px 0}
 .other-draw p {margin:12px 0}
 .area,.scoreline {background:white;border:1px solid var(--rule);font:15px/1.55 var(--sans)}
-.area-bar {display:flex;height:25px;margin:12px 0}
-.area-bar i:nth-child(1) {width:11.1%;background:#b35271}
-.area-bar i:nth-child(2) {width:6.5%;background:#5182a3}
-.area-bar i:nth-child(3) {width:82.4%;background:#dce3e3}
-.area ul {list-style:none;padding:0;margin:0 0 13px}
-.area b {font:600 14px var(--mono);display:inline-block;min-width:55px}
+.area {margin:0}
+.area > svg {display:block}
+.area figcaption {margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+.area figcaption p + p {margin-top:8px}
+.area figcaption a {font:inherit}
 .extra-title {padding:56px 0 39px}
 .scoreline {display:grid;grid-template-columns:repeat(3,1fr);margin:0}
 .scoreline div {padding:18px 15px;display:flex;flex-direction:column-reverse;border-right:1px solid var(--rule)}
@@ -121,7 +121,10 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
 }
 @media(max-width:650px){
  .mast .inner,.foot .inner {padding-inline:16px;gap:14px}
- .mast .inner {font-size:13px}
+ .mast .inner {font-size:14px;gap:3px 12px}
+ .mast .inner > a {padding-block:6px}
+ .mast .wordmark {font-size:19px;gap:5px}
+ .area {padding:14px 10px}
  .report main {padding-inline:17px}
  .hero {grid-template-columns:1fr;padding:32px 0 24px;gap:20px}
  .report .hero-text h1 + p {font-size:1.08em}
@@ -136,6 +139,12 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
  .verdicts td {width:27%}
  .player {gap:7px;font-size:11px}
  .scoreline div {padding:13px 9px}
+}
+@media(max-width:450px){
+ .mast .inner {padding-inline:8px;column-gap:5px;justify-content:space-between}
+ .mast .wordmark {font-size:17px;gap:4px;margin-right:0}
+ .mast .wordmark svg {width:20px;height:20px}
+ .mast .wordmark span {font-size:10px}
 }
 .hero-bench {min-width:0}
 .report .hero-bench h2 {font:600 24px/1.25 var(--sans);letter-spacing:-.035em}

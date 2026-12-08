@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
+from extras import ASSETS as EXTRA_ASSETS, extras
 from components import (DOCS, REPO, REV, ROOT, area, draw_results,
                         maple, maple_figure, playground, source, sync_summary, uart_figure)
 
@@ -33,8 +34,8 @@ REFERENCE = {
 
 
 def nav(up="", current=""):
-    links = [("index.html#serial-playground", "Playground"), ("index.html#protocol-draw-results", "Results"),
-             ("reference.html", "Reference")]
+    links = [("playground/index.html", "Playground"), ("index.html#protocol-draw-results", "Results"),
+             ("extras.html", "Extras"), ("reference.html", "Reference")]
     items = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else '') + f'>{label}</a>'
                     for url, label in links)
     return (f'<nav class="mast" aria-label="Site"><div class="inner"><a class="wordmark" href="{up}index.html">'
@@ -47,8 +48,9 @@ def footer(up=""):
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 
-def page(title, body, path, scripts=(), description=DESC):
+def page(title, body, path, scripts=(), description=DESC, styles=()):
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
+    tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(title)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -115,20 +117,30 @@ def redirect(title, url):
     # Preserve incoming section links when the destination is a complete manual.
     script = "" if "#" in url else f'<script>location.replace({json.dumps(url)}+location.hash)</script>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title>{script}'
-            f'<meta http-equiv="refresh" content="0;url={url}"></head><body><a href="{url}">{title}</a></body></html>')
+            f'<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="report.css">'
+            f'<meta http-equiv="refresh" content="0;url={url}"></head><body>{nav()}<a href="{url}">{title}</a></body></html>')
 
 
 def layout(out, directory):
-    if not directory or not all((directory / name).is_file() for name in ("tinytapeout.gds", "tinytapeout.oas", "gds_render.png")):
+    if not directory:
         return False
-    for name in ("tinytapeout.gds", "tinytapeout.oas", "gds_render.png"):
-        shutil.copyfile(directory / name, out / name)
+    for stem in ("tinytapeout", "tt_um_jeddfadhley_protocol_emu"):
+        if all((directory / f"{stem}.{ext}").is_file() for ext in ("gds", "oas")):
+            break
+    else:
+        return False
+    for ext in ("gds", "oas"):
+        shutil.copyfile(directory / f"{stem}.{ext}", out / f"tinytapeout.{ext}")
+    still = "media/render/pemu-v5-layout-top-2400.jpg"
+    if (directory / "gds_render.png").is_file():
+        still = "gds_render.png"
+        shutil.copyfile(directory / still, out / still)
     body = ('<header class="extra-title"><h1>Routed layout</h1></header><p>'
             '<a href="tinytapeout.gds">GDS</a> · <a href="tinytapeout.oas">OASIS</a></p>'
             '<iframe id="layout-frame" title="Tiny Tapeout 3D layout viewer" style="width:100%;height:72vh;border:0" allowfullscreen></iframe>'
             '<script>document.getElementById("layout-frame").src="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model="+'
             'encodeURIComponent(new URL("tinytapeout.oas",location.href).href);</script>'
-            '<noscript><style>#layout-frame{display:none}</style><a href="gds_render.png"><img width="100%" src="gds_render.png" alt="Routed layout"></a></noscript>')
+            f'<noscript><style>#layout-frame{{display:none}}</style><a href="{still}"><img width="100%" src="{still}" alt="Top view of the routed layout"></a></noscript>')
     (out / "viewer.html").write_text(page("PEMU v5 layout", body, "viewer.html"))
     return True
 
@@ -156,7 +168,7 @@ def publish_tools(out):
         text = re.sub(r"<footer>.*?</footer>", "", text, count=1, flags=re.S)
         text = re.sub(r'<link[^>]+href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", text)
         text = text.replace("</head>", '<link rel="stylesheet" href="../report.css"></head>', 1)
-        text = text.replace("<body>", "<body>" + nav("../"), 1)
+        text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
 
@@ -167,39 +179,29 @@ def main(output, viewer_dir=None):
     out.mkdir(parents=True)
     viewer = layout(out, Path(viewer_dir) if viewer_dir else None)
     if not viewer:
-        (out / "viewer.html").write_text(redirect("Layout records", f"{REPO}/blob/{REV}/docs/v5-layout-notes.md"))
-    assets = ["figures/v5-area.svg", "figures/v5-block-diagram.svg", "figures/v5-band.svg",
-              "figures/xray-self-uart_rx.png", "media/audio/smooth-grooves-band.mp3",
-              "media/clips/playground-uart.mp4", "media/clips/xray-paint-live.mp4"]
+        (out / "viewer.html").write_text(redirect("Layout renders", "extras.html#layout-renders"))
+    assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
+              "figures/v5-block-diagram.svg", "figures/xray-self-uart_rx.png",
+              "media/clips/playground-uart.mp4", *EXTRA_ASSETS]
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)
-    for name in ["report.js", "report.css", "xray-poster.jpg", "maple-frame.json", "og.jpg", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"]:
+    for name in ["report.js", "report.css", "extras.css", "xray-poster.jpg", "maple-frame.json", "og.jpg", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"]:
         shutil.copyfile(HERE / name, out / name)
     (out / "figures/uart-comparison.svg").write_text(uart_figure())
     (out / "figures/maple-checksum.svg").write_text(maple_figure())
     publish_tools(out)
-    hero_actions = ('<p class="hero-actions"><a class="btn" href="#serial-playground">Try the emulator →</a>'
+    hero_actions = ('<p class="hero-actions"><a class="btn" href="playground/index.html">Try the emulator</a>'
                     '<a class="secondary" href="#protocol-draw-results">See the ten results ↓</a></p>'
                     '<p class="replay"><a href="#limits-and-reproduction">python3 test/stranger_rtl.py test2</a> · tested at 9710d38</p>')
     body = report(DOCS / "writeup.md", {"hero-actions": hero_actions, "playground": playground(), "maple": maple(),
-                  "draws": draw_results(), "area": area()}, front=True)
-    if viewer:
-        body = body.replace("Hardware block diagram</a>", 'Hardware block diagram</a> · <a href="viewer.html">3D layout</a>')
+                  "draws": draw_results(), "area": area(viewer)}, front=True)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Pin timing on PEMU v5", body, "index.html", scripts))
-    band = ('<div class="media"><audio controls preload="metadata" aria-label="Smooth Grooves" id="band-audio" src="media/audio/smooth-grooves-band.mp3"></audio>'
-            '<div data-band="smooth-grooves" data-audio="band-audio"></div><noscript><a href="figures/v5-band.svg">'
-            '' + (DOCS / "figures/v5-band.svg").read_text() + '</a></noscript></div>'
-            '<p><a href="media/audio/smooth-grooves-band.mp3">Open the recording</a> · <a href="midi/index.html">MIDI converter</a></p>')
-    instrument = ('<figure class="media"><video controls playsinline preload="metadata" poster="xray-poster.jpg" '
-                  'aria-label="Timing X-ray measurement" src="media/clips/xray-paint-live.mp4"></video>'
-                  '<figcaption>UART receiver model during a glitch sweep. <a href="figures/xray-self-uart_rx.png">Full-size map</a></figcaption></figure>'
-                  '<p><a href="xray-explorer/index.html">Run the timing X-ray</a> · <a href="media/clips/xray-paint-live.mp4">Open the recording</a></p>')
-    body = report(DOCS / "extras.md", {"band": band, "instrument": instrument})
-    (out / "extras.html").write_text(page("Firmware experiments · PEMU v5", body, "extras.html",
-        ["midi/band-smooth-grooves.js", "midi/band-viz.js", "report.js"],
-        "PEMU v5 signal recognition, simulated band recording and timing instruments."))
+    (out / "extras.html").write_text(page("Extras · PEMU v5", extras(render_md, viewer), "extras.html",
+        ["midi/band-smooth-grooves.js", "midi/band-viz.js", "midi/midi2pemu.js", "midi/songs.js",
+         "midi/viz.js", "report.js"],
+        "Explore PEMU’s music, signal recognition, test instruments and routed layout.", styles=["extras.css"]))
     (out / "reference.html").write_text(page("PEMU v5 reference", reference(viewer), "reference.html"))
     aliases = {"judges": ("Pin timing on PEMU v5", "index.html"), "band": ("The band", "extras.html#the-band"),
                "listen": ("Band recording", "extras.html#the-band"), "instruments": ("Timing instruments", "extras.html#timing-instruments")}

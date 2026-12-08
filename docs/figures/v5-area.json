@@ -1,0 +1,504 @@
+{
+  "source": {
+    "top": "tt_um_jeddfadhley_protocol_emu",
+    "app": "Tiny Tapeout main 53ac72e4",
+    "repo": "https://github.com/jeddfadhley/protocol-emulator-asic",
+    "commit": "9cb80301483cacfc1a34c2d6576ce6bf3c6c23b6",
+    "workflow_url": "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536",
+    "sha256": {
+      "tt_um_jeddfadhley_protocol_emu.gds": "15288ab42f72f021d5368a580138904eb0caaa58642a2b5ccf6bad3a2b89ed23",
+      "tt_um_jeddfadhley_protocol_emu.lef": "8c8d11e515027d7888e558ed61bda1e683b486e1733fd472d9542062623b6b1f",
+      "tt_um_jeddfadhley_protocol_emu.v": "c1567dd713cb4b15fb068dac5a3aca9a0ccfaddcac95e1e5c179a6729252674c",
+      "tt_um_jeddfadhley_protocol_emu.nom.spef": "8d34d96468ea0b5f83cf76413a86de42ae2b48dc71614fb61c31890615964123",
+      "metrics.csv": "01bb7217987ee2c13c4f758fcccf63b9a0f1bc966bbb0801be5bef906795df15"
+    }
+  },
+  "tile": {
+    "width_um": 1724.16,
+    "height_um": 710.64,
+    "area_nm2": 1225257062400,
+    "area_um2": 1225257.0624,
+    "area_mm2": 1.2252570624
+  },
+  "bars": [
+    {
+      "title": "What the tile is used for",
+      "rows": [
+        {
+          "id": "engine0",
+          "label": "Engine 0 logic",
+          "area_nm2": 56391552000,
+          "area_mm2": 0.056391552,
+          "percent": 4.6024262
+        },
+        {
+          "id": "engine1",
+          "label": "Engine 1 logic",
+          "area_nm2": 57848515200,
+          "area_mm2": 0.0578485152,
+          "percent": 4.72133701
+        },
+        {
+          "id": "engine2",
+          "label": "Engine 2 logic",
+          "area_nm2": 57311452800,
+          "area_mm2": 0.0573114528,
+          "percent": 4.67750438
+        },
+        {
+          "id": "imem0",
+          "label": "Instruction SRAM 0",
+          "area_nm2": 45309312000,
+          "area_mm2": 0.045309312,
+          "percent": 3.69794335
+        },
+        {
+          "id": "imem1",
+          "label": "Instruction SRAM 1",
+          "area_nm2": 45309312000,
+          "area_mm2": 0.045309312,
+          "percent": 3.69794335
+        },
+        {
+          "id": "imem2",
+          "label": "Instruction SRAM 2",
+          "area_nm2": 45309312000,
+          "area_mm2": 0.045309312,
+          "percent": 3.69794335
+        },
+        {
+          "id": "pram",
+          "label": "Packet RAM SRAM",
+          "area_nm2": 79673728000,
+          "area_mm2": 0.079673728,
+          "percent": 6.50261324
+        },
+        {
+          "id": "dma",
+          "label": "DMA",
+          "area_nm2": 10300348800,
+          "area_mm2": 0.0103003488,
+          "percent": 0.84066839
+        },
+        {
+          "id": "mac",
+          "label": "MAC",
+          "area_nm2": 60423148800,
+          "area_mm2": 0.0604231488,
+          "percent": 4.93146709
+        },
+        {
+          "id": "crc",
+          "label": "CRC units",
+          "area_nm2": 31704825600,
+          "area_mm2": 0.0317048256,
+          "percent": 2.58760603
+        },
+        {
+          "id": "line",
+          "label": "Line decoders",
+          "area_nm2": 35691062400,
+          "area_mm2": 0.0356910624,
+          "percent": 2.91294484
+        },
+        {
+          "id": "spi",
+          "label": "SPI host interface",
+          "area_nm2": 30378499200,
+          "area_mm2": 0.0303784992,
+          "percent": 2.4793572
+        },
+        {
+          "id": "other",
+          "label": "Other glue and shared logic",
+          "area_nm2": 182824387200,
+          "area_mm2": 0.1828243872,
+          "percent": 14.92130858
+        },
+        {
+          "id": "unused",
+          "label": "Unused space",
+          "area_nm2": 486781606400,
+          "area_mm2": 0.4867816064,
+          "percent": 39.728937
+        }
+      ]
+    },
+    {
+      "title": "What kind of cells",
+      "rows": [
+        {
+          "id": "flops",
+          "label": "Flip-flops",
+          "area_nm2": 108795052800,
+          "area_mm2": 0.1087950528,
+          "percent": 8.87936549
+        },
+        {
+          "id": "logic",
+          "label": "Logic gates",
+          "area_nm2": 198453628800,
+          "area_mm2": 0.1984536288,
+          "percent": 16.19689736
+        },
+        {
+          "id": "repair",
+          "label": "Timing and slew buffers / inverters",
+          "area_nm2": 90868780800,
+          "area_mm2": 0.0908687808,
+          "percent": 7.41630337
+        },
+        {
+          "id": "hold",
+          "label": "Hold buffers",
+          "area_nm2": 94735267200,
+          "area_mm2": 0.0947352672,
+          "percent": 7.73186869
+        },
+        {
+          "id": "clock",
+          "label": "Clock tree",
+          "area_nm2": 11338185600,
+          "area_mm2": 0.0113381856,
+          "percent": 0.92537199
+        },
+        {
+          "id": "tie",
+          "label": "Tie cells",
+          "area_nm2": 17969817600,
+          "area_mm2": 0.0179698176,
+          "percent": 1.46661612
+        },
+        {
+          "id": "antenna",
+          "label": "Antenna diodes",
+          "area_nm2": 713059200,
+          "area_mm2": 0.0007130592,
+          "percent": 0.0581967
+        },
+        {
+          "id": "fill",
+          "label": "Fill / decap / tap",
+          "area_nm2": 425796134400,
+          "area_mm2": 0.4257961344,
+          "percent": 34.75157561
+        },
+        {
+          "id": "macros",
+          "label": "SRAM macros",
+          "area_nm2": 215601664000,
+          "area_mm2": 0.215601664,
+          "percent": 17.59644328
+        },
+        {
+          "id": "empty",
+          "label": "Empty space",
+          "area_nm2": 60985472000,
+          "area_mm2": 0.060985472,
+          "percent": 4.97736139
+        }
+      ]
+    }
+  ],
+  "routing": {
+    "wirelength_um": 2188212,
+    "vias": 265572,
+    "drc_errors": 0,
+    "track_use_percent": null
+  },
+  "method": [
+    "Cell and macro footprints use GDS prBoundary.boundary (189/4). Top-level routing vias do not occupy placement area. Empty is the die minus the union of all placed footprints.",
+    "The routed Verilog is flat. The SRAMs retain hierarchical instance names. For standard cells, use surviving instance or output signal paths and RTL output aliases, including DMA channel state and SPI host bus decode.",
+    "For an anonymous combinational output, follow every digital fanout to the next named output or register. Assign the cell only when all those destinations have the same functional owner. CRC register and output names take precedence over their enclosing engine.",
+    "Shared and untraceable logic, clock distribution, antenna protection and SRAM support cells are other glue. SRAM rows contain only the four macro footprints. The allocation describes circuit use; original per-module standard-cell areas cannot be reconstructed after flattening.",
+    "The cell-kind view separates CTS, explicit hold repair and other inserted buffers (including SRAM-pin and input buffers). Original synthesis buffers and inverters count as logic gates. Antenna diodes are shown separately.",
+    "Routing uses the final route__wirelength and route__vias metrics. The submitted metrics do not give a routing-track utilization percentage."
+  ],
+  "checks": {
+    "gds_netlist_metrics_instances": 93551,
+    "spef_connected_instances_verified": 40238,
+    "overlap_nm2": 0,
+    "outside_tile_nm2": 0,
+    "bar_sums_nm2": [
+      1225257062400,
+      1225257062400
+    ],
+    "nominal_dimensions_um": [
+      1724,
+      711
+    ],
+    "nominal_area_nm2": 1225764000000,
+    "nominal_minus_measured_nm2": 506937600,
+    "bar_sums_plus_dimension_rounding_nm2": [
+      1225764000000,
+      1225764000000
+    ],
+    "attribution_basis_nm2_excluding_empty": {
+      "anonymous register": 587865600,
+      "exclusive fanout": 237445084800,
+      "instance path": 1865203200,
+      "macro path": 215601664000,
+      "named output": 112774032000,
+      "physical fill": 425796134400,
+      "physical support": 12051244800,
+      "shared or unattributed": 158150361600
+    }
+  },
+  "gds_masters": {
+    "RM_IHPSG13_1P_1024x16_c2_bm_bist": {
+      "count": 1,
+      "width_nm": 236800,
+      "height_nm": 336460
+    },
+    "RM_IHPSG13_1P_512x16_c2_bm_bist": {
+      "count": 3,
+      "width_nm": 236800,
+      "height_nm": 191340
+    },
+    "sg13cmos5l_a21o_1": {
+      "count": 325,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_a21oi_1": {
+      "count": 3133,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_a21oi_2": {
+      "count": 21,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_a221oi_1": {
+      "count": 631,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_a22oi_1": {
+      "count": 1692,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and2_1": {
+      "count": 736,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and3_1": {
+      "count": 132,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and4_1": {
+      "count": 27,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_antennanp": {
+      "count": 131,
+      "width_nm": 1440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_1": {
+      "count": 5300,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_16": {
+      "count": 86,
+      "width_nm": 12000,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_2": {
+      "count": 1239,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_4": {
+      "count": 1188,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_8": {
+      "count": 1332,
+      "width_nm": 6240,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_decap_4": {
+      "count": 7474,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_decap_8": {
+      "count": 24820,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dfrbpq_1": {
+      "count": 2170,
+      "width_nm": 12960,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dfrbpq_2": {
+      "count": 49,
+      "width_nm": 13440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dlygate4sd3_1": {
+      "count": 5792,
+      "width_nm": 4320,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_fill_1": {
+      "count": 10998,
+      "width_nm": 480,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_fill_2": {
+      "count": 10021,
+      "width_nm": 960,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_1": {
+      "count": 866,
+      "width_nm": 1440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_2": {
+      "count": 7,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_mux2_1": {
+      "count": 571,
+      "width_nm": 4800,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_mux4_1": {
+      "count": 122,
+      "width_nm": 10080,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2_1": {
+      "count": 2257,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2_2": {
+      "count": 12,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2b_1": {
+      "count": 590,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2b_2": {
+      "count": 1,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand3_1": {
+      "count": 800,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand3b_1": {
+      "count": 63,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand4_1": {
+      "count": 267,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor2_1": {
+      "count": 2522,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor2_2": {
+      "count": 13,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor2b_1": {
+      "count": 375,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor2b_2": {
+      "count": 3,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor3_1": {
+      "count": 600,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor3_2": {
+      "count": 20,
+      "width_nm": 4320,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor4_1": {
+      "count": 137,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nor4_2": {
+      "count": 18,
+      "width_nm": 5760,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_o21ai_1": {
+      "count": 3138,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_or2_1": {
+      "count": 245,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_or2_2": {
+      "count": 1,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_or3_1": {
+      "count": 68,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_or4_1": {
+      "count": 10,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_tiehi": {
+      "count": 2291,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_tielo": {
+      "count": 185,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_xnor2_1": {
+      "count": 706,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_xor2_1": {
+      "count": 362,
+      "width_nm": 3840,
+      "height_nm": 3780
+    }
+  }
+}
