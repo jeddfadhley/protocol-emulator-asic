@@ -77,8 +77,8 @@ module pe_core (
   reg [15:0] pin_neg;   // PIN_OUT captured on the falling clock edge
 
   // Half-clock pin timing: a pin written late shows its new value from the
-  // falling edge after the write. The switch between pin_out and pin_neg
-  // happens when both hold the same value, so it never glitches.
+  // falling edge after the write. At the rising edge, pin_late and
+  // pin_out can change together, so the mux can pulse before it settles.
   always @(negedge clk) pin_neg <= pin_out;
   assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);
 
@@ -583,6 +583,16 @@ module pe_core (
   reg  [8:0] f_fa0, f_fa2;
   reg  [8:0] f_fetch0, f_fetch2;
   reg  [2:0] f_wr;
+  // Reference pad values for each possible falling-edge sample. Capture
+  // them from the resolved writes to check both halves of the settled mux.
+  wire [15:0] f_next_out = (out_e & pout_keep) | pout_set;
+  wire [15:0] f_next_late = lt_e & plate_keep;
+  wire [15:0] f_reset_out = {1'b0, {7{pins_ext[15]}}, 8'h00};
+  reg  [15:0] pad_if_low, pad_if_high;
+  always @(posedge clk) begin
+    pad_if_low  <= rst_n ? (f_next_out & ~f_next_late) : f_reset_out;
+    pad_if_high <= rst_n ? (f_next_out | f_next_late) : f_reset_out;
+  end
   always @(posedge clk) begin
     f_past_valid <= 1'b1;
     f_fa0 <= iwe0 ? iwa : fetch0;
@@ -593,6 +603,11 @@ module pe_core (
   end
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
+    if (f_past_valid) begin
+      assert (pad_if_low == (pin_out & ~pin_late));
+      assert (pad_if_high == (pin_out | pin_late));
+      assert (pin_pad == (pad_if_low | (pad_if_high & pin_neg)));
+    end
     // v5-speed: the decoded bus is the decode of this clock's bus
     assume (bus_dec == f_dec);
     // one bus operation per clock, as pe_spi issues them
