@@ -1,0 +1,10 @@
+half_clock,basys3_ns,chip50_ns,chip60_ns,pin,A,B
+idle,,,,JB1,0,0
+idle,,,,JB2,0,0
+idle,,,,JB3,0,1
+0,0,0,0.000000,JB1,rise,rise
+16,160,160,133.333333,JB3,rise,fall
+40,400,400,333.333333,JB3,fall,rise
+88,880,880,733.333333,JB3,rise,fall
+136,1360,1360,1133.333333,JB3,fall,rise
+152,1520,1520,1266.666667,JB1,fall,fall

@@ -503,30 +503,61 @@ def assemble_file(path):
         return assemble(f.read())
 
 
+def edge_timing(program, config):
+    """Analyze a Program with the same EngineConfig used to load it."""
+    from .edgetime import TimingReport
+
+    return TimingReport(program, config)
+
+
 def main(argv=None):
     import argparse
+    import json
 
     ap = argparse.ArgumentParser(description="PEMU assembler")
     ap.add_argument("source")
     ap.add_argument("-o", "--output", help="write hex words, one per line")
+    ap.add_argument("--edge-timing", action="store_true", help="print the permitted pad edge report")
+    ap.add_argument("--config", metavar="CONFIG.json", help="EngineConfig fields for the timing report")
+    ap.add_argument("--check", metavar="SPEC.json", help="check timing constraints and print the report")
     args = ap.parse_args(argv)
+    timing = args.edge_timing or args.config or args.check
+    failed = False
     try:
         prog = assemble_file(args.source)
-    except AsmError as exc:
+        if timing:
+            from .host import EngineConfig
+
+            settings = {}
+            if args.config:
+                with open(args.config) as f:
+                    settings = json.load(f)
+                if not isinstance(settings, dict):
+                    raise ValueError("timing config must be a JSON object")
+            report = edge_timing(prog, EngineConfig(**settings))
+            checks = []
+            if args.check:
+                with open(args.check) as f:
+                    checks = report.check(json.load(f))
+            print(report.render())
+            for passed, message in checks:
+                print(f"{'PASS' if passed else 'FAIL'} {message}")
+                failed |= not passed
+    except (AsmError, OSError, TypeError, ValueError) as exc:
         print(f"{args.source}: {exc}", file=sys.stderr)
         return 1
     text = "".join(f"{w:04x}\n" for w in prog.code)
     if args.output:
         with open(args.output, "w") as f:
             f.write(text)
-    else:
+    elif not timing:
         sys.stdout.write(text)
     print(
         f"; {prog.name}: {len(prog)} words, wrap {prog.wrap_bottom}..{prog.wrap_top}, "
         f"side_set {prog.side_count}{' pindirs' if prog.side_pindir else ''}, trap {prog.trap}",
         file=sys.stderr,
     )
-    return 0
+    return int(failed)
 
 
 if __name__ == "__main__":

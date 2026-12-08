@@ -56,6 +56,61 @@ label:
 Comments start with `;` or `//`. With `.side_set n`, every instruction must
 carry a `side` value, and the delay field shrinks to `5 - n` bits.
 
+### Edge-timing report
+
+Use `--edge-timing` to print timing instead of hex. The optional `--config`
+file uses the same field names and defaults as Python's `EngineConfig`.
+The assembler takes side-set width, direction mode and delays from the program.
+Add `-o` to write hex while printing the report.
+
+Each instruction lists the pins it may change and the clock offsets from its
+evaluation. A value or output-enable write can take effect at offset 0.
+A `late` value write can take effect at offset 0.5, on the falling edge.
+The report includes side-set and differential mirroring. A write may leave
+a pin unchanged. The proof covers runs with matched control decisions and
+host access patterns. [Pad timing proof](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
+
+The first evaluation is clock 0. The report gives first offsets while the
+schedule is fixed, and loop offsets from each listed loop entry. WAIT, FIFO
+or MAC stalls can add ticks. Side-set still applies on each retry. Conditional
+jumps, skips that affect control and computed jumps can select different paths.
+A path period is the time to complete the listed traversal. Extra passes
+through nested loops can extend it. The report covers
+one engine with fixed configuration and assumes no host pin writes, restarts,
+single steps or instruction-memory writes while it runs.
+
+For the UART example below, save the following configuration as `uart.json`
+and run the command from `sw/`.
+
+```json
+{"clkdiv":3,"out_base":8,"set_base":8,"set_count":1,"out_right":true,"x":7}
+```
+
+```sh
+python3 -m pemu.asm programs/uart_tx.pasm --edge-timing --config uart.json --check uart-spec.json
+```
+
+Save this as `uart-spec.json`.
+
+```json
+{"constraints":[{"name":"UART bit period","loop":"bitloop","kind":"period","min":32,"max":32}]}
+```
+
+The report marks the initial `pull` as runtime-dependent. Each time
+`bitloop` repeats, the `out` can change pin 8 at loop offset 0. The `out`
+and jump take 1 and 7 ticks respectively. At four clocks per tick the
+32-clock period passes. Consecutive equal bits can leave pin 8 unchanged.
+
+A constraint selects a loop by entry label, numeric address as a string, or
+the printed `entry..end` name. Bounds are inclusive and in chip clocks.
+Use `"kind":"high"`, `"low"` or `"pulse"` with a `pin` to check high,
+low or both pulse widths across repetitions of the selected path. Pulse checks
+use constant writes to the pad value by default. Use `"signal":"enable"` to
+check GPIO drive and release durations. A constraint fails if the report cannot
+establish its timing. Set `"no_stall":true` to explicitly check only a traversal
+where every stall-capable instruction completes on its first tick. The command
+exits with status 1 if any constraint fails.
+
 ### Instructions
 
 | Syntax | Effect |
