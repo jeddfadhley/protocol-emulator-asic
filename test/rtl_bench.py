@@ -201,8 +201,9 @@ class RtlBench(HostApi):
         every clock (late pin writes change at the falling edge). Samples are
         taken 5 ns into each half, which also works on gate-level netlists."""
         d = self.dut
+        # start_clock starts both pin tasks on a rising edge. Sample this
+        # cycle too: _pins counts its falling edge as the first device step.
         while True:
-            await RisingEdge(d.clk)
             await Timer(5, unit="ns")
             pin_out, pin_oe, _ = self.outputs(miso=False)
             first, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
@@ -213,6 +214,7 @@ class RtlBench(HostApi):
             for dev in self.monitors:
                 if getattr(dev, "half_clock", False):
                     dev.step2(first, second)
+            await RisingEdge(d.clk)
 
     # ----- time -----
 
