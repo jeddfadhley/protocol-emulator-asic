@@ -1309,7 +1309,8 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   No ISA or `pe_engine` change.
 - **Model** `Line` in `sw/pemu/model.py`, mirrored in the playground's
   `pemu.js` (the JS-vs-Python traces now write BANK and the line registers
-  and digest the line state).
+  and digest the line state). The playground still uses the earlier Manchester
+  timing. The current timing examples use the Python model.
 - **Decoder tests** (`sw/tests/test_line.py`): Manchester and biphase-mark
   at +-1% rate with +-1 clock edge jitter (16 clocks per bit), NRZI with
   HDLC-style stuffing (flag = stuff-error event), USB full speed over a

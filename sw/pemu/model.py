@@ -802,6 +802,11 @@ class Line:
     prev_in: int = 0
     prev_lvl: int = 0
     man_lvl: int = 0
+    man_pending: int = 0
+    man_valid: int = 0
+    man_due: int = 0
+    man_start: int = 1
+    man_hunt: int = 1
     seen: int = 0
     unlocked: int = 1
     quiet: int = 15
@@ -843,7 +848,7 @@ class Line:
         in_win = (self.phase >> 15 ^ self.phase >> 14) & 1
         bil = code >= 2
         if code == 2:
-            accept, resync = edge and (in_win or (self.unlocked and not self.seen)), 0x8000
+            accept, resync = edge and (in_win or self.man_hunt), 0x8000
         elif code == 3:
             accept, resync = edge and (not in_win or self.unlocked), 0
         else:
@@ -851,24 +856,39 @@ class Line:
         base = resync if accept else self.phase
         nxt = base + self.bitinc
         thr = self.sample_at << 8
-        sample = nxt >= thr if base < thr else nxt >= thr + 0x10000
-        man_window = code == 2 and 0x80 <= self.sample_at < 0xC0
-        end_window = nxt >= (0xC000 if base < 0xC000 else 0x1C000)
-        pending = code == 2 and not man_window and self.seen
-        at_midpoint = code == 2 and self.sample_at == 0x80
-        if accept and self.bitinc and (pending or at_midpoint):
-            sample = True
-        elif not accept and man_window and not self.seen:
-            sample = end_window
+        sample_phase = thr if base < thr else thr + 0x10000
+        sample = nxt >= sample_phase
+        mid_target = 0x80 <= self.sample_at < 0xC0
+        window_end = 0xC000 if base < 0xC000 else 0x1C000
+        end_window = nxt >= window_end
+        pending = code == 2 and self.man_pending
         seen_now = self.seen or (accept and bil)
-        viol = bil and not seen_now
+        valid = seen_now
+        if code == 2:
+            # A result belongs to its edge (or empty window). SAMPLE is
+            # live but cannot change the identity of the oldest result.
+            hit = sample
+            miss = end_window and not self.seen
+            miss_due = mid_target or (hit and sample_phase >= window_end)
+            first_miss = (self.man_start and thr < 0x8000 and hit and
+                          (not end_window or sample_phase < window_end))
+            edge_due = hit or thr == 0x8000 or (mid_target and thr <= self.phase < 0xC000)
+            if accept:
+                sample = pending or edge_due
+            else:
+                sample = (pending and (self.man_due or hit or miss)) or first_miss or (miss and miss_due)
+            sample = bool(self.bitinc and sample)
+            valid = self.man_valid if pending else accept
+        viol = bil and not valid
         se0 = se0_on and not (pin_in >> rx_pin & 1) and not (pin_in >> ((rx_pin + 1) & 15) & 1)
         raw = int(lvl == self.prev_lvl) if code in (1, 3) else lvl
-        if code == 2 and self.seen and not (man_window and accept):
+        if pending:
             raw = self.man_lvl
         drop = stuff_n != 0 and self.stuff_pend and not self.hold
         serr = drop and raw == self.run_val
-        len_n = self.run_len + 1 if raw == self.run_val and self.run_len != 7 else 1
+        # After a Manchester violation the first zero starts a fresh stuff run.
+        same_run = raw == self.run_val and self.run_len != 7 and not (code == 2 and self.hold)
+        len_n = self.run_len + 1 if same_run else 1
         pend_n = stuff_n != 0 and len_n == stuff_n and (not ones or raw) and not (self.hold and raw)
         en = self.en
         ev_se0 = en and sample and se0
@@ -879,12 +899,34 @@ class Line:
         self.prev_in = lvl
         if not en:
             self.phase, self.prev_lvl, self.seen, self.unlocked, self.quiet = 0, lvl, 0, 1, 15
+            self.man_pending = self.man_valid = self.man_due = 0
+            self.man_start = self.man_hunt = 1
             self.run_val = self.run_len = self.stuff_pend = 0
             self.hold = 1
         else:
             self.phase = nxt & M16
-            if code == 2 and accept:
-                self.man_lvl = lvl
+            if code != 2:
+                self.man_pending = self.man_due = 0
+                self.man_start = self.man_hunt = 1
+            else:
+                if accept or end_window or sample:
+                    self.man_start = 0
+                if accept:
+                    self.man_hunt = 0
+                elif sample and viol:
+                    self.man_hunt = 1
+                if self.bitinc:
+                    if accept:
+                        self.man_lvl = lvl
+                        self.man_valid = 1
+                        self.man_pending = int(pending or not edge_due)
+                        self.man_due = int(pending and edge_due)
+                    elif miss:
+                        self.man_valid = 0
+                        self.man_pending = int(pending or first_miss or not miss_due)
+                        self.man_due = int((pending or first_miss) and miss_due)
+                    elif sample:
+                        self.man_pending = self.man_due = 0
             if ev_se0 or ev_viol or ev_serr:
                 self.hold = 1
             elif deliver and not raw:
@@ -893,10 +935,10 @@ class Line:
                 self.quiet = 0
             elif sample and self.quiet != 15:
                 self.quiet += 1
-            if man_window:
-                self.seen = int(bool(seen_now and not end_window))
+            if code == 2:
+                self.seen = int(bool((seen_now and not end_window) and (not accept or self.bitinc)))
             else:
-                self.seen = int(bool(accept and pending)) if sample else int(bool(seen_now))
+                self.seen = int(bool(not sample and seen_now))
             if sample:
                 if bil:
                     self.unlocked = int(bool(viol))

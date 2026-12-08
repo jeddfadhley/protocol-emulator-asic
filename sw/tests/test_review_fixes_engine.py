@@ -27,11 +27,16 @@ def model_clock():
     return clock
 
 
-async def configure_line(clock, cfg, sample, pins=0, bitinc=0x1000):
+async def write_line_config(clock, cfg, sample, pins, bitinc):
     base = engine_base(0)
     for write in [(A_BANK, 2), (base + 1, bitinc), (base + 2, sample),
-                  (base, cfg & ~0x10), (base, cfg)]:
+                  (base, cfg & ~0x10)]:
         await clock(pins, write)
+    return (await clock(pins, (base, cfg))).rx
+
+
+async def configure_line(clock, cfg, sample, pins=0, bitinc=0x1000):
+    await write_line_config(clock, cfg, sample, pins, bitinc)
     return (await clock(pins)).rx
 
 
@@ -89,6 +94,100 @@ async def check_fractional_manchester(clock, sample):
 @pytest.mark.parametrize("sample", [0x80, 0xFE])
 def test_fractional_manchester(sample):
     asyncio.run(check_fractional_manchester(model_clock(), sample))
+
+
+async def check_manchester_resync(clock, sample):
+    if sample == 0x7F:
+        bitinc, edges = 0x1800, (6, 16, 27, 38, 48, 59, 80, 91)  # omit 70
+        expected = [(69, 0), (80, "violation"), (90, 1), (101, 0)]
+    else:
+        bitinc, edges = 0x1000, (8, 24, 40, 56, 75)
+        expected = [(57, 0), (75, 1), (94, "violation")]
+    rx = await configure_line(clock, 0x0050, sample, bitinc=bitinc)
+    deliveries = []
+    pins = 0
+    # configure_line returned at decoder clock 0. Drive each edge two
+    # clocks early to account for the core input synchronizer.
+    for t in range(1, expected[-1][0] + 1):
+        if t + 2 in edges:
+            pins ^= 1
+        current = (await clock(pins)).rx
+        if (rx ^ current) & 2 and t >= expected[0][0]:
+            deliveries.append((t, "violation" if current & 4 else current & 1))
+        rx = current
+    assert deliveries == expected
+
+
+@pytest.mark.parametrize("sample", [0x7F, 0xA0])
+def test_manchester_resync(sample):
+    asyncio.run(check_manchester_resync(model_clock(), sample))
+
+
+async def check_manchester_pending(clock, live_write):
+    # Here t=1 is the first enabled decoder clock. The core synchronizer
+    # delays the input by two clocks. The line-register write lands at t=12.
+    if live_write:
+        inc, sample, edges = 0x1000, 0x20, ()
+        expected = [(2, "miss"), (26, "miss"), (28, "miss"), (44, "miss")]
+    else:
+        inc, sample, edges = 0x6000, 0xE0, (3, 8)
+        expected = [(3, "miss"), (4, 1), (6, "miss"), (8, 0), (11, "miss")]
+    rx = await write_line_config(clock, 0x50, sample, 0, inc)
+    deliveries = []
+    pins = 0
+    for t in range(1, expected[-1][0] + 1):
+        if t + 2 in edges:
+            pins ^= 1
+        write = (engine_base(0) + 2, 0xA0) if live_write and t == 12 else None
+        current = (await clock(pins, write)).rx
+        if (rx ^ current) & 2:
+            if live_write:
+                assert current & 4, f"data without a transition at {t}"
+            deliveries.append((t, "miss" if current & 4 else current & 1))
+        rx = current
+    assert deliveries == expected
+
+
+@pytest.mark.parametrize("live_write", [False, True])
+def test_manchester_pending(live_write):
+    asyncio.run(check_manchester_pending(model_clock(), live_write))
+
+
+async def check_manchester_rate_resume(clock):
+    rx = await write_line_config(clock, 0x50, 0, 0, 0)
+    deliveries = []
+    for t in range(1, 6):
+        # The rising edge is seen at t=3 at zero rate. The falling edge
+        # at t=4 sees the new rate. Its first wrap is at t=5.
+        write = (engine_base(0) + 1, 0x6000) if t == 3 else None
+        current = (await clock(int(t == 1), write)).rx
+        if (rx ^ current) & 2:
+            deliveries.append((t, current >> 2, current & 1))
+        rx = current
+    assert deliveries == [(5, 0, 0)]
+
+
+def test_manchester_rate_resume():
+    asyncio.run(check_manchester_rate_resume(model_clock()))
+
+
+async def check_manchester_stuff_restart(clock):
+    pins = 1
+    rx = await write_line_config(clock, 0x250, 0x80, pins, 0x1000)
+    deliveries = []
+    for t in range(1, 57):
+        if t + 2 in (8, 16, 40, 48, 56):
+            pins ^= 1
+        current = (await clock(pins)).rx
+        if (rx ^ current) & 2:
+            deliveries.append((t, "miss" if current & 4 else current & 1))
+        rx = current
+    # The miss ends the first run of zeros. Both zeros after it are data.
+    assert deliveries == [(8, 0), (27, "miss"), (40, 0), (56, 0)]
+
+
+def test_manchester_stuff_restart():
+    asyncio.run(check_manchester_stuff_restart(model_clock()))
 
 
 async def check_replaced_edge_wait(clock):
