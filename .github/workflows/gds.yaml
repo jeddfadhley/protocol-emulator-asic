@@ -18,6 +18,11 @@ jobs:
         with:
           pdk: ihp-sg13cmos5l
 
+      - name: Check post-route setup and hold slack
+        shell: bash
+        run: |
+          python3 tools/routed_sta.py runs/wokwi --check-slack | tee -a "$GITHUB_STEP_SUMMARY"
+
   precheck:
     needs: gds
     runs-on: ubuntu-24.04

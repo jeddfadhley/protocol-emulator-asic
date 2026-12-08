@@ -26,6 +26,7 @@ ENGINE_FIELDS = [
     ("pc", "pc"), ("delay", "delay"), ("x", "x"), ("y", "y"), ("isr", "isr"),
     ("isr_cnt", "isr_cnt"), ("osr", "osr"), ("osr_cnt", "osr_cnt"),
     ("crc", "crc"), ("armed", "armed"), ("edge_lvl", "edge_lvl"), ("to_cnt", "to_cnt"),
+    ("edge_sel", "edge_sel"),
     ("time", "time_cnt"), ("divcnt", "divcnt"), ("stalled", "stalled"),
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
@@ -39,6 +40,7 @@ LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
     ("unlocked", "unlocked"), ("quiet", "quiet"), ("run_val", "run_val"), ("run_len", "run_len"),
     ("stuff_pend", "stuff_pend"), ("hold", "hold"), ("rx_bit", "rx_bit"), ("rx_clk", "rx_clk"),
     ("rx_evt", "rx_evt"),
+    ("man_lvl", "man_lvl"),
 ]
 
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)

@@ -410,6 +410,7 @@ class Engine:
     osr: int = 0
     osr_cnt: int = 16
     armed: int = 0
+    edge_sel: int = 0
     edge_lvl: int = 0
     to_cnt: int = 0
     time: int = 0
@@ -557,6 +558,9 @@ class Engine:
         page = 0   # v5 1b: the page armed by this instruction
         pins = Effects()  # instruction's own pin writes, merged under side-set
         cancelled, self.annul = self.annul, 0
+        wait_sel = (ins & 15) | (16 if ins & 0x80 and not ins & 8 else 0)
+        edge_armed = self.armed and self.edge_sel == wait_sel
+        self.armed = 0
 
         if cancelled:
             pass  # skipped: no operation, but side-set and delay as usual
@@ -585,14 +589,14 @@ class Engine:
                     fx.flag_clr |= 1 << (idx & 7)
             elif idx & 8:  # any edge: a change from the level first seen
                 p = rel(idx & 7)
-                done = bool(self.armed) and p != self.edge_lvl
-                if not self.armed:
-                    self.armed, self.edge_lvl = 1, p
+                done = edge_armed and p != self.edge_lvl
+                self.armed = 1
+                if not edge_armed:
+                    self.edge_lvl = p
             else:
                 p = rel(idx & 7)
-                done = bool(self.armed) and p == pol
-                if not done and p != pol:
-                    self.armed = 1
+                done = edge_armed and p == pol
+                self.armed = int(p != pol)
             # An armed WAKE condition also finishes the wait
             if not done and self.wake and self.cond(self.wake, pin_in, flags):
                 done = True
@@ -775,6 +779,8 @@ class Engine:
             self.wake = 0
         else:
             self.to_cnt = (self.to_cnt + 1) & M16
+            if self.armed:
+                self.edge_sel = wait_sel
             self.stalled = 1
 
 
@@ -791,6 +797,7 @@ class Line:
     phase: int = 0
     prev_in: int = 0
     prev_lvl: int = 0
+    man_lvl: int = 0
     seen: int = 0
     unlocked: int = 1
     quiet: int = 15
@@ -832,7 +839,7 @@ class Line:
         in_win = (self.phase >> 15 ^ self.phase >> 14) & 1
         bil = code >= 2
         if code == 2:
-            accept, resync = edge and (in_win or self.unlocked), 0x8000
+            accept, resync = edge and (in_win or (self.unlocked and not self.seen)), 0x8000
         elif code == 3:
             accept, resync = edge and (not in_win or self.unlocked), 0
         else:
@@ -841,10 +848,20 @@ class Line:
         nxt = base + self.bitinc
         thr = self.sample_at << 8
         sample = nxt >= thr if base < thr else nxt >= thr + 0x10000
+        man_window = code == 2 and 0x80 <= self.sample_at < 0xC0
+        end_window = nxt >= (0xC000 if base < 0xC000 else 0x1C000)
+        pending = code == 2 and not man_window and self.seen
+        at_midpoint = code == 2 and self.sample_at == 0x80
+        if accept and self.bitinc and (pending or at_midpoint):
+            sample = True
+        elif not accept and man_window and not self.seen:
+            sample = end_window
         seen_now = self.seen or (accept and bil)
         viol = bil and not seen_now
         se0 = se0_on and not (pin_in >> rx_pin & 1) and not (pin_in >> ((rx_pin + 1) & 15) & 1)
         raw = int(lvl == self.prev_lvl) if code in (1, 3) else lvl
+        if code == 2 and self.seen and not (man_window and accept):
+            raw = self.man_lvl
         drop = stuff_n != 0 and self.stuff_pend and not self.hold
         serr = drop and raw == self.run_val
         len_n = self.run_len + 1 if raw == self.run_val and self.run_len != 7 else 1
@@ -862,6 +879,8 @@ class Line:
             self.hold = 1
         else:
             self.phase = nxt & M16
+            if code == 2 and accept:
+                self.man_lvl = lvl
             if ev_se0 or ev_viol or ev_serr:
                 self.hold = 1
             elif deliver and not raw:
@@ -870,12 +889,16 @@ class Line:
                 self.quiet = 0
             elif sample and self.quiet != 15:
                 self.quiet += 1
-            self.seen = 0 if sample else int(bool(seen_now))
+            if man_window:
+                self.seen = int(bool(seen_now and not end_window))
+            else:
+                self.seen = int(bool(accept and pending)) if sample else int(bool(seen_now))
             if sample:
                 if bil:
                     self.unlocked = int(bool(viol))
                 if se0:
-                    self.prev_lvl, self.run_val, self.run_len, self.stuff_pend = 1, 0, 0, 0
+                    self.prev_lvl = int(not (code == 1 and inv))
+                    self.run_val, self.run_len, self.stuff_pend = 0, 0, 0
                 else:
                     self.prev_lvl = lvl
                     if not viol:
@@ -1202,7 +1225,10 @@ class Core:
                     e, off = Engine(), -1  # nothing else
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
-                elif off == R_PINMAP: e.pinmap = wdata
+                elif off == R_PINMAP:
+                    if wdata >> 12 != e.in_base:
+                        e.armed = 0
+                    e.pinmap = wdata
                 elif off == R_PINCFG: e.pincfg = wdata & PINCFG_MASK
                 elif off == R_SHIFT: e.shift = wdata & SHIFT_MASK
                 elif off == R_TIMEOUT: e.timeout = wdata
