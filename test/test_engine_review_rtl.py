@@ -5,7 +5,7 @@ from cocotb.triggers import Timer
 
 from test_review_fixes_engine import (
     Outputs, check_fractional_manchester, check_live_timeout_equality, check_manchester_early_sample,
-    check_nrzi_after_se0, check_remapped_edge_wait, check_replaced_edge_wait,
+    check_manchester_resync, check_nrzi_after_se0, check_remapped_edge_wait, check_replaced_edge_wait,
 )
 
 
@@ -39,6 +39,12 @@ async def test_manchester_early_sample(dut):
 @cocotb.parametrize(sample=[0x80, 0xFE])
 async def test_fractional_manchester(dut, sample):
     await check_fractional_manchester(await rtl_clock(dut), sample)
+
+
+@cocotb.test()
+@cocotb.parametrize(sample=[0x7F, 0xA0])
+async def test_manchester_resync(dut, sample):
+    await check_manchester_resync(await rtl_clock(dut), sample)
 
 
 @cocotb.test()

@@ -40,7 +40,7 @@ LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
     ("unlocked", "unlocked"), ("quiet", "quiet"), ("run_val", "run_val"), ("run_len", "run_len"),
     ("stuff_pend", "stuff_pend"), ("hold", "hold"), ("rx_bit", "rx_bit"), ("rx_clk", "rx_clk"),
     ("rx_evt", "rx_evt"),
-    ("man_lvl", "man_lvl"),
+    ("man_lvl", "man_lvl"), ("man_pending", "man_pending"),
 ]
 
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)

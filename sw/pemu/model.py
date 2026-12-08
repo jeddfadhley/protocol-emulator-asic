@@ -798,6 +798,7 @@ class Line:
     prev_in: int = 0
     prev_lvl: int = 0
     man_lvl: int = 0
+    man_pending: int = 0
     seen: int = 0
     unlocked: int = 1
     quiet: int = 15
@@ -847,20 +848,24 @@ class Line:
         base = resync if accept else self.phase
         nxt = base + self.bitinc
         thr = self.sample_at << 8
-        sample = nxt >= thr if base < thr else nxt >= thr + 0x10000
+        sample_phase = thr if base < thr else thr + 0x10000
+        sample = nxt >= sample_phase
         man_window = code == 2 and 0x80 <= self.sample_at < 0xC0
-        end_window = nxt >= (0xC000 if base < 0xC000 else 0x1C000)
-        pending = code == 2 and not man_window and self.seen
+        window_end = 0xC000 if base < 0xC000 else 0x1C000
+        end_window = nxt >= window_end
+        pending = code == 2 and self.man_pending
+        late_edge = man_window and thr <= self.phase < 0xC000
         at_midpoint = code == 2 and self.sample_at == 0x80
-        if accept and self.bitinc and (pending or at_midpoint):
+        if accept and self.bitinc and (pending or at_midpoint or late_edge):
             sample = True
-        elif not accept and man_window and not self.seen:
-            sample = end_window
+        elif not accept and man_window and not pending:
+            sample = end_window and not self.seen
         seen_now = self.seen or (accept and bil)
-        viol = bil and not seen_now
+        valid = (self.seen or man_window) if pending else seen_now
+        viol = bil and not valid
         se0 = se0_on and not (pin_in >> rx_pin & 1) and not (pin_in >> ((rx_pin + 1) & 15) & 1)
         raw = int(lvl == self.prev_lvl) if code in (1, 3) else lvl
-        if code == 2 and self.seen and not (man_window and accept):
+        if pending:
             raw = self.man_lvl
         drop = stuff_n != 0 and self.stuff_pend and not self.hold
         serr = drop and raw == self.run_val
@@ -875,12 +880,17 @@ class Line:
         self.prev_in = lvl
         if not en:
             self.phase, self.prev_lvl, self.seen, self.unlocked, self.quiet = 0, lvl, 0, 1, 15
+            self.man_pending = 0
             self.run_val = self.run_len = self.stuff_pend = 0
             self.hold = 1
         else:
             self.phase = nxt & M16
             if code == 2 and accept:
                 self.man_lvl = lvl
+                self.man_pending = int(pending or not sample)
+            else:
+                missed_due = not man_window and end_window and (not sample or window_end > sample_phase)
+                self.man_pending = int(code == 2 and ((pending and not sample) or missed_due))
             if ev_se0 or ev_viol or ev_serr:
                 self.hold = 1
             elif deliver and not raw:

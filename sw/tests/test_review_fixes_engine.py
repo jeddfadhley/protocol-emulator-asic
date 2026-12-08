@@ -91,6 +91,33 @@ def test_fractional_manchester(sample):
     asyncio.run(check_fractional_manchester(model_clock(), sample))
 
 
+async def check_manchester_resync(clock, sample):
+    if sample == 0x7F:
+        bitinc, edges = 0x1800, (6, 16, 27, 38, 48, 59, 80, 91)  # omit 70
+        expected = [(69, 0), (80, "violation"), (90, 1), (101, 0)]
+    else:
+        bitinc, edges = 0x1000, (8, 24, 40, 56, 75)
+        expected = [(57, 0), (75, 1), (94, "violation")]
+    rx = await configure_line(clock, 0x0050, sample, bitinc=bitinc)
+    deliveries = []
+    pins = 0
+    # configure_line returned at decoder clock 0. Drive each edge two
+    # clocks early to account for the core input synchronizer.
+    for t in range(1, expected[-1][0] + 1):
+        if t + 2 in edges:
+            pins ^= 1
+        current = (await clock(pins)).rx
+        if (rx ^ current) & 2 and t >= expected[0][0]:
+            deliveries.append((t, "violation" if current & 4 else current & 1))
+        rx = current
+    assert deliveries == expected
+
+
+@pytest.mark.parametrize("sample", [0x7F, 0xA0])
+def test_manchester_resync(sample):
+    asyncio.run(check_manchester_resync(model_clock(), sample))
+
+
 async def check_replaced_edge_wait(clock):
     old, new = assemble("wait any edge 0\nwait any edge 1").code
     for write in [(0, old), (1, assemble("jmp 1").code[0]), (A_CTRL, 1)]:
