@@ -88,6 +88,13 @@ module pemu_fpga_top #(
 
   wire cs_n, sck, mosi, bridge_rst_n;
 
+`ifdef PEMU_PICO_SPI
+  // Dedicated Basys 3 Pico build. The external host owns the whole frame.
+  assign {mosi, sck, cs_n} = ui_ext[6:4];
+  assign bridge_rst_n = 1'b1;
+  assign uart_tx = 1'b1;
+  assign uart_activity = 1'b0;
+`else
   uart_spi_bridge #(
       .CLK_HZ      (CLK_HZ),
       .BAUD        (BAUD),
@@ -105,6 +112,7 @@ module pemu_fpga_top #(
       .pemu_rst_n(bridge_rst_n),
       .activity  (uart_activity)
   );
+`endif
 
   reg pemu_rst_n = 1'b0;
   always @(posedge clk) pemu_rst_n <= rst_n & bridge_rst_n;

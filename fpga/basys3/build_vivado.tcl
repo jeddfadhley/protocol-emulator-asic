@@ -12,6 +12,15 @@ set rtl_dir    [file normalize [file join $script_dir .. rtl]]
 set out_dir    [file join $script_dir build]
 set part       xc7a35tcpg236-1
 set top        pemu_basys3
+set image      $top
+set defines    {-verilog_define PEMU_LUTRAM}
+if {$argv eq "pico"} {
+    lappend defines -verilog_define PEMU_PICO_SPI
+    set image ${top}_pico
+    set out_dir [file join $out_dir pico]
+} elseif {[llength $argv]} {
+    error "expected no arguments or -tclargs pico"
+}
 
 file mkdir $out_dir
 
@@ -23,9 +32,12 @@ read_verilog [file join $rtl_dir uart_spi_bridge.v]
 read_verilog [file join $rtl_dir pemu_fpga_top.v]
 read_verilog [file join $script_dir pemu_basys3.v]
 read_xdc     [file join $script_dir basys3.xdc]
+if {$argv eq "pico"} {
+    read_xdc [file join $script_dir .. .. pico host.xdc]
+}
 
 # ---------------------------------------------------------------- synthesis
-synth_design -top $top -part $part -include_dirs $src_dir -verilog_define PEMU_LUTRAM
+synth_design -top $top -part $part -include_dirs $src_dir {*}$defines
 write_checkpoint -force [file join $out_dir post_synth.dcp]
 report_utilization -file [file join $out_dir utilization_synth.rpt]
 
@@ -40,6 +52,10 @@ set_property BITSTREAM.CONFIG.CONFIGRATE 33 [current_design]
 # 50 MHz clock (every input is synchronized inside the design).
 set_false_path -from [get_ports {btnC RsRx JA[*] JC[*] eth_rx_p}]
 set_false_path -to   [get_ports {RsTx JA[*] JB[*] led[*]}]
+if {$argv eq "pico"} {
+    set_false_path -from [get_ports {host_cs_n host_sck host_mosi}]
+    set_false_path -to   [get_ports host_miso]
+}
 
 # ---------------------------------------------------------------- implementation
 opt_design
@@ -59,10 +75,10 @@ if {$wns < 0} {
 }
 
 # ---------------------------------------------------------------- bitstream
-write_bitstream -force [file join $script_dir ${top}.bit]
+write_bitstream -force [file join $script_dir ${image}.bit]
 # Configuration-memory image for the on-board flash (program with
 # openFPGALoader -b basys3 -f pemu_basys3.bit, or Vivado's hardware manager)
 write_cfgmem -force -format mcs -size 4 -interface SPIx4 \
-    -loadbit "up 0x0 [file join $script_dir ${top}.bit]" \
-    [file join $out_dir ${top}.mcs]
-puts "Wrote [file join $script_dir ${top}.bit]"
+    -loadbit "up 0x0 [file join $script_dir ${image}.bit]" \
+    [file join $out_dir ${image}.mcs]
+puts "Wrote [file join $script_dir ${image}.bit]"

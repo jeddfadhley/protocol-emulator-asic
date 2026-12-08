@@ -58,6 +58,14 @@ jobs:
           make
           ls -l pemu_basys3.bit
 
+      - name: Build the Pico-SPI Basys 3 bitstream
+        shell: bash
+        run: |
+          cd fpga/basys3
+          make PICO=1
+          ls -l pemu_basys3_pico.bit
+          grep -E "Max frequency" nextpnr.log | tail -1 || true
+
       - name: Timing and utilisation summary
         if: success() || failure()
         shell: bash
@@ -70,4 +78,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: pemu_basys3
-          path: fpga/basys3/pemu_basys3.bit
+          path: |
+            fpga/basys3/pemu_basys3.bit
+            fpga/basys3/pemu_basys3_pico.bit

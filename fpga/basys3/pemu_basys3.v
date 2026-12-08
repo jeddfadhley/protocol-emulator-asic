@@ -31,6 +31,10 @@ module pemu_basys3 (
     inout  wire [7:0]  JA,
     output wire [6:0]  JB,
     input  wire [3:0]  JC,
+`ifdef PEMU_PICO_SPI
+    input  wire        host_cs_n, host_sck, host_mosi,
+    output wire        host_miso,
+`endif
     input  wire        eth_rx_p,  // XA1_P
     input  wire        eth_rx_n,  // XA1_N
     output wire        eth_td_p,  // XA2_P: copy of PEMU pin 0
@@ -118,6 +122,12 @@ module pemu_basys3 (
 
   // ---------------- PEMU + bridge ----------------
   wire uart_activity;
+`ifdef PEMU_PICO_SPI
+  wire [2:0] host_inputs = {host_mosi, host_sck, host_cs_n};
+  assign host_miso = uo_out[7];
+`else
+  wire [2:0] host_inputs = 3'b111;
+`endif
 
   pemu_fpga_top #(
       .CLK_HZ(50_000_000),
@@ -128,7 +138,7 @@ module pemu_basys3 (
       .uart_rx      (RsRx),
       .uart_tx      (RsTx),
       .uart_activity(uart_activity),
-      .ui_ext       ({JC[3], 3'b111, JC[2:0], eth_rx}),
+      .ui_ext       ({JC[3], host_inputs, JC[2:0], eth_rx}),
       .uo_out       (uo_out),
       .uio_in       (uio_in),
       .uio_out      (uio_out),
