@@ -31,6 +31,11 @@
 // program the whole timing trace is identical for all data and inputs:
 // it is constant-time, like a cryptographic routine.
 //
+// Theorem 3 (-DNI_REFILL): retiring the same redirect-class word leaves
+// both copies with exactly the scheduled refill, even if their decisions,
+// targets, cancellation and timeout outcomes differ. Their PCs and future
+// programs are allowed to diverge in this experiment.
+//
 // Proved unbounded (k-induction) by formal/ni_run.sh.
 module ni_timing (
     input wire        clk,
@@ -50,13 +55,16 @@ module ni_timing (
     input wire [3:0]  off,
     input wire [15:0] wdata_a,
     input wire [15:0] wdata_b,
-    // one program: the instruction at the fetch address
+    // The shared SRAM response. Each copy registers the word before use.
     input wire [15:0] instr,
     // everything below is free per copy
     input wire [15:0] pin_a,
     input wire [15:0] pin_b,
     input wire [7:0]  flags_a,
     input wire [7:0]  flags_b,
+    // A packet RAM response may have reserved a TX slot in either copy.
+    input wire        dma_pending_a,
+    input wire        dma_pending_b,
     input wire        dma_push_a,
     input wire        dma_push_b,
     input wire [15:0] dma_wdata_a,
@@ -82,6 +90,10 @@ module ni_timing (
   wire        tick_a, tick_b, done_a, done_b, jump_a, jump_b, trp_a, trp_b;
   wire        st_a, st_b, an_a, an_b, dh_a, dh_b;
 
+  wire        iv_a, iv_b, trap_fill_a, trap_fill_b;
+  wire        bottom_fill_a, bottom_fill_b, prefix_a, prefix_b;
+  wire [15:0] iq_a, iq_b, trap_iq_a, trap_iq_b, bottom_iq_a, bottom_iq_b;
+
   // v5-speed: the engine takes the host's writes as decoded strobes
   // (pe_core's pe_hostdec); here they are the decode of the free access
   wire [15:0] hw    = (sel && !ext && we) ? (16'h0001 << off) : 16'h0000;
@@ -97,14 +109,16 @@ module ni_timing (
       .fetch_addr(fa_``S), .instr(instr), .pin_in(PIN), .flags(FL), \
       .out_mask(om_``S), .out_val(), .late_val(), .oe_mask(oem_``S), .oe_val(), \
       .flag_set(), .flag_clr(), \
-      .dma_push(DPU), .dma_wdata(DWD), .dma_pop(DPO), \
+      .dma_pending(dma_pending_``S), .dma_push(DPU), .dma_wdata(DWD), .dma_pop(DPO), \
       .tx_level(txl_``S), .rx_level(rxl_``S), .rx_word(), \
       .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(CR), .cop_q(CQ), \
       .clkdiv(cd_``S), .prog(pg_``S), .pinmap(pm_``S), .timeout(tmo_``S), .pincfg(pcf_``S), \
       .shiftcfg(sc_``S), .trap(trap_``S), .to_cnt(to_``S), .time_cnt(tm_``S), \
       .divcnt(dc_``S), .pc(pc_``S), .delay(dl_``S), .stalled(st_``S), .annul(an_``S), \
       .div_hit(dh_``S), .tick(tick_``S), .done(done_``S), .trapped(trp_``S), \
-      .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S));
+      .jump(jump_``S), .jump_addr(ja_``S), .smask(sm_``S), .iv(iv_``S), .iq(iq_``S), \
+      .trap_fill(trap_fill_``S), .trap_iq(trap_iq_``S), \
+      .bottom_fill(bottom_fill_``S), .bottom_iq(bottom_iq_``S), .page_prefix(prefix_``S));
 
   `NI_COPY(a, wdata_a, pin_a, flags_a, dma_push_a, dma_wdata_a, dma_pop_a, cop_ready_a, cop_q_a)
   `NI_COPY(b, wdata_b, pin_b, flags_b, dma_push_b, dma_wdata_b, dma_pop_b, cop_ready_b, cop_q_b)
@@ -117,10 +131,11 @@ module ni_timing (
   wire eval_a = tick_a && dl_a == 5'd0;   // an instruction is evaluated
   wire eval_b = tick_b && dl_b == 5'd0;
 
-  // decode of the instruction being evaluated
-  wire [2:0] op       = instr[15:13];
+  // The program restrictions apply to the word in execute. Both copies
+  // prove its validity and contents agree on every evaluation clock.
+  wire [2:0] op       = iq_a[15:13];
   wire       is_jmp   = op == 3'd0 || op == 3'd6;
-  wire       is_skip  = op == 3'd7 && instr[7:5] == 3'd6;
+  wire       is_skip  = op == 3'd7 && iq_a[7:5] == 3'd6;
   reg        prev_skip;  // the last instruction evaluated was a SKIP
   always @(posedge clk)
     if (!rst_n || restart) prev_skip <= 1'b0;
@@ -149,14 +164,17 @@ module ni_timing (
     // Theorem 2: a program that never decides on data
     assume (!sc_a[2] && !sc_a[3]);              // no autopush / autopull
     if (eval_a) begin
-      if (is_jmp) assume (instr[7:5] == 3'd0 && !prev_skip);
+      if (is_jmp) assume (iq_a[7:5] == 3'd0 && !prev_skip);
       assume (op != 3'd1);                      // no WAIT
-      if (op == 3'd4) assume (!instr[5]);       // PUSH/PULL never block
-      if (op == 3'd4) assume (!instr[4]);       // v5: no mput/mget (they wait while the MAC is busy)
-      if (op == 3'd3) assume (instr[7:5] != 3'd5);   // no OUT PC
-      if (op == 3'd5) assume (instr[7:5] != 3'd5);   // no MOV PC
-      if (op == 3'd7 && instr[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
+      if (op == 3'd4) assume (!iq_a[5]);       // PUSH/PULL never block
+      if (op == 3'd4) assume (!iq_a[4]);       // v5: no mput/mget (they wait while the MAC is busy)
+      if (op == 3'd3) assume (iq_a[7:5] != 3'd5);   // no OUT PC
+      if (op == 3'd5) assume (iq_a[7:5] != 3'd5);   // no MOV PC
+      if (op == 3'd7 && iq_a[7:5] == 3'd7) assume (!prev_skip);  // v5: no PAGE right after a SKIP
     end
+`elsif NI_REFILL
+    // Independent decisions and targets; the local contract below applies
+    // whenever both copies retire the same redirect-class word.
 `else
     // Theorem 1: the copies make the same control decisions
     assume (done_a == done_b);
@@ -165,6 +183,43 @@ module ni_timing (
 `endif
   end
 
+`ifdef NI_REFILL
+  wire pc_write = (op == 3'd3 || op == 3'd5) && iq_a[7:5] == 3'd5;
+  wire timed_wait = op == 3'd1 && iq_a[4];
+  wire [4:0] encoded_delay = iq_a[12:8] & (5'b11111 >> pcf_a[8:7]);
+  wire [8:0] bottom = {trap_a[14:12], pg_a[9:4]};
+  wire [8:0] successor = (pc_a == {trap_a[11:9], pg_a[15:10]}) ? bottom : pc_a + 9'd1;
+  wire [8:0] literal_target = {pc_a[8:6], op[1], iq_a[4:0]};
+  wire resident = is_jmp && !prefix_a && (literal_target == trap_a[8:0] ||
+                  literal_target == bottom || literal_target == pc_a || literal_target == successor);
+  wire [4:0] expected_delay = (!resident && en && cd_a == 16'd0 && encoded_delay == 0) ?
+                              5'd1 : encoded_delay;
+  wire pair_retires = rst_n && !restart && eval_a && eval_b &&
+                      (done_a || trp_a) && (done_b || trp_b) &&
+                      iq_a == iq_b && pcf_a == pcf_b && cd_a == cd_b &&
+                      pc_a == pc_b && pg_a == pg_b && trap_a == trap_b && prefix_a == prefix_b &&
+                      (is_jmp || pc_write);
+  wire host_refetch = freeze_a || hw[1] || hw[6];
+  always @(posedge clk) begin
+    if (f_past_valid && $past(pair_retires)) begin
+      assert (iv_a == $past(resident && !host_refetch));
+      assert (iv_b == iv_a);
+      assert (dl_a == $past(expected_delay) && dl_b == $past(expected_delay));
+    end
+    cover (pair_retires && resident && !an_a && !an_b && jump_a != jump_b);
+    cover (pair_retires && is_jmp && !resident && !an_a && !an_b && jump_a != jump_b);
+    cover (pair_retires && pc_write && an_a != an_b);
+    // WAIT.T has no refill penalty even when the copies choose
+    // different successors. A trap discards its delay as in v5.
+    if (f_past_valid && $past(rst_n && !restart && eval_a && timed_wait &&
+                              (done_a || trp_a) && !freeze_a && !hw[1] && !hw[6])) begin
+      assert (iv_a);
+      assert (dl_a == ($past(trp_a) ? 5'd0 : $past(encoded_delay)));
+    end
+    cover (rst_n && eval_a && eval_b && iq_a == iq_b && timed_wait &&
+           encoded_delay != 0 && trp_a && done_b);
+  end
+`else
   always @(*) begin
     if (f_past_valid && rst_n) begin
       // the same configuration (an inductive invariant)
@@ -175,6 +230,13 @@ module ni_timing (
       // (v5 1b: the armed page may differ, like the annul flag, since a SKIP
       // may cancel a `page`; the jump targets it makes are in the premise)
       assert (fa_a == fa_b);
+      assert (trap_fill_a == trap_fill_b);
+      if (!trap_fill_a && !freeze_a) assert (trap_iq_a == trap_iq_b);
+      assert (bottom_fill_a == bottom_fill_b && prefix_a == prefix_b);
+      if (!trap_fill_a && !bottom_fill_a && !freeze_a) assert (bottom_iq_a == bottom_iq_b);
+      assert (iv_a == iv_b);
+      if (iv_a) assert (iq_a == iq_b);
+      if (eval_a || eval_b) assert (iv_a && iv_b);
       assert (dl_a == dl_b);
       assert (dc_a == dc_b && dh_a == dh_b);
       assert (tick_a == tick_b);
@@ -196,5 +258,6 @@ module ni_timing (
 `endif
     end
   end
+`endif
 
 endmodule

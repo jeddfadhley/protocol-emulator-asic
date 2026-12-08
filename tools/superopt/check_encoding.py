@@ -4,8 +4,9 @@ configurations and random environments.
 
     python3 tools/superopt/check_encoding.py [N] [seed] [--targeted]
 
-Every program is run both ways; the pin-P trace, the RX pushes and the
-"PC stays inside the program" flag must agree on every tick. The minimality
+Every program is run both ways; the pin-P trace, the RX pushes, the PC and
+the "PC stays inside the program" flag must agree on every tick. Fixed cases
+exercise redirect outcomes, annulled PAGE/JMP and leaving the first page. The minimality
 results rest on engine.py being faithful, so this is run before trusting
 them. Recorded runs: 1500 uniform programs (seed 7), all agree, about
 14 min; --targeted (see targeted_word: edge / any-edge waits on the signal
@@ -53,6 +54,7 @@ def rand_cfg(rng, k):
     c["side_count"] = rng.randrange(4)
     c["wrap_bottom"] = rng.randrange(k)
     c["wrap_top"] = rng.randrange(k)
+    c["trap"] = rng.choice([0, rng.randrange(k), rng.randrange(512)])
     for f in ("x", "y"):
         if rng.random() < 0.5:
             c[f] = rng.randrange(8)
@@ -104,11 +106,19 @@ def one(rng, T=60, targeted=False):
         cfg.update(in_base=rng.choice([8, 8, 8, 7]), jmp_pin=rng.choice([8, 8, 3]),
                    autopush=rng.random() < 0.8, push_thresh=rng.choice([16, 16, 8, 1]))
         env.time0 = rng.choice([0, rng.randrange(65536), 0xFFF0 + rng.randrange(16)])
-    line_m, rx_m, ok_m = run_model(words, cfg, env)
+    return compare(words, cfg, env)
+
+
+def compare(words, cfg, env):
+    k = len(words)
+    pcs = []
+    line_m, rx_m, ok_m = run_model(words, cfg, env, pc_trace=pcs)
     tr = run([z3.BitVecVal(w, 16) for w in words], Config(k, fixed=cfg), env)
     # compare up to the first tick at which the PC leaves the program
     nm = len(line_m)
     for t in range(nm):
+        if z3.simplify(tr.pc[t]).as_long() != pcs[t]:
+            return f"PC differs before tick {t}", words, cfg, env
         v_enc = z3.is_true(z3.simplify(tr.valid[t + 1]))
         v_mod = ok_m or t < nm - 1
         if v_enc != v_mod:
@@ -125,10 +135,42 @@ def one(rng, T=60, targeted=False):
     return True
 
 
+def check_redirects():
+    from pemu.asm import assemble
+    from superopt import CFG_DEFAULT
+
+    cases = 0
+    for prefix in ("", "page 0"):
+        prog = assemble(f"""
+            skip xodd
+            {prefix}
+            jmp pin, dest
+            in time, 16
+        dest:
+            in time, 16
+            jmp 0
+        """)
+        for x in (0, 1):                   # cancel the JMP or its preceding PAGE
+            for level in (0, 1):          # fall through or branch
+                for trap in (0, prog.labels["dest"]):
+                    cfg = dict(CFG_DEFAULT, x=x, jmp_pin=8, autopush=True, trap=trap,
+                               wrap_bottom=0, wrap_top=len(prog) - 1)
+                    assert compare(prog.code, cfg, Env(16, q=[level] * 16)) is True, (prefix, x, level, trap)
+                    cases += 1
+    # JMP_HI from PC 0 to PC 63, then fall through to 64, outside the supplied page.
+    prog = assemble("jmp 63\n" + "nop\n" * 63)
+    cfg = dict(CFG_DEFAULT, wrap_bottom=0, wrap_top=62)
+    del cfg["trap"]                       # a saved, pre-pipeline configuration
+    assert all(z3.is_true(z3.simplify(word_in_S(z3.BitVecVal(w, 16), 64))) for w in prog.code)
+    assert compare(prog.code, cfg, Env(5)) is True
+    return cases + 1
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     targeted = "--targeted" in sys.argv
     N = int(args[0]) if args else 300
+    print(f"{check_redirects()} directed pipeline cases agree", flush=True)
     rng = random.Random(int(args[1]) if len(args) > 1 else 1)
     bad = 0
     for i in range(N):

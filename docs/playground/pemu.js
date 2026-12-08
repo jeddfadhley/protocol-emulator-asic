@@ -114,13 +114,18 @@
       this.armed = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
       this.stalled = 0; this.timed_out = 0; this.rx_ovf = 0; this.tx_ovf = 0; this.pop_armed = 0;
       this.wake = 0; this.annul = 0; this.now = 0; this.page = 0;
+      this.iv = 0;
+      this.iq = this.trap_iq = this.bottom_iq = 0;
+      this.trap_fill = 1; this.bottom_fill = 0;
+      this.page_prefix = false;
+      this.imem_q = null;
       this.txf = []; this.rxf = [];
     }
     get origin() { return (this.prog & 15) << 2; }
     get wrap_bottom() { return (((this.trap >> 12) & 7) << 6) | ((this.prog >> 4) & 63); }
     get wrap_top() { return (((this.trap >> 9) & 7) << 6) | ((this.prog >> 10) & 63); }
     get trap_addr() { return this.trap & 511; }
-    fetchIndex() { return (this.pc & ~63) | ((this.origin + this.pc) & 63); }
+    fetchIndex(pc = this.pc) { return (pc & ~63) | ((this.origin + pc) & 63); }
     get out_base() { return this.pinmap & 15; }
     get set_base() { return (this.pinmap >> 4) & 15; }
     get side_base() { return (this.pinmap >> 8) & 15; }
@@ -155,6 +160,7 @@
       this.osr_cnt = 16;
       this.armed = this.edge_lvl = this.to_cnt = this.time = this.divcnt = this.stalled = 0;
       this.wake = this.annul = this.page = 0;
+      this.iv = 0; this.page_prefix = false;
     }
     source(src, pinIn) {
       switch (src) {
@@ -184,15 +190,16 @@
     }
     nextPc(pc) { return pc === this.wrap_top ? this.wrap_bottom : (pc + 1) & 511; }
 
-    execute(pinIn, flags, imem, fx) {
+    // A retiring instruction selects the source of its successor.
+    execute(pinIn, flags, fx, en = 1) {
       this.now = this.time;
       this.time = (this.time + 1) & M16;
       if (this.delay) {
         this.delay -= 1;
         this.stalled = 0;
-        return;
+        return null;
       }
-      const ins = imem[this.fetchIndex()];
+      const ins = this.iq;
       const jpage = (this.page ? this.page & 7 : this.pc >> 6) << 6;  // jumps stay in the page
       const op = ins >> 13;
       const sc = this.side_count;
@@ -336,9 +343,20 @@
       if (sc) fx.writePins(this.side_pindir, this.side_base, sc, sd >> (5 - sc));
       if (this.diff) fx.mirror(this.out_base);
 
+      let source = "sram";
+      let refetch = (op === 3 || op === 5) && ((ins >> 5) & 7) === 5;
+      if (op === 0 || op === 6) {
+        const target = (this.pc & ~63) | ((op & 2) << 4) | (ins & 31);
+        refetch = this.page_prefix || ![this.pc, this.nextPc(this.pc), this.trap_addr, this.wrap_bottom].includes(target);
+        if (!refetch && jump !== null) {
+          if (target === this.trap_addr) source = "trap";
+          else if (target === this.wrap_bottom) source = "bottom";
+          else if (target === this.pc) source = "self";
+        }
+      }
       if (done) {
         this.pc = jump !== null ? jump : this.nextPc(this.pc);
-        this.delay = dly;
+        this.delay = (refetch && en && !this.clkdiv) ? Math.max(1, dly) : dly;
         this.to_cnt = 0; this.armed = 0; this.stalled = 0;
         this.wake = wake;
         this.page = page;
@@ -350,6 +368,9 @@
         this.to_cnt = (this.to_cnt + 1) & M16;
         this.stalled = 1;
       }
+      if (!done && !trapped) return null;
+      this.page_prefix = op === 7 && ((ins >> 5) & 7) === 7;
+      return trapped ? "trap" : refetch ? "refill" : source;
     }
   }
 
@@ -443,8 +464,11 @@
       this.imem_page = 0;
       this.freeze = many(() => 0);      // v5: the engine's memory was written last clock
       this.ram = new Array(PRAM_WORDS).fill(0);
-      this.pram_dout = null;     // v5: the packet RAM's output register
-      this.dma_land = many(() => null);  // v5: TX word read last clock, landing now
+      this.pram_dout = null;     // held host response
+      this.hostPreQ = false;
+      this.pramRaw = null;
+      this.dma_pending = many(() => null);
+      this.dma_land = many(() => null);  // v5: TX word read two clocks ago, landing now
       this.ram_addr = 0;
       this.dch = many(() => new DmaChannel());  // v5 1b
       this.bank = 0;
@@ -542,7 +566,7 @@
     }
 
     // One clock. bus: {we, re, rc, pre, addr, wdata}. Returns this cycle's read data.
-    // v5: pre is the SPI slave's pre-read, the clock before a read load.
+    // v5: pre is the SPI slave's pre-read, at least two clocks before a RAM_DATA load.
     clock(ui_in = 0, uio_in = 0, bus = null) {
       const we = !!(bus && bus.we), re = !!(bus && bus.re), rc = !!(bus && bus.rc);
       const pre = !!(bus && bus.pre);
@@ -571,18 +595,36 @@
         const fx = new Effects();
         fxs.push(fx);
         const en = this.enabled(i);
-        if (restart[i]) { e.restart(); continue; }
+        if (e.imem_q === null) e.imem_q = this.imem[i][0];
+        const fillingTrap = e.trap_fill, fillingBottom = e.bottom_fill;
+        if (fillingBottom && !this.freeze[i]) e.bottom_iq = e.imem_q;
+        e.bottom_fill = Number(!!fillingTrap && !this.freeze[i]);
+        if (fillingTrap && !this.freeze[i]) e.trap_iq = e.imem_q;
+        e.trap_fill = Number(!!this.freeze[i]);
+        if (restart[i]) {
+          if (!e.iv) e.iq = e.imem_q;
+          e.restart();
+          continue;
+        }
+        // v5 pipe: an evaluation needs the instruction register full; while it
+        // refills the engine stands still (no tick, divider held)
+        const bubble = !e.iv && e.delay === 0;
         let tick;
         if (en && this.freeze[i]) {
           tick = 0;  // v5: the instruction SRAM was busy with a host write
         } else if (en) {
           tick = e.divcnt >= e.clkdiv;
-          e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
+          if (tick && bubble) tick = 0;
+          else e.divcnt = tick ? 0 : (e.divcnt + 1) & M16;
         } else {
           e.divcnt = 0;
-          tick = step[i];
+          tick = step[i] && !bubble;
         }
-        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx);
+        const source = tick ? e.execute(this.lines[i].view(pinIn), this.flags, fx, en) : null;
+        if (source === "trap") e.iq = e.trap_iq;
+        else if (source === "bottom") e.iq = e.bottom_iq;
+        else if (!e.iv || source === "sram" || source === "refill") e.iq = e.imem_q;
+        e.iv = Number(!(this.freeze[i] || fillingTrap || fillingBottom || source === "refill"));
       }
 
       let pinOut = this.pin_out, pinOe = this.pin_oe, flags = this.flags, pinLate = this.pin_late;
@@ -594,7 +636,7 @@
       }
 
       // v5: one RAM port, the host's write or pre-read first; a TX word
-      // read now lands next clock, and the room test counts it
+      // read now lands two clocks later. Both response stages reserve space.
       const ramWe = we && addr === A_RAM_DATA;
       const ramPre = pre && addr === A_RAM_DATA;
       const dmaPush = this.dma_land, dmaPop = new Array(ne).fill(false);
@@ -603,12 +645,14 @@
       // the engine whose FIFO port this address is (v5 1b: BANK moves the block)
       const fifoEng = (addr & 0x6f) === 0x40 + R_FIFO ? this.blockEngine(addr) : null;
       let ram = this.ram;
-      if (ramPre) this.pram_dout = this.ram[this.ram_addr];
+      if (this.hostPreQ) this.pram_dout = this.pramRaw;
+      this.hostPreQ = ramPre && !ramWe;
+      if (this.hostPreQ) this.pramRaw = this.ram[this.ram_addr];
       for (let c = 0; c < ne; c++) {
         const ch = this.dch[c];
         const e = this.engines[c];
         if (ch.count === 0 || ramWe || ramPre) continue;
-        const room = e.txf.length + (dmaPush[c] !== null ? 1 : 0) < FIFO_DEPTH;
+        const room = e.txf.length + Number(this.dma_pending[c] !== null) + Number(dmaPush[c] !== null) < FIFO_DEPTH;
         const ok = ch.rx ? (e.rxf.length > 0 && !(rc && fifoEng === c))
           : (room && !(we && fifoEng === c));
         if (!ok) continue;
@@ -617,7 +661,7 @@
           ram[ch.addr] = e.rxf[0];
           dmaPop[c] = true;
         } else {
-          land[c] = this.pram_dout = this.ram[ch.addr];
+          land[c] = this.pramRaw = this.ram[ch.addr];
         }
         dch[c].advance();
         break;
@@ -635,7 +679,7 @@
         else if (rxCommit) e.pop_armed = 0;
         let ntx = fx.tx_pop ? txf.slice(1) : txf.slice();
         if (txPush) {
-          if (txf.length < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
+          if (txf.length + Number(this.dma_pending[i] !== null) < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
           else e.tx_ovf = 1;  // v5: a DMA word landing in the same clock wins
         }
         if (dmaPush[i] !== null) ntx.push(dmaPush[i]);
@@ -645,7 +689,7 @@
         e.txf = ntx; e.rxf = nrx;
       }
 
-      this.ram = ram; this.dch = dch; this.dma_land = land;
+      this.ram = ram; this.dch = dch; this.dma_land = this.dma_pending; this.dma_pending = land;
       if (rc && addr === A_RAM_DATA) this.ram_addr = (this.ram_addr + 1) % PRAM_WORDS;
 
       this.freeze = new Array(ne).fill(0);
@@ -665,6 +709,9 @@
             if (off === R_CRCPOLY) e.crcpoly_x = wdata;
             else if (off === R_CRC) e.crc_x = wdata;
             e = new Engine(); off = -1;
+          }
+          if (off === R_PROG || off === R_TRAP) {
+            e.iv = 0; e.trap_fill = 1; e.bottom_fill = 0;
           }
           switch (off) {
             case R_CLKDIV: e.clkdiv = wdata; break;
@@ -720,7 +767,14 @@
 
       // v5 S2: an event raised this clock lands after a write-1 clear
       for (let i = 0; i < this.n; i++) {
-        if (fxs[i].ev_timed_out) this.engines[i].timed_out = 1;
+        const e = this.engines[i];
+        if (!this.freeze[i]) {
+          let address = e.iv ? e.nextPc(e.pc) : e.pc;
+          if (e.trap_fill) address = e.trap_addr;
+          else if (e.bottom_fill) address = e.wrap_bottom;
+          e.imem_q = this.imem[i][e.fetchIndex(address)];
+        }
+        if (fxs[i].ev_timed_out) e.timed_out = 1;
         if (fxs[i].ev_rx_ovf) this.engines[i].rx_ovf = 1;
       }
 
@@ -851,6 +905,7 @@
             if (!lines.length) throw new AsmError(".wrap before any instruction");
             wrapTop = lines.length - 1;
           } else if (d === ".trap") trapLabel = need(1);
+          else if (d === ".pipelined") { /* source declares pipeline timing, emits no word */ }
           else throw new AsmError(`unknown directive ${d}`);
           return;
         }

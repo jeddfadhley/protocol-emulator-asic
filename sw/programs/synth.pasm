@@ -9,7 +9,10 @@
 ; the best M and X (music.synth_word); every MIDI note is within 15 cents,
 ; and A0-C8 (the piano) within 7 (a hundredth of a semitone is a cent).
 ; A new note starts at the end of a whole wave, so the wave never glitches.
-; The host pushes the word, then sets flag 0. Registers: ISR = M, CRC = X.
+; The host pushes the word, then sets flag 0. Registers: ISR = M, CRC = X - 1.
+; Starting the inner loop at X - 1 compensates the two-tick outer JMP.
+; The end-of-wave jump supplies the first two ticks of each low half.
+.pipelined
 .side_set 1
 .define NEXT 0
 next:
@@ -17,21 +20,23 @@ next:
     pull                side 0
     out isr, 4          side 0      ; M: how many times to repeat the count
     out x, 12           side 0      ; X
-    jmp !x, next        side 0      ; a rest: silent until the next note
+    jmp !x, next        side 0 [1]  ; a rest: silent until the next note
+    jmp x--, save       side 0      ; target is the successor: decrement in one tick
+save:
     mov crc, x          side 0
 .wrap_target
-    mov y, isr          side 0 [2]  ; low half: 3 + (M + 1) * (X + 3) ticks
+    mov y, isr          side 0      ; low half: 3 + (M + 1) * (X + 3) ticks
 lo_rep:
     mov x, crc          side 0
 lo:
     jmp x--, lo         side 0
-    jmp y--, lo_rep     side 0
-    mov y, isr          side 1      ; high half: 1 + (M + 1) * (X + 3) + 2
+    jmp y--, lo_rep     side 0 [1]
+    mov y, isr          side 1 [1]  ; high half: 2 + (M + 1) * (X + 3) + 1
 hi_rep:
     mov x, crc          side 1
 hi:
     jmp x--, hi         side 1
-    jmp y--, hi_rep     side 1
+    jmp y--, hi_rep     side 1 [1]
     skip !flag NEXT     side 1      ; flag 0: on to the next note
-    jmp next            side 1
+    jmp next            side 0 [1]
 .wrap

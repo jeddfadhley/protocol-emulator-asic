@@ -384,8 +384,8 @@ CAN_RX_BIT = 50     # can_rx: CLKDIV = 0, 50 ticks per bit: 1 Mbit/s
 
 def can_rx_cfg():
     return EngineConfig(clkdiv=0, set_base=CAN_TXD, set_count=1, in_base=CAN_RXD,
-                        jmp_pin=CAN_RXD, push_thresh=14, pull_thresh=4, crc_in=True,
-                        crc_poly=can.CRC15_POLY << 1, timeout=19)
+                        jmp_pin=CAN_RXD, autopush=True, push_thresh=14, pull_thresh=4,
+                        crc_in=True, crc_poly=can.CRC15_POLY << 1, timeout=20)
 
 
 async def can_rx_run(b, node, give_up_after_error=False):

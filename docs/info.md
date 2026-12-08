@@ -17,8 +17,11 @@ more) are firmware, so new protocols can be added after the chip is made.
   64 words). Each has X/Y
   registers, 16-bit input and output shift registers, 4-word TX and RX FIFOs, a clock divider, and
   side-set pins that change in the same cycle as any instruction.
-- **Every instruction takes exactly 1 + delay ticks**, so the timing is set by the program. The core
-  properties are proven formally.
+- **Pin write times can be calculated from the program.** Away from stalls, ordinary instructions
+  take `1 + delay` engine ticks. At `CLKDIV = 0`, a zero-delay jump that requires a fetch refill
+  takes two ticks on every outcome, including cancellation. WAIT and blocking transfers retry on
+  tick boundaries. The formal proofs cover pin write opportunities for the program's explicit
+  control decisions. [ISA timing table](isa.md#21-ticks-and-timing)
 - **Beyond RP2040 PIO:** waits with a hardware timeout that traps to a recovery routine (bus hang
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
   check is made and checked on chip); edge-triggered waits; a

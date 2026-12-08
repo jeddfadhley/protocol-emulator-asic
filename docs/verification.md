@@ -178,16 +178,18 @@ reachable state, not just the first 16-20 cycles (16 in CI, 20 by default).
 Engine:
 - shift counts stay within 0-16 and FIFO levels within 0-4;
 - the engine never pushes a full FIFO or pops an empty one;
-- between ticks nothing moves and nothing leaves the engine (no pin, flag
-  or FIFO activity);
-- delay ticks are inert: only the delay counter and TIME change;
-- **cycle exactness:** a completing instruction loads exactly its delay
-  field, so it occupies `1 + delay` ticks;
+- between evaluations the engine emits no instruction-driven pin, flag or
+  FIFO operations. The fetch pipeline can advance on those edges;
+- delay ticks count down the delay and advance TIME;
+- a completing instruction loads its encoded delay. With an enabled engine
+  at `CLKDIV = 0`, a general redirect loads at least one delay tick, including
+  on fall-through and cancellation. Cached direct targets use the encoded
+  delay. [ISA timing table](isa.md#21-ticks-and-timing)
 - a stalled instruction holds its PC and starts no delay;
 - only a `WAIT ... timeout` can trap, and a trap lands on `TRAP` with
   `TIMED_OUT` set;
-- TIME counts ticks exactly, and the clock divider spaces ticks
-  `CLKDIV + 1` clocks apart;
+- TIME counts ticks exactly. With fixed configuration and no restart, freeze
+  or fetch stall, the divider spaces ticks `CLKDIV + 1` clocks apart;
 - the divider compare that is computed a clock early (for timing) always
   equals `divcnt >= clkdiv`;
 - late-pin flags only ever mark pins that are being written.
@@ -197,6 +199,8 @@ DMA (`pe_dma`):
   the host on the same FIFO or the RAM write port;
 - at most one transfer per clock, channel 0 first, and each transfer moves
   its channel by exactly one word.
+- each TX grant reserves a FIFO entry and pushes its word exactly two clocks
+  later. The overflow check covers both in-flight DMA stages and host writes.
 
 Inside the engine these DMA guarantees are assumptions, so the engine's own
 FIFO safety proof still covers every source of pushes and pops.
@@ -236,11 +240,17 @@ constant-time cryptographic code needs, stated for the hardware itself.
   Conditional moves, adds, CRC updates, `set`, `in`, `out`, `mov ... late`
   and `skip` all run in constant time.
 
-Both hold in every reachable state (k-induction). The proof runs on the
-RTL in `src/`, unchanged: Yosys's `expose` lifts the internal decision
-signals to ports, so no proof code was added to the chip. (This is the
-source that was synthesised. The proof is about that RTL, not about the
-gate-level netlist or the layout.)
+- **Theorem 3 (pipeline refill).** Two copies may choose different branch
+  outcomes and computed targets or disagree on cancellation. When they
+  retire the same jump in the same program and configuration, both pay the
+  exact delay calculated from its encoding, syntactic PAGE prefix and static
+  target. The proof also checks that a completed or timed-out WAIT needs no
+  refill. Covers exercise opposite decisions on fast and slow jumps, a
+  cancelled computed jump, and a timeout in only one copy.
+
+All three use k-induction on the current engine RTL. The harness reads the
+registered execute word and proves the fetch addresses, valid bits, cache
+contents when valid, and PAGE-prefix state agree in the first two theorems.
 [`formal/ni_sanity.sh`](../formal/ni_sanity.sh) checks that the proof is not
 vacuous. Each assumption is dropped in turn (allow a `wait`, a conditional
 jump, a jump after a `skip`, a blocking `pull`, autopull, `mov pc`, or stop
@@ -363,12 +373,17 @@ k-induction too slow there (more than 30 minutes, unfinished).
 [`ni_xh_equiv.v`](../formal/ni_xh_equiv.v) cross-checks the two models. From
 one state, with the same inputs, every pad, pin register, the falling-edge
 register, and each engine's PC, tick and delay must agree on every half
-clock. This is a bounded check: 11 half clocks (reset, a `CTRL` write, the
-first instruction and its early and `late` edges), with the engines limited
-to instructions that write constants, because deeper runs are slow. The
-same check must **fail** when the rewrite moves the falling-edge register
-to the rising edge. Theorem P's BMC also passes on the `clk2fflogic` model
-(depth 8).
+clock. The pipelined design checks 15 half clocks to cover reset, vector
+fills, a `CTRL` write and the first early and `late` edges. The check
+splits the two netlists at every register. For arbitrary common register
+outputs and chip inputs, a combinational miter compares every next-state
+bit and every design output. A clocked miter uses the actual clock edges
+and arbitrary common register inputs on each half clock. It compares
+every register bit from the common initial state. Together these checks
+cover the original chip over the full horizon. The uncut chip must still
+produce a counterexample when the rewrite moves the falling-edge register
+to the rising edge. On v5 the original theorem P also passed a direct
+BMC on the `clk2fflogic` model at depth 8.
 
 **Lemmas (one chip, no assumptions).** The footprint is not loose: what
 each engine actually writes on a clock lies inside its footprint, early
@@ -384,7 +399,7 @@ opportunity are counted there.
 
 **Results.** All the theorems are unbounded: k-induction, with a BMC base
 case of the same depth from reset, so they hold for runs of any length.
-Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
+The table records the v5 baseline. Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
 other jobs were also using.
 
 | Proof | Model | Depth | Result | Time |
@@ -396,7 +411,15 @@ other jobs were also using.
 | Pin-path lemma | 1 chip, both edges (`clk2fflogic`) | 6 half clocks | proved | 1 s |
 | Half-clock model = `clk2fflogic` | 1 chip each | 11 half clocks, BMC only | passed | 18 s |
 
-`formal/ni_pad.sh` takes about 45 minutes in all, and
+On the pipelined RTL all six default groups passed on 8 December 2026.
+Theorem P took 429 seconds for BMC and induction combined, and C took
+266 seconds. The divergent late-pad cover was reached at half-step 10.
+The UART proof took 20 seconds and reached the byte-pulled cover at
+clock 17. The 15-half-clock cross-check compared 1,581 bits in 163
+clocked assignments, and the uncut wrong-edge mutation failed its register
+assertion as required.
+
+On the v5 baseline `formal/ni_pad.sh` takes about 45 minutes in all, and
 `formal/ni_pad_sanity.sh` about 3 minutes with 4 jobs. Theorem C is the
 slow one: its k-induction is about 20 minutes on its own.
 
@@ -561,6 +584,14 @@ modelled, so each word arrives a clock after its address as on the chip,
 no host IMEM writes, the extension bank off and the MAC idle). Results on
 v5 are in the stage merge log (`docs/v5-plan.md`).
 
+On the pipelined engine the WS2812 harness checks the first rise exactly
+five clocks after start. Restart refills the execute register before the
+initial `out x, 1 [2]`; the 2/7-clock high times and 10-clock bit period
+are unchanged. Its concrete 24-bit witness completes at step 261. The I²C
+transfer witness completes at step 148, including the uncached START and
+STOP-control branches. The bit-loop branch targets WRAP_BOTTOM and costs
+one tick on either outcome.
+
 ## Judged by code we did not write (`sw/pemu/independent.py`)
 
 Every check above uses device models and decoders written by us, so a
@@ -686,6 +717,11 @@ We ran them unmodified on the model and the RTL.
 Results and the received files, with fingerprints: [`sealed/results/`](../sealed/results/).
 
 ## Shortest programs: the superoptimiser (`tools/superopt/`)
+
+The published search counts and minimality results in this section used
+submitted v5 timing. The pipelined model includes the restart refill,
+direct-jump target classes and the configured trap vector. A minimality
+result for this timing model requires a new search.
 
 The checks above ask whether a program is right. This one asks whether it
 could be shorter, and lets a solver write the shorter one. It is also a

@@ -30,6 +30,8 @@ ENGINE_FIELDS = [
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
     ("crc_x", "crc_x"), ("crcpoly_x", "crcpoly_x"), ("shift", "shiftcfg"),  # v5 S2
+    ("iv", "iv"), ("trap_fill", "trap_fill"), ("bottom_fill", "bottom_fill"),
+    ("page_prefix", "page_prefix"),
 ]
 
 
@@ -44,8 +46,8 @@ LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)
 MAC_FIELDS = [("owner", 2), ("en", 1), ("pa", 10), ("pb", 10), ("pw", 10), ("ta", 10), ("cfg", 10),
               ("acc", 40), ("opa", 17), ("opb", 17), ("prod", 34), ("tmp", 16), ("rdq", 16),
-              ("lgq", 16), ("resq", 16), ("cmd", 4), ("ph", 2), ("tl", 2), ("cnt", 10), ("slot", 1),
-              ("ab", 1), ("bb", 1), ("rv", 1), ("rtag", 3), ("rbyte", 1), ("mv", 1), ("macc", 1),
+              ("lgq", 16), ("resq", 16), ("cmd", 4), ("ph", 2), ("tl", 3), ("cnt", 10), ("slot", 1),
+              ("ab", 1), ("bb", 1), ("issued", 1), ("issue_tag", 3), ("issue_byte", 1), ("rv", 1), ("rtag", 3), ("rbyte", 1), ("mv", 1), ("macc", 1),
               ("pv", 1), ("pacc", 1)]
 
 
@@ -248,7 +250,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     pins = rng.randrange(1 << 16)
     toggle_p = rng.choice([0.01, 0.05, 0.2])
 
-    pending = None  # a load whose pre-read went out last clock
+    pending = []  # host clocks between a pre-read and its load
     hist = []
     for cyc in range(len(script) + cycles):
         # Inputs for this clock
@@ -258,13 +260,15 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         elif ops is not None:
             we, re, rc, addr, wdata = ops[cyc - len(script)]
         elif pending:
-            (we, re, rc, addr, wdata), pending = pending, None
+            we, re, rc, addr, wdata = pending.pop(0)
         elif quiet_bus:
             we, re, rc, addr, wdata = 0, 0, 0, rng.randrange(128), 0
         else:
             we, re, rc, addr, wdata = random_bus_op(rng)
-            if re:  # v5: the SPI slave pre-reads the clock before each load
-                pending = (we, re, rc, addr, wdata)
+            if re:  # bus load follows the registered response
+                if addr == 0x69:
+                    pending.append((0, 0, 0, addr, 0))
+                pending.append((we, re, rc, addr, wdata))
                 we, re, rc, pre, wdata = 0, 0, 0, 1, 0
             elif not (we or rc) and rng.random() < 0.02:
                 pre = 1  # a pre-read whose load never comes (CS_N rose)
@@ -286,8 +290,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         # Compare the state the clock edge will act on
         ctx = f"{name} cycle {cyc}"
         exp_rdata = model.read(addr)
-        # v5: RAM_DATA shows the packet RAM's output register, the last word
-        # read (pre-read or TX DMA); unknown until the first read after reset
+        # The SPI word is held until the next host response. Other clients
+        # may issue a read every intervening cycle.
         assert (addr == 0x69 and model.pram_dout is None) or int(dut.bus_rdata.value) == exp_rdata, \
             f"{ctx}: rdata[{addr:#x}] {int(dut.bus_rdata.value):#06x} != {exp_rdata:#06x}"
         assert int(dut.pin_out.value) == model.pin_out, f"{ctx}: pin_out"
@@ -302,6 +306,11 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         for c, ch in enumerate(model.dch):  # v5 1b: the whole channel state
             assert (chs >> (23 * c)) & ((1 << 23) - 1) == (ch.legacy << 22 | ch.rx << 21 | ch.count << 10
                                                           | ch.addr), f"{ctx}: dma channel {c}"
+        if model.pram_rdata is not None:
+            assert sig(dut, "dut.pram_rdata") == model.pram_rdata, f"{ctx}: packet response"
+        for stage, words in (("pending", model.dma_pending), ("push", model.dma_land)):
+            assert sig(dut, f"dut.u_dma.{stage}") == sum((w is not None) << i for i, w in enumerate(words)), \
+                f"{ctx}: DMA {stage}"
         k = cyc % PRAM_WORDS
         assert ram_word(dut, k) == model.ram[k], f"{ctx}: pram[{k}]"
         for attr, w in MAC_FIELDS:  # v5 stage 3
@@ -324,9 +333,23 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                     f"{ctx}: line {i} {attr} rtl={got:#x} model={getattr(ln, attr):#x}"
             if ln.en:
                 coverage["line_en"] += 1
+            # Each valid registered word must agree with both the independent
+            # model's register and the current addressed word, even after host writes.
+            if not model.freeze[i]:
+                for reg, valid, pc in (("iq", e.iv, e.pc),
+                                       ("trap_iq", not e.trap_fill, e.trap_addr),
+                                       ("bottom_iq", not (e.trap_fill or e.bottom_fill), e.wrap_bottom)):
+                    if valid:
+                        got = int(getattr(rtl, reg).value)
+                        want = model.imem[i][e.fetch_index(pc)]
+                        assert got == getattr(e, reg) == want, f"{ctx}: engine {i} {reg} PC={pc}"
+            if model.enabled(i) and e.divcnt >= e.clkdiv and e.delay == 0 and not e.iv \
+                    and not model.freeze[i] and not model.pulses[0][i]:
+                coverage["refill_wait"] += 1   # an evaluation waited for the refill
             assert int(rtl.tx_count.value) == len(e.txf), f"{ctx}: engine {i} tx level"
             assert int(rtl.rx_count.value) == len(e.rxf), f"{ctx}: engine {i} rx level"
-            if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv:
+            if model.enabled(i) and e.delay == 0 and e.divcnt >= e.clkdiv and e.iv \
+                    and not model.freeze[i] and not model.pulses[0][i]:
                 ins = model.imem[i][e.fetch_index()]
                 coverage[f"op{ins >> 13}"] += 1
                 coverage[f"eng{i}_ticks"] += 1
@@ -364,6 +387,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         if model.mac.owner != owner_before and not (we and addr == 0x7A):
             coverage["mac_give"] += 1   # an owner's GIVE handed the unit on
         for (pc, st, to), e in zip(before, model.engines):
+            # v5 pipe: a redirect whose delay field is 0 got its delay tick
+            coverage["pipe_delay"] += bool(e.delay == 1 and not e.iv and e.clkdiv == 0)
             coverage["stall_ticks"] += e.stalled and not st
             coverage["traps"] += e.timed_out and not to
         for c, ln in enumerate(model.lines):
@@ -430,7 +455,7 @@ async def test_lockstep_random(dut):
                  "skip_not_taken", "wake_armed", "wait_woken", "add", "strap0", "strap1",
                  "freeze", "freeze2", "eng2_ticks", "pre_ram", "page_jump", "mac_busy",
                  "mac_cmd4", "mac_cmd5", "mac_cmd6", "mac_cmd7", "mac_cmd8", "mac_cmd10", "mac_cmd12",
-                 "mac_give", "mac_busy2", "crc_swap", "crc32_step"):
+                 "mac_give", "mac_busy2", "crc_swap", "crc32_step", "pipe_delay", "refill_wait"):
         assert coverage[item] > 0, f"{item} never exercised"
 
 

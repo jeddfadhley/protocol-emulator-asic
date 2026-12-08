@@ -18,9 +18,12 @@
 ; A stalled `in` samples again when it completes, so it must never stall
 ; after SCK has fallen (the device has already moved on): while the RX
 ; FIFO is full the engine holds SCK high instead. Without autopush the
-; FIFO never fills and this costs nothing. Between words the engine waits
-; at `out` with SCK low, after the last bit's sample.
+; FIFO never fills and this costs nothing. The trap-vector cache holds the
+; word at high. Both the jump to high and its cancelled fallthrough take
+; one tick. Between words the engine waits at `out` with SCK low after
+; the last bit's sample.
 .side_set 1
+.trap high
 .wrap_target
     out pins, 1     side 0       ; SCK low: MOSI changes, 1 tick before the rise
 high:

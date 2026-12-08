@@ -5,7 +5,7 @@ here and on the RTL under cocotb (test/rtl_bench.py), where every host access
 goes over the SPI interface.
 """
 
-from .model import Core
+from .model import A_RAM_DATA, Core
 from .periph import resolve
 from .hostapi import HostApi
 
@@ -76,6 +76,8 @@ class ModelBench(HostApi):
 
     async def read(self, addr, pop=True):
         self._cycle(pre=True, addr=addr)  # v5: the SPI slave's pre-read
+        if addr == A_RAM_DATA:
+            self._cycle()  # capture the SRAM response
         rdata = self._cycle(re=True, addr=addr)
         self._cycle(rc=pop, addr=addr)
         return rdata

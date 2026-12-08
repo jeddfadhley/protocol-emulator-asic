@@ -21,10 +21,11 @@
 ; Image (sw/pemu/eth.py tx_fcs_image): CRC preset V, CRC preset H, number of
 ; bits - 1, then the bits LSB first. Config: OUT_RIGHT, AUTOPULL (16),
 ; CRC_OUT, CRC32, CRC_FCS, CRCPOLY 0x04C1 and CRCPOLY_X 0x1DB7; TIMEOUT =
-; link pulse tick, Y = link pulse divider (kept in ISR, which is unused).
+; requested link timer minus one, Y = link pulse divider (kept in ISR, which is unused).
 .side_set 1 pindirs
 .trap link_pulse
     mov isr, y              side 0   ; the link pulse divider
+    set pins, 1             side 0   ; TP_IDL leaves the pair positive between frames
 idle:
     wait 1 flag 0 timeout   side 0   ; host raises flag 0 when a frame is queued
     pull                    side 0   ; CRC preset, high half
@@ -36,27 +37,32 @@ idle:
     pull                    side 0   ; bit count - 1
     out y, 16               side 0
     out x, 1                side 0   ; first bit
+    jmp bit                 side 0
+; The t1 jump to WRAP_BOTTOM takes one tick on either outcome.
+.wrap_target
+more:
+    mov pins, x late        side 1       ; previous bit, t2.5
+    out x, 1                side 1 [1]   ; t3-4: next bit (into CRC)
 bit:
-    mov pins, ~x            side 1       ; first half: inverted bit (2.5 ticks)
-    jmp y--, more           side 1       ; another bit follows
-    mov pins, x late        side 1       ; the last bit's second half
-    set y, 31               side 1 [1]
-fcs:
-    mov pins, ~crc          side 1       ; first half: the FCS bit inverted (V[15])
-    mov osr, ~crc           side 1       ; OSR bit 0 = V[15]
-    mov pins, crc late      side 1       ; second half: the FCS bit, from 2.5 ticks
-    out null, 1             side 1       ; feedback 0: {V, H} shifts left one bit
-    jmp y--, fcs            side 1
+    mov pins, ~x            side 1       ; t0
+    jmp y--, more           side 1       ; t1
+    mov pins, x late        side 1       ; last data bit, t2.5
+    set x, 15               side 1 [1]   ; 16 pairs of FCS bits
+pair:
+    mov pins, ~crc          side 1       ; first bit, t0
+    mov osr, ~crc           side 1       ; both feedback bits
+    mov pins, crc late      side 1
+    out null, 1             side 1       ; shift CRC
+    mov y, crc              side 1       ; save second bit before its shift
+    mov pins, ~y            side 1       ; second bit, t5
+    out null, 1             side 1
+    mov pins, y late        side 1
+    jmp x--, pair           side 1 [1]   ; t8-9 on both paths
     set pins, 1             side 1 [14]  ; end of frame: 300 ns high (TP_IDL)
     mov y, isr              side 0       ; release the pair
-    jmp idle                side 0
-more:
-    mov pins, x late        side 1       ; second half: the bit, from 2.5 ticks
-    out x, 1                side 1       ; next bit (into the CRC)
-    jmp bit                 side 1
+    jmp idle                side 0 [1]
 link_pulse:                              ; a wait timed out: no frame yet
-    jmp y--, idle           side 0
+    jmp y--, idle           side 0 [1]
     mov y, isr              side 0
-    set pins, 1             side 0
     nop                     side 1 [4]   ; 100 ns normal link pulse (NLP)
-    jmp idle                side 0
+    jmp idle                side 0 [1]

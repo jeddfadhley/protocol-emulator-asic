@@ -90,7 +90,8 @@ def main():
     ap.add_argument("--solver", default="yices", choices=["yices", "z3"],
                     help="synthesis solver (z3: an independent second solver)")
     a = ap.parse_args()
-    cubes = [(ops, ()) for ops in itertools.product(OPS, repeat=a.depth)]
+    opcodes = range(8) if a.k > 32 else OPS
+    cubes = [(ops, ()) for ops in itertools.product(opcodes, repeat=a.depth)]
     if a.only:
         cubes = [(tuple(int(x) for x in a.only.split(",")), ())]
     if a.reverse:
@@ -98,7 +99,7 @@ def main():
     pool_envs = {}
     t0 = time.time()
     print(f"{a.spec} k={a.k} [{a.solver}]: {len(cubes)} cubes (opcodes of words 0..{a.depth - 1}), "
-          f"{a.procs} at a time, cap {a.cap} min", flush=True)
+          f"{a.procs} at a time, cap {a.cap} min, timing=pipelined", flush=True)
     unsat, found, pending, stuck = [], [], list(cubes), []
     total = [len(cubes)]   # leaves of the cube tree
     with ProcessPoolExecutor(a.procs) as ex:

@@ -53,6 +53,8 @@ class Bench:
     def __init__(self, edges, idle=1):
         self.core, self.edges, self.idle, self.t = Core(), edges, idle, 0
         self.ops, self.starts = [], []
+        self.arms = []
+        self.await_capture_start = self.check_capture_arm = False
 
     def pins(self):
         n = bisect.bisect_right(self.edges, self.t)
@@ -63,6 +65,17 @@ class Bench:
         self.ops.append((we, re, rc, addr, wdata, p, pre))
         self.core.clock(ui_in=p >> 8, uio_in=p & 255, we=bool(we), re=bool(re), rc=bool(rc),
                         addr=addr, wdata=wdata, pre=bool(pre))
+        if self.await_capture_start and we and addr == 0x60 and wdata & 0x10:
+            # RESTART acts at t+1; the first evaluation is t+3. Phase a
+            # falls through the two-clock JMP at PC 0, then runs PCs 1..13
+            # in one clock each. Its first edge WAIT arms at t+18.
+            self.arms.append(self.t + 18)
+            self.await_capture_start = False
+            self.check_capture_arm = True
+        if self.check_capture_arm:
+            assert bool(self.core.engines[0].armed) == (self.t == self.arms[-1])
+            if self.t == self.arms[-1]:
+                self.check_capture_arm = False
         self.t += 1
 
     def host(self):
@@ -95,6 +108,7 @@ def classify(bench, h, k=5, ram=None):
     def tracked(name, *a, **kw):
         if name == "a":
             bench.starts.append(bench.t)
+            bench.await_capture_start = True
         return phase(name, *a, **kw)
     h.phase = tracked
     try:
@@ -105,13 +119,18 @@ def classify(bench, h, k=5, ram=None):
     return h.result()
 
 
-def reference_word(ram, edges, idle, starts, k=5):
+def reference_word(ram, edges, idle, arms, k=5):
     """onchip.py's answer for the windows the chip captured: for each window,
-    the edges after its capture started (CLKDIV 0: one tick per clock), cut
-    by onchip.capture, then features, inference, the window's vote and the
-    K-window vote."""
+    the edges the chip can see once its first edge wait has armed (CLKDIV 0:
+    one tick per clock), cut by onchip.capture, then features, inference,
+    the window's vote and the K-window vote. arms: per window, the clock in
+    which that wait first ran; it sees the pin as it was 2 clocks earlier
+    (the input synchronizer), so it catches every edge after arm - 2.
+    Bench predicts the arm edge from the CTRL write and the firmware's
+    instruction counts and checks it against the model each window."""
     answers = []
-    for s0 in starts[:k]:
+    for a in arms[:k]:
+        s0 = a - 2
         later = [e - s0 for e in edges if e > s0]
         level = idle ^ (sum(e <= s0 for e in edges) & 1)
         w = O.capture(level, later, windows=1)
@@ -168,7 +187,7 @@ def run(kind="uart", seed=1, k=5, ram=None):
     h = bench.host()
     ram = O.load_ram() if ram is None else ram
     word = classify(bench, h, k, ram)
-    ref_word, ref_answers = reference_word(ram, edges, bench.idle, bench.starts, k)
+    ref_word, ref_answers = reference_word(ram, edges, bench.idle, bench.arms, k)
     cls = word & 7
     out = dict(word=word, cls=None if cls == 7 else O.net_of().classes[cls], votes=word >> 4 & 7,
                windows=word >> 8 & 7, clocks_classify=bench.t, phase_clocks=dict(h.cycles),

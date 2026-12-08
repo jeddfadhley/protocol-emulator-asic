@@ -248,7 +248,7 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
 
     class _ModelBackend(ModelBench):
         def _cycle(self, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
-            # v5: `pre` is the SPI slave's pre-read clock before a read
+            # v5: `pre` is the SPI slave's pre-read of the upcoming word
             # (ModelBench.read issues it); passed through to the model
             c = self.core
             low, ui = _split_ext(self.sealed._ext)
@@ -290,17 +290,17 @@ def model_bench(strap=0, budget=DEFAULT_BUDGET):
             self._cycle()
             self._cycle()
 
-        # v5: the SPI slave strobes bus_pre the clock before each load (so
-        # the packet RAM SRAM can read the word the load returns); the model
-        # needs the same strobe (pe_spi.v, ModelBench.read).
+        # At clk/8, pre-read is one clock after command/commit and three
+        # before the following load. Match the RAM port arbitration as well.
         async def read_at(self, t, addr):
-            self._idle_until(t - 2)
+            self._idle_until(t - 4)
             self._cycle(pre=True, addr=addr)
+            self._idle_until(t - 1)
             v = self._cycle(re=True, addr=addr)
             self._idle_until(t - 1 + READ_COMMIT)
             self._cycle(rc=True, addr=addr)
-            self._idle_until(t - 2 + READ_RELOAD)
             self._cycle(pre=True, addr=addr)
+            self._idle_until(t - 1 + READ_RELOAD)
             self._cycle(re=True, addr=addr)   # the SPI slave's trailing load
             self._cycle()
             return v

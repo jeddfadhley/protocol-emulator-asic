@@ -14,7 +14,8 @@ level passed to a call is the level present at that edge.
 from pemu import EngineConfig, assemble, setup_writes
 from pemu.model import (A_CTRL, A_DMA0, A_FLAG_CLR, A_FLAG_SET, A_FLAGS, A_ID, A_IMEM_SEL,
                         A_PIN_CLR, A_PIN_IN, A_PIN_LATE, A_PIN_OE, A_PIN_OUT, A_PIN_SET,
-                        A_RAM_ADDR, A_VERSION, R_CRC, R_FIFO, R_ISR, R_OSR, R_STATUS, R_TIME,
+                        A_RAM_ADDR, A_RAM_DATA, A_VERSION, R_CRC, R_FIFO, R_ISR, R_OSR, R_PROG, R_STATUS,
+                        R_TIME, R_TRAP,
                         R_X, R_Y, Core, dma_word, engine_base)
 
 EN0, EN1 = 1, 2
@@ -110,10 +111,10 @@ def _first_ticks(clkdiv, ctrl_value, n=12):
     return ticks
 
 
-def test_02_restart_clock_is_not_a_tick_first_tick_n_plus_1_after_it():
+def test_02_restart_clock_and_instruction_refill_precede_first_tick():
     # The restart acts at edge w+1 (no tick there); ticks then fall at
-    # w+1 + m*(N+1), m = 1, 2, ...
-    assert _first_ticks(0, EN0 | RESTART0)[:3] == [2, 3, 4]
+    # w+1 + max(2, N+1), then every N+1 clocks: the first word must refill.
+    assert _first_ticks(0, EN0 | RESTART0)[:3] == [3, 4, 5]
     assert _first_ticks(2, EN0 | RESTART0)[:3] == [4, 7, 10]
 
 
@@ -133,6 +134,50 @@ def test_02_engines_restarted_by_one_write_tick_together():
     for _ in range(20):
         ch.clock()
         assert ch.eng(0).time == ch.eng(1).time
+
+
+def test_live_imem_write_reloads_both_vectors_and_issues_replacement_on_w_plus_5():
+    ch = Chip()
+    initial = ch.setup(0, "set x, 1")
+    ch.setup(1, "nop")
+    ch.write(A_IMEM_SEL, 1)
+    ch.write(A_CTRL, EN0 | EN1)
+    ch.run(4)
+    e, other = ch.eng(0), ch.eng(1)
+    now, other_now = e.time, other.time
+    replacement, = assemble("set x, 2").code
+    ch.write(0, replacement)  # W: the old word still retires.
+    assert (e.time, e.x) == (now + 1, 1)
+    assert e.trap_iq == e.bottom_iq == initial.code[0]
+    for offset in range(1, 5):
+        ch.clock()
+        assert (e.time, e.x) == (now + 1, 1)
+        assert other.time == other_now + 1 + offset
+    assert e.trap_iq == e.bottom_iq == e.iq == replacement
+    ch.clock()
+    assert (e.time, e.x) == (now + 2, 2)
+
+
+def test_live_fetch_configuration_resumes_on_w_plus_4():
+    for register in (R_PROG, R_TRAP):
+        ch = Chip()
+        ch.setup(0, "set x, 1")
+        replacement, = assemble("set x, 2").code
+        ch.write(4, replacement)
+        ch.run(5)
+        ch.write(A_CTRL, EN0)
+        ch.run(2)
+        e = ch.eng(0)
+        now = e.time
+        # Set ORIGIN to 4 for all fetches or move just the trap vector to 4.
+        ch.wreg(0, register, 1 if register == R_PROG else 4)
+        assert (e.time, e.x) == (now + 1, 1)
+        for _ in range(3):
+            ch.clock()
+            assert (e.time, e.x) == (now + 1, 1)
+        assert e.trap_iq == replacement
+        ch.clock()
+        assert (e.time, e.x) == (now + 2, 2 if register == R_PROG else 1)
 
 
 # 3. What restart keeps ------------------------------------------------------
@@ -323,14 +368,75 @@ def test_08_host_dma_write_in_a_transfer_clock_keeps_the_transfer():
     ch.write(A_DMA0, dma_word(0, 1, rx=False))       # moves word 0 on the next clock
     # the transfer of word 0 happens at the same edge as this host write
     ch.write(A_DMA0, dma_word(1, 1, rx=False))
-    # v5: a TX DMA word reaches the TX FIFO one clock after its transfer
+    # The SRAM response register separates issue from FIFO arrival by two clocks.
     assert ch.eng(0).txf == []
     assert ch.read(A_DMA0) == dma_word(1, 1, rx=False), "the host value replaced the update"
+    ch.clock()
+    assert ch.eng(0).txf == []
     ch.clock()
     assert ch.eng(0).txf == [0xAAAA], "the word still moved"
     ch.clock()
     assert ch.eng(0).txf == [0xAAAA, 0xBBBB]
     assert ch.read(A_DMA0) == dma_word(2, 0, rx=False)
+
+
+def test_packet_host_response_held_during_back_to_back_dma():
+    ch = Chip()
+    ch.c.ram[:4] = [0xAAAA, 0xBBBB, 0xCCCC, 0xDDDD]
+    ch.write(A_DMA0, dma_word(1, 3, rx=False))
+    ch.clock(pre=True, addr=A_RAM_DATA)   # host wins over DMA
+    assert ch.read(A_DMA0) == dma_word(1, 3, rx=False)
+    ch.clock()                            # first DMA grant; host response captured
+    assert ch.read(A_RAM_DATA) == 0xAAAA
+    ch.run(4)                             # all three responses land
+    assert ch.eng(0).txf == [0xBBBB, 0xCCCC, 0xDDDD]
+    assert ch.clock(re=True, addr=A_RAM_DATA) == 0xAAAA
+    assert ch.read(A_RAM_ADDR) == 0       # load is speculative until commit
+    ch.clock(rc=True, addr=A_RAM_DATA)
+    assert ch.read(A_RAM_ADDR) == 1
+
+
+def test_packet_dma_reserves_last_tx_slot_against_host_push():
+    ch = Chip()
+    for v in range(3):
+        ch.wreg(0, R_FIFO, v)
+    ch.c.ram[0] = 0xDADA
+    ch.write(A_DMA0, dma_word(0, 1, rx=False))
+    ch.clock()                            # issue reserves the fourth slot
+    ch.wreg(0, R_FIFO, 0xFFFF)           # blocked one clock BEFORE landing
+    assert ch.eng(0).tx_ovf and ch.eng(0).txf == [0, 1, 2]
+    ch.clock()
+    assert ch.eng(0).txf == [0, 1, 2, 0xDADA]
+
+
+def test_packet_mac_tail_and_abort_boundaries():
+    from pemu.model import Mac, MAC_BIAS, MAC_RUN, MAC_RD, MAC_INC
+    m = Mac()
+    ram = [3, 4, 5, 0xFFFF]
+    for cmd, operand, busy in ((MAC_BIAS, 1, 2), (MAC_BIAS, 0, 4),
+                               (MAC_RUN, 0, 4), (MAC_RUN, 1, 6),
+                               (MAC_RD, 2, 3), (MAC_INC, 0, 4), (MAC_INC, 3, 4)):
+        m.step(True, ram, (cmd, operand))
+        for _ in range(busy):
+            assert m.busy
+            m.step(True, ram)
+        assert not m.busy
+    assert m.acc == (4 << 16) + 3 + 5 * 3
+    assert m.rdq == 5 and ram == [4, 4, 5, 0xFFFF]
+
+    # Abort between request and execution: a stale tag cannot update RDQ.
+    m.step(True, ram, (MAC_RD, 0))
+    m.step(True, ram)
+    m.step(True, ram, ctrl=4)
+    m.step(True, ram)
+    assert m.rdq == 5 and not m.busy
+
+    # Abort exactly at retirement: this response still updates RDQ.
+    m.step(True, ram, (MAC_RD, 0))
+    m.step(True, ram)
+    m.step(True, ram)
+    m.step(True, ram, ctrl=4)
+    assert m.rdq == 4 and not m.busy
 
 
 # 9. Shift counts and narrow values ------------------------------------------

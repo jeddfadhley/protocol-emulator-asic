@@ -11,7 +11,7 @@ tested where it can be.
   (one pin write per clock). Writes are exact. Reads lag the clock by
   2 SCK periods (the device's output delay plus the 2-flop input
   synchronizer); `qspi_read` shows how a read handles that.
-- `qspi_read` (13 instructions): a quad-SPI flash read (0x6B, Fast Read
+- `qspi_read` (26 instructions): a quad-SPI flash read (0x6B, Fast Read
   Quad Output) at 25 MHz SCK, 4 bits per clock, 100 Mbit/s into the
   packet RAM by DMA, with the 2-period lag absorbed by two trailing
   samples.
@@ -24,7 +24,7 @@ The device models are written from the parts' and standards' own rules
 """
 
 from ..host import EngineConfig
-from ..model import A_PIN_CLR, A_PIN_SET, R_CRC, engine_base
+from ..model import A_CTRL, A_PIN_CLR, A_PIN_SET, R_CRC, engine_base
 from ..periph import bit
 from . import program
 
@@ -138,10 +138,12 @@ class QuadFlash:
         self.prev_sck = 0
         self.errors = []
         self.reads = []
+        self.clocks = []
         self._deselect()
 
     def _deselect(self):
         self.rises = 0
+        self.rise_times = []
         self.shift = 0
         self.driving = False
         self.nibble = 0xF
@@ -154,10 +156,12 @@ class QuadFlash:
         sck, cs = bit(wires, self.sck), bit(wires, self.cs)
         if cs:
             if self.rises:
+                self.clocks.append(self.rise_times)
                 self._deselect()
             self.prev_sck = sck
             return 0
         if sck and not self.prev_sck:
+            self.rise_times.append(self.t)
             if self.rises < 32:
                 self.shift = (self.shift << 1) | bit(wires, IO[0])
             self.rises += 1
@@ -207,9 +211,15 @@ async def qspi_read(b, flash, addr, nbytes, ram=0):
     nq = 2 * nbytes
     words = (nbytes + 1) // 2
     await b.dma(0, ram, words, rx=True)
-    await b.write(A_PIN_CLR, 1 << CS)
+    # A slow SPI host can fill the FIFO before SCK starts. The fifth word
+    # is consumed while SCK is low between the address and dummy phases.
+    controls = await b.read(A_CTRL)
+    await b.write(A_CTRL, controls & ~1)
     cmd = FAST_READ_QUAD_OUT << 24 | addr
-    await b.send(0, [31, cmd >> 16, cmd & 0xFFFF, DUMMY - 1, nq - 1])
+    await b.send(0, [31, cmd >> 16, cmd & 0xFFFF, DUMMY - 1])
+    await b.write(A_PIN_CLR, 1 << CS)
+    await b.write(A_CTRL, controls | 1)
+    await b.send(0, [nq - 1])
     for _ in range(1000):
         if (await b.dma_state(0))[1] == 0:
             break
@@ -233,6 +243,13 @@ async def qspi(b):
     flash.tco = 1
     assert await qspi_read(b, flash, 0x000F00, 7) == mem[0xF00:0xF07]
     assert flash.reads == [0x123, 0xF00]
+    assert len(flash.clocks) == 2
+    for edges, nbytes in zip(flash.clocks, (255, 7)):
+        assert len(edges) == 32 + DUMMY + 2 * nbytes
+        # Setup holds SCK low between address and dummy. All active cells
+        # in the command, eight standard dummy pulses and data span two clocks.
+        for phase in (edges[:32], edges[32:]):
+            assert all(b - a == 2 for a, b in zip(phase, phase[1:]))
     assert not flash.errors, flash.errors[:3]
 
 

@@ -42,7 +42,7 @@ NI_XCUT=${NI_XCUT:-"$NI_CORE.mac_q:in_mac_q $NI_CORE.mac_busy:in_mac_busy $NI_CO
   $NI_CORE.len0:in_len0 $NI_CORE.len1:in_len1 $NI_CORE.len2:in_len2
   $NI_CORE.lrx0:in_lrx0 $NI_CORE.lrx1:in_lrx1 $NI_CORE.lrx2:in_lrx2
   $NI_CORE.lrd0:in_lrd0 $NI_CORE.lrd1:in_lrd1 $NI_CORE.lrd2:in_lrd2"}
-NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_rdata:in_pram_rdata $NI_XCUT"}
+NI_CUT=${NI_CUT:-"$NI_CORE.instr0:in_instr0 $NI_CORE.instr1:in_instr1 $NI_CORE.instr2:in_instr2 $NI_CORE.pram_raw:in_pram_rdata $NI_XCUT"}
 # the SPI deserializer's outputs: host traffic becomes free bus inputs.
 # v5-speed: PEMU_HOSTDEC_COMB (src/project.v) decodes these free outputs
 # directly; on the chip the decode is registered from the SPI slave's next
@@ -53,7 +53,8 @@ mkdir -p build
 # Signals the harness reads, lifted to ports (expose) without touching the RTL
 ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
        stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl
-       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in"
+       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in
+       iv iq trap_fill trap_iq bottom_fill bottom_iq page_prefix"
 CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
        dma0 dma1 imem_sel bank freeze"
 REN=""; EXP=""; CUTP=""; e=0
@@ -71,7 +72,7 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   cd $NI_TOP; $REN
   expose -input $NI_BUS $CUTP
   expose $EXP; cd ..; opt_clean; memory; opt_clean; rename $NI_TOP tt_x
-  write_verilog -noattr build/tt_x.v" 2>&1 | grep -v "Latch inferred" || true
+  write_verilog -noattr build/tt_x.v"
 
 # tt_xh: the same netlist stepped in half clocks, for the proofs at the pads.
 # Every flip-flop of tt_x is written by Yosys as a one-statement
@@ -111,7 +112,7 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   expose -input $NI_BUS $PCUT
   expose c_pin_out c_pin_oe c_pin_late c_pin_neg; cd ..; opt_clean
   rename $NI_TOP tt_pins
-  write_verilog -noattr build/tt_pins.v" 2>&1 | grep -v "Latch inferred" || true
+  write_verilog -noattr build/tt_pins.v"
 
 # smt2 for one proof: $1 name, $2 defines, $3 harness, $4 top, $5 design.
 # With NI_HALF the design is tt_xh (half-clock steps, see above);
@@ -123,7 +124,7 @@ smt() {
     if [ "${NI_HALF_FLOW:-}" = clk2fflogic ]; then flow="prep -top $4; clk2fflogic"
     else d=tt_xh; fi ;; esac
   case "$5" in tt_pins) d=tt_pins; flow="prep -top $4; clk2fflogic" ;; esac
-  yosys -q -p "read_verilog -formal build/$d.v; read_verilog -formal -I. -Ibuild $2 $( [ $d = tt_xh ] && echo -DNI_XH ) ni_pad_lib.v $3; $flow; write_smt2 -wires build/$1.smt2" 2>&1 | grep -v parallel_case || true
+  yosys -q -p "read_verilog -formal build/$d.v; read_verilog -formal -I. -Ibuild $2 $( [ $d = tt_xh ] && echo -DNI_XH ) ni_pad_lib.v $3; $flow; write_smt2 -wires build/$1.smt2"
 }
 
 status() { tr "\r" "\n" < "$1" | grep -o "##.*Status.*" | tail -1; }
@@ -149,21 +150,32 @@ for m in $ONLY; do case $m in
   xh)
     # The half-clock model tt_xh against Yosys's clk2fflogic of tt_x: both
     # from one all-zero state, the same inputs, every output and the timing
-    # state compared on every half clock after reset. BMC to 11 half clocks:
-    # reset, a CTRL write, the first instruction and its early and late pin
+    # state compared on every half clock after reset. BMC to 15 half clocks:
+    # reset, trap/bottom/execute fills, a CTRL write and the first early and late pin
     # edges (the earliest a late edge can come). Deeper is slow: the two
     # encodings make the solver re-prove all state equal at every step.
     # Then the same check must FAIL when the
     # rewrite moves the falling-edge flip-flop to the rising edge.
-    xh_check() {
-      yosys -q -p "read_verilog -formal build/tt_x.v build/$1.v ni_xh_equiv.v; prep -top ni_xh_equiv; setundef -zero -init; clk2fflogic; write_smt2 -wires build/$2.smt2" 2>&1 | grep -v -e parallel_case -e "chparam" || true
-      yosys-smtbmc -s "$SOLVER" -t ${DEPTH_XH:-11} --presat build/$2.smt2 > build/$2.log 2>&1
-    }
     t0=$(date +%s)
-    xh_check tt_xh ni_xh_equiv || { tail -20 build/ni_xh_equiv.log; exit 1; }
-    echo "== ni_xh_equiv: BMC depth ${DEPTH_XH:-11}: $(status build/ni_xh_equiv.log) ($(( $(date +%s) - t0 )) s)"
+    # Split at every emitted register assignment. For arbitrary shared Q
+    # and inputs, every output and every D must agree (including reset and
+    # enables). For arbitrary shared D at every half clock, every Q must
+    # agree. Starting from the same initial
+    # bits this implies the full-chip cross-check through the same horizon.
+    python3 ni_xh_cut.py build
+    yosys -q -p "read_verilog build/ni_ref_comb.v build/ni_half_comb.v; miter -equiv -flatten -make_assert ni_ref_comb ni_half_comb ni_xh_comb; prep -top ni_xh_comb; sat -verify -prove-asserts"
+    echo "== ni_xh_equiv: combinational next-state and output functions proved equal for all states"
+    xh_check() {
+      name=$1; defs=$2; shift 2
+      yosys -q -p "read_verilog -formal -Ibuild $defs $* ni_xh_equiv.v; prep -top ni_xh_equiv; setundef -zero -init; clk2fflogic; write_smt2 -wires build/$name.smt2" || return 1
+      yosys-smtbmc -s "$SOLVER" -t ${DEPTH_XH:-15} --presat build/$name.smt2 > build/$name.log 2>&1
+    }
+    xh_check ni_xh_equiv -DNI_XH_CUT build/ni_ref_seq.v build/ni_half_seq.v || { tail -20 build/ni_xh_equiv.log; exit 1; }
+    echo "== ni_xh_equiv: BMC depth ${DEPTH_XH:-15}: $(status build/ni_xh_equiv.log) ($(( $(date +%s) - t0 )) s)"
     sed 's/always @(\$global_clock) if (ni_fall)/always @($global_clock) if (ni_rise)/' build/tt_xh.v > build/tt_xh_mut.v
-    if xh_check tt_xh_mut ni_xh_mut; then echo "!! ni_xh_equiv does not catch a wrong rewrite"; exit 1; fi
+    # Use the original, uncut chip for the mutation so the witness is reachable.
+    if xh_check ni_xh_mut "" build/tt_x.v build/tt_xh_mut.v; then echo "!! ni_xh_equiv does not catch a wrong rewrite"; exit 1; fi
+    grep -q "Assert failed" build/ni_xh_mut.log || { echo "!! ni_xh_mut: no assertion counterexample"; exit 1; }
     echo "== ni_xh_equiv: a falling-edge flip-flop moved to the rising edge is caught" ;;
   foot)
     smt ni_pad_foot "-DNI_FOOT" ni_pad.v ni_pad
@@ -175,7 +187,7 @@ for m in $ONLY; do case $m in
   P)
     smt ni_pad_P "-DNI_HALF" ni_pad.v ni_pad
     prove ni_pad_P ${DEPTH_P:-8}
-    cover ni_pad_P ${COVER_P:-12} "a late edge in one chip and not the other" ;;
+    cover ni_pad_P ${COVER_P:-16} "a late edge in one chip and not the other" ;;
   C)
     smt ni_pad_C "-DNI_HALF -DNI_CT" ni_pad.v ni_pad
     prove ni_pad_C ${DEPTH_C:-8} ;;

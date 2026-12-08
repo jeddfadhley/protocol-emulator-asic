@@ -28,14 +28,14 @@
 //   3 CFG              data[9:0]: [4:0] S, [5] A8, [6] B8, [7] CLAMP8,
 //                      [8] UA, [9] UB         0
 //   4 BIAS             acc <- sext {RAM[PA+1], RAM[PA]}, PA += 2;
-//                      data[0] = 1: acc <- 0 (no RAM access)   3 (1)
+//                      data[0] = 1: acc <- 0 (no RAM access)   4 (2 for clear)
 //   5 RUN n            n times acc += A * B, A from RAM[PA] (A8: a byte of
 //                      it, low byte first), B from RAM[PB] (B8 likewise);
 //                      each term is two RAM reads (A, then B), always.
-//                      A half-used A8/B8 word is skipped at the end.  2n + 3
+//                      A half-used A8/B8 word is skipped at the end.  2n + 4
 //   6 WR               RAM[PW] <- data, PW += 1                  2
-//   7 INC              RAM[data] += 1, saturating at 0xFFFF      3
-//   8 RD               RDQ <- RAM[data]                          2
+//   7 INC              RAM[data] += 1, saturating at 0xFFFF      4
+//   8 RD               RDQ <- RAM[data]                          3
 //   9 MULA             A <- data                                 0
 //  10 MUL, 11 MACC     acc <- (or +=) A * data                   2
 //  12 LOG              LGQ <- lg8(data) = 8 msb + 3 bits below   1
@@ -68,7 +68,7 @@ module pe_mac (
     output wire [39:0] acc_o,
 
     // Packet RAM port: request, and grant in the same clock (lowest
-    // priority); read data the clock after a granted read
+    // priority); read data two clocks after a granted read
     output wire        ram_req,
     output wire        ram_we,
     output reg  [9:0]  ram_addr,
@@ -83,7 +83,7 @@ module pe_mac (
                    C_GIVE = 4'd13;
   // sequencer phases
   localparam [1:0] P_IDLE = 2'd0, P_REQ = 2'd1, P_GAP = 2'd2, P_TAIL = 2'd3;
-  // what a granted read was for (its data arrives next clock)
+  // what a granted read was for (its data arrives in two clocks)
   localparam [2:0] T_BLO = 3'd0, T_BHI = 3'd1, T_A = 3'd2, T_B = 3'd3, T_INC = 3'd4, T_RD = 3'd5;
 
   reg [9:0]  pa, pb, pw, ta;
@@ -96,11 +96,14 @@ module pe_mac (
   // sequencer (control state: never loaded from data)
   reg [3:0]  cmd;
   reg [1:0]  ph;
-  reg [1:0]  tl;      // tail clocks left
+  reg [2:0]  tl;      // tail clocks left
   reg [9:0]  cnt;     // RUN terms (or BIAS words) still to read
   reg        slot;    // RUN: 0 = A read next, 1 = B
   reg        ab, bb;  // A8 / B8: which byte the next term uses
-  reg        rv;      // a read was granted last clock...
+  reg        issued;
+  reg [2:0]  issue_tag;
+  reg        issue_byte;
+  reg        rv;      // registered data from the read granted two clocks ago...
   reg [2:0]  rtag;    // ...for this
   reg        rbyte;   // ...and this byte (A8/B8)
   reg        mv;      // operands ready: multiply this clock
@@ -214,11 +217,14 @@ module pe_mac (
       resq <= 16'd0;
       cmd <= 4'd0;
       ph <= P_IDLE;
-      tl <= 2'd0;
+      tl <= 3'd0;
       cnt <= 10'd0;
       slot <= 1'b0;
       ab <= 1'b0;
       bb <= 1'b0;
+      issued <= 1'b0;
+      issue_tag <= 3'd0;
+      issue_byte <= 1'b0;
       rv <= 1'b0;
       rtag <= 3'd0;
       rbyte <= 1'b0;
@@ -232,7 +238,10 @@ module pe_mac (
       resq <= res(acc_d, cfg_d[4:0], cfg_d[7]);
 
       // the pipeline: read data lands, multiply, accumulate
-      rv <= 1'b0;
+      issued <= 1'b0;
+      rv <= issued;
+      rtag <= issue_tag;
+      rbyte <= issue_byte;
       mv <= 1'b0;
       pv <= mv;
       pacc <= macc;
@@ -257,19 +266,19 @@ module pe_mac (
         P_REQ: if (gnt) begin
           case (cmd)
             C_BIAS: begin
-              rv <= 1'b1;
-              rtag <= cnt[1] ? T_BLO : T_BHI;  // cnt 2: low word, 1: high word
+              issued <= 1'b1;
+              issue_tag <= cnt[1] ? T_BLO : T_BHI;  // cnt 2: low word, 1: high word
               pa <= pa + 10'd1;
               cnt <= cnt - 10'd1;
               if (cnt == 10'd1) begin
                 ph <= P_TAIL;
-                tl <= 2'd1;
+                tl <= 3'd2;
               end
             end
             C_RUN: begin
-              rv <= 1'b1;
-              rtag <= slot ? T_B : T_A;
-              rbyte <= slot ? bb : ab;
+              issued <= 1'b1;
+              issue_tag <= slot ? T_B : T_A;
+              issue_byte <= slot ? bb : ab;
               slot <= !slot;
               if (!slot) begin
                 // an A word is used up after its high byte, or at the end
@@ -281,19 +290,19 @@ module pe_mac (
                 cnt <= cnt - 10'd1;
                 if (cnt == 10'd1) begin
                   ph <= P_TAIL;
-                  tl <= 2'd3;
+                  tl <= 3'd4;
                 end
               end
             end
             C_WR: begin
               pw <= pw + 10'd1;
               ph <= P_TAIL;
-              tl <= 2'd1;
+              tl <= 3'd1;
             end
             C_INC: begin
-              if (cnt != 10'd0) begin   // the read; then a clock to add
-                rv <= 1'b1;
-                rtag <= T_INC;
+              if (cnt != 10'd0) begin   // wait for the registered read and the add
+                issued <= 1'b1;
+                issue_tag <= T_INC;
                 cnt <= 10'd0;
                 ph <= P_GAP;
               end else begin
@@ -301,18 +310,18 @@ module pe_mac (
               end
             end
             default: begin              // RD
-              rv <= 1'b1;
-              rtag <= T_RD;
+              issued <= 1'b1;
+              issue_tag <= T_RD;
               ph <= P_TAIL;
-              tl <= 2'd1;
+              tl <= 3'd2;
             end
           endcase
         end
-        P_GAP: ph <= P_REQ;
+        P_GAP: if (rv) ph <= P_REQ;
         P_TAIL: begin
           if (cmd == C_LOG) lgq <= lg8(tmp);
-          tl <= tl - 2'd1;
-          if (tl == 2'd1) ph <= P_IDLE;
+          tl <= tl - 3'd1;
+          if (tl == 3'd1) ph <= P_IDLE;
         end
         default: ;
       endcase
@@ -326,12 +335,12 @@ module pe_mac (
           C_PW:   pw <= cmd_data[9:0];
           C_BIAS: begin
             ph  <= cmd_data[0] ? P_TAIL : P_REQ;
-            tl  <= 2'd1;
+            tl  <= 3'd2;  // clear pays the same added clock as a RAM bias
             cnt <= 10'd2;
           end
           C_RUN: begin
             ph   <= (cmd_data[9:0] == 10'd0) ? P_TAIL : P_REQ;
-            tl   <= 2'd3;
+            tl   <= 3'd4;  // fixed tail even for an empty dot product
             cnt  <= cmd_data[9:0];
             slot <= 1'b0;
             ab   <= 1'b0;
@@ -356,13 +365,13 @@ module pe_mac (
             mv   <= 1'b1;
             macc <= cmd_idx == C_MACC;
             ph   <= P_TAIL;
-            tl   <= 2'd2;
+            tl   <= 3'd2;
           end
           C_GIVE: owner <= cmd_data[1:0];   // hand the unit to another engine
           C_LOG: begin
             tmp <= cmd_data;
             ph  <= P_TAIL;
-            tl  <= 2'd1;
+            tl  <= 3'd1;
           end
           default: ;
         endcase
@@ -372,6 +381,7 @@ module pe_mac (
         owner <= ctrl_wdata[1:0];
         en    <= ctrl_wdata[2];
         ph    <= P_IDLE;
+        issued <= 1'b0;
         rv    <= 1'b0;
         mv    <= 1'b0;
         pv    <= 1'b0;
@@ -408,7 +418,7 @@ module pe_mac (
   always @(*) begin
     if (f_past_valid && rst_n) begin
       // the sequencer's own invariants
-      if (ph == P_TAIL) assert (tl != 2'd0);
+      if (ph == P_TAIL) assert (tl != 3'd0);
       if (ph == P_REQ && cmd == C_RUN) assert (cnt != 10'd0);
       if (ph == P_REQ && cmd == C_BIAS) assert (cnt == 10'd1 || cnt == 10'd2);
       if (ph == P_REQ) assert (cmd == C_BIAS || cmd == C_RUN || cmd == C_WR || cmd == C_INC || cmd == C_RD);
@@ -419,7 +429,7 @@ module pe_mac (
       // RES is always RES of the current acc and CFG
       assert (resq == res(acc, cfg[4:0], cfg[7]));
       // the pipeline only runs with a command in flight
-      if (rv || mv || pv) assert (busy);
+      if (issued || rv || mv || pv) assert (busy);
     end
   end
   always @(posedge clk) begin
@@ -427,6 +437,10 @@ module pe_mac (
     if (f_past_valid && $past(rst_n) && rst_n && $past(ctrl_we))
       assert (owner == $past(ctrl_wdata[1:0]) && en == $past(ctrl_wdata[2]) && !busy);
     if (f_past_valid && $past(rst_n) && rst_n && !$past(ctrl_we)) begin
+      // A granted read stays tagged across both packet response stages.
+      assert (issued == $past(gnt && !ram_we));
+      assert (rv == $past(issued));
+      if (rv) assert (rtag == $past(issue_tag) && rbyte == $past(issue_byte));
       // OWNER changes only by a host write or the owner's accepted GIVE
       if (!($past(cmd_ok) && $past(cmd_idx) == C_GIVE)) assert (owner == $past(owner));
       if ($past(cmd_ok) && $past(cmd_idx) == C_GIVE) assert (owner == $past(cmd_data[1:0]));

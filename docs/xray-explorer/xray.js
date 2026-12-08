@@ -135,7 +135,8 @@
     }
     write(addr, wdata) { this.cycle({ we: true, addr, wdata }); }
     read(addr, pop = true) {
-      this.cycle({ pre: true, addr });  // v5: the SPI slave's pre-read
+      this.cycle({ pre: true, addr });
+      if (addr === 0x69) this.cycle();  // v5: the SPI slave's pre-read
       const r = this.cycle({ re: true, addr });
       this.cycle({ rc: pop, addr });
       return r;
@@ -200,7 +201,7 @@
       for (const e of edges) { if (e + 1 <= u) n++; else break; }
       return stim.level0 ^ (n & 1);
     };
-    const tick = (j) => div - 4 + j * (div + 1);
+    const tick = (j) => Math.max(2, div + 1) - 6 + j * (div + 1);
     const firstTick = (j, level) => {
       while (tick(j) <= limit) { if (line(tick(j)) === level) return j; j++; }
       return null;
@@ -209,13 +210,13 @@
     let fe = false, j = 0;
     for (;;) {
       const w = firstTick(j, 0);
-      if (w === null || tick(w + 79) > limit) return { bytes: out, framing: fe };
+      if (w === null || tick(w + 79 + Number(div === 0)) > limit) return { bytes: out, framing: fe };
       let value = 0;
       for (let b = 0; b < 8; b++) value |= line(tick(w + 12 + 8 * b)) << b;
-      if (line(tick(w + 76))) { out.push(value); j = w + 79; }
+      if (line(tick(w + 76))) { out.push(value); j = w + 79 + Number(div === 0); }
       else {
         fe = true;
-        const h = firstTick(w + 79, 1);
+        const h = firstTick(w + 79 + Number(div === 0), 1);
         if (h === null) return { bytes: out, framing: fe };
         j = h + 2;
       }

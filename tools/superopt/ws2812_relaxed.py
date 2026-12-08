@@ -151,7 +151,7 @@ bit:
     hc = dict(out_base=0, set_base=0, side_base=8, in_base=0, jmp_pin=0, out_count=1,
               set_count=0, side_count=1, in_right=False, out_right=False, autopush=False,
               autopull=True, push_thresh=16, pull_thresh=8, x=0, y=0, crc=0,
-              wrap_bottom=hand.wrap_bottom, wrap_top=hand.wrap_top)
+              wrap_bottom=hand.wrap_bottom, wrap_top=hand.wrap_top, trap=hand.trap)
     print("hand 3-word (out x,1 side 0 [4] / jmp !x,0 side 1 [1] / jmp 0 side 1 [3]):",
           model_check(hand.code, hc) or "meets the relaxed spec on model.py")
 

@@ -6,6 +6,9 @@
 `default_nettype none
 
 `include "ni_pad_chip.vh"   // NI_XW, NI_XPORTS (v5 stage 3)
+`ifdef NI_XH_CUT
+`include "ni_xh_width.vh"
+`endif
 
 // Cross-check of the half-clock model used by the pad proofs. tt_xh is
 // tt_x with every clocked block rewritten to update on a flagged solver
@@ -16,6 +19,10 @@
 // engines' timing state. BMC from reset (formal/ni_pad.sh "xh"), with
 // the engines limited to instructions that write constants (below).
 module ni_xh_equiv (
+`ifdef NI_XH_CUT
+    // Free on each half-clock, including clocks on which the host is idle.
+    input wire [`NI_XH_WIDTH-1:0] register_d,
+`endif
     input wire        rst_n_i,
     input wire [7:0]  ui_in_i,
     input wire [7:0]  uio_in_i,
@@ -76,8 +83,16 @@ module ni_xh_equiv (
 
   `NI_EQ_WIRES(r)
   `NI_EQ_WIRES(h)
+`ifdef NI_XH_CUT
+  wire [`NI_XH_WIDTH-1:0] rq, hq;
+  ni_ref_seq ref_ (.ni_d(register_d), .ni_q(rq), `NI_EQ_PORTS(r));
+  ni_half_seq half (.ni_d(register_d), .ni_q(hq),
+                    .ni_rise(!clk), .ni_fall(clk), `NI_EQ_PORTS(h));
+  always @(*) assert (rq == hq);
+`else
   tt_x  ref_ (`NI_EQ_PORTS(r));
   tt_xh half (.ni_rise(!clk), .ni_fall(clk), `NI_EQ_PORTS(h));
+`endif
 
   reg [2:0] f_n = 3'd0;   // half clocks seen, saturating
   always @($global_clock) if (f_n != 3'd7) f_n <= f_n + 3'd1;
@@ -93,6 +108,10 @@ module ni_xh_equiv (
     assume (instr0_i[15:13] == 3'd7 || (instr0_i[15:13] == 3'd5 && instr0_i[2:0] == 3'd3));
     assume (instr1_i[15:13] == 3'd7 || (instr1_i[15:13] == 3'd5 && instr1_i[2:0] == 3'd3));
     assume (instr2_i[15:13] == 3'd7 || (instr2_i[15:13] == 3'd5 && instr2_i[2:0] == 3'd3));
+    // In cutpoint mode the combinational miter has already proved all
+    // outputs equal for arbitrary shared Q. The asserted Q equality above
+    // supplies that premise on every half clock, including the first one.
+`ifndef NI_XH_CUT
     // the falling-edge register is not reset: from the first falling edge
     // after reset (step 4) both models hold PIN_OUT there
     if (f_n >= 3'd5) begin
@@ -102,5 +121,6 @@ module ni_xh_equiv (
       assert (r_pc2 == h_pc2 && r_t2 == h_t2 && r_d2 == h_d2);
       assert (r_d0 == h_d0 && r_d1 == h_d1);
     end
+`endif
   end
 endmodule

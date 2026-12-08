@@ -12,29 +12,32 @@
 ;          follows the noise for w ticks and is low for the rest, and w
 ;          shrinks by 1 every 15 samples: the loudness fades out (decay).
 ;   hat:   the same with a 4x faster sample rate and a shorter fade.
+.pipelined
+.trap go                    ; the zero-gap path is a resident target
 top:
     pull
     out isr, 2              ; kind
     out x, 14               ; gap
 gap:
     jmp !x, go
-    set y, 31
+    set y, 30 [31]          ; 32 + 31*32 + 2 + 1 = 1,027 clocks per gap unit
 inner:
     jmp y--, inner [31]
-    jmp x--, gap
+    jmp x--, gap [1]
 go:
     mov y, isr
     jmp !y, top
     jmp y--, n1
 n1:
-    jmp !y, gk
+    jmp !y, gk [1]
     jmp y--, n2
 n2:
-    jmp !y, gs
-    ljmp hat
-gk: ljmp kick
-gs: ljmp snare
-    mov y, y
+    jmp !y, gs [1]
+    ljmp hat [1]
+gk: ljmp kick [1]
+gs: ljmp snare [1]
+again:
+    jmp top                 ; cached return: top can pull on the very next tick
     mov y, y
     mov y, y
     mov y, y
@@ -81,13 +84,7 @@ gs: ljmp snare
     mov y, y
 kick:
     set x, 16
-    mov x, x + x
-    mov x, x + x
-    mov x, x + x
-    mov x, x + x
-    mov x, x + x
-    mov x, x + x
-    mov x, x + x            ; 2,048
+    mov x, ::x              ; bit-reverse 16 to 2,048
     mov isr, x              ; h
     set x, 24
     mov x, x + x
@@ -96,7 +93,10 @@ kick:
     mov x, x + x
     mov x, x + x            ; 768
     mov osr, x              ; dh
-    set x, 22
+    set x, 20
+    mov x, x + x
+    set y, 1
+    mov x, x + y            ; 41
     mov x, x + x
     mov x, x + x
     mov x, x + x
@@ -104,24 +104,28 @@ kick:
     mov x, x + x
     mov x, x + x
     mov x, x + x
-    mov x, x + x
-    mov x, x + x            ; 11,264
-    mov crc, x              ; hmax
-kloop:
+    mov x, x + x            ; final h = 41*256 = 10,496
+    mov crc, x
     mov x, isr
+    jmp kloop [1]
+kgrow:
+    mov y, osr
+    mov x, x + y
+    mov isr, x
+kloop:
     set pins, 1
 k1: jmp x--, k1
     mov x, isr
     set pins, 0
 k2: jmp x--, k2
     mov x, isr
-    mov y, osr
-    mov x, x + y
-    mov isr, x
-    mov y, crc
-    skip x>=y
-    jmp kloop
-    ljmp top
+    mov y, crc [1]
+    jmp x!=y, kgrow [1]     ; eight low-tail ticks before the next rise
+    ljmp again [1]
+    mov y, y
+    mov y, y
+    mov y, y
+    mov y, y
     mov y, y
     mov y, y
     mov y, y
@@ -146,10 +150,17 @@ k2: jmp x--, k2
     mov y, y
 snare:                      ; w from 62, a sample every 124 + 13 ticks
     set x, 31
+    mov crc, x              ; noise seed
+    set x, 1
+    mov isr, x
+    in null, 1
+    mov pins, ::crc         ; first sample, five ticks after entry
+    set x, 31
     mov x, x + x
     mov osr, x              ; w = 62
-    set x, 31
-    mov crc, x              ; the noise seed
+    set x, 28
+    mov x, x + x            ; w - 6: the first width setup takes seven ticks
+    jmp sw [1]
 sstage:
     set x, 1
     mov isr, x
@@ -167,22 +178,14 @@ sw: jmp x--, sw
     mov x, x + y            ; 124 - w - 1
 sr: jmp x--, sr
     mov x, isr
-    skip !xneg
-    jmp sdec
-    jmp ssamp
-sdec:
-    mov x, osr
-    set y, 0
-    mov y, ~y
-    mov x, x + y
+    skip xneg
+    jmp ssamp [1]            ; same four control ticks on each repeated sample
+    mov x, osr [1]
+    jmp x--, scont [1]       ; combine the width test and decrement
+    ljmp again [1]           ; return via page zero's cached jump to top
+scont:
     mov osr, x
-    skip !xneg
-    jmp sexit
-    jmp sstage
-sexit:
-    ljmp top
-    mov y, y
-    mov y, y
+    jmp sstage [1]
     mov y, y
     mov y, y
     mov y, y
@@ -213,11 +216,18 @@ sexit:
     mov y, y
     mov y, y
 hat:                        ; w from 36, a sample every 48 + 13 ticks
+    set x, 31
+    mov crc, x              ; noise seed
+    set x, 1
+    mov isr, x
+    in null, 1
+    mov pins, ::crc         ; first sample, five ticks after entry
     set x, 18
     mov x, x + x
     mov osr, x              ; w = 36
-    set x, 31
-    mov crc, x
+    set x, 15
+    mov x, x + x            ; w - 6: the first width setup takes seven ticks
+    jmp hw [1]
 hstage:
     set x, 1
     mov isr, x
@@ -234,17 +244,11 @@ hw: jmp x--, hw
     mov x, x + y
 hr: jmp x--, hr
     mov x, isr
-    skip !xneg
-    jmp hdec
-    jmp hsamp
-hdec:
-    mov x, osr
-    set y, 0
-    mov y, ~y
-    mov x, x + y
+    skip xneg
+    jmp hsamp [1]            ; same four control ticks on each repeated sample
+    mov x, osr [1]
+    jmp x--, hcont [1]       ; combine the width test and decrement
+    ljmp again [1]           ; return via page zero's cached jump to top
+hcont:
     mov osr, x
-    skip !xneg
-    jmp hexit
-    jmp hstage
-hexit:
-    ljmp top
+    jmp hstage [1]

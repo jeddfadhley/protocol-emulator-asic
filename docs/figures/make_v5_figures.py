@@ -409,9 +409,8 @@ def encoding():
     # docs/isa.md section 3 (16-bit word, opcode table)
     s = Svg(250, "PEMU instruction encoding",
             "Every instruction is 16 bits: a 3-bit opcode, 5 bits of side-set value and delay, and 8 bits of "
-            "operands. Eight opcodes: JMP (two encodings), WAIT, IN, OUT, PUSH or PULL, MOV, SET. Each "
-            "instruction takes 1 + delay ticks.")
-    s.title(16, 30, "One instruction = 16 bits, and exactly 1 + delay ticks")
+            "operands. Eight opcodes: JMP (two encodings), WAIT, IN, OUT, PUSH or PULL, MOV, SET.")
+    s.title(16, 30, "The 16-bit PEMU instruction word")
     fields = ((15, 13, "opcode", "n"), (12, 8, "side-set / delay", "b"), (7, 0, "operands", "f"))
     cw = 768 / 16
     for hi, lo, name, cls in fields:

@@ -11,6 +11,8 @@
 ; 13 us, far inside a receiver's tolerance). The carrier runs from the
 ; burst's first tick, so the receiver sees the burst start on time.
 ; Config: side_base = the LED pin, OUT_RIGHT; DMA (TX) from the packet RAM.
+; The carrier loop uses a non-self jump; CLKDIV >= 1 keeps it at two ticks.
+.pipelined
 .side_set 1
     set y, 3                side 0
     mov y, ~y               side 0  ; Y = -4: the loops' own cost

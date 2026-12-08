@@ -8,7 +8,8 @@ import pytest
 from pemu import eth
 from pemu import scenarios as S
 from pemu.bench import ModelBench
-from pemu.periph import EthSource
+from pemu.periph import EthMonitor, EthSource
+from pemu.scenarios_v5 import eth_tx_fcs_cfg
 
 
 def test_crc32_matches_zlib():
@@ -40,6 +41,21 @@ def test_tx_image_layout():
     nbits = img[0] + 1
     assert nbits == 8 * (8 + len(f))
     assert img[1] == 0x5555 and len(img) == 1 + (nbits + 1 + 15) // 16
+
+
+@pytest.mark.parametrize("name,config", [("eth_tx", S.eth_tx_cfg), ("eth_tx_fcs", eth_tx_fcs_cfg)])
+def test_shortest_link_timer(name, config):
+    async def measure():
+        bench = ModelBench()
+        monitor = bench.monitor(EthMonitor(S.ETH_TD, S.ETH_TD + 1))
+        await bench.setup(0, S.program(name), 0, config(timeout=0, nlp_div=2))
+        await bench.start(1)
+        await bench.run_until(lambda: len(monitor.nlps) == 4, 100)
+        assert not monitor.errors
+        return [b - a for a, b in zip(monitor.nlps, monitor.nlps[1:])]
+
+    # Three timer steps (one WAIT, two clocks to jump) plus eight pulse clocks.
+    assert asyncio.run(measure()) == [17, 17, 17]
 
 
 def test_rx_decode_inverts_the_receiver_layout():

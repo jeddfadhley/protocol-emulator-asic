@@ -17,7 +17,7 @@ side-set value, any operand):
     out <pins|x|y|null>, 1..16
     push [iffull] [block|noblock] / pull [ifempty] [block|noblock]
     mov <pins|x|y|crc|isr|osr>, [~|::]<any source>;  mov x|y, x|y + <any source>
-    set <pins|x|y>, 0..31 ; set <reserved dst 7> (a nop) ;
+    set <pins|x|y>, 0..31; nop (mov y,y); page 0;
     skip <x<y|x==y|xneg|xodd|txdata|rxfull|pin|osre>, either polarity
   Left out (they cannot help the specs searched here, or need state the
   specs do not model): event flags (wait flag, set/clr flag, skip flag n),
@@ -28,7 +28,7 @@ Configuration space C (all symbolic unless a spec fixes a field):
     OUT_COUNT 1..16, SET_COUNT 0..5, SIDE_COUNT 0..3 (SIDE_PINDIR = 0)
     IN_RIGHT, OUT_RIGHT, AUTOPUSH, AUTOPULL, PUSH_THRESH 1..16, PULL_THRESH 1..16
     initial X, Y, CRC (any 16-bit values), WRAP_BOTTOM / WRAP_TOP (inside the
-    program), ORIGIN 0, CLKDIV 0 (one tick per clock: CLKDIV only scales time),
+    1..64-word program), TRAP 0..511, ORIGIN 0, CLKDIV 0 (one tick per clock),
     no CRC feed (CRC_IN = CRC_OUT = 0), DIFF = 0.
 
 Environment: one observed output pin P (a dedicated output, pins 8-14), one
@@ -86,7 +86,7 @@ CFG_FIELDS = {
     "out_count": 6, "set_count": 3, "side_count": 2,
     "in_right": "bool", "out_right": "bool", "autopush": "bool", "autopull": "bool",
     "push_thresh": 6, "pull_thresh": 6,
-    "x": 16, "y": 16, "crc": 16, "wrap_bottom": 6, "wrap_top": 6,
+    "x": 16, "y": 16, "crc": 16, "wrap_bottom": 6, "wrap_top": 6, "trap": 9,
 }
 
 
@@ -94,13 +94,21 @@ class Config:
     """Engine configuration: each field a z3 variable, or fixed by the spec."""
 
     def __init__(self, k, fixed=None, prefix="cfg"):
+        if not 1 <= k <= 64:
+            raise ValueError("the superoptimizer searches one 64-word page")
         fixed = fixed or {}
+        # Complete configurations saved before the pipeline use reset TRAP.
+        # A synthesis query with only a few fixed fields can choose its TRAP.
+        if "trap" not in fixed and CFG_FIELDS.keys() - {"trap"} <= fixed.keys():
+            fixed = dict(fixed, trap=0)
         self.k = k
         self.v = {}
         self.cons = []
         for name, w in CFG_FIELDS.items():
             if name in fixed:
                 val = fixed[name]
+                if w != "bool" and not 0 <= val < (1 << w):
+                    raise ValueError(f"{name} does not fit the configured register field")
                 self.v[name] = z3.BoolVal(bool(val)) if w == "bool" else bv(val, w)
             elif w == "bool":
                 self.v[name] = z3.Bool(f"{prefix}_{name}")
@@ -109,8 +117,8 @@ class Config:
         v = self.v
         for f in ("out_count", "push_thresh", "pull_thresh"):
             self.cons += [v[f] >= 1, v[f] <= 16]
-        self.cons += [z3.ULE(v["set_count"], 5), z3.ULT(v["wrap_bottom"], k),
-                      z3.ULT(v["wrap_top"], k)]
+        self.cons += [z3.ULE(v["set_count"], 5), z3.ULT(zx(v["wrap_bottom"], 9), k),
+                      z3.ULT(zx(v["wrap_top"], 9), k)]
 
     def __getitem__(self, name):
         return self.v[name]
@@ -130,7 +138,7 @@ def word_in_S(w, k):
     f75 = z3.Extract(7, 5, w)
     b4 = z3.Extract(4, 4, w)
     lo5 = z3.Extract(4, 0, w)
-    jt = z3.ZeroExt(1, lo5)
+    jt = zx(lo5, 9)
     is_jmp = z3.And(op == 0, z3.ULT(jt, k))
     is_jmp_hi = z3.And(op == 6, z3.ULT(jt + 32, k)) if k > 32 else z3.BoolVal(False)
     wsrc = z3.Extract(6, 5, w)
@@ -148,7 +156,7 @@ def word_in_S(w, k):
     cond_ok = z3.Extract(3, 3, w) == 0          # no flag conditions
     is_set = z3.And(op == 7, z3.Or(f75 == 0, f75 == 1, f75 == 2, f75 == 7,
                                    z3.And(f75 == 6, cond_ok)))
-    # canonical nop: set dst 7 with imm 0
+    # Only PAGE 0 is in S. An annulled PAGE also prefixes the next direct JMP.
     is_set = z3.And(is_set, z3.Implies(f75 == 7, lo5 == 0))
     return z3.Or(is_jmp, is_jmp_hi, is_wait, is_in, is_out, is_pp, is_mov, is_set)
 
@@ -183,8 +191,10 @@ def run(words, cfg, env, P=8, Q=8):
     k = len(words)
     T = env.T
     c = cfg
-    pc = bv(0, 6)
+    pc = bv(0, 9)
     delay = bv(0, 5)
+    page_prefix = z3.BoolVal(False)
+    wrap_top, wrap_bottom = zx(c["wrap_top"], 9), zx(c["wrap_bottom"], 9)
     x, y, crc = c["x"], c["y"], c["crc"]
     isr, icnt = bv(0, 16), bv(0, 6)
     osr, ocnt = bv(0, 16), bv(16, 6)
@@ -259,7 +269,7 @@ def run(words, cfg, env, P=8, Q=8):
         jc = f75
         take = mux(jc, [z3.BoolVal(True), x == 0, x != 0, y == 0, y != 0, x != y,
                         z3.And(qb, jmp_is_q), z3.Not(osre)])
-        jtarget = z3.Concat(z3.If(op == 6, bv(1, 1), bv(0, 1)), z3.Extract(4, 0, ins))
+        jtarget = zx(z3.Concat(z3.If(op == 6, bv(1, 1), bv(0, 1)), z3.Extract(4, 0, ins)), 9)
         jmp_x = z3.If(jc == 2, x - 1, x)
         jmp_y = z3.If(jc == 4, y - 1, y)
 
@@ -371,9 +381,15 @@ def run(words, cfg, env, P=8, Q=8):
         nline = z3.If(z3.And(sc != 0, h_side), l_side, nline)
 
         skip_now = z3.And(is_set, f75 == 6, cond(imm))
-        npc_seq = z3.If(pc == c["wrap_top"], c["wrap_bottom"], pc + 1)
+        npc_seq = z3.If(pc == wrap_top, wrap_bottom, pc + 1)
         jump = z3.And(is_jmp, take)
         npc = z3.If(done, z3.If(jump, jtarget, npc_seq), pc)
+        # CLKDIV 0 reserves a tick for the fetch on all outcomes of the
+        # opcode, including a false predicate and a SKIP-cancelled JMP.
+        resident = z3.Or(jtarget == pc, jtarget == npc_seq, jtarget == wrap_bottom,
+                         jtarget == c["trap"])
+        refill = z3.And(z3.Or(op == 0, op == 6), z3.Or(page_prefix, z3.Not(resident)))
+        retire_delay = z3.If(z3.And(refill, dly == 0), bv(1, 5), dly)
 
         # ---- commit (an evaluated tick) or count down the delay
         ev_done = z3.And(ev, done)
@@ -394,7 +410,8 @@ def run(words, cfg, env, P=8, Q=8):
         tr.pwrite.append(z3.And(ev, z3.Or(z3.And(w_out, h_out), z3.And(w_mov, h_mov),
                                           z3.And(w_set, h_set), z3.And(w_side, h_side))))
         pc = z3.If(ev, npc, pc)
-        delay = z3.If(ev, z3.If(done, dly, bv(0, 5)), delay - 1)
+        delay = z3.If(ev, z3.If(done, retire_delay, bv(0, 5)), delay - 1)
+        page_prefix = z3.If(ev_done, z3.And(op == 7, f75 == 7), page_prefix)
         x = z3.If(ev_done, nx, x)
         y = z3.If(ev_done, ny, y)
         crc = z3.If(ev_done, ncrc, crc)

@@ -448,14 +448,16 @@ class Poller:
 
 async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, wire=None,
                    seed=1, tx=True, rx_after=0, source=None, poll_bits=2000, poller=Poller):
-    """Run the tester for `clocks`, polling at least every `poll_bits` bit
-    times (plus whatever a poll costs); then stop the checker and read the
-    rest. Return a BertResult covering every bit up to `clocks`. Any
+    """Run the tester for `clocks`, polling on a fixed `poll_bits` schedule
+    in bench clocks. A poll that spans another slot resumes at the next
+    available slot. Then stop the checker and read the remaining reports. Any
     length: the poller unwraps TIME. `poller` makes the Poller (a subclass
     can unwrap TIME with the host's own clock, as pemu.instruments does over
     the Basys 3's slow USB link)."""
     in_pin = TX_PIN if loopback else RX_PIN
     poll_clocks = poll_bits * bit_clocks(clkdiv)
+    if poll_clocks <= 0:
+        raise ValueError("poll_bits must be positive")
     assert poll_clocks // (clkdiv + 1) < 40_000, "poll at least once per TIME period"
     for dev in (wire, source):
         if dev is not None and getattr(dev, "bench", None) is not b:
@@ -476,9 +478,15 @@ async def run_bert(b, clocks, order=7, inverted=None, clkdiv=0, loopback=True, w
     if source is not None:
         source.go = True
     deadline = b.cycles + clocks
-    while deadline - b.cycles > poll_clocks:
-        await b.run(poll_clocks)
+    next_poll = b.cycles + poll_clocks
+    while next_poll < deadline:
+        await b.run(next_poll - b.cycles)
         await poller.poll()
+        # Reading an error report takes additional RAM/SPI clocks. Keep the
+        # next poll on the same bit grid as the first, including after a
+        # slow read spanning one or more scheduled polls.
+        elapsed = b.cycles - next_poll
+        next_poll += (1 + elapsed // poll_clocks) * poll_clocks
     await b.run(max(0, deadline - b.cycles))
     await b.write(A_CTRL, ctrl(enable=0))             # stop: TIME and the ring freeze
     for _ in range(2):                                # twice: a re-armed DMA drains the FIFO
@@ -611,8 +619,7 @@ async def bert_ram_full(b):
     flips = [300, 400] + list(range(1000, 1600))
     wire = Wire(TX_PIN, bit_clocks(0), delay=3, flips=flips)
     r = await run_bert(b, bit_clocks(0) * 2000, loopback=False, wire=wire, poll_bits=200)
-    # the last complete poll before the burst: 200 bits apart plus the poll's
-    # own cost (hundreds of clocks per SPI read on the RTL bench)
+    # Poll slots are 200 bits apart. A slow SPI poll can span whole slots.
     assert r.lost_after is not None and 450 <= r.lost_after <= 1000, r.lost_after
     assert r.nbits == r.lost_after and r.errors == [300, 400], (r.nbits, r.errors)
 

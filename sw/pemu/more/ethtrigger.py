@@ -103,8 +103,7 @@ async def eth_trigger(b):
     mon, src = await _run(b, frames)
     assert mon.frames == [eth.with_fcs(reply_frame(n)) for n in range(3)], len(mon.frames)
     lat = latencies(mon, src, [0, 3, 4])
-    assert max(lat) - min(lat) <= 1, lat
-    assert 480 < min(lat) < 620, lat          # 9.6 us gap + a fixed overhead
+    assert lat == [485.0] * 3, lat           # 480 clocks IFG + 5 clocks overhead
 
 
 async def eth_trigger_phase(b):
@@ -114,7 +113,8 @@ async def eth_trigger_phase(b):
     mon, src = await _run(b, frames, phase_ns=13.0, ppm=100.0)
     assert len(mon.frames) == 2, len(mon.frames)
     lat = latencies(mon, src, [0, 1])
-    assert max(lat) - min(lat) <= 1 and 480 < min(lat) < 620, lat
+    assert max(lat) - min(lat) <= 1, lat
+    assert all(abs(t - 485) <= 1 for t in lat), lat
 
 
 SCENARIOS = [eth_trigger, eth_trigger_phase]

@@ -34,7 +34,7 @@ _ref_cache = {}
 def _hand(spec, hand_cfg, cfg_default):
     prog = assemble_file(os.path.join(PROGRAMS, spec.hand + ".pasm"))
     cfg = dict(cfg_default, **hand_cfg[spec.hand])
-    cfg.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top)
+    cfg.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top, trap=prog.trap)
     return prog.code, cfg
 
 

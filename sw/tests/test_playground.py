@@ -27,7 +27,8 @@ NODE = shutil.which("node")
 def digest(c, rdata):
     e = [[g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt, g.crc, g.crc_x, g.time, g.divcnt,
           g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl, g.to_cnt, g.wake,
-          g.annul, g.pop_armed, g.page, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
+          g.annul, g.pop_armed, g.page, g.iv, g.iq, g.imem_q,
+          g.trap_fill, g.trap_iq, g.bottom_fill, g.bottom_iq, g.page_prefix, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
          for g in c.engines]
     ln = [[n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl, n.seen,
            n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk,
@@ -85,6 +86,8 @@ def trace(seed, clocks):
             addr = rng.choice([rng.randrange(0x40, 0x80), engine_base(rng.randrange(2)) + 15,
                                A_RAM_DATA])
             ops.append((ui, uio, 0, 0, 0, addr, 0, 1))  # v5: the pre-read
+            if addr == A_RAM_DATA:
+                ops.append((ui, uio, 0, 0, 0, addr, 0))  # capture before load
             ops.append((ui, uio, 0, 1, 0, addr, 0))
             ops.append((ui, uio, 0, 0, rng.random() < 0.9, addr, 0))
         else:
@@ -275,7 +278,7 @@ def test_tour_in_headless_chrome(tmp_path):
                         "--dump-dom", page.as_uri() + "?selftest#uart"],
                        capture_output=True, text=True, timeout=120)
     m = re.search(r'<pre id="selftest">(.*?)</pre>', r.stdout)
-    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    assert m, f"Chrome exited {r.returncode}\n{r.stdout[-2000:]}{r.stderr[-2000:]}"
     out = json.loads(html.unescape(m.group(1)))
     assert out["ok"], out
     assert [s["step"] for s in out["steps"]] == [1, 2, 3, 4, 5, 6]
@@ -295,7 +298,7 @@ def test_editor_overlay_in_headless_chrome(tmp_path):
                         "--dump-dom", page.as_uri() + "?editortest#uart"],
                        capture_output=True, text=True, timeout=120)
     m = re.search(r'<pre id="editortest">(.*?)</pre>', r.stdout)
-    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    assert m, f"Chrome exited {r.returncode}\n{r.stdout[-2000:]}{r.stderr[-2000:]}"
     out = json.loads(html.unescape(m.group(1)))
     assert out["ok"], out
     assert [c["name"] for c in out["checks"]] == ["loaded", "typed", "pasted", "scrolled", "middle",

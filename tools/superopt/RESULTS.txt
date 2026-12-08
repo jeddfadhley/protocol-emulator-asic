@@ -1,6 +1,12 @@
 PEMU superoptimiser: results
 ============================
 
+Historical runs on the submitted v5 engine. These measurements and
+minimality certificates predate the instruction pipeline. The current
+search runs at CLKDIV 0 and accounts for the fixed redirect slot, PAGE
+prefixes and cached TRAP and WRAP_BOTTOM. Rerun a search under this timing
+contract before using its minimum word count for the pipelined engine.
+
 Tool: tools/superopt/superopt.py (method in its docstring; S and C in
 engine.py's docstring; the specs in specs.py). Machine: Apple M-series
 laptop, SHARED with other heavy jobs during these runs (load average

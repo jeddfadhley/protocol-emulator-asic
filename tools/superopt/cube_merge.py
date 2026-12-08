@@ -6,7 +6,9 @@ Several cube_search runs (e.g. one forward, one --reverse) may each cover
 part of the space. A top-level cube (opcodes of words 0..depth-1) counts as
 covered when its own line says UNSAT, or when it was split and every one
 of its 8 sub-cubes is covered (recursively). Prints the covered count and
-exits 0 only when all 7^depth cubes are covered and no log reports FOUND.
+exits 0 only when all opcode cubes are covered and no log reports FOUND.
+Submitted-v5 logs can be combined with each other. A pipelined search
+uses a distinct timing contract and requires matching logs.
 """
 
 import itertools
@@ -17,12 +19,24 @@ OPS = [0, 1, 2, 3, 4, 5, 7]
 SPLIT_ORDER = ((7, 5), (4, 2), (12, 10))
 LINE = re.compile(r"cube (\([0-9, ]+\))((?: w\d+\[\d+:\d+\]=\d+)*): (UNSAT|over budget|FOUND)")
 FIELD = re.compile(r" w(\d+)\[(\d+):(\d+)\]=(\d+)")
+HEADER = re.compile(r"^(\w+) k=(\d+) \[\w+\]: .*?opcodes of words 0\.\.(\d+)\)([^\n]*)", re.M)
 
 
-def parse(paths):
+def parse(paths, k, depth):
     unsat, split, found = set(), set(), []
+    identities = set()
     for p in paths:
-        for m in LINE.finditer(open(p, errors="replace").read()):
+        with open(p, errors="replace") as stream:
+            log = stream.read()
+        headers = HEADER.findall(log)
+        if not headers:
+            raise ValueError(f"{p}: missing cube search header")
+        for spec, words, last, details in headers:
+            if (int(words), int(last) + 1) != (k, depth):
+                raise ValueError(f"{p}: search size differs from requested k and depth")
+            timing = "pipelined" if "timing=pipelined" in details else "submitted v5"
+            identities.add((spec, timing))
+        for m in LINE.finditer(log):
             ops = tuple(int(x) for x in m.group(1).strip("()").split(",") if x.strip())
             fields = tuple((int(a), int(b), int(c), int(d)) for a, b, c, d in FIELD.findall(m.group(2)))
             key = (ops, fields)
@@ -32,7 +46,9 @@ def parse(paths):
                 found.append(key)
             else:
                 split.add(key)
-    return unsat, split, found
+    if len(identities) != 1:
+        raise ValueError("cube logs must use the same specification and timing contract")
+    return unsat, split, found, identities.pop()
 
 
 def children(cube, k):
@@ -56,11 +72,12 @@ def covered(cube, k, unsat, split):
 
 def main():
     k, depth, paths = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3:]
-    unsat, split, found = parse(paths)
-    tops = [(ops, ()) for ops in itertools.product(OPS, repeat=depth)]
+    unsat, split, found, (spec, timing) = parse(paths, k, depth)
+    opcodes = range(8) if k > 32 else OPS
+    tops = [(ops, ()) for ops in itertools.product(opcodes, repeat=depth)]
     cov = [c for c in tops if covered(c, k, unsat, split)]
     missing = [c[0] for c in tops if c not in cov]
-    print(f"{len(cov)}/{len(tops)} top-level cubes covered (UNSAT); {len(found)} FOUND")
+    print(f"{spec} ({timing}): {len(cov)}/{len(tops)} top-level cubes covered (UNSAT); {len(found)} FOUND")
     if missing:
         print(f"not covered ({len(missing)}): {missing[:12]}{' ...' if len(missing) > 12 else ''}")
     sys.exit(0 if not missing and not found else 1)

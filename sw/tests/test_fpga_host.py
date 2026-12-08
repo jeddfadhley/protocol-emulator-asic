@@ -62,6 +62,8 @@ class ModelSpi:
         for i in range(0, len(payload) - 1, 2):
             if rd:
                 self.clock(pre=True, addr=addr)
+                if addr == 0x69:
+                    self.clock()
                 w = self.clock(re=True, addr=addr)
                 self.clock(rc=True, addr=addr)
                 rx += bytes((w >> 8, w & 0xFF))
@@ -388,8 +390,9 @@ def test_cli_midi(link):
     link.ser.spi.midi = Keyboard(1600)
     rc, out = run(["midi", "--polls", "400"], link)
     assert rc == 0 and "playing A4" in out, out
-    # `synth` got A4 (440 Hz; its count stays in CRC) and then the closing rest.
-    assert link.ser.spi.core.engines[1].crc == music.synth_word(69) & music.X_MAX
+    # The inner loop saves X - 1 to pay for the two-tick outer JMP. The
+    # closing rest leaves A4's exact loop count in CRC.
+    assert link.ser.spi.core.engines[1].crc == (music.synth_word(69) & music.X_MAX) - 1
 
 
 # ---------------------------------------------------------------- any board, any OS

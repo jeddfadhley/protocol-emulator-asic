@@ -10,7 +10,8 @@ const cases = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 function digest(c, rdata) {
   const e = c.engines.map((g) => [g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt,
     g.crc, g.crc_x, g.time, g.divcnt, g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl,
-    g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.txf.join(","), g.rxf.join(",")]);
+    g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.iv, g.iq, g.imem_q,
+    g.trap_fill, g.trap_iq, g.bottom_fill, g.bottom_iq, g.page_prefix, g.txf.join(","), g.rxf.join(",")]);
   const l = c.lines.map((n) => [n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl,
     n.seen, n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk, n.rx_evt]);
   let ram = 0;

@@ -3,7 +3,7 @@
 ## At a glance
 
 - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words.
-- Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source.
+- Timing is counted in ticks: section 2.1 of the ISA gives the fixed redirect cost for each encoding and target.
 - The host (a PC or the demo board's RP2040) loads the program over SPI and feeds data through FIFOs.
 - Start from a working example in [`sw/programs/`](../sw/programs).
 
@@ -19,10 +19,12 @@ in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
 An engine runs a program in a loop. Each of the three engines has its own
 512-word instruction memory: 8 pages of 64 words. A program up to 64
 instructions fits in one page; a longer one runs on into the next page, and a jump to another page
-is `page n` then `jmp` (the assembler's `ljmp`); see "v5 pages" in [isa.md](isa.md). Each
-instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
-clocks. You set protocol timing by counting ticks. Data arrives from the host
-through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
+is `page n` then `jmp` (the assembler's `ljmp`). While the engine runs, an ordinary
+instruction takes `1 + delay` **ticks**, each `CLKDIV + 1` clocks. At `CLKDIV = 0`,
+a zero-delay jump that requires a refill reserves a second tick, including when
+its condition is false or SKIP cancels it. [ISA timing table](isa.md#21-ticks-and-timing)
+
+Data arrives from the host through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
 from the OSR to pins or registers. `IN` moves bits from pins into the input
 shift register (ISR), which goes back to the host through the RX FIFO.
 **Side-set** changes up to 3 pins (such as a clock line) in the same tick as
@@ -43,6 +45,7 @@ Run it from `sw/`, or put `sw/` on `PYTHONPATH`. From Python,
 
 ```
 .program name           ; optional
+.pipelined              ; optional timing annotation, emits zero words
 .side_set 1             ; 0-3 side-set bits; add "pindirs" to drive directions
 .define BAUD_TICKS 8    ; named constant
 .trap handler           ; label to jump to when a WAIT ... timeout expires
@@ -55,6 +58,67 @@ label:
 
 Comments start with `;` or `//`. With `.side_set n`, every instruction must
 carry a `side` value, and the delay field shrinks to `5 - n` bits.
+
+### Edge-timing report
+
+Use `--edge-timing` to print timing instead of hex. The optional `--config`
+file uses the same field names and defaults as Python's `EngineConfig`.
+The assembler takes side-set width, direction mode and delays from the program.
+Add `-o` to write hex while printing the report.
+
+Each instruction lists the pins it may change and the clock offsets from its
+evaluation. A value or output-enable write can take effect at offset 0.
+A `late` value write can take effect at offset 0.5, on the falling edge.
+The report includes side-set and differential mirroring. A write may leave
+a pin unchanged. The proof covers runs with matched control decisions and
+host access patterns. [Pad timing proof](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
+
+The first evaluation is clock 0. The report gives first offsets while the
+schedule is fixed, and loop offsets from each listed loop entry. An edge
+WAIT first samples the pin, then needs at least one more evaluation to
+detect a change. An armed WAKE can complete that first evaluation, and
+TIMEOUT zero can trap on it. Extra WAIT, FIFO or MAC retries add ticks.
+Side-set applies on the initial sample and on each retry. Conditional
+jumps, skips that affect control and computed jumps can select different paths.
+A path period is the time to complete the listed traversal. Extra passes
+through nested loops can extend it. The report covers
+one engine with fixed configuration and assumes no host pin writes, restarts,
+single steps or instruction-memory writes while it runs.
+
+For the UART example below, save the following configuration as `uart.json`
+and run the command from `sw/`.
+
+```json
+{"clkdiv":3,"out_base":8,"set_base":8,"set_count":1,"out_right":true,"x":7}
+```
+
+```sh
+python3 -m pemu.asm programs/uart_tx.pasm --edge-timing --config uart.json --check uart-spec.json
+```
+
+Save this as `uart-spec.json`.
+
+```json
+{"constraints":[{"name":"UART bit period","loop":"bitloop","kind":"period","min":32,"max":32}]}
+```
+
+The report marks the initial `pull` as runtime-dependent. Each time
+`bitloop` repeats, the `out` can change pin 8 at loop offset 0. The `out`
+and jump take 1 and 7 ticks respectively. At four clocks per tick the
+32-clock period passes. Consecutive equal bits can leave pin 8 unchanged.
+
+A constraint selects a loop by entry label, numeric address as a string, or
+the printed `entry..end` name. Bounds are inclusive and in chip clocks.
+Use `"kind":"high"`, `"low"` or `"pulse"` with a `pin` to check high,
+low or both pulse widths across repetitions of the selected traversals,
+including a change of branch on consecutive visits to their entry. A
+constant-level traversal can extend a pulse indefinitely. Pulse checks
+use constant writes to the pad value by default. Use `"signal":"enable"` to
+check GPIO drive and release durations. A constraint fails if the report cannot
+establish its timing. Set `"no_stall":true` to check the minimum timing
+of each selected traversal, including any initial edge sample and excluding
+additional runtime retries. The command
+exits with status 1 if any constraint fails.
 
 ### Instructions
 
@@ -122,16 +186,16 @@ bit-banged SPI from MicroPython.
 
 ## Tips
 
-- **Count ticks per bit first**, then choose `CLKDIV`. Make every path
-  through the loop take the same number of ticks; the formal properties
-  guarantee that each instruction takes exactly `1 + delay`.
+- **Count ticks per bit first**, then choose `CLKDIV`. For a fixed bit period,
+  give each path through the loop the same duration, including any jump refill.
+  Use the assembler's edge-timing report to check the resulting pin schedule.
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
-- **Compare and branch on anything:** `skip <cond>` then `jmp`.
-  A cancelled instruction still takes its tick, so both outcomes take the
-  same time: `skip x>=y` + `jmp short` classifies a measured pulse in two
-  ticks either way.
+- **Compare and branch** with `skip <cond>` then `jmp`.
+  At CLKDIV 0 with zero delays, `skip x>=y` followed by `jmp short`
+  takes two clocks if `short` is resident, or three if it needs refilling.
+  The classification takes the same time on both outcomes.
 - **Measure time:** `mov x, ~time` at the start, `mov x, x + time` at
   the end: X = elapsed ticks - 1. Add with `mov x, x + y`.
 - **Wait for either of two things:** `wake txdata` then `wait 0 pin 1`
@@ -181,7 +245,7 @@ bit-banged SPI from MicroPython.
 | Program | What it shows |
 |---------|---------------|
 | `uart_tx.pasm`, `uart_rx.pasm` | basic timing, framing-error flag |
-| `spi_master.pasm` | side-set clock, autopush/autopull, 4 instructions; MISO sampled on the falling edge (the input synchronizer's 2-clock delay), SCK held high while the RX FIFO is full |
+| `spi_master.pasm` | side-set clock, autopush/autopull, 4 instructions; MISO sampled on the falling edge (the input synchronizer's 2-clock delay), `.trap high` caches the retry address so SCK stays high while the RX FIFO is full |
 | `i2c_master.pasm` | open drain, clock stretching, repeated START, bus-timeout trap |
 | `ws2812.pasm` | sub-microsecond pulse timing |
 | `sd_cmd.pasm` | CRC unit generating SD-card CRC7 on the fly |
@@ -229,10 +293,8 @@ at robust protocols and at being verifiable:
   timing on every transition, which is how `eth_rx` decodes Manchester at
   only 5 samples per bit.
 - **Constant-time conditionals.** `skip <cond>` cancels the next
-  instruction, but the cancelled instruction still takes its tick and drives
-  its side-set, so both outcomes of a branch take the same time. PIO's
-  conditional jumps are also single-cycle, but have far fewer conditions;
-  PEMU's include X < Y, X == Y, FIFO levels and any event flag.
+  operation while preserving its side-set, delay and redirect slot. PEMU
+  conditions include X < Y, X == Y, FIFO levels and any event flag.
 - **Wait for either of two events.** `wake txdata` + `wait 0 pin 1`
   ends on whichever comes first: a device starting to talk or the host
   having something to send.

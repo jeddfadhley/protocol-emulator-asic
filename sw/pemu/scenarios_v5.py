@@ -26,10 +26,11 @@ async def dma_addr(b, channel):
 
 
 def eth_tx_fcs_cfg(timeout=0xFFFF, nlp_div=11):
-    """eth_tx_fcs: eth_tx's pins and link pulses; the CRC makes the FCS."""
+    """Use eth_tx's pin and link-pulse timing, with on-chip FCS generation.
+    The image packs 16 bits per word."""
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
                         set_count=1, diff=True, out_right=True, autopull=True,
-                        timeout=timeout, y=nlp_div, crc_out=True, crc32=True, crc_fcs=True,
+                        timeout=max(0, timeout - 1), y=nlp_div, crc_out=True, crc32=True, crc_fcs=True,
                         crc_poly=POLY_V, crc_poly_x=POLY_H)
 
 
@@ -229,7 +230,7 @@ ETH_BITINC = 13107
 
 
 def eth_rx_line_cfg(rd_pin):
-    return EngineConfig(in_base=RX_BIT, jmp_pin=RX_EVT, in_right=True, autopush=True,
+    return EngineConfig(in_base=RX_BIT, jmp_pin=RX_BIT, in_right=True, autopush=True,
                         timeout=0, y=RES_V, crc_in=True, crc32=True,
                         crc_poly=POLY_V, crc_poly_x=POLY_H)
 

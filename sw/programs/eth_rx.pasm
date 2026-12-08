@@ -17,19 +17,24 @@
 ; TIMEOUT 4, X = Y = bits that fit in the buffer - 1. RX DMA moves the words
 ; to the packet RAM. After each frame the last partial word and the number
 ; of unused bits (X) are pushed, and flag 1 is raised.
+; The configured wrap-bottom word is in a register, so both outcomes
+; of the bit-count jump cost one tick. WAIT's trap word is also registered.
+.pipelined
 .trap frame_end
-; Every path below restarts its wait exactly 3 clocks after the edge it
-; caught (a falling-through jump and the free wrap cost nothing extra), so
-; the engine stays locked to the mid-bit edges.
     jmp hunt0                     ; start in the "no 1 yet" state
 hunt1:
     wait any edge 0               ; the previous bit was 1
     jmp pin, data           [1]   ; 1, 1: end of the SFD
 hunt0:                            ; (a 0 falls through to here)
-.wrap_target
     wait any edge 0               ; looking for a 1 bit
-    jmp pin, hunt1          [1]   ; (a 0 wraps back for free)
-.wrap
+    jmp pin, hunt1          [1]
+    wait any edge 0               ; 0, 0: the same, unrolled
+    jmp pin, hunt1          [1]
+hunt0c:
+    wait any edge 0
+    jmp pin, hunt1                ; 2 clocks for either outcome
+    jmp hunt0c                    ; four zeros: reacquire outside a valid preamble
+.wrap_target
 data:
     wait any edge 0 timeout       ; mid-bit edge
     in pins, 1                    ; the bit is the level just after it
@@ -45,3 +50,4 @@ frame_end:
     mov x, y
     set flag, 1
     jmp hunt0
+.wrap

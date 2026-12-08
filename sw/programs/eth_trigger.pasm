@@ -19,6 +19,9 @@
 ; Needs 50 MHz and CLKDIV 0, like eth_rx.
 ; Config: IN_BASE = JMP_PIN = RD, CRC_IN, CRCPOLY, CRC = 0, TIMEOUT 4,
 ; Y = the signature; no autopush (only the signature is kept).
+; The configured wrap-bottom word is in a register, so both outcomes
+; of the bit-count jump cost one tick. WAIT's trap word is also registered.
+.pipelined
 .trap frame_end
     pull                          ; N - 1, once
     mov x, osr
@@ -27,10 +30,15 @@ hunt1:
     wait any edge 0               ; the previous bit was 1
     jmp pin, data           [1]   ; 1, 1: end of the SFD
 hunt0:
-.wrap_target
     wait any edge 0               ; looking for a 1 bit
     jmp pin, hunt1          [1]
-.wrap
+    wait any edge 0               ; 0, 0: the same, unrolled
+    jmp pin, hunt1          [1]
+hunt0c:
+    wait any edge 0
+    jmp pin, hunt1                ; 2 clocks for either outcome
+    jmp hunt0c                    ; four zeros: reacquire outside a valid preamble
+.wrap_target
 data:
     wait any edge 0 timeout       ; mid-bit edge
     in pins, 1                    ; the bit, into the CRC as well
@@ -38,11 +46,10 @@ data:
 drain:                            ; the header is in: the CRC stops here
     wait any edge 0 timeout       ; ignore the rest of the frame, locked to
     jmp drain               [1]   ; the mid-bit edges (3 clocks after each)
-frame_end:                        ; no edge for 4 ticks: the frame is over
+frame_end:                        ; five failed WAIT evaluations end the frame
     mov x, crc                    ; the header's signature
     mov crc, null                 ; ready for the next header
-    skip x==y                     ; a match cancels the jump: answer
-    jmp reload
+    jmp x!=y, reload              ; 2 ticks on match and mismatch
     set x, 31
 gap:
     jmp x--, gap            [14]  ; 480 ticks: the 9.6 us interframe gap
@@ -50,3 +57,4 @@ gap:
 reload:
     mov x, osr
     jmp hunt0
+.wrap

@@ -11,15 +11,18 @@
 ;
 ; Frames come from the packet RAM by DMA: word 0 = number of bits - 1, then
 ; the bits (preamble, SFD, frame, FCS), LSB first. See sw/pemu/eth.py.
-; Config: OUT_RIGHT, AUTOPULL (threshold 16), TIMEOUT = link pulse tick,
+; Config: OUT_RIGHT, AUTOPULL (threshold 16), TIMEOUT = requested link timer minus one,
 ; CRC register = link pulse divider (it is not used as a CRC here).
 .side_set 1 pindirs
 .trap link_pulse
+    set pins, 1             side 0   ; TP_IDL leaves the pair positive between frames
 idle:
     wait 1 flag 0 timeout   side 0   ; host raises flag 0 when a frame is queued
     pull                    side 0   ; bit count - 1
     out y, 16               side 0
     out x, 1                side 0   ; first bit
+; WRAP_BOTTOM supplies the target word for the one-tick bit-loop JMP.
+.wrap_target
 bit:
     mov pins, ~x            side 1 [1]   ; first half: inverted bit (2.5 ticks)
     mov pins, x late        side 1       ; second half: the bit, from 2.5 ticks
@@ -27,10 +30,9 @@ bit:
     jmp y--, bit            side 1
     set pins, 1             side 1 [14]  ; end of frame: 300 ns high (TP_IDL)
     mov y, crc              side 0       ; release the pair
-    jmp idle                side 0
+    jmp idle                side 0 [1]
 link_pulse:                              ; a wait timed out: no frame yet
-    jmp y--, idle           side 0
+    jmp y--, idle           side 0 [1]
     mov y, crc              side 0
-    set pins, 1             side 0
     nop                     side 1 [4]   ; 100 ns normal link pulse (NLP)
-    jmp idle                side 0
+    jmp idle                side 0 [1]

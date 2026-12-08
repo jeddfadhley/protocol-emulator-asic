@@ -3,7 +3,7 @@
 ## At a glance
 
 - Three **engines** each run their own program from a 512-word memory (8 pages of 64 words).
-- Every instruction is 16 bits and takes `1 + delay` engine ticks plus any stalls.
+- The interval between instruction evaluations is calculable from the program path and configuration. Section 2.1 gives the exact timing of redirects, retries and timeouts.
 - Eight opcodes: `JMP`, `WAIT`, `IN`, `OUT`, `PUSH`/`PULL`, `MOV`, `SET`. **Side-set** changes pins as part of any instruction, at no extra time.
 - Each engine also has a CRC unit and FIFOs to the host; the engines share a packet RAM with DMA and a multiply-accumulate unit.
 
@@ -22,23 +22,13 @@ channel per engine feeds the engines at wire speed, so a burst (an Ethernet
 frame, for example) does not depend on how fast the host is. The engines
 share a 16×16 multiply-accumulate unit (MAC), one owner at a time.
 
-> **Revisions.** This spec describes v5, the submitted design
-> (`VERSION` reads 5). It is a strict superset of the previous revision
-> (tag `v4-final`: two engines, 64-word instruction memories, a 128-word
-> packet RAM): every earlier binary and host routine behaves as before.
-> Where a register or field differs, the difference is noted in place,
-> marked **v5**. Memory contents are undefined at power-up: write before
-> use. Engine 2 is disabled at reset and invisible unless `BANK` or `CTRL2`
-> is written.
->
-> What else differs for a host: a host write to an enabled engine's
-> instruction memory stalls that engine for one clock; a TX DMA word reaches
-> the TX FIFO one clock later; new are `IMEM_PAGE` (0x71), the 9-bit PC with
-> `page`/`ljmp` (SET destination 7, a NOP before), wide `RAM_ADDR` and DMA
-> registers, `PCn`, `BANK`, `FEATURES`, `CTRL2` (0x79, enables engine 2),
-> `CTRL[10]` (restarts engine 2 with engines 0 and 1) and `IMEM_SEL[2]`.
-> Pins and flags are written by engine 0, then 1, then 2, then the host
-> (the later writer wins).
+> **Manual change — pipelined build.** This worktree changes instruction
+> fetch, packet RAM returns and MAC command latency relative to submitted v5.
+> Sections 2.1, 3a and 8.3 give the exact clock counts. The instruction and
+> register encodings are those of v5 (`VERSION` reads 5). Host software
+> selecting timings for this build must know which bitstream or chip it uses.
+> Initialize all reachable program words and packet data before use.
+> [Pipeline design, measured logic depth and slow-corner estimate](pipeline-timing.md)
 
 This document is the normative spec. The Python model (`sw/pemu/model.py`) is
 its executable form, and the RTL is checked against that model cycle by cycle.
@@ -102,7 +92,7 @@ Each engine has:
 
 | State      | Width | Notes |
 |------------|-------|-------|
-| `PC`       | 6     | relative to `ORIGIN` |
+| `PC`       | 9     | relative to `ORIGIN` |
 | `X`, `Y`   | 16    | scratch registers and loop counters |
 | `ISR`      | 16    | input shift register, with a bit count of 0-16 |
 | `OSR`      | 16    | output shift register, with a count of 0-16 (16 = empty) |
@@ -115,27 +105,76 @@ Each engine has:
 
 ### 2.1 Ticks and timing
 
-An engine advances on a **tick**. With `CLKDIV = N`, a tick happens every
-N+1 clocks. On each tick:
+**Changed in the pipelined build.** Let `C = CLKDIV + 1` in system clocks
+and `d` be the five-bit delay field after removing the configured side-set
+bits. Count from the rising edge that evaluates the instruction to the
+rising edge that evaluates its successor. The following table assumes a
+continuously enabled engine, fixed configuration and no intervening host
+access that takes the instruction port.
 
-1. If the delay counter is non-zero it decrements, and nothing else happens.
-2. Otherwise the instruction at `(ORIGIN + PC) mod 64` in the engine's own
-   instruction memory executes. It either
-   **completes**, or **stalls** (a WAIT whose condition is false, a blocking
-   PUSH/PULL, or autopush/autopull that cannot proceed). A stalled
-   instruction runs again on the next tick.
-3. When it completes, `PC` moves on and the delay counter loads the
-   instruction's delay field.
+| Instruction or event | Submitted v5, clocks | Pipeline, clocks |
+|---|---:|---:|
+| SET, IN, OUT except PC, MOV except PC, PUSH/PULL, MPUT/MGET, PAGE, SKIP, WAKE, ordinary wrap | `C(1+d)` | `C(1+d)` |
+| Direct JMP to a resident target, with no preceding PAGE | `C(1+d)` | `C(1+d)` |
+| Other direct JMP, any PAGE-prefixed JMP, MOV PC, OUT PC | `C(1+d)` | `max(2, C(1+d))` |
+| WAIT succeeds, wakes or is annulled | `C(1+d)` | `C(1+d)` |
+| WAIT, blocking FIFO, automatic shift or MAC retries | `C` per retry | `C` per retry |
+| WAIT times out, from final evaluation to handler | `C` | `C` |
+| RESTART pulse to the first evaluation, with the fetch tables ready | `C` | `max(2,C)` |
 
-So every instruction takes exactly `1 + delay` ticks, plus any stall ticks.
-`TIME` increments on every tick. An instruction that reads `TIME` sees the
-value from before its own tick's increment.
+A **resident target** is the JMP instruction's own PC, its sequential
+successor (including wrap), TRAP or WRAP_BOTTOM. The destination of an
+immediate JMP without PAGE uses the current PC's page. The previous
+retired **encoding** counts as a PAGE prefix even when SKIP annulled that
+PAGE. Delay and retry ticks hold the prefix state. RESTART clears it. The
+table charges the same time if a conditional jump falls through, if SKIP
+cancels it, and if the computed target numerically equals PC or the
+fall-through address. MOV/OUT PC always reserve the general redirect
+slot. `ljmp` takes the sum of its PAGE and its prefixed JMP.
 
-**Side-set** pins are written on every tick on which the instruction is
-evaluated, including stalled ticks. They are not written during delay ticks.
+Each engine executes from a 16-bit instruction register. During normal
+execution its SRAM holds the sequential successor. A separate pair of
+registers holds the configured trap and wrap-bottom instructions. When
+the PC advances sequentially, the instruction register takes the waiting
+word and the SRAM fetches one more word. A general redirect fetches the
+resolved successor, then loads it into the instruction register on the
+next edge. At CLKDIV 0 with zero encoded delay, retirement inserts one
+delay tick. Positive delays and divided clocks already provide that slot.
+TIME counts the delay tick. TIME reads see the counter before the current
+tick increments it.
 
-**Next PC:** if the instruction does not jump and `PC == WRAP_TOP`, the next PC
-is `WRAP_BOTTOM`. Otherwise it is `PC + 1` (mod 64). Wrapping costs no cycles.
+Side-set is driven at every evaluation, including retries and cancelled
+instructions. Delay ticks and fetch stalls have no pin effects. A late
+value write still reaches the pad on the following falling edge. Actual
+pin transitions can depend on the value written. The schedule of permitted
+writes depends only on the program, configuration and its explicit
+control decisions (including when a WAIT is satisfied or a FIFO is ready).
+
+**Host and fetch timing.** In the following table W is the edge of an
+isolated write. The last column gives the earliest subsequent evaluation at
+CLKDIV 0, zero outstanding delay. Unselected engines continue normally.
+
+| Host action | Fetch sequence in the pipeline | Earliest v5 evaluation | Earliest pipelined evaluation |
+|---|---|---:|---:|
+| PROG or TRAP write | W reads new TRAP, W+1 reads WRAP_BOTTOM, W+2 reads PC, W+3 loads the PC word | W+1 | W+4 |
+| Selected IMEM write | W writes SRAM, W+1 is frozen and reads TRAP, W+2 reads WRAP_BOTTOM, W+3 reads PC, W+4 loads the PC word | W+2 | W+5 |
+| RESTART pulse (one clock after CTRL write) | Pulse reads PC 0, next edge loads it | pulse+1 | pulse+2 |
+
+Consecutive writes restart the sequence. A selected IMEM write leaves
+the current evaluation at W intact. Its W+1 freeze holds the enabled
+engine's divider and TIME. On subsequent fill clocks, outstanding delay
+ticks and divider countdown proceed. When an evaluation would be due and
+the instruction register is invalid, the tick waits with divider and TIME
+held. A disabled engine continues fetching; STEP pulses request a single
+tick, ignore CLKDIV and do not synthesize a redirect delay. A STEP that
+would evaluate an invalid word does nothing. RESTART wins over STEP.
+Enabling an already primed disabled engine without RESTART gives its first
+tick C clocks after the enable write. Simultaneous changes to EN/CLKDIV
+use their pre-edge values on the retiring instruction, then apply the
+same validity and divider rules on each following edge.
+
+ORIGIN adds modulo 64 within each page. Sequential PC increments modulo
+512, or loads the full nine-bit WRAP_BOTTOM when PC equals WRAP_TOP.
 
 ### 2.2 Wait timeouts (trap)
 
@@ -304,7 +343,7 @@ Write `!` before a condition to negate it (`!pin`, `!flag 2`, `!txdata`).
 **`skip cond`** (SET destination 6): when the condition holds, the next
 instruction is **cancelled**: it does nothing (no jump, no register, pin,
 FIFO or flag change, and a cancelled WAIT does not wait), but it still
-takes its `1 + delay` ticks and still drives its side-set. So a program
+takes the full timing-table cost of its encoding and still drives its side-set. So a program
 takes the same time whichever way the condition goes, and a clock made
 with side-set keeps its shape. `skip` + `mov` (or `set`, `in`, ...) makes
 that one instruction conditional. `skip` + `jmp` is a conditional jump on
@@ -427,9 +466,9 @@ one page into the next (63 to 64, and so on), and wraps from `WRAP_TOP` to
 `WRAP_BOTTOM` as before, both now 9 bits (TRAP [11:9] and [14:12] give their
 high bits). A jump stays in the current page: JMP's 6-bit target, and the
 low 6 bits of `out pc`/`mov pc`, select a word in the page of the jumping
-instruction. So a far jump is `page n` then `jmp`: one extra tick, constant
-time (the assembler's `ljmp` writes the pair; it never inserts one by
-itself). `ORIGIN` offsets within the page: the fetched word is
+instruction. A far jump is `page n` then a prefixed `jmp`. At zero
+delay it takes three system clocks at CLKDIV 0 or two engine ticks at
+CLKDIV >= 1 (section 2.1). The assembler emits the pair for `ljmp`. `ORIGIN` offsets within the page: the fetched word is
 `{PC[8:6], (PC[5:0] + ORIGIN) mod 64}`, exactly v4's addressing in page 0.
 
 ### PUSH / PULL
@@ -473,25 +512,34 @@ advance). Addresses wrap at 128 (**v5**: `RAM_ADDR` has 10 bits and
 wraps at 1,024). **v5:** the contents are undefined at
 power-up and are not cleared by reset.
 
-**v5: one port.** The RAM is a single-port synchronous SRAM: one access per
-clock, read data a clock after the address. The host has it first: for a
-`RAM_DATA` write, and for a read in the clock before the read loads (the SPI
-slave issues that pre-read one system clock ahead of the SCK edge that
-starts the word, so SPI timing is unchanged). The DMA channels use it in any
-other clock.
+**Pipeline timing change.** One request can use the port per
+system clock. A read granted at edge t is captured from the SRAM at edge
+t+1. DMA and MAC consume the registered response at edge t+2. Consecutive
+reads may belong to different clients. Host writes and pre-reads take first
+priority, then DMA channels 0, 1 and 2, then the MAC.
+
+For SPI, the synchronized rising SCK edge that accepts the read command
+or commits the preceding word sets up the next address. The host pre-read
+uses the port at the **next system edge**. Its response is available one
+system edge later and is held through the SPI load, even if the host pauses
+SCK while DMA or MAC read other addresses. Load, commit and the minimum SCK
+half-period keep their v5 pin timing.
 
 Each engine has one DMA channel (`DMA0`, `DMA1`; **v5** channel 2 for
 engine 2, set up through `DMA0_ADDR`/`DMA0_COUNT` with `BANK.ENG`) that moves words between the
 RAM and that engine's FIFOs with no host involvement:
 
-- **TX** (`DIR` = 0): RAM to TX FIFO. A transfer happens when the TX FIFO
-  held fewer than 4 words at the start of the clock (**v5**: counting a word
-  that lands in this clock), the host is not writing that engine's FIFO
-  port, and the host does not have the RAM in the same clock. **v5:** the
-  transfer reads the RAM in that clock and the word enters the TX FIFO at the
-  end of the next one, so a channel still moves one word per clock. A host
-  write to the FIFO port in the clock a DMA word lands is dropped and sets
-  `TX_OVERFLOW`, as if the FIFO were full.
+- **TX** (`DIR` = 0): RAM to TX FIFO. At issue the FIFO must have room
+  counting its stored words **and both in-flight words**. The host must be
+  using neither this engine's FIFO write port nor the RAM. At the issue
+  edge the DMA advances its address and count. The word enters the FIFO
+  exactly **two clocks after issue** (v5: one); reads can still issue every
+  clock. A host FIFO write is dropped with `TX_OVERFLOW` when a DMA word
+  lands in that clock, or the FIFO's free slots are all reserved. STATUS
+  reports stored words. For example, a level of three with a DMA word due
+  on the next edge already occupies all four slots for a host write on
+  this edge. FLUSH drops a word landing at the FLUSH edge; a previously
+  issued word whose landing edge is later still arrives on schedule.
 - **RX** (`DIR` = 1): RX FIFO to RAM. A transfer happens when the RX FIFO
   held at least one word at the start of the clock, the host is not
   committing a read of that FIFO port, and the host does not have the RAM in
@@ -533,7 +581,7 @@ as 0 without losing a word that arrives during the read.
 
 | Addr        | Name     | Description |
 |-------------|----------|-------------|
-| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a write to the memory of an enabled engine stops that engine for the next clock (no tick; its divider holds), because the write takes the memory's one port and the instruction for that clock is not fetched. Loading a disabled engine is unaffected. |
+| 0x00-0x3F   | IMEM     | write only: instruction memory word `addr` of page `IMEM_PAGE`, of the engines selected by `IMEM_SEL`. Reads return 0. **v5:** contents are undefined at power-up; a selected write takes the port and starts the fixed cache reload in section 2.1. Loading a disabled engine is unaffected. |
 | 0x40 + 16e  | engine e block, below | **v5** with `BANK.ENG` = 1: 0x40 is engine 2's block (its FIFO port 0x4F), 0x50 engine 3's (absent: reads 0, writes ignored) |
 | 0x60        | CTRL     | [0] EN0, [1] EN1, [2] LOOPBACK. Write-only pulses, acting on the clock after the write: [4] RESTART0, [5] RESTART1, [6] STEP0, [7] STEP1, [8] FLUSH0, [9] FLUSH1; **v5** [10] RESTART2, [11] RESTART3 (so one write restarts every engine on the same clock) |
 | 0x61        | FLAGS    | [7:0] event flags |
@@ -601,7 +649,9 @@ ignore writes):
 **Restart** resets PC, the delay counter, ISR, OSR (count 16, empty), the
 timeout counter, the edge-armed bit and recorded level, the armed WAKE
 condition, a pending SKIP cancel, TIME and the clock divider. It does not affect the DMA channels. It keeps X, Y,
-CRC and the configuration. **Step** runs one tick of a disabled engine.
+CRC and the configuration. **Step** requests one tick of a disabled engine.
+An evaluation pulse during a fetch refill is consumed without issuing a word,
+as specified in section 2.1.
 **Flush** empties both FIFOs of an engine.
 ## Clarifications after an outside review (2026-12-05)
 
@@ -623,7 +673,7 @@ point number).
    ISR/OSR values were not listed. Now: FIFOs and sticky bits are kept,
    `STALLED` is cleared, ISR and OSR become 0; reset values are in the table.
 4. **Step** (4). Was: silent on `CLKDIV`, enabled engines and combined
-   pulses. Now: one tick whatever `CLKDIV` is, nothing on an enabled engine,
+   pulses. Now: one tick when the instruction is ready, whatever `CLKDIV` is, nothing on an enabled engine,
    restart wins over step, flush comes after the step.
 5. **Relative input indexes** (3, WAIT). Was: modulo stated for writes only.
    Now: `(IN_BASE + index) mod 16` for `pin` and `edge` waits too.
@@ -689,19 +739,18 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     from 127 to 0. COUNT 255 there means forever (0x7FF). A later
     `DMAn_ADDR` write leaves the window. Reading 0x6A/0x6B gives ADDR[6:0],
     COUNT as 255 for forever, otherwise at most 254, and DIR.
-19. **A host write to the word being fetched.** An `IMEM` write takes the
-    instruction memory's one port in clock t, so an enabled engine of that
-    memory does nothing in clock t+1 (no tick, divider held). Its next
-    instruction is fetched in t+1 and is seen in t+2. If the host rewrote
-    that same word, the engine runs the new word. A disabled engine is
-    unaffected, and a STEP cannot come in t+1 because a CTRL write cannot
-    be in clock t too.
-20. **The pre-read slot.** The SPI slave asks the packet RAM for the word
-    at `RAM_ADDR` one system clock before the SCK falling edge that starts
-    a `RAM_DATA` read word. That clock's RAM access belongs to the host: no
-    DMA transfer happens in it. A pre-read whose word is never clocked out
-    (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
-    the word commits.
+19. **A host write to a fetched word (pipeline change).** A selected
+    write at W starts the fixed fill sequence in 2.1. The next evaluation
+    of that address sees the new word, including when it is TRAP or
+    WRAP_BOTTOM. Submitted v5 could evaluate again at W+2; this build
+    can first evaluate again at W+5.
+
+20. **The pre-read slot (changed in the pipelined build).** A `RAM_DATA` pre-read
+    issues one system clock after accepting a read command or committing a
+    preceding word, using that next word's address. It occupies the RAM
+    port for one clock, even if CS_N rises before the load. `RAM_ADDR`
+    advances only at commit. A parallel bus master issues `bus_pre` at
+    least two system edges before `bus_re`.
 21. **Memories at power-up: write before use (rule for the host).** The
     instruction SRAMs and the packet RAM power up holding arbitrary words
     and keep them through reset. The host must write, before it relies on
@@ -713,8 +762,9 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     nobody wrote returns an arbitrary value. Reading unwritten words is
     otherwise harmless: a disabled engine still fetches every clock, and the
     SPI slave reads ahead one word past the end of a `RAM_DATA` burst, but
-    neither changes a pin, flag, FIFO or register (for the read-ahead, only
-    `MISO` after the host's last clocked bit, which the host ignores).
+    neither changes a protocol pin, flag, FIFO or architectural register.
+    The read-ahead can change `MISO` after the host's last clocked bit and
+    occupies the single RAM port for the one cycle specified in rule 20.
     Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
 
 
@@ -724,7 +774,7 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
 beside the engines: a 40-bit accumulator `ACC`, a 17-bit operand register
 `A`, three 10-bit packet-RAM pointers `PA`, `PB`, `PW`, a 10-bit `CFG`, and
 the result registers `RDQ` and `LGQ`. It reads and writes the packet RAM as
-its **last** user (host > DMA0 > DMA1 > MAC): it gets the port only in a
+its **last** user (host > DMA0 > DMA1 > DMA2 > MAC): it gets the port only in a
 clock no user above takes it, and nothing above depends on it (`pe_dma` has
 no MAC input).
 
@@ -797,16 +847,24 @@ cannot change during a RUN: `mput` stalls while BUSY). Products are exact
 |---|---|---|---|
 | 0, 1, 2 | PA, PB, PW | pointer <- value[9:0] | 0 |
 | 3 | CFG | value[9:0]: [4:0] S, [5] A8, [6] B8, [7] CLAMP8, [8] UA, [9] UB | 0 |
-| 4 | BIAS | value[0] = 0: ACC <- sext40 {RAM[PA+1], RAM[PA]}, PA += 2. value[0] = 1: ACC <- 0, no RAM access | 3 (1) |
-| 5 | RUN | n = value[9:0]: n times ACC += A_k * B_k, A_k from the stream at PA, B_k at PB | 2n + 3 (n = 0: 3) |
+| 4 | BIAS | value[0] = 0: ACC <- sext40 {RAM[PA+1], RAM[PA]}, PA += 2. value[0] = 1: ACC <- 0, no RAM access | **4** (clear: **2**) |
+| 5 | RUN | n = value[9:0]: n times ACC += A_k * B_k, A_k from the stream at PA, B_k at PB | **2n + 4**, including n = 0 |
 | 6 | WR | RAM[PW] <- value, PW += 1 | 2 |
-| 7 | INC | RAM[a] += 1 (0xFFFF stays), a = value[9:0] | 3 |
-| 8 | RD | RDQ <- RAM[a], a = value[9:0] | 2 |
+| 7 | INC | RAM[a] += 1 (0xFFFF stays), a = value[9:0] | **4** |
+| 8 | RD | RDQ <- RAM[a], a = value[9:0] | **3** |
 | 9 | MULA | A <- value | 0 |
 | 10, 11 | MUL, MACC | ACC <- (or +=) A * value | 2 |
 | 12 | LOG | LGQ <- lg8(value) | 1 |
 | 13 | GIVE | OWNER <- value[1:0]: the owner hands the unit to another engine. ACC, A, the pointers, CFG, RDQ and LGQ are kept. Only the owner can issue it (a non-owner's `mput` does nothing), and since `mput` stalls while BUSY it lands only on an idle unit. A host MAC_CTRL write in the same clock wins. The new owner's `mput`/`mget` act from the next clock | 0 |
 | 14-15 | - | nothing | 0 |
+
+**Pipeline timing change.** A command that reads RAM waits one
+extra clock for the registered response: BIAS was 3 (clear: 1), RUN was
+2n + 3, INC was 3 and RD was 2. A clear and a zero-length RUN also
+pay that clock, so the added cost is independent of the operand. INC issues its write three clocks after
+its read grant in the absence of contention. RUN still issues successive A
+and B reads on consecutive grants. A host abort discards outstanding read
+tags; a response consumed at the abort edge still takes effect.
 
 Pointer arithmetic is modulo 1,024. **RUN streams:** without A8, A_k is the
 word at PA and PA advances after each term; with A8 each word gives two
@@ -817,11 +875,13 @@ a byte comes from a word already read. The last A operand stays in A.
 **lg8(x)** = 8 m + f, m the index of x's top 1 bit, f the three bits below
 it (zeros below bit 0); lg8(0) = 0.
 
-**Contention.** Every RAM access waits for a clock in which no user above
-takes the port; each clock waited adds one clock to BUSY. The sequencer's
-state, BUSY and the RAM request trace depend only on the commands, n, CFG
-and the grants, never on an operand, a RAM word or ACC (proved:
-`formal/mac_ct.v` via `formal/mac_run.sh`).
+**Contention.** Every RAM access waits for a clock in which no higher-priority
+user takes the port. Each denied request adds one clock to BUSY.
+For a fixed command sequence, control fields (including RUN length and BIAS
+clear), ownership, configuration and grants, BUSY and the request/write
+strobes have the same timing for every payload, RAM word and accumulator
+value. INC and RD may address different words on that schedule.
+[MAC constant-time proof](../formal/mac_ct.v)
 
 ### 8.4 Results (`mget q`)
 

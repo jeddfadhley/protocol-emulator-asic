@@ -1,12 +1,15 @@
 .program usb_ls_rx
+.pipelined
 ; USB low-speed (1.5 Mbit/s) receiver and bus sniffer, at 50 MHz, CLKDIV 0.
 ; Records the D+/D- line state in the middle of every bit; the host decodes
 ; NRZI, bit stuffing, PIDs and CRCs (sw/pemu/usb.py: split_capture).
 ;
 ; A bit is 33.3 clocks. After every transition on D+ the engine re-syncs and
 ; samples 16 clocks later, in the middle of the bit. When a bit passes with no
-; transition, the WAIT times out after one bit (TIMEOUT 29: 33 clocks from
-; sample to sample) and the trap handler samples instead. USB bit stuffing
+; transition, the WAIT times out after one bit and the trap handler samples
+; instead. TIMEOUT 29 gives 33 clocks from sample to sample: 30 WAIT
+; evaluations, two ticks for the uncached `jmp x--`, and one for IN.
+; USB bit stuffing
 ; guarantees a transition at least every 7 bits, so the error never grows
 ; past a few clocks.
 ;
@@ -25,15 +28,12 @@ start:
 .wrap_target
 edge:
     mov x, y                [14]  ; re-sync: 15 clocks
+sample:
     in pins, 2                    ; sample D+ and D- 16 clocks after the edge
-wait:
     wait any edge 0 timeout       ; next transition, or one bit time without one
 .wrap
 no_edge:                          ; trap: no transition for a whole bit
-    jmp x--, sample
+    jmp x--, sample               ; 2 clocks on either outcome
     mov isr, null                 ; packet over: drop the unfinished word
     set flag, 1
     jmp start
-sample:
-    in pins, 2
-    jmp wait

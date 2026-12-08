@@ -21,7 +21,7 @@ module pe_spi (
 
     output reg         bus_we,
     output wire        bus_re,
-    output wire        bus_pre,
+    output reg         bus_pre,
     output wire        bus_rc,
     output reg  [6:0]  bus_addr,
     output reg  [15:0] bus_wdata,
@@ -58,10 +58,14 @@ module pe_spi (
   // aborted word, never consumes data.
   wire load = !cs_n && data_phase && rw && sck_fall && bitcnt == 4'd0;
   assign bus_re = load;
-  // v5: the clock before each load, so the packet RAM (a synchronous SRAM)
-  // can read the word the load returns. sck_fall in the next clock is this
-  // sample pair moved on by one.
-  assign bus_pre = !cs_n && data_phase && rw && sck_s[1] && !sck_s[0] && bitcnt == 4'd0;
+  // Issue the pre-read just after the command (or the preceding commit),
+  // once bus_addr and the auto-incremented RAM pointer name the next word.
+  // This uses only synchronized inputs and gives the two read stages time
+  // even at the minimum four system clocks per SPI half-period.
+  always @(posedge clk)
+    bus_pre <= rst_n && !cs_n && sck_rise &&
+               ((!data_phase && bitcnt == 4'd7 && shift_in[6]) ||
+                (data_phase && rw && bitcnt == 4'd15));
   assign bus_rc = !cs_n && data_phase && rw && sck_rise && bitcnt == 4'd15;
   assign miso = shift_out[15];
 

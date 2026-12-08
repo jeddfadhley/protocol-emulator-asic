@@ -229,6 +229,39 @@ async def test_spi_uneven_sck(dut):
 
 
 @cocotb.test()
+async def test_spi_packet_read_during_dma(dut):
+    """Pause SCK between packet pre-read and load while TX DMA reads other words."""
+    from pemu import assemble, EngineConfig
+    b = await bench(dut)
+    base = 900
+    words = [0xA159, 0xC673, 0x33E1, 0x079C]
+    await b.ram_write(base, words)
+    await b.ram_write(0, [0xDEAD] * 40)
+    # One DMA word consumed every 32 clocks. Both 48-clock pauses below
+    # therefore include a read of 0xDEAD after the host response arrives.
+    await b.setup(0, assemble("pull [31]"), 0, EngineConfig())
+    await b.start(1)
+    await b.write(A_RAM_ADDR, base)
+    await b.dma(0, 0, 40)
+
+    def high(i):
+        # Keep SCK high after the command and second word's commit. The
+        # intervening word uses the minimum four clocks until its load.
+        return 48 if i in (7, 39) else 4
+
+    # Clock three complete words, then abort halfway through the fourth.
+    rx = await _transfer_timed(b, [0x80 | A_RAM_DATA] + [0] * 7, lambda i: 4, high)
+    assert [rx[i] << 8 | rx[i + 1] for i in (1, 3, 5)] == words[:3]
+    assert rx[7] == words[3] >> 8
+    # This burst increments the register address from RAM_ADDR to RAM_DATA,
+    # where the aborted word is still waiting. Its final commit advances once.
+    assert await b.read_burst(A_RAM_ADDR, 2) == [base + 3, words[3]]
+    assert await b.read(A_RAM_ADDR) == base + 4
+    addr, count = await b.dma_state(0)
+    assert 4 < addr <= 40 and addr + count == 40
+
+
+@cocotb.test()
 async def test_spi_read_snapshot(dut):
     """A read word is the register's value at the falling SCK edge that
     starts the word: a change after that edge (here MOSI, which PIN_IN shows

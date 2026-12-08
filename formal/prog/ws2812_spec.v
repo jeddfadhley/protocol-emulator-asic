@@ -57,11 +57,12 @@ module ws2812_spec (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
       .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b0), .hfsel(sel && off == 4'hf),
       .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags(8'h0),
       .out_mask(out_mask), .out_val(out_val), .late_val(), .oe_mask(), .oe_val(),
       .flag_set(), .flag_clr(),
-      .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(1'b0),
+      .dma_pending(1'b0), .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(1'b0),
       .tx_level(), .rx_level(), .rx_word(),
       .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
@@ -95,7 +96,10 @@ module ws2812_spec (
     if (rst_n && started) begin
       if (!on && !first) assert (!line);      // low before the frame
       if (on || first) assert (line == want); // each bit's waveform, then low
-      assert (lat <= 6'd4);                   // the frame starts promptly
+      // Restart refills the execute register in one clock. OUT [2] and
+      // the registered side-set then place the first rise at clock five.
+      assert (lat <= 6'd5);
+      if (first) assert (lat == 6'd5);
     end
   end
 

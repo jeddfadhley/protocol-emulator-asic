@@ -10,11 +10,10 @@
 // the TX FIFO, RX moves RX FIFO words into the RAM. See docs/isa.md section 3a.
 //
 // v5: the packet RAM is a single-port SRAM, one access per clock, given to
-// the host (a RAM_DATA write, or the read the SPI slave issues the clock
-// before a RAM_DATA read), else the lowest-numbered channel that can move a
+// the host (a RAM_DATA write, or the SPI slave's RAM_DATA pre-read), else the lowest-numbered channel that can move a
 // word (0 > 1 > 2). An RX transfer is one write. A TX transfer reads the word
-// in clock t and it lands in the TX FIFO at the end of t+1 (push[c], from the
-// SRAM's output); the room test counts the word in flight, so a channel can
+// in clock t and it lands in the TX FIFO at the end of t+2 (push[c], from the
+// registered response); the room test counts both words in flight, so a channel can
 // still move one word per clock. A channel also stands aside when the host
 // uses the same FIFO in that clock. Every per-channel bus below is channel c
 // at bits [W*c +: W].
@@ -32,7 +31,7 @@ module pe_dma #(
     input  wire [N-1:0]  host_push,     // write to engine c's FIFO port
     input  wire [N-1:0]  host_commit,   // read commit at engine c's FIFO port
     input  wire          host_ram_we,   // write to RAM_DATA
-    input  wire          host_ram_pre,  // RAM read for a RAM_DATA load next clock
+    input  wire          host_ram_pre,  // RAM read for a RAM_DATA load
 
     // Host writes to the channel registers
     input  wire [1:0]    reg_we,        // legacy DMA0/DMA1 (0x6A/0x6B): channels 0, 1 only
@@ -50,7 +49,8 @@ module pe_dma #(
     output wire          ram_we,
     output wire          ram_re,        // a TX transfer reads the RAM
     output wire [1:0]    sel,           // the channel the transfer belongs to
-    output reg  [N-1:0]  push,          // a TX word lands (read last clock)
+    output reg  [N-1:0]  pending,       // a TX response is entering the output register
+    output reg  [N-1:0]  push,          // a TX word lands (read two clocks ago)
     output wire [N-1:0]  pop
 );
 
@@ -97,8 +97,9 @@ module pe_dma #(
       wire [2:0]  txl = tx_level[3*g +: 3];
       wire [2:0]  rxl = rx_level[3*g +: 3];
       wire        act = ch[20:10] != 11'd0;
-      // room for one more TX word, counting the one landing in this clock
-      wire        room = push[g] ? txl < 3'd3 : txl != 3'd4;
+      // A DMA issue reserves a FIFO slot through both response stages.
+      wire        room = (txl < 3'd2) || ((txl == 3'd2) && !(pending[g] && push[g]))
+                         || ((txl == 3'd3) && !(pending[g] || push[g]));
       wire        hw = leg_we[g] || addr_we[g] || count_we[g];
       assign rxd[g] = ch[21];
       assign ok[g]  = act && !host_ram && (ch[21] ? (rxl != 3'd0 && !host_commit[g])
@@ -116,9 +117,11 @@ module pe_dma #(
       always @(posedge clk) begin
         if (!rst_n) begin
           ch <= 23'd0;
+          pending[g] <= 1'b0;
           push[g] <= 1'b0;
         end else begin
-          push[g] <= go[g] && !ch[21];
+          pending[g] <= go[g] && !ch[21];
+          push[g] <= pending[g];
           // A host write replaces the fields it writes; the others still
           // advance with a transfer in the same clock (a legacy write
           // replaces all of them, as in v4)
@@ -176,12 +179,13 @@ module pe_dma #(
   // landed and a host write the engine accepted (pe_engine: not when full,
   // not when a word lands); pops are free. f_* hold last clock's values.
   reg [3*N-1:0] f_l;
-  reg [N-1:0]   f_g, f_rd_q;
+  reg [N-1:0]   f_g, f_rd_q, f_pending;
   reg           f_r;
   always @(posedge clk) begin
     f_l <= tx_level;
     f_r <= rst_n;
     f_rd_q <= f_rd;
+    f_pending <= pending;
   end
   generate
     for (g = 0; g < N; g = g + 1) begin : g_f
@@ -190,7 +194,8 @@ module pe_dma #(
       wire [2:0]  txl = tx_level[3*g +: 3];
       wire [2:0]  rxl = rx_level[3*g +: 3];
       wire        hw = leg_we[g] || addr_we[g] || count_we[g];
-      always @(posedge clk) f_g[g] <= push[g] || (host_push[g] && txl != 3'd4);
+      wire host_room = txl < 3'd3 || (txl == 3'd3 && !pending[g]);
+      always @(posedge clk) f_g[g] <= push[g] || (host_push[g] && host_room);
       always @(*) begin
         assume (txl <= 3'd4 && rxl <= 3'd4);
         // Never underflow an RX FIFO; never collide with the host there
@@ -203,8 +208,10 @@ module pe_dma #(
         if (f_past_valid && !f_r) assume (txl == 3'd0);
         if (f_past_valid && f_r && rst_n) begin
           assume ({1'b0, txl} <= {1'b0, f_l[3*g +: 3]} + f_g[g]);
-          // a word lands exactly one clock after its read
-          assert (push[g] == f_rd_q[g]);
+          // Exact read-to-FIFO latency, including consecutive grants.
+          assert (pending[g] == f_rd_q[g]);
+          assert (push[g] == f_pending[g]);
+          assert ({1'b0, txl} + pending[g] + push[g] <= 4'd4);
           assert (!(push[g] && txl == 3'd4));
         end
       end

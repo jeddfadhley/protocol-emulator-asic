@@ -7,6 +7,9 @@
 ; CLKDIV = 499 (10 us ticks), CRC = 12497 is 125 ms, a 16th note at 120 bpm.
 ; The host sets flag 0 when it starts both engines, so the first note
 ; plays at once.
+; Keep the outer loop in the configured TRAP target register. This program
+; has no timeout waits. Both JMPs then take one tick at every CLKDIV.
+.trap step
 .define NEXT 0
 .wrap_target
     pull                    ; this note's word

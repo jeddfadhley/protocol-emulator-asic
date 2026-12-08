@@ -550,32 +550,36 @@ def discriminating_probe(a, b, err_a=0.0, err_b=0.0, bit=None):
 #   R1 CTRL pulses (RESTART) act on the clock after the CTRL write (0x60).
 #   R2 Restart resets the PC, TIME and the clock divider; with CLKDIV = D a
 #      tick happens every D + 1 clocks (2.1). The divider counts the clocks
-#      after the restart clock, so the first tick is D + 1 clocks after it.
-#   R3 Every instruction takes 1 + delay ticks (2.1); a WAIT re-checks its
-#      condition every tick.
+#      after restart; the refill gives a first tick max(2, D + 1) clocks later.
+#   R3 For these programs, a zero-delay JMP to an uncached target takes
+#      two ticks at CLKDIV 0, on either outcome. Self-loops, sequential
+#      targets, WRAP_BOTTOM and TRAP keep 1 + delay. WAIT retries every tick.
 #   R4 Loopback: a pin reads PIN_OUT with no synchronizer (1), so a value
 #      written on clock c is read from clock c + 1.
 #
 # Let clock R be the restart clock (R1). Engine 1 (replay, CLKDIV 0) ticks
-# on R + 1, R + 2, ... (R2). replay.pasm runs set, mov, pull, out, then
-# `mov pins, isr` on its 5th tick (R + 5): the starting level. Each later
+# on R + 2, R + 3, ... (R2). replay.pasm runs set, mov, pull, mov, then
+# `mov pins, isr` on its 5th tick (R + 6): the starting level. Each later
 # edge k costs exactly its interval I_k (6 loop ticks + a countdown of
-# I_k - 6, replay.pasm), so edge k is written on clock R + 5 + S_k, where
+# I_k - 6, replay.pasm), so edge k is written on clock R + 6 + S_k, where
 # S_k = I_1 + ... + I_k is the edge's time in the Stim (stim.edges[k-1]).
-# So: measure clocks u from R + 5; edge k is written at u = S_k and, by R4,
+# So: measure clocks u from R + 6; edge k is written at u = S_k and, by R4,
 # engine 0 reads it from u = S_k + 1. (That is the "+ 1" in line() below.)
 #
-# Engine 0 (uart_rx, CLKDIV D) ticks on R + (D + 1) * (j + 1) (R2), that is
-# u = D + 1 + j (D + 1) - 5 = D - 4 + j (D + 1). (That is tick() below.)
+# Engine 0 (uart_rx, CLKDIV D) ticks first on R + max(2, D + 1), then every
+# D + 1 (R2). In stimulus clocks this is
+# u = max(2, D + 1) - 6 + j (D + 1). (That is tick() below.)
 #
 # uart_rx.pasm, tick by tick (R3), from the tick W on which `wait 0 pin 0`
 # sees the line low:
 #   W+1        set x, 7 [10]        (11 ticks)
 #   W+12+8j    in pins, 1           data bit j (j = 0..7); jmp x-- [6] between
 #   W+76       jmp pin, good        the stop bit
-#   good:  W+77 in null, 8;  W+78 push;  W+79 back to `wait 0 pin 0`
+#   With D >= 1, good: W+77 in null, 8;  W+78 push;  W+79 back to `wait 0 pin 0`
 #   bad:   W+77 set flag 0;  W+78 mov isr, null;  W+79 `wait 1 pin 0` until
 #          the line is high (tick H);  H+1 jmp start;  H+2 `wait 0 pin 0`
+# At D = 0, JMP pin, good at W+76 takes one extra tick on either outcome.
+# JMP start targets WRAP_BOTTOM and still takes one.
 # The X-ray then compares this with what the real firmware does on the
 # model (and, later, the RTL): any slip in these constants would show up as
 # whole rows of mismatched cells, and there are none.
@@ -603,7 +607,7 @@ def predict_uart_rx(stim, div, prev_level=1, limit=None):
         return stim.level0 ^ (n & 1)
 
     def tick(j):
-        return div - 4 + j * (div + 1)
+        return max(2, div + 1) - 6 + j * (div + 1)
 
     def first_tick(j, level):
         while tick(j) <= limit:
@@ -615,20 +619,21 @@ def predict_uart_rx(stim, div, prev_level=1, limit=None):
     out, fe, j = [], False, 0
     while True:
         w = first_tick(j, 0)
-        if w is None or tick(w + 79) > limit:
+        branch_wait = int(div == 0)
+        if w is None or tick(w + 79 + branch_wait) > limit:
             return out, fe
         value = 0
         for b in range(8):
             value |= line(tick(w + 12 + 8 * b)) << b
         if line(tick(w + 76)):
             out.append(value)
-            j = w + 79
+            j = w + 79 + branch_wait
         else:
             fe = True
-            h = first_tick(w + 79, 1)
+            h = first_tick(w + 79 + branch_wait, 1)
             if h is None:
                 return out, fe
-            j = h + 2
+            j = h + 2  # JMP start hits the configured wrap-bottom target
 
 
 def self_glitch_stims(div, k, positions, width, phases=1, per_shot=14, byte=0xFF):

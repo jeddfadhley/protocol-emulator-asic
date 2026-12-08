@@ -116,10 +116,13 @@ def test_pins_play_the_plan_exactly():
         assert n > 100
         got = band.group_edges(log, pins, t0)[:n]
         assert [m for _, m in got] == [m for _, m in want[:n]]
-        assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {1}   # one constant tick
-    # the first hit is a kick: its pin starts moving when planned (+36 ticks of set-up)
+        # At CLKDIV 0 the first OUT evaluates two clocks after RESTART.
+        # Every subsequent edge must have that same offset from the score.
+        assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {2}
+    # The first, zero-gap kick rises 38 ticks after its PULL. The initial
+    # PULL shares the chord and melody engines' two-clock restart latency.
     kick = [t for t, w in log.edges if t >= t0 and w >> band.KICK_PIN & 1]
-    assert kick and abs((kick[0] - t0) - 36) <= 3
+    assert kick and kick[0] - t0 == 2 + 38
 
 
 SG = os.path.join(os.path.dirname(__file__), "..", "board", "songs", "smooth-grooves-band")
@@ -201,7 +204,7 @@ def test_slow_host_plays_exactly(period, jitter, seed):
         n = sum(1 for t, _ in want if t < end - 50_000)
         got = band.group_edges(log, pins, t0)[:n]
         assert n > 1000 and [m for _, m in got] == [m for _, m in want[:n]]
-        assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {1}
+        assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {2}  # fixed RESTART-to-OUT latency
     assert min(st["min_words_left"]) > 100
 
 

@@ -60,7 +60,7 @@ python3 prog/gen.py ws2812 build/ws2812.vh side_base=13 autopull=1 pull_thresh=8
 smt ws2812_spec ws2812; smt ws2812_cover ws2812 -DCOVER
 echo "== ws2812: any 24-bit colour, T0H/T1H/bit exact, then low: BMC 280 clocks"
 bmc ws2812_spec 280
-echo "== ws2812: all 24 bits are reached (step 260)"
+echo "== ws2812: all 24 bits are reached (step 261)"
 cover ws2812_cover 255:280
 fi
 
@@ -99,7 +99,7 @@ echo "== i2c_master: START, any byte, ACK or NAK, any stretch up to 3 after each
 bmc i2c_master_spec 185
 echo "== i2c_master: the same with one stretch of up to 8 after every fall: BMC 235 clocks"
 bmc i2c_master_once 235
-echo "== i2c_master: the whole transfer is reached (step 146)"
+echo "== i2c_master: the whole transfer is reached (step 148)"
 cover i2c_master_cover 140:150
 fi
 

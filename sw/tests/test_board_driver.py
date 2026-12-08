@@ -33,6 +33,8 @@ class ModelLink:
         for i in range(0, len(payload), 2):
             if rd:
                 self.core.clock(pre=True, addr=addr)
+                if addr == 0x69:
+                    self.core.clock()
                 w = self.core.clock(re=True, addr=addr)
                 self.core.clock(rc=True, addr=addr)
                 rx += bytes((w >> 8, w & 0xFF))
@@ -104,6 +106,8 @@ def test_ethernet_serves_ping_on_model():
             for i in range(0, len(payload), 2):
                 if rd:
                     self._clock(pre=True, addr=addr)
+                    if addr == 0x69:
+                        self._clock()
                     w = self._clock(re=True, addr=addr)
                     self._clock(rc=True, addr=addr)
                     rx += bytes((w >> 8, w & 0xFF))

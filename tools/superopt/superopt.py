@@ -16,7 +16,7 @@ bases and counts, shift directions, autopush/autopull and thresholds, wrap
 points, initial X / Y / CRC) left unknown. A spec (specs.py) says what the
 pin waveform or the RX words must be, as a formula over that trace.
 check_encoding.py checks engine.py against sw/pemu/model.py on random
-programs (1500/1500 agree).
+programs.
 
 For a given k the search runs CEGIS (counterexample-guided inductive
 synthesis):
@@ -37,8 +37,8 @@ synthesis):
   C meets the spec even on those few test prefixes, so none meets the full
   spec: this is the minimality proof. It holds for every smaller k too (a
   shorter program padded with an unreachable word would be a k-word one).
-S and C are stated in engine.py's docstring (CLKDIV = 0: it only scales
-ticks to clocks and never changes a program's length). Programs may only
+S and C are stated in engine.py's docstring. Results are specific to CLKDIV
+0, where a general zero-delay redirect reserves one refill tick. Programs may only
 write the signal pin (input specs: no pin at all) and must keep the PC
 inside their own k words.
 
@@ -79,7 +79,7 @@ HAND_CFG = {
 CFG_DEFAULT = dict(out_base=0, set_base=0, side_base=0, in_base=0, jmp_pin=0, out_count=1,
                    set_count=0, side_count=0, in_right=False, out_right=False,
                    autopush=False, autopull=False, push_thresh=16, pull_thresh=16,
-                   x=0, y=0, crc=0)
+                   x=0, y=0, crc=0, trap=0)
 
 
 def log(*a):
@@ -103,9 +103,14 @@ def verify(spec, words, cfgv, gv, envs=None):
     """Bounded proof over the spec's symbolic environment families.
     Returns None (proved) or a concrete counterexample Env."""
     k = len(words)
+    cfg = Config(k, fixed=cfgv)
+    if not z3.is_true(z3.simplify(z3.And(*cfg.cons))):
+        raise ValueError("configuration outside the superoptimizer's search space")
+    if not all(z3.is_true(z3.simplify(word_in_S(w, k))) for w in const_words(words)):
+        raise ValueError("program uses an instruction outside the superoptimizer's search subset")
     gc = {n: z3.BitVecVal(v, spec.globals_[n]) for n, v in gv.items()}
     for env in envs or spec.symbolic_envs():
-        tr = run(const_words(words), Config(k, fixed=cfgv), env, SP.P, SP.Q)
+        tr = run(const_words(words), cfg, env, SP.P, SP.Q)
         s = z3.Solver()
         s.add(*getattr(env, "assume", []))
         s.add(z3.Not(spec.constraint(tr, env, gc)))
@@ -338,9 +343,11 @@ def cegis(spec, k, max_iter=80, ops=None, seed_envs=(), fields=(), timeout_s=Non
                 return wv, cv, gv, dict(iters=it + 1, secs=time.time() - t0,
                                         examples=len(examples))
             # correct in the proof window but not over a long run (a 16-bit
-            # counter running out, typically): exclude this word sequence
+            # counter running out, typically): exclude only this assignment.
+            # The same words with another TRAP or wrap can have different timing.
             log(f"    passes the bounded check but fails the long run ({why}): excluded")
-            block = z3.Or(*[w != v for w, v in zip(words, wv)])
+            block = z3.Or(*[w != v for w, v in zip(words, wv)],
+                          *[cfg[n] != v for n, v in cv.items()], *[spec.g[n] != v for n, v in gv.items()])
             s.add(block)
             if BACKEND == "yices":
                 smt.add(block)
@@ -371,9 +378,11 @@ def to_pasm(name, words, cfg, spec, comment):
     lines = [f".program {name}"]
     lines += ["; " + c for c in comment]
     cfg_txt = ", ".join(f"{n}={v}" for n, v in cfg.items()
-                        if n not in ("wrap_bottom", "wrap_top", "side_count")
+                        if n not in ("wrap_bottom", "wrap_top", "side_count", "trap")
                         and CFG_DEFAULT.get(n) != v)
     lines.append(f"; Config (engine.py terms; pins: the signal is pin {SP.P}): {cfg_txt}")
+    if cfg.get("trap", 0):
+        lines.append(f".trap {cfg['trap']}")
     if sc:
         lines.append(f".side_set {sc}")
     for i, w in enumerate(words):
@@ -391,7 +400,7 @@ def to_pasm(name, words, cfg, spec, comment):
 def hand_check(spec):
     prog = assemble_file(os.path.join(PROGRAMS, spec.hand + ".pasm"))
     cfgv = dict(CFG_DEFAULT, **HAND_CFG[spec.hand])
-    cfgv.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top)
+    cfgv.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top, trap=prog.trap)
     gv = {"c": 1} if "c" in spec.globals_ else {}
     t0 = time.time()
     cex = verify(spec, prog.code, cfgv, gv)
@@ -407,11 +416,13 @@ def check_file(spec, path, kv):
     """Check a given program against the spec: bounded check (z3, symbolic
     environments), replay on model.py, long-run differential check."""
     prog = assemble_file(path)
+    if prog.side_pindir:
+        raise ValueError("side-set pindirs is outside the superoptimizer's search subset")
     cfgv = dict(CFG_DEFAULT)
     for item in kv:
         k, v = item.split("=")
         cfgv[k] = (v.lower() in ("1", "true")) if isinstance(CFG_DEFAULT[k], bool) else int(v, 0)
-    cfgv.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top)
+    cfgv.update(side_count=prog.side_count, wrap_bottom=prog.wrap_bottom, wrap_top=prog.wrap_top, trap=prog.trap)
     gv = {"c": 1} if "c" in spec.globals_ else {}
     log(f"checking {os.path.relpath(path)} ({len(prog.code)} words) against spec {spec.name}")
     t0 = time.time()

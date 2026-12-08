@@ -508,11 +508,12 @@ async def usb_loopback(b):
 
 
 def eth_tx_cfg(timeout=0xFFFF, nlp_div=11):
-    """eth_tx config. Link pulses are (nlp_div + 1) * (timeout + 2) + 8 ticks
-    apart: 12 x 65537 + 8 ticks = 15.7 ms at 50 MHz with the defaults."""
+    """Link pulses are (nlp_div + 1) * (max(1, timeout) + 2) + 8 ticks
+    apart, or 15.7 ms at 50 MHz with the defaults. A timer step takes
+    TIMEOUT + 3 ticks. The shortest step uses hardware TIMEOUT zero."""
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
                         set_count=1, diff=True, out_right=True, autopull=True,
-                        timeout=timeout, crc_init=nlp_div, y=nlp_div)
+                        timeout=max(0, timeout - 1), crc_init=nlp_div, y=nlp_div)
 
 
 def eth_rx_cfg(rd_pin, max_bytes):

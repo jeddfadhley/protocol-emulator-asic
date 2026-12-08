@@ -8,8 +8,7 @@ Packet RAM layouts:
 
 * transmit image: word 0 = number of line bits - 1, then the bits of
   preamble + SFD + frame + FCS, LSB first, 16 per word. One extra bit is read
-  after the last one (the firmware fetches ahead), so the image always has
-  room for it.
+  after the last one (and dropped), so the image always has room for it.
 * receive buffer: the bits after the SFD, LSB first, 16 per word, then the
   partial last word, then the number of unused bits (see eth_rx.pasm).
 """

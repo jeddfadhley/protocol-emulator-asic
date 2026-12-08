@@ -23,8 +23,11 @@ must_fail() {
     yosys -q -p "read_verilog -formal $defs -I build/mut ../src/pe_fifo.v ../src/pe_engine.v prog/${spec}_spec.v; prep -top ${spec}_spec; async2sync; dffunmap; write_smt2 -wires build/mut/$name.smt2"
     if yosys-smtbmc -s "$SOLVER" -t "$depth" --presat build/mut/$name.smt2 > build/mut/$name.log 2>&1; then
         echo "NOT CAUGHT: $name"; fails=$((fails + 1))
-    else
+    elif grep -aq "Assert failed" build/mut/$name.log; then
         grep -a "Assert failed" build/mut/$name.log | head -1 | sed "s/^.*Assert failed/caught: $name: assert failed/"
+    else
+        echo "NO ASSERTION COUNTEREXAMPLE: $name (see build/mut/$name.log)"
+        fails=$((fails + 1))
     fi
 }
 
@@ -61,9 +64,10 @@ must_fail uart_rx_early build/mut/uart_rx_early.pasm uart_rx 365 clkdiv=3 in_bas
 # uart_rx: the shipped program, but edges one clock further off (E = 13)
 must_fail uart_rx_e13 uart_rx uart_rx 365 clkdiv=3 in_base=11 jmp_pin=11 in_right=1 -- -DE=13
 
-# i2c_master: 8 clock pulses instead of 9 (the ACK bit forgotten)
+# i2c_master: 8 clock pulses instead of 9 (the ACK bit forgotten).
+# Allow the same witness window after the two extra branch clocks.
 mutate i2c_noack i2c_master 's/set y, 8             side 1 /set y, 7             side 1 /'
-must_fail i2c_noack build/mut/i2c_noack.pasm i2c_master 140 clkdiv=0 out_base=4 set_base=4 \
+must_fail i2c_noack build/mut/i2c_noack.pasm i2c_master 142 clkdiv=0 out_base=4 set_base=4 \
     set_count=1 side_base=5 in_base=4 timeout=400 -- -DMAXHOLD=3 -DDONE=180
 
 # irda_tx: a pulse of 4/16 instead of 3/16

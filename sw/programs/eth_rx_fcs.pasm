@@ -13,6 +13,9 @@
 ; eth_rx), then a status word, 0 = FCS good, 1 = bad; flag 1 is raised.
 ; Config: IN_BASE = JMP_PIN = RD, IN_RIGHT, AUTOPUSH (16), CRC_IN, CRC32,
 ; CRCPOLY 0x04C1, CRCPOLY_X 0x1DB7, TIMEOUT 4, Y = 0xC704.
+; The configured wrap-bottom word is in a register, so both outcomes
+; of the bit-count jump cost one tick. WAIT's trap word is also registered.
+.pipelined
 .trap frame_end
     pull                          ; OSR = 0xDD7B, the residue's low half
     jmp preset
@@ -20,10 +23,15 @@ hunt1:
     wait any edge 0               ; the previous bit was 1
     jmp pin, data           [1]   ; 1, 1: end of the SFD
 hunt0:                            ; (a 0 falls through to here)
-.wrap_target
     wait any edge 0               ; looking for a 1 bit
-    jmp pin, hunt1          [1]   ; (a 0 wraps back for free)
-.wrap
+    jmp pin, hunt1          [1]
+    wait any edge 0               ; 0, 0: the same, unrolled
+    jmp pin, hunt1          [1]
+hunt0c:
+    wait any edge 0
+    jmp pin, hunt1                ; 2 clocks for either outcome
+    jmp hunt0c                    ; four zeros: reacquire outside a valid preamble
+.wrap_target
 data:
     wait any edge 0 timeout       ; mid-bit edge
     in pins, 1                    ; the bit (and into the CRC)
@@ -52,3 +60,4 @@ preset:
     mov crc, ~null
     mov x, ~y                     ; the buffer size in bits - 1
     jmp hunt0
+.wrap

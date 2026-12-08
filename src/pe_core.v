@@ -27,7 +27,7 @@ module pe_core (
     output reg  [15:0] pin_oe,
 
     // Host register bus: at most one write, read load (re), read commit
-    // (rc) or pre-read (pre: the clock before a load) per clock
+    // (rc) or pre-read (pre: at least two clocks before a RAM load) per clock
     input  wire        bus_we,
     input  wire        bus_re,
     input  wire        bus_pre,
@@ -162,13 +162,26 @@ module pe_core (
   wire        dreg  = !bank[0];  // v5 1b registers of channels 0/1...
   wire        dreg2 = bank[0];   // ...and, with BANK.ENG, channel 2 (0x72/0x73)
   wire        dma_ram_we, dma_ram_re, dpush0, dpush1, dpush2, dpop0, dpop1, dpop2;
+  wire [2:0]  dma_pending;
   wire [1:0]  dma_sel;
   wire [68:0] dma_chs;
   // v5: the packet RAM has one port for both directions. The host takes it
-  // for a RAM_DATA write, and for the read the SPI slave issues the clock
-  // before a RAM_DATA read loads (bus_pre); the DMA has it otherwise.
+  // for a RAM_DATA write or an SPI read-ahead (bus_pre).
   wire        host_ram_pre = bus_pre && a69;
-  wire [15:0] pram_rdata;
+  wire [15:0] pram_raw;
+  reg  [15:0] pram_rdata;  // sole consumer of the macro's DOUT
+  always @(posedge clk) pram_rdata <= pram_raw;
+
+  // SPI can pause between pre-read and load while DMA/MAC use the port.
+  // Present the new response immediately, then hold it until the next one.
+  reg host_pre_q, host_return;
+  reg [15:0] host_hold;
+  always @(posedge clk) begin
+    host_pre_q <= rst_n && host_ram_pre && !host_ram_we;
+    host_return <= rst_n && host_pre_q;
+    if (host_return) host_hold <= pram_rdata;
+  end
+  wire [15:0] host_rdata = host_return ? pram_rdata : host_hold;
   wire [15:0] dma_rdata    = pram_rdata;
 
   pe_dma #(.N(3)) u_dma (
@@ -195,6 +208,7 @@ module pe_core (
       .ram_we      (dma_ram_we),
       .ram_re      (dma_ram_re),
       .sel         (dma_sel),
+      .pending     (dma_pending),
       .push        ({dpush2, dpush1, dpush0}),
       .pop         ({dpop2, dpop1, dpop0})
   );
@@ -278,6 +292,16 @@ module pe_core (
   wire [15:0] pin_e0 = len0 ? {pin_in[15], lrx0, pin_in[11:0]} : pin_in;
   wire [15:0] pin_e1 = len1 ? {pin_in[15], lrx1, pin_in[11:0]} : pin_in;
   wire [15:0] pin_e2 = len2 ? {pin_in[15], lrx2, pin_in[11:0]} : pin_in;
+`ifdef FORMAL
+  // v5 pipe: each engine's instruction register, for the fetch check below
+  wire [15:0] f_iq0, f_iq2;
+  wire        f_iv0, f_iv2;
+  wire [8:0]  f_pcfa0, f_pcfa2, f_ta0, f_ta2;
+  wire [15:0] f_tiq0, f_tiq2;
+  wire        f_tv0, f_tv2, f_bv0, f_bv2;
+  wire [8:0]  f_ba0, f_ba2;
+  wire [15:0] f_biq0, f_biq2;
+`endif
   pe_engine u_e0 (
       .clk       (clk),
       .rst_n     (rst_n),
@@ -309,6 +333,7 @@ module pe_core (
       .oe_val    (ev0),
       .flag_set  (fs0),
       .flag_clr  (fc0),
+      .dma_pending(dma_pending[0]),
       .dma_push  (dpush0),
       .dma_wdata (dma_rdata),
       .dma_pop   (dpop0),
@@ -320,6 +345,11 @@ module pe_core (
       .cop_wdata (cwd0),
       .cop_ready (crdy[0]),
       .cop_q     (cq0)
+`ifdef FORMAL
+      , .f_iq(f_iq0), .f_iv(f_iv0), .f_pcfa(f_pcfa0),
+        .f_trap_iq(f_tiq0), .f_trap_addr(f_ta0), .f_trap_valid(f_tv0),
+        .f_bottom_iq(f_biq0), .f_bottom_addr(f_ba0), .f_bottom_valid(f_bv0)
+`endif
   );
 
   pe_engine u_e1 (
@@ -353,6 +383,7 @@ module pe_core (
       .oe_val    (ev1),
       .flag_set  (fs1),
       .flag_clr  (fc1),
+      .dma_pending(dma_pending[1]),
       .dma_push  (dpush1),
       .dma_wdata (dma_rdata),
       .dma_pop   (dpop1),
@@ -397,6 +428,7 @@ module pe_core (
       .oe_val    (ev2),
       .flag_set  (fs2),
       .flag_clr  (fc2),
+      .dma_pending(dma_pending[2]),
       .dma_push  (dpush2),
       .dma_wdata (dma_rdata),
       .dma_pop   (dpop2),
@@ -408,6 +440,11 @@ module pe_core (
       .cop_wdata (cwd2),
       .cop_ready (crdy[2]),
       .cop_q     (cq2)
+`ifdef FORMAL
+      , .f_iq(f_iq2), .f_iv(f_iv2), .f_pcfa(f_pcfa2),
+        .f_trap_iq(f_tiq2), .f_trap_addr(f_ta2), .f_trap_valid(f_tv2),
+        .f_bottom_iq(f_biq2), .f_bottom_addr(f_ba2), .f_bottom_valid(f_bv2)
+`endif
   );
 
   // ---------------------------------------------------------------------
@@ -498,13 +535,9 @@ module pe_core (
   // Memories (v5): single-port synchronous SRAMs (pe_sram), one access per
   // clock, read data a clock after the address.
   //
-  // Instruction memories: each engine presents the address of its next
-  // instruction (fetch0/1) every clock, so the SRAM's address register takes
-  // the place of v4's fetch register and the engines run clock for clock as
-  // in v4. A host write takes the port for one clock instead: the word fetched
-  // for the next clock is then missing, so an enabled engine whose memory was
-  // written stands still for that clock (freeze; no tick, divider held).
-  // Loading a disabled engine, as host software does, costs nothing.
+  // Instruction memory normally reads ahead of a registered executor.
+  // A host write takes the only port. On the following frozen edge the
+  // engine starts reloading its two target words and current instruction.
   wire       imem_we = rst_n && wim;
   wire       iwe0    = imem_we && imem_sel[0];
   wire       iwe1    = imem_we && imem_sel[1];
@@ -536,7 +569,7 @@ module pe_core (
   );
 
   // Packet RAM: one port, one user per clock, in this priority order:
-  //   1. host RAM_DATA write    2. host pre-read (a RAM_DATA load next clock)
+  //   1. host RAM_DATA write    2. host RAM_DATA pre-read
   //   3. DMA channel 0, then 1, then 2 (pe_dma; it stands aside for 1 and 2)
   //   4. the MAC (pe_mac), last: it has the port only when nobody above
   //      wants it, and nobody above depends on it (pe_dma has no MAC input)
@@ -568,12 +601,12 @@ module pe_core (
   end
   pe_sram #(.AW(10)) u_pram (
       .clk(clk), .we(pram_we), .re(pram_re), .addr(pram_a),
-      .wdata(pram_wd), .rdata(pram_rdata));
+      .wdata(pram_wd), .rdata(pram_raw));
 
 `ifdef FORMAL
-  // Every instruction engine 0 executes is the word at the address its fetch
-  // presented a clock earlier (pe_engine proves that address is ORIGIN + PC),
-  // and no engine ever executes the clock after its memory was written.
+  // Each SRAM response matches its registered address. A valid executor
+  // word and both valid cached target words match the current memory,
+  // including when the host rewrites the tracked word.
   // The SRAM's abstract model tracks one arbitrary word f_ia0 exactly; f_fa0
   // is a ghost copy of its address register. Engine 2 (stage 4) is checked
   // the same way; engine 1 is wired exactly like them.
@@ -591,6 +624,15 @@ module pe_core (
     f_fetch2 <= fetch2;
     f_wr <= {iwe2, iwe1, iwe0};
   end
+  // A response crosses one register boundary after the macro. The SPI
+  // holder may be refreshed only by a tagged host response.
+  always @(posedge clk) if (f_past_valid) begin
+    assert (pram_rdata == $past(pram_raw));
+    assert (host_pre_q == $past(rst_n && host_ram_pre && !host_ram_we));
+    assert (host_return == $past(rst_n && host_pre_q));
+    if ($past(host_return)) assert (host_hold == $past(pram_rdata));
+    else assert (host_hold == $past(host_hold));
+  end
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
     // v5-speed: the decoded bus is the decode of this clock's bus
@@ -605,6 +647,15 @@ module pe_core (
       assert (f_fa2 == f_fetch2);
       if (f_fa2 == f_ia2) assert (instr2 == f_iw2);
     end
+    // v5 pipe: the instruction an engine evaluates (its instruction register,
+    // full and not frozen) is the word at ORIGIN + PC as the memory holds it
+    // now, even if the host rewrote that word after it was prefetched
+    if (f_past_valid && rst_n && f_iv0 && !freeze[0] && f_pcfa0 == f_ia0) assert (f_iq0 == f_iw0);
+    if (f_past_valid && rst_n && f_tv0 && f_ta0 == f_ia0) assert (f_tiq0 == f_iw0);
+    if (f_past_valid && rst_n && f_bv0 && f_ba0 == f_ia0) assert (f_biq0 == f_iw0);
+    if (f_past_valid && rst_n && f_iv2 && !freeze[2] && f_pcfa2 == f_ia2) assert (f_iq2 == f_iw2);
+    if (f_past_valid && rst_n && f_tv2 && f_ta2 == f_ia2) assert (f_tiq2 == f_iw2);
+    if (f_past_valid && rst_n && f_bv2 && f_ba2 == f_ia2) assert (f_biq2 == f_iw2);
     // a written memory freezes its engine the next clock, and that clock has
     // no RESTART or STEP pulse (pe_engine assumes this, and proves that a
     // frozen enabled engine does not tick)
@@ -649,7 +700,7 @@ module pe_core (
         A_PIN_OE:  bus_rdata = pin_oe;
         A_ID:      bus_rdata = CHIP_ID;
         A_RAM_ADDR: bus_rdata = {6'd0, ram_addr};
-        A_RAM_DATA: bus_rdata = pram_rdata;
+        A_RAM_DATA: bus_rdata = host_rdata;
         A_DMA0:    bus_rdata = dma0;
         A_DMA1:    bus_rdata = dma1;
         A_VERSION: bus_rdata = VERSION;

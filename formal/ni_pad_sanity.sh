@@ -38,14 +38,16 @@ check() {
   # Yosys looks for an `include in the working directory first: run it in
   # $m, so the mutated copy is the one read
   d=tt_x; sync="async2sync; dffunmap"
+  # Keep the original witness horizon after the three reset fetch fills.
+  # A half-clock model needs two solver steps for each added clock.
   case $mode in
     foot) defs="-DNI_FOOT";                   top=ni_pad;  h=ni_pad.v;  flow=$sync; t=1 ;;
     pins) defs="-DNI_HALF";                   top=ni_pins; h=ni_pins.v; flow="clk2fflogic"; t=12; d=tt_pins ;;
-    P)    defs="-DNI_FOCUS";                  top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
-    H)    defs="-DNI_FOCUS -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v;  flow=$sync; t=14; d=tt_xh ;;
-    P2)   defs="-DNI_FOCUS2";                 top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
-    H2)   defs="-DNI_FOCUS2 -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v; flow=$sync; t=14; d=tt_xh ;;
-    C)    defs="-DNI_FOCUS -DNI_CT";          top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
+    P)    defs="-DNI_FOCUS";                  top=ni_pad;  h=ni_pad.v;  flow=$sync; t=13 ;;
+    H)    defs="-DNI_FOCUS -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v;  flow=$sync; t=20; d=tt_xh ;;
+    P2)   defs="-DNI_FOCUS2";                 top=ni_pad;  h=ni_pad.v;  flow=$sync; t=13 ;;
+    H2)   defs="-DNI_FOCUS2 -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v; flow=$sync; t=20; d=tt_xh ;;
+    C)    defs="-DNI_FOCUS -DNI_CT";          top=ni_pad;  h=ni_pad.v;  flow=$sync; t=13 ;;
     uart) defs="";                            top=ni_uart; h=ni_uart.v; flow=$sync; t=20 ;;
   esac
   (cd $m && yosys -q -p "read_verilog -formal ../../$d.v; read_verilog -formal $defs ni_pad_lib.v $h; prep -top $top; $flow; write_smt2 -wires check.smt2" > yosys.log 2>&1)
@@ -140,7 +142,7 @@ expect_cex h2_no_e2      H2 ni_pad_chip.vh -e 's/C``_fe1 | C``_fe2 |/C``_fe1 |/'
 # v5 stage 3: an mput/mget's wait on the MAC is a decision (P), and
 # theorem C's programs need the rule that leaves them out
 expect_cex p_no_mac      P ni_pad_lib.v -e 's/if (is_mac) dec\[5\] = cop_ready;/;/'
-expect_cex c_mac         C ni_pad.v -e 's/if (instr0\[15:13\] == 3.d4) assume (!instr0\[4\]);/;/'
+expect_cex c_mac         C ni_pad.v -e 's/if (a_e0_iq\[15:13\] == 3.d4) assume (!a_e0_iq\[4\]);/;/'
 
 # v5 stage 5: an engine decides on its own view of the pins (pins 12-14
 # from its line decoder), not the chip's

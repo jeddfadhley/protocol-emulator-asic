@@ -22,7 +22,7 @@
     pull                    ; wait for a byte (line idles high)
     set pins, 0      [7]    ; start bit
 bitloop:
-    out pins, 1      [6]    ; data bit
-    jmp !osre, bitloop      ; 8 bits (PULL_THRESH = 8)
+    out pins, 1      [5]    ; data bit
+    jmp !osre, bitloop [1]  ; two ticks on either outcome; 6 + 2 per bit (PULL_THRESH = 8)
     set pins, 1      [6]    ; stop bit (7 ticks here + 1 for the pull = 8)
 .wrap

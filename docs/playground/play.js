@@ -99,7 +99,7 @@
       this.ui = 0xff;
       const host = this.host = {
         write: (a, v) => this.clock({ we: true, addr: a, wdata: v }),
-        read: (a) => { this.clock({ pre: true, addr: a }); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
+        read: (a) => { this.clock({ pre: true, addr: a }); if (a === 0x69) this.clock(); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
         push: (e, w) => banked(e, () => host.write(P.engineBase(e) + P.R_FIFO, w)),
         pop: (e) => banked(e, () => host.read(P.engineBase(e) + P.R_FIFO)),
         send: (e, words) => { this.queue[e].push(...words); },

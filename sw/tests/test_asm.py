@@ -68,6 +68,19 @@ def test_labels_wrap_trap_defines():
         p.prog_reg(10)  # origins are multiples of 4
 
 
+def test_trap_and_wrap_address_field_boundaries():
+    assert assemble("").trap_reg() == 0
+    # A handler may live outside the supplied image, right up to PC 511.
+    assert assemble(".trap 511\nnop").trap_reg() == 511
+    last = assemble("nop\n" * 511 + ".wrap_target\nlast: nop\n.trap last")
+    assert last.trap_reg() == 0x7fff
+    for invalid in ("-1", "512"):
+        with pytest.raises(AsmError, match=r"\.trap address .* outside"):
+            assemble(f".trap {invalid}\nnop")
+    with pytest.raises(AsmError, match=r"\.wrap_target address 512"):
+        assemble("nop\n" * 512 + ".wrap_target")
+
+
 @pytest.mark.parametrize("bad", [
     "jmp 64", "in pins, 17", "in pins, 0", "set x, 32", "wait 2 pin 0",
     "wait 1 flag 8", "frob x", "jmp maybe, 1", "set flag, 9",

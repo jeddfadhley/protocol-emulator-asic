@@ -7,7 +7,7 @@ hardware.
 
 from dataclasses import dataclass
 
-from .model import (A_BANK, A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
+from .model import (A_BANK, A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, A_RAM_DATA, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
                     R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, bank_of, engine_base)
 
 
@@ -165,6 +165,8 @@ class ModelHost:
 
     def read(self, addr, pop=True):
         self.core.clock(self.ui_in, self.uio_in, pre=True, addr=addr)  # v5: as the SPI slave does
+        if addr == A_RAM_DATA:
+            self.idle()  # capture the SRAM response
         rdata = self.core.clock(self.ui_in, self.uio_in, re=True, addr=addr)
         self.core.clock(self.ui_in, self.uio_in, rc=pop, addr=addr)
         return rdata

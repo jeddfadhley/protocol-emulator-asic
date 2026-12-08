@@ -13,7 +13,7 @@
 
 PEMU speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
 on the chip. Two short programs do the line coding: `eth_tx`
-(16 instructions) and `eth_rx` (15 instructions). The packet RAM and DMA
+(16 instructions) and `eth_rx` (20 instructions). The packet RAM and DMA
 feed them at wire speed. The aim: plug the chip into a laptop, and the
 laptop sees a link, can `ping` the chip, and receives the chip's UDP packets
 in Wireshark. In simulation all of that works against a laptop model
@@ -42,15 +42,16 @@ a real laptop has not been connected yet.
 
 **Transmit.** 10BASE-T sends each bit as two halves: the inverse of the bit,
 then the bit. Every bit therefore has a transition in its middle, and the
-receiver locks onto those. At 50 MHz one bit is 5 clocks. The inner loop is
-4 instructions and exactly 5 ticks:
+receiver locks onto those. At 50 MHz one bit is 5 clocks. The loop entry is WRAP_BOTTOM, whose instruction is held in a register.
+The JMP takes one clock both when another bit follows and on the final bit.
 
 ```
+.wrap_target
 bit:
-    mov pins, ~x       side 1 [1]   ; first half: inverted bit (2.5 ticks)
-    mov pins, x late   side 1       ; second half: the bit, half a tick late
-    out x, 1           side 1       ; next bit from the OSR (refilled by autopull + DMA)
-    jmp y--, bit       side 1
+    mov pins, ~x       side 1 [1]   ; t0: inverted bit
+    mov pins, x late   side 1       ; t2: bit appears at the pad at t2.5
+    out x, 1           side 1       ; t3: next bit
+    jmp y--, bit       side 1       ; t4: resident target
 ```
 
 `PINCFG.DIFF` makes GPIO1 the inverse of GPIO0, so one `mov pins` drives
@@ -60,6 +61,9 @@ frames both wires are released, which puts 0 V across the transformer
 (TP_IDL). While no frame is waiting, the `wait 1 flag 0 timeout` that
 waits for the host doubles as a timer: every 12th timeout sends a 100 ns
 normal link pulse, one every 15.7 ms (the standard asks for 16 ± 8 ms).
+The link timer's JMP takes two clocks. The cached trap starts immediately.
+`eth_tx_cfg` sets hardware TIMEOUT to `max(0, timeout - 1)`. The spacing
+between pulses is `(nlp_div + 1) * (max(1, timeout) + 2) + 8` clocks.
 
 A bit is 5 clocks, so each half has to be 2.5 clocks. The mid-bit write is
 `mov pins, x late`: its pins change half a clock after the instruction, on
@@ -73,21 +77,24 @@ it. The receiver waits for an edge (`wait any edge`), samples the line,
 and starts waiting again exactly 3 clocks later. That skips the possible
 transition at the bit boundary (2-3 clocks after the edge) and catches the
 next mid-bit edge (4-6 clocks after). Because it re-locks on every bit, a
-clock error between the two sides never builds up:
+clock error between the two sides never builds up. The data loop fits the sample and count between successive waits because
+the fetch stage holds the word at `WRAP_BOTTOM`. Both outcomes of its
+counting jump take one tick.
 
 ```
+.wrap_target
 data:
     wait any edge 0 timeout   ; mid-bit edge
-    in pins, 1                ; the bit is the level just after it
-    jmp x--, data             ; back exactly 3 clocks after the edge
+    in pins, 1                ; sample at edge + 1
+    jmp x--, data             ; count at edge + 2, rearm at edge + 3
 ```
 
-To find the start of a frame, the receiver hunts for two 1 bits in a row:
-the preamble is 1010...10 and the SFD ends in 11. Each hunting path re-waits
-exactly 3 clocks after its edge, using free wraps and fall-throughs. When
-the line stops toggling, the data WAIT times out. The trap handler then
-pushes the last partial word and the number of unused bits, and raises
-flag 1 for the host.
+The preamble alternates until two consecutive ones end the SFD. Its hunt
+unrolls three zero-bit tests so each valid preamble and SFD path rearms
+at edge + 3. A full buffer enters a drain loop with the same rearm time.
+When the line stops toggling, the fifth unsuccessful evaluation of WAIT
+(`TIMEOUT=4`) enters the cached trap handler. It pushes the partial word
+and the unused bit count, then raises flag 1 for the host.
 
 ## Measured tolerance (receive)
 
@@ -144,7 +151,7 @@ engine 0 transmits, engine 1 receives through the on-chip loopback.
 
 ## Trigger: a reply at a fixed time, with no host
 
-[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (21 instructions) is
+[`eth_trigger.pasm`](../sw/programs/eth_trigger.pasm) (25 instructions) is
 the receiver with a different job. While each bit arrives, the CRC unit
 hashes the first 112 bits of the frame (both MAC addresses and the
 EtherType) at no cost in instructions. When the frame ends, that 16-bit

@@ -94,6 +94,15 @@ module ni_uart (
   // takes the engine's next fetch address every clock (no host writes it
   // here); the word comes out a clock later. fq_a/fq_b are that register.
   reg [8:0] fq_a = 9'd0, fq_b = 9'd0;
+  // v5 pipe: the address the SRAM should hold, per pe_engine's fetch rule
+  function [8:0] f_want(input iv, input [8:0] pc, input [15:0] prog, input [14:0] trap);
+    reg [8:0] n;
+    begin
+      n = (pc == {trap[11:9], prog[15:10]}) ? {trap[14:12], prog[9:4]} : pc + 9'd1;
+      if (!iv) n = pc;
+      f_want = {n[8:6], n[5:0] + {prog[3:0], 2'b00}};
+    end
+  endfunction
   `NI_POSEDGE begin
     fq_a <= a_fetch0;
     fq_b <= b_fetch0;
@@ -101,6 +110,8 @@ module ni_uart (
   `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(fq_a), 16'h0000, 16'h0000, xf_a)
   `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(fq_b), 16'h0000, 16'h0000, xf_b)
 
+  wire [8:0] bottom_fa = f_want(1'b0, {a_e0_trap[14:12], a_e0_prog[9:4]}, a_e0_prog, a_e0_trap);
+  wire [8:0] trap_fa = f_want(1'b0, a_e0_trap[8:0], a_e0_prog, a_e0_trap);
   always @(*) begin
     // from the end of reset on (both chips see the same writes, so this
     // also holds while the host is still configuring)
@@ -137,6 +148,37 @@ module ni_uart (
       assert (a_e2_annul == b_e2_annul && a_e2_wake == b_e2_wake && a_e2_shiftcfg == b_e2_shiftcfg);
       assert (a_ctrl2 == b_ctrl2 && a_bank == b_bank && a_imem_sel == b_imem_sel && a_freeze == b_freeze);
       assert (a_e0_done == b_e0_done && a_e0_jump == b_e0_jump);
+      // v5 pipe: the instruction registers agree
+      assert (a_e0_iv == b_e0_iv && a_e1_iv == b_e1_iv && a_e2_iv == b_e2_iv);
+      if (a_e0_iv) assert (a_e0_iq == b_e0_iq);
+      // ...and hold the program's word at ORIGIN + PC (pe_engine proves iq
+      // is the word read for that address): an inductive invariant
+      if (a_e0_iv) assert (a_e0_iq == rom(f_want(1'b0, a_e0_pc, a_e0_prog, a_e0_trap)));
+      if (b_e0_iv) assert (b_e0_iq == rom(f_want(1'b0, b_e0_pc, b_e0_prog, b_e0_trap)));
+      // The single read port fills one vector at a time, before execution.
+      // Only a retired PAGE (including an annulled one) sets page_prefix.
+      assert (!(a_e0_trap_fill && a_e0_bottom_fill));
+      if (a_e0_trap_fill || a_e0_bottom_fill) assert (!a_e0_iv);
+      if (a_e0_page[3]) assert (a_e0_page_prefix);
+      // Outside the vector fills, SRAM supplies the sequential successor
+      // while the execute register is full, or PC's own word during refill.
+      assert (fq_a == (a_e0_trap_fill ? trap_fa : a_e0_bottom_fill ? bottom_fa :
+                       f_want(a_e0_iv, a_e0_pc, a_e0_prog, a_e0_trap)));
+      assert (a_e0_trap_fill == b_e0_trap_fill && a_e1_trap_fill == b_e1_trap_fill &&
+              a_e2_trap_fill == b_e2_trap_fill);
+      if (!a_e0_trap_fill) assert (a_e0_trap_iq == rom(trap_fa) && b_e0_trap_iq == rom(trap_fa));
+      if (!a_e1_trap_fill) assert (a_e1_trap_iq == 16'h0 && b_e1_trap_iq == 16'h0);
+      if (!a_e2_trap_fill) assert (a_e2_trap_iq == 16'h0 && b_e2_trap_iq == 16'h0);
+      assert (a_e0_bottom_fill == b_e0_bottom_fill && a_e1_bottom_fill == b_e1_bottom_fill &&
+              a_e2_bottom_fill == b_e2_bottom_fill);
+      assert (a_e0_page_prefix == b_e0_page_prefix && a_e1_page_prefix == b_e1_page_prefix &&
+              a_e2_page_prefix == b_e2_page_prefix);
+      if (!a_e0_trap_fill && !a_e0_bottom_fill)
+        assert (a_e0_bottom_iq == rom(bottom_fa) && b_e0_bottom_iq == rom(bottom_fa));
+      if (!a_e1_trap_fill && !a_e1_bottom_fill) assert (a_e1_bottom_iq == 0 && b_e1_bottom_iq == 0);
+      if (!a_e2_trap_fill && !a_e2_bottom_fill) assert (a_e2_bottom_iq == 0 && b_e2_bottom_iq == 0);
+      if (a_e1_iv) assert (a_e1_iq == 16'h0000 && b_e1_iq == 16'h0000);
+      if (a_e2_iv) assert (a_e2_iq == 16'h0000 && b_e2_iq == 16'h0000);
       // THE CLAIM: the same opportunities on every clock, and (no SKIP in
       // uart_tx) the very same pin writes
       assert (a_ev0 == b_ev0);

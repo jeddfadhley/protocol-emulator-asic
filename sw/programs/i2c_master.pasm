@@ -27,6 +27,9 @@ start_cond:
     set pindirs, 1       side 0 [3]  ; SDA falls while SCL is high: START
 byte:
     set y, 8             side 1      ; SCL falls; 9 bits including ACK
+; Keep the bit-loop head in the wrap-bottom cache. The last instruction
+; already jumps to idle, so a hardware wrap is never reached.
+.wrap_target
 bit:
     out pindirs, 1       side 1 [3]  ; SDA changes one tick after SCL falls
     wait 1 pin 1 timeout side 0 [1]  ; release SCL, wait while stretched
