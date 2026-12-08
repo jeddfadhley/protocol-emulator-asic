@@ -34,8 +34,8 @@
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "//": "v5-speed: hold is repaired at the slow corner only (PNR_CORNERS below), so with margin",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.35,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.3,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.20,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.10,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
