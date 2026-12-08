@@ -2,7 +2,7 @@
 
 For the VGA timing X-ray, the PC is the host and the XIAO is the UART under test. Go directly to [Timing X-ray on VGA](#timing-x-ray-on-vga).
 
-**Build the direct-SPI image first.** From the repo root, run the following with Vivado on PATH. With openXC7, the equivalent build is `make -C fpga/basys3 PICO=1`. Wire and power the boards before the programming command. [Five-wire connection](WIRING.md)
+**Build the direct-SPI image first.** From the repo root, run the following with Vivado on PATH. With openXC7, the equivalent build is `make -C fpga/basys3 PICO=1`. Wire and power the boards before the programming command. [Permanent XIAO breadboard](BREADBOARD.md) · [SPI wiring for either host](WIRING.md)
 
 ```sh
 vivado -mode batch -source fpga/basys3/build_vivado.tcl -tclargs pico
@@ -11,7 +11,7 @@ openFPGALoader -b basys3 fpga/basys3/pemu_basys3_pico.bit
 
 **Install MicroPython.** Hold BOOT (BOOTSEL on the Pico) while connecting the board by USB. Use a USB-C data cable for the XIAO. Copy the UF2 for your board to the RPI-RP2 drive, wait for reboot, then press and release the Basys centre button. [XIAO RP2040 firmware](https://micropython.org/download/SEEED_XIAO_RP2040/) · [Pico firmware](https://micropython.org/download/RPI_PICO/)
 
-**Run the test.** Install mpremote with `pipx install mpremote` and find the port with `mpremote connect list`. The host selects SPI0 pins from MicroPython’s board name. To override, pass `board="xiao"` or `board="pico"` to `selftest.run()` or `Pemu()`.
+**Run the test.** Install mpremote with `pipx install mpremote` and find the port with `mpremote connect list`. If the echo is installed as `main.py`, the mpremote commands below interrupt it for the SPI test. Reset the XIAO to restart the echo for the VGA test. The host selects SPI0 pins from MicroPython’s board name. To override, pass `board="xiao"` or `board="pico"` to `selftest.run()` or `Pemu()`.
 
 ```sh
 mpremote connect PORT fs cp pico/pemu_host.py pico/selftest.py :
@@ -46,13 +46,7 @@ python3 lab/compare.py branch branch-A.csv branch-B.csv --tol-ns 84
 
 ## Timing X-ray on VGA
 
-1. With power off, remove any direct-SPI jumpers and wire the three connections below. Connect the monitor to the Basys VGA socket. VGA uses PEMU pins 0–7 on JA and the built-in connector, so the UART can stay connected throughout. Power each board by its own USB cable and leave the power rails separate. [Basys constraints](../fpga/basys3/basys3.xdc) · [Board routing](../fpga/basys3/pemu_basys3.v) · [Seeed XIAO pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)
-
-   | Basys 3 header | PEMU signal | XIAO RP2040 header |
-   |---|---|---|
-   | JB1 (A14) | Pin 8 out, `uo_out[0]` → | D7 / GPIO1 / RX |
-   | JC1 (K17) | Pin 9 in, `ui_in[1]` ← | D6 / GPIO0 / TX |
-   | JB5 | GND | GND |
+1. With both boards off, assemble the [permanent breadboard](BREADBOARD.md) once and attach the VGA monitor. JB1 drives XIAO D3 (GPIO29, RX). XIAO D2 (GPIO28, TX) drives JC1. Leave the SPI wires and shared JB5 ground in place for both tests.
 
 2. If the XIAO needs MicroPython, hold BOOT while plugging in USB and copy the board’s UF2 onto `RPI-RP2`. From the repo root, run the commands below. Replace `XIAO_PORT` with the XIAO USB port from the list. This installs the echo as the boot script, replacing any existing `main.py`. [XIAO MicroPython UF2](https://micropython.org/download/SEEED_XIAO_RP2040/)
 

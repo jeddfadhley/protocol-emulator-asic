@@ -36,7 +36,7 @@ async def measure_and_display(bench, log, *, simulated):
     async def check_echo():
         if not await echoes(0xA5):
             raise RuntimeError("clean 0xA5 echo failed at 115200 8N1. Check XIAO main.py, "
-                               "JB1 to D7, D6 to JC1 and common ground.")
+                               "JB1 to D3, D2 to JC1 and common ground.")
 
     await check_echo()
     log("Clean echo OK. Sweeping glitch start (left to right) and width (top to bottom).")

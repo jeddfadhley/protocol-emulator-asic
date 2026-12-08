@@ -86,8 +86,7 @@ VGA cable. One wiring session, then the tests one after another.
 - [ ] **3c. VGA and music.** `fpga vga` on the monitor; `fpga music` and
   `fpga midi` on the buzzer.
 - [ ] **3c+. X-ray on VGA (needs only the XIAO and the VGA cable).** Flash
-  `pico/uart_echo.py` on the XIAO, wire it to PEMU pins 8/9 (see
-  `pico/README.md`), run `fpga xray-vga`: PEMU X-rays the XIAO's UART
+  `pico/uart_echo.py` on the XIAO, use the [permanent breadboard](../pico/BREADBOARD.md), run `fpga xray-vga`: PEMU X-rays the XIAO's UART
   receiver, then draws the pass/fail map on the monitor. Film the screen.
 - [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
   PEMU; Wireshark records the frames. One frame seen in Wireshark counts.

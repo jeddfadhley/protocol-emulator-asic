@@ -1,5 +1,7 @@
 # XIAO RP2040 or Raspberry Pi Pico to Basys 3
 
+For the permanent XIAO SPI and UART bench, use the [breadboard layout](BREADBOARD.md). Its single ground connection to JB5 also serves SPI.
+
 Load **pemu_basys3_pico.bit**. This build routes host SPI to the physical Pmod JC pins below. Use the column for your host board. [FPGA constraints](host.xdc) · [Seeed XIAO RP2040 pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map) · [Raspberry Pi Pico pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf)
 
 | XIAO pin (GPIO) | Pico GPIO (physical pin) | Basys 3 Pmod | Chip signal |

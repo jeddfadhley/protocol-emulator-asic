@@ -1,5 +1,6 @@
 """CPython checks. Run python -m pytest -q pico/test_host.py at the repo root."""
 import os
+import runpy
 import sys
 import time
 from pathlib import Path
@@ -59,13 +60,16 @@ def test_board_spi(monkeypatch, machine_name, uname, override, pins):
     monkeypatch.setattr(sys.implementation, "_machine", machine_name, raising=False)
     monkeypatch.setattr(os, "uname", lambda: SimpleNamespace(machine=uname), raising=False)
     cs = Mock()
-    pin = Mock(OUT=1, side_effect=lambda n, *args, **kw: cs if n == cs_pin else n)
+    pin = Mock(IN=0, OUT=1, side_effect=lambda n, *args, **kw: cs if n == cs_pin else n)
     spi = Mock(MSB=0)
     sleep_us = Mock()
     monkeypatch.setitem(sys.modules, "machine", SimpleNamespace(Pin=pin, SPI=spi))
     monkeypatch.setattr(time, "sleep_us", sleep_us, raising=False)
 
     chip = Pemu(board=override)
+    if cs_pin == 1:
+        pin.assert_any_call(28, pin.IN)
+        pin.assert_any_call(29, pin.IN)
     pin.assert_any_call(cs_pin, pin.OUT, value=1)
     spi.assert_called_once_with(0, baudrate=1_000_000, polarity=0, phase=0,
                                 bits=8, firstbit=spi.MSB, sck=sck, mosi=mosi, miso=miso)
@@ -82,3 +86,17 @@ def test_board_spi(monkeypatch, machine_name, uname, override, pins):
         chip.read(0x65)
     assert [call.args for call in cs.call_args_list] == [(0,), (1,), (0,), (1,)]
     sleep_us.assert_called_with(1)
+
+
+def test_uart_echo_pins(monkeypatch):
+    pin = Mock(IN=0, side_effect=lambda gpio, *mode: gpio)
+    uart = Mock()
+    uart.return_value.readinto.side_effect = KeyboardInterrupt
+    monkeypatch.setitem(sys.modules, "machine", SimpleNamespace(Pin=pin, UART=uart))
+    with pytest.raises(KeyboardInterrupt):
+        runpy.run_path(str(ROOT / "pico/uart_echo.py"))
+
+    for gpio in (1, 2, 3, 4):
+        pin.assert_any_call(gpio, pin.IN)
+    uart.assert_called_once_with(0, baudrate=115200, bits=8, parity=None, stop=1,
+                                 tx=28, rx=29, timeout=0)

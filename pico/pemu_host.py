@@ -33,7 +33,11 @@ class PicoSpi:
 
         if not 0 < baudrate <= 2_000_000:
             raise ValueError("SPI rate must be positive and at most 2 MHz")
-        cs, sck, mosi, miso = _spi_pins(board)
+        pins = _spi_pins(board)
+        if pins == BOARD_PINS["xiao"]:
+            Pin(28, Pin.IN)  # UART TX to JC1
+            Pin(29, Pin.IN)  # UART RX from JB1
+        cs, sck, mosi, miso = pins
         self.cs = Pin(cs, Pin.OUT, value=1)
         self.spi = SPI(0, baudrate=baudrate, polarity=0, phase=0, bits=8,
                        firstbit=SPI.MSB, sck=Pin(sck), mosi=Pin(mosi), miso=Pin(miso))
