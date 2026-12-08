@@ -1,8 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 # Compare the chip pads at both clock edges. Keep the actual pin registers,
-# PINMAP, PINCFG and the new mask flops in the miter. At every other original
-# register, give the copies a common arbitrary Q and compare D and CLK.
+# A7 pad controls, PINMAP, PINCFG and the new mask flops in the miter.
+# At every other original register, give the copies a common arbitrary Q
+# and compare D and CLK.
 # Their edge polarities must also match. Proving these comparisons for every
 # Q proves equality when the register feedback connections are restored.
 set -eu
@@ -13,7 +14,7 @@ top=tt_um_jeddfadhley_protocol_emu
 files="project pe_core pe_engine pe_spi pe_fifo pe_dma pe_mac pe_line pe_sram
        RM_IHPSG13_1P_512x16_c2_bm_bist RM_IHPSG13_1P_1024x16_c2_bm_bist"
 for f in $files; do
-    git show "origin/v5:src/$f.v" > "$build/gold/$f.v"
+    git show "origin/v5-fixes:src/$f.v" > "$build/gold/$f.v"
 done
 
 cat > "$build/clock.v" <<VERILOG
@@ -27,10 +28,10 @@ VERILOG
 
 for copy in gold gate; do
     dir=src
-    retained=19
+    retained=21
     if [ "$copy" = gold ]; then
         dir=$build/gold
-        retained=10
+        retained=12
     fi
     sources=
     for f in $files; do sources="$sources $dir/$f.v"; done
@@ -47,9 +48,10 @@ rename -wire -suffix .fall t:\$dff r:CLK_POLARITY=1'0 %i
 rename -wire -suffix .rise t:\$dff r:CLK_POLARITY=1'1 %i
 rename -wire -suffix .rise t:\$dff r:CLK_POLARITY=1 %i
 select -assert-count 1 c:chip.u_core.pin_neg.fall
-select -assert-count 1 c:*.fall
+select -assert-count 1 c:chip.u_spi.sck_s.fall
+select -assert-count 2 c:*.fall
 select -assert-none t:\$dff c:*.fall c:*.rise %u %d
-select -set pins c:chip.u_core.pin_neg.fall c:chip.u_core.pin_out.rise c:chip.u_core.pin_oe.rise c:chip.u_core.pin_late.rise
+select -set pins c:chip.u_core.pin_neg.fall c:chip.u_core.pin_out.rise c:chip.u_core.pin_oe.rise c:chip.u_core.pin_late.rise c:chip.u_core.pad_if_low.rise c:chip.u_core.pad_if_high.rise
 select -set retained @pins c:*.pinmap.rise c:*.pincfg.rise c:*.mov_mask.rise c:*.set_mask.rise c:*.side_mask.rise
 select -assert-count $retained @retained
 # The read words of the four SRAM macros may vary arbitrarily. Check every
@@ -57,7 +59,7 @@ select -assert-count $retained @retained
 # commands, including host writes, and may start with any shared contents.
 select -assert-count 4 t:RM_*
 expose -evert t:RM_* t:\$dff @retained %d
-expose w:chip.u_core.pin_neg w:chip.u_core.pin_out w:chip.u_core.pin_oe w:chip.u_core.pin_late w:*.pinmap w:*.pincfg
+expose w:chip.u_core.pin_neg w:chip.u_core.pin_out w:chip.u_core.pin_oe w:chip.u_core.pin_late w:chip.u_core.pad_if_low w:chip.u_core.pad_if_high w:*.pinmap w:*.pincfg
 cd ..
 rename speed_clock_top $copy
 opt_clean
@@ -72,7 +74,7 @@ done
 {
     echo initial
     echo 'assume (not [in_rst_n])'
-    for reg in pin_neg pin_out pin_oe pin_late; do
+    for reg in pin_neg pin_out pin_oe pin_late pad_if_low pad_if_high; do
         echo "assume [cmp_chip.u_core.$reg]"
     done
     for e in 0 1 2; do
