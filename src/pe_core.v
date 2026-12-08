@@ -417,15 +417,6 @@ module pe_core (
   // ---------------------------------------------------------------------
   // Shared state: engine 0, then engine 1, then engine 2, then the host:
   // the later writer wins.
-  //
-  // Built as a tree, not a chain (stage 4): the engines' writes arrive late
-  // in the clock (instruction memory -> execute), the current register
-  // value early. Two engines' writes combine into one (the later one wins
-  // where both write), the pairs combine the same way, and only the result
-  // meets the register: engine 2's write passes two multiplexer levels,
-  // engines 0/1 three (a fourth engine pairs with engine 2 and changes
-  // nothing). Combining is associative, so this is exactly the chain
-  // "engine 0, then 1, then 2".
   function [15:0] merge(input [15:0] cur, input [15:0] mask, input [15:0] val);
     begin
       merge = (cur & ~mask) | (val & mask);
@@ -436,18 +427,10 @@ module pe_core (
       flag_merge = (cur & ~clr) | set;
     end
   endfunction
-  // engines 0 and 1 combined, then with engine 2: masks OR, values merge
-  wire [15:0] om01 = om0 | om1,  ov01 = merge(ov0, om1, ov1),  lv01 = merge(lv0, om1, lv1);
-  wire [15:0] em01 = em0 | em1,  ev01 = merge(ev0, em1, ev1);
-  wire [15:0] om_a = om01 | om2, ov_a = merge(ov01, om2, ov2), lv_a = merge(lv01, om2, lv2);
-  wire [15:0] em_a = em01 | em2, ev_a = merge(ev01, em2, ev2);
   // flags: clear then set per engine; combined, a later clear removes an
   // earlier set
   wire [7:0]  fc01 = fc0 | fc1,  fs01 = (fs0 & ~fc1) | fs1;
   wire [7:0]  fc_a = fc01 | fc2, fs_a = (fs01 & ~fc2) | fs2;
-  wire [15:0] out_e = merge(pin_out, om_a, ov_a);
-  wire [15:0] oe_e  = merge(pin_oe, em_a, ev_a);
-  wire [15:0] lt_e  = merge(pin_late, om_a, lv_a);
   wire [7:0]  fl_e  = flag_merge(flags, fc_a, fs_a);
 
   // Host writes to PIN_OUT (all pins, late flags cleared), PIN_SET / PIN_CLR
@@ -456,9 +439,19 @@ module pe_core (
   wire        w_pin_out = `WC(A_PIN_OUT), w_pin_set = `WC(A_PIN_SET), w_pin_clr = `WC(A_PIN_CLR);
   wire        w_pin_oe  = `WC(A_PIN_OE);
   wire        w_flags = `WC(A_FLAGS), w_flag_set = `WC(A_FLAG_SET), w_flag_clr = `WC(A_FLAG_CLR);
-  wire [15:0] pout_keep  = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));
-  wire [15:0] pout_set   = {16{w_pin_out || w_pin_set}} & bus_wdata;
-  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_set || w_pin_clr}} & bus_wdata));
+  // For each pin, resolve all writers above engine 0 in parallel with it.
+  // The same grant selects the output value and its half-clock timing.
+  wire [15:0] host_keep = ~({16{w_pin_out}} | ({16{w_pin_set || w_pin_clr}} & bus_wdata));
+  wire [15:0] host_set  = {16{w_pin_out || w_pin_set}} & bus_wdata;
+  wire [15:0] allow0 = host_keep & ~(om1 | om2);
+  wire [15:0] allow1 = host_keep & om1 & ~om2;
+  wire [15:0] allow2 = host_keep & om2;
+  wire [15:0] upper_out  = host_set | (ov1 & allow1) | (ov2 & allow2);
+  wire [15:0] upper_late = (lv1 & allow1) | (lv2 & allow2);
+  wire [15:0] n_out  = upper_out  | (allow0 & merge(pin_out, om0, ov0));
+  wire [15:0] n_late = upper_late | (allow0 & merge(pin_late, om0, lv0));
+  wire [15:0] oe_allow0 = {16{!w_pin_oe}} & ~(em1 | em2);
+  wire [15:0] upper_oe = w_pin_oe ? bus_wdata : ((ev1 & em1 & ~em2) | (ev2 & em2));
   wire [7:0]  flag_keep  = ~(({8{w_flags}}) | ({8{w_flag_clr}} & bus_wdata[7:0]));
   wire [7:0]  flag_setm  = {8{w_flags || w_flag_set}} & bus_wdata[7:0];
 
@@ -484,16 +477,11 @@ module pe_core (
     end else begin
       sync1   <= pins_ext;
       sync2   <= sync1;
-      // v5-speed: host writes to the pins and flags enter last, as a keep
-      // mask and a set mask made from the strobes and the write data alone,
-      // so the engines' late result passes one AND-OR, not the decode
-      pin_out <= (out_e & pout_keep) | pout_set;
-      pin_late <= lt_e & plate_keep;
-      pin_oe  <= w_pin_oe ? bus_wdata : oe_e;
-      // Parallel to the architectural registers. A host value write is
-      // always early, so it replaces both controls with the written bit.
-      pad_if_low  <= ((out_e & ~lt_e) & plate_keep) | pout_set;
-      pad_if_high <= ((out_e |  lt_e) & plate_keep) | pout_set;
+      pin_out  <= n_out;
+      pin_late <= n_late;
+      pad_if_low  <= n_out & ~n_late;
+      pad_if_high <= n_out |  n_late;
+      pin_oe   <= upper_oe   | (oe_allow0 & merge(pin_oe, em0, ev0));
       flags   <= (fl_e & flag_keep) | flag_setm;
       if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
