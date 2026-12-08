@@ -72,10 +72,12 @@ every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drai
 
 **Differential pairs.** With `PINCFG.DIFF` set, every write an engine makes
 to pin `OUT_BASE` (value or direction, from any instruction or side-set) is
-also applied to pin `OUT_BASE + 1`: the value inverted, the direction the
-same. The mirrored write replaces any other write by that engine to
-`OUT_BASE + 1` in the same tick. This drives a differential line (10BASE-T,
-RS-485) from one data bit, and releases both wires together.
+also applied to pin `(OUT_BASE + 1) mod 16`: the value inverted, the direction the
+same. The mirrored write replaces any other write by that engine to the
+mirror pin in the same tick. Bases 0–13 can drive two physical wires from one
+data bit. Use bases 0–6 to release both wires together. At base 7 the second
+wire is always driven, and at bases 8–13 both wires are always driven.
+Pairs based at 14 or 15 include logical pin 15, which has no output pad.
 
 **Half-clock timing.** `mov pins, src late` (MOV op 3 with destination
 PINS) writes the pins like `mov pins, src`, but the pads change half a clock

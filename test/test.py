@@ -9,10 +9,13 @@ import os
 import random
 
 import cocotb
+from cocotb.triggers import FallingEdge, RisingEdge, Timer, ValueChange
+from cocotb.utils import get_sim_time
 
 from pemu.model import (A_FLAGS, A_ID, A_PIN_IN, A_PIN_OE, A_PIN_OUT, A_RAM_ADDR, A_RAM_DATA,
                         A_VERSION, CHIP_ID)
 from pemu.scenarios import SCENARIOS
+from pin_cases import differential_pair_map, differential_remap
 from rtl_bench import RtlBench
 
 
@@ -20,6 +23,93 @@ async def bench(dut):
     b = RtlBench(dut)
     await b.start_clock()
     return b
+
+
+@cocotb.test()
+async def test_a7_early_to_late(dut):
+    """Both enabled legs change once, on the fall following the early side-set."""
+    from pemu import EngineConfig, assemble, ctrl
+    from pemu.model import A_CTRL, A_PIN_LATE
+    b = await bench(dut)
+    program = assemble(".side_set 1\nmov pins, x late side 1")
+    await b.setup(0, program, 0, EngineConfig(diff=True, side_base=2, x=1))
+    await b.write(A_PIN_OUT, 0b010)
+    await b.write(A_PIN_OE, 0b111)
+    assert await b.read(A_PIN_LATE) == 0
+    assert b.outputs()[:2] == (0b010, 0b111)
+
+    # Watch each transition the simulator can represent, including pulses
+    # between the bench's usual two samples per clock.
+    edges = [[], [], []]
+
+    async def watch():
+        previous = int(dut.uio_out.value)
+        while True:
+            await ValueChange(dut.uio_out)
+            value = int(dut.uio_out.value)
+            for bit in range(3):
+                if (previous ^ value) & (1 << bit):
+                    edges[bit].append((int(dut.clk.value), get_sim_time(unit="ns")))
+            previous = value
+
+    monitor = cocotb.start_soon(watch())
+    await b.write(A_CTRL, ctrl(step=1))
+    monitor.cancel()
+    assert b.outputs()[:2] == (0b101, 0b111)
+    assert await b.read(A_PIN_LATE) == 0b011
+    assert [len(changes) for changes in edges] == [1, 1, 1], edges
+    marker_phase, marker_time = edges[2][0]
+    assert marker_phase == 1
+    for phase, time in (edges[0][0], edges[1][0]):
+        assert phase == 0 and 0 < time - marker_time < float(os.getenv("PEMU_CLK_NS", 20)), edges
+
+
+def gpio_outputs(dut):
+    return int(dut.uio_out.value), int(dut.uio_oe.value), int(dut.uo_out.value[6:0])
+
+
+@cocotb.test()
+async def test_a11_differential_pair_map(dut):
+    b = await bench(dut)
+    await differential_pair_map(b, lambda: gpio_outputs(dut))
+
+
+@cocotb.test()
+async def test_a12_differential_remap(dut):
+    b = await bench(dut)
+    await differential_remap(b, lambda: gpio_outputs(dut))
+
+
+@cocotb.test()
+async def test_a16_reset_drive_to_release(dut):
+    """An actively high GPIO with a pull-up stays high through synchronous reset."""
+    b = await bench(dut)
+    b.ui_drive |= 0x80  # hold the dedicated-output strap high throughout reset
+    await b.write(A_PIN_OUT, 1)
+    await b.write(A_PIN_OE, 1)
+    assert gpio_outputs(dut) == (1, 1, 0)
+    assert int(dut.uio0_pulled_up.value) == 1
+
+    async def first_low():
+        await FallingEdge(dut.uio0_pulled_up)
+        return get_sim_time(unit="ns")
+
+    low = cocotb.start_soon(first_low())
+    await FallingEdge(dut.clk)
+    await Timer(2, unit="ns")
+    dut.rst_n.value = 0
+    await Timer(2, unit="ns")
+    assert gpio_outputs(dut) == (1, 1, 0)
+    await RisingEdge(dut.clk)
+    await Timer(5, unit="ns")
+    assert gpio_outputs(dut) == (0, 0, 0x7f)
+    await b.run(2)
+    dut.rst_n.value = 1
+    await b.run(3)
+    assert gpio_outputs(dut) == (0, 0, 0x7f)
+    assert int(dut.uio0_pulled_up.value) == 1
+    assert not low.done(), f"GPIO 0 fell at {low.result()} ns"
+    low.cancel()
 
 
 @cocotb.test()
