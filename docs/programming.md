@@ -3,7 +3,7 @@
 ## At a glance
 
 - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words.
-- Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source.
+- A completing instruction takes `1 + delay` engine ticks plus any stalls.
 - The host (a PC or the demo board's RP2040) loads the program over SPI and feeds data through FIFOs.
 - Start from a working example in [`sw/programs/`](../sw/programs).
 
@@ -13,20 +13,25 @@
 
 This guide shows how to write a protocol for PEMU. The normative details are
 in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
+See [Recipes](recipes.md) for reusable routines with runnable examples.
 
-## The model in one paragraph
+## Engine timing and data flow
 
-An engine runs a program in a loop. Each of the three engines has its own
-512-word instruction memory: 8 pages of 64 words. A program up to 64
-instructions fits in one page; a longer one runs on into the next page, and a jump to another page
-is `page n` then `jmp` (the assembler's `ljmp`); see "v5 pages" in [isa.md](isa.md). Each
-instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
-clocks. You set protocol timing by counting ticks. Data arrives from the host
-through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
-from the OSR to pins or registers. `IN` moves bits from pins into the input
-shift register (ISR), which goes back to the host through the RX FIFO.
-**Side-set** changes up to 3 pins (such as a clock line) in the same tick as
-any other instruction.
+Each of the three engines has 512 instruction words in eight pages of
+64. The nine-bit PC can advance between pages. A jump stays in the
+current page unless `page` selects another, as in the assembler's
+`ljmp` instruction pair. When reading the PC over SPI, use `PCn` for
+all nine bits. In `STATUS`, PC bits 0–4 are at bits 0–4 and PC bit 5
+is at bit 15.
+
+A tick takes `CLKDIV + 1` system clocks in steady operation. The
+unsigned 16-bit divider covers 1 to 65,536 clocks per tick. A
+completing instruction uses one tick, any stall ticks, and its encoded
+delay. A timed WAIT that traps skips its delay.
+
+The TX FIFO supplies the output shift register (OSR). OUT shifts bits
+to pins or registers. IN shifts source bits into the input shift
+register (ISR), which PUSH can send to the RX FIFO.
 
 ## Assembler
 
@@ -54,7 +59,18 @@ label:
 ```
 
 Comments start with `;` or `//`. With `.side_set n`, every instruction must
-carry a `side` value, and the delay field shrinks to `5 - n` bits.
+carry a `side` value. Its n bits come before the `5 - n` delay bits in
+the encoding. Bit 0 of the value maps to `SIDE_BASE`, and the pins wrap
+at 16. With `.side_set n pindirs` it updates directions, where 1 means
+drive. With `.side_set n` it updates output values. A side-set write
+wins over an instruction write to the same pin and register. It happens
+on each evaluation, even while a WAIT stalls or when SKIP cancels the
+instruction. The engine does no side-set writes during the delay.
+
+When engines share a pin or flag, writes apply in order from engine 0
+through engine 2, then the host. Each writer overrides only the bits
+it writes. An engine testing a flag sees the value from before the
+current clock edge.
 
 ### Instructions
 
@@ -69,20 +85,91 @@ carry a `side` value, and the delay field shrinks to `5 - n` bits.
 | `in <src>, <1-16>` | src: `pins x y null crc time isr osr` |
 | `out <dst>, <1-16>` | dst: `pins x y null pindirs pc isr` |
 | `push [iffull] [block\|noblock]` | ISR to the RX FIFO |
-| `pull [ifempty] [block\|noblock]` | TX FIFO to the OSR |
+| `pull [ifempty] [block\|noblock]` | replace OSR and clear its count when the pull succeeds |
 | `mov <dst>, [~\|::]<src>` | dst: `pins x y crc pindirs pc isr osr`; `~` inverts, `::` bit-reverses |
 | `mov pins, <src> late` | like `mov pins`, but the pins change half a clock later (10 ns resolution at 50 MHz) |
 | `set <dst>, <0-31>` | dst: `pins x y pindirs` |
 | `set flag, <n>` / `clr flag, <n>` | raise or clear event flag n |
 | `mov x, x + <src>` / `mov y, y + <src>` | add, modulo 2^16 |
-| `skip <cond>` | cancel the next instruction if cond holds; it still takes its ticks |
+| `skip <cond>` | cancel the next instruction's operation while keeping its side-set and encoded delay |
 | `wake <cond>` | the next `wait` also ends when cond holds |
 | `nop` | `mov y, y` |
 
 Conditions for `skip` and `wake`: `x<y`, `x>=y`, `x==y`, `x!=y`,
 `xneg` (X bit 15), `xodd` (X bit 0), `txdata` (TX FIFO not empty),
-`rxfull`, `pin` (JMP_PIN high), `osre` (OSR empty), `flag <n>`, and any of
+`rxfull`, `pin` (JMP_PIN high), `osre` (OSR count at or above
+`PULL_THRESH`), `flag <n>`, and any of
 them with `!` in front. See isa.md section 2.5.
+
+### Shifts, scratch registers and computed jumps
+
+- Pull when you want to replace the whole OSR, including unread bits.
+  Use `pull ifempty` to keep the old OSR while its count is below
+  `PULL_THRESH`. Counts saturate at 16, and a threshold field of zero
+  means 16. With autopull off, `jmp !osre` still branches while the
+  count is below the threshold. You can use it to control a loop that
+  drains one word.
+- `in pins, n` reads n consecutive pins from `IN_BASE`, wrapping at
+  pin 15. The first pin supplies bit 0 of the group. `mov x, pins`
+  reads the full rotated group. `out x, n` puts n bits in the low end
+  of X and zero-fills the rest. `mov pins, x` and `mov pindirs, x` use
+  the low `OUT_COUNT` bits and preserve the other pins.
+- Double X modulo 65,536 with `mov x, x + x`. To save X while using it
+  for another calculation, use `mov isr, x` and later `mov x, isr`.
+  This replaces ISR and resets its count. OSR can also hold scratch
+  data using `mov osr, x`, which resets the OSR count. `mov x, osr`
+  and `in osr, n` read the OSR without consuming any of it.
+- `jmp x--, loop` tests X before decrementing it. An initial value of
+  N − 1 gives N passes through a loop that ends with this instruction.
+  The fall-through test at zero leaves X at `0xFFFF`. The same rule
+  applies to Y.
+
+A computed jump can dispatch to a table of instructions in the same
+page. This example starts at logical PC 0 and uses the low two bits
+of a FIFO word (`OUT_RIGHT = 1`, autopull off). There is one jump
+instruction per entry. The handlers go elsewhere in the same page.
+
+```text
+    jmp dispatch
+table:
+    jmp handle_0
+    jmp handle_1
+    jmp handle_2
+    jmp handle_3
+dispatch:
+    pull block
+    out x, 2
+    set y, 1
+    mov x, x + y
+    mov pc, x
+```
+
+Keep the table base in the calculation in sync with the table's
+logical word offset. `mov pc, x` and `out pc, n` use the low six bits
+of their value and the current page, or the page selected by a
+preceding `page`. The hardware adds `ORIGIN` to the low six PC bits
+when fetching, so there is no carry into the page. Load all reachable
+words before enabling the engine.
+
+### CRC, parity and XOR
+
+Enable `CRC_IN` for one-bit IN instructions or `CRC_OUT` for one-bit
+OUT instructions. `in null, 1` feeds a zero and `out null, 1` feeds the
+bit shifted from OSR without writing it to a destination. For running
+parity, start at zero and set `CRCPOLY = 0x8000` in 16-bit mode. After
+feeding the data one bit at a time, CRC bit 15 is the XOR of all fed
+bits. For bytewise XOR, use `CRCPOLY = 0x0100` and feed complete bytes
+MSB first. After each byte, CRC bits 15–8 hold the running XOR. See the
+[CRC XOR recipe](recipes.md#2-xor-bytes-and-compute-parity-with-the-crc-unit).
+
+For a wide CRC, enable `CRC32` and place the polynomial and preset at
+the top of their 32-bit register pairs. For example, a 24-bit preset
+of `0x123456` goes in `CRC = 0x1234` and `CRC_X = 0x5600`. Firmware can
+write the low half to CRC, use `mov crc, crc swap`, then write the high
+half. With `CRC_FCS` set, a firmware read of CRC returns the visible
+half complemented and bit-reversed, with the first FCS bit at bit 0.
+The host still reads the raw register. See the [CRC unit](isa.md#23-crc-unit)
+for how to advance the wide CRC during FCS output.
 
 ## Worked example: UART transmitter
 
@@ -136,43 +223,50 @@ for how the core samples these signals.
 ## Tips
 
 - **Count ticks per bit first**, then choose `CLKDIV`. Make every path
-  through the loop take the same number of ticks; the formal properties
-  guarantee that each instruction takes exactly `1 + delay`.
+  through the loop take the same number of ticks. Account for stalls
+  on any path that waits for pins, FIFO space or data.
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
 - **Compare and branch on anything:** `skip <cond>` then `jmp`.
-  A cancelled instruction still takes its tick, so both outcomes take the
-  same time: `skip x>=y` + `jmp short` classifies a measured pulse in two
-  ticks either way.
+  A cancelled jump uses its own encoded delay. With zero delays,
+  `skip x>=y` followed by `jmp short` takes two ticks either way.
 - **Measure time:** `mov x, ~time` at the start, `mov x, x + time` at
   the end: X = elapsed ticks - 1. Add with `mov x, x + y`.
 - **Wait for either of two things:** `wake txdata` then `wait 0 pin 1`
   ends on whichever happens first. Re-test afterwards (`jmp pin`) to see
   which it was.
-- **Safe power-up levels:** tie `ui_in[7]` high and the dedicated
-  outputs start high instead of low.
-- **Open-drain** (I2C, 1-Wire): keep `PIN_OUT` at 0 and drive `pindirs`.
-  Side-set can drive directions too (`.side_set 1 pindirs`).
+- **Pin levels at reset.** `ui_in[7]` sets the initial level of dedicated
+  outputs 8–14 at the last rising reset edge. In normal operation it
+  is input pin 15. Writing output bit 15 changes only the internal
+  latch. SPI CS_N, SCK and MOSI share the dedicated inputs for pins
+  12–14. The dedicated outputs for those pins are separate, and
+  `uo_out[7]` is reserved for SPI MISO.
+- **Open drain.** On pins 0–7, hold the output latch low and use
+  `pindirs` to drive or release the line. Fit an external pull-up for
+  the released state. The bench models a pull-up, and on-chip loopback
+  reads a released pin as 1. For pad input, allow two system clocks
+  from the edge that samples a new level to the instruction that uses it.
 - **Timeouts** make protocols robust: `wait 1 pin 1 timeout` with
   `.trap recover` handles a stuck bus without help from the host.
 - **The engines** (three on v5) can cooperate through event flags (`set flag` and
   `wait 1 flag`), for example one engine receiving while the other answers.
 - **Loopback mode** (`CTRL.LOOPBACK`) connects the engines to each other's
   outputs, so you can test a protocol pair entirely on-chip.
-- **Bursts at wire speed:** put the data in the packet RAM (`RAM_ADDR`,
-  `RAM_DATA`) and start the engine's DMA channel (`DMA0`/`DMA1`). The DMA
-  keeps the TX FIFO full, or empties the RX FIFO into the RAM, with no host
-  traffic. `eth_tx` and `eth_rx` work this way.
+- **DMA bursts.** Stage transmit data in the 1,024-word packet RAM via
+  `RAM_ADDR` and `RAM_DATA`. Start the engine's DMA channel using
+  `DMAn_ADDR` and `DMAn_COUNT`. DMA moves words from RAM to TX FIFO
+  or from RX FIFO to RAM. Channel 2 uses the wide channel 0 registers
+  with `BANK.ENG` set.
 - **Half-clock timing:** `mov pins, x late` places an edge between two clock
   edges. `eth_tx` uses it for 50 ns half bits from a 50 MHz clock.
-- **Continuous capture:** a DMA `COUNT` of 255 never runs out: the channel
-  writes the packet RAM as a ring buffer and the host follows `ADDR`
-  (`usb_ls_rx` sniffing works this way).
+- **Continuous capture.** Set wide DMA `COUNT` to `0x7FF` to use all
+  1,024 words as a ring buffer. With the legacy DMA register, count 255
+  selects continuous operation within the first 128 words.
 - **Differential outputs:** set `PINCFG.DIFF` and every write the engine
   makes to `OUT_BASE` also goes, inverted, to `OUT_BASE + 1` (mod 16), with
   the same direction. Choose bases 0–13 for two output wires or 0–6 if
-  both wires must also release. The other engine or the host can still
+  both wires must also release. Another engine or the host can still
   write the mirror pin.
 - **Re-lock on every edge:** a receiver that runs `wait any edge` before
   each sample never drifts, however far apart the two clocks are. Restart
@@ -185,10 +279,10 @@ for how the core samples these signals.
   each. A program longer than 64 words goes at origin 0, written page by
   page through `IMEM_PAGE`. Memories start undefined at power-up on v5:
   write before use.
-- **Programs are relocatable.** Jump targets are relative to `ORIGIN` (a
-  multiple of 4, an offset within the 64-word page), so the same machine code works at any address, and an
-  engine can hold two short programs and switch between them by rewriting
-  `PROG`.
+- **Relocating short programs.** `ORIGIN` is a multiple of four from
+  0 to 60. It rotates the fetch addresses within each page. An engine
+  can hold two short programs at distinct offsets in page 0 and switch
+  between them by changing `PROG` and restarting.
 
 ## Example programs
 
@@ -227,9 +321,9 @@ at robust protocols and at being verifiable:
   handler if the condition never comes, so a hung I2C bus, a missing 1-Wire
   device or an idle line is handled in firmware without host polling. PIO
   waits forever.
-- **CRC unit.** A left-justified Galois LFSR with any polynomial up to 16
-  bits (CRC-5/7/15/16) is fed by `IN`/`OUT` bit by bit. The SD-card example
-  appends CRC7 in real time.
+- **CRC unit.** The left-justified CRC supports polynomials up to 32
+  bits and takes data from one-bit IN or OUT instructions. The SD-card
+  example uses CRC-7.
 - **Edge waits and a timestamp counter.** `wait 1 edge n` and `in time, 16`
   make a logic analyser or pulse measurer in four instructions.
 - **Wire-speed packet engine.** A packet RAM with per-engine DMA feeds the
@@ -261,5 +355,5 @@ at robust protocols and at being verifiable:
 - **Lossless host reads.** A FIFO word is only consumed once all 16 bits
   have reached the host. The verification flow found the bug that made this
   necessary.
-- **Small.** Two 16-bit engines plus the packet RAM fit in the 8x4-tile
-  slot. PRU is a full 32-bit RISC core.
+- **Engine width.** PEMU has three 16-bit engines. PRU is a 32-bit
+  RISC core.

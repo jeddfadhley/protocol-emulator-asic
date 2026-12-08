@@ -90,8 +90,8 @@ class StrangerBench(RtlBench):
         self.selftest = int(os.environ.get("STRANGER_SELFTEST", "-1") or -1)
         if lockstep:
             u = dut.user_project
-            self.sig = (u.bus_we, u.bus_re, u.bus_pre, u.bus_rc, u.bus_addr, u.bus_wdata,
-                        u.bus_rdata)
+            self.sig = (u.bus_we, u.bus_re, u.bus_pre, u.bus_rc, u.bus_addr, u.bus_wdata)
+            self.bus_rdata = u.bus_rdata
 
     async def start_clock(self, strap=0):
         d = self.dut
@@ -126,7 +126,7 @@ class StrangerBench(RtlBench):
                 if (pin_out & 0x7FFF) != (m.pin_out & 0x7FFF) or (pin_oe & 0xFF) != (m.pin_oe & 0xFF):
                     self.mismatch = (self.cycles, f"pins: RTL out {pin_out:#06x} oe {pin_oe:#04x}, "
                                                   f"model out {m.pin_out & 0x7FFF:#06x} oe {m.pin_oe & 0xFF:#04x}")
-                we, re, pre, rc, addr, wdata, rdata = (int(s.value) for s in self.sig)
+                we, re, pre, rc, addr, wdata = (int(s.value) for s in self.sig)
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
             self.wires = wires
             low = 0
@@ -145,6 +145,9 @@ class StrangerBench(RtlBench):
                 self.compared += 1
                 if re and not (addr == 0x69 and got is None):
                     self.reads += 1
+                    # RAM_DATA exposes the SRAM output, which is undefined before
+                    # its first read. The SPI slave samples it only on bus_re.
+                    rdata = int(self.bus_rdata.value)
                     if got != rdata:
                         self.mismatch = (self.cycles, f"read {addr:#04x}: RTL {rdata:#06x}, "
                                                       f"model {got:#06x}")

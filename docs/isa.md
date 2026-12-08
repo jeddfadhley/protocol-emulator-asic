@@ -3,7 +3,7 @@
 ## At a glance
 
 - Three **engines** each run their own program from a 512-word memory (8 pages of 64 words).
-- Every instruction is 16 bits and takes `1 + delay` engine ticks plus any stalls.
+- Each instruction is 16 bits. A completing instruction takes `1 + delay` engine ticks plus any stalls.
 - Eight opcodes: `JMP`, `WAIT`, `IN`, `OUT`, `PUSH`/`PULL`, `MOV`, `SET`. **Side-set** changes pins as part of any instruction, at no extra time.
 - Each engine also has a CRC unit and FIFOs to the host; the engines share a packet RAM with DMA and a multiply-accumulate unit.
 
@@ -23,9 +23,8 @@ frame, for example) does not depend on how fast the host is. The engines
 share a 16×16 multiply-accumulate unit (MAC), one owner at a time.
 
 > **Revisions.** This spec describes v5, the submitted design
-> (`VERSION` reads 5). It is a strict superset of the previous revision
-> (tag `v4-final`: two engines, 64-word instruction memories, a 128-word
-> packet RAM): every earlier binary and host routine behaves as before.
+> (`VERSION` reads 5). The previous revision (tag `v4-final`) had two
+> engines, 64-word instruction memories and 128 words of packet RAM.
 > Where a register or field differs, the difference is noted in place,
 > marked **v5**. Memory contents are undefined at power-up: write before
 > use. Engine 2 is disabled at reset and invisible unless `BANK` or `CTRL2`
@@ -51,24 +50,28 @@ its executable form, and the RTL is checked against that model cycle by cycle.
 |-----------|----------------------------|-----------------------|
 | 0-7       | `uio_out[i]`, enable `uio_oe[i]` | `uio_in[i]`     |
 | 8-14      | `uo_out[i-8]` (always driven)    | `ui_in[i-8]`    |
-| 15        | not connected              | `ui_in[7]`            |
+| 15        | no output pad              | `ui_in[7]`            |
 
-`uo_out[7]` is the host SPI `MISO`. `ui_in[4]`, `ui_in[5]` and `ui_in[6]` are
-the host SPI `CS_N`, `SCK` and `MOSI` (also readable as pins 12-14, which is
-harmless).
+The dedicated input and output pads are separate. The host SPI uses
+`ui_in[4]`, `ui_in[5]` and `ui_in[6]` for CS_N, SCK and MOSI respectively
+(engine input pins 12–14).
+The output pads for engine pins 12–14 can still drive firmware signals.
+`uo_out[7]` carries host MISO. An engine or host write to bit 15 of
+`PIN_OUT` changes the internal latch and is visible in loopback. That
+output slot has no pad.
 
-The chip holds two 16-bit pin registers: `PIN_OUT` (value) and `PIN_OE`
-(direction, 1 = drive). `PIN_OE` resets to 0, so pins 0-7 float until
-configured. `PIN_OUT` resets to 0, except that pins 8-14 (`uo_out[6:0]`,
-which are always driven) take the level of `ui_in[7]` while reset is held
-(the **reset strap**, v4): tie `ui_in[7]` high and they start high, the idle
-level of UART TX, CAN TXD and active-low chip selects, so nothing on those
-buses sees a false start bit or a dominant level before the chip is
-configured. Tie it low (or leave the demo board's switch off) for the v3
-behaviour. The strap is read on the last clock of reset, so hold it for at least two
-clocks after releasing reset (reset takes longer than `ui_in[7]` to reach
-every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drain behaviour (I2C) is done by keeping
-`PIN_OUT` at 0 and toggling `PIN_OE`.
+`PIN_OUT` holds output values and `PIN_OE` controls direction on pins
+0–7 (1 drives, 0 releases). Reset releases pins 0–7 and clears their
+output latches. For the always-driven pins 8–14, each rising edge during
+reset copies `ui_in[7]` into their output latches. Choose a high strap
+for outputs that should start high, and hold the strap through the last
+reset edge. On a board, holding it for two clocks after releasing reset
+allows for reset distribution. In normal operation `ui_in[7]` is input
+pin 15.
+
+For open-drain operation on pins 0–7, keep the output latch low, toggle
+the direction, and use an external pull-up to establish the released
+level. The test bench supplies a modelled pull-up.
 
 **Differential pairs.** With `PINCFG.DIFF` set, every write an engine makes
 to pin `OUT_BASE` (value or direction, from any instruction or side-set) is
@@ -78,6 +81,7 @@ mirror pin in the same tick. Bases 0–13 can drive two physical wires from one
 data bit. Use bases 0–6 to release both wires together. At base 7 the second
 wire is always driven, and at bases 8–13 both wires are always driven.
 Pairs based at 14 or 15 include logical pin 15, which has no output pad.
+The engine applies the mirror after side-set.
 
 **Half-clock timing.** `mov pins, src late` (MOV op 3 with destination
 PINS) writes the pins like `mov pins, src`, but the pads change half a clock
@@ -89,14 +93,14 @@ late, and the `DIFF` mirror copies the late flag. This gives the outputs
 10 ns resolution at 50 MHz. `eth_tx` uses it so that both halves of every
 10BASE-T bit are exactly 50 ns (2.5 clocks).
 
-Inputs pass through a 2-flop synchronizer, so engines see a pin change two
-clocks after it happens.
+A pad level sampled at rising edge k reaches `PIN_IN` after edge k + 1.
+An engine instruction first sees that level at edge k + 2 if it
+evaluates on that edge.
 
-**Loopback mode** (`CTRL.LOOPBACK`) replaces the input of every pin with what
-the chip itself is driving: pins 0-7 read `PIN_OE ? PIN_OUT : 1` (a released
-pin reads as pulled up), and pins 8-15 read `PIN_OUT`. There is no
-synchronizer delay in loopback. One engine can then talk to the other with no
-external hardware, which makes on-chip self test possible.
+**Loopback mode** (`CTRL.LOOPBACK`) reads the internal latches in place of
+the pads, bypassing the synchronizer. Pins 0–7 read their output latch
+when driven and logic 1 when released. Pins 8–15 always read their
+output latch.
 
 ## 2. Engines
 
@@ -104,7 +108,7 @@ Each engine has:
 
 | State      | Width | Notes |
 |------------|-------|-------|
-| `PC`       | 6     | relative to `ORIGIN` |
+| `PC`       | 9     | page in bits 8–6, instruction offset in bits 5–0 |
 | `X`, `Y`   | 16    | scratch registers and loop counters |
 | `ISR`      | 16    | input shift register, with a bit count of 0-16 |
 | `OSR`      | 16    | output shift register, with a count of 0-16 (16 = empty) |
@@ -117,27 +121,30 @@ Each engine has:
 
 ### 2.1 Ticks and timing
 
-An engine advances on a **tick**. With `CLKDIV = N`, a tick happens every
-N+1 clocks. On each tick:
+An enabled engine normally ticks every `CLKDIV + 1` system clocks.
+`CLKDIV` is an unsigned 16-bit register, so the interval is 1 to 65,536
+clocks. On each tick the engine does the following.
 
 1. If the delay counter is non-zero it decrements, and nothing else happens.
-2. Otherwise the instruction at `(ORIGIN + PC) mod 64` in the engine's own
-   instruction memory executes. It either
-   **completes**, or **stalls** (a WAIT whose condition is false, a blocking
-   PUSH/PULL, or autopush/autopull that cannot proceed). A stalled
-   instruction runs again on the next tick.
+2. Otherwise the engine evaluates the instruction in PC's page, at word
+   `(PC[5:0] + ORIGIN) mod 64` of that page. A WAIT whose condition is
+   false, a blocking PUSH/PULL, or autopush/autopull can stall. A stalled
+   instruction holds PC and retries on the next tick. A timed WAIT can
+   instead take its trap.
 3. When it completes, `PC` moves on and the delay counter loads the
    instruction's delay field.
 
-So every instruction takes exactly `1 + delay` ticks, plus any stall ticks.
+A completing instruction takes `1 + delay` ticks, plus any stall ticks.
 `TIME` increments on every tick. An instruction that reads `TIME` sees the
 value from before its own tick's increment.
 
-**Side-set** pins are written on every tick on which the instruction is
-evaluated, including stalled ticks. They are not written during delay ticks.
+Side-set writes on each evaluation, including retry, trap and cancelled
+ticks. The engine loads the instruction's delay on completion and makes
+no pin writes during those delay ticks. A stall starts no delay.
 
-**Next PC:** if the instruction does not jump and `PC == WRAP_TOP`, the next PC
-is `WRAP_BOTTOM`. Otherwise it is `PC + 1` (mod 64). Wrapping costs no cycles.
+On completion without a jump, PC advances modulo 512. When PC equals
+`WRAP_TOP`, it goes directly to `WRAP_BOTTOM` in that same tick. Both
+wrap registers compare or load all nine bits.
 
 ### 2.2 Wait timeouts (trap)
 
@@ -158,10 +165,12 @@ fb  = CRC[15] ^ b
 CRC = (CRC << 1) ^ (fb ? CRCPOLY : 0)
 ```
 
-When `SHIFT.CRC_IN` is set, every completed `IN src, 1` feeds its bit. When
-`SHIFT.CRC_OUT` is set, every completed `OUT dst, 1` feeds its bit. Reading
-`CRC` (`MOV`/`IN`) returns the left-justified value, so `MOV OSR, CRC`
-followed by MSB-first `OUT` sends the CRC most significant bit first.
+With `SHIFT.CRC_IN`, each completed `IN src, 1` feeds the low bit of
+the source, including a zero from `in null, 1`. With `SHIFT.CRC_OUT`,
+each completed `OUT dst, 1` feeds the bit extracted from OSR, including
+`out null, 1`. Multi-bit shifts leave the CRC alone. With `CRC_FCS`
+clear, `mov osr, crc` copies the left-justified visible half for
+MSB-first output.
 
 Examples: CRC-7 (SD card) `0x1200`, CRC-5 (USB) `0x2800`, CRC-16/CCITT
 `0x1021`, CRC-16 (USB) `0x8005`, CRC-15 (CAN) `0x8B32`.
@@ -178,13 +187,21 @@ V  = {V[14:0], H[15]} ^ (fb ? CRCPOLY   : 0)
 H  = {H[14:0], 0}     ^ (fb ? CRCPOLY_X : 0)
 ```
 
-With `CRC32` = 0 the unit is v4's exactly and `H` holds. Any width up to 32
-works left-justified (CRC-24 in the top 24 bits, for example).
+In 16-bit mode a CRC step leaves `H` alone. In wide mode, left-align
+both the polynomial and the initial value in 32 bits. For width w, shift
+each left by `32 - w`. Write the upper halves to `CRCPOLY` and `CRC`,
+and the lower halves to `CRCPOLY_X` and `CRC_X`. Firmware can preload a
+wide CRC by writing the desired low half with `mov crc, src`, swapping
+it into `H`, then writing the desired high half with `mov crc, src`.
 
-- `mov crc, crc swap` (MOV destination CRC, op 3; the source field is
-  ignored) exchanges `V` and `H`.
-- `SHIFT.CRC_FCS` (bit 15): the source `CRC` reads `bitrev16(~V)`, the next
-  16 bits of an Ethernet FCS in sending order. Host reads are unaffected.
+- `mov crc, crc swap` exchanges the raw halves. It ignores the source
+  field and works with either width setting.
+- `SHIFT.CRC_FCS` (bit 15) makes the instruction source `CRC` return
+  `bitrev16(~V)`. Its bit 0 is the next Ethernet FCS bit for a
+  right-shifting OUT. Host reads and the feedback tap still use the raw
+  state. To advance FCS emission by one bit with zero feedback, feed
+  the raw `V[15]` back using `mov osr, ~crc` and `out null, 1` with
+  `OUT_RIGHT` and `CRC_OUT` enabled.
 
 **Host writes against the engine.** A host write to `CRC` (V, offset 8) or
 `CRC_X` (H, extension offset 8) in the same clock as an engine CRC step,
@@ -201,11 +218,93 @@ bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
 31 first; after a good frame and its FCS, `{V, H}` = `0xC704DD7B`.
 `eth_tx_fcs.pasm` and `eth_rx_fcs.pasm` generate and check the FCS on chip.
 
+### 2.4 FIFOs and shift registers
+
+- `IN` shifts bits into `ISR`, by default MSB-first (shift left, new bits at
+  bit 0). `SHIFT.IN_RIGHT` shifts right instead (new bits enter at bit 15).
+- `OUT` takes bits from `OSR`, by default from bit 15 (shift left).
+  `SHIFT.OUT_RIGHT` takes them from bit 0.
+- **Autopush:** after an `IN` that brings the ISR count to `PUSH_THRESH` or
+  more, the ISR is pushed and cleared in the same instruction. If the RX FIFO
+  is full, the IN stalls instead.
+- **Autopull:** before an `OUT`, if the OSR count is at least `PULL_THRESH`,
+  the OSR is refilled from the TX FIFO in the same instruction. If the FIFO is
+  empty, the OUT stalls.
+
+Both shift counts saturate at 16. A threshold field of 0 means 16.
+`jmp !osre`, the `osre` condition for SKIP or WAKE, and `pull ifempty`
+use `PULL_THRESH` even when autopull is disabled. The threshold marks
+when a refill is due. In the absence of a refill, OUT keeps shifting the
+current OSR and introduces zeros.
+
+`IN` takes the low n bits of its source. For PINS, the source is the pins
+rotated right by `IN_BASE`, so source bit k reads pin
+`(IN_BASE + k) mod 16`. `MOV` uses the same rotated source. Reading
+OSR with `IN` or `MOV` leaves its bits and count alone, unless the MOV
+destination itself is OSR. OUT right-aligns the extracted bits and fills
+the upper bits with zeros, including for destinations X, Y and ISR.
+
+### 2.5 Conditions, skip, wake and add
+
+v3's engines could not compare two numbers or wait for two things at once
+(see `docs/new-protocols.md`). v4 adds three instructions in encodings that
+v3 left unused, so every v3 program runs unchanged.
+
+**Conditions.** `skip` and `wake` take a 5-bit condition code: bit 4 negates
+it, bits 3-0 select it.
+
+| Code | Syntax   | True when |
+|------|----------|-----------|
+| 0    | `x<y`    | X < Y, unsigned (`x>=y` is its negation) |
+| 1    | `x==y`   | X == Y (`x!=y` is its negation) |
+| 2    | `xneg`   | X bit 15 is 1 (X is negative, as a signed number) |
+| 3    | `xodd`   | X bit 0 is 1 |
+| 4    | `txdata` | the TX FIFO holds at least one word |
+| 5    | `rxfull` | the RX FIFO is full |
+| 6    | `pin`    | input pin `JMP_PIN` (absolute) is 1 |
+| 7    | `osre`   | OSR count >= `PULL_THRESH` (the OSR is empty: the opposite of `jmp !osre`) |
+| 8-15 | `flag n` | event flag n (0-7) is set. The flag is not cleared. |
+
+Write `!` before a condition to negate it (`!pin`, `!flag 2`, `!txdata`).
+
+**`skip cond`** (SET destination 6): when the condition holds, the next
+instruction is **cancelled**: it does nothing (no jump, no register, pin,
+FIFO or flag change, and a cancelled WAIT does not wait), but it still
+takes its `1 + delay` ticks and still drives its side-set. So a program
+takes the same time whichever way the condition goes, and a clock made
+with side-set keeps its shape. `skip` + `mov` (or `set`, `in`, ...) makes
+that one instruction conditional. `skip` + `jmp` is a conditional jump on
+any condition, and both outcomes reach their next instruction after the
+same number of ticks. The cancelled instruction uses its own encoded
+delay and the normal sequential PC or wrap. It clears any armed WAKE or
+PAGE.
+
+**`wake cond`** (SET destination 5): arms the condition for the next
+instruction. If that instruction is a WAIT, it also completes on any
+evaluation where the armed condition holds, as if its own condition had
+held (same delay, same side-set). The wait's own condition is checked
+first, so a flag it waits for is still cleared when it is the reason. The
+armed condition is dropped when the next instruction completes or traps,
+and by restart; a stalled WAIT keeps it. Instructions other than WAIT
+ignore it. To tell afterwards which condition ended the wait, test one of
+them (for example `jmp pin` when `wake txdata` guards a pin wait).
+
+Typical uses: `wake txdata` + `wait 0 pin 1` waits for "the device starts
+talking or the host has something to send" (PS/2); `wake pin` (JMP_PIN =
+chip select) + `wait 1 edge 0` waits for a clock edge but gives up when the
+host deselects (SPI device).
+
+**`mov x, x + src`** and **`mov y, y + src`** (MOV op 3 with destination
+X or Y): add a source to the register, modulo 2^16. Subtract by adding the
+complement: `mov y, ~y` then `mov x, x + y` gives X - Y - 1. Typical use:
+measure a pulse with `mov x, ~time` at one edge and `mov x, x + time` at
+the next (X = width - 1 ticks), then classify it with `skip x<y`.
+
 ### 2.6 Receive line decoding (v5)
 
 Each engine has a line decoder (`src/pe_line.v`). With `LINECFG.EN` it
-replaces that engine's view of input pins 12-14 (the host SPI pins, which
-engines cannot use anyway):
+replaces that engine's view of input pins 12–14. These input slots
+normally carry the host SPI input levels.
 
 | Pin | Signal |
 |-----|--------|
@@ -311,75 +410,6 @@ catches events. Write `LINECFG` without `EN` first (RX_PIN), then with it,
 so the decoder has seen the line's level. Firmware: `usb_fs_rx.pasm`,
 `eth_rx_line.pasm`, `can_rx_line.pasm`.
 
-### 2.4 FIFOs and shift registers
-
-- `IN` shifts bits into `ISR`, by default MSB-first (shift left, new bits at
-  bit 0). `SHIFT.IN_RIGHT` shifts right instead (new bits enter at bit 15).
-- `OUT` takes bits from `OSR`, by default from bit 15 (shift left).
-  `SHIFT.OUT_RIGHT` takes them from bit 0.
-- **Autopush:** after an `IN` that brings the ISR count to `PUSH_THRESH` or
-  more, the ISR is pushed and cleared in the same instruction. If the RX FIFO
-  is full, the IN stalls instead.
-- **Autopull:** before an `OUT`, if the OSR count is at least `PULL_THRESH`,
-  the OSR is refilled from the TX FIFO in the same instruction. If the FIFO is
-  empty, the OUT stalls.
-
-A threshold field of 0 means 16.
-
-### 2.5 Conditions, skip, wake and add
-
-v3's engines could not compare two numbers or wait for two things at once
-(see `docs/new-protocols.md`). v4 adds three instructions in encodings that
-v3 left unused, so every v3 program runs unchanged.
-
-**Conditions.** `skip` and `wake` take a 5-bit condition code: bit 4 negates
-it, bits 3-0 select it.
-
-| Code | Syntax   | True when |
-|------|----------|-----------|
-| 0    | `x<y`    | X < Y, unsigned (`x>=y` is its negation) |
-| 1    | `x==y`   | X == Y (`x!=y` is its negation) |
-| 2    | `xneg`   | X bit 15 is 1 (X is negative, as a signed number) |
-| 3    | `xodd`   | X bit 0 is 1 |
-| 4    | `txdata` | the TX FIFO holds at least one word |
-| 5    | `rxfull` | the RX FIFO is full |
-| 6    | `pin`    | input pin `JMP_PIN` (absolute) is 1 |
-| 7    | `osre`   | OSR count >= `PULL_THRESH` (the OSR is empty: the opposite of `jmp !osre`) |
-| 8-15 | `flag n` | event flag n (0-7) is set. The flag is not cleared. |
-
-Write `!` before a condition to negate it (`!pin`, `!flag 2`, `!txdata`).
-
-**`skip cond`** (SET destination 6): when the condition holds, the next
-instruction is **cancelled**: it does nothing (no jump, no register, pin,
-FIFO or flag change, and a cancelled WAIT does not wait), but it still
-takes its `1 + delay` ticks and still drives its side-set. So a program
-takes the same time whichever way the condition goes, and a clock made
-with side-set keeps its shape. `skip` + `mov` (or `set`, `in`, ...) makes
-that one instruction conditional. `skip` + `jmp` is a conditional jump on
-any condition, and both outcomes reach their next instruction after the
-same number of ticks.
-
-**`wake cond`** (SET destination 5): arms the condition for the next
-instruction. If that instruction is a WAIT, it also completes on any
-evaluation where the armed condition holds, as if its own condition had
-held (same delay, same side-set). The wait's own condition is checked
-first, so a flag it waits for is still cleared when it is the reason. The
-armed condition is dropped when the next instruction completes or traps,
-and by restart; a stalled WAIT keeps it. Instructions other than WAIT
-ignore it. To tell afterwards which condition ended the wait, test one of
-them (for example `jmp pin` when `wake txdata` guards a pin wait).
-
-Typical uses: `wake txdata` + `wait 0 pin 1` waits for "the device starts
-talking or the host has something to send" (PS/2); `wake pin` (JMP_PIN =
-chip select) + `wait 1 edge 0` waits for a clock edge but gives up when the
-host deselects (SPI device).
-
-**`mov x, x + src`** and **`mov y, y + src`** (MOV op 3 with destination
-X or Y): add a source to the register, modulo 2^16. Subtract by adding the
-complement: `mov y, ~y` then `mov x, x + y` gives X - Y - 1. Typical use:
-measure a pulse with `mov x, ~time` at one edge and `mov x, x + time` at
-the next (X = width - 1 ticks), then classify it with `skip x<y`.
-
 ## 3. Instruction encoding
 
 Every instruction is 16 bits:
@@ -406,8 +436,8 @@ delay (0-31 with no side-set). Bit counts written `n` below are encoded in
 
 Opcodes 000 and 110 are the same JMP; the opcode supplies bit 5 of the
 target, so a jump reaches any of the 64 words. The assembler picks the
-opcode from the target. (In v2, 110 was reserved and only 32 words were
-reachable.) `OUT PC` and `MOV PC` take the low 6 bits of their value.
+opcode from the target within the page. `OUT PC` and `MOV PC` take
+the low six bits of the extracted or moved value as their page offset.
 
 ### JMP conditions
 
@@ -420,7 +450,10 @@ reachable.) `OUT PC` and `MOV PC` take the low 6 bits of their value.
 | 4    | `y--`   | Y != 0 (Y is decremented either way) |
 | 5    | `x!=y`  | X != Y |
 | 6    | `pin`   | input pin `JMP_PIN` (absolute) is 1 |
-| 7    | `!osre` | OSR count < `PULL_THRESH` |
+| 7    | `!osre` | OSR count < `PULL_THRESH`, with or without autopull |
+
+`jmp x--` and `jmp y--` test the old value and always subtract one when
+the instruction runs. A zero falls through and becomes `0xFFFF`.
 
 ### WAIT sources
 
@@ -453,8 +486,11 @@ evaluation. Restart clears the armed bit and the recorded level.
 
 ### MOV destinations and ops
 
-Destinations: `0 PINS` (`OUT_COUNT` bits at `OUT_BASE`), `1 X`, `2 Y`,
-`3 CRC`, `4 PINDIRS`, `5 PC`, `6 ISR` (count = 0), `7 OSR` (count = 0).
+Destinations are `0 PINS`, `1 X`, `2 Y`, `3 CRC`, `4 PINDIRS`, `5 PC`,
+`6 ISR` (count = 0) and `7 OSR` (count = 0). MOV to PINS or PINDIRS writes
+the low `OUT_COUNT` bits of the result starting at `OUT_BASE` and
+leaves the other pins alone. `OUT_COUNT` encodes 16 as zero. OUT uses
+the instruction's bit count and SET uses `SET_COUNT` at `SET_BASE`.
 
 Ops: `0` none, `1` invert (`~`), `2` bit-reverse (`::`), `3`: with
 destination PINS, late (the pads change half a clock later, see section 1);
@@ -488,9 +524,11 @@ itself). `ORIGIN` offsets within the page: the fetched word is
 - `PUSH`: with if-full, does nothing unless the ISR count is at least
   `PUSH_THRESH`. If the RX FIFO is full it stalls when blocking; otherwise the
   data is dropped and `RX_OVERFLOW` is set. The ISR and its count are cleared.
-- `PULL`: with if-empty, does nothing unless the OSR count is at least
-  `PULL_THRESH`. If the TX FIFO is empty it stalls when blocking; otherwise
-  `OSR = X`. The OSR count is cleared.
+- `PULL` replaces the whole OSR with a TX FIFO word and clears its count,
+  even if unread bits remain. Use `ifempty` to skip the replacement
+  when the OSR count is below `PULL_THRESH`. If a pull is due and the
+  TX FIFO is empty, a blocking pull stalls. A nonblocking pull loads X
+  and clears the count.
 
 - **v5 stage 3, bit 4 set: `mput` / `mget`** (the shared MAC, section 8):
   `mput r, src` ([7] = 0, [6:5] src: X, Y, TIME, ISR, [3:0] command r) and
@@ -502,27 +540,33 @@ itself). `ORIGIN` offsets within the page: the fetched word is
 
 ### Pin writes
 
-Writing n bits at base b sets pin `(b + k) mod 16` to bit k of the value.
-Within one engine, side-set wins over the instruction's own pin write. Across
-engines, engine 1 wins over engine 0, and a host write to `PIN_OUT`/`PIN_OE`
-wins over both.
+Writing n bits at base b maps bit k to pin `(b + k) mod 16`. The
+side-set field occupies the top `SIDE_COUNT` bits of instruction bits
+12–8. Its low bit maps to `SIDE_BASE`. With `SIDE_PINDIR` clear it
+writes output values. With `SIDE_PINDIR` set it writes directions.
+Side-set wins if the instruction writes the same pin and register.
+
+Writes apply in order from engine 0 to engine 1 to engine 2 to the
+host. Later writes win on the bits they touch. `PIN_OUT` and
+`PIN_OE` write the entire respective register. `PIN_SET` and
+`PIN_CLR` affect only their mask bits.
 
 ### Event flags
 
 There are 8 shared flags. Engines change them with `SET FLAG` and `WAIT flag`
-(auto-clear). Engine 0 applies first, then engine 1, then a host write to
-`FLAGS`, `FLAG_SET` or `FLAG_CLR` applies on top.
+(auto-clear). Each engine evaluates conditions using the flags from
+before the clock edge. Writes then apply in order from engine 0 to
+engine 1 to engine 2 to the host. `FLAGS` writes all eight bits.
+`FLAG_SET` and `FLAG_CLR` apply only to their mask bits. A WAIT that
+completes still advances if a later writer overrides its auto-clear.
 
 ## 3a. Packet RAM and DMA
 
-The packet RAM holds 128 16-bit words (**v5**: the first 128 of a
-1,024-word SRAM; the rest are for the wider registers of the next step).
-The host reaches it through `RAM_ADDR` and the `RAM_DATA` port: a write
-stores the word at `RAM_ADDR` and increments it; a read returns the word at
-`RAM_ADDR` and increments it when the word commits (an aborted read does not
-advance). Addresses wrap at 128 (**v5**: `RAM_ADDR` has 10 bits and
-wraps at 1,024). **v5:** the contents are undefined at
-power-up and are not cleared by reset.
+The packet RAM holds 1,024 16-bit words. The host accesses the full
+range through the 10-bit `RAM_ADDR` and the `RAM_DATA` port. A write or
+a committed read advances `RAM_ADDR` modulo 1,024. An aborted read
+leaves the address alone. The contents are undefined at power-up and
+persist through reset.
 
 **v5: one port.** The RAM is a single-port synchronous SRAM: one access per
 clock, read data a clock after the address. The host has it first: for a
@@ -548,18 +592,20 @@ RAM and that engine's FIFOs with no host involvement:
   the same clock.
 
 A channel is active while `COUNT` is non-zero. Each transfer moves one word,
-increments `ADDR` (mod 128) and decrements `COUNT`. A `COUNT` of 255 never
-decrements: the channel runs forever as a ring buffer, and the host follows
-`ADDR` (used for continuous capture, e.g. the USB sniffer). At most one transfer
-happens per clock: channel 0 goes first if it can transfer, otherwise channel
-1, otherwise (**v5**) channel 2. A host write to a `DMAn` register in the same clock as a transfer wins
-over the channel's own update; FLUSH empties the FIFOs after any transfer
-in that clock. The engine's own FIFO operations in the same clock happen as
+increments `ADDR` and decrements `COUNT`. With the wide registers,
+`ADDR` wraps at 1,024 and `COUNT = 0x7FF` runs continuously. A write to
+legacy `DMA0` or `DMA1` puts that channel in the 128-word window
+with 255 as the continuous-count encoding. A subsequent wide
+`DMAn_ADDR` write leaves the legacy window. At most one channel transfers
+per clock, in priority order 0, 1, 2. A transfer still occurs if the host
+writes a DMA register in the same clock. The host replaces the fields
+it writes and the remaining fields advance normally. FLUSH empties the
+FIFOs after any transfer in that clock. The engine's own FIFO operations in the same clock happen as
 usual, so a TX transfer and an engine pull, or an RX transfer and an engine
 push, can coincide.
 
-A TX DMA keeps up to 4 words queued, so an engine can stream one word per
-16 clocks or slower without ever stalling.
+TX DMA can queue up to four words. A transmitter can still stall if
+contention keeps DMA from refilling its FIFO in time.
 
 ## 4. Host interface
 
@@ -573,7 +619,10 @@ Each word is read from or written to `addr`. The address then increments,
 except for the streaming ports (the FIFO port at offset `0xF` of an engine
 block, and `RAM_DATA`), so a burst can stream data. For reads, the SCK falling
 edge after the command byte starts loading the first word. Sample `MISO` on
-the next rising edge. No dummy bytes are needed.
+the next rising edge. No dummy bytes are needed. In the normal engine bank, a FIFO
+burst holds the address only for a present engine. With `BANK.ENG = 1`,
+0x4F streams engine 2 and 0x5F advances to 0x60. With `BANK.EXT = 1`,
+both offsets advance. `RAM_DATA` streams in every bank.
 
 A read of a FIFO port pops the RX FIFO only when the 16th bit of the word
 has been clocked, and only if the FIFO held data when the word started. A
@@ -615,7 +664,7 @@ logic, which clears the bit counter and data phase.
 | 0x65        | ID       | read only: `0x5045` ("PE") |
 | 0x66        | PIN_SET  | write only: `PIN_OUT \|= value` |
 | 0x67        | PIN_CLR  | write only: `PIN_OUT &= ~value` |
-| 0x68        | RAM_ADDR | [6:0] packet RAM address for the host port (**v5**: [9:0]) |
+| 0x68        | RAM_ADDR | [9:0] packet RAM address for the host port |
 | 0x69        | RAM_DATA | packet RAM port (streaming, see 3a) |
 | 0x6A        | DMA0     | engine 0 channel: [6:0] ADDR, [14:7] COUNT (words), [15] DIR (1 = RX). **v5**: the legacy view of the channel. A write sets ADDR (in words 0-127), COUNT (255 = forever) and DIR, and keeps the channel in v4's 128-word window (ADDR wraps at 128). A read shows COUNT as 255 if forever, else at most 254. |
 | 0x6B        | DMA1     | engine 1 channel, same layout |
@@ -638,7 +687,7 @@ Engine block offsets:
 
 | Off | Name     | Reset  | Fields |
 |-----|----------|--------|--------|
-| 0x0 | CLKDIV   | 0      | tick every CLKDIV+1 clocks |
+| 0x0 | CLKDIV   | 0      | unsigned 16-bit divider, tick every CLKDIV+1 clocks |
 | 0x1 | PROG     | 0xFC00 | [3:0] ORIGIN / 4, [9:4] WRAP_BOTTOM, [15:10] WRAP_TOP |
 | 0x2 | PINMAP   | 0      | [3:0] OUT_BASE, [7:4] SET_BASE, [11:8] SIDE_BASE, [15:12] IN_BASE |
 | 0x3 | PINCFG   | 0      | [3:0] OUT_COUNT (0 = 16), [6:4] SET_COUNT (0-5), [8:7] SIDE_COUNT (0-3), [9] SIDE_PINDIR, [10] DIFF, [15:12] JMP_PIN |
@@ -651,7 +700,7 @@ Engine block offsets:
 | 0xA | Y        | 0      | read/write |
 | 0xB | ISR      | -      | read only |
 | 0xC | OSR      | -      | read only |
-| 0xD | STATUS   | -      | [4:0] PC bits 4-0, [15] PC bit 5, [7:5] TX level, [10:8] RX level, [11] STALLED, [12] TIMED_OUT, [13] RX_OVERFLOW, [14] TX_OVERFLOW. Write 1 to bits 12-14 to clear them. **v5:** a clear in the clock the engine raises TIMED_OUT or RX_OVERFLOW leaves the bit set (the new event wins; v4 lost it). TX_OVERFLOW comes from the host only, so it has no such race. |
+| 0xD | STATUS   | -      | [4:0] PC bits 4–0, [15] PC bit 5 (use PCn for all nine bits), [7:5] TX level, [10:8] RX level, [11] STALLED, [12] TIMED_OUT, [13] RX_OVERFLOW, [14] TX_OVERFLOW. Write 1 to bits 12-14 to clear them. **v5:** a clear in the clock the engine raises TIMED_OUT or RX_OVERFLOW leaves the bit set (the new event wins; v4 lost it). TX_OVERFLOW comes from the host only, so it has no such race. |
 | 0xE | TIME     | 0      | read only |
 | 0xF | FIFO     | -      | write: push to the TX FIFO (dropped and `TX_OVERFLOW` set when full). Read: pop the RX FIFO (0 when empty). |
 
@@ -675,122 +724,6 @@ timeout counter, the edge-armed bit and recorded level, the armed WAKE
 condition, a pending SKIP cancel, TIME and the clock divider. It does not affect the DMA channels. It keeps X, Y,
 CRC and the configuration. **Step** runs one tick of a disabled engine.
 **Flush** empties both FIFOs of an engine.
-## Clarifications after an outside review (2026-12-05)
-
-An independent reviewer wrote tests from this document alone and listed the
-sentences that admit more than one reading. The chip did not change; the
-text now says what the chip (RTL and model, which agree clock for clock)
-does. Each point is pinned by a test in
-[`sw/tests/test_spec_clarifications.py`](../sw/tests/test_spec_clarifications.py) (`test_NN_...`, NN = the
-point number).
-
-1. **Input synchronizer** (section 1). Was: "engines see a pin change two
-   clocks after it happens", without saying when a change happens or which
-   evaluation sees it. Now: a level present at edge k is in `PIN_IN` after
-   edge k + 1 and first seen by the instruction evaluated at edge k + 2.
-2. **Divider phase after enable and restart** (2.1). Was: only "a tick
-   every N+1 clocks". Now: the exact edges of the first ticks; a restart
-   clock is not a tick; engines restarted by one write tick together.
-3. **What restart keeps** (4). Was: FIFO contents, sticky bits and the
-   ISR/OSR values were not listed. Now: FIFOs and sticky bits are kept,
-   `STALLED` is cleared, ISR and OSR become 0; reset values are in the table.
-4. **Step** (4). Was: silent on `CLKDIV`, enabled engines and combined
-   pulses. Now: one tick whatever `CLKDIV` is, nothing on an enabled engine,
-   restart wins over step, flush comes after the step.
-5. **Relative input indexes** (3, WAIT). Was: modulo stated for writes only.
-   Now: `(IN_BASE + index) mod 16` for `pin` and `edge` waits too.
-6. **Differential pairs** (1). Was: pin `OUT_BASE + 1` for base 15, and the
-   order against side-set, were open. Now: the pair is `(OUT_BASE + 1) mod
-   16`; the mirror is taken after side-set wins; others can still write the
-   pair pin.
-7. **What clears the late flag** (1). Was: "any other value write". Now:
-   per written pin, even with the same value; `PIN_SET`/`PIN_CLR` only for
-   their set bits; direction writes never; the winning write of a clock
-   decides.
-8. **Host write to `DMAn` during a transfer** (3a). Was: "wins over the
-   channel's own update", which could mean the transfer is suppressed. Now:
-   the word still moves; only the `ADDR`/`COUNT` update is replaced.
-9. **Shift counts and narrow values** (2.4). Was: overflow past 16 bits and
-   bit placement unstated. Now: counts saturate at 16, an empty OSR gives
-   zeros, `IN` keeps bit order, `OUT` zero-extends.
-10. **Stalls have no side effects** (2.1). Was: implied only. Now: a stall
-    changes nothing but side-set, the WAIT's timeout and edge state, and
-    `STALLED`.
-11. **`STALLED` and clearing sticky bits** (4, `STATUS`). Was: undefined
-    timing. Now: `STALLED` reflects the last tick (a trap tick reads as
-    stalled); a write-1 clear in the clock an engine raises the same bit
-    wins, and that event is lost (v4; **v5**: the new event wins, see
-    `STATUS`).
-12. **Flags read in the same clock** (3, event flags). Was: write order only.
-    Now: both engines read the flags from before the clock; a WAIT whose
-    auto-clear loses to a host write still completes.
-13. **Host reads and SPI boundaries** (4). Was: reads of write-only
-    registers, the address after 0x7F and cut-short write words unstated.
-    Now: they read 0 (`CTRL` reads [2:0]; **v5** uses 0x71-0x7D, so only
-    0x7E-0x7F are unused); the address wraps to 0x00; a
-    cut-short write word is dropped. (The SPI points need the RTL: checked
-    with a cocotb run, not pinned in the model test.)
-14. **Cancelled instructions and reserved encodings** (2.5, 3). Was: open
-    whether a cancelled `wake`/`skip`/WAIT arms, cancels or keeps anything.
-    Now: a cancelled instruction is a no-op that also drops an armed WAKE;
-    OUT destination 7 is the same as NULL (3); MOV op 3 with a destination
-    other than PINS, X or Y is a plain move (v4; **v5**: MOV CRC op 3 is
-    `mov crc, crc swap`, and SET destination 7 is `page`).
-
-## v5 clarifications (Astra round-2 review, 2026-12-05)
-
-The test file for points 1-14 comes to v5 with the merge of main. Points 8
-and 14 hold in v5 as written, with one addition to 8: a write to
-`DMAn_ADDR` or `DMAn_COUNT` replaces only the fields it writes, and the
-other fields still advance with a transfer in the same clock. Stage 2
-changes point 11 (a new event wins over a write-1 clear) and point 14 for
-`mov crc` op 3.
-
-15. **PC wrap at the top of memory.** Without `.wrap`, the PC steps from
-    511 to 0 (from 63 to 64 between pages, and so on). `WRAP_TOP` and
-    `WRAP_BOTTOM` are compared and loaded as full 9-bit values.
-16. **Page lifecycle.** `page n` arms page n when it completes (not when it
-    is cancelled by a SKIP). The next instruction to complete or trap
-    disarms it, whether or not that instruction jumps. Delay ticks and
-    stalls do not disarm it: a stalled `wait` keeps it until the wait
-    completes, and a trap disarms it. A RESTART clears it.
-17. **Which PC the host sees.** `STATUS` shows PC[5:0] ([4:0] at [4:0],
-    [5] at [15]), as in v4. `PC0`/`PC1` (0x76/0x77) give all 9 bits.
-18. **The legacy DMA window.** A write to `DMA0`/`DMA1` (0x6A/0x6B) sets
-    ADDR to word 0-127 and keeps the channel in that window: ADDR + 1 wraps
-    from 127 to 0. COUNT 255 there means forever (0x7FF). A later
-    `DMAn_ADDR` write leaves the window. Reading 0x6A/0x6B gives ADDR[6:0],
-    COUNT as 255 for forever, otherwise at most 254, and DIR.
-19. **A host write to the word being fetched.** An `IMEM` write takes the
-    instruction memory's one port in clock t, so an enabled engine of that
-    memory does nothing in clock t+1 (no tick, divider held). Its next
-    instruction is fetched in t+1 and is seen in t+2. If the host rewrote
-    that same word, the engine runs the new word. A disabled engine is
-    unaffected, and a STEP cannot come in t+1 because a CTRL write cannot
-    be in clock t too.
-20. **The pre-read slot.** The SPI slave asks the packet RAM for the word
-    at `RAM_ADDR` after sampling the SCK falling edge, one system clock
-    before loading a `RAM_DATA` read word. The host has the RAM port that
-    clock. A pre-read whose word is never clocked out
-    (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
-    the word commits.
-21. **Memories at power-up: write before use (rule for the host).** The
-    instruction SRAMs and the packet RAM power up holding arbitrary words
-    and keep them through reset. The host must write, before it relies on
-    them: every instruction word an engine can reach (from `ORIGIN` through
-    its wrap window, and every `jmp`/`ljmp`/`page` target) before it
-    enables or steps that engine; every RAM word a TX DMA channel, the MAC
-    (weights, tables) or a later `RAM_DATA` read will read, unless that word
-    is first written by an RX DMA, the MAC or the engines. A read of a word
-    nobody wrote returns an arbitrary value. Reading unwritten words is
-    otherwise harmless: a disabled engine still fetches every clock, and the
-    SPI slave reads ahead one word past the end of a `RAM_DATA` burst, but
-    neither changes a pin, flag, FIFO or register (for the read-ahead, only
-    `MISO` after the host's last clocked bit, which the host ignores).
-    Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
-
-**Round-4 clarification.** Section 2.6 clarifies when Manchester reports a
-missing transition relative to the sample target and phase wrap.
 
 ## 8. The shared multiply-accumulate unit (v5 stage 3, normative)
 
@@ -798,7 +731,7 @@ missing transition relative to the sample target and phase wrap.
 beside the engines: a 40-bit accumulator `ACC`, a 17-bit operand register
 `A`, three 10-bit packet-RAM pointers `PA`, `PB`, `PW`, a 10-bit `CFG`, and
 the result registers `RDQ` and `LGQ`. It reads and writes the packet RAM as
-its **last** user (host > DMA0 > DMA1 > MAC): it gets the port only in a
+its **last** user (host > DMA0 > DMA1 > DMA2 > MAC): it gets the port only in a
 clock no user above takes it, and nothing above depends on it (`pe_dma` has
 no MAC input).
 
@@ -917,3 +850,120 @@ Restarting an engine does not affect the unit. Assembler names: `mac.pa`,
 Timing proofs: in `formal/ni_timing.v` theorem 1, `mput`/`mget` are
 decisions (BUSY and results free per copy); theorem 2 excludes them like a
 blocking PULL. Firmware on it: `sw/pemu/nn/firmware.py`.
+
+## Clarifications after an outside review (2026-12-05)
+
+An independent reviewer wrote tests from this document alone and listed the
+sentences that admit more than one reading. The chip did not change; the
+text now says what the chip (RTL and model, which agree clock for clock)
+does. Each point is pinned by a test in
+[`sw/tests/test_spec_clarifications.py`](../sw/tests/test_spec_clarifications.py) (`test_NN_...`, NN = the
+point number).
+
+1. **Input synchronizer** (section 1). Was: "engines see a pin change two
+   clocks after it happens", without saying when a change happens or which
+   evaluation sees it. Now: a level present at edge k is in `PIN_IN` after
+   edge k + 1 and first seen by the instruction evaluated at edge k + 2.
+2. **Divider phase after enable and restart** (2.1). Was: only "a tick
+   every N+1 clocks". Now: the exact edges of the first ticks; a restart
+   clock is not a tick; engines restarted by one write tick together.
+3. **What restart keeps** (4). Was: FIFO contents, sticky bits and the
+   ISR/OSR values were not listed. Now: FIFOs and sticky bits are kept,
+   `STALLED` is cleared, ISR and OSR become 0; reset values are in the table.
+4. **Step** (4). Was: silent on `CLKDIV`, enabled engines and combined
+   pulses. Now: one tick whatever `CLKDIV` is, nothing on an enabled engine,
+   restart wins over step, flush comes after the step.
+5. **Relative input indexes** (3, WAIT). Was: modulo stated for writes only.
+   Now: `(IN_BASE + index) mod 16` for `pin` and `edge` waits too.
+6. **Differential pairs** (1). Was: pin `OUT_BASE + 1` for base 15, and the
+   order against side-set, were open. Now: the pair is `(OUT_BASE + 1) mod
+   16`; the mirror is taken after side-set wins; others can still write the
+   pair pin.
+7. **What clears the late flag** (1). Was: "any other value write". Now:
+   per written pin, even with the same value; `PIN_SET`/`PIN_CLR` only for
+   their set bits; direction writes never; the winning write of a clock
+   decides.
+8. **Host write to `DMAn` during a transfer** (3a). Was: "wins over the
+   channel's own update", which could mean the transfer is suppressed. Now:
+   the word still moves; only the `ADDR`/`COUNT` update is replaced.
+9. **Shift counts and narrow values** (2.4). Was: overflow past 16 bits and
+   bit placement unstated. Now: counts saturate at 16, an empty OSR gives
+   zeros, `IN` keeps bit order, `OUT` zero-extends.
+10. **Stalls have no side effects** (2.1). Was: implied only. Now: a stall
+    changes nothing but side-set, the WAIT's timeout and edge state, and
+    `STALLED`.
+11. **`STALLED` and clearing sticky bits** (4, `STATUS`). Was: undefined
+    timing. Now: `STALLED` reflects the last tick (a trap tick reads as
+    stalled); a write-1 clear in the clock an engine raises the same bit
+    wins, and that event is lost (v4; **v5**: the new event wins, see
+    `STATUS`).
+12. **Flags read in the same clock** (3, event flags). Was: write order only.
+    Now: all engines read the flags from before the clock; a WAIT whose
+    auto-clear loses to a host write still completes.
+13. **Host reads and SPI boundaries** (4). Was: reads of write-only
+    registers, the address after 0x7F and cut-short write words unstated.
+    Now: they read 0 (`CTRL` reads [2:0]; **v5** uses 0x71-0x7D, so only
+    0x7E-0x7F are unused); the address wraps to 0x00; a
+    cut-short write word is dropped. (The SPI points need the RTL: checked
+    with a cocotb run, not pinned in the model test.)
+14. **Cancelled instructions and reserved encodings** (2.5, 3). Was: open
+    whether a cancelled `wake`/`skip`/WAIT arms, cancels or keeps anything.
+    Now: a cancelled instruction is a no-op that also drops an armed WAKE;
+    OUT destination 7 is the same as NULL (3); MOV op 3 with a destination
+    other than PINS, X or Y is a plain move (v4; **v5**: MOV CRC op 3 is
+    `mov crc, crc swap`, and SET destination 7 is `page`).
+
+## v5 clarifications (Astra round-2 review, 2026-12-05)
+
+The test file for points 1-14 comes to v5 with the merge of main. Points 8
+and 14 hold in v5 as written, with one addition to 8: a write to
+`DMAn_ADDR` or `DMAn_COUNT` replaces only the fields it writes, and the
+other fields still advance with a transfer in the same clock. Stage 2
+changes point 11 (a new event wins over a write-1 clear) and point 14 for
+`mov crc` op 3.
+
+15. **PC wrap at the top of memory.** Sequential PC increments cross
+    pages and wrap from 511 to 0. At `WRAP_TOP`, the engine loads
+    `WRAP_BOTTOM`. Both wrap values use all nine bits.
+16. **Page lifecycle.** `page n` arms page n when it completes (not when it
+    is cancelled by a SKIP). The next instruction to complete or trap
+    disarms it, whether or not that instruction jumps. Delay ticks and
+    stalls do not disarm it: a stalled `wait` keeps it until the wait
+    completes, and a trap disarms it. A RESTART clears it.
+17. **Which PC the host sees.** `STATUS` shows PC[5:0] ([4:0] at [4:0],
+    [5] at [15]), as in v4. `PC0`/`PC1` (0x76/0x77) give all 9 bits.
+18. **The legacy DMA window.** A write to `DMA0`/`DMA1` (0x6A/0x6B) sets
+    ADDR to word 0-127 and keeps the channel in that window: ADDR + 1 wraps
+    from 127 to 0. COUNT 255 there means forever (0x7FF). A later
+    `DMAn_ADDR` write leaves the window. Reading 0x6A/0x6B gives ADDR[6:0],
+    COUNT as 255 for forever, otherwise at most 254, and DIR.
+19. **A host write to the word being fetched.** An `IMEM` write takes the
+    instruction memory's one port in clock t, so an enabled engine of that
+    memory does nothing in clock t+1 (no tick, divider held). Its next
+    instruction is fetched in t+1 and is seen in t+2. If the host rewrote
+    that same word, the engine runs the new word. A disabled engine is
+    unaffected, and a STEP cannot come in t+1 because a CTRL write cannot
+    be in clock t too.
+20. **The pre-read slot.** The SPI slave asks the packet RAM for the word
+    at `RAM_ADDR` after sampling the SCK falling edge, one system clock
+    before loading a `RAM_DATA` read word. The host has the RAM port that
+    clock. A pre-read whose word is never clocked out
+    (CS_N rises first) only costs that clock. `RAM_ADDR` moves on only when
+    the word commits.
+21. **Memories at power-up: write before use (rule for the host).** The
+    instruction SRAMs and the packet RAM power up holding arbitrary words
+    and keep them through reset. The host must write, before it relies on
+    them: every instruction word an engine can reach (from `ORIGIN` through
+    its wrap window, and every `jmp`/`ljmp`/`page` target) before it
+    enables or steps that engine; every RAM word a TX DMA channel, the MAC
+    (weights, tables) or a later `RAM_DATA` read will read, unless that word
+    is first written by an RX DMA, the MAC or the engines. A read of a word
+    nobody wrote returns an arbitrary value. Reading unwritten words is
+    otherwise harmless: a disabled engine still fetches every clock, and the
+    SPI slave reads ahead one word past the end of a `RAM_DATA` burst, but
+    neither changes a pin, flag, FIFO or register (for the read-ahead, only
+    `MISO` after the host's last clocked bit, which the host ignores).
+    Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
+
+**Round-4 clarification.** Section 2.6 clarifies when Manchester reports a
+missing transition relative to the sample target and phase wrap.
