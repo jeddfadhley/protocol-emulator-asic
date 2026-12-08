@@ -225,6 +225,37 @@ the sample belongs to the current mid-bit edge. If the edge is late, the
 receiver waits until it arrives or reports a violation when the mid-bit
 window closes at 0xC000.
 
+**Manchester result ordering.** At enable the receiver looks for its first
+edge at any phase. It tests an edge against the phase at the start of the
+clock. An accepted edge sets the base to 0x8000 before that clock's increment.
+Each accepted edge at nonzero rate supplies one result, with the level on
+that edge. Crossing 0xC000 on a step closes one window. If that window
+had no accepted edge, it supplies one missing-transition result. A step
+from a newly accepted edge can close its own window, which already has
+its transition. A first-half sample before the first edge or window close
+reports a violation for the absent preceding transition.
+
+Threshold crossings include the end and exclude the start of the phase
+step, including through wrap. An edge samples immediately at 0x80, or
+when it arrives at or past its 0x80–0xBF target within the window.
+An empty window at these targets is due at close. At other targets a
+miss is due when the phase reaches the target following the close. A
+single step can cross both points.
+
+If a new result arrives while an older one is pending, the older one
+uses that clock's sample slot. If the new result is already due, it uses
+the next clock with nonzero BITINC. Otherwise it waits for its own target
+or the arrival of another result. A live SAMPLE write moves the threshold
+for subsequent clocks. It preserves the pending result's level, validity
+and any deadline already reached. Passing a target a second time without
+another result cannot deliver the same bit twice. With BITINC zero, an
+accepted edge can rephase the receiver, but makes no new result. A
+pending result survives until the bit clock runs again. Disabling the
+decoder discards pending results. If the clock that accepts an edge also
+delivers an older violation, the new edge establishes phase immediately.
+SE0 has priority on the output and in the sticky event flags. The
+missing-transition check still determines reacquisition and LOCKED.
+
 **Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
 the level at the previous sample (no transition between samples; for
 biphase-mark, sampled after the mid-bit point, that means a mid-bit
