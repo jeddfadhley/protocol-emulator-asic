@@ -168,7 +168,7 @@ for m in $ONLY; do case $m in
     echo "== ni_xh_equiv: a falling-edge flip-flop moved to the rising edge is caught" ;;
   foot)
     smt ni_pad_foot "-DNI_FOOT" ni_pad.v ni_pad
-    prove ni_pad_foot 1 ;;
+    prove ni_pad_foot 2 ;;
   pins)
     smt ni_pins "-DNI_HALF" ni_pins.v ni_pins tt_pins  # NI_HALF: both edges
     prove ni_pins ${DEPTH_PINS:-6}

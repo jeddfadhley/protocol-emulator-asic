@@ -39,7 +39,7 @@ check() {
   # $m, so the mutated copy is the one read
   d=tt_x; sync="async2sync; dffunmap"
   case $mode in
-    foot) defs="-DNI_FOOT";                   top=ni_pad;  h=ni_pad.v;  flow=$sync; t=1 ;;
+    foot) defs="-DNI_FOOT";                   top=ni_pad;  h=ni_pad.v;  flow=$sync; t=2 ;;
     pins) defs="-DNI_HALF";                   top=ni_pins; h=ni_pins.v; flow="clk2fflogic"; t=12; d=tt_pins ;;
     P)    defs="-DNI_FOCUS";                  top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
     H)    defs="-DNI_FOCUS -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v;  flow=$sync; t=14; d=tt_xh ;;

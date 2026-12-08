@@ -32,8 +32,8 @@
 // NI_HALF steps in half clocks; ni_pad.sh also defines NI_XH so the chip is
 // tt_xh (ni_pad_chip.vh), or leaves it out to use Yosys's clk2fflogic.
 //
-// NI_FOOT (one chip, one solver step per clock, every state, reachable or
-//   not, no assumptions): what each engine actually writes on a clock lies
+// NI_FOOT (one chip, one solver step per clock, arbitrary initial state
+//   and inputs): after the first edge, what each engine writes lies
 //   inside its footprint (ni_pad_lib.v), early writes inside the early
 //   part and late writes inside the late part. A lemma: the theorems below
 //   do not depend on it, it says the footprint is not loose.
@@ -122,14 +122,15 @@ module ni_pad (
 
 `ifdef NI_FOOT
   // ------------------------------------------------------------------
-  // One chip, any state at all (BMC and induction at depth 1). What each
-  // engine actually writes this clock lies inside its footprint, with the
-  // right timing.
+  // Every rising edge loads the cached MOV, SET and side-set masks for
+  // the new PINMAP/PINCFG. Check from that first edge even without reset.
+  reg foot_clocked = 1'b0;
+  always @(posedge clk) foot_clocked <= 1'b1;
   `define NI_FOOT_E(E) \
       assert ((a_e``E``_out_mask & ~a_e``E``_late_val & ~a_fe``E) == 16'h0); \
       assert ((a_e``E``_out_mask & a_e``E``_late_val & ~a_fl``E) == 16'h0); \
       assert ((a_e``E``_oe_mask & ~a_fo``E) == 16'h0);
-  always @(*) begin
+  always @(*) if (foot_clocked) begin
     `NI_FOOT_E(0)
     `NI_FOOT_E(1)
     `NI_FOOT_E(2)

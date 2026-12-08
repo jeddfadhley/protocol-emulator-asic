@@ -372,9 +372,10 @@ to the rising edge. Theorem P's BMC also passes on the `clk2fflogic` model
 
 **Lemmas (one chip, no assumptions).** The footprint is not loose: what
 each engine actually writes on a clock lies inside its footprint, early
-inside early and late inside late (`ni_pad.v` with `NI_FOOT`, every state,
-reachable or not). The pin path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`,
-priority, the registered pad controls and the falling-edge sample), driven by
+inside early and late inside late (`ni_pad.v` with `NI_FOOT`, from the first
+rising edge of an arbitrary initial state, with reset unconstrained). The pin
+path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`, priority, the registered pad controls
+and the falling-edge sample), driven by
 **any** engine writes, moves a pad only on a pin some write names
 ([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks both
 pad controls against the architectural registers at each half clock.
