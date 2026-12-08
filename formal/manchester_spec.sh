@@ -1,5 +1,6 @@
 #!/bin/sh
-# ISA 2.6 equivalence. Build with plain Yosys, check with SMTBMC/Yices.
+# ISA 2.6 equivalence from reset with Manchester selected whenever enabled.
+# The always-low check uses the selected pin after INV on every clock.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build

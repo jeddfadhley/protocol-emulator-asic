@@ -217,13 +217,9 @@ edge on `RX_PIN` re-synchronises it: to 0 (a bit boundary) for NRZ and NRZI
 mid-bit window; to 0x8000 for Manchester edges inside the mid-bit window
 (phase 0x4000-0xBFFF). After a code violation the next edge is accepted
 regardless of phase. For Manchester, that edge establishes the mid-bit
-phase and the window applies again immediately. The line is sampled in the
-clock the phase passes `SAMPLE` x 256. For Manchester, if the next
-mid-bit edge arrives before a pending sample, that clock delivers the
-saved bit and records the new edge. For `SAMPLE` from 0x80 through 0xBF,
-the sample belongs to the current mid-bit edge. If the edge is late, the
-receiver waits until it arrives or reports a violation when the mid-bit
-window closes at 0xC000.
+phase and the window applies again immediately. The sample target is
+`SAMPLE` × 256. Other line codes sample on the crossing clock. Manchester
+reports results as follows.
 
 **Manchester result ordering.** At enable the receiver looks for its first
 edge at any phase. It tests an edge against the phase at the start of the
@@ -236,11 +232,14 @@ its transition. A first-half sample before the first edge or window close
 reports a violation for the absent preceding transition.
 
 Threshold crossings include the end and exclude the start of the phase
-step, including through wrap. An edge samples immediately at 0x80, or
-when it arrives at or past its 0x80–0xBF target within the window.
-An empty window at these targets is due at close. At other targets a
-miss is due when the phase reaches the target following the close. A
-single step can cross both points.
+step, including through wrap. A bit is due when the step from the accepted
+edge or a later step crosses the target. For `SAMPLE` = 0x80 it is due on
+the edge. For 0x81–0xBF it is also due on the edge if the starting phase
+was already at or past the target and below 0xC000. For 0x80–0xBF an empty
+window's violation is due at close. With RX held low, `INV` off,
+`BITINC` = 0x1000 and `SAMPLE` = 0xA0, enabled clock 10 crosses the
+target and clock 12 reports the violation. At other targets a miss is due
+at the first crossing at or after close, possibly in the same step.
 
 If a new result arrives while an older one is pending, the older one
 uses that clock's sample slot. If the new result is already due, it uses
@@ -255,6 +254,10 @@ decoder discards pending results. If the clock that accepts an edge also
 delivers an older violation, the new edge establishes phase immediately.
 SE0 has priority on the output and in the sticky event flags. The
 missing-transition check still determines reacquisition and LOCKED.
+
+The [formal proof](../formal/manchester.md) assumes Manchester is selected
+whenever the decoder is enabled. If the selected pin level after `INV`
+stays low on every clock since reset, every RX_CLK toggle carries RX_EVT.
 
 **Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
 the level at the previous sample (no transition between samples; for
@@ -274,11 +277,11 @@ HDLC flag's last bit), so an idle line of 1s is not a stream of errors.
 
 **Timing.** All three outputs are registers. The decoder sees the same
 synchronised inputs as the engines (`PIN_IN`, two flops after the pad, or
-the loopback view); a sample taken in clock t (the clock the phase passes
-`SAMPLE`) updates RX_BIT, RX_CLK and RX_EVT at the end of clock t, so an
-engine instruction evaluated in clock t + 1 sees them. An edge is the level
-in clock t differing from the level in clock t - 1. SE0 tests the raw pins
-RX_PIN and RX_PIN + 1 (both low): it ignores `INV`.
+the loopback view). A bit or event delivered in clock t is visible at the
+outputs at the end of clock t and to an engine instruction in clock t + 1.
+Edge detection compares the selected pin level after `INV` on consecutive
+clocks. Changing `INV` while enabled can create an edge on a constant pin.
+SE0 tests whether both raw pins are low, regardless of `INV`.
 
 **LOCKED** (LINESTAT[3]) is 1 when an edge was accepted within the last 8
 samples and, for Manchester and biphase-mark, the last sample was not a
@@ -290,8 +293,11 @@ of the configured RX_PIN and holds its phase at 0, so write `LINECFG` with
 the new RX_PIN and `EN` = 0 first, then with `EN` = 1. Enabling in one write
 is allowed but in its first clock the decoder compares the new pin with the
 old pin's level: it may see one false edge (a re-sync) and, for NRZI and
-biphase-mark, decode the first bit wrongly. `SAMPLE` = 0 samples in the clock
-the phase wraps past 0xFFFF (the nominal bit boundary). `BITINC` = 0 never
+biphase-mark, decode the first bit wrongly. With `SAMPLE` = 0 the target
+crossing is the wrap past 0xFFFF. In Manchester mode a wrap can have no
+result to report. An accepted edge or empty window can force a pending result
+out before wrap. If both results are due on the wrap clock, the younger
+one waits for the next clock with nonzero `BITINC`. `BITINC` = 0 never
 samples: no bits and no events are delivered (the phase only moves by
 re-syncs). Host writes to LINECFG, BITINC and LINEPH take effect in the next
 clock.
@@ -760,6 +766,8 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     `MISO` after the host's last clocked bit, which the host ignores).
     Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
 
+**Round-4 clarification.** Section 2.6 clarifies when Manchester reports a
+missing transition relative to the sample target and phase wrap.
 
 ## 8. The shared multiply-accumulate unit (v5 stage 3, normative)
 

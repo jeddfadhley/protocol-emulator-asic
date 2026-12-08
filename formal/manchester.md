@@ -16,6 +16,14 @@ and holds the last data bit. Stuffed transitions can consume a sample
 without toggling RX_CLK. A write-one-to-clear loses to an event on that
 clock. The monitor also predicts the three sticky flags and LOCKED.
 
+Changing INV can produce an edge on a constant pin. For SAMPLE 0x80–0xBF,
+a late edge can supply the bit after the target crossing. An empty window
+makes the violation due at close (clock 12 for a low input from enable,
+INV off, BITINC 0x1000 and SAMPLE 0xA0, with the crossing on clock 10).
+SAMPLE zero targets wrap. A wrap can have no result, a new arrival can
+release an older result before wrap, and a collision at wrap can defer a
+due result to the next running clock.
+
 The ISA left open simultaneous deadlines, changing SAMPLE across a pending
 miss, an early sample at startup, and what a paused receiver remembers.
 The ordering and pause rules are now explicit in §2.6. In particular the
@@ -26,9 +34,8 @@ exception even when an older violation uses the output slot on that clock.
 `f_manchester.v` assumes an initial synchronous reset, at most one host
 write per clock and Manchester whenever enabled. Resets may recur.
 All 16 pins, every SAMPLE, RX_PIN, INV, STUFF, ONES, SE0, SYNC_FALL,
-enable/disable and legal host write timings are symbolic. The claim covers
-Manchester operation from reset or disabled configuration. An enabled prefix
-using a different line code is outside this theorem.
+enable/disable and legal host write timings are symbolic. “Always low” means the selected pin after INV stays low
+on every clock since reset, including disabled clocks.
 
 ## Results
 

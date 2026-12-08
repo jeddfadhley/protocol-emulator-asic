@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Executable ISA 2.6. This monitor has its own host registers, samples the
-// external pins and emits the architectural outputs. No DUT decision is an
-// input. All phase arithmetic below is on an unwrapped, 17-bit time interval.
+// ISA 2.6 with Manchester selected whenever enabled. The monitor tracks its own
+// host registers and derives the outputs from the external pins. The low-line
+// property uses the selected pin after INV on every clock since reset.
+// Phase arithmetic uses an unwrapped, 17-bit time interval.
 `default_nettype none
 module manchester_spec(input wire clk, rst_n, input wire [3:0] wr,
     input wire [15:0] wdata, pins, output wire [2:0] rx,

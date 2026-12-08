@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// From reset, Manchester must be selected whenever enabled. If the selected
+// pin after INV stays low on every clock, every RX_CLK toggle carries RX_EVT.
 `default_nettype none
 module f_manchester(input wire clk, rst_n, input wire [3:0] wr,
     input wire [15:0] wdata, pins);
@@ -71,8 +73,6 @@ module f_manchester(input wire clk, rst_n, input wire [3:0] wr,
   end
 `endif
 
-  // A pin observed low on every clock since reset cannot encode a bit.
-  // Check this directly at RX even with arbitrary live SAMPLE/rate writes.
   reg always_low, previous_toggle;
   always @(posedge clk) begin
     if (!rst_n) begin
