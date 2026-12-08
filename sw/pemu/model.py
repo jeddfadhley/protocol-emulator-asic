@@ -1017,13 +1017,13 @@ class Core:
         return self.sync2
 
     def outputs(self):
-        """(uio_out, uio_oe, uo_out[6:0]) as driven by the core."""
+        """(uio_out, uio_oe, uo_out[6:0]) after the falling edge."""
         return self.pin_out & 0xFF, self.pin_oe & 0xFF, (self.pin_out >> 8) & 0x7F
 
     def pad_early(self):
         """Pin values in the first half of the current clock: pins written
         late still show their previous value until the falling edge."""
-        return (self.pin_late & self.pin_prev) | (~self.pin_late & self.pin_out) & M16
+        return ((self.pin_prev & self.pin_late) | (self.pin_out & ~self.pin_late)) & M16
 
     def read(self, addr):
         addr &= 0x7F

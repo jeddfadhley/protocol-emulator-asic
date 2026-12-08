@@ -108,8 +108,9 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   cd $NI_TOP; $PREN
   rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe
   rename $NI_CORE.pin_late c_pin_late; rename $NI_CORE.pin_neg c_pin_neg
+  rename $NI_CORE.pad_if_low c_pad_if_low; rename $NI_CORE.pad_if_high c_pad_if_high
   expose -input $NI_BUS $PCUT
-  expose c_pin_out c_pin_oe c_pin_late c_pin_neg; cd ..; opt_clean
+  expose c_pin_out c_pin_oe c_pin_late c_pin_neg c_pad_if_low c_pad_if_high; cd ..; opt_clean
   rename $NI_TOP tt_pins
   write_verilog -noattr build/tt_pins.v" 2>&1 | grep -v "Latch inferred" || true
 

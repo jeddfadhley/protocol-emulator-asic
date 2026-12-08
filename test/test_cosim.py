@@ -12,7 +12,8 @@ from collections import Counter
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer, ValueChange
+from cocotb.utils import get_sim_time
 
 from pemu.model import PRAM_WORDS, RAM_WORDS, Core, dma_word, engine_base
 from rtl_bench import fill_srams, meminit_mode
@@ -65,6 +66,56 @@ async def test_a1_fifo_commit_after_rx_dma(dut):
     await cycle(0x4F, commit=True)
     assert ram_word(dut, 0) == 0x1111
     assert await cycle(0x4F, load=True) == 0x2222
+
+
+@cocotb.test()
+async def test_a7_pad_edges_and_readback(dut):
+    from pemu import assemble, ctrl
+    from pemu.model import A_CTRL, A_PIN_IN, A_PIN_OE, A_PIN_OUT, R_X
+
+    # (source, late, expected PIN_OUT). Include both transition directions,
+    # mode changes without a data change, and back-to-back late writes.
+    writes = [("x", True, 1), ("y", True, 0), ("y", False, 0),
+              ("x", False, 1), ("y", True, 0), ("x", False, 1)]
+    program = [f"mov pins, {src}" + (" late" if late else "") for src, late, _ in writes]
+    cycle = await review_bus(dut)
+    for addr, word in enumerate(assemble("\n".join([*program, "hold: jmp hold"])).code):
+        await cycle(addr, write=word)
+    await cycle(engine_base(0) + R_X, write=1)
+    await cycle(A_PIN_OE, write=1)
+    await cycle(A_CTRL, write=ctrl(enable=1, loopback=True))
+    dut.bus_we.value = 0
+    dut.bus_addr.value = A_PIN_OUT
+
+    edges = []
+
+    async def watch_pad():
+        while True:
+            await ValueChange(dut.pin_pad)
+            edges.append((get_sim_time(unit="ns"), int(dut.pin_pad.value)))
+
+    monitor = cocotb.start_soon(watch_pad())
+    expected = []
+    previous = 0
+    for _, late, value in writes:
+        await RisingEdge(dut.clk)
+        rise = get_sim_time(unit="ns")
+        await Timer(1, unit="ns")
+        assert int(dut.bus_rdata.value) == value
+        assert int(dut.pin_pad.value) == (previous if late else value)
+        dut.bus_addr.value = A_PIN_IN
+        await Timer(1, unit="ns")
+        assert int(dut.bus_rdata.value) & 1 == value
+        await FallingEdge(dut.clk)
+        fall = get_sim_time(unit="ns")
+        await Timer(1, unit="ns")
+        assert int(dut.pin_pad.value) == value
+        if value != previous:
+            expected.append((fall if late else rise, value))
+        previous = value
+        dut.bus_addr.value = A_PIN_OUT
+    monitor.cancel()
+    assert edges == expected
 
 
 @cocotb.test()

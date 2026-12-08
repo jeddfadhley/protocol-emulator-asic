@@ -155,7 +155,7 @@ MUTATIONS = [
      "v5: pre-read comes with the load, a clock late"),
     ("pe_spi.v", " || bus_addr == 7'h69;", ";", "SPI bursts walk off RAM_DATA"),
     # timing work: half-clock pins, registered CTRL pulses, precomputed tick
-    ("pe_core.v", "assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);",
+    ("pe_core.v", "assign pin_pad = pad_if_low | (pad_if_high & pin_neg);",
      "assign pin_pad = pin_out;", "late pin writes are not late"),
     ("pe_core.v", "  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_set || w_pin_clr}} & bus_wdata));",
      "  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));", "PIN_SET keeps the late flag"),

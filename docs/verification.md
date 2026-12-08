@@ -374,9 +374,12 @@ to the rising edge. Theorem P's BMC also passes on the `clk2fflogic` model
 each engine actually writes on a clock lies inside its footprint, early
 inside early and late inside late (`ni_pad.v` with `NI_FOOT`, every state,
 reachable or not). The pin path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`,
-priority, the falling-edge register, the pad multiplexer), driven by
+priority, the registered pad controls and the falling-edge sample), driven by
 **any** engine writes, moves a pad only on a pin some write names
-([`ni_pins.v`](../formal/ni_pins.v), both edges). The theorems above do
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks both
+pad controls against the architectural registers at each half clock.
+The A7 Icarus regression also records every pad transition between samples.
+The theorems above do
 not rely on them. One subtlety the solver found while they were written:
 with `DIFF`, pin `OUT_BASE + 1` can take a `late` mirrored write or, when a
 `skip` cancels the instruction, its own early side-set. So both kinds of
