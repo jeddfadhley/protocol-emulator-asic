@@ -223,6 +223,7 @@ module ni_pad (
   // ---------------------------------------------------------------- ASSERT
   // The timing state, asserted (the induction needs it, and it is the
   // claim at the engine level): never assumed.
+  // The saved any-edge selector always has its unused polarity bit clear.
   `define NI_SAME(E) \
       assert (a_e``E``_clkdiv == b_e``E``_clkdiv && a_e``E``_prog == b_e``E``_prog); \
       assert (a_e``E``_pinmap == b_e``E``_pinmap && a_e``E``_pincfg == b_e``E``_pincfg); \
@@ -235,6 +236,9 @@ module ni_pad (
       assert (a_e``E``_to_cnt == b_e``E``_to_cnt && a_e``E``_stalled == b_e``E``_stalled); \
       assert (a_e``E``_wake == b_e``E``_wake); \
       assert (a_e``E``_armed == b_e``E``_armed && a_e``E``_edge_lvl == b_e``E``_edge_lvl); \
+      assert (a_e``E``_edge_sel == b_e``E``_edge_sel); \
+      assert (!(a_e``E``_edge_sel[3] && a_e``E``_edge_sel[4])); \
+      assert (!(b_e``E``_edge_sel[3] && b_e``E``_edge_sel[4])); \
       assert (a_e``E``_done == b_e``E``_done && a_e``E``_trapped == b_e``E``_trapped); \
       assert (a_e``E``_jump == b_e``E``_jump); \
       if (a_e``E``_jump) assert (a_e``E``_jump_addr == b_e``E``_jump_addr); \

@@ -17,7 +17,7 @@ import pytest
 from pemu import hwcheck
 from pemu.asm import AsmError, assemble, disassemble
 from pemu.host import ctrl, ctrl2
-from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, engine_base
+from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, dma_word, engine_base
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 CHECK = os.path.join(ROOT, "docs", "playground", "check.js")
@@ -26,11 +26,11 @@ NODE = shutil.which("node")
 
 def digest(c, rdata):
     e = [[g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt, g.crc, g.crc_x, g.time, g.divcnt,
-          g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl, g.to_cnt, g.wake,
+          g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_sel, g.edge_lvl, g.to_cnt, g.wake,
           g.annul, g.pop_armed, g.page, g.iv, g.iq, g.imem_q,
           g.trap_fill, g.trap_iq, g.bottom_fill, g.bottom_iq, g.page_prefix, ",".join(map(str, g.txf)), ",".join(map(str, g.rxf))]
          for g in c.engines]
-    ln = [[n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl, n.seen,
+    ln = [[n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl, n.man_lvl, n.man_pending, n.man_valid, n.man_due, n.man_start, n.man_hunt, n.seen,
            n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk,
            n.rx_evt] for n in c.lines]
     ram = 0
@@ -38,7 +38,7 @@ def digest(c, rdata):
         ram = (ram * 31 + w + i) % 1000000007
     dch = [[ch.addr, ch.count, ch.rx, ch.legacy] for ch in c.dch]
     return json.dumps([rdata, c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
-                       c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e, ln],
+                       c.imem_sel, dch, c.ram_addr, c.pram_raw, c.pram_dout, c.sync1, c.sync2, c.pulses, ram, e, ln],
                       separators=(",", ":"))
 
 
@@ -92,6 +92,30 @@ def trace(seed, clocks):
             ops.append((ui, uio, 0, 0, rng.random() < 0.9, addr, 0))
         else:
             ops.append((ui, uio, 0, 0, 0, 0, 0))
+    return trace_cases(ops)
+
+
+def warm_reset_trace():
+    def write(addr, data):
+        return (0, 0, 1, 0, 0, addr, data)
+
+    load = (0, 0, 0, 1, 0, A_RAM_DATA, 0)
+    return trace_cases([
+        write(0, assemble("set flag, 0").code[0]),
+        write(A_RAM_DATA, 0x1111), write(A_RAM_DATA, 0x2222),
+        write(A_DMA0, dma_word(1, 1, rx=False)),
+        (0x80, 0, 0, 0, 0, 0, 0, 0, 0),  # TX DMA reads word 1 on reset
+        load,
+        (0, 0, 0, 0, 0, A_RAM_DATA, 0, 1, 0),  # host pre-reads word 0 on reset
+        load,
+        write(A_RAM_ADDR, 1),
+        (0, 0, 1, 0, 0, A_RAM_DATA, 0x3333, 1, 0),  # suppressed write holds SRAM output
+        load, load, load,  # allow the post-reset target and instruction fills
+        write(A_CTRL, ctrl(step=1)), load,  # execute the instruction retained across reset
+    ])
+
+
+def trace_cases(ops):
     c = Core()
     # pemu.js starts its memories at zero (as the playground shows them); the
     # two models are compared from the same contents, also when PEMU_MEMINIT
@@ -99,9 +123,9 @@ def trace(seed, clocks):
     c.imem = [[0] * len(m) for m in c.imem]
     c.ram = [0] * len(c.ram)
     digests = []
-    for ui_, uio_, we, re, rc, addr, wdata, *pre in ops:
+    for ui_, uio_, we, re, rc, addr, wdata, *extra in ops:
         r = c.clock(ui_, uio_, we=bool(we), re=bool(re), rc=bool(rc), addr=addr, wdata=wdata,
-                    pre=bool(pre and pre[0]))
+                    pre=bool(extra and extra[0]), rst_n=len(extra) < 2 or bool(extra[1]))
         digests.append(digest(c, r))
     return {"ops": [list(map(int, o)) for o in ops], "digests": digests}
 
@@ -160,6 +184,7 @@ def fuzz_source(rng):
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_javascript_matches_python(tmp_path):
     traces = [trace(seed, 3000) for seed in range(60)]
+    traces.append(warm_reset_trace())
     asm = []
     for path in sorted(glob.glob(os.path.join(ROOT, "sw", "programs", "*.pasm"))):
         src = open(path).read()

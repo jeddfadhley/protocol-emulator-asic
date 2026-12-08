@@ -404,9 +404,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   // engines 2/3 share 0x40/0x50 with 0/1, behind BANK.ENG (v5 stage 4)
   const engineBase = (e) => 0x40 + 16 * (e & 1);
   const bankOf = (e) => e >> 1;
-  const isPort = (addr) => {
+  const isPort = (addr, bank = 0, engines = ENGINES) => {
     addr &= 0x7f;
-    return ((addr & 0x60) === 0x40 && (addr & 15) === R_FIFO) || addr === A_RAM_DATA;
+    if (addr === A_RAM_DATA) return true;
+    const engine = (bank & 1) * 2 + ((addr >> 4) & 1);
+    return (addr & 0x6f) === 0x40 + R_FIFO && !(bank & 2) && engine < engines;
   };
   const dmaWord = (addr, count, rx) => (addr & 127) | ((count & 255) << 7) | ((rx ? 1 : 0) << 15);
   const rotl = (v, s) => { s &= 15; return ((v << s) | (v >>> (16 - s))) & M16; };
@@ -468,7 +470,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       this.timeout = 0xffff; this.trap = 0; this.crcpoly = 0; this.crcpoly_x = 0;
       this.crc = 0; this.crc_x = 0; this.x = 0; this.y = 0; this.pc = 0; this.delay = 0;
       this.isr = 0; this.isr_cnt = 0; this.osr = 0; this.osr_cnt = 16;
-      this.armed = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
+      this.armed = 0; this.edge_sel = 0; this.edge_lvl = 0; this.to_cnt = 0; this.time = 0; this.divcnt = 0;
       this.stalled = 0; this.timed_out = 0; this.rx_ovf = 0; this.tx_ovf = 0; this.pop_armed = 0;
       this.wake = 0; this.annul = 0; this.now = 0; this.page = 0;
       this.iv = 0;
@@ -569,6 +571,9 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const pins = new Effects();
       const cancelled = this.annul;
       this.annul = 0;
+      const waitSel = (ins & 15) | ((ins & 0x80) && !(ins & 8) ? 16 : 0);
+      const edgeArmed = this.armed && this.edge_sel === waitSel;
+      this.armed = 0;
 
       if (cancelled) {
         // skipped: no operation, but side-set and delay as usual
@@ -588,12 +593,13 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
           if (done && pol) fx.flag_clr |= 1 << (idx & 7);
         } else if (idx & 8) {
           const p = rel(idx & 7);
-          done = Boolean(this.armed) && p !== this.edge_lvl;
-          if (!this.armed) { this.armed = 1; this.edge_lvl = p; }
+          done = edgeArmed && p !== this.edge_lvl;
+          this.armed = 1;
+          if (!edgeArmed) this.edge_lvl = p;
         } else {
           const p = rel(idx & 7);
-          done = Boolean(this.armed) && p === pol;
-          if (!done && p !== pol) this.armed = 1;
+          done = edgeArmed && p === pol;
+          this.armed = p !== pol ? 1 : 0;
         }
         if (!done && this.wake && this.cond(this.wake, pinIn, flags)) done = true;
         trapped = !done && tmo && this.to_cnt === this.timeout;
@@ -723,6 +729,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         this.timed_out = 1; fx.ev_timed_out = true; this.stalled = 1; this.wake = 0; this.page = 0;
       } else {
         this.to_cnt = (this.to_cnt + 1) & M16;
+        if (this.armed) this.edge_sel = waitSel;
         this.stalled = 1;
       }
       if (!done && !trapped) return null;
@@ -736,6 +743,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     constructor() {
       this.cfg = 0; this.bitinc = 0; this.sample_at = 0; this.stat = 0;
       this.phase = 0; this.prev_in = 0; this.prev_lvl = 0; this.seen = 0; this.unlocked = 1;
+      this.man_lvl = 0; this.man_pending = 0; this.man_valid = 0; this.man_due = 0;
+      this.man_start = 1; this.man_hunt = 1;
       this.quiet = 15; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
       this.rx_bit = 0; this.rx_clk = 0; this.rx_evt = 0;
     }
@@ -756,20 +765,40 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const inWin = ((this.phase >> 15) ^ (this.phase >> 14)) & 1;
       const bil = code >= 2;
       let accept, resync = 0;
-      if (code === 2) { accept = edge && (inWin || this.unlocked); resync = 0x8000; }
+      if (code === 2) { accept = edge && (inWin || this.man_hunt); resync = 0x8000; }
       else if (code === 3) accept = edge && (!inWin || this.unlocked);
       else accept = edge && (!syncFall || fall);
       const base = accept ? resync : this.phase;
       const nxt = base + this.bitinc;
       const thr = this.sample_at << 8;
-      const sample = base < thr ? nxt >= thr : nxt >= thr + 0x10000;
+      const samplePhase = base < thr ? thr : thr + 0x10000;
+      const hit = nxt >= samplePhase;
+      const windowEnd = base < 0xc000 ? 0xc000 : 0x1c000;
+      const endWindow = nxt >= windowEnd;
+      const pending = code === 2 && this.man_pending;
       const seenNow = this.seen || (accept && bil);
-      const viol = bil && !seenNow;
+      let sample = hit, valid = seenNow;
+      let miss, missDue, firstMiss, edgeDue;
+      if (code === 2) {
+        // A live SAMPLE write changes the deadline. The oldest edge or
+        // missed window still supplies the result delivered at that deadline.
+        const midTarget = this.sample_at >= 0x80 && this.sample_at < 0xc0;
+        miss = endWindow && !this.seen;
+        missDue = midTarget || (hit && samplePhase >= windowEnd);
+        firstMiss = this.man_start && thr < 0x8000 && hit && (!endWindow || samplePhase < windowEnd);
+        edgeDue = hit || thr === 0x8000 || (midTarget && thr <= this.phase && this.phase < 0xc000);
+        sample = this.bitinc !== 0 && (accept ? pending || edgeDue
+          : (pending && (this.man_due || hit || miss)) || firstMiss || (miss && missDue));
+        valid = pending ? this.man_valid : accept;
+      }
+      const viol = bil && !valid;
       const se0 = se0On && !((pinIn >> rxPin) & 1) && !((pinIn >> ((rxPin + 1) & 15)) & 1);
-      const raw = code === 1 || code === 3 ? (lvl === this.prev_lvl ? 1 : 0) : lvl;
+      let raw = code === 1 || code === 3 ? (lvl === this.prev_lvl ? 1 : 0) : lvl;
+      if (pending) raw = this.man_lvl;
       const drop = stuffN !== 0 && this.stuff_pend && !this.hold;
       const serr = drop && raw === this.run_val;
-      const lenN = raw === this.run_val && this.run_len !== 7 ? this.run_len + 1 : 1;
+      const sameRun = raw === this.run_val && this.run_len !== 7 && !(code === 2 && this.hold);
+      const lenN = sameRun ? this.run_len + 1 : 1;
       const pendN = stuffN !== 0 && lenN === stuffN && (!ones || raw) && !(this.hold && raw);
       const en = this.en;
       const evSe0 = en && sample && se0;
@@ -779,18 +808,45 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       this.prev_in = lvl;
       if (!en) {
         this.phase = 0; this.prev_lvl = lvl; this.seen = 0; this.unlocked = 1; this.quiet = 15;
+        this.man_pending = this.man_valid = this.man_due = 0;
+        this.man_start = this.man_hunt = 1;
         this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
       } else {
         this.phase = nxt & M16;
+        if (code !== 2) {
+          this.man_pending = this.man_due = 0;
+          this.man_start = this.man_hunt = 1;
+        } else {
+          if (accept || endWindow || sample) this.man_start = 0;
+          if (accept) this.man_hunt = 0;
+          else if (sample && viol) this.man_hunt = 1;
+          if (this.bitinc) {
+            if (accept) {
+              this.man_lvl = lvl;
+              this.man_valid = 1;
+              this.man_pending = pending || !edgeDue ? 1 : 0;
+              this.man_due = pending && edgeDue ? 1 : 0;
+            } else if (miss) {
+              this.man_valid = 0;
+              this.man_pending = pending || firstMiss || !missDue ? 1 : 0;
+              this.man_due = (pending || firstMiss) && missDue ? 1 : 0;
+            } else if (sample) {
+              this.man_pending = this.man_due = 0;
+            }
+          }
+        }
         if (evSe0 || evViol || evSerr) this.hold = 1;
         else if (deliver && !raw) this.hold = 0;
         if (accept) this.quiet = 0;
         else if (sample && this.quiet !== 15) this.quiet += 1;
-        this.seen = sample ? 0 : (seenNow ? 1 : 0);
+        if (code === 2) this.seen = seenNow && !endWindow && (!accept || this.bitinc) ? 1 : 0;
+        else this.seen = !sample && seenNow ? 1 : 0;
         if (sample) {
           if (bil) this.unlocked = viol ? 1 : 0;
-          if (se0) { this.prev_lvl = 1; this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; }
-          else {
+          if (se0) {
+            this.prev_lvl = code === 1 && inv ? 0 : 1;
+            this.run_val = 0; this.run_len = 0; this.stuff_pend = 0;
+          } else {
             this.prev_lvl = lvl;
             if (!viol) {
               this.run_val = raw;
@@ -811,19 +867,24 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   class Core {
-    constructor(strap = 0, engines = ENGINES) { this.n = engines; this.reset(strap); }
+    constructor(strap = 0, engines = ENGINES) {
+      this.n = engines;
+      this.imem = Array.from({ length: engines }, () => new Array(IMEM_WORDS * IMEM_PAGES).fill(0));
+      this.ram = new Array(PRAM_WORDS).fill(0);
+      this.pramRaw = null;       // macro output
+      this.pram_dout = null;     // held host response
+      this.resetRegisters(strap);
+    }
     get features() { return (FEATURES & ~(7 << 3)) | (this.n << 3); }
     reset(strap = 0) {
-      const n = IMEM_WORDS * IMEM_PAGES, ne = this.n;
-      const many = (f) => Array.from({ length: ne }, f);
-      this.imem = many(() => new Array(n).fill(0));
+      this.clock(strap ? 0x80 : 0, 0, { rst_n: false });
+    }
+    resetRegisters(strap) {
+      const many = (f) => Array.from({ length: this.n }, f);
       this.imem_sel = 3;
       this.imem_page = 0;
       this.freeze = many(() => 0);      // v5: the engine's memory was written last clock
-      this.ram = new Array(PRAM_WORDS).fill(0);
-      this.pram_dout = null;     // held host response
       this.hostPreQ = false;
-      this.pramRaw = null;
       this.dma_pending = many(() => null);
       this.dma_land = many(() => null);  // v5: TX word read two clocks ago, landing now
       this.ram_addr = 0;
@@ -857,7 +918,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       }
       return this.sync2;
     }
-    padEarly() { return (this.pin_late & this.pin_prev) | (~this.pin_late & this.pin_out) & M16; }
+    padEarly() { return ((this.pin_prev & this.pin_late) | (this.pin_out & ~this.pin_late)) & M16; }
 
     read(addr) {
       addr &= 0x7f;
@@ -922,7 +983,20 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       return 0;
     }
 
-    // One clock. bus: {we, re, rc, pre, addr, wdata}. Returns this cycle's read data.
+    dmaGrant(hostPush, hostCommit) {
+      for (let c = 0; c < this.n; c++) {
+        const ch = this.dch[c], e = this.engines[c];
+        if (!ch.count) continue;
+        if (ch.rx) {
+          if (e.rxf.length && hostCommit !== c) return c;
+        } else if (hostPush !== c && e.txf.length + Number(this.dma_pending[c] !== null) + Number(this.dma_land[c] !== null) < FIFO_DEPTH) {
+          return c;
+        }
+      }
+      return null;
+    }
+
+    // One clock. bus: {we, re, rc, pre, addr, wdata, rst_n}. Returns this cycle's read data.
     // v5: pre is the SPI slave's pre-read, at least two clocks before a RAM_DATA load.
     clock(ui_in = 0, uio_in = 0, bus = null) {
       const we = !!(bus && bus.we), re = !!(bus && bus.re), rc = !!(bus && bus.rc);
@@ -930,6 +1004,21 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const addr = bus ? (bus.addr || 0) & 0x7f : 0;
       const wdata = bus ? (bus.wdata || 0) & M16 : 0;
       const rdata = this.read(addr);
+      const ramWe = we && addr === A_RAM_DATA;
+      const ramPre = pre && addr === A_RAM_DATA;
+      const fifoEng = (addr & 0x6f) === 0x40 + R_FIFO ? this.blockEngine(addr) : null;
+      const dmaSel = ramWe || ramPre ? null : this.dmaGrant(we ? fifoEng : null, rc ? fifoEng : null);
+      // On a reset edge the packet SRAM still samples a granted read.
+      // A selected write holds the SRAM output and reset suppresses the write.
+      const running = !bus || (bus.rst_n ?? true);
+      if (running && this.hostPreQ) this.pram_dout = this.pramRaw;
+      this.hostPreQ = running && ramPre && !ramWe;
+      if (ramPre && !ramWe) this.pramRaw = this.ram[this.ram_addr];
+      else if (dmaSel !== null && !this.dch[dmaSel].rx) this.pramRaw = this.ram[this.dch[dmaSel].addr];
+      if (!running) {
+        this.resetRegisters(ui_in & 0x80);
+        return rdata;
+      }
       const pinIn = this.pinIn();
       // CTRL/CTRL2 pulses act on the clock after the write; CTRL[10]/[11]
       // restart engines 2/3, so one CTRL write restarts every engine
@@ -992,36 +1081,21 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         flags = (flags & ~fx.flag_clr) | fx.flag_set;
       }
 
-      // v5: one RAM port, the host's write or pre-read first; a TX word
-      // read now lands two clocks later. Both response stages reserve space.
-      const ramWe = we && addr === A_RAM_DATA;
-      const ramPre = pre && addr === A_RAM_DATA;
+      // A TX word lands two clocks after grant.
       const dmaPush = this.dma_land, dmaPop = new Array(ne).fill(false);
       const land = new Array(ne).fill(null);
       const dch = this.dch.map((ch) => new DmaChannel(ch));
-      // the engine whose FIFO port this address is (v5 1b: BANK moves the block)
-      const fifoEng = (addr & 0x6f) === 0x40 + R_FIFO ? this.blockEngine(addr) : null;
       let ram = this.ram;
-      if (this.hostPreQ) this.pram_dout = this.pramRaw;
-      this.hostPreQ = ramPre && !ramWe;
-      if (this.hostPreQ) this.pramRaw = this.ram[this.ram_addr];
-      for (let c = 0; c < ne; c++) {
-        const ch = this.dch[c];
-        const e = this.engines[c];
-        if (ch.count === 0 || ramWe || ramPre) continue;
-        const room = e.txf.length + Number(this.dma_pending[c] !== null) + Number(dmaPush[c] !== null) < FIFO_DEPTH;
-        const ok = ch.rx ? (e.rxf.length > 0 && !(rc && fifoEng === c))
-          : (room && !(we && fifoEng === c));
-        if (!ok) continue;
+      if (dmaSel !== null) {
+        const c = dmaSel, ch = this.dch[c];
         if (ch.rx) {
           ram = ram.slice();
-          ram[ch.addr] = e.rxf[0];
+          ram[ch.addr] = this.engines[c].rxf[0];
           dmaPop[c] = true;
         } else {
-          land[c] = this.pramRaw = this.ram[ch.addr];
+          land[c] = this.pramRaw;
         }
         dch[c].advance();
-        break;
       }
 
       for (let i = 0; i < ne; i++) {
@@ -1034,6 +1108,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         const rxPop = rxCommit && e.pop_armed && rxf.length > 0;
         if (rxLoad) e.pop_armed = rxf.length > 0 ? 1 : 0;
         else if (rxCommit) e.pop_armed = 0;
+        if (dmaPop[i] || flush[i]) e.pop_armed = 0;
         let ntx = fx.tx_pop ? txf.slice(1) : txf.slice();
         if (txPush) {
           if (txf.length + Number(this.dma_pending[i] !== null) < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
@@ -1073,7 +1148,9 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
           switch (off) {
             case R_CLKDIV: e.clkdiv = wdata; break;
             case R_PROG: e.prog = wdata; break;
-            case R_PINMAP: e.pinmap = wdata; break;
+            case R_PINMAP:
+              if ((wdata >> 12) !== e.in_base) e.armed = 0;
+              e.pinmap = wdata; break;
             case R_PINCFG: e.pincfg = wdata & PINCFG_MASK; break;
             case R_SHIFT: e.shift = wdata & SHIFT_MASK; break;
             case R_TIMEOUT: e.timeout = wdata; break;

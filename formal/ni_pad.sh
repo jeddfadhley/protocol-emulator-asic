@@ -52,7 +52,7 @@ mkdir -p build
 
 # Signals the harness reads, lifted to ports (expose) without touching the RTL
 ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
-       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl
+       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl edge_sel
        x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in
        iv iq trap_fill trap_iq bottom_fill bottom_iq page_prefix"
 CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
@@ -109,8 +109,9 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   cd $NI_TOP; $PREN
   rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe
   rename $NI_CORE.pin_late c_pin_late; rename $NI_CORE.pin_neg c_pin_neg
+  rename $NI_CORE.pad_if_low c_pad_if_low; rename $NI_CORE.pad_if_high c_pad_if_high
   expose -input $NI_BUS $PCUT
-  expose c_pin_out c_pin_oe c_pin_late c_pin_neg; cd ..; opt_clean
+  expose c_pin_out c_pin_oe c_pin_late c_pin_neg c_pad_if_low c_pad_if_high; cd ..; opt_clean
   rename $NI_TOP tt_pins
   write_verilog -noattr build/tt_pins.v"
 

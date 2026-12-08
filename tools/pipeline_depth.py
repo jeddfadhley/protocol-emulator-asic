@@ -18,7 +18,11 @@ def measure(module):
     sinks = defaultdict(list)
     origins = {"IMEM": set(), "PRAM": set(), "IQ": set(), "register": set()}
     pin_regs = set(nets["u_core.pin_out"]["bits"] + nets["u_core.pin_oe"]["bits"])
-    ends = {"pin register": set(), "IMEM address": set(), "any register": set()}
+    pad_controls = {bit for name in ("u_core.pad_if_low", "u_core.pad_if_high")
+                    for bit in nets.get(name, {}).get("bits", [])}
+    pad_outputs = set(module["ports"]["uio_out"]["bits"] + module["ports"]["uo_out"]["bits"][:7])
+    ends = {"pin register": set(), "pad control": set(), "pad output": pad_outputs,
+            "IMEM address": set(), "PRAM address": set(), "any register": set()}
     for name, net in nets.items():
         if name.endswith(".iq"):
             origins["IQ"].update(net["bits"])
@@ -36,8 +40,7 @@ def measure(module):
         if kind.startswith("RM_IHPSG13"):
             imem = "512x16" in kind
             origins["IMEM" if imem else "PRAM"].update(conn["A_DOUT"])
-            if imem:
-                ends["IMEM address"].update(conn["A_ADDR"])
+            ends["IMEM address" if imem else "PRAM address"].update(conn["A_ADDR"])
         elif "DFF" in kind:
             origins["register"].update(conn["Q"])
             data_inputs = {bit for port, bits in conn.items()
@@ -45,6 +48,8 @@ def measure(module):
             ends["any register"].update(data_inputs)
             if pin_regs.intersection(conn["Q"]):
                 ends["pin register"].update(data_inputs)
+            if pad_controls.intersection(conn["Q"]):
+                ends["pad control"].update(data_inputs)
         elif kind.startswith("$_"):
             for bit in conn["Y"]:
                 drivers[bit] = inputs
@@ -72,7 +77,7 @@ def measure(module):
             return longest + 1 if longest >= 0 else -1
 
         for destination, endpoints in ends.items():
-            levels = max(map(depth, endpoints))
+            levels = max(map(depth, endpoints), default=-1)
             print(f"{label:10s} -> {destination:14s}  {levels if levels >= 0 else 'no path'}")
 
 

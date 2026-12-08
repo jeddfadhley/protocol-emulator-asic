@@ -25,6 +25,9 @@ module tb ();
   wire [7:0] uo_out;
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
+  // External pull-up for observing the driven-high to released transition.
+  tri1 uio0_pulled_up;
+  bufif1 (uio0_pulled_up, uio_out[0], uio_oe[0]);
 
   // Design under test:
   tt_um_jeddfadhley_protocol_emu user_project (

@@ -45,7 +45,7 @@ MUTATIONS = [
      "default: cond = (osr_cnt <= pull_thresh);", "!OSRE off by one"),
     ("pe_engine.v", "if (autopush && cnt_sum >= {1'b0, push_thresh}) begin",
      "if (autopush && cnt_sum > {1'b0, push_thresh}) begin", "autopush threshold off by one"),
-    ("pe_engine.v", "if (!done && p != iq[7]) armed_n = 1'b1;", "", "edge wait never arms"),
+    ("pe_engine.v", "armed_n = p != iq[7];", "armed_n = 1'b0;", "edge wait never arms"),
     ("pe_engine.v", "          pc_n = trap_addr;", "          pc_n = pc;", "trap does not jump"),
     ("pe_engine.v", "trapped = !done && iq[4] && (to_cnt == timeout);",
      "trapped = !done && (to_cnt == timeout);", "every wait can trap"),
@@ -112,7 +112,7 @@ MUTATIONS = [
     ("pe_spi.v", "  assign bus_rc = !cs_n && data_phase && rw && sck_rise && bitcnt == 4'd15;",
      "  assign bus_rc = !cs_n && data_phase && rw && sck_fall && bitcnt == 4'd0;", "SPI pops on the trailing edge"),
     # v2: any-edge waits, differential pairs, packet RAM and DMA
-    ("pe_engine.v", "done = armed && (p != edge_lvl);", "done = armed && (p != iq[7]);",
+    ("pe_engine.v", "done = edge_armed && (p != edge_lvl);", "done = edge_armed && (p != iq[7]);",
      "any-edge wait compares with the polarity bit"),
     ("pe_engine.v", "edge_lvl_n = p;", "edge_lvl_n = ~p;", "any-edge wait records the wrong level"),
     ("pe_engine.v", "(~{out_val[14:0], out_val[15]} & mm);", "({out_val[14:0], out_val[15]} & mm);",
@@ -156,7 +156,7 @@ MUTATIONS = [
      "SPI read-ahead issued at the wrong SCK edge"),
     ("pe_spi.v", " || bus_addr == 7'h69;", ";", "SPI bursts walk off RAM_DATA"),
     # timing work: half-clock pins, registered CTRL pulses, precomputed tick
-    ("pe_core.v", "assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);",
+    ("pe_core.v", "assign pin_pad = pad_if_low | (pad_if_high & pin_neg);",
      "assign pin_pad = pin_out;", "late pin writes are not late"),
     ("pe_core.v", "  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_set || w_pin_clr}} & bus_wdata));",
      "  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));", "PIN_SET keeps the late flag"),

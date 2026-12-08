@@ -39,7 +39,8 @@ module pe_core (
     // registered in step with them, so no write enable waits for an address
     // compare; it always equals pe_hostdec's decode of this clock's bus_we
     // and bus_addr (formal/hostdec.v proves it)
-    input  wire [`HD_W-1:0] bus_dec
+    input  wire [`HD_W-1:0] bus_dec,
+    output wire             fifo_port
 );
 
   localparam A_CTRL = 7'h60, A_FLAGS = 7'h61, A_PIN_IN = 7'h62, A_PIN_OUT = 7'h63,
@@ -76,11 +77,13 @@ module pe_core (
   reg [15:0] pin_late;  // pins whose last write was "late"
   reg [15:0] pin_neg;   // PIN_OUT captured on the falling clock edge
 
-  // Half-clock pin timing: a pin written late shows its new value from the
-  // falling edge after the write. The switch between pin_out and pin_neg
-  // happens when both hold the same value, so it never glitches.
+  // Rising-edge pad controls encode early 0, late, early 1 as 00, 01, 11
+  // (pad_if_low, pad_if_high). Between any two codes the bits move in
+  // the same direction, so clock-to-Q skew cannot pulse this AND-OR.
+  // On the falling edge only pin_neg can change.
+  reg [15:0] pad_if_low, pad_if_high;
   always @(negedge clk) pin_neg <= pin_out;
-  assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);
+  assign pin_pad = pad_if_low | (pad_if_high & pin_neg);
 
   wire loopback = ctrl[2];
 
@@ -277,6 +280,7 @@ module pe_core (
   wire [15:0] xw2  = (bank == 2'b11) ? wlo : 16'h0000;
   // the FIFO port is addressed (reads: with bus_re / bus_rc)
   wire [2:0]  fsel = {bank == 2'b01 && a4f, bank == 2'b00 && a5f, bank == 2'b00 && a4f};
+  assign fifo_port = |fsel;
   wire [15:0] lrd0, lrd1, lrd2;
   wire        len0, len1, len2;
   wire [2:0]  lrx0, lrx1, lrx2;
@@ -508,6 +512,8 @@ module pe_core (
       pin_out <= {1'b0, {7{pins_ext[15]}}, 8'h00};
       pin_oe  <= 16'h0000;
       pin_late <= 16'h0000;
+      pad_if_low  <= {1'b0, {7{pins_ext[15]}}, 8'h00};
+      pad_if_high <= {1'b0, {7{pins_ext[15]}}, 8'h00};
       sync1   <= 16'h0000;
       sync2   <= 16'h0000;
       ram_addr <= 10'd0;
@@ -521,6 +527,10 @@ module pe_core (
       pin_out <= (out_e & pout_keep) | pout_set;
       pin_late <= lt_e & plate_keep;
       pin_oe  <= w_pin_oe ? bus_wdata : oe_e;
+      // Parallel to the architectural registers. A host value write is
+      // always early, so it replaces both controls with the written bit.
+      pad_if_low  <= ((out_e & ~lt_e) & plate_keep) | pout_set;
+      pad_if_high <= ((out_e |  lt_e) & plate_keep) | pout_set;
       flags   <= (fl_e & flag_keep) | flag_setm;
       if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
@@ -635,6 +645,11 @@ module pe_core (
   end
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
+    if (f_past_valid) begin
+      assert (pad_if_low == (pin_out & ~pin_late));
+      assert (pad_if_high == (pin_out | pin_late));
+      assert (pin_pad == ((pin_late & pin_neg) | (~pin_late & pin_out)));
+    end
     // v5-speed: the decoded bus is the decode of this clock's bus
     assume (bus_dec == f_dec);
     // one bus operation per clock, as pe_spi issues them
@@ -667,6 +682,9 @@ module pe_core (
     end
     // the packet RAM: one access per clock, the host first
     assert (!(pram_we && dma_ram_re) && !((host_ram_we || host_ram_pre) && (dma_ram_we || dma_ram_re)));
+    // Reset suppresses writes. The SRAM still samples the granted read.
+    if (!rst_n)
+      assert (!pram_we && pram_re == ((!host_ram_we && host_ram_pre) || dma_ram_re || (mac_gnt && !mac_we)));
     // v5 stage 3: the MAC has the port exactly when it asks and nobody above
     // it does; then the port does exactly the MAC's access
     assert (mac_gnt == (mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re));

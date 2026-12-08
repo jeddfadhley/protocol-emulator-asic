@@ -69,7 +69,7 @@ class ModelSpi:
                 rx += bytes((w >> 8, w & 0xFF))
             else:
                 self.clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-            if not is_port(addr):
+            if not is_port(addr, self.core.bank, self.core.n):
                 addr = (addr + 1) & 0x7F
         rx += bytes(len(data) - len(rx))          # odd trailing byte reads 0
         self.idle(400 + (self.latency if rd else 0))

@@ -244,9 +244,11 @@ constant-time cryptographic code needs, stated for the hardware itself.
   outcomes and computed targets or disagree on cancellation. When they
   retire the same jump in the same program and configuration, both pay the
   exact delay calculated from its encoding, syntactic PAGE prefix and static
-  target. The proof also checks that a completed or timed-out WAIT needs no
-  refill. Covers exercise opposite decisions on fast and slow jumps, a
-  cancelled computed jump, and a timeout in only one copy.
+  target. Tick, delay, refill state and evaluation opportunities agree
+  through the first successor evaluation, even when the PCs have diverged.
+  Covers exercise opposite predicates and SKIP annulment for resident and
+  general targets, a cancelled computed jump, and distinct successor PCs.
+  A separate check covers a completed or timed-out WAIT without a refill.
 
 All three use k-induction on the current engine RTL. The harness reads the
 registered execute word and proves the fetch addresses, valid bits, cache
@@ -387,11 +389,15 @@ BMC on the `clk2fflogic` model at depth 8.
 
 **Lemmas (one chip, no assumptions).** The footprint is not loose: what
 each engine actually writes on a clock lies inside its footprint, early
-inside early and late inside late (`ni_pad.v` with `NI_FOOT`, every state,
-reachable or not). The pin path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`,
-priority, the falling-edge register, the pad multiplexer), driven by
+inside early and late inside late (`ni_pad.v` with `NI_FOOT`, for every
+state, reachable or not). The pin
+path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`, priority, the registered pad controls
+and the falling-edge sample), driven by
 **any** engine writes, moves a pad only on a pin some write names
-([`ni_pins.v`](../formal/ni_pins.v), both edges). The theorems above do
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks both
+pad controls against the architectural registers at each half clock.
+The A7 Icarus regression also records every pad transition between samples.
+The theorems above do
 not rely on them. One subtlety the solver found while they were written:
 with `DIFF`, pin `OUT_BASE + 1` can take a `late` mirrored write or, when a
 `skip` cancels the instruction, its own early side-set. So both kinds of
@@ -1341,7 +1347,7 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   No ISA or `pe_engine` change.
 - **Model** `Line` in `sw/pemu/model.py`, mirrored in the playground's
   `pemu.js` (the JS-vs-Python traces now write BANK and the line registers
-  and digest the line state).
+  and digest the line state). They also exercise warm reset and the round-4 Manchester state.
 - **Decoder tests** (`sw/tests/test_line.py`): Manchester and biphase-mark
   at +-1% rate with +-1 clock edge jitter (16 clocks per bit), NRZI with
   HDLC-style stuffing (flag = stuff-error event), USB full speed over a

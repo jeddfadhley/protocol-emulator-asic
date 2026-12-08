@@ -46,7 +46,8 @@ export PYTHONPATH := $(PWD)/../sw:$(PYTHONPATH)
 ifeq ($(TB),core)
 VERILOG_SOURCES += $(PWD)/tb_core.v
 TOPLEVEL = tb_core
-COCOTB_TEST_MODULES = test_cosim
+export PYTHONPATH := $(PWD)/../sw/tests:$(PYTHONPATH)
+COCOTB_TEST_MODULES = test_cosim,test_engine_review_rtl
 SIM_BUILD := $(SIM_BUILD)_core
 else
 VERILOG_SOURCES += $(PWD)/tb.v

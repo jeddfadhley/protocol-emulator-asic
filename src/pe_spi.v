@@ -26,6 +26,7 @@ module pe_spi (
     output reg  [6:0]  bus_addr,
     output reg  [15:0] bus_wdata,
     input  wire [15:0] bus_rdata,
+    input  wire        fifo_port,   // banked decode of the current bus address
     // v5-speed: the values bus_we and bus_addr take at the next clock edge,
     // so pe_hostdec (pe_core.v) can register the decoded write strobes in
     // step with them: its outputs equal the decode of bus_we/bus_addr in
@@ -50,7 +51,7 @@ module pe_spi (
   reg [15:0] shift_out;
 
   // Streaming ports keep their address: the FIFO ports and RAM_DATA
-  wire is_port = (bus_addr[6:5] == 2'b10 && bus_addr[3:0] == 4'hF) || bus_addr == 7'h69;
+  wire is_port = fifo_port || bus_addr == 7'h69;
 
   // Load each read word on the falling SCK edge that starts it (bus_re), and
   // commit it on the rising edge of its last bit (bus_rc). A FIFO port only
@@ -63,7 +64,7 @@ module pe_spi (
   // This uses only synchronized inputs and gives the two read stages time
   // even at the minimum four system clocks per SPI half-period.
   always @(posedge clk)
-    bus_pre <= rst_n && !cs_n && sck_rise &&
+    bus_pre <= rst_n && !cs_n && sck_rise && bus_addr_d == 7'h69 &&
                ((!data_phase && bitcnt == 4'd7 && shift_in[6]) ||
                 (data_phase && rw && bitcnt == 4'd15));
   assign bus_rc = !cs_n && data_phase && rw && sck_rise && bitcnt == 4'd15;

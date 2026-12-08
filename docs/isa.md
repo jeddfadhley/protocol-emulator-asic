@@ -62,10 +62,12 @@ every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drai
 
 **Differential pairs.** With `PINCFG.DIFF` set, every write an engine makes
 to pin `OUT_BASE` (value or direction, from any instruction or side-set) is
-also applied to pin `OUT_BASE + 1`: the value inverted, the direction the
-same. The mirrored write replaces any other write by that engine to
-`OUT_BASE + 1` in the same tick. This drives a differential line (10BASE-T,
-RS-485) from one data bit, and releases both wires together.
+also applied to pin `(OUT_BASE + 1) mod 16`: the value inverted, the direction the
+same. The mirrored write replaces any other write by that engine to the
+mirror pin in the same tick. Bases 0–13 can drive two physical wires from one
+data bit. Use bases 0–6 to release both wires together. At base 7 the second
+wire is always driven, and at bases 8–13 both wires are always driven.
+Pairs based at 14 or 15 include logical pin 15, which has no output pad.
 
 **Half-clock timing.** `mov pins, src late` (MOV op 3 with destination
 PINS) writes the pins like `mov pins, src`, but the pads change half a clock
@@ -254,17 +256,60 @@ engines cannot use anyway):
 edge on `RX_PIN` re-synchronises it: to 0 (a bit boundary) for NRZ and NRZI
 (only falling edges with `SYNC_FALL`) and for biphase-mark edges outside the
 mid-bit window; to 0x8000 for Manchester edges inside the mid-bit window
-(phase 0x4000-0xBFFF). After a code violation any edge is accepted, so the
-decoder re-acquires. The line is sampled in the clock the phase passes
-`SAMPLE` x 256.
+(phase 0x4000-0xBFFF). After a code violation the next edge is accepted
+regardless of phase. For Manchester, that edge establishes the mid-bit
+phase and the window applies again immediately. The sample target is
+`SAMPLE` × 256. Other line codes sample on the crossing clock. Manchester
+reports results as follows.
+
+**Manchester result ordering.** At enable the receiver looks for its first
+edge at any phase. It tests an edge against the phase at the start of the
+clock. An accepted edge sets the base to 0x8000 before that clock's increment.
+Each accepted edge at nonzero rate supplies one result, with the level on
+that edge. Crossing 0xC000 on a step closes one window. If that window
+had no accepted edge, it supplies one missing-transition result. A step
+from a newly accepted edge can close its own window, which already has
+its transition. A first-half sample before the first edge or window close
+reports a violation for the absent preceding transition.
+
+Threshold crossings include the end and exclude the start of the phase
+step, including through wrap. A bit is due when the step from the accepted
+edge or a later step crosses the target. For `SAMPLE` = 0x80 it is due on
+the edge. For 0x81–0xBF it is also due on the edge if the starting phase
+was already at or past the target and below 0xC000. For 0x80–0xBF an empty
+window's violation is due at close. With RX held low, `INV` off,
+`BITINC` = 0x1000 and `SAMPLE` = 0xA0, enabled clock 10 crosses the
+target and clock 12 reports the violation. At other targets a miss is due
+at the first crossing at or after close, possibly in the same step.
+
+If a new result arrives while an older one is pending, the older one
+uses that clock's sample slot. If the new result is already due, it uses
+the next clock with nonzero BITINC. Otherwise it waits for its own target
+or the arrival of another result. A live SAMPLE write moves the threshold
+for subsequent clocks. It preserves the pending result's level, validity
+and any deadline already reached. Passing a target a second time without
+another result cannot deliver the same bit twice. With BITINC zero, an
+accepted edge can rephase the receiver, but makes no new result. A
+pending result survives until the bit clock runs again. Disabling the
+decoder discards pending results. If the clock that accepts an edge also
+delivers an older violation, the new edge establishes phase immediately.
+SE0 has priority on the output and in the sticky event flags. The
+missing-transition check still determines reacquisition and LOCKED.
+
+The [formal proof](../formal/manchester.md) assumes Manchester is selected
+whenever the decoder is enabled. If the selected pin level after `INV`
+stays low on every clock since reset, every RX_CLK toggle carries RX_EVT.
 
 **Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
 the level at the previous sample (no transition between samples; for
 biphase-mark, sampled after the mid-bit point, that means a mid-bit
 transition). Manchester: the level after the mid-bit transition (`INV` for
-the other convention). A Manchester or biphase-mark bit without its
-transition is a code violation. With `SE0`, RX_PIN and RX_PIN + 1 both low
-at the sample is an SE0 event.
+the other convention). A Manchester sample in the first half of the next
+bit delivers the level from the preceding mid-bit edge. A Manchester or
+biphase-mark bit without its transition is a code violation. With `SE0`,
+RX_PIN and RX_PIN + 1 both low at the sample is an SE0 event.
+After SE0 the NRZI comparison starts from
+the idle level (RX_PIN high, adjusted by `INV`).
 
 **Destuffing.** After `STUFF` equal bits (1s only with `ONES`) the next bit
 must differ and is dropped; if it does not differ, that is a stuff error.
@@ -273,11 +318,11 @@ HDLC flag's last bit), so an idle line of 1s is not a stream of errors.
 
 **Timing.** All three outputs are registers. The decoder sees the same
 synchronised inputs as the engines (`PIN_IN`, two flops after the pad, or
-the loopback view); a sample taken in clock t (the clock the phase passes
-`SAMPLE`) updates RX_BIT, RX_CLK and RX_EVT at the end of clock t, so an
-engine instruction evaluated in clock t + 1 sees them. An edge is the level
-in clock t differing from the level in clock t - 1. SE0 tests the raw pins
-RX_PIN and RX_PIN + 1 (both low): it ignores `INV`.
+the loopback view). A bit or event delivered in clock t is visible at the
+outputs at the end of clock t and to an engine instruction in clock t + 1.
+Edge detection compares the selected pin level after `INV` on consecutive
+clocks. Changing `INV` while enabled can create an edge on a constant pin.
+SE0 tests whether both raw pins are low, regardless of `INV`.
 
 **LOCKED** (LINESTAT[3]) is 1 when an edge was accepted within the last 8
 samples and, for Manchester and biphase-mark, the last sample was not a
@@ -289,8 +334,11 @@ of the configured RX_PIN and holds its phase at 0, so write `LINECFG` with
 the new RX_PIN and `EN` = 0 first, then with `EN` = 1. Enabling in one write
 is allowed but in its first clock the decoder compares the new pin with the
 old pin's level: it may see one false edge (a re-sync) and, for NRZI and
-biphase-mark, decode the first bit wrongly. `SAMPLE` = 0 samples in the clock
-the phase wraps past 0xFFFF (the nominal bit boundary). `BITINC` = 0 never
+biphase-mark, decode the first bit wrongly. With `SAMPLE` = 0 the target
+crossing is the wrap past 0xFFFF. In Manchester mode a wrap can have no
+result to report. An accepted edge or empty window can force a pending result
+out before wrap. If both results are due on the wrap clock, the younger
+one waits for the next clock with nonzero `BITINC`. `BITINC` = 0 never
 samples: no bits and no events are delivered (the phase only moves by
 re-syncs). Host writes to LINECFG, BITINC and LINEPH take effect in the next
 clock.
@@ -426,8 +474,11 @@ With `T` = 1 (assembler suffix `timeout`) the wait can trap, see 2.2.
 
 The first evaluation of an any-edge WAIT records the pin level and arms the
 wait, so it never completes on that evaluation. An edge that is already
-visible then counts as the starting level. Restart clears the armed bit and
-the recorded level.
+visible then counts as the starting level. If the host replaces a stalled
+edge WAIT with one selecting a different pin or edge condition, the new
+condition starts on its first evaluation after the fetch freeze. A write
+that changes `IN_BASE` also starts a fresh observation on the next
+evaluation. Restart clears the armed bit and the recorded level.
 
 ### Sources (IN [7:5] and MOV [2:0])
 
@@ -516,7 +567,9 @@ power-up and are not cleared by reset.
 system clock. A read granted at edge t is captured from the SRAM at edge
 t+1. DMA and MAC consume the registered response at edge t+2. Consecutive
 reads may belong to different clients. Host writes and pre-reads take first
-priority, then DMA channels 0, 1 and 2, then the MAC.
+priority, then DMA channels 0, 1 and 2, then the MAC. At a reset edge the
+SRAM still samples a granted read. Reset suppresses writes and cancels
+pending return tags. The host keeps its last delivered snapshot.
 
 For SPI, the synchronized rising SCK edge that accepts the read command
 or commits the preceding word sets up the next address. The host pre-read
@@ -561,21 +614,43 @@ A TX DMA keeps up to 4 words queued, so an engine can stream one word per
 
 ## 4. Host interface
 
-SPI mode 0, MSB first, `SCK` at most `clk / 8`. A transaction:
+SPI mode 0, MSB first. A transaction:
 
 ```
 CS_N low, command byte {R/W (1 = read), addr[6:0]}, then 16-bit words, CS_N high
 ```
 
-Each word is read from or written to `addr`. The address then increments,
-except for the streaming ports (the FIFO port at offset `0xF` of an engine
-block, and `RAM_DATA`), so a burst can stream data. For reads, `MISO` carries the word starting on the SCK falling
-edge after the command byte. No dummy bytes are needed.
+Each word is read from or written to `addr`. The address increments after each word. At `RAM_DATA` or a mapped engine FIFO the address holds,
+so the burst streams data. BANK 0 maps FIFOs at 0x4F and 0x5F, and BANK 1
+maps engine 2 at 0x4F. Reserved and extension offsets increment normally. For reads, the SCK falling
+edge after the command byte starts loading the first word. Sample `MISO` on
+the next rising edge. No dummy bytes are needed.
 
 A read of a FIFO port pops the RX FIFO only when the 16th bit of the word
 has been clocked, and only if the FIFO held data when the word started. A
 read that is cut short leaves the data in the FIFO, and an empty FIFO reads
-as 0 without losing a word that arrives during the read.
+as 0 without losing a word that arrives during the read. If RX DMA takes
+the loaded head before commit, the host still receives its snapshot and
+commit leaves the next FIFO word in place. FLUSH also cancels a pending pop.
+
+### SPI timing requirements
+
+| Signal interval | Minimum (core clocks) |
+|-----------------|----------------------:|
+| SCK high | 4 |
+| SCK low | 4 |
+| `CS_N` high between frames | 1 |
+
+The maximum SCK rate is `clk / 8`. Hold `CS_N` low through the final SCK
+falling edge of the frame.
+
+The synchronized command or commit rise schedules a packet pre-read.
+The high phase gives the SRAM and its response register time to capture
+the word. The low phase allows the falling edge to synchronize, the SPI
+shifter to load, and MISO to settle before the host samples it. A full
+clock of `CS_N` high lets the input sampler capture a high level. The
+two-stage synchronizer passes that sample to the frame logic, which clears
+the bit counter and data phase.
 
 ### Register map
 
@@ -767,6 +842,8 @@ changes point 11 (a new event wins over a write-1 clear) and point 14 for
     occupies the single RAM port for the one cycle specified in rule 20.
     Checked with the power-up test mode (`PEMU_MEMINIT`, docs/verification.md).
 
+**Round-4 clarification.** Section 2.6 clarifies when Manchester reports a
+missing transition relative to the sample target and phase wrap.
 
 ## 8. The shared multiply-accumulate unit (v5 stage 3, normative)
 
@@ -835,13 +912,13 @@ CLKDIV = 0, an `mget` right after an `mput` stalls exactly B ticks, and
 
 ### 8.3 Commands (`mput r`)
 
-**Operand extension.** A multiplication operand is a 16-bit word, or with
-A8/B8 a byte of one, sign-extended to 17 bits, or zero-extended when UA
-(operand A) / UB (operand B) is set. UA/UB/A8/B8 are read when the operand
-enters the unit: MULA extends its value with the current UA, MUL/MACC
-their value with the current UB, RUN each RAM operand as it is read (CFG
-cannot change during a RUN: `mput` stalls while BUSY). Products are exact
-(17 x 17 bits); ACC wraps modulo 2^40.
+**Operand extension.** MULA takes a full 16-bit word for A. MUL and MACC
+take a full 16-bit word for B. A8 and B8 select packed bytes only for the
+corresponding RAM streams in RUN. Each operand is sign-extended to 17 bits,
+or zero-extended if UA (for A) or UB (for B) is set. MULA samples UA when
+it accepts A. MUL and MACC sample UB when they accept B. RUN extends each
+RAM operand as it is read (`mput` stalls while BUSY, so CFG stays fixed
+during RUN). Products are exact (17 x 17 bits) and ACC wraps modulo 2^40.
 
 | r | Name | Effect | Busy clocks, uncontended |
 |---|---|---|---|

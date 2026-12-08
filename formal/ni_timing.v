@@ -200,6 +200,19 @@ module ni_timing (
                       pc_a == pc_b && pg_a == pg_b && trap_a == trap_b && prefix_a == prefix_b &&
                       (is_jmp || pc_write);
   wire host_refetch = freeze_a || hw[1] || hw[6];
+  // Track through the first successor evaluation, including refill bubbles,
+  // divider clocks and encoded delay. The successors may have different PCs.
+  reg awaiting_successor = 1'b0;
+  always @(posedge clk) begin
+    if (!rst_n || restart) awaiting_successor <= 1'b0;
+    else if (pair_retires) awaiting_successor <= 1'b1;
+    else if (eval_a) awaiting_successor <= 1'b0;
+  end
+  always @(*) if (awaiting_successor) begin
+    assert (cd_a == cd_b && dc_a == dc_b && dh_a == dh_b);
+    assert (iv_a == iv_b && trap_fill_a == trap_fill_b && bottom_fill_a == bottom_fill_b);
+    assert (dl_a == dl_b && tick_a == tick_b && eval_a == eval_b);
+  end
   always @(posedge clk) begin
     if (f_past_valid && $past(pair_retires)) begin
       assert (iv_a == $past(resident && !host_refetch));
@@ -208,6 +221,9 @@ module ni_timing (
     end
     cover (pair_retires && resident && !an_a && !an_b && jump_a != jump_b);
     cover (pair_retires && is_jmp && !resident && !an_a && !an_b && jump_a != jump_b);
+    cover (pair_retires && is_jmp && iq_a[7:5] != 0 && resident && an_a && jump_b);
+    cover (pair_retires && is_jmp && iq_a[7:5] != 0 && !resident && an_a && jump_b);
+    cover (awaiting_successor && eval_a && pc_a != pc_b);
     cover (pair_retires && pc_write && an_a != an_b);
     // WAIT.T has no refill penalty even when the copies choose
     // different successors. A trap discards its delay as in v5.

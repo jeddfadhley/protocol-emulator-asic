@@ -184,6 +184,19 @@ writes += [(0x66, 1 << 12),                       # PIN_SET: TX idles high
 On the Tiny Tapeout demo board, `sw/board/pemu_board.py` does this over
 bit-banged SPI from MicroPython.
 
+### SPI timing requirements
+
+| Signal interval | Minimum (core clocks) |
+|-----------------|----------------------:|
+| SCK high | 4 |
+| SCK low | 4 |
+| `CS_N` high between frames | 1 |
+
+Use SPI mode 0, MSB first, at up to `clk / 8`. Check both SCK pulse widths
+when using an uneven duty cycle. Hold `CS_N` low through the final SCK falling
+edge of each frame. See the [SPI timing requirements in the ISA](isa.md#spi-timing-requirements)
+for how the core samples these signals.
+
 ## Tips
 
 - **Count ticks per bit first**, then choose `CLKDIV`. For a fixed bit period,
@@ -222,8 +235,9 @@ bit-banged SPI from MicroPython.
   (`usb_ls_rx` sniffing works this way).
 - **Differential outputs:** set `PINCFG.DIFF` and every write the engine
   makes to `OUT_BASE` also goes, inverted, to `OUT_BASE + 1` (mod 16), with
-  the same direction. The other engine or the host can still write that
-  pin.
+  the same direction. Choose bases 0–13 for two output wires or 0–6 if
+  both wires must also release. The other engine or the host can still
+  write the mirror pin.
 - **Re-lock on every edge:** a receiver that runs `wait any edge` before
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you

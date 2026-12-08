@@ -176,6 +176,9 @@ module pe_engine (
   reg [3:0]  page;  // v5 1b: armed `page`: [3] armed, [2:0] page, for the next instruction only
   reg [4:0]  delay, isr_cnt, osr_cnt;
   reg        armed, edge_lvl, stalled, timed_out, rx_ovf, tx_ovf;
+  reg [4:0]  edge_sel;  // pin, any/directed mode and (for directed) polarity
+  wire [4:0] wait_sel = {iq[7] && !iq[3], iq[3:0]};
+  wire       edge_armed = armed && edge_sel == wait_sel;
   reg [5:0]  wake;  // armed WAKE condition: [5] armed, [4:0] condition code
   reg        annul; // a SKIP's condition held: cancel the next instruction
   // While iv is set, iq holds the executing instruction and the SRAM
@@ -229,7 +232,7 @@ module pe_engine (
   wire        rx_full  = (rx_count == 3'd4);
 
   // The host pops the RX FIFO when a read of the port commits, provided the
-  // FIFO held data when that read was loaded (so the word it saw is the head).
+  // FIFO still holds the head that was loaded.
   reg  pop_armed;
   wire host_push   = hw[R_FIFO];
   wire host_load   = hfsel && re;
@@ -515,6 +518,7 @@ module pe_engine (
         delay_n = delay - 5'd1;
         stalled_n = 1'b0;
       end else begin
+        armed_n = 1'b0;  // only a stalled edge WAIT carries an observation forward
         // A cancelled instruction (after a SKIP) has no operation, but its
         // side-set and delay happen as usual, so timing never depends on
         // the condition
@@ -550,14 +554,12 @@ module pe_engine (
                 p = pins_rot[{1'b0, iq[2:0]}];
                 if (iq[3]) begin
                   // any edge: a change from the level first seen
-                  done = armed && (p != edge_lvl);
-                  if (!armed) begin
-                    armed_n = 1'b1;
-                    edge_lvl_n = p;
-                  end
+                  done = edge_armed && (p != edge_lvl);
+                  armed_n = 1'b1;
+                  if (!edge_armed) edge_lvl_n = p;
                 end else begin
-                  done = armed && (p == iq[7]);
-                  if (!done && p != iq[7]) armed_n = 1'b1;
+                  done = edge_armed && (p == iq[7]);
+                  armed_n = p != iq[7];
                 end
               end
             endcase
@@ -866,6 +868,7 @@ module pe_engine (
       osr <= 16'h0000;
       osr_cnt <= 5'd16;
       armed <= 1'b0;
+      edge_sel <= 5'd0;
       edge_lvl <= 1'b0;
       to_cnt <= 16'h0000;
       time_cnt <= 16'h0000;
@@ -898,6 +901,7 @@ module pe_engine (
       else if (f_eval && (done || trapped)) page_prefix <= op == 3'd7 && iq[7:5] == 3'd7;
       if (host_load) pop_armed <= (rx_count != 3'd0);
       else if (host_commit) pop_armed <= 1'b0;
+      if (dma_pop || flush) pop_armed <= 1'b0;  // the snapshot's head is gone
 
       if (restart) begin
         pc <= 9'd0;
@@ -926,6 +930,7 @@ module pe_engine (
         osr <= osr_n;
         osr_cnt <= osr_cnt_n;
         armed <= armed_n;
+        if (f_eval && armed_n) edge_sel <= wait_sel;
         edge_lvl <= edge_lvl_n;
         to_cnt <= to_cnt_n;
         time_cnt <= time_n;
@@ -952,7 +957,10 @@ module pe_engine (
 
       if (hw[R_CLKDIV])  clkdiv <= wdata;
       if (hw[R_PROG])    prog <= wdata;
-      if (hw[R_PINMAP])  pinmap <= wdata;
+      if (hw[R_PINMAP]) begin
+        pinmap <= wdata;
+        if (wdata[15:12] != in_base) armed <= 1'b0;
+      end
       if (hw[R_PINCFG])  pincfg <= wdata & 16'hF7FF;
       if (hw[R_SHIFT])   shiftcfg <= wdata;
       if (hw[R_TIMEOUT]) timeout <= wdata;
@@ -1002,6 +1010,9 @@ module pe_engine (
   always @(*) if (!f_past_valid) assume (!rst_n);
 
   wire f_host_status_w = sel && we && off == R_STATUS;
+
+  always @(posedge clk) if (f_past_valid && $past(dma_pop || flush))
+    assert (!pop_armed);
 
   // The DMA contract, proven in pe_dma (v5: a DMA word may land with a host
   // write, which then counts as an overflow)
@@ -1208,7 +1219,8 @@ module pe_engine (
   // and never without one: its own condition, or the armed WAKE condition
   wire f_own_wait = (iq[6:5] == 2'd0) ? (pin_in[iq[3:0]] == iq[7]) :
                     (iq[6:5] == 2'd1) ? (pins_rot[iq[3:0]] == iq[7]) :
-                    (iq[6:5] == 2'd2) ? (flags[iq[2:0]] == iq[7]) : 1'b1;
+                    (iq[6:5] == 2'd2) ? (flags[iq[2:0]] == iq[7]) :
+                    edge_armed && (iq[3] ? (p != edge_lvl) : (p == iq[7]));
   always @(*) begin
     if (tick && delay == 5'd0 && !annul && op == 3'd1 && done)
       assert (f_own_wait || (wake[5] && cc_true));

@@ -45,6 +45,7 @@ module ni_eview (
     input wire        cancel,     // this instruction is cancelled by a SKIP (ni_pad_chip.vh)
     input wire        armed,      // edge-armed state of a WAIT (isa.md 2.2)
     input wire        edge_lvl,   // the level an any-edge WAIT first saw
+    input wire [4:0]  edge_sel,   // the edge condition that armed the WAIT
     input wire [5:0]  wake,
     input wire [15:0] pinmap,
     input wire [15:0] pincfg,
@@ -247,7 +248,8 @@ module ni_eview (
     // the WAIT's own condition (isa.md, WAIT sources), before WAKE
     case (instr[6:5])
       2'd0, 2'd1, 2'd2: own_done = own == instr[7];
-      default: own_done = instr[3] ? (armed && own != edge_lvl) : (armed && own == instr[7]);
+      default: own_done = armed && edge_sel[3:0] == instr[3:0] &&
+                          (instr[3] ? own != edge_lvl : (edge_sel[4] == instr[7] && own == instr[7]));
     endcase
     // the threshold tests in front of a FIFO access, and whether the
     // FIFO level is then read

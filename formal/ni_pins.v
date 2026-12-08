@@ -12,8 +12,8 @@
 // out_val, late_val, oe_mask, oe_val) cut into free inputs, so what is
 // left is exactly the pin path: PIN_OUT/PIN_OE/PIN_LATE with engine and
 // host priority (v5 stage 4: three engines through the merge tree), the
-// falling-edge register of the late path, the pad
-// multiplexer and the top-level wiring to uo_out/uio_out/uio_oe. Both
+// registered pad controls, the falling-edge sample and the top-level
+// wiring to uo_out/uio_out/uio_oe. Both
 // clock edges are modelled (clk2fflogic): one solver step per half clock.
 //
 // Claim, for ANY engine outputs and any host traffic: a pad value changes
@@ -42,6 +42,7 @@ module ni_pins (
 
   wire [7:0]  uo, uio, uoe;
   wire [15:0] pin_out, pin_oe, pin_late, pin_neg;
+  wire [15:0] pad_if_low, pad_if_high;
   tt_pins chip (
       .ui_in(ui_in), .uo_out(uo), .uio_in(uio_in), .uio_out(uio), .uio_oe(uoe),
       .ena(1'b1), .clk(clk), .rst_n(rst_n),
@@ -50,7 +51,8 @@ module ni_pins (
       .in_om0(om0), .in_ov0(ov0), .in_lv0(lv0), .in_em0(em0), .in_ev0(ev0),
       .in_om1(om1), .in_ov1(ov1), .in_lv1(lv1), .in_em1(em1), .in_ev1(ev1),
       .in_om2(om2), .in_ov2(ov2), .in_lv2(lv2), .in_em2(em2), .in_ev2(ev2),
-      .c_pin_out(pin_out), .c_pin_oe(pin_oe), .c_pin_late(pin_late), .c_pin_neg(pin_neg));
+      .c_pin_out(pin_out), .c_pin_oe(pin_oe), .c_pin_late(pin_late), .c_pin_neg(pin_neg),
+      .c_pad_if_low(pad_if_low), .c_pad_if_high(pad_if_high));
 
   // what the engines and the host write on this clock
   wire        hval = rst_n && bus_we && (bus_addr == 7'h63 || bus_addr == 7'h66 || bus_addr == 7'h67);
@@ -86,6 +88,11 @@ module ni_pins (
   always @(*) begin
     if (f_steps < 3'd4) assume (!rst_n);   // reset across two rising edges
     if (f_past && f_steps >= 3'd2) begin
+      // All three legal codes are ordered bitwise. Check the actual
+      // controls and pad against the architectural values on both edges.
+      assert (pad_if_low  == (pin_out & ~pin_late));
+      assert (pad_if_high == (pin_out |  pin_late));
+      assert (pad == ((pin_out[14:0] & ~pin_late[14:0]) | (pin_neg[14:0] & pin_late[14:0])));
       if (clk) begin
         // the half clock after a rising edge
         assert ((pad_chg & ~early_q[14:0]) == 15'h0);

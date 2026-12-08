@@ -11,10 +11,10 @@ for the next rising edge).
 """
 
 from pemu.asm import assemble as _assemble
+from pemu.model import is_port
 from pemu.periph import resolve
 
 A_CTRL, A_IMEM_SEL = 0x60, 0x70
-STREAM_PORTS = {0x4F, 0x5F, 0x69}   # engine FIFO ports and RAM_DATA (isa.md 4)
 SPI_PINS = 0x7000                   # pins 12-14 = ui_in[4..6] carry host SPI
 DEFAULT_BUDGET = 200_000            # clocks per test (4 ms of chip time)
 
@@ -135,7 +135,7 @@ class SealedBench:
             a = addr & 0x7F
             for v in values:
                 await self._b.write(a, v)
-                if a not in STREAM_PORTS:
+                if not is_port(a, self._b.core.bank, self._b.core.n):
                     a = (a + 1) & 0x7F
         self._check()
 
@@ -146,7 +146,7 @@ class SealedBench:
             out, a = [], addr & 0x7F
             for _ in range(n):
                 out.append(await self._b.read(a))
-                if a not in STREAM_PORTS:
+                if not is_port(a, self._b.core.bank, self._b.core.n):
                     a = (a + 1) & 0x7F
         self._check()
         return [v & 0xFFFF for v in out]

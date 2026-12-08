@@ -41,6 +41,7 @@
   ni_eview v_``C``E ( \
       .tick(C``_e``E``_tick), .delay(C``_e``E``_delay), .instr(INSTR), .cancel(C``_cn``E), \
       .armed(C``_e``E``_armed), .edge_lvl(C``_e``E``_edge_lvl), \
+      .edge_sel(C``_e``E``_edge_sel), \
       .wake(C``_e``E``_wake), .pinmap(C``_e``E``_pinmap), .pincfg(C``_e``E``_pincfg), \
       .shiftcfg(C``_e``E``_shiftcfg), .x(C``_e``E``_x), .y(C``_e``E``_y), .osr(C``_e``E``_osr), \
       .isr(C``_e``E``_isr), .crc(C``_e``E``_crc), .time_cnt(C``_e``E``_time_cnt), \
@@ -58,6 +59,7 @@
   wire        C``_e``E``_cop_ready; \
   wire        C``_e``E``_div_hit, C``_e``E``_stalled, C``_e``E``_armed, C``_e``E``_edge_lvl; \
   wire [4:0]  C``_e``E``_delay, C``_e``E``_osr_cnt, C``_e``E``_isr_cnt; \
+  wire [4:0]  C``_e``E``_edge_sel; \
   wire [8:0]  C``_e``E``_jump_addr, C``_e``E``_pc; \
   wire [14:0] C``_e``E``_trap; \
   wire [5:0]  C``_e``E``_wake; \
@@ -90,6 +92,7 @@
   .e``E``_shiftcfg(C``_e``E``_shiftcfg), .e``E``_timeout(C``_e``E``_timeout), .e``E``_trap(C``_e``E``_trap), \
   .e``E``_smask(C``_e``E``_smask), .e``E``_wake(C``_e``E``_wake), .e``E``_armed(C``_e``E``_armed), \
   .e``E``_edge_lvl(C``_e``E``_edge_lvl), .e``E``_x(C``_e``E``_x), .e``E``_y(C``_e``E``_y), \
+  .e``E``_edge_sel(C``_e``E``_edge_sel), \
   .e``E``_osr(C``_e``E``_osr), .e``E``_isr(C``_e``E``_isr), .e``E``_osr_cnt(C``_e``E``_osr_cnt), \
   .e``E``_isr_cnt(C``_e``E``_isr_cnt), .e``E``_tx_count(C``_e``E``_tx_count), \
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \

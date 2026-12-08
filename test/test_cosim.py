@@ -12,7 +12,8 @@ from collections import Counter
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer, ValueChange
+from cocotb.utils import get_sim_time
 
 from pemu.model import PRAM_WORDS, RAM_WORDS, Core, dma_word, engine_base
 from rtl_bench import fill_srams, meminit_mode
@@ -21,11 +22,129 @@ SEEDS = int(os.environ.get("COSIM_SEEDS", "40"))
 CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
 SEED0 = int(os.environ.get("COSIM_SEED0", "1"))
 
+
+async def review_bus(dut):
+    """One register-bus operation per rising edge, with pre-edge readback."""
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    dut.rst_n.value = 0
+    for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, s).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(1, unit="ns")
+    dut.rst_n.value = 1
+
+    async def cycle(addr=0, write=None, load=False, commit=False, pre=False):
+        dut.bus_addr.value = addr
+        dut.bus_we.value = int(write is not None)
+        dut.bus_wdata.value = write or 0
+        dut.bus_re.value = int(load)
+        dut.bus_rc.value = int(commit)
+        dut.bus_pre.value = int(pre)
+        await FallingEdge(dut.clk)
+        data = int(dut.bus_rdata.value) if load else None
+        await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
+        return data
+
+    return cycle
+
+
+@cocotb.test()
+async def test_a1_fifo_commit_after_rx_dma(dut):
+    from pemu import assemble
+
+    cycle = await review_bus(dut)
+    for addr, word in enumerate(assemble("mov isr, x\npush\nmov isr, y\npush\nhold: jmp hold").code):
+        await cycle(addr, write=word)
+    await cycle(0x49, write=0x1111)
+    await cycle(0x4A, write=0x2222)
+    await cycle(0x60, write=1)
+    for _ in range(6):
+        await cycle()
+    await cycle(0x6A, write=0x8080)
+    assert await cycle(0x4F, load=True) == 0x1111  # DMA pops on this clock
+    await cycle(0x4F, commit=True)
+    assert ram_word(dut, 0) == 0x1111
+    assert await cycle(0x4F, load=True) == 0x2222
+
+
+@cocotb.test()
+async def test_a7_pad_edges_and_readback(dut):
+    from pemu import assemble, ctrl
+    from pemu.model import A_CTRL, A_PIN_IN, A_PIN_OE, A_PIN_OUT, R_X
+
+    # (source, late, expected PIN_OUT). Include both transition directions,
+    # mode changes without a data change, and back-to-back late writes.
+    writes = [("x", True, 1), ("y", True, 0), ("y", False, 0),
+              ("x", False, 1), ("y", True, 0), ("x", False, 1)]
+    program = [f"mov pins, {src}" + (" late" if late else "") for src, late, _ in writes]
+    cycle = await review_bus(dut)
+    for addr, word in enumerate(assemble("\n".join([*program, "hold: jmp hold"])).code):
+        await cycle(addr, write=word)
+    await cycle(engine_base(0) + R_X, write=1)
+    await cycle(A_PIN_OE, write=1)
+    for _ in range(2):
+        await cycle()  # warm IQ before enabling the monitored sequence
+    await cycle(A_CTRL, write=ctrl(enable=1, loopback=True))
+    dut.bus_we.value = 0
+    dut.bus_addr.value = A_PIN_OUT
+
+    edges = []
+
+    async def watch_pad():
+        while True:
+            await ValueChange(dut.pin_pad)
+            edges.append((get_sim_time(unit="ns"), int(dut.pin_pad.value)))
+
+    monitor = cocotb.start_soon(watch_pad())
+    expected = []
+    previous = 0
+    for _, late, value in writes:
+        await RisingEdge(dut.clk)
+        rise = get_sim_time(unit="ns")
+        await Timer(1, unit="ns")
+        assert int(dut.bus_rdata.value) == value
+        assert int(dut.pin_pad.value) == (previous if late else value)
+        dut.bus_addr.value = A_PIN_IN
+        await Timer(1, unit="ns")
+        assert int(dut.bus_rdata.value) & 1 == value
+        await FallingEdge(dut.clk)
+        fall = get_sim_time(unit="ns")
+        await Timer(1, unit="ns")
+        assert int(dut.pin_pad.value) == value
+        if value != previous:
+            expected.append((fall if late else rise, value))
+        previous = value
+        dut.bus_addr.value = A_PIN_OUT
+    monitor.cancel()
+    assert edges == expected
+
+
+@cocotb.test()
+async def test_a13_flush_on_tx_dma_grant(dut):
+    cycle = await review_bus(dut)
+    await cycle(0x69, write=0x1111)
+    await cycle(0x69, write=0x2222)
+    await cycle(0x4F, write=0x3333)
+    await cycle(0x6A, write=2 << 7)
+    await cycle(0x60, write=1 << 8)  # grant the first word, schedule FLUSH
+    await cycle()  # FLUSH removes the queued word before either grant returns
+    assert sig(dut, "dut.u_e0.tx_count") == 0
+    assert sig(dut, "dut.dma0") == 2
+    await cycle()
+    assert sig(dut, "dut.u_e0.tx_count") == 1
+    assert sig(dut, "dut.u_e0.tx_head") == 0x1111
+    assert sig(dut, "dut.pram_rdata") == 0x2222  # next word is ready to land
+    await cycle()
+    assert sig(dut, "dut.u_e0.tx_count") == 2
+    assert sig(dut, "dut.u_e0.tx_head") == 0x1111
+
 ENGINE_FIELDS = [
     # (model attribute, RTL signal)
     ("pc", "pc"), ("delay", "delay"), ("x", "x"), ("y", "y"), ("isr", "isr"),
     ("isr_cnt", "isr_cnt"), ("osr", "osr"), ("osr_cnt", "osr_cnt"),
     ("crc", "crc"), ("armed", "armed"), ("edge_lvl", "edge_lvl"), ("to_cnt", "to_cnt"),
+    ("edge_sel", "edge_sel"),
     ("time", "time_cnt"), ("divcnt", "divcnt"), ("stalled", "stalled"),
     ("timed_out", "timed_out"), ("rx_ovf", "rx_ovf"), ("tx_ovf", "tx_ovf"),
     ("pop_armed", "pop_armed"), ("wake", "wake"), ("annul", "annul"), ("page", "page"),
@@ -41,6 +160,8 @@ LINE_FIELDS = [  # v5 S5: pe_line u_l0/u_l1 vs model Line
     ("unlocked", "unlocked"), ("quiet", "quiet"), ("run_val", "run_val"), ("run_len", "run_len"),
     ("stuff_pend", "stuff_pend"), ("hold", "hold"), ("rx_bit", "rx_bit"), ("rx_clk", "rx_clk"),
     ("rx_evt", "rx_evt"),
+    ("man_lvl", "man_lvl"), ("man_pending", "man_pending"), ("man_due", "man_due"),
+    ("man_valid", "man_valid"), ("man_start", "man_start"), ("man_hunt", "man_hunt"),
 ]
 
 # v5 stage 3: the MAC's state (model attribute = RTL signal, width)
@@ -218,6 +339,48 @@ def power_up(dut, model):
     words = fill_srams(dut, top=dut.dut, srams=CORE_SRAMS)
     model.imem = [list(words[f"u_imem{e}"]) for e in range(len(model.imem))]
     model.ram = list(words["u_pram"])
+
+
+@cocotb.test()
+async def test_a4_packet_ram_on_reset_edge(dut):
+    """Sample RAM_DATA just after reset, with a one-word TX DMA ready to read."""
+    from pemu.model import A_DMA0, A_RAM_ADDR, A_RAM_DATA
+
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    model = Core()
+    dut.pins_ext.value = 0
+    dut.bus_re.value = dut.bus_rc.value = 0
+
+    async def edge(addr=0, data=None, pre=False, rst_n=True):
+        await FallingEdge(dut.clk)
+        dut.rst_n.value = rst_n
+        dut.bus_we.value = data is not None
+        dut.bus_pre.value = pre
+        dut.bus_addr.value = addr
+        dut.bus_wdata.value = data or 0
+        await RisingEdge(dut.clk)
+        model.clock(addr=addr, we=data is not None, wdata=data or 0, pre=pre, rst_n=rst_n)
+        await Timer(1, unit="ns")
+
+    await edge(rst_n=False)
+    for expected, pre, write in ((0x2222, False, None), (0x3333, True, None),
+                                 (0x1111, False, 0x4444)):
+        await edge(A_RAM_ADDR, 0)
+        for word in (0x1111, 0x2222, 0x3333):
+            await edge(A_RAM_DATA, word)
+        await edge(A_RAM_ADDR, 0)
+        await edge(A_RAM_DATA, pre=True)
+        await edge(A_RAM_DATA)  # registered packet response
+        assert int(dut.bus_rdata.value) == model.read(A_RAM_DATA) == 0x1111
+        await edge(A_RAM_ADDR, 2)
+        await edge(A_DMA0, dma_word(1, 1, rx=False))
+        await edge(A_RAM_DATA, data=write, pre=pre, rst_n=False)
+        assert sig(dut, "dut.pram_raw") == model.pram_raw == expected
+        assert int(dut.bus_rdata.value) == model.read(A_RAM_DATA) == 0x1111
+        await edge(A_RAM_DATA)
+        assert sig(dut, "dut.pram_rdata") == model.pram_rdata == expected
+        assert ram_word(dut, 2) == model.ram[2] == 0x3333
+        assert sig(dut, "dut.dma0") == model.read(A_DMA0) == 0
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
