@@ -40,6 +40,7 @@ Command line (run from the sw/ directory):
                                             PC, streamed as 1-bit audio to JA10 (RC filter)
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
     python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
+    python3 -m pemu.fpga xray-vga           measure a UART echo on JB1/JC1, show its map on VGA
     python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
                                             a wire from Pmod JB1 to JC1)
     python3 -m pemu.fpga wire               What is this wire? Records Pmod JC1 and names the
@@ -789,6 +790,37 @@ def cmd_xray(args, out):
     return xray_cli.main(args.xray_args, link=args.open_link(), out=out)
 
 
+def cmd_xray_vga(args, out):
+    from . import xray_vga
+    from .bench import ModelBench
+    from .more.xray_devices import UartEcho
+    from .xray_cli import BoardBench
+
+    if args.sim:
+        bench = ModelBench()
+        bench.ui(UartEcho(xray_vga.BIT_CLOCKS), 1)  # JC1 = ui_in[1]
+    else:
+        if args.png:
+            raise ValueError("--png requires --sim to capture the VGA wires")
+        link = args.open_link()
+        link.reset()
+        chip = pemu_board.Pemu(link)
+        chip.check()
+        bench = BoardBench(chip)
+
+    def log(message):
+        print(message, file=out, flush=True)
+
+    img = _run(xray_vga.measure_and_display(bench, log, simulated=args.sim))
+    if args.sim:
+        path = args.png or "xray-vga.png"
+        _run(xray_vga.capture(bench, img, path))
+        log(f"Simulated VGA frame saved to {path}")
+    else:
+        log("VGA running on the Basys 3 connector (640x480).")
+    return 0
+
+
 def cmd_bert(args, out):
     from . import instruments
     return instruments.bert_cmd(args.open_link(), out, bits=args.bits, order=args.prbs,
@@ -927,6 +959,10 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
+    xv = sub.add_parser("xray-vga", help="measure a 115200-baud UART echo and display its glitch map on VGA")
+    xv.add_argument("--sim", action="store_true", help="use the chip model and a simulated UART echo")
+    xv.add_argument("--png", metavar="PATH", help="decoded 64x32 image with --sim (default: xray-vga.png)")
+    xv.set_defaults(func=cmd_xray_vga)
     mu = sub.add_parser("music", help="play a tune from the packet RAM on PEMU pin 7 "
                         "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=None,

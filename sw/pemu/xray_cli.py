@@ -35,6 +35,7 @@ import sys
 import time
 
 from .hostapi import HostApi
+from .model import A_CTRL
 
 CLK_HZ = 50e6
 
@@ -71,6 +72,9 @@ class BoardBench(HostApi):
 
     async def run(self, n):
         self.cycles += n
+        # SerialLink queues writes. A reply fences the start command so the
+        # full response window elapses on the FPGA even over buffered USB.
+        await self.read(A_CTRL)
         self._sleep(n / CLK_HZ)
 
 
