@@ -9,7 +9,11 @@ is done and its results (logs, screenshots, photos) are saved in `bench/`.
 ## What we have, what to borrow, what to buy
 
 **Have:** Basys 3 + USB cable, a VGA-compatible monitor, a laptop, a TV and
-its remote, a USB stick.
+its remote, a USB stick, a Seeed XIAO RP2040 (headers soldered) with a
+USB-C to USB-C data cable, and jumper wires.
+
+**Ordered (8 Dec):** VGA cable (male-male HD15) for the VGA and X-ray-on-VGA
+tests.
 
 **In the lab:** R&S RTB2004 scope with its logic pod (MSO option, digital
 channels D0–D15) and analogue probes.
@@ -25,7 +29,7 @@ channels D0–D15) and analogue probes.
 
 **Buy (about £10–20):**
 - [ ] RJ45 MagJack breakout (~£5–10)
-- [ ] VGA cable (~£3–5), if the monitor has none
+- [x] VGA cable (~£3–5): ordered 8 Dec
 - [ ] Anything the lab cannot lend (LED strip ~£5; USB-serial adapters ~£3–8 each)
 
 A USB logic analyser is no longer needed: the scope's logic pod does that job.
@@ -81,6 +85,10 @@ VGA cable. One wiring session, then the tests one after another.
   measures its real timing tolerance.
 - [ ] **3c. VGA and music.** `fpga vga` on the monitor; `fpga music` and
   `fpga midi` on the buzzer.
+- [ ] **3c+. X-ray on VGA (needs only the XIAO and the VGA cable).** Flash
+  `pico/uart_echo.py` on the XIAO, wire it to PEMU pins 8/9 (see
+  `pico/README.md`), run `fpga xray-vga`: PEMU X-rays the XIAO's UART
+  receiver, then draws the pass/fail map on the monitor. Film the screen.
 - [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
   PEMU; Wireshark records the frames. One frame seen in Wireshark counts.
 
