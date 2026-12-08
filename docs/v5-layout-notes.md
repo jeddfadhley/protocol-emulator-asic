@@ -127,3 +127,38 @@ Plan: `private/v5-speed-plan.md` options 2, 3, 1, 4. Only ROUTED numbers are quo
   coordinator: DRC/LVS/precheck-level result).
 - Not done (by choice, numbers already met): option 4's other items (OSR/ISR flags, next-address
   narrowing), option 1d/1e. Remaining worst path is memory -> pin registers.
+
+## Pin and fetch timing estimate, 8 December 2026
+
+The previous slow-corner route implied 56.5 MHz. Its longest paths ran from
+engine 0's instruction SRAM to the pin registers. The revised RTL resolves
+the higher-priority writers while engine 0 computes its write. Each engine
+holds the rotated MOV, SET and side-set masks in 48 flip-flops. A write to
+either pin configuration register updates the corresponding masks on that
+edge. A computed jump still presents its target to the SRAM on the execution
+clock.
+
+Run `formal/speed_equiv.sh` to compare the two chip tops from reset. The
+miter checks every pad output on both halves of the clock, all four SRAM
+interfaces, and the state updates of the original registers. The inputs and
+instruction words can change on every half clock.
+
+| Path from engine 0 SRAM output | Original gate levels | Revised gate levels |
+| --- | ---: | ---: |
+| PIN_OUT | 51 | 27 |
+| PIN_OE | 48 | 30 |
+| PIN_LATE | 49 | 21 |
+| Same SRAM's address inputs | 33 | 29 |
+
+The counts are the longest connected paths in flattened Yosys 0.69+post
+generic netlists. The original is `origin/v5` at `10a86d3`.
+`tools/speed_depth.py` gives the synthesis command and counts each mapped
+gate as one level. The revision adds 144 flip-flops and 902 combinational
+cells in that mapping.
+
+A slow-corner estimate for the whole chip is **about 63 MHz**. The original
+fetch loop took 15.92 ns, and other SRAM-to-register paths took about
+15.7 ns. The reduction in fetch depth is smaller than the reduction on the
+pins. Placement, fanout and hold repair can change which path sets the
+limit. An extracted setup and hold analysis is needed to establish the
+operating frequency.
