@@ -1,4 +1,5 @@
 """CPython checks. Run python -m pytest -q pico/test_host.py at the repo root."""
+import os
 import sys
 import time
 from pathlib import Path
@@ -12,7 +13,7 @@ sys.path[:0] = [str(ROOT / "sw/tests"), str(ROOT / "lab")]
 from session import engines
 from test_board_driver import ModelLink
 from pemu.host import config_writes
-from pemu_host import Pemu, PicoSpi
+from pemu_host import Pemu
 from selftest import BRANCH, BRANCH_CONFIG, run
 
 
@@ -48,18 +49,26 @@ def test_disconnected(capsys):
     assert "FAIL SPI identity" in capsys.readouterr().out
 
 
-def test_pico_spi(monkeypatch):
+@pytest.mark.parametrize("machine_name,uname,override,pins", [
+    ("Seeed XIAO RP2040", "", None, (1, 2, 3, 4)),
+    ("RP2040", "Raspberry Pi Pico with RP2040", None, (17, 18, 19, 16)),
+    ("Raspberry Pi Pico", "", "xiao", (1, 2, 3, 4)),
+])
+def test_board_spi(monkeypatch, machine_name, uname, override, pins):
+    cs_pin, sck, mosi, miso = pins
+    monkeypatch.setattr(sys.implementation, "_machine", machine_name, raising=False)
+    monkeypatch.setattr(os, "uname", lambda: SimpleNamespace(machine=uname), raising=False)
     cs = Mock()
-    pin = Mock(OUT=1, side_effect=lambda n, *args, **kw: cs if n == 17 else n)
+    pin = Mock(OUT=1, side_effect=lambda n, *args, **kw: cs if n == cs_pin else n)
     spi = Mock(MSB=0)
     sleep_us = Mock()
     monkeypatch.setitem(sys.modules, "machine", SimpleNamespace(Pin=pin, SPI=spi))
     monkeypatch.setattr(time, "sleep_us", sleep_us, raising=False)
 
-    chip = Pemu(PicoSpi())
-    pin.assert_any_call(17, pin.OUT, value=1)
+    chip = Pemu(board=override)
+    pin.assert_any_call(cs_pin, pin.OUT, value=1)
     spi.assert_called_once_with(0, baudrate=1_000_000, polarity=0, phase=0,
-                                bits=8, firstbit=spi.MSB, sck=18, mosi=19, miso=16)
+                                bits=8, firstbit=spi.MSB, sck=sck, mosi=mosi, miso=miso)
 
     def transfer(tx, rx):
         assert cs.call_args.args == (0,)

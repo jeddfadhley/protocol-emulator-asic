@@ -1,20 +1,42 @@
-"""PEMU v5 host. Pemu() uses SPI0 on a bare RP2040 Pico at 1 MHz."""
+"""PEMU v5 host. Pemu() uses SPI0 on a XIAO RP2040 or Raspberry Pi Pico at 1 MHz."""
 
 CTRL, PIN_OUT, CHIP_ID = 0x60, 0x63, 0x65
 RAM_ADDR, RAM_DATA = 0x68, 0x69
 IMEM_SEL, IMEM_PAGE, CTRL2 = 0x70, 0x71, 0x79
 
 
+# SPI0 GPIOs in CS, SCK, MOSI, MISO order.
+BOARD_PINS = {"xiao": (1, 2, 3, 4), "pico": (17, 18, 19, 16)}
+
+
+def _spi_pins(board):
+    if board is None:
+        import sys
+        import os
+
+        machine = getattr(sys.implementation, "_machine", "").lower()
+        for name in BOARD_PINS:
+            if name in machine:
+                return BOARD_PINS[name]
+        machine = os.uname().machine.lower() if hasattr(os, "uname") else ""
+        for name in BOARD_PINS:
+            if name in machine:
+                return BOARD_PINS[name]
+        raise ValueError("Unknown board. Specify board='xiao' or board='pico'.")
+    return BOARD_PINS[board.lower()]
+
+
 class PicoSpi:
-    def __init__(self, baudrate=1_000_000):
+    def __init__(self, baudrate=1_000_000, board=None):
         from machine import Pin, SPI
         from time import sleep_us
 
         if not 0 < baudrate <= 2_000_000:
             raise ValueError("SPI rate must be positive and at most 2 MHz")
-        self.cs = Pin(17, Pin.OUT, value=1)
+        cs, sck, mosi, miso = _spi_pins(board)
+        self.cs = Pin(cs, Pin.OUT, value=1)
         self.spi = SPI(0, baudrate=baudrate, polarity=0, phase=0, bits=8,
-                       firstbit=SPI.MSB, sck=Pin(18), mosi=Pin(19), miso=Pin(16))
+                       firstbit=SPI.MSB, sck=Pin(sck), mosi=Pin(mosi), miso=Pin(miso))
         self.sleep_us = sleep_us
 
     def transfer(self, data):
@@ -30,8 +52,8 @@ class PicoSpi:
 
 
 class Pemu:
-    def __init__(self, link=None):
-        self.link = PicoSpi() if link is None else link
+    def __init__(self, link=None, board=None):
+        self.link = PicoSpi(board=board) if link is None else link
 
     def write_burst(self, addr, words):
         frame = bytearray([addr & 0x7f])

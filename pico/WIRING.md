@@ -1,17 +1,18 @@
-# Pico ↔ Basys 3
+# XIAO RP2040 or Raspberry Pi Pico to Basys 3
 
-Use **pemu_basys3_pico.bit** for this cable. The stock image connects the chip’s four SPI signals to the internal USB-UART bridge. The Pico build connects them to JC7–JC10. Use the physical Pmod numbers printed on the board. [Board wrapper](../fpga/basys3/pemu_basys3.v) · [Host selection](../fpga/rtl/pemu_fpga_top.v) · [Pico constraints](host.xdc)
+Load **pemu_basys3_pico.bit**. This build routes host SPI to the physical Pmod JC pins below. Use the column for your host board. [FPGA constraints](host.xdc) · [Seeed XIAO RP2040 pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map) · [Raspberry Pi Pico pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf)
 
-| Pico GPIO (physical pin) | Basys 3 Pmod | FPGA pad | Chip signal | Direction |
-|---|---|---|---|---|
-| GP17 (22) | JC7 | L17 | `ui_in[4]` HOST_CS_N | Pico → FPGA |
-| GP18 (24) | JC8 | M19 | `ui_in[5]` HOST_SCK | Pico → FPGA |
-| GP19 (25) | JC9 | P17 | `ui_in[6]` HOST_MOSI | Pico → FPGA |
-| GP16 (21) | JC10 | R18 | `uo_out[7]` HOST_MISO | FPGA → Pico |
-| GND (23) | JC11 or JC5 | GND | Common ground | Connect |
-| 3V3(OUT) (36) | JC6 and JC12 are 3.3 V | — | Board supplies | Leave open |
+| XIAO pin (GPIO) | Pico GPIO (physical pin) | Basys 3 Pmod | Chip signal |
+|---|---|---|---|
+| D7 (GPIO1) | GP17 (22) | JC7 | HOST_CS_N · `ui_in[4]` |
+| D8 (GPIO2) | GP18 (24) | JC8 | HOST_SCK · `ui_in[5]` |
+| D10 (GPIO3) | GP19 (25) | JC9 | HOST_MOSI · `ui_in[6]` |
+| D9 (GPIO4) | GP16 (21) | JC10 | HOST_MISO · `uo_out[7]` |
+| GND | GND (23) | JC5 or JC11 | Common ground |
 
-Wire with power off. Both boards use 3.3 V logic. Power the Pico from its own micro-USB and the Basys from its PROG/UART micro-USB with the power selector on USB and the board switched on. Keep the two supply rails separate. Connect only the four signals and ground. [Pico pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) · [Basys 3 manual](https://digilent.com/reference/_media/basys3%3Abasys3_rm.pdf)
+Wire with both boards off. The XIAO usually ships with loose headers. Solder the supplied headers or use hook clips on the pads. For exposed male headers, use **male-to-female jumpers** with the female end on the XIAO and the male end in the Basys 3 Pmod socket. With the headers seated in a breadboard, use male-to-male jumpers from the connected breadboard rows to the Pmod.
+
+Power each board by USB and leave the XIAO **3V3** pin open. **Never connect the XIAO 5V pin to the Basys 3.** Programming the XIAO requires a **USB-C data cable**. A charge-only cable or USB-C-to-jumper power lead cannot transfer firmware. The Pico uses micro-USB. On the Basys 3, select USB power and use the PROG/UART port.
 
 | Engine signals | Basys 3 pins, in signal order |
 |---|---|
@@ -21,4 +22,4 @@ Wire with power off. Both boards use 3.3 V logic. Power the Pico from its own mi
 | IN9, IN10, IN11, IN15 (`ui_in` bits 1, 2, 3, 7) | JC1–4 |
 | Copies of GPIO0 and GPIO1 | JXADC2 and JXADC8 |
 
-The lab probes use **JB1** for the frame marker, **JB2** for the second signal, **JB3** for data and **JB5** for ground. All four stay available with the Pico cable attached. [Lab probe map](../lab/README.md) · [Board constraints](../fpga/basys3/basys3.xdc) · [TT pinout](../info.yaml) · [Digilent pad assignments](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc)
+The lab probes use **JB1** for the frame marker, **JB2** for the second signal, **JB3** for data and **JB5** for ground. All four stay available with the host cable attached. [Lab probe map](../lab/README.md) · [Board constraints](../fpga/basys3/basys3.xdc) · [TT pinout](../info.yaml) · [Digilent pad assignments](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc)

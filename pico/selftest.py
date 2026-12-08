@@ -33,12 +33,12 @@ def branch(chip, dataset, arm=None):
     expect("marker/data", chip.read(PIN_OUT) & 0x500, 0x400 if dataset == "A" else 0)
 
 
-def run(chip=None):
+def run(chip=None, board=None):
     label = "SPI identity"
     identified = False
     try:
         if chip is None:
-            chip = Pemu()
+            chip = Pemu(board=board)
         expect("ID", chip.read(CHIP_ID), 0x5045)
         expect("version", chip.read(0x6e), 5)
         identified = True

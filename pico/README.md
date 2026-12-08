@@ -1,4 +1,4 @@
-# Pico host for PEMU v5
+# XIAO RP2040 and Raspberry Pi Pico hosts for PEMU v5
 
 **Build the direct-SPI image first.** From the repo root, run the following with Vivado on PATH. With openXC7, the equivalent build is `make -C fpga/basys3 PICO=1`. Wire and power the boards before the programming command. [Five-wire connection](WIRING.md)
 
@@ -7,9 +7,9 @@ vivado -mode batch -source fpga/basys3/build_vivado.tcl -tclargs pico
 openFPGALoader -b basys3 fpga/basys3/pemu_basys3_pico.bit
 ```
 
-**Install MicroPython.** Hold BOOTSEL while plugging the RP2040 Pico into USB. Copy the stable Pico UF2 to the RPI-RP2 drive and wait for it to reboot. Press and release the Basys centre button. [Pico firmware](https://micropython.org/download/RPI_PICO/)
+**Install MicroPython.** Hold BOOT (BOOTSEL on the Pico) while connecting the board by USB. Use a USB-C data cable for the XIAO. Copy the UF2 for your board to the RPI-RP2 drive, wait for reboot, then press and release the Basys centre button. [XIAO RP2040 firmware](https://micropython.org/download/SEEED_XIAO_RP2040/) · [Pico firmware](https://micropython.org/download/RPI_PICO/)
 
-**Run the test.** Install mpremote with `pipx install mpremote`. Replace `PORT` below with the Pico’s USB serial port (`mpremote connect list` lists devices). Alternatively, select MicroPython (Raspberry Pi Pico) in Thonny, save both files to the Pico and run `selftest.py`. [mpremote reference](https://docs.micropython.org/en/latest/reference/mpremote.html)
+**Run the test.** Install mpremote with `pipx install mpremote` and find the port with `mpremote connect list`. The host selects SPI0 pins from MicroPython’s board name. To override, pass `board="xiao"` or `board="pico"` to `selftest.run()` or `Pemu()`.
 
 ```sh
 mpremote connect PORT fs cp pico/pemu_host.py pico/selftest.py :
@@ -29,7 +29,7 @@ The first mismatch prints `FAIL` with the check and observed value. For an ID of
 
 **Optional Pico logic analyser.** Flash a second RP2040 Pico with `pico_baseline.uf2` and select the Raspberry Pi Pico driver in a compatible PulseView build. For a single Pico, disconnect its host cable before reflashing and use the stock Basys bitstream with `python3 lab/session.py branch A` as the host. Restore MicroPython to use the Pico as host again. [sigrok-pico firmware and setup](https://github.com/pico-coder/sigrok-pico)
 
-Connect analyser GP2, GP3, GP4 to JB1, JB2, JB3 respectively (1 kΩ series per input) and GND to JB5. Enable only D2–D4. Capture the JB1 rising edge with pretrigger and the final JB1 fall. With two Picos, at the host REPL run `from selftest import Pemu, branch`, then `branch(Pemu(), "A", lambda: input("Arm, then Enter "))`. Repeat for B. Save each capture as an .sr session with the original D2–D4 names.
+Connect analyser GP2, GP3, GP4 to JB1, JB2, JB3 respectively (1 kΩ series per input) and GND to JB5. Enable only D2–D4. Capture the JB1 rising edge with pretrigger and the final JB1 fall. With a separate analyser Pico, at the host REPL run `from selftest import Pemu, branch`, then `branch(Pemu(), "A", lambda: input("Arm, then Enter "))`. Repeat for B. Save each capture as an .sr session with the original D2–D4 names.
 
 Three digital channels can reach 120 MSa/s (8.3 ns/sample) for short, untriggered captures in Pico RAM. Software triggering or exceeding the buffer streams over USB, roughly 0.5 MSa/s for busy signals, faster for sparse signals with run-length encoding. Record the actual rate. For a coarse check at 24 MSa/s, two samples are 84 ns rounded up. The lab’s ±4 ns measurement calls for its 500 MSa/s instrument. [Firmware limits](https://github.com/pico-coder/sigrok-pico/blob/main/USER_GUIDE.md#sample-rates) · [Lab procedure](../lab/README.md)
 
