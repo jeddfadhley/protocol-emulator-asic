@@ -797,13 +797,13 @@ CLKDIV = 0, an `mget` right after an `mput` stalls exactly B ticks, and
 
 ### 8.3 Commands (`mput r`)
 
-**Operand extension.** A multiplication operand is a 16-bit word, or with
-A8/B8 a byte of one, sign-extended to 17 bits, or zero-extended when UA
-(operand A) / UB (operand B) is set. UA/UB/A8/B8 are read when the operand
-enters the unit: MULA extends its value with the current UA, MUL/MACC
-their value with the current UB, RUN each RAM operand as it is read (CFG
-cannot change during a RUN: `mput` stalls while BUSY). Products are exact
-(17 x 17 bits); ACC wraps modulo 2^40.
+**Operand extension.** MULA takes a full 16-bit word for A. MUL and MACC
+take a full 16-bit word for B. A8 and B8 select packed bytes only for the
+corresponding RAM streams in RUN. Each operand is sign-extended to 17 bits,
+or zero-extended if UA (for A) or UB (for B) is set. MULA samples UA when
+it accepts A. MUL and MACC sample UB when they accept B. RUN extends each
+RAM operand as it is read (`mput` stalls while BUSY, so CFG stays fixed
+during RUN). Products are exact (17 x 17 bits) and ACC wraps modulo 2^40.
 
 | r | Name | Effect | Busy clocks, uncontended |
 |---|---|---|---|

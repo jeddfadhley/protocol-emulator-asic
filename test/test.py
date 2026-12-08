@@ -33,6 +33,61 @@ async def test_reset_state(dut):
 
 
 @cocotb.test()
+async def test_a4_warm_reset_retains_srams(dut):
+    """Step the pre-reset instruction in each engine and read back packet RAM."""
+    from pemu import assemble, ctrl
+    from pemu.host import ctrl2
+    from pemu.model import A_CTRL, A_CTRL2, A_IMEM_SEL
+
+    b = await bench(dut)
+    for engine in range(3):
+        await b.write(A_IMEM_SEL, 1 << engine)
+        await b.write(0, assemble(f"set flag, {engine}").code[0])
+    await b.ram_write(900, [0xBEEF])
+    await b.write(A_FLAGS, 0x80)
+
+    dut.rst_n.value = 0  # only pulse reset: start_clock() also fills the SRAMs
+    await b.run(10)
+    dut.rst_n.value = 1
+    await b.run(10)
+    assert await b.read(A_FLAGS) == 0
+    assert await b.read(A_RAM_ADDR) == 0
+    await b.write(A_CTRL, ctrl(step=3))
+    await b.write(A_CTRL2, ctrl2(step=4))
+    assert await b.read(A_FLAGS) == 7
+    assert await b.ram_read(900, 1) == [0xBEEF]
+
+
+@cocotb.test()
+async def test_a6_scalar_mac_operand_width(dut):
+    from pemu import assemble, EngineConfig
+    from pemu.model import A_MAC_ACC0, A_MAC_CTRL
+
+    b = await bench(dut)
+    prog = assemble("""
+        mput mac.cfg, x
+        mput mac.mula, y
+        pull block
+        mov x, osr
+        mput mac.mul, x
+        pull block
+        mov x, osr
+        mput mac.macc, x
+        done: jmp done
+    """)
+    await b.setup(0, prog, 0, EngineConfig(x=0x60, y=0x0102))
+    await b.write(A_MAC_CTRL, 4)  # enable, engine 0 owns the MAC
+    await b.start(1)
+    results = []
+    for word in (0x0103, 0xFF03):
+        await b.push(0, word)
+        await b.run(10)
+        lo, hi = await b.read_burst(A_MAC_ACC0, 2)
+        results.append(hi << 16 | lo)
+    assert results == [258 * 259, 258 * 259 + 258 * (-253)]
+
+
+@cocotb.test()
 async def test_power_up_quiet(dut):
     """v5: the SRAMs power up with arbitrary contents (docs/isa.md, v5
     clarification 21). Before the host writes anything, the disabled engines

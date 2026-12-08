@@ -616,6 +616,9 @@ module pe_core (
     end
     // the packet RAM: one access per clock, the host first
     assert (!(pram_we && dma_ram_re) && !((host_ram_we || host_ram_pre) && (dma_ram_we || dma_ram_re)));
+    // Reset suppresses writes. The SRAM still samples the granted read.
+    if (!rst_n)
+      assert (!pram_we && pram_re == ((!host_ram_we && host_ram_pre) || dma_ram_re || (mac_gnt && !mac_we)));
     // v5 stage 3: the MAC has the port exactly when it asks and nobody above
     // it does; then the port does exactly the MAC's access
     assert (mac_gnt == (mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re));

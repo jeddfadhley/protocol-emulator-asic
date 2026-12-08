@@ -925,7 +925,7 @@ _power_ups = itertools.count(1)
 def power_up_words(n):
     """n words of SRAM contents at power-up. Zero, as the tests were written
     for, unless the environment variable PEMU_MEMINIT is random:<seed>: then
-    seeded random words, different at every reset, as real SRAM powers up
+    seeded random words, different at every power-up, as real SRAM powers up
     (test/rtl_bench.py does the same to the RTL and gate-level SRAMs). A
     program or host that reads a word before writing it then misbehaves."""
     v = os.environ.get("PEMU_MEMINIT", "").strip().lower()
@@ -941,22 +941,25 @@ class Core:
 
     def __init__(self, strap=0, engines=ENGINES):
         self.n = engines
-        self.reset(strap)
+        self.imem = [power_up_words(IMEM_WORDS * IMEM_PAGES) for _ in range(engines)]
+        self.ram = power_up_words(PRAM_WORDS)
+        self.pram_dout = None  # SRAM output is unknown until the first read
+        self._reset_registers(strap)
 
     @property
     def features(self):
         return (FEATURES & ~(7 << 3)) | self.n << 3
 
     def reset(self, strap=0):
-        """Reset. `strap` is ui_in[7] while reset is held: when 1, the
+        """One reset clock with the host bus idle. `strap` is ui_in[7]: when 1, the
         dedicated outputs uo_out[6:0] (pins 8-14) start high (v4)."""
-        n, ne = IMEM_WORDS * IMEM_PAGES, self.n
-        self.imem = [power_up_words(n) for _ in range(ne)]  # one per engine
+        self.clock(ui_in=0x80 if strap else 0, rst_n=False)
+
+    def _reset_registers(self, strap):
+        ne = self.n
         self.imem_sel = 3   # IMEM_SEL: memories a host write reaches
         self.imem_page = 0  # IMEM_PAGE (v5): the page the 0x00-0x3F window writes
         self.freeze = [0] * ne  # v5: the engine's memory was written last clock
-        self.ram = power_up_words(PRAM_WORDS)
-        self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
         self.dma_land = [None] * ne  # v5: TX word read last clock, landing now
         self.ram_addr = 0
         self.dch = [DmaChannel() for _ in range(ne)]  # v5 1b
@@ -1066,12 +1069,46 @@ class Core:
 
     # ----- one clock -----
 
-    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
+    def _dma_grant(self, host_push, host_commit):
+        """First channel able to transfer, when the host leaves the RAM port free."""
+        for c, ch in enumerate(self.dch):
+            if ch.count == 0:
+                continue
+            e = self.engines[c]
+            if ch.rx:
+                if e.rxf and host_commit != c:
+                    return c
+            elif host_push != c and len(e.txf) + (self.dma_land[c] is not None) < FIFO_DEPTH:
+                return c
+        return None
+
+    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False,
+              rst_n=True):
         """Advance one clock. Returns the read data for this cycle's bus address.
-        `pre` is the SPI slave's pre-read, the clock before a read load."""
+        `pre` is the SPI slave's pre-read, the clock before a read load.
+        With rst_n low, the packet SRAM samples its read before registers reset."""
         addr &= 0x7F
         wdata &= M16
         rdata = self.read(addr)
+        # pe_core clocks a granted packet SRAM read even on a reset edge.
+        # A selected write holds the output even when reset suppresses the write.
+        fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
+        ram_we = we and addr == A_RAM_DATA
+        ram_pre = pre and addr == A_RAM_DATA
+        dma_sel = None if ram_we or ram_pre else self._dma_grant(
+            fifo_eng if we else None, fifo_eng if rc else None)
+        mreq, mwe, maddr, _ = self.mac.request()
+        mac_gnt = mreq and not (ram_we or ram_pre) and dma_sel is None
+        if ram_pre and not ram_we:
+            self.pram_dout = self.ram[self.ram_addr]
+        elif dma_sel is not None and not self.dch[dma_sel].rx:
+            self.pram_dout = self.ram[self.dch[dma_sel].addr]
+        elif mac_gnt and not mwe:
+            self.pram_dout = self.ram[maddr]
+        if not rst_n:
+            self._reset_registers(ui_in & 0x80)
+            return rdata
+
         pin_in = self.pin_in()
         # CTRL/CTRL2 pulses act on the clock after the write. CTRL[10]/[11]
         # restart engines 2/3, so one CTRL write restarts every engine.
@@ -1124,53 +1161,27 @@ class Core:
             pin_oe = (pin_oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
             flags = (flags & ~fx.flag_clr) | fx.flag_set
 
-        # DMA: at most one transfer per clock, channel 0 first, then 1, 2. v5: the
-        # packet RAM has one port, and the host's write or pre-read has it
-        # first. A TX transfer reads the word now; it lands next clock, and
-        # the room test counts it. A channel also stands aside when the host
-        # uses the same FIFO in this clock.
-        ram_we = we and addr == A_RAM_DATA
-        ram_pre = pre and addr == A_RAM_DATA
+        # A granted TX word lands in the FIFO on the following clock.
         dma_push, dma_pop = self.dma_land, [False] * ne
         land = [None] * ne
         dch = [DmaChannel(**vars(ch)) for ch in self.dch]
         ram = self.ram
-        if ram_pre:
-            self.pram_dout = self.ram[self.ram_addr]
-        fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
-        dma_used = False
-        for c in range(ne):
+        if dma_sel is not None:
+            c = dma_sel
             ch = self.dch[c]
-            e = self.engines[c]
-            if ch.count == 0 or ram_we or ram_pre:
-                continue
-            if ch.rx:
-                ok = e.rxf and not (rc and fifo_eng == c)
-            else:
-                room = len(e.txf) + (dma_push[c] is not None) < FIFO_DEPTH
-                ok = room and not (we and fifo_eng == c)
-            if not ok:
-                continue
             if ch.rx:
                 ram = list(ram)
-                ram[ch.addr] = e.rxf[0]
+                ram[ch.addr] = self.engines[c].rxf[0]
                 dma_pop[c] = True
             else:
-                land[c] = self.pram_dout = self.ram[ch.addr]
+                land[c] = self.pram_dout
             dch[c].advance()
-            dma_used = True
-            break
 
         # v5 stage 3: the MAC has the RAM port last, when nobody above uses it
         cmd = next((fx.mac_cmd for fx in fxs if fx.mac_cmd is not None), None)
-        mreq, mwe, maddr, _ = self.mac.request()
-        if mreq and not (ram_we or ram_pre or dma_used):
-            if mwe and ram is self.ram:
-                ram = list(ram)
-            elif not mwe:
-                self.pram_dout = ram[maddr]  # the SRAM's output register
-        self.mac.step(not (ram_we or ram_pre or dma_used), ram, cmd,
-                      wdata if (we and addr == A_MAC_CTRL) else None)
+        if mac_gnt and mwe:
+            ram = list(ram)
+        self.mac.step(mac_gnt, ram, cmd, wdata if (we and addr == A_MAC_CTRL) else None)
 
         # FIFOs
         for i, (e, fx) in enumerate(zip(self.engines, fxs)):
