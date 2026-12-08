@@ -34,7 +34,7 @@ REFERENCE = {
 
 
 def nav(up="", current=""):
-    links = [("playground/index.html", "Playground"), ("index.html#protocol-draw-results", "Results"),
+    links = [("judges.html", "For judges"), ("playground/index.html", "Playground"), ("index.html#protocol-draw-results", "Results"),
              ("extras.html", "Extras"), ("reference.html", "Reference")]
     items = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else '') + f'>{label}</a>'
                     for url, label in links)
@@ -64,12 +64,15 @@ def page(title, body, path, scripts=(), description=DESC, styles=()):
 <main id="content">{body}</main>{footer()}</body></html>"""
 
 
-def render_md(text):
+def render_md(text, local_links=None):
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
     def evidence(m):
         url = html.unescape(m[1])
         if urlsplit(url).scheme or url.startswith("#"):
             return m[0]
+        path, separator, fragment = url.partition("#")
+        if local_links and path in local_links:
+            return f'href="{html.escape(local_links[path] + separator + fragment)}"'
         rel = posixpath.normpath(posixpath.join("docs", url))
         if not (ROOT / rel.split("#")[0]).is_file():
             raise ValueError(f"Missing evidence file {rel}")
@@ -77,10 +80,10 @@ def render_md(text):
     return re.sub(r'href="([^"]+)"', evidence, body)
 
 
-def report(src, components, front=False):
+def report(src, components, front=False, local_links=None):
     text = src.read_text()
     sections = re.split(r"^## (.+)$", sync_summary(text) if front else text, flags=re.M)
-    first = render_md(sections[0])
+    first = render_md(sections[0], local_links)
     if front:
         title, playground_text = sections[1:3]
         body = (f'<div class="hero"><header class="hero-text">{first}</header>'
@@ -92,7 +95,7 @@ def report(src, components, front=False):
     for title, contents in zip(sections[1::2], sections[2::2]):
         anchor = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         body += (f'<section class="chapter" id="{anchor}"><h2 class="chapter-head">{html.escape(title)}</h2>'
-                 f'<div class="body">{render_md(contents)}</div></section>')
+                 f'<div class="body">{render_md(contents, local_links)}</div></section>')
     for name, markup in components.items():
         marker = f"<!-- {name} -->"
         if body.count(marker) != 1:
@@ -182,7 +185,7 @@ def main(output, viewer_dir=None):
         (out / "viewer.html").write_text(redirect("Layout renders", "extras.html#layout-renders"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
               "figures/v5-block-diagram.svg", "figures/xray-self-uart_rx.png",
-              "media/clips/playground-uart.mp4", *EXTRA_ASSETS]
+              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)
@@ -192,19 +195,27 @@ def main(output, viewer_dir=None):
     (out / "figures/maple-checksum.svg").write_text(maple_figure())
     publish_tools(out)
     hero_actions = ('<p class="hero-actions"><a class="btn" href="playground/index.html">Try the emulator</a>'
+                    '<a class="secondary" href="judges.html">For judges</a>'
                     '<a class="secondary" href="#protocol-draw-results">See the ten results ↓</a></p>'
                     '<p class="replay"><a href="#limits-and-reproduction">python3 test/stranger_rtl.py test2</a> · tested at 9710d38</p>')
     body = report(DOCS / "writeup.md", {"hero-actions": hero_actions, "playground": playground(), "maple": maple(),
                   "draws": draw_results(), "area": area(viewer)}, front=True)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Pin timing on PEMU v5", body, "index.html", scripts))
+    judges = report(DOCS / "judges.md", {}, local_links={
+        "writeup.md": "index.html", "new-protocols.md": "new-protocols.html",
+        "extras.md": "extras.html", "playground/index.html": "playground/index.html",
+    })
+    (out / "judges.html").write_text(page("For judges · PEMU v5", judges, "judges.html",
+        description="A ten-minute tour of the timing guarantee, the UART playground and the protocol tests."))
+    (out / "listen.html").write_text(page("Hear PEMU play · PEMU v5", report(DOCS / "listen.md", {}),
+        "listen.html", description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll."))
     (out / "extras.html").write_text(page("Extras · PEMU v5", extras(render_md, viewer), "extras.html",
         ["midi/band-smooth-grooves.js", "midi/band-viz.js", "midi/midi2pemu.js", "midi/songs.js",
          "midi/viz.js", "report.js"],
         "Explore PEMU’s music, signal recognition, test instruments and routed layout.", styles=["extras.css"]))
     (out / "reference.html").write_text(page("PEMU v5 reference", reference(viewer), "reference.html"))
-    aliases = {"judges": ("Pin timing on PEMU v5", "index.html"), "band": ("The band", "extras.html#the-band"),
-               "listen": ("Band recording", "extras.html#the-band"), "instruments": ("Timing instruments", "extras.html#timing-instruments")}
+    aliases = {"band": ("The band", "extras.html#the-band"), "instruments": ("Timing instruments", "extras.html#timing-instruments")}
     for name, (title, url) in aliases.items():
         (out / f"{name}.html").write_text(redirect(title, url))
     for name, body in manuals(render_md).items():

@@ -65,10 +65,13 @@ def manuals(render):
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
                  "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "
                  "[Load the board](fpga.md#5-load-the-design-onto-the-board) · "
-                 "[Connect the host](fpga.md#6-talk-to-pemu)"),
+                 "[Connect the host](fpga.md#6-talk-to-pemu)\n\n"
+                 "[Printable bench checklist (PDF)](media/print/lab-checklist.pdf) · "
+                 "[Bench plan](bench-plan.md) · [Wiring and scope settings](lab-wiring.md)"),
     }
     for name, (title, contents) in specs.items():
         docs[name] = (f'<header class="extra-title"><h1>{title}</h1></header><article class="manual">'
-                      + render(contents) + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
+                      + render(contents, {"media/print/lab-checklist.pdf": "media/print/lab-checklist.pdf"})
+                      + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
                       + '</p></article>')
     return docs

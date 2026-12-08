@@ -99,6 +99,11 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
 .area figcaption p + p {margin-top:8px}
 .area figcaption a {font:inherit}
 .extra-title {padding:56px 0 39px}
+.extra-title > p {max-width:65ch}
+.extra-title > h1 + p {margin-top:14px}
+.listen {max-width:850px;margin:20px 0;background:white;border:1px solid var(--rule);padding:16px}
+.listen audio {width:100%}
+.chapter .body img {max-width:100%;height:auto}
 .scoreline {display:grid;grid-template-columns:repeat(3,1fr);margin:0}
 .scoreline div {padding:18px 15px;display:flex;flex-direction:column-reverse;border-right:1px solid var(--rule)}
 .scoreline div:last-child {border:0}
@@ -141,8 +146,8 @@ body.report {background:var(--paper);color:var(--ink);font:18px/1.58 var(--serif
  .scoreline div {padding:13px 9px}
 }
 @media(max-width:450px){
- .mast .inner {padding-inline:8px;column-gap:5px;justify-content:space-between}
- .mast .wordmark {font-size:17px;gap:4px;margin-right:0}
+ .mast .inner {padding:6px 8px;column-gap:2px;justify-content:space-between}
+ .mast .wordmark {flex-basis:100%;font-size:17px;gap:4px;margin-right:0}
  .mast .wordmark svg {width:20px;height:20px}
  .mast .wordmark span {font-size:10px}
 }

@@ -216,7 +216,7 @@ def chip_test_names(c):
 
 def stage_chip(c):
     why = need("iverilog", "cocotb-config")
-    claim = "129 chip tests"
+    claim = "all default chip tests through SPI"
     if why:
         return "SKIP", why, claim, None
     names, optional = chip_test_names(c)
@@ -237,12 +237,14 @@ def stage_chip(c):
             w = free.pop()
         try:
             res = os.path.join(resdir, name + ".xml")
+            # Make expands the filter in its simulator recipe. $$ passes a
+            # literal end anchor to cocotb, so test_i2c excludes test_i2c_timeout.
             c.run(["make", "-s", f"SIM_BUILD=sim_build/reproduce_{w}"], "test",
-                  f"chip/{name}.log", COCOTB_TEST_FILTER=f"^test\\.{name}$",
+                  f"chip/{name}.log", COCOTB_TEST_FILTER=f"^test[.]{name}$$",
                   COCOTB_RESULTS_FILE=res, COMPILE_ARGS="-DNO_DUMP")
             r = junit(res) if os.path.exists(res) else (0, 0, 0, [])
-            if sum(r[:3]) == 0:
-                r = (0, 1, 0, [name + " (did not run)"])
+            if r[0] + r[1] != 1:
+                r = (0, 1, 0, [name + " (expected exactly one test to run)"])
         finally:
             with lock:
                 free.append(w)
@@ -260,7 +262,7 @@ def stage_chip(c):
         got += f" ({', '.join(optional)}, optional, not run)"
     if fails:
         got += "; failed: " + ", ".join(fails[:8])
-    return status, got, claim, ok == 129 and bad == 0
+    return status, got, claim, status == "PASS"
 
 
 def stage_mutation(c):

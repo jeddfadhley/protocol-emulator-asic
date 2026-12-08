@@ -12,23 +12,35 @@ Gold power straps cross the v5 tile above the signal wiring. The top view shows 
 
 ### The band
 
-The ten output pins in *Smooth Grooves* play four chord voices, melody, bass, counter-melody and drums. The host prepares the pitched parts. The third engine makes the kick, snare and hi-hat. The recording and piano roll come from the reference model.
+The recording is the full eight bars of *Smooth Grooves*, rendered from the reference model’s ten output pins. Engine 0 plays four chord notes at once. Engine 1 plays bass, melody and counter-melody. The host computes every pin change for these pitched parts, including the attack, decay and vibrato. Engine 2 makes the drums from one word per hit. Its kick falls from 244 Hz to 48 Hz. Its CRC unit generates the noise for the snare and hi-hat.
 
-[Arrangement and measurements](band.md) · [Recording method](listen.md) · [Band renderer](../sw/board/midi2pemu.py)
+Engines 0 and 1 read two DMA rings in the same packet memory, starting half a ring apart. The converter keeps the streams in lockstep by splitting intervals without changing the pin levels. The host refills each region between reads. In simulation the whole song played without a refill glitch. The pitched parts followed the planned edges with a fixed one-tick offset. Playback on a board remains untested.
+
+[Arrangement and measurements](band.md) · [Band renderer](../sw/board/midi2pemu.py)
 
 ### MIDI instruments
 
-The music box plays a melody from note words in packet memory. The browser converter can arrange a MIDI file for separate square-wave voices or mix all its notes into a one-bit audio stream. Select a point in *Gut Genug* to see the simulated pins at that moment.
+To arrange a MIDI file for the band, the host converter assigns pitched tracks to the chords, bass and melody and reads drum hits from General MIDI channel 10. It can also take a separate file for each part, as it did for *Smooth Grooves*. The browser converter lets you try individual square-wave voices or mix the notes into a one-bit stream. Move the playhead in *Gut Genug* to see the three simulated voices.
 
-[MIDI conversion code](midi/midi2pemu.js) · [Instrument firmware](new-protocols.md#after-sign-off-video-music-and-midi)
+[Band MIDI converter](../sw/board/midi2pemu.py) · [Browser conversion code](midi/midi2pemu.js)
 
 ## Signal instruments
 
 ### Neural signal recogniser
 
-Three firmware programs use the shared multiplier to classify pulse lengths. On the 293 selection wires, the shipped five-window vote gave an answer for 51.2% of wires and was correct on 98.7% of its answers. The project used this set to select the vote rule. Its sealed evaluation is pending in the recorded results.
+The recogniser measures the time between edges on one wire. From those pulse lengths it can identify NRZ serial, Manchester, pulse codes, pulse-width bits, 1-Wire or a periodic signal. It can also answer “not sure”.
 
-[Selection results for the shipped vote](../sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Firmware and tests](verification.md#v5-stage-3-shared-mac-and-the-on-chip-recogniser-branch-v5-c) · [UART demo with earlier weights](verification.md#L1242-L1253)
+| Engine | What its program does |
+| --- | --- |
+| 0 | Times the edges, counts pulse lengths and estimates the basic time unit. |
+| 1 | Counts pulse patterns, then combines the window decisions into a vote. |
+| 2 | Normalises the features and runs the neural network to score each class. |
+
+The engines share one multiply-accumulate unit, which computes the network’s weighted sums. Each engine hands it to the next and sets a flag so that engine can continue.
+
+The shipped rule takes five windows. It gives an answer when at least two windows name the same class and none names a different one. On the 293 wires used to choose the rule, it answered 51.2% and was correct on 98.7% of its answers. The sealed evaluation on unseen captures is pending.
+
+[Selection results](../sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Three engine programs](../sw/pemu/nn/firmware.py) · [Shipped classes and weights](../sw/pemu/nn/recogniser.json)
 
 ### Timing X-ray explorer
 
@@ -54,7 +66,7 @@ PEMU records the time between edges. Software on the host tries candidate decode
 
 The firmware catalogue includes a CAN receiver that fits in 64 instructions. It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit. The waveform shows the sender, the receiver and the resulting bus level in simulation.
 
-[Receiver and test cases](new-protocols.md#v4-the-can-receiver-that-did-not-fit) · [Receiver program](../sw/programs/can_rx.pasm)
+[Receiver tests](../sw/pemu/scenarios_ext.py#L413-L436) · [Receiver program](../sw/programs/can_rx.pasm)
 
 ### VGA video
 
@@ -79,29 +91,3 @@ The Ethernet transmitter makes a 10BASE-T signal on a pair of pins. A second pro
 A solver searched for a shorter program to stamp each edge with its arrival time. It found a three-instruction version of the four-instruction recorder. The search record gives the instruction subset, starting conditions and bounded checks behind the result.
 
 [Search results](../tools/superopt/RESULTS.txt) · [Three-instruction program](../sw/programs/edge_stamp_min.pasm)
-
-## Bench and design notes
-
-### FPGA bench
-
-The Basys 3 guide covers loading the design and connecting its pins. The printable lab card pairs scope settings and pin connections with planned checks for timing, serial decoding, the X-ray and Ethernet.
-
-[FPGA guide](fpga.md) · [Bench plan](bench-plan.md) · [Wiring and scope settings](lab-wiring.md)
-
-### Chip art
-
-An emu, its egg and the letters PEMU are drawn in the top metal of the earlier v4 layout. The artwork generator splits the drawing into strips to fit between the power straps. This close-up is from v4.
-
-[Artwork generator](../art/make_art.py) · [v4 layout record](writeup-v4.md)
-
-### Closing timing
-
-The layout notes follow the slowest path through a series of v5 builds. They record which changes helped the design meet its 50 MHz target and the setup and hold margins measured after routing.
-
-[Timing experiments](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
-
-### Design and review log
-
-The owner set requirements and reviewed the results. AI agents wrote and reviewed code, and the engineering log records what the tests caught. One entry follows a recorder that could start inverted and the change that checks every starting phase.
-
-[Engineering log](engineering-log.md) · [Review account and bug ledger](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it)

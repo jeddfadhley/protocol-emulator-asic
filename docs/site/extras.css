@@ -24,8 +24,9 @@
 .render-gallery figcaption {border-top:1px solid var(--rule);padding:9px 12px;display:flex;align-items:center;justify-content:space-between}
 .render-gallery span {font:13px var(--mono)}
 .extra-entry .extra-image a {display:block;border:1px solid var(--rule);background:#fff}
-#vga-video .extra-image img,#chip-art .extra-image img {max-height:260px;object-fit:contain}
-#fpga-bench .extra-image img {height:200px;object-fit:cover;object-position:top}
+#vga-video .extra-image img {max-height:260px;object-fit:contain}
+.extra-copy table {width:100%;border-collapse:collapse;font:15px/1.45 var(--sans)}
+.extra-copy th,.extra-copy td {padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
 .extra-entry .player {margin-bottom:10px}
 .midi-preview > figcaption,.capture-preview > figcaption,.error-preview > figcaption {padding:0 0 9px;font-weight:600;color:var(--ink)}
 #midi-control:not([hidden]) {display:flex;align-items:center;gap:12px;margin-top:8px;font:14px var(--sans)}

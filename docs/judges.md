@@ -1,182 +1,41 @@
-# For judges: a ten-minute tour of PEMU
+# For judges
 
-*The hands-on part of the entry: about ten minutes, nothing to install.
-Two minutes on the idea, five trying the chip in your browser, three on why
-the results can be trusted, and one command that reruns every check. The
-argument in full is the [write-up](writeup.md).*
-
-<!-- VIDEO: docs/site/build_site.py puts the video here when VIDEO_URL is set -->
-
-<!-- START -->
+Allow ten minutes to run the UART example in your browser and inspect the timing proof and protocol results.
 
 ## The idea in two minutes
 
-**PEMU is a chip that speaks hardware protocols in firmware.** It has no
-UART block, no SPI block, no Ethernet block. It has three small engines
-that switch and sample pins on exact clock ticks, and every protocol is a
-short program: 2 instructions for an SPI controller, 64 for a CAN receiver
-that acknowledges frames. 17 of its 27 protocols were written after the
-hardware was frozen.
+PEMU runs a program to decide when to drive or sample a pin. With the same instructions, timing settings, host accesses and control decisions, the permitted times for an output edge stay the same. Changing a data bit can leave the pin where it is. In the UART transmitter, for example, two adjacent equal bits produce no edge at their boundary. The next boundary still arrives on time. [Timing guarantee and assumptions](writeup.md#the-timing-guarantee)
 
-**Its one promise: data cannot move an edge.** Data decides whether a pin
-changes, never when (except through a branch or wait the program makes on
-it). This is proven on the whole chip, at the pads, to the half clock. It
-is why a 9.70 µs Ethernet reply arrives at exactly 9.70 µs, and why PEMU
-can measure other chips (below).
+The proof covers the 15 protocol outputs in the digital design, down to the rising or falling clock edge. The host’s SPI return pin and the physical delay from clock to pad are outside its scope. The routed chip is signed off at 50 MHz. [Layout and sign-off](writeup.md#hardware-and-area)
 
-![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
+## Try it in the browser
 
-*Different data, different edges, same grid (simulation: the real
-`uart_tx` firmware on the reference model).*
+Open [UART bit boundaries in the playground](playground/index.html#tour-2). Select **Send 8 new random bytes**. The display overlays eight runs of the same program. The byte values change which edges appear, but every transition still falls on the same eight-tick grid.
 
-It fits an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
-130 nm, meets 50 MHz at the slow corner after full routing, and passes Tiny
-Tapeout's precheck and gate-level test
-([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
-It is a submitted design: a chip is made only if the entry is selected.
+## Protocols written after the freeze
 
-## See it work
+The firmware catalogue lists 27 protocols. In a separate test, a public draw chose ten transmitters after the hardware and the rules were frozen. A fresh AI programmer wrote each one using the manual and tools, without changing the hardware. [Firmware catalogue](new-protocols.md#every-program-with-its-size) · [Draw and verdicts](writeup.md#protocol-draw-results)
 
-Each of these runs in your browser on a simulator that is checked against
-the chip's reference model on every clock.
+**Maple Bus.** The two wires take turns carrying a bit and signalling when to read it. The host supplies the header and payload. For the checksum, the firmware sets the CRC polynomial to x⁸ + 1 so that shifting the bytes through the unit computes their exclusive-or. The decoder recovered all 24 payload bytes across six frames through SPI in full-chip simulation. The gate-level pin trace matched the RTL for all 41,221 clocks. [Program and annotated frame](writeup.md#maple-bus)
 
-**New to hardware?** Start with the five-minute [guided tour](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#tour): six short steps, from one program to writing your own.
+**FlexRay.** All ten transmitters passed sigrok-cli on the reference model. The decoder harness accepted nine when the host had to use the simulated chip’s SPI port. FlexRay needs a new byte every 40 clocks. A host write takes about 220 clocks, so the transmit FIFO empties mid-frame. [SPI rerun and host-rate experiment](../stranger/README.md#rule-8-reruns-on-the-rtl)
 
-**A video signal from a protocol chip.** Open the
-[VGA example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#vga):
-two programs, and no video hardware, produce a full 640×480 picture. Change
-the text and press Run.
+## Why the results can be trusted
 
-![Screen recording of the playground's VGA example: new text is typed, Run is pressed and the 640×480 picture redraws](media/clips/playground-vga.gif)
+**Proofs.** A solver compares two copies of the chip running on different data. Induction establishes the pad-timing guarantee for runs of any length. Separate bounded proofs check eight firmware programs against protocol specifications. They cover UART transmit and receive, Ethernet transmit, WS2812, the SPI and I²C controllers, IrDA transmit and SENT receive. [Pad proof](../formal/ni_pad.sh) · [Firmware proof list](../formal/prog/run.sh)
 
-*The VGA example in the playground (simulation, in the browser; the
-recording is slowed down).*
+**Tests.** Random programs run on both the RTL and an independently written Python model. The checker compares the pins and engine state every clock. The default chip suite also exercises 157 tests through the SPI pins. [Lockstep checker](../test/test_cosim.py) · [Chip tests](../test/test.py)
 
-Then try the
-[RGB LEDs](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#leds),
-driven by a 4-instruction program, or the
-[serial example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart),
-where one engine sends text and the other reads it back. The **Your own
-program** tab starts from a blank square wave if you want to write one.
+**Catalogue sweep.** The stranger test sampled protocols at random. A separate sweep assigned all 28 remaining eligible sigrok decoders, including seven measurement decoders. In the local run recorded at `1cd2644`, 27 of 28 passed the required judges. The RC-5 attempt could not load a helper file. Of the 27 that ran through SPI on the RTL, 26 decoded successfully. DCF77 lost its lead-in during host setup. The public rerun is pending in that record. [Pre-registered scope and rules](../stranger/SWEEP.md)
 
-**Measuring another chip by its timing.** Because PEMU's timing is exact,
-it can send a receiver deliberately damaged signals and see exactly where
-it stops understanding. The shape of that map gives away how the receiver
-is built inside. Open the
-[timing X-ray on a receiver that takes a 3-sample vote](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html#dev=16x-3vote&tick=8&err=1.5):
-the flat floor of the "V" is the vote, and the shift between the two maps
-is the receiver's clock error. Move the sliders and the map changes. Then
-choose PEMU's own `uart_rx`: its whole map was predicted in advance from
-its instruction timing, and the counter shows every cell matching. (This
-runs on simulated receivers; no real part has been measured yet.)
+## Rerun the checks
 
-![Screen recording of the X-ray explorer: switching between simulated receivers with their sample instants shown, then moving the sample-tick and clock-error sliders](media/clips/xray-receivers-sliders.gif)
+From the repository root in the project’s development container, one command runs every stage in the reproduction suite.
 
-*Simulated receivers in the X-ray explorer: the map follows the hidden
-sample point and clock error as the sliders move (slowed recording).*
+```sh
+./reproduce.sh --full
+```
 
-**The chip itself.** [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
-shows the signed-off layout; the [write-up](writeup.md#hardware-and-area) explains how the area is used.
+It runs the model tests, RTL and engine-timing proofs, lockstep comparisons, SPI chip tests, mutation tests, sigrok checks and the UART and Ethernet transmitter proofs. Read the measured totals and PASS, FAIL or SKIP in the stage table in `build/reproduce/summary.txt`. A failed stage gives a non-zero exit status. The whole-chip pad proof, the other six firmware proofs, the protocol experiments and physical sign-off have separate runners. [Development container](../.devcontainer/Dockerfile) · [Full-suite workflow](../.github/workflows/reproduce.yaml) · [Protocol rerun commands](writeup.md#limits-and-reproduction)
 
-## Why you can believe it
-
-Each claim is checked in an independent way, and each check links to the
-run that shows it.
-
-- **Protocols nobody prepared for: 10 of 10, sigrok-confirmed (on the reference model).** In the stranger test, a
-  public random beacon drew ten protocols after the rules were published,
-  and fresh AI agents wrote them for v5 with only the manual. All ten pass
-  with no host help: the host only loads the programs and feeds data.
-  That includes FlexRay, a 10 Mbit/s car network with two checksums, both
-  made on the chip. Every required judge, including the real, unmodified sigrok-cli, says PASS ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)).
-  Rerun on the chip's RTL: 18 of 20 also pass; two (lfast, FlexRay) need a faster host link than the real SPI port, a limit of our test bench, now fixed for future tests ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
-  [Results, transcripts and grades](../stranger/README.md#results-of-test-2)
-- **The promise is a proof, not a test.** Two copies of the whole chip
-  run the same program on different data. A solver proves that, whenever
-  the program's branches and waits go the same way, each pad changes only
-  in the same half clocks in both, for runs of any length. Breaking any
-  assumption makes the proof fail (44 of 44 checks), which shows each one
-  is needed ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
-  [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
-- **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
-  and gate-level test pass
-  ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)),
-  and the routed layout meets 50 MHz at the slow corner with 2.13 ns to
-  spare ([layout notes](v5-layout-notes.md)).
-- **Two implementations, one behaviour.** The RTL and a separately written
-  Python model agree on every register, pin and RAM word over random
-  programs, about 700,000 compared clocks per run, and the run fails
-  unless every opcode and 34 named situations actually happened. 146 chip
-  tests run real firmware against device models through the chip's SPI
-  pins, also with memories that start full of random junk.
-- **Checks from outside.** Another company's AI wrote 180 tests from the
-  spec alone: 164 pass unchanged on this design, and each of the other 16
-  is a documented change from the spec they were written for, not a bug.
-  Campaigns of planted bugs are being rerun.
-  [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#verification)
-
-![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
-
-![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass every judge, the real sigrok-cli included, with no host help.](figures/v5-stranger-grid.svg)
-
-*Stranger test 2, protocol by protocol.*
-
-![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
-
-*Closing 50 MHz at the slow corner: four fixes took the worst slack from -7.50 ns to +2.13 ns.*
-
-Smaller results: two firmware programs proven correct against their
-protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
-every 18-bit frame); a solver that found a shorter edge timestamper than
-ours and showed our LED driver cannot be shortened. Details are in
-[verification.md](verification.md).
-
-## Verify it yourself
-
-<div class="verify">
-<p class="lbl">One command reruns every check</p>
-<p>Open the repository in a <a href="https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1">GitHub Codespace</a>
-(every tool is installed), then paste:</p>
-<pre><code>./reproduce.sh</code></pre>
-<dl>
-<dt>What it runs</dt><dd>The model and firmware tests, the formal proofs, the RTL-against-model
-co-simulation, the chip tests over the SPI pins, the planted bugs and the sigrok checks:
-the same commands CI runs.</dd>
-<dt>How long</dt><dd>About 10 to 20 minutes on a laptop. <code>./reproduce.sh --full</code>
-runs at CI scale and adds the program proofs.</dd>
-<dt>What passing looks like</dt><dd>A line per stage as it runs, then a table with
-PASS, FAIL or SKIP for each stage and the numbers this page quotes. It exits with status 0
-only if no stage failed; logs are in <code>build/reproduce/</code>.</dd>
-</dl>
-<p>The <a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149">latest full run</a>
-passed every stage. Docker works too:
-<code>docker build -f .devcontainer/Dockerfile -t pemu . &amp;&amp; docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh</code>.
-Only the layout flow (it needs the IHP process kit), the FPGA check (it needs the board)
-and the superoptimiser (it needs z3) are outside the script; their results are linked above.</p>
-</div>
-
-## What it does not do yet
-
-- **No silicon, and little outside equipment so far.** The chip has not
-  been manufactured. On the FPGA its self-tests pass, but it has not yet
-  talked to a real laptop, sensor or transceiver.
-- **Some results are simulation only:** the timing X-ray and the
-  bit-error-rate tester, Ethernet answering a laptop, the fixed-time
-  trigger reply, and the learning infrared remote. Outside its model family
-  the X-ray said "unknown" for 59 of 80 receivers and misnamed the other 21.
-- **The host-side, rule-based "What is this wire?" is much weaker on real signals.** It is right on
-  99.2% of clean simulated signals, but on held-out public logic-analyser
-  captures only 46.1% of the time (when it answers, 64% of the time, it is
-  right 72% of the time), and it rejects only 64% of wires with no
-  protocol on them.
-- **The on-chip neural recogniser answers for only about half of messy
-  real wires.** When it answers it is right about 98% of the time, but it
-  answers for 44% of real wires (51% with the vote rule it ships). These
-  numbers come from the set used to choose the vote rule, so they are
-  optimistic; the final locked test on unseen captures has not been run
-  yet ([round 7](../sw/pemu/nn/ROUND7.md)).
-- **Scope:** CAN acknowledges standard data frames only; USB cannot
-  enumerate (low speed sniffs and injects; full speed receives only);
-  Ethernet is half duplex; IP checksums run on the host. Memories
-  start undefined at power-up, so the host writes before use.
-
+The [neural signal recogniser](extras.md#neural-signal-recogniser) and the [three-engine band](extras.md#the-band) are further examples of what firmware can do on the same chip.

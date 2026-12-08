@@ -8,9 +8,7 @@ ASSETS = [
     "media/audio/smooth-grooves-band.mp3", "figures/v5-band.svg", "media/clips/xray-paint-live.mp4",
     "media/render/pemu-v5-hero-1200.webp", "media/render/pemu-v5-hero-2400.jpg",
     "media/render/pemu-v5-layout-top-1200.webp", "media/render/pemu-v5-layout-top-2400.jpg",
-    "media/print/lab-checklist.png", "media/print/lab-checklist.pdf",
     "figures/v5-recogniser-split.svg", "figures/vga-frame.png", "figures/ethernet.svg", "figures/can-ack.svg",
-    "figures/chip-art.jpg", "figures/v5-timing.svg", "figures/v5-who-did-what.svg",
 ]
 
 
@@ -102,9 +100,9 @@ def extras(render, viewer):
     # that each repository link in the Markdown exists before pinning its URL.
     media = {
         "layout-renders": renders(viewer),
-        "the-band": (BAND, '<a href="media/audio/smooth-grooves-band.mp3">Open the recording</a>'),
+        "the-band": (BAND, '<a href="listen.html#smooth-grooves">Listen to Smooth Grooves with the piano roll</a>'),
         "midi-instruments": (MIDI, '<a href="midi/index.html">Open the MIDI converter</a>'),
-        "neural-signal-recogniser": (image("figures/v5-recogniser-split.svg", "Engine programs use 477, 494 and 464 of 512 words", "Instruction memory used by the three programs."), ''),
+        "neural-signal-recogniser": (image("figures/v5-recogniser-split.svg", "Three engine programs connected to one shared multiplier", "Of 512 instruction words per engine, engine 0 uses 477, engine 1 uses 494 and engine 2 uses 464."), ''),
         "timing-instruments": (XRAY, '<a href="xray-explorer/index.html">Open the X-ray explorer</a>'),
         "bit-error-rate-tester": (bit_errors(), ''),
         "what-is-this-wire": (capture_results(), ''),
@@ -113,10 +111,6 @@ def extras(render, viewer):
         "record-and-replay": (replay(), ''),
         "ethernet-and-a-timed-reply": (image("figures/ethernet.svg", "Manchester-coded preamble, frame delimiter and destination address on the transmit pair", "10BASE-T transmitter waveform."), ''),
         "the-shortest-edge-recorder": (recorder_listing(), ''),
-        "fpga-bench": (image("media/print/lab-checklist.png", "Printable Basys 3 and oscilloscope wiring checklist", "Basys 3 bench checklist.", "media/print/lab-checklist.pdf"), '<a href="media/print/lab-checklist.pdf">Open the printable checklist</a>'),
-        "chip-art": (image("figures/chip-art.jpg", "Emu, sun, egg and lettering drawn in the metal of the v4 chip", "Metal artwork on the v4 layout."), ''),
-        "closing-timing": (image("figures/v5-timing.svg", "Slow-corner setup slack across the successive timing repairs", "Slow-corner setup timing through four v5 builds."), ''),
-        "design-and-review-log": (image("figures/v5-who-did-what.svg", "Roles of the owner, code authors, reviewers and tests", "Roles recorded in the development log."), ''),
     }
     document = (DOCS / "extras.md").read_text().strip()
     introduction, *groups = re.split(r"^## (.+)$", document, flags=re.M)
@@ -127,10 +121,10 @@ def extras(render, viewer):
     def entry(label, markdown, depth):
         key = anchor(label)
         visual, action = media.pop(key)
-        paragraph, evidence = markdown.strip().split("\n\n")
+        description, evidence = markdown.strip().rsplit("\n\n", 1)
         sources = render(evidence).removeprefix("<p>").removesuffix("</p>")
         return (f'<article id="{key}" class="extra-entry"><div class="extra-copy">'
-                f'<h{depth}>{escape(label)}</h{depth}>{render(paragraph)}</div>{visual}'
+                f'<h{depth}>{escape(label)}</h{depth}>{render(description)}</div>{visual}'
                 f'<div class="extra-links">{action}<div>{sources}</div></div></article>')
 
     sections = []

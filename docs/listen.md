@@ -4,8 +4,8 @@ PEMU's three engines play *Smooth Grooves* as a band: chords, melody, bass
 and counter-melody, and drums, ten pins into one speaker. A simulation,
 rendered from the chip model's pins.
 
-<div class="listen">
-<audio id="sg-band" controls preload="none" data-title="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
+<div class="listen" id="smooth-grooves">
+<audio id="sg-band" controls preload="metadata" aria-label="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
 <div data-band="smooth-grooves" data-audio="sg-band"></div>
 </div>
 
