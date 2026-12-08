@@ -26,6 +26,18 @@ async def bench(dut):
 
 
 @cocotb.test()
+async def test_ethernet_monitor_clock_origin(dut):
+    """The reply monitor and the stimulus count the same clocks after reset."""
+    from pemu.periph import EthMonitor
+    b = await bench(dut)
+    monitor = b.monitor(EthMonitor(0, 1))
+    for elapsed in (1, 2):
+        await RisingEdge(dut.clk)  # both samples of the preceding clock are in
+        assert b.cycles == elapsed
+        assert monitor.u == 2 * elapsed
+
+
+@cocotb.test()
 async def test_a7_early_to_late(dut):
     """Both enabled legs change once, on the fall following the early side-set."""
     from pemu import EngineConfig, assemble, ctrl

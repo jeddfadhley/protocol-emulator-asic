@@ -6,9 +6,9 @@ When the signature matches Y, it waits the 9.6 us interframe gap after the
 frame ends and raises flag 0. Engine 0 runs the unchanged `eth_tx`, which
 sends the frame the host staged in the packet RAM beforehand.
 
-From the trigger frame's last edge to the reply's first bit is a fixed
-number of clocks, whatever the frame's contents or length; only the
-receiver's sampling (one clock, 20 ns) varies with the sender's phase.
+The test times the reply's first bit against the sender's scheduled end
+of TP_IDL. Frame contents and length do not affect that interval. The
+receiver samples to one clock (20 ns) as the sender's phase varies.
 This is the kind of thing trading systems pay for: a pre-armed answer that
 leaves at a known instant, decided by hardware, not software.
 """
@@ -84,7 +84,7 @@ async def _run(b, frames, phase_ns=0.0, ppm=0.0):
 
 
 def latencies(mon, src, which):
-    """Clocks from each answered frame's end to its reply's first bit."""
+    """Clocks from the source's scheduled end of TP_IDL to the first TX bit."""
     ends = [src.t0 - 1 + src.frame_ends[i] / 20.0 for i in which]
     return [t - e for t, e in zip(mon.frame_times, ends)]
 
@@ -103,7 +103,9 @@ async def eth_trigger(b):
     mon, src = await _run(b, frames)
     assert mon.frames == [eth.with_fcs(reply_frame(n)) for n in range(3)], len(mon.frames)
     lat = latencies(mon, src, [0, 3, 4])
-    assert lat == [485.0] * 3, lat           # 480 clocks IFG + 5 clocks overhead
+    # docs/ethernet.md derives this from the ISA §2.1 table, including the
+    # flag handoff and the TX instruction that first drives the pair.
+    assert lat == [485.0] * 3, lat
 
 
 async def eth_trigger_phase(b):

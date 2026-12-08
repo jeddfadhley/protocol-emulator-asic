@@ -4,7 +4,7 @@
 
 - Real 10 Mbit/s Ethernet (10BASE-T) with **no Ethernet hardware**: `eth_tx` is 16 instructions, `eth_rx` 15.
 - The packet RAM and DMA feed them at wire speed; the host handles ARP, ping and UDP.
-- A trigger can send a reply exactly 9.70 µs after a matching frame, with no host involved.
+- The trigger test measures 9.70 µs from the aligned sender's frame-end timestamp to the reply, with no host involved.
 - Tested in simulation against a laptop model; not yet connected to a real laptop.
 
 ![10BASE-T waveform from eth_tx: Manchester-coded preamble, start-of-frame delimiter and broadcast address on TD+ and TD-](figures/ethernet.svg)
@@ -160,12 +160,40 @@ engine waits the 9.6 µs interframe gap that 10BASE-T requires and raises
 flag 0. The unchanged `eth_tx` on the other engine then sends a reply that
 the host staged in the packet RAM beforehand.
 
-**The reply leaves 485 clocks (9.70 µs) after the trigger's last edge,
-every time**: for short and long frames, and for senders whose clocks
-are 100 ppm off and at other phases (the receiver samples to one clock,
-20 ns). The host decides what to send and when to re-arm. The chip decides
-whether and when to send it, with timing that software cannot match. It is
+**The trigger test measures 485 clocks (9.70 µs)** from the source's
+scheduled end of TP_IDL to the first driven half of the reply preamble.
+Short and long matching frames give the same count with an aligned sender.
+Changing the sender's clock and phase shifts the result by up to one
+sampling clock (20 ns). The host decides what to send and when to re-arm.
+The chip decides whether and when to send it, with timing that software cannot match. It is
 a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
+
+The aligned test uses the source's frame-end timestamp as clock 0. Its last
+Manchester mid-bit edge is at −17.5 clocks (50 ns to the end of the bit,
+then 300 ns of TP_IDL). The source steps on whole clocks. The bench forwards
+the new level on its next pin step, and the two-flop synchronizer makes
+that mid-bit edge visible to the drain WAIT at −13. Counting from the
+actual RD input transition gives a different origin. In this Icarus
+stimulus the final RD fall is at +1.5, giving 483.5 clocks from that pad
+transition to the first driven TX half. The instruction intervals below
+follow the v6 timing table. [ISA §2.1](isa.md#21-ticks-and-timing)
+
+| Clock | Matching frame, CLKDIV 0 |
+|---:|---|
+| −13 | RX WAIT sees the final mid-bit edge. |
+| −12, −11 | `jmp drain [1]` and its delay tick. |
+| −10 through −6 | Five unsuccessful WAIT evaluations. The fifth takes the timeout (`TIMEOUT=4`). |
+| −5, −4 | Cached trap word `mov x, crc`, then `mov crc, null`. |
+| −3, −2 | `jmp x!=y, reload` falls through. Its nonresident target reserves a refill clock on either outcome. |
+| −1 | `set x, 31`. |
+| 0 through 479 | `jmp x--, gap [14]` evaluates at 0, 15, …, 465. Each of the 32 evaluations costs 15 clocks, including the last. |
+| 480 | RX executes `set flag, 0`. |
+| 481 through 484 | TX completes `wait 1 flag 0`, `pull`, `out y, 16`, then `out x, 1` on successive edges. DMA has already filled the TX FIFO. |
+| 485 | TX executes `mov pins, ~x side 1 [1]`. The pair drives the first preamble half on this rising edge. |
+
+On a match, submitted v5 spent clocks −3 and −2 on `skip x==y` and the
+annulled `jmp reload`. The v6 conditional jump and its refill occupy those
+same two clocks.
 
 - Scenarios ([`sw/pemu/more/ethtrigger.py`](../sw/pemu/more/ethtrigger.py)):
   `eth_trigger` sends five frames. Three match, one is from another
