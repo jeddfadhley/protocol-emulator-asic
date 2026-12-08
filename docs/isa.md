@@ -215,17 +215,26 @@ engines cannot use anyway):
 edge on `RX_PIN` re-synchronises it: to 0 (a bit boundary) for NRZ and NRZI
 (only falling edges with `SYNC_FALL`) and for biphase-mark edges outside the
 mid-bit window; to 0x8000 for Manchester edges inside the mid-bit window
-(phase 0x4000-0xBFFF). After a code violation any edge is accepted, so the
-decoder re-acquires. The line is sampled in the clock the phase passes
-`SAMPLE` x 256.
+(phase 0x4000-0xBFFF). After a code violation the next edge is accepted
+regardless of phase. For Manchester, that edge establishes the mid-bit
+phase and the window applies again immediately. The line is sampled in the
+clock the phase passes `SAMPLE` x 256. For Manchester, if the next
+mid-bit edge arrives before a pending sample, that clock delivers the
+saved bit and records the new edge. For `SAMPLE` from 0x80 through 0xBF,
+the sample belongs to the current mid-bit edge. If the edge is late, the
+receiver waits until it arrives or reports a violation when the mid-bit
+window closes at 0xC000.
 
 **Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
 the level at the previous sample (no transition between samples; for
 biphase-mark, sampled after the mid-bit point, that means a mid-bit
 transition). Manchester: the level after the mid-bit transition (`INV` for
-the other convention). A Manchester or biphase-mark bit without its
-transition is a code violation. With `SE0`, RX_PIN and RX_PIN + 1 both low
-at the sample is an SE0 event.
+the other convention). A Manchester sample in the first half of the next
+bit delivers the level from the preceding mid-bit edge. A Manchester or
+biphase-mark bit without its transition is a code violation. With `SE0`,
+RX_PIN and RX_PIN + 1 both low at the sample is an SE0 event.
+After SE0 the NRZI comparison starts from
+the idle level (RX_PIN high, adjusted by `INV`).
 
 **Destuffing.** After `STUFF` equal bits (1s only with `ONES`) the next bit
 must differ and is dropped; if it does not differ, that is a stuff error.
@@ -387,8 +396,11 @@ With `T` = 1 (assembler suffix `timeout`) the wait can trap, see 2.2.
 
 The first evaluation of an any-edge WAIT records the pin level and arms the
 wait, so it never completes on that evaluation. An edge that is already
-visible then counts as the starting level. Restart clears the armed bit and
-the recorded level.
+visible then counts as the starting level. If the host replaces a stalled
+edge WAIT with one selecting a different pin or edge condition, the new
+condition starts on its first evaluation after the fetch freeze. A write
+that changes `IN_BASE` also starts a fresh observation on the next
+evaluation. Restart clears the armed bit and the recorded level.
 
 ### Sources (IN [7:5] and MOV [2:0])
 
