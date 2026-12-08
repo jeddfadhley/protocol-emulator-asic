@@ -172,7 +172,7 @@ class _PinLink:
                 rx += bytes((w >> 8, w & 0xFF))
             else:
                 self._clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-            if not is_port(addr):
+            if not is_port(addr, self.core.bank, self.core.n):
                 addr = (addr + 1) & 0x7F
         for _ in range(200):           # a slow host between transactions
             self._clock()

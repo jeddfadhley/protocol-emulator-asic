@@ -26,6 +26,7 @@ module pe_spi (
     output reg  [6:0]  bus_addr,
     output reg  [15:0] bus_wdata,
     input  wire [15:0] bus_rdata,
+    input  wire        fifo_port,   // banked decode of the current bus address
     // v5-speed: the values bus_we and bus_addr take at the next clock edge,
     // so pe_hostdec (pe_core.v) can register the decoded write strobes in
     // step with them: its outputs equal the decode of bus_we/bus_addr in
@@ -35,13 +36,20 @@ module pe_spi (
 );
 
   reg [1:0] cs_s;
+  reg       sck_meta;
+  reg [1:0] sck_history;
   reg [2:0] sck_s;
   reg [1:0] mosi_s;
 
   wire cs_n     = cs_s[1];
   wire mosi     = mosi_s[1];
-  wire sck_rise = sck_s[1] & ~sck_s[2];
-  wire sck_fall = ~sck_s[1] & sck_s[2];
+  wire sck_rise = sck_history[0] & ~sck_history[1];
+  wire sck_fall = ~sck_history[0] & sck_history[1];
+
+  // Only the falling-edge synchronizer flop samples sck_meta. Capture the
+  // older samples alongside it so pre and load remain stable across the
+  // rising edges where the SRAM and shifter consume them.
+  always @(negedge clk) sck_s <= {sck_history, sck_meta};
 
   reg        data_phase;
   reg        rw;
@@ -50,18 +58,16 @@ module pe_spi (
   reg [15:0] shift_out;
 
   // Streaming ports keep their address: the FIFO ports and RAM_DATA
-  wire is_port = (bus_addr[6:5] == 2'b10 && bus_addr[3:0] == 4'hF) || bus_addr == 7'h69;
+  wire is_port = fifo_port || bus_addr == 7'h69;
 
   // Load each read word on the falling SCK edge that starts it (bus_re), and
   // commit it on the rising edge of its last bit (bus_rc). A FIFO port only
   // pops at commit, so the trailing SCK fall before CS_N rises, or an
   // aborted word, never consumes data.
-  wire load = !cs_n && data_phase && rw && sck_fall && bitcnt == 4'd0;
+  wire load = !cs_n && data_phase && rw && sck_s[2] && !sck_s[1] && bitcnt == 4'd0;
   assign bus_re = load;
-  // v5: the clock before each load, so the packet RAM (a synchronous SRAM)
-  // can read the word the load returns. sck_fall in the next clock is this
-  // sample pair moved on by one.
-  assign bus_pre = !cs_n && data_phase && rw && sck_s[1] && !sck_s[0] && bitcnt == 4'd0;
+  assign bus_pre = bus_addr == 7'h69 && !cs_n && data_phase && rw &&
+                   sck_s[1] && !sck_s[0] && bitcnt == 4'd0;
   assign bus_rc = !cs_n && data_phase && rw && sck_rise && bitcnt == 4'd15;
   assign miso = shift_out[15];
 
@@ -87,7 +93,8 @@ module pe_spi (
     bus_addr <= bus_addr_d;
     if (!rst_n) begin
       cs_s       <= 2'b11;
-      sck_s      <= 3'b000;
+      sck_meta   <= 1'b0;
+      sck_history <= 2'b00;
       mosi_s     <= 2'b00;
       data_phase <= 1'b0;
       rw         <= 1'b0;
@@ -97,7 +104,8 @@ module pe_spi (
       bus_wdata  <= 16'h0000;
     end else begin
       cs_s   <= {cs_s[0], cs_n_in};
-      sck_s  <= {sck_s[1:0], sck_in};
+      sck_meta <= sck_in;
+      sck_history <= {sck_history[0], sck_s[0]};
       mosi_s <= {mosi_s[0], mosi_in};
 
       if (cs_n) begin

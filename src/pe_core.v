@@ -39,7 +39,8 @@ module pe_core (
     // registered in step with them, so no write enable waits for an address
     // compare; it always equals pe_hostdec's decode of this clock's bus_we
     // and bus_addr (formal/hostdec.v proves it)
-    input  wire [`HD_W-1:0] bus_dec
+    input  wire [`HD_W-1:0] bus_dec,
+    output wire             fifo_port
 );
 
   localparam A_CTRL = 7'h60, A_FLAGS = 7'h61, A_PIN_IN = 7'h62, A_PIN_OUT = 7'h63,
@@ -263,6 +264,7 @@ module pe_core (
   wire [15:0] xw2  = (bank == 2'b11) ? wlo : 16'h0000;
   // the FIFO port is addressed (reads: with bus_re / bus_rc)
   wire [2:0]  fsel = {bank == 2'b01 && a4f, bank == 2'b00 && a5f, bank == 2'b00 && a4f};
+  assign fifo_port = |fsel;
   wire [15:0] lrd0, lrd1, lrd2;
   wire        len0, len1, len2;
   wire [2:0]  lrx0, lrx1, lrx2;

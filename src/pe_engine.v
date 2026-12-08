@@ -205,7 +205,7 @@ module pe_engine (
   wire        rx_full  = (rx_count == 3'd4);
 
   // The host pops the RX FIFO when a read of the port commits, provided the
-  // FIFO held data when that read was loaded (so the word it saw is the head).
+  // FIFO still holds the head that was loaded.
   reg  pop_armed;
   wire host_push   = hw[R_FIFO];
   wire host_load   = hfsel && re;
@@ -816,6 +816,7 @@ module pe_engine (
     end else begin
       if (host_load) pop_armed <= (rx_count != 3'd0);
       else if (host_commit) pop_armed <= 1'b0;
+      if (dma_pop || flush) pop_armed <= 1'b0;  // the snapshot's head is gone
 
       if (restart) begin
         pc <= 9'd0;
@@ -924,6 +925,9 @@ module pe_engine (
   always @(*) if (!f_past_valid) assume (!rst_n);
 
   wire f_host_status_w = sel && we && off == R_STATUS;
+
+  always @(posedge clk) if (f_past_valid && $past(dma_pop || flush))
+    assert (!pop_armed);
 
   // The DMA contract, proven in pe_dma (v5: a DMA word may land with a host
   // write, which then counts as an overflow)

@@ -404,9 +404,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   // engines 2/3 share 0x40/0x50 with 0/1, behind BANK.ENG (v5 stage 4)
   const engineBase = (e) => 0x40 + 16 * (e & 1);
   const bankOf = (e) => e >> 1;
-  const isPort = (addr) => {
+  const isPort = (addr, bank = 0, engines = ENGINES) => {
     addr &= 0x7f;
-    return ((addr & 0x60) === 0x40 && (addr & 15) === R_FIFO) || addr === A_RAM_DATA;
+    if (addr === A_RAM_DATA) return true;
+    const engine = (bank & 1) * 2 + ((addr >> 4) & 1);
+    return (addr & 0x6f) === 0x40 + R_FIFO && !(bank & 2) && engine < engines;
   };
   const dmaWord = (addr, count, rx) => (addr & 127) | ((count & 255) << 7) | ((rx ? 1 : 0) << 15);
   const rotl = (v, s) => { s &= 15; return ((v << s) | (v >>> (16 - s))) & M16; };
@@ -1007,6 +1009,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         const rxPop = rxCommit && e.pop_armed && rxf.length > 0;
         if (rxLoad) e.pop_armed = rxf.length > 0 ? 1 : 0;
         else if (rxCommit) e.pop_armed = 0;
+        if (dmaPop[i] || flush[i]) e.pop_armed = 0;
         let ntx = fx.tx_pop ? txf.slice(1) : txf.slice();
         if (txPush) {
           if (txf.length < FIFO_DEPTH && dmaPush[i] === null) ntx.push(wdata);
