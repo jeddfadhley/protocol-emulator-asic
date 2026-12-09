@@ -144,6 +144,7 @@ EXPECTED_FLAGGED = {
     "smbus_pec", "swd", "usb_ls_tx",
     "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
     "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev",
+    "usb_ls_hid",
 }
 
 

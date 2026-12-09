@@ -44,7 +44,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 71 program configurations; 28 flagged; model check: 452103 pin writes, 210234 edges, 0 mismatches.
+**Summary:** 72 program configurations; 29 flagged; model check: 455654 pin writes, 210234 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -109,6 +109,7 @@ instructions are anchors (`--config`).
 | [uart_tx_min](#uart_tx_min) | PULL_THRESH 8 | 1 | 3 | no | 3321 / 1443 / 0 |
 | [usb_fs_rx](#usb_fs_rx) | autopush at 8, CRC_IN | 5 | 0 | no output pins | 0 / 0 / 0 |
 | [usb_ls_dev](#usb_ls_dev) | autopull at 16, CRC_IN, CRC_OUT | 9 | 24 | yes: line 48, 51, 55, 60 and 11 more | 0 / 0 / 0 |
+| [usb_ls_hid](#usb_ls_hid) | defaults | 8 | 14 | yes: line 65, 68, 72, 77 and 14 more | 0 / 0 / 0 |
 | [usb_ls_rx](#usb_ls_rx) | autopush at 16 | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [usb_ls_tx](#usb_ls_tx) | autopull at 16 | 1 | 8 | yes: line 17 | 3657 / 1806 / 0 |
 | [vga_car](#vga_car) | defaults | 4 | 20 | yes: line 56, 72, 81, 92 and 2 more | 0 / 0 / 0 |
@@ -117,8 +118,8 @@ instructions are anchors (`--config`).
 | [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 5 more | 327 / 2 / 0 |
 | [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 1800 / 0 |
 | [wiegand](#wiegand) | autopush at 15 | 6 | 0 | no output pins | 0 / 0 / 0 |
-| [ws2812](#ws2812) | autopull at 8 | 1 | 5 | no | 7973 / 5313 / 0 |
-| [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 26 | no | 3299 / 1790 / 0 |
+| [ws2812](#ws2812) | autopull at 8 | 1 | 7 | no | 10629 / 5313 / 0 |
+| [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 28 | no | 4194 / 1790 / 0 |
 
 ## Per program
 
@@ -2183,6 +2184,151 @@ instructions are anchors (`--config`).
 ```
 </details>
 
+<details id="usb_ls_hid"><summary><b>usb_ls_hid</b>: data can move a write</summary>
+
+```
+; timing: usb_ls_hid (363 words; config: defaults)
+; after restart (first tick = 0):
+;   line   56 mput mac.pa, x                   waits for the MAC (mput): from tick 1
+; after timeout trap of `wait 1 gpio 6 timeout` (line 79):
+;   line   82 wait 1 gpio 6                    waits for pin 6 = 1: from tick 1
+; after timeout trap of `wait 1 gpio 6 timeout` (line 93):
+;   line   82 wait 1 gpio 6                    waits for pin 6 = 1: from tick 1
+; after `mput mac.pa, x` (line 56) completes:
+;   line   57 mput mac.bias, x                 waits for the MAC (mput): from tick 1
+; after `wait 1 pin 0` (line 67) completes:
+;   line   71 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 2
+; after `mput mac.pw, x` (line 192) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 4
+; after `wait any edge 1` (line 212) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 6
+;   line  212 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line  224 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 8, 10
+;   line  262 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 9
+; after `wait any edge 1` (line 224) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 8
+;   line  125 mput mac.rd, x                   waits for the MAC (mput): from tick 10
+;   line  224 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line  228 mput mac.wr, isr                 waits for the MAC (mput): from tick 4
+;   line  241 mput mac.inc, x                  waits for the MAC (mput): from tick 9
+; after `wait any edge 1` (line 71) completes:
+;   line   71 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 2, 9 + 1k (k = 0..3)
+;   line   93 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 20 + 1k (k = 0..7)
+;   line  125 mput mac.rd, x                   waits for the MAC (mput): from tick 13 + 1k (k = 0..13)
+;   line  163 mput mac.rd, x                   waits for the MAC (mput): from tick 7 + 1k (k = 0..5)
+;   line  167 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 7 + 1k (k = 0..3)
+;   line  171 mget x, acc0                     waits for the MAC (mget): from tick 7 + 1k (k = 0..3)
+;   line  174 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 7 + 1k (k = 0..3)
+;   line  192 mput mac.pw, x                   waits for the MAC (mput): from tick 7 + 1k (k = 0..8)
+;   line  212 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 10, 11
+;   line  246 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 9, 10
+;   line  262 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 9 + 1k (k = 0..2)
+;   line  470 mget y, rdq                      waits for the MAC (mget): from tick 9 + 1k (k = 0..3)
+; after `mput mac.wr, isr` (line 228) completes:
+;   line  224 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
+; after `mput mac.inc, x` (line 241) completes:
+;   line  242 mget x, rdq                      waits for the MAC (mget): from tick 1
+; after `mget x, rdq` (line 242) completes:
+;   line  125 mput mac.rd, x                   waits for the MAC (mput): from tick 5
+; after `wait any edge 1` (line 246) completes:
+;   line  246 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
+;   line  251 mput mac.inc, x                  waits for the MAC (mput): from tick 3
+; after `mput mac.inc, x` (line 251) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 7
+;   line  256 mput mac.pa, x                   waits for the MAC (mput): from tick 5
+; after `mput mac.pa, x` (line 256) completes:
+;   line  257 mput mac.bias, x                 waits for the MAC (mput): from tick 1
+; after `mput mac.bias, x` (line 257) completes:
+;   line  258 mget y, acc1                     waits for the MAC (mget): from tick 1
+; after `mget y, acc1` (line 258) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 6
+; after `wait any edge 1` (line 262) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 6
+;   line  262 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
+; after `pull` (line 297) completes:
+;   line  366 mov pins, isr                    OUT pins (value): tick 29 + 33k
+;   line  385 mov pins, isr                    OUT pins (value): tick 29 + 33k
+;   line  438 mov pins, isr                    OUT pins (value): tick 29 + 33k
+;   line  454 mov pins, isr                    OUT pins (value): tick 29 + 33k
+;   line  459 set pins, 0 [31]                 SET pins (value): tick 557 + 33k
+;   line  462 set pins, 1 [31]                 SET pins (value): tick 623 + 33k
+;   line  464 set pindirs, 0                   SET pins (direction): tick 656 + 33k
+;   line  465 mget y, acc1                     waits for the MAC (mget): from tick 657 + 33k
+; after `mput mac.bias, x` (line 57) completes:
+;   line   58 mget y, acc1                     waits for the MAC (mget): from tick 1
+; after `wait 1 gpio 6 timeout` (line 79) completes:
+;   line   62 wait 1 pin 0                     waits for pin IN_BASE+0 = 1 (or pin, armed by wake): from tick 4
+; after `wait 1 gpio 6` (line 82) completes:
+;   line   90 mput mac.inc, x                  waits for the MAC (mput): from tick 8
+; after `mget y, acc1` (line 58) completes:
+;   line   62 wait 1 pin 0                     waits for pin IN_BASE+0 = 1 (or pin, armed by wake): from tick 3
+; after `mput mac.inc, x` (line 90) completes:
+;   line   56 mput mac.pa, x                   waits for the MAC (mput): from tick 3
+; after `wait 1 gpio 6 timeout` (line 93) completes:
+;   line  100 set pins, 1                      SET pins (value): tick 76
+;   line  101 set pindirs, 3                   SET pins (direction): tick 77
+;   line  293 mov pins, isr                    OUT pins (value): tick 81 + 33k (k = 0..18)
+;   line  325 mov pins, isr                    OUT pins (value): tick 279 + 33k (k = 0..11)
+;   line  459 set pins, 0 [31]                 SET pins (value): tick 642 + 33k (k = 0..2)
+;   line  462 set pins, 1 [31]                 SET pins (value): tick 708 + 33k (k = 0..2)
+;   line  464 set pindirs, 0                   SET pins (direction): tick 741 + 33k (k = 0..2)
+;   line  297 pull                             waits for TX FIFO word (pull): from tick 613 + 33k (k = 0..2)
+;   line  465 mget y, acc1                     waits for the MAC (mget): from tick 742 + 33k (k = 0..2)
+; after `mget y, acc1` (line 465) completes:
+;   line   62 wait 1 pin 0                     waits for pin IN_BASE+0 = 1 (or pin, armed by wake): from tick 5
+; after `mget y, rdq` (line 470) completes:
+;   line   93 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 12
+;   line  125 mput mac.rd, x                   waits for the MAC (mput): from tick 8 + 2k (k = 0..2)
+;   line  484 mget y, acc1                     waits for the MAC (mget): from tick 2
+; after `mget y, acc1` (line 484) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 7
+; after `mput mac.rd, x` (line 125) completes:
+;   line  126 mget osr, rdq                    waits for the MAC (mget): from tick 1
+; after `wait 1 pin 0` (line 62) completes:
+;   line   64 wait 0 pin 0                     waits for pin IN_BASE+0 = 0 (or pin, armed by wake): from tick 2
+; after `mget osr, rdq` (line 126) completes:
+;   line   93 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 4
+; after `wait 0 pin 0` (line 64) completes:
+;   line   67 wait 1 pin 0                     waits for pin IN_BASE+0 = 1 (or pin, armed by wake): from tick 3
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 2
+; after `mput mac.rd, x` (line 163) completes:
+;   line  167 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
+; after `wait any edge 1` (line 167) completes:
+;   line   79 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 6
+;   line  167 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line  171 mget x, acc0                     waits for the MAC (mget): from tick 4
+; after `mget x, acc0` (line 171) completes:
+;   line  174 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
+; after `wait any edge 1` (line 174) completes:
+;   line   93 wait 1 gpio 6 timeout            waits for pin 6 = 1, timeout: from tick 21
+;   line  125 mput mac.rd, x                   waits for the MAC (mput): from tick 14 + 2k (k = 0..3)
+;   line  174 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line  192 mput mac.pw, x                   waits for the MAC (mput): from tick 8, 9
+;   line  470 mget y, rdq                      waits for the MAC (mget): from tick 6
+; DATA CAN MOVE A PIN WRITE:
+;   line 77 `mov pc, x` decides on a register (mov pc): the copies reach their next wait on different ticks (one at `mput mac.rd, x`, line 163)
+;   line 68 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 65 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 315 `out pc, 1` decides on OSR (out pc): one copy writes OUT pins (value), the other SET pins (value) on the same tick
+;   line 444 `out pc, 1` decides on OSR (out pc): the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 367 `jmp y--, d_pad` decides on Y: one copy writes SET pins (value), the other OUT pins (value) on the same tick
+;   line 375 `out pc, 1` decides on OSR (out pc): one copy writes OUT pins (value), the other SET pins (value) on the same tick
+;   line 301 `jmp !y, h_zlp` decides on Y: one copy writes OUT pins (value), the other SET pins (value) on the same tick
+;   line 471 `jmp x!=y, e1_no` decides on X and Y: the copies reach their next wait on different ticks (one at `mget y, acc1`, line 484)
+;   line 263 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 262)
+;   line 247 `jmp pin, a_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 246)
+;   line 225 `jmp pin, d_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `mput mac.wr, isr`, line 228)
+;   line 232 `jmp x!=y, d_bad` decides on X and Y: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 213 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 180 `jmp x!=y, tk_e1` decides on X and Y: the copies reach their next wait on different ticks (one at `mget y, rdq`, line 470)
+;   line 175 `jmp pin, tk_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 174)
+;   line 168 `jmp pin, tk_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `mget x, acc0`, line 171)
+;   line 72 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+```
+</details>
+
 <details id="usb_ls_rx"><summary><b>usb_ls_rx</b>: no output pins</summary>
 
 ```
@@ -2475,16 +2621,18 @@ instructions are anchors (`--config`).
 <details id="ws2812"><summary><b>ws2812</b>: fixed ticks</summary>
 
 ```
-; timing: ws2812 (4 words; config: autopull at 8)
+; timing: ws2812 (6 words; config: autopull at 8)
 ; after restart (first tick = 0):
-;   line   10 out x, 1            side 0 [2]   side-set pins (value): tick 0
-;   line   10 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 0
-; after `out x, 1            side 0 [2]` (line 10) completes:
-;   line   10 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   11 jmp !x, zero        side 1 [1]   side-set pins (value): tick 3 + 10k (k = 0..7)
-;   line   12 jmp bitloop         side 1 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   14 nop                 side 0 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   10 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
+;   line   13 out x, 1            side 0 [2]   side-set pins (value): tick 0
+;   line   13 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 0
+; after `out x, 1            side 0 [2]` (line 13) completes:
+;   line   13 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   14 jmp !x, zero        side 1 [2]   side-set pins (value): tick 3 + 10k (k = 0..7)
+;   line   15 nop                 side 1 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   16 jmp bitloop         side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   18 nop                 side 0 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   19 nop                 side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   13 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
 ; no decision on data changes when a pin is written
 ```
 </details>
@@ -2492,53 +2640,55 @@ instructions are anchors (`--config`).
 <details id="ws2812_bridge"><summary><b>ws2812_bridge</b>: fixed ticks</summary>
 
 ```
-; timing: ws2812_bridge (18 words; config: autopull at 8)
+; timing: ws2812_bridge (20 words; config: autopull at 8)
 ; after restart (first tick = 0):
-;   line   11 mov x, isr          side 0       side-set pins (value): tick 0
-;   line   12 mov isr, ~isr       side 0       side-set pins (value): tick 1
-;   line   13 jmp !x, even        side 0       side-set pins (value): tick 2
-;   line   17 wait 1 flag 1       side 0       side-set pins (value): tick 3
-;   line   17 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 3
-; after `out null, 16        side 0` (line 23) completes:
-;   line   24 mov y, crc          side 0       side-set pins (value): tick 1
-;   line   26 out x, 1            side 0 [2]   side-set pins (value): tick 2
-;   line   26 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 2
-; after `out x, 1            side 0 [2]` (line 26) completes:
-;   line   11 mov x, isr          side 0       side-set pins (value): tick 11 + 10k (k = 0..7)
-;   line   12 mov isr, ~isr       side 0       side-set pins (value): tick 12 + 10k (k = 0..7)
-;   line   13 jmp !x, even        side 0       side-set pins (value): tick 13 + 10k (k = 0..7)
-;   line   14 wait 1 flag 2       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
-;   line   17 wait 1 flag 1       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
-;   line   26 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   27 jmp !x, zero        side 1 [1]   side-set pins (value): tick 3 + 10k (k = 0..7)
-;   line   28 jmp y--, bitloop    side 1 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   29 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   31 jmp y--, bitloop    side 0 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   32 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   14 wait 1 flag 2       side 0       waits for flag 2 = 1: from tick 14 + 10k (k = 0..7)
-;   line   17 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 14 + 10k (k = 0..7)
-;   line   26 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
-; after `wait 1 flag 2       side 0` (line 14) completes:
-;   line   15 jmp go              side 0       side-set pins (value): tick 1
-;   line   20 out null, 16        side 0       side-set pins (value): tick 2
-;   line   21 out null, 16        side 0       side-set pins (value): tick 3
-;   line   20 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
-; after `wait 1 flag 1       side 0` (line 17) completes:
-;   line   18 nop                 side 0       side-set pins (value): tick 1
-;   line   20 out null, 16        side 0       side-set pins (value): tick 2
-;   line   21 out null, 16        side 0       side-set pins (value): tick 3
-;   line   20 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
-; after `out null, 16        side 0` (line 20) completes:
-;   line   21 out null, 16        side 0       side-set pins (value): tick 1
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
+;   line   12 mov x, isr          side 0       side-set pins (value): tick 0
+;   line   13 mov isr, ~isr       side 0       side-set pins (value): tick 1
+;   line   14 jmp !x, even        side 0       side-set pins (value): tick 2
+;   line   18 wait 1 flag 1       side 0       side-set pins (value): tick 3
+;   line   18 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 3
+; after `out null, 16        side 0` (line 24) completes:
+;   line   25 mov y, crc          side 0       side-set pins (value): tick 1
+;   line   27 out x, 1            side 0 [2]   side-set pins (value): tick 2
+;   line   27 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 2
+; after `out x, 1            side 0 [2]` (line 27) completes:
+;   line   12 mov x, isr          side 0       side-set pins (value): tick 11 + 10k (k = 0..7)
+;   line   13 mov isr, ~isr       side 0       side-set pins (value): tick 12 + 10k (k = 0..7)
+;   line   14 jmp !x, even        side 0       side-set pins (value): tick 13 + 10k (k = 0..7)
+;   line   15 wait 1 flag 2       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
+;   line   18 wait 1 flag 1       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
+;   line   27 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   28 jmp !x, zero        side 1 [2]   side-set pins (value): tick 3 + 10k (k = 0..7)
+;   line   29 nop                 side 1 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   30 jmp y--, bitloop    side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   31 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   33 nop                 side 0 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   34 jmp y--, bitloop    side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   35 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   15 wait 1 flag 2       side 0       waits for flag 2 = 1: from tick 14 + 10k (k = 0..7)
+;   line   18 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 14 + 10k (k = 0..7)
+;   line   27 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
+; after `wait 1 flag 2       side 0` (line 15) completes:
+;   line   16 jmp go              side 0       side-set pins (value): tick 1
+;   line   21 out null, 16        side 0       side-set pins (value): tick 2
+;   line   22 out null, 16        side 0       side-set pins (value): tick 3
+;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
+;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
+; after `wait 1 flag 1       side 0` (line 18) completes:
+;   line   19 nop                 side 0       side-set pins (value): tick 1
+;   line   21 out null, 16        side 0       side-set pins (value): tick 2
+;   line   22 out null, 16        side 0       side-set pins (value): tick 3
+;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
+;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
 ; after `out null, 16        side 0` (line 21) completes:
 ;   line   22 out null, 16        side 0       side-set pins (value): tick 1
 ;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
 ; after `out null, 16        side 0` (line 22) completes:
 ;   line   23 out null, 16        side 0       side-set pins (value): tick 1
 ;   line   23 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
+; after `out null, 16        side 0` (line 23) completes:
+;   line   24 out null, 16        side 0       side-set pins (value): tick 1
+;   line   24 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
 ; no decision on data changes when a pin is written
 ```
 </details>

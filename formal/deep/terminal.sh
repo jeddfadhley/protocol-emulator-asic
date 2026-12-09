@@ -35,7 +35,7 @@ assert (bvuge [cyc] (_ bv280 9))
 assert (and [on] (= [k] (_ bv24 5)) (not [line]))
 assert (and (= [fetch_q] (_ bv0 9)) (= [u_eng.pc_out] (_ bv0 9)) (not [u_eng.annul]))
 assert (and (= [u_eng.tx_level] #b000) (bvuge [u_eng.osr_cnt] (_ bv8 5)))
-assert (and (= [u_eng.prog] #x0c00) (= [u_eng.shiftcfg] #x0808) (= [u_eng.pinmap] #x0d00) (= [u_eng.pincfg] #x0081) (= [u_eng.side_mask] #x2000))
+assert (and (= [u_eng.prog] #x1400) (= [u_eng.shiftcfg] #x0808) (= [u_eng.pinmap] #x0d00) (= [u_eng.pincfg] #x0081) (= [u_eng.side_mask] #x2000))
 SMTC
 fi
 if [ "$selection" = all ] || [ "$selection" = spi_master ]; then

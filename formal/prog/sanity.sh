@@ -40,8 +40,8 @@ mutate() {
     true
 }
 
-# ws2812: a 1 held high one tick short (T1H 6 ticks instead of 7)
-mutate ws2812_t1h ws2812 's/jmp bitloop         side 1 \[4\]/jmp bitloop         side 1 [3]/'
+# ws2812: a 1 held high one tick short (T1H 5 ticks instead of 6)
+mutate ws2812_t1h ws2812 's/nop                 side 1 \[2\]/nop                 side 1 [1]/'
 must_fail ws2812_t1h build/mut/ws2812_t1h.pasm ws2812 60 side_base=13 autopull=1 pull_thresh=8
 
 # spi_master: the v4 program, which sampled MISO on the rising edge

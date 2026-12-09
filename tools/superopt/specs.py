@@ -178,7 +178,8 @@ class IrdaTx(SerialTx):
 class Ws2812(Spec):
     """WS2812 (sw/programs/ws2812.pasm): one GRB byte per TX word in bits
     [15:8] (bits [7:0] garbage), MSB first, 10 ticks per bit: a 1 is high
-    7 / low 3, a 0 is high 2 / low 8. Bits of available words follow each
+    6 / low 4, a 0 is high 3 / low 7 (the waveform since 2026-12-09; the
+    4-word minimality result in RESULTS.txt is for the earlier 7/3, 2/8). Bits of available words follow each
     other with no gap; when the FIFO is empty the line is low (that latches
     the LEDs). A word's first bit goes high within L = 3 ticks of the word
     being visible, or exactly 10 ticks after the previous bit if it was
@@ -207,7 +208,7 @@ class Ws2812(Spec):
                 for t in range(s, min(s + 80, T)):
                     j, o = (t - s) // 10, (t - s) % 10
                     b = _bitof(word, 15 - j)
-                    cs.append(line[t] == z3.Or(z3.BoolVal(o < 2), z3.And(b, z3.BoolVal(o < 7))))
+                    cs.append(line[t] == z3.Or(z3.BoolVal(o < 3), z3.And(b, z3.BoolVal(o < 6))))
                 cs.append(rec(i + 1, s + 80))
                 opts.append(z3.And(*cs))
             return z3.Or(*opts)

@@ -12,11 +12,11 @@
 // `ws2812` scenario's: side_base = LED pin, autopull, pull_thresh 8),
 // queues one LED's colour, G R B, as three FIFO words of ANY value, and
 // starts the engine. The data pin must then be exactly: low until the
-// frame; for each of the 24 bits, MSB of G first, high for 2 ticks (a 0)
-// or 7 ticks (a 1) and low for the rest of a 10-tick bit; then low for
+// frame; for each of the 24 bits, MSB of G first, high for 3 ticks (a 0)
+// or 6 ticks (a 1) and low for the rest of a 10-tick bit; then low for
 // good (the LEDs latch). CLKDIV = 0 here, so a tick is a clock; ticks are
 // CLKDIV + 1 clocks apart for any CLKDIV (formal/run.sh), so at the real
-// setting (CLKDIV 5 at 50 MHz) that is T0H 240 ns, T1H 840 ns, 1.2 us bits.
+// setting (CLKDIV 5 at 50 MHz) that is 360/840 ns for a 0, 720/480 ns for a 1.
 module ws2812_spec (
     input wire       clk,
     input wire [7:0] g_in,      // the colour: any value
@@ -72,7 +72,7 @@ module ws2812_spec (
   always @(posedge clk) if (out_mask[LED]) line <= out_val[LED];
 
   // ---- the spec: bit k (0 = G's MSB) starts at clock 10k after the
-  // frame's first rise; high for 2 or 7 clocks, then low to clock 10k+9
+  // frame's first rise; high for 3 or 6 clocks, then low to clock 10k+9
   reg       on = 1'b0;          // the frame has started
   reg [4:0] k = 5'd0;           // bit number
   reg [3:0] ph = 4'd0;          // clock within the bit
@@ -82,7 +82,7 @@ module ws2812_spec (
   wire [4:0] kk = first ? 5'd0 : k;
   wire [3:0] pp = first ? 4'd0 : ph;
   wire       bit_v = grb[5'd23 - kk];
-  wire       want  = (kk < 5'd24) && (pp < (bit_v ? 4'd7 : 4'd2));
+  wire       want  = (kk < 5'd24) && (pp < (bit_v ? 4'd6 : 4'd3));
 
   always @(posedge clk) begin
     if (started && !on && !line && lat != 6'd63) lat <= lat + 6'd1;
