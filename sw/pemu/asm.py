@@ -171,13 +171,6 @@ def assemble(source, name=None):
                     wrap_top = len(lines) - 1
                 elif d == ".trap":
                     trap_label = parts[1]
-                elif d == ".org":
-                    # pad to an address (e.g. a page start for `out pc` or
-                    # `mov pc` tables) with `jmp 0` words, never executed
-                    at = _num(parts[1], defines)
-                    if at < len(lines):
-                        raise AsmError(f".org {at} is behind the current address {len(lines)}")
-                    lines += [(lineno, ".word 0")] * (at - len(lines))
                 else:
                     raise AsmError(f"unknown directive {d}")
                 continue

@@ -48,7 +48,6 @@ Run it from `sw/`, or put `sw/` on `PYTHONPATH`. From Python,
 .trap handler           ; label to jump to when a WAIT ... timeout expires
 .wrap_target            ; loop start (default: first instruction)
 .wrap                   ; loop end (default: last instruction)
-.org 64                 ; continue at this address (here page 1), padding with jmp 0
 label:
     instr operands  [side v]  [delay]
 .word 0x1234            ; raw instruction word

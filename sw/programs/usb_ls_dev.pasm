@@ -110,7 +110,9 @@ hs:                             ; a handshake: SYNC + PID from the RAM
     jmp turn
 
 ; ----- page 1: PID table (index = the PID's 4 bits reversed) and handlers -----
-.org 64
+; 2 unused words, so the next part starts at word 64 (page 1)
+.word 0
+.word 0
     jmp p_other                 ; 0 reserved
     jmp p_other                 ; 1 SPLIT
     jmp p_other                 ; 2 PING
@@ -181,7 +183,13 @@ p_other:
     ljmp d_drain                ; not for this device: wait for its end
 
 ; ----- page 2: DATA0/DATA1 from the host -----
-.org 128
+; 6 unused words, so the next part starts at word 128 (page 2)
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
 p_data:
     set x, 3
 dp_pid:
@@ -249,7 +257,19 @@ d_bad:
 ; X counts the 1s left before a stuffed 0; Y counts the bits left in the
 ; phase; ISR holds the line state (J = 1, K = ~1), so `mov isr, ~isr` is
 ; the NRZI transition. The ticks are numbered from `mov pins` (t0).
-.org 192
+; 12 unused words, so the next part starts at word 192 (page 3)
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
     jmp h_zero                  ; t15: a 0 bit
     jmp x--, h_one              ; t15: a 1 bit
     jmp h_six                   ; t16: the sixth 1: a stuffed 0 follows it
@@ -291,7 +311,38 @@ h_stuff:
     set x, 5 [29]               ; t2-31
     jmp h_cell                  ; t32
 
-.org 256
+; 31 unused words, so the next part starts at word 256 (page 4)
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
     jmp d_zero
     jmp x--, d_one
     jmp d_six
@@ -320,7 +371,50 @@ d_stuff:
     set x, 5 [29]
     jmp d_cell
 
-.org 320
+; 43 unused words, so the next part starts at word 320 (page 5)
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
+.word 0
     jmp c_zero
     jmp x--, c_one
     jmp c_six
