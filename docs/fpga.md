@@ -4,7 +4,7 @@
 
 - Put the same PEMU design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
-- Reference board: Digilent Basys 3. The current design builds for it in CI but has **not yet been loaded on a board**; ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The current design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)); no v5 result of the full `check` or lockstep is recorded yet; ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run PEMU on an FPGA in three steps: get the bitstream, load it onto the board, talk to PEMU from Python](figures/v5-fpga-steps.svg)
 
@@ -168,7 +168,7 @@ Then:
 
 | Board | FPGA | Clock for PEMU | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; **v5 not yet run on a board** (the previous revision passed everything in [section 10](#10-what-has-been-tested)) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; v5 timed on a board once ([board-probe.md](board-probe.md)); no v5 `check` or lockstep result recorded yet (the previous revision passed everything in [section 10](#10-what-has-been-tested)) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): v5 is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7) that v4 used; nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing on v5 and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 

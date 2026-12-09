@@ -11,6 +11,8 @@ change after the draw; anything we learn goes in the results, not here.
 
 Local machine paths in recorded transcripts were replaced with placeholders on 9 Dec 2026; no other content changed.
 
+Round 3 (2026-12-09) gave the 19 decoders never written blind to fresh agents: 19 of 19 pass, 0 breaches; blind coverage of sigrok's 68 logic decoders is 60 strict, 65 raw. Rules in [ROUND3.md](ROUND3.md), results in [ROUND3-RESULTS.md](ROUND3-RESULTS.md).
+
 ## The draw
 
 - **Pool** ([pool.txt](pool.txt)): every protocol decoder in sigrok, the

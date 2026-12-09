@@ -23,8 +23,11 @@ model (`sw/tests/test_reflexbench.py`: 1,409 falling edges under `hammer`
 traffic, all exactly 3 clocks; under `imem`, 7 of 1,856 moved by one clock and
 none by more) and on the RTL with an asynchronous input
 (`test/test.py::test_reflex_latency_band`: 200 edges, 60.05 to 79.98 ns).
-**The current Basys 3 bitstream has not yet been loaded on a board.** If
-step 2 fails, stop and use the fallback at the end.
+The current bitstream has been measured on a Basys 3 once, with a XIAO
+RP2040 as a 5 ns sampled edge timer instead of this page's RP2350 bench:
+the band was 20.0 ± 0.3 ns wide and did not move under `hammer` or `imem`
+traffic ([board-probe.md](board-probe.md)). This page's own bench has not
+been run. If step 2 fails, stop and use the fallback at the end.
 
 ## What you need
 

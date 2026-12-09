@@ -71,7 +71,8 @@ levels and sticky flags.
   on USB timing or on what is plugged in, and engine registers, pins and
   flags are read back after every tick. On the previous revision a board
   passed 18,000 ticks (120 program pairs over three seeds, including the
-  skip/wake/add programs above). v5 has not been run on a board.
+  skip/wake/add programs above). No v5 lockstep result is recorded yet;
+  two v5 timings have been measured on a Basys 3 ([board-probe.md](board-probe.md)).
 
 ```
 cd test && make TB=core COSIM_SEEDS=200 COSIM_CYCLES=3000
@@ -525,9 +526,9 @@ delays are added by the timed gate-level run and the bench, below.
 | Where | IN falling to OUT rising | Band width | Under host traffic |
 |---|---|---|---|
 | RTL, asynchronous input (`test_reflex_latency_band`) | 60.05 to 79.98 ns | 19.93 ns | the same (traffic runs throughout) |
+| Basys 3, 50 MHz, XIAO RP2040 at 5 ns samples ([board-probe.md](board-probe.md)) | 72.4 to 92.4 ns (fit; includes about 12.4 ns of pad, routing and wire delay) | 20.0 ± 0.3 ns | the same bins under `hammer` and `imem`; 8 of 20,000 `imem` edges one clock later (a program-memory write), none further |
 
-The timed gate-level run (gl-timed run 48280315898) and the board
-measurement ([reflex-bench.md](reflex-bench.md)) are pending.
+The timed gate-level run (gl-timed run 48280315898) is pending.
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 
