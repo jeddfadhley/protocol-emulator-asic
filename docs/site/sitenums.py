@@ -80,5 +80,5 @@ def run(key, label):
 
 # The description repeats blind-strict in words; keep them in step.
 DESCRIPTION = (f"Chronium is a programmable protocol chip for Tiny Tapeout. A proof on the whole chip shows that data "
-               f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind (strict). "
+               f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

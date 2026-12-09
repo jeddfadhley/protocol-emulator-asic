@@ -432,3 +432,45 @@ noscript svg {width:100%;height:auto}
  .quads > .quad:nth-child(-n+2) {height:calc((100vh - 106px) * .56);max-height:520px}
  .quads > .quad:nth-child(n+3) {height:calc((100vh - 106px) * .44);max-height:420px;min-height:330px}
 }
+.squares .sq:not(.out):not(.none),.legend .sq:not(.out):not(.none) {background:var(--stat)}
+.report .grid-note {font-size:16px;color:var(--muted);margin:12px 0 0;max-width:none}
+/* Home below the hero: widget, one protocol row, the render, limits */
+.home-timing,.proto,.home-limits {padding-top:48px}
+.home-timing h2,.proto h2,.home-limits h2 {font-size:28px}
+.report .home-timing .sub {color:var(--muted);margin:6px 0 16px}
+.proto-row {list-style:none;margin:16px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.proto-row li {background:var(--card);padding:8px 14px;font:600 16px var(--sans)}
+.proto-row small {font-weight:400;color:var(--muted)}
+.report .proto p {color:var(--muted);font-size:16px}
+.home-render {margin:48px 0 0}
+.home-render img {width:100%;height:auto;display:block}
+.home-render figcaption {color:var(--muted);font-size:15px;margin-top:10px}
+@media(max-width:700px){
+ .bench.card #wave {overflow-x:auto}
+ .bench.card #wave svg {min-width:640px}
+ .hook {overflow-x:auto}
+ .hook > img {min-width:640px}
+}
+.demos-head {display:none}
+.board-row {padding-top:40px}
+.board-row h2 {font-size:28px}
+.board-media {display:flex;gap:12px;margin-top:16px;align-items:flex-start}
+.board-media > * {min-width:0;display:block}
+.board-media video,.board-media img {width:100%;height:auto;display:block;background:none}
+.report .board-cap {color:var(--muted);font-size:15px;margin-top:10px;max-width:none}
+@media(max-width:820px){
+ .demos-head {display:block;padding:20px 0 4px}
+ .report .demos-head .phone-title {font:700 32px/1.2 var(--sans);color:var(--text);margin:0}
+ .report .demos-head p {color:var(--muted);margin:4px 0 0}
+ .quads {display:grid;grid-template-columns:1fr;overflow:visible;margin:12px 0 0;padding:0}
+ .quad {height:auto;min-height:0;max-height:none}
+ .board-media {flex-direction:column}
+ .board-media > * {flex:none!important;width:100%}
+}
+.report .doc table {font-size:16px;line-height:1.45}
+.report .doc table td,.report .doc table th {padding-top:8px;padding-bottom:8px}
+.report .doc .writeup section.chapter {padding-top:48px}
+.report .doc .writeup section.chapter::before {margin-bottom:32px}
+.writeup .wu-fig {margin:24px 0}
+.report .table-fold {background:var(--card);padding:14px 18px;margin:20px 0}
+.report .table-fold summary {font:600 17px var(--sans);cursor:pointer}

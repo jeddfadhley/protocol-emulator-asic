@@ -194,9 +194,7 @@ def reference(viewer):
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
             '<p class="lead">Manuals, records and tools. Each page opens with a short summary; the full manual is on GitHub.</p></header>'
             + grid(cards)  # playground and audio are in the header nav and on Demos
-            + '<section class="chapter" id="hardware-and-area"><h2>Hardware and area</h2><div class="body">'
-            + hardware_and_area(viewer) + '</div></section>'
-            + firmware + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
+            + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
 def hardware_and_area(viewer):

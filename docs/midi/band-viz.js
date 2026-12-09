@@ -90,7 +90,9 @@
 
   Band.prototype.drawRoll = function () {
     const narrow = (this.roll.clientWidth || 600) < 480;
-    const H = this.compact ? 150 : narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
+    const box = this.compact && this.el.closest(".vis");
+    const fit = box ? Math.floor(box.getBoundingClientRect().bottom - this.roll.getBoundingClientRect().top - 4) : 0;
+    const H = this.compact ? Math.max(150, Math.min(fit, 320)) : narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
     const [g, w, h] = sizeCanvas(this.roll, H);
     const key = w + "x" + h;
     if (this.background && this.background.key === key) { g.putImageData(this.background.img, 0, 0); return [g, w, h]; }

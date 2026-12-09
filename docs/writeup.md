@@ -75,13 +75,7 @@ On 9 December the board came up and passed every on-chip self-test. A XIAO RP204
 
 *The reflex band on the board is one clock wide and does not move when the host is busy, as the proof predicts.*
 
-| Host activity | Edges | Band width | Outside the band |
-|---|---|---|---|
-| none | 5,000 | 20.0 ± 0.3 ns | 0 |
-| hammering the chip | 5,000 | 19.9 ± 0.3 ns | 0 |
-| writing engine 0's program memory | 20,000 | 20.0 ± 0.1 ns | 8, each exactly one clock later |
-
-The band sits 12.4 ns after the chip's own 60-80 ns: the board's pad and wire delay. The 8 late edges are exactly one clock late, the one case the proof allows.
+Measured widths: 20.0 ± 0.3 ns with no traffic, 19.9 ± 0.3 ns with the host hammering the chip, 20.0 ± 0.1 ns while it writes engine 0's program memory. The band sits 12.4 ns after the chip's own 60-80 ns: the board's pad and wire delay. The 8 late edges are exactly one clock late, the one case the proof allows.
 
 ![Histogram of 5,000 bridge latencies on the board: a flat 120 ns window from 39.655 to 39.775 microseconds, inside the predicted window outlined](figures/wu-board-bridge.svg)
 
@@ -158,19 +152,9 @@ Round 3 gave each agent its own locked-down sandbox and withheld the project's o
 
 Every draw-1 and draw-2 attempt was rerun on the final RTL through the real SPI pins. The RTL matched the model on every clock (100.6 million), and 18 of 20 decode. Two draw-1 passes used host help (a CRC-32, a Morse table). [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774) <!-- LOCK: stranger-rtl 48221258774 ran on 65634bd (before the pad fix); rerun on the lock commit. -->
 
-<!-- draws -->
-
 **Why LFAST and FlexRay fail over SPI.** Both need a new word from the host every 100 to 160 clocks, but an SPI write takes about 220. Staging the frame in the packet RAM makes both pass; that follow-up is not blind and does not change the counts. [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md) <!-- LOCK: the DMA retry (FlexRay 296/296, LFAST 192/192) is on branch gpt-recipes-final 4201c56; repoint once on the lock commit, or delete the last two sentences. -->
 
-## Maple Bus
-
-Maple Bus, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed.
-
-Each frame ends with the XOR of its bytes, and the chip has no XOR instruction. The agent set the CRC unit's polynomial to x⁸ + 1, which computes exactly that XOR, in a 42-instruction transmitter. [Agent's notes](../stranger/maple_bus/NOTES.md)
-
-<!-- maple -->
-
-On the RTL, sigrok recovered 24 of 24 payload bytes with no warnings, matching the model for all 41,221 clocks. A real Dreamcast would need its own test. [RTL result](../stranger/results-rule8/test2/maple_bus.rtl.json)
+**Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed: each frame ends with the XOR of its bytes, the chip has no XOR instruction, so the agent set the CRC unit's polynomial to x⁸ + 1, which computes exactly that XOR. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) · [Agent's notes](../stranger/maple_bus/NOTES.md)
 
 ## Verification
 
@@ -235,38 +219,20 @@ It was built in CI with Tiny Tapeout's flow (LibreLane 3.1.0rc1) from commit `f9
 
 | | Value |
 |---|---|
-| Slot and process | 8 × 4 tiles (1.23 mm²), IHP SG13CMOS5L |
 | Memories | three 512 × 16 SRAM blocks (programs), one 1,024 × 16 (packet RAM): 0.216 mm², 17.6% of the tile |
 | Standard cells | 40,545, including 2,430 flip-flops; utilisation 61.4% with memories, 53.0% standard cells only |
 | Setup slack at 66 MHz, slow / typical / fast | +0.617 / +1.796 / +2.269 ns |
 | Hold slack, fast / typical / slow | +0.110 / +0.296 / +0.635 ns |
 | DRC, LVS, antenna | 0, 0, 0; precheck passes |
 | Power estimate, default activity, 66 MHz | 17.9 mW; worst IR drop 0.4 mV |
-| Gate-level tests | zero delay: 172 pass, 3 skipped; with real delays (66 MHz): 169 of 169 at each corner |
 
 Source: `stats/metrics.csv` in the `tt_submission` artifact of [run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918); timed gate level [48276273354](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48276273354), which leaves out three long bit-error-rate tests. <!-- LOCK: replace every number in this table from the gds run on the lock commit (lock-candidate gds 48281354655 was still running); the site's area figure (docs/figures/v5-area.json) is from run 47723215536 and must be regenerated from the lock run. -->
 
-![Top view of the routed layout: three equal program memories and the larger packet RAM sit along the bottom edge, under the logic](media/render/pemu-v5-layout-top-1200.jpg)
-
-*The signed-off layout from the top. The four large blocks along the bottom are the three program memories and the packet RAM.* Rendered from the GDS of [run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918).
+Renders of the layout are on the [reference page](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html#layout-renders).
 
 ## Demos
 
-The demos use all three engines at once and show timing you can see or hear.
-
-![The DMX512 to WS2812 bridge: engine 0 receives DMX into the packet RAM, engine 1 reads it back and drives an LED strip, with no host after setup](figures/v5-bridge.svg)
-
-**DMX512 to WS2812 bridge.** Engine 0 receives DMX stage-lighting data and engine 1 drives an LED strip, with no host after setup. The delay is counted from the programs in advance: 1,984 to 1,989 clocks (39.68 to 39.78 µs), counted by the test bench, which adds two clocks of its own; on the board the window is 1,982 to 1,988 clocks plus pad delay. All 1,160 random frames on the model fell in the bench window. [bridge.md](bridge.md) · [gl-timed 48279906796](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48279906796)
-
-![A 640 by 480 frame: a striped sun over a road with palms and a car, with the word CHRONIUM at the top](figures/vga-title.png)
-
-*VGA video, 640 × 480 in 64 colours, rendered here by the chip model. The same demo drives a real monitor from the Basys 3 board.*
-
-**VGA video.** Engine 0 makes the sync signals, engine 1 draws the sky, sun and moving road from packet RAM, and engine 2 draws the car, palms and title. <!-- LOCK: the scene programs (vga_scene, vga_car, sw/designs/synthwave.json, title.json) are on branch video2, not yet on the lock; link them and the RTL frame test once merged. figures/vga-title.png is the title scene rendered by the model. -->
-
-**Audio.** The three engines play eight bars of *Smooth Grooves* on ten pins; engine 2's CRC unit makes the drum noise. [Arrangement](band.md) · [Listen](listen.md)
-
-**Playground.** The model and assembler run in the browser, showing every register and pin per clock. [Playground](playground/index.html)
+The demos use all three engines at once: 640 × 480 VGA video (also on a real monitor from the board), a DMX512-to-WS2812 bridge whose delay is counted in advance, and a three-engine band on ten pins. [Demos](https://jeddfadhley.github.io/protocol-emulator-asic/demos.html) · [bridge.md](bridge.md) · [Playground](playground/index.html)
 
 ## Limits and reproduction
 
@@ -287,12 +253,13 @@ What this does not show yet, and how to check everything yourself.
 From the repository root, in the dev container or with the tools listed in the README:
 
 ```sh
-./reproduce.sh -j4                            # model, lockstep, chip tests, mutants, sigrok (quick: 40 seeds)
-./reproduce.sh --full -j4                     # CI scale, plus the program proofs
-formal/ni_pad.sh && formal/ni_pad_sanity.sh   # pin-timing proof and its 48 broken versions
-formal/lat_reflex.sh                          # reflex latency theorem (about 3 minutes)
-python3 test/stranger_rtl.py test2            # draw 2 on the RTL: 9 pass, FlexRay fails (exit status 1)
-python3 -m pemu.boardprobe all                # board timing, from sw/, with a Basys 3 and a XIAO RP2040 (branch board-probe)
+./reproduce.sh -j4             # model, lockstep, chip tests, mutants, sigrok
+./reproduce.sh --full -j4      # CI scale, plus the program proofs
+formal/ni_pad.sh               # pin-timing proof
+formal/ni_pad_sanity.sh        # its 48 broken versions
+formal/lat_reflex.sh           # reflex latency theorem (about 3 min)
+python3 test/stranger_rtl.py test2   # draw 2 on the RTL
+python3 -m pemu.boardprobe all       # board timing (from sw/, branch board-probe)
 ```
 
 The full reproduction ran in CI in about two hours with no failed stage. [reproduce 48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339) · [Quick start](../README.md#quick-start) <!-- LOCK: tools/reproduce.py still prints stale claim strings ("129 chip tests", "60 of 60"); fix its claim table, rerun on the lock commit and cite that run. -->
