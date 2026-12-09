@@ -58,7 +58,7 @@ Tang Nano 20K ports are built in CI but untested), see
 
 - **No silicon.** Everything is simulation, formal proof or layout
   analysis; the chip is fabricated only if the entry places top 4.
-- USB cannot enumerate: low speed sniffs and injects; full speed receives only.
+- USB does not enumerate: low speed sniffs and injects (a low-speed device should fit on paper; no program); full speed receives only.
 - Ethernet is half duplex.
 - Arithmetic is add, compare, CRC (up to 32 bits) and the shared MAC; IP
   checksums run on the host.

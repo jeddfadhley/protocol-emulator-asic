@@ -175,8 +175,9 @@ and the superoptimiser (it needs z3) are outside the script; their results are l
   numbers come from the set used to choose the vote rule, so they are
   optimistic; the final locked test on unseen captures has not been run
   yet ([round 7](../sw/pemu/nn/ROUND7.md)).
-- **Scope:** CAN acknowledges standard data frames only; USB cannot
-  enumerate (low speed sniffs and injects; full speed receives only);
+- **Scope:** CAN acknowledges standard data frames only; USB does not
+  enumerate (low speed sniffs and injects, and a low-speed device should
+  fit on paper but has no program; full speed receives only);
   Ethernet is half duplex; IP checksums run on the host. Memories
   start undefined at power-up, so the host writes before use.
 
