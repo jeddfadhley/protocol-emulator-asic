@@ -619,5 +619,7 @@ img.sized {height:auto}
 .tour-band span {flex:1;min-width:0}
 .tour-band b {flex:none;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;padding:12px 14px;-webkit-font-smoothing:none}
 .report a.tour-band:hover b {background:var(--btn-hover)}
+.report a.tour-btn {display:inline-block;margin-top:12px;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;padding:12px 14px;text-decoration:none;-webkit-font-smoothing:none}
+.report a.tour-btn:hover {background:var(--btn-hover)}
 @media(max-width:700px){.report a.tour-band {flex-wrap:wrap;gap:12px;padding:12px}.tour-band img {width:96px}.tour-band b {width:100%;text-align:center}}
 .report .extra-title > .stat {max-width:62ch;margin:28px 0}
