@@ -70,8 +70,12 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y libglib2.0-dev
           mkdir -p $HOME/irmp
-          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") $(pkg-config --cflags --libs glib-2.0) \
-            -o $HOME/irmp/libirmp.so build/libsigrokdecode/irmp/irmp-main-sharedlib.c
+          # (follow-up fix, ROUND4-RESULTS.md: the libraries go after the source;
+          # Ubuntu links with --as-needed, so glib listed first was dropped)
+          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
+            $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
+            build/libsigrokdecode/irmp/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+          ldd -r $HOME/irmp/libirmp.so | grep -i undefined | grep -v -i py || true
           LD_LIBRARY_PATH=$HOME/irmp python stranger/judge.py --export out/stranger-irmp ir_irmp-r4 \
             || echo "::warning::the ir_irmp attempt could not be exported; it is FAIL"
       - uses: actions/upload-artifact@v7

@@ -1,0 +1,482 @@
+{
+ "beacon": "21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+ "beacon_problem": null,
+ "drawn": [
+  "jitter-r4",
+  "pjdl-r4",
+  "st7735-r4",
+  "cjtag-r4",
+  "qi-r4",
+  "swim-r4",
+  "ir_rc5-r4",
+  "ir_irmp-r4"
+ ],
+ "missing": [],
+ "not_drawn": [],
+ "ci_run": null,
+ "ci": null,
+ "results": [
+  {
+   "protocol": "jitter-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 6,
+     "name": "jitter_tx"
+    }
+   ],
+   "decoder": "jitter",
+   "sigrok_cli_P": "jitter:clk=uo0:sig=uo1:clk_polarity=rising:sig_polarity=rising",
+   "annotation": "jitter",
+   "clocks": 384747,
+   "samplerate": 50000000.0,
+   "want": [
+    "820.0ns",
+    "19.6\u03bcs",
+    "902.2\u03bcs",
+    "375.4\u03bcs",
+    "9.3\u03bcs",
+    "1000.0ns",
+    "1.3ms",
+    "288.3\u03bcs",
+    "1.0ms",
+    "13.2\u03bcs",
+    "650.0\u03bcs",
+    "480.0ns",
+    "909.6\u03bcs",
+    "20.3\u03bcs",
+    "275.3\u03bcs",
+    "1.2ms"
+   ],
+   "got": [
+    "820.0ns",
+    "19.6\u03bcs",
+    "902.2\u03bcs",
+    "375.4\u03bcs",
+    "9.3\u03bcs",
+    "1000.0ns",
+    "1.3ms",
+    "288.3\u03bcs",
+    "1.0ms",
+    "13.2\u03bcs",
+    "650.0\u03bcs",
+    "480.0ns",
+    "909.6\u03bcs",
+    "20.3\u03bcs",
+    "275.3\u03bcs",
+    "1.2ms"
+   ],
+   "in_order": 16,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "jitter-r4: PASS  (384747 clocks, decoder jitter)",
+   "pasm": {
+    "jitter_tx.pasm": 6
+   },
+   "notes": true
+  },
+  {
+   "protocol": "pjdl-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 17,
+     "name": "pjdl_tx"
+    }
+   ],
+   "decoder": "pjdl",
+   "sigrok_cli_P": "pjdl:data=uo4:mode=1",
+   "annotation": "frame_bytes",
+   "clocks": 1147393,
+   "samplerate": 50000000.0,
+   "want": [
+    "INIT f4 68 34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "got": [
+    "INIT f4 68 34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "in_order": 5,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "pjdl-r4: PASS  (1147393 clocks, decoder pjdl)",
+   "pasm": {
+    "pjdl_tx.pasm": 17
+   },
+   "notes": true
+  },
+  {
+   "protocol": "st7735-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 6,
+     "name": "st7735_tx"
+    }
+   ],
+   "decoder": "st7735",
+   "sigrok_cli_P": "st7735:cs=uo0:clk=uo1:mosi=uo2:dc=uo3",
+   "annotation": "description",
+   "clocks": 6684,
+   "samplerate": 50000000.0,
+   "want": [
+    "Unknown command: 50. Data: BC",
+    "GMCTRP1: Gamma '+'polarity correction characteristics setting",
+    "COLMOD: Interface pixel format",
+    "Unknown command: D6. Data: 3D BD C2 42 63 06",
+    "Unknown command: E9. Data: 36 FC 17 91",
+    "RDID3: Read ID3",
+    "DISPOFF: Display off",
+    "FRMCTR3: Frame rate control (in partial mode / full colors) ",
+    "Unknown command: 42. Data: (none)",
+    "Unknown command: 37. Data: F4 41 62 31 CE",
+    "DISSET5: Display function set 5",
+    "RAMWR: Memory write",
+    "Unknown command: B5. Data: (none)",
+    "RAMWR: Memory write"
+   ],
+   "got": [
+    "Unknown command: 50. Data: BC",
+    "GMCTRP1: Gamma '+'polarity correction characteristics setting",
+    "COLMOD: Interface pixel format",
+    "Unknown command: D6. Data: 3D BD C2 42 63 06",
+    "Unknown command: E9. Data: 36 FC 17 91",
+    "RDID3: Read ID3",
+    "DISPOFF: Display off",
+    "FRMCTR3: Frame rate control (in partial mode / full colors) ",
+    "Unknown command: 42. Data: (none)",
+    "Unknown command: 37. Data: F4 41 62 31 CE",
+    "DISSET5: Display function set 5",
+    "RAMWR: Memory write",
+    "Unknown command: B5. Data: (none)",
+    "RAMWR: Memory write"
+   ],
+   "in_order": 14,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "st7735-r4: PASS  (6684 clocks, decoder st7735)",
+   "pasm": {
+    "st7735_tx.pasm": 6
+   },
+   "notes": true
+  },
+  {
+   "protocol": "cjtag-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 55,
+     "name": "cjtag_oscan1"
+    }
+   ],
+   "decoder": "cjtag",
+   "sigrok_cli_P": "cjtag:tckc=uo0:tmsc=uio0",
+   "annotation": "bitstring-tdi",
+   "clocks": 38111,
+   "samplerate": 50000000.0,
+   "want": [
+    "DR TDI: 0 (0x0), 1 bits",
+    "IR TDI: 11010110011010101101100100111101 (0xd66ad93d), 32 bits",
+    "IR TDI: 0100000101000000 (0x4140), 16 bits",
+    "IR TDI: 0000010011110101111101011 (0x9ebeb), 25 bits",
+    "IR TDI: 100 (0x4), 3 bits",
+    "DR TDI: 00001 (0x1), 5 bits",
+    "DR TDI: 01101010000000100110110011000010 (0x6a026cc2), 32 bits",
+    "DR TDI: 1001101001110100 (0x9a74), 16 bits",
+    "DR TDI: 011 (0x3), 3 bits",
+    "DR TDI: 0010000111000101 (0x21c5), 16 bits",
+    "IR TDI: 01010101101011000110100100110010 (0x55ac6932), 32 bits",
+    "DR TDI: 10011100101101110100100110100111 (0x9cb749a7), 32 bits",
+    "DR TDI: 1100101110111111 (0xcbbf), 16 bits",
+    "DR TDI: 000011 (0x3), 6 bits"
+   ],
+   "got": [
+    "DR TDI: 0 (0x0), 1 bits",
+    "IR TDI: 11010110011010101101100100111101 (0xd66ad93d), 32 bits",
+    "IR TDI: 0100000101000000 (0x4140), 16 bits",
+    "IR TDI: 0000010011110101111101011 (0x9ebeb), 25 bits",
+    "IR TDI: 100 (0x4), 3 bits",
+    "DR TDI: 00001 (0x1), 5 bits",
+    "DR TDI: 01101010000000100110110011000010 (0x6a026cc2), 32 bits",
+    "DR TDI: 1001101001110100 (0x9a74), 16 bits",
+    "DR TDI: 011 (0x3), 3 bits",
+    "DR TDI: 0010000111000101 (0x21c5), 16 bits",
+    "IR TDI: 01010101101011000110100100110010 (0x55ac6932), 32 bits",
+    "DR TDI: 10011100101101110100100110100111 (0x9cb749a7), 32 bits",
+    "DR TDI: 1100101110111111 (0xcbbf), 16 bits",
+    "DR TDI: 000011 (0x3), 6 bits"
+   ],
+   "in_order": 14,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "cjtag-r4: PASS  (38111 clocks, decoder cjtag)",
+   "pasm": {
+    "cjtag_oscan1.pasm": 55
+   },
+   "notes": true
+  },
+  {
+   "protocol": "qi-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 54,
+     "name": "qi_tx"
+    }
+   ],
+   "decoder": "qi",
+   "sigrok_cli_P": "qi:qi=uo0",
+   "annotation": "packet-data",
+   "clocks": 11834126,
+   "samplerate": 50000000.0,
+   "want": [
+    "Charge Status: 3",
+    "Unknown",
+    "Signal Strength: 89",
+    "Control Error: -118",
+    "Received Power: 125",
+    "Received Power: 19"
+   ],
+   "got": [
+    "Charge Status: 3",
+    "Unknown",
+    "Signal Strength: 89",
+    "Control Error: -118",
+    "Received Power: 125",
+    "Received Power: 19"
+   ],
+   "in_order": 6,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "qi-r4: PASS  (11834126 clocks, decoder qi)",
+   "pasm": {
+    "qi_tx.pasm": 54
+   },
+   "notes": true
+  },
+  {
+   "protocol": "swim-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 43,
+     "name": "swim_host"
+    }
+   ],
+   "decoder": "swim",
+   "sigrok_cli_P": "swim:swim=uio0",
+   "annotation": "data-write",
+   "clocks": 404494,
+   "samplerate": 50000000.0,
+   "want": [
+    "0x8c",
+    "0x85",
+    "0x54",
+    "0x81",
+    "0xb7",
+    "0x4f",
+    "0x65",
+    "0xd8",
+    "0xd1",
+    "0x6a",
+    "0xa9",
+    "0x54",
+    "0xe7",
+    "0x8a",
+    "0x48",
+    "0x4a",
+    "0x12",
+    "0x72",
+    "0xa2",
+    "0xf2",
+    "0x10",
+    "0x66",
+    "0xd2",
+    "0x10",
+    "0xf9",
+    "0x54",
+    "0x00",
+    "0x5d",
+    "0x1a",
+    "0x35",
+    "0x4e",
+    "0x1a"
+   ],
+   "got": [
+    "0x8c",
+    "0x85",
+    "0x54",
+    "0x81",
+    "0xb7",
+    "0x4f",
+    "0x65",
+    "0xd8",
+    "0xd1",
+    "0x6a",
+    "0xa9",
+    "0x54",
+    "0xe7",
+    "0x8a",
+    "0x48",
+    "0x4a",
+    "0x12",
+    "0x72",
+    "0xa2",
+    "0xf2",
+    "0x10",
+    "0x66",
+    "0xd2",
+    "0x10",
+    "0xf9",
+    "0x54",
+    "0x00",
+    "0x5d",
+    "0x1a",
+    "0x35",
+    "0x4e",
+    "0x1a"
+   ],
+   "in_order": 32,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "swim-r4: PASS  (404494 clocks, decoder swim)",
+   "pasm": {
+    "swim_host.pasm": 43
+   },
+   "notes": true
+  },
+  {
+   "protocol": "ir_rc5-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 10,
+     "name": "rc5_tx"
+    }
+   ],
+   "decoder": "ir_rc5",
+   "sigrok_cli_P": "ir_rc5:ir=uo4:polarity=active-low:protocol=extended",
+   "annotation": "command",
+   "clocks": 11535860,
+   "samplerate": 50000000.0,
+   "want": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "got": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "in_order": 16,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "ir_rc5-r4: PASS  (11535860 clocks, decoder ir_rc5)",
+   "pasm": {
+    "rc5_tx.pasm": 10
+   },
+   "notes": true
+  },
+  {
+   "protocol": "ir_irmp-r4",
+   "standin_pass": true,
+   "loaded": true,
+   "loads": [
+    {
+     "engine": 0,
+     "origin": 0,
+     "instructions": 18,
+     "name": "nec_tx"
+    }
+   ],
+   "decoder": "ir_irmp",
+   "sigrok_cli_P": "ir_irmp:ir=uio0:polarity=active-low",
+   "annotation": "packet",
+   "clocks": 3069757,
+   "samplerate": 2000000.0,
+   "want": [
+    "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -",
+    "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -",
+    "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -",
+    "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -",
+    "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -",
+    "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -",
+    "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -",
+    "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+   ],
+   "got": [
+    "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -",
+    "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -",
+    "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -",
+    "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -",
+    "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -",
+    "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -",
+    "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -",
+    "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+   ],
+   "in_order": 8,
+   "problems": [],
+   "crashed": false,
+   "verdict_line": "ir_irmp-r4: PASS  (3069757 clocks, decoder ir_irmp)",
+   "pasm": {
+    "nec_tx.pasm": 18
+   },
+   "notes": true
+  }
+ ]
+}
