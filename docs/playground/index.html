@@ -89,7 +89,7 @@ button, input, select { font: inherit; color: inherit; }
 progress { width: 120px; height: 6px; accent-color: var(--ink); }
 
 /* main grid: outlined panels, never filled */
-.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 25.5px; align-items: start; }
+.bench { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 25.5px; align-items: start; }
 @media (max-width: 1080px) { .bench, .intro { grid-template-columns: minmax(0, 1fr); } .runbar { justify-content: flex-start; } .status { text-align: left; } }
 .panel { background: transparent; border: 1px solid var(--rule); min-width: 0; }
 .panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -131,6 +131,13 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 .codebox textarea { position: absolute; z-index: 1; background: transparent; color: transparent;
   -webkit-text-fill-color: transparent; caret-color: var(--ink); resize: none; outline: none;
   overflow: auto; width: 100%; height: 100%; -webkit-appearance: none; appearance: none; }
+/* Long lines scroll sideways: an always-visible scrollbar and a fade at the right edge say so. */
+.codebox::after { content: ""; position: absolute; top: 0; right: 0; bottom: 10px; width: 36px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(16, 13, 18, 0), var(--paper)); }
+.codebox textarea::-webkit-scrollbar { height: 10px; width: 10px; }
+.codebox textarea::-webkit-scrollbar-thumb { background: #4A4452; }
+.codebox textarea::-webkit-scrollbar-track { background: #1C1920; }
+.codebox textarea { scrollbar-color: #4A4452 #1C1920; }
 .codebox textarea:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
 .codebox textarea::selection { background: rgba(47, 93, 140, 0.22); color: transparent; -webkit-text-fill-color: transparent; }
 .codebox textarea::-moz-selection { background: rgba(47, 93, 140, 0.22); color: transparent; }

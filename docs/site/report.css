@@ -198,7 +198,7 @@ ul.limits li + li {margin-top:10px}
 .scoreline div:last-child {border:0}
 .scoreline dd {font:700 clamp(26px,4vw,40px)/1.1 var(--sans);color:var(--stat);margin:0 0 8px}
 .scoreline dt {font:15px/1.4 var(--sans);color:var(--muted)}
-.listen {max-width:850px;margin:20px 0;background:var(--card);padding:16px}
+.listen {max-width:none;margin:20px 0;background:var(--card);padding:16px}
 .chapter .body img {max-width:100%;height:auto}
 noscript svg {width:100%;height:auto}
 
@@ -536,3 +536,27 @@ noscript svg {width:100%;height:auto}
  .report .tap-name {display:block;font:14px var(--mono);color:var(--text);margin:10px 0 0;min-height:1.4em}
 }
 @media(max-width:600px){.decoders li.pass {background:var(--stat);border-color:var(--stat)}.coverage.named .legend .sq {background:var(--stat)}}
+/* Demos tiles: sized by their content's aspect ratio, never by the viewport height; nothing is cropped */
+.quads > .quad,.quads > .quad:nth-child(-n+2),.quads > .quad:nth-child(n+3) {height:auto;min-height:0;max-height:none}
+.quad .vis {flex:none;display:block;margin-top:12px}
+.quad .vis > video.fill {width:100%;height:auto;aspect-ratio:4 / 3;object-fit:contain;object-position:50% 50%}
+.quad .vis > img {width:100%;height:auto}
+.quad .vis:has(.packet) {display:flex}
+/* Results: three outcomes that read apart at a glance */
+.decoders b {overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.decoders li.pass,.coverage.named .legend .sq {background:var(--stat);border:1.5px solid var(--stat)}
+.decoders li.pass b {color:#1C1920}
+.decoders li.pass span {color:#3a2a14}
+.decoders li.out,.coverage.named .legend .sq.out {background:none;border:2px solid var(--link)}
+.decoders li.out b {color:var(--link)}
+.decoders li.none,.coverage.named .legend .sq.none {background:none;border:1.5px dashed var(--muted)}
+@media(min-width:601px){.decoders {grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.decoders b {font-size:11.5px}}
+@media(max-width:600px){.decoders li.out {border-width:2px}}
+.decoders li.meas {position:relative}
+.decoders li.meas::after,.legend .meas-key::after {content:"M";position:absolute;top:1px;right:3px;font:700 9px var(--mono);color:#1C1920}
+.decoders li.meas.out::after {color:var(--link)}
+.coverage.named .legend .sq.meas-key {position:relative;background:var(--stat);border:1.5px solid var(--stat)}
+.legend .meas-key::after {top:-1px;right:2px}
+.report .bench.card figcaption.one-line {font-size:16px;color:var(--muted);margin-top:12px}
+.hook:has(img[src*="media/render"]) {padding:0;background:none}
+.hook:has(img[src*="media/render"]) figcaption {margin-top:8px}
