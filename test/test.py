@@ -837,6 +837,81 @@ async def test_engine_corners(dut):
     assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
 
 
+async def _engine_corner_cases_2(b):
+    """More engine corners, added after the lock commit's Yosys campaign
+    (test/MUTATION_AUTO_RESULTS.md, survivors 18 and 172). Returns the
+    PIN_OUT / PIN_OE readbacks; test_engine_corners_2 compares RTL and model."""
+    from pemu import assemble, EngineConfig
+    from pemu.model import A_CTRL
+    out = []
+    # A differential pair at OUT_BASE 5 (pins 5/6) while the same MOV covers
+    # pins 7-15 and wraps to 0-1: pin 1's direction must still be written.
+    for count in (13, 16):
+        for x in (0xFFFF, 0x0022):
+            await b.write(A_PIN_OUT, 0)
+            await b.write(A_PIN_OE, 0)
+            prog = assemble("mov pins, x\nmov pindirs, x")
+            await b.setup(0, prog, 0, EngineConfig(out_base=5, out_count=count, diff=True, x=x))
+            await b.start(1)
+            await b.run(40)
+            await b.write(A_CTRL, 0)
+            out += [await b.read(A_PIN_OUT), await b.read(A_PIN_OE)]
+    # Side-set to a pin direction (pin 11) in the same instruction as a MOV
+    # to pin directions 0-7: both must land.
+    for side_base in (11, 3, 7):
+        for x in (0x00FF, 0x0008):
+            await b.write(A_PIN_OE, 0)
+            prog = assemble(".side_set 1 pindirs\nmov pindirs, x side 1\nhold: jmp hold side 1")
+            await b.setup(0, prog, 0, EngineConfig(out_base=0, out_count=8, side_base=side_base, x=x))
+            await b.start(1)
+            await b.run(40)
+            await b.write(A_CTRL, 0)
+            out.append(await b.read(A_PIN_OE))
+    await b.write(A_PIN_OE, 0)
+    return out
+
+
+@cocotb.test()
+async def test_engine_corners_2(dut):
+    """A differential pair at OUT_BASE 5 with a MOV that wraps to pins 0-1,
+    and side-set to a pin direction together with MOV pindirs: the RTL gives
+    the same PIN_OUT / PIN_OE as the Python model."""
+    from pemu.bench import ModelBench
+    want = await _engine_corner_cases_2(ModelBench())
+    got = await _engine_corner_cases_2(await bench(dut))
+    assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
+
+
+@cocotb.test()
+async def test_pin_input_isolation(dut):
+    """Each input pad reaches exactly its own PIN_IN bit: uio_in[k] is pin k,
+    ui_in[k] is pin 8 + k (survivor 250 of the lock commit's Yosys campaign
+    mixed ui_in[0] into pin 0). The SPI pins ui_in[4:6] are the host's and
+    are not compared."""
+    b = await bench(dut)
+
+    class _Pull:   # an open-drain device that pulls the chosen uio pins low
+        low = 0
+
+        def step(self, wires):
+            return self.low
+
+    pull = b.gpio(_Pull())
+    levels = {k: b.ui(_Level(0), k) for k in (0, 1, 2, 3, 7)}
+    await b.write(A_PIN_OE, 0)
+    host = 0x7 << 12          # pins 12-14 = ui_in[4:6], the SPI pins
+    patterns = [(u, i) for u in (0x00, 0xFF) for i in (0x00, 0x8F)]
+    patterns += [(0xFF ^ (1 << k), 0) for k in range(8)] + [(0xFF, 1 << k) for k in (0, 1, 2, 3, 7)]
+    patterns += [(1 << k, 0x8F) for k in range(8)] + [(0, 0x8F ^ (1 << k)) for k in (0, 1, 2, 3, 7)]
+    for uio, ui in patterns:
+        pull.low = 0xFF & ~uio
+        for k, lv in levels.items():
+            lv.v = ui >> k & 1
+        await b.run(6)
+        got = await b.read(A_PIN_IN)
+        assert got & ~host == (uio | ui << 8) & ~host, (hex(uio), hex(ui), hex(got))
+
+
 @cocotb.test()
 async def test_spi_write_burst_wraps_into_imem(dut):
     """A write across read-only and unmapped words wraps into IMEM at 0x00."""

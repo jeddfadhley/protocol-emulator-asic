@@ -204,11 +204,13 @@ More bugs found by the checks are listed in
 - **Bounded firmware proofs.** The eight program proofs cover 1-2 frames.
 - **Tests outside CI.** The outside tests, the gate-equivalence check and
   the fuzzer run on demand only.
-- **Tool-chosen mutants survive.** The 81 hand-written mutants run in CI
-  (81 of 81 caught). A Yosys `mutate` campaign of 300 sampled mutants on the
-  lock commit kills 282 (18 of them by hanging the test) and leaves 18
-  alive, not yet classified as equivalent or missed
-  ([mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)).
+- **Tool-chosen mutants: the score was taken before the survivors were
+  examined.** The 81 hand-written mutants run in CI (81 of 81 caught). A
+  Yosys `mutate` campaign of 300 sampled mutants on the lock commit killed
+  282 of 300 ([mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)); of the 18 survivors,
+  15 are equivalent (12 proved by an equivalence check, 3 by an argument)
+  and 3 were real test gaps, now killed by tests written after seeing them;
+  0 are open. Section 4a has the table.
 - **Recogniser on the RTL.** By default the RTL runs 4 of the 80 reference
   vectors. All 80 pass on the model.
 - **Device models are ours**, except where sigrok judges a trace. sigrok
@@ -225,6 +227,64 @@ More bugs found by the checks are listed in
   recommended clock. The layout is signed off at 66 MHz (15.15 ns,
   setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast; [gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)), which is the margin. Layout numbers are in
   [v5-layout-notes.md](v5-layout-notes.md).
+
+## 4a. The tool-chosen mutants that survived
+
+The lock commit's Yosys campaign (`test/mutate_auto.py`, seed 20261205,
+N = 300, Yosys 0.70+286 as pinned in CI) killed **282 of 300**
+([mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)). That is the pre-declared score.
+Each of the 18 survivors was then classified with the same Yosys:
+
+- **proof**: `python3 test/mutate_auto.py --classify` proves the mutated
+  module equal to the original at its outputs (`equiv_simple -seq 8`,
+  `equiv_induct -seq 8`), or, for the top level, the chip's pins equal with
+  `pe_core` and `pe_spi` as black boxes. Equal outputs mean no test can kill it.
+- **argument**: the checker cannot prove it (it compares internal signals,
+  or needs an invariant), and the reason no pin or bus read can differ is given.
+- **gap**: a real difference that no test exercised. A new chip test kills it.
+
+| # | Mutation (Yosys mode, cell) | Class | Why | Check |
+|---|---|---|---|---|
+| 1 | cnot1 `pe_engine` `y != 0` (JMP y), Y bit 15 flipped when bit 6 is 1 | equivalent | the flip happens only when bit 6 is 1, so the word is nonzero either way | proof |
+| 18 | cnot0 `pe_engine` `~pair_oe` bit 1, flipped when `pair_oe[6]` is 1 | **gap** | a differential pair at OUT_BASE 5 (pins 5/6) cleared pin 1's direction when the same MOV wrapped round to pin 1 | killed by `test_engine_corners_2` |
+| 62 | inv top `pin_oe[13]` | equivalent | `pin_oe[15:8]` is unused at the top (pins 8-15 have fixed directions) | proof (pins) |
+| 64 | const1 `pe_core` read-mux compare for `A_DMA0`, bit 0 | equivalent | the compare's constant bit is already 1 | proof |
+| 71 | cnot0 `pe_engine` `side_val` bit 3 | equivalent | SIDE_COUNT is at most 3, so `side_mask` covers at most bits 0-2 of `side_val` (invariant `side_mask == rotl16(nmask(side_count), side_base)`, proved by k-induction in `formal/run.sh`); bit 3 never reaches a pin | argument |
+| 118 | inv `pe_engine` mux input at the CRC `in` completion (line 574) | equivalent | proved | proof |
+| 134 | const0 `pe_core` `dma_chs[56]` | equivalent | `dma_chs` (every DMA channel's state) is an output for testbenches only; no logic in `pe_core` reads it | argument |
+| 142 | const1 top `pin_pad[15]` | equivalent | pin 15 is input-only; `pin_pad[15]` goes only to `_unused` | proof (pins) |
+| 147 | inv `pe_core` `~mask` bit 5 in one `merge()` | equivalent | proved | proof |
+| 163 | cnot1 `pe_core` read-mux compare for `A_DMA0_COUNT`, bit 2 | equivalent | proved | proof |
+| 170 | const0 `pe_engine` instruction-decode mux input (line 522) | equivalent | proved | proof |
+| 172 | cnot1 `pe_engine` `~side_oe` bit 3, flipped when `side_oe[11]` is 1 | **gap** | side-set to pin 11's direction cleared pin 3's direction when the same instruction was a MOV to pin directions 0-7 | killed by `test_engine_corners_2` |
+| 178 | const0 `pe_engine` `nmask` subtractor input, bit 15 | equivalent | proved | proof |
+| 190 | const0 `pe_core` reset mux input, bit 2 (line 119) | equivalent | proved | proof |
+| 233 | cnot0 top `pin_pad[15]` | equivalent | as #142 | proof (pins) |
+| 250 | cnot1 top `pins_ext[0]`, flipped when `pins_ext[8]` (`ui_in[0]`) is 1 | **gap** | pin 0's input read inverted while `ui_in[0]` was high; no test drove `ui_in[0]` high while reading pin 0 | killed by `test_pin_input_isolation` |
+| 253 | const0 top `bus_dec[2]` | equivalent | `bus_dec[2]` is the write strobe for 0x62, PIN_IN, which is read-only: `pe_core` reads `wc` only through `WC()` of its 21 writable addresses | argument |
+| 260 | cnot1 `pe_engine` `{16{dp_dst == 0}}` bit 12, flipped when bit 15 is 1 | equivalent | proved | proof |
+
+**Result: 282 of 300 killed; of the 18 survivors, 15 are equivalent (12
+proved, 3 by argument), 3 were test gaps and are now killed by new tests,
+and 0 are open.** The 282 stays the published score: the two new tests
+were written after seeing the survivors, so "297 of 300 killed, 3 never
+killable" is not a blind score. The three gaps share a pattern with the
+previous campaign's: a corner value that random co-simulation rarely
+draws (a pair that wraps, two pin-direction writers in one instruction)
+and an input pad the bench never drove high.
+
+New tests (`test/test.py`; also in the mutation stages' chip-test list,
+`test/mutkit.py`):
+
+| Test | What it checks | Kills |
+|---|---|---|
+| `test_engine_corners_2` | RTL against the model: a differential pair at OUT_BASE 5 with a MOV of 13 and 16 pins (wrapping to pins 0-1); side-set to a pin direction at bases 11, 3 and 7 together with MOV to pin directions 0-7 | 18, 172 |
+| `test_pin_input_isolation` | every input pad reaches exactly its own PIN_IN bit: one-hot and one-cold patterns on `uio_in` and on `ui_in[0:3]`, `ui_in[7]`, alone and together | 250 |
+
+Both pass on the unmutated RTL. Each gap mutant was applied with the
+campaign's own `make_mutant` and run against the new tests with the pinned
+Yosys: all three fail them; the 15 equivalent mutants pass them. CI rerun of
+the three gap mutants through every stage: {{MUT_RERUN}}.
 
 ## 5. Running the checks
 

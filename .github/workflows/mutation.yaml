@@ -11,6 +11,7 @@
 #
 #     gh workflow run mutation.yaml                       # both, 20 shards each
 #     gh workflow run mutation.yaml -f campaigns=auto -f shards=30
+#     gh workflow run mutation.yaml -f campaigns=auto -f shards=3 -f only=18,172,250
 #     gh run download <run id> -n mutation-results
 #
 # Toolchain as in the dev container (.devcontainer/Dockerfile): Ubuntu's
@@ -30,6 +31,10 @@ on:
         description: 'shards per campaign'
         type: number
         default: 20
+      only:
+        description: 'auto campaign: comma-separated mutant ids to rerun (empty = all 300)'
+        type: string
+        default: ''
   workflow_call:
     inputs:
       ref:
@@ -138,13 +143,14 @@ jobs:
           CAMPAIGN: ${{ matrix.campaign }}
           SHARD: ${{ matrix.shard }}/${{ matrix.of }}
           OUT: mut-${{ matrix.campaign }}-${{ matrix.shard }}.json
+          ONLY: ${{ inputs.only || '' }}
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           nproc; which iverilog python yosys; iverilog -V | head -1; yosys -V
           if [ "$CAMPAIGN" = matrix ]; then
             python test/mutate.py --matrix -j 3 --shard "$SHARD" --json "$OUT"
           else
-            python test/mutate_auto.py -j 4 --shard "$SHARD" --json "$OUT"
+            python test/mutate_auto.py -j 4 ${ONLY:+--only "$ONLY"} --shard "$SHARD" --json "$OUT"
           fi
 
       - uses: actions/upload-artifact@v7
