@@ -313,48 +313,74 @@ def board_bridge():
 
 # ------------------------------------------------------------ 8. the claim (opening figure)
 def claim():
-    s = Svg(338, STORY_SHORT,
-            "Two copies of the whole chip run the same UART program with different data: copy A sends 0x55, copy B "
-            "sends 0x0F. Allowed edge times, set by the program alone, are dashed lines. Copy B skips the lines "
-            "where two neighbouring bits are equal; neither copy changes its pin between the lines. Three boxes "
-            "say how this is known: proved on the whole chip, checked by a tool for every shipped program, and "
-            "measured on an FPGA board.")
-    s.title(16, 30, "Same program, different data: edges can vanish, never move")
-    x0, w, slots = 120, 640, 11  # start, 8 data bits, stop, idle
-    X = lambda k: x0 + k * w / slots
-    for k in range(slots + 1):
-        s.line(X(k), 46, X(k), 196, "fr", "4 4")
-    s.text(X(0), 212, "edge times fixed by the program", 13, "m")
+    """Two panels on white: a transmitter that branches on each bit (edges move with the data) above the shipped
+    uart_tx (edges vanish, none moves). Data: docs/site/scrolly-uart.json, recorded on the reference model by
+    docs/site/scrolly_trace.py; the top program is docs/site/scrolly_branchy.pasm (not shipped)."""
+    d = json.load(open(os.path.join(HERE, "..", "site", "scrolly-uart.json")))
+    grid, ns = d["write_ticks"], d["clocks_per_tick"] * 1e9 / d["clk_hz"]
+    INK, DIM, RULE, RED, ORANGE, PINK = "#1A1420", "#5F5868", "#B9B3C2", "#C62828", "#B85400", "#B0126B"
+    Wd, Hd, L, R = 800, 520, 112, 780
+    X = lambda tick: L + (R - L) * (tick + 3) / 84
+    o = []
+    T = lambda x, y, s, size=14, fill=INK, anchor="start", bold=False: o.append(
+        f'<text x="{x:.1f}" y="{y}" font-size="{size}" fill="{fill}"' + (f' text-anchor="{anchor}"' if anchor != "start" else "")
+        + (' font-weight="700"' if bold else "") + f'>{s}</text>')
 
-    def wave(y, data, colour, name, sub):
-        bits = [0] + [(data >> i) & 1 for i in range(8)] + [1, 1]
-        hi, lo = y, y + 36
-        pts, level, kept = [(x0 - 30, hi)], 1, []
-        for k, b in enumerate(bits):
-            if b != level:
-                pts += [(X(k), hi if level else lo), (X(k), hi if b else lo)]
-                kept.append(k)
-            level = b
-        pts.append((X(slots), hi if level else lo))
-        s.o.append(f'<polyline points="{" ".join(f"{a},{c}" for a, c in pts)}" fill="none" stroke="{colour}" stroke-width="2.5"/>')
-        for k in kept:
-            s.o.append(f'<circle cx="{X(k)}" cy="{y + 18}" r="4" fill="{colour}"/>')
-        s.text(16, y + 16, name, 14, "t", bold=True)
-        s.text(16, y + 34, sub, 13, "m")
-    wave(58, 0x55, C["N"], "Copy A", "data 0x55")
-    wave(134, 0x0F, C["B"], "Copy B", "data 0x0F")
-    s.text(X(2), 122, "B: no edge here, bits equal", 13, "bt", "middle")
-    boxes = [("Proved", "b", ("whole chip, any run length,", f"all {N['pad-outputs']} protocol outputs")),
-             ("Checked by a tool", "b", (f"{N['timing-configs']} program configurations,", f"{N['timing-edges']} edges, {N['timing-mismatches']} off the table")),
-             ("Measured on a board", "n", (f"reflex band {N['reflex-band']} wide,", "host busy or idle"))]
-    bw, gap = 246, 15
-    for i, (head, cls, lines) in enumerate(boxes):
-        x = 16 + i * (bw + gap)
-        s.box(x, 230, bw, 92, cls, 6)
-        s.title(x + bw / 2, 256, head, "t", "middle")
-        for j, l in enumerate(lines):
-            s.text(x + bw / 2, 280 + j * 20, l, 14, "t", "middle")
-    s.save("wu-claim.svg")
+    def wave(levels, hi, colour):
+        pts, level = f"M{X(-3):.1f} {hi}", 1
+        for n, v in enumerate(levels):
+            if v != level:
+                pts += f"H{X(n):.1f}V{hi if v else hi + 36}"
+                level = v
+        o.append(f'<path d="{pts}H{R}" fill="none" stroke="{colour}" stroke-width="2.5"/>')
+
+    def panel(top, runs, colours):
+        for tick in grid:
+            o.append(f'<path d="M{X(tick):.1f} {top}V{top + 132}" stroke="{RULE}" stroke-dasharray="4 4"/>')
+            T(X(tick), top + 150, tick, 12, DIM, "middle")
+        T(L - 14, top + 150, "tick", 12, DIM, "end")
+        for k, (r, colour) in enumerate(zip(runs, colours)):
+            hi = top + 12 + k * 64
+            wave(r["level"], hi, colour)
+            T(16, hi + 24, f'0x{r["byte"]:02X}', 15, INK, bold=True)
+
+    T(16, 30, "Different data. Same edge times.", 20, bold=True)
+    # 1. the usual way
+    base = d["baseline"]["runs"]
+    worst = max(max(r["late"]) for r in base)
+    T(16, 62, "The usual way: the program tests each bit and branches", 15, RED, bold=True)
+    panel(78, base, (RED, RED))
+    for k, r in enumerate(base):
+        hi = 78 + 12 + k * 64
+        for tick, late in zip(r["edges"], r["late"]):
+            if late:
+                o.append(f'<rect x="{X(tick) - 4:.1f}" y="{hi + 14}" width="8" height="8" fill="{RED}"/>')
+                if k == 1 or late == worst:
+                    T(X(tick) + 8, hi + 54 if k == 0 else hi + 23, f"+{late * ns:.0f} ns", 12, RED)
+    T(R, 62, f"edges up to {worst * ns:.0f} ns late, depending on the data", 13, RED, "end")
+    # 2. Chronium
+    a, b = d["runs"]
+    kept = set(b["edges"])
+    gone, moved = len(set(a["edges"]) - kept), len((kept | set(a["edges"])) - set(grid))
+    T(16, 276, "Chronium: the shipped transmitter", 15, ORANGE, bold=True)
+    panel(292, (a, b), (ORANGE, PINK))
+    for tick in a["edges"]:
+        if tick not in kept:
+            y = 292 + 12 + 64 + (0 if b["level"][tick] else 36)
+            o.append(f'<rect x="{X(tick) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="#fff" stroke="{PINK}" stroke-width="2"/>')
+    T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
+    o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="#fff" stroke="{PINK}" stroke-width="2"/>')
+    T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
+    T(16, 496, "Why it matters: the timing can be calculated in advance, and it tells an observer nothing about the data.", 14, INK, bold=True)
+    title = STORY_SHORT
+    desc = (f"Two bytes, 0x{a['byte']:02X} and 0x{b['byte']:02X}, sent by two programs on the reference model. Top: a transmitter that tests "
+            f"each bit and branches (not a shipped program; the assembler flags it); its edges land up to {worst * ns:.0f} ns after the "
+            f"dashed tick lines, depending on the data. Bottom: the shipped Chronium transmitter; {gone} edges vanish with the second byte "
+            f"and {moved} move.")
+    with open(os.path.join(HERE, "wu-claim.svg"), "w") as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wd} {Hd}" width="{Wd}" height="{Hd}" '
+                f'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">'
+                f'<title>{title}</title><desc>{desc}</desc><rect width="{Wd}" height="{Hd}" fill="#fff"/>' + "".join(o) + "</svg>\n")
 
 
 # ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
