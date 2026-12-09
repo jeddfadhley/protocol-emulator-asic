@@ -658,6 +658,91 @@ about 7 minutes), and for sigrok-cli
 real-world timing are checked at real speed: 3 on every test run, the other
 5 in the sigrok workflow.
 
+### Opening a run in PulseView (`sw/pemu/export_pulseview.py`)
+
+Any of these runs can be opened in [PulseView](https://sigrok.org/wiki/PulseView),
+sigrok's viewer, with sigrok's decoders already set up. The exporter writes
+three files with one base name: a VCD, a sigrok session file (`.sr`) and a
+PulseView session setup (`.pvs`). The `.pvs` names the channels and stacks
+the decoders with the options the check uses (for UART, the program's baud
+rate). PulseView loads `NAME.pvs` by itself when it opens `NAME.sr` or
+`NAME.vcd` from the same folder (PulseView 0.4.2, `pv/session.cpp`,
+`Session::load_file`).
+
+```
+cd sw
+python3 -m pemu.export_pulseview list                 # checks and scenarios
+python3 -m pemu.export_pulseview check uart_tx OUT    # run on the model, write OUT/uart_tx.*
+pulseview OUT/uart_tx.sr                              # or: pulseview -I vcd OUT/uart_tx.vcd
+```
+
+`check NAME` runs one of the checks above on the cycle-exact model, and its
+own assertions must pass first. One example per base protocol:
+
+| Protocol | Command | Decoders in the `.pvs` |
+|---|---|---|
+| UART | `check uart_tx OUT` | `uart`, TX at 1,562,500 baud ("Hi PEMU\r\n") |
+| SPI | `check spi_host OUT` | `spi`, mode 0 (JEDEC ID read: 9F / FF EF 40 18) |
+| I2C | `check i2c OUT` | `i2c` (write, repeated-start read, NACK) |
+| 1-Wire | `check 1_wire_real OUT` | `onewire_link` > `onewire_network`, real speed (`check 1_wire` is the time-scaled variant) |
+| JTAG | `check jtag OUT` | `jtag` |
+| MDIO | `check mdio OUT` | `mdio` |
+| USB low speed | `check usb_ls_tx OUT` | `usb_signalling` > `usb_packet` |
+
+Other sources:
+
+- **Any scenario**, with decoders given in sigrok-cli's `-P` syntax (pins by
+  name, uio0-7, uo0-7, ui0-7):
+  `python3 -m pemu.export_pulseview scenario uart_tx OUT -P uart:tx=uo4:baudrate=1562500`.
+- **The RTL.** `cd test && make FST=-vcd COCOTB_TEST_FILTER='test_uart_tx$'`
+  makes Icarus write VCD into `tb.fst`, despite the name. Then run
+  `python3 -m pemu.export_pulseview rtl ../test/tb.fst OUT -P uart:tx=uo4:baudrate=1562500`.
+  The exporter samples the pins at every rising edge of `tb.clk`. The test
+  workflow does this on every run and checks that sigrok decodes
+  "Hi PEMU\r\n" from the RTL waveform.
+- **Edges the chip recorded.** The chip can record edges: 20 ns stamps
+  (TIME at CLKDIV 0 and 50 MHz, `edge_stamp.pasm`), about 1,000 edges (the
+  1,024-word packet RAM through DMA, [isa.md](isa.md) section 3a), and 3
+  channels (one per engine, sharing that RAM). `stamps` turns the words of
+  `edge_stamp`, `edge_stamp_min`, `edge_stamp_any_min` or `record` (one file
+  per engine) into a VCD and `.pvs`:
+  `python3 -m pemu.export_pulseview stamps OUT words.txt --program record --names rx -P uart:rx=rx:baudrate=1000000`.
+  The `edge_stamp` programs stamp a rising edge first, so the line must
+  start low. For a line that idles high, use `record`, or use
+  `edge_stamp_any_min` with `--level0 1`.
+
+**The 16-bit TIME wrap.** TIME counts engine ticks modulo 65,536, which is
+1.31 ms at CLKDIV 0. The words therefore give every gap between edges
+only modulo 65,536 ticks. The converter assumes that no gap reached 65,536
+ticks. Nothing in the words can show that one did, and it says so in the
+VCD's `$comment` and in its output. Two cases are flagged:
+
+- A repeated stamp is taken as exactly 65,536 ticks.
+- A gap shorter than the program's minimum edge spacing could be a wrap or
+  a missed edge.
+
+For signals with longer pauses, record with a larger CLKDIV.
+`test_record_time_wrap_is_hidden_honestly` shows both sides. A 70,000-clock
+pause between two UART bytes at CLKDIV 0 still decodes to the right bytes,
+but the second byte is placed 65,536 ticks early. At CLKDIV 1 the time is
+right.
+
+Checked by `sw/tests/test_export_pulseview.py`:
+
+- the exported VCD, read back and decoded with sigrok's decoders, gives the
+  same annotations as the check asserted, for the 7 base protocols above;
+- the `.sr` holds the same samples;
+- the `.pvs` parses, and its decoders, option values (decoded back from
+  their stored bytes) and channel assignments match the check's;
+- edges recorded on the model by `edge_stamp`, `edge_stamp_any_min` and
+  `record` decode to the bytes sent.
+
+In the sigrok workflow, the same tests also run the real sigrok-cli on
+every VCD through libsigrok's own VCD input, and it must give the same
+bytes. PulseView itself is not run in CI because it has no headless mode.
+The `.pvs` layout follows PulseView 0.4.2's source (`pv/session.cpp`,
+`pv/data/decodesignal.cpp`, `pv/globalsettings.cpp`).
+
 ## Outside tests written from the spec alone (`sealed/`)
 
 Claude wrote both the chip and its tests, so they could share blind spots.

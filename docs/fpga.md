@@ -588,8 +588,7 @@ Options:
   with its own clock, and USB delays make that unsafe when the counter
   wraps faster than every 20 ms.
 - `wire --pin JC3` records another input (JC1-JC4); `--vcd signal.vcd`
-  also saves the recording for PulseView or GTKWave (PEMU as a logic
-  analyser); `--seconds 5` waits longer for the signal to start;
+  also saves the recording for PulseView or GTKWave; `--seconds 5` waits longer for the signal to start;
   `--clkdiv 49` records in 1 µs steps instead of 20 ns, for signals with
   pauses longer than 1.3 ms (slow serial, IR remotes, servo pulses).
 
