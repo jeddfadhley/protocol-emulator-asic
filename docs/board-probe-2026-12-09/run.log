@@ -77,5 +77,5 @@ bridge running (channels 1-30); 5000 frames on the XIAO ...
   measured 39.6550-39.7750 us; 5000 of 5000 inside 39.66-39.795 us (window + up to 15 ns pad delay, +-1 sample)
   uniform-phase fit: width 120 +- 2 ns [predicted 120 ns]
   coarse cross-check (2-cycle counter from the marker): median 39.725 us after the DMX edge
-VGA scene restored (load /Users/jedd/IdeaProjects/tiny tapeout/private/video-preview/more-palms-ram.json): exit 0
-results in /Users/jedd/chronium-trace/probe-1
+VGA scene restored (load <private>/more-palms-ram.json): exit 0
+results in <home>/chronium-trace/probe-1

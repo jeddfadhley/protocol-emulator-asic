@@ -1,114 +1,100 @@
-[![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch=v5-final)](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml?query=branch%3Av5-final) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch=v5-final)](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml?query=branch%3Av5-final) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch=v5-final)](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml?query=branch%3Av5-final)
+<!--
+LOCK PLACEHOLDERS still open (filled from runs on lock-candidate 05ab6850: test 48342849103, formal-pads 48342880770, gl-timed 48363499661):
+  {{TAG}}          lock tag name (badges filter on it; if a badge shows "no status", use the run links)
+  {{RUN_GDS}}      gds.yaml run on the lock commit (48342849016 was still running gl_test)
+  {{RUN_LOCKSTEP}} lockstep-long.yaml run on the lock commit (none yet)
+  {{RUN_REPRO}}    reproduce.yaml run on the lock commit (48342873939 was still running)
+  {{RUN_STRANGER}} stranger-rtl.yaml run on the lock commit (none yet)
+  {{RUN_EVIDENCE}} evidence.yaml run on the lock commit (none yet)
+Sign-off run 48222617918 is fixed (f9978367; same src/*.v as the lock). Keep it.
+-->
+[![gds](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_GDS}}) [![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}})
 
-# PEMU: a programmable protocol emulator chip
+# Chronium
 
-**PEMU is a chip that speaks hardware protocols in firmware.** It has no UART block, no SPI block, no Ethernet block. It has three small engines that switch and sample pins on exact clock ticks, and every protocol is a short program: 6 instructions for a UART transmitter, 64 for a CAN receiver that acknowledges frames. A host loads the programs and moves data over SPI.
+Chronium is a Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) that runs hardware protocols as firmware. It has no UART, SPI or Ethernet block. Three small engines switch and sample pins on exact clock ticks, each from its own 512-instruction SRAM, and share a DMA, a 1,024-word packet RAM, a CRC unit per engine (up to 32 bits) and a multiply-accumulate unit. A host loads programs and moves data over SPI. A UART transmitter is 6 instructions; a CAN receiver that acknowledges frames is 42. This README describes commit `05ab685`, tag `{{TAG}}`.
 
-It is a design submitted for Tiny Tapeout on IHP 130 nm, in an 8 × 4 tile slot. There is no silicon yet: the results below come from simulation, formal proof, layout analysis and a Basys 3 FPGA board running the same RTL. The layout is constrained and signed off at 66 MHz (setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast; [gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)); run it at 50 MHz, so the difference is margin.
+![Block diagram: a host talks SPI to the chip; three engine slices, each with an instruction SRAM, an engine, a CRC unit, two FIFOs and a line decoder, share the pin registers, a DMA, the packet RAM and a multiply-accumulate unit](docs/figures/block-diagram.svg)
 
-![Block diagram: a host talks SPI to the chip; three identical engine slices, each with an instruction SRAM, an engine, a CRC unit, two FIFOs and a line decoder, share the pin registers, a DMA, the packet RAM and a multiply-accumulate unit](docs/figures/block-diagram.svg)
+[Write-up](https://jeddfadhley.github.io/protocol-emulator-asic/index.html) · [Verification](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) · [Results](https://jeddfadhley.github.io/protocol-emulator-asic/index.html#protocol-draw-results) · [Demos](https://jeddfadhley.github.io/protocol-emulator-asic/extras.html) · [Reference](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html) · [Playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html)
 
-[Project website](https://jeddfadhley.github.io/protocol-emulator-asic/) · [Write-up](docs/writeup.md) · [Try it in the browser](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) · [Manual](docs/isa.md)
+## Pin timing is fixed by the program
 
-## Why it is different
+Every instruction takes exactly 1 + delay clocks, and each pin edge lands on a 10 ns grid. Data decides whether a pin changes, never when, except through a branch or wait the program makes on it. This is proven by induction on the whole chip's RTL, at the pads, to the half clock, for runs of any length; negative checks confirm the proof fails when the property is broken. So the edge times of a program can be worked out from its listing before it runs. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh) · [Pad assertions](formal/ni_pad_chip.vh) · [Assumptions](formal/ni_pad.v)
 
-**Timing is exact, and that is proven on the RTL.** Data decides whether a pin changes, never when (except through a branch or wait the program makes on it). This is proven by induction on the whole chip's RTL, at the pads, to the half clock, for runs of any length. A second check compares the RTL with a separately written Python model on every clock. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh) · [Pad assertions](formal/ni_pad_chip.vh) · [Assumptions](formal/ni_pad.v)
+## Required protocols
 
-**It was reprogrammed blind.** After the hardware and the rules were frozen, a public random beacon drew protocols from the sigrok decoder catalogue. Each went to a fresh AI agent that had the manual and no project history. The sigrok decoder for that protocol judged the pins. [Rules, transcripts and grades](stranger/README.md)
+| Protocol | Program (instructions) | What runs | Limit |
+|---|---|---|---|
+| UART | [`uart_tx`](sw/programs/uart_tx.pasm) 6, [`uart_rx`](sw/programs/uart_rx.pasm) 11 | transmit, receive (also MIDI) | |
+| SPI | [`spi_master`](sw/programs/spi_master.pasm) 4, [`spi_device`](sw/programs/spi_device.pasm) 19, [`spi_fast`](sw/programs/spi_fast.pasm) 2 | controller and device; 25 MHz SCK from the RAM by DMA | reads arrive 2 periods late (input synchronizer); firmware accounts for it |
+| I2C | [`i2c_master`](sw/programs/i2c_master.pasm) 27, [`smbus_pec`](sw/programs/smbus_pec.pasm) 32 | controller with clock stretching and timeout; SMBus PEC on chip | Fm+ 20 mA sink not characterised: use a buffer |
+| USB | [`usb_ls_tx`](sw/programs/usb_ls_tx.pasm) 8, [`usb_ls_rx`](sw/programs/usb_ls_rx.pasm) 10, [`usb_fs_rx`](sw/programs/usb_fs_rx.pasm) 36 | low speed transmit and sniff; full speed receive | cannot enumerate as a device: the host link is too slow for the reply deadline |
+| Ethernet 10BASE-T | [`eth_tx_fcs`](sw/programs/eth_tx_fcs.pasm) 31, [`eth_rx_line`](sw/programs/eth_rx_line.pasm) 31 | transmit and receive, CRC-32 frame check made and checked on chip | half duplex; frames limited by RAM and host link |
 
-<!-- draw-summary -->
+27 protocols in all, from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812. [Every program, and what does not fit](docs/new-protocols.md)
 
-Outside AI programmers wrote ten transmitters chosen by public draw after the hardware froze. In pre-silicon tests, sigrok decoded **10/10 on the reference model**. The project’s decoder harness accepted **9/10 through SPI in full-chip simulation**. [Model verdicts](https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/stranger/results2/results.md) · [RTL verdicts](https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/stranger/README.md#rule-8-reruns-on-the-rtl)
-
-<!-- /draw-summary -->
-
-FlexRay is the failure: its host could not keep the FIFO supplied through SPI. [Analysis](stranger/README.md#rule-8-reruns-on-the-rtl)
-
-## Where the evidence is
+## Claims, evidence, rerun
 
 | Claim | Evidence | Rerun |
 |---|---|---|
-| Data cannot move a pin edge | Inductive proof on the whole-chip RTL at the pads. [Proof and limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh) | `bash formal/ni_pad.sh` |
-| RTL and reference model agree | Randomised co-simulation compares engine state and pins each clock, and every packet-RAM address at the end of each seed. [Checker](test/test_cosim.py) | `cd test && make TB=core` |
-| Unseen protocols run from the manual alone | Public draw, agent transcripts, sigrok verdicts, RTL reruns. [Stranger test](stranger/README.md) | `python3 test/stranger_rtl.py test1 test2` |
-| 27 protocols ship as firmware of 2 to 64 instructions | [Inventory](docs/new-protocols.md#every-program-with-its-size) | `cd sw && python -m pytest -q tests` |
+| Layout passes the Tiny Tapeout flow at 66 MHz | Setup +0.617 ns slow (1.08 V, 125 °C), +1.80 typical, +2.27 fast; hold +0.110 ns fast; DRC, LVS, antenna, precheck and zero-delay gate-level green. [Run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918) (commit f9978367, same `src/*.v`); on this commit [{{RUN_GDS}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_GDS}}). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
+| Data cannot move a pin edge | Inductive proof on the whole-chip RTL at the pads. [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) | `./reproduce.sh --only pads -j4` |
+| RTL and reference model agree | Co-simulation compares engine state and pins every clock, and the packet RAM at the end of each seed. [{{RUN_LOCKSTEP}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}}) · [Checker](test/test_cosim.py) | `cd test && make TB=core` |
+| Firmware works on the whole chip through the real SPI pins | cocotb chip tests against separately written device models. [48342849103](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) | `./reproduce.sh --only chip -j4` |
 | Eight shipped programs meet their protocol specs | Bounded proofs. [Method](docs/verification-details.md#a-shipped-program-against-its-protocols-spec-formalprogrunsh) | `formal/prog/run.sh` |
-| Tests written by another vendor's AI from the spec alone | 164 of 180 pass on the RTL. The other 16 test behaviour that changed by design after the spec they were written for; 11 of them are one change to the RAM pointer. [Results](docs/verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed) | [`sealed/run.py`](sealed/README.md) |
-| The layout | Three 512-word instruction SRAMs and one 1,024-word packet RAM in an 8 × 4 tile slot. GDS, precheck and gate-level results for the submitted commit are in its evidence table (below). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
+| Protocols not chosen by us run from the manual alone | Fresh AI agents, given only the manual, wrote transmitters for decoders from the sigrok catalogue, drawn or listed in advance against a public random beacon; sigrok judged the pins. 60 of sigrok's 68 logic decoders pass on the model. The 20 drawn in draws 1 and 2 were rerun through SPI on the RTL: 18 of 20 decode. [{{RUN_STRANGER}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_STRANGER}}) · [Rules and transcripts](stranger/README.md) · [Round 3](stranger/ROUND3-RESULTS.md) · [Sweep](stranger/SWEEP-RESULTS.md) | `python3 test/stranger_rtl.py test2` |
+| Tests written by another vendor's AI from the spec alone | 164 of 180 pass; the other 16 test behaviour changed by design after that spec. [Results](docs/verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed) | [`sealed/run.py`](sealed/README.md) |
 
-`./reproduce.sh` runs the quick suite in one command.
+LFAST and FlexRay fail on the RTL: the host cannot keep the transmit FIFO supplied through SPI. [Analysis](stranger/README.md#rule-8-reruns-on-the-rtl)
 
-For submission results, open the **evidence** workflow in GitHub Actions
-and enter the submitted commit SHA as `ref`. Its `EVIDENCE` artifact contains
-the dated table. Missing results appear as `UNAVAILABLE`, including physical
-verification when the repository has no `gds.yaml` run for that SHA.
-To rebuild the table offline, download the same run’s `evidence-inputs`
-artifact into an empty directory and use the command below.
-[Workflow](.github/workflows/evidence.yaml) · [Table builder](tools/evidence_table.py)
+The full dated table for this commit, with every workflow result, is the `EVIDENCE` artifact of [evidence run {{RUN_EVIDENCE}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_EVIDENCE}}). Missing results show as `UNAVAILABLE`. [Table builder](tools/evidence_table.py)
 
-```bash
-python3 tools/evidence_table.py inputs --sha "$SUBMITTED_SHA" -o EVIDENCE.md
-```
+## Clock
 
-## Quick start
+Run Chronium at **50 MHz**. The layout is constrained and signed off at 66 MHz (15.15 ns, [src/config.json](src/config.json)), so 50 MHz has that margin. Firmware, docs and the host SPI rate (clk/8) assume 50 MHz.
 
-Install the native tools first, or open the repository in its dev container or a GitHub Codespace for a preinstalled environment.
+## Reproduce
 
-- **macOS (Homebrew)** — `brew install python@3.12 icarus-verilog yosys yices2 node sigrok-cli`.
-- **Ubuntu 24.04** — `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs sigrok-cli`. For the formal proofs, unpack OSS CAD Suite and append its `bin` directory to `PATH` for `yosys`, `yosys-smtbmc` and `yices-smt2`. [OSS CAD Suite downloads](https://github.com/YosysHQ/oss-cad-suite-build/releases)
-
-Create the Python 3.12 environment and start the quick run from the repository root.
+One command, from a fresh clone (macOS or Ubuntu 24.04; or open the dev container / a Codespace):
 
 ```bash
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r test/requirements.txt
-./reproduce.sh -j4
+python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt && ./reproduce.sh -j4
 ```
 
-Allow about **30–45 minutes on four cores** for the quick run (40 co-simulation seeds and a sample of 12 mutations). A busy shared machine can take longer. `./reproduce.sh --full -j4` runs 150 seeds, every mutation and the program proofs. A recorded four-core run took about **4.6 hours**. Add `--pads` to either command for the whole-chip pad proof and its negative checks, or run just those with `./reproduce.sh --only pads -j4`. Allow roughly another hour for the pads.
+Native tools first: macOS `brew install python@3.12 icarus-verilog yosys yices2 node sigrok-cli`; Ubuntu `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs sigrok-cli`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) on `PATH` for the proofs.
 
-You can also run individual checks from the repository root.
+The quick run takes 30–45 minutes on four cores (40 co-simulation seeds, 12 sampled mutations). `--full` adds 150 seeds, every mutation and the program proofs (about 4.6 hours). `--pads` adds the whole-chip pad proof (about an hour). The same script runs in CI: [{{RUN_REPRO}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_REPRO}}).
+
+Single checks:
 
 ```bash
 (cd sw && python -m pytest -q tests)           # model, assembler, firmware
 (cd sw && python -m pemu.asm programs/uart_tx.pasm)
-./reproduce.sh --only chip -j4                 # chip-level RTL tests over SPI
-(cd test && make TB=core)                      # RTL vs model co-simulation
-./formal/run.sh                                # RTL module proofs
-./reproduce.sh --only ni                       # engine timing proof and sanity checks
-python3 stranger/judge.py maple_bus            # one stranger verdict on the model
+python3 stranger/judge.py maple_bus            # one blind-draw verdict on the model
 ```
 
-Substitute another protocol name for `maple_bus` to rerun its verdict. Allow at least 30 minutes for the ten-protocol command in the [judge guide](docs/judges.md#verify-it-yourself). For direct cocotb `make` commands use a project path without spaces. The reproduce script handles spaces automatically.
+For direct cocotb `make` commands, use a path without spaces; `reproduce.sh` handles spaces itself.
 
-On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
-RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on an
-FPGA board from Windows, macOS or Linux (tested on a Basys 3; ULX3S and
-Tang Nano 20K ports are built in CI but untested), see
-[docs/fpga.md](docs/fpga.md).
+## Using the chip
 
-## Documentation
+| Pins | Use |
+|---|---|
+| `uio[7:0]` | engine pins 0–7, bidirectional (open-drain capable) |
+| `uo_out[6:0]` | engine pins 8–14, outputs |
+| `ui_in[3:0]`, `ui_in[7]` | engine inputs; `ui_in[7]` is also a reset strap for `uo_out[6:0]` |
+| `ui_in[4:6]`, `uo_out[7]` | host SPI: CS_N, SCK, MOSI, MISO |
 
-[Write-up](docs/writeup.md) · [ten-minute tour](docs/judges.md) ·
-[manual](docs/isa.md) · [tutorial](docs/programming.md) ·
-[programs](docs/new-protocols.md) · [verification](docs/verification.md) ·
-[instruments](docs/instruments.md) · [Ethernet](docs/ethernet.md) ·
-[FPGA](docs/fpga.md) · [datasheet](docs/info.md) · [AI usage](docs/ai-usage.md)
+On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the RP2350 and run `import pemu_board; pemu_board.selftest()`. FPGA builds (Basys 3, ULX3S, Tang Nano 20K) are in [docs/fpga.md](docs/fpga.md). Datasheet: [docs/info.md](docs/info.md). Manual: [docs/isa.md](docs/isa.md). Tutorial: [docs/programming.md](docs/programming.md).
 
-## Limitations
+## Limits
 
-- **No silicon.** The chip is fabricated only if the entry places top 4.
-- The blind-written programs are transmitters. Their verdicts come from simulation.
-- USB cannot enumerate: low speed sniffs and injects; full speed receives only.
-- Ethernet is half duplex.
-- Arithmetic is add, compare, CRC (up to 32 bits) and the shared multiply-accumulate unit; IP
-  checksums run on the host.
-- Memories start undefined at power-up: the host writes before use.
-- Keep the clock running while reset is held: the output enables and pad data reach their reset values within 2 clocks (proved by the gl-synth reset check); before the first clock edge after power-on they are undefined.
-- Not yet tried with outside equipment (a real laptop, sensors), and the
-  MicroPython board driver has run only against the model.
+- **No silicon.** Every result is simulation, formal proof or layout analysis. The chip is fabricated only if the entry places in the top 4.
+- **One FPGA board, not the chip.** On a Basys 3 the self-tests pass, VGA runs, the reflex band and the bridge latency were measured with a 5 ns sampled probe (not a scope), and ten protocol captures decode in `sigrok-cli` ([board-probe.md](docs/board-probe.md), [captures](docs/board-capture-2026-12-09/)). The FPGA's pads and clock are not the chip's. The Tiny Tapeout demo-board driver has run only against the model.
+- Timed (SDF) gate-level simulation on the lock commit, [run 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661): 35 of 36 shards pass (178 tests at each of the slow, typical and fast corners); slow shard 8 (15 tests) did not finish because its GitHub runner lost contact. The three long bit-error-rate tests are left out.
+- The blind-draw programs are transmitters, judged in simulation.
+- USB cannot enumerate. Ethernet is half duplex. IP checksums run on the host.
+- Arithmetic is add, compare, CRC and the shared multiply-accumulate; no divide.
+- Memories are undefined at power-up; the host writes before use. Keep the clock running while reset is held (outputs reach reset values within 2 clocks).
 
-## License
-
-Apache 2.0.
+[AI usage](docs/ai-usage.md) · License: Apache 2.0.

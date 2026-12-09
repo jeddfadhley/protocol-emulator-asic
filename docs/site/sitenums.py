@@ -15,10 +15,10 @@ N = {
     "signoff-run": "48222617918",
     "run-clock": "50 MHz",
     "tile": "8 × 4 tiles",
-    # Pad-timing proof: docs/verification.md:25, formal/ni_pad_sanity.sh.
+    # Pad-timing proof: formal-pads run 48342880770 on the lock commit 05ab6850 (48/48 counterexamples), formal/ni_pad_sanity.sh.
     "pad-outputs": "15",
     "pad-neg": "48",
-    "pad-run": "48057862405",
+    "pad-run": "48342880770",
     # Blind coverage of sigrok's 68 logic-level decoders (stranger/ROUND3-RESULTS.md on stranger-round3 86728abd).
     # Strict excludes breaches and harness follow-ups; raw 65 of 68 is shown only in the details.
     "blind-strict": "60 of 68",
@@ -38,9 +38,11 @@ N = {
     "coverage": "34",
     "long-clocks": "20 million",
     "long-run": "48204359849",
-    # Chip tests over SPI: docs/verification.md:21 (146 scenarios + 34 directed).
-    "chip-tests": "180",
-    "chip-tests-pass": "179 of 180",  # 1 optional test skipped (writeup verification row, test 48285307823)
+    # Chip tests over SPI: test run 48342849103 on the lock commit 05ab6850, TESTS=184 PASS=183 SKIP=1
+    # (148 scenarios + 36 directed; test_vga_frame needs VGA_FRAME). docs/verification.md, matrix.
+    "chip-tests": "184",
+    "chip-tests-pass": "183 of 184",
+    "test-run": "48342849103",
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
