@@ -9,14 +9,19 @@ ASSETS = [
     "media/audio/smooth-grooves-band.mp3",
     "media/render/pemu-v5-hero-1200.webp", "media/render/pemu-v5-hero-2400.jpg",
     "media/render/pemu-v5-layout-top-1200.webp", "media/render/pemu-v5-layout-top-2400.jpg",
+    "media/render/pemu-v5-engine-closeup-1200.webp", "media/render/pemu-v5-engine-closeup-2400.jpg",
 ]
 
 
 def renders():
     stills = []
     for name, height, label, alt in [
-        ("hero", 675, "Three-quarter view", "Angled view of the gold power straps above the blue and copper signal wiring"),
-        ("layout-top", 510, "Top view", "The routed tile seen from above with four rectangular SRAM macros along the bottom"),
+        ("hero", 675, "Three-quarter view", "Angled view of the routed tile: power straps glowing pink to amber above cyan, pink "
+         "and purple signal wiring, with four lavender SRAM blocks (three engine memories and the packet RAM) over a magenta grid floor"),
+        ("layout-top", 510, "Top view", "The routed tile from above: pink-to-amber power straps over cyan, pink and purple signal "
+         "wiring, and four lavender SRAM blocks along the bottom (three engine memories and the packet RAM) on a magenta grid floor"),
+        ("engine-closeup", 675, "Engine close-up", "Close-up of the logic beside the memories: power straps glowing pink to amber "
+         "cross dense cyan, pink and purple signal wiring, with lavender SRAM blocks at the lower right"),
     ]:
         prefix = f"media/render/pemu-v5-{name}"
         stills.append(f'<a href="{prefix}-2400.jpg"><figure><img loading="lazy" src="{prefix}-1200.webp" width="1200" '

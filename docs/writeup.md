@@ -256,7 +256,7 @@ The demos use all three engines at once and show timing you can see or hear.
 
 ![The DMX512 to WS2812 bridge: engine 0 receives DMX into the packet RAM, engine 1 reads it back and drives an LED strip, with no host after setup](figures/v5-bridge.svg)
 
-**DMX512 to WS2812 bridge.** Engine 0 receives DMX stage-lighting data and engine 1 drives an LED strip, with no host after setup. The delay is counted from the programs in advance: 1,984 to 1,989 clocks (39.68 to 39.78 µs). All 1,160 random frames on the model fell in the window. [bridge.md](bridge.md) · [gl-timed 48279906796](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48279906796)
+**DMX512 to WS2812 bridge.** Engine 0 receives DMX stage-lighting data and engine 1 drives an LED strip, with no host after setup. The delay is counted from the programs in advance: 1,984 to 1,989 clocks (39.68 to 39.78 µs), counted by the test bench, which adds two clocks of its own; on the board the window is 1,982 to 1,988 clocks plus pad delay. All 1,160 random frames on the model fell in the bench window. [bridge.md](bridge.md) · [gl-timed 48279906796](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48279906796)
 
 ![A 640 by 480 frame: a striped sun over a road with palms and a car, with the word CHRONIUM at the top](figures/vga-title.png)
 

@@ -3,7 +3,7 @@
 Short entries for firmware that is not one of the front-page demos, and the layout renders. Each links to its programs and tests.
 
 ## 3D layout renders
-Gold power straps cross the tile above the signal wiring. The top view shows three instruction memories along the lower edge and the taller packet memory at the lower right. Both views were rendered from the GDS, with layer heights exaggerated.
+Power straps, lit pink to amber, cross the tile above the cyan, pink and purple signal wiring. The four lavender blocks are the SRAM macros: three engine instruction memories along the lower edge and the taller packet RAM at the lower right. All three views were rendered from the signed-off GDS, with layer heights exaggerated.
 
 [Layout notes](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
