@@ -48,7 +48,23 @@ jobs:
         run: |
           if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then pip install markdown
           else python3.12 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install markdown
-               echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"; fi
+               echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+               # upload-pages-artifact calls GNU tar as gtar; macOS has bsdtar. A small stand-in:
+               mkdir -p "$RUNNER_TEMP/bin"
+               cat > "$RUNNER_TEMP/bin/gtar" <<'SH'
+          #!/bin/bash
+          args=()
+          for a in "$@"; do
+            case "$a" in
+              --hard-dereference) ;;
+              --dereference) args+=("-h") ;;
+              "--exclude=.[^/]*") args+=("--exclude=./.?*" "--exclude=*/.?*") ;;
+              *) args+=("$a") ;;
+            esac
+          done
+          exec /usr/bin/tar "${args[@]}"
+          SH
+               chmod +x "$RUNNER_TEMP/bin/gtar"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"; fi
 
       - name: Get the layout from the latest passing gds run on main
         env:
