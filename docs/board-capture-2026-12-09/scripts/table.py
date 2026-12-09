@@ -10,7 +10,10 @@ print("|---|---|---|---|---|---|")
 for f in sorted(glob.glob(os.path.join(d, "*.json"))):
     if f.endswith("manifest.json"):
         continue
-    m = json.load(open(f)); t = m["timing"]
+    m = json.load(open(f))
+    if "timing" not in m:
+        continue
+    t = m["timing"]
     for x in m["decoders"]:
         frames = len(x["got"])
         verdict = "clean" if not x["n_problems"] else f"{x['n_problems']} warnings"
