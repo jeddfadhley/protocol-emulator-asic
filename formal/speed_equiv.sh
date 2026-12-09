@@ -13,7 +13,13 @@ mkdir -p "$build/gold"
 top=tt_um_jeddfadhley_protocol_emu
 files="project pe_core pe_engine pe_spi pe_fifo pe_dma pe_mac pe_line pe_sram
        RM_IHPSG13_1P_512x16_c2_bm_bist RM_IHPSG13_1P_1024x16_c2_bm_bist"
+# v5-final intentionally changed the Manchester receiver after the speed
+# restructure. Select the common shipping receiver to isolate that restructure.
 for f in $files; do
+    if [ "$f" = pe_line ] && [ "${SPEED_COMMON_LINE:-0}" = 1 ]; then
+        cp "src/$f.v" "$build/gold/$f.v"
+        continue
+    fi
     git show "origin/v5-fixes:src/$f.v" > "$build/gold/$f.v"
 done
 
@@ -93,10 +99,25 @@ clk2fflogic
 opt_clean
 write_smt2 $build/chip.smt2
 YOSYS
+if [ "${SPEED_RELATION:-0}" = 1 ]; then
+    # The original trigger stays in chip.smt2. The second model checks only
+    # the invariant, independently of the chip-level output equality goal.
+    echo "chformal -assert -remove; write_smt2 -wires $build/relation.smt2" >> "$build/prove.ys"
+fi
 yosys -ql "$build/prove.log" -s "$build/prove.ys"
+if [ "${SPEED_RELATION:-0}" = 1 ]; then
+    python3 formal/deep/speed_relation.py "$build"
+    yosys-smtbmc -s yices -t 1 --smtc "$build/reset.smtc" --presat --noprogress "$build/chip.smt2"
+    yosys-smtbmc -s yices -t 4 --smtc "$build/relation.base.smtc" --presat --noprogress "$build/relation.smt2"
+    yosys-smtbmc -s yices -i -t 12 --smtc "$build/relation.ind.smtc" --presat --noprogress "$build/relation.smt2"
+    # Discharge all original comparison outputs at an arbitrary state
+    # satisfying the invariant. No initial-state constraints apply here.
+    yosys-smtbmc -s yices --noinit -t 1 --smtc "$build/relation.outputs.smtc" --presat --noprogress "$build/chip.smt2"
+    exit 0
+fi
 for mode in bmc induction; do
     flags=
     if [ "$mode" = induction ]; then flags=-i; fi
-    echo "== top equivalence, $mode at depth 5 half clocks"
-    yosys-smtbmc -s yices $flags --smtc "$build/reset.smtc" --presat --noprogress -t 5 "$build/chip.smt2"
+    echo "== top equivalence, $mode at depth ${DEPTH:-5} half clocks"
+    yosys-smtbmc -s yices $flags --smtc "$build/reset.smtc" --presat --noprogress -t "${DEPTH:-5}" "$build/chip.smt2"
 done

@@ -4,6 +4,7 @@
 # Usage: formal/mac_run.sh [solver]
 set -e
 cd "$(dirname "$0")"
+. ./counterexample.sh
 SOLVER=${1:-yices}
 DEPTH=${DEPTH:-12}
 SRC=../src
@@ -13,10 +14,10 @@ mkdir -p build
 SIGS="cmd ph tl cnt slot ab bb rv rtag mv pv pa pb pw cfg"
 SEL=$(for s in $SIGS; do printf ' pe_mac/%s' "$s"; done)
 lift() {  # $1: source file -> build/pe_mac_x.v
-  yosys -q -p "read_verilog $1; hierarchy -top pe_mac; proc; flatten; expose$SEL; rename pe_mac pe_mac_x; write_verilog -noattr build/pe_mac_x.v" 2>&1 | grep -v parallel_case || true
+  yosys -q -p "read_verilog $1; hierarchy -top pe_mac; proc; flatten; expose$SEL; rename pe_mac pe_mac_x; write_verilog -noattr build/pe_mac_x.v"
 }
 prove() {  # $1 name, $2 miter source; returns the solver's status
-  yosys -q -p "read_verilog build/pe_mac_x.v; read_verilog -formal $2; prep -top mac_ct; async2sync; dffunmap; write_smt2 -wires build/$1.smt2" 2>&1 | grep -v parallel_case || true
+  yosys -q -p "read_verilog build/pe_mac_x.v; read_verilog -formal $2; prep -top mac_ct; async2sync; dffunmap; write_smt2 -wires build/$1.smt2" || return 2
   yosys-smtbmc -s "$SOLVER" -t "$DEPTH" --presat build/$1.smt2 > build/$1.bmc.log || return 1
   yosys-smtbmc -s "$SOLVER" -i -t "$DEPTH" --presat build/$1.smt2 > build/$1.ind.log || return 1
 }
@@ -40,11 +41,13 @@ expect_cex() {  # name, file (rtl|miter), sed edit
     cmp -s mac_ct.v build/mac_$name.v && { echo "!! $name: edit did not apply"; fail=1; return; }
     lift $SRC/pe_mac.v; miter=build/mac_$name.v
   fi
-  yosys -q -p "read_verilog build/pe_mac_x.v; read_verilog -formal $miter; prep -top mac_ct; async2sync; dffunmap; write_smt2 -wires build/mac_$name.smt2" 2>&1 | grep -v parallel_case || true
+  yosys -q -p "read_verilog build/pe_mac_x.v; read_verilog -formal $miter; prep -top mac_ct; async2sync; dffunmap; write_smt2 -wires build/mac_$name.smt2"
   if yosys-smtbmc -s "$SOLVER" -t 12 --presat build/mac_$name.smt2 > build/mac_$name.log; then
     echo "!! $name: no counterexample (the proof would be vacuous)"; fail=1
-  else
+  elif found_counterexample "$?" "build/mac_$name.log"; then
     echo "ok $name: counterexample found, as it should be"
+  else
+    echo "!! $name: solver error (see build/mac_$name.log)"; fail=1
   fi
 }
 # a RUN whose length is data

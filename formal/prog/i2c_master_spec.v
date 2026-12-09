@@ -90,6 +90,8 @@ module i2c_master_spec (
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
       .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b00), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
       .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in({10'd0, sync2, 4'd0}), .flags(8'h0),

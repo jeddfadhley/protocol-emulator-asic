@@ -12,11 +12,18 @@ SOLVER=${1:-yices}
 ONLY="$*"
 want() { [ -z "$ONLY" ] || case " $ONLY " in *" $1 "*) true;; *) false;; esac; }
 mkdir -p build
+# Equivalent netlist encoding for long unrolls. In particular, firmware ROM
+# data becomes combinational logic and is fixed even at an induction start.
+flat= map=
+if [ "${FORMAL_MAP:-0}" = 1 ]; then
+    flat=-flatten
+    map="memory_map; opt -full;"
+fi
 
 # smt <name> <spec> [yosys defines]: build/<name>.smt2 from prog/<spec>_spec.v
 smt() {
     n=$1 s=$2; shift 2
-    yosys -q -p "read_verilog -formal $* -I build ../src/pe_fifo.v ../src/pe_engine.v prog/${s}_spec.v; prep -top ${s}_spec; async2sync; dffunmap; write_smt2 -wires build/$n.smt2"
+    yosys -q -p "read_verilog -formal $* -I build ../src/pe_fifo.v ../src/pe_engine.v prog/${s}_spec.v; prep -top ${s}_spec $flat; $map async2sync; dffunmap; write_smt2 -wires build/$n.smt2"
 }
 # bmc <name> <depth> / cover <name> <skip:depth>: run, print the last line
 bmc() {
@@ -30,7 +37,7 @@ cover() {
 
 if want uart_tx; then
 python3 prog/gen.py uart_tx build/uart_tx.vh out_base=8 set_base=8 set_count=1 out_right=1 x=7
-yosys -q -p "read_verilog -formal -I build ../src/pe_fifo.v ../src/pe_engine.v prog/uart_tx_spec.v; prep -top uart_tx_spec; async2sync; dffunmap; write_smt2 -wires build/uart_tx_spec.smt2"
+yosys -q -p "read_verilog -formal -I build ../src/pe_fifo.v ../src/pe_engine.v prog/uart_tx_spec.v; prep -top uart_tx_spec $flat; $map async2sync; dffunmap; write_smt2 -wires build/uart_tx_spec.smt2"
 echo "== uart_tx: every byte, every push time: BMC 110 clocks"
 yosys-smtbmc -s "$SOLVER" -t 110 --presat build/uart_tx_spec.smt2 > build/uart_tx_spec.log || { tail -20 build/uart_tx_spec.log; exit 1; }
 tail -1 build/uart_tx_spec.log
@@ -42,7 +49,7 @@ fi
 if want eth_tx; then
 python3 prog/gen.py eth_tx build/eth_tx.vh out_base=0 set_base=0 side_base=0 out_count=1 \
     set_count=1 diff=1 out_right=1 autopull=1 timeout=0xffff crc_init=11 y=11
-yosys -q -p "read_verilog -formal -I build ../src/pe_fifo.v ../src/pe_engine.v prog/eth_tx_spec.v; prep -top eth_tx_spec; async2sync; dffunmap; write_smt2 -wires build/eth_tx_spec.smt2"
+yosys -q -p "read_verilog -formal -I build ../src/pe_fifo.v ../src/pe_engine.v prog/eth_tx_spec.v; prep -top eth_tx_spec $flat; $map async2sync; dffunmap; write_smt2 -wires build/eth_tx_spec.smt2"
 echo "== eth_tx: any 18-bit frame, Manchester to 10 ns: BMC 135 clocks"
 yosys-smtbmc -s "$SOLVER" -t 135 --presat build/eth_tx_spec.smt2 > build/eth_tx_spec.log || { tail -20 build/eth_tx_spec.log; exit 1; }
 tail -1 build/eth_tx_spec.log

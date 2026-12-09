@@ -107,6 +107,43 @@ module ni_pins (
     end
   end
 
+  // On release the data port follows the winning data write independently
+  // of OE. A direction-only release preserves the previous half-clock value.
+`ifdef RELEASE_CHECK
+  genvar p;
+  generate for (p = 0; p < 8; p = p + 1) begin : release_pin
+    reg expected, value_written;
+    always @(posedge clk) begin
+      expected <= pin_out[p];
+      value_written <= 1'b0;
+      if (!rst_n) begin
+        expected <= 1'b0;
+        value_written <= 1'b1;
+      end else if (hout || (hval && bus_wdata[p])) begin
+        expected <= hout ? bus_wdata[p] : (bus_addr == 7'h66);
+        value_written <= 1'b1;
+      end else if (om2[p]) begin
+        if (!lv2[p]) expected <= ov2[p];
+        value_written <= !lv2[p];
+      end else if (om1[p]) begin
+        if (!lv1[p]) expected <= ov1[p];
+        value_written <= !lv1[p];
+      end else if (om0[p]) begin
+        if (!lv0[p]) expected <= ov0[p];
+        value_written <= !lv0[p];
+      end
+    end
+    always @(*) if (f_steps >= 4 && clk && oe_prev[p] && !uoe[p]) begin
+      assert (uio[p] == expected);
+      if (!value_written) assert (uio[p] == pad_prev[p]);
+    end
+    always @(*) if (f_steps >= 4 && clk && rst_n && oe_prev[p] && !uoe[p]) begin
+      cover (!value_written && !pad_chg[p]);
+      cover (value_written && pad_chg[p]);
+    end
+  end endgenerate
+`endif
+
   // the late path is live: a pad really changes after a falling edge
   always @(*) if (f_past && !clk && rst_n) cover (pad_chg != 15'h0);
 endmodule
