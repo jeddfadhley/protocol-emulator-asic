@@ -1,0 +1,129 @@
+# An independent logic analyser for the board runs: the sigrok-pico firmware
+# on the Seeed XIAO RP2040, read by plain sigrok-cli through libsigrok's
+# raspberrypi-pico driver. Nothing here comes from this project's code.
+#
+#   runs on every push to branch sigrok-pico. This branch is an orphan that
+#   holds only this file, so no other workflow runs (workflow_dispatch needs
+#   the file on main, which this branch must not touch).
+#
+# uf2       sigrok-pico at a pinned commit, built from source with pico-sdk
+#           2.1.0 (the version its CMakeLists.txt names) for the board
+#           seeed_xiao_rp2040. The prebuilt UF2s in the firmware repo
+#           (pico_sdk_sigrok/release/) are not used. sr_device.h at this
+#           commit selects PICO_MODE 2 ("digital 32"): GPIO n is channel n,
+#           named D<n+2> by the driver, so XIAO GP3 is D5 and GP29 is D31.
+#           Unchanged source; the only build setting is PICO_BOARD.
+# sigrok    libsigrok at a pinned master commit (the raspberrypi-pico driver
+#           is not in any release: 0.5.2 is from 2019, the driver from 2022),
+#           libsigrokdecode at the commit sw/pemu/sigrok.py pins, sigrok-cli
+#           at a pinned master commit. Built on Ubuntu (check that the driver
+#           is listed) and on macOS arm64 (tarball for the bench Mac; it links
+#           Homebrew's glib, libzip, libserialport, libusb, libftdi, hidapi
+#           and python from /opt/homebrew).
+name: sigrok-pico
+on:
+  workflow_dispatch:
+  push:
+    branches: [sigrok-pico]
+env:
+  SIGROK_PICO_COMMIT: 9b7d1442be236d38c87959eb1475ce17a6e2cdd9   # pico-coder/sigrok-pico, 2026-08-07
+  PICO_SDK_COMMIT: 95ea6acad131124694cda1c162c52cd30e0aece0      # raspberrypi/pico-sdk tag 2.1.0
+  PICOTOOL_COMMIT: df21059f7ca6f1babc7f1f3b92122cacffc85951      # raspberrypi/picotool tag 2.1.0
+  LIBSIGROK_COMMIT: 0bc2487778e660f4d3116729b6f4aee2b1996bb0     # sigrokproject/libsigrok master, committed 2025-11-20
+  LIBSIGROKDECODE_COMMIT: 71f451443029322d57376214c330b518efd84f88  # = sw/pemu/sigrok.py COMMIT
+  SIGROK_CLI_COMMIT: f44dd91347e7ac797cefc23162b9fcf0b7329f1f    # sigrokproject/sigrok-cli master
+jobs:
+  uf2:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-newlib build-essential libusb-1.0-0-dev pkg-config
+          arm-none-eabi-gcc --version | head -1
+      - name: Sources at the pinned commits
+        run: |
+          fetch() { mkdir -p "$1" && git -C "$1" init -q && git -C "$1" remote add origin "$2" &&
+                    git -C "$1" fetch -q --depth 1 origin "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch src/sigrok-pico https://github.com/pico-coder/sigrok-pico.git $SIGROK_PICO_COMMIT
+          fetch src/pico-sdk https://github.com/raspberrypi/pico-sdk.git $PICO_SDK_COMMIT
+          git -C src/pico-sdk submodule update -q --init --depth 1 lib/tinyusb
+          fetch src/picotool https://github.com/raspberrypi/picotool.git $PICOTOOL_COMMIT
+          for d in sigrok-pico pico-sdk picotool; do echo "$d $(git -C src/$d rev-parse HEAD)"; done
+          echo "tinyusb $(git -C src/pico-sdk/lib/tinyusb rev-parse HEAD)"
+          grep -n "define PICO_MODE" src/sigrok-pico/pico_sdk_sigrok/sr_device.h
+      - name: picotool from source
+        run: |
+          cmake -S src/picotool -B build/picotool -DPICO_SDK_PATH=$PWD/src/pico-sdk \
+            -DCMAKE_INSTALL_PREFIX=$PWD/picotool-install -DPICOTOOL_FLAT_INSTALL=1
+          cmake --build build/picotool -j4 && cmake --install build/picotool
+      - name: Firmware
+        run: |
+          cmake -S src/sigrok-pico/pico_sdk_sigrok -B build/fw -DPICO_SDK_PATH=$PWD/src/pico-sdk \
+            -DPICO_BOARD=seeed_xiao_rp2040 -Dpicotool_DIR=$PWD/picotool-install/picotool
+          cmake --build build/fw -j4
+          mkdir -p out
+          cp build/fw/pico_sdk_sigrok.uf2 out/sigrok-pico-xiao-rp2040.uf2
+          cp build/fw/pico_sdk_sigrok.elf out/sigrok-pico-xiao-rp2040.elf
+          cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+          {
+            echo "sigrok-pico $SIGROK_PICO_COMMIT (unchanged; PICO_MODE 2 = digital 32)"
+            echo "pico-sdk $PICO_SDK_COMMIT (2.1.0), PICO_BOARD=seeed_xiao_rp2040"
+            echo "picotool $PICOTOOL_COMMIT (2.1.0, built here)"
+            arm-none-eabi-gcc --version | head -1
+          } > BUILD.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sigrok-pico-uf2
+          path: out/
+
+  sigrok:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf autoconf-archive automake libtool pkg-config \
+            libglib2.0-dev libzip-dev libserialport-dev libusb-1.0-0-dev libftdi1-dev \
+            libhidapi-dev python3-dev check
+      - name: Dependencies (macOS, Homebrew)
+        if: runner.os == 'macOS'
+        run: |
+          brew install autoconf autoconf-archive automake libtool pkgconf glib libzip \
+            libserialport libusb libftdi hidapi python@3.12 || true
+          echo "PKG_CONFIG_PATH=$(brew --prefix python@3.12)/lib/pkgconfig" >> $GITHUB_ENV
+      - name: Build libsigrok, libsigrokdecode, sigrok-cli at the pinned commits
+        run: |
+          P=$HOME/sigrok; echo "P=$P" >> $GITHUB_ENV
+          export PKG_CONFIG_PATH=$P/lib/pkgconfig:${PKG_CONFIG_PATH}
+          fetch() { mkdir -p "$1" && git -C "$1" init -q && git -C "$1" remote add origin "$2" &&
+                    git -C "$1" fetch -q --depth 1 origin "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch src/libsigrok https://github.com/sigrokproject/libsigrok.git $LIBSIGROK_COMMIT
+          fetch src/libsigrokdecode https://github.com/sigrokproject/libsigrokdecode.git $LIBSIGROKDECODE_COMMIT
+          fetch src/sigrok-cli https://github.com/sigrokproject/sigrok-cli.git $SIGROK_CLI_COMMIT
+          (cd src/libsigrok && ./autogen.sh && ./configure --prefix=$P --disable-all-drivers \
+             --enable-raspberrypi-pico --without-libieee1284 --disable-bindings --disable-java \
+             --disable-python --disable-ruby --disable-cxx && make -j4 install)
+          (cd src/libsigrokdecode && ./autogen.sh && ./configure --prefix=$P && make -j4 install)
+          (cd src/sigrok-cli && ./autogen.sh && ./configure --prefix=$P && make -j4 install)
+      - name: The driver is there
+        run: |
+          export LD_LIBRARY_PATH=$P/lib DYLD_LIBRARY_PATH=$P/lib
+          $P/bin/sigrok-cli --version
+          $P/bin/sigrok-cli -L | tee drivers.txt
+          grep -q raspberrypi-pico drivers.txt
+          $P/bin/sigrok-cli -L | grep -E "^  (uart|rgb_led_ws281x) "
+      - name: Pack
+        run: |
+          tar -C $HOME -czf sigrok-${{ matrix.os }}.tar.gz sigrok
+          shasum -a 256 sigrok-${{ matrix.os }}.tar.gz | tee sigrok-${{ matrix.os }}.tar.gz.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sigrok-cli-${{ matrix.os }}
+          path: sigrok-${{ matrix.os }}.tar.gz*
