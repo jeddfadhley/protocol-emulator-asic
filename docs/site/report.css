@@ -597,3 +597,4 @@ noscript svg {width:100%;height:auto}
 img.sized {height:auto}
 /* Eight nav items (Tour added): tighter gaps just above the menu breakpoint so the bar stays on one line */
 @media(min-width:821px) and (max-width:960px){.mast .links {gap:13px}.mast .inner {gap:14px}}
+@media(min-width:821px) and (max-width:880px){.mast .links {gap:8px;font-size:14px}.mast .inner {gap:10px}}
