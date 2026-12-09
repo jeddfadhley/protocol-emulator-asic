@@ -262,7 +262,7 @@ The demos use all three engines at once and show timing you can see or hear.
 
 *VGA video, 640 × 480 in 64 colours, rendered here by the chip model. The same demo drives a real monitor from the Basys 3 board.*
 
-**VGA video.** Engine 0 makes the sync signals, engine 1 draws the sky, sun and moving road from packet RAM, and engine 2 draws the car, palms and title. <!-- LOCK: the scene programs (vga_scene, vga_car, sw/designs/synthwave.json, title.json) are on branch video2, not yet on the lock; link them and the RTL frame test once merged. figures/vga-title.png is private/video-preview/title.png. -->
+**VGA video.** Engine 0 makes the sync signals, engine 1 draws the sky, sun and moving road from packet RAM, and engine 2 draws the car, palms and title. <!-- LOCK: the scene programs (vga_scene, vga_car, sw/designs/synthwave.json, title.json) are on branch video2, not yet on the lock; link them and the RTL frame test once merged. figures/vga-title.png is the title scene rendered by the model. -->
 
 **Audio.** The three engines play eight bars of *Smooth Grooves* on ten pins; engine 2's CRC unit makes the drum noise. [Arrangement](band.md) · [Listen](listen.md)
 
