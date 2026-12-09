@@ -141,7 +141,7 @@ Each scenario runs twice with identical code:
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
 | `usb_device_enum`, `usb_device_robust` | the chip as a USB low-speed device: a reference host (±0.25% clock, ±3 ns jitter, random gaps, keep-alives) enumerates it in Linux's order; every reply starts exactly 117 clocks after the host's EOP (allowed 67-216), every bit is 33 clocks, every EOP 66; tokens for another address or endpoint, bad CRCs and truncated packets get no answer ([usb-device.md](usb-device.md)) |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
-| `vga` | 45 lines of 640×480 VGA from both engines: every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make TESTCASE=test_vga_frame`: one frame, pixel for pixel equal to the model) |
+| `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make COCOTB_TEST_FILTER='test_vga_frame$'`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
 | December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
@@ -1557,7 +1557,9 @@ with the layout's own delays (SDF) loaded into every cell:
 The three scenarios written after sign-off (`vga`, `music_box`,
 `midi_synth`) were then run the same way on the same netlist, and pass at
 all three corners at 50 MHz, so the chip's real gates produce the VGA
-signal and the music exactly as the model does.
+signal and the music exactly as the model does. (That run used the first,
+two-colour VGA programs; the 64-colour ones have not yet been run on the
+netlist.)
 
 In December the whole set (86 chip tests: the 53 above plus the 33 for the
 twelve December protocols) was run again on the timed netlist of the layout

@@ -17,6 +17,7 @@
     A_PIN_LATE, A_IMEM_SEL, A_IMEM_PAGE, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
     A_PC0, A_PC1, A_BANK] = Array.from({ length: 25 }, (_, i) => 0x60 + i);
   const A_CTRL2 = 0x79;     // v5 stage 4: CTRL's layout for engines 2/3
+  const A_MAC_CTRL = 0x7a, A_MAC_ACC0 = 0x7b, A_MAC_ACC1 = 0x7c;  // v5 stage 3
   const A_FEATURES = 0x7d;
   const CHIP_ID = 0x5045;
   const VERSION = 0x0005;
@@ -77,7 +78,7 @@
   class Effects {
     constructor() {
       this.out_mask = 0; this.out_val = 0; this.oe_mask = 0; this.oe_val = 0;
-      this.late_val = 0; this.flag_set = 0; this.flag_clr = 0;
+      this.late_val = 0; this.flag_set = 0; this.flag_clr = 0; this.mac_cmd = null;
       this.ev_timed_out = false; this.ev_rx_ovf = false;  // v5 S2
       this.tx_pop = false; this.rx_push = null;
     }
@@ -104,6 +105,139 @@
         this.out_val = (this.out_val & ~m) | v;
         this.late_val = (this.late_val & ~m) | (late ? m : 0);
       }
+    }
+  }
+
+
+  // ----- v5 stage 3: the shared MAC (model.py Mac, clock for clock) -----
+  const MAC_PA = 0, MAC_PB = 1, MAC_PW = 2, MAC_CFG = 3, MAC_BIAS = 4, MAC_RUN = 5, MAC_WR = 6,
+    MAC_INC = 7, MAC_RD = 8, MAC_MULA = 9, MAC_MUL = 10, MAC_MACC = 11, MAC_LOG = 12, MAC_GIVE = 13;
+  const P_IDLE = 0, P_REQ = 1, P_GAP = 2, P_TAIL = 3;
+  const T_BLO = 0, T_BHI = 1, T_A = 2, T_B = 3, T_INC = 4, T_RD = 5;
+  const M40 = (1n << 40n) - 1n;
+  const sxN = (v, bits) => { v = BigInt(v) & ((1n << BigInt(bits)) - 1n); return v >> BigInt(bits - 1) ? v - (1n << BigInt(bits)) : v; };
+  const sx = (v, bits) => { v &= (1 << bits) - 1; return v >> (bits - 1) ? v - (1 << bits) : v; };
+  const lg8 = (x) => { if (x <= 0) return 0; const e = 31 - Math.clz32(x); return 8 * e + (((x << 3) >> e) & 7); };
+  function macRes(acc, s, clamp) {
+    const t = sxN(acc, 40) >> BigInt(s);
+    if (!clamp) return Number(t & 0xffffn);
+    return t < 0n ? 0 : Number(t > 255n ? 255n : t);
+  }
+  class Mac {
+    constructor() {
+      this.owner = 0; this.en = 0;
+      this.pa = 0; this.pb = 0; this.pw = 0; this.ta = 0; this.cfg = 0;
+      this.acc = 0n; this.opa = 0; this.opb = 0; this.prod = 0n;
+      this.tmp = 0; this.rdq = 0; this.lgq = 0; this.resq = 0;
+      this.cmd = 0; this.ph = P_IDLE;
+      this.tl = 0; this.cnt = 0; this.slot = 0; this.ab = 0; this.bb = 0;
+      this.rv = 0; this.rtag = 0; this.rbyte = 0; this.mv = 0; this.macc = 0; this.pv = 0; this.pacc = 0;
+      this.rdata = 0;
+    }
+    get busy() { return this.ph !== P_IDLE ? 1 : 0; }
+    ctrlWord() { return (this.busy << 15) | (this.en << 2) | this.owner; }
+    q(idx) {
+      const a = this.acc;
+      switch (idx) {
+        case 0: return this.resq;
+        case 1: return Number(a & 0xffffn);
+        case 2: return Number((a >> 16n) & 0xffffn);
+        case 3: return sx(Number((a >> 32n) & 0xffn), 8) & M16;
+        case 4: return this.rdq;
+        case 5: return this.lgq;
+        default: return 0;
+      }
+    }
+    request() {
+      if (this.ph !== P_REQ) return [false, false, 0, 0];
+      const c = this.cmd;
+      const we = c === MAC_WR || (c === MAC_INC && this.cnt === 0);
+      const addr = c === MAC_BIAS ? this.pa : c === MAC_RUN ? (this.slot ? this.pb : this.pa)
+        : c === MAC_WR ? this.pw : this.ta;
+      return [true, we, addr, this.tmp];
+    }
+    operand(w, b8, hi, u) {
+      if (b8) { const b = hi ? (w >> 8) & 255 : w & 255; return u ? b : sx(b, 8); }
+      return u ? w : sx(w, 16);
+    }
+    step(gnt, ram, cmd = null, ctrl = null) {
+      const cfg = this.cfg;
+      const A8 = (cfg >> 5) & 1, B8 = (cfg >> 6) & 1, UA = (cfg >> 8) & 1, UB = (cfg >> 9) & 1;
+      if (ctrl !== null) cmd = null;
+      const [req, we, addr, wd] = this.request();
+      const g = req && gnt;
+      const rdata = this.rdata;
+      let acc = this.acc;
+      if (this.pv) acc = ((this.pacc ? acc : 0n) + this.prod) & M40;
+      if (this.rv && this.rtag === T_BHI) acc = sxN((rdata << 16) | this.tmp, 32) & M40;
+      if (cmd && cmd[0] === MAC_BIAS && (cmd[1] & 1)) acc = 0n;
+      const ncfg = cmd && cmd[0] === MAC_CFG ? cmd[1] & 1023 : cfg;
+      const n = { acc, cfg: ncfg, resq: macRes(acc, ncfg & 31, (ncfg >> 7) & 1) };
+      n.rv = 0; n.mv = 0; n.pv = this.mv; n.pacc = this.macc;
+      if (this.mv) n.prod = BigInt(this.opa) * BigInt(this.opb);
+      if (this.rv) {
+        const t = this.rtag;
+        if (t === T_BLO) n.tmp = rdata;
+        else if (t === T_A) n.opa = this.operand(rdata, A8, this.rbyte, UA);
+        else if (t === T_B) { n.opb = this.operand(rdata, B8, this.rbyte, UB); n.mv = 1; n.macc = 1; }
+        else if (t === T_INC) n.tmp = rdata === M16 ? rdata : rdata + 1;
+        else if (t === T_RD) n.rdq = rdata;
+      }
+      let rnext = null;
+      if (this.ph === P_REQ && g) {
+        const c = this.cmd;
+        if (c === MAC_BIAS) {
+          Object.assign(n, { rv: 1, rtag: this.cnt & 2 ? T_BLO : T_BHI, pa: (this.pa + 1) & 1023, cnt: this.cnt - 1 });
+          if (this.cnt === 1) Object.assign(n, { ph: P_TAIL, tl: 1 });
+        } else if (c === MAC_RUN) {
+          const last = this.cnt === 1;
+          Object.assign(n, { rv: 1, rtag: this.slot ? T_B : T_A, rbyte: this.slot ? this.bb : this.ab, slot: 1 - this.slot });
+          if (!this.slot) {
+            if (!A8 || this.ab || last) n.pa = (this.pa + 1) & 1023;
+            n.ab = A8 && !this.ab && !last ? 1 : 0;
+          } else {
+            if (!B8 || this.bb || last) n.pb = (this.pb + 1) & 1023;
+            n.bb = B8 && !this.bb && !last ? 1 : 0;
+            n.cnt = this.cnt - 1;
+            if (last) Object.assign(n, { ph: P_TAIL, tl: 3 });
+          }
+        } else if (c === MAC_WR) {
+          Object.assign(n, { pw: (this.pw + 1) & 1023, ph: P_TAIL, tl: 1 });
+        } else if (c === MAC_INC) {
+          if (this.cnt) Object.assign(n, { rv: 1, rtag: T_INC, cnt: 0, ph: P_GAP });
+          else n.ph = P_IDLE;
+        } else {
+          Object.assign(n, { rv: 1, rtag: T_RD, ph: P_TAIL, tl: 1 });
+        }
+        if (we) ram[addr] = wd;
+        else rnext = ram[addr];
+      } else if (this.ph === P_GAP) {
+        n.ph = P_REQ;
+      } else if (this.ph === P_TAIL) {
+        if (this.cmd === MAC_LOG) n.lgq = lg8(this.tmp);
+        n.tl = this.tl - 1;
+        if (this.tl === 1) n.ph = P_IDLE;
+      }
+      if (cmd) {
+        const [i, d] = cmd;
+        n.cmd = i;
+        if (i === MAC_PA) n.pa = d & 1023;
+        else if (i === MAC_PB) n.pb = d & 1023;
+        else if (i === MAC_PW) n.pw = d & 1023;
+        else if (i === MAC_BIAS) Object.assign(n, { ph: d & 1 ? P_TAIL : P_REQ, tl: 1, cnt: 2 });
+        else if (i === MAC_RUN) Object.assign(n, { ph: d & 1023 ? P_REQ : P_TAIL, tl: 3, cnt: d & 1023, slot: 0, ab: 0, bb: 0 });
+        else if (i === MAC_WR) Object.assign(n, { tmp: d, ph: P_REQ });
+        else if (i === MAC_INC) Object.assign(n, { ta: d & 1023, cnt: 1, ph: P_REQ });
+        else if (i === MAC_RD) Object.assign(n, { ta: d & 1023, ph: P_REQ });
+        else if (i === MAC_MULA) n.opa = UA ? d : sx(d, 16);
+        else if (i === MAC_MUL || i === MAC_MACC) Object.assign(n, { opb: UB ? d : sx(d, 16), mv: 1, macc: i === MAC_MACC ? 1 : 0, ph: P_TAIL, tl: 2 });
+        else if (i === MAC_LOG) Object.assign(n, { tmp: d, ph: P_TAIL, tl: 1 });
+        else if (i === MAC_GIVE) n.owner = d & 3;
+      }
+      if (ctrl !== null) Object.assign(n, { owner: ctrl & 3, en: (ctrl >> 2) & 1, ph: P_IDLE, rv: 0, mv: 0, pv: 0 });
+      if (rnext !== null) this.rdata = rnext;
+      Object.assign(this, n);
+      return g;
     }
   }
 
@@ -186,7 +320,7 @@
     }
     nextPc(pc) { return pc === this.wrap_top ? this.wrap_bottom : (pc + 1) & 511; }
 
-    execute(pinIn, flags, imem, fx) {
+    execute(pinIn, flags, imem, fx, mac = null) {
       this.now = this.time;
       this.time = (this.time + 1) & M16;
       if (this.delay) {
@@ -279,14 +413,18 @@
           else if (dst === 6) { this.isr = data; this.isr_cnt = n; }
           if (this.crc_out && n === 1) this.crcFeed(data);
         }
-      } else if (op === 4 && (ins & 16)) { // v5 stage 3: mput / mget. The playground
-        // has no MAC (MAC_CTRL.EN = 0): both complete at once, mget gives 0
-        if (ins & 128) {
+      } else if (op === 4 && (ins & 16)) { // v5 stage 3: mput / mget (mac null: not the owner)
+        if (mac !== null && mac.busy) {
+          done = false;
+        } else if (!(ins & 128)) {
+          fx.mac_cmd = [ins & 15, [this.x, this.y, this.now, this.isr][(ins >> 5) & 3] & M16];
+        } else {
+          const v = mac !== null ? mac.q(ins & 15) : 0;
           const dst = (ins >> 5) & 3;
-          if (dst === 0) this.x = 0;
-          else if (dst === 1) this.y = 0;
-          else if (dst === 2) { this.isr = 0; this.isr_cnt = 16; }
-          else { this.osr = 0; this.osr_cnt = 0; }
+          if (dst === 0) this.x = v;
+          else if (dst === 1) this.y = v;
+          else if (dst === 2) { this.isr = v; this.isr_cnt = 16; }
+          else { this.osr = v; this.osr_cnt = 0; }
         }
       } else if (op === 4) { // PUSH / PULL
         const isPull = (ins >> 7) & 1, cond = (ins >> 6) & 1, block = (ins >> 5) & 1;
@@ -512,6 +650,7 @@
       this.engines = many(() => new Engine());
       this.lines = many(() => new Line());  // v5 S5
       this.ctrl = 0; this.ctrl2 = 0; this.flags = 0;
+      this.mac = new Mac();  // v5 stage 3
       this.pin_out = strap ? 0x7f00 : 0;
       this.pin_oe = 0; this.pin_late = 0;
       this.pin_prev = this.pin_out;
@@ -588,6 +727,9 @@
         case A_BANK: return this.bank;
         case A_FEATURES: return this.features;
         case A_CTRL2: return this.ctrl2;
+        case A_MAC_CTRL: return this.mac.ctrlWord();
+        case A_MAC_ACC0: return Number(this.mac.acc & 0xffffn);
+        case A_MAC_ACC1: return Number((this.mac.acc >> 16n) & 0xffffn);
         default: break;
       }
       // DMAn_ADDR/COUNT and PCn: channels/engines 0/1, or 2/3 with BANK.ENG
@@ -629,8 +771,11 @@
       const dmaSel = ramWe || ramPre ? null : this.dmaGrant(we ? fifoEng : null, rc ? fifoEng : null);
       // On a reset edge the packet SRAM still samples a granted read.
       // A selected write holds the SRAM output and reset suppresses the write.
+      const [mreq, mwe, maddr] = this.mac.request();
+      const macGnt = mreq && !(ramWe || ramPre) && dmaSel === null;
       if (ramPre && !ramWe) this.pram_dout = this.ram[this.ram_addr];
       else if (dmaSel !== null && !this.dch[dmaSel].rx) this.pram_dout = this.ram[this.dch[dmaSel].addr];
+      else if (macGnt && !mwe) this.pram_dout = this.ram[maddr];
       if (bus && !(bus.rst_n ?? true)) {
         this.resetRegisters(ui_in & 0x80);
         return rdata;
@@ -668,7 +813,9 @@
           e.divcnt = 0;
           tick = step[i];
         }
-        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx);
+        const own = this.mac.en && this.mac.owner === i;
+        if (tick) e.execute(this.lines[i].view(pinIn), this.flags, this.imem[i], fx, own ? this.mac : null);
+        if (!own) fx.mac_cmd = null;
       }
 
       let pinOut = this.pin_out, pinOe = this.pin_oe, flags = this.flags, pinLate = this.pin_late;
@@ -695,6 +842,10 @@
         }
         dch[c].advance();
       }
+      // v5 stage 3: the MAC has the RAM port last, when nobody above uses it
+      const mcmd = (fxs.find((fx) => fx.mac_cmd !== null) || { mac_cmd: null }).mac_cmd;
+      if (macGnt && mwe) ram = ram.slice();
+      this.mac.step(macGnt, ram, mcmd, we && addr === A_MAC_CTRL ? wdata : null);
 
       for (let i = 0; i < ne; i++) {
         const e = this.engines[i], fx = fxs[i];

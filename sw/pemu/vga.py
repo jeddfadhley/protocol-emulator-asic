@@ -1,17 +1,23 @@
-"""VGA output: 640x480 at 60 Hz from the two engines (vga_sync + vga_pixels).
+"""VGA output: 640x480 at 60 Hz from the engines.
 
 The pins follow the TinyVGA PMOD, plugged into the bidirectional (uio)
 header: uio[0] R1, [1] G1, [2] B1, [3] VSYNC, [4] R0, [5] G0, [6] B0,
-[7] HSYNC. Engine 0 makes the sync pulses and a dark blue background,
-engine 1 draws a 64x32 one-bit picture from the packet RAM in green.
+[7] HSYNC. Engine 0 (`vga_sync`) makes the sync pulses and gives every line
+its own background colour from a 480-line table in the packet RAM. On top,
+either engine 1 (`vga_pixels`) draws a 64x32 one-bit picture by adding one
+colour wire (the ink), or engines 1 and 2 (`vga_plasma`) draw a moving
+64-colour pattern.
 
-`picture()` turns a picture (text, or the emu beside text) into the 128 words, `setup()` starts it on any bench,
-and `VgaMonitor` + `decode()` check the timing and recover the picture the
-way a monitor would.
+`picture()` turns a picture into its 128 words, `line_table()` turns 480
+line colours into 240 words, `setup()`/`setup_plasma()` start a demo on any
+bench, and `VgaMonitor` + `decode()` check the timing and recover the frames
+the way a monitor would. `expected_frame()`/`expected_plasma()` say what a
+frame must be. Designs (colours, picture, pattern) come from small JSON
+files: see sw/pemu/video.py.
 """
 
-from .host import EngineConfig
-from .model import A_FLAG_SET, A_PIN_OE
+from .host import EngineConfig, ctrl, ctrl2
+from .model import A_CTRL, A_CTRL2, A_FLAG_CLR, A_FLAG_SET, A_PIN_CLR, A_PIN_OE
 
 R1, G1, B1, VSYNC, R0, G0, B0, HSYNC = range(8)
 WIDTH, HEIGHT = 64, 32          # the picture
@@ -109,7 +115,7 @@ def border(img):
 
 
 def demo_picture():
-    return emu_picture(["PEMU", "HELLO"])
+    return emu_picture(["CHRO", "NIUM"])
 
 
 def emu_picture(lines):
@@ -168,22 +174,131 @@ def picture(img):
     return words
 
 
-def configs():
-    sync = EngineConfig(clkdiv=15, set_base=VSYNC, set_count=5, crc_init=478, x=14)
-    pixels = EngineConfig(clkdiv=1, out_base=G1, set_base=G1, set_count=1, pull_thresh=15)
+BLANK = 0x88                    # both syncs idle (high), every colour wire off
+TABLE_ADDR = 128                # the line table follows the picture
+TABLE_WORDS = V_VISIBLE // 2    # 240: two lines per word
+RAM_WORDS = 1024                # engine 0's ring reads all of it each frame
+INK_PINS = {"R1": R1, "G1": G1, "B1": B1}
+
+
+def line_byte(r, g, b):
+    """The 8 wires for a line colour (levels 0-3), with both syncs idle."""
+    for v in (r, g, b):
+        if not 0 <= v <= 3:
+            raise ValueError(f"colour level {v} is not 0-3")
+    return (r >> 1 | (g >> 1) << 1 | (b >> 1) << 2 | (r & 1) << 4 | (g & 1) << 5
+            | (b & 1) << 6 | BLANK)
+
+
+def line_table(lines):
+    """480 line bytes to the 240 table words (the upper byte is the even line)."""
+    if len(lines) != V_VISIBLE:
+        raise ValueError(f"the line table needs {V_VISIBLE} lines, not {len(lines)}")
+    return [lines[2 * i] << 8 | lines[2 * i + 1] for i in range(TABLE_WORDS)]
+
+
+def ram_image(picture_words, lines):
+    """The whole packet RAM: picture at 0, line table at TABLE_ADDR, zeros
+    after it (engine 0's ring reads and drops them, and every word a DMA
+    reads must be written first: docs/isa.md, clarification 21)."""
+    ram = [0] * RAM_WORDS
+    ram[:len(picture_words)] = picture_words
+    ram[TABLE_ADDR:TABLE_ADDR + TABLE_WORDS] = line_table(lines)
+    return ram
+
+
+# The default background: a sunset, deep blue at the top through purple and
+# magenta to orange at the bottom. Stops are (line, (r, g, b)) in levels 0-3;
+# green stays below 2 so the picture's ink (G1) adds to every line.
+SUNSET = [(0, (0, 0, 1)), (150, (1, 0, 2)), (270, (2, 0, 2)), (370, (3, 0, 1)), (479, (3, 1, 0))]
+BAYER4 = (0, 2, 1, 3)           # ordered dither over 4 lines
+
+
+def gradient(stops, dither="ordered"):
+    """480 line colours (levels 0-3) from colour stops, linear in between.
+    dither: "ordered" (a 4-line Bayer pattern, so the steps look smooth) or
+    "none" (round to the nearest level)."""
+    stops = sorted(stops)
+    if not stops or stops[0][0] != 0 or stops[-1][0] != V_VISIBLE - 1:
+        raise ValueError(f"the stops must start at line 0 and end at line {V_VISIBLE - 1}")
+    out = []
+    for y in range(V_VISIBLE):
+        k = max(i for i, (line, _) in enumerate(stops) if line <= y)
+        (y0, c0), (y1, c1) = stops[k], stops[min(k + 1, len(stops) - 1)]
+        f = 0 if y1 == y0 else (y - y0) / (y1 - y0)
+        t = (BAYER4[y % 4] + 0.5) / 4 if dither == "ordered" else 0.5
+        out.append(tuple(min(3, int(a + (b - a) * f + t)) for a, b in zip(c0, c1)))
+    return out
+
+
+def sunset_lines():
+    return [line_byte(*c) for c in gradient(SUNSET)]
+
+
+def configs(ink=G1):
+    sync = EngineConfig(clkdiv=15, out_base=0, out_count=8, set_base=VSYNC, set_count=5,
+                        autopull=True, pull_thresh=16, crc_init=478, x=14, y=BLANK)
+    pixels = EngineConfig(clkdiv=1, out_base=ink, set_base=ink, set_count=1, pull_thresh=15)
     return sync, pixels
 
 
-async def setup(b, words, sync_prog, pixel_prog):
-    """Load both programs and the picture, then start (any bench)."""
-    sync, pixels = configs()
+async def start_sync(b, sync_prog, ram, table=TABLE_ADDR):
+    """Pins, engine 0 and the RAM with its ring (from `table`); flags cleared."""
+    # Stop every engine and channel and empty their FIFOs, so a demo started
+    # after another one begins exactly as on a fresh chip.
+    await b.write(A_CTRL, 0)
+    await b.write(A_CTRL2, 0)
+    for ch in range(3):
+        await b.dma_wide(ch, 0, 0)
+    await b.write(A_CTRL, ctrl(flush=3))
+    await b.write(A_CTRL2, ctrl2(flush=4))
+    await b.write(A_PIN_CLR, 0xFF)
     await b.write(A_PIN_OE, 0xFF)
-    await b.setup(0, sync_prog, 0, sync)
-    await b.setup(1, pixel_prog, 0, pixels)
-    await b.ram_write(0, words)
-    await b.dma(1, 0, 255)          # engine 1, ring over the whole RAM
+    await b.setup(0, sync_prog, 0, configs()[0])
+    await b.ram_write(0, ram)
+    await b.dma_wide(0, table, 0x7FF)        # the ring: table first, all 1,024 words
+    await b.write(A_FLAG_CLR, 0xFF)
+
+
+async def setup(b, words, sync_prog, pixel_prog, lines=None, ink=G1):
+    """Load both programs, the picture and the line table, then start (any bench).
+    lines: 480 line bytes (default the sunset); ink: the pin the picture adds."""
+    await start_sync(b, sync_prog, ram_image(words, lines or sunset_lines()))
+    await b.setup(1, pixel_prog, 0, configs(ink)[1])
+    await b.dma(1, 0, 255)          # engine 1, ring over the picture (words 0-127)
     await b.write(A_FLAG_SET, 1 << 1)   # load the first row at once
     await b.start(3)
+
+
+PLASMA_HI, PLASMA_LO = R1, R0   # the two engines' 3 wires
+
+
+def plasma_programs(source):
+    """vga_plasma for engine 1 (starts on LINE) and engine 2 (on LINE2, one
+    vga_sync tick = 16 clocks earlier, so 16 ticks more delay)."""
+    from .asm import assemble
+    two = source.replace(".define START 0", ".define START 2").replace(".define LEAD 0", ".define LEAD 16")
+    return assemble(source), assemble(two)
+
+
+def plasma_config(base, c, s):
+    return EngineConfig(clkdiv=0, out_base=base, out_count=3, set_base=base, set_count=3,
+                        x=c & 0xFFFF, y=s & 0xFFFF, crc_init=s & 0xFFFF)
+
+
+async def setup_plasma(b, sync_prog, plasma_source, hi, lo, lines=None):
+    """The moving pattern: engine 1 drives R1 G1 B1 with (C, S) = hi, engine 2
+    R0 G0 B0 with lo. Engine 0 shows `lines` (default black) where neither
+    draws. All three engines restart on the same clock, so every frame is
+    reproducible from the start."""
+    p1, p2 = plasma_programs(plasma_source)
+    await start_sync(b, sync_prog, ram_image([], lines or [BLANK] * V_VISIBLE))
+    await b.setup(1, p1, 0, plasma_config(PLASMA_HI, *hi))
+    await b.setup(2, p2, 0, plasma_config(PLASMA_LO, *lo))
+    # Engine 2 is enabled first, waiting for LINE2; then one CTRL write
+    # restarts all three (CTRL[10] for engine 2) and enables engines 0 and 1.
+    await b.write(A_CTRL2, ctrl2(enable=4))
+    await b.write(A_CTRL, ctrl(enable=3, restart=7))
 
 
 class VgaMonitor:
@@ -278,11 +393,94 @@ def to_rgb(c):
     return ch(R1, R0), ch(G1, G0), ch(B1, B0)
 
 
-def expected_frame(img, background=1 << B0, ink=1 << G1):
-    """The 640x480 screen a picture should give."""
+def expected_frame(img, lines=None, ink=G1):
+    """The 640x480 screen a picture over a line table should give."""
+    lines = lines or sunset_lines()
     rows = []
     for y in range(V_VISIBLE):
         src = img[y // (V_VISIBLE // HEIGHT)]
-        rows.append([background | (ink if src[x // (H_VISIBLE // WIDTH)] else 0)
+        bg = lines[y] & 0x77
+        rows.append([bg | (1 << ink if src[x // (H_VISIBLE // WIDTH)] else 0)
                      for x in range(H_VISIBLE)])
     return rows
+
+
+def _plasma_bits(x):
+    """X's top 3 bits as the wires show them: bit 15 on the first (R) pin."""
+    return (x >> 15 & 1) | (x >> 14 & 1) << 1 | (x >> 13 & 1) << 2
+
+
+def plasma_lines(c, s, frame):
+    """One engine's 480 lines of frame `frame` (0 = the frame the engines
+    start in): rows of 320 3-bit values."""
+    per_frame = sum(s + c * n for n in range(V_VISIBLE))
+    p = (per_frame * frame) & 0xFFFF
+    rows = []
+    for n in range(V_VISIBLE):
+        y = (s + c * n) & 0xFFFF
+        rows.append([_plasma_bits((p + i * y) & 0xFFFF) for i in range(H_VISIBLE // 2)])
+        p = (p + y) & 0xFFFF
+    return rows
+
+
+def expected_plasma(hi, lo, frame):
+    """The 640x480 screen of the pattern in frame `frame` after the start."""
+    a, b = plasma_lines(*hi, frame), plasma_lines(*lo, frame)
+    return [[ra[x // 2] | rb[x // 2] << 4 for x in range(H_VISIBLE)] for ra, rb in zip(a, b)]
+
+
+# ----- the scene (vga_scene on engine 1) -----
+
+SCENE_KINDS = {"sky": 0, "sun": 1, "ground": 2, "end": 3}
+
+
+SUN_MIN = 12                    # the leftmost L = 0 sun edge vga_scene can place
+
+
+def sun_base(left):
+    """(BASE, LEFT_DELAY) that put the sun's L = 0 edge at pixel `left`
+    (SUN_MIN or more); the edge for L is left + 2L."""
+    if left < SUN_MIN:
+        raise ValueError(f"the sun's left edge must be at pixel {SUN_MIN} or more")
+    base = (left - 4) // 8 - 1
+    return base, 2 * (left - 4 - 8 * (base + 1))
+
+
+def scene_program(source, sun_left=SUN_MIN, grid_lo=8, dash=27):
+    """vga_scene with the host's settings: where the sun's L = 0 edge is,
+    and the 4 bits of depth + TIME that make a grid line."""
+    from .asm import assemble
+    base, delay = sun_base(sun_left)
+    src = source.replace(".define LEFT_DELAY 0 ", f".define LEFT_DELAY {delay} ")
+    src = src.replace(".define BASE 0 ", f".define BASE {base} ")
+    src = src.replace(".define GRID_HI 4", f".define GRID_HI {12 - grid_lo}")
+    src = src.replace(".define GRID_LO 8", f".define GRID_LO {grid_lo}")
+    src = src.replace(".define GRID_REST 11 ", f".define GRID_REST {grid_lo + 3} ")
+    src = src.replace(".define DASHV 27 ", f".define DASHV {dash} ")
+    return assemble(src)
+
+
+def scene_config(sky, ground, grid):
+    return EngineConfig(clkdiv=0, out_base=0, out_count=8, set_base=0, set_count=5,
+                        autopull=True, pull_thresh=16, x=ground, y=sky, crc_init=grid)
+
+
+CAR_MAC = 0x7A          # MAC_CTRL
+
+
+def car_config(road):
+    return EngineConfig(clkdiv=0, out_base=0, out_count=8, autopull=False, pull_thresh=11, y=road)
+
+
+async def setup_scene(b, sync_prog, scene_prog, ram, sky, ground, grid, start=0, car=None, loopback=False):
+    """Engine 0 (sync) and engine 1 (the scene) both read the ring from word
+    `start` (the scene's stream); engine 1 wins every pixel it writes. With
+    `car`, engine 2 runs vga_car over it (its words are RAM 0 .. start-1)."""
+    ram = (list(ram) + [0] * RAM_WORDS)[:RAM_WORDS]
+    await start_sync(b, sync_prog, ram, table=start)
+    await b.setup(1, scene_prog, 0, scene_config(sky, ground, grid))
+    await b.dma_wide(1, start, 0x7FF)
+    if car is not None:
+        await b.setup(2, car, 0, car_config(sky))
+        await b.write(CAR_MAC, 2 | 4)       # MAC owner engine 2, enabled
+    await b.start(7 if car is not None else 3, loopback=loopback)

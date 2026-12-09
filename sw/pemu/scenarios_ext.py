@@ -586,8 +586,10 @@ async def dmx_rx(b, div=DMX_DIV):
 # ----- VGA (sw/pemu/vga.py) -----
 
 async def vga(b):
-    """640x480 VGA from both engines: the first three picture rows (45 lines)
-    have exact sync timing and every pixel where a monitor expects it. The
+    """640x480 VGA: the sunset background and picture (engines 0 and 1, the
+    first three picture rows, 45 lines), then the moving pattern (all three
+    engines, 20 lines), with exact sync timing and every pixel where a
+    monitor expects it. The
     full-frame check (vsync, 525 lines) is in sw/tests/test_vga.py."""
     from . import vga as v
     img = v.demo_picture()
@@ -599,6 +601,21 @@ async def vga(b):
     want = v.expected_frame(img)
     for y, row in enumerate(rows, start=1):
         assert row == want[y], f"line {y}: " + str(
+            [x for x in range(640) if row[x] != want[y][x]][:10])
+    # Then the moving pattern on engines 1 and 2 (vga_plasma), 20 lines; the
+    # whole frames are checked in sw/tests/test_vga.py.
+    import os
+    from .scenarios import PROGRAMS
+    hi, lo = (1, -375 & 0xFFFF), (8, -3000 & 0xFFFF)
+    src = open(os.path.join(PROGRAMS, "vga_plasma.pasm")).read()
+    await v.setup_plasma(b, program("vga_sync"), src, hi, lo)
+    mon = b.monitor(v.VgaMonitor())
+    await b.run(22 * v.LINE_CLOCKS)
+    rows, problems = v.first_lines(mon.samples, 20)
+    assert not problems, problems[:5]
+    want = v.expected_plasma(hi, lo, 0)
+    for y, row in enumerate(rows, start=1):
+        assert row == want[y], f"pattern line {y}: " + str(
             [x for x in range(640) if row[x] != want[y][x]][:10])
 
 
