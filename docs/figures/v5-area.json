@@ -1,16 +1,16 @@
 {
   "source": {
     "top": "tt_um_jeddfadhley_protocol_emu",
-    "app": "Tiny Tapeout main 53ac72e4",
+    "app": "Tiny Tapeout main 86656d93",
     "repo": "https://github.com/jeddfadhley/protocol-emulator-asic",
-    "commit": "9cb80301483cacfc1a34c2d6576ce6bf3c6c23b6",
-    "workflow_url": "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536",
+    "commit": "f9978367981e172830934d767d2355944b790396",
+    "workflow_url": "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918",
     "sha256": {
-      "tt_um_jeddfadhley_protocol_emu.gds": "15288ab42f72f021d5368a580138904eb0caaa58642a2b5ccf6bad3a2b89ed23",
-      "tt_um_jeddfadhley_protocol_emu.lef": "8c8d11e515027d7888e558ed61bda1e683b486e1733fd472d9542062623b6b1f",
-      "tt_um_jeddfadhley_protocol_emu.v": "c1567dd713cb4b15fb068dac5a3aca9a0ccfaddcac95e1e5c179a6729252674c",
-      "tt_um_jeddfadhley_protocol_emu.nom.spef": "8d34d96468ea0b5f83cf76413a86de42ae2b48dc71614fb61c31890615964123",
-      "metrics.csv": "01bb7217987ee2c13c4f758fcccf63b9a0f1bc966bbb0801be5bef906795df15"
+      "tt_um_jeddfadhley_protocol_emu.gds": "6c702360de84dc49ba42c8757ca9c8a532a239a3b433830e100c7fa5cf87a4c4",
+      "tt_um_jeddfadhley_protocol_emu.lef": "d743acd7677877b28c25cfaa406342cda6a1b07414ca79e8ce2cde925cb1daee",
+      "tt_um_jeddfadhley_protocol_emu.v": "3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b",
+      "tt_um_jeddfadhley_protocol_emu.nom.spef": "153daeff7fb4d81e35e3fced1757f7078df129d91c80e66df94b2696932fb8c3",
+      "metrics.csv": "4f5fcd1123e96496ada2b27170947c45ae41ce07279be003214529d4c6c521e4"
     }
   },
   "tile": {
@@ -27,23 +27,23 @@
         {
           "id": "engine0",
           "label": "Engine 0 logic",
-          "area_nm2": 56391552000,
-          "area_mm2": 0.056391552,
-          "percent": 4.6024262
+          "area_nm2": 63177408000,
+          "area_mm2": 0.063177408,
+          "percent": 5.1562574
         },
         {
           "id": "engine1",
           "label": "Engine 1 logic",
-          "area_nm2": 57848515200,
-          "area_mm2": 0.0578485152,
-          "percent": 4.72133701
+          "area_nm2": 64184400000,
+          "area_mm2": 0.0641844,
+          "percent": 5.23844359
         },
         {
           "id": "engine2",
           "label": "Engine 2 logic",
-          "area_nm2": 57311452800,
-          "area_mm2": 0.0573114528,
-          "percent": 4.67750438
+          "area_nm2": 63716284800,
+          "area_mm2": 0.0637162848,
+          "percent": 5.20023812
         },
         {
           "id": "imem0",
@@ -76,51 +76,51 @@
         {
           "id": "dma",
           "label": "DMA",
-          "area_nm2": 10300348800,
-          "area_mm2": 0.0103003488,
-          "percent": 0.84066839
+          "area_nm2": 9883036800,
+          "area_mm2": 0.0098830368,
+          "percent": 0.80660925
         },
         {
           "id": "mac",
           "label": "MAC",
-          "area_nm2": 60423148800,
-          "area_mm2": 0.0604231488,
-          "percent": 4.93146709
+          "area_nm2": 58271270400,
+          "area_mm2": 0.0582712704,
+          "percent": 4.7558404
         },
         {
           "id": "crc",
           "label": "CRC units",
-          "area_nm2": 31704825600,
-          "area_mm2": 0.0317048256,
-          "percent": 2.58760603
+          "area_nm2": 28099612800,
+          "area_mm2": 0.0280996128,
+          "percent": 2.29336469
         },
         {
           "id": "line",
           "label": "Line decoders",
-          "area_nm2": 35691062400,
-          "area_mm2": 0.0356910624,
-          "percent": 2.91294484
+          "area_nm2": 36398678400,
+          "area_mm2": 0.0363986784,
+          "percent": 2.97069729
         },
         {
           "id": "spi",
           "label": "SPI host interface",
-          "area_nm2": 30378499200,
-          "area_mm2": 0.0303784992,
-          "percent": 2.4793572
+          "area_nm2": 31750185600,
+          "area_mm2": 0.0317501856,
+          "percent": 2.59130811
         },
         {
           "id": "other",
           "label": "Other glue and shared logic",
-          "area_nm2": 182824387200,
-          "area_mm2": 0.1828243872,
-          "percent": 14.92130858
+          "area_nm2": 170664278400,
+          "area_mm2": 0.1706642784,
+          "percent": 13.9288549
         },
         {
           "id": "unused",
           "label": "Unused space",
-          "area_nm2": 486781606400,
-          "area_mm2": 0.4867816064,
-          "percent": 39.728937
+          "area_nm2": 483510243200,
+          "area_mm2": 0.4835102432,
+          "percent": 39.46194297
         }
       ]
     },
@@ -130,58 +130,58 @@
         {
           "id": "flops",
           "label": "Flip-flops",
-          "area_nm2": 108795052800,
-          "area_mm2": 0.1087950528,
-          "percent": 8.87936549
+          "area_nm2": 119097216000,
+          "area_mm2": 0.119097216,
+          "percent": 9.72018196
         },
         {
           "id": "logic",
           "label": "Logic gates",
-          "area_nm2": 198453628800,
-          "area_mm2": 0.1984536288,
-          "percent": 16.19689736
+          "area_nm2": 212507971200,
+          "area_mm2": 0.2125079712,
+          "percent": 17.34394991
         },
         {
           "id": "repair",
           "label": "Timing and slew buffers / inverters",
-          "area_nm2": 90868780800,
-          "area_mm2": 0.0908687808,
-          "percent": 7.41630337
+          "area_nm2": 100750003200,
+          "area_mm2": 0.1007500032,
+          "percent": 8.22276454
         },
         {
           "id": "hold",
           "label": "Hold buffers",
-          "area_nm2": 94735267200,
-          "area_mm2": 0.0947352672,
-          "percent": 7.73186869
+          "area_nm2": 62282908800,
+          "area_mm2": 0.0622829088,
+          "percent": 5.08325238
         },
         {
           "id": "clock",
           "label": "Clock tree",
-          "area_nm2": 11338185600,
-          "area_mm2": 0.0113381856,
-          "percent": 0.92537199
+          "area_nm2": 11401689600,
+          "area_mm2": 0.0114016896,
+          "percent": 0.9305549
         },
         {
           "id": "tie",
           "label": "Tie cells",
-          "area_nm2": 17969817600,
-          "area_mm2": 0.0179698176,
-          "percent": 1.46661612
+          "area_nm2": 19501171200,
+          "area_mm2": 0.0195011712,
+          "percent": 1.59159835
         },
         {
           "id": "antenna",
           "label": "Antenna diodes",
-          "area_nm2": 713059200,
-          "area_mm2": 0.0007130592,
-          "percent": 0.0581967
+          "area_nm2": 604195200,
+          "area_mm2": 0.0006041952,
+          "percent": 0.04931171
         },
         {
           "id": "fill",
           "label": "Fill / decap / tap",
-          "area_nm2": 425796134400,
-          "area_mm2": 0.4257961344,
-          "percent": 34.75157561
+          "area_nm2": 422524771200,
+          "area_mm2": 0.4225247712,
+          "percent": 34.48458158
         },
         {
           "id": "macros",
@@ -201,8 +201,8 @@
     }
   ],
   "routing": {
-    "wirelength_um": 2188212,
-    "vias": 265572,
+    "wirelength_um": 2317915,
+    "vias": 271125,
     "drc_errors": 0,
     "track_use_percent": null
   },
@@ -215,8 +215,8 @@
     "Routing uses the final route__wirelength and route__vias metrics. The submitted metrics do not give a routing-track utilization percentage."
   ],
   "checks": {
-    "gds_netlist_metrics_instances": 93551,
-    "spef_connected_instances_verified": 40238,
+    "gds_netlist_metrics_instances": 94829,
+    "spef_connected_instances_verified": 40549,
     "overlap_nm2": 0,
     "outside_tile_nm2": 0,
     "bar_sums_nm2": [
@@ -235,13 +235,13 @@
     ],
     "attribution_basis_nm2_excluding_empty": {
       "anonymous register": 587865600,
-      "exclusive fanout": 237445084800,
+      "exclusive fanout": 244042243200,
       "instance path": 1865203200,
       "macro path": 215601664000,
-      "named output": 112774032000,
-      "physical fill": 425796134400,
-      "physical support": 12051244800,
-      "shared or unattributed": 158150361600
+      "named output": 123272150400,
+      "physical fill": 422524771200,
+      "physical support": 12005884800,
+      "shared or unattributed": 144371808000
     }
   },
   "gds_masters": {
@@ -256,232 +256,267 @@
       "height_nm": 191340
     },
     "sg13cmos5l_a21o_1": {
-      "count": 325,
+      "count": 321,
       "width_nm": 3360,
       "height_nm": 3780
     },
+    "sg13cmos5l_a21o_2": {
+      "count": 4,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
     "sg13cmos5l_a21oi_1": {
-      "count": 3133,
+      "count": 3235,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_a21oi_2": {
-      "count": 21,
+      "count": 114,
       "width_nm": 3840,
       "height_nm": 3780
     },
     "sg13cmos5l_a221oi_1": {
-      "count": 631,
+      "count": 740,
       "width_nm": 3840,
       "height_nm": 3780
     },
     "sg13cmos5l_a22oi_1": {
-      "count": 1692,
+      "count": 1690,
       "width_nm": 2880,
       "height_nm": 3780
     },
     "sg13cmos5l_and2_1": {
-      "count": 736,
+      "count": 782,
       "width_nm": 2400,
       "height_nm": 3780
     },
-    "sg13cmos5l_and3_1": {
-      "count": 132,
-      "width_nm": 3360,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_and4_1": {
-      "count": 27,
-      "width_nm": 3840,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_antennanp": {
-      "count": 131,
-      "width_nm": 1440,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_buf_1": {
-      "count": 5300,
-      "width_nm": 1920,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_buf_16": {
-      "count": 86,
-      "width_nm": 12000,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_buf_2": {
-      "count": 1239,
-      "width_nm": 2400,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_buf_4": {
-      "count": 1188,
-      "width_nm": 3840,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_buf_8": {
-      "count": 1332,
-      "width_nm": 6240,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_decap_4": {
-      "count": 7474,
-      "width_nm": 1920,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_decap_8": {
-      "count": 24820,
-      "width_nm": 3360,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_dfrbpq_1": {
-      "count": 2170,
-      "width_nm": 12960,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_dfrbpq_2": {
-      "count": 49,
-      "width_nm": 13440,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_dlygate4sd3_1": {
-      "count": 5792,
-      "width_nm": 4320,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_fill_1": {
-      "count": 10998,
-      "width_nm": 480,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_fill_2": {
-      "count": 10021,
-      "width_nm": 960,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_inv_1": {
-      "count": 866,
-      "width_nm": 1440,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_inv_2": {
-      "count": 7,
-      "width_nm": 1920,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_mux2_1": {
-      "count": 571,
-      "width_nm": 4800,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_mux4_1": {
-      "count": 122,
-      "width_nm": 10080,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_nand2_1": {
-      "count": 2257,
-      "width_nm": 1920,
-      "height_nm": 3780
-    },
-    "sg13cmos5l_nand2_2": {
+    "sg13cmos5l_and2_2": {
       "count": 12,
       "width_nm": 2880,
       "height_nm": 3780
     },
+    "sg13cmos5l_and3_1": {
+      "count": 155,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and3_2": {
+      "count": 2,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and4_1": {
+      "count": 32,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_and4_2": {
+      "count": 1,
+      "width_nm": 4320,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_antennanp": {
+      "count": 111,
+      "width_nm": 1440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_1": {
+      "count": 5493,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_16": {
+      "count": 111,
+      "width_nm": 12000,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_2": {
+      "count": 1470,
+      "width_nm": 2400,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_4": {
+      "count": 1300,
+      "width_nm": 3840,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_buf_8": {
+      "count": 1480,
+      "width_nm": 6240,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_decap_4": {
+      "count": 8341,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_decap_8": {
+      "count": 23818,
+      "width_nm": 3360,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dfrbpq_1": {
+      "count": 2400,
+      "width_nm": 12960,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dfrbpq_2": {
+      "count": 30,
+      "width_nm": 13440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_dlygate4sd3_1": {
+      "count": 3811,
+      "width_nm": 4320,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_fill_1": {
+      "count": 11459,
+      "width_nm": 480,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_fill_2": {
+      "count": 10662,
+      "width_nm": 960,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_1": {
+      "count": 888,
+      "width_nm": 1440,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_2": {
+      "count": 20,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_4": {
+      "count": 3,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_inv_8": {
+      "count": 2,
+      "width_nm": 4800,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_mux2_1": {
+      "count": 762,
+      "width_nm": 4800,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_mux2_2": {
+      "count": 5,
+      "width_nm": 5280,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_mux4_1": {
+      "count": 119,
+      "width_nm": 10080,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2_1": {
+      "count": 2525,
+      "width_nm": 1920,
+      "height_nm": 3780
+    },
+    "sg13cmos5l_nand2_2": {
+      "count": 29,
+      "width_nm": 2880,
+      "height_nm": 3780
+    },
     "sg13cmos5l_nand2b_1": {
-      "count": 590,
+      "count": 547,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_nand2b_2": {
-      "count": 1,
+      "count": 11,
       "width_nm": 3840,
       "height_nm": 3780
     },
     "sg13cmos5l_nand3_1": {
-      "count": 800,
+      "count": 734,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_nand3b_1": {
-      "count": 63,
+      "count": 89,
       "width_nm": 3360,
       "height_nm": 3780
     },
     "sg13cmos5l_nand4_1": {
-      "count": 267,
+      "count": 234,
       "width_nm": 2880,
       "height_nm": 3780
     },
     "sg13cmos5l_nor2_1": {
-      "count": 2522,
+      "count": 2576,
       "width_nm": 1920,
       "height_nm": 3780
     },
     "sg13cmos5l_nor2_2": {
-      "count": 13,
+      "count": 53,
       "width_nm": 2880,
       "height_nm": 3780
     },
     "sg13cmos5l_nor2b_1": {
-      "count": 375,
+      "count": 387,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_nor2b_2": {
-      "count": 3,
+      "count": 14,
       "width_nm": 3360,
       "height_nm": 3780
     },
     "sg13cmos5l_nor3_1": {
-      "count": 600,
+      "count": 596,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_nor3_2": {
-      "count": 20,
+      "count": 32,
       "width_nm": 4320,
       "height_nm": 3780
     },
     "sg13cmos5l_nor4_1": {
-      "count": 137,
+      "count": 138,
       "width_nm": 2880,
       "height_nm": 3780
     },
     "sg13cmos5l_nor4_2": {
-      "count": 18,
+      "count": 23,
       "width_nm": 5760,
       "height_nm": 3780
     },
     "sg13cmos5l_o21ai_1": {
-      "count": 3138,
+      "count": 3208,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_or2_1": {
-      "count": 245,
+      "count": 274,
       "width_nm": 2400,
       "height_nm": 3780
     },
     "sg13cmos5l_or2_2": {
-      "count": 1,
+      "count": 4,
       "width_nm": 2880,
       "height_nm": 3780
     },
     "sg13cmos5l_or3_1": {
-      "count": 68,
+      "count": 85,
       "width_nm": 3360,
       "height_nm": 3780
     },
     "sg13cmos5l_or4_1": {
-      "count": 10,
+      "count": 30,
       "width_nm": 3840,
       "height_nm": 3780
     },
     "sg13cmos5l_tiehi": {
-      "count": 2291,
+      "count": 2502,
       "width_nm": 1920,
       "height_nm": 3780
     },
@@ -491,12 +526,12 @@
       "height_nm": 3780
     },
     "sg13cmos5l_xnor2_1": {
-      "count": 706,
+      "count": 734,
       "width_nm": 3840,
       "height_nm": 3780
     },
     "sg13cmos5l_xor2_1": {
-      "count": 362,
+      "count": 442,
       "width_nm": 3840,
       "height_nm": 3780
     }

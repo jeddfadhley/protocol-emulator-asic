@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the submitted PEMU v5 layout. Requires gdstk (pip install gdstk).
+"""Measure the signed-off Chronium layout (gds run 48222617918). Requires gdstk (pip install gdstk).
 
 Usage: python measure_v5_area.py /path/to/tt_submission/tt_submission
 Reads the signed-off GDS, LEF, routed Verilog, SPEF and run metrics. Emits an
@@ -186,7 +186,7 @@ def kind_of(name, master, tree):
     if family in ("buf", "inv"):
         if re.fullmatch(r'_\d+_', name):
             return "logic"  # Synthesis-created logic, including functional NOTs.
-        require(re.fullmatch(r'(?:place|wire|max_length|max_cap|fanout|input|sram_(?:in|out)_buf_)\d+', name),
+        require(re.fullmatch(r'(?:place|wire|rebuffer|max_length|max_cap|fanout|input|sram_(?:in|out)_buf_)\d+', name),
                 f"Unknown buffer purpose: {name}")
         return "repair"
     if family in ("tiehi", "tielo"):

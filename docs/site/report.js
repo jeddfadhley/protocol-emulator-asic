@@ -28,34 +28,34 @@ function serialPlayground() {
     if (event) event.preventDefault();
     const current = simulate(parseInt(form.elements.byte.value, 16));
     const rows = [ticks(baseline), ticks(current)];
-    const W = 760, H = 310, L = 96, R = 736, T0 = -3, T1 = 81;
+    const W = 760, H = 204, L = 96, R = 736, T0 = -3, T1 = 81;
     const x = t => (L + (R - L) * (t - T0) / (T1 - T0)).toFixed(1);
     const union = [...new Set(rows.flatMap(r => r.edges))].sort((p, q) => p - q);
     const names = ["S", "0", "1", "2", "3", "4", "5", "6", "7", "P"];
     let s = '<rect width="' + W + '" height="' + H + '" fill="' + C.bg + '"/>';
     for (let i = 0; i < 11; i++) {
       const t = 1 + 8 * i;
-      s += '<path d="M' + x(t) + ' 52V246" stroke="' + C.guide + '" stroke-dasharray="2 4"/><text x="' + x(t) + '" y="270" text-anchor="middle">' + t + '</text>';
-      if (i < 10) s += '<text x="' + x(t + 4) + '" y="40" text-anchor="middle" fill="' + C.dim + '">' + names[i] + '</text>';
+      s += '<path d="M' + x(t) + ' 28V150" stroke="' + C.guide + '" stroke-dasharray="2 4"/><text x="' + x(t) + '" y="172" text-anchor="middle">' + t + '</text>';
+      if (i < 10) s += '<text x="' + x(t + 4) + '" y="20" text-anchor="middle" fill="' + C.dim + '">' + names[i] + '</text>';
     }
-    s += '<text x="' + (L - 14) + '" y="270" text-anchor="end" fill="' + C.dim + '">tick</text><text x="' + (L - 14) + '" y="40" text-anchor="end" fill="' + C.dim + '">bit</text>';
-    s += '<path d="M' + L + ' 250H' + R + '" stroke="' + C.dim + '"/>';
-    for (let t = 0; t <= T1; t++) s += '<path d="M' + x(t) + ' 250v' + ((t - 1) % 8 === 0 ? 6 : 3) + '" stroke="' + C.dim + '"/>';
+    s += '<text x="' + (L - 14) + '" y="172" text-anchor="end" fill="' + C.dim + '">tick</text><text x="' + (L - 14) + '" y="20" text-anchor="end" fill="' + C.dim + '">bit</text>';
+    s += '<path d="M' + L + ' 154H' + R + '" stroke="' + C.dim + '"/>';
+    for (let t = 0; t <= T1; t++) s += '<path d="M' + x(t) + ' 154v' + ((t - 1) % 8 === 0 ? 6 : 3) + '" stroke="' + C.dim + '"/>';
     [baseline, current].forEach((result, k) => {
-      const top = 66 + 96 * k, hi = top, lo = top + 54, own = new Set(rows[k].edges);
+      const top = 38 + 62 * k, hi = top, lo = top + 40, own = new Set(rows[k].edges);
       let level = 1, path = "M" + L + " " + hi;
       for (const t of rows[k].edges) { level ^= 1; path += "H" + x(t) + "V" + (level ? hi : lo); }
       s += '<path d="' + path + 'H' + R + '" fill="none" stroke="' + C.s[k] + '" stroke-width="3"/>' +
-        '<text x="14" y="' + (top + 26) + '" font-weight="bold" font-size="18">' + hex(result.received) + '</text>' +
-        '<rect x="14" y="' + (top + 36) + '" width="26" height="4" fill="' + C.s[k] + '"/>';
+        '<text x="14" y="' + (top + 22) + '" font-weight="bold" font-size="17">' + hex(result.received) + '</text>' +
+        '<rect x="14" y="' + (top + 30) + '" width="26" height="4" fill="' + C.s[k] + '"/>';
       level = 1;
       for (const t of union) {
         if (own.has(t)) { level ^= 1; continue; }
         s += '<rect x="' + (x(t) - 5).toFixed(1) + '" y="' + ((level ? hi : lo) - 5) + '" width="10" height="10" fill="' + C.bg + '" stroke="' + C.s[k] + '" stroke-width="2"/>';
       }
     });
-    s += '<rect x="' + L + '" y="288" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
-      '<text x="' + (L + 18) + '" y="298" fill="' + C.dim + '">no edge in this trace; the other trace has one at the same tick</text>';
+    s += '<rect x="' + L + '" y="186" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
+      '<text x="' + (L + 18) + '" y="196" fill="' + C.dim + '">no edge in this trace; the other trace has one at the same tick</text>';
     document.getElementById("wave").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" shape-rendering="crispEdges" aria-label="UART pin traces for ' +
       hex(baseline.received) + ' and ' + hex(current.received) + ' on one tick ruler" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="' + C.ink + '">' + s + '</svg>';
     const all = rows.flatMap(r => r.edges), off = all.filter(t => (t - 1) % 8 !== 0).length;
