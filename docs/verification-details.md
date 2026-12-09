@@ -997,7 +997,7 @@ push. Reproduce a failure with the seed it prints.
 ## 9. Checks added with each v5 block
 
 Written as each block was merged. Test counts in this section are the
-counts at that time; the current suite is 173 chip tests run by default.
+counts at that time; the current suite is 178 chip tests run by default (179 with the VGA frame).
 
 ### v5 stage 1: SRAM macros (branch `v5`)
 

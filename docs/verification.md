@@ -18,16 +18,19 @@ same `src/`, `formal/` and `sw/pemu/model.py` as the documented commit
 | Method | What it proves | What it does not cover | Evidence |
 |---|---|---|---|
 | **Model-vs-RTL lockstep** | The RTL core equals the Python reference model ([sw/pemu/model.py](../sw/pemu/model.py)) on every clock. The check compares pins, output enables, flags, every engine register, FIFO levels, the MAC, the line decoders and the packet RAM. The test drives random programs over the whole encoding, random configuration, random input pins and random host traffic. 34 named coverage items and all 7 opcodes must each be hit, or the test fails ([test/test_cosim.py:656-664](../test/test_cosim.py#L656-L664)). | The SPI host interface: the core bench drives the register bus directly. The test is only as good as the model, and the model was written from the same spec. A bug in both would pass. | [test/test_cosim.py:614](../test/test_cosim.py#L614). CI: 150 seeds x 3,000 clocks, 31/31 core tests ([test.yaml:28-33](../.github/workflows/test.yaml#L28-L33)). `lockstep-long` run [48204359849](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48204359849) on `65634bd`: 20 shards x 50 seeds x 20,000 clocks = 20,000,000 random clocks, all shards pass ([lockstep-long.yaml:5-7](../.github/workflows/lockstep-long.yaml#L5-L7)). |
-| **cocotb directed and scenario tests (chip level)** | Real firmware runs on the whole chip, driven through the real SPI pins, against device models written separately from the chip. The tests decode content, check CRCs and time bits to the clock. 146 protocol scenarios ([sw/pemu/scenarios.py:709-727](../sw/pemu/scenarios.py#L709-L727)) plus 28 directed tests ([test/test.py](../test/test.py)): 174 tests, 173 run by default (the whole-frame VGA test needs `VGA_FRAME`). The scenarios also run on the model, inside the 899-test Python suite. | Device models are ours. Coverage is what each scenario exercises. Two tests are RTL-only and skipped at gate level ([test/test.py:564](../test/test.py#L564), [:594](../test/test.py#L594)). | CI: chip `TESTS=173 PASS=172 SKIP=1` (before the 28th directed test, `test_ethernet_monitor_clock_origin`, was added in `65634bd`). Model: 888 passed, 11 skipped. The `meminit` job reruns the same suites with the SRAMs random or all-X at power-up ([test.yaml:66](../.github/workflows/test.yaml#L66)). |
+| **cocotb directed and scenario tests (chip level)** | Real firmware runs on the whole chip, driven through the real SPI pins, against device models written separately from the chip. The tests decode content, check CRCs and time bits to the clock. 146 protocol scenarios ([sw/pemu/scenarios.py:721-727](../sw/pemu/scenarios.py#L721-L727)) plus 33 directed tests ([test/test.py](../test/test.py)): 179 tests, 178 run by default (the whole-frame VGA test needs `VGA_FRAME`). The scenarios also run on the model, inside the 927-test Python suite. | Device models are ours. Coverage is what each scenario exercises. Two tests are RTL-only and skipped at gate level ([test/test.py:659](../test/test.py#L659), [:689](../test/test.py#L689)). | CI: chip `TESTS=173 PASS=172 SKIP=1` (before the 28th directed test, `test_ethernet_monitor_clock_origin`, was added in `65634bd`). Model: 888 passed, 11 skipped. Directed tests added later (pad release, coverage holes, model-only claims) are counted above; their CI run is on the submitted commit. The `meminit` job reruns the same suites with the SRAMs random or all-X at power-up ([test.yaml:66](../.github/workflows/test.yaml#L66)). |
 | **Second simulator** | Icarus and Verilator give the same result and the same clock count for every RTL test. | Both are event simulators of the same RTL. Neither checks the netlist. | [verilator.yaml](../.github/workflows/verilator.yaml), `equivalence` job, CI run. |
 | **Formal: block properties** | By BMC plus k-induction, so the properties hold in every reachable state. Every instruction takes exactly 1 + delay ticks plus stalls. Ticks are exactly CLKDIV + 1 clocks apart. Delay ticks are inert. FIFOs keep order and never over- or underflow. The DMA does at most one transfer per clock. The MAC grant rules hold. The line-decoder event rules hold. The registered host decode equals the plain decode. | RTL only, not the netlist. Some properties are proven only inside the block that states them (see details, section 3). | [formal/run.sh:30-41](../formal/run.sh#L30-L41); assertions e.g. [src/pe_engine.v:992-1008](../src/pe_engine.v#L992-L1008), [:1101-1112](../src/pe_engine.v#L1101-L1112). CI `formal` job (`DEPTH=16`). |
 | **Formal: engine non-interference** | Two copies of the engine run the same program with free data. Theorem 1: if they make the same control decisions, they have the same PC, delay, tick and TIME on every clock, and can write pins only on the same clocks. Theorem 2: constant-time programs have identical timing for all data. | Engine write strobes, not pads. The engine is checked alone. | [formal/ni_timing.v](../formal/ni_timing.v), [formal/ni_run.sh](../formal/ni_run.sh). 17 negative checks: 13 weakened assumptions plus 4 RTL mutations, each of which must produce a counterexample ([formal/ni_sanity.sh:24-74](../formal/ni_sanity.sh#L24-L74)). CI `formal` job. |
 | **Formal: pad proofs** | Two whole three-engine chips are compared at their real output ports, with both clock edges modelled. Theorem P covers any program; Theorem C covers constant-time programs. A UART proof uses the shipped `uart_tx`. A footprint lemma and a pin-path lemma complete the set. All are unbounded (k-induction). See section 2. | Wire and gate delays, glitches on the routed chip, SPI timing, inputs near a clock edge, SPI MISO, and the memories (cut). | [formal/ni_pad.sh](../formal/ni_pad.sh), [ni_pad.v](../formal/ni_pad.v), [ni_pad_chip.vh:180-185](../formal/ni_pad_chip.vh#L180-L185). 48 negative checks ([formal/ni_pad_sanity.sh:65-154](../formal/ni_pad_sanity.sh#L65-L154)). `formal-pads` run [48057862405](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48057862405) on `93ae444` (same `src/` as `65634bd`): P, C, UART, both lemmas and the half-clock model check proved; 48/48 counterexamples found. |
-| **Formal: shipped firmware against protocol specs** | Eight shipped programs (`uart_tx`, `uart_rx`, `eth_tx`, `ws2812`, `spi_master`, `i2c_master`, `irda_tx`, `sent_rx`) run on the engine RTL after the real host setup. For any data and any input timing within stated limits, the line is exactly what the protocol requires. Eight planted program bugs are each caught ([formal/prog/sanity.sh:40-75](../formal/prog/sanity.sh#L40-L75)). | Bounded (1-2 frames), not inductive. Not in CI. The last full run was local, before the final fixes ([docs/v5-plan.md:123-128](v5-plan.md)). `can_tx` and `dshot` are too long for the method. | [formal/prog/run.sh](../formal/prog/run.sh); `uart_tx` and `eth_tx` also run in `./reproduce.sh` ([tools/reproduce.py:354](../tools/reproduce.py#L354)). |
-| **Formal: MAC constant time** | The MAC's busy time and its RAM request trace do not depend on operands, RAM words or the accumulator. | Not in any workflow. | [formal/mac_run.sh](../formal/mac_run.sh): 6 negative checks ([:51-61](../formal/mac_run.sh#L51-L61)). |
+| **Formal: shipped firmware against protocol specs** | Eight shipped programs (`uart_tx`, `uart_rx`, `eth_tx`, `ws2812`, `spi_master`, `i2c_master`, `irda_tx`, `sent_rx`) run on the engine RTL after the real host setup. For any data and any input timing within stated limits, the line is exactly what the protocol requires. Eight planted program bugs are each caught ([formal/prog/sanity.sh:45-80](../formal/prog/sanity.sh#L45-L80)). | Bounded (1-2 frames), not inductive. `can_tx` and `dshot` are too long for the method. | [formal/prog/run.sh](../formal/prog/run.sh): 12 bounded checks and 12 reachability covers. CI `formal-programs` job, one shard per program plus the mutation checks ([test.yaml:183-199](../.github/workflows/test.yaml#L183-L199)); all eight also run in `./reproduce.sh --full` ([tools/reproduce.py:386](../tools/reproduce.py#L386)). |
+| **Formal: MAC constant time** | The MAC's busy time and its RAM request trace do not depend on operands, RAM words or the accumulator. | The MAC alone, not the engines that use it. | [formal/mac_run.sh](../formal/mac_run.sh): 6 negative checks ([:55-65](../formal/mac_run.sh#L55-L65)). CI `formal` job ([test.yaml:180-181](../.github/workflows/test.yaml#L180-L181)). |
 | **Mutation testing (hand-written)** | The checks notice realistic bugs. 81 bugs are planted one at a time in the RTL ([test/mutate.py:41](../test/mutate.py#L41)) and every one must be caught. | The bugs were written by the people who wrote the tests. Zero-delay simulation cannot see a race between clock edges. | CI run: 10 shards (9 + 9 x 8 = **81/81 killed**). |
 | **Mutation testing (tool-chosen)** | Yosys `mutate`, 300 single-bit netlist mutations fixed before the first run: 271/300 killed. All 29 survivors classified: 21 equivalent, 8 test gaps. Five new tests then killed all 8 (279/300). | Measured on the previous chip revision. Not rerun on v5. | [test/MUTATION_AUTO_RESULTS.md:19-25](../test/MUTATION_AUTO_RESULTS.md); [mutation.yaml](../.github/workflows/mutation.yaml) run 47550608043. |
 | **Gate-level simulation** | The chip tests run on the routed netlist. This is how the pad glitch in section 3 was found. | Zero-delay functional cells: no pulse widths, no setup or hold. No timed (SDF) gate-level run of v5 is recorded yet ([gl-timed.yaml](../.github/workflows/gl-timed.yaml) exists). | `gds.yaml` `gl_test`. Run [48072982610](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48072982610) (a 66 MHz candidate layout, `57fb65a`): A16 failed. The run was cancelled at test 149 of 173. |
+| **Formal: gates equal RTL** | Sequential equivalence of a fresh Yosys synthesis and of the routed 66 MHz netlist against the RTL: 2,813 comparison points, 0 non-equivalent, with the four SRAMs as black boxes. A planted netlist change is caught. | Run on `65634bd`, before the pad-retention fix `4daffae`; not yet rerun on the shipping RTL. Functional equivalence only: no delays. | [formal/gates_eq.sh](../formal/gates_eq.sh); [verification-details.md, section 3](verification-details.md#gates-equal-rtl-sequential-equivalence-formalgates_eqsh); manual [gates-eq.yaml](../.github/workflows/gates-eq.yaml). |
+| **Code coverage** | Verilator line, branch and toggle coverage of `src/` over the core and chip suites: lines 986/990 (99.6%), branches 397/398 (99.75%), toggles 11,178/11,482 (97.35%). Eight directed tests closed 231 missing counters; every remaining point is classified. | Measured on `65634bd`. Coverage shows a line ran, not that its result was checked. | [test/coverage/README.md](../test/coverage/README.md), [holes.tsv](../test/coverage/holes.tsv). |
+| **Random-program fuzzing** | Three random engine programs with DMA and SPI host traffic, RTL (Verilator) against the model on every clock, with an automatic reducer. The assembler fuzz (1,010,000 inputs) found 0 crashes and 0 round-trip failures, and found one bug: out-of-range `.trap`/`.wrap` targets, now rejected. | Local and manual-dispatch runs only. | [test/fuzz_programs.py](../test/fuzz_programs.py), [test/fuzz_evidence/README.md](../test/fuzz_evidence/README.md), [fuzz-programs.yaml](../.github/workflows/fuzz-programs.yaml). |
 | **sigrok cross-check** | Our traces are decoded by sigrok's protocol decoders, which other people wrote from the specs. 26 scenarios are decoded ([sw/pemu/independent.py:716](../sw/pemu/independent.py#L716)), plus 5 at real protocol speed ([:746](../sw/pemu/independent.py#L746)). The unmodified `sigrok-cli` must produce the same annotations as our in-process stand-in. | Traces come from the model, not the RTL. sigrok does not check everything; missing checks (CAN CRC, 1-Wire CRC) are added from the spec. | [sigrok.yaml](../.github/workflows/sigrok.yaml), called from `test.yaml`: `sigrok / apt` and `sigrok / source` pass in the CI run. |
 | **Stranger blind test** | Fresh AI agents, given only the manual, wrote firmware for protocols drawn at random from a public beacon. sigrok judged the results. Test 2 (v5): **10 of 10 pass** on the model. Rule 8 reran every attempt on the chip: the RTL equals the model on every clock (30/30 attempts, 100.6 million clocks), and the gate-level netlist equals the RTL (30/30). On the RTL through real SPI, 18 of 20 official attempts decode. lfast and FlexRay fail because their host programs refill the FIFO faster than SPI can. | Transmitters only, in simulation only. Not run on a board. | [stranger/README.md:412-436](../stranger/README.md); [test/stranger_rtl.py](../test/stranger_rtl.py); `stranger-rtl` run [47921036859](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47921036859) (`05a3e0c`, a v5 commit before the final fixes); sigrok run [47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685). |
 | **Outside tests from the spec alone** | An outside agent wrote 180 tests from the public spec without seeing our code. They were run unmodified. RTL: 164 pass, 16 fail. Model: 162 pass, 16 fail, 2 skipped. All 16 failures test the older register behaviour that v5 changed on purpose (11 are the host RAM pointer no longer wrapping at word 127). | The tests were written for the previous revision's spec. Run locally, not in CI. | [sealed/results/round1-on-v5.md:9](../sealed/results/round1-on-v5.md), [round1b-on-v5.md:9](../sealed/results/round1b-on-v5.md), triage files beside them. |
@@ -102,7 +105,7 @@ times are in [verification-details.md, section 3](verification-details.md#3-form
 
 ## 3. Two bugs found by verification
 
-### Reset could pull a driven-high GPIO low (gate level) [PENDING]
+### Reset could pull a driven-high GPIO low (gate level)
 
 **Test.** `test_a16_reset_drive_to_release`
 ([test/test.py:95-124](../test/test.py#L95-L124)) drives GPIO 0 high
@@ -130,9 +133,20 @@ operation.
 without delays. It shows that the edge exists, but not how long the pulse
 is on silicon.
 
-**Status.** Fix pending. The RTL here is the frozen `v5-final` RTL and
-still has the hazard. Until a fix is signed off, treat this as a known
-limit (section 4).
+**Fix.** Commit `4daffae` (`src/pe_core.v`): on the rising edge where a
+GPIO's output enable falls, including the edge that samples reset, both pad
+data controls keep their previous value, so data cannot change while the
+driver turns off. The pin contract is in [isa.md, section 1](isa.md#1-pins).
+
+**Checks of the fix.** `test_a16_reset_drive_to_release` passes on the RTL.
+The pin-path lemma ([`ni_pins.v`](../formal/ni_pins.v)) proves that a
+released pad does not change on its release edge, and the per-pin
+`ni_release` check (`NI_PAD_ONLY=release formal/ni_pad.sh`) proves it with
+covers for a release with and without a same-clock data write. The
+`gl-synth` workflow's structural lint ([tools/gl_pad_lint.py](../tools/gl_pad_lint.py))
+checks a synthesised netlist for OE falling while pad data changes, and
+that pad outputs are reset-determined. The gate-level result for the
+routed layout is in the `gds` run on the submitted commit.
 
 ### The Ethernet test monitor stamped every event one clock early
 
@@ -173,10 +187,9 @@ More bugs found by the checks are listed in
 
 ## 4. Known limits
 
-- **Reset glitch on GPIOs** (section 3). Fix pending. If the chip ships
-  without the fix, a driven-high bidirectional pin can pulse low during
-  reset. The routed layout decides whether the pulse appears, and its
-  width is unmeasured.
+- **GPIO release ordering** (section 3). The RTL fix holds pad data on
+  every release. Enabling a GPIO can still switch data and OE on the same
+  edge; [isa.md](isa.md#1-pins) gives the glitch-free order.
 - **No v5 silicon or board measurement.** Every v5 result is from
   simulation, formal proof or layout analysis. The FPGA build has not been
   run on a board.
@@ -184,14 +197,13 @@ More bugs found by the checks are listed in
   run in section 3 was cancelled before it finished. Timed (SDF) runs
   at three corners exist only for the previous revision (see details,
   section 12).
-- **Proofs are on the RTL.** No proof covers the netlist or the GDS. The
-  netlist is checked by gate-level simulation, and timing by static
-  timing analysis.
-- **Bounded firmware proofs.** The eight program proofs cover 1-2 frames
-  and are not in CI. Their last full run was before the final RTL fixes.
-- **Proofs and tests outside CI.** The MAC constant-time proof
-  (`formal/mac_run.sh`), the program proofs and the outside tests run on
-  demand only.
+- **Proofs are on the RTL.** The gate-equivalence check ties the netlist
+  to the RTL functionally, but it ran on `65634bd`, before the pad fix.
+  The netlist is otherwise checked by gate-level simulation, and timing by
+  static timing analysis.
+- **Bounded firmware proofs.** The eight program proofs cover 1-2 frames.
+- **Tests outside CI.** The outside tests, the gate-equivalence check and
+  the fuzzer run on demand only.
 - **Tool-chosen mutations not rerun on v5.** The 300-mutant campaign
   (271/300 blind) was measured on the previous revision. The 81
   hand-written mutants run in CI on v5.
