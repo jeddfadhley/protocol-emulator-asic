@@ -10,7 +10,7 @@ equals the RTL with the same formal flow that proves the sign-off netlist
 - Layout under test: the lock commit's `gds` run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
   (commit `05ab685`). It reads `tt_submission/tt_um_jeddfadhley_protocol_emu.gds`
   (SHA256 `620bb361…93e3`), which is byte-identical to LibreLane's `final/gds`.
-- Result: layout-eq run [48405877839](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48405877839).
+- Result: layout-eq run [48418705299](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299).
 
 ## Why LibreLane's LVS is not enough
 
