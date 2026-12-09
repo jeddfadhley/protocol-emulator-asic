@@ -6,7 +6,7 @@
   --text:#E9E7EC; --muted:#ABA6B2; --link:#FF7AC8; --label:#FF7AC8;
   --btn:#FF66B8; --btn-hover:#FF85C8; --btntext:#1A0A12;
   --stat:#FFAA55; --title:#FFAA55; --fail:#FF8095; --pass:#E9E7EC;
-  --s1:#FFAA55; --s2:#FF7AC8; --s3:#C9A0FF;
+  --s1:#FFAA55; --s2:#FF7AC8; --s3:#C9A0FF; --track:#77707F;
   --pix:"Chronium Pixel",ui-monospace,Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --serif:var(--sans);
@@ -173,7 +173,7 @@ ul.limits li + li {margin-top:10px}
 .report .player button,.player button {font:700 14px/1 var(--sans);min-width:72px;padding:9px 12px;background:transparent;color:var(--text);border:1.5px solid currentColor;border-radius:0;cursor:pointer}
 .report .player button:hover {background:var(--card);color:var(--text)}
 .player input[type="range"] {flex:1;min-width:32px;appearance:none;-webkit-appearance:none;border:0;border-radius:0;height:6px;margin:0;
-  background:linear-gradient(to right,var(--link) var(--played,0%),var(--rule) var(--played,0%))}
+  background:linear-gradient(to right,var(--link) var(--played,0%),var(--track) var(--played,0%))}
 .player input[type="range"]::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;background:var(--text);width:6px;height:18px;border:0;border-radius:0}
 .player input[type="range"]::-moz-range-thumb {background:var(--text);width:6px;height:18px;border:0;border-radius:0}
 .player span {min-width:9ch;text-align:right}

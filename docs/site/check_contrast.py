@@ -16,7 +16,8 @@ PAIRS = [
     ("btntext", "btn", "primary button", False), ("btntext", "btn-hover", "primary button, hover", False),
     ("stat", "bg", "title and stat numbers", True), ("fail", "card", "Fail text and marker", False),
     ("s1", "card", "figure series 1", True), ("s2", "card", "figure series 2", True), ("s3", "card", "figure series 3", True),
-    ("muted", "bg", "player time, input border", True), ("guide", "card", "figure guides (decorative)", None),
+    ("muted", "bg", "player time, input border", True), ("track", "bg", "player seek track (unplayed)", True),
+    ("track", "card", "player seek track on cards", True), ("link", "bg", "player seek track (played)", True), ("guide", "card", "figure guides (decorative)", None),
     ("rule", "bg", "dividers (decorative)", None),
 ]
 

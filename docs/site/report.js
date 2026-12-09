@@ -115,14 +115,13 @@ function mediaPlayer(media) {
 }
 
 serialPlayground();
-document.querySelectorAll(".media audio, .media video").forEach(mediaPlayer);
+document.querySelectorAll(".media audio, .media video, .listen audio").forEach(mediaPlayer);
 // Muted looping clips start on their own unless the reader asked for reduced motion; the poster stays otherwise.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {
   if (!still.matches) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
 });
-if (window.PemuBand) PemuBand.attachAll();
 function openLinkedSection() {
   const id = location.hash.slice(1);
   const section = document.getElementById(id);

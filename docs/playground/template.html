@@ -1,6 +1,6 @@
-<title>PEMU Playground</title>
+<title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Run PEMU v5 firmware in your browser and watch the pins, cycle by cycle.">
+<meta name="description" content="Run Chronium firmware in your browser and watch the pins, cycle by cycle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -11,20 +11,21 @@
    condensed caps for labels, mono for code and numbers, colour only for
    data (the pin traces in --model, gains in --edge). */
 :root {
-  --paper: #F3F5F4; --ink: #17191C; --rule: #CFD5D6;
-  --model: #B4315C; --market: #2F5D8C; --edge: #1B7A5A;
+  /* Chronium dark tokens (site design 1b); same values as docs/site/report.css */
+  --paper: #100D12; --ink: #E9E7EC; --rule: #34303A;
+  --model: #FF7AC8; --market: #7FB2FF; --edge: #5FD3A6;
   /* the names the page's script reads */
   --bg: var(--paper); --panel: var(--paper); --muted: var(--ink); --line: var(--rule);
   --grid: var(--rule); --accent: var(--ink); --accent-ink: var(--paper); --accent-soft: var(--rule);
-  --trace: var(--model); --trace-fill: rgba(180, 49, 92, 0.15);
-  --ok: var(--edge); --bad: var(--ink); --code-bg: var(--paper);
+  --trace: var(--model); --trace-fill: rgba(255, 122, 200, 0.15);
+  --ok: var(--edge); --bad: #FF8095; --code-bg: #1C1920;
   --c-comment: var(--ink); --c-kw: var(--ink); --c-num: var(--ink); --c-label: var(--ink); --c-dir: var(--ink);
-  --pc-line: rgba(207, 213, 214, 0.75); --err-line: rgba(180, 49, 92, 0.15);
-  --font-body: "Source Serif 4", Georgia, serif;
-  --font-sans: "Archivo", -apple-system, "Segoe UI", sans-serif;
-  --font-head: "Archivo Narrow", "Archivo", sans-serif;
-  --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  color-scheme: light;
+  --pc-line: rgba(74, 68, 82, 0.85); --err-line: rgba(255, 128, 149, 0.18);
+  --font-body: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-head: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; border-radius: 0 !important; }
 html { font-size: 17px; }
@@ -246,10 +247,10 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>PEMU Playground</h1>
+      <h1>Chronium playground</h1>
       <p>Program the protocol engines of a Tiny Tapeout chip and watch every pin, clock by clock.</p>
     </div>
-    <nav aria-label="Site"><a href="../index.html">PEMU home</a><a href="../judges.html">For judges</a><a href="../xray-explorer/index.html">X-ray explorer</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
+    <nav aria-label="Site"><a href="../index.html">Chronium home</a><a href="../reference.html">Reference</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
   </header>
 
   <aside class="tour" id="tour" aria-label="Guided tour" hidden>
@@ -332,7 +333,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   <section class="how" id="how">
     <div>
       <h2>What you are running</h2>
-      <p>PEMU v5 has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
+      <p>Chronium has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
       <p>The protocols are all software. This page runs real firmware from the project: serial, LEDs, VGA video and a music box, with the same register settings the board uses.</p>
     </div>
     <div>
@@ -703,7 +704,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       } else box.appendChild(notes);
       const more = document.createElement("p");
       more.className = "caption";
-      more.innerHTML = '<a href="../extras.html#the-band">Band recording</a> · <a href="../midi/index.html">MIDI to PEMU</a> (your own MIDI file).';
+      more.innerHTML = '<a href="../listen.html">Band recording with the piano roll</a>.';
       box.appendChild(more);
     }
     box.hidden = false;
