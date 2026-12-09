@@ -6,16 +6,25 @@ masked at the settled output. Primary inputs are stable across each edge.
 SRAM outputs and synthesis don't-cares are unconstrained. A witness from unreachable state
 is possible. The check measures neither propagation delay nor pulse width.
 """
+import argparse
 import json
 import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 import yaml
 import z3
+
+
+@dataclass(frozen=True)
+class Finding:
+    check: str
+    detail: str
+    known_on_v5_final: bool = False
 
 
 def elaborate():
@@ -130,24 +139,25 @@ class Circuit:
 
         after = self.frame(next_leaf)
         for i, (oe, data) in enumerate(zip(self.ports["uio_oe"], self.ports["uio_out"], strict=True)):
-            sources = sorted(self.frontier(data))
             solver = z3.Solver()
-            solver.add(old(oe), z3.Not(after(oe)),
-                       z3.Or([old(b) != after(b) for b in sources]))
-            for reset_n in (False, True):
-                if not satisfiable(solver, old(self.reset) == reset_n):
-                    continue
-                model = solver.model()
-                changed = [self.names.get(b, str(b)) for b in sources
-                           if z3.is_true(model.eval(old(b) != after(b), model_completion=True))]
-                findings.append(f"uio[{i}] {edge}: OE falls while {', '.join(changed)} changes "
-                                f"(rst_n={int(reset_n)})")
+            solver.add(old(oe), z3.Not(after(oe)))
+            # A witness for an expected source could hide a different source
+            # that changes in another model. Query each source independently.
+            for b in sorted(self.frontier(data)):
+                name = self.names.get(b, str(b))
+                known = rising and i < 8 and b in self.flops and name in (
+                    f"u_core.pad_if_low[{i}]", f"u_core.pad_if_high[{i}]")
+                for reset_n in (False, True):
+                    if satisfiable(solver, old(self.reset) == reset_n, old(b) != after(b)):
+                        findings.append(Finding("Pad release", f"uio[{i}] {edge}: OE falls while "
+                                                f"{name} changes (rst_n={int(reset_n)})", known))
 
         for port in ("uio_out", "uio_oe", "uo_out"):
             for i, bit in enumerate(self.ports[port]):
                 for b in sorted(self.frontier(bit)):
                     if rising and b in self.opaque:
-                        findings.append(f"{port}[{i}]: opaque output driver {self.names.get(b, b)}")
+                        findings.append(Finding("Output driver", f"{port}[{i}]: opaque output driver "
+                                                f"{self.names.get(b, b)}"))
                     if b not in self.flops:
                         continue
                     pins, (polarity, _, _) = self.flops[b]
@@ -157,12 +167,17 @@ class Circuit:
                     # but have independent prior flop and SRAM contents.
                     solver = z3.Solver()
                     solver.add(z3.Not(old(self.reset)), update(b, old) != update(b, other))
+                    name = self.names.get(b, str(b))
+                    location = f"{port}[{i}] {edge}: {name}"
                     if satisfiable(solver):
-                        findings.append(f"{port}[{i}] {edge}: {self.names.get(b, b)} "
-                                        "depends on prior state under reset")
+                        known = not rising and (
+                            (port == "uio_out" and i < 8 and name == f"u_core.pin_neg[{i}]") or
+                            (port == "uo_out" and i < 7 and name == f"u_core.pin_neg[{8 + i}]"))
+                        findings.append(Finding("Output reset", f"{location} depends on prior state "
+                                                "under reset", known))
                     elif self.reset not in self.frontier(pins["D"][0]) and (
                             "R" not in pins or self.reset not in self.frontier(pins["R"][0])):
-                        findings.append(f"{port}[{i}] {edge}: {self.names.get(b, b)} has no reset control")
+                        findings.append(Finding("Output reset", f"{location} has no reset control"))
         return findings
 
 
@@ -173,11 +188,36 @@ def satisfiable(solver, *assumptions):
     return result == z3.sat
 
 
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expect-a16", action="store_true",
+                        help="accept the v5-final pad release and pin_neg reset findings")
+    args = parser.parse_args()
+    try:
+        circuit = Circuit(elaborate())
+    except subprocess.CalledProcessError:
+        print("**FAIL — Yosys elaboration, driver and latch checks.** See the Yosys error above.")
+        return 1
+    print("**PASS — Yosys driver and latch checks**")
+    try:
+        findings = circuit.check_edge(True) + circuit.check_edge(False)
+    except (ValueError, RuntimeError) as error:
+        print(f"\n**ERROR — Pad and reset analysis could not finish**\n\n{error}")
+        return 2
+    unexpected = 0
+    for check in ("Pad release", "Output driver", "Output reset"):
+        group = [f for f in findings if f.check == check]
+        expected = sum(f.known_on_v5_final for f in group) if args.expect_a16 else 0
+        failures = len(group) - expected
+        unexpected += failures
+        print(f"\n**{'FAIL' if failures else 'PASS'} — {check}** ({failures} unexpected, {expected} expected)\n")
+        for f in group:
+            status = "EXPECTED v5-final" if args.expect_a16 and f.known_on_v5_final else "FAIL"
+            print(f"- {status} `{f.detail}`")
+    print(f"\nChecked {len(circuit.ports['uio_oe'])} bidirectional pads on both edges "
+          f"and reset on all output cones. {len(findings)} findings, {unexpected} unexpected.")
+    return int(bool(unexpected))
+
+
 if __name__ == "__main__":
-    circuit = Circuit(elaborate())
-    findings = circuit.check_edge(True) + circuit.check_edge(False)
-    for finding in findings:
-        print(finding)
-    print(f"Checked {len(circuit.ports['uio_oe'])} bidirectional pads on both edges, "
-          f"and reset on all output cones: {len(findings)} findings")
-    sys.exit(bool(findings))
+    sys.exit(main())
