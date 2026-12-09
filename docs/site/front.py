@@ -90,7 +90,7 @@ def hero_spin():
             'alt="Pixel-art view of the signed-off layout, layers slightly pulled apart: orange power straps over pink, '
             'blue and purple wiring, four pale SRAM blocks, on a magenta grid"></picture></div>'
             f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from its GDS. '
-            '<a href="tour.html">Take the layout tour</a></figcaption></figure>')
+            '<br><a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
 def stats():
