@@ -1,0 +1,2 @@
+1796810890.368 start ['.tmp/edge_cases.py', '0', '0']
+1796810896.667 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

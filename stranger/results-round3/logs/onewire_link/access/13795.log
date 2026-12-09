@@ -1,0 +1,2 @@
+1796812438.162 start ['-m', 'compare', '../stranger/onewire_link/export/manifest.json']
+1796812438.200 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)

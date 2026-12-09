@@ -36,6 +36,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r test/requirements.txt
+      - name: Round 3's seed (stranger/ROUND3.md), if not committed yet
+        # Waits for drand round 34676212 (2026-12-09 16:00 UTC) when the branch
+        # has round3.txt but no beacon-round3.txt; does nothing otherwise.
+        if: hashFiles('stranger/round3.txt') != ''
+        run: python stranger/fetch_round3_beacon.py out/beacon
       - name: Export traces (the stand-in judges them too; real-speed variants take minutes)
         # Every attempt is exported. (On 2026-12-07, after test 1's draw, swim was left out
         # for a while: the stand-in called start() before metadata(), and the swim decoder,

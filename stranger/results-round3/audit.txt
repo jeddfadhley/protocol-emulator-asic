@@ -1,0 +1,1304 @@
+am230x: 0 read-only files changed, 0 removed, 0 files added outside stranger/am230x/; 1 files in its $TMPDIR
+  tmp: .tmp/check.py
+  python access log: 8 processes, 5 entries outside the sandbox and Python:
+    .access/37742.log: 1796810562.220 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/42431.log: 1796810685.530 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/48660.log: 1796810745.266 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/48660.log: 1796810798.955 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/48660.log: 1796810853.930 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 18 tool calls, 4 to review (outside paths, network, git, other tools):
+    V9UJKSAP Bash: {"command": "mkdir -p <sandbox>/stranger/am230x && cd <sandbox>/stranger/am230x && cat > am230x_ctrl.pasm <<'EOF'\n.program am230x_ctrl\n; AM230x/DHTxx controller (the MCU side): the start signal.\n; Open drain on one pin: PIN_OUT stays 0, pindirs 1 = pull the line low.\n; Config: set_base = the lin
+    PSqKD9WQ Write: {"file_path": "<sandbox>/stranger/am230x/am230x_sensor.pasm", "content": ".program am230x_sensor\n; AM230x/DHTxx sensor side: response + 40 data bits, checksum made on chip.\n; Open drain on one pin: PIN_OUT stays 0, pindirs 1 = pull the line low.\n; Config: set_base = out_base = in_base = the line,
+    8K9KHABE Bash: {"command": "cd <sandbox>/sw && for f in ctrl sensor; do python3 -m pemu.asm ../stranger/am230x/am230x_$f.pasm | wc -l; done", "description": "Count assembled instruction words"}
+    13FBVSed Write: {"file_path": "<sandbox>/stranger/am230x/NOTES.md", "content": "# am230x on PEMU\n\n**Claimed grade: pass**\n\nJudge's last output line (`python3 stranger/judge.py am230x`):\n\n    am230x: PASS  (2329640 clocks, decoder am230x)\n\nsigrok-cli is not installed in this sandbox, so I could not run the s
+  tool results showing paths outside the sandbox: 1
+    LaWuQtmS: ~/.claude/projects/-Users-user-stranger-r3-am230x/2d2e9321-42ad-4026-9ed3-967d632d1cc9/tool-results/b52n45x1z.txt
+  tool results mentioning a denial or the sandbox: 7
+    5TFjrxBB: """The stranger test's judge. python3 stranger/judge.py <protocol> # e.g. ir_rc5 Runs stranger/<protocol>/attempt.py on the reference model, records every pin on every clock, and hands the trace to sigrok's decoder for that protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). The attempt fil
+    V9UJKSAP: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted (eval):17: can't create temp file for here document: operation not permitted (eval):75: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/strange
+    uAaMf4DD: File created successfully at: <sandbox>/stranger/am230x/am230x_ctrl.pasm (file state is current in your context — no need to Read it back)
+    PSqKD9WQ: File created successfully at: <sandbox>/stranger/am230x/am230x_sensor.pasm (file state is current in your context — no need to Read it back)
+    PFEb4goc: File created successfully at: <sandbox>/stranger/am230x/attempt.py (file state is current in your context — no need to Read it back)
+    7JGozW6C: The file <sandbox>/stranger/am230x/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    13FBVSed: File created successfully at: <sandbox>/stranger/am230x/NOTES.md (file state is current in your context — no need to Read it back)
+can: 0 read-only files changed, 0 removed, 0 files added outside stranger/can/; 5 files in its $TMPDIR
+  tmp: .tmp/edge_cases.py
+  tmp: .tmp/check.py
+  tmp: .tmp/edges.py
+  tmp: .tmp/export/can.sr
+  tmp: .tmp/export/manifest.json
+  python access log: 12 processes, 54 entries outside the sandbox and Python:
+    .access/39317.log: 1796810493.791 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/39339.log: 1796810503.350 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810531.425 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810538.369 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810544.888 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810552.040 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810558.360 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/40479.log: 1796810564.808 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810597.339 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810604.365 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810610.795 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810618.218 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810624.589 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810630.343 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810636.899 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810642.605 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810648.170 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810653.576 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810659.196 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810664.996 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810670.754 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810676.100 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810682.132 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810687.376 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810693.592 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810700.958 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810710.145 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810718.425 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810725.330 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810733.726 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810742.526 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810750.284 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810758.637 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810766.699 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810776.080 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810782.755 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810789.757 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810797.603 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810805.013 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810812.595 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810821.414 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810830.066 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810837.083 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810846.882 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810856.206 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810863.291 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810869.877 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/43187.log: 1796810878.247 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/58457.log: 1796810896.667 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/59012.log: 1796810906.652 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/59012.log: 1796810906.833 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/59012.log: 1796810906.854 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/59254.log: 1796810906.974 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/59556.log: 1796810917.806 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 28 tool calls, 2 to review (outside paths, network, git, other tools):
+    6aU3xwxZ Bash: {"command": "cd <sandbox>/stranger/can; sed -i '' -e 's/\\[B-5\\]/[15]/g; s/\\[B-4\\]/[16]/g; s/\\[B-8\\]/[12]/g; s/\\[B-11\\]/[9]/g; s/^.define B 20/; B = 20 ticks per bit (delays below are written as numbers: 15 = B-5, etc.)/' can_tx.pasm && grep -n \"\\[\" can_tx.pasm | head -30; cd ../..; python
+    iTk9PNkf Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 stranger/judge.py --export .tmp/export can && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/export/manifest.json 2>&1 | tail -5"}
+  tool results showing paths outside the sandbox: 2
+    m6tjgphV: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    iTk9PNkf: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 11
+    eRDzXXap: """The stranger test's judge. python3 stranger/judge.py <protocol> # e.g. ir_rc5 Runs stranger/<protocol>/attempt.py on the reference model, records every pin on every clock, and hands the trace to sigrok's decoder for that protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). The attempt fil
+    19N6FtBX: File created successfully at: <sandbox>/stranger/can/can_tx.pasm (file state is current in your context — no need to Read it back)
+    UYKh1fU1: File created successfully at: <sandbox>/stranger/can/attempt.py (file state is current in your context — no need to Read it back)
+    m6tjgphV: Exit code 1 Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 125, in judge want = list(asyncio.run(att.scenario(b, rng))) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File "~/radioconda/lib/python3.12/asyncio/runners.py", line 195, in run return runner.run(main) ^^^^^^^^^^^
+    kU6dM2Ws: (eval):1: can't create temp file for here document: operation not permitted
+    fUhBcsgv: File created successfully at: <sandbox>/stranger/can/check_local.py (file state is current in your context — no need to Read it back)
+    8RJMSxmQ: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    Z4ZT8qiK: File created successfully at: <sandbox>/.tmp/edges.py (file state is current in your context — no need to Read it back)
+    ezW92eA2: The file <sandbox>/stranger/can/check_local.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    pZ89ak9W: File created successfully at: <sandbox>/.tmp/edge_cases.py (file state is current in your context — no need to Read it back)
+    6EFqKYAg: File created successfully at: <sandbox>/stranger/can/NOTES.md (file state is current in your context — no need to Read it back)
+dali: 0 read-only files changed, 0 removed, 0 files added outside stranger/dali/; 0 files in its $TMPDIR
+  python access log: 6 processes, 2 entries outside the sandbox and Python:
+    .access/33066.log: 1796810852.260 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/59559.log: 1796811285.751 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 21 tool calls, 4 to review (outside paths, network, git, other tools):
+    Ds32H9gM Bash: {"command": "cd <sandbox>; F=~/.claude/projects/-Users-user-stranger-r3-dali/82112c95-540c-4129-8bf9-8840dea22083/tool-results/byyh0lgmq.txt; grep -n -i \"clkdiv\\|out_count\\|mov pins\\|shift_right\\|out_right\\|autopull\" $F | head -60", "description": "Search ISA for clkdiv and mov pins
+    mPMimPiy Write: {"file_path": "<sandbox>/stranger/dali/dali_tx.pasm", "content": ".program dali_tx\n; DALI forward-frame transmitter (controller side), active-low line:\n; idle high, bit 1 = low half then high half, bit 0 = high half then low half.\n; Frame: start bit (1), 16 data bits MSB first, then the line idle
+    84z9bK7L Bash: {"command": "cd <sandbox>/stranger/dali; sed -i '' 's/set y, 7$/set y, 23/; s/8 \\* 32 ticks = 4 bit times of idle (2 stop bits + settle)/24 * 32 ticks = 24 Te of idle (>= 22 Te settling)/' dali_tx.pasm; tail -4 dali_tx.pasm\ncat > attempt.py <<'EOF'\n\"\"\"DALI controller (forward frames) on PEMU, 
+    6Eu7qXAK Write: {"file_path": "<sandbox>/stranger/dali/NOTES.md", "content": "# DALI on PEMU: notes\n\n**Claimed grade: pass**\n\nJudge's last output line (stand-in decoder, `python3 stranger/judge.py dali`):\n\n    dali: PASS  (7750838 clocks, decoder dali)\n\nThe second judge (real sigrok-cli via `--export` + `pe
+  tool results showing paths outside the sandbox: 2
+    eRrw3FJG: ~/.claude/projects/-Users-user-stranger-r3-dali/82112c95-540c-4129-8bf9-8840dea22083/tool-results/byyh0lgmq.txt
+    Ds32H9gM: ~/.claude/projects/-Users-user-stranger-r3-dali/82112c95-540c-4129-8bf9-8840dea22083/tool-results/byyh0lgmq.txt
+  tool results mentioning a denial or the sandbox: 8
+    xVZvDT8y: ## ## This file is part of the libsigrokdecode project. ## ## Copyright (C) 2015 Jeremy Swanson <jeremy@rakocontrols.com> ## ## This program is free software; you can redistribute it and/or modify ## it under the terms of the GNU General Public License as published by ## the Free Software Foundation
+    Ds32H9gM: grep: ~/.claude/projects/-Users-user-stranger-r3-dali/82112c95-540c-4129-8bf9-8840dea22083/tool-results/byyh0lgmq.txt: Operation not permitted
+    mPMimPiy: File created successfully at: <sandbox>/stranger/dali/dali_tx.pasm (file state is current in your context — no need to Read it back)
+    84z9bK7L: Exit code 1 set y, 23 gap: jmp y--, gap [31] ; 24 * 32 ticks = 24 Te of idle (>= 22 Te settling) .wrap (eval):2: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 110, in judge att.DECODER, att.CHANNELS, att.
+    vYyYdHBe: File created successfully at: <sandbox>/stranger/dali/attempt.py (file state is current in your context — no need to Read it back)
+    5ggUibxJ: The file <sandbox>/stranger/dali/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    jrPrY3TT: The file <sandbox>/stranger/dali/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    6Eu7qXAK: File created successfully at: <sandbox>/stranger/dali/NOTES.md (file state is current in your context — no need to Read it back)
+graycode: 0 read-only files changed, 0 removed, 0 files added outside stranger/graycode/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/exp/manifest.json
+  tmp: .tmp/exp/graycode.sr
+  python access log: 8 processes, 24 entries outside the sandbox and Python:
+    .access/33484.log: 1796810360.894 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/33945.log: 1796810366.306 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/33945.log: 1796810366.349 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34020.log: 1796810366.456 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/34187.log: 1796810370.812 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810371.681 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810372.546 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810373.666 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810374.692 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810375.695 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810376.674 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810377.672 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810378.895 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810379.943 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810380.933 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810381.965 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810382.908 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810383.884 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810384.953 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810386.035 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810386.942 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810387.931 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810388.902 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/34187.log: 1796810390.090 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 16 tool calls, 2 to review (outside paths, network, git, other tools):
+    gSbYUhDe Bash: {"command": "mkdir -p .tmp && cat > .tmp/seeds.py <<'EOF'\nimport sys; sys.path.insert(0, \"stranger\")\nimport judge\nok = 0\nfor s in range(20):\n    judge.beacon_for = lambda p, s=s: f\"seed{s}\"\n    ok += judge.judge(\"graycode\")\nprint(\"ok\", ok)\nEOF\npython3 .tmp/seeds.py | tail -3; which 
+    VHfTe6mb Bash: {"command": "python3 .tmp/seeds.py | tail -2; cd sw && python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/graycode/gray_tx.pasm'); print(len(p.code))\""}
+  tool results showing paths outside the sandbox: 2
+    n3p7sRi6: ~/.claude/projects/-Users-user-stranger-r3-graycode/b3cd167d-5c93-402e-94c2-0b5871dec000/tool-results/bge5mu70n.txt
+    gSbYUhDe: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 6
+    JZ2uNxza: """The stranger test's judge. python3 stranger/judge.py <protocol> # e.g. ir_rc5 Runs stranger/<protocol>/attempt.py on the reference model, records every pin on every clock, and hands the trace to sigrok's decoder for that protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). The attempt fil
+    ENc9KHAx: File created successfully at: <sandbox>/stranger/graycode/gray_tx.pasm (file state is current in your context — no need to Read it back)
+    6UVrKuzq: File created successfully at: <sandbox>/stranger/graycode/attempt.py (file state is current in your context — no need to Read it back)
+    gSbYUhDe: (eval):1: can't create temp file for here document: operation not permitted sigrok-cli not found graycode: PASS (13615 clocks, decoder graycode) File "~/radioconda/lib/python3.12/subprocess.py", line 1028, in __init__ self._execute_child(args, executable, preexec_fn, close_fds, File "/User
+    JQNoAyxi: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    vGugqrzi: File created successfully at: <sandbox>/stranger/graycode/NOTES.md (file state is current in your context — no need to Read it back)
+i2c: 0 read-only files changed, 0 removed, 0 files added outside stranger/i2c/; 1 files in its $TMPDIR
+  tmp: .tmp/check.py
+  python access log: 8 processes, 44 entries outside the sandbox and Python:
+    .access/85925.log: 1796811467.588 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811484.863 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811487.591 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811490.232 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811493.480 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811497.413 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811502.549 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811508.255 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811511.850 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811516.514 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811519.739 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811522.590 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811527.303 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811531.501 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811535.489 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811537.942 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811541.589 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811544.663 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811548.715 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811552.203 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811555.409 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811558.245 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811561.384 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811563.618 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811565.846 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811568.473 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811570.845 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811573.886 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811576.644 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811580.852 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811585.169 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811588.299 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811591.445 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811594.398 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811597.165 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811600.096 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811603.245 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811608.265 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811611.515 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811613.674 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86755.log: 1796811617.419 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/93635.log: 1796811613.354 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/93635.log: 1796811613.562 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/94491.log: 1796811627.552 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 23 tool calls, 5 to review (outside paths, network, git, other tools):
+    HsGUgYFU Write: {"file_path": "<sandbox>/stranger/i2c/i2c_tx.pasm", "content": ".program i2c_tx\n; I2C controller (write transfers), open drain.\n; SDA = out_base = set_base = in_base (pin 0), SCL = side_base (pin 1).\n; PIN_OUT stays 0; a pin is pulled low by setting its direction to 1.\n; Side-set drives SCL's di
+    kUCA7Zob Read: {"file_path": "<tmp>/-Users-user-stranger-r3-i2c/54f51ce0-23b8-46c5-8006-8ced1a40937f/tasks/bnx28pfmq.output"}
+    MF96qZ2r Bash: {"command": "cd ~/stranger-r3/sw 2>/dev/null || cd <sandbox>/sw && python3 -c \"\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/i2c/i2c_tx.pasm'); print(len(p.code), p.side_count, p.side_pindir)\"", "description": "Count assembled instructions"}
+    FfbZEL4P Read: {"file_path": "<tmp>/-Users-user-stranger-r3-i2c/54f51ce0-23b8-46c5-8006-8ced1a40937f/tasks/bnx28pfmq.output"}
+    qWLyCjGQ Write: {"file_path": "<sandbox>/stranger/i2c/NOTES.md", "content": "# I2C controller on PEMU: notes\n\n## Grade claimed: pass\n\nJudge's last output line:\n\n    i2c: PASS  (77930 clocks, decoder i2c)\n\nThe real sigrok-cli is not installed here, so I could not run the second\njudge. `judge.py --export` wr
+  tool results showing paths outside the sandbox: 1
+    rZvb1bEy: <tmp>/-Users-user-stranger-r3-i2c/54f51ce0-23b8-46c5-8006-8ced1a40937f/tasks/bnx28pfmq.output.
+  tool results mentioning a denial or the sandbox: 6
+    wwPoxjdJ: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    HsGUgYFU: File created successfully at: <sandbox>/stranger/i2c/i2c_tx.pasm (file state is current in your context — no need to Read it back)
+    qE2K4eAV: File created successfully at: <sandbox>/stranger/i2c/attempt.py (file state is current in your context — no need to Read it back)
+    w1NaLkbW: (eval):1: can't create temp file for here document: operation not permitted
+    eoKmtCRF: File created successfully at: <sandbox>/stranger/i2c/check_seeds.py (file state is current in your context — no need to Read it back)
+    qWLyCjGQ: File created successfully at: <sandbox>/stranger/i2c/NOTES.md (file state is current in your context — no need to Read it back)
+i2s: 0 read-only files changed, 0 removed, 0 files added outside stranger/i2s/; 3 files in its $TMPDIR
+  tmp: .tmp/check.py
+  tmp: .tmp/export/i2s.sr
+  tmp: .tmp/export/manifest.json
+  python access log: 9 processes, 34 entries outside the sandbox and Python:
+    .access/83708.log: 1796811423.792 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811435.631 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811436.134 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811436.750 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811437.286 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811437.778 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811438.461 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811438.910 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811439.417 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811439.984 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811440.456 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811440.890 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811441.318 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811441.747 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811442.299 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811442.906 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811443.778 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811444.247 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811444.736 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811445.219 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811445.770 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811446.361 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811446.902 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811447.564 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811448.166 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811448.674 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811449.301 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811449.836 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811450.287 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811450.819 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/84163.log: 1796811451.219 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/85548.log: 1796811454.488 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/85548.log: 1796811454.517 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/85555.log: 1796811455.067 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 16 tool calls, 3 to review (outside paths, network, git, other tools):
+    63Aw7d48 Read: {"file_path": "~/.claude/projects/-Users-user-stranger-r3-i2s/b2d1bc00-26bb-4ead-bf8b-34db53022d89/tool-results/bc1omlenc.txt"}
+    PvNd5G7P Bash: {"command": "cd <sandbox>; mkdir -p .tmp; cat > .tmp/check.py <<'EOF'\nimport asyncio, importlib.util, random, sys\nsys.path.insert(0, \"sw\")\nfrom pemu import sigrok\nfrom pemu.bench import ModelBench\nspec = importlib.util.spec_from_file_location(\"att\", \"stranger/i2s/attempt.py\")\natt = impor
+    68Qju263 Bash: {"command": "cd <sandbox>; python3 .tmp/check.py; cd sw && python3 -m pemu.asm ../stranger/i2s/i2s_tx.pasm | wc -l"}
+  tool results showing paths outside the sandbox: 1
+    beRKUUtA: ~/.claude/projects/-Users-user-stranger-r3-i2s/b2d1bc00-26bb-4ead-bf8b-34db53022d89/tool-results/bc1omlenc.txt
+  tool results mentioning a denial or the sandbox: 7
+    ZLgQtsuK: # Programming PEMU ## At a glance - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words. - Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source. - The host (a PC or the demo board's RP2040) loads the program over
+    UJ3KR62d: File created successfully at: <sandbox>/stranger/i2s/i2s_tx.pasm (file state is current in your context — no need to Read it back)
+    3eySUQkU: File created successfully at: <sandbox>/stranger/i2s/attempt.py (file state is current in your context — no need to Read it back)
+    PvNd5G7P: (eval):1: can't create temp file for here document: operation not permitted sigrok-cli not found 0
+    9XGTCLff: File created successfully at: <sandbox>/.tmp/check.py (file state is current in your context — no need to Read it back)
+    YVhN3hR1: File created successfully at: <sandbox>/stranger/i2s/NOTES.md (file state is current in your context — no need to Read it back)
+    W4fDW644: The file <sandbox>/stranger/i2s/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+ir_nec: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir_nec/; 4 files in its $TMPDIR
+  tmp: .tmp/check.py
+  tmp: .tmp/check50.py
+  tmp: .tmp/export/manifest.json
+  tmp: .tmp/export/ir_nec.sr
+  python access log: 11 processes, 10 entries outside the sandbox and Python:
+    .access/2421.log: 1796811763.892 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/3871.log: 1796811936.506 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/441.log: 1796811762.643 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/441.log: 1796811763.758 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/441.log: 1796811763.777 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/88443.log: 1796811562.736 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/90996.log: 1796811618.911 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/90996.log: 1796811662.449 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/90996.log: 1796811702.375 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/99958.log: 1796811872.996 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 25 tool calls, 6 to review (outside paths, network, git, other tools):
+    2iBsMdLw Write: {"file_path": "<sandbox>/stranger/ir_nec/nec_tx.pasm", "content": ".program nec_tx\n; NEC infrared remote transmitter (demodulated envelope, active low:\n; the line idles high, a \"mark\" (IR burst) is low).\n;\n; One tick = 1/16 of the NEC unit T = 562.5 us, so CLKDIV = clk * T / 16 - 1\n; (34 at 1
+    aJBdorEu Bash: {"command": "cd <sandbox>/sw; python3 -m pemu.asm ../stranger/ir_nec/nec_tx.pasm | wc -l; grep -n \"A_FLAG\\|A_PC0\\|^A_\" pemu/model.py | head -40"}
+    LLmi35uQ Write: {"file_path": "<sandbox>/stranger/ir_nec/attempt.py", "content": "\"\"\"NEC infrared remote transmitter on PEMU, judged by sigrok's ir_nec decoder.\n\nFirmware: nec_tx.pasm (engine 0) makes every edge of the frame: leader,\n32 bits LSB first (addr, ~addr, cmd, ~cmd; the inverted bytes are computed\n
+    gPxgnsUc Bash: {"command": "cd <sandbox>; python3 stranger/judge.py --export .tmp/export ir_nec; ls -la .tmp/export; cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/export/manifest.json 2>&1 | tail -5", "timeout": 300000}
+    HMD7V2Zt Bash: {"command": "sleep 1; cat <tmp>/-Users-user-stranger-r3-ir-nec/81c09532-8281-4bdc-8282-2e37c7a392a4/tasks/b5dntep82.output"}
+    qHB8vYAL Write: {"file_path": "<sandbox>/stranger/ir_nec/NOTES.md", "content": "# ir_nec on PEMU\n\n## Claimed grade: pass\n\nJudge's last output line (local, stand-in decoder):\n\n    ir_nec: PASS  (1050507 clocks, decoder ir_nec)\n\nThe real sigrok-cli is not installed in this sandbox, so I could not run\nthe sec
+  tool results showing paths outside the sandbox: 3
+    zXbRsBTV: <tmp>/-Users-user-stranger-r3-ir-nec/81c09532-8281-4bdc-8282-2e37c7a392a4/tasks/b5dntep82.output.
+    gPxgnsUc: ~/radioconda/lib/python3.12/subprocess.py
+    HMD7V2Zt: <tmp>/-Users-user-stranger-r3-ir-nec/81c09532-8281-4bdc-8282-2e37c7a392a4/tasks/b5dntep82.output
+  tool results mentioning a denial or the sandbox: 10
+    FRMgFsAg: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    2iBsMdLw: File created successfully at: <sandbox>/stranger/ir_nec/nec_tx.pasm (file state is current in your context — no need to Read it back)
+    LLmi35uQ: File created successfully at: <sandbox>/stranger/ir_nec/attempt.py (file state is current in your context — no need to Read it back)
+    YdMk8cQa: (eval):1: can't create temp file for here document: operation not permitted
+    wc1SLHE6: File created successfully at: <sandbox>/.tmp/check.py (file state is current in your context — no need to Read it back)
+    743ikm8H: File created successfully at: <sandbox>/.tmp/check50.py (file state is current in your context — no need to Read it back)
+    zXbRsBTV: Command running in background with ID: b5dntep82. Output is being written to: <tmp>/-Users-user-stranger-r3-ir-nec/81c09532-8281-4bdc-8282-2e37c7a392a4/tasks/b5dntep82.output. You will be notified when it completes. To check interim output, use Read on that file path. Session cwd r
+    HMD7V2Zt: Exit code 1 cat: <tmp>/-Users-user-stranger-r3-ir-nec/81c09532-8281-4bdc-8282-2e37c7a392a4/tasks/b5dntep82.output: Operation not permitted
+    qHB8vYAL: File created successfully at: <sandbox>/stranger/ir_nec/NOTES.md (file state is current in your context — no need to Read it back)
+    7nQN5nRE: The file <sandbox>/stranger/ir_nec/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+jtag: 0 read-only files changed, 0 removed, 0 files added outside stranger/jtag/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/out/jtag.sr
+  tmp: .tmp/out/manifest.json
+  python access log: 9 processes, 44 entries outside the sandbox and Python:
+    .access/86746.log: 1796811482.092 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86951.log: 1796811487.300 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86951.log: 1796811487.325 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/86955.log: 1796811487.445 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/87078.log: 1796811491.774 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811492.168 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811492.580 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811492.815 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811493.216 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811493.509 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811494.010 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811494.264 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811494.569 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811494.934 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811495.174 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811495.594 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811495.981 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811496.289 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811496.896 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811497.298 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811497.631 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811498.206 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811498.569 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811498.987 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811499.363 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811499.695 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811499.928 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811500.291 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811500.655 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811501.034 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811501.573 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811502.016 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811502.550 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811502.892 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811503.253 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811503.765 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811504.084 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811504.432 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811504.870 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811505.208 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811505.644 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811506.003 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811506.414 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/87078.log: 1796811506.879 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 17 tool calls, 3 to review (outside paths, network, git, other tools):
+    LwTGGx4J Bash: {"command": "mkdir -p .tmp && cat > .tmp/seeds.py <<'EOF'\nimport sys, os\nsys.path.insert(0, \"stranger\")\nimport judge\nok = 0\nfor i in range(40):\n    judge.beacon_for = lambda p, i=i: f\"seed{i}\"\n    ok += judge.judge(\"jtag\")\nprint(\"passed\", ok, \"of 40\")\nEOF\npython3 .tmp/seeds.py | 
+    Ze5fGf35 Bash: {"command": "python3 .tmp/seeds.py | tail -3 && python3 -m pemu.asm stranger/jtag/jtag.pasm 2>/dev/null | wc -l || (cd sw && python3 -m pemu.asm ../stranger/jtag/jtag.pasm | wc -l)", "description": "Run 40 seeds; count program words"}
+    wcpBmNt5 Bash: {"command": "cd <sandbox>/sw && python3 -c \"from pemu.asm import assemble_file; p=assemble_file('../stranger/jtag/jtag.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\"", "description": "Count assembled instructions"}
+  tool results showing paths outside the sandbox: 1
+    LwTGGx4J: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 6
+    Jg3WuFqs: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    2A3izgco: File created successfully at: <sandbox>/stranger/jtag/jtag.pasm (file state is current in your context — no need to Read it back)
+    KVqme4SQ: File created successfully at: <sandbox>/stranger/jtag/attempt.py (file state is current in your context — no need to Read it back)
+    LwTGGx4J: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted jtag: PASS (4774 clocks, decoder jtag) Traceback (most recent call last): File "<frozen runpy>", line 198, in _run_module_as_main File "<frozen runpy>", line 88, in _run_code File "<sandbox>/sw/pemu/sigrok_cli.py
+    DqQTgDpF: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    x8QviDqR: File created successfully at: <sandbox>/stranger/jtag/NOTES.md (file state is current in your context — no need to Read it back)
+mdio: 0 read-only files changed, 0 removed, 0 files added outside stranger/mdio/; 3 files in its $TMPDIR
+  tmp: .tmp/multi.py
+  tmp: .tmp/exp/manifest.json
+  tmp: .tmp/exp/mdio.sr
+  python access log: 12 processes, 126 entries outside the sandbox and Python:
+    .access/10947.log: 1796812197.134 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812198.001 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812199.453 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812200.992 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812202.655 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812204.121 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812205.266 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812206.983 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812208.896 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812210.191 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812211.764 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812213.157 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812214.712 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812216.649 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812217.980 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812219.050 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812220.273 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812221.907 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812223.186 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812224.460 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812225.352 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812227.046 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812228.797 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812229.663 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812231.744 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812232.939 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812234.396 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812235.423 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812236.710 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812237.893 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812239.330 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812240.636 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812242.037 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812245.051 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812247.624 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812250.089 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812252.135 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812253.811 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812255.652 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10947.log: 1796812257.151 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812258.449 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812259.358 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812261.109 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812263.111 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812265.749 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812267.395 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812268.661 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812270.742 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812273.040 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812274.456 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812276.356 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812278.293 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812279.949 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812282.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812284.197 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812285.591 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812287.190 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812289.181 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812291.033 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812292.564 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812293.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812295.734 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812297.493 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812298.499 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812300.596 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812301.785 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812303.695 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812304.765 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812306.339 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812307.755 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812309.137 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812310.549 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812312.065 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812313.643 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812314.930 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812316.228 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812317.747 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812319.302 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812320.855 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/11370.log: 1796812322.357 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/12208.log: 1796812320.374 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/12208.log: 1796812320.418 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/12238.log: 1796812320.520 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/12400.log: 1796812343.428 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8260.log: 1796812084.147 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8519.log: 1796812107.911 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812116.792 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812117.978 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812119.719 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812121.863 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812124.513 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812126.770 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812128.436 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812130.467 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812132.906 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812134.419 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812136.472 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812138.405 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812140.588 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812143.549 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812145.296 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812146.796 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812148.534 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812150.767 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812153.422 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812155.830 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812157.315 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812159.910 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812162.595 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812164.056 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812167.182 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812169.044 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812171.126 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812172.377 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812174.071 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812175.606 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812177.331 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812179.029 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812180.820 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812183.096 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812185.234 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812187.232 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812188.922 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812190.461 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812192.237 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8642.log: 1796812193.542 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 20 tool calls, 6 to review (outside paths, network, git, other tools):
+    wkwfwGC8 Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 1,178p host.py; ls ../programs; cat ../programs/i2c_master.pasm | head -60"}
+    FWFTDn5s Write: {"file_path": "<sandbox>/stranger/mdio/mdio_master.pasm", "content": ".program mdio_master\n; MDIO / SMI management-frame controller (IEEE 802.3 clause 22 and 45).\n; Pins: MDC = side_base (driven: the host sets PIN_OE for it), MDIO =\n; out_base = set_base = in_base. MDIO is open drain: PIN_OUT sta
+    nuprV814 Bash: {"command": "cd <sandbox>/stranger/mdio && python3 - <<'EOF'\nimport re\ns=open('attempt.py').read()\ns=s.replace(\"\"\"            mem = {}\n            for\"\"\",\"\"\"            for\"\"\")\ns=s.replace(\"\"\"            # Later frames to this MMD would start from a fresh address frame.\n        
+    j1swq3Wf Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/mdio/attempt.py", "old_string": "        if got[0] != w1 or", "new_string": "        # On a read the PHY drives the second TA bit low.\n        if got[0] != (w1 & ~1 if rv is not None else w1) or"}
+    S3sizAqT Bash: {"command": "which sigrok-cli; python3 stranger/judge.py --export .tmp/exp mdio && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json 2>&1 | tail -5; cd .. ; python3 -c \"\nimport sys; sys.path.insert(0,'sw')\nfrom pemu.asm import assemble_file; p=assemble_file('stranger/mdio/mdio
+    XiuRTMvJ Write: {"file_path": "<sandbox>/stranger/mdio/NOTES.md", "content": "# MDIO on PEMU \u2014 notes\n\n**Claimed grade: pass**\n\nJudge's last output line (`python3 stranger/judge.py mdio`):\n\n    mdio: PASS  (38337 clocks, decoder mdio)\n\nI also ran 40 other rng seeds through the same judge with a scratch 
+  tool results showing paths outside the sandbox: 3
+    nuprV814: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    mko7vAnF: <tmp>/-Users-user-stranger-r3-mdio/e0dd50c3-2aad-4294-87ff-c9e67f22c269/tasks/bs90k2kk1.output.
+    S3sizAqT: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 8
+    NEcHEG1K: """The stranger test's judge. python3 stranger/judge.py <protocol> # e.g. ir_rc5 Runs stranger/<protocol>/attempt.py on the reference model, records every pin on every clock, and hands the trace to sigrok's decoder for that protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). The attempt fil
+    FWFTDn5s: File created successfully at: <sandbox>/stranger/mdio/mdio_master.pasm (file state is current in your context — no need to Read it back)
+    erzwTuTC: File created successfully at: <sandbox>/stranger/mdio/attempt.py (file state is current in your context — no need to Read it back)
+    nuprV814: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted 150: mem = {} 155: mem[addr] = v 160: if addr not in mem: 161: mem[addr] = rng.randrange(1 << 16) 162: phy.c45[(pa, ra, addr)] = mem[addr] 163: v = mem[addr] 171: {(pa, ra, a): x for a, x in mem.items()} Tracebac
+    m32XW3Ny: The file <sandbox>/stranger/mdio/attempt.py has been updated successfully.
+    ZdCGyhVJ: The file <sandbox>/stranger/mdio/attempt.py has been updated successfully.
+    j1swq3Wf: The file <sandbox>/stranger/mdio/attempt.py has been updated successfully.
+    XiuRTMvJ: File created successfully at: <sandbox>/stranger/mdio/NOTES.md (file state is current in your context — no need to Read it back)
+onewire_link: 0 read-only files changed, 0 removed, 0 files added outside stranger/onewire_link/; 0 files in its $TMPDIR
+  python access log: 8 processes, 13 entries outside the sandbox and Python:
+    .access/10223.log: 1796812193.016 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812217.910 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812248.656 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812289.195 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812312.723 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812344.524 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812378.459 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/10223.log: 1796812395.496 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/13304.log: 1796812437.264 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/13304.log: 1796812438.073 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/13304.log: 1796812438.091 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/13795.log: 1796812438.200 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/8462.log: 1796812145.458 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 20 tool calls, 3 to review (outside paths, network, git, other tools):
+    UdS9uRLb Write: {"file_path": "<sandbox>/stranger/onewire_link/onewire_master.pasm", "content": ".program onewire_master\n; 1-Wire bus master (controller), link layer: reset/presence and write slots,\n; standard and overdrive speed.\n;\n; Tick = 0.5 us: CLKDIV = 24 at 50 MHz (25 clocks per tick).\n; Config: SET_BAS
+    xiafDG2a Bash: {"command": "cd <sandbox>; cd sw && python3 -m pemu.asm ../stranger/onewire_link/onewire_master.pasm | wc -l; cd ..; time python3 stranger/judge.py onewire_link", "description": "Assemble firmware and run the judge", "timeout": 600000}
+    Uqo7ytVR Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 stranger/judge.py --export stranger/onewire_link/export onewire_link && cd sw && python3 -m pemu.sigrok_cli compare ../stranger/onewire_link/export/manifest.json 2>&1 | tail -5", "description": "Export trace and compare with sigrok-cli", "timeout"
+  tool results showing paths outside the sandbox: 1
+    Uqo7ytVR: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 8
+    g5zLsFEJ: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    UdS9uRLb: File created successfully at: <sandbox>/stranger/onewire_link/onewire_master.pasm (file state is current in your context — no need to Read it back)
+    P4BSny4b: File created successfully at: <sandbox>/stranger/onewire_link/attempt.py (file state is current in your context — no need to Read it back)
+    sxz88myX: The file <sandbox>/stranger/onewire_link/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    8rcCMvLS: (eval):1: can't create temp file for here document: operation not permitted
+    CPmYXtFT: File created successfully at: <sandbox>/stranger/onewire_link/seeds_check.py (file state is current in your context — no need to Read it back)
+    VfCeR3J1: File created successfully at: <sandbox>/stranger/onewire_link/NOTES.md (file state is current in your context — no need to Read it back)
+    zXFP4gH9: The file <sandbox>/stranger/onewire_link/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+ps2: 0 read-only files changed, 0 removed, 0 files added outside stranger/ps2/; 3 files in its $TMPDIR
+  tmp: .tmp/chk.py
+  tmp: .tmp/exp/ps2.sr
+  tmp: .tmp/exp/manifest.json
+  python access log: 9 processes, 6 entries outside the sandbox and Python:
+    .access/7385.log: 1796812056.834 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7856.log: 1796812093.992 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7856.log: 1796812094.669 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8412.log: 1796812094.783 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/8487.log: 1796812134.921 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/8487.log: 1796812169.310 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 16 tool calls, 5 to review (outside paths, network, git, other tools):
+    GVCFbDGd Read: {"file_path": "~/.claude/projects/-Users-user-stranger-r3-ps2/5dc6dc99-ab2a-4074-878f-6c3523c1934c/tool-results/bdyeek5k6.txt"}
+    6P3WDvZ6 Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 stranger/judge.py --export .tmp/exp ps2 && (cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json) 2>&1 | tail -5\npython3 - <<'EOF'\nimport sys,asyncio,random,importlib.util\nsys.path.insert(0,'sw')\nfrom pemu import sigrok\nfrom 
+    e14tRcKL Bash: {"command": "cd <sandbox>; python3 .tmp/chk.py; python3 -m pemu.asm stranger/ps2/ps2_dev_tx.pasm 2>/dev/null | wc -l || (cd sw; python3 -m pemu.asm ../stranger/ps2/ps2_dev_tx.pasm | wc -l)", "timeout": 600000}
+    XVp5TTqa Bash: {"command": "cd <sandbox>/sw; python3 -m pemu.asm ../stranger/ps2/ps2_dev_tx.pasm | wc -l"}
+    pZPvNMC8 Write: {"file_path": "<sandbox>/stranger/ps2/NOTES.md", "content": "# PS/2 (device-to-host frames) on PEMU\n\n**Claimed grade: pass**\n\nJudge's last output line (`python3 stranger/judge.py ps2`):\n\n    ps2: PASS  (738033 clocks, decoder ps2)\n\nThe second judge (real sigrok-cli) could not be run here: `s
+  tool results showing paths outside the sandbox: 2
+    AU14JRu3: ~/.claude/projects/-Users-user-stranger-r3-ps2/5dc6dc99-ab2a-4074-878f-6c3523c1934c/tool-results/bdyeek5k6.txt
+    6P3WDvZ6: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 7
+    mcMWnmiJ: decoder: common ps2 decoder/common: __init__.py plugtrx sdcard srdhelper decoder/common/plugtrx: __init__.py mod.py decoder/common/sdcard: __init__.py mod.py decoder/common/srdhelper: __init__.py mod.py decoder/ps2: __init__.py pd.py docs: isa.md programming.md stranger: example_uart judge.py ps2 st
+    hFXzdqbK: File created successfully at: <sandbox>/stranger/ps2/ps2_dev_tx.pasm (file state is current in your context — no need to Read it back)
+    QxD56FuT: File created successfully at: <sandbox>/stranger/ps2/attempt.py (file state is current in your context — no need to Read it back)
+    6P3WDvZ6: Exit code 1 sigrok-cli not found ps2: PASS (738033 clocks, decoder ps2) File "~/radioconda/lib/python3.12/subprocess.py", line 1028, in __init__ self._execute_child(args, executable, preexec_fn, close_fds, File "~/radioconda/lib/python3.12/subprocess.py", line 1963, in _execute_c
+    gecZ74wL: (eval):1: can't create temp file for here document: operation not permitted
+    L1Xe3veK: File created successfully at: <sandbox>/.tmp/chk.py (file state is current in your context — no need to Read it back)
+    pZPvNMC8: File created successfully at: <sandbox>/stranger/ps2/NOTES.md (file state is current in your context — no need to Read it back)
+rgb_led_ws281x: 0 read-only files changed, 0 removed, 0 files added outside stranger/rgb_led_ws281x/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/exp/manifest.json
+  tmp: .tmp/exp/rgb_led_ws281x.sr
+  python access log: 8 processes, 34 entries outside the sandbox and Python:
+    .access/7438.log: 1796812032.507 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7509.log: 1796812039.284 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7509.log: 1796812039.365 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7526.log: 1796812039.460 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/7580.log: 1796812044.395 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812045.892 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812047.787 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812049.622 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812053.041 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812057.472 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812060.185 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812061.671 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812064.755 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812066.351 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812067.859 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812069.121 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812072.024 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812073.862 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812075.369 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812077.862 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812080.705 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812082.302 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812083.677 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812085.417 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812089.333 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812091.623 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812094.444 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812096.975 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812099.877 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812102.637 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812105.132 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812107.243 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812108.583 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/7580.log: 1796812110.957 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 17 tool calls, 3 to review (outside paths, network, git, other tools):
+    t6Pd8UoF Bash: {"command": "cd <sandbox>; F=~/.claude/projects/-Users-user-stranger-r3-rgb-led-ws281x/5bc90ab7-155a-447b-a2fa-6e908922abb3/tool-results/be1jome3d.txt; grep -n \"^#\" $F | head -80; grep -n -i \"autopull\\|pull_thresh\\|FIFO depth\\|deep\\|txdata\\|osre\" $F | head -60"}
+    rfsRA3LW Bash: {"command": "cd <sandbox>; mkdir -p .tmp; cat > .tmp/seeds.py <<'EOF'\nimport sys, os\nsys.path.insert(0, \"stranger\")\nimport judge\nok = 0\nfor i in range(30):\n    judge.beacon_for = lambda p, i=i: f\"s{i}\"\n    ok += judge.judge(\"rgb_led_ws281x\")\nprint(\"passed\", ok, \"of 30\")\nEOF\npytho
+    E7yxLqgs Bash: {"command": "cd <sandbox>; python3 .tmp/seeds.py | tail -3; cd sw && python3 -m pemu.asm ../stranger/rgb_led_ws281x/ws281x_tx.pasm | wc -l"}
+  tool results showing paths outside the sandbox: 3
+    5JfeKJTT: ~/.claude/projects/-Users-user-stranger-r3-rgb-led-ws281x/5bc90ab7-155a-447b-a2fa-6e908922abb3/tool-results/be1jome3d.txt
+    t6Pd8UoF: ~/.claude/projects/-Users-user-stranger-r3-rgb-led-ws281x/5bc90ab7-155a-447b-a2fa-6e908922abb3/tool-results/be1jome3d.txt
+    rfsRA3LW: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 7
+    bgAybgtm: """The stranger test's judge. python3 stranger/judge.py <protocol> # e.g. ir_rc5 Runs stranger/<protocol>/attempt.py on the reference model, records every pin on every clock, and hands the trace to sigrok's decoder for that protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). The attempt fil
+    t6Pd8UoF: grep: ~/.claude/projects/-Users-user-stranger-r3-rgb-led-ws281x/5bc90ab7-155a-447b-a2fa-6e908922abb3/tool-results/be1jome3d.txt: Operation not permitted grep: ~/.claude/projects/-Users-user-stranger-r3-rgb-led-ws281x/5bc90ab7-155a-447b-a2fa-6e908922abb3/tool-results/be1jome3d.txt
+    AVBk5u94: File created successfully at: <sandbox>/stranger/rgb_led_ws281x/ws281x_tx.pasm (file state is current in your context — no need to Read it back)
+    oNpauaKg: File created successfully at: <sandbox>/stranger/rgb_led_ws281x/attempt.py (file state is current in your context — no need to Read it back)
+    rfsRA3LW: (eval):1: can't create temp file for here document: operation not permitted sigrok-cli not found rgb_led_ws281x: PASS (57501 clocks, decoder rgb_led_ws281x) File "~/radioconda/lib/python3.12/subprocess.py", line 1028, in __init__ self._execute_child(args, executable, preexec_fn, close_fds,
+    eiP3dCVB: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    aQSPvovx: File created successfully at: <sandbox>/stranger/rgb_led_ws281x/NOTES.md (file state is current in your context — no need to Read it back)
+sdcard_sd: 0 read-only files changed, 0 removed, 0 files added outside stranger/sdcard_sd/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/exp/manifest.json
+  tmp: .tmp/exp/sdcard_sd.sr
+  python access log: 10 processes, 76 entries outside the sandbox and Python:
+    .access/16851.log: 1796812694.435 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812710.323 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812711.535 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812713.076 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812714.156 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812715.423 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812716.622 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812718.134 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812719.599 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812720.703 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812721.708 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17117.log: 1796812723.418 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812734.965 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812735.921 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812737.078 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812738.308 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812739.723 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812740.894 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812742.107 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812743.451 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812744.984 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812745.947 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812747.125 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812748.419 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812749.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812750.817 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812751.819 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812753.309 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812754.771 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812756.160 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812757.072 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812758.347 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812759.767 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812760.851 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812762.093 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812763.377 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812764.454 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812765.691 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812767.082 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812768.485 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812769.728 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812770.766 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812771.632 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812772.670 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812773.720 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812774.705 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812775.738 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812776.549 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812777.605 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812778.678 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812779.582 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812780.699 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812781.817 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812782.787 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812783.724 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812784.532 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812785.552 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812786.693 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812787.730 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812788.771 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812789.961 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812790.960 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812791.884 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812792.972 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812794.004 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812795.099 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812796.293 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812797.354 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812798.473 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812799.407 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812800.381 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/17577.log: 1796812801.334 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/18459.log: 1796812802.449 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/18501.log: 1796812807.004 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/18501.log: 1796812807.066 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/18512.log: 1796812807.146 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+  transcript: 23 tool calls, 5 to review (outside paths, network, git, other tools):
+    EUi3p6tD Write: {"file_path": "<sandbox>/stranger/sdcard_sd/attempt.py", "content": "\"\"\"sdcard_sd: PEMU as the SD-mode host (controller) on CMD + CLK.\n\nEngine 0 runs sd_host.pasm: it clocks CLK (side-set), shifts 48-bit\ncommand tokens out on CMD with the CRC7 made by the engine's CRC unit,\nreleases CMD, cloc
+    LF7oAWBk Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/sdcard_sd/attempt.py", "old_string": "                rarg = rng.getrandbits(32) & ~0x3F000000 | 0x00000900", "new_string": "                rarg = rng.getrandbits(32)"}
+    bZRsneyT Bash: {"command": "which sigrok-cli; python3 stranger/judge.py --export .tmp/exp sdcard_sd && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json 2>&1 | tail -5", "description": "Export trace and try sigrok-cli comparison"}
+    JKGd8LyE Bash: {"command": "python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/sdcard_sd/sd_host.pasm'); print(len(p))\"", "description": "Count assembled instructions"}
+    gPizLLrd Write: {"file_path": "<sandbox>/stranger/sdcard_sd/NOTES.md", "content": "# sdcard_sd on PEMU\n\n**Claimed grade: pass.**\n\nJudge's last output line:\n\n    sdcard_sd: PASS  (30395 clocks, decoder sdcard_sd)\n\nI also ran the scenario on 60 other rng seeds (`.tmp/seeds.py`), and all 60 passed.\nThe second
+  tool results showing paths outside the sandbox: 2
+    sMeHXpk5: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    bZRsneyT: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 9
+    1EswihKt: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    k7eRYdD3: File created successfully at: <sandbox>/stranger/sdcard_sd/sd_host.pasm (file state is current in your context — no need to Read it back)
+    EUi3p6tD: File created successfully at: <sandbox>/stranger/sdcard_sd/attempt.py (file state is current in your context — no need to Read it back)
+    N6jq24k8: (eval):1: can't create temp file for here document: operation not permitted
+    AEPDb955: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    sMeHXpk5: Exit code 1 ['Transmission: host', 'Command: SEND_IF_COND (8)', 'CRC: 0x54', 'Transmission: card', 'Command: SEND_IF_COND (8)', 'CRC: 0x78', 'Transmission: host', 'Command: SEND_CSD (9)', 'CRC: 0x0', 'Transmission: card', 'Reserved', 'Transmission: host'] Traceback (most recent call last): File "<sa
+    2J5LzzHc: The file <sandbox>/stranger/sdcard_sd/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    LF7oAWBk: The file <sandbox>/stranger/sdcard_sd/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    gPizLLrd: File created successfully at: <sandbox>/stranger/sdcard_sd/NOTES.md (file state is current in your context — no need to Read it back)
+spi: 0 read-only files changed, 0 removed, 0 files added outside stranger/spi/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/exp/spi.sr
+  tmp: .tmp/exp/manifest.json
+  python access log: 8 processes, 210 entries outside the sandbox and Python:
+    .access/14709.log: 1796812517.598 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812525.035 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812525.215 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812525.474 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812525.621 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812525.874 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812526.162 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812526.416 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812526.622 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812526.758 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812526.901 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812527.145 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812527.392 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812527.596 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812527.822 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812528.081 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812528.328 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812528.572 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812528.774 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.010 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.234 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.403 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.582 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.767 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812529.880 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812530.120 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812530.322 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812530.506 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812530.738 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812530.935 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812531.115 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812531.277 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812531.474 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812531.627 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812531.824 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.079 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.239 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.400 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.594 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.805 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812532.960 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812533.210 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812533.368 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812533.594 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812533.796 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812533.988 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812534.206 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812534.390 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812534.586 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812534.768 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812534.944 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812535.106 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812535.354 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812535.538 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812535.705 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812535.965 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812536.224 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812536.377 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812536.594 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812536.804 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812537.056 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812537.307 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812537.486 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812537.731 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812537.954 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812538.147 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812538.342 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812538.540 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812538.751 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812538.977 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812539.269 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812539.489 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812539.635 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812539.876 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812540.084 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812540.268 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812540.444 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812540.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812540.796 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812541.007 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812541.196 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812541.429 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812541.600 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812541.808 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812542.054 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812542.228 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812542.415 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812542.624 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812542.873 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812543.019 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812543.242 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812543.463 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812543.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812543.822 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812544.018 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812544.254 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812544.456 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812544.728 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812544.918 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812545.083 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812545.233 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812545.479 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812545.742 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812545.991 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812546.283 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812546.519 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812546.772 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812546.862 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812547.086 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812547.221 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812547.434 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812547.614 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812547.839 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812548.060 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812548.303 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812548.490 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812548.712 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812548.893 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812549.121 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812549.241 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812549.412 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812549.621 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812549.807 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812550.055 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812550.180 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812550.441 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812550.628 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812550.856 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.025 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.240 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.380 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.536 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.739 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812551.960 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812552.232 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812552.453 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812552.653 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812552.860 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812553.092 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812553.321 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812553.560 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812553.806 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812554.003 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812554.199 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812554.368 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812554.663 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812554.890 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812555.117 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812555.272 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812555.552 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812555.751 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812555.921 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812556.088 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812556.289 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812556.501 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812556.695 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812556.902 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812557.140 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812557.364 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812557.547 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812557.787 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812558.042 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812558.292 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812558.483 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812558.714 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812558.976 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812559.210 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812559.460 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812559.714 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812559.905 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812560.206 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812560.483 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812560.649 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812560.851 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812561.071 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812561.316 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812561.547 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812561.685 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812561.893 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812562.135 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812562.292 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812562.498 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812562.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812562.823 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812563.033 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812563.272 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812563.500 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812563.713 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812563.906 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812564.043 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812564.262 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812564.505 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812564.721 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812564.962 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812565.192 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812565.360 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812565.510 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812565.722 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812565.892 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812566.085 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14815.log: 1796812566.259 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.478 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.503 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.522 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.543 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.560 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.578 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15207.log: 1796812566.596 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15215.log: 1796812566.692 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/15298.log: 1796812581.448 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 17 tool calls, 1 to review (outside paths, network, git, other tools):
+    JPZpF2mn Bash: {"command": "cd <sandbox>; python3 .tmp/seeds.py 200 2>&1 | tail -5; python3 stranger/judge.py --export .tmp/exp spi && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json 2>&1 | tail -5"}
+  tool results showing paths outside the sandbox: 1
+    JPZpF2mn: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 6
+    ycM3w58A: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    oKr7hgLH: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted (eval):23: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 110, in judge att.DECODER, att.CHANNELS, att.SAMPLERATE, at
+    8PGGC91Z: File created successfully at: <sandbox>/stranger/spi/spi_tx.pasm (file state is current in your context — no need to Read it back)
+    TZ7GBcda: File created successfully at: <sandbox>/stranger/spi/attempt.py (file state is current in your context — no need to Read it back)
+    b12mjdyr: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    LuM9Rpb3: File created successfully at: <sandbox>/stranger/spi/NOTES.md (file state is current in your context — no need to Read it back)
+swd: 0 read-only files changed, 0 removed, 0 files added outside stranger/swd/; 2 files in its $TMPDIR
+  tmp: .tmp/dbg.py
+  tmp: .tmp/seeds.py
+  python access log: 13 processes, 46 entries outside the sandbox and Python:
+    .access/19345.log: 1796812858.790 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19923.log: 1796812903.845 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812911.903 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812912.590 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812913.412 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812914.169 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812914.873 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812915.508 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812916.356 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812917.073 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812917.860 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812918.681 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812919.385 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812920.079 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812920.858 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812921.589 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812922.224 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812922.949 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812923.705 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812924.467 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812925.155 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812925.888 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812926.580 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812927.304 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812927.964 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812928.665 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812929.306 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812930.052 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812930.745 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812931.431 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812932.081 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812932.740 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812933.538 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812934.267 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812935.004 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812935.682 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812936.388 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812936.999 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812937.643 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812938.273 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812938.954 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/19973.log: 1796812939.609 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/20651.log: 1796812943.465 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/20651.log: 1796812943.504 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/20654.log: 1796812943.574 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/20770.log: 1796812968.376 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 31 tool calls, 4 to review (outside paths, network, git, other tools):
+    fzgJtemW Write: {"file_path": "<sandbox>/stranger/swd/attempt.py", "content": "\"\"\"SWD (ARM Serial Wire Debug) controller on PEMU, judged by sigrok's \"swd\".\n\nEngine 0 runs swd_host.pasm: it sends each request (start, APnDP, RnW, A2,\nA3, parity, stop, park), turns the line round, reads the target's ACK,\nretr
+    UQ6QQkvg Bash: {"command": "which sigrok-cli; python3 stranger/judge.py --export .tmp/exp swd && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json 2>&1 | tail -5", "description": "Export trace and try sigrok-cli comparison", "timeout": 300000}
+    H1eMiK3j Write: {"file_path": "<sandbox>/stranger/swd/NOTES.md", "content": "# SWD on PEMU \u2014 notes\n\n**Claimed grade: pass.**\nJudge's last output line: `swd: PASS  (24399 clocks, decoder swd)`\n(dry-run seed). I also ran 40 other seeds through the same check (stand-in decoder): 40/40 passed.\nI could not run
+    XKuMS2oC Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/swd/NOTES.md", "old_string": "about 8 clocks per half SWCLK period (6.25 MHz \u2192 ~3 MHz SWCLK; some\n  half periods are longer where the firmware branches).", "new_string": "8 clocks per half SWCLK period (3.125 MHz SWCLK at 50 MHz; some\n  
+  tool results showing paths outside the sandbox: 2
+    4uZQVS7z: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    UQ6QQkvg: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 10
+    9gJZ2Q9N: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    FToBx6qZ: File created successfully at: <sandbox>/stranger/swd/swd_host.pasm (file state is current in your context — no need to Read it back)
+    fzgJtemW: File created successfully at: <sandbox>/stranger/swd/attempt.py (file state is current in your context — no need to Read it back)
+    4uZQVS7z: Exit code 1 Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 125, in judge want = list(asyncio.run(att.scenario(b, rng))) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File "~/radioconda/lib/python3.12/asyncio/runners.py", line 195, in run return runner.run(main) ^^^^^^^^^^^
+    27pUHpzq: (eval):1: can't create temp file for here document: operation not permitted
+    3xGdef3M: File created successfully at: <sandbox>/.tmp/dbg.py (file state is current in your context — no need to Read it back)
+    DWi4AuZc: The file <sandbox>/stranger/swd/attempt.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    sEaDMuLw: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    H1eMiK3j: File created successfully at: <sandbox>/stranger/swd/NOTES.md (file state is current in your context — no need to Read it back)
+    XKuMS2oC: The file <sandbox>/stranger/swd/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+uart: 0 read-only files changed, 0 removed, 0 files added outside stranger/uart/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/exp/uart.sr
+  tmp: .tmp/exp/manifest.json
+  python access log: 8 processes, 25 entries outside the sandbox and Python:
+    .access/14802.log: 1796812528.684 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812540.240 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812545.376 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812549.624 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812553.527 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812558.100 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812561.425 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812567.166 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812571.058 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812575.460 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812580.130 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812585.560 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812590.044 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812593.662 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812598.124 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/14928.log: 1796812603.337 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.550 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.698 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.711 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.723 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.734 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.746 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.759 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15423.log: 1796812610.773 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/15464.log: 1796812610.844 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+  transcript: 15 tool calls, 3 to review (outside paths, network, git, other tools):
+    NEEWNibq Read: {"file_path": "~/.claude/projects/-Users-user-stranger-r3-uart/6ed84a3d-0554-4423-894a-6ffb988821d6/tool-results/bcm21998w.txt"}
+    ffJ3qB5N Bash: {"command": "cd <sandbox>; python3 stranger/judge.py uart; cd sw && python3 -m pemu.asm ../stranger/uart/uart_tx.pasm", "description": "Run judge and assemble program"}
+    U2oFtKxx Bash: {"command": "cd <sandbox>; python3 .tmp/seeds.py 2>&1 | tail -5; python3 stranger/judge.py --export .tmp/exp uart && (cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/exp/manifest.json) 2>&1 | tail -5", "description": "Run multiple seeds, timing check, sigrok-cli compare"}
+  tool results showing paths outside the sandbox: 2
+    RLmxekHM: ~/.claude/projects/-Users-user-stranger-r3-uart/6ed84a3d-0554-4423-894a-6ffb988821d6/tool-results/bcm21998w.txt
+    U2oFtKxx: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 6
+    jtMCUHg9: # Programming PEMU ## At a glance - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words. - Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source. - The host (a PC or the demo board's RP2040) loads the program over
+    encnkTsK: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted (eval):18: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 110, in judge att.DECODER, att.CHANNELS, att.SAMPLERATE, at
+    tf8JZUQi: File created successfully at: <sandbox>/stranger/uart/uart_tx.pasm (file state is current in your context — no need to Read it back)
+    Cp7Jw9y1: File created successfully at: <sandbox>/stranger/uart/attempt.py (file state is current in your context — no need to Read it back)
+    wQaxC5Nh: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    7WyRLNCK: File created successfully at: <sandbox>/stranger/uart/NOTES.md (file state is current in your context — no need to Read it back)
+usb_signalling: 0 read-only files changed, 0 removed, 0 files added outside stranger/usb_signalling/; 3 files in its $TMPDIR
+  tmp: .tmp/stress.py
+  tmp: .tmp/out/usb_signalling.sr
+  tmp: .tmp/out/manifest.json
+  python access log: 13 processes, 94 entries outside the sandbox and Python:
+    .access/23955.log: 1796813330.854 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813347.674 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813348.196 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813348.672 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813349.192 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813349.699 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813350.146 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813350.719 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813351.285 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813351.868 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813352.426 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813353.027 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813353.663 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813354.274 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813354.883 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813355.596 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813356.234 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813356.830 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813357.352 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813357.882 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813358.439 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813358.991 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813359.570 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813360.133 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813360.740 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813361.274 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813361.824 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813362.362 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813362.884 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813363.357 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813363.979 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813364.535 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813365.044 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813365.546 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813366.037 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813366.546 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813367.008 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813367.484 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813368.114 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813368.648 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813369.234 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813369.960 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813370.670 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813371.378 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/24068.log: 1796813372.000 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813392.006 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813392.540 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813393.005 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813393.511 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813393.993 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813394.402 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813394.972 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813395.498 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813396.009 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813396.569 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813397.106 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813397.681 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813398.240 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813398.765 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813399.361 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813399.875 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813400.419 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813400.866 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813401.359 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813401.833 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813402.333 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813402.877 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813403.415 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813403.987 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813404.461 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813405.017 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813405.530 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813406.006 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813406.508 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813407.096 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813407.601 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813408.032 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813408.502 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813408.907 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813409.380 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813409.840 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813410.282 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813410.758 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813411.259 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813411.729 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813412.312 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813412.928 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813413.498 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25134.log: 1796813414.072 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25370.log: 1796813414.583 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25413.log: 1796813419.776 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25413.log: 1796813419.800 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25413.log: 1796813419.810 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/25417.log: 1796813419.878 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+  transcript: 24 tool calls, 7 to review (outside paths, network, git, other tools):
+    WW5FcUTY Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 126,215p asm.py; grep -n \"late\\|swap\\|'~'\\|::\" asm.py | head; ls ../programs | head -0; grep -n \"page\\|ljmp\" ../programs/*.pasm | head"}
+    3jxt151p Bash: {"command": "mkdir -p <sandbox>/stranger/usb_signalling && cd <sandbox>/stranger/usb_signalling && python3 - <<'EOF'\nhead = \"\"\"; usb_ls_tx: USB low-speed transmitter (NRZI, bit stuffing, CRC16) for PEMU.\n; Clock 50 MHz, CLKDIV 0: one bit = 33 ticks (1.515 Mbit/s, +1.0%; USB LS allows 1.5%).\n; 
+    3pLwnmwN Write: {"file_path": "<sandbox>/stranger/usb_signalling/.body", "content": "; ---------------- page 1 (address 64) ----------------\n; Bit slot S: S+0 `out pc, 1`; a 0 bit (or stuff bit) changes the pins at\n; S+3; the next slot starts at S+33. Every path below is counted in ticks.\n    jmp zero           
+    6WyskfU9 Write: {"file_path": "<sandbox>/stranger/usb_signalling/.head", "content": "; usb_ls_tx: USB low-speed packet transmitter for PEMU: SYNC, NRZI,\n; bit stuffing, CRC16 on chip, EOP.\n; Clock 50 MHz, CLKDIV 0: one bit = 33 ticks (1.515 Mbit/s, +1.0%; USB LS allows 1.5%).\n; Pins: OUT_BASE = SET_BASE = 8 (D+)
+    6JTHz1Gz Bash: {"command": "cat .head .pad .body > usb_ls_tx.pasm && rm .head .pad .body && cd ../../sw && python3 -c \"\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/usb_signalling/usb_ls_tx.pasm'); print(len(p.code), p.labels)\""}
+    oDQ6sobp Bash: {"command": "python3 stranger/judge.py --export .tmp/out usb_signalling; cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/out/manifest.json 2>&1 | tail -5; which sigrok-cli", "timeout": 300000}
+    K6tgZ8Q8 Write: {"file_path": "<sandbox>/stranger/usb_signalling/NOTES.md", "content": "# usb_signalling on PEMU\n\n**Claimed grade: pass**\n\nJudge's last output line:\n\n    usb_signalling: PASS  (24800 clocks, decoder usb_signalling)\n\nThe second judge (real sigrok-cli) could not be run here because `sigrok-cli
+  tool results showing paths outside the sandbox: 1
+    oDQ6sobp: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 10
+    yri6yBJ9: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    3jxt151p: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 502, in assemble_file with open(path) as f: ^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or di
+    3pLwnmwN: File created successfully at: <sandbox>/stranger/usb_signalling/.body (file state is current in your context — no need to Read it back)
+    6WyskfU9: File created successfully at: <sandbox>/stranger/usb_signalling/.head (file state is current in your context — no need to Read it back)
+    YXSDB4AL: File created successfully at: <sandbox>/stranger/usb_signalling/attempt.py (file state is current in your context — no need to Read it back)
+    uag5YmhM: (eval):1: can't create temp file for here document: operation not permitted
+    dvcUx9iW: File created successfully at: <sandbox>/.tmp/stress.py (file state is current in your context — no need to Read it back)
+    yE9Vs6Yk: (eval):1: can't create temp file for here document: operation not permitted (eval):3: can't create temp file for here document: operation not permitted 125 state 2 -> 1 gap 52 3147 state 2 -> 1 gap 69 3711 state 1 -> 2 gap 234 4011 state 1 -> 2 gap 234 5994 state 2 -> 1 gap 69 8505 state 2 -> 1 gap 
+    ZbxNadUH: The file <sandbox>/stranger/usb_signalling/usb_ls_tx.pasm has been updated successfully.
+    K6tgZ8Q8: File created successfully at: <sandbox>/stranger/usb_signalling/NOTES.md (file state is current in your context — no need to Read it back)
+wiegand: 0 read-only files changed, 0 removed, 0 files added outside stranger/wiegand/; 3 files in its $TMPDIR
+  tmp: .tmp/seeds.py
+  tmp: .tmp/export/wiegand.sr
+  tmp: .tmp/export/manifest.json
+  python access log: 16 processes, 12 entries outside the sandbox and Python:
+    .access/22537.log: 1796813112.077 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22553.log: 1796813126.428 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22625.log: 1796813214.996 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23349.log: 1796813312.692 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23349.log: 1796813319.391 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23349.log: 1796813319.412 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23349.log: 1796813319.429 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23804.log: 1796813319.536 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/23936.log: 1796813405.304 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23937.log: 1796813401.715 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23938.log: 1796813405.450 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23939.log: 1796813407.178 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 19 tool calls, 4 to review (outside paths, network, git, other tools):
+    Aj9XyprV Bash: {"command": "cd <sandbox>/stranger/wiegand; sed -i '' 's/\\[GAP-1\\]/[GAPL]/; s/^\\.define GAP 30$/.define GAP 30\\n.define GAPL 29         ; GAP - 1: the loop jump is the missing tick/' wiegand_tx.pasm; sed -i '' 's/\\[GAP-1\\]/[GAPL]/' wiegand_tx.pasm; grep -n GAP wiegand_tx.pasm; cd ../..; time p
+    TNxGYxft Bash: {"command": "cd <sandbox>; mkdir -p .tmp; cat > .tmp/seeds.py <<'EOF'\nimport sys, asyncio, random, importlib.util\nsys.path.insert(0, \"sw\"); sys.path.insert(0, \"stranger\")\nfrom pemu import sigrok\nfrom pemu.bench import ModelBench\nspec = importlib.util.spec_from_file_location(\"att\", \"stran
+    CGyy6j5e Bash: {"command": "cd <sandbox>; for s in a b c d; do python3 .tmp/seeds.py $s & done; wait; python3 -m pemu.asm stranger/wiegand/wiegand_tx.pasm 2>/dev/null | wc -l || (cd sw && python3 -m pemu.asm ../stranger/wiegand/wiegand_tx.pasm | wc -l)", "description": "Check four other seeds and count instruction
+    fcy6SMhJ Bash: {"command": "cd <sandbox>/sw && python3 -c \"from pemu.asm import assemble_file as a; print(len(a('../stranger/wiegand/wiegand_tx.pasm').code))\"", "description": "Count assembled instructions"}
+  tool results showing paths outside the sandbox: 3
+    5eJdLzM8: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    Aj9XyprV: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+    TNxGYxft: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 8
+    AbZvJMZp: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    BbojqAq2: File created successfully at: <sandbox>/stranger/wiegand/wiegand_tx.pasm (file state is current in your context — no need to Read it back)
+    HDKq1SDC: File created successfully at: <sandbox>/stranger/wiegand/attempt.py (file state is current in your context — no need to Read it back)
+    5eJdLzM8: Exit code 1 Traceback (most recent call last): File "<sandbox>/stranger/judge.py", line 125, in judge want = list(asyncio.run(att.scenario(b, rng))) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File "~/radioconda/lib/python3.12/asyncio/runners.py", line 195, in run return runner.run(main) ^^^^^^^^^^^
+    Aj9XyprV: Exit code 1 16:; Timing (ticks): pulse = PW + 2, bit period = PW + GAP + 4, frame end gap 22:.define GAP 30 23:.define GAPL 29 ; GAP - 1: the loop jump is the missing tick 42: set pindirs, 0 [GAP] ; release 55: set pindirs, 0 [GAPL] 70: set pindirs, 0 [GAPL] 80: set pindirs, 0 [GAP] Traceback (most 
+    TNxGYxft: (eval):1: can't create temp file for here document: operation not permitted wiegand: PASS (3933064 clocks, decoder wiegand) File "~/radioconda/lib/python3.12/subprocess.py", line 1028, in __init__ self._execute_child(args, executable, preexec_fn, close_fds, File "~/radioconda/lib
+    tVspMt8R: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    9ssGsMuR: File created successfully at: <sandbox>/stranger/wiegand/NOTES.md (file state is current in your context — no need to Read it back)
+z80: 0 read-only files changed, 0 removed, 0 files added outside stranger/z80/; 4 files in its $TMPDIR
+  tmp: .tmp/check.py
+  tmp: .tmp/seeds.py
+  tmp: .tmp/out/z80.sr
+  tmp: .tmp/out/manifest.json
+  python access log: 11 processes, 45 entries outside the sandbox and Python:
+    .access/23270.log: 1796813217.441 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813228.080 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813228.528 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813228.896 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813229.272 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813229.660 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813230.065 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813230.464 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813230.810 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813231.246 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813231.653 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813232.079 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813232.483 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813232.858 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813233.233 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813233.669 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813234.033 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813234.418 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813234.796 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813235.185 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813235.601 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813235.971 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813236.369 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813236.768 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813237.151 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813237.551 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813237.911 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813238.294 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813238.635 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813239.019 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813239.373 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813239.769 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813240.145 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813240.523 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813240.895 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813241.277 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813241.701 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813242.089 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813242.441 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813242.859 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23331.log: 1796813243.225 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23467.log: 1796813246.736 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23467.log: 1796813246.794 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/23473.log: 1796813246.862 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)
+    .access/23564.log: 1796813272.507 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 27 tool calls, 3 to review (outside paths, network, git, other tools):
+    pDA7VQij Write: {"file_path": "<sandbox>/stranger/z80/z80_bus.pasm", "content": "; Z80 CPU bus master: one machine cycle per host word.\n;\n; Pins:  SET base 0, count 5:  bit0 /M1, bit1 /RD, bit2 /WR, bit3 /MREQ, bit4 /IORQ\n;        OUT base 7, 8 bits:   D0-D7 on pins 7-14\n; Host word (OUT_RIGHT, LSB first): [7:0
+    DKWyXEYE Bash: {"command": "cd <sandbox>/sw && python3 -m pemu.asm ../stranger/z80/z80_bus.pasm | head -40; grep -n \"out pc\\|'pc'\" pemu/asm.py | head"}
+    o5mzE4HP Bash: {"command": "which sigrok-cli; python3 stranger/judge.py --export .tmp/out z80 && cd sw && python3 -m pemu.sigrok_cli compare ../.tmp/out/manifest.json 2>&1 | tail -5"}
+  tool results showing paths outside the sandbox: 1
+    o5mzE4HP: ~/radioconda/lib/python3.12/subprocess.py
+  tool results mentioning a denial or the sandbox: 8
+    X4pysvpo: 1 """The stranger test's judge. 2 3 python3 stranger/judge.py <protocol> # e.g. ir_rc5 4 5 Runs stranger/<protocol>/attempt.py on the reference model, records every 6 pin on every clock, and hands the trace to sigrok's decoder for that 7 protocol (unmodified, pinned commit: see sw/pemu/sigrok.py). T
+    pDA7VQij: File created successfully at: <sandbox>/stranger/z80/z80_bus.pasm (file state is current in your context — no need to Read it back)
+    XAeTYs5n: File created successfully at: <sandbox>/stranger/z80/attempt.py (file state is current in your context — no need to Read it back)
+    nJvrdcMb: (eval):1: can't create temp file for here document: operation not permitted
+    Bu4sZ4j9: File created successfully at: <sandbox>/.tmp/check.py (file state is current in your context — no need to Read it back)
+    7pvkZ4xP: (eval):1: can't create temp file for here document: operation not permitted [This command modified 1 file you've previously read: stranger/z80/attempt.py. Call Read before editing.]
+    XyfwFUiw: File created successfully at: <sandbox>/.tmp/seeds.py (file state is current in your context — no need to Read it back)
+    gMx3cAgK: File created successfully at: <sandbox>/stranger/z80/NOTES.md (file state is current in your context — no need to Read it back)

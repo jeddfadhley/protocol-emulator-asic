@@ -1,0 +1,8 @@
+1796812566.320 start ['stranger/judge.py', '--export', '.tmp/exp', 'spi']
+1796812566.478 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.503 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.522 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.543 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.560 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.578 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812566.596 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/spi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

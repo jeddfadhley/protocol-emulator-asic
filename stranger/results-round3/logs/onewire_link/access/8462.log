@@ -1,0 +1,2 @@
+1796812099.222 start ['stranger/judge.py', 'onewire_link']
+1796812145.458 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

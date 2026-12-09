@@ -1,0 +1,9 @@
+1796812159.096 start ['stranger/onewire_link/seeds_check.py', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8']
+1796812193.016 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812217.910 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812248.656 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812289.195 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812312.723 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812344.524 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812378.459 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812395.496 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
