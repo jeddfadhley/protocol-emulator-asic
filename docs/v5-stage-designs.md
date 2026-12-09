@@ -246,7 +246,7 @@ Two instructions per bit with `CRC_IN` and autopush to DMA; `jmp pin` handles th
 BITINC / 65536). An edge on `RX_PIN` re-synchronises it: to 0 for NRZ/NRZI/biphase (bit
 boundary), to 0x8000 for Manchester when the edge falls in the mid-bit window. The sample target is
 `LINEPH.SAMPLE` × 256. Manchester delivery follows the window and ordering rules in
-[ISA §2.6](isa.md#26-receive-line-decoding-v5).
+[ISA §2.6](isa.md#26-receive-line-decoding).
 
 | Register | Fields |
 |---|---|

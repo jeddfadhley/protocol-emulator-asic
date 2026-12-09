@@ -64,15 +64,26 @@ never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
 and brought the files back; they are fingerprinted as received and run
 unmodified. Results:
 
-- all 180 pass on the RTL (the Python model passes 178, and skips 2 that
-  need raw SPI pins, which it does not have);
+- on the earlier chip revision they were written for, all 180 pass on the
+  RTL (the Python model passes 178 and skips 2 that need raw SPI pins);
+  on this chip, unchanged, 164 of 180 pass on the RTL and the model passes
+  162, fails the same 16 and skips 2. Each of the 16 tests behaviour that
+  changed by design after the spec they were written for (11 are one change
+  to the RAM pointer) ([triage](../sealed/results/round1-on-v5-triage.md),
+  [details](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed));
 - against the 59 hand-planted RTL bugs, round 1 catches 43, round 1b 46,
   and together 56 (95%); the 3 left need same-clock or corner cases;
 - its questions about the spec found 14 unclear places. Each true
   behaviour was confirmed on the model and the RTL and pinned by tests,
-  and the spec now says it ([isa.md](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+  and the spec now says it in the relevant section ([isa.md](isa.md), [tests](../sw/tests/test_spec_clarifications.py)).
   On one (the input synchronizer) the outside reading was right and ours
   was not.
+
+**[OWNER DECISION: how to credit the second vendor's agent (OpenAI
+Codex / GPT) for the pad-retention fix in `src/pe_core.v` (commit
+`4daffae`) and for the overnight proof, coverage, fuzzing and equivalence
+work (`formal/deep/`, `formal/gates_eq.sh`, `test/coverage/`, the fuzzer).
+This paragraph is a placeholder until that is decided.]**
 
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as

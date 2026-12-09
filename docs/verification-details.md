@@ -759,7 +759,7 @@ We ran them unmodified on the model and the RTL.
   The 3 left need same-clock collisions or corner cases.
 - **Spec clarified:** the agent's questions found 14 unclear places. Each
   true behaviour was confirmed on the model and the RTL and pinned by
-  tests ([isa.md, "Clarifications after an outside review"](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+  tests ([`sw/tests/test_spec_clarifications.py`](../sw/tests/test_spec_clarifications.py)); [isa.md](isa.md) now states each one in its section.
 
 Results and the received files, with fingerprints: [`sealed/results/`](../sealed/results/).
 

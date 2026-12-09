@@ -12,7 +12,7 @@ It is a design submitted for Tiny Tapeout on IHP 130 nm, in an 8 × 4 tile slot.
 
 ## Why it is different
 
-**Timing is exact, and that is proven on the RTL.** Data decides whether a pin changes, never when (except through a branch or wait the program makes on it). This is proven by induction on the whole chip's RTL, at the pads, to the half clock, for runs of any length. A second check compares the RTL with a separately written Python model on every clock. [Proof and its limits](docs/verification.md#at-the-pads-on-the-whole-chip-formalni_padsh) · [Pad assertions](formal/ni_pad_chip.vh) · [Assumptions](formal/ni_pad.v)
+**Timing is exact, and that is proven on the RTL.** Data decides whether a pin changes, never when (except through a branch or wait the program makes on it). This is proven by induction on the whole chip's RTL, at the pads, to the half clock, for runs of any length. A second check compares the RTL with a separately written Python model on every clock. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh) · [Pad assertions](formal/ni_pad_chip.vh) · [Assumptions](formal/ni_pad.v)
 
 **It was reprogrammed blind.** After the hardware and the rules were frozen, a public random beacon drew protocols from the sigrok decoder catalogue. Each went to a fresh AI agent that had the manual and no project history. The sigrok decoder for that protocol judged the pins. [Rules, transcripts and grades](stranger/README.md)
 
@@ -24,8 +24,6 @@ Outside AI programmers wrote ten transmitters chosen by public draw after the ha
 
 FlexRay is the failure: its host could not keep the FIFO supplied through SPI. [Analysis](stranger/README.md#rule-8-reruns-on-the-rtl)
 
-A later sweep gave each of the 28 sigrok logic decoders that were left (21 protocols and 7 measurement decoders) to its own fresh agent under the same rules. **[PENDING APPROVAL: 27 of 28 pass the judges on the reference model; 26 of 27 decode on the RTL.]** [Pre-registered rules](stranger/SWEEP.md)
-
 ## Where the evidence is
 
 | Claim | Evidence | Rerun |
@@ -36,7 +34,7 @@ A later sweep gave each of the 28 sigrok logic decoders that were left (21 proto
 | 27 protocols ship as firmware of 2 to 64 instructions | [Inventory](docs/new-protocols.md#every-program-with-its-size) | `cd sw && python -m pytest -q tests` |
 | Eight shipped programs meet their protocol specs | Bounded proofs. [Method](docs/verification-details.md#a-shipped-program-against-its-protocols-spec-formalprogrunsh) | `formal/prog/run.sh` |
 | Tests written by another vendor's AI from the spec alone | 164 of 180 pass on the RTL. The other 16 test behaviour that changed by design after the spec they were written for; 11 of them are one change to the RAM pointer. [Results](docs/verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed) | [`sealed/run.py`](sealed/README.md) |
-| The layout | Three 512-word instruction SRAMs and one 1,024-word packet RAM in an 8 × 4 tile slot. **[PENDING: GDS, precheck and gate-level run on the submitted commit.]** [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
+| The layout | Three 512-word instruction SRAMs and one 1,024-word packet RAM in an 8 × 4 tile slot. GDS, precheck and gate-level results for the submitted commit are in its evidence table (below). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
 
 `./reproduce.sh` runs the quick suite in one command.
 
@@ -89,14 +87,6 @@ RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on an
 FPGA board from Windows, macOS or Linux (tested on a Basys 3; ULX3S and
 Tang Nano 20K ports are built in CI but untested), see
 [docs/fpga.md](docs/fpga.md).
-
-## Documentation
-
-[write-up](docs/writeup.md) ·
-[spec](docs/isa.md) · [tutorial](docs/programming.md) ·
-[programs](docs/new-protocols.md) · [instruments](docs/instruments.md) ·
-[verification](docs/verification.md) · [Ethernet](docs/ethernet.md) ·
-[FPGA](docs/fpga.md) · [datasheet](docs/info.md) · [AI usage](docs/ai-usage.md)
 
 ## Documentation
 
