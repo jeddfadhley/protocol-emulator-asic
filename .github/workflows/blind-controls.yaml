@@ -11,11 +11,13 @@
 #     FAIL; the summary lists every one that passed.
 # summary: one table (controls-report.md) and the counts (controls-summary.json).
 #
-# Run: gh workflow run blind-controls.yaml --ref <branch>
+# Run: gh workflow run stranger-rtl.yaml --ref <branch> -f set=controls
+# (a reusable workflow: a new workflow file cannot be dispatched until it is on
+# the default branch, so stranger-rtl.yaml calls this one)
 name: blind-controls
 
 on:
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

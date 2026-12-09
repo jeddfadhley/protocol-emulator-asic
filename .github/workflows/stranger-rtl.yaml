@@ -23,8 +23,12 @@
 # compares each RTL verdict with the model verdict (PASS for all 60) and
 # lists every difference; it does not fail on them.
 #
+# set=controls: only the negative controls of the blind judge
+# (blind-controls.yaml, called from here).
+#
 # Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
 #      gh workflow run stranger-rtl.yaml -f set=blind60
+#      gh workflow run stranger-rtl.yaml -f set=controls
 name: stranger-rtl
 
 on:
@@ -39,9 +43,9 @@ on:
         type: string
         default: '1000000'
       set:
-        description: 'rule8 (published rule-8 groups, RTL and gate level) or blind60 (all 60 blind passes, RTL)'
+        description: 'rule8 (published rule-8 groups, RTL and gate level), blind60 (all 60 blind passes, RTL) or controls (blind-controls.yaml)'
         type: choice
-        options: [rule8, blind60]
+        options: [rule8, blind60, controls]
         default: rule8
       lock_ref:
         description: 'set=blind60: the commit whose src/ and model must equal this one'
@@ -76,7 +80,7 @@ on:
       - '.github/workflows/stranger-rtl.yaml'
 
 concurrency:
-  group: stranger-rtl-${{ github.workflow == 'stranger-rtl' && github.ref || github.run_id }}
+  group: stranger-rtl-${{ github.workflow == 'stranger-rtl' && github.ref || github.run_id }}${{ inputs.set && inputs.set != 'rule8' && format('-{0}', inputs.set) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -89,7 +93,12 @@ env:
   GL_CAP: ${{ inputs.gl_cap || '1000000' }}
 
 jobs:
+  controls:
+    if: ${{ inputs.set == 'controls' }}
+    uses: ./.github/workflows/blind-controls.yaml
+
   attempt:
+    if: ${{ inputs.set != 'controls' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -206,7 +215,7 @@ jobs:
 
   summary:
     needs: attempt
-    if: always()
+    if: ${{ always() && inputs.set != 'controls' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
