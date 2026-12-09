@@ -184,6 +184,170 @@ are 3.3 V.
    → `usb_packet` → `usb_request` stack. The reply gap should measure
    2.34 µs from the end of the host's EOP to the first K.
 
+## HID keyboard
+
+`sw/programs/usb_ls_hid.pasm` (363 words) makes the same device a USB
+boot keyboard that types text. It is `usb_ls_dev` with an interrupt IN
+endpoint 1. The host side is `sw/pemu/usbhid.py`. No chip change.
+
+**Endpoint 1 in the engine.** The token check value P for an address makes
+that address's endpoint 0 token leave `0x800D`. The same P makes its
+endpoint 1 token leave `0x8623`, for every address: the CRC is affine, so
+the difference between the two tokens maps to a fixed difference in the
+residue (`test_endpoint1_residue` checks six addresses and every single-bit
+error). The engine therefore needs one more compare:
+
+- While the token's bits arrive, the PID handler reads RAM 7 (`0x8623`)
+  into the MAC unit's RDQ for an IN, or RAM 1 (`0x800D`) for a SETUP or
+  an OUT. The `0x800D` value never matches here, because the first compare
+  has already ruled it out, so only an IN can reach endpoint 1.
+- After the EOP, a residue that is not `0x800D` is compared with RDQ.
+- An IN to endpoint 1 gets the staged packet only if flag 6 is set (the
+  host says "the staged packet is endpoint 1's"), the TX FIFO holds it, and
+  no SETUP is pending. Otherwise it gets NAK, which is the normal answer of
+  a keyboard with no key change.
+- An IN to endpoint 0 gets NAK while flag 6 is set.
+
+Endpoint 1 replies take the same 117 clocks. The engine still waits at
+`turn` for at least 19 clocks before every reply. The test requires 15.
+On seed 3 the smallest wait for an endpoint 1 DATA reply is 29 clocks
+(`test_decision_slack` in `sw/tests/test_usbhid.py`).
+
+**Host side.** One TX FIFO serves both endpoints, so the host never stages
+for both at once.
+
+- **Staging a report.** A key report goes out only when the device is
+  configured and nothing for endpoint 0 is staged or waiting for its ACK.
+  The host sets flag 6 first, then moves the words.
+- **Report taken.** A host ACK while flag 6 is set belongs to endpoint 1.
+  The report has been taken, so the DATA0/DATA1 toggle flips.
+- **SETUP while a report is staged.** The engine NAKs every IN while the
+  SETUP is pending, so the report cannot leave any more. The host flushes
+  it, answers the SETUP, and sends the same report later with the same
+  toggle.
+
+Each character is a press report followed by an all-zero release report,
+in the US layout. Upper case and shifted symbols use left Shift.
+
+**Descriptors.**
+
+- Device: class 0 (the class is given at the interface), bMaxPacketSize0 8.
+- Configuration (34 bytes): one interface (class 3, subclass 1 boot,
+  protocol 1 keyboard), the HID descriptor (HID 1.11), and endpoint `0x81`
+  (interrupt, 8 bytes, bInterval 10 ms).
+- Report descriptor: the 63-byte boot keyboard descriptor of HID 1.11,
+  Appendix E.6.
+- Strings: "Chronium project", "Chronium USB keyboard", "0001".
+
+**The VID/PID is a placeholder.** `0x1209`/`0x0002` is a pid.codes test
+PID, reserved for private testing. It must not be used on a device that is
+redistributed. Replace `PID_` in `sw/pemu/usbhid.py` with an allocated PID
+before the keyboard is shown in public.
+
+**Requests answered.**
+
+| Request | Answer |
+|---|---|
+| GET_DESCRIPTOR device, configuration, string | the descriptor, cut to wLength |
+| GET_DESCRIPTOR HID (`0x21`) or report (`0x22`), at the interface | the descriptor, cut to wLength |
+| SET_ADDRESS, SET_CONFIGURATION, SET_IDLE, SET_PROTOCOL, SET_INTERFACE, CLEAR_FEATURE (endpoint) | empty status. SET_CONFIGURATION and CLEAR_FEATURE on `0x81` reset the toggle to DATA0 |
+| SET_REPORT | the engine ACKs the 1-byte LED report; empty status. The host reads the LED byte from RAM 24 |
+| GET_STATUS, GET_CONFIGURATION, GET_INTERFACE, GET_IDLE, GET_PROTOCOL, GET_REPORT | 2 bytes of zero, the configuration, 0, 0, 1 (report protocol), no keys down |
+| anything else (device qualifier, vendor requests) | STALL |
+
+**Tests.**
+
+- **Scenario `usb_hid_keyboard`.** It runs with every other scenario on the
+  model and on the RTL (`test/test.py`). The reference host's
+  `hid_keyboard` script does the following:
+  - reads the device descriptor with 8 bytes first, then all of it;
+  - reads each string with wLength 2, then in full;
+  - sends the HID class requests and SET_REPORT;
+  - checks that an unknown request STALLs;
+  - polls endpoint 1 every 1 ms until "Chronium" has been typed, sending
+    a second SET_REPORT in the middle of the typing;
+  - checks that the next two polls are NAKed.
+
+  The reports must be exactly the press/release pairs for the text, each
+  taken once, with alternating toggles. Every reply must start 117 clocks
+  after the host's EOP. A real host polls every 8-10 ms. The 1 ms period
+  only keeps the RTL run short.
+- **`sw/tests/test_usbhid.py`.** Seeds 2 and 3 run with a slower RP2350.
+  Each must find a report staged when a SETUP arrives. The file also checks
+  the endpoint 1 residue, the descriptors, the key map, the program layout
+  and the decision slack. With `PEMU_REAL_TIMING=1` it also runs Linux's
+  10 ms waits with 10 ms polling (about 2 minutes).
+- **Independent decode.** `check_usb_hid` in `sw/pemu/independent.py`
+  runs sigrok's `usb_request` decoder. It must decode every control
+  transfer (the HID requests included), the STALL, and the 16 key reports
+  (sigrok labels interrupt INs "BULK").
+- **Through the FPGA bridge.** `test_cli_usb_keyboard_types` runs
+  `pemu.fpga usb-keyboard Hi` against the bridge model.
+
+## Bench procedure: keyboard on a Mac
+
+Not yet done; this is the procedure. Do the enumeration of the vendor
+device (above) first if possible. It needs the same wiring.
+
+**Wiring.** Use the wiring shown above, with three differences for the
+Basys 3:
+
+- **No extra series resistors.** The board already has 200 Ω in series
+  with every JA pin (`docs/fpga.md`, section on pins). With 200 Ω, D-
+  driven low against the 1.5 kΩ pull-up sits at about 0.38 V
+  (3.3 × 200 / 1700). Adding 33 Ω would raise it further.
+- **The D+ pull-up.** Build the bitstream without `PULLTYPE PULLUP` on
+  `JA[7]` (G3, `fpga/basys3/basys3.xdc`).
+- **Use a hub.** Put a cheap USB 2.0 hub between the Mac and the cut
+  cable, so that a wiring mistake damages the hub and not the Mac. VBUS
+  (red) stays unconnected.
+
+Unplug the cable before the Mac sleeps.
+
+**Run.**
+
+1. Load the bitstream and run `python3 -m pemu.fpga check`. The clock must
+   be 50 MHz.
+2. Open TextEdit with a new document.
+3. Run `python3 -m pemu.fpga usb-keyboard "Chronium typed this" --delay 10`,
+   then plug the cable into the hub. The window lists each request as
+   macOS sends it. After SET_CONFIGURATION it waits 10 s before typing.
+4. macOS may open the Keyboard Setup Assistant for an unknown keyboard.
+   Close it (or film it: it shows that macOS saw a keyboard). Then click
+   into the TextEdit window before the 10 s are over.
+5. The line should appear in TextEdit. The command then prints
+   `typed 'Chronium typed this': 38 reports taken ...`. Run it three
+   times: the test passes if all three lines appear with no wrong or
+   missing character.
+6. Check how macOS sees the device:
+   - `system_profiler SPUSBDataType` (on macOS 15 and later also
+     `system_profiler SPUSBHostDataType`) should list "Chronium USB
+     keyboard", Vendor ID `0x1209`, Product ID `0x0002`, speed "Up to
+     1.5 Mb/s", manufacturer "Chronium project".
+   - System Information (Apple menu, About This Mac, More Info, System
+     Report, USB) shows the same.
+   - `ioreg -p IOUSB -l -w0 | grep -i -A25 "Chronium USB keyboard"` shows
+     the descriptors macOS read.
+   - `hidutil list | grep -i 0x1209` lists it as a HID device (keyboard
+     usage page 1, usage 6).
+7. For the record, capture the system log while plugging in:
+   `log stream --info --predicate 'senderImagePath CONTAINS "IOUSBHost"'`.
+   Save it with the `usb-keyboard` window, the date, the commit and the
+   bitstream hash.
+
+**If it fails.**
+
+- **Nothing in the window.** Check the 1.5 kΩ, the D+ pull-up fix, and
+  swap D+/D-.
+- **A STALL for a request macOS needs.** The window shows a request that
+  ends in "(STALLed)" and the device is not configured. Add the request to
+  `HidKeyboard.answer` in `sw/pemu/usbhid.py`. This is host-side only.
+- **Enumerates but types nothing.** Check that the window reached
+  "configured" and that TextEdit had the focus.
+- **Repeated letters.** macOS's key repeat started because a release
+  report was late (see Limits). Lengthen the key repeat delay in System
+  Settings, Keyboard, and retry.
+
 ## Limits
 
 - **Single-ended receive.** The chip reads D+ and D- as two logic inputs.
@@ -195,7 +359,14 @@ are 3.3 V.
   is a bench demonstration, not a certified device.
 - **3.3 V levels.** Logic-level 3.3 V signalling is within the USB
   high-level range (2.8-3.6 V, USB 2.0 Table 7-7).
-- **Endpoint 0 only, 8-byte packets.** OUT data longer than 8 bytes would
+- **Keyboard: one report in flight, at the host's speed.** The PC (over
+  the UART bridge) or the RP2350 stages each report after the previous
+  one's ACK. If the bridge is slow, a key stays down until its release
+  report is staged. If that takes longer than macOS's key repeat delay,
+  the letter repeats. The bridge's round-trip time on the Mac has not
+  been measured. The keyboard does not retransmit a report whose ACK was
+  lost, and it has no remote wakeup.
+- **Endpoint 0 only, 8-byte packets** (`usb_ls_dev`). OUT data longer than 8 bytes would
   run past the 8-word OUT buffer in the packet RAM (RAM 24-31). A host does
   not send such packets to a device whose endpoint 0 maximum is 8.
 - **The PID check bits are not verified.** The engine dispatches on a
