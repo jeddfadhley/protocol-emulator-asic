@@ -332,7 +332,14 @@ class SerialLink:
         return hook() if hook else time.monotonic()
 
     def close(self):
-        self.ser.close()
+        """Wait for the bridge to take every posted write, then close. Closing
+        the port with writes still in flight drops them: a demo that ends
+        with posted writes (vga, music: the last one starts the engines)
+        would leave the engines stopped."""
+        try:
+            self._drain()
+        finally:
+            self.ser.close()
 
 
 # ---------------------------------------------------------------- CLI
@@ -1028,7 +1035,10 @@ def main(argv=None, link=None, out=None):
         return opened[0]
     args.open_link = open_link
     try:
-        return args.func(args, out)
+        rc = args.func(args, out)
+        if opened and link is None:
+            opened[0].close()         # posted writes reach the chip before we exit
+        return rc
     except (LinkError, RuntimeError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

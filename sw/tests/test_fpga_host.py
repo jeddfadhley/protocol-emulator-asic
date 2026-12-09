@@ -328,6 +328,27 @@ def test_cli_vga(link):
     assert core.ram[:RAM_WORDS] == vga.picture(vga.demo_picture())
 
 
+def test_cli_closes_link_after_posted_writes(monkeypatch):
+    """On the board, closing the port with posted writes still in flight
+    dropped them: `vga` printed "VGA running" but the engines were never
+    started. main() must wait for every reply before it closes the port."""
+    made = []
+
+    class Bridge(FakeBridge):
+        def close(self):
+            made[0].closed_pending = made[0]._pending
+
+    class Link(fpga.SerialLink):
+        def __init__(self, port=None, baud=None):
+            super().__init__(ser=Bridge())
+            made.append(self)
+
+    monkeypatch.setattr(fpga, "SerialLink", Link)
+    rc = fpga.main(["vga"], out=io.StringIO())
+    assert rc == 0 and made[0].closed_pending == 0
+    assert made[0].ser.spi.core.ctrl & 3 == 3
+
+
 def test_cli_vga_text(link):
     rc, out = run(["vga", "Hi", "there"], link)
     assert rc == 0, out
