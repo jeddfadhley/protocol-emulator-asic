@@ -1868,12 +1868,23 @@ def to_vcd(recs, path=None, timescale_ps=None):
     if isinstance(recs, Recording):
         recs = [recs]
     clk_hz = recs[0].clk_hz
-    ps = timescale_ps or 1
-    scale = 1e12 / clk_hz / ps
+    period = 1e12 / clk_hz
+    if timescale_ps:
+        ps = timescale_ps
+    else:
+        # the largest VCD unit (1/10/100 x s..ps) that divides the clock
+        # period, so a viewer's sample rate is near the clock (10 ns at
+        # 50 MHz), not 1 THz; 1 ps if none does
+        ps = next((10 ** k for k in range(12, 0, -1)
+                   if abs(period / 10 ** k - round(period / 10 ** k)) < 1e-9), 1)
+    scale = period / ps
+    unit = next((f"{ps // u} {n}" for u, n in ((10 ** 12, "s"), (10 ** 9, "ms"), (10 ** 6, "us"),
+                                             (10 ** 3, "ns"), (1, "ps"))
+                 if isinstance(ps, int) and ps % u == 0 and ps // u in (1, 10, 100)), f"{ps} ps")
     ids = [chr(33 + k) for k in range(len(recs))]
     out = ["$version PEMU record.pasm (sw/pemu/autodetect.py) $end",
            f"$comment clock {clk_hz:g} Hz, CLKDIV {recs[0].clkdiv} $end",
-           f"$timescale {ps} ps $end", "$scope module pemu $end"]
+           f"$timescale {unit} $end", "$scope module pemu $end"]
     for i, r in zip(ids, recs):
         out.append(f"$var wire 1 {i} {r.name.replace(' ', '_')} $end")
     out += ["$upscope $end", "$enddefinitions $end", "#0", "$dumpvars"]
