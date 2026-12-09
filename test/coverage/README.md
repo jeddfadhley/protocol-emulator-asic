@@ -1,5 +1,7 @@
 # v5-final RTL coverage
 
+**Measured on the pre-fix RTL (`65634bd`, before the pad-retention fix `4daffae`); rerun on the lock commit pending.**
+
 Baseline revision `65634bd2c4ec5850bc263640696df5f0a6b53f34` on `gpt-cov2` matched `origin/v5-final`. Both runs used Verilator 5.052, cocotb 2.0.1 and the two RTL tops selected by `test/Makefile`. The core suite used seeds 1–150 × 3,000 random clocks, plus its bring-up and directed tests. The chip suite drove the physical SPI and GPIO ports, including the optional complete VGA frame. The three pre-existing out-of-spec SPI tests use cocotb's expected-failure verdict. The separate long-lockstep sharding, stranger protocol-attempt campaign, FPGA port and gate-level builds are outside this measurement.
 
 ## Results

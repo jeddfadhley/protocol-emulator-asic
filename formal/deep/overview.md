@@ -1,5 +1,7 @@
 # v5-final verification results
 
+**Measured on the pre-fix RTL (`65634bd`, before the pad-retention fix `4daffae`); rerun on the lock commit pending.** Only the per-pin release check (`ni_release`) has been rerun on the shipping RTL ([README](README.md#what-the-counterexamples-establish)).
+
 **36 of 36 property groups have a complete unbounded proof. 80 of 80 original negative controls have a solver-confirmed counterexample.** The OE release, Ethernet link pulse, historical Manchester mismatch and legacy UART harness failure are explained in the [verification notes](README.md).
 
 Final evidence window from **2026-12-09T01:59:18.099+00:00** to **2026-12-09T07:57:17.434+00:00**, spanning **21479.335 s**. The ledger contains **787** timed SMT attempts across **732** configurations, totaling **18953.374 s**. Synthesis, Icarus replays and auxiliary diagnostics account for additional wall time. Heavy jobs ran serially with TMPDIR `/private/tmp/pemu-formal.QG8PMIqd` (mode 0700).

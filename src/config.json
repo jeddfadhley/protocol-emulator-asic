@@ -52,11 +52,8 @@
   "//": "ran past CI's 6-hour limit.",
   "OPENROAD_THREADS": 4,
 
-  "//": "PEMU: sign off setup timing at the typical corner (1.20 V, 25 C), as v2 was",
-  "//": "and as the timing repair targets. LibreLane 3.1 fails the run on a setup",
-  "//": "violation in any corner; the slow corner (1.08 V, 125 C) reaches about",
-  "//": "48 MHz and is reported, not hidden, in docs/verification.md 6. Hold is",
-  "//": "still checked at every corner.",
+  "//": "Setup and hold are checked at every corner. Signed off at 66 MHz on LibreLane 3.1.0rc1",
+  "//": "(run 48222617918): setup slack +0.617 ns slow / +1.80 typ / +2.27 fast, hold +0.110 ns fast; run at 50 MHz.",
   "TIMING_VIOLATION_CORNERS": ["*"],
 
   "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",

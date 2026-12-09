@@ -54,7 +54,7 @@ The host loads three engines over SPI. Each has 512 words of instruction memory,
 
 <!-- area -->
 
-The routed 8 × 4 tile is constrained and signed off at 66 MHz (15.15 ns clock period, setup checked at every corner, [src/config.json](../src/config.json)); run it at 50 MHz, so the difference is margin. Two placements of this design used 56.9% and 61.1% of the placement area. Their fast-corner hold margins were +0.05 ns and +0.31 ns respectively. The latter layout was submitted. [Layout notes](v5-layout-notes.md#option-1-working-repair-at-the-slow-corner-6-dec-evening) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+The routed 8 × 4 tile is constrained and signed off at 66 MHz (15.15 ns clock period, every corner checked, [src/config.json](../src/config.json)) on LibreLane 3.1.0rc1: setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast (`metrics.json` in the run's `GDS_logs` artifact). Run it at 50 MHz, so the difference is margin. [Sign-off run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
 ## Verification
 

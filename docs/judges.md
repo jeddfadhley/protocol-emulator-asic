@@ -31,8 +31,8 @@ can measure other chips (below).
 
 It fits an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
 130 nm and passes Tiny Tapeout's precheck and gate-level test
-([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
-The layout is constrained and signed off at 66 MHz (15.15 ns clock period, setup checked at every corner, [src/config.json](../src/config.json)); run it at 50 MHz, so the difference is margin.
+([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
+The layout is constrained and signed off at 66 MHz (setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast; [src/config.json](../src/config.json)); run it at 50 MHz, so the difference is margin.
 It is a submitted design: a chip is made only if the entry is selected.
 
 ## See it work
@@ -100,10 +100,9 @@ run that shows it.
   [Proof and its limits](verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 - **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
   and gate-level test pass
-  ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)),
-  and the layout is constrained and signed off at 66 MHz with setup checked
-  at every corner ([src/config.json](../src/config.json)); it runs at
-  50 MHz, so the difference is margin.
+  ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)),
+  and the layout is constrained and signed off at 66 MHz (setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast); it
+  runs at 50 MHz, so the difference is margin.
 - **Two implementations, one behaviour.** The RTL and a separately written
   Python model agree on every register, pin and RAM word over random
   programs, about 700,000 compared clocks per run, and the run fails

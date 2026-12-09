@@ -41,4 +41,4 @@ Each proved row has a reset-reachable base and a successful inductive step for t
 | I²C master common stretch up to 8 after every fall | Proved | 261 | 245 | 1 | 74.389 | 0.138 | `i2c_tail_once_flat` |
 | UART RX jitter and framing error | Proved | 416 | 400 | 1 | 63.035 | 0.099 | `uart_rx_tail_flat` |
 
-36 of 36 property groups have a complete unbounded certificate. Rows for firmware describe the stimulus limits of the individual protocol harnesses. A prefix taken from a timeout counts only solver queries that completed before the interrupted query. The Ethernet theorem uses the frame and link-pulse specification in the report. The original indefinite-idle claim has a concrete counterexample.
+36 of 36 property groups have a complete unbounded certificate (measured on the pre-fix RTL `65634bd`; rerun on the lock commit pending). Rows for firmware describe the stimulus limits of the individual protocol harnesses. A prefix taken from a timeout counts only solver queries that completed before the interrupted query. The Ethernet theorem uses the frame and link-pulse specification in the report. The original indefinite-idle claim has a concrete counterexample.

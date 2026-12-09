@@ -55,9 +55,9 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 ## How to test
 
 Clock the design at 50 MHz. The layout is constrained and signed off at
-66 MHz (15.15 ns clock period, setup checked at every corner including slow,
-1.08 V, 125 °C; [src/config.json](../src/config.json)), so 50 MHz runs with
-that margin.
+66 MHz (15.15 ns clock period, [src/config.json](../src/config.json)):
+setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
+50 MHz runs with that margin.
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from

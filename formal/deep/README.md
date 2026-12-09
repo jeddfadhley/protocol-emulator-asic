@@ -1,6 +1,7 @@
 # v5-final formal verification
 
-The shipping RTL is commit `65634bd2c4ec5850bc263640696df5f0a6b53f34`.
+**Measured on the pre-fix RTL (`65634bd`, before the pad-retention fix `4daffae`); rerun on the lock commit pending.** Only the per-pin release check (`ni_release`) has been rerun on the shipping RTL ([README](#what-the-counterexamples-establish)).
+This campaign's RTL is commit `65634bd2c4ec5850bc263640696df5f0a6b53f34`.
 The per-property results include the original shell entry points, their covers
 and negative controls, and the additional proofs. All depths use the time unit
 of the individual harness. [Campaign overview](overview.md) · [Unbounded results](theorems.md) · [Per-property comparisons](results.md) · [Timed attempts](attempts.tsv) ·
