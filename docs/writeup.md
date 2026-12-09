@@ -74,7 +74,7 @@ The checker compares engine state and pins each clock, checks one rotating packe
 
 **A reviewer found that a recording could start inverted.** A regression now varies the start phase. [Regression test](../sw/tests/test_autodetect.py#L377-L401) · [Review account](ai-usage.md)
 
-An outside agent wrote 60 blind tests from the public specification and 120 more for named coverage areas. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. Eleven failures expected the host RAM pointer to wrap at word 127. [Test accounting and triage](verification.md#outside-tests-written-from-the-spec-alone-sealed)
+An outside agent wrote 60 blind tests from the public specification and 120 more for named coverage areas. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. Eleven failures expected the host RAM pointer to wrap at word 127. [Test accounting and triage](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed)
 
 ## Limits and reproduction
 

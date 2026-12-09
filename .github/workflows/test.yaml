@@ -62,7 +62,7 @@ jobs:
   # chip tests with seeded random contents (a new seed each run: the run
   # number), and the chip tests with every word X, so anything that reads a
   # word before it was written fails. Reproduce locally with the printed
-  # seed: PEMU_MEMINIT=random:<seed> (docs/verification.md, power-up section).
+  # seed: PEMU_MEMINIT=random:<seed> (docs/verification-details.md, section 8).
   meminit:
     runs-on: ubuntu-24.04
     strategy:
@@ -149,7 +149,7 @@ jobs:
   verilator:
     uses: ./.github/workflows/verilator.yaml
 
-  # The 59 hand-written mutations, CI mode (lockstep, plus the SPI tests for
+  # The 81 hand-written mutations, CI mode (lockstep, plus the SPI tests for
   # SPI mutations), in 10 shards: one job ran past GitHub's 6-hour limit.
   # Shard k runs mutations k, k+10, k+20, ...; each must kill all of its own.
   mutation:

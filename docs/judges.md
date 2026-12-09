@@ -97,7 +97,7 @@ run that shows it.
   in the same half clocks in both, for runs of any length. Breaking any
   assumption makes the proof fail (44 of 44 checks), which shows each one
   is needed ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
-  [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
+  [Proof and its limits](verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 - **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
   and gate-level test pass
   ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)),

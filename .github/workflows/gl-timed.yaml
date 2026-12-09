@@ -1,6 +1,6 @@
 # Timed gate-level simulation on GitHub: the chip tests (test/test.py) on the
 # routed netlist with the layout's own cell delays (SDF) at each process
-# corner, the same thing test/sdf.mk does locally (docs/verification.md,
+# corner, the same thing test/sdf.mk does locally (docs/verification-details.md,
 # "Timed gate-level simulation"), split over many parallel jobs.
 #
 #   plan   - picks the GDS run (default: the latest successful gds.yaml run on

@@ -88,7 +88,7 @@ and recorded the reasons in the commit messages and in
 
 The last four features (the timing X-ray, the bit-error-rate tester,
 "What is this wire?" and the superoptimiser:
-[instruments.md](instruments.md), [verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt))
+[instruments.md](instruments.md), [verification.md](verification-details.md#6-shortest-programs-the-superoptimiser-toolssuperopt))
 were made with a builder-and-sceptic workflow:
 
 1. **Design.** A Claude Fable agent proposed each feature and what would
@@ -146,7 +146,7 @@ result in these documents comes from a tool, not from the AI's say-so.
   catches each. An automated campaign of 300 bugs chosen by Yosys, with its
   seed and size declared before running, caught 271 (90.3%) blind; 5 tests
   written after seeing the survivors raise that to 93.0%, and the rest are
-  equivalent ([verification.md](verification.md#5-mutation-testing-testmutatepy)).
+  equivalent ([verification.md](verification-details.md#7-mutation-testing-testmutatepy)).
 - **Tests from outside.** 180 tests written by another vendor's AI from
   the spec alone, run unmodified (above).
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,

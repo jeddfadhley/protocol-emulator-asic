@@ -350,7 +350,7 @@ def stage_programs(c):
     if why:
         return "SKIP", why, claim, None
     # the two programs this stage claims; formal/prog/run.sh with no names
-    # also proves six more (about 3 hours, docs/verification.md)
+    # also proves six more (about 3 hours, docs/verification-details.md)
     rc, out = c.run(["sh", "formal/prog/run.sh", "yices", "uart_tx", "eth_tx"], ".", "program-proofs.log")
     n = len(re.findall(r"^== ", out, re.M))
     return ("PASS" if rc == 0 else "FAIL"), f"{n}/4 bounded proofs and covers pass", claim, rc == 0
@@ -373,7 +373,7 @@ NOT_HERE = [
     ("Sign-off: DRC, LVS, antenna, precheck; zero-delay gate-level tests",
      "needs the IHP PDK and LibreLane: gds run 46779093346"),
     ("Timed gate-level: 126/126 at three corners",
-     "needs the PDK cell models and the layout's netlist and SDF: docs/verification.md, test/sdf.mk"),
+     "needs the PDK cell models and the layout's netlist and SDF: docs/verification-details.md, test/sdf.mk"),
     ("FPGA lockstep, 18,000 ticks", "needs a Basys 3 board: docs/fpga.md section 10"),
     ("Superoptimiser results", "needs z3; tools/superopt/RESULTS.txt"),
 ]
