@@ -1,0 +1,24 @@
+# The reflex theorem (formal/lat_reflex.v): a pin-to-pin latency with an
+# exact clock count on the whole chip, for any host traffic outside the
+# listed exclusions and any programs on the other two engines. Unbounded
+# (k-induction), plus a reachability cover and the checks that must fail.
+# See docs/verification.md (latency section). Called by test.yaml; by hand:
+# gh workflow run formal-reflex.yaml --ref <branch>
+name: formal-reflex
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  reflex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Reflex theorem (A CLKDIV 0, B IMEM writes, D any CLKDIV 1-15), covers, checks that must fail
+        run: formal/lat_reflex.sh
