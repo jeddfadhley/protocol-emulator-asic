@@ -462,6 +462,81 @@ counterexample found there is still a counterexample.
   change timing. The theorem says that is the only way. Theorem C is
   the case where no branch reads data.
 
+### Latency: what host traffic and other engines cannot move (`formal/lat_reflex.sh`)
+
+The proofs above compare two runs with the same host access pattern and
+the same programs on all three engines. They show that data never moves
+an edge. They say nothing about whether host traffic or another engine can.
+This proof answers that for one program, with an exact clock count.
+[`formal/lat_reflex.v`](../formal/lat_reflex.v) is the whole statement.
+
+**Setup.** One whole chip (`src/` unchanged, with the cuts of
+`ni_pad.sh`). Engine 0 runs the shipped
+[`sw/programs/reflex.pasm`](../sw/programs/reflex.pasm)
+(`set pins, 0 / wait 0 pin 0 / set pins, 1 / wait 1 pin 0 / jmp loop`,
+IN = pin 11, OUT = pin 9), configured by the real host script. After the
+script, everything is free on every clock: the host bus (any write, read,
+read commit or pre-read of any address with any data, one per clock), every
+instruction word of engines 1 and 2 and any configuration the host gives
+them, every input pin, the packet RAM's data, the MAC's and the line
+decoders' outputs.
+
+**Excluded host accesses:** engine 0's configuration (offsets 0-6 with
+BANK = 0); a CTRL write that clears EN0, sets LOOPBACK or pulses RESTART0;
+PIN_OUT, and PIN_SET/PIN_CLR with OUT's bit; in variant A, writes to the
+program memory while IMEM_SEL[0] = 1. Engines 1 and 2 may run any program
+that does not write OUT (their footprint, `ni_pad_lib.v`). STEP0 and
+FLUSH0 with EN0 set, CTRL2, BANK, IMEM_SEL and everything else are allowed.
+
+**Claim.** If engine 0 is at its `wait 0 pin 0`, IN was high at edges
+k - 2 and k - 1 and is low at edge k, then OUT (the pad `uo_out[1]`):
+
+| Variant | Extra freedom | OUT goes high | Input after edge k |
+|---|---|---|---|
+| A | none | exactly at edge k + 3, low before | free (a one-clock pulse is enough) |
+| B | writes to engine 0's program memory (that keep the program words) | exactly at edge k + 3 + f, f = the writes landing between edge k and one clock before the edge | held low |
+| D | CLKDIV = d, any d from 1 to 15 | exactly at the edge after the engine's second tick from edge k + 1, ticks every d + 1 clocks from the restart; within [k + 3 + d, k + 3 + 2d] | held low |
+
+The pad's two rising-edge registers for OUT are shown to agree, so the
+falling-edge (late) path never acts on OUT and the pad cannot change
+mid-clock.
+
+**Result** (yosys-smtbmc with Yices, depth 24): A, B and D hold by
+k-induction (unbounded). Each has a cover that OUT rises after host
+traffic. GitHub: formal-pads run 48280309590 (job `reflex`, about 2
+minutes). Locally about 2.5 minutes for everything.
+
+**Checks that must fail** (BMC from reset, the invariants left out so that
+each counterexample is against the claim itself), all fail as they must:
+
+| Check | Change | Why it must fail |
+|---|---|---|
+| `imem` | variant A with program writes to engine 0 allowed | a write freezes the engine for a clock: the edge moves to k + 4 |
+| `step0` | a CTRL write may clear EN0 (single-step mode) | a disabled engine does not tick |
+| `sync3` | a third synchroniser flip-flop in a copy of `pe_core.v` | the edge moves to k + 4 |
+| `foot` | engine 1 may write OUT | the later writer wins the pin |
+
+STEP0 on its own is not an exclusion: with EN0 set a step pulse does
+nothing, and the proof allows it.
+
+**What it does not cover.** One program and one pin pair. The general form
+(any program: traffic outside the excluded class never moves an engine's
+tick, PC or pin opportunities) is not proved; the proof does show that the
+engine's ticks follow the divider exactly under all of that traffic, and the
+tick logic reads no instruction. Clock-domain effects are outside the
+model: the input is sampled ideally (a change close to an edge lands at
+edge k or k + 1, which is inside the one-clock band), and pad and routing
+delays are added by the timed gate-level run and the bench, below.
+
+**Measured** (fill in from docs/reflex-bench.md and the timed gate-level
+run):
+
+| Where | IN falling to OUT rising | Band width | Under host traffic |
+|---|---|---|---|
+| RTL, asynchronous input (`test_reflex_latency_band`) | 60.05 to 79.98 ns | 19.93 ns | the same (traffic runs throughout) |
+| Timed gate level, typ / slow / fast (gl-timed run 48280315898) | | | |
+| Basys 3, RTB2004 | | | |
+
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 
 The proofs above are about the hardware for every program. This one is
@@ -1081,6 +1156,7 @@ the timing repair was only run at the typical corner. The fixes:
 (cd test && make TB=core)                   # lockstep co-simulation
 (cd test && make)                           # chip-level scenarios over SPI
 formal/run.sh                               # formal proofs (needs yices)
+formal/lat_reflex.sh                        # the reflex latency theorem (about 3 minutes)
 python3 test/mutate.py                      # hand-written mutants, first check that catches each (~40 minutes)
 python3 test/mutate.py --matrix -j 4        # every check on every mutant (MUTATION_MATRIX_RESULTS.md)
 python3 test/mutate.py --matrix --shard 0/20 --json s0.json  # one CI shard; combine with --merge s*.json
