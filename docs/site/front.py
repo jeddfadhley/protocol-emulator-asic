@@ -74,7 +74,23 @@ def hero():
 <p class="lede">{escape(STORY_SENTENCE)} Three engines run short programs on counted clock ticks, and a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div></div>'''
+<a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
+{hero_spin()}</div>'''
+
+
+SPIN = "media/render/pemu-v5-pixel-spin-960"
+
+
+def hero_spin():
+    """The signed-off layout turning once every 12 s. The poster is the first-screen image; report.js adds the
+    video (WebM, else MP4) unless the reader asked for reduced motion, and makes the picture a pause button."""
+    return (f'<figure class="hero-spin"><div class="spin" data-spin="{SPIN}">'
+            f'<picture><source type="image/webp" srcset="{SPIN}-poster.webp">'
+            f'<img src="{SPIN}-poster.png" width="960" height="720" fetchpriority="high" decoding="async" '
+            'alt="Pixel-art view of the signed-off layout, layers slightly pulled apart: orange power straps over pink, '
+            'blue and purple wiring, four pale SRAM blocks, on a magenta grid"></picture></div>'
+            f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from its GDS. '
+            '<a href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
 def stats():
@@ -119,13 +135,6 @@ def protocol_row():
             '(the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
-def tour_cta():
-    """One row under the hero: the layout, and the way into its tour."""
-    return ('<a class="tour-band" href="tour.html"><img src="media/render/tour/pemu-v5-tour0.webp" width="1280" height="960" alt="" '
-            f'style="image-rendering:pixelated"><span>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from the GDS, in seven stops.</span>'
-            '<b class="pix">Take the layout tour</b></a>')
-
-
 def limits_list():
     """The canonical four limits (sitenums.LIMITS), the same words on every page."""
     return '<ul class="limits">' + "".join(f"<li>{escape(l)}</li>" for l in LIMITS) + '</ul>'
@@ -143,7 +152,7 @@ OLD_ANCHORS = {
 def landing():
     redirects = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS) + ',h=location.hash.slice(1);'
                  'if(m[h])location.replace(m[h]);})();</script>')
-    return (redirects + hero() + tour_cta() + stats()
+    return (redirects + hero() + stats()
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
             + protocol_row())
