@@ -8,7 +8,7 @@ Once, from the repository root (Python 3.12; checks 2 and 3 also need yosys, yic
 
 | Check | Run | You should see | Record |
 |---|---|---|---|
-| 1. A 6-instruction program sends text on a pin (1 s) | `cd sw && python3 hello_uart.py` | `Hi` | [Program](../sw/hello_uart.py) |
+| 1. A 6-instruction program sends text on a pin (1 s) | `(cd sw && python3 hello_uart.py)` | `Hi` | [Program](../sw/hello_uart.py) |
 | 2. Data cannot move an edge: proof for runs of any length; weakened versions must fail (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | Whole chip: [lock commit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) |
 | 3. The RTL equals the Python model on every clock (15 min) | `./reproduce.sh --only cosim -j4` | `PASS  37/37 co-simulations equal, 40 random programs x 3,000 clocks (CI: 150)` | Long run: [lock commit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
 | 4. A protocol drawn by a public beacon and written by a fresh AI agent passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |

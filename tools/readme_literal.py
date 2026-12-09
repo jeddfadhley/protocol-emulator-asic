@@ -15,7 +15,7 @@ A step fails if its exit code is non-zero, its output lacks the documented
 text, or it takes much longer than stated (limit = max(3 x stated, stated + 30 s)).
 
   python3 tools/readme_literal.py plan            # print the extracted steps
-  python3 tools/readme_literal.py run [--shell zsh] [--skip-install]
+  python3 tools/readme_literal.py run [--shell zsh] [--skip-install] [--skip 'judges 3']
 
 Uses only the standard library (it runs before anything is installed).
 """
@@ -174,7 +174,7 @@ def oss_cad_suite(work):
 
 
 def run(args):
-    steps = plan(args.skip_install)
+    steps = [s for s in plan(args.skip_install) if s["src"] not in args.skip]
     work = os.path.join(ROOT, "build", "readme-literal")
     os.makedirs(work, exist_ok=True)
     extra_path = []
@@ -266,6 +266,7 @@ def main():
     ap.add_argument("what", choices=["plan", "run"])
     ap.add_argument("--shell", default="bash")
     ap.add_argument("--skip-install", action="store_true")
+    ap.add_argument("--skip", action="append", default=[], help="step source to leave out, e.g. 'judges 3'")
     a = ap.parse_args()
     if a.what == "plan":
         for s in plan(a.skip_install):
