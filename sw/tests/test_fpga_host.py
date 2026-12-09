@@ -275,7 +275,7 @@ def test_cli_usb_selftest(link):
 
 def test_cli_lockstep(link):
     rc, out = run(["lockstep", "--programs", "10", "--ticks", "40"], link)
-    assert rc == 0 and "PASSED: 400 ticks" in out, out
+    assert rc == 0 and "PASSED: 400 ticks, 3 engines" in out, out
 
 
 def test_lockstep_catches_a_broken_chip():
@@ -294,6 +294,48 @@ def test_lockstep_catches_a_broken_chip():
         return chip
     with pytest.raises(AssertionError, match="tick"):
         hwcheck.run(broken_chip(), programs=8, ticks=60, log=lambda s: None)
+
+
+def test_lockstep_checks_engine_2():
+    """Engine 2 (behind BANK.ENG) is stepped and compared: a chip whose
+    engine 2 X register reads wrong fails with engines=3 (the default) and
+    passes with engines=2; engine 2 really runs (its TIME advances)."""
+    from pemu import hwcheck
+    from pemu.model import R_TIME, R_X, engine_base
+
+    def bad_e2_chip():
+        chip = hwcheck.ModelChip()
+        real_read = chip.read
+
+        def read(addr, n=1):
+            r = real_read(addr, n)
+            if chip.host.core.bank & 1 and addr <= engine_base(0) + R_X < addr + n:
+                r = list(r) if isinstance(r, list) else [r]
+                r[engine_base(0) + R_X - addr] ^= 1
+                r = r if n > 1 else r[0]
+            return r
+        chip.read = read
+        return chip
+    with pytest.raises(AssertionError, match=r"e2\.X board"):
+        hwcheck.run(bad_e2_chip(), programs=2, ticks=20, log=lambda s: None)
+    n, _ = hwcheck.run(bad_e2_chip(), programs=2, ticks=20, log=lambda s: None, engines=2)
+    assert n == 40
+
+    chip = hwcheck.ModelChip()
+    seen = []
+    real_snapshot = hwcheck.snapshot
+
+    def spy(c, engines=2):
+        words = real_snapshot(c, engines)
+        if c is chip:
+            seen.append(words[2 * 7 + R_TIME - 8])   # e2.TIME
+        return words
+    hwcheck.snapshot = spy
+    try:
+        hwcheck.run(chip, programs=1, ticks=30, log=lambda s: None)
+    finally:
+        hwcheck.snapshot = real_snapshot
+    assert len(seen) == 30 and len(set(seen)) > 1
 
 
 def test_lockstep_reruns_a_program_after_a_link_error():

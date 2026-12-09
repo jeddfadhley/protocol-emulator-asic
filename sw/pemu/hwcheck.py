@@ -3,9 +3,11 @@
 The board and the model get the same register writes: random programs (the
 whole 16-bit instruction space, plus directed programs for the v4 features
 skip, wake and add), random configurations, and words in the TX FIFOs. Both
-engines are then single-stepped one tick at a time with CTRL.STEP, and after
-every tick each engine's registers, the pins and the flags are read from both
-and compared. Stepping makes the result independent of the host's speed, and
+engines are then single-stepped one tick at a time with CTRL.STEP (engine 2:
+CTRL2.STEP, written right after), and after every tick each engine's
+registers, the pins and the flags are read from both and compared. All three
+engines are checked by default (engines=3; engine 2's block is read through
+BANK.ENG); engines=2 reproduces the earlier two-engine runs seed for seed. Stepping makes the result independent of the host's speed, and
 loopback makes the pins independent of whatever is plugged into the board.
 
 This is the co-simulation of test/test_cosim.py, with the FPGA in place of
@@ -16,10 +18,10 @@ read(addr, n) (pemu_board.Pemu over the Basys 3 bridge, or a model).
 import random
 
 from .asm import assemble
-from .host import ModelHost, ctrl
-from .model import (A_BANK, A_CTRL, A_FLAGS, A_IMEM_SEL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV,
+from .host import ModelHost, ctrl, ctrl2
+from .model import (A_BANK, A_CTRL, A_CTRL2, A_FLAGS, A_IMEM_SEL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV,
                     R_CRC, R_CRCPOLY, R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIME, R_TIMEOUT,
-                    R_TRAP, R_X, R_Y, R_FIFO, Core, bank_of, engine_base)
+                    R_TRAP, R_X, R_Y, R_FIFO, ENGINES, Core, bank_of, engine_base)
 
 # Directed programs for the v4 instructions (as in test/test_cosim.py).
 V4_PROGRAMS = [
@@ -38,10 +40,15 @@ V4_PROGRAMS = [
 ]
 
 # What is compared after every tick: per engine CRC, X, Y, ISR, OSR, STATUS,
-# TIME (0x48-0x4E and 0x58-0x5E), then FLAGS, PIN_IN, PIN_OUT, PIN_OE.
-SNAPSHOT = [(engine_base(0) + R_CRC, 7), (engine_base(1) + R_CRC, 7), (A_FLAGS, 4)]
-NAMES = ([f"e{e}.{n}" for e in range(2) for n in ("CRC", "X", "Y", "ISR", "OSR", "STATUS", "TIME")]
-         + ["FLAGS", "PIN_IN", "PIN_OUT", "PIN_OE"])
+# TIME (0x48-0x4E and 0x58-0x5E; engine 2's at 0x48-0x4E with BANK.ENG = 1),
+# then FLAGS, PIN_IN, PIN_OUT, PIN_OE.
+REGS = ("CRC", "X", "Y", "ISR", "OSR", "STATUS", "TIME")
+
+
+def names(engines=ENGINES):
+    return ([f"e{e}.{n}" for e in range(engines) for n in REGS]
+            + ["FLAGS", "PIN_IN", "PIN_OUT", "PIN_OE"])
+
 
 
 class ModelChip:
@@ -60,12 +67,30 @@ class ModelChip:
         return words[0] if n == 1 else words
 
 
-def snapshot(chip):
+def _read(chip, addr, n):
+    r = chip.read(addr, n)
+    return r if isinstance(r, list) else [r]
+
+
+def snapshot(chip, engines=2):
     words = []
-    for addr, n in SNAPSHOT:
-        r = chip.read(addr, n)
-        words += r if isinstance(r, list) else [r]
-    return words
+    for e in range(engines):
+        if e >= 2:
+            chip.write(A_BANK, bank_of(e))
+        words += _read(chip, engine_base(e) + R_CRC, len(REGS))
+        if e >= 2:
+            chip.write(A_BANK, 0)
+    return words + _read(chip, A_FLAGS, 4)
+
+
+def step_writes(engines=2):
+    """One tick: CTRL.STEP for engines 0/1, then CTRL2.STEP for engine 2
+    (the next write, so engine 2 steps one bus write later; the model gets
+    the same writes, so the order is the same on both)."""
+    w = [(A_CTRL, ctrl(loopback=True, step=3))]
+    if engines > 2:
+        w.append((A_CTRL2, ctrl2(step=((1 << engines) - 1) & ~3)))
+    return w
 
 
 def random_word(rng):
@@ -91,7 +116,8 @@ def directed_program(rng, src):
 
 
 def setup_writes(rng, programs):
-    """Register writes that load and configure both engines (left disabled)."""
+    """Register writes that load and configure every engine in `programs`
+    (left disabled), then restart them all on one CTRL write."""
     writes = [(A_CTRL, ctrl(loopback=True)), (A_PIN_OUT, 0), (A_PIN_OE, 0), (A_FLAGS, 0)]
     for e, (code, side) in enumerate(programs):
         assert len(code) <= IMEM_WORDS
@@ -123,27 +149,31 @@ def setup_writes(rng, programs):
         if e >= 2:
             writes.append((A_BANK, 0))
     writes += [(A_FLAGS, rng.randrange(256)), (A_PIN_OE, rng.randrange(1 << 16)),
-               (A_PIN_OUT, rng.randrange(1 << 16)), (A_CTRL, ctrl(loopback=True, restart=3))]
+               (A_PIN_OUT, rng.randrange(1 << 16)),
+               (A_CTRL, ctrl(loopback=True, restart=(1 << len(programs)) - 1))]
     return writes
 
 
-def run_pair(chip, model, writes, ticks, where):
+def run_pair(chip, model, writes, ticks, where, engines=2):
+    label = names(engines)
     for a, v in writes:
         chip.write(a, v)
         model.write(a, v)
     for t in range(ticks):
-        hw, sw = snapshot(chip), snapshot(model)
+        hw, sw = snapshot(chip, engines), snapshot(model, engines)
         if hw != sw:
-            bad = [f"{NAMES[i]} board {h:#06x} model {s:#06x}"
+            bad = [f"{label[i]} board {h:#06x} model {s:#06x}"
                    for i, (h, s) in enumerate(zip(hw, sw)) if h != s]
             raise AssertionError(f"{where}, tick {t}: " + "; ".join(bad))
-        chip.write(A_CTRL, ctrl(loopback=True, step=3))
-        model.write(A_CTRL, ctrl(loopback=True, step=3))
+        for a, v in step_writes(engines):
+            chip.write(a, v)
+            model.write(a, v)
 
 
-def run(chip, seed=1, programs=20, ticks=150, log=print, reset=None, link_errors=()):
-    """Compare `chip` against the model for `programs` program pairs of
-    `ticks` ticks each. Returns (ticks compared, retries); raises
+def run(chip, seed=1, programs=20, ticks=150, log=print, reset=None, link_errors=(),
+        engines=ENGINES):
+    """Compare `chip` against the model for `programs` program sets (one
+    program per engine, `engines` = 2 or 3) of `ticks` ticks each. Returns (ticks compared, retries); raises
     AssertionError, naming the register, at the first difference.
 
     With `reset` (a function that resets the chip), every program pair starts
@@ -155,11 +185,11 @@ def run(chip, seed=1, programs=20, ticks=150, log=print, reset=None, link_errors
     for p in range(programs):
         if p < 2 * len(V4_PROGRAMS):
             kind = "v4"
-            pair = [directed_program(rng, V4_PROGRAMS[(2 * p + e) % len(V4_PROGRAMS)])
-                    for e in range(2)]
+            pair = [directed_program(rng, V4_PROGRAMS[(engines * p + e) % len(V4_PROGRAMS)])
+                    for e in range(engines)]
         else:
             kind = "random"
-            pair = [random_program(rng) for _ in range(2)]
+            pair = [random_program(rng) for _ in range(engines)]
         writes = setup_writes(rng, pair)
         where = f"program {p + 1} ({kind})"
         for attempt in range(4):
@@ -169,7 +199,7 @@ def run(chip, seed=1, programs=20, ticks=150, log=print, reset=None, link_errors
             elif p == 0:
                 model = ModelChip()
             try:
-                run_pair(chip, model, writes, ticks, where)
+                run_pair(chip, model, writes, ticks, where, engines)
                 break
             except link_errors as e:
                 if not reset or attempt == 3:
@@ -179,4 +209,6 @@ def run(chip, seed=1, programs=20, ticks=150, log=print, reset=None, link_errors
         compared += ticks
         log(f"program {p + 1}/{programs} ({kind}): {ticks} ticks match")
     chip.write(A_CTRL, 0)
+    if engines > 2:
+        chip.write(A_CTRL2, 0)
     return compared, retries

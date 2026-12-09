@@ -559,14 +559,16 @@ def cmd_lockstep(args, out):
     chip.check()
     try:
         n, retries = hwcheck.run(chip, seed=args.seed, programs=args.programs,
-                                 ticks=args.ticks, reset=lambda: _relink(link),
+                                 ticks=args.ticks, engines=args.engines,
+                                 reset=lambda: _relink(link),
                                  link_errors=(LinkError,),
                                  log=lambda s: print(s, file=out, flush=True))
     except AssertionError as e:
         print(f"PEMU lockstep FAILED: {e}", file=out)
         return 1
     note = f" ({retries} program(s) rerun after a lost USB reply)" if retries else ""
-    print(f"PEMU lockstep PASSED: {n} ticks, every register equal to the model{note}",
+    print(f"PEMU lockstep PASSED: {n} ticks, {args.engines} engines, "
+          f"every register equal to the model{note}",
           file=out)
     return 0
 
@@ -954,6 +956,8 @@ def build_parser():
     ls.add_argument("--seed", type=int, default=1)
     ls.add_argument("--programs", type=int, default=40)
     ls.add_argument("--ticks", type=int, default=150)
+    ls.add_argument("--engines", type=int, choices=(2, 3), default=3,
+                    help="engines compared (2 repeats the earlier two-engine runs)")
     ls.set_defaults(func=cmd_lockstep)
     vg = sub.add_parser("vga", help="show a picture on the VGA port (up to 3 lines of text)")
     vg.add_argument("text", nargs="*")
