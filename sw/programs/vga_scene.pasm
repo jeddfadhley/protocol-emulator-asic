@@ -14,7 +14,9 @@
 ; (vga.line_byte, both syncs idle).
 ;
 ; The stream, one record per visible line, the kind in the top 2 bits:
-;   sky:      [000 | n - 1]: a run of n sky lines (one colour)
+;   sky:      [000 | n - 1]: a run of n sky lines (one colour); with hills
+;             [000 0 | n - 1], and [000 1 | A 8 | 4] [B 8 | colour 8] [W 8 | D 8]
+;             is a hill line (scene.py: HILL_BLOCKS)
 ;   sun:      [01 | L 6 | sun 8] [W 8 | 8 unused]: sky, the sun from pixel
 ;             4 + 8 (BASE + 1) + LEFT_DELAY / 2 + 2L for 2W + 3
 ;             pixels, then sky again
@@ -67,16 +69,22 @@ notg:
 se:
     out x, 1                    ; 0: sky, 1: the end of the frame
     jmp !x, sky
-; ---- the end of the frame ----
-    out null, 13
-    out x, 16                   ; words to drop - 1
-drop:
-    out null, 16
-    jmp x--, drop
-    jmp next
+; ---- the end of the frame (with hills: in another page, scene.py) ----
+    ljmp endf                   ;H+
+    out null, 13                ;H-
+    out x, 16                   ;H- words to drop - 1
+drop:                           ;H-
+    out null, 16                ;H-
+    jmp x--, drop               ;H-
+    jmp next                    ;H-
 ; ---- a run of sky lines ----
 sky:
-    out x, 13                   ; lines in the run - 1
+    out x, 13                   ;H- lines in the run - 1
+    out x, 1                    ;H+ 1: a hill line (scene.py's blocks, from `hill`)
+    jmp !x, skyr                ;H+
+    ljmp hill                   ;H+
+skyr:                           ;H+
+    out x, 12                   ;H+ lines in the run - 1
 skyl:
     wait 1 flag LINE    [31]
     nop                 [14]

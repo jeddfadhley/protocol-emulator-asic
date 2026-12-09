@@ -24,7 +24,7 @@ T0 = 304
 ROAD_SUM = 154          # L + W puts the centre line on pixels 319-320
 ROAD_MAX = 150          # W: the road is 4W + 16 pixels, edges included
 SPEEDS = {"slow": 8, "medium": 7, "fast": 6}   # GRID_LO: the grid's period is 2^(GRID_LO + 4)
-SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes", "car", "palms", "title"}
+SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes", "car", "palms", "title", "hills"}
 CAR_CELL = 4            # vga_car: 4-pixel cells (8 clocks)
 CAR_HALF = 22           # cells in each half
 CAR_LEFT = 320 - CAR_HALF * CAR_CELL    # pixel 232
@@ -34,6 +34,46 @@ PALM_ROWS_MAX = 32
 PALM_CELL_MIN, PALM_CELL_MAX = 2, 16    # the palm cell loop: 2 cell clocks, 4 to 32
 PALM_CHECK_FRAMES = 64  # frames the palm background check covers (the grid and kerbs move)
 PALM_COUNT_MAX = 3      # palms a side (a MAC slot each: acc0, acc1, rdq)
+HILL_BLOCKS = [      # vga_scene's hill line and its moved end of frame, put in the ground pages' padding
+"""hill:
+    out x, 8                    ; A: pixel a = 2 A + 6
+    out null, 4
+    wait 1 flag LINE    [31]
+    nop                 [14]
+    mov pins, isr       [3]     ; pixel 0: the hill (the ground colour)
+ha:
+    jmp x--, ha         [3]
+    set pins, RIM               ; pixel a - 2: the rim (keeps G0 and B0)
+    ljmp hill2""",
+"""hill2:
+    nop
+    mov pins, y                 ; pixel a: the sky
+    out x, 8            [2]     ; B: the sun from pixel a + 2 B + 4
+hb:
+    jmp x--, hb         [3]
+    out pins, 8                 ; the sun (or the sky again)
+    out x, 8                    ; W: 2 W + 3 pixels of it
+hw:
+    jmp x--, hw         [3]
+    mov pins, y                 ; the sky
+    out x, 8                    ; D: the right rim 2 D + 3 pixels on
+hd:
+    jmp x--, hd         [3]
+    set pins, RIM               ; pixel b: the rim
+    ljmp hill3""",
+"""hill3:
+    nop
+    mov pins, isr               ; pixel b + 2: the hill
+    ljmp next""",
+"""endf:
+    out null, 13
+    out x, 16                   ; words to drop - 1
+drop:
+    out null, 16
+    jmp x--, drop
+    ljmp next""",
+]
+HILL_A_MIN, HILL_B_MAX = 6, 636     # hill edges: the left rim from pixel 4, the right rim ends at 637
 PALM_GAP = 16           # pixels between palm boxes
 
 
@@ -130,6 +170,7 @@ class Scene:
         self.car = self._car(data.get("car"), colour, vanish) if data.get("car") is not None else None
         self.palms = self._palms(data["palms"], colour, vanish) if data.get("palms") is not None else None
         self.title = self._title(data["title"], colour) if data.get("title") is not None else None
+        self.hills = self._hills(data["hills"], colour) if data.get("hills") is not None else None
         if self.palms:
             self.palm_check(range(PALM_CHECK_FRAMES))
 
@@ -183,7 +224,7 @@ class Scene:
             ink = self.car["light"] if lit else vga.BLANK
             words += [ink, bits(cells[:11]), bits(cells[11:]), 0,
                       bits(cells[20:9:-1]), bits(cells[9::-1] + [False])]
-        return words + [0] * 6
+        return words + [0]     # the end record: ink 0 (vga_car reads 5 more words, any data)
 
     def car_program(self):
         from .asm import assemble
@@ -385,7 +426,15 @@ class Scene:
                     self.palms = save
                     spans = self.palm_spans(y)
                     self.palms = None
+                    rec = self.records[y]
+                    writes = []
+                    if rec[0] == "hill":
+                        _, ha, s0, W, _, hb, _ = rec
+                        writes = [ha - 2, ha, s0, s0 + 2 * W + 3, hb, hb + 2]
                     for a, b, *_ in spans:
+                        if any(a - 2 <= x <= b for x in writes):
+                            raise SceneError(f"scene.palms: on line {y} engine 1 writes inside a palm's span "
+                                             f"(pixels {a - 2}-{b})")
                         if len(set(rows[y][a - 2:b + 1])) != 1:
                             raise SceneError(f"scene.palms: on line {y} (frame {f}) the background changes between "
                                              f"pixels {a - 2} and {b} (a palm needs one background colour across it)")
@@ -408,6 +457,78 @@ class Scene:
         for q in self.palms["list"]:
             out += [-q["top"] & 0xFFFF, len(self.palms["rows"]) * q["cell"], -(-32768 // q["cell"]), base]
         return out + [0] * len(self.palms["list"])
+
+    def _hills(self, hills, colour):
+        """Low hills on the lines above the horizon (engine 1): the ground
+        colour from pixel 0 to a valley edge a, a 2-pixel rim, the sky (and
+        the sun) to the right valley edge b, a rim, the ground to pixel 639.
+        The edges follow straight lines between the knots [line, x] and are
+        moved (even x, nearest first) so that no engine-1 write lands on a
+        palm's span (2 pixels before its first black cell to its box's end)."""
+        _keys(hills, {"left", "right", "rim"}, "scene.hills")
+        def knots(name):
+            k = hills.get(name)
+            if not isinstance(k, list) or len(k) < 2 or any(not isinstance(q, list) or len(q) != 2 for q in k):
+                raise SceneError(f"scene.hills.{name} must be a list of [line, x] knots")
+            return sorted((int(a), float(b)) for a, b in k)
+        L, R = knots("left"), knots("right")
+        top = min(L[0][0], R[0][0])
+        if not 1 <= top < self.horizon:
+            raise SceneError("scene.hills must start above the horizon")
+        rim = vga.line_byte(*colour(hills.get("rim", "#FF00FF")))
+        for name, c in (("ground", self.ground), ("sky", self.sky)):
+            if (rim ^ c) & 0x60:
+                raise SceneError(f"scene.hills.rim must keep the {name}'s low green and low blue bits "
+                                 f"(the chip sets only R1 G1 B1 R0)")
+        def at(k, y, default):
+            if y < k[0][0]:
+                return default
+            for (y0, x0), (y1, x1) in zip(k, k[1:]):
+                if y0 <= y <= y1:
+                    return x0 + (x1 - x0) * (y - y0) / max(1, y1 - y0)
+            return k[-1][1]
+        windows = {}
+        if self.palms:
+            for y in range(self.palms["first"], self.palms["last"] + 1):
+                windows[y] = [(a - 2, b) for a, b, *_ in self.palm_spans(y)]
+        def free(y, xs):
+            return not any(lo <= x <= hi for x in xs for lo, hi in windows.get(y, []))
+        lines = {}
+        for y in range(top, self.horizon):
+            rec = self.records[y]
+            sun = rec if rec[0] == "sun" else None
+            s0 = self.sun_left + 2 * sun[1] if sun else None
+            e0 = s0 + 2 * sun[2] + 3 if sun else None
+            ta = min(max(at(L, y, 0), HILL_A_MIN), HILL_B_MAX)
+            tb = min(max(at(R, y, 640), HILL_A_MIN), HILL_B_MAX)
+            best = None
+            for a in sorted(range(HILL_A_MIN, HILL_B_MAX + 1, 2), key=lambda v: (abs(v - ta), v)):
+                if sun and s0 - a < 4:
+                    continue
+                xs = [a - 2, a] + ([] if sun else [a + 4, a + 7])
+                if free(y, xs):
+                    best = a
+                    break
+            if best is None:
+                raise SceneError(f"scene.hills: no left edge fits line {y}")
+            a = best
+            s1, e1 = (s0, e0) if sun else (a + 4, a + 7)
+            best = None
+            for b in sorted(range(HILL_A_MIN, HILL_B_MAX + 1, 2), key=lambda v: (abs(v - tb), -v)):
+                if b - e1 - 3 < 0 or (b - e1 - 3) // 2 > 255:
+                    continue
+                if free(y, [b, b + 2]):
+                    best = b
+                    break
+            if best is None:
+                raise SceneError(f"scene.hills: no right edge fits line {y}")
+            b = best
+            if (s1 - a - 4) // 2 > 255 or (a - 6) // 2 > 255:
+                raise SceneError(f"scene.hills: line {y} is too wide for the delays")
+            colour_byte = sun[3] if sun else self.sky
+            lines[y] = (a, s1, (e1 - s1 - 3) // 2, colour_byte, b, bool(sun))
+            self.records[y] = ("hill", a, s1, (e1 - s1 - 3) // 2, colour_byte, b, bool(sun))
+        return {"lines": lines, "rim": rim, "top": top}
 
     def _title(self, title, colour):
         """A title (engine 2, with the car's cell loop, before the palms): rows
@@ -471,7 +592,8 @@ class Scene:
         and one copy of the ground code per kerb width, each in its own page."""
         src = open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
         drop = ";K-" if self.kerb else ";K+"
-        lines = [line for line in src.split("\n") if drop not in line]
+        hdrop = ";H-" if self.hills else ";H+"
+        lines = [line for line in src.split("\n") if drop not in line and hdrop not in line]
         g = lines.index("ground:")
         head, body = lines[:g], lines[g:]
         widths = self.kerb["widths"] if self.kerb else [0]
@@ -484,6 +606,8 @@ class Scene:
         head[gi:gi + 1] = table
         labels = [line.split(":")[0] for line in body if re.match(r"^[a-z0-9_]+:", line)]
         out = head
+        extra = [blk.replace("RIM", str(self.hills["rim"] & 0x1F)).split("\n") for blk in HILL_BLOCKS] \
+            if self.hills else []
         for k, kw in enumerate(widths):
             text = "\n".join(body)
             for lab in labels:
@@ -500,9 +624,23 @@ class Scene:
                 if er:
                     text = text.replace(f"kr_{k}:", f"kr_{k}:\n    nop [{er - 1}]")
                 text = text.replace("KERBA ", self.kerb["a"][1] + " ").replace("KERBB ", self.kerb["b"][1] + " ")
-            words = _words(out)
-            out = out + ["    nop"] * (-words % 64) + text.split("\n")
+            out = self._fill(out, extra) + text.split("\n")
+        out = self._fill(out, extra)
+        if extra:
+            raise SceneError("vga_scene: no room for the hill code")
         return "\n".join(out) + "\n"
+
+    @staticmethod
+    def _fill(out, extra):
+        """Pad `out` to a page boundary, putting blocks of `extra` (each ends
+        in a jump) into the padding first."""
+        room = -_words(out) % 64
+        for blk in sorted(extra, key=lambda b: -_words(b)):
+            if _words(blk) <= room:
+                out = out + blk
+                room -= _words(blk)
+                extra.remove(blk)
+        return out + ["    nop"] * room
 
     def program(self):
         return vga.scene_program(self.source(), self.sun_left, self.grid_lo, self.dash)
@@ -518,6 +656,11 @@ class Scene:
             elif rec[0] == "sun":
                 _, L, W, c = rec
                 words += [1 << 14 | L << 8 | c, W << 8]
+            elif rec[0] == "hill":
+                _, a, s0, W, c, b, _ = rec
+                e0 = s0 + 2 * W + 3
+                # [000 1 | A 8 | 4 unused] [B 8 | colour 8] [W 8 | D 8]
+                words += [1 << 12 | ((a - 6) // 2) << 4, ((s0 - a - 4) // 2) << 8 | c, W << 8 | (b - e0 - 3) // 2]
             else:
                 _, depth, L, W = rec
                 # fold in TIME at this line, so depth + TIME = depth + (frame's part)
@@ -553,6 +696,15 @@ class Scene:
         for y, rec in enumerate(self.records):
             if rec[0] == "sky":
                 rows.append([sky] * vga.H_VISIBLE)
+            elif rec[0] == "hill":
+                _, a, s0, W, c, b, _ = rec
+                ground_, rim = self.ground & 0x77, self.hills["rim"] & 0x77
+                row = [ground_] * vga.H_VISIBLE
+                row[a - 2:a] = [rim, rim]
+                row[a:b] = [sky] * (b - a)
+                row[s0:s0 + 2 * W + 3] = [c & 0x77] * (2 * W + 3)
+                row[b:b + 2] = [rim, rim]
+                rows.append(row)
             elif rec[0] == "sun":
                 _, L, W, c = rec
                 x0 = self.sun_left + 2 * L
