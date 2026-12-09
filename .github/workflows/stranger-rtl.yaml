@@ -17,7 +17,14 @@
 # the model, the gate level from the RTL, or a verdict differs from the one
 # published in stranger/rule8-verdicts.txt.
 #
+# set=blind60: instead, all 60 blind passes (stranger/blind60.txt: test 1,
+# test 2, the sweep and round 3), RTL only, one job each; first checks that
+# src/ and sw/pemu/model.py equal the lock commit (lock_ref). The summary
+# compares each RTL verdict with the model verdict (PASS for all 60) and
+# lists every difference; it does not fail on them.
+#
 # Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
+#      gh workflow run stranger-rtl.yaml -f set=blind60
 name: stranger-rtl
 
 on:
@@ -31,6 +38,15 @@ on:
         description: 'gate level: clocks per attempt at most (0 = no cap)'
         type: string
         default: '1000000'
+      set:
+        description: 'rule8 (published rule-8 groups, RTL and gate level) or blind60 (all 60 blind passes, RTL)'
+        type: choice
+        options: [rule8, blind60]
+        default: rule8
+      lock_ref:
+        description: 'set=blind60: the commit whose src/ and model must equal this one'
+        type: string
+        default: '05ab6850'
   workflow_call:
     inputs:
       ref:
@@ -79,8 +95,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [test1, test2, v5run]
-        proto: [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]
+        group: ${{ fromJSON(inputs.set == 'blind60' && '["blind60"]' || '["test1", "test2", "v5run"]') }}
+        proto: ${{ fromJSON(inputs.set == 'blind60' && '["a0","a1","a2","a3","a4","a5","a6","a7","a8","a9","a10","a11","a12","a13","a14","a15","a16","a17","a18","a19","a20","a21","a22","a23","a24","a25","a26","a27","a28","a29","a30","a31","a32","a33","a34","a35","a36","a37","a38","a39","a40","a41","a42","a43","a44","a45","a46","a47","a48","a49","a50","a51","a52","a53","a54","a55","a56","a57","a58","a59"]' || '["a0","a1","a2","a3","a4","a5","a6","a7","a8","a9"]') }}
     name: ${{ matrix.group }} ${{ matrix.proto }}
     steps:
       - uses: actions/checkout@v6
@@ -94,11 +110,16 @@ jobs:
           GROUP: ${{ matrix.group }}
           SLOT: ${{ matrix.proto }}
           ATTEMPTS_REF: ${{ inputs.attempts_ref || 'origin/v5-stranger' }}
+          LOCK_REF: ${{ inputs.lock_ref || '05ab6850' }}
         run: |
           k=${SLOT#a}
           case $GROUP in
             test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
             test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
+            blind60) list=$(grep -v '^#' stranger/blind60.txt | awk '{print $2}'); dir=stranger
+                     git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+                       || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+                     mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt ;;
             v5run) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=v5run/stranger
                    mkdir -p v5run && git archive "$ATTEMPTS_REF" stranger | tar -x -C v5run ;;
           esac
@@ -140,7 +161,7 @@ jobs:
           tail -3 out/$PROTO.rtl.log
 
       - name: Gate-level netlist and cell models from the gds run
-        if: ${{ !inputs.rtl_only }}
+        if: ${{ !inputs.rtl_only && inputs.set != 'blind60' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -159,7 +180,7 @@ jobs:
           curl -fsSL "$B/${C}_io/verilog/${C}_io.v" -o $L/${C}_io/verilog/${C}_io.v
 
       - name: Gate level (Icarus), compared with the RTL trace
-        if: ${{ !inputs.rtl_only }}
+        if: ${{ !inputs.rtl_only && inputs.set != 'blind60' }}
         env:
           PROTO: ${{ steps.which.outputs.proto }}
           DIR: ${{ steps.which.outputs.dir }}
@@ -172,7 +193,7 @@ jobs:
         if: always()
         env:
           GROUP: ${{ matrix.group }}
-          RTL_ONLY: ${{ inputs.rtl_only }}
+          RTL_ONLY: ${{ inputs.rtl_only || inputs.set == 'blind60' }}
         run: |
           mkdir -p up/$GROUP && cp out/*.json out/*.log out/*.txt up/$GROUP/ 2>/dev/null || true
           if [ "$RTL_ONLY" != true ]; then cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true; fi
@@ -196,7 +217,17 @@ jobs:
           pattern: stranger-rtl-*
           path: up
           merge-multiple: true
+      - name: Table (set=blind60)
+        if: ${{ inputs.set == 'blind60' }}
+        shell: bash
+        run: |
+          # the model verdict of every blind pass is PASS (stranger/ROUND3-RESULTS.md, "Counts")
+          grep -v '^#' stranger/blind60.txt | awk '{print "blind60", $2, "rtl PASS"}' > up/expected.txt
+          { echo "### blind60 (RTL)"; echo; cat up/blind60/lock.txt 2>/dev/null | head -1; echo
+            python3 test/stranger_rtl.py --table up/blind60 || true; echo
+            python3 test/stranger_rtl.py --check up up/expected.txt || true; } | tee blind60-rtl.md >> "$GITHUB_STEP_SUMMARY"
       - name: Table
+        if: ${{ inputs.set != 'blind60' }}
         shell: bash
         env:
           RTL_ONLY: ${{ inputs.rtl_only }}
@@ -220,4 +251,6 @@ jobs:
           name: stranger-verdicts
           path: |
             up/*/*.rtl.json
+            up/*/lock.txt
             up/expected.txt
+            blind60-rtl.md

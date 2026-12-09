@@ -1,0 +1,97 @@
+# Negative controls for the blind (stranger) judge: stranger/controls.py.
+#
+# For each of the 60 blind passes (stranger/blind60.txt), sharded:
+#   - stranger/judge.py --export, unchanged, gives the judged trace and the
+#     expected texts; the clean trace must still PASS;
+#   - three wire faults on that trace (flip, shift, cut) and four one-place
+#     changes of the attempt's firmware (three numbers moved by +-1, one pair
+#     of adjacent instructions swapped), each judged by judge.py's rule with
+#     the stand-in decoder and with sigrok-cli 0.7.2 + libsigrokdecode built
+#     at the pinned commit (the cache sigrok.yaml makes). Every control should
+#     FAIL; the summary lists every one that passed.
+# summary: one table (controls-report.md) and the counts (controls-summary.json).
+#
+# Run: gh workflow run blind-controls.yaml --ref <branch>
+name: blind-controls
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    name: shard ${{ matrix.k }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev \
+            python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/srd-src
+          git -C build/srd-src checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/srd-src && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Controls
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          $HOME/srd/bin/sigrok-cli --version | head -3
+          python stranger/controls.py run --out out --shard ${{ matrix.k }}/20 --cli $HOME/srd/bin/sigrok-cli
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: controls-${{ matrix.k }}
+          path: out/*.controls.json
+
+  summary:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: controls-*
+          path: up
+          merge-multiple: true
+      - name: Table
+        run: |
+          python3 stranger/controls.py report up --json controls-summary.json | tee controls-report.md
+          cat controls-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: controls-report
+          path: |
+            controls-report.md
+            controls-summary.json
+            up/*.controls.json
