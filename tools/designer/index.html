@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chronium video designer</title>
+<link rel="stylesheet" href="designer.css">
+</head>
+<body>
+<header>
+  <h1>Chronium video designer</h1>
+  <div class="files">
+    <button id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="btn-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button id="btn-default" title="Start again from the Chronium sunset drive design">Default design</button>
+    <button id="btn-load">Load design…</button>
+    <button id="btn-save">Save design</button>
+    <button id="btn-export" class="primary" title="Runs the exact chip model, then saves the design with the frame hashes for the build command">Export for the chip</button>
+    <input type="file" id="file-design" accept=".json,application/json" hidden>
+  </div>
+  <div id="status" class="status"></div>
+</header>
+
+<main>
+  <section class="col-left">
+    <div class="panel">
+      <h2>Preview <span class="hint">fast sketch, every pixel one of the chip's 64 colours</span></h2>
+      <canvas id="preview" width="640" height="480"></canvas>
+      <div class="row">
+        <button id="btn-play">Pause</button>
+        <label>Frame <input type="range" id="frame" min="0" max="63" value="0"> <span id="frame-num">0</span></label>
+        <label>Clip length <input type="number" id="frames" min="1" max="600" step="1"> frames</label>
+        <button id="btn-png">Save frame as PNG</button>
+      </div>
+      <div class="hint" id="loop-note"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Exact chip model <span class="hint">the cycle-accurate model of the chip, running the real programs</span></h2>
+      <div class="row">
+        <button id="btn-exact" class="primary">Run on the exact chip model</button>
+        <label>Frames <input type="number" id="exact-frames" min="1" max="30" value="2"></label>
+        <span id="exact-status" class="hint"></span>
+      </div>
+      <div class="exact-views">
+        <figure><canvas id="exact-true" width="640" height="480"></canvas><figcaption>Chip model</figcaption></figure>
+        <figure><canvas id="exact-diff" width="640" height="480"></canvas><figcaption id="diff-caption">Differences from the sketch (red)</figcaption></figure>
+      </div>
+      <div class="row" id="exact-frame-row" hidden>
+        <label>Show frame <input type="range" id="exact-frame" min="0" max="1" value="0"> <span id="exact-frame-num">0</span></label>
+      </div>
+      <div id="exact-budget" class="hint"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Silhouettes: palms and car <span class="hint">paint the left half; the right half is its mirror (shown live)</span></h2>
+      <div class="row tools">
+        <label><input type="radio" name="tool" value="pen" checked> Pen</label>
+        <label><input type="radio" name="tool" value="erase"> Eraser</label>
+        <label><input type="radio" name="tool" value="move"> Move a shape</label>
+        <label>Brush <select id="brush"><option>1</option><option>2</option><option>3</option></select> cells</label>
+        <label><input type="checkbox" id="show-scene" checked> Scene behind</label>
+        <label><input type="checkbox" id="show-cells"> Cell grid</label>
+      </div>
+      <canvas id="painter" width="640" height="420"></canvas>
+      <div class="row">
+        <span>Shift all:</span>
+        <button data-shift="-1,0">←</button><button data-shift="1,0">→</button>
+        <button data-shift="0,-1">↑</button><button data-shift="0,1">↓</button>
+        <label>Top line <input type="number" id="sil-top" min="0" max="470" step="1"></label>
+        <button id="btn-sil-clear">Clear all</button>
+        <button id="btn-sil-load">Load PNG…</button>
+        <button id="btn-sil-save">Save PNG</button>
+        <input type="file" id="file-png" accept="image/png,image/*" hidden>
+      </div>
+      <div class="hint">Left button paints with the chosen tool, right button erases. Each cell is 5 x 5 pixels, drawn
+        black over everything. PNG files are 64 cells wide (or 128 for the whole scene), one pixel per cell, dark = black.</div>
+    </div>
+  </section>
+
+  <section class="col-right">
+    <div class="panel budget">
+      <h2>Budget <span class="hint" id="budget-src">estimates until the chip programs report</span></h2>
+      <div id="budget"></div>
+      <div id="errors" class="errors"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Colours <span class="hint">the chip's 64; click a colour box below first, then a colour here</span></h2>
+      <div id="palette"></div>
+      <div class="hint">Changing: <b id="slot-name">(click a colour box)</b></div>
+    </div>
+
+    <div class="panel">
+      <h2>Sky</h2>
+      <div class="ruler-block">
+        <div class="ruler" id="ruler-sky"></div>
+        <div class="ruler-side">
+          <div class="hint">Drag a stop up or down. Double-click the bar to add a stop. Click a stop to recolour it.</div>
+          <button id="del-sky">Delete selected stop</button>
+          <label><input type="checkbox" id="sky-dither"> Smooth (dither over 4 lines)</label>
+        </div>
+      </div>
+      <h3>Squares pattern <label class="inline"><input type="checkbox" id="pat-on"> on</label></h3>
+      <div id="pat-controls" class="grid2">
+        <label>Square size</label><span><input type="range" id="pat-size" min="4" max="128" step="1"> <output></output> px</span>
+        <label>Outline thickness</label><span><input type="range" id="pat-width" min="1" max="16" step="1"> <output></output> px</span>
+        <label>Outline colour</label><span><button class="slot" data-slot="pat.line"></button></span>
+        <label>Fill</label><span><label class="inline"><input type="checkbox" id="pat-fill-sky"> sky gradient</label> <button class="slot" data-slot="pat.fill"></button></span>
+        <label>Scroll</label><span><input type="range" id="pat-speed" min="-4" max="4" step="0.125"> <output></output> lines/frame</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Sun</h2>
+      <div class="ruler-block">
+        <div class="ruler" id="ruler-sun"></div>
+        <div class="ruler-side">
+          <div class="hint">The sun's own colours, top to bottom. The stripes cut through them.</div>
+          <button id="del-sun">Delete selected stop</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <label>Size (radius)</label><span><input type="range" id="sun-r" min="4" max="127" step="1"> <output></output> px</span>
+        <label>Across</label><span><input type="range" id="sun-x" min="0" max="638" step="2"> <output></output> px</span>
+        <label>Height (centre line)</label><span><input type="range" id="sun-y" min="0" max="479" step="1"> <output></output></span>
+        <label>Stripes</label><span><input type="range" id="st-count" min="0" max="20" step="1"> <output></output></span>
+        <label>Stripes start</label><span><input type="range" id="st-from" min="0" max="1" step="0.01"> <output></output> of the height</span>
+        <label>First stripe</label><span><input type="range" id="st-gap0" min="0" max="40" step="1"> <output></output> lines</span>
+        <label>Last stripe</label><span><input type="range" id="st-gap1" min="0" max="40" step="1"> <output></output> lines</span>
+        <label>Stripe scroll</label><span><input type="range" id="st-speed" min="0" max="4" step="0.125"> <output></output> lines/frame</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Ground and grid</h2>
+      <div class="grid2">
+        <label>Horizon</label><span><input type="range" id="horizon" min="40" max="460" step="1"> <output></output> (first ground line)</span>
+      </div>
+      <div class="ruler-block">
+        <div class="ruler" id="ruler-ground"></div>
+        <div class="ruler-side">
+          <div class="hint">Ground colours, horizon to bottom.</div>
+          <button id="del-ground">Delete selected stop</button>
+          <label><input type="checkbox" id="ground-dither"> Smooth (dither)</label>
+        </div>
+      </div>
+      <div class="grid2">
+        <label>Grid line colour</label><span><button class="slot" data-slot="grid.colour"></button></span>
+        <label>Line spacing (depth)</label><span><input type="range" id="grid-depth" min="2000" max="65535" step="100"> <output></output></span>
+        <label>Scroll speed</label><span><input type="range" id="grid-speed" min="0" max="32" step="1"> <output></output> depth units/frame</span>
+        <label>Haze lines</label><span><input type="range" id="grid-haze" min="0" max="60" step="1"> <output></output></span>
+        <label>Haze colour</label><span><button class="slot" data-slot="grid.haze_colour"></button></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
