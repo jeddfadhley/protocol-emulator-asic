@@ -222,3 +222,27 @@ def test_stim_json_and_replay():
 def test_compare():
     c = X.compare([1, 2, 3, 4], [1, 3, 4, 9])
     assert (c["matched"], c["missing"], c["extra"], c["equal"]) == (3, 1, 1, False)
+
+
+def test_ann_bytes_frame_error():
+    """The bytes taken from the annotations (what sigrok-cli prints) equal
+    the ones sigrok_ref takes from the Python output, including leaving
+    out a frame whose stop bit is low."""
+    from pemu import sigrok_cli
+    baud, rate = 115200, 10e6
+    T = rate / baud
+    pts, t = [(0, 1)], 40 * T
+    for n, b in enumerate(DATA):
+        stop = 0 if n == 3 else 1
+        for k, v in enumerate([0] + [(b >> i) & 1 for i in range(8)] + [stop]):
+            pts.append((int(round(t + k * T)), v))
+        pts.append((int(round(t + 10 * T)), 1))
+        t += 14 * T
+    pts.append((int(t + 20 * T), 1))
+    cap = Capture(rate, {0: "TX"}, {0: _edges(pts)}, "test")
+    w = uart_wire(baud)
+    st = X.window(w, cap, frames=len(DATA))
+    with sigrok_cli.recording() as calls:
+        ref, notes = X.sigrok_ref(w, st)
+    assert notes["frame_errors"] == 1 and DATA[3] not in ref and len(ref) == len(DATA) - 1
+    assert X.ann_bytes("uart", sigrok_cli.ann_rows(calls[0]["_results"]), st.rate) == ref

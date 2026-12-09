@@ -48,6 +48,9 @@ Capture files are never committed; fetch them by hash:
     python3 -s -E -m pemu.realrx run    [--data ROOT] [-j 4] [--only SRC,...] [--out F.json]
     python3 -s -E -m pemu.realrx report F.json                        # the markdown tables
     python3 -s -E -m pemu.realrx export F.json --ids ID,... --out S.json   # stimuli for the RTL run
+    python3 -s -E -m pemu.realrx run --sr OUT ...      # also each window as a sigrok session file
+    python3 -s -E -m pemu.realrx judge OUT/manifest.json [--cli sigrok-cli]   # the real sigrok-cli as judge
+                                                       # (.github/workflows/sigrok.yaml, job realrx)
 
 ROOT holds r6_data/ and r7_data/ (default: build/nn, or $PEMU_NN_DATA).
 """
@@ -59,6 +62,7 @@ import difflib
 import json
 import os
 import re
+import subprocess
 import time
 import zipfile
 
@@ -882,18 +886,35 @@ def compare(ref, chip):
                 missing=len(ref) - matched, extra=len(chip) - matched, equal=ref == chip)
 
 
-def run_wire(w, data=DATA_DEFAULT):
-    """Window, sigrok, model, compare: the result dict for one wire."""
+def run_wire(w, data=DATA_DEFAULT, sr=None):
+    """Window, sigrok, model, compare: the result dict for one wire.
+    With `sr` (a directory), also write the window as a sigrok session file
+    for the real sigrok-cli (sigrok_cli.py) and return (result, manifest
+    entry); the entry holds the stand-in's annotations and bytes and the
+    chip's bytes (also those of the retry)."""
     path = os.path.join(data, w.round + "_data", w.rel)
     res = dict(w)
+    entry = None
     try:
         cap = _read(path)
         stim = window(w, cap)
         t0 = time.time()
-        ref, rnotes = sigrok_ref(w, stim)
+        if sr:
+            from . import sigrok_cli
+            with sigrok_cli.recording() as calls:
+                ref, rnotes = sigrok_ref(w, stim)
+            name = re.sub(r"[^A-Za-z0-9]+", "_", w.id).strip("_")
+            entry = sigrok_cli.save_call(sr, name, calls[0], dict(
+                wire=w.id, proto=w.proto, check=f"realrx {w.proto}", ref=ref,
+                rate=stim.rate, baud=(w.cfg or {}).get("baud")))
+        else:
+            ref, rnotes = sigrok_ref(w, stim)
         res["sigrok_seconds"] = round(time.time() - t0, 1)
         words, mnotes = run_model(w, stim)
         chip, cnotes = chip_bytes(w, words)
+        if entry is not None:
+            entry["chip"] = chip
+            entry["chip_retry"] = []
         res.update(chip_cfg=chip_config(w)[3], window=stim.info, sigrok=rnotes, model=mnotes, chip_notes=cnotes,
                    cmp=compare(ref, chip), ref_head=ref[:16], chip_head=chip[:16])
         res["verdict"] = "match" if res["cmp"]["equal"] and ref else ("empty" if not ref and not chip else "mismatch")
@@ -916,28 +937,145 @@ def run_wire(w, data=DATA_DEFAULT):
                     words2, _ = run_model(w2, stim)
                     chip2, _ = chip_bytes(w2, words2)
                     res["retry"].append(dict(chip_cfg=chip_config(w2)[3], cmp=compare(ref, chip2)))
+                    if entry is not None:
+                        entry["chip_retry"].append(dict(clkdiv=div, chip=chip2))
     except Exception as e:                           # noqa: BLE001 (reported per wire)
         res["verdict"] = "error"
         res["error"] = repr(e)[:300]
-    return res
+    if entry is not None:
+        entry["verdict"] = res["verdict"]
+    return (res, entry) if sr else res
 
 
 def _job(args):
-    w, data = args
-    return run_wire(Wire(w), data)
+    w, data, sr = args
+    return run_wire(Wire(w), data, sr)
 
 
-def run_all(wires, data=DATA_DEFAULT, jobs=4):
+def run_all(wires, data=DATA_DEFAULT, jobs=4, sr=None):
+    """Run the in-scope wires in `jobs` processes. With `sr`, also write
+    each window as a sigrok session file plus sr/manifest.json."""
     from concurrent.futures import ProcessPoolExecutor
-    todo = [(dict(w), data) for w in wires if w.scope is None]
-    out = []
+    todo = [(dict(w), data, sr) for w in wires if w.scope is None]
+    if sr:
+        os.makedirs(sr, exist_ok=True)
+    out, entries = [], []
     with ProcessPoolExecutor(jobs) as ex:
         for r in ex.map(_job, todo):
+            if sr:
+                r, e = r
+                if e is not None:
+                    entries.append(e)
             out.append(r)
             c = r.get("cmp", {})
             print(f"{r['verdict']:8s} {r['id']:70s} ref {c.get('ref')} chip {c.get('chip')} "
                   f"matched {c.get('matched')} {r.get('model', {}).get('seconds')} s", flush=True)
+    if sr:
+        from . import sigrok_cli
+        with open(os.path.join(sr, "manifest.json"), "w") as f:
+            json.dump(dict(kind="realrx", **sigrok_cli.standin_version(), entries=entries), f)
     return out
+
+
+# ----- the real sigrok-cli as judge (run_all(sr=...) wrote the windows) -----
+
+def ann_bytes(proto, rows, rate):
+    """The bytes sigrok_ref takes from the decoder's Python output, read
+    instead from its annotations [ss, es, decoder, class, text] (what
+    sigrok-cli prints). UART: rx-data whose frame has no frame error (the
+    error is an rx-warning with the same span as the frame's rx-stop)."""
+    rows = sorted(rows, key=lambda r: (r[0], r[1]))
+    if proto == "uart":
+        warn = {(r[0], r[1]) for r in rows if r[3] == "rx-warning"}
+        stops = [r for r in rows if r[3] == "rx-stop"]
+        out, k = [], 0
+        for r in rows:
+            if r[3] != "rx-data":
+                continue
+            while k < len(stops) and stops[k][0] <= r[0]:
+                k += 1
+            if k < len(stops) and (stops[k][0], stops[k][1]) not in warn:
+                out.append(int(r[4], 16))
+        return out
+    if proto == "spi":
+        return [int(r[4], 16) for r in rows if r[3] == "mosi-data"]
+    if proto == "ps2":
+        return [int(r[4].split(": ")[1], 16) for r in rows if r[3] == "word"]
+    out, cur, last = [], [], None                  # ws2812, as in sigrok_ref
+    for r in rows:
+        if r[3] != "bit":
+            continue
+        if last is not None and (r[0] - last) / rate > 20e-6:
+            out += _bytes(cur)
+            cur = []
+        cur.append(int(r[4]))
+        last = r[0]
+    return out + _bytes(cur)
+
+
+def _judge_one(e, base, cli):
+    from . import sigrok_cli
+    if cli:
+        rows, info = sigrok_cli.run_cli(e, os.path.join(base, e["file"]), cli)
+    else:                                            # dry run: the stand-in's own rows
+        rows, info = e["standin"], dict(rc=0)
+    return rows, info
+
+
+def judge(manifest_path, cli="sigrok-cli", jobs=4, summary=None):
+    """Decode every window again with sigrok-cli, then (1) compare every
+    annotation with the stand-in's, (2) take the bytes from sigrok-cli's
+    annotations and recount the result against the chip's bytes, at the
+    nominal divider and with the retry divider. Exit 1 on any difference.
+    cli=None: dry run on the stand-in's annotations (tests the extraction)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from . import sigrok_cli
+    man = json.load(open(manifest_path))
+    base = os.path.dirname(os.path.abspath(manifest_path))
+    ver = subprocess.run([cli, "--version"], capture_output=True, text=True).stdout.strip() if cli else "dry run"
+    ents = man["entries"]
+    with ThreadPoolExecutor(jobs) as ex:
+        got = list(ex.map(lambda e: _judge_one(e, base, cli), ents))
+    lines, bad = [], 0
+    tally = collections.Counter()
+    for e, (rows, info) in zip(ents, got):
+        ids = [layer["id"] for layer in e["stack"]]
+        same = sigrok_cli._ordered(e["standin"], ids) == sigrok_cli._ordered(rows, ids) and info["rc"] == 0
+        ext_ok = ann_bytes(e["proto"], e["standin"], e["samplerate"]) == e["ref"]
+        b = ann_bytes(e["proto"], rows, e["samplerate"])
+        chip = e.get("chip")
+        v = "match" if b and chip == b else ("empty" if not b and not chip else "mismatch")
+        retry = v == "mismatch" and any(t["chip"] == b for t in e.get("chip_retry", []))
+        tally[v] += 1
+        tally["retry"] += retry
+        tally[e["proto"] + ":" + v] += 1
+        tally["bytes"] += len(b)
+        ok = same and ext_ok and v == e["verdict"]
+        bad += not ok
+        if not ok:
+            lines.append(f"- `{e['wire']}`: annotations {'same' if same else 'DIFFER'}, "
+                         f"byte extraction {'ok' if ext_ok else 'DIFFERS from the Python output'}, "
+                         f"verdict with sigrok-cli {v} / with the stand-in {e['verdict']}"
+                         + (f", sigrok-cli exit {info['rc']}: {info.get('stderr')}" if info["rc"] else ""))
+    n = len(ents)
+    run = n - tally["empty"]
+    head = [f"## Real-world receive: sigrok-cli as judge", "", "```", ver, "```", "",
+            f"- windows decoded: {n}; sigrok-cli annotations identical to the stand-in's, "
+            f"bytes and verdict the same: {n - bad}/{n}",
+            f"- bytes sigrok-cli decodes: {tally['bytes']}",
+            f"- chip = sigrok-cli at the nominal-baud divider: {tally['match']}/{n}",
+            f"- with the divider set from the measured baud: {tally['match'] + tally['retry']}/{run} "
+            f"({tally['empty']} windows empty on both sides)"]
+    for p in ("uart", "spi", "ps2", "ws2812"):
+        k = sum(tally[f"{p}:{v}"] for v in ("match", "mismatch", "empty"))
+        if k:
+            head.append(f"- {p}: {tally[p + ':match']}/{k} match")
+    text = "\n".join(head + ([""] + lines if lines else []))
+    print(text)
+    if summary:
+        with open(summary, "a") as f:
+            f.write(text + "\n")
+    return 1 if bad else 0
 
 
 # ----- report -----
@@ -1048,7 +1186,7 @@ def per_wire(results):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["list", "run", "report", "export"])
+    ap.add_argument("cmd", choices=["list", "run", "report", "export", "judge"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--data", default=DATA_DEFAULT)
     ap.add_argument("-j", type=int, default=4)
@@ -1058,7 +1196,12 @@ def main(argv=None):
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--redo", default="", help="earlier results: rerun its mismatches (and --redo-proto), merge")
     ap.add_argument("--redo-proto", default="")
+    ap.add_argument("--sr", default="", help="run: also write each window as a sigrok session file here")
+    ap.add_argument("--cli", default="sigrok-cli", help="judge: the sigrok-cli binary ('' = dry run)")
+    ap.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY"))
     a = ap.parse_args(argv)
+    if a.cmd == "judge":
+        return judge(a.file, a.cli or None, a.j, a.summary)
     only = set(a.only.split(",")) - {""} or None
     if a.cmd in ("list", "run"):
         wires = plan(a.data, catalogue(a.data, cache=not a.no_cache), only)
@@ -1073,7 +1216,7 @@ def main(argv=None):
         if a.redo:
             prev = json.load(open(a.redo))["results"]
             ids |= {r["id"] for r in prev if r["verdict"] != "match" or r["proto"] in a.redo_proto.split(",")}
-        res = run_all([w for w in wires if not ids or w.id in ids], a.data, a.j)
+        res = run_all([w for w in wires if not ids or w.id in ids], a.data, a.j, a.sr or None)
         if a.redo:                              # merge into the earlier results
             new = {r["id"]: r for r in res}
             res = [new.get(r["id"], r) for r in prev]
@@ -1106,4 +1249,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.exit(main())

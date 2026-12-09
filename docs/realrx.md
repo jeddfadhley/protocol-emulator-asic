@@ -14,22 +14,27 @@ captures, no downloaded file). RTL run: `test/test_realrx_rtl.py`.
 
 On 2026-12-09, 142 wires were run on the model (`python3 -s -E -m pemu.realrx
 run`; the results file `build/realrx/results.json` is not committed because it
-holds short decoded excerpts):
+holds short decoded excerpts). Two numbers, reported separately:
 
-- **100 wires match sigrok exactly**, 40 do not, and 2 have no valid frame in
-  the window (on either side).
-- Of the 6,613 bytes sigrok decodes in the windows, the chip receives 5,241
-  in the same order (difflib sequence match).
-- Of the 40 mismatched wires, 24 are UART wires that match exactly when
-  CLKDIV is set from the baud measured on the wire, instead of the stated
-  one. That is what `autodetect` does. All 24 failed for the same reason:
-  the chip ran slower than the sender (see below). With that rule, 124 of
-  the 140 wires with traffic match.
-- The 16 wires that still fail are 11 UART wires at 921,600, 1,843,200 or
-  1,875,000 baud, where no 50 MHz CLKDIV is close enough, and 5 PS/2 wires
-  with host-side traffic the harness does not remove. Each is listed below
-  with its reason.
-- All 28 SPI wires (mode 0) and all 5 WS2812 wires match.
+- **100/142 at the nominal-baud divider.** CLKDIV is set from the stated
+  baud rate (analyzer or README). 40 wires do not match, and 2 have no valid
+  frame in the window on either side.
+- **124/140 with the divider set from the measured baud (as autodetect
+  does).** The 140 are the wires with traffic. The 24 extra matches are
+  UART wires where the stated-baud divider made the chip slower than the
+  sender (see below).
+
+Of the 6,613 bytes sigrok decodes in the windows, the chip receives 5,241 in
+the same order at the nominal divider (difflib sequence match). All 28 SPI
+wires (mode 0) and all 5 WS2812 wires match.
+
+The 16 wires that fail under both rules:
+
+- 11 UART wires at 921,600, 1,843,200 or 1,875,000 baud. No 50 MHz divider
+  is within ±3 % of these rates (uart_rx samples 8 times per bit).
+- 5 PS/2 wires with host-to-device traffic the harness does not remove.
+
+Each is listed below with its reason.
 
 ## Method
 
@@ -71,7 +76,8 @@ holds short decoded excerpts):
    (71f4514). They are run by that module's stand-in for libsigrokdecode,
    because sigrok-cli does not build on the Mac used here. They see the
    capture's own sample rate. Timing exports on a 1 ns grid (CSV) and
-   captures above 100 MHz are re-gridded to 10 ns.
+   captures above 100 MHz are re-gridded to 10 ns. The real sigrok-cli
+   checks the stand-in on GitHub: see "Checked with the real sigrok-cli".
 6. **Pass rule** (declared before the run): the chip's bytes equal sigrok's
    valid bytes exactly. A UART frame that sigrok flags with a framing error
    is left out of the reference, because uart_rx drops such frames by design.
@@ -251,6 +257,29 @@ and 260 s.
 The test asserts RTL = model only. Whether a wire matches sigrok is the
 model run's result above.
 
+## Checked with the real sigrok-cli
+
+The `realrx` job of `.github/workflows/sigrok.yaml` repeats the model run
+on GitHub and judges it with the real sigrok-cli. It runs only when
+dispatched by hand (`gh workflow run sigrok.yaml -f realrx=true`). The job:
+
+1. fetches the captures by SHA-256 at their pinned commits. Round 7's
+   copyleft group is not fetched, and no capture is committed.
+2. cuts the same windows, runs the model, and writes each window as a sigrok
+   session file (`run --sr`).
+3. builds sigrok-cli 0.7.2 against libsigrokdecode at the pinned commit
+   71f4514 and decodes every window with it (`judge`).
+
+A window passes only if all of these hold:
+
+- every annotation sigrok-cli prints is identical to the stand-in's;
+- the bytes taken from sigrok-cli's annotations give the same verdict
+  against the chip's bytes as the stand-in's bytes.
+
+The job then recounts both headline numbers from sigrok-cli's bytes.
+
+(The run id goes here once the job is green.)
+
 ## Run it
 
     cd sw
@@ -261,3 +290,5 @@ model run's result above.
     python3 -s -E -m pemu.realrx report ../build/realrx/results.json
     python3 -s -E -m pemu.realrx export ../build/realrx/results.json --ids ID,... --out ../build/realrx/rtl_stim.json
     cd ../test && make SIM=verilator COCOTB_TEST_MODULES=test_realrx_rtl REALRX_STIM=$PWD/../build/realrx/rtl_stim.json
+    PEMU_NN_DATA=ROOT python3 -s -E -m pemu.realrx run -j 4 --sr OUT   # also each window as OUT/*.sr + manifest
+    python3 -s -E -m pemu.realrx judge OUT/manifest.json --cli sigrok-cli   # the real sigrok-cli as judge
