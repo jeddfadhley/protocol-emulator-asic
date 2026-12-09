@@ -9,6 +9,8 @@ removes both.
 These rules were committed **before** the protocols were drawn. They will not
 change after the draw; anything we learn goes in the results, not here.
 
+Local machine paths in recorded transcripts were replaced with placeholders on 9 Dec 2026; no other content changed.
+
 ## The draw
 
 - **Pool** ([pool.txt](pool.txt)): every protocol decoder in sigrok, the
