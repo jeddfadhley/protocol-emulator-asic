@@ -1,0 +1,161 @@
+# Data microscope on the signed-off netlist (docs/data-microscope.md).
+#
+#   plan   - the routed netlist + DEF of the lock commit's gds run, the PDK's
+#            cell models at that run's PDK commit; tools/microscope.py gen
+#            lists every flip-flop with its placement and writes the per-flop
+#            comparison that test/microscope/tb_pair.v includes.
+#   pair   - one job per (program, seed): two copies of the netlist, zero
+#            delay, same program and host accesses, different data.
+#   merge  - tools/microscope.py render: the die map, the table, the verdict.
+#
+# Run: gh workflow run data-microscope.yaml --ref <branch> [-f gds_run_id=..] [-f seeds=6] [-f clocks=200000]
+name: data-microscope
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist and DEF from (default: the lock commit 05ab685)'
+        type: string
+        default: '48342849016'
+      seeds:
+        description: 'pairs per program'
+        type: number
+        default: 6
+      clocks:
+        description: 'clocks per pair after the program starts'
+        type: string
+        default: '200000'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Netlist, DEF and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          PDK=$(jq -r .PDK sub/tt_submission/pdk.json); VER=$(jq -r .PDK_VERSION sub/tt_submission/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $PDK at $VER" >> gds.txt
+          python3 tools/microscope.py gen in/netlist.v logs/runs/wokwi/final/def/*.def in | tee -a gds.txt
+          cp gds.txt in/
+          (cd in && sha256sum netlist.v stdcell.v udp.v) | tee -a in/gds.txt
+          cat in/gds.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: microscope-inputs
+          path: in/
+          retention-days: 30
+      - id: m
+        env:
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          progs = ["uart_tx", "spi_master", "ws2812", "vga", "hdlc_tx", "replay"]
+          inc = [{"program": p, "seed": s} for p in progs for s in range(1, int(os.environ["SEEDS"]) + 1)]
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
+
+  pair:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.program }} ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          name: microscope-inputs
+          path: in
+      - name: Two netlist copies, one program, different data
+        env:
+          PROGRAM: ${{ matrix.program }}
+          SEED: ${{ matrix.seed }}
+          CLOCKS: ${{ inputs.clocks }}
+        run: |
+          IN=$PWD/in
+          mkdir -p out
+          cd test/microscope
+          make NETLIST=$IN/netlist.v CELLS=$IN/stdcell.v UDP=$IN/udp.v MON=$IN \
+               PAIR_PROGRAM=$PROGRAM PAIR_SEED=$SEED PAIR_CLOCKS=$CLOCKS \
+               PAIR_OUT=$GITHUB_WORKSPACE/out/pair_${PROGRAM}_${SEED}.json 2>&1 | tee ../../out/log_${PROGRAM}_${SEED}.txt
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: microscope-${{ matrix.program }}-${{ matrix.seed }}
+          path: out/
+          retention-days: 30
+
+  merge:
+    needs: [plan, pair]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: microscope-inputs
+          path: in
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: microscope-*-*
+          path: res
+          merge-multiple: true
+      - name: Die map, table and verdict
+        run: |
+          mkdir -p fig
+          set +e
+          python3 tools/microscope.py render in/flops.json res fig/data-microscope.svg fig/data-microscope.json \
+              --md fig/data-microscope-table.md > fig/verdict.txt
+          rc=$?
+          set -e
+          { echo "## Data microscope"; echo; cat in/gds.txt; echo; cat fig/verdict.txt; } >> "$GITHUB_STEP_SUMMARY"
+          cat fig/verdict.txt
+          exit $rc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: data-microscope
+          path: fig/
+          retention-days: 90

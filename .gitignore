@@ -25,3 +25,7 @@ tt-support-tools/
 ll/
 test/stranger_out/
 .venv/
+test/microscope/sim_build
+test/microscope/results.xml
+test/microscope/pair_out.txt
+test/microscope/pair_*.json
