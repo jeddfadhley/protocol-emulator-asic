@@ -11,6 +11,9 @@ for the overall strategy.
 
 Options for the co-simulation: `COSIM_SEEDS`, `COSIM_CYCLES`, `COSIM_SEED0`.
 
+The [v5-final RTL coverage report](coverage/README.md) includes per-file results,
+the classified gaps and instructions to reproduce both measurements.
+
 cocotb's Makefile cannot cope with spaces in the project path; run from a path
 without spaces (a symlink works).
 
