@@ -36,6 +36,7 @@ test("default design is valid", () => {
   assert.deepStrictEqual(c.errors, []);
   const over = S.budget(c.scene).filter((b) => b.over);
   assert.deepStrictEqual(over.map((b) => b.name), [], "budget over");
+  assert.deepStrictEqual(S.engine2Check(c.scene).problems, [], "engine 2 layout");
   return `${def.title}, budget: ` + S.budget(c.scene).slice(0, 1).map((b) => `${b.name} ${b.used}/${b.limit}`).join("");
 });
 
@@ -53,6 +54,10 @@ test("bad designs are refused", () => {
   assert.match(bad((d) => { d.scene.sun.radius = 200; }).join(), /outside 8..126/);
   assert.match(bad((d) => { d.scene.car.rows[0] = "#"; }).join(), /every row must be/);
   assert.match(bad((d) => { d.scene.sunn = 1; }).join(), /unknown field "sunn"/);
+  assert.match(bad((d) => { d.scene.road.dash = { colour: "#FFFF55" }; }).join(), /low green and low blue/);
+  assert.match(bad((d) => { d.scene.road.dash = { width: 4 }; }).join(), /width 2, per_square 1/);
+  assert.match(bad((d) => { d.scene.road.vanish = 600; }).join(), /outside 160..480/);
+  assert.match(bad((d) => { d.scene.palms.cell = 5; }).join(), /must be even/);
 });
 
 test("the sketch follows scene.py: video2's stored frame hashes", () => {

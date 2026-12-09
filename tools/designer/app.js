@@ -8,7 +8,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const S = SCENE;
-  const STORE = "chronium-designer-v2";
+  const STORE = "chronium-designer-v3";
   const DEFAULT_URL = "designs/chronium-sunset-drive.json";
 
   let design = null, compiled = null, defaultDesign = null;
@@ -45,9 +45,12 @@
     sky: ["sky", (d) => d.scene.sky && d.scene.sky.colour, (d, v) => { d.scene.sky = d.scene.sky || {}; d.scene.sky.colour = v; }],
     ground: ["ground", (d) => d.scene.ground && d.scene.ground.colour, (d, v) => { d.scene.ground = d.scene.ground || {}; d.scene.ground.colour = v; }],
     grid: ["grid lines", (d) => d.scene.grid.colour, (d, v) => { d.scene.grid.colour = v; }],
-    "road.surface": ["road surface", (d) => d.scene.road && d.scene.road.surface, (d, v) => { d.scene.road.surface = v; }],
-    "road.edge": ["road edge lines", (d) => d.scene.road && d.scene.road.edge, (d, v) => { d.scene.road.edge = v; }],
-    "road.dash": ["centre dashes", (d) => d.scene.road && d.scene.road.dash && d.scene.road.dash.colour, (d, v) => { if (d.scene.road.dash) d.scene.road.dash.colour = v; }],
+    "road.dash": ["centre line", (d) => {
+      const r = d.scene.road || {};
+      if (r.dash === false) return null;
+      if (r.dash && r.dash.colour) return r.dash.colour;
+      return compiled ? S.hexOf(S.rgbOfWire(compiled.road.dashWire).map((v) => v / 85)) : null;   // the chip's default
+    }, (d, v) => { if (d.scene.road.dash !== false) d.scene.road.dash = { colour: v }; }],
     "car.light": ["car light", (d) => d.scene.car && d.scene.car.light, (d, v) => { if (d.scene.car) d.scene.car.light = v; }],
     "sun.stop": ["sun stop", (d) => { const st = d.scene.sun.stops[selStop]; return st && st[1]; }, (d, v) => { const st = d.scene.sun.stops[selStop]; if (st) st[1] = v; }],
   };
@@ -73,7 +76,12 @@
         el.appendChild(b);
       }
     }
-    for (const b of el.children) b.classList.toggle("on", b.dataset.hex === cur);
+    for (const b of el.children) {
+      b.classList.toggle("on", b.dataset.hex === cur);
+      const bad = slot === "road.dash" && compiled && !S.dashOk(b.dataset.hex, compiled.sky);
+      b.disabled = bad;
+      b.title = bad ? `${b.dataset.hex}: not for the centre line (${S.dashLegal(compiled.sky)})` : b.dataset.hex;
+    }
   }
 
   // ----- the sun's gradient bar -----
@@ -149,11 +157,9 @@
     "vert-spacing": [(s) => s.grid.verticals && s.grid.verticals.spacing, (s, v) => { if (s.grid.verticals) s.grid.verticals.spacing = v; }],
     "road-width": [(s) => s.road.width, (s, v) => { s.road.width = v; }],
     "road-vanish": [(s) => (s.road.vanish === undefined ? 320 : s.road.vanish), (s, v) => { if (v === 320) delete s.road.vanish; else s.road.vanish = v; }],
-    "dash-width": [(s) => s.road.dash && s.road.dash.width, (s, v) => { if (s.road.dash) s.road.dash.width = v; }],
-    "dash-length": [(s) => s.road.dash && s.road.dash.length, (s, v) => { if (s.road.dash) s.road.dash.length = v; }],
-    "dash-gap": [(s) => s.road.dash && s.road.dash.gap, (s, v) => { if (s.road.dash) s.road.dash.gap = v; }],
     "palm-count": [(s) => s.palms && s.palms.count, (s, v) => { if (s.palms) s.palms.count = v; }],
     "palm-x": [(s) => s.palms && s.palms.x, (s, v) => { if (s.palms) s.palms.x = v; }],
+    "palm-aim": [(s) => s.palms && (s.palms.aim === undefined ? 320 : s.palms.aim), (s, v) => { if (s.palms) s.palms.aim = v; }],
     "palm-cell": [(s) => s.palms && s.palms.cell, (s, v) => { if (s.palms) s.palms.cell = v; }],
     "palm-spacing": [(s) => s.palms && s.palms.spacing, (s, v) => { if (s.palms) s.palms.spacing = v; }],
     "palm-speed": [(s) => s.palms && (s.palms.speed || 0), (s, v) => { if (s.palms) { if (v) s.palms.speed = v; else delete s.palms.speed; } }],
@@ -185,12 +191,7 @@
     }
     $("grid-speed").value = s.grid.speed || "slow";
     $("vert-on").checked = !!s.grid.verticals;
-    $("road-on").checked = s.road.on !== false;
-    $("road-controls").classList.toggle("off", s.road.on === false);
-    $("road-surface-sky").checked = s.road.surface === undefined;
-    $("road-edge-grid").checked = s.road.edge === undefined;
-    $("dash-on").checked = !!s.road.dash;
-    $("dash-per").value = String(s.road.dash ? s.road.dash.per_square || 2 : 2);
+    $("dash-on").checked = s.road.dash !== false;
     $("palms-on").checked = !!s.palms; $("palm-controls").classList.toggle("off", !s.palms);
     $("car-on").checked = !!s.car; $("car-controls").classList.toggle("off", !s.car);
     document.querySelectorAll(".slot").forEach((b) => {
@@ -231,6 +232,9 @@
         + `<span class="num">${it.used} / ${it.limit} ${it.unit}</span>` + (it.note ? `<span class="note">${it.note}</span>` : "");
       el.appendChild(row);
     }
+    const chk = S.engine2Check(compiled, frame);
+    $("e2-warn").textContent = chk.problems.length ? "Engine 2 cannot draw this layout:\n" + chk.problems.slice(0, 6).join("\n") + (chk.problems.length > 6 ? `\n(+${chk.problems.length - 6} more)` : "") : "";
+    $("btn-legal").disabled = !chk.problems.length || !compiled.palms;
     const loop = S.loopFrames(compiled);
     $("loop-note").textContent = loop ? `The animation repeats exactly every ${loop} frames (${(loop / 59.5).toFixed(1)} s at 59.5 frames a second).` : "Moving stripes: no exact repeat.";
   }
@@ -327,7 +331,7 @@
     $("btn-preset").onclick = () => {
       const key = which(), list = key === "car" ? PRESETS.cars : PRESETS.palms, name = $("preset-sel").value;
       edit((d) => {
-        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 5, bottom: 472, light: "#FF0055" } : { count: 4, x: 40, cell: 10, spacing: 0.7 };
+        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 6, bottom: 474, light: "#FF0055" } : { count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 };
         d.scene[key].rows = list[name].slice();
         if (key === "palms") d.scene.palms.anchor = Math.max(0, list[name][list[name].length - 1].indexOf("#") + 1);
       });
@@ -507,14 +511,16 @@
     document.querySelectorAll(".slot").forEach((b) => { b.onclick = () => selectSlot(b.dataset.slot); });
     $("del-sun").onclick = deleteStop;
     $("grid-speed").onchange = (e) => edit((d) => { d.scene.grid.speed = e.target.value; });
-    $("dash-per").onchange = (e) => edit((d) => { if (d.scene.road.dash) d.scene.road.dash.per_square = Number(e.target.value); });
     toggle("vert-on", "grid.verticals", () => ({ spacing: 120 }));
-    toggle("dash-on", "road.dash", () => ({ colour: "#FFFF55", width: 4, per_square: 2, length: 1, gap: 1 }));
-    toggle("palms-on", "palms", () => ({ rows: PRESETS.palms.Palm.slice(), anchor: 6, count: 4, x: 40, cell: 10, spacing: 0.7 }));
-    toggle("car-on", "car", () => ({ rows: PRESETS.cars["Wedge GT"].slice(), cell: 5, bottom: 472, light: "#FF0055" }));
-    $("road-on").onchange = (e) => edit((d) => { if (e.target.checked) delete d.scene.road.on; else d.scene.road.on = false; });
-    $("road-surface-sky").onchange = (e) => edit((d) => { if (e.target.checked) delete d.scene.road.surface; else d.scene.road.surface = "#000000"; });
-    $("road-edge-grid").onchange = (e) => edit((d) => { if (e.target.checked) delete d.scene.road.edge; else d.scene.road.edge = "#FF55FF"; });
+    $("dash-on").onchange = (e) => edit((d) => { if (e.target.checked) { if (d.scene.road.dash === false) delete d.scene.road.dash; } else d.scene.road.dash = false; });
+    toggle("palms-on", "palms", () => ({ rows: PRESETS.palms.Palm.slice(), anchor: 5, count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 }));
+    toggle("car-on", "car", () => ({ rows: PRESETS.cars["Louvred fastback"].slice(), cell: 6, bottom: 474, light: "#FF0055" }));
+    $("btn-legal").onclick = () => {
+      const L = S.legalPalms(design);
+      if (!L) { $("legal-note").textContent = "No legal layout found by moving the row; try a smaller nearest palm or the slim palm."; return; }
+      edit((d) => Object.assign(d.scene.palms, L));
+      $("legal-note").textContent = `Now ${L.count} a side, nearest at ${L.x} px, spacing ${L.spacing}.`;
+    };
     $("frames").onchange = () => edit((d) => { d.frames = Math.max(1, Math.min(600, Number($("frames").value) | 0)); });
     $("frame").oninput = () => { playing = false; $("btn-play").textContent = "Play"; frame = Number($("frame").value); drawPreview(); drawBudget(); };
     $("btn-play").onclick = () => { playing = !playing; $("btn-play").textContent = playing ? "Pause" : "Play"; };
@@ -541,7 +547,7 @@
     }
     let d = defaultDesign, mine = false;
     try { const saved = localStorage.getItem(STORE); if (saved) { d = JSON.parse(saved); mine = true; } } catch (e) { /* ignore */ }
-    if (!d.scene || !d.scene.sun || !d.scene.grid || !d.scene.road) { d = defaultDesign; mine = false; }
+    if (!d.scene || !d.scene.sun || !d.scene.grid || !d.scene.road || S.compile(d).errors.length) { d = defaultDesign; mine = false; }
     bind();
     setDesign(clone(d));
     status(mine ? "Your last design is back (it is kept in this browser). \"Default design\" starts again." : "Chronium sunset drive loaded.");

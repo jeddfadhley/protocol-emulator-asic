@@ -56,6 +56,9 @@
     if (!/^[0-9a-fA-F]{6}$/.test(t)) return "#000000";
     return hexOf([0, 2, 4].map((i) => Math.min(3, Math.round(parseInt(t.slice(i, i + 2), 16) / 85))));
   }
+  // the centre line keeps the road's (sky's) low green and low blue bits
+  const dashOk = (hex, skyWire) => { const lv = levelsOf(hex); return !!lv && ((wireOf(lv) ^ skyWire) & 0x60) === 0; };
+  const dashLegal = (skyWire) => `with this sky, green must be ${(skyWire >> 5) & 1 ? "55 or FF" : "00 or AA"} and blue ${(skyWire >> 6) & 1 ? "55 or FF" : "00 or AA"}`;
   const PALETTE = [];
   for (let b = 0; b < 4; b++) for (let r = 0; r < 4; r++) for (let g = 0; g < 4; g++) PALETTE.push(hexOf([r, g, b]));
 
@@ -63,11 +66,6 @@
   // path under "scene" -> what it is; chipDesign() removes these for the exact run.
   const EXTRAS = {
     "sun.stripes.speed": "moving sun stripes",
-    "road.on": "road switched off",
-    "road.vanish": "road vanishing point off the centre",
-    "road.surface": "road surface colour (the chip uses the sky colour)",
-    "road.edge": "road edge colour (the chip uses the grid colour)",
-    "road.dash": "dashed centre line",
     "grid.verticals": "converging grid lines (squares)",
     "palms": "palm row",
     "car": "car",
@@ -87,7 +85,7 @@
     for (const [p, what] of Object.entries(EXTRAS)) {
       const v = getPath(d.scene, p);
       if (v === undefined) continue;
-      const same = (p === "road.on" && v === true) || (p === "road.vanish" && v === 320) || (p === "sun.stripes.speed" && v === 0);
+      const same = p === "sun.stripes.speed" && v === 0;
       if (!same) left.push(what);
       delPath(d.scene, p);
     }
@@ -160,28 +158,28 @@
     if (grid.verticals !== undefined && keys(e, "scene.grid.verticals", grid.verticals, ["spacing"])) {
       c.verticals = { spacing: num(e, "scene.grid.verticals.spacing", grid.verticals.spacing, 16, 640, { int: true }) };
     }
-    // road
+    // road (scene.py): surface = sky colour, edges = grid colour, centre line
     const road = s.road || {};
-    keys(e, "scene.road", road, ["width", "on", "vanish", "surface", "edge", "dash"]);
+    keys(e, "scene.road", road, ["width", "vanish", "dash"]);
     const roadW = num(e, "scene.road.width", road.width, 0, 640, { int: true, def: 360 });
-    c.road = {
-      width: roadW,
-      on: road.on !== false,
-      vanish: num(e, "scene.road.vanish", road.vanish, 0, 638, { int: true, even: true, def: 320 }),
-      surface: road.surface === undefined ? c.sky : wireOf(colour("scene.road.surface", road.surface)),
-      edge: road.edge === undefined ? c.grid : wireOf(colour("scene.road.edge", road.edge)),
-    };
-    if (road.dash !== undefined && keys(e, "scene.road.dash", road.dash, ["colour", "width", "per_square", "length", "gap"])) {
+    c.road = { width: roadW, vanish: num(e, "scene.road.vanish", road.vanish, 160, 480, { int: true, even: true, def: 320 }) };
+    // the dash's 5 set-pin bits (R1 G1 B1 VSYNC R0); the chip keeps the road's G0 and B0
+    if (road.dash === false) c.road.dash = c.sky & 0x1f;
+    else if (road.dash === undefined) c.road.dash = 0b11011;
+    else if (keys(e, "scene.road.dash", road.dash, ["colour", "width", "per_square", "length", "gap"])) {
       const d = road.dash;
-      c.road.dash = {
-        colour: wireOf(colour("scene.road.dash.colour", d.colour, "#FFFF55")),
-        width: num(e, "scene.road.dash.width", d.width, 2, 16, { int: true, even: true, def: 4 }),
-        per: num(e, "scene.road.dash.per_square", d.per_square, 1, 8, { int: true, def: 2 }),
-        length: num(e, "scene.road.dash.length", d.length, 1, 8, { int: true, def: 1 }),
-        gap: num(e, "scene.road.dash.gap", d.gap, 0, 8, { int: true, def: 1 }),
-      };
-      if (![1, 2, 4, 8].includes(c.road.dash.per)) err(e, "scene.road.dash.per_square", "1, 2, 4 or 8 (bits of the depth counter)");
-    }
+      if ((d.width !== undefined && d.width !== 2) || (d.per_square !== undefined && d.per_square !== 1)
+          || (d.length === undefined ? 1 : d.length) !== (d.gap === undefined ? 1 : d.gap)) {
+        err(e, "scene.road.dash", "the chip draws width 2, per_square 1 and length = gap (other values are planned)");
+      }
+      if (d.colour === undefined) c.road.dash = 0b11011;
+      else {
+        const w = wireOf(colour("scene.road.dash.colour", d.colour));
+        if ((w ^ c.sky) & 0x60) err(e, "scene.road.dash.colour", `must keep the sky's low green and low blue bits (the chip sets only R1 G1 B1 R0): ${dashLegal(c.sky)}`);
+        c.road.dash = w & 0x1f;
+      }
+    } else c.road.dash = 0b11011;
+    c.road.dashWire = (c.road.dash | (c.sky & 0xe0)) & 0x77;
     // sun (scene.py _sun)
     c.sunLeft = SUN_MIN;
     c.stripeSpeed = 0;
@@ -231,15 +229,15 @@
       const n = y - h + 1;
       if (n <= c.haze) { c.records.push({ kind: "sky" }); continue; }
       const depth = pyRound(lines * c.period * (c.haze + 1) / n);
-      const hw = roadW / 2 * n / N;
-      const w = Math.max(0, pyRound((2 * hw - 7) / 2));
+      const full = roadW * n / N;
+      const w = Math.min(150, Math.max(0, pyRound((full - 16) / 4)));
       const centre = c.road.vanish + (320 - c.road.vanish) * n / N;
-      const left = pyRound(centre - (2 * w + 7) / 2);
-      const L = Math.max(0, Math.floor((left - 3) / 2));
+      const L = pyRound((centre - 320) / 2) + 154 - w;
+      if (L < 0 || L > 255) { err(e, "scene.road", `line ${y} puts the road off the screen (narrower road or vanishing point nearer the centre)`); break; }
       c.records.push({ kind: "ground", depth, L, W: w, n, centre });
     }
     // palm row (sketch only): one bitmap reused at smaller cell sizes
-    if (s.palms !== undefined && keys(e, "scene.palms", s.palms, ["rows", "anchor", "count", "x", "cell", "spacing", "speed"])) {
+    if (s.palms !== undefined && keys(e, "scene.palms", s.palms, ["rows", "anchor", "count", "x", "aim", "cell", "spacing", "speed"])) {
       const p = s.palms;
       const sp = sprite(e, "scene.palms.rows", p.rows, 32, ".#");
       c.palms = {
@@ -247,7 +245,8 @@
         anchor: num(e, "scene.palms.anchor", p.anchor, 0, 31, { int: true, def: Math.floor(sp.w / 2) }),
         count: num(e, "scene.palms.count", p.count, 0, 6, { int: true, def: 3 }),
         x: num(e, "scene.palms.x", p.x, 0, 318, { int: true, even: true, def: 60 }),
-        cell: num(e, "scene.palms.cell", p.cell, 1, 16, { int: true, def: 10 }),
+        cell: num(e, "scene.palms.cell", p.cell, 2, 16, { int: true, even: true, def: 10 }),
+        aim: p.aim === undefined ? undefined : num(e, "scene.palms.aim", p.aim, -640, 1280, { int: true, even: true }),
         spacing: num(e, "scene.palms.spacing", p.spacing, 0.25, 8, { def: 1 }),
         speed: num(e, "scene.palms.speed", p.speed, 0, 0.25, { def: 0 }),
       };
@@ -256,7 +255,7 @@
       const k = s.car;
       c.car = {
         ...sprite(e, "scene.car.rows", k.rows, 32, ".#o"),
-        cell: num(e, "scene.car.cell", k.cell, 2, 8, { int: true, def: 5 }),
+        cell: num(e, "scene.car.cell", k.cell, 2, 8, { int: true, even: true, def: 4 }),
         bottom: num(e, "scene.car.bottom", k.bottom, h, H - 1, { int: true, def: 470 }),
         light: wireOf(colour("scene.car.light", k.light, "#FF0055")),
       };
@@ -277,10 +276,10 @@
     for (let i = 0; i <= p.count; i++) {
       const z = 1 + i * p.spacing - phase;
       if (z > zmax + 1e-9 || z <= 0.2) continue;
-      const cell = pyRound(p.cell / z);
-      if (cell < 1) continue;
+      const cell = Math.max(2, 2 * pyRound(p.cell / z / 2));      // engine 2: even cells only
       const base = c.horizon - 1 + pyRound(N / z);
-      const xb = 2 * Math.floor((c.road.vanish + (p.x - c.road.vanish) / z) / 2);
+      const aim = p.aim === undefined ? c.road.vanish : p.aim;       // where the row converges
+      const xb = 2 * Math.floor((aim + (p.x - aim) / z) / 2);
       out.push({ i, z, cell, base, x0: xb - p.anchor * cell, top: base - p.rows.length * cell + 1 });
     }
     return out;
@@ -315,7 +314,8 @@
         if (!gaps || !gaps.has(y)) { const x0 = c.sunLeft + 2 * rec.L; put(row, x0, x0 + 2 * rec.W + 3, rec.colour & 0x77); }
         continue;
       }
-      const on = mod(rec.depth + t, c.period) < c.period / 16;
+      const dd = mod(rec.depth + t, c.period);
+      const on = dd < c.period / 16;
       out.fill(on ? grid : ground, row, row + W);
       if (c.verticals && !on) {
         // converging lines: at the bottom line every `spacing` pixels out from
@@ -331,20 +331,13 @@
           if (!any) break;
         }
       }
-      if (c.road.on) {
-        const x0 = 3 + 2 * rec.L, wd = 2 * rec.W;
-        put(row, x0, x0 + 2, c.road.edge & 0x77);
-        put(row, x0 + 2, x0 + wd + 5, c.road.surface & 0x77);
-        put(row, x0 + wd + 5, x0 + wd + 7, c.road.edge & 0x77);
-        const d = c.road.dash;
-        if (d) {
-          const pd = c.period / d.per;
-          if (mod(rec.depth + t, pd) < pd * d.length / (d.length + d.gap)) {
-            const xs = 2 * Math.floor((rec.centre - d.width / 2) / 2);
-            put(row, Math.max(xs, x0 + 2), Math.min(xs + d.width, x0 + wd + 5), d.colour & 0x77);
-          }
-        }
-      }
+      // the road (scene.py): edge, half, centre line, half, edge
+      const x0 = 4 + 2 * rec.L, half = 2 * rec.W + 5;
+      put(row, x0, x0 + 2, grid);
+      put(row, x0 + 2, x0 + 2 + half, sky);
+      put(row, x0 + 2 + half, x0 + 4 + half, dd >= c.period / 2 ? sky : c.road.dashWire);
+      put(row, x0 + 4 + half, x0 + 4 + 2 * half, sky);
+      put(row, x0 + 4 + 2 * half, x0 + 6 + 2 * half, grid);
     }
     // palms: black, mirrored about the screen centre, below the horizon line - 1 only
     if (c.palms) {
@@ -385,6 +378,94 @@
     return out;
   }
 
+  // ----- engine 2 layout rules (video2, 9 Dec) -----
+  // On every line engine 2's objects (palms both sides, the car) must come
+  // left to right without overlapping: the black part of each on that line
+  // at least GAP pixels from the next (it sets up the next object in that gap), and no engine-1 colour change (sun edge,
+  // road edge, centre line) may fall inside a palm's black run. The car may
+  // cross the centre line (pixels 319-322: the program knows them).
+  const GAP = 16;
+  function objectsOnLine(c, pls, y) {
+    const out = [];
+    for (const p of pls) {
+      if (y < p.top || y > p.base) continue;
+      const r = c.palms.rows[Math.floor((y - p.top) / p.cell)];
+      const f = r.indexOf(1), l = r.lastIndexOf(1);
+      if (f < 0) continue;                               // nothing black on this line
+      const a = p.x0 + f * p.cell, b = p.x0 + (l + 1) * p.cell;
+      out.push({ name: `palm ${p.i + 1} (cell ${p.cell}) left`, a, b, row: r, cell: p.cell, x0: p.x0, mirror: false });
+      out.push({ name: `palm ${p.i + 1} (cell ${p.cell}) right`, a: W - b, b: W - a, row: r, cell: p.cell, x0: p.x0, mirror: true });
+    }
+    if (c.car) {
+      const k = c.car, top = k.bottom - k.rows.length * k.cell + 1;
+      if (y >= top && y <= k.bottom) {
+        const r = k.rows[Math.floor((y - top) / k.cell)], f = r.findIndex((v) => v);
+        if (f >= 0) out.push({ name: "car", a: 320 - (k.w - f) * k.cell, b: 320 + (k.w - f) * k.cell, car: true });
+      }
+    }
+    return out.sort((p, q) => p.a - q.a);
+  }
+  function engine1Edges(c, y, frame) {
+    const rec = c.records[y], e = [];
+    if (rec.kind === "sun") { const x0 = c.sunLeft + 2 * rec.L; e.push(x0, x0 + 2 * rec.W + 3); }
+    if (rec.kind === "ground") {
+      const x0 = 4 + 2 * rec.L, h = 2 * rec.W + 5;
+      e.push(x0, x0 + 2, x0 + 2 + h, x0 + 4 + h, x0 + 4 + 2 * h, x0 + 6 + 2 * h);
+    }
+    return e;
+  }
+  function engine2Check(c, frame = 0) {
+    const found = new Map();            // message -> [first line, last line]
+    const note = (msg, y) => { const r = found.get(msg); if (r) r[1] = y; else found.set(msg, [y, y]); };
+    let most = 0;
+    if (!c.palms && !c.car) return { problems: [], most };
+    const pls = palmPlacements(c, frame);
+    for (let y = 0; y < H; y++) {
+      const objs = objectsOnLine(c, pls, y);
+      most = Math.max(most, objs.length);
+      for (let i = 1; i < objs.length; i++) {
+        const g = objs[i].a - objs[i - 1].b;
+        if (g < GAP) note(g < 0 ? `${objs[i - 1].name} and ${objs[i].name} overlap` : `${objs[i - 1].name} and ${objs[i].name} are ${g} px apart (need ${GAP})`, y);
+      }
+      const edges = engine1Edges(c, y, frame);
+      if (!edges.length) continue;
+      for (const o of objs) {
+        if (o.car) continue;
+        // the palm's black runs on this line
+        let j = 0;
+        while (j < o.row.length) {
+          if (!o.row[j]) { j++; continue; }
+          let k = j; while (k < o.row.length && o.row[k]) k++;
+          let a = o.x0 + j * o.cell, b = o.x0 + k * o.cell;
+          if (o.mirror) [a, b] = [W - b, W - a];
+          if (edges.some((x) => x > a && x < b)) note(`${o.name} covers a ${c.records[y].kind === "sun" ? "sun" : "road"} edge`, y);
+          j = k;
+        }
+      }
+    }
+    const problems = [...found].map(([m, [a, b]]) => (a === b ? `line ${a}: ${m}` : `lines ${a}-${b}: ${m}`));
+    return { problems, most };
+  }
+  // the nearest palm row that passes engine2Check: changes spacing, x, then count
+  function legalPalms(design) {
+    const base = compile(design);
+    if (!base.scene || !base.scene.palms) return null;
+    const p0 = design.scene.palms;
+    const tries = [];
+    for (let dc = 0; dc <= p0.count - 1; dc++) for (let dx = 0; dx <= 120; dx += 4) for (let ds = 0; ds <= 2.5; ds += 0.05) {
+      for (const sx of dx ? [-1, 1] : [1]) tries.push({ count: p0.count - dc, x: p0.x + sx * dx, spacing: Math.round((p0.spacing + ds) * 100) / 100, cost: dc * 1000 + dx + ds * 100 });
+    }
+    tries.sort((a, b) => a.cost - b.cost);
+    for (const t of tries) {
+      if (t.x < 0 || t.x > 318 || t.spacing > 8) continue;
+      const d = JSON.parse(JSON.stringify(design));
+      Object.assign(d.scene.palms, { count: t.count, x: t.x, spacing: t.spacing });
+      const c = compile(d);
+      if (c.scene && !engine2Check(c.scene).problems.length) return { count: t.count, x: t.x, spacing: t.spacing };
+    }
+    return null;
+  }
+
   // ----- budget -----
   function budget(c, frame = 0) {
     const items = [];
@@ -398,22 +479,12 @@
       note: `line records ${stream} (sky 1, sun and ground 2 a line) · palm bitmap ${palmWords} (drawn at every size) · car ${carWords}`
         + `${carLight ? " (2 bits a cell for the light bar)" : ""} · placements ${place} (2 a palm, mirror free)` });
     items.push({ name: "Engine 0 program", used: 64, limit: 512, unit: "words", note: "sync" });
-    const e1extra = !!(c.road.dash || c.verticals || c.road.surface !== c.sky || c.road.edge !== c.grid);
-    items.push({ name: "Engine 1 program", used: e1extra ? 90 : 58, limit: 512, unit: "words",
-      note: e1extra ? "58 today (scene.py) + dash / verticals / road colours: estimate" : "sky, sun, ground, grid, road (58 = scene.py today)" });
+    items.push({ name: "Engine 1 program", used: 64, limit: 512, unit: "words", note: "sky, sun, ground, grid, road and centre line (scene.py today)" });
     items.push({ name: "Engine 2 program", used: c.palms || c.car ? 120 : 0, limit: 512, unit: "words", note: "palms and car: estimate" });
-    let most = 0;
-    if (c.palms || c.car) {
-      const pls = palmPlacements(c, frame);
-      const ctop = c.car ? c.car.bottom - c.car.rows.length * c.car.cell + 1 : Infinity;
-      for (let y = 0; y < H; y++) {
-        let n = 0;
-        for (const p of pls) if (y >= p.top && y <= p.base) n += 2;
-        if (c.car && y >= ctop && y <= c.car.bottom) n += 1;
-        most = Math.max(most, n);
-      }
-    }
-    items.push({ name: "Objects on one line", used: most, limit: 8, unit: "", note: "engine 2 sets each up in the 320-clock line blank, about 40 clocks each (estimate)" });
+    const chk = engine2Check(c, frame), most = chk.most;
+    items.push({ name: "Objects on one line", used: most, limit: 8, unit: "", note: "palms both sides and the car, left to right (estimate of what engine 2 can set up)" });
+    items.push({ name: "Engine 2 layout problems", used: chk.problems.length, limit: 0, unit: "",
+      note: chk.problems.length ? chk.problems.slice(0, 4).join("; ") + (chk.problems.length > 4 ? ` (+${chk.problems.length - 4} more)` : "") : `objects left to right, ${GAP} px apart, no sun or road edge inside a palm` });
     items.push({ name: "Clocks per pixel", used: 2, limit: 2, unit: "", note: "640 wide at 50 MHz allows 2" });
     items.push({ name: "Engines", used: c.palms || c.car ? 3 : 2, limit: 3, unit: "", note: "0 sync, 1 scene, 2 palms + car" });
     const sunRecs = c.records.filter((r) => r.kind === "sun").length;
@@ -436,7 +507,7 @@
     return n;
   }
 
-  const api = { W, H, PALETTE, EXTRAS, SPEEDS, levelsOf, hexOf, wireOf, rgbOfWire, nearest, pyRound, compile, render, budget, loopFrames, chipDesign, palmPlacements };
+  const api = { W, H, PALETTE, EXTRAS, SPEEDS, GAP, dashOk, dashLegal, engine2Check, legalPalms, levelsOf, hexOf, wireOf, rgbOfWire, nearest, pyRound, compile, render, budget, loopFrames, chipDesign, palmPlacements };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SCENE = api;
 })(typeof window !== "undefined" ? window : globalThis);

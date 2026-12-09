@@ -133,20 +133,17 @@
     </div>
 
     <div class="panel">
-      <h2>Road <label class="inline"><input type="checkbox" id="road-on"> on</label></h2>
-      <div class="grid2" id="road-controls">
+      <h2>Road</h2>
+      <div class="grid2">
         <label>Width at the bottom</label><span><input type="range" id="road-width" min="0" max="640" step="2"> <output></output> px</span>
-        <label>Vanishing point <span class="extra">sketch only</span></label><span><input type="range" id="road-vanish" min="100" max="540" step="2"> <output></output> px across</span>
-        <label>Surface <span class="extra">sketch only</span></label><span><label class="inline"><input type="checkbox" id="road-surface-sky"> sky colour</label> <button class="slot" data-slot="road.surface"></button></span>
-        <label>Edge lines <span class="extra">sketch only</span></label><span><label class="inline"><input type="checkbox" id="road-edge-grid"> grid colour</label> <button class="slot" data-slot="road.edge"></button></span>
-        <label>Centre dashes <span class="extra">sketch only</span></label><span><label class="inline"><input type="checkbox" id="dash-on"> on</label> <button class="slot" data-slot="road.dash"></button></span>
-        <label>Dash width</label><span><input type="range" id="dash-width" min="2" max="16" step="2"> <output></output> px</span>
-        <label>Dashes per grid square</label><span><select id="dash-per"><option>1</option><option>2</option><option>4</option><option>8</option></select></span>
-        <label>Dash length</label><span><input type="range" id="dash-length" min="1" max="8" step="1"> <output></output></span>
-        <label>Gap length</label><span><input type="range" id="dash-gap" min="0" max="8" step="1"> <output></output></span>
+        <label>Vanishing point</label><span><input type="range" id="road-vanish" min="160" max="480" step="2"> <output></output> px across</span>
+        <label>Centre line</label><span><label class="inline"><input type="checkbox" id="dash-on"> on</label> <button class="slot" data-slot="road.dash"></button></span>
+        <label class="na">Surface, edge colours</label><span class="na">the chip draws the road in the sky colour and its edges in the grid colour</span>
+        <label class="na">Dash width, count, length</label><span class="na">the chip draws a 2-pixel line, one dash per grid square, dash as long as the gap</span>
       </div>
-      <div class="hint">The road narrows from its bottom width to the vanishing point on the horizon. The dashes move toward
-        the viewer with the grid.</div>
+      <div class="hint">The road narrows from its bottom width to the vanishing point on the horizon; the centre-line dashes
+        move toward the viewer with the grid. The centre line's colour keeps the sky's low green and low blue bits (the chip
+        sets only the other four wires), so the palette greys out the colours it cannot use.</div>
     </div>
 
     <div class="panel">
@@ -154,11 +151,16 @@
       <div class="grid2" id="palm-controls">
         <label>Palms each side</label><span><input type="range" id="palm-count" min="1" max="6" step="1"> <output></output></span>
         <label>Nearest palm at</label><span><input type="range" id="palm-x" min="0" max="300" step="2"> <output></output> px from the left</span>
-        <label>Nearest palm size</label><span><input type="range" id="palm-cell" min="1" max="16" step="1"> <output></output> px a cell</span>
+        <label>Row aims at</label><span><input type="range" id="palm-aim" min="-400" max="640" step="20"> <output></output> px across, on the horizon</span>
+        <label>Nearest palm size</label><span><input type="range" id="palm-cell" min="2" max="16" step="2"> <output></output> px a cell</span>
         <label>Spacing</label><span><input type="range" id="palm-spacing" min="0.25" max="3" step="0.05"> <output></output> (bigger = shrink faster)</span>
         <label>Motion</label><span><input type="range" id="palm-speed" min="0" max="0.1" step="0.005"> <output></output> a frame (0 = still)</span>
       </div>
-      <div class="hint">One palm bitmap, drawn with a smaller cell for each palm further away (cell = nearest size / distance),
+      <div id="e2-warn" class="errors"></div>
+      <div class="row"><button id="btn-legal">Use the nearest legal layout</button> <span id="legal-note" class="hint"></span></div>
+      <div class="hint">Engine 2 rules: on every line the palms and the car come left to right, at least 16 px apart, and no sun
+        or road edge may fall inside a palm's black part; cell sizes are even (10, 6, 4, 2).
+        One palm bitmap, drawn with a smaller cell for each palm further away (cell = nearest size / distance, made even),
         mirrored on the right. With motion, the palms walk toward the viewer and each changes size as it comes; the host moves
         them (2 words a palm a frame).</div>
     </div>
@@ -166,7 +168,7 @@
     <div class="panel">
       <h2>Car <label class="inline"><input type="checkbox" id="car-on"> on</label> <span class="extra">sketch only</span></h2>
       <div class="grid2" id="car-controls">
-        <label>Cell size</label><span><input type="range" id="car-cell" min="2" max="8" step="1"> <output></output> px</span>
+        <label>Cell size</label><span><input type="range" id="car-cell" min="2" max="8" step="2"> <output></output> px</span>
         <label>Bottom line</label><span><input type="range" id="car-bottom" min="300" max="479" step="1"> <output></output></span>
         <label>Light colour</label><span><button class="slot" data-slot="car.light"></button></span>
       </div>

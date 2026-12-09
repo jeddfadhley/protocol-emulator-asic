@@ -54,3 +54,5 @@ label.inline { font-weight: normal; font-size: 13px; }
 .tools label { font-size: 13px; }
 .extra { display: inline-block; font-size: 10px; font-weight: normal; color: #ffd37a; border: 1px solid #806a3d; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
 #painter { width: auto; max-width: 640px; }
+.na { color: #6f6680; font-size: 12px; }
+.sw:disabled { opacity: .15; cursor: not-allowed; }

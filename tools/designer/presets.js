@@ -119,9 +119,26 @@
     row(P, [6, 8]), row(P, [6, 8]), row(P, [6, 8]), row(P, [6, 8]), row(P, [6, 8]),
     row(P, [5, 8]), row(P, [5, 8]), row(P, [5, 8]), row(P, [5, 9]), row(P, [5, 9]),
   ];
+  // 12 x 32: a slim palm (narrow crown) so three sizes fit side by side under engine 2's 16-pixel rule
+  const S12 = 12;
+  const palmSlim = [
+    row(S12, [5, 6]),
+    row(S12, [2, 4], [7, 9]),
+    row(S12, [1, 2], [4, 7], [9, 10]),
+    row(S12, [0, 1], [3, 8], [10, 11]),
+    row(S12, [2, 3], [5, 6], [8, 9]),
+    row(S12, [1, 2], [5, 6], [9, 10]),
+    row(S12, [0, 1], [5, 6], [10, 11]),
+    row(S12, [0, 0], [5, 6], [11, 11]),
+    row(S12, [5, 6]), row(S12, [5, 6]), row(S12, [5, 6]), row(S12, [5, 6]),
+    row(S12, [4, 5]), row(S12, [4, 5]), row(S12, [4, 5]), row(S12, [4, 5]), row(S12, [4, 5]),
+    row(S12, [4, 6]), row(S12, [4, 6]), row(S12, [4, 5]), row(S12, [4, 5]), row(S12, [4, 5]),
+    row(S12, [4, 5]), row(S12, [4, 6]), row(S12, [4, 6]), row(S12, [4, 6]), row(S12, [4, 6]),
+    row(S12, [3, 6]), row(S12, [3, 6]), row(S12, [3, 6]), row(S12, [3, 7]), row(S12, [3, 7]),
+  ];
   const api = {
-    cars: { "Wedge GT": wedge, "Coupe": coupe, "Louvred fastback": louvre },
-    palms: { "Palm": palm, "Tall palm": palmTall },
+    cars: { "Louvred fastback": louvre, "Wedge GT": wedge, "Coupe": coupe },
+    palms: { "Slim palm": palmSlim, "Palm": palm, "Tall palm": palmTall },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PRESETS = api;
