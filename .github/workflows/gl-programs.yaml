@@ -1,0 +1,278 @@
+# Every shipped firmware program on the signed-off gate-level netlist,
+# compared with the Python model clock for clock (docs/gl-programs.md).
+#
+#   plan   - takes the final netlist and the chosen corner's SDF from the
+#            GDS run (default: the signed-off lock run 48342849016, its
+#            GDS_logs artifact), the PDK's cell models at that run's PDK
+#            commit, and splits the jobs of test/gl_programs.py into shards
+#            balanced by each scenario's simulated time in the latest
+#            test.yaml run.
+#   shard  - per job (test/test_gl_programs.py): first the RTL, every clock
+#            in lockstep with the model, recording the host bus operations;
+#            then the timed gate-level netlist (test/sdf.mk: cell delays at
+#            the corner, SRAM macro entries dropped from the SDF), the model
+#            fed the recorded bus operations and the netlist's own input
+#            pins, every clock's output pins compared; then the sigrok
+#            decoder check of sw/pemu/independent.py on the gate-level trace,
+#            where the job has one. The shard holding uart_tx also reruns it
+#            with one model pin flipped (GLP_SELFTEST): that run must fail.
+#   merge  - one row per program in the run summary; fails on any mismatch,
+#            decoder FAIL, job with no result, or program not run.
+#
+# Run: push to branch gl-programs, or
+#      gh workflow run gl-programs.yaml --ref gl-programs [-f gds_run_id=<id>] [-f corner=typ] [-f shards=30]
+name: gl-programs
+
+on:
+  push:
+    branches: [gl-programs]
+    paths:
+      - '.github/workflows/gl-programs.yaml'
+      - 'test/gl_programs.py'
+      - 'test/test_gl_programs.py'
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist/SDF from'
+        type: string
+        default: '48342849016'
+      corner:
+        description: 'SDF corner (typ, slow, fast)'
+        type: string
+        default: 'typ'
+      shards:
+        description: 'parallel jobs'
+        type: number
+        default: 30
+      clk_ns:
+        description: 'clock period (ns)'
+        type: string
+        default: '20'
+
+concurrency:
+  group: gl-programs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  GDS_RUN: ${{ inputs.gds_run_id || '48342849016' }}
+  CORNER: ${{ inputs.corner || 'typ' }}
+  SHARDS: ${{ inputs.shards || 30 }}
+  CLK_NS: ${{ inputs.clk_ns || '20' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Netlist, SDF and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GDS_RUN" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          cp $(ls logs/runs/wokwi/final/sdf/*/*nom_${CORNER}_*.sdf | head -1) in/corner.sdf
+          ls logs/runs/wokwi/final/sdf/*/*nom_${CORNER}_*.sdf | head -1 | xargs basename >> gds.txt
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $LIB" >> in/gds.txt
+          sha256sum in/netlist.v in/corner.sdf | tee -a in/gds.txt
+          cat in/gds.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: glp-inputs
+          path: in/
+          retention-days: 7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Simulated time of each scenario in the latest RTL run (for balancing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch release-prep --status success -L 1 --json databaseId -q '.[0].databaseId')
+          [ -n "$T" ] || T=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --status success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$T" -R "$GITHUB_REPOSITORY" -n test-results -D rtl || echo "no RTL timings: balanced by estimate"
+
+      - name: Split the jobs into shards
+        id: split
+        run: |
+          python3 test/gl_programs.py --list | tail -1
+          echo "matrix=$(python3 test/gl_programs.py --plan $SHARDS --rtl rtl/results.xml)" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: shard ${{ matrix.shard }} (${{ matrix.n }} jobs, ${{ matrix.kclocks }}k clocks)
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: glp-inputs
+          path: in
+
+      - name: RTL, in lockstep with the model (records the bus operations)
+        env:
+          SHARD: ${{ matrix.shard }}
+          FILTER: ${{ matrix.filter }}
+        run: |
+          mkdir -p out && export GLP_OUT=$PWD/out
+          start=$(date +%s)
+          cd test
+          set +e
+          make COCOTB_TEST_MODULES=test_gl_programs COCOTB_TEST_FILTER="'$FILTER'" \
+               COCOTB_RESULTS_FILE=$GLP_OUT/rtl_results_${SHARD}.xml > $GLP_OUT/rtl_log_${SHARD}.txt 2>&1
+          set -e
+          echo "$(( $(date +%s) - start ))" > $GLP_OUT/rtl_secs_${SHARD}.txt
+          grep -E "PASS|FAIL|TESTS=" $GLP_OUT/rtl_log_${SHARD}.txt | tail -40 || true
+
+      - name: Timed gate level, compared with the model
+        env:
+          SHARD: ${{ matrix.shard }}
+          FILTER: ${{ matrix.filter }}
+        run: |
+          export GLP_OUT=$PWD/out GLP_SDF=$(sed -n 2p in/gds.txt)
+          IN=$PWD/in
+          start=$(date +%s)
+          cd test
+          set +e
+          make -f sdf.mk NETLIST=$IN/netlist.v SDF=$IN/corner.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS COCOTB_TEST_MODULES=test_gl_programs COCOTB_TEST_FILTER="'$FILTER'" \
+               COCOTB_RESULTS_FILE=$GLP_OUT/gl_results_${SHARD}.xml > $GLP_OUT/gl_log_${SHARD}.txt 2>&1
+          set -e
+          echo "$(( $(date +%s) - start ))" > $GLP_OUT/gl_secs_${SHARD}.txt
+          grep -E "PASS|FAIL|TESTS=|SDF" $GLP_OUT/gl_log_${SHARD}.txt | tail -40 || true
+          if grep -q "SDF ERROR" $GLP_OUT/gl_log_${SHARD}.txt; then echo "::error::SDF not fully read"; exit 1; fi
+
+      - name: Self-test (one model pin flipped on the gate level must fail)
+        if: contains(format(' {0} ', matrix.jobs), ' uart_tx ')
+        run: |
+          IN=$PWD/in
+          mkdir -p selftest && cp out/uart_tx.bus.json.gz out/uart_tx.rtl.pins.gz selftest/
+          cd test
+          set +e
+          GLP_OUT=$PWD/../selftest GLP_SELFTEST=3000 make -f sdf.mk NETLIST=$IN/netlist.v SDF=$IN/corner.sdf \
+               CELLS=$IN/stdcell.v UDP=$IN/udp.v CLK_NS=$CLK_NS COCOTB_TEST_MODULES=test_gl_programs \
+               COCOTB_TEST_FILTER="'test_gl_programs\.test_glp_uart_tx\Z'" \
+               COCOTB_RESULTS_FILE=$PWD/../selftest/results.xml > ../selftest/log.txt 2>&1
+          set -e
+          python3 -c "import json; r = json.load(open('../selftest/uart_tx.gl.json')); print(r['first_mismatch']); assert not r['match'] and r['first_mismatch']['clock'] == 3000" \
+            && echo "self-test: the flipped pin was caught at clock 3000" | tee ../out/selftest.txt
+
+      - name: Decoder checks on the gate-level traces
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 test/gl_programs.py --decode out | tee out/decode_log_${SHARD}.txt
+
+      - name: Verdict (every job passed on the RTL and on the gates)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python -m cocotb_tools.check_results out/rtl_results_${SHARD}.xml
+          python -m cocotb_tools.check_results out/gl_results_${SHARD}.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: glp-shard-${{ matrix.shard }}
+          path: |
+            out/*.json
+            out/*.txt
+            out/*.xml
+          retention-days: 30
+
+  merge:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: glp-shard-*
+          path: res
+          merge-multiple: true
+
+      - name: One row per program
+        run: |
+          {
+            echo "## Shipped programs on the gate-level netlist (run $GITHUB_RUN_ID)"
+            echo
+            echo "GDS run $GDS_RUN, corner $CORNER, ${CLK_NS} ns clock. $(cat res/selftest.txt 2>/dev/null || echo 'self-test: no result')"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          set +e
+          python3 test/gl_programs.py --table res --md | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=$?
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob
+          secs = {k: [int(open(f).read()) for f in glob.glob(f"res/{k}_secs_*.txt")] for k in ("rtl", "gl")}
+          print()
+          print("Wall time per shard: RTL max %d s, gates max %d s, gates sum %d s" % (
+              max(secs["rtl"], default=0), max(secs["gl"], default=0), sum(secs["gl"])))
+          EOF
+          grep -q "caught" res/selftest.txt || { echo "::error::self-test missing or not caught"; rc=1; }
+          exit $rc
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: glp-summary
+          path: res/summary.json
+          retention-days: 90
