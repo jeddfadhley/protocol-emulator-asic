@@ -4,6 +4,7 @@
 
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
+- The host tool, the bitstream and the source use the code name PEMU, so their output reads "PEMU".
 - Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)) and ten protocol captures decoded by `sigrok-cli` ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)); no lockstep result on the board is recorded yet. ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)

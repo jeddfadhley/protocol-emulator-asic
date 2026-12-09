@@ -137,7 +137,7 @@ result in these documents comes from a tool, not from the AI's say-so.
 
 - **Two implementations.** The Python model and the RTL are separate
   programs written from the spec. They are run side by side and compared on
-  every clock (about 700,000 clocks per CI run), so a slip has to be made
+  every clock (150 random programs x 3,000 clocks, 450,000 clocks, plus directed programs, per CI run), so a slip has to be made
   twice, in the same way, to go unnoticed. Both were written by the same
   AI, though, so a misreading of the spec could be shared. The device
   models are also the AI's, but they are written from each protocol's own

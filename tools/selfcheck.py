@@ -9,6 +9,8 @@
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
+6. Every tracked .js file passes `node --check`.
+7. Commit links on public pages point at commits in this branch's history.
 """
 import re
 import sys
@@ -42,8 +44,9 @@ README_NUMS = [
     (r"for all (\d+) shipped program configurations", "timing-configs", None),
     (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
     (r"\((\d+) mismatches\)", "timing-mismatches", None),
-    (r"(\d+) have fully fixed edge times", "timing-fixed", None),
-    (r"for the (\d+) that write pins", "timing-flagged", None),
+    (r"(\d+) write no output pin", "timing-nowrite", None),
+    (r"(\d+) write pins on fixed ticks", "timing-fixed", None),
+    (r"and (\d+) are flagged: a data decision", "timing-flagged", None),
     (r"(\d+) of sigrok's 68 logic decoders pass", "blind-strict", lambda v: v.split(" of ")[0]),
     (r"\((\d+ protocols and \d+ measurement decoders);", "blind-split", None),
     (r"(\d+) of the protocols and all 6 measurement decoders were new", "blind-new", lambda v: v.split()[0]),
@@ -85,6 +88,25 @@ def main():
     for line in out.splitlines():
         if not line.split(":", 1)[0].endswith((".rst", ".adoc")):
             bad.append(f"conflict marker: {line[:120]}")
+    # Every tracked JavaScript file parses (node --check), if node is installed.
+    import shutil
+    if shutil.which("node"):
+        js = subprocess.run(["git", "ls-files", "*.js", "*.mjs"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        for f in js:
+            r = subprocess.run(["node", "--check", f], cwd=ROOT, capture_output=True, text=True)
+            if r.returncode:
+                bad.append(f"node --check {f}: {(r.stderr.strip().splitlines() or ['?'])[-1][:120]}")
+    else:
+        print("selfcheck: node not installed, JavaScript syntax not checked")
+    # Commit links on public pages must point at commits in this branch's history.
+    for rel in PUBLIC:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        for sha in set(re.findall(r"protocol-emulator-asic/(?:blob|tree|commit)/([0-9a-f]{7,40})", p.read_text())):
+            r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True)
+            if r.returncode:
+                bad.append(f"{rel}: commit {sha} is not in this branch's history")
     readme = (ROOT / "README.md").read_text()
     for pat, key, norm in README_NUMS:
         hits = re.findall(pat, readme)

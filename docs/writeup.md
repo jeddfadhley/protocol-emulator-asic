@@ -138,7 +138,7 @@ Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley
 
 Rerun through the real SPI pins on the RTL before the last pad fix (`65634bd`), the 20 drawn attempts decode in 18 cases, and the RTL matched the model on every clock of all 30 attempts rerun (the 20 drawn plus draw 1 on the current chip version; 100.6 million clocks). [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774)
 
-LFAST and FlexRay fail there because they need a host word every 100 to 160 clocks and an SPI write takes about 220; staged in the packet RAM, both pass (not blind, not counted). [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md)
+LFAST and FlexRay fail there because they need a host word every 100 to 160 clocks and an SPI write takes about 220. [Host-rate experiment](../test/stranger_slowhost.py)
 
 **Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed: each frame ends with the XOR of its bytes, the chip has no XOR instruction, so the agent set the CRC unit's polynomial to x⁸ + 1, which computes exactly that XOR. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) · [Agent's notes](../stranger/maple_bus/NOTES.md)
 
@@ -173,7 +173,7 @@ AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents;
 | A pin driven high briefly fell when reset released it | gate-level simulation only | pad data now held whenever its enable falls. [Account](verification.md#reset-could-pull-a-driven-high-gpio-low-gate-level) |
 | A test bench stamped every event one clock early | a tightened Ethernet latency check | the chip was right; the test now asserts exactly 485 clocks. [Account](verification.md#the-ethernet-test-monitor-stamped-every-event-one-clock-early) |
 | The draw judge drove the host about 200 times faster than real SPI | RTL reruns over SPI | explained above (LFAST, FlexRay) |
-| Timed gate-level runs failed at every corner | first run with real delays | test-timer rounding and an RTL-only signal in two tests. [Fix](https://github.com/jeddfadhley/protocol-emulator-asic/commit/a0f520c3) |
+| Timed gate-level runs failed at every corner | first run with real delays | test-timer rounding and an RTL-only signal in two tests. [Fix](https://github.com/jeddfadhley/protocol-emulator-asic/commit/aeef12a3) |
 | Host tool dropped its last writes on exit | the Basys 3 board | drain replies before closing. [Fix](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b) |
 
 ## Hardware and area

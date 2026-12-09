@@ -60,10 +60,10 @@ levels and sticky flags.
 - **Feature programs:** edge and any-edge waits on fast-toggling pins, and
   differential pairs written by every path (SET, MOV, OUT, side-set, values
   and directions).
-- CI runs 150 random seeds x 3000 clocks plus the directed programs, about
-  700,000 compared clocks. Local runs of 200+ seeds have passed. The
+- CI runs 150 random seeds x 3,000 clocks (450,000 compared clocks) plus
+  the directed programs. Local runs of 200+ seeds have passed. The
   `lockstep-long` workflow runs 20 shards x 50 seeds x 20,000 clocks
-  (20,000,000 random clocks); run 48204359849 on `65634bd` passed every
+  (20,000,000 random clocks); run 48377560550 on the lock commit passed every
   shard.
 - **On the FPGA:** `python3 -m pemu.fpga lockstep` (`sw/pemu/hwcheck.py`)
   does the same comparison against a Basys 3 board. The engines are

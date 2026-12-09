@@ -53,6 +53,7 @@ N = {
     "timing-configs": "71",
     "timing-edges": "210,234",
     "timing-mismatches": "0",
+    "timing-nowrite": "25",
     "timing-fixed": "18",
     "timing-flagged": "28",
     "firmware-proofs": "Eight",
