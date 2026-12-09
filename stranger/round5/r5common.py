@@ -79,6 +79,10 @@ class HostGuard:
         self.phase, self.limit, self.used = "setup", None, 0
         self.problems, self.log = [], []
         bench.write = self._write
+        # the RTL bench has write_burst (hostapi.ram_write uses it): count each word
+        self.inner_burst = getattr(bench, "write_burst", None)
+        if self.inner_burst is not None:
+            bench.write_burst = self._burst
 
     async def _write(self, addr, value):
         if self.phase != "setup":
@@ -86,6 +90,14 @@ class HostGuard:
             if addr in self.pins:
                 self.problems.append(f"{self.phase}: host wrote pin register 0x{addr:02X}")
         return await self.inner(addr, value)
+
+    async def _burst(self, addr, values):
+        values = list(values)
+        if self.phase != "setup":
+            self.used += len(values)
+            if addr in self.pins:
+                self.problems.append(f"{self.phase}: host wrote pin register 0x{addr:02X}")
+        return await self.inner_burst(addr, values)
 
     def begin(self, phase, limit):
         self.phase, self.limit, self.used = phase, limit, 0
@@ -98,6 +110,8 @@ class HostGuard:
 
     def restore(self):
         self.bench.write = self.inner
+        if self.inner_burst is not None:
+            self.bench.write_burst = self.inner_burst
 
 
 def trace_of(bench):
