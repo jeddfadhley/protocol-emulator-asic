@@ -1045,3 +1045,60 @@ async def test_lockstep_line(dut):
     dut._log.info(f"line coverage: {dict(sorted(coverage.items()))}")
     assert coverage["line_bit"] > 1000 and coverage["line_event"] > 100, coverage
     assert min(coverage["line0"], coverage["line1"], coverage["line2"]) > 100, coverage
+
+
+@cocotb.test()
+async def test_mac_inc_saturates_at_ram_end(dut):
+    """Increment twice from 0xfffe, with adjacent sentinels across address wrap."""
+    from pemu import assemble
+    from pemu.host import load_writes, start_writes
+    from pemu.model import A_MAC_CTRL, A_RAM_ADDR, A_RAM_DATA, R_X
+
+    code = assemble("mput mac.inc, x\nmput mac.inc, x\nmput mac.rd, x\n"
+                    "mget y, mac.rdq\nhold: jmp hold")
+    script = ([(A_RAM_ADDR, 1022), (A_RAM_DATA, 0x1234), (A_RAM_DATA, 0xfffe),
+               (A_RAM_DATA, 0xabcd), (engine_base(0) + R_X, 1023), (A_MAC_CTRL, 4)]
+              + load_writes(0, code) + start_writes(1))
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    await run_lockstep(dut, random.Random(0), script, 24, Counter(), "MAC INC saturation",
+                       quiet_bus=True)
+    assert [ram_word(dut, i) for i in (1022, 1023, 0)] == [0x1234, 0xffff, 0xabcd]
+    assert int(dut.dut.u_e0.y.value) == 0xffff
+
+
+@cocotb.test()
+async def test_max_divider_and_wait_timeout(dut):
+    """At 0xffff both comparators fire on tick 65536, including TIME rollover."""
+    from pemu import assemble
+    from pemu.host import load_writes, start_writes
+    from pemu.model import R_CLKDIV, R_TIMEOUT, R_TRAP
+
+    cycle = await review_bus(dut)
+    model = Core()
+    script = (load_writes(0, assemble("set x, 21"))
+              + load_writes(1, assemble("wait 1 flag 3 timeout\nset y, 19"))
+              + [(engine_base(0) + R_CLKDIV, 0xffff),
+                 (engine_base(1) + R_TIMEOUT, 0xffff), (engine_base(1) + R_TRAP, 1)]
+              + start_writes(3))
+    for addr, data in script:
+        await cycle(addr, write=data)
+        model.clock(we=True, addr=addr, wdata=data)
+    await cycle()  # consume both restart pulses
+    model.clock()
+
+    elapsed = 0
+    for target in (32768, 65534, 65535, 65536, 65537):
+        clocks = target - elapsed
+        await ClockCycles(dut.clk, clocks)
+        await Timer(1, unit="ns")
+        for _ in range(clocks):
+            model.clock()
+        e0, e1 = model.engines[:2]
+        assert (int(dut.dut.u_e0.divcnt.value), int(dut.dut.u_e0.x.value)) == (e0.divcnt, e0.x)
+        observed = tuple(int(getattr(dut.dut.u_e1, name).value)
+                         for name in ("to_cnt", "time_cnt", "timed_out", "pc", "y"))
+        assert observed == (e1.to_cnt, e1.time, e1.timed_out, e1.pc, e1.y), target
+        assert e0.x == (21 if target >= 65536 else 0)
+        assert e1.timed_out == (target >= 65536)
+        assert e1.y == (19 if target == 65537 else 0)
+        elapsed = target

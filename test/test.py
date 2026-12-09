@@ -723,3 +723,72 @@ async def test_engine_corners(dut):
     want = await _engine_corner_cases(ModelBench())
     got = await _engine_corner_cases(await bench(dut))
     assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
+
+
+@cocotb.test()
+async def test_spi_write_burst_wraps_into_imem(dut):
+    """A write across read-only and unmapped words wraps into IMEM at 0x00."""
+    from pemu import assemble
+    from pemu.host import start_writes
+    from pemu.model import A_FEATURES, A_IMEM_SEL, A_MAC_ACC0, Core, R_X, R_Y, engine_base
+
+    b = await bench(dut)
+    model = Core()
+    await b.write(A_IMEM_SEL, 1)
+    model.clock(we=True, addr=A_IMEM_SEL, wdata=1)
+
+    # 0x7b..0x7f: ACC0, ACC1, FEATURES, two holes. The next three
+    # words must land at instruction addresses 0, 1 and 2 in one CS frame.
+    words = [0xffff, 0x1234, 0x5678, 0xabcd, 0x9abc]
+    words += assemble("set x, 23\nset y, 17\nhold: jmp hold").code
+    await b.write_burst(A_MAC_ACC0, words)
+    for i, word in enumerate(words):
+        model.clock(we=True, addr=(A_MAC_ACC0 + i) & 0x7f, wdata=word)
+    assert await b.read_burst(A_MAC_ACC0, 8) == [model.read((A_MAC_ACC0 + i) & 0x7f) for i in range(8)]
+    assert model.read(A_FEATURES) == 0x1f
+    for addr, word in start_writes(1):
+        await b.write(addr, word)
+        model.clock(we=True, addr=addr, wdata=word)
+    for _ in range(5):
+        model.clock()
+    base = engine_base(0)
+    assert await b.read(base + R_X) == model.read(base + R_X) == 23
+    assert await b.read(base + R_Y) == model.read(base + R_Y) == 17
+
+
+@cocotb.test()
+async def test_spi_ignored_banked_writes(dut):
+    """A write to an extension hole must leave the corresponding ordinary register alone."""
+    from pemu.model import A_BANK, A_CTRL, A_PC0, A_PC1, A_PIN_LATE, Core, R_TIME, bank_of, engine_base
+
+    b = await bench(dut)
+    model = Core()
+    async def write(addr, data):
+        await b.write(addr, data)
+        model.clock(we=True, addr=addr, wdata=data)
+
+    # With all engines stopped, loopback supplies stable PIN_IN readback.
+    await write(A_CTRL, 4)
+    await write(A_PIN_OUT, 0xa55a)
+    await write(A_PIN_OE, 0xff)
+    for addr in (A_PIN_IN, A_ID, A_VERSION, A_PIN_LATE, A_PC0, A_PC1):
+        await write(addr, 0xffff)
+        assert await b.read(addr) == model.read(addr), hex(addr)
+
+    for engine in range(3):
+        base, bank = engine_base(engine), bank_of(engine)
+        await write(A_BANK, bank)
+        await write(base + R_TIME, 0xffff)
+        assert await b.read(base + R_TIME) == model.read(base + R_TIME) == 0
+        # SHIFT, TIMEOUT, TRAP, X and Y all have storage in the ordinary
+        # bank and read zero in the extension bank.
+        for off in (4, 5, 6, 9, 10):
+            await write(base + off, 0x2100 + 16 * engine + off)
+        await write(A_BANK, bank | 2)
+        for off in (4, 5, 6, 9, 10, 11, 12, 13, 14, 15):
+            await write(base + off, 0xd00d)
+            assert await b.read(base + off) == model.read(base + off) == 0, (engine, off)
+        await write(A_BANK, bank)
+        for off in (4, 5, 6, 9, 10):
+            assert await b.read(base + off) == model.read(base + off), (engine, off)
+        assert await b.read(base + 13) == model.read(base + 13) == 0, engine  # FIFO levels
