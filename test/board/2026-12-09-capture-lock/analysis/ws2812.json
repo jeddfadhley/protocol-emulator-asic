@@ -1,0 +1,67 @@
+{
+ "name": "ws2812",
+ "setting": "ws2812.pasm CLKDIV 5: 1.2 us bits, 6 LEDs, GRB, pin 7",
+ "xdiv": 1,
+ "ts_ns": 5.0,
+ "trig": [
+  7,
+  1
+ ],
+ "model_edges": 288,
+ "model_s": 0.2,
+ "samples_needed": 64393,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 1,
+  "trig_pin": 3,
+  "samples": 64400,
+  "trig_level": 1,
+  "words": 6440,
+  "words_asked": 6440
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 288,
+  "edges_pin7": [
+   288,
+   288
+  ],
+  "ppm": 14.598056022219197,
+  "offset_ns": 3.22311343137537,
+  "resid_max_ns": 6.766375968288571,
+  "resid_rms_ns": 1.4661669956668018,
+  "raw_max_ns": 10.0,
+  "ts_ns": 5.0,
+  "within_1_sample": 287,
+  "span_us": 171.96
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "ws2812",
+   "ok": true,
+   "got": [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ],
+   "want": [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ],
+   "problems": [],
+   "n_problems": 0
+  }
+ ],
+ "samples": 64464
+}

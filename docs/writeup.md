@@ -86,9 +86,9 @@ Writing the limits down found a fault. The WS2812 LED capture decodes correctly,
 
 ![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
 
-*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. The board has not been recaptured, so the recorded verdict stays FAIL.* [The run](../test/board/2026-12-09-capture/README.md)
+*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; the board was then recaptured with the fix and the low times measured 835 to 840 ns and 470 to 480 ns, inside the windows.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md)
 
-Of the 5 witness folders, 2 record a FAIL: this one, and an earlier run that failed on a host-tool bug since fixed. Both are kept.
+Of the 10 witness folders, 4 record a FAIL: this one; an earlier run that failed on a host-tool bug since fixed; a set of controls broken on purpose, which showed that the edge-against-model check misses a clock-divider error that the datasheet windows catch ([controls](../test/board/2026-12-09-controls-broken/README.md)); and the XIAO-to-Chronium UART run with stray bytes at 1,562,500 Bd ([reverse](../test/board/2026-12-09-xiao-uart-hw-reverse/README.md)). All are kept.
 
 ## Architecture
 
@@ -171,7 +171,7 @@ Built in CI with Tiny Tapeout's flow. [Sign-off run 48342849016](https://github.
 
 ## Limits and reproduction
 
-- No silicon. The same RTL runs on a Basys 3 FPGA board; no outside device has answered it yet.
+- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
 - The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits decide the same way.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.

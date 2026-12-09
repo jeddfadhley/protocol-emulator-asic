@@ -1,0 +1,11 @@
+2026-12-09T22:23:18.680Z  reverse: XIAO D9 (GP4), hardware UART1 TX + DMA -> Chronium uart_rx on pin 9
+2026-12-09T22:23:19.382Z  115,741 baud (XIAO -> Chronium pin 9): 65,536 bytes, seed 101, XIAO says reverse 1 115741 115732.4 ibrd=25 fbrd=59 clk_peri=48000000
+2026-12-09T22:23:44.983Z    65,536 bytes, 65283 wrong so far
+2026-12-09T22:23:44.989Z  NO-GO 115,741 baud XIAO -> chip: 65,536/65,536 bytes, 65283 byte errors, 1 blocks with a framing error, 64 with an RX overflow, 0 short, SHA-256 DIFFERENT (9c8cf1d62992a118...), 25.6 s
+2026-12-09T22:23:45.695Z  231,481 baud (XIAO -> Chronium pin 9): 65,536 bytes, seed 102, XIAO says reverse 1 231481 231604.3 ibrd=12 fbrd=61 clk_peri=48000000
+2026-12-09T22:24:08.230Z    65,536 bytes, 65262 wrong so far
+2026-12-09T22:24:08.236Z  NO-GO 231,481 baud XIAO -> chip: 65,536/65,536 bytes, 65262 byte errors, 0 blocks with a framing error, 64 with an RX overflow, 0 short, SHA-256 DIFFERENT (e6a9eca43fbdd9fe...), 22.5 s
+2026-12-09T22:24:08.934Z  1,562,500 baud (XIAO -> Chronium pin 9): 65,536 bytes, seed 103, XIAO says reverse 1 1562500 1560975.6 ibrd=1 fbrd=59 clk_peri=48000000
+2026-12-09T22:24:29.414Z    65,536 bytes, 65286 wrong so far
+2026-12-09T22:24:29.418Z  NO-GO 1,562,500 baud XIAO -> chip: 65,536/65,536 bytes, 65286 byte errors, 0 blocks with a framing error, 64 with an RX overflow, 0 short, SHA-256 DIFFERENT (7500b356f399051e...), 20.5 s
+2026-12-09T22:24:29.418Z  NO-GO: 3 rates x 65,536 bytes x 1 direction(s)

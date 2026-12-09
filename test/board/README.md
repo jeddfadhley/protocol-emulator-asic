@@ -13,8 +13,14 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 |---|---|---|
 | [2026-12-09-suite](2026-12-09-suite/) | self-tests, X-ray, demo-all with lockstep, BERT (2 x 65M bits) | PASS |
 | [2026-12-09-suite-hostbug](2026-12-09-suite-hostbug/) | the first X-ray runs, failed on a host-tool bug since fixed (kept) | FAIL |
-| [2026-12-09-capture](2026-12-09-capture/) | ten protocols decoded by sigrok-cli; payloads all PASS; WS2812 low times outside the datasheet's +-150 ns (firmware fixed in d41a6622; board recapture pending) | FAIL |
+| [2026-12-09-capture](2026-12-09-capture/) | ten protocols decoded by sigrok-cli; payloads all PASS; WS2812 low times outside the datasheet's +-150 ns (firmware fixed in d41a6622; recaptured in 2026-12-09-capture-ws2812) | FAIL |
+| [2026-12-09-capture-ws2812](2026-12-09-capture-ws2812/) | WS2812 recaptured after the fix, two runs: colours match, T0H/T1H/T0L/T1L inside the WS2812 and WS2812B windows (360/720/835-840/475-480 ns); recorded decodes from the stand-in, re-decoded identically by sigrok-cli 0.8.0-git built from source (decoders at the pinned commit) | PASS |
 | [2026-12-09-audio](2026-12-09-audio/) | tone engine pitch, sound-card stream | PASS |
 | [2026-12-09-probe](2026-12-09-probe/) | reflex band and bridge window, 5 ns samples | PASS |
+
+| [2026-12-09-capture-lock](2026-12-09-capture-lock/) | the ten one-pin protocols again on the lock-commit bitstream (05ab6850), WS2812 with the retimed firmware: payloads all PASS, every limit PASS, decoded by sigrok-cli 0.8.0-git built from source | PASS |
+| [2026-12-09-controls-broken](2026-12-09-controls-broken/) | broken on purpose (one instruction bit, CLKDIV + 1, an unwired pin) on ws2812, uart_fast and can_1m: every fault that changes the waveform is caught by some check, but the edge-vs-model comparison misses CLKDIV + 1 (its ppm fit absorbs a uniform rate error); only the protocol windows catch it | FAIL |
+| [2026-12-09-xiao-uart-hw-forward](2026-12-09-xiao-uart-hw-forward/) | Chronium uart_tx (pin 12) into the XIAO's hardware UART: 1 MiB at 115,741 / 231,481 / 1,562,500 Bd, byte-exact, SHA-256 equal, 0 UART errors | PASS |
+| [2026-12-09-xiao-uart-hw-reverse](2026-12-09-xiao-uart-hw-reverse/) | XIAO hardware UART into Chronium uart_rx (pin 9): first runs failed on a harness bug (fixed in 5de97808); fixed runs byte-exact at all 3 rates, but 4 stray bytes between blocks once at 1,562,500 Bd; cold-start 9/9 GO | FAIL |
 
 The device commands (`pemu.bme280`, `pemu.w25q`, `pemu.xiao_uart`, `pemu.fpga usb-keyboard`) write new folders here in the same format.
