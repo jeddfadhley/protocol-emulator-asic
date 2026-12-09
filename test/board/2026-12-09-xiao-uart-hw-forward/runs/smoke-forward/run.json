@@ -1,0 +1,138 @@
+{
+ "device": "xiao_uart",
+ "started_utc": "2026-12-09T22:22:50.235Z",
+ "command": "python3 -m pemu.xiao_uart --hw --direction forward --xiao /dev/cu.usbmodem1101 --bit <pemu_basys3.bit> --bytes 65536 --out <evidence>/smoke-forward",
+ "commit": "a55d876c902db2bd6718b2632cc19e28415a8784",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "board": {
+  "port": "/dev/cu.usbserial-210183BFCE3D1",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": true
+ },
+ "rates": [
+  {
+   "baud": 115740.74074074074,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_errors": 0,
+   "rx_fifo_stalls": 0,
+   "sha256_sent": "230e87ec762302c68b5a0368441f0ac43c9b0349b93c160b26b78a125ff57557",
+   "sha256_received": "230e87ec762302c68b5a0368441f0ac43c9b0349b93c160b26b78a125ff57557",
+   "sha256_xiao": "230e87ec762302c68b5a0368441f0ac43c9b0349b93c160b26b78a125ff57557",
+   "seconds": 10.34,
+   "average_bytes_per_s": 6339,
+   "xiao_script_sha256": "a37f57e6362a9eb1d458db7d1c27f2df4387d65a336f240036ae37adb6a55c54",
+   "seed": 1,
+   "direction": "chip -> XIAO",
+   "chip_pin": 12,
+   "xiao_errors": {
+    "framing": 0,
+    "stall": 0,
+    "parity": 0,
+    "break": 0,
+    "overrun": 0,
+    "oeris": 0
+   },
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "forward",
+    "0",
+    "115741",
+    "115732.4",
+    "ibrd=25",
+    "fbrd=59",
+    "clk_peri=48000000"
+   ],
+   "go": true
+  },
+  {
+   "baud": 231481.4814814815,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_errors": 0,
+   "rx_fifo_stalls": 0,
+   "sha256_sent": "61e27b8b6377e69969838f771b4bc5cec82645d4ed6aa247f0c6bfdf87af40b1",
+   "sha256_received": "61e27b8b6377e69969838f771b4bc5cec82645d4ed6aa247f0c6bfdf87af40b1",
+   "sha256_xiao": "61e27b8b6377e69969838f771b4bc5cec82645d4ed6aa247f0c6bfdf87af40b1",
+   "seconds": 6.32,
+   "average_bytes_per_s": 10373,
+   "xiao_script_sha256": "f95e14d1555b16abb8f10cc8210b546b0f45ae4c9d173f39bb66ac83722b8067",
+   "seed": 2,
+   "direction": "chip -> XIAO",
+   "chip_pin": 12,
+   "xiao_errors": {
+    "framing": 0,
+    "stall": 0,
+    "parity": 0,
+    "break": 0,
+    "overrun": 0,
+    "oeris": 0
+   },
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "forward",
+    "0",
+    "231481",
+    "231604.3",
+    "ibrd=12",
+    "fbrd=61",
+    "clk_peri=48000000"
+   ],
+   "go": true
+  },
+  {
+   "baud": 1562500.0,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_errors": 0,
+   "rx_fifo_stalls": 0,
+   "sha256_sent": "9661b1ee72c9cad9078b322e7a8765c5f43c753173517b5119cd6dd519750076",
+   "sha256_received": "9661b1ee72c9cad9078b322e7a8765c5f43c753173517b5119cd6dd519750076",
+   "sha256_xiao": "9661b1ee72c9cad9078b322e7a8765c5f43c753173517b5119cd6dd519750076",
+   "seconds": 4.24,
+   "average_bytes_per_s": 15465,
+   "xiao_script_sha256": "3f66c4e6326b7ebc92af779cb3a726845df72b833d6652214265b056106c9d97",
+   "seed": 3,
+   "direction": "chip -> XIAO",
+   "chip_pin": 12,
+   "xiao_errors": {
+    "framing": 0,
+    "stall": 0,
+    "parity": 0,
+    "break": 0,
+    "overrun": 0,
+    "oeris": 0
+   },
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "forward",
+    "0",
+    "1562500",
+    "1560975.6",
+    "ibrd=1",
+    "fbrd=59",
+    "clk_peri=48000000"
+   ],
+   "go": true
+  }
+ ],
+ "finished_utc": "2026-12-09T22:23:13.391Z"
+}

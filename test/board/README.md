@@ -19,6 +19,7 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 | [2026-12-09-probe](2026-12-09-probe/) | reflex band and bridge window, 5 ns samples | PASS |
 
 | [2026-12-09-capture-lock](2026-12-09-capture-lock/) | the ten one-pin protocols again on the lock-commit bitstream (05ab6850), WS2812 with the retimed firmware: payloads all PASS, every limit PASS, decoded by sigrok-cli 0.8.0-git built from source | PASS |
+| [2026-12-09-controls-broken](2026-12-09-controls-broken/) | broken on purpose (one instruction bit, CLKDIV + 1, an unwired pin) on ws2812, uart_fast and can_1m: every fault that changes the waveform is caught by some check, but the edge-vs-model comparison misses CLKDIV + 1 (its ppm fit absorbs a uniform rate error); only the protocol windows catch it | FAIL |
 | [2026-12-09-xiao-uart-hw-forward](2026-12-09-xiao-uart-hw-forward/) | Chronium uart_tx (pin 12) into the XIAO's hardware UART: 1 MiB at 115,741 / 231,481 / 1,562,500 Bd, byte-exact, SHA-256 equal, 0 UART errors | PASS |
 | [2026-12-09-xiao-uart-hw-reverse](2026-12-09-xiao-uart-hw-reverse/) | XIAO hardware UART into Chronium uart_rx (pin 9): first runs failed on a harness bug (fixed in 5de97808); fixed runs byte-exact at all 3 rates, but 4 stray bytes between blocks once at 1,562,500 Bd; cold-start 9/9 GO | FAIL |
 

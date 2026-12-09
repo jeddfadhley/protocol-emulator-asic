@@ -1,0 +1,224 @@
+[
+ {
+  "control": "ws2812__instr",
+  "program": "ws2812",
+  "mutation": "instr",
+  "what": "instruction word at IMEM 0x00: 0x6221 -> 0x6321 (bit 8 flipped)",
+  "captured": true,
+  "edges_model": 288,
+  "edges_paired": 288,
+  "within_1_sample": 0,
+  "resid_max_ns": 46.48109258729903,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ]
+  ],
+  "summary": "ws2812__instr ws2812: MATCH | 288 edges, 0 within 1 sample of the model after a +99993.3 ppm fit (max 46.5 ns)",
+  "model_compare": "FAIL",
+  "decode": "PASS",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "ws2812__clkdiv",
+  "program": "ws2812",
+  "mutation": "clkdiv",
+  "what": "engine 0 CLKDIV 5 -> 6",
+  "captured": true,
+  "edges_model": 288,
+  "edges_paired": 288,
+  "within_1_sample": 288,
+  "resid_max_ns": 2.520836955140112,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ]
+  ],
+  "summary": "ws2812__clkdiv ws2812: MATCH | 288 edges, 288 within 1 sample of the model after a +166666.9 ppm fit (max 2.5 ns)",
+  "model_compare": "PASS",
+  "decode": "PASS",
+  "expected_fail_seen": false
+ },
+ {
+  "control": "ws2812__pin",
+  "program": "ws2812",
+  "mutation": "pin",
+  "what": "every pin field the program's setup names moved from pin 7 to pin 6",
+  "captured": false,
+  "error": "StopIteration: ",
+  "model_compare": "FAIL (no capture)",
+  "decode": "FAIL (no capture)",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "uart_fast__instr",
+  "program": "uart_fast",
+  "mutation": "instr",
+  "what": "instruction word at IMEM 0x00: 0x80a0 -> 0x81a0 (bit 8 flipped)",
+  "captured": true,
+  "edges_model": 602,
+  "edges_paired": 184,
+  "within_1_sample": 0,
+  "resid_max_ns": 255.18727922585347,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42"
+   ]
+  ],
+  "summary": "uart_fast__instr uart_fast_pin7: MATCH | 184 edges, 0 within 1 sample of the model after a +12515.5 ppm fit (max 255.2 ns)",
+  "model_compare": "FAIL",
+  "decode": "PASS",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "uart_fast__clkdiv",
+  "program": "uart_fast",
+  "mutation": "clkdiv",
+  "what": "engine 0 CLKDIV 26 -> 27",
+  "captured": true,
+  "edges_model": 602,
+  "edges_paired": 184,
+  "within_1_sample": 183,
+  "resid_max_ns": 5.340109639131697,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42"
+   ]
+  ],
+  "summary": "uart_fast__clkdiv uart_fast_pin7: MATCH | 184 edges, 183 within 1 sample of the model after a +37043.1 ppm fit (max 5.3 ns)",
+  "model_compare": "FAIL",
+  "decode": "PASS",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "uart_fast__pin",
+  "program": "uart_fast",
+  "mutation": "pin",
+  "what": "every pin field the program's setup names moved from pin 7 to pin 6",
+  "captured": true,
+  "edges_model": 602,
+  "edges_paired": 184,
+  "within_1_sample": 184,
+  "resid_max_ns": 4.080857175518759,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42"
+   ]
+  ],
+  "summary": "uart_fast__pin uart_fast_pin7: MATCH | 184 edges, 184 within 1 sample of the model after a +5.8 ppm fit (max 4.1 ns)",
+  "model_compare": "FAIL",
+  "decode": "PASS",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "can_1m__instr",
+  "program": "can_1m",
+  "mutation": "instr",
+  "what": "instruction word at IMEM 0x00: 0x80a0 -> 0x81a0 (bit 8 flipped)",
+  "captured": true,
+  "edges_model": 56,
+  "edges_paired": 56,
+  "within_1_sample": 56,
+  "resid_max_ns": 6.002738581795711,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    [
+     291,
+     "4368726f6e69756d",
+     false
+    ]
+   ]
+  ],
+  "summary": "can_1m__instr can_1m: MATCH | 56 edges, 56 within 1 sample of the model after a -14.6 ppm fit (max 6.0 ns)",
+  "model_compare": "PASS",
+  "decode": "PASS",
+  "expected_fail_seen": false
+ },
+ {
+  "control": "can_1m__clkdiv",
+  "program": "can_1m",
+  "mutation": "clkdiv",
+  "what": "engine 0 CLKDIV 1 -> 2",
+  "captured": false,
+  "error": "AssertionError: CRC-15 wrong in {'data': [], 'id': 196, 'rtr': 1, 'ide': 0, 'dlc': 0, 'crc': 6291904, 'ack': False}",
+  "model_compare": "FAIL (no capture)",
+  "decode": "FAIL (no capture)",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "can_1m__pin",
+  "program": "can_1m",
+  "mutation": "pin",
+  "what": "every pin field the program's setup names moved from pin 7 to pin 6",
+  "captured": true,
+  "edges_model": 56,
+  "edges_paired": 56,
+  "within_1_sample": 56,
+  "resid_max_ns": 9.199610413625903,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    [
+     291,
+     "4368726f6e69756d",
+     false
+    ]
+   ]
+  ],
+  "summary": "can_1m__pin can_1m: MATCH | 56 edges, 56 within 1 sample of the model after a -11.8 ppm fit (max 9.2 ns)",
+  "model_compare": "PASS",
+  "decode": "PASS",
+  "expected_fail_seen": false
+ }
+]

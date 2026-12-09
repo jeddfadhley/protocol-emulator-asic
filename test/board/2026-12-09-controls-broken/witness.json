@@ -1,0 +1,256 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Broken on purpose: controls on the board, 2026-12-09",
+ "summary": "Each run loads a deliberately broken setup into Chronium (one instruction bit flipped, CLKDIV off by one, or the output moved to an unwired pin), while the Python model and the expected payload stay those of the correct program. A check that passes here is blind to that fault. The limits below are written so that each one PASSES when the check catches the fault (a FAIL here means a check missed it).",
+ "folder": "test/board/2026-12-09-controls-broken",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3",
+   "chip_clock": "50.000 MHz",
+   "chip_id": "0x5045, version 5"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f",
+   "built_by": "GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850)"
+  },
+  "host_tool_commit": "595b8331 (branch board-witness, sw/pemu/boardcapture.py) with a control script that edits the setup writes",
+  "probe": "Seeed XIAO RP2040 at 200 MHz (sw/xiao/probe.py), Chronium pin 7 (JA10) to XIAO GP3"
+ },
+ "commands": [
+  "python3 breakit.py OUT ws2812:instr ws2812:clkdiv ws2812:pin uart_fast:instr uart_fast:clkdiv uart_fast:pin can_1m:instr can_1m:clkdiv can_1m:pin",
+  "python3 breakit.py OUT2 uart_fast:pin can_1m:pin   # rerun: the first pin controls for uart_fast and can_1m did not move the pin (those specs use P9)",
+  "python3 breakit.py OUT3 uart_fast:clkdiv           # rerun to keep its capture (the first run's .sr was overwritten by the next control)"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "ws2812 instr: edges within one sample of the model (caught if < 288)",
+   "lo": 0,
+   "hi": 287,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/first-run.json",
+    "path": [
+     0,
+     "within_1_sample"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "ws2812 clkdiv: edges within one sample of the model (caught if < 288)",
+   "lo": 0,
+   "hi": 287,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/first-run.json",
+    "path": [
+     1,
+     "within_1_sample"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 288.0,
+    "max": 288.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "ws2812 pin: capture made (caught if 0)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/first-run.json",
+    "path": [
+     2,
+     "captured"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "uart_fast instr: edges within one sample of the model (caught if < 184)",
+   "lo": 0,
+   "hi": 183,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/first-run.json",
+    "path": [
+     3,
+     "within_1_sample"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "uart_fast clkdiv: edges within one sample of the model (caught if < 184)",
+   "lo": 0,
+   "hi": 183,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/uart-clkdiv-rerun.json",
+    "path": [
+     0,
+     "within_1_sample"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 184.0,
+    "max": 184.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "uart_fast pin: edges seen (caught if 0)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/pin-rerun.json",
+    "path": [
+     0,
+     "edges_paired"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "can_1m clkdiv: capture accepted (caught if 0: CRC-15 wrong)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/first-run.json",
+    "path": [
+     7,
+     "captured"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "can_1m pin: edges seen (caught if 0)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "control record (controls/*.json)",
+   "measure": {
+    "kind": "json_values",
+    "file": "controls/pin-rerun.json",
+    "path": [
+     1,
+     "edges_paired"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "ws2812 clkdiv: T0L, 0-bit low, outside 650-950 ns (caught if above 950)",
+   "lo": 951,
+   "hi": null,
+   "unit": "ns",
+   "source": "WS2812 datasheet: 0 = 0.35 us high / 0.8 us low, 1 = 0.7 us high / 0.6 us low, each +-150 ns",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/ws2812_clkdiv6.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 660,
+    "hi_ns": 1300
+   },
+   "note": "",
+   "measured": {
+    "n": 93,
+    "min": 975.0,
+    "max": 975.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "uart_fast clkdiv: bit rate below 230,400 Bd - 2.3 % (caught if under 225,100.8)",
+   "lo": null,
+   "hi": 225100.7,
+   "unit": "bit/s",
+   "source": "8N1 with 16x oversampling, 2.3 % to the sender",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/uart_fast_clkdiv27.sr",
+    "channel": "uio7",
+    "nominal": 231481,
+    "max_units": 10
+   },
+   "note": "",
+   "measured": {
+    "n": 183,
+    "min": 223213.5048,
+    "max": 223213.5048
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Mutations: instr = bit 8 of the first instruction word flipped; clkdiv = engine 0 CLKDIV + 1; pin = every pin field moved from 7 to 6 (pin 6 is not wired).",
+  "controls/*.json: the control script's record of each run (edges vs model after the ppm fit, decoder verdicts, errors).",
+  "Finding: the edge-vs-model comparison fits a straight line (ppm) first, so it cannot see a uniform clock-rate error (CLKDIV + 1: 288/288 and 183/184 edges within one sample). The decoders tolerate it too. Only the protocol windows catch it.",
+  "can_1m instr is an equivalent mutant: the flipped bit changes nothing observable (56/56 edges, payload correct); no check can catch it, and it is listed for completeness, not as a miss.",
+  "The first uart_fast:pin and can_1m:pin runs were invalid controls (the pin did not move) and are kept in controls/first-run.json."
+ ],
+ "verdict": "FAIL"
+}
