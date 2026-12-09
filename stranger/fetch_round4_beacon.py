@@ -1,8 +1,8 @@
-"""Round 4's seed (ROUND4.md): drand quicknet round 34705012 (2026-12-10 16:00:00 UTC).
+"""Round 4's seed (ROUND4.md): drand quicknet round 34682212 (2026-12-09 21:00:00 UTC).
 
     python3 stranger/fetch_round4_beacon.py [--late] [OUTDIR]
 
---late: round 34733812 (2026-12-11 16:00:00 UTC) instead, the fallback that
+--late: round 34711012 (2026-12-10 21:00:00 UTC) instead, the fallback that
 ROUND4.md fixes for the case that an agent is still running at the first
 round's time.
 
@@ -18,7 +18,7 @@ import sys
 import time
 import urllib.request
 
-ROUND = 34733812 if "--late" in sys.argv else 34705012
+ROUND = 34711012 if "--late" in sys.argv else 34682212
 CHAIN = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"
 RELAYS = ["https://api.drand.sh", "https://drand.cloudflare.com", "https://api2.drand.sh",
           "https://api3.drand.sh"]

@@ -132,16 +132,18 @@ breach.
 ## Seed
 
 The final judging seeds each round-4 attempt with the randomness of round
-**34705012** of drand quicknet, published at **2026-12-10 16:00:00 UTC**
-((1796918400 - 1692803367)/3 + 1 = 34705012). It is stored in
+**34682212** of drand quicknet, published at **2026-12-09 21:00:00 UTC**
+((1796850000 - 1692803367)/3 + 1 = 34682212; quicknet's genesis is
+1692803367 and its period 3 s). It is stored in
 `beacon-round4.txt` once it exists ([fetch_round4_beacon.py](fetch_round4_beacon.py),
 at least two relays that agree; judge.py `beacon_for`;
 `collect.py --test 5`). Inside a sandbox the judge seeds with `dry-run`.
-If any round-4 agent is still running at 16:00 UTC, the seed is instead
-round **34733812** (2026-12-11 16:00:00 UTC; `fetch_round4_beacon.py
+If any round-4 agent is still running at 2026-12-09 21:00:00 UTC, the seed is instead
+round **34711012** (2026-12-10 21:00:00 UTC; `fetch_round4_beacon.py
 --late`), so every attempt is finished before its seed is known. In that
-case beacon-round4.txt is committed before the push that runs sigrok.yaml
-(whose fetch step waits only for the first round). The agents have no network either way.
+case beacon-round4.txt is committed before sigrok.yaml runs (its fetch
+step waits only for the first round). The agents have no network either
+way.
 
 ## Judges
 

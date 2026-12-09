@@ -49,7 +49,7 @@ jobs:
         if: hashFiles('stranger/round3.txt') != ''
         run: python stranger/fetch_round3_beacon.py out/beacon
       - name: Round 4's seed (stranger/ROUND4.md), if not committed yet
-        # Waits for drand round 34705012 (2026-12-10 16:00 UTC) when the branch
+        # Waits for drand round 34682212 (2026-12-09 21:00 UTC) when the branch
         # has round4.txt but no beacon-round4.txt; does nothing otherwise.
         if: hashFiles('stranger/round4.txt') != ''
         run: python stranger/fetch_round4_beacon.py out/beacon
