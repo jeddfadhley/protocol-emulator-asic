@@ -1,0 +1,42 @@
+name: Random program lockstep
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: First program seed
+        type: number
+        default: 100000
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-programs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Verilator and Hypothesis
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y verilator
+          python -m pip install hypothesis==6.112.1
+      - name: Compare 24 three-engine cases and fuzz assembler source
+        env:
+          FIRST_SEED: ${{ inputs.seed }}
+        run: |
+          python test/fuzz_programs.py --seed "$FIRST_SEED" --programs 24 \
+            --clocks 1024 --asm-cases 500 --hypothesis 500 --out fuzz-results
+      - name: Archive counts and reduced reproducers
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: program-fuzz-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fuzz-results/
