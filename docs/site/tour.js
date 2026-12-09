@@ -43,8 +43,12 @@
     const m = Math.exp(lerp(Math.log(rect[a].m), Math.log(rect[b].m), t));
     const [ax, ay] = centre(a), [bx, by] = centre(b);
     const cx = lerp(ax, bx, t), cy = lerp(ay, by, t);
-    const sw = stage.clientWidth, sh = stage.clientHeight, S = Math.max(sw / (W * m), sh / (H * m));
-    world.style.transform = `translate(${sw / 2 - S * cx}px,${sh / 2 - S * cy}px) scale(${S})`;
+    const sw = stage.clientWidth, sh = stage.clientHeight, dpr = devicePixelRatio || 1;
+    // one render pixel = a whole number of screen pixels (nearest; the stage background fills any thin edge)
+    const S = Math.max(1, Math.round(Math.max(sw / W, sh / H) * dpr)) / dpr / m;
+    // whole device pixels: no layer resampling between frames, so the pixel art stays square
+    const snap = v => Math.round(v * dpr) / dpr;
+    world.style.transform = `translate(${snap(sw / 2 - S * cx)}px,${snap(sh / 2 - S * cy)}px) scale(${S})`;
     const fade = smooth(clamp((t - 0.35) / 0.5, 0, 1));
     imgs.forEach((im, k) => { im.style.opacity = k === 0 ? 1 : k === b && k === a ? 1 : k === b ? fade : k === a ? 1 - fade : 0; });
     groups.forEach((g, k) => { g.style.opacity = k === i ? 1 - t : k === j ? t : 0; });

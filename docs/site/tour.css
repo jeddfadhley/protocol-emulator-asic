@@ -4,8 +4,8 @@
 .tour-js .tour .stage {display:block;grid-column:2;grid-row:1;position:sticky;top:calc(var(--mast) + 16px);aspect-ratio:4/3;max-height:calc(100svh - var(--mast) - 32px);
   overflow:hidden;background:#000055;border:1px solid var(--rule)}
 .tour .steps {grid-column:1;grid-row:1}
-.tour .world {position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.tour .world img.still {position:absolute;display:block;image-rendering:pixelated;max-width:none}
+.tour .world {position:absolute;left:0;top:0;transform-origin:0 0}
+.tour .world img.still {position:absolute;display:block;image-rendering:crisp-edges;image-rendering:pixelated;max-width:none}
 .tour .world svg {position:absolute;left:0;top:0;overflow:visible}
 .tour .dim {fill:#000;opacity:0}
 .tour .ov {opacity:0}

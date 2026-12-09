@@ -55,7 +55,7 @@ def stops():
          f"The host loads programs through the {chip('spi', 'SPI port')} ({a('spi')}).",
          "Approximate: squares where one block owns 40% of the cell area"),
         (6, [], "Up close",
-         "About 300 µm across. The orange straps carry power over two layers of signal wiring, and the posts under them "
+         "About 500 µm across. The orange straps carry power over two layers of signal wiring, and the posts under them "
          "take it down to the cells. "
          f"Shared glue logic and the clock tree take another {p('other')} of the tile.",
          "Close-up of the signed-off GDS"),
