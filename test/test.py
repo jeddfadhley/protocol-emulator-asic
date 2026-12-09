@@ -19,6 +19,12 @@ from pin_cases import differential_late_pair, differential_pair_map, differentia
 from rtl_bench import RtlBench
 
 
+def ns_timer(t):
+    """Timer for t ns, rounded to whole ps (the simulator precision), so a
+    clock period like 15.152 ns and its fractions never raise ValueError."""
+    return Timer(round(t * 1000), unit="ps")
+
+
 async def bench(dut):
     b = RtlBench(dut)
     await b.start_clock()
@@ -115,15 +121,15 @@ async def test_a16_reset_drive_to_release(dut):
 
     low = cocotb.start_soon(first_low())
     await FallingEdge(dut.clk)
-    await Timer(2, unit="ns")
+    await ns_timer(2)
     dut.rst_n.value = 0
-    await Timer(2, unit="ns")
+    await ns_timer(2)
     assert gpio_outputs(dut) == (0xff, 0xff, 0)
     await RisingEdge(dut.clk)
-    await Timer(5, unit="ns")
+    await ns_timer(5)
     assert gpio_outputs(dut) == (0xff, 0, 0x7f)
     await RisingEdge(dut.clk)
-    await Timer(5, unit="ns")
+    await ns_timer(5)
     assert gpio_outputs(dut) == (0, 0, 0x7f)
     dut.rst_n.value = 1
     await b.run(3)
@@ -546,26 +552,26 @@ async def _check_a2_ram_miso_at_physical_rise(dut, phases):
         assert await b.read(A_RAM_DATA) == 0  # clear the last SRAM read-ahead
         await b.write(A_RAM_ADDR, 0)
         await FallingEdge(dut.clk)
-        await Timer(2, unit="ns")  # SPI edges fall between core clock edges
+        await ns_timer(2)  # SPI edges fall between core clock edges
         drive(0)
-        await Timer(4 * period, unit="ns")
+        await ns_timer(4 * period)
         before = at_rise = 0
         for i in range(24):
             mosi = ((0x80 | A_RAM_DATA) >> (7 - i)) & 1 if i < 8 else 0
             drive(0, 0, mosi)
-            await Timer(low * period - 1, unit="ns")
+            await ns_timer(low * period - 1)
             if i >= 8:
                 before = (before << 1) | b.outputs()[2]
-            await Timer(1, unit="ns")
+            await ns_timer(1)
             drive(0, 1, mosi)
             await ReadOnly()
             if i >= 8:
                 at_rise = (at_rise << 1) | b.outputs()[2]
-            await Timer(high * period, unit="ns")
+            await ns_timer(high * period)
         drive(0)
-        await Timer(4 * period, unit="ns")
+        await ns_timer(4 * period)
         drive(1)
-        await Timer(4 * period, unit="ns")
+        await ns_timer(4 * period)
         samples[low, high] = (hex(before), hex(at_rise))
     assert all(pair == ("0xa55a", "0xa55a") for pair in samples.values()), samples
 
@@ -592,11 +598,11 @@ async def _check_a3_cs_gap(dut, gap_clocks):
     async def pulse_cs():
         await RisingEdge(dut.clk)
         period = float(os.environ.get("PEMU_CLK_NS", "20"))
-        await Timer(period / 10, unit="ns")
+        await ns_timer(period / 10)
         pins = int(dut.ui_in.value)
         b._set(CS_BIT, 1)
         dut.ui_in.value = pins | (1 << CS_BIT)
-        await Timer(gap_clocks * period, unit="ns")
+        await ns_timer(gap_clocks * period)
         b._set(CS_BIT, 0)
         dut.ui_in.value = pins
 
@@ -708,7 +714,7 @@ async def test_ram_read_arbitration_slot(dut):
     async def monitor():
         while True:
             await FallingEdge(dut.clk)
-            await Timer(quarter, unit="ns")  # pins and strobes settled before rising clk
+            await ns_timer(quarter)  # pins and strobes settled before rising clk
             top = dut.user_project
             samples.append((int(dut.ui_in.value) >> SCK_BIT & 1,
                             int(top.bus_pre.value), int(top.bus_re.value)))

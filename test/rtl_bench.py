@@ -128,7 +128,7 @@ class RtlBench(HostApi):
         # 20 ns (50 MHz) unless PEMU_CLK_NS says otherwise (sdf.mk uses it to
         # run the slow corner at a clock it meets).
         period = float(os.environ.get("PEMU_CLK_NS", "20"))
-        cocotb.start_soon(Clock(self.dut.clk, period, unit="ns").start())
+        cocotb.start_soon(Clock(self.dut.clk, round(period * 1000), unit="ps").start())
         d = self.dut
         d.ena.value = 1
         # ui_in[7] during reset is the v4 strap: 1 starts uo_out[6:0] high
