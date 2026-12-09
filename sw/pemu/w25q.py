@@ -104,7 +104,9 @@ def pattern(seed, n=PAGE):
 
 def run(link, out, argv=None, addr=0, seed=None, khz=1000, fast_khz=6250, power_cycle=True,
         wait=input, out_dir=None, bitstream=None):
-    ev = devbus.Evidence("w25q", out, argv, out_dir, bitstream)
+    ev = devbus.Evidence("w25q", out, argv, out_dir, bitstream,
+                         "W25Q SPI flash erased, programmed and read back by Chronium on the Basys 3",
+                         "W25Q flash module on Pmod JA1-JA4 (CLK, DI, DO, /CS), 3.3 V; no logic analyser")
     chip = devbus.open_chip(link)
     hz = ev.board(link, chip)
     spi = devbus.Spi(chip, khz, hz)
@@ -151,7 +153,8 @@ def run(link, out, argv=None, addr=0, seed=None, khz=1000, fast_khz=6250, power_
                 spi.set_speed(r, hz)
                 got = flash.read(addr)
                 bad = sum(a != b for a, b in zip(got, data))
-                out_[f"{spi.sck_hz / 1e6:.3f} MHz"] = {"bad_bytes": bad, "page": got.hex()}
+                out_[f"{spi.sck_hz / 1e6:.3f} MHz"] = {"bad_bytes": bad, "page": got.hex(),
+                                                       "sck_hz": spi.sck_hz}
                 ev.log(f"{label}: read back at SCK {spi.sck_hz / 1e6:.3f} MHz: "
                        + ("exact (256 of 256)" if not bad else f"{bad} of 256 bytes wrong"))
             spi.set_speed(khz, hz)
@@ -170,6 +173,14 @@ def run(link, out, argv=None, addr=0, seed=None, khz=1000, fast_khz=6250, power_
                + ("exact" if all(v["bad_bytes"] == 0 for v in last.values()) else "wrong")
                + f" at {len(rates)} SCK rates" + (" after a power cycle" if power_cycle else
                                                   " (no power cycle: not a full GO)"))
+        key = "readback_after_power_cycle" if power_cycle else "readback"
+        ev.limit("wrong bytes in the page read back" + (" after the power cycle" if power_cycle else ""),
+                 0, 0, "", "the GO rule: the page exact (docs/real-devices.md)", ["result", key], "bad_bytes")
+        ev.limit("sector erased (page all 0xFF)", 1, 1, "", "0x20 sector erase sets every bit",
+                 ["result", "erased_ok"])
+        ev.limit("SCK for 0x03 Read Data (set by the program, not measured on the wire)", None, 50e6, "Hz",
+                 "Winbond W25Q64JV datasheet: fR, clock for the 0x03 read, 50 MHz",
+                 ["result", key], "sck_hz")
         ev.save(result=res, sck_hz=spi.sck_hz)
         return 0 if res["go"] else 1
     except devbus.BusError as e:

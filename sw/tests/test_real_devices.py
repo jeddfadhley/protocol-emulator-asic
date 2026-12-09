@@ -26,6 +26,10 @@ def plug(link, dev):
 
 
 def evidence(tmp_path):
+    """run.json of a run; the folder must also be a witness that holds."""
+    from pemu import witness
+    problems, _ = witness.check(str(tmp_path), decode=False)
+    assert not problems, problems
     with open(tmp_path / "run.json") as f:
         return json.load(f)
 

@@ -40,15 +40,16 @@ BME280: SDO to GND gives address 0x76 (to VCC 0x77); CSB must stay high (most br
 
 ## Evidence capture plan
 
-Each run writes `evidence/real-devices/<device>-<UTC time>/` (not tracked by git):
+Each run writes a witness folder, `test/board/<UTC date>-<device>/` (`-2`, `-3` for later runs that day; `--out DIR` to choose), in the format of the board runs (`sw/pemu/witness.py`); `python3 tools/check_witness.py DIR` re-checks it:
 
-- `log.txt`: every printed line with its UTC time.
-- `run.json`: the command line, commit and whether the tree was clean, host OS and Python, serial port, Chronium's clock from the bridge, chip ID and version, the bitstream's SHA-256 (with `--bit`), the verdict, and the raw data:
+- `logs/log.txt`: every printed line with its UTC time.
+- `witness.json`, `run.txt`, `ledger.txt`, `README.md`, `SHA256SUMS`: the commands, commit, bitstream SHA-256, board and probe, and each limit (datasheet range, bus clock limit, GO rule) next to the value measured from `run.json`.
+- `run.json`: the command line, commit and whether the tree was clean, host OS and Python, the serial port's kind (not its name), Chronium's clock from the bridge, chip ID and version, the bitstream's SHA-256 (with `--bit`), the verdict, and the raw data:
   - BME280: the scan list, the calibration bytes and values, every reading (raw ADC values, data registers, compensated values, UTC time), every I2C word sent and result word read back (the device's own ACK bits);
   - W25Q: device ID, JEDEC ID, unique ID, status register, the page as found, the seed and the pattern, BUSY polls per wait, every read-back page per SCK rate, before and after the power cycle;
   - XIAO UART: per rate, the seed, bytes sent and received, byte, framing and stall counts, the SHA-256 on both sides, the time taken and average rate, and the SHA-256 of the exact script run on the XIAO.
 
-To publish a run: copy the directory into `docs/real-devices-<date>/` and add per device:
+To publish a run: commit its folder unchanged, and add per device:
 
 | Device | Also capture | Published claim (only if GO) |
 |---|---|---|
@@ -56,7 +57,7 @@ To publish a run: copy the directory into `docs/real-devices-<date>/` and add pe
 | W25Q | photo of the chip marking (it must match the JEDEC ID); optional: XIAO capture of SCK/MOSI (GP3 on JA1, GP1 on JA2) decoded by sigrok `spi` | "Chronium erased, programmed and read back a 256-byte page of a W25Q64 (JEDEC EF 40 17) at 1 and 6.25 MHz; it survived a power cycle" |
 | XIAO UART | the MicroPython version (`mpremote version`, `import sys; sys.version`) | "3 x 1 MiB at 115,741 / 231,481 / 1,562,500 baud, 0 errors, received by an RP2040's PIO", with the average throughput |
 
-The serial port name and the host OS string may be removed from the published copy.
+A photo or capture added later goes in the same folder, followed by a new `SHA256SUMS` (`python3 -c "from pemu import witness; witness.write_sums('DIR')"` from `sw/`); the check fails on any file it does not list.
 
 ## USB bitstream variant (for the USB device test, not these three)
 

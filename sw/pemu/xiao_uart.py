@@ -201,7 +201,10 @@ def run_rate(chip, link, baud, total, seed, receiver, ev, hz, block=BLOCK):
 
 def run(link, out, argv=None, rates=RATES, total=1 << 20, seed=1, receiver=None, out_dir=None,
         bitstream=None, block=BLOCK):
-    ev = devbus.Evidence("xiao_uart", out, argv, out_dir, bitstream)
+    ev = devbus.Evidence("xiao_uart", out, argv, out_dir, bitstream,
+                         "Chronium UART received by an RP2040 PIO receiver, 3 rates",
+                         "Seeed XIAO RP2040 running sw/xiao/uart_rx.py (PIO UART RX + DMA) on GP3 (D10), "
+                         "Chronium pin 7 (JA10)")
     chip = devbus.open_chip(link)
     hz = ev.board(link, chip)
     ev.log("Chronium uart_tx on JA10 (pin 7) -> XIAO D10 (GP3), PIO UART RX + DMA")
@@ -214,6 +217,15 @@ def run(link, out, argv=None, rates=RATES, total=1 << 20, seed=1, receiver=None,
         ev.save(result={"go": False, "error": str(e)}, rates=results)
         return 1
     go = len(results) == len(rates) and all(r["go"] for r in results)
+    rule = "the GO rule (docs/real-devices.md)"
+    for k in ("byte_errors", "framing_errors", "rx_fifo_stalls"):
+        ev.limit(f"{k.replace('_', ' ')}, every rate", 0, 0, "", rule, ["rates"], k)
+    ev.limit("bytes received, every rate", total, total, "", rule, ["rates"], "bytes_received")
+    for i, (asked, r) in enumerate(zip(rates, results)):
+        ev.limit(f"UART rate {i + 1} (from the divider, not measured on the wire) vs {asked:,} Bd +-2.3 %",
+                 round(asked * 0.977, 1), round(asked * 1.023, 1), "bit/s",
+                 "8N1, 16x oversampling: (0.5 - 1/16) / 9.5 = 4.6 % in all, half to the sender",
+                 ["rates", i, "baud"])
     ev.log(("GO" if go else "NO-GO") + f": {len(rates)} rates x {total:,} bytes")
     ev.save(result={"go": go}, rates=results)
     return 0 if go else 1

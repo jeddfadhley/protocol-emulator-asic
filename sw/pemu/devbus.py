@@ -190,14 +190,22 @@ def utc_now():
 
 
 class Evidence:
-    """The record of one real-device run: log.txt (every printed line, with
-    UTC time) and run.json (setup, raw bus data, results, verdict)."""
+    """The record of one real-device run, written as a witness folder
+    (sw/pemu/witness.py; default test/board/<UTC date>-<device>[-n]/):
+    run.json (setup, raw bus data, results, verdict), logs/log.txt (every
+    printed line, with UTC time), and witness.json with each limit measured
+    from run.json, run.txt, ledger.txt, README.md and SHA256SUMS.
+    `python3 tools/check_witness.py DIR` re-checks it."""
 
-    def __init__(self, device, out, argv, out_dir=None, bitstream=None):
-        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        self.dir = out_dir or os.path.join(REPO, "evidence", "real-devices", f"{device}-{stamp}")
+    def __init__(self, device, out, argv, out_dir=None, bitstream=None, title=None, probe=None):
+        self.dir = out_dir or self.default_dir(device)
+        self.device = device
+        self.title = title or f"{device} on the Basys 3"
+        self.probe = probe or "none"
         self.out = out
         self.lines = []
+        self.limits = []
+        self.notes = []
         self.data = {
             "device": device,
             "started_utc": utc_now(),
@@ -211,28 +219,68 @@ class Evidence:
             self.data["bitstream"] = {"file": os.path.basename(bitstream),
                                       "sha256": sha256_file(bitstream)}
 
+    @staticmethod
+    def default_dir(device):
+        day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        base = os.path.join(REPO, "test", "board", f"{day}-{device.replace('_', '-')}")
+        d, k = base, 1
+        while os.path.exists(d):
+            k += 1
+            d = f"{base}-{k}"
+        return d
+
     def log(self, msg=""):
         print(msg, file=self.out, flush=True)
         self.lines.append(f"{utc_now()}  {msg}")
 
     def board(self, link, chip):
         hz = getattr(link, "clock_hz", lambda: None)()
-        self.data["board"] = {"port": getattr(link, "port", None), "clock_hz": hz,
+        port = getattr(link, "port", None)
+        # The port name is not kept (it can carry a serial number); only its kind.
+        kind = None if port is None else "usbserial" if "usbserial" in str(port) else "serial"
+        self.data["board"] = {"port": kind, "clock_hz": hz,
                               "chip_id": chip.read(A_ID), "version": chip.read(A_VERSION)}
         warning = fpga.clock_warning(hz)
         if warning:
             self.log(f"warning: {warning}")
         return hz or NOMINAL_HZ
 
+    def limit(self, param, lo, hi, unit, source, path, key=None):
+        """A limit on numbers in run.json (path into it; key picks a field of each item)."""
+        m = {"kind": "json_values", "file": "run.json", "path": list(path)}
+        if key:
+            m["key"] = key
+        self.limits.append((param, lo, hi, unit, source, m))
+
     def save(self, **fields):
+        from . import witness
         self.data.update(fields)
         self.data["finished_utc"] = utc_now()
-        os.makedirs(self.dir, exist_ok=True)
-        with open(os.path.join(self.dir, "run.json"), "w") as f:
-            json.dump(self.data, f, indent=1, default=_jsonable)
-        with open(os.path.join(self.dir, "log.txt"), "w") as f:
-            f.write("\n".join(self.lines) + "\n")
-        print(f"evidence: {self.dir}", file=self.out, flush=True)
+        b = self.data.get("board") or {}
+        bit = self.data["bitstream"] or {"file": "not given (--bit FILE hashes it)", "sha256": ""}
+        w = witness.Witness(
+            self.dir, self.title,
+            f"`{self.data['command'].strip()}` from `sw/`, {self.data['started_utc']} to "
+            f"{self.data['finished_utc']}. run.json holds every raw bus word and value; the limits "
+            "below are measured from it.",
+            {"date": self.data["started_utc"][:10],
+             "board": {"name": "Digilent Basys 3", "clock_hz": b.get("clock_hz"),
+                       "chip_id": hex(b["chip_id"]) if b.get("chip_id") is not None else None,
+                       "version": b.get("version"), "port": b.get("port")},
+             "bitstream": bit,
+             "host_tool_commit": f"{self.data['commit']}" + (" (tree not clean)" if self.data["dirty"] else ""),
+             "host": self.data["host"], "probe": self.probe},
+            ["cd sw", f"git checkout {self.data['commit'] or '?'}", self.data["command"].strip()],
+            self.notes)
+        w.add_text("run.json", json.dumps(self.data, indent=1, default=_jsonable) + "\n")
+        w.add_text("logs/log.txt", "\n".join(self.lines) + "\n")
+        w.limit("GO (the command's own verdict)", 1, 1, "", "the command's GO rule (docs/real-devices.md)",
+                {"kind": "json_values", "file": "run.json", "path": ["result", "go"]})
+        for param, lo, hi, unit, source, m in self.limits:
+            w.limit(param, lo, hi, unit, source, m)
+        verdict = w.finish()
+        print(f"witness: {self.dir} ({verdict}); re-check: python3 tools/check_witness.py {self.dir}",
+              file=self.out, flush=True)
         return self.dir
 
 
@@ -245,7 +293,7 @@ def _jsonable(x):
 def common_args(p):
     p.add_argument("--port", default=os.environ.get("PEMU_PORT"),
                    help="Basys 3 serial port (default: auto-detect)")
-    p.add_argument("--out", help="evidence directory (default: evidence/real-devices/<device>-<UTC>)")
+    p.add_argument("--out", help="witness folder (default: test/board/<UTC date>-<device>)")
     p.add_argument("--bit", help="the loaded .bit file: its SHA-256 goes into the evidence")
 
 

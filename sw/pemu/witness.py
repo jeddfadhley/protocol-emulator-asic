@@ -213,15 +213,20 @@ def _sr_tones(folder, m):
 
 
 def _walk(obj, path):
+    """Follow path into obj; None if any step is missing (nothing measured)."""
     for p in path:
-        obj = obj[p]
+        try:
+            obj = obj[p]
+        except (KeyError, IndexError, TypeError):
+            return None
     return obj
 
 
 def _json_values(folder, m):
     with open(os.path.join(folder, m["file"])) as f:
         obj = _walk(json.load(f), m.get("path", []))
-    items = list(obj.values()) if isinstance(obj, dict) else obj if isinstance(obj, list) else [obj]
+    items = (list(obj.values()) if isinstance(obj, dict) else obj if isinstance(obj, list)
+             else [] if obj is None else [obj])
     if "key" in m:
         items = [x[m["key"]] for x in items if isinstance(x, dict) and m["key"] in x]
     vals = [float(x) for x in items if isinstance(x, (int, float)) and not isinstance(x, bool)]
@@ -231,7 +236,7 @@ def _json_values(folder, m):
 
 def _json_hist(folder, m):
     with open(os.path.join(folder, m["file"])) as f:
-        hist = _walk(json.load(f), m["path"])
+        hist = _walk(json.load(f), m["path"]) or []
     bins = [b for b, c in hist if c > 0]
     n = sum(c for _, c in hist)
     if not bins:

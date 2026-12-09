@@ -200,7 +200,9 @@ def in_range(v, lo_hi):
 
 def run(link, out, argv=None, address=None, seconds=60, interval=1.0, khz=100, scan=True,
         out_dir=None, bitstream=None, settle=0.05):
-    ev = devbus.Evidence("bme280", out, argv, out_dir, bitstream)
+    ev = devbus.Evidence("bme280", out, argv, out_dir, bitstream,
+                         "BME280 read over I2C by Chronium on the Basys 3",
+                         "BME280 breakout on Pmod JA7 (SDA) and JA8 (SCL), 3.3 V; no logic analyser")
     chip = devbus.open_chip(link)
     hz = ev.board(link, chip)
     sleep = devbus.sleeper(link)
@@ -260,6 +262,21 @@ def run(link, out, argv=None, address=None, seconds=60, interval=1.0, khz=100, s
                + (f"; H in {RANGE_H} %RH: {ok_h}; humidity rose {rise:.1f} %RH"
                   + (" (breath seen)" if result["breath_seen"] else "") if hs else
                   "; no humidity sensor (BMP280)"))
+        ds = "Bosch BME280 datasheet, operating range"
+        go = "the GO rule's bench range (docs/real-devices.md)"
+        ev.limit("temperature, every reading", -40, 85, "C", ds, ["samples"], "t_c")
+        ev.limit("temperature, every reading (bench)", *RANGE_T, "C", go, ["samples"], "t_c")
+        ev.limit("pressure, every reading", 300, 1100, "hPa", ds, ["samples"], "p_hpa")
+        ev.limit("pressure, every reading (bench)", *RANGE_P, "hPa", go, ["samples"], "p_hpa")
+        if hs:
+            ev.limit("humidity, every reading", 0, 100, "%RH", ds, ["samples"], "h_pct")
+            ev.limit("humidity, every reading (bench)", *RANGE_H, "%RH", go, ["samples"], "h_pct")
+        ev.limit("SCL clock (set by the program, not measured on the wire)", None,
+                 100_000 if khz <= 100 else 400_000, "Hz",
+                 "NXP UM10204 I2C-bus specification: fSCL <= 100 kHz standard mode, 400 kHz fast mode",
+                 ["scl_hz"])
+        ev.limit("chip ID (0x60 BME280, 0x58 BMP280)", None, None, "", "Bosch datasheets, register 0xD0",
+                 ["result", "chip_id"])
         ev.save(result=result, scan=found, calib_raw=[c0, c1], calib=dev.calib,
                 samples=samples, i2c_log=i2c.log, scl_hz=i2c.scl_hz)
         return 0 if result["go"] else 1

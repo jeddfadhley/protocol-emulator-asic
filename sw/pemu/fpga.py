@@ -577,42 +577,63 @@ def cmd_usb_device(args, out):
 def cmd_usb_keyboard(args, out):
     """Chronium as a USB low-speed HID keyboard (sw/programs/usb_ls_hid.pasm);
     this computer plays the RP2350's part and, once the PC has configured
-    the keyboard and --delay seconds have passed, types the text."""
-    from . import usbhid
+    the keyboard and --delay seconds have passed, types the text. The run is
+    written as a witness folder (sw/pemu/witness.py; --out, default
+    test/board/<date>-usb-keyboard)."""
+    import shlex
+    from . import devbus, usbhid
     link = args.open_link()
     link.reset()
     chip = pemu_board.Pemu(link)
     chip.check()
+    ev = devbus.Evidence("usb_keyboard", out, [], args.out, args.bit,
+                         "Chronium as a USB low-speed keyboard typing to a PC",
+                         "the PC's USB port: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND on JA11, "
+                         "1.5 kohm from D- to 3.3 V; no logic analyser")
+    text = " ".join(args.text)
+    ev.data["command"] = ("python3 -m pemu.fpga usb-keyboard " + " ".join(shlex.quote(t) for t in args.text)
+                          + f" --delay {args.delay:g}" + (f" --polls {args.polls}" if args.polls else ""))
+    ev.board(link, chip)
     b = _Bench(chip)
     _run(usbhid.usb_hid_start(b))
     fw = usbhid.HidKeyboard(b)
-    print("Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), "
-          "GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; "
-          "Ctrl-C stops.", file=out)
-    text = " ".join(args.text)
+    ev.log("Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), "
+           "GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; "
+           "Ctrl-C stops.")
     shown, polls, t_cfg, typing = 0, 0, None, False
     try:
         while args.polls is None or polls < args.polls:
             polls += 1
             _run(fw.poll())
             for req in fw.requests[shown:]:
-                print(f"  {usbhid.describe_request(req)}", file=out)
+                ev.log(f"  {usbhid.describe_request(req)}")
             shown = len(fw.requests)
             if fw.configured and t_cfg is None:
                 t_cfg = time.monotonic()
-                print(f"configured; typing in {args.delay:g} s: click into the window "
-                      "that should receive the text", file=out, flush=True)
+                ev.log(f"configured; typing in {args.delay:g} s: click into the window "
+                       "that should receive the text")
             if t_cfg is not None and not typing and time.monotonic() - t_cfg >= args.delay:
                 fw.type(text)
                 typing = True
             if typing and not fw.reports:
-                print(f"typed {text!r}: {len(fw.sent)} reports taken by the PC, "
-                      f"{fw.cancels} taken back for a SETUP; LEDs {fw.leds}", file=out)
+                ev.log(f"typed {text!r}: {len(fw.sent)} reports taken by the PC, "
+                       f"{fw.cancels} taken back for a SETUP; LEDs {fw.leds}")
                 break
     except KeyboardInterrupt:
         pass
-    print(f"{shown} requests; device address {fw.addr}", file=out)
-    return 0 if typing and not fw.reports else 1
+    ev.log(f"{shown} requests; device address {fw.addr}")
+    ok = typing and not fw.reports
+    ev.limit("key reports the PC did not take", 0, 0, "",
+             "every report must be read by the PC's interrupt IN polls", ["result", "reports_left"])
+    ev.limit("USB address set by the PC", 1, 127, "", "USB 2.0 specification 9.4.6: SET_ADDRESS 1 to 127",
+             ["result", "address"])
+    ev.limit("key reports taken by the PC", None, None, "", "informational", ["result", "reports_sent"])
+    ev.save(result={"go": bool(ok), "text": text, "typed": typing, "reports_sent": len(fw.sent),
+                    "reports_left": len(fw.reports), "cancels": fw.cancels,
+                    "leds": fw.leds.hex() if isinstance(fw.leds, (bytes, bytearray)) else fw.leds,
+                    "address": fw.addr, "configured": bool(fw.configured), "polls": polls},
+            requests=[usbhid.describe_request(r) for r in fw.requests])
+    return 0 if ok else 1
 
 
 def _ip(s):
@@ -1037,6 +1058,8 @@ def build_parser():
     uk.add_argument("--delay", type=float, default=5.0,
                     help="seconds between configuration and typing (default 5)")
     uk.add_argument("--polls", type=int, default=None, help="stop after this many polls")
+    uk.add_argument("--out", help="witness folder (default: test/board/<UTC date>-usb-keyboard)")
+    uk.add_argument("--bit", help="the loaded .bit file: its SHA-256 goes into the witness")
     uk.set_defaults(func=cmd_usb_keyboard)
     ls = sub.add_parser("lockstep", help="compare the board with the Python model, tick by tick")
     ls.add_argument("--seed", type=int, default=1)
