@@ -41,7 +41,10 @@ set_property -dict { PACKAGE_PIN G2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PUL
 set_property -dict { PACKAGE_PIN H1   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[4]}]
 set_property -dict { PACKAGE_PIN K2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[5]}]
 set_property -dict { PACKAGE_PIN H2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[6]}]
-set_property -dict { PACKAGE_PIN G3   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[7]}]
+## USB variant (branch basys3-usb-nopull): no pull-up on JA10 (PEMU pin 7, USB D+).
+## The FPGA weak pull-up against the host's 15 kOhm pull-down holds D+ mid-rail
+## and can break attach detection (docs/usb-device.md, the D+ pull-up problem).
+set_property -dict { PACKAGE_PIN G3   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[7]}]
 
 ## Pmod JB: PEMU pins 8-14 (uo_out[0..6]); JB10 unused
 set_property -dict { PACKAGE_PIN A14  IOSTANDARD LVCMOS33 } [get_ports {JB[0]}]
