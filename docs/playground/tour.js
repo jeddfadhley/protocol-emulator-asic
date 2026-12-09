@@ -209,7 +209,7 @@
 
   const STEPS = [
     { id: "program", title: "UART transmitter",
-      text: "PEMU has no serial-port circuit. The six-instruction program on the left sends serial data. Click an instruction, here or in the editor, to see the edges it makes on the TX pin and the tick each one lands on." },
+      text: "Chronium has no serial-port circuit. The six-instruction program on the left sends serial data. Click an instruction, here or in the editor, to see the edges it makes on the TX pin and the tick each one lands on." },
     { id: "data", title: "UART bit boundaries",
       text: "The same program sent eight random bytes, one run each, drawn on top of each other. The bits differ, yet every edge falls on the same 8-tick grid. For this UART program, a shared schedule of byte pushes gives the same permitted write times for every byte value." },
     { id: "speed", title: "Change the speed",
@@ -222,10 +222,10 @@
       text: "Inspect the measurements, try another program or read the timing proof.",
       links: [
         ["../xray-explorer/index.html", "Timing X-ray explorer", "Exact timing used to look inside another chip."],
-        [SITE + "index.html", "The write-up", "How PEMU works and how it was checked."],
-        [SITE + "index.html#the-timing-guarantee", "Timing proof", "Assumptions and pad assertions."],
-        [SITE + "extras.html#the-band", "The band", "A recording from the simulated pins."],
-        [SITE + "midi/index.html", "MIDI to PEMU", "Turn your own MIDI file into PEMU notes and hear it."],
+        [SITE + "writeup.html", "The write-up", "How Chronium works and how it was checked."],
+        [SITE + "verification.html#timing-proof", "Timing proof", "Assumptions and pad assertions."],
+        [SITE + "results.html", "Blind protocols", "Programs written from the manual alone."],
+        [SITE + "listen.html", "The band", "A recording from the simulated pins."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },
   ];

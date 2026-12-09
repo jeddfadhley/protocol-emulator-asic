@@ -52,23 +52,44 @@ def manuals(render):
                              '<article class="manual" id="every-program-with-its-size"><p>'
                              + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")
                              + '</p>' + render(table) + '</article>')
-    report = (DOCS / "writeup.md").read_text()
     pin_table = excerpt((DOCS / "info.md").read_text(), "### Pins").replace(" (v4)", "")
     specs = {
-        "verification": ("Verification records", excerpt(report, "## Verification")),
-        "ai-usage": ("AI-assisted verification", excerpt(report, "### AI-assisted")),
         "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),
                      "## What the chip does, and what the host does")),
         "info": ("Datasheet and pinout", pin_table),
-        "fpga": ("FPGA setup", "The v5 Basys 3 bitstream was built in CI. The protocol draw has no FPGA pin capture. "
+        "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI ([run 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148)). <span class=\"todo-lock\" data-todo=\"fpga\">The design runs on the board: bring-up and self-test pass. Board timing traces are pending.</span> "
                  "[Build run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) · "
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
                  "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "
                  "[Load the board](fpga.md#5-load-the-design-onto-the-board) · "
-                 "[Connect the host](fpga.md#6-talk-to-pemu)"),
+                 "[Connect the host](fpga.md#6-talk-to-pemu)\n\n"
+                 "[Printable bench checklist (PDF)](media/print/lab-checklist.pdf) · "
+                 "[Bench plan](bench-plan.md) · [Wiring and scope settings](lab-wiring.md)"),
     }
     for name, (title, contents) in specs.items():
         docs[name] = (f'<header class="extra-title"><h1>{title}</h1></header><article class="manual">'
-                      + render(contents) + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
+                      + render(contents, {"media/print/lab-checklist.pdf": "media/print/lab-checklist.pdf"})
+                      + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
                       + '</p></article>')
+    docs["ai-usage"] = ai_usage(render)
     return docs
+
+
+def ai_usage(render):
+    """Plain AI disclosure: who did what and what checked the AI's work. The full account is on GitHub."""
+    glance = excerpt((DOCS / "ai-usage.md").read_text(), "## At a glance")
+    glance = "\n".join(line for line in glance.splitlines() if not line.startswith("!["))
+    checked = """The AI's claims are not accepted on its word. They rest on checks that anyone can rerun from the repository:
+
+- a Python reference model, compared with the RTL on every clock;
+- formal proofs, each with negative checks that must fail;
+- mutation testing: planted bugs that the tests must catch;
+- sigrok's protocol decoders, written by other people, judging the pin traces;
+- tests written by an outside AI from the specification alone, without the code;
+- separate reviewer agents that attack the claims before they are published.
+
+Mistakes the AI made, and the check that caught each one, are listed in the full account."""
+    return ('<header class="extra-title"><h1>How AI was used</h1></header><article class="manual">'
+            '<h2>At a glance</h2>' + render(glance) + '<h2>How its work was checked</h2>' + render(checked)
+            + '<p>' + source("docs/ai-usage.md", "Full account on GitHub") + ' · '
+            + source("docs/ai-usage.md#where-the-ai-was-wrong-and-what-caught-it", "Where the AI was wrong") + '</p></article>')

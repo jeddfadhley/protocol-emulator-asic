@@ -1,11 +1,11 @@
-# Hear PEMU play
+# Audio demo
 
-PEMU's three engines play *Smooth Grooves* as a band: chords, melody, bass
+Chronium's three engines play *Smooth Grooves* as a band: chords, melody, bass
 and counter-melody, and drums, ten pins into one speaker. A simulation,
 rendered from the chip model's pins.
 
-<div class="listen">
-<audio id="sg-band" controls preload="none" data-title="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
+<div class="listen" id="smooth-grooves">
+<audio id="sg-band" controls preload="metadata" aria-label="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio>
 <div data-band="smooth-grooves" data-audio="sg-band"></div>
 </div>
 
@@ -21,11 +21,10 @@ the playhead. Both are drawn from the band's own plan
 
 ## How the band plays
 
-PEMU makes sound the same way it makes every other signal: short programs
+Chronium makes sound the same way it makes every other signal: short programs
 drive pins with exact timing.
 
 - **Chords** on engine 0: up to four notes at once, each on its own pin.
-  They are true chords, never an arpeggio.
 - **Melody, bass and a counter-melody** on engine 1: three lines at once.
 - **Drums** on engine 2: a kick, a snare and a hat.
 - **The mix:** ten pins, one resistor each, into one speaker.
@@ -35,7 +34,7 @@ drive pins with exact timing.
 **Who does what.** For the chords, the bass and the two melodies, the host
 (the PC) works out every edge of every note: the pitch, the attack and
 decay, and the vibrato. The chip plays those pin changes back, four at a
-time, exact to the microsecond. The drums are made by the chip itself, from
+time, to the microsecond. The drums are made by the chip itself, from
 one word per hit:
 
 - the kick is a falling pitch;
@@ -45,10 +44,9 @@ one word per hit:
 The details, the measurements and what is still untested are on
 [the band page](band.md).
 
-**This recording is SIMULATION.** It was rendered from the simulated
+**This recording is a simulation.** It was rendered from the simulated
 chip's pin output: the reference model (`sw/pemu`) ran the real firmware
-on the real data. No chip, FPGA or board was recorded, and v5 has not run
-on a board yet. The renderer,
+on the real data. No chip, FPGA or board was recorded. The renderer,
 [`sw/board/midi2pemu.py`](../sw/board/midi2pemu.py), also checks that every
 pin played exactly what it was given.
 

@@ -1,0 +1,85 @@
+"""The one set of headline numbers used by every site page and the meta description.
+
+Each value is shown inside <span class="todo-lock" data-todo="KEY"> so the lock can find and confirm it
+(docs/site/PLACEHOLDERS.md). Change a number here and every page follows.
+Sources are the lock-candidate documents (README.md, docs/verification.md) unless noted.
+"""
+from components import REPO
+
+RUNS = f"{REPO}/actions/runs/"
+
+N = {
+    # Layout sign-off: gds run 48222617918 (README.md:7 on lock-candidate). Firmware and docs assume 50 MHz.
+    "signoff-clock": "66 MHz",
+    "signoff-slack": "+0.62 ns",
+    "signoff-run": "48222617918",
+    "run-clock": "50 MHz",
+    "tile": "8 × 4 tiles",
+    # Pad-timing proof: docs/verification.md:25, formal/ni_pad_sanity.sh.
+    "pad-outputs": "15",
+    "pad-neg": "48",
+    "pad-run": "48057862405",
+    # Blind coverage of sigrok's 68 logic-level decoders (stranger/ROUND3-RESULTS.md on stranger-round3 86728abd).
+    # Strict excludes breaches and harness follow-ups; raw 65 of 68 is shown only in the details.
+    "blind-strict": "60 of 68",
+    "blind-raw": "65 of 68",
+    "round3": "19 of 19",
+    "round3-breaches": "0",
+    "round3-drand": "34676212",
+    "round3-run": "48287347261",
+    "round3-rev": "86728abd",
+    # Draws 1 and 2 rerun on the RTL through the SPI pins (docs/verification.md:35): 18 of 20.
+    "draw-rtl-total": "18 of 20",
+    "draw2-model": "10 of 10",
+    "draw2-rtl": "9 of 10",
+    "draw-run": "47921036859",
+    # Lockstep: docs/verification.md:20.
+    "seeds": "150",
+    "coverage": "34",
+    "long-clocks": "20 million",
+    "long-run": "48204359849",
+    # Chip tests over SPI: docs/verification.md:21 (146 scenarios + 34 directed).
+    "chip-tests": "180",
+    "chip-tests-pass": "179 of 180",  # 1 optional test skipped (writeup verification row, test 48285307823)
+    "firmware-proofs": "Eight",
+    "mutants": "81 of 81",
+    "eq-points": "2,813",
+    "eq-run": "48275250401",
+    "outside-tests": "180",
+    "outside-pass": "164",
+    "outside-fail": "16",
+    "gl-clocks": "41,221",
+    "gl-timed-run": 48276273354,  # gl-timed on gltimed-fix a0f520c3, signed-off layout 48222617918; lock-layout rerun queued
+    # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
+    "flexray-clocks": "100",
+    "spi-write-clocks": "220",
+    "protocols": "27",
+    # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
+    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe (not a scope).",
+    # Board probe, 9 Dec (board-probe ca01aff5, docs/board-probe.md; docs/media/board/*.json).
+    "reflex-band": "20.0 ns",
+    "board-pad": "12.4 ns",
+    "bridge-board": "5,000 of 5,000",
+    "board-probe-rev": "ca01aff5",
+    "vga-fix-rev": "f9ef1c4b",
+    "fpga-run": "48274166148",
+    # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
+    "bridge-window": "1,982 to 1,988 clocks",
+    "bridge-us": "39.64 to 39.76 µs",
+    "bridge-frames": "1,160",
+}
+
+
+def t(key, text=None):
+    """A number from N (or the given text) marked for confirmation at the lock."""
+    return f'<span class="todo-lock" data-todo="{key}">{text if text is not None else N[key]}</span>'
+
+
+def run(key, label):
+    return f'<a href="{RUNS}{N[key]}">{label}</a>'
+
+
+# The description repeats blind-strict in words; keep them in step.
+DESCRIPTION = (f"Chronium is a protocol chip for Tiny Tapeout whose pin timing you can calculate. A proof on the whole chip shows that data "
+               f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
+               f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

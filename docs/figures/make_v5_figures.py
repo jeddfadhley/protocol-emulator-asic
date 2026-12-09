@@ -1,9 +1,11 @@
-"""Draw the v5 diagrams (block diagram, recogniser pipeline, engine split,
-stranger grid, 50 MHz timing) as plain SVG with real text.
+"""Draw the Chronium diagrams (block diagram, recogniser pipeline, engine split,
+band, bridge, area chart and others) as plain SVG with real text.
 
     python3 docs/figures/make_v5_figures.py
 
-Owner rules (7 Dec): white background, light colours only, no dark variant.
+Site redesign (9 Dec): dark figures in the Chronium palette (design 1b), drawn on the
+site's card colour with their own background, square corners, no glow or gradient.
+Every series is labelled directly; colour is never the only cue.
 Sized for the site's ~800 px content column: viewBox 800 wide, body text at
 least 14 px, titles at least 16 px. A few words per box; details live in the
 captions in the markdown pages. The figures describe the chip as it is:
@@ -16,15 +18,17 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = "Archivo, -apple-system, Helvetica, Arial, sans-serif"
+FONT = "system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"
 W = 800
 
-C = dict(P="#FFFFFF", I="#17191C", M="#5A6168", R="#C9CFD2", G="#F1F3F4",
-         N="#B4315C", NB="#F3DCE4", B="#2F5D8C", BB="#DCE6F0")
+# P background and plain fill, I ink, M muted, R rules, G grey fill, N engine accent, NB its fill,
+# B shared-resource accent, BB its fill. Same values as the tokens in docs/site/report.css.
+C = dict(P="#1C1920", I="#E9E7EC", M="#ABA6B2", R="#6E6878", G="#26222B",
+         N="#FF7AC8", NB="#3A2232", B="#7FB2FF", BB="#1F2A3D")
 CSS = (".f{fill:%(P)s;stroke:%(I)s;stroke-width:1.5}.n{fill:%(NB)s;stroke:%(N)s;stroke-width:2}"
        ".b{fill:%(BB)s;stroke:%(B)s;stroke-width:1.5}.g{fill:%(G)s;stroke:%(R)s;stroke-width:1.5}"
        ".k{fill:%(I)s}.fr{fill:none;stroke:%(R)s;stroke-width:1.5}"
-       ".t{fill:%(I)s}.m{fill:%(M)s}.nt{fill:%(N)s}.bt{fill:%(B)s}.w{fill:#FFFFFF}"
+       ".t{fill:%(I)s}.m{fill:%(M)s}.nt{fill:%(N)s}.bt{fill:%(B)s}.w{fill:#100D12}"
        ".ln{stroke:%(I)s;stroke-width:1.5;fill:none}.ar{fill:%(I)s}") % C
 
 
@@ -36,9 +40,9 @@ class Svg:
                      f'<title>{escape(title)}</title><desc>{escape(desc)}</desc>'
                      f'<style>{CSS}</style><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" '
                      f'markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ar"/></marker></defs>'
-                     f'<rect fill="#FFFFFF" width="{W}" height="{h}"/>')
+                     f'<rect fill="{C['P']}" width="{W}" height="{h}"/>')
 
-    def box(self, x, y, w, h, cls="f", r=6):
+    def box(self, x, y, w, h, cls="f", r=0):
         self.o.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/>')
 
     def text(self, x, y, s, size=14, cls="t", anchor="start", bold=False):
@@ -75,11 +79,11 @@ class Svg:
 # ---------------------------------------------------------------- 1. block
 def block_v5():
     # structure: src/pe_core.v, src/pe_engine.v, src/pe_line.v, src/pe_mac.v, docs/isa.md
-    s = Svg(388, "PEMU v5 block diagram",
+    s = Svg(388, "Chronium block diagram",
             "A host talks SPI to the chip's host port. The chip has three identical engine slices; each has an "
-            "engine, a 512 by 16 instruction SRAM, a CRC-32 unit and a pe_line line decoder, and drives the pins. "
+            "engine, a 512 by 16 instruction SRAM, a CRC unit (up to 32-bit) and a pe_line line decoder, and drives the pins. "
             "All three share one 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA.")
-    s.title(124, 30, "PEMU v5 chip  ·  IHP 130 nm  ·  50 MHz")
+    s.title(124, 30, "Chronium  ·  IHP 130 nm")
     s.box(124, 44, 672, 328, "fr", 10)
     # host + port
     s.box(12, 108, 96, 100); s.label(12, 108, 96, 100, "Host", ("PC or", "RP2040"))
@@ -94,7 +98,7 @@ def block_v5():
     s.box(620, 86, 58, 26, "k", 13); s.text(649, 105, "× 3", 16, "w", "middle", True)
     s.box(296, 118, 100, 106, "n"); s.label(296, 118, 100, 106, "Engine", ("runs the", "program"), "nt")
     s.box(410, 118, 140, 46); s.label(410, 116, 140, 46, "Program SRAM", ("512 × 16",))
-    s.box(410, 178, 140, 46); s.label(410, 178, 140, 46, "CRC-32", ())
+    s.box(410, 178, 140, 46); s.label(410, 178, 140, 46, "CRC", ("up to 32-bit",))
     s.box(564, 118, 114, 106); s.label(564, 118, 114, 106, "Line decoder", ("reads the", "wire"))
     s.arrow(396, 141, 410, 141); s.arrow(396, 201, 410, 201); s.arrow(550, 171, 564, 171)
     # pins
@@ -161,53 +165,6 @@ def split():
     s.save("v5-recogniser-split.svg")
 
 
-# ------------------------------------------------------------- 4. stranger
-# Real sigrok-cli verdict for test 2: None while the sigrok.yaml run is in
-# progress, else the run id (all ten PASS on every required judge).
-SIGROK2 = 47897966685
-
-
-def stranger():
-    # stranger/README.md "Results of test 2", stranger/results2/results.md,
-    # stranger/<p>/NOTES.md (instruction counts, host help); decoder names from
-    # each sigrok decoder's longname/desc.
-    rows = (("sle44xx", "smart-card memory (SLE 44xx)", "9"),
-            ("em4305", "125 kHz RFID tag (EM4305)", "18 + 62"),
-            ("ir_sirc", "Sony infrared remote", "15"),
-            ("ir_rc6", "RC-6 infrared remote", "22"),
-            ("tdm_audio", "multi-channel audio (TDM)", "5"),
-            ("t55xx", "125 kHz RFID tag (T55xx)", "26"),
-            ("maple_bus", "Sega Dreamcast controller bus", "42"),
-            ("xy2-100", "laser scanner mirrors", "12"),
-            ("flexray", "car network, 10 Mbit/s, 2 CRCs", "80 + 14"),
-            ("dsi", "lighting control (DSI)", "11"))
-    real = "PASS" if SIGROK2 else "running"
-    s = Svg(512, "Stranger test 2: ten protocols drawn at random",
-            "Ten protocols drawn by a public random beacon on 7 December 2026, each written for PEMU v5 by a "
-            "fresh AI agent from the manual alone. All ten pass our stand-in judge with no host help; "
-            + ("all ten also pass the real, unmodified sigrok-cli." if SIGROK2 else
-               "the real sigrok-cli confirmation was still running when this figure was drawn."))
-    s.title(16, 30, "Stranger test 2: 10 protocols drawn at random, 7 Dec 2026", size=18)
-    s.text(16, 52, "Each written for PEMU v5 by a fresh AI agent from the manual alone, one session each.", 14, "m")
-    for x, h in ((16, "Protocol"), (346, "Instructions"), (470, "Our judge"), (582, "Real sigrok-cli"),
-                 (710, "Grade")):
-        s.title(x, 84, h, size=14)
-    for i, (p, d, n) in enumerate(rows):
-        y = 94 + i * 34
-        s.text(16, y + 19, p, 14, bold=True)
-        s.text(110, y + 19, d, 14, "m")
-        s.text(346, y + 19, n, 14)
-        s.box(470, y + 2, 98, 26, "b", 4); s.text(482, y + 20, "PASS", 14, "bt", bold=True)
-        s.box(582, y + 2, 116, 26, "b" if SIGROK2 else "g", 4)
-        s.text(594, y + 20, real, 14, "bt" if SIGROK2 else "m", bold=bool(SIGROK2))
-        s.box(710, y + 2, 74, 26, "b" if SIGROK2 else "g", 4)
-        s.text(722, y + 20, "pass" if SIGROK2 else "pending", 14, "bt" if SIGROK2 else "m")
-    s.line(16, 440, 784, 440, "fr")
-    s.title(16, 466, ("Result: 10 of 10 pass every judge, no host help (on the reference model)" if SIGROK2 else
-                      "10 of 10 on our judge, with no host help; sigrok-cli confirmation running"), size=16)
-    s.text(16, 492, "Host help = the host computes something the protocol needs. Here it only loads programs "
-           "and feeds data.", 14, "m")
-    s.save("v5-stranger-grid.svg")
 
 
 # ------------------------------------------------- 6. how the evidence is made
@@ -222,29 +179,17 @@ def flows():
                 s.arrow(x + w + 2, y + 37, x + w + gap - 2, y + 37)
             x += w + gap
 
-    s = Svg(150, "How a protocol becomes a PEMU program",
+    s = Svg(150, "How a protocol becomes a Chronium program",
             "A protocol's rules become a short assembly program, the assembler turns it into 16-bit "
             "instruction words, the host loads them into an engine over SPI, and the engine drives the "
             "pins on exact clock ticks.")
     s.title(16, 30, "How a protocol becomes a program")
     chain(s, 52, (("Protocol rules", ("bits, timing,", "checksums")),
-                  ("Program", ("2 to 64 lines of", "PEMU assembly")),
+                  ("Program", ("2 to 64 lines of", "Chronium assembly")),
                   ("Assembler", ("16-bit words,", "timing exact")),
                   ("Host loads it", ("over SPI into", "an engine")),
                   ("Engine drives pins", ("every edge on", "its clock tick"))), 140, 17, 4)
     s.save("v5-protocol-flow.svg")
-
-    s = Svg(150, "How the stranger test works",
-            "Rules committed first; a public random beacon picks ten protocols; ten fresh AI agents each "
-            "write one program from the manual alone; two judges, our stand-in and the real sigrok-cli, "
-            "decode the pin trace; everything is published, failures included.")
-    s.title(16, 30, "How the stranger test works")
-    chain(s, 52, (("Rules first", ("committed before", "the draw")),
-                  ("Public beacon", ("drand picks 10", "of sigrok's list")),
-                  ("Fresh AI agents", ("one session each,", "manual only")),
-                  ("Two judges", ("our stand-in and", "real sigrok-cli")),
-                  ("All published", ("grades, transcripts,", "failures too"))), 140, 17)
-    s.save("v5-stranger-flow.svg")
 
 
 # ------------------------------------------------- 7. verification layers
@@ -254,15 +199,16 @@ def layers():
             "Formal methods prove properties for every input: the pad-level timing proof, engine, FIFO and "
             "DMA proofs, program proofs. Constrained random testing compares the RTL with a separate Python "
             "model on every clock, with coverage gates and random memory start-up. AI-assisted "
-            "verification: tests written by another company's AI, the stranger test judged by sigrok, and "
-            "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test.")
+            "verification: tests written by another company's AI, the public-draw protocol test judged by sigrok, and "
+            "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test, "
+            "with timing signed off at 66 MHz at the slow corner.")
     s.title(16, 30, "Three kinds of verification, one chip")
     cols = (("Formal methods", "proof for every input",
              ("Timing proof at the pads", "Engine, FIFO, DMA proofs", "Programs vs their specs")),
             ("Constrained random", "RTL vs model, every clock",
              ("Lockstep co-simulation", "Coverage gates", "Random memory start-up")),
             ("AI-assisted", "AI checking AI's work",
-             ("Outside AI's tests", "Stranger test + sigrok", "Sceptical reviewer agents")))
+             ("Outside AI's tests", "Public-draw test + sigrok", "Sceptical reviewer agents")))
     for k, (head, sub, items) in enumerate(cols):
         x = 16 + k * 260
         s.box(x, 48, 248, 200, "f", 6)
@@ -272,7 +218,7 @@ def layers():
             s.box(x + 14, 112 + j * 44, 220, 34, "b", 4)
             s.text(x + 124, 134 + j * 44, it, 14, "t", "middle")
     s.box(16, 262, 768, 52, "g", 6)
-    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, 50 MHz slow corner")
+    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, signed off at 66 MHz (slow corner)")
     s.save("v5-verification-layers.svg")
 
 
@@ -309,12 +255,12 @@ def timing():
 # ---------------------------------------------------------------- 6. band
 def band():
     # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm; pins and resistors as in docs/band.md
-    s = Svg(300, "The PEMU band: what each engine plays",
+    s = Svg(300, "The Chronium band: what each engine plays",
             "Engine 0 plays the chord, up to four notes at once, on pins 0 to 3. Engine 1 plays the melody, the "
             "bass and a counter-melody on pins 4 to 7. For both, the host computes every note edge and the chip times them. Engine 2 "
             "makes the drums itself, a kick on pin 8 and snare and hat noise on pin 9. Each pin has its own "
             "resistor, chosen for the balance, into one speaker input.")
-    s.title(16, 30, "The PEMU band: three engines, ten pins, one speaker", size=18)
+    s.title(16, 30, "The Chronium band: three engines, ten pins, one speaker", size=18)
     cols = (("Engine 0", "chord", "up to 4 notes at once", "pins 0-3, 20k"),
             ("Engine 1", "melody, bass,", "counter-melody", "pins 4-7, 6.8k-12k"),
             ("Engine 2", "drums", "made on the chip", "pins 8-9, 4.7k/3.9k"))
@@ -339,21 +285,106 @@ def band():
     s.save("v5-band.svg")
 
 
+def band_thumb():
+    # Card-size version of v5-band.svg: 400 x 150 like the other demo thumbnails,
+    # so the text stays at least about 11 px on a 300 px wide card.
+    s = Svg(150, "The Chronium band: three engines, ten pins, one speaker",
+            "Engine 0 plays the chords, engine 1 the melody, bass and counter-melody, engine 2 the drums; "
+            "their pins are mixed into one speaker.")
+    s.head = s.head.replace(f'viewBox="0 0 {W} 150" width="{W}"', 'viewBox="0 0 400 150" width="400"') \
+                   .replace(f'width="{W}" height="150"/>', 'width="400" height="150"/>')
+    for i, (e, role) in enumerate((("Engine 0", "chords"), ("Engine 1", "melody, bass"), ("Engine 2", "drums"))):
+        x = 12 + i * 130
+        s.box(x, 14, 116, 70, "n" if i == 2 else "f")
+        s.title(x + 58, 43, e, "nt" if i == 2 else "t", "middle", 18)
+        s.text(x + 58, 68, role, 16, "t", "middle")
+        s.line(x + 58, 84, x + 58, 104)
+    s.line(70, 104, 330, 104)
+    s.arrow(200, 104, 200, 116)
+    s.box(110, 116, 180, 26, "b"); s.text(200, 135, "one speaker", 16, "bt", "middle", True)
+    s.save("v5-band-thumb.svg")
+
+
+# ----------------------------------------------------------- 7. bridge
+# docs/bridge.md on branch bridge ("The latency, counted" and "Evidence"): window
+# 1,984-1,989 clocks; 1,160 frames over 60 random cases, test.yaml run 48279900800
+# (19 of 20 shards) plus shard 10 and the merge on the Mac.
+BRIDGE_HIST = {1984: 189, 1985: 194, 1986: 189, 1987: 206, 1988: 193, 1989: 189}
+
+
+def bridge():
+    assert sum(BRIDGE_HIST.values()) == 1160
+    s = Svg(430, "DMX512 to WS2812 bridge: path and measured latency",
+            "Engine 0 receives DMX512 on pin 10 at one tick per clock and its DMA writes the kept channels to "
+            "the packet RAM. It then sets a flag. Engine 1 waits for the flag, its DMA reads the channels back, "
+            "and it drives the WS2812 strip on pin 13. The host only sets this up. From the start bit of the last "
+            "kept DMX slot to the first WS2812 rising edge takes 1,984 to 1,989 clocks, computed in advance. "
+            "In 1,160 simulated frames with random DMX timing, every latency was inside that window: "
+            + ", ".join(f"{k:,} clocks {v} frames" for k, v in BRIDGE_HIST.items()) + ".")
+    s.title(16, 30, "DMX512 in, WS2812 out, no host after setup", size=18)
+    steps = (("DMX512 in", ("pin 10",), "g"), ("Engine 0", ("receiver", "1 tick/clock"), "n"),
+             ("Packet RAM", ("DMA writes,", "DMA reads"), "b"), ("Engine 1", ("transmitter",), "n"),
+             ("WS2812 out", ("pin 13",), "g"))
+    for i, (h, sub, cls) in enumerate(steps):
+        x = 16 + i * 156
+        s.box(x, 48, 128, 80, cls)
+        s.label(x, 48, 128, 80, h, sub, {"n": "nt", "b": "bt"}.get(cls, "t"))
+        if i:
+            s.arrow(x - 28, 88, x, 88)
+    s.o.append('<path class="ln" d="M236 128V144H548V131" marker-end="url(#ar)"/>')
+    s.box(322, 134, 168, 20, "f"); s.o[-1] = s.o[-1].replace('class="f"', f'fill="{C["P"]}"')
+    s.text(406, 149, "flag: frame ready", 14, "m", "middle")
+    s.line(16, 166, 784, 166, "fr")
+    s.title(16, 194, "Latency, start bit of the last kept DMX slot to the first WS2812 edge")
+    s.text(16, 216, "Computed window 1,984 to 1,989 clocks (39.68 to 39.78 µs at 50 MHz). "
+           "1,160 simulated frames, random DMX timing:", 14, "m")
+    base, top, bw = 380, 246, 96
+    peak = max(BRIDGE_HIST.values())
+    for k, (clk, n) in enumerate(BRIDGE_HIST.items()):
+        x = 140 + k * (bw + 14)
+        h = (base - top) * n / peak
+        s.box(x, base - h, bw, h, "n")
+        s.text(x + bw / 2, base - h - 6, f"{n}", 14, "t", "middle", True)
+        s.text(x + bw / 2, base + 20, f"{clk:,}", 14, "t", "middle")
+    s.line(132, base, 790, base, "fr")
+    s.text(124, base - 4, "frames", 14, "m", "end")
+    s.text(456, base + 42, "latency (clocks); every frame inside the window, none outside", 14, "m", "middle")
+    s.save("v5-bridge.svg")
+
+
+def bridge_thumb():
+    s = Svg(150, "DMX512 to WS2812 bridge",
+            "DMX512 in, engine 0, packet RAM, engine 1, WS2812 out; latency 1,984 to 1,989 clocks.")
+    s.head = s.head.replace(f'viewBox="0 0 {W} 150" width="{W}"', 'viewBox="0 0 400 150" width="400"') \
+                   .replace(f'width="{W}" height="150"/>', 'width="400" height="150"/>')
+    s.text(12, 30, "DMX512", 18, "t", bold=True)
+    s.text(388, 30, "WS2812", 18, "t", "end", True)
+    for i, (h, cls, tcls) in enumerate((("E0", "n", "nt"), ("RAM", "b", "bt"), ("E1", "n", "nt"))):
+        x = 52 + i * 110
+        s.box(x, 46, 76, 44, cls); s.title(x + 38, 74, h, tcls, "middle", 18)
+        s.arrow(x - 40 if i == 0 else x - 34, 68, x, 68)
+    s.arrow(348, 68, 388, 68)
+    s.text(200, 124, "1,984–1,989 clocks", 18, "t", "middle", True)
+    s.text(200, 144, "1,160 frames, all inside", 14, "m", "middle")
+    s.save("v5-bridge-thumb.svg")
+
+
 # ------------------------------------------------------------- 8. area
+# Area chart: the measured categories in v5-area.json, regrouped to six per bar so colour stays readable.
+AREA_GROUPS = [
+    [("Engines", "engine0 engine1 engine2", "#FF7AC8"), ("Instruction memories", "imem0 imem1 imem2", "#7FB2FF"),
+     ("Packet RAM", "pram", "#5FD3A6"), ("MAC, CRC, DMA, SPI, line decoders", "mac crc dma spi line", "#FFAA55"),
+     ("Other glue / shared logic", "other", "#C9A0FF"), ("Unused space", "unused", "#4A4452")],
+    [("Flip-flops", "flops", "#FF7AC8"), ("Logic gates", "logic", "#7FB2FF"), ("SRAM macros", "macros", "#5FD3A6"),
+     ("Buffers: timing, hold and clock tree", "repair hold clock", "#FFAA55"),
+     ("Physical-only cells: tie, antenna, filler", "tie antenna fill", "#C9A0FF"), ("Empty", "empty", "#4A4452")],
+]
+
+
 def area():
     data = json.loads((Path(HERE) / "v5-area.json").read_text())
     # Fixed-size text, percentage-width bars. The same SVG fits the report,
     # a 390 px phone, and a standalone browser tab without shrinking the key.
-    colors = {
-        "engine0": "#ab5675", "engine1": "#cb829b", "engine2": "#e9b2c3",
-        "imem0": "#527d9a", "imem1": "#82a4bd", "imem2": "#b4cede", "pram": "#5d9d95",
-        "dma": "#bfa460", "mac": "#8c78ad", "crc": "#d69b78", "line": "#91af7b",
-        "spi": "#b3aac2", "other": "#a2acb4", "unused": "#e0e4e6",
-        "flops": "#ab5675", "logic": "#a3bdd3", "repair": "#d69b78", "hold": "#bfa460",
-        "clock": "#8c78ad", "tie": "#91af7b", "antenna": "#b3aac2", "fill": "#a2acb4",
-        "macros": "#5d9d95", "empty": "#eef1f2",
-    }
-    short_labels = {"repair": "Timing buffers / inverters", "other": "Other glue / shared logic"}
     out = []
     description = ["Both bars cover the whole tile."]
     y = 23
@@ -362,52 +393,56 @@ def area():
         for offset, value in ((-62, area_text), (-1, percent_text)):
             out.append(f'<text x="100%" dx="{offset}" y="{y}" text-anchor="end">{value}</text>')
 
-    for bar in data["bars"]:
+    for bar, groups in zip(data["bars"], AREA_GROUPS):
+        rows = {row["id"]: row for row in bar["rows"]}
+        grouped = []
+        for label, ids, color in groups:
+            members = [rows.pop(i) for i in ids.split() if i in rows]
+            grouped.append((label, color, sum(r["area_nm2"] for r in members), sum(r["area_mm2"] for r in members),
+                            sum(r["percent"] for r in members), [r["label"] for r in members]))
+        if rows:
+            raise ValueError(f"Area categories without a group: {', '.join(rows)}")
         title = escape(bar["title"])
         description.append(bar["title"] + ".")
         out.append(f'<g><title>{title}</title><text x="0" y="{y}" font-size="19" font-weight="650">{title}</text>')
         y += 13
         out.append(f'<svg x="0" y="{y}" width="100%" height="28" viewBox="0 0 1000 28" preserveAspectRatio="none">')
-        total = sum(row["area_nm2"] for row in bar["rows"])
+        total = sum(g[2] for g in grouped)
         start = 0
-        for row in bar["rows"]:
-            name, color = short_labels.get(row["id"], row["label"]), colors[row["id"]]
-            end = start + row["area_nm2"]
-            out.append(f'<rect x="{1000 * start / total:.6f}" width="{1000 * (end-start) / total:.6f}" '
-                       f'height="28" fill="{color}"><title>{escape(name)} · {row["percent"]:.2f}%</title></rect>')
-            start = end
-        out.append('<rect width="1000" height="28" fill="none" stroke="#89999f" vector-effect="non-scaling-stroke"/></svg>')
+        for label, color, nm2, _, percent, _ in grouped:
+            out.append(f'<rect x="{1000 * start / total:.6f}" width="{1000 * nm2 / total:.6f}" height="28" fill="{color}" '
+                       f'stroke="{C["P"]}" stroke-width="2" vector-effect="non-scaling-stroke"><title>{escape(label)} · {percent:.2f}%</title></rect>')
+            start += nm2
+        out.append('</svg>')
         y += 51
-        out.append(f'<g fill="#445861" font-size="13"><text x="0" y="{y}">Category</text>')
+        out.append(f'<g fill="{C["M"]}" font-size="13"><text x="0" y="{y}">Category</text>')
         values(y, "Area (mm²)", "Tile (%)")
         out.append('</g>')
-        for row in bar["rows"]:
-            y += 22
-            name, color = short_labels.get(row["id"], row["label"]), colors[row["id"]]
-            out.append(f'<rect x="0" y="{y-10}" width="10" height="10" fill="{color}" stroke="#66747a" stroke-width=".5"/>'
-                       f'<text x="17" y="{y}">{escape(name)}</text>')
-            values(y, f'{row["area_mm2"]:.6f}', f'{row["percent"]:.2f}')
-            description.append(f'{row["label"]}, {row["area_mm2"]:.6f} mm², {row["percent"]:.2f}%.')
-        y += 24
-        out.append(f'<line x1="0" x2="100%" y1="{y-16}" y2="{y-16}" stroke="#cbd4d4"/>'
+        for label, color, _, mm2, percent, members in grouped:
+            y += 24
+            out.append(f'<rect x="0" y="{y-11}" width="12" height="12" fill="{color}"/>'
+                       f'<text x="20" y="{y}">{escape(label)}</text>')
+            values(y, f'{mm2:.6f}', f'{percent:.2f}')
+            description.append(f'{label} ({", ".join(members)}), {mm2:.6f} mm², {percent:.2f}%.')
+        y += 26
+        out.append(f'<line x1="0" x2="100%" y1="{y-17}" y2="{y-17}" stroke="{C["R"]}"/>'
                    f'<g font-weight="650"><text x="0" y="{y}">Total</text>')
         values(y, f'{data["tile"]["area_mm2"]:.6f}', "100.00")
         out.append('</g></g>')
         y += 44
 
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{y-35}" '
-           'style="width:100%;max-width:800px;background:white;font-variant-numeric:tabular-nums" '
-           f'font-family="{FONT}" font-size="14" fill="#17262b" role="img" aria-labelledby="area-title area-desc">'
-           '<title id="area-title">Area of the signed-off PEMU v5 layout</title>'
+           f'style="width:100%;max-width:800px;background:{C["P"]};font-variant-numeric:tabular-nums" '
+           f'font-family="{FONT}" font-size="14" fill="{C["I"]}" role="img" aria-labelledby="area-title area-desc">'
+           '<title id="area-title">Area of the signed-off Chronium layout</title>'
            f'<desc id="area-desc">{escape(" ".join(description))}</desc>'
-           f'<rect width="100%" height="100%" fill="white"/>{"".join(out)}</svg>\n')
+           f'<rect width="100%" height="100%" fill="{C["P"]}"/>{"".join(out)}</svg>\n')
     (Path(HERE) / "v5-area.svg").write_text(svg)
 
 
-# ------------------------------------------------- 9. reference-page glance figures
 def encoding():
     # docs/isa.md section 3 (16-bit word, opcode table)
-    s = Svg(250, "PEMU instruction encoding",
+    s = Svg(250, "Chronium instruction encoding",
             "Every instruction is 16 bits: a 3-bit opcode, 5 bits of side-set value and delay, and 8 bits of "
             "operands. Eight opcodes: JMP (two encodings), WAIT, IN, OUT, PUSH or PULL, MOV, SET. Each "
             "instruction takes 1 + delay ticks.")
@@ -431,11 +466,11 @@ def pinout():
     # info.yaml pinout
     import re
     pins = dict(re.findall(r'^\s*(u\w+\[\d\]):\s*"([^"]*)"', open(os.path.join(HERE, "..", "..", "info.yaml")).read(), re.M))
-    s = Svg(420, "PEMU pinout",
+    s = Svg(420, "Chronium pinout",
             "Inputs ui 0 to 7: five engine inputs and the host SPI CS, SCK and MOSI. Outputs uo 0 to 7: seven "
             "engine outputs and the host SPI MISO. Bidirectional uio 0 to 7: eight engine pins.")
     s.title(16, 30, "Pinout (Tiny Tapeout 24 signal pins)")
-    s.box(300, 50, 200, 340, "n", 6); s.title(400, 210, "PEMU", "nt", "middle", 20)
+    s.box(300, 50, 200, 340, "n", 6); s.title(400, 210, "Chronium", "nt", "middle", 18)
     s.text(400, 234, "3 engines", 14, "t", "middle")
     def short(v):
         return v.split(" (")[0]
@@ -475,14 +510,14 @@ def glance_flows():
               ("Published", ("with CI", "run IDs"))))
     s.save("v5-who-did-what.svg")
     # docs/fpga.md sections 4-6
-    s = Svg(150, "Run PEMU on an FPGA in three steps", "Get the bitstream from CI, load it onto the board, "
-            "then talk to PEMU from Python over the USB serial link.")
+    s = Svg(150, "Run Chronium on an FPGA in three steps", "Get the bitstream from CI, load it onto the board, "
+            "then talk to Chronium from Python over the USB serial link.")
     s.title(16, 30, "On an FPGA board: three steps")
     chain(s, (("Computer", ("Python 3,", "USB cable")), ("1. Get", ("the bitstream", "(CI builds it)")),
               ("2. Load", ("it onto", "the board")), ("3. Talk", ("python3 -m", "pemu.fpga")),
-              ("PEMU pins", ("on the board's", "headers"))), accent=4)
+              ("Chronium pins", ("on the board's", "headers"))), accent=4)
     s.save("v5-fpga-steps.svg")
 
 
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers(); area(); encoding(); pinout(); glance_flows()
+    block_v5(); recogniser(); split(); timing(); band(); band_thumb(); bridge(); bridge_thumb(); flows(); layers(); area(); encoding(); pinout(); glance_flows()

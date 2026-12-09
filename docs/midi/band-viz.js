@@ -6,28 +6,28 @@
 // (sw/board/band2viz.py). No libraries: two canvases. Light colours only.
 (function (root) {
   "use strict";
-  const INK = "#17191C", RULE = "#D9DEDF", MUTED = "#6B7378", PAPER = "#FFFFFF";
+  const INK = "#E9E7EC", RULE = "#34303A", MUTED = "#ABA6B2", PAPER = "#1C1920";
   const FONT = '600 11px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const PART = {
-    chord: { color: "#2D5F9A", label: "chords (engine 0, pins 0-3)" },
-    melody: { color: "#B4315C", label: "melody (engine 1, pins 4 and 7)" },
-    bass: { color: "#1B7A5A", label: "bass (engine 1, pin 5)" },
-    counter: { color: "#B5730F", label: "counter-melody (engine 1, pin 6)" },
+    chord: { color: "#7FB2FF", label: "chords (engine 0, pins 0-3)" },
+    melody: { color: "#FF7AC8", label: "melody (engine 1, pins 4 and 7)" },
+    bass: { color: "#5FD3A6", label: "bass (engine 1, pin 5)" },
+    counter: { color: "#FFAA55", label: "counter-melody (engine 1, pin 6)" },
   };
   const DRUM = { 1: "kick", 2: "snare", 3: "hat" };
-  const DRUM_INK = "#4A3B8F";
+  const DRUM_INK = "#C9A0FF";
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
   if (typeof document !== "undefined" && !document.getElementById("pemu-band-css")) {
     const st = document.createElement("style");
     st.id = "pemu-band-css";
     st.textContent = ".band-viz{margin:8px 0 4px;color-scheme:light}" +
-      ".bv-legend{display:flex;flex-wrap:wrap;gap:2px 14px;font:500 12.5px Archivo,-apple-system,sans-serif;color:#4A5157;margin:0 0 6px}" +
+      ".bv-legend{display:flex;flex-wrap:wrap;gap:2px 14px;font:500 13px system-ui,-apple-system,sans-serif;color:#ABA6B2;margin:0 0 6px}" +
       ".bv-legend i{display:inline-block;width:14px;height:8px;margin-right:5px;vertical-align:1px}" +
       ".bv-legend i.bv-dot{width:9px;height:9px;border-radius:50%}" +
-      ".bv-roll,.bv-scope{display:block;width:100%;max-width:100%;border:1px solid #D9DEDF;background:#fff}" +
+      ".bv-roll,.bv-scope{display:block;width:100%;max-width:100%;border:0;background:#1C1920}" +
       ".bv-roll{cursor:pointer;touch-action:manipulation}.bv-scope{margin-top:6px}" +
-      ".bv-cap{font:500 12px Archivo,-apple-system,sans-serif;color:#6B7378;margin-top:4px}";
+      ".bv-cap{font:500 13px system-ui,-apple-system,sans-serif;color:#ABA6B2;margin-top:4px}";
     document.head.appendChild(st);
   }
 
@@ -55,7 +55,8 @@
     this.roll = document.createElement("canvas"); this.roll.className = "bv-roll";
     this.scope = document.createElement("canvas"); this.scope.className = "bv-scope";
     this.cap = document.createElement("div"); this.cap.className = "bv-cap";
-    el.append(this.legend, this.roll, this.scope, this.cap);
+    this.compact = "compact" in el.dataset;       // compact: shorter roll, no pin scope (demo grid)
+    if (this.compact) el.append(this.legend, this.roll); else el.append(this.legend, this.roll, this.scope, this.cap);
     this.length = data.length_s;
     const all = [];
     data.voices.forEach(v => v.notes.forEach(n => all.push(n[2])));
@@ -89,7 +90,9 @@
 
   Band.prototype.drawRoll = function () {
     const narrow = (this.roll.clientWidth || 600) < 480;
-    const H = narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
+    const box = this.compact && this.el.closest(".vis");
+    const fit = box ? Math.floor(box.getBoundingClientRect().bottom - this.roll.getBoundingClientRect().top - 4) : 0;
+    const H = this.compact ? Math.max(150, Math.min(fit, 320)) : narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
     const [g, w, h] = sizeCanvas(this.roll, H);
     const key = w + "x" + h;
     if (this.background && this.background.key === key) { g.putImageData(this.background.img, 0, 0); return [g, w, h]; }
@@ -191,9 +194,10 @@
   };
 
   Band.prototype.drawScope = function (t) {
+    if (this.compact) return;
     const rowH = 17, H = 10 * rowH + 18;
     const [g, w, h] = sizeCanvas(this.scope, H);
-    g.fillStyle = "#FBFCFC"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1C1920"; g.fillRect(0, 0, w, h);
     g.strokeStyle = RULE; g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1);
     g.font = FONT;
     const narrow = w < 480, left = narrow ? 64 : 104, span = w - left - 10, win = 0.012;
@@ -222,7 +226,7 @@
     const [g, w, h] = this.drawRoll();
     if (t > 0) {
       const x = this.x(t, w);
-      g.fillStyle = "rgba(23,25,28,0.06)"; g.fillRect(this.L, 0, x - this.L, h - 14);
+      g.fillStyle = "rgba(233,231,236,0.08)"; g.fillRect(this.L, 0, x - this.L, h - 14);
       g.fillStyle = INK; g.fillRect(Math.round(x), 0, 1.5, h - 14);
     }
     this.drawScope(t);
