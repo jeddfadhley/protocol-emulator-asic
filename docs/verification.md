@@ -153,7 +153,7 @@ Each scenario runs twice with identical code:
 | `eth_ping` | a laptop model sends ARP and ping; the host code answers through the chip |
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
-| `vga` | 45 lines of 640×480 VGA from both engines: every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make TESTCASE=test_vga_frame`: one frame, pixel for pixel equal to the model) |
+| `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make TESTCASE=test_vga_frame`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
 | December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
@@ -900,7 +900,9 @@ with the layout's own delays (SDF) loaded into every cell:
 The three scenarios written after sign-off (`vga`, `music_box`,
 `midi_synth`) were then run the same way on the same netlist, and pass at
 all three corners at 50 MHz, so the chip's real gates produce the VGA
-signal and the music exactly as the model does.
+signal and the music exactly as the model does. (That run used the first,
+two-colour VGA programs; the 64-colour ones have not yet been run on the
+netlist.)
 
 In December the whole set (86 chip tests: the 53 above plus the 33 for the
 twelve December protocols) was run again on the timed netlist of the layout

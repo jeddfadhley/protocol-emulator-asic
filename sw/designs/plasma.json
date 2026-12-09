@@ -1,0 +1,20 @@
+{
+  "chronium_video": 1,
+  "title": "Plasma: a moving 64-colour pattern on engines 1 and 2",
+  "pattern": {
+    "curve": 1,
+    "tilt": -480,
+    "speed": 0.5,
+    "twist": 8
+  },
+  "check": {
+    "frames": [
+      0,
+      1
+    ],
+    "sha256": [
+      "c578fdd0cacfd4c6b7c2237030aea9a1b57c29e5b669c710e2353d353b2f7189",
+      "f3afda55b7baf800668d66f2e795911ae19efbfad06f425dcd9822a5eb32fc70"
+    ]
+  }
+}

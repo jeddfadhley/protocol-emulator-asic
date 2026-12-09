@@ -1,0 +1,69 @@
+{
+  "chronium_video": 1,
+  "title": "Synthwave: a striped sun over a moving grid",
+  "palette": {
+    "night": "#000055",
+    "purple": "#550055",
+    "pink": "#FF00AA",
+    "yellow": "#FFFF55",
+    "orange": "#FFAA00",
+    "rose": "#FF0055"
+  },
+  "scene": {
+    "horizon": 300,
+    "sky": {
+      "colour": "night"
+    },
+    "ground": {
+      "colour": "purple"
+    },
+    "sun": {
+      "centre": [
+        320,
+        205
+      ],
+      "radius": 110,
+      "stops": [
+        [
+          0.0,
+          "yellow"
+        ],
+        [
+          0.5,
+          "orange"
+        ],
+        [
+          1.0,
+          "rose"
+        ]
+      ],
+      "stripes": {
+        "from": 0.5,
+        "count": 6,
+        "gap": [
+          2,
+          8
+        ]
+      }
+    },
+    "road": {
+      "width": 360
+    },
+    "grid": {
+      "colour": "pink",
+      "lines": 40,
+      "speed": "slow",
+      "haze": 6
+    }
+  },
+  "check": {
+    "frames": [
+      0,
+      1
+    ],
+    "sha256": [
+      "429d7f24dfdde4fe4f2c30f79b9d81264fd44e1285b39e80c9b512ef774a2b87",
+      "fd879c3999760ac71294deff9d61bc696383d0c5024019d60845579256ec821b"
+    ]
+  }
+}

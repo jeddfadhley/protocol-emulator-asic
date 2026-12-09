@@ -61,7 +61,7 @@ chip, firmware only).
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
 | [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | final chip |
 | [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
-| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm) | 50, 30 | 640×480 VGA video | after sign-off |
+| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm), [`vga_plasma`](../sw/programs/vga_plasma.pasm), [`vga_scene`](../sw/programs/vga_scene.pasm) | 64, 30, 21, 58 | 640×480 VGA video, 64 colours | after sign-off |
 | [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 13 | music box | after sign-off |
 | [`synth`](../sw/programs/synth.pasm) | 16 | MIDI synthesizer voice | after sign-off |
 | **Instruments** ([instruments.md](instruments.md)) |  |  |  |
@@ -451,8 +451,10 @@ designed for.
 
 | Program | Instructions | What it shows | Scenarios |
 |---------|-------------:|---------------|-----------|
-| [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 50 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and the background colour. Flags tell the other engine when a line and a picture row begin | `vga` (45 lines, every pixel), `sw/tests/test_vga.py` (two whole frames), `test_vga_frame` on the RTL (one whole frame) |
-| [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines | same |
+| [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 64 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and a background colour for every line from a 480-line table in the packet RAM (240 words, two lines per word, streamed by a ring DMA). Flags tell the other engines when a line, a picture row and a frame begin and when a line is about to end | `vga` (45 lines + 20 lines of the pattern, every pixel), `sw/tests/test_vga.py` (whole frames), `test_vga_frame` on the RTL (one whole frame) |
+| [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines; it adds one colour wire (the ink) to the background | same |
+| [`vga_plasma.pasm`](../sw/programs/vga_plasma.pasm) | 21 | a moving 64-colour pattern, no RAM: two engines run it, one per 3-wire colour group; each pixel shows a counter's top bits and adds a step to it | same |
+| [`vga_scene.pasm`](../sw/programs/vga_scene.pasm) | 58 | a synthwave scene from one record per line: a striped sun with its own colour gradient, a road, and ground grid lines that move toward the viewer with the host idle | `sw/tests/test_vga.py`, `test_vga_frame` |
 | [`tone.pasm`](../sw/programs/tone.pasm) | 13 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
 | [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag | `music_box` |
 | [`synth.pasm`](../sw/programs/synth.pasm) | 16 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 3) + 3 ticks | `midi_synth`, `sw/tests/test_music.py` |
@@ -465,8 +467,59 @@ and `jmp !osre` take 10 ticks. The 16th pixel of each word would take an
 extra tick to load the next word, so `PULL_THRESH` is 15: the loop ends one
 pixel early, and the last pixel's own `out` absorbs the load. The scenario
 decodes the pins the way a monitor does (from each HSYNC edge, mid-pixel) and
-checks every pixel, the black blanking and the sync timing. One frame from
-the RTL is in [figures/vga-frame.png](figures/vga-frame.png).
+checks every pixel, the black blanking and the sync timing. Frames of the
+default designs: [figures/vga-sunset.png](figures/vga-sunset.png) and
+[figures/vga-synthwave.png](figures/vga-synthwave.png) (rendered by the
+playground's model; `test_vga_frame` checks that the RTL's frame has the
+same SHA-256).
+
+**64 colours.** `vga_sync` writes all 8 wires at the start of each visible
+line with `out pins, 8` (autopull: one table word is two lines) and blanks
+them with `mov pins, isr` (ISR holds the blanking byte). Its DMA ring covers
+the whole 1,024-word RAM, so it must read exactly 1,024 words a frame: the
+table is 240, and the back porch drops the other 784 with `out null, 16`
+(16 in its first line, 24 in each of the other 32), so every frame starts
+at the table again with no help from the host. The default table is a
+sunset from deep blue to orange, dithered over 4 lines (a Bayer pattern, as
+Tiny Tapeout's demoscene entries dither to these 64 colours). The picture's
+ink adds the G1 wire, so the background uses the 32 colours with G1 off.
+
+`vga_plasma` runs on engines 1 and 2 at CLKDIV 0: `mov pins, ::x` (the top
+3 bits of X, bit-reversed onto R, G, B) and `mov x, x + y` per pixel, plus
+`skip !flag END` and `jmp`, so a pixel is 4 clocks (320 across). It leaves
+the loop when `vga_sync` raises END and draws the last 3 pixels unrolled.
+After each line the start value grows by the step and the step by a
+constant; at each frame the step starts again, so the pattern moves on by a
+fixed amount per frame. Nothing depends on `TIME` or on the host's speed:
+all three engines restart on one `CTRL` write, so the same design always
+gives the same frames.
+
+**Scene.** `vga_scene` reads one record per line from the packet RAM
+(sky: 1 word; sun or ground: 2 words) and writes all 8 wires at 2 clocks a
+pixel. A sun line is the sky colour, then the sun's colour from pixel
+left + 2L for 2W + 3 pixels, then the sky again: two counted loops of 4
+clocks (2 pixels) a step. Stripes are lines without sun. A ground line is
+the ground colour with the road in the middle (its edges in the grid
+colour); it is a grid line when 4 bits of depth + `TIME` are 0. `TIME` moves
+on by 840,000 clocks a frame, so the lines move toward the viewer every
+frame with no host traffic; the host folds `TIME`'s step per line into the
+stored depth, which is the per-line road table of pseudo-3D racing games
+(after OutRun and Lou's Pseudo 3D Page, extentofthejam.com/pseudo). This
+engine writes each line's first pixel in the same clock as `vga_sync`'s
+`out pins, 8` and wins it, so `vga_sync`'s ring can read the scene's
+records as its line table: the scene uses 841 of the 1,024 words.
+
+**Designs.** [`sw/pemu/video.py`](../sw/pemu/video.py) builds a demo from a
+small JSON file ([`sw/designs/`](../sw/designs/)): colour stops for the
+background, a 64×32 picture (text, rows of `#`, or a PNG) and its ink, or a
+pattern (curve, tilt, speed). `python3 -m pemu.video sw/designs/sunset.json`
+checks the colours (only the 64 the PMOD shows; not the ink's wire),
+prints the budget (RAM words, instruction words, clocks per pixel, engines),
+renders frames through the playground's JavaScript model and writes a PNG
+(and a GIF for a pattern). The design file stores the frames' SHA-256;
+`sw/tests/test_vga.py` checks that the JavaScript model, `model.py` and the
+design agree, and `VGA_DESIGN=... make TESTCASE=test_vga_frame` checks one
+RTL frame against the same hash.
 
 **Music box.** Both DMA channels stream the same song from the packet RAM,
 one word per note: a length (4 bits) and a half period (12 bits). `conductor`

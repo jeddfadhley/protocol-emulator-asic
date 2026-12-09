@@ -105,6 +105,8 @@
         send: (e, words) => { this.queue[e].push(...words); },
         ramWrite: (addr, words) => { host.write(P.A_RAM_ADDR, addr); words.forEach((w) => host.write(P.A_RAM_DATA, w)); },
         dma: (ch, addr, count, rx = false) => host.write(P.A_DMA0 + ch, P.dmaWord(addr, count, rx)),
+        // v5: the whole 1,024-word RAM (channels 0 and 1; count 0x7FF = forever)
+        dmaWide: (ch, addr, count) => { host.write(P.A_DMA0_ADDR + 2 * ch, addr & 1023); host.write(P.A_DMA0_COUNT + 2 * ch, count & 0x7ff); },
         flagSet: (m) => host.write(P.A_FLAG_SET, m),
       };
       this.recording = false;
@@ -432,25 +434,31 @@
     {
       id: "vga",
       title: "VGA picture",
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture (the PEMU emu, unless you turn it off) that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
+      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
       engines: [
-        { prog: "vga_sync", cfg: { clkdiv: 15, set_base: 3, set_count: 5, crc_init: 478, x: 14 } },
+        { prog: "vga_sync", cfg: { clkdiv: 15, out_base: 0, out_count: 8, set_base: 3, set_count: 5, autopull: true, pull_thresh: 16, crc_init: 478, x: 14, y: 0x88 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
       ],
       pinOE: 0xff,
-      inputs: [{ id: "line1", label: "Big text", value: "PEMU" }, { id: "line2", label: "Small text", value: "HELLO" },
+      inputs: [{ id: "line1", label: "Text", value: "CHRO" }, { id: "line2", label: "More text", value: "NIUM" },
                { id: "emu", label: "Emu (yes/no)", value: "yes" }],
       setup: (h, inp) => {
         const lines = [inp.line1, inp.line2];
         const img = /^y/i.test(inp.emu || "") ? emuPicture(lines) : textPicture(lines);
-        h.ramWrite(0, pictureWords(img));
+        // RAM: the picture at 0, the line table at 128, zeros to the end
+        // (engine 0's ring reads all 1,024 words each frame and drops these)
+        const ram = new Array(1024).fill(0);
+        pictureWords(img).forEach((w, i) => { ram[i] = w; });
+        DATA.vga_table.forEach((w, i) => { ram[128 + i] = w; });
+        h.ramWrite(0, ram);
+        h.dmaWide(0, 128, 0x7ff);
         h.dma(1, 0, 255);
         h.flagSet(2);
       },
       clocks: () => 2 * 525 * 1600,
       view: [0, 3400],
-      pins: [[7, "HSYNC"], [3, "VSYNC"], [1, "Green"], [6, "Blue (low)"]],
-      note: "TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator about a tenth of a second.",
+      pins: [[7, "HSYNC"], [3, "VSYNC"], [1, "Green (ink)"], [0, "Red"], [2, "Blue"]],
+      note: "TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
       decode(s) { return { vga: decodeVga(s.trace) }; },
     },
     {

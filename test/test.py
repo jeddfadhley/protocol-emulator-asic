@@ -353,22 +353,26 @@ for _s in SCENARIOS:
 @cocotb.test(skip=os.environ.get("VGA_FRAME") is None)
 async def test_vga_frame(dut):
     """A whole VGA frame from the RTL (about 3 minutes, so only when VGA_FRAME
-    is set; it names a PNG file for the picture, or is empty)."""
-    from pemu import vga
-    from pemu.scenarios import program
+    is set; it names a PNG file for the picture, or is empty). VGA_DESIGN
+    names a design file (default sw/designs/sunset.json; plasma.json is the
+    moving pattern on all three engines): the frame must be what the design
+    asks and, when the design stores frame hashes, have the stored hash (the
+    same frame as model.py and pemu.js)."""
+    from pemu import video, vga
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    d = video.Design.load(os.environ.get("VGA_DESIGN") or os.path.join(root, "sw", "designs", "sunset.json"))
     b = await bench(dut)
-    img = vga.demo_picture()
-    await vga.setup(b, vga.picture(img), program("vga_sync"), program("vga_pixels"))
+    await d.setup(b)
     mon = b.monitor(vga.VgaMonitor())
     await b.run(2 * vga.FRAME_CLOCKS)
     frames, problems = vga.decode(mon.samples)
     assert not problems, problems[:5]
-    assert len(frames) == 1 and frames[0] == vga.expected_frame(img)
+    assert len(frames) == 1 and frames[0] == d.expected(0)
+    check = d.data.get("check")
+    if check:
+        assert video.frame_hash(frames[0]) == check["sha256"][0]
     if os.environ["VGA_FRAME"]:
-        from PIL import Image
-        im = Image.new("RGB", (640, 480))
-        im.putdata([vga.to_rgb(c) for row in frames[0] for c in row])
-        im.save(os.environ["VGA_FRAME"])
+        video.to_image(frames[0]).save(os.environ["VGA_FRAME"])
 
 
 # ---------------------------------------------------------------------------

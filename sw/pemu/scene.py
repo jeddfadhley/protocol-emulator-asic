@@ -1,0 +1,203 @@
+"""The synthwave scene (vga_scene on engine 1): a design's "scene" object
+to the stream of line records, and the frame it must give.
+
+Lines 0 .. horizon-1 are sky (one colour) with the sun: one run of colour
+per line, its colour from its own gradient, with horizontal stripes where
+the sky shows through. Lines from the horizon down are ground: the ground
+colour beside a road in the middle (the sky's colour, with edges in the grid
+colour), and horizontal grid lines that the chip moves toward the viewer by
+itself (vga_scene: depth + TIME). The first `haze` ground lines are sky.
+See sw/programs/vga_scene.pasm for the record formats.
+"""
+
+import math
+import os
+
+from . import vga
+
+FRAME_TIME = vga.FRAME_CLOCKS          # TIME (1 tick a clock) moves on this much a frame
+LINE_TIME = vga.LINE_CLOCKS
+# TIME at vga_scene's `mov x, x + time` in line 0 of the frame the engines
+# start in (measured on the model; checked by every frame comparison).
+T0 = 304
+SPEEDS = {"slow": 8, "medium": 7, "fast": 6}   # GRID_LO: the grid's period is 2^(GRID_LO + 4)
+SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes"}
+
+
+class SceneError(ValueError):
+    pass
+
+
+def _keys(obj, allowed, where):
+    extra = set(obj) - set(allowed)
+    if extra:
+        raise SceneError(f"{where}: unknown field(s) {sorted(extra)}")
+
+
+class Scene:
+    def __init__(self, data, colour):
+        """data: the design's "scene" object; colour(text) -> levels (r, g, b)."""
+        _keys(data, SCENE_KEYS, "scene")
+        if "silhouettes" in data:
+            raise SceneError("scene.silhouettes is planned, not built yet")
+        byte = lambda c: vga.line_byte(*colour(c))   # noqa: E731
+        self.horizon = h = int(data.get("horizon", 300))
+        if not 100 <= h <= 460:
+            raise SceneError("scene.horizon must be a line from 100 to 460")
+        sky, ground = data.get("sky", {}), data.get("ground", {})
+        _keys(sky, {"colour"}, "scene.sky")
+        _keys(ground, {"colour"}, "scene.ground")
+        self.sky = byte(sky.get("colour", "#000055"))
+        self.ground = byte(ground.get("colour", "#000000"))
+        grid = data.get("grid", {})
+        _keys(grid, {"colour", "lines", "speed", "haze"}, "scene.grid")
+        self.grid = byte(grid.get("colour", "#FF00AA"))
+        speed = grid.get("speed", "slow")
+        if speed not in SPEEDS:
+            raise SceneError(f"scene.grid.speed must be one of {list(SPEEDS)}")
+        self.grid_lo = SPEEDS[speed]
+        self.period = 1 << (self.grid_lo + 4)
+        lines = float(grid.get("lines", 10))
+        self.haze = int(grid.get("haze", 4))
+        road = data.get("road", {})
+        _keys(road, {"width"}, "scene.road")
+        road_w = int(road.get("width", 360))         # at the bottom line, edges included
+        sun = data.get("sun")
+        self.sun_left = vga.SUN_MIN
+        self.records = []        # per line: ("sky",), ("sun", left, width, colour), ("ground", depth, left, W)
+        sun_lines = {}
+        if sun:
+            sun_lines = self._sun(sun, colour)
+        for y in range(vga.V_VISIBLE):
+            if y < h:
+                self.records.append(sun_lines.get(y, ("sky",)))
+                continue
+            n = y - h + 1
+            if n <= self.haze:
+                self.records.append(("sky",))
+                continue
+            depth = round(lines * self.period * (self.haze + 1) / n)
+            hw = road_w / 2 * n / (vga.V_VISIBLE - h)       # half the road, edges included
+            w = max(0, round((2 * hw - 7) / 2))
+            left = round(320 - (2 * w + 7) / 2)
+            L = max(0, (left - 3) // 2)
+            self.records.append(("ground", depth, L, w))
+
+    def _sun(self, sun, colour):
+        _keys(sun, {"centre", "radius", "stops", "stripes"}, "scene.sun")
+        cx, cy = (int(v) for v in sun.get("centre", [320, 200]))
+        r = int(sun.get("radius", 110))
+        if not 8 <= r <= 126:
+            raise SceneError("scene.sun.radius must be 8 to 126 pixels")
+        left0 = cx - r
+        if left0 < vga.SUN_MIN or cx + r > 630:
+            raise SceneError("the sun must fit on the screen (its left edge 12 pixels or more from the edge)")
+        self.sun_left = left0
+        top, bottom = max(0, cy - r), min(self.horizon - 1, cy + r)
+        stops = sorted((float(f), colour(c)) for f, c in sun.get("stops", [[0.0, "#FFFF55"], [1.0, "#FF0055"]]))
+        span = 2 * r
+
+        def sun_colour(y):
+            # the sun's own gradient from its top (0.0) to its bottom (1.0),
+            # dithered over 4 lines like the background
+            f = (y + 0.5 - (cy - r)) / span
+            k = max([i for i, (g, _) in enumerate(stops) if g <= f] or [0])
+            (f0, c0), (f1, c1) = stops[k], stops[min(k + 1, len(stops) - 1)]
+            u = 0 if f1 == f0 else min(1, max(0, (f - f0) / (f1 - f0)))
+            t = (vga.BAYER4[y % 4] + 0.5) / 4
+            return vga.line_byte(*(min(3, int(a + (b - a) * u + t)) for a, b in zip(c0, c1)))
+        st = sun.get("stripes", {})
+        _keys(st, {"from", "count", "gap", "speed"}, "scene.sun.stripes")
+        if st.get("speed", 0):
+            raise SceneError("moving stripes (scene.sun.stripes.speed) are planned, not built yet")
+        gaps = set()
+        count = int(st.get("count", 0))
+        if count:
+            g0, g1 = (int(v) for v in st.get("gap", [2, 8]))
+            y0 = cy - r + float(st.get("from", 0.5)) * span
+            step = (cy + r - y0) / count
+            for k in range(count):
+                g = g0 + (g1 - g0) * k / max(1, count - 1)
+                c = y0 + step * (k + 0.5)
+                gaps.update(range(round(c - g / 2), round(c - g / 2) + max(1, round(g))))
+        out = {}
+        for y in range(top, bottom + 1):
+            if y in gaps:
+                continue
+            dy = y + 0.5 - cy
+            if abs(dy) >= r:
+                continue
+            hw = math.sqrt(r * r - dy * dy)
+            W = round((2 * hw - 3) / 2)
+            if W < 0:
+                continue
+            L = round((cx - hw - left0) / 2)
+            L = min(63, max(0, L))
+            out[y] = ("sun", L, W, sun_colour(y))
+        return out
+
+    # ----- to the chip -----
+
+    def source(self):
+        return open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
+
+    def program(self):
+        return vga.scene_program(self.source(), self.sun_left, self.grid_lo)
+
+    def stream(self):
+        words = []
+        for y, rec in enumerate(self.records):
+            if rec[0] == "sky":
+                words.append(0)
+            elif rec[0] == "sun":
+                _, L, W, c = rec
+                words += [1 << 14 | L << 8 | c, W << 8]
+            else:
+                _, depth, L, W = rec
+                # fold in TIME at this line, so depth + TIME = depth + (frame's part)
+                d = (depth - T0 - LINE_TIME * y) % self.period
+                words += [2 << 14 | d, L << 8 | W]
+        n = vga.RAM_WORDS - len(words) - 2
+        if n < 1:
+            raise SceneError(f"the scene needs {len(words) + 3} packet-RAM words, more than {vga.RAM_WORDS}")
+        return words + [3 << 14, n - 1]
+
+    async def setup(self, b, sync_prog):
+        await vga.setup_scene(b, sync_prog, self.program(), self.stream(), self.sky, self.ground, self.grid)
+
+    def expected(self, frame):
+        """Engine frame `frame` (0 = the frame the engines start in)."""
+        sky, ground, grid = self.sky & 0x77, self.ground & 0x77, self.grid & 0x77
+        t = FRAME_TIME * frame
+        rows = []
+        for rec in self.records:
+            if rec[0] == "sky":
+                rows.append([sky] * vga.H_VISIBLE)
+            elif rec[0] == "sun":
+                _, L, W, c = rec
+                x0 = self.sun_left + 2 * L
+                row = [sky] * vga.H_VISIBLE
+                row[x0:x0 + 2 * W + 3] = [c & 0x77] * (2 * W + 3)
+                rows.append(row)
+            else:
+                _, depth, L, W = rec
+                on = (depth + t) % self.period < self.period // 16
+                side = grid if on else ground
+                x0 = 3 + 2 * L
+                row = [side] * vga.H_VISIBLE
+                row[x0:x0 + 2] = [grid, grid]
+                row[x0 + 2:x0 + 2 * W + 5] = [sky] * (2 * W + 3)
+                row[x0 + 2 * W + 5:x0 + 2 * W + 7] = [grid, grid]
+                rows.append(row[:vga.H_VISIBLE])
+        return rows
+
+    def budget(self):
+        used = sum(1 if r[0] == "sky" else 2 for r in self.records) + 2
+        prog = self.program()
+        return [f"packet RAM: {used} / {vga.RAM_WORDS} words hold the scene's line records "
+                f"(sky 1, sun and ground 2 a line, 2 for the frame's end); the rest are dropped each frame",
+                f"engine 0: 64 / 512 instruction words, sync (its line colours are overwritten by engine 1)",
+                f"engine 1: {len(prog)} / 512 instruction words, scene: 2 clocks a pixel, colour changes at "
+                f"2-pixel steps; sun and road edges cost no pixel time",
+                f"grid: a line every {self.period} depth units, moving {FRAME_TIME % self.period} a frame "
+                f"(chip only), colours: all 64"]
