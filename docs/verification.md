@@ -904,9 +904,15 @@ These are one-edge checks starting from arbitrary register and SRAM state.
 The reset strap may select the reset value.
 
 On `v5-final` at `65634bd2`, this check flags all eight pads on rising-edge
-release and the 15 falling-edge `pin_neg` flops feeding outputs. In a local
-replay of the LibreLane synthesis passes (native Yosys 0.69+post, Icarus 12,
-A16's PDK), A7, A11, A12 and A16 all passed before layout. With the same
+release and the 15 falling-edge `pin_neg` flops feeding outputs. Pushes and
+manual runs are strict by default. For a manual run on the `v5-final` branch,
+select `expect_a16` to mark these findings as expected. The local equivalent
+is `python tools/gl_pad_lint.py --expect-a16`. The release check tests each
+pad-data source separately, so a new changing source on the same pad still
+fails. The job summary lists each expected finding and each failure.
+
+In a local replay of the LibreLane synthesis passes (native Yosys 0.69+post,
+Icarus 12, A16's PDK), A7, A11, A12 and A16 all passed before layout. With the same
 testbench and functional cells, the routed fallback-66 netlist failed A16 at
 912150.003 ns. The pre-layout GPIO0 OE path has one buffer after the flop.
 The routed fallback has three. The functional models can therefore expose a
