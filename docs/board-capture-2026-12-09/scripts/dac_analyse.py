@@ -1,7 +1,7 @@
 import json, os, sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, resample_poly, correlate
-sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-reflex/sw")
+sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
 from pemu import dac, songs
 SC = "/private/tmp/claude-504/s/708699344187/scratchpad/cap"
 OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board.wav"
@@ -17,7 +17,7 @@ def to48(b):
     y = sosfilt(butter(4, 12000, fs=rate, output="sos"), y)
     return resample_poly(y, 384, 6250)               # 781.25 kHz * 384/6250 = 48 kHz
 got = to48(bits)
-perf_mid = "/Users/jedd/IdeaProjects/pemu-reflex/sw/board/songs/smooth-grooves.mid"
+perf_mid = "/Users/jedd/IdeaProjects/pemu-capture/sw/board/songs/smooth-grooves.mid"
 perf = dac.performance(perf_mid) if os.path.exists(perf_mid) else dac.song_performance(songs.SONGS["smooth-grooves"])
 words, _, _ = dac.render(perf, 63)
 want = to48(dac.unpack(words).astype(np.float64))

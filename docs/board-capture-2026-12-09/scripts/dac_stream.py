@@ -3,7 +3,7 @@
 the stream the PC sent (dac.render, through the same RC)."""
 import base64, json, os, subprocess, sys, tempfile, time, wave
 import numpy as np
-sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-reflex/sw")
+sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
 from pemu import dac, songs
 SC = "/private/tmp/claude-504/s/708699344187/scratchpad/cap"
 OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board.wav"
@@ -12,7 +12,7 @@ CLKDIV = 63
 rate = dac.bit_rate(CLKDIV)
 t = time.time()
 song = songs.SONGS["smooth-grooves"]
-mid = "/Users/jedd/IdeaProjects/pemu-reflex/sw/board/songs/smooth-grooves.mid"
+mid = "/Users/jedd/IdeaProjects/pemu-capture/sw/board/songs/smooth-grooves.mid"
 perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
 words, mixed, _ = dac.render(perf, CLKDIV)
 want_bits = dac.unpack(words)
@@ -31,7 +31,7 @@ for line in p.stdout:
         seqs.append(int(n)); chunks.append(base64.b64decode(b))
     elif line.startswith("ARMED"):
         music = subprocess.Popen(["python3", "-m", "pemu.fpga", "dac", "--song", "smooth-grooves"],
-                                 cwd="/Users/jedd/IdeaProjects/pemu-reflex/sw",
+                                 cwd="/Users/jedd/IdeaProjects/pemu-capture/sw",
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     elif line.startswith("RESULT "):
         res = json.loads(line[7:])
