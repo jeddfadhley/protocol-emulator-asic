@@ -360,7 +360,7 @@ def demos_page():
             + '</div>')
     board = f'''<section class="board-row num" id="on-the-board" data-num="board-photos"><h2>On the FPGA board</h2><div class="board-media">
 <div class="clip" style="flex:1.04"><video muted loop playsinline controls preload="metadata" width="720" height="694" poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video></div>
-<a style="flex:1.06" href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></div>
+<a style="flex:1.06" href="media/board/basys3-vga-text.jpg"><picture><source type="image/webp" sizes="(max-width: 700px) 100vw, 50vw" srcset="media/board/basys3-vga-text-640.webp 640w, media/board/basys3-vga-text.webp 1200w"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" decoding="async" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></picture></a></div>
 <p class="board-cap">The chip’s video on a Basys 3 FPGA. After setup the board runs the scene on its own; the chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="verification.html#on-the-board">Board timing results</a></p></section>'''
     return ('<h1 class="sr-only">Demos: four programs on the same three engines</h1>'
             + '<div class="demos-head"><p class="phone-title">Demos</p><p>Four programs on the same three engines.</p></div>'

@@ -65,6 +65,10 @@ button, input, select { font: inherit; color: inherit; }
   align-items: end; padding-block: 0 17px; }
 .intro p { margin: 0; max-width: 70ch; }
 .intro .note { font-size: 15.9375px; margin-top: 6px; font-style: italic; }
+/* Room for what play.js fills in on load (the first example), so the bench below does not jump */
+.examples:empty { min-height: 47px; } #summary:empty { min-height: 79px; } #note:empty { min-height: 49px; }
+#inputs:empty { min-height: 52px; }
+@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 132px; } #note:empty { min-height: 74px; } }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px 17px; margin-top: 12px; }
 .inputs label { display: grid; gap: 3px; }
 .inputs input { border: 1px solid var(--rule); background: transparent; padding: 6px 9px; min-width: 0;
@@ -108,6 +112,7 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
   border-right: 1px solid var(--rule); font-size: 11.5px; padding-block: 8px; }
 .gutter div { height: 20px; padding-inline: 8px 6px; white-space: pre; font-variant-numeric: tabular-nums; }
 .gutter .w { opacity: 0.75; }
+.gutter .pc .w { opacity: 1; }
 .gutter .pc { background: var(--pc-line); }
 .gutter .err { background: var(--err-line); }
 .codebox { position: relative; overflow: hidden; min-width: 0; }

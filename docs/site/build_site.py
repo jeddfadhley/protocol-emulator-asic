@@ -68,16 +68,19 @@ def footer(up=""):
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 
-def page(title, body, path, scripts=(), description=DESC, styles=()):
+def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
+    canonical = "" if base else f'<link rel="canonical" href="{SITE}{path}">'
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">{base}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#100D12">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}"><meta property="og:url" content="{SITE}{path}">
-<meta property="og:image" content="{SITE}og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{SITE}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CHRONIUM beside a pixel-art VGA scene from the chip: a car on a road toward a striped sun"><meta property="og:site_name" content="Chronium">{canonical}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og.jpg">
 <meta name="twitter:description" content="{description}"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
@@ -140,7 +143,36 @@ def render_md(text, local_links=None):
         if not (ROOT / rel.split("#")[0]).is_file():
             MISSING.append(rel)
         return f'href="{REPO}/blob/{REV}/{html.escape(rel)}"'
-    return rename(re.sub(r'href="([^"]+)"', evidence, body))
+    return rename(sized_images(re.sub(r'href="([^"]+)"', evidence, body)))
+
+
+def image_size(path):
+    """Intrinsic size of a local SVG or PNG, so the browser can reserve its box before it loads."""
+    if path.suffix == ".svg":
+        found = re.search(r'<svg[^>]*?\swidth="(\d+)"[^>]*?\sheight="(\d+)"', path.read_text()[:2000])
+        return found and found.groups()
+    if path.suffix == ".png":
+        head = path.read_bytes()[:24]
+        return str(int.from_bytes(head[16:20], "big")), str(int.from_bytes(head[20:24], "big"))
+    return None
+
+
+def sized_images(body):
+    """Width and height on local markdown pictures (no layout shift), and a WebP copy where one sits next to the file.
+    The write-up's loop poster is left alone: writeup_page swaps it for the video."""
+    def one(m):
+        tag, src = m[0], m[1]
+        if "pixel-loop" in src or urlsplit(src).scheme or (DOCS / src).suffix not in (".svg", ".png"):
+            return tag
+        size = (DOCS / src).is_file() and image_size(DOCS / src)
+        if not size:
+            return tag
+        tag = re.sub(r"\s*/?>$", f' width="{size[0]}" height="{size[1]}" class="sized" decoding="async">', tag)
+        webp = (DOCS / src).with_suffix(".webp")
+        if webp.is_file():
+            tag = f'<picture><source srcset="{html.escape(src[:-4])}.webp" type="image/webp">{tag}</picture>'
+        return tag
+    return re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', one, body)
 
 
 def report(src, components, front=False, local_links=None):
@@ -262,7 +294,17 @@ def publish_tools(out):
         text = re.sub(r'<nav aria-label="Site">.*?</nav>|<header id="site-nav">\s*</header>', "", text, count=1, flags=re.S)
         text = re.sub(r"<footer>.*?</footer>", "", text, count=1, flags=re.S)
         text = re.sub(r'<link[^>]+href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", text)
-        text = text.replace("</head>", '<link rel="stylesheet" href="../report.css"></head>', 1)
+        title = re.search(r"<title>(.*?)</title>", text, re.S)[1]
+        found = re.search(r'<meta name="description" content="([^"]*)"', text)
+        desc = found[1] if found else DESC
+        social = (f'<meta property="og:type" content="website"><meta property="og:title" content="{title}">'
+                  f'<meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{tool}/index.html">'
+                  f'<meta property="og:image" content="{SITE}og.jpg"><meta property="og:image:width" content="1200">'
+                  f'<meta property="og:image:height" content="630"><meta property="og:site_name" content="Chronium">'
+                  f'<link rel="canonical" href="{SITE}{tool}/index.html"><meta name="twitter:card" content="summary_large_image">'
+                  '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml">'
+                  '<link rel="apple-touch-icon" href="../apple-touch-icon.png">')
+        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"></head>', 1)
         text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
@@ -287,13 +329,16 @@ def main(output, viewer_dir=None):
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)
+        if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
+            shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
     for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
-                 "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg"]:
+                 "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
+                 "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / name, out / name)
     (out / "figures/uart-comparison.svg").write_text(uart_figure())
@@ -316,6 +361,11 @@ def main(output, viewer_dir=None):
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
         description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
+    # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
+    (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
+        '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '
+        '<a href="reference.html">Reference</a></p></header></div></div>', "404.html",
+        base=f'<base href="{urlsplit(SITE).path}">'))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

@@ -592,3 +592,4 @@ noscript svg {width:100%;height:auto}
  a {text-decoration:none}
  .doc-head .lead a[href="writeup.pdf"] {display:none}
 }
+img.sized {height:auto}
