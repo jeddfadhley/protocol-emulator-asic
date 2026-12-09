@@ -14,7 +14,7 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 | [2026-12-09-suite](2026-12-09-suite/) | self-tests, X-ray, demo-all with lockstep, BERT (2 x 65M bits) | PASS |
 | [2026-12-09-suite-hostbug](2026-12-09-suite-hostbug/) | the first X-ray runs, failed on a host-tool bug since fixed (kept) | FAIL |
 | [2026-12-09-capture](2026-12-09-capture/) | ten protocols decoded by sigrok-cli; payloads all PASS; WS2812 low times outside the datasheet's +-150 ns (firmware fixed in d41a6622; recaptured in 2026-12-09-capture-ws2812) | FAIL |
-| [2026-12-09-capture-ws2812](2026-12-09-capture-ws2812/) | WS2812 recaptured after the fix, two runs: colours match, T0H/T1H/T0L/T1L inside the WS2812 and WS2812B windows (360/720/835-840/475-480 ns); stand-in decodes, sigrok-cli re-decode pending | PASS |
+| [2026-12-09-capture-ws2812](2026-12-09-capture-ws2812/) | WS2812 recaptured after the fix, two runs: colours match, T0H/T1H/T0L/T1L inside the WS2812 and WS2812B windows (360/720/835-840/475-480 ns); recorded decodes from the stand-in, re-decoded identically by sigrok-cli 0.8.0-git built from source (decoders at the pinned commit) | PASS |
 | [2026-12-09-audio](2026-12-09-audio/) | tone engine pitch, sound-card stream | PASS |
 | [2026-12-09-probe](2026-12-09-probe/) | reflex band and bridge window, 5 ns samples | PASS |
 
