@@ -33,6 +33,13 @@ trace is cut to start where the line first sits at its idle level.
     cd sw && python3 -m pemu.independent                # the 26 checks (CHECKS)
     cd sw && python3 -m pemu.independent --timing real  # the 5 real-speed variants
     cd sw && python3 -m pemu.independent --timing all   # both
+    cd sw && python3 -m pemu.independent --timing stacked  # the 12 stacked device decoders
+
+The stacked device decoders (pemu.stacked: an SPI flash, an SD card, an
+I2C RTC, Modbus RTU, an STM32 JTAG chain, a 1-Wire thermometer, ...) are a
+separate set with their own count ("stacked decoders: N/12"). They read
+device transactions sent through the same shipped programs; they are not
+protocols and are never added to the protocol count above.
 """
 
 import argparse
@@ -754,15 +761,21 @@ REAL_TIMING = [
 
 
 def checks(timing="fast"):
-    """fast: CHECKS; real: REAL_TIMING; all: both."""
+    """fast: CHECKS; real: REAL_TIMING; all: both; stacked: the stacked
+    device decoders (pemu.stacked), a separate set."""
+    if timing == "stacked":
+        from . import stacked
+        return stacked.STACKED
     return {"fast": CHECKS, "real": REAL_TIMING, "all": CHECKS + REAL_TIMING}[timing]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
-                    help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
-    todo = checks(ap.parse_args(argv).timing)
+    ap.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
+                    help="fast: the 26 checks; real: the 5 real-speed variants; all: both; "
+                         "stacked: the 12 stacked device decoders (a separate count)")
+    timing = ap.parse_args(argv).timing
+    todo = checks(timing)
     failed = 0
     t0 = time.time()
     for proto, scen, pd, fn in todo:
@@ -772,7 +785,8 @@ def main(argv=None):
         except Exception as exc:                     # noqa: BLE001 - report every failure
             failed += 1
             print(f"FAIL  {proto:13} {scen:21} {pd:30} {type(exc).__name__}: {exc}")
-    print(f"{len(todo) - failed}/{len(todo)} passed in {time.time() - t0:.0f} s")
+    what = "stacked decoders: " if timing == "stacked" else ""
+    print(f"{what}{len(todo) - failed}/{len(todo)} passed in {time.time() - t0:.0f} s")
     return 1 if failed else 0
 
 
