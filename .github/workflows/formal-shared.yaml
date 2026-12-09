@@ -1,0 +1,45 @@
+# The shared units and the host-touch clocks, against specs written from
+# docs/isa.md: formal/shared.sh (pe_core: pins, flags, engine control, host
+# port, packet RAM + DMA, MAC port), formal/host.sh (one engine while the host
+# and its DMA channel touch it), formal/mac.sh (the MAC, bounded).
+# By hand: gh workflow run formal-shared.yaml --ref <branch>
+name: formal-shared
+
+on:
+  workflow_dispatch:
+
+jobs:
+  formal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: shared-prove
+            run: SH_ONLY="prove cover" formal/shared.sh
+          - name: shared-neg
+            run: SH_ONLY=neg formal/shared.sh
+          - name: host-prove
+            run: HO_ONLY="prove cover" formal/host.sh
+          - name: host-neg
+            run: HO_ONLY=neg formal/host.sh
+          - name: mac-prove
+            run: MC_ONLY="prove cover" formal/mac.sh
+          - name: mac-neg
+            run: MC_ONLY=neg formal/mac.sh
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-shared-${{ matrix.name }}-logs
+          path: formal/build/**/*.log
