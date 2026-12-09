@@ -4,7 +4,7 @@
 
 **PEMU is a chip that speaks hardware protocols in firmware.** It has no UART block, no SPI block, no Ethernet block. It has three small engines that switch and sample pins on exact clock ticks, and every protocol is a short program: 6 instructions for a UART transmitter, 64 for a CAN receiver that acknowledges frames. A host loads the programs and moves data over SPI.
 
-It is a design submitted for Tiny Tapeout on IHP 130 nm, in an 8 × 4 tile slot. There is no silicon yet: every result below is simulation, formal proof or layout analysis.
+It is a design submitted for Tiny Tapeout on IHP 130 nm, in an 8 × 4 tile slot. There is no silicon yet: every result below is simulation, formal proof or layout analysis. The layout is signed off at 66 MHz (15.15 ns clock period, setup checked at every corner, [src/config.json](src/config.json)); the recommended clock is 50 MHz, so the difference is margin.
 
 ![Block diagram: a host talks SPI to the chip; three identical engine slices, each with an instruction SRAM, an engine, a CRC unit, two FIFOs and a line decoder, share the pin registers, a DMA, the packet RAM and a multiply-accumulate unit](docs/figures/block-diagram.svg)
 

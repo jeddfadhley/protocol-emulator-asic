@@ -2,7 +2,7 @@
 
 - Run: 2026-12-05T18:33:29
 - Chip revision: `v3-frozen-99-gee8d919-dirty` (VERSION register 0x0004 = v4)
-- Received from: `/Users/jedd/Downloads/astra_tests_round1b.zip`
+- Received from: `astra_tests_round1b.zip` (downloaded by the owner)
 - Assembler behind bench.assemble() identical to the kit's tools/pemu_asm.py (kit1b/): yes
 - Manifest: `sealed/received/round1b/MANIFEST.sha256` (sha256 of the manifest: `46cf05c0af69284f7fd8f30591c4a8c6edc69ad5b2872e82b0fa305f7b6a7ee8`)
 - Tests run unmodified: 120

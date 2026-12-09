@@ -219,8 +219,10 @@ More bugs found by the checks are listed in
 - **Input timing.** Inputs are synchronised by two flip-flops, so external
   events are seen 2 clocks later, with one clock of uncertainty near an
   edge.
-- **Reference clock.** Firmware and these docs use 50 MHz. The layout is
-  signed off at a higher clock for margin. Layout numbers are in
+- **Reference clock.** Firmware and these docs use 50 MHz, the
+  recommended clock. The layout is signed off at 66 MHz (15.15 ns, setup
+  checked at every corner, [src/config.json](../src/config.json)), which
+  is the margin. Layout numbers are in
   [v5-layout-notes.md](v5-layout-notes.md).
 
 ## 5. Running the checks

@@ -33,6 +33,7 @@ It fits an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
 130 nm, meets 50 MHz at the slow corner after full routing, and passes Tiny
 Tapeout's precheck and gate-level test
 ([CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)).
+The layout is signed off at 66 MHz (15.15 ns clock period, setup checked at every corner, [src/config.json](../src/config.json)); the recommended clock is 50 MHz, so the difference is margin.
 It is a submitted design: a chip is made only if the entry is selected.
 
 ## See it work

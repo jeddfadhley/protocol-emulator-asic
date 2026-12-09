@@ -3,7 +3,7 @@
 ## At a glance
 
 - **The owner** does not write code: they made the decisions and ran the hardware.
-- **Claude** (Anthropic) wrote the RTL, model, firmware, tests, proofs and documents.
+- **AI tools** (Anthropic's Claude and OpenAI's models) wrote the code, tests and documentation and helped plan.
 - **The rule:** trust nothing without a test, preferably one the AI did not design. Separate agents reviewed the claims.
 - Every AI mistake found, and the check that caught it, is listed below.
 
@@ -64,14 +64,12 @@ never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
 and brought the files back; they are fingerprinted as received and run
 unmodified. Results:
 
-- on the earlier chip revision they were written for, all 180 pass on the
-  RTL (the Python model passes 178 and skips 2 that need raw SPI pins);
-  on this chip, unchanged, 164 of 180 pass on the RTL and the model passes
-  162, fails the same 16 and skips 2. Each of the 16 tests behaviour that
-  changed by design after the spec they were written for (11 are one change
-  to the RAM pointer) ([triage](../sealed/results/round1-on-v5-triage.md),
+- on this chip, unchanged, 164 of 180 pass on the RTL. Each of the other
+  16 tests behaviour that changed by design after the spec they were
+  written for ([triage](../sealed/results/round1-on-v5-triage.md),
   [details](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed));
-- against the 59 hand-planted RTL bugs, round 1 catches 43, round 1b 46,
+- against the 59 hand-planted RTL bugs of the earlier revision they were
+  written for, round 1 catches 43, round 1b 46,
   and together 56 (95%); the 3 left need same-clock or corner cases;
 - its questions about the spec found 14 unclear places. Each true
   behaviour was confirmed on the model and the RTL and pinned by tests,
@@ -79,11 +77,10 @@ unmodified. Results:
   On one (the input synchronizer) the outside reading was right and ours
   was not.
 
-**[OWNER DECISION: how to credit the second vendor's agent (OpenAI
-Codex / GPT) for the pad-retention fix in `src/pe_core.v` (commit
-`4daffae`) and for the overnight proof, coverage, fuzzing and equivalence
-work (`formal/deep/`, `formal/gates_eq.sh`, `test/coverage/`, the fuzzer).
-This paragraph is a placeholder until that is decided.]**
+**Disclosure.** AI tools (Anthropic's Claude and OpenAI's models) were
+used to write code, tests and documentation and to help plan. The owner
+directed the work and made the design decisions. All results are checked
+by the tests and proofs in this repository.
 
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as

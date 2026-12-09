@@ -184,7 +184,7 @@ every judge; most likely 24 to 26. 28 of 28 is possible but unlikely
 ## Procedure
 
 As RUNBOOK.md, "Test 2", with these names: worktree
-`/Users/jedd/IdeaProjects/pemu-sweep` on branch `sweep` from this commit,
+`../pemu-sweep` (next to the main checkout) on branch `sweep` from this commit,
 run directories `~/stranger-sweep-1`, `-2`, `-3`, one per batch
 (`bash stranger/run_agents.sh ~/stranger-sweep-<n> claude-opus-5-5
 <the batch's names>`), audit with `sandbox.py check` and bring home with
