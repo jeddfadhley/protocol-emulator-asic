@@ -173,7 +173,7 @@ The area went to three full engines with their own program memories rather than 
 
 ### Limits
 
-- **No silicon, and no board run of this chip.** The Basys 3 bitstream builds in CI but has not been run on a board, so pad timing and real devices are unmeasured. [basys3 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148) <!-- LOCK: update if the board test runs before submission. -->
+- **No silicon; board timing not yet measured.** The chip runs on a Basys 3 FPGA board: the bitstream from [basys3 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148) (same chip RTL as the lock) reads chip ID 0x5045, version 5, at 50.000 MHz and passes its self-test. Pad timing and real devices are not yet measured on the board. <!-- LOCK: update with board traces. -->
 - **The draws tested transmitters in simulation**, and the agents could read the judge. Receivers are checked by device models, sigrok and the capture replay, not by a blind draw.
 - **Host rate.** SCK is at most clk/8; sustained data faster than one word per about 220 clocks must be staged in the 1,024-word packet RAM.
 - **Firmware counts clocks.** Programs with a divider retune through CLKDIV; programs tuned to a fixed count, such as 10BASE-T at 5 clocks per bit, assume 50 MHz.
