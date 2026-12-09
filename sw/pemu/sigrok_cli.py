@@ -241,6 +241,8 @@ def export_independent(outdir, timing="fast", jobs=None):
 # ----- compare: run the real sigrok-cli -----
 
 LINE = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "(.*?)"(?: ".*")?$')
+LINE_START = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "')
+LINE_MULTI = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "(.*?)"(?: ".*")?$', re.S)
 
 
 def sigrok_cli_cmd(entry, path, cli="sigrok-cli"):
@@ -255,14 +257,29 @@ def run_cli(entry, path, cli="sigrok-cli"):
     cmd = sigrok_cli_cmd(entry, path, cli)
     p = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     rows, junk = [], []
+    pending = None
     for line in p.stdout.splitlines():
-        m = LINE.match(line)
+        # A text with newlines in it (spiflash's status register decode)
+        # comes out over several lines: join them until the quotes close.
+        if pending is not None:
+            pending += "\n" + line
+            m = LINE_MULTI.match(pending)
+            if not m:
+                continue
+            pending = None
+        else:
+            m = LINE.match(line)
+            if not m and LINE_START.match(line):
+                pending = line
+                continue
         if m:
             # sigrok-cli names the decoder instance ("uart-1"); the stand-in the decoder
             rows.append([int(m.group(1)), int(m.group(2)), re.sub(r"-\d+$", "", m.group(3)),
                          m.group(4), m.group(5)])
         elif line.strip():
             junk.append(line)
+    if pending is not None:
+        junk.append(pending)
     crit = [ln for ln in p.stderr.splitlines() if "critical" in ln.lower() or "error" in ln.lower()]
     return rows, {"cmd": cmd, "rc": p.returncode, "unparsed": junk[:10], "stderr": crit[:10]}
 
