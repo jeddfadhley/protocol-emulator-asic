@@ -50,7 +50,7 @@ board played it, and v5 has not run on a board yet.
   vibrato.** These are part of those edges. The firmware (`edges.pasm`,
   3 instructions) does not know what a note is.
 - **Streaming those words** to the chip while the song plays, at about
-  7.5 kB a second for the song on [Listen](listen.md).
+  12 kB a second for the song on [Listen](listen.md).
 
 In plain words: for the chords, bass and melody, the host is the
 synthesiser and the chip is a precise player of the pin changes, four
@@ -107,6 +107,16 @@ the note's fundamental goes as sin(π × width), so:
 | bass | 50% to 20% | about 5 dB |
 | melody | 50% to 24% | about 4 dB, plus a 5.5 Hz vibrato 17.5 cents deep, from 160 ms into a note |
 
+Two more host-made effects:
+
+- **Chorus on the melody.** Pin 7 doubles the melody 7 cents sharp, so the
+  two pins beat slowly (1.8 Hz at A4), like two detuned oscillators.
+  The two pins' edges no longer coincide, so engine 1 needs more words
+  (the data rate below).
+- **Pulse-width wobble on the chord.** Each chord pin's width moves ±8% of
+  the period at 0.7 Hz, the four pins a quarter cycle apart. That is the
+  slow timbre movement of an analogue "PWM pad". It costs no words.
+
 A narrower pulse is also brighter. The mixer's low-pass (below) keeps that
 from turning into buzz. This is a coarse envelope. There is no real volume
 control per pin: a pin is either high or low.
@@ -151,9 +161,9 @@ Grooves*.
 | `edges`: longest stretch | 4,098 ticks (the host splits longer ones) |
 | `drums`: instruction memory | 224 of 512 words |
 | `drums`: time from a word to the next word | rest 5, kick 150,722, snare 131,939, hat 34,760 ticks (1 µs each) |
-| Smooth Grooves, words sent | chord 38,354 + bass/melody/counter-melody 38,386 + drums 60, in 20.4 s (with the extra words that keep the two streams in step, below) |
-| Smooth Grooves, data rate | about 7.5 kB a second on average, peaks of 11.5 kB a second (over 50 ms) |
-| Smooth Grooves, refill deadline | the host must refill the packet RAM at least every 168 ms |
+| Smooth Grooves, words sent | chord 61,748 + bass/melody/counter-melody 61,780 + drums 60, in 20.3 s (with the extra words that keep the two streams in step, below) |
+| Smooth Grooves, data rate | about 12.3 kB a second on average, peaks of 19.9 kB a second (over 50 ms) |
+| Smooth Grooves, refill deadline | the host must refill the packet RAM at least every 96 ms |
 | Pins against plan | every pin change of the chord and of the bass/melody lands exactly where planned, one constant tick late |
 
 Every edge time is rounded to a whole microsecond, so a cycle is at most
@@ -164,8 +174,8 @@ Every edge time is rounded to a whole microsecond, so a cycle is at most
 **Bandwidth: yes, on paper.**
 
 - **Basys 3 bridge.** The 1 Mbaud serial line carries 100,000 bytes a
-  second, and `RAM_DATA` takes a burst of words at 2 bytes each. 7.5 kB a
-  second is about 8% of the line (12% at the peaks).
+  second, and `RAM_DATA` takes a burst of words at 2 bytes each. 12.3 kB a
+  second is about 12% of the line (20% at the peaks).
 - **Tiny Tapeout demo board.** The RP2040's bit-banged MicroPython SPI
   manages only a few kB a second. That is **not enough**. The RP2040's PIO
   or hardware SPI would be, but that is untested.
@@ -192,13 +202,15 @@ Now the deadline is the play time of half the RAM:
   So the converter splits stretches in whichever stream falls behind: one
   word becomes two words with the same pins, so nothing audible changes.
   The two streams' word counts never differ by more than 33. The cost is
-  about 24% more words (the 7.5 kB a second above).
+  about 42% more words (included in the 12.3 kB a second above): the
+  bass/melody stream changes pins far more often than the chord stream,
+  so the chord stream is split to keep up.
 - **The drums need no RAM.** Their words go straight into engine 2's
   4-word TX FIFO. Each word lasts at least 35 ms, so the FIFO holds well
   over 100 ms.
 - **The deadline.** After a refill, each channel has about 475 words ahead
-  of it. At Smooth Grooves' busiest moment (at 17.8 s) those last
-  **168 ms**. So the host has to visit at least every 168 ms, instead of
+  of it. At Smooth Grooves' busiest moment (at 19.3 s) those last
+  **96 ms**. So the host has to visit at least every 96 ms, instead of
   every 0.3 ms.
 - **At the end** both streams play silence, and the host stops the two
   channels (`DMAn_COUNT` 0).
@@ -241,6 +253,11 @@ The resistors set the balance, and the preview uses exactly these values:
 
 The ten resistors in parallel are 909 Ω. With the 33 nF that is a 5.3 kHz
 low-pass, which takes the edge off the square waves.
+
+The preview computes this node once a microsecond, then resamples it to
+44.1 kHz with a polyphase low-pass filter (`scipy.signal.resample_poly`).
+Content above 22 kHz (an ultrasonic pulse-width carrier, for example) is removed rather
+than folded back into the audio band.
 
 We chose these levels from the render. With equal resistors (the first
 version), the melody, the bass and the whole chord came out equally loud,

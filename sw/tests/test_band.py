@@ -145,8 +145,8 @@ def _smooth_grooves():
 def test_streams_stay_in_lockstep():
     """The two rings share the packet RAM half a ring apart: the streams'
     word counts stay within LOCK_SLACK (+1), the pins are unchanged, and the
-    host may leave the RAM alone for over 100 ms even at Smooth Grooves'
-    busiest moment."""
+    host may leave the RAM alone for over 90 ms even at Smooth Grooves'
+    busiest moment (96 ms, with the melody's detuned double on pin 7)."""
     plan = _smooth_grooves()
     w0, w1 = plan["chord"][0], plan["line"][0]
     assert band.lock_drift(w0, w1) <= band.LOCK_SLACK + 1
@@ -164,7 +164,7 @@ def test_streams_stay_in_lockstep():
                 want.append((a, m))
                 last = m
         assert got == want
-    assert band.refill_deadline_us(plan) > 100_000
+    assert band.refill_deadline_us(plan) > 90_000
 
 
 def _excerpt(plan, a, b):

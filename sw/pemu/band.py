@@ -46,6 +46,8 @@ ENVELOPES = {            # (attack ms, start duty, decay tau ms, end duty)
     "counter": (8, 0.50, 800, 0.24),
 }
 VIBRATO = (5.5, 17.5, 160)    # melody notes: Hz, depth in cents, start delay in ms
+DETUNE_CENTS = 7              # pin 7 doubles the melody this much sharp: the two pins beat (a chorus)
+CHORD_PWM = (0.7, 0.08)       # chord pulse width wobble: Hz, +- share of the period (each pin a quarter cycle apart)
 
 
 # ----- one voice: notes -> edges -----
@@ -57,15 +59,17 @@ def duty_at(kind, t_ms):
     return d1 + (d0 - d1) * math.exp(-(t_ms - attack) / tau)
 
 
-def voice_edges(notes, kind):
+def voice_edges(notes, kind, cents=0, pwm=None):
     """[(start us, end us, MIDI note)] -> [(time us, level)]: square waves
-    with the envelope's pulse width, a vibrato on the melody."""
+    with the envelope's pulse width, a vibrato on the melody. `cents`
+    detunes the voice; `pwm` = (Hz, depth, phase in cycles) adds a slow
+    pulse-width wobble, timed from the song's start."""
     out = []
     for s, e, n in notes:
         end = e - RELEASE_US
         if end <= s:
             end = s + (e - s) // 2
-        f0 = music.frequency(n)
+        f0 = music.frequency(n) * 2 ** (cents / 1200)
         t = float(s)
         while t < end:
             ms = (t - s) / 1000
@@ -73,7 +77,10 @@ def voice_edges(notes, kind):
             if kind == "melody" and ms > VIBRATO[2]:
                 f *= 2 ** (VIBRATO[1] / 1200 * math.sin(2 * math.pi * VIBRATO[0] * (ms - VIBRATO[2]) / 1000))
             period = 1e6 / f
-            high = duty_at(kind, ms) * period
+            duty = duty_at(kind, ms)
+            if pwm:
+                duty = max(0.06, duty + pwm[1] * math.sin(2 * math.pi * (pwm[0] * t / 1e6 + pwm[2])))
+            high = duty * period
             out.append((round(t), 1))
             t += high
             out.append((round(t), 0))
@@ -257,13 +264,15 @@ def build_parts(p, hits, beat_us=None):
     """parts {"chord": [4 note lists], "bass", "melody"} (us) and drum hits
     [(us, kind)] -> {"chord": (words, states), "line": (words, states),
     "drums": (words, played, dropped), "end_us"}."""
-    chord_edges = [voice_edges(c, "chord") for c in p["chord"]]
+    chord_edges = [voice_edges(c, "chord", pwm=(*CHORD_PWM, i / 4)) for i, c in enumerate(p["chord"])]
     mel, bas = voice_edges(p["melody"], "melody"), voice_edges(p["bass"], "bass")
+    mel7 = voice_edges(p["melody"], "melody", cents=DETUNE_CENTS)
     w0, s0 = edge_words(chord_edges)
-    # pins 4 and 7: the melody (two pins: louder); 5: the bass; 6: the
-    # counter-melody, or the bass again when there is none
+    # pins 4 and 7: the melody (two pins: louder; pin 7 a few cents sharp,
+    # so the two beat slowly, like two detuned oscillators); 5: the bass;
+    # 6: the counter-melody, or the bass again when there is none
     cnt = voice_edges(p["counter"], "counter") if p.get("counter") else bas
-    w1, s1 = edge_words([mel, bas, cnt, mel])
+    w1, s1 = edge_words([mel, bas, cnt, mel7])
     w0, w1 = lockstep(w0, w1)
     w2, played, dropped = drum_words(hits, beat_us)
     end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"], p.get("counter", [])))

@@ -246,15 +246,14 @@ def mix(logs, end_us):
 
 def write_wav(path, signal_1mhz, us_per_sample=1):
     """A signal sampled every `us_per_sample` us -> 44.1 kHz 16-bit WAV:
-    averaged over each sample (a box filter, against aliasing), DC
-    removed, peak at -3 dBFS."""
+    resampled with a polyphase low-pass (scipy resample_poly, a Kaiser
+    window FIR: flat to about 20 kHz, the pins' ultrasonic content removed
+    rather than folded into the audio band), DC removed, peak at -3 dBFS."""
+    from fractions import Fraction
     import numpy as np
-    c = np.concatenate([[0.0], np.cumsum(signal_1mhz, dtype=np.float64)])
-    rate_in = 1e6 / us_per_sample
-    n = int(len(signal_1mhz) * RATE / rate_in)
-    edges = (np.arange(n + 1) * rate_in / RATE).astype(np.int64)
-    edges[-1] = min(edges[-1], len(signal_1mhz))
-    x = (c[edges[1:]] - c[edges[:-1]]) / np.maximum(edges[1:] - edges[:-1], 1)
+    from scipy.signal import resample_poly
+    r = Fraction(RATE * us_per_sample, 1_000_000)
+    x = resample_poly(np.asarray(signal_1mhz, dtype=np.float64), r.numerator, r.denominator)
     write_wav_44k(path, x)
 
 
