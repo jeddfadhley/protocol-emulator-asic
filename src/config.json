@@ -152,6 +152,8 @@
   "GRT_ADJUSTMENT": 0.10,
   "GRT_LAYER_ADJUSTMENTS": [0, 0.35, 0.10, 0.10, 0],
   "FP_MACRO_HORIZONTAL_HALO": 17,
+  "//": "rc1 flow: detailed routing shorted 149 Metal4 shapes to VPWR over imem0 (PSM-0069, run 48204104987). Reserve its Metal4 footprint during signal routing, as on v6.",
+  "ROUTING_OBSTRUCTIONS": [["Metal4", 551.52, 3.78, 788.32, 195.12]],
 
   "//": "The macros' input slew limit is tight (about 0.6 ns at the slow corner): repair slew and",
   "//": "capacitance again on the routed parasitics, as loom does.",
