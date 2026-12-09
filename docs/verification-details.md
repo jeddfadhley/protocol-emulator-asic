@@ -139,6 +139,7 @@ Each scenario runs twice with identical code:
 | `eth_rx`, `eth_rx_drift` | frames from an independent clock: phase, +100 ppm, jitter, link pulses, oversize frame |
 | `eth_ping` | a laptop model sends ARP and ping; the host code answers through the chip |
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
+| `usb_device_enum`, `usb_device_robust` | the chip as a USB low-speed device: a reference host (±0.25% clock, ±3 ns jitter, random gaps, keep-alives) enumerates it in Linux's order; every reply starts exactly 117 clocks after the host's EOP (allowed 67-216), every bit is 33 clocks, every EOP 66; tokens for another address or endpoint, bad CRCs and truncated packets get no answer ([usb-device.md](usb-device.md)) |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
 | `vga` | 45 lines of 640×480 VGA from both engines: every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make TESTCASE=test_vga_frame`: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
@@ -719,19 +720,22 @@ Every check above uses device models and decoders written by us, so a
 misunderstanding of a protocol could appear on both sides and pass. This
 check removes that. [`sigrok`](https://sigrok.org), the open-source
 logic-analyser project, maintains protocol decoders written by other
-people from the protocols' specifications. `pemu.independent` runs 26
+people from the protocols' specifications. `pemu.independent` runs 27
 existing scenarios unchanged, records every pin on every clock, and gives
 the trace to sigrok's decoder for that protocol (unmodified, from a pinned
 commit). The decoded values must equal what the scenario sent or received,
 with no warnings.
 
-**All 26 pass**:
+**All 27 pass**:
 
 - UART both ways, SPI host and device, SD card commands, I2C
 - CAN transmit and receive (including the chip's own acknowledgements),
   1-Wire, NEC infrared, WS2812
 - USB low speed both ways (CRC5/CRC16 checked by sigrok), DALI, Wiegand,
   JTAG, MDIO, I2S, SWD, PS/2
+- the USB low-speed device enumerating: sigrok's `usb_request` decoder
+  rebuilds every control transfer, the STALLed request and both bus resets
+  from the pins ([usb-device.md](usb-device.md))
 - DHT22, DMX512, LIN, S.BUS, MIDI, the rotary encoder
 
 The checks are not vacuous: corrupting one 30-clock slice of a trace was
@@ -772,7 +776,7 @@ Notes:
   | NEC | 3514 | unit = 562.4 us (spec 562.5) | sigrok workflow |
 
   The last five take from about 10 seconds to 3 minutes each on the model
-  at real speed (NEC is 22 million clocks), so the 26 checks above also
+  at real speed (NEC is 22 million clocks), so the 27 checks above also
   keep a fast variant of each: the scenario runs 10 to 880 times faster
   and the decoder is given a matching "fake" sample rate (the same
   signal, uniformly sped up, relabelled). The fast variants run in the
@@ -782,10 +786,13 @@ Notes:
   50 MHz (that needs CLKDIV 5.25); CLKDIV 5 gives 833 kbit/s, inside the
   WS2812B-V5 datasheet limits and well inside what sigrok's decoder
   accepts.
-- The other 18 checks need no fake sample rate. SPI, SD commands, I2C,
+- The other 19 checks need no fake sample rate. SPI, SD commands, I2C,
   JTAG, MDIO, I2S, SWD, PS/2 and the encoder are clocked or edge-driven:
   sigrok follows the clock line and has no absolute timing to check. USB
-  low speed and CAN run at their real rates (1.5 Mbit/s, 1 Mbit/s). UART,
+  low speed (both sniffer checks and the device) and CAN run at their real
+  rates (1.5 Mbit/s, 1 Mbit/s). The device check also has a variant with
+  Linux's own waits (10 ms resets, 10 ms after SET_ADDRESS), run in the
+  sigrok workflow. UART,
   LIN and MIDI run faster than their usual rates (UART and MIDI at
   1.5625 Mbaud, LIN at 781 kbaud), and the decoder is told that baud rate,
   so the samples are still true 50 MHz samples; LIN and MIDI's own
@@ -795,9 +802,9 @@ Notes:
 - sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
   Bosch CAN 2.0A. That warning is the only one accepted.
 
-Run: `cd sw && python3 -m pemu.independent` (the 26 checks, 20 seconds),
-`python3 -m pemu.independent --timing real` (the five real-speed variants,
-about 7 minutes), and for sigrok-cli
+Run: `cd sw && python3 -m pemu.independent` (the 27 checks, about 40 seconds),
+`python3 -m pemu.independent --timing real` (the six real-speed variants,
+about 10 minutes), and for sigrok-cli
 `python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
 `python3 -m pemu.sigrok_cli compare OUT/manifest.json`.
 
