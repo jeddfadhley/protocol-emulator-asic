@@ -1,0 +1,45 @@
+# A judge following README.md and docs/judges.md literally on a clean runner.
+# The commands and expected output are extracted from the markdown by
+# tools/readme_literal.py, so docs and test cannot drift. Fails on any exit
+# code, output mismatch, missing tool, or a step much slower than stated.
+name: readme-literal
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to clone fresh
+        type: string
+        default: ''
+jobs:
+  judge:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            shell: bash      # Ubuntu's default terminal shell
+          - os: macos-latest
+            shell: zsh       # macOS's default terminal shell
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - name: Fresh clone (no actions/checkout)
+        shell: bash
+        run: |
+          git clone --branch "${{ inputs.branch || github.ref_name }}" \
+            "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/judge"
+          git -C "$RUNNER_TEMP/judge" log -1 --oneline
+      - name: Steps as written
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}   # only for the OSS CAD Suite release lookup
+        run: |
+          cd "$RUNNER_TEMP/judge"
+          /usr/bin/python3 tools/readme_literal.py plan
+          /usr/bin/python3 tools/readme_literal.py run --shell ${{ matrix.shell }}
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: readme-literal-${{ matrix.os }}
+          path: ${{ runner.temp }}/judge/build/readme-literal/
