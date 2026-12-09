@@ -1,17 +1,93 @@
-# Round 3: results (provisional: judging waits for the seed)
+# Round 3: results
 
 The rules, the 19 decoders, the breach rule and the prediction are in
 [ROUND3.md](ROUND3.md), pre-registered in commit `0b01aeb` (pushed
 2026-12-09 09:57 UTC, before any round-3 agent ran). Nothing there was
 changed.
 
-**Status at this commit:** all 19 agents have run and their attempts,
-transcripts and audit are published here. The official verdicts need the
-pre-registered seed, drand round 34676212, which is published at
-2026-12-09 16:00 UTC. The public judge (sigrok.yaml on this branch) has
-been started and waits for that round, then runs all three judges; the
-private judges run when the Mac is back. **No official verdict exists
-yet.** This file is completed after that.
+**Result: 19 of 19 decoders pass every public judge, with 0 breaches.**
+Strict and raw are both 19 of 19. Blind coverage of the 68 is now
+**60 of 68 strict and 65 of 68 raw** (the most possible is 67, because
+ir_irmp has no blind attempt). The prediction was 16 to 19 raw passes,
+most likely 17 or 18. The result is at the top of that range.
+
+**Still open:** ROUND3.md also names private replays of judges (2) and
+(3) in an Ubuntu 24.04 container. They need the Mac's docker and have not
+run yet. Until they do, the counts stand on the stand-in and the public
+sigrok-cli replay below, which runs the same two sigrok-cli setups on
+GitHub. If a private replay later disagrees, both verdicts will be
+published and the lower one counts.
+
+## Seed
+
+drand quicknet round 34676212, published 2026-12-09 16:00:00 UTC:
+randomness `30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97`
+([beacon-round3.txt](beacon-round3.txt)). sigrok.yaml run
+[48287347261](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48287347261)
+fetched it at 16:00:15 UTC from four relays (api.drand.sh,
+drand.cloudflare.com, api2.drand.sh, api3.drand.sh). All four returned the
+same round, randomness and signature. Their responses are in
+`results-round3/beacon-round3-*.json`. A separate fetch from api.drand.sh
+on the Mac at 16:00 UTC returned the same values.
+
+## Verdicts
+
+Judges, as in ROUND3.md: (1) the stand-in, from `python3 stranger/collect.py
+--test 4 --ci 48287347261` run on the Mac at this commit; (2) Ubuntu 24.04's
+sigrok-cli with the decoders at the pinned commit (job `apt`); (3)
+sigrok-cli 0.7.2 with libsigrokdecode built at the pinned commit (job
+`source`). (2) and (3) come from the public run 48287347261 on commit
+`e1db2da`. The Ubuntu-packaged decoders are report only. The full table is
+[results-round3/results.md](results-round3/results.md); the per-decoder
+judge output is in `results-round3/<decoder>.log`.
+
+| decoder | stand-in | Ubuntu sigrok-cli | sigrok-cli 0.7.2 | messages | grade |
+|---|---|---|---|---|---|
+| am230x | PASS | PASS | PASS | 40/40 | pass |
+| can | PASS | PASS | PASS | 31/31 | pass |
+| dali | PASS | PASS | PASS | 18/18 | pass |
+| graycode | PASS | PASS | PASS | 64/64 | pass |
+| i2c | PASS | PASS | PASS | 49/49 | pass |
+| i2s | PASS | PASS | PASS | 16/16 | pass |
+| ir_nec | PASS | PASS | PASS | 8/8 | pass (time-scaled: declares a 1 MHz chip clock, `CLK = 1_000_000`, not 50 MHz) |
+| jtag | PASS | PASS | PASS | 20/20 | pass |
+| mdio | PASS | PASS | PASS | 20/20 | pass |
+| onewire_link | PASS | PASS | PASS | 88/88 | pass |
+| ps2 | PASS | PASS | PASS | 16/16 | pass |
+| rgb_led_ws281x | PASS | PASS | PASS | 27/27 | pass |
+| sdcard_sd | PASS | PASS | PASS | 27/27 | pass |
+| spi | PASS | PASS | PASS | 79/79 | pass |
+| swd | PASS | PASS | PASS | 24/24 | pass |
+| uart | PASS | PASS | PASS | 25/25 | pass |
+| usb_signalling | PASS | PASS | PASS | 488/488 | pass |
+| wiegand | PASS | PASS | PASS | 8/8 | pass |
+| z80 | PASS | PASS | PASS | 60/60 | pass |
+
+No attempt is graded "pass with host help". Every agent claimed plain
+`pass` and no transcript shows host help. Every attempt had 0 warning or
+error annotations under the stand-in.
+
+**Report-only judge (Ubuntu's own decoders):** 18 PASS, 1 FAIL (ps2).
+Annotations differ from the stand-in for ir_nec, ps2, rgb_led_ws281x,
+sdcard_sd, spi, uart and wiegand. The ps2 difference is in where a bit
+annotation ends (stand-in sample 48028, Ubuntu decoder 51028). The
+independent ps_2 check, which uses the chip's own reference program and
+no agent code, fails under the same judge in the same run, at the same
+point (#13, bit end 1863 against 2043). So the difference comes from
+Ubuntu's packaged ps2 decoder, not from this attempt. This judge does not
+count, as in earlier rounds.
+
+## Counts
+
+- **Round 3, strict:** 19 of 19 (0 breaches).
+- **Round 3, raw:** 19 of 19.
+- **Blind coverage of the 68:** strict 41 + 19 = **60**; raw 46 + 19 =
+  **65**. The earlier blind passes are test 1: 9, test 2: 10, sweep: 22
+  strict and 27 raw. None of the 19 round-3 decoders appeared in an
+  earlier round, so nothing is counted twice. The three without a blind
+  pass: ir_irmp (no blind attempt), swim (test 1) and ir_rc5 (the sweep).
+  The follow-ups for swim and ir_rc5 came after harness faults and are
+  not counted. The five sweep breaches count in raw only.
 
 ## How it ran
 
@@ -73,14 +149,5 @@ are byte-identical to the sandbox copies.
 
 ## Still to do
 
-1. After 16:00 UTC: the public sigrok.yaml run on this branch (started
-   unattended; it fetches the seed itself, `stranger/fetch_round3_beacon.py`)
-   gives the stand-in, Ubuntu sigrok-cli + pinned decoders, and sigrok-cli
-   0.7.2 built at the pin. Then commit `beacon-round3.txt` and the relay
-   responses, run `python3 stranger/collect.py --test 4` and the private
-   container judges, and fill in the table below.
-2. Coverage. If the official verdicts match the agents' own runs, blind
-   coverage of the 68 becomes: strict 41 + round-3 passes (test 1: 9,
-   test 2: 10, sweep strict: 22), raw 46 + round-3 passes (sweep raw 27).
-   With 19 round-3 passes that is 60 strict and 65 raw of 68 (max 67:
-   ir_irmp has no blind attempt).
+1. The private container replays of judges (2) and (3) (ROUND3.md,
+   "Judges"). They need the Mac's docker.
