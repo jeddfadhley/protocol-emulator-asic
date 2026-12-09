@@ -1,0 +1,40 @@
+- V e r i l a t i o n   R e p o r t: Verilator 5.052 2026-09-05 rev conda-forge build 
+- Verilator: Built from 0.648 MB sources in 11 modules, into 1.493 MB in 8 C++ files needing 0.001 MB
+- Verilator: Walltime 23.103 s (elab=0.022, cvt=0.646, bld=22.394); cpu 0.219 s on 2 threads; allocated 35.156 MB
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 1329, "setup_clocks": 305, "annuls": 33, "timeouts": 0, "packet_writes": 42, "execution_clocks": 1024, "opcode_7": 232, "opcode_5": 888, "opcode_4": 203, "opcode_1": 58, "opcode_6": 110, "opcode_0": 390, "opcode_2": 77, "opcode_3": 26, "spi_writes": 2, "spi_reads": 2, "cases": 1, "engine_programs": 3}, "last_seed": 100000, "wall_seconds": 0.317, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 128508, "setup_clocks": 25084, "annuls": 2684, "timeouts": 3328, "packet_writes": 3917, "execution_clocks": 103424, "opcode_7": 21271, "opcode_5": 16399, "opcode_4": 18483, "opcode_1": 3960, "opcode_6": 5428, "opcode_0": 15529, "opcode_2": 1969, "opcode_3": 2965, "spi_writes": 202, "spi_reads": 202, "cases": 101, "engine_programs": 303}, "last_seed": 100100, "wall_seconds": 25.786, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 255420, "setup_clocks": 49596, "annuls": 4754, "timeouts": 6709, "packet_writes": 8145, "execution_clocks": 205824, "opcode_7": 39978, "opcode_5": 29603, "opcode_4": 35079, "opcode_1": 7289, "opcode_6": 11210, "opcode_0": 35175, "opcode_2": 3549, "opcode_3": 3973, "spi_writes": 402, "spi_reads": 402, "cases": 201, "engine_programs": 603}, "last_seed": 100200, "wall_seconds": 49.036, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 382212, "setup_clocks": 73988, "annuls": 7238, "timeouts": 10923, "packet_writes": 12054, "execution_clocks": 308224, "opcode_7": 60262, "opcode_5": 42463, "opcode_4": 52622, "opcode_1": 11105, "opcode_6": 20069, "opcode_0": 49072, "opcode_2": 4994, "opcode_3": 5856, "spi_writes": 602, "spi_reads": 602, "cases": 301, "engine_programs": 903}, "last_seed": 100300, "wall_seconds": 74.279, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 509315, "setup_clocks": 98691, "annuls": 9253, "timeouts": 14526, "packet_writes": 16301, "execution_clocks": 410624, "opcode_7": 79755, "opcode_5": 57021, "opcode_4": 70762, "opcode_1": 15103, "opcode_6": 25483, "opcode_0": 65077, "opcode_2": 6265, "opcode_3": 7794, "spi_writes": 802, "spi_reads": 802, "cases": 401, "engine_programs": 1203}, "last_seed": 100400, "wall_seconds": 96.617, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 636540, "setup_clocks": 123516, "annuls": 11567, "timeouts": 18354, "packet_writes": 19962, "execution_clocks": 513024, "opcode_7": 98222, "opcode_5": 68526, "opcode_4": 86474, "opcode_1": 19272, "opcode_6": 31546, "opcode_0": 78822, "opcode_2": 8198, "opcode_3": 9091, "spi_writes": 1002, "spi_reads": 1002, "cases": 501, "engine_programs": 1503}, "last_seed": 100500, "wall_seconds": 116.066, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 763264, "setup_clocks": 147840, "annuls": 13862, "timeouts": 22563, "packet_writes": 23999, "execution_clocks": 615424, "opcode_7": 116518, "opcode_5": 86642, "opcode_4": 106318, "opcode_1": 23420, "opcode_6": 38520, "opcode_0": 95295, "opcode_2": 9843, "opcode_3": 10784, "spi_writes": 1202, "spi_reads": 1202, "cases": 601, "engine_programs": 1803}, "last_seed": 100600, "wall_seconds": 136.815, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 889948, "setup_clocks": 172124, "annuls": 16742, "timeouts": 26214, "packet_writes": 27956, "execution_clocks": 717824, "opcode_7": 139513, "opcode_5": 100279, "opcode_4": 123608, "opcode_1": 28300, "opcode_6": 44548, "opcode_0": 114791, "opcode_2": 11895, "opcode_3": 13151, "spi_writes": 1402, "spi_reads": 1402, "cases": 701, "engine_programs": 2103}, "last_seed": 100700, "wall_seconds": 157.202, "complete": false}
+{"seed": 100000, "clocks_per_case": 1024, "assembler": {"rejected": 5149, "accepted": 4814, "invalid": 37}, "rtl": {"clocks": 1016880, "setup_clocks": 196656, "annuls": 18765, "timeouts": 29025, "packet_writes": 31776, "execution_clocks": 820224, "opcode_7": 158114, "opcode_5": 116593, "opcode_4": 139818, "opcode_1": 31489, "opcode_6": 51642, "opcode_0": 131131, "opcode_2": 13914, "opcode_3": 16032, "spi_writes": 1602, "spi_reads": 1602, "cases": 801, "engine_programs": 2403}, "last_seed": 100800, "wall_seconds": 177.39, "complete": false}
+Traceback (most recent call last):
+  File "/home/user/project/test/fuzz_programs.py", line 469, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/project/test/fuzz_programs.py", line 443, in main
+    failure, coverage = simulate(exe, case)
+                        ~~~~~~~~^^^^^^^^^^^
+  File "/home/user/project/test/fuzz_programs.py", line 175, in simulate
+    raw = subprocess.run([exe], input=b"".join(INPUT.pack(*row) for row in rows),
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         stdout=subprocess.PIPE, check=True).stdout
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 669, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1213, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2109, in _execute_child
+    part = os.read(errpipe_read, 50000)
+KeyboardInterrupt

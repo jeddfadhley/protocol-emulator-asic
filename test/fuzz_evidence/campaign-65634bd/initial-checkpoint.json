@@ -1,0 +1,40 @@
+{
+  "assembler": {
+    "accepted": 4814,
+    "crash": 0,
+    "invalid": 37,
+    "rejected": 5149,
+    "roundtrip": 0
+  },
+  "clocks_per_case": 1024,
+  "complete": false,
+  "last_seed": 123600,
+  "rtl": {
+    "annuls": 501007,
+    "cases": 23601,
+    "clocks": 30006122,
+    "dma_rx_writes": 263875,
+    "dma_tx_reads": 350199,
+    "engine_programs": 70803,
+    "execution_clocks": 24167424,
+    "host_writes": 380985,
+    "mac_reads": 883164,
+    "mac_writes": 293383,
+    "mismatches": 0,
+    "opcode_0": 4064591,
+    "opcode_1": 976125,
+    "opcode_2": 452038,
+    "opcode_3": 424350,
+    "opcode_4": 4062997,
+    "opcode_5": 3196540,
+    "opcode_6": 1730448,
+    "opcode_7": 4455678,
+    "packet_writes": 938243,
+    "setup_clocks": 5838698,
+    "spi_reads": 47202,
+    "spi_writes": 47202,
+    "timeouts": 841520
+  },
+  "seed": 100000,
+  "wall_seconds": 4446.95
+}

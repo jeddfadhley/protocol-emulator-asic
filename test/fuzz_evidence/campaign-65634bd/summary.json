@@ -1,0 +1,32 @@
+{
+  "assembler": {
+    "accepted": 4814,
+    "invalid": 37,
+    "rejected": 5149
+  },
+  "clocks_per_case": 1024,
+  "complete": false,
+  "last_seed": 100800,
+  "rtl": {
+    "annuls": 18765,
+    "cases": 801,
+    "clocks": 1016880,
+    "engine_programs": 2403,
+    "execution_clocks": 820224,
+    "opcode_0": 131131,
+    "opcode_1": 31489,
+    "opcode_2": 13914,
+    "opcode_3": 16032,
+    "opcode_4": 139818,
+    "opcode_5": 116593,
+    "opcode_6": 51642,
+    "opcode_7": 158114,
+    "packet_writes": 31776,
+    "setup_clocks": 196656,
+    "spi_reads": 1602,
+    "spi_writes": 1602,
+    "timeouts": 29025
+  },
+  "seed": 100000,
+  "wall_seconds": 177.39
+}
