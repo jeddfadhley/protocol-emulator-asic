@@ -323,7 +323,8 @@ def main(output, viewer_dir=None):
               "figures/v5-block-diagram.svg", "figures/v5-band.svg",
               "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS,
               "media/render/pemu-v5-pixel-exploded-hero-1280.png", "media/render/pemu-v5-pixel-exploded-hero-1920.png",
-              "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4"]
+              "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4",
+              "media/render/pemu-v5-pixel-loop-1280-poster.png"]
     # Every local picture the write-up and the datasheet show (wu-*.svg figures, the VGA frame, the layout render, the pinout).
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
         if pic not in assets:
@@ -362,7 +363,7 @@ def main(output, viewer_dir=None):
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
-        description="Scroll through Chronium’s signed-off layout: the tile, the engines, the memories and the wiring.", styles=["tour.css"]))
+        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
     (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '

@@ -306,7 +306,7 @@ def quadrant(anchor, name, line, visual, more, href):
 
 
 def demos_page():
-    """One screen: three live demos; Video takes the left column."""
+    """One screen: three live demos; Audio takes the full second row."""
     video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
@@ -384,6 +384,15 @@ def writeup_page(text, render, extra=None):
                 f'<video data-autoloop muted loop playsinline controls preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
                 f'poster="{stem}-poster.png" aria-label="{alt}"><source src="{stem}.webm" type="video/webm">'
                 f'<source src="{stem}.mp4" type="video/mp4"></video>', 1)
+        elif "pemu-v5-pixel-loop" not in markup:
+            # The layout render loop stays under the opening figure (owner, 9 Dec) until it is decided which one opens the page.
+            stem = "media/render/pemu-v5-pixel-loop-1280"
+            hook += ('<figure class="hook media loop"><video data-autoloop muted loop playsinline controls preload="metadata" '
+                     f'width="1280" height="720" poster="{stem}-poster.png" aria-label="Pixel-art view of the signed-off layout with '
+                     'its layers pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four '
+                     f'pale SRAM blocks at the front"><source src="{stem}.webm" type="video/webm"><source src="{stem}.mp4" '
+                     'type="video/mp4"></video><figcaption>Chronium’s signed-off layout: three engines, four memories, IHP 130 nm. '
+                     '<a href="tour.html">Layout tour</a></figcaption></figure>')
     lead = (subtitle or "How the chip works and how it was checked.") + ' <a href="writeup.pdf">PDF</a>'
     return doc("Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

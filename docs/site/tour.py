@@ -32,16 +32,28 @@ def stops():
          "blue, pink and purple are signal wires, and the four pale blocks along the front are memories. "
          f"About {p('unused')} of the tile is empty space or filler cells.",
          "Sign-off run 48222617918; layer heights exaggerated"),
+        (1, ["pins"], "Pins",
+         f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge, within 191 µm of the corner. "
+         "The tile has no pads of its own: Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
+         "Pin positions: DEF (exact)"),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
          f"Each engine runs its own program on its own pins. The squares show where the placer put each engine’s logic: "
          f"{chip('engine0', 'Engine 0')}, {chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about "
          f"{a('engine0')} ({p('engine0')} of the tile) each.",
          "Approximate: squares where one engine owns 40% of the cell area, from netlist matching"),
-        (3, ["imem0", "imem1", "imem2", "pram"], "Memories",
-         f"Four SRAMs ({chip('sram', 'outlined')}): each engine reads its program from its own block of 512 words × 16 bits "
-         f"({a('imem0')} each), and the taller packet RAM, 1,024 words × 16 bits ({a('pram')}), is shared by all three "
-         f"through the DMA unit. Together {p('imem0', 'imem1', 'imem2', 'pram')} of the tile.",
+        (3, ["imem0", "imem1", "imem2"], "Program memories",
+         f"Each engine reads its program from its own SRAM of 512 words × 16 bits ({chip('sram', 'outlined')}). "
+         f"The three blocks are identical: {a('imem0')} each, {p('imem0', 'imem1', 'imem2')} of the tile together.",
          "SRAM positions: DEF (exact)"),
+        (4, ["pram", "dma"], "Packet RAM and DMA",
+         f"The taller block is the packet RAM, 1,024 words × 16 bits ({a('pram')}). The three engines share it through "
+         f"the DMA unit ({chip('dma', 'squares')}, {a('dma')}), which the placer put near the pins.",
+         "SRAM: DEF (exact). DMA squares: approximate"),
+        (5, ["mac", "crc", "line", "spi"], "Shared helpers",
+         f"One {chip('mac', 'multiply-accumulate unit')} ({a('mac')}) serves all three engines. Each engine also has a "
+         f"{chip('crc', 'CRC unit')} and a {chip('line', 'line decoder')} ({a('crc')} and {a('line')} in total). "
+         f"The host loads programs through the {chip('spi', 'SPI port')} ({a('spi')}).",
+         "Approximate: squares where one block owns 40% of the cell area"),
         (6, [], "Up close",
          "About 500 µm across. The orange straps carry power over two layers of signal wiring, and the posts under them "
          "take it down to the cells. "
@@ -114,5 +126,7 @@ def tour_page(viewer):
         f'{overlays(cam, plan)}</svg></div></div>'
         f'<div class="steps">{"".join(steps)}</div>'
         f'<script type="application/json" id="tour-cam">{config}</script></div>'
-        '<div class="doc"><div class="doc-main tour-end"><p>Renders of the signed-off GDS; '
-        f'SRAM positions from the routed DEF, engine positions approximate (netlist matching).</p><p>{links}</p></div></div>')
+        '<div class="doc"><div class="doc-main tour-end"><p>Pixel-art renders of the signed-off GDS, with the layers pulled apart. '
+        'SRAM and pin positions come from the routed DEF. Logic positions are approximate: synthesis flattened the design, '
+        'so each cell is assigned to a block by tracing its signals, the same method as the area figures. '
+        f'Areas are cell footprints from the GDS.</p><p>{links}</p></div></div>')
