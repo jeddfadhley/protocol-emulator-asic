@@ -431,11 +431,13 @@ async def test_a4_packet_ram_on_reset_edge(dut):
 
 
 async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, quiet_bus=False,
-                       ops=None, strap=None):
+                       ops=None, strap=None, pin_inputs=None, after_clock=None):
     """Apply `script` (register writes), then random traffic, comparing the
     RTL with the model every clock. `toggle` = (pin mask, probability) makes
     those input pins change often; `quiet_bus` keeps the host idle; `ops`
-    gives the bus traffic after the script instead (writes only)."""
+    gives the bus traffic after the script instead. Directed tests can supply
+    pin_inputs[cyc] including setup clocks, and after_clock(cyc, model) to
+    sample additional state once the rising edge has settled."""
     # Strap (v4): ui_in[7] (pin 15) during reset sets uo_out's starting level
     if strap is None:
         strap = int(rng.random() < 0.3)
@@ -481,10 +483,13 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                 we, re, rc, pre, wdata = 0, 0, 0, 1, 0
             elif not (we or rc) and rng.random() < 0.02:
                 pre = 1  # a pre-read whose load never comes (CS_N rose)
-        if rng.random() < toggle_p:
-            pins ^= 1 << rng.randrange(16)
-        if toggle and rng.random() < toggle[1]:
-            pins ^= toggle[0] & rng.randrange(1 << 16)
+        if pin_inputs is not None:
+            pins = pin_inputs[cyc]
+        else:
+            if rng.random() < toggle_p:
+                pins ^= 1 << rng.randrange(16)
+            if toggle and rng.random() < toggle[1]:
+                pins ^= toggle[0] & rng.randrange(1 << 16)
         hist = (hist + [(cyc, we, re, rc, pre, hex(addr), hex(wdata), model.dch[1].addr, model.dch[1].count, len(model.engines[1].rxf))])[-6:]
         dut.bus_we.value = we
         dut.bus_re.value = re
@@ -600,6 +605,8 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
         await RisingEdge(dut.clk)
         await cocotb.triggers.ReadOnly()
         assert int(dut.pin_pad.value) == model.pad_early(), f"{ctx}: pad (first half)"
+        if after_clock is not None:
+            after_clock(cyc, model)
         coverage["late_pins"] += bool(model.pin_late & (model.pin_out ^ model.pin_prev))
         await Timer(9, unit="ns")
 
