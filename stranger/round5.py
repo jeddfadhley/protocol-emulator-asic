@@ -9,6 +9,7 @@
     python3 stranger/round5.py selftest <decoder>     # -> stranger/r5/<decoder>/selftest.txt
     python3 stranger/round5.py seal                   # -> stranger/r5/SHA256SUMS
     python3 stranger/round5.py files examiner|programmer <decoder>   # the sandbox file list
+    python3 stranger/round5.py leakscan               # -> stranger/r5/leakscan.txt (task-sheet review input)
     python3 stranger/round5.py practice-srd           # decoder dir for the practice protocol
 
 Two roles, each a fresh Claude Code session in its own sandbox (round3.py's
@@ -149,6 +150,16 @@ def sources(role, decoder):
         if decoder == "ir_irmp":
             out.update(_walk(irmp_src(), "decoder/irmp"))
             out["libirmp.dylib"] = os.path.join(ROOT, "build", "libirmp", "libirmp.dylib")
+    elif role == "taskreview":          # decoder is "all": every task sheet and decoder
+        base = os.path.join(HERE, "r5")
+        for d in sorted(os.listdir(base)):
+            if os.path.isfile(os.path.join(base, d, "TASK.md")):
+                out[f"tasks/{d}/TASK.md"] = os.path.join(base, d, "TASK.md")
+                out.update(_walk(os.path.join(decoders_root(d), d), f"decoders/{d}"))
+        out["tasks/leakscan.txt"] = os.path.join(base, "leakscan.txt")
+        out["tasks/task_template.md"] = os.path.join(KIT, "task_template.md")
+        out["ROUND5-PREREG.md"] = os.path.join(HERE, "ROUND5-PREREG.md")
+        del out["docs/isa.md"], out["docs/programming.md"]
     else:
         for f in PROGRAMMER_PEMU:
             out[f"sw/pemu/{f}"] = os.path.join(ROOT, "sw", "pemu", f)
@@ -183,14 +194,14 @@ def make(role, decoder, dest, dirty=False):
                 f.write(periph_reduced())
         else:
             shutil.copy2(path, out)
-    if role == "examiner":
+    if role == "examiner" and decoder != "all":
         git = os.path.join(dest, "build", "libsigrokdecode", ".git")
         for d in ("objects", "refs"):
             os.makedirs(os.path.join(git, d))
         from pemu import sigrok
         with open(os.path.join(git, "HEAD"), "w") as f:
             f.write(sigrok.COMMIT + "\n")
-    os.makedirs(os.path.join(dest, "stranger", decoder))
+    os.makedirs(os.path.join(dest, "stranger", decoder), exist_ok=True)
     for d in (".tmp", ".access", ".harness"):
         os.makedirs(os.path.join(dest, d))
     with open(os.path.join(dest, ".harness", "sitecustomize.py"), "w") as f:
@@ -237,6 +248,10 @@ def check(role, decoder, dest, logdir):
 
 def back(role, decoder, dest):
     src = os.path.join(dest, "stranger", decoder)
+    if role == "taskreview":
+        shutil.copy2(os.path.join(src, "review-tasks.md"), os.path.join(HERE, "r5", "review-tasks.md"))
+        print("copied review-tasks.md -> stranger/r5/")
+        return
     out = os.path.join(HERE, "r5", decoder) if role == "examiner" else \
         os.path.join(HERE, decoder + SUFFIX)
     need = ["hidden.py", "TASK.md"] if role == "examiner" else ["handin.py"]
@@ -310,6 +325,43 @@ def practice_srd():
     return d
 
 
+def leakscan():
+    """Mechanical half of the task-sheet review: every annotation id and
+    description, option id and annotation-row id of each decoder (4+
+    characters) and every '%'-format string in its pd.py that appears in
+    its TASK.md, plus code-like lines. Findings go to the reviewer, who
+    decides (ROUND5-PREREG.md, "Review of task sheets")."""
+    import re
+    base = os.path.join(HERE, "r5")
+    out = []
+    for d in sorted(os.listdir(base)):
+        task = os.path.join(base, d, "TASK.md")
+        if not os.path.isfile(task):
+            continue
+        text = open(task).read()
+        pd = os.path.join(decoders_root(d), d, "pd.py")
+        words = set()
+        if os.path.isfile(pd):
+            src = open(pd).read()
+            for m in re.finditer(r"\(\s*'([^']{4,})'\s*,\s*'([^']{4,})'", src):
+                words |= {m.group(1), m.group(2)}
+            for m in re.finditer(r"'id'\s*:\s*'([^']{4,})'", src):
+                words.add(m.group(1))
+            for m in re.finditer(r"'([^'\n]*%[0-9.]*[dxXsc][^'\n]*)'", src):
+                if len(m.group(1)) >= 4:
+                    words.add(m.group(1))
+        hits = sorted(w for w in words if re.search(r"(?<![\w])" + re.escape(w) + r"(?![\w])", text))
+        tmpl = open(os.path.join(KIT, "task_template.md")).read()
+        code = [ln for ln in text.splitlines() if ln.strip() not in tmpl and re.match(r"\s*(def |import |from \w+ import|async def|\.program|set pins|out pins)", ln)]
+        out.append(f"{d}: {len(hits)} decoder strings, {len(code)} code-like lines"
+                   + (f"; strings: {hits}" if hits else "") + (f"; code: {code[:3]}" if code else ""))
+    path = os.path.join(base, "leakscan.txt")
+    with open(path, "w") as f:
+        f.write("\n".join(out) + "\n")
+    print("\n".join(out))
+    print("->", path)
+
+
 def files(role, decoder):
     for rel in sorted(sources(role, decoder)):
         print(rel)
@@ -332,6 +384,8 @@ if __name__ == "__main__":
             sys.exit(selftest(a[1]))
         elif cmd == "seal":
             seal()
+        elif cmd == "leakscan":
+            leakscan()
         elif cmd == "files":
             files(a[1], a[2])
         elif cmd == "practice-srd":

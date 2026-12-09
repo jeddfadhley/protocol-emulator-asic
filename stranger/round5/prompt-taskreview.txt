@@ -1,0 +1,28 @@
+You review the task sheets of a published, pre-registered test (Round 5;
+ROUND5-PREREG.md in this directory, "Review of task sheets"). Each task
+sheet tasks/<decoder>/TASK.md was written by an examiner from a public
+protocol spec and from sigrok's decoder (decoders/<decoder>/), for a
+programmer who will never see the decoder. Nobody will help you: when
+something is unclear, decide and write down why.
+
+For every task sheet, decide two things, from the sheet and its decoder:
+
+1. DECODER LEAK: does the sheet copy anything that comes from the decoder
+   rather than the protocol: annotation class names or texts, the
+   decoder's output text formats, option names, or code? Words that are
+   simply the protocol's own vocabulary (byte, frame, address, data, ack)
+   are not a leak. tasks/leakscan.txt lists, per sheet, the decoder strings
+   found in it by a mechanical scan, most of them ordinary words: use it as
+   a starting point, not a verdict.
+2. FIRMWARE HINT: does the sheet give code, assembly, an implementation
+   recipe for the chip, or anything beyond what the protocol requires on
+   the wire? (Pins, clock, settings, message format, timing facts with
+   spec sections, and the standard "Host" paragraph from
+   tasks/task_template.md are required, not hints.)
+
+Do not edit any sheet. Write stranger/all/review-tasks.md: one table row
+per sheet (decoder | leak: none or what, with the line | hint: none or
+what | verdict: valid / invalid), then a short list of the invalid ones
+with the rule. Be strict but fair: a sheet is invalid only for a real leak
+or hint, quoted. Read only this directory; no network. Write only that file.
+End with one line: TASKREVIEW: <n> sheets, <k> invalid.

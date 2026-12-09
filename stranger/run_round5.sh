@@ -26,7 +26,7 @@
 set -euo pipefail
 [ $# -ge 4 ] || { sed -n '2,25p' "$0"; exit 2; }
 ROLE=$1; RUN=$2; MODEL=$3; shift 3
-case "$ROLE" in examiner|programmer) ;; *) echo "role: examiner or programmer" >&2; exit 2;; esac
+case "$ROLE" in examiner|programmer|taskreview) ;; *) echo "role: examiner, programmer or taskreview" >&2; exit 2;; esac
 BATCH=${BATCH:-4}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 RUN=$(python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$RUN")

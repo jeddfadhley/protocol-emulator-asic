@@ -1,18 +1,13 @@
 # Round 5: the 68 logic decoders, kit-only, first hand-in, hidden tests
 
-**Status: DRAFT, not yet pre-registered.** This file becomes the
-pre-registration in the commit that seals the hidden tests (step 3 of
-"Procedure"); the time that commit is pushed to `origin/stranger-round5` is
-the pre-registration. Until then the owner may change anything here. After
-it, nothing above "Results" changes; what happens goes in
-ROUND5-RESULTS.md.
-
-**Owner decisions still open** (delete this block at the seal):
-1. Scope: all 68 (recommended, below) or a drawn subset ("Scope").
-2. Examiner phase on Thursday 10 December before the usage reset; programmer
-   phase from 21:00 UTC that day, after it ("Schedule").
-3. The prediction ("Prediction"), written now; the owner may replace it
-   before the seal, not after.
+**Status: final text, approved by the owner on 2026-12-09** (scope all 68,
+the prediction below, the schedule below). This text is committed and
+pushed before any pool session runs. The pre-registration proper is the
+**seal commit** (step 3 of "Procedure"), which adds the 68 hidden tests and
+task sheets and their SHA-256 and is pushed to `origin/stranger-round5`
+before any programmer session starts; its push time is recorded in
+ROUND5-RESULTS.md. Nothing above "Dry run" changes after this push; what
+happens goes in ROUND5-RESULTS.md.
 
 ## Question
 
@@ -38,12 +33,7 @@ not fit"; it stays in the count. The seven measurement decoders (counter,
 guess_bitrate, jitter, numbers_and_state, pwm, signature, timing) are in the
 68 and reported as measurement decoders, as in the sweep.
 
-Alternative, if the owner chooses it: a drawn subset of 24, drawn from
-round5.txt by drand quicknet round 34710412 (2026-12-10 20:30:00 UTC) with
-[draw.py](draw.py)'s method, after the 68 hidden tests are sealed and before
-any programmer runs. Only the programmer phase would shrink; the examiners
-still write all 68 hidden tests before the draw, so no test is written
-knowing it will be used.
+There is no draw: every decoder in the pool is attempted.
 
 ## Roles
 
@@ -105,10 +95,13 @@ FAIL; TASK.md must fit on a page. The examiner works until it prints
 session, it is published as it is, and its decoder is scored "no valid
 test" (not a pass, not a programmer failure). It is not rewritten.
 
-**Review of task sheets before the seal.** One reviewer pass over the 68
-task sheets for the two leak rules above (decoder text, firmware hints).
-A sheet that breaks one is published with the finding; the decoder is
-scored "no valid test". Sheets are not edited.
+**Review of task sheets before the seal.** One reviewer session
+([prompt-taskreview.txt](round5/prompt-taskreview.txt)) reads all 68 task
+sheets with their decoders and a mechanical scan of decoder strings found
+in each sheet (`round5.py leakscan`), for the two rules above (decoder
+text, firmware hints), and writes `stranger/r5/review-tasks.md`. A sheet it
+finds invalid is published with the finding and its decoder is scored "no
+valid test". Sheets are not edited.
 
 **The seal.** `round5.py seal` writes SHA-256 of every hidden.py, TASK.md,
 NOTES.md and selftest.txt to `stranger/r5/SHA256SUMS`. The commit with
@@ -135,7 +128,9 @@ which is not counted as a pass.
 **One hand-in.** What is in the sandbox's stranger/<decoder>/ when the
 session ends is the hand-in. There is no second session. One `Continue.`
 is allowed only after an infrastructure error (API error, rate limit,
-crash), and is published, as in round 3.
+crash: the session has no successful final result), and is published, as
+in round 3 ([continue_round5.sh](continue_round5.sh), the same session
+resumed in the same sandbox). The same holds for examiner sessions.
 
 ## Seed
 
@@ -203,7 +198,7 @@ transcript that reaches or shows anything outside), and macOS's sandbox
 denial log for the whole run. The sandbox files are read-only (mode 444).
 An examiner breach makes its decoder "no valid test".
 
-## Prediction (written before any session ran)
+## Prediction (written before any session ran; approved by the owner)
 
 From the earlier rounds (round 3: 19 of 19, with the decoder and judge),
 the 68 names, and the new terms, without studying any decoder: **50 of 68
@@ -245,16 +240,19 @@ and programmer $1.5 to $2.5 per decoder: for all 68, 136 sessions,
 programmers about 4 to 6 hours. GitHub: sigrok.yaml once, stranger-rtl
 68 jobs (RTL only), controls about 20 shards.
 
-**Schedule (UTC = GMT in December):**
+**Schedule (UTC = GMT in December), run unattended by
+[round5_examiners.sh](round5_examiners.sh) and
+[round5_programmers.sh](round5_programmers.sh) (nohup, logs in
+`~/stranger-r5-driver/`), 4 sessions at a time:**
 
 | when | what |
 |---|---|
-| Thu 10 Dec, from ~10:00 | examiner phase, 68 sessions, 4 at a time (before the usage reset) |
-| Thu 10 Dec, by ~20:30 | organiser's selftest reruns, task-sheet review, `round5.py seal`, commit and push: the pre-registration |
-| Thu 10 Dec, 21:00 | owner presses the free usage reset |
-| Thu 10 Dec, from ~21:05 | programmer phase, 68 sessions, 4 at a time (to about 03:00 Fri) |
-| Fri 11 Dec, morning | back, build, audit, reviewer session; commit and push all hand-ins |
-| Fri 11 Dec, 12:00 | seed: drand quicknet 34729012 |
+| Thu 10 Dec 10:00 | examiner phase starts: 68 sessions, then one `Continue.` for any infrastructure error |
+| after the examiners (about 13:00-14:00) | audit, copy back, organiser selftest of every hidden test, leak scan, task-sheet reviewer session, `round5.py seal`; commit and push: **the seal** (deadline 20:30) |
+| Thu 10 Dec 21:00 | owner presses the free usage reset and creates the go file |
+| Thu 10 Dec 21:05 at the earliest | programmer phase: starts only if the seal commit is on `origin/stranger-round5` and the go file exists; 68 sessions (to about 03:00 Fri), then one `Continue.` for any infrastructure error; audit, copy back with shims; commit and push |
+| Fri 11 Dec, morning | hand-in reviewer session ([prompt-reviewer.txt](round5/prompt-reviewer.txt)); commit and push, all before the seed |
+| Fri 11 Dec 12:00 | seed: drand quicknet 34729012 (fallback 34757812, Sat 12 Dec 12:00, if a programmer session is still running) |
 | Fri 11 Dec, afternoon | judges 1-4 (model on the Mac; sigrok.yaml and stranger-rtl.yaml on GitHub), controls, ROUND5-RESULTS.md |
 
 ## Procedure
