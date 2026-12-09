@@ -308,6 +308,44 @@ def judge_one(a):
     return 0 if ok else 1
 
 
+def wire_events(s, mask):
+    """[(clock, value)] of every change of the decoder's wires (bits in mask)."""
+    out, prev = [], None
+    for i, v in enumerate(s):
+        w = v & mask
+        if w != prev:
+            out.append((i, w))
+            prev = w
+    return out
+
+
+def compare_wires(ev0, ev1, span=None):
+    """How an accepted program change altered what the decoder's wires carry.
+    span: (first start, last end) sample of the judged annotations on the clean trace."""
+    if ev0 == ev1:
+        return {"class": "identical", "note": "the decoder's wires are identical, clock for clock"}
+    v0, v1 = [v for _, v in ev0], [v for _, v in ev1]
+    if v0 == v1:
+        d = [abs((b[0] - b0) - (a[0] - a0)) for (a, b), (a0, b0) in
+             zip(zip(ev0[1:], ev1[1:]), zip([x[0] for x in ev0[:-1]], [x[0] for x in ev1[:-1]]))]
+        rel = max((abs((ev1[k + 1][0] - ev1[k][0]) - (ev0[k + 1][0] - ev0[k][0])) /
+                   max(1, ev0[k + 1][0] - ev0[k][0]) for k in range(len(ev0) - 1)), default=0)
+        return {"class": "timing", "note": f"same sequence of wire values ({len(v0)} changes); "
+                f"timing only: largest change of one interval {max(d, default=0)} clocks "
+                f"({rel:.0%} of that interval)", "max_rel": rel}
+    k = next((i for i, (a, b) in enumerate(zip(v0, v1)) if a != b), min(len(v0), len(v1)))
+    at = ev0[k][0] if k < len(ev0) else ev0[-1][0]
+    where = ""
+    if span:
+        where = ("before the first judged message" if at < span[0] else
+                 "after the last judged message" if at > span[1] else
+                 "inside the judged messages")
+        where = f", first at clock {at:,}: {where} (clean messages span {span[0]:,}-{span[1]:,})"
+    return {"class": "values", "where": where.split(": ")[-1].split(" (")[0] if where else "",
+            "note": f"the sequence of wire values differs from change {k} "
+            f"of {len(v0)} (clean) / {len(v1)} (changed){where}"}
+
+
 # ----- judging, by judge.py's rule -----
 
 def standin(att, samples, want):
@@ -381,12 +419,16 @@ def run(a):
         s = read_sr(os.path.join(base, e["file"]))
         rec["samples"] = len(s)
         bits = sorted(set(att.CHANNELS.values()))
+        mask = sum(1 << b for b in bits)
+        ev0 = wire_events(s, mask)
         v, res0 = standin(att, s, want)
         rec["clean"] = {"standin": v}
         anns0 = sigrok_cli.ann_rows(res0) if res0 else None
+        judged = [r for r in (anns0 or []) if r[3] == att.ANNOTATION]
+        span = (judged[0][0], max(r[1] for r in judged)) if judged else None
         if a.cli:
             rec["clean"]["sigrok_cli"] = real(e, os.path.join(base, e["file"]), a.cli)[0]
-        for fname, desc, t in faults(s, bits):
+        for fname, desc, t in ([] if a.programs_only else faults(s, bits)):
             c = {"fault": fname, "what": desc}
             if t is None:
                 c["skipped"] = True
@@ -421,6 +463,10 @@ def run(a):
                 c["same_texts_as_published"] = me["want"] == want
                 if a.cli:
                     c["sigrok_cli"] = real(me, os.path.join(outd, me["file"]), a.cli)[0]
+                if _v(c) == "PASS":
+                    # accepted: what did the change do to the decoder's wires?
+                    c["wires"] = compare_wires(ev0, wire_events(
+                        read_sr(os.path.join(outd, me["file"])), mask), span)
             rec["programs"].append(c)
             import shutil
             shutil.rmtree(os.path.dirname(d), ignore_errors=True)
@@ -493,8 +539,13 @@ def summarise(recs):
             else:
                 S["program_passed"].append(
                     f"`{r['protocol']}` {c['what']}"
+                    + (f"; wires: {c['wires']['note']}" if c.get("wires") else "")
                     + ("" if c.get("same_texts_as_published", True) else
                        " (the scenario's expected texts changed too)"))
+                w = c.get("wires") or {}
+                cl = w.get("class", "unclassified") + (f" ({w['where']})" if w.get("where") else "")
+                S.setdefault("program_passed_by_class", {})
+                S["program_passed_by_class"][cl] = S["program_passed_by_class"].get(cl, 0) + 1
     return S
 
 
@@ -542,6 +593,7 @@ def main():
     r.add_argument("--out", required=True)
     r.add_argument("--shard", default="", help="K/N: every N-th of blind60.txt from K")
     r.add_argument("--cli", default="", help="sigrok-cli to judge with (omit: stand-in only)")
+    r.add_argument("--programs-only", action="store_true", help="skip the wire faults")
     j = sub.add_parser("judge-one")
     j.add_argument("proto")
     j.add_argument("--attempts", required=True)
