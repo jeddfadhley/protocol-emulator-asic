@@ -8,7 +8,7 @@ Once, from the repository root (Python 3.12; check 2 also needs yosys and yices,
 
 | Check | Run | You should see | Record |
 |---|---|---|---|
-| 1. A 6-instruction program sends text on a pin (1 s) | `cd sw && python3 hello_uart.py` | `Hi` | [Program](../sw/hello_uart.py) |
+| 1. A 6-instruction program sends text on a pin (1 s) | `(cd sw && python3 hello_uart.py)` | `Hi` | [Program](../sw/hello_uart.py) |
 | 2. Data cannot move an edge, for one engine: the engine proof for runs of any length; 17 weakened versions must fail (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | The whole-chip version (all 15 outputs at the pads, 48 broken versions, 47 min): [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) |
 | 3. The RTL equals the Python model on every clock (in CI; 15 min locally with `./reproduce.sh --only cosim -j4`) | open the run | lockstep, 150 random programs x 3,000 clocks per CI run; 20 million random clocks in the long run | [Long run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
 | 4. A protocol drawn by a public beacon and written by a fresh AI agent passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |

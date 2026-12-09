@@ -2,7 +2,7 @@
 Write-up for the Jane Street x Tiny Tapeout protocol emulator competition.
 The site builder (docs/site/front.py, build_site.py, manuals.py) reads these exact "## " headings:
 The timing guarantee, Protocol draw results (with the draws marker), Maple Bus (with the maple marker),
-Verification (with "### AI-assisted"), Hardware and area (with the area marker), Limits and reproduction.
+Verification (with "### AI-assisted"), Hardware and area, Limits and reproduction.
 Keep those names. Relative links assume the lock commit's tree (checked against lock-merge 0e237a5e).
 Figures: docs/figures/make_writeup_figures.py draws every wu-*.svg (board charts from docs/figures/data/).
 -->
@@ -11,7 +11,7 @@ Figures: docs/figures/make_writeup_figures.py draws every wu-*.svg (board charts
 
 Chronium is a small chip that runs wire protocols as programs. You load the program, and you can work out from it, by hand, exactly when each pin will change. [Manual](isa.md) · [Pins](../info.yaml)
 
-![Angled view of the signed-off layout: power straps glowing pink to amber above cyan, pink and purple signal wiring, with four lavender SRAM blocks over a magenta grid floor](media/render/pemu-v5-hero-1200.jpg)
+![Pixel-art view of the signed-off layout with its layers pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four pale SRAM blocks at the front, over a magenta grid](media/render/pemu-v5-pixel-loop-1280-poster.png)
 
 *Chronium's signed-off layout: three engines, four memories, IHP 130 nm.*
 
@@ -182,8 +182,6 @@ The layout is finished and passes every check Tiny Tapeout requires.
 
 It was built in CI with Tiny Tapeout's flow (LibreLane 3.1.0rc1) from commit `f997836` at 66 MHz; firmware assumes 50 MHz, so the difference is margin. [Constraint](../src/config.json) · [gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
-<!-- area -->
-
 | | Value |
 |---|---|
 | Memories | three 512 × 16 SRAM blocks (programs), one 1,024 × 16 (packet RAM): 0.216 mm², 17.6% of the tile |
@@ -195,7 +193,7 @@ It was built in CI with Tiny Tapeout's flow (LibreLane 3.1.0rc1) from commit `f9
 
 Source: `stats/metrics.csv` in the `tt_submission` artifact of [run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918); the lock commit's gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) gives the same numbers; timed gate level on the lock commit [48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), which leaves out three long bit-error-rate tests.
 
-Renders of the layout are on the [reference page](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html#layout-renders).
+[Tour the layout](https://jeddfadhley.github.io/protocol-emulator-asic/tour.html)
 
 ## Demos
 

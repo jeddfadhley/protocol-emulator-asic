@@ -1,0 +1,41 @@
+/* Layout tour (tour.html). Without JavaScript each card shows its own still and the stage is hidden. */
+.tour {--mast:57px;width:min(1440px,calc(100vw - 64px));margin:24px 0 0 calc(50% - min(720px,50vw - 32px));display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:32px;align-items:start}
+.tour .stage {display:none}
+.tour-js .tour .stage {display:block;grid-column:2;grid-row:1;position:sticky;top:calc(var(--mast) + 16px);aspect-ratio:4/3;max-height:calc(100svh - var(--mast) - 32px);
+  overflow:hidden;background:#000055;border:1px solid var(--rule)}
+.tour .steps {grid-column:1;grid-row:1}
+.tour .world {position:absolute;left:0;top:0;transform-origin:0 0}
+.tour .world img.still {position:absolute;display:block;image-rendering:crisp-edges;image-rendering:pixelated;max-width:none}
+.tour .world svg {position:absolute;left:0;top:0;overflow:visible}
+.tour .dim {fill:#000;opacity:0}
+.tour .ov {opacity:0}
+.tour .ov .sq {fill:var(--c);fill-opacity:.62;stroke:none}
+.tour .ov .pin {fill-opacity:1}
+.tour .ov .box {fill:var(--c);fill-opacity:.18;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke}
+.tour-js .tour .step {min-height:72svh;display:flex;align-items:center}
+.tour-js .tour .step:first-child {min-height:60svh;align-items:flex-start}
+.tour-js .tour .step:last-child {min-height:85svh}
+.tour .card {background:var(--card);border:1px solid var(--rule);padding:18px 20px;transition:border-color .2s}
+.tour .step.on .card {border-color:var(--guide)}
+.tour .card h2 {font-size:22px;margin:2px 0 8px}
+.tour .card p {margin:0;font-size:17px;line-height:1.55}
+.tour .card .n {font:13px var(--mono);color:var(--muted)}
+.tour .card .src {margin-top:10px;font-size:13px;color:var(--muted)}
+.tour .chip {display:inline-block;width:.8em;height:.8em;background:var(--c);margin:0 .3em 0 .1em;vertical-align:-.05em}
+.tour .still-static {display:block;width:100%;height:auto;margin-top:12px;image-rendering:pixelated}
+.tour-js .tour .still-static {display:none}
+.tour:not(:has(.stage)) .step {margin-bottom:24px}
+.tour-end {padding:24px 0 8px;font-size:16px;color:var(--muted)}
+.tour-end p {max-width:68ch}
+@media(max-width:860px){
+  .tour {display:block;width:auto;margin:16px 0 0}
+  .tour-js .tour .stage {position:sticky;top:var(--mast);height:auto;aspect-ratio:4/3;max-height:48svh;width:100%;z-index:2;
+    margin:0 -18px;width:calc(100% + 36px);border-width:0 0 1px}
+  .tour .steps {position:relative;z-index:1}
+  .tour-js .tour .step {min-height:62svh;align-items:center}
+  .tour-js .tour .step:first-child {min-height:48svh;padding-top:16px}
+  .tour-js .tour .step:last-child {min-height:60svh}
+  .tour .card {padding:14px 16px}
+  .tour .card p {font-size:16px}
+}
+@media (prefers-reduced-motion: reduce) {.tour .card {transition:none}}
