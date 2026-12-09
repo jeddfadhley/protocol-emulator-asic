@@ -350,6 +350,107 @@ def run_bridge(dmx, mark, ws, frames, seconds, first=1, count=30, period_us=2560
             "emu_hz": emu_hz}
 
 
+# ---------- capture: the XIAO as a 2-channel logic analyser ----------
+#
+# One PIO state machine samples GP1..GP3 (D7, D8, D10) once every `div`
+# system clocks (div 1 = 5 ns at 200 MHz) after a trigger edge on one pin,
+# packs 10 samples of 3 bits into each 32-bit word (`in pins, 3`, autopush
+# at 30) and DMA writes them to a buffer, so no sample is lost. Only GP1
+# (JB8, PEMU pin 13) and GP3 (JB2, PEMU pin 9) are chip outputs; GP2 is the
+# XIAO's reflex pin, left an input here.
+
+CAP_BASE, CAP_PINS = 1, 3
+PIO0_RXF0, DREQ_PIO0_RX0 = 0x50200020, 4
+
+
+def make_capture(trig_pin, trig_level):
+    asm_pio, PIO = _hw()[5], _hw()[3]
+
+    @asm_pio(in_shiftdir=PIO.SHIFT_LEFT, autopush=True, push_thresh=30,
+             fifo_join=PIO.JOIN_RX)
+    def capture():
+        wait(1 - trig_level, gpio, trig_pin)     # the idle level first ...
+        wait(trig_level, gpio, trig_pin)         # ... then the trigger edge
+        wrap_target()
+        in_(pins, 3)
+        wrap()
+    return capture
+
+
+def capture_decode(words, n_samples=None):
+    """Words of the capture state machine -> samples (3-bit ints, bit 0 =
+    GP1, bit 1 = GP2, bit 2 = GP3), oldest first."""
+    out = []
+    for w in words:
+        for k in range(10):
+            out.append((w >> (27 - 3 * k)) & 7)
+    return out[:n_samples] if n_samples is not None else out
+
+
+def run_capture(trig_pin, trig_level, div, words, wait_s, base=CAP_BASE, emit=None):
+    machine, rp2, Pin, PIO, StateMachine, asm_pio = _hw()
+    import time
+    import binascii
+    sys_hz = machine.freq()
+    buf = bytearray(4 * words)
+    sm = StateMachine(0, make_capture(trig_pin, trig_level), freq=sys_hz // div,
+                      in_base=Pin(base))
+    d = rp2.DMA()
+    c = d.pack_ctrl(size=2, inc_read=False, inc_write=True, treq_sel=DREQ_PIO0_RX0)
+    d.config(read=PIO0_RXF0, write=buf, count=words, ctrl=c, trigger=True)
+    sm.active(1)
+    print("ARMED")
+    if emit:
+        emit()
+    t0 = time.ticks_ms()
+    while d.active() and time.ticks_diff(time.ticks_ms(), t0) < int(wait_s * 1000):
+        time.sleep_ms(5)
+    left = d.count
+    d.active(0)
+    sm.active(0)
+    d.close()
+    got = words - left
+    mv = memoryview(buf)
+    step = 3000
+    for i in range(0, 4 * got, step):
+        print("DATA " + binascii.b2a_base64(mv[i:min(i + step, 4 * got)]).decode().strip())
+    return {"sys_hz": sys_hz, "div": div, "words": got, "words_asked": words,
+            "samples": got * 10, "trig_pin": trig_pin, "trig_level": trig_level,
+            "complete": left == 0}
+
+
+def make_emu_uart():
+    asm_pio, PIO = _hw()[5], _hw()[3]
+
+    @asm_pio(sideset_init=PIO.OUT_HIGH, out_init=PIO.OUT_HIGH, out_shiftdir=PIO.SHIFT_RIGHT)
+    def emu_uart():
+        pull()
+        set(x, 7)           .side(0)  [7]
+        label("b")
+        out(pins, 1)                  [6]
+        jmp(x_dec, "b")
+        nop()               .side(1)  [6]
+    return emu_uart
+
+
+def selftest_capture(baud, data, div):
+    """UART bytes from a XIAO state machine on GP22 (not on a header),
+    captured through GP20-GP22: the capture path without the chip."""
+    machine, rp2, Pin, PIO, StateMachine, asm_pio = _hw()
+    tx = StateMachine(4, make_emu_uart(), freq=8 * baud, sideset_base=Pin(22),
+                      out_base=Pin(22))
+    tx.active(1)
+
+    def emit():
+        for b in data:
+            tx.put(b)
+    r = run_capture(22, 0, div, CFG.get("words", 2000), 5, base=20, emit=emit)
+    tx.active(0)
+    r["emu_baud"] = baud
+    r["sent"] = list(data)
+    return r
+
+
 def main():
     import json
     import rp2
@@ -369,6 +470,12 @@ def main():
                        CFG.get("count", 30), CFG.get("period_us", 2560))
     elif MODE == "selftest_reflex":
         r = run_reflex(20, 21, ev, sec, emu_hz=CFG.get("emu_hz", 49_900_000))
+    elif MODE == "capture":
+        r = run_capture(CFG["trig_pin"], CFG["trig_level"], CFG.get("div", 1),
+                        CFG.get("words", 36000), CFG.get("wait_s", 20))
+    elif MODE == "selftest_capture":
+        r = selftest_capture(CFG.get("baud", 1_000_000), CFG.get("data", list(b"Chronium")),
+                             CFG.get("div", 1))
     elif MODE == "selftest_bridge":
         r = run_bridge(22, 23, 24, ev, sec, emu_hz=CFG.get("emu_hz", 8_330_000),
                        predict_us=CFG.get("predict_us", 39.0))
