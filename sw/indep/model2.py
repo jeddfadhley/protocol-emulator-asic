@@ -116,7 +116,18 @@ class Engine:
 
 
 class Model2:
-    def __init__(self):
+    # Readings of sentences the docs leave open (added after the freeze, so
+    # the harness can mask a known gap and keep searching). False = the
+    # reading model2 was frozen with.
+    READINGS = dict(
+        tx_full_at_start=False,   # host FIFO push: full = at clock start
+        div_reset_disabled=False, # divider phase: held at 0 while disabled
+        flush_after_host=False,   # FLUSH also discards a host push that clock
+        rx_arm_at_start=False,    # FIFO read load: "held data" = at clock start
+    )
+
+    def __init__(self, **readings):
+        self.r = dict(self.READINGS, **readings)
         self.e = Engine()
         self.pin_out = 0
         self.pin_oe = 0
@@ -295,6 +306,12 @@ class Model2:
                         fops.append((idx & 7, 0))
                 else:
                     lvl = (pins >> ((e.in_base + (idx & 7)) % 16)) & 1
+                    # FIX after reading model.py (model2 mistake M2): the
+                    # armed bit belongs to the edge condition that set it
+                    # (isa.md: a replaced edge WAIT starts a fresh observation)
+                    key = (idx, pol if not idx & 8 else 0)
+                    if e.edge_armed and getattr(e, 'edge_sel', None) != key:
+                        e.edge_armed = 0
                     if idx & 8:
                         if e.edge_armed:
                             ok = lvl != e.edge_level
@@ -313,6 +330,7 @@ class Model2:
                                 e.edge_armed, e.edge_level = 1, lvl
                         elif lvl == (pol ^ 1):
                             e.edge_armed = 1
+                        e.edge_sel = key
                     if tbit and e.tocount == e.timeout:
                         trapped = True
                     else:
@@ -507,6 +525,7 @@ class Model2:
     def clock(self, pads=0):
         e = self.e
         self._raised = {}
+        self._tx0, self._rx0 = len(e.tx), len(e.rx)
         pins = self.engine_inputs()
         flags_in = self.flags
         vw, dw, fops = {}, {}, []
@@ -526,7 +545,10 @@ class Model2:
                     e.div += 1
         elif pulses & 0x40:                   # STEP0 of a disabled engine
             vw, dw, fops = self.tick(pins, flags_in)
-        if pulses & 0x100:                    # FLUSH0 (after the step)
+        if not self.ctrl & 1 and self.r['div_reset_disabled']:
+            e.div = 0
+        flush = pulses & 0x100
+        if flush and not self.r['flush_after_host']:  # FLUSH0 (after the step)
             e.tx.clear(); e.rx.clear()
 
         # engine pin and flag writes
@@ -542,6 +564,8 @@ class Model2:
         pending, self.pending = self.pending, []
         for a, v in pending:
             self.host_apply(a, v)
+        if flush and self.r['flush_after_host']:
+            e.tx.clear(); e.rx.clear()
 
         # synchronizer
         self.pin_in = self.sync1
@@ -549,6 +573,15 @@ class Model2:
 
     def host_apply(self, a, v):
         e = self.e
+        if a == 'load':
+            n = self._rx0 if self.r['rx_arm_at_start'] else len(e.rx)
+            self.pop_armed = int(n > 0)
+            return
+        if a == 'commit':
+            if self.pop_armed and e.rx:
+                e.rx.pop(0)
+            self.pop_armed = 0
+            return
         if a < 0x40:
             if self.imem_sel & 1:
                 self.imem_write((self.imem_page << 6) | a, v)
@@ -577,7 +610,12 @@ class Model2:
             o = a & 0xF
             if o == 0: e.clkdiv = v
             elif o == 1: e.prog = v
-            elif o == 2: e.pinmap = v
+            elif o == 2:
+                # FIX after reading model.py (model2 mistake M1): isa.md says a
+                # write that changes IN_BASE starts a fresh edge observation.
+                if (v >> 12) != e.in_base:
+                    e.edge_armed = 0
+                e.pinmap = v
             elif o == 3: e.pincfg = v
             elif o == 4: e.shift = v
             elif o == 5: e.timeout = v
@@ -594,7 +632,8 @@ class Model2:
             elif o == 15:
                 # DOC-GAP: fullness is checked after the engine's own FIFO
                 # operation in the same clock (host last).
-                if len(e.tx) >= 4:
+                n = self._tx0 if self.r['tx_full_at_start'] else len(e.tx)
+                if n >= 4:
                     e.tx_overflow = 1
                 else:
                     e.tx.append(v)
@@ -604,11 +643,17 @@ class Model2:
     def imem_write(self, addr, v):
         self.e.imem[addr & 0x1FF] = v
 
-    def pop_rx(self):
-        """Host read of the FIFO port, as a whole committed word: returns
-        the head (0 if empty) and pops it, applied now (between clocks)."""
-        e = self.e
-        return e.rx.pop(0) if e.rx else 0
+    # Added after the freeze (harness glue, host side only): a FIFO-port
+    # read is a load (the word starts) and a later commit (16th bit). From
+    # isa.md section 4: it pops only at commit, and only if the FIFO held
+    # data when the word started. Both are host accesses of the coming clock.
+    pop_armed = 0
+
+    def read_load(self):
+        self.pending.append(('load', 0))
+
+    def read_commit(self):
+        self.pending.append(('commit', 0))
 
     def observe(self):
         e = self.e
