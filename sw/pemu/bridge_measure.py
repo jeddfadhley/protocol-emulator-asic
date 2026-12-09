@@ -190,10 +190,13 @@ def cmd_analyse(a):
     bit = lambda name: probes[name] if name in probes else int(name.lstrip("Dd"))
     res = analyse(samples, rate, bit(a.dmx), bit(a.led), a.first, a.count, a.clock)
     lo, hi = D.latency_window()
-    # on silicon or an FPGA the DMX edge is asynchronous: it is caught 0-1
-    # clock after it happens, where the model's edge is always on a clock
-    # (see docs/bridge.md), and the analyser adds +-1 sample
-    plo, phi = (lo - 1) / a.clock - 1 / rate, hi / a.clock + 1 / rate
+    # The bench's count includes two clocks a board does not have: its source
+    # drives the DMX pin one clock after it sets it, and its recorder sees the
+    # WS2812 pin one clock after the edge that drives it. A real DMX edge is
+    # caught 0-1 clock after it happens. So a board shows lo - 2 to hi - 1
+    # clocks (docs/bridge.md), plus the pads' fixed delay and +-1 sample.
+    blo, bhi = lo - 2, hi - 1
+    plo, phi = blo / a.clock - 1 / rate, bhi / a.clock + a.pad_ns * 1e-9 + 1 / rate
     lat = [t for t, _ in res]
     us = lambda t: f"{t * 1e6:.3f} us"
     print(f"{len(res)} frames: the strip got exactly the DMX channels "
@@ -201,7 +204,8 @@ def cmd_analyse(a):
     if not lat:
         return 1
     print(f"latency {us(min(lat))} - {us(max(lat))}; predicted {us(plo)} - {us(phi)} "
-          f"({lo - 1}-{hi} clocks at {a.clock / 1e6:g} MHz, +-1 sample at {rate / 1e6:g} MS/s)")
+          f"({blo}-{bhi} clocks at {a.clock / 1e6:g} MHz, + up to {a.pad_ns:g} ns pad delay, "
+          f"+-1 sample at {rate / 1e6:g} MS/s)")
     step = 1 / rate
     hist = Counter(round(t / step) for t in lat)
     for k in sorted(hist):
@@ -248,6 +252,8 @@ def main(argv=None):
             s.add_argument("--dmx", default="D0")
             s.add_argument("--led", default="D1")
             s.add_argument("--clock", type=float, default=50e6)
+            s.add_argument("--pad-ns", type=float, default=15.0,
+                           help="allowance for the board's fixed pad delay (12.4 ns on the Basys 3)")
             s.add_argument("--png")
         s.set_defaults(func={"setup": cmd_setup, "pico": cmd_pico, "analyse": cmd_analyse}[name])
     a = p.parse_args(argv)

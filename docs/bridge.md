@@ -7,13 +7,14 @@ delay from the DMX input to the LED output is fixed by the programs, and it
 can be computed in advance:
 
 **From the falling edge of the start bit of the last kept DMX slot to the
-first rising edge on the WS2812 line: 1,984 to 1,989 clocks, which is
-39.68 to 39.78 µs at 50 MHz.**
+first rising edge on the WS2812 line: 1,982 to 1,988 clocks on a board,
+which is 39.64 to 39.76 µs at 50 MHz, plus the pads' fixed delay.**
 
-This is measured on the model with the edge counted from the clock in which
-the source drives it. On hardware the DMX edge falls between clocks, so
-expect 1,983 to 1,989 clocks plus the analyser's ±1 sample (see "Board
-measurement" below).
+The model and RTL benches count 1,984 to 1,989 clocks for the same path.
+Their count includes two clocks of the bench itself (see "The latency,
+counted"). On the Basys 3 the window measured 39.652 to 39.772 µs over
+5,000 frames: 1,982 to 1,988 clocks plus 12.3 ns of pad delay (branch
+board-probe, `docs/board-probe.md`).
 
 Files:
 - programs: `sw/programs/dmx_bridge_rx.pasm` and
@@ -83,19 +84,40 @@ All counts are clocks at the chip clock. `latency_window()` in
 
 | Step | Clocks |
 |---|---|
-| The DMX edge reaches the engine (the bench's input register, then the 2-flop synchronizer) | 3 |
+| Bench only: the source sets the DMX level in one clock, and the bench drives it on the pin in the next (`bench.py`, `_cycle`) | 1 |
+| The 2-flop synchronizer | 2 |
 | Receiver: from the tick that sees the start bit to the stop-bit check (9.5 bits) | 1,900 |
 | Receiver: keep the channel, 4 pads, choose the flag, `set flag` | 19 |
 | The transmitter sees the flag on the next clock | 1 |
 | The transmitter waits for its next tick | 0-5 |
 | Transmitter: 10 ticks from its `wait` to the side-set that drives the line high | 60 |
-| The pin shows the side-set | 1 |
-| **Total** | **1,984-1,989** |
+| Bench only: the recorder sees the pin one clock after the edge that drives it (`bench.py`, `_cycle`) | 1 |
+| **Total on the bench** | **1,984-1,989** |
+
+The two bench-only clocks are the same on the RTL bench
+(`test/rtl_bench.py`, `_pins`). On a board neither exists. The pad changes
+on the clock edge that runs the side-set, and the DMX edge falls anywhere
+in the clock before the edge that first samples it. So a board adds 0-1
+clock where the bench adds 2:
+
+| | Clocks |
+|---|---|
+| Bench total less the two bench-only clocks | 1,982-1,987 |
+| The DMX edge falls 0-1 clock before the edge that samples it | 0-1 |
+| **Total on a board** | **1,982-1,988** |
 
 The window is 6 clocks wide (120 ns). All of it comes from the
 transmitter's CLKDIV 5. The receiver adds nothing, because it waits for the
 edge at CLKDIV 0. The window would only shrink further with a WS2812 program
 that waits for the flag at CLKDIV 0.
+
+The bench count was checked against the core directly: in three frames
+on the model, the clock edges from the one that first loads the DMX edge
+into the synchronizer to the one that drives the WS2812 pin high were
+1,987, 1,982 and 1,985, each exactly 2 less than the bench's 1,989, 1,984
+and 1,987. The reflex band (`docs/reflex-bench.md`) is counted on the
+core in the same way, and on the board it sat 12.4 ns late, the same pad
+delay as the bridge's 12.3 ns.
 
 ## Evidence
 
@@ -211,10 +233,10 @@ predicted window, and with `--png` it draws the histogram over the window
 as a shaded band. It exits non-zero if any frame is wrong or outside the
 window.
 
-**What the board should show.** The model counts the DMX edge from the
-clock in which it is driven. A real edge arrives between clocks and is
-caught by the next one. So the window on a board is 1,983 to 1,989 clocks
-(39.66 to 39.78 µs at 50 MHz), plus ±1 analyser sample. The Pico's clock is
+**What the board should show.** The window on a board is 1,982 to 1,988
+clocks (39.64 to 39.76 µs at 50 MHz; see "The latency, counted"), plus the
+pads' fixed delay (12.3 ns on the Basys 3) and ±1 analyser sample.
+`analyse` allows up to 15 ns of pad delay (`--pad-ns`). The Pico's clock is
 not locked to the board's, so over a few hundred frames the histogram should
 fill that window and never leave it. Two assumptions sit behind this
 prediction:
