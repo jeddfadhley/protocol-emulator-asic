@@ -1,0 +1,14 @@
+{
+  "assembler": {
+    "accepted": 480552,
+    "crash": 0,
+    "invalid": 3791,
+    "rejected": 515657,
+    "roundtrip": 0
+  },
+  "clocks_per_case": 1024,
+  "rtl": {
+    "mismatches": 0
+  },
+  "seed": 200000
+}
