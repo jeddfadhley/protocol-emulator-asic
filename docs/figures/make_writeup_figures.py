@@ -6,11 +6,14 @@ The board charts read the XIAO RP2040 probe results in docs/figures/data/board-p
 """
 import json
 import os
+import sys
 
 from make_v5_figures import C, Svg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "board-probe-2026-12-09")
+sys.path.insert(0, os.path.join(HERE, "..", "site"))
+from sitenums import N, STORY_SHORT  # noqa: E402  (numbers drawn in wu-claim.svg come from here)
 
 
 def poly(s, pts, cls="ln", extra=""):
@@ -313,5 +316,95 @@ def board_bridge():
     s.save("wu-board-bridge.svg")
 
 
+# ------------------------------------------------------------ 8. the claim (opening figure)
+def claim():
+    s = Svg(338, STORY_SHORT,
+            "Two copies of the whole chip run the same UART program with different data: copy A sends 0x55, copy B "
+            "sends 0x0F. Allowed edge times, set by the program alone, are dashed lines. Copy B skips the lines "
+            "where two neighbouring bits are equal; neither copy changes its pin between the lines. Three boxes "
+            "say how this is known: proved on the whole chip, checked by a tool for every shipped program, and "
+            "measured on an FPGA board.")
+    s.title(16, 30, "Same program, different data: edges can vanish, never move")
+    x0, w, slots = 120, 640, 11  # start, 8 data bits, stop, idle
+    X = lambda k: x0 + k * w / slots
+    for k in range(slots + 1):
+        s.line(X(k), 46, X(k), 196, "fr", "4 4")
+    s.text(X(0), 212, "edge times fixed by the program", 13, "m")
+
+    def wave(y, data, colour, name, sub):
+        bits = [0] + [(data >> i) & 1 for i in range(8)] + [1, 1]
+        hi, lo = y, y + 36
+        pts, level, kept = [(x0 - 30, hi)], 1, []
+        for k, b in enumerate(bits):
+            if b != level:
+                pts += [(X(k), hi if level else lo), (X(k), hi if b else lo)]
+                kept.append(k)
+            level = b
+        pts.append((X(slots), hi if level else lo))
+        s.o.append(f'<polyline points="{" ".join(f"{a},{c}" for a, c in pts)}" fill="none" stroke="{colour}" stroke-width="2.5"/>')
+        for k in kept:
+            s.o.append(f'<circle cx="{X(k)}" cy="{y + 18}" r="4" fill="{colour}"/>')
+        s.text(16, y + 16, name, 14, "t", bold=True)
+        s.text(16, y + 34, sub, 13, "m")
+    wave(58, 0x55, C["N"], "Copy A", "data 0x55")
+    wave(134, 0x0F, C["B"], "Copy B", "data 0x0F")
+    s.text(X(2), 122, "B: no edge here, bits equal", 13, "bt", "middle")
+    boxes = [("Proved", "b", ("whole chip, any run length,", f"all {N['pad-outputs']} protocol outputs")),
+             ("Checked by a tool", "b", (f"{N['timing-configs']} program configurations,", f"{N['timing-edges']} edges, {N['timing-mismatches']} off the table")),
+             ("Measured on a board", "n", (f"reflex band {N['reflex-band']} wide,", "host busy or idle"))]
+    bw, gap = 246, 15
+    for i, (head, cls, lines) in enumerate(boxes):
+        x = 16 + i * (bw + gap)
+        s.box(x, 230, bw, 92, cls, 6)
+        s.title(x + bw / 2, 256, head, "t", "middle")
+        for j, l in enumerate(lines):
+            s.text(x + bw / 2, 280 + j * 20, l, 14, "t", "middle")
+    s.save("wu-claim.svg")
+
+
+# ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
+def ws2812_windows():
+    # Limits and measured values: the board capture witness (test/board/2026-12-09-capture/witness.json).
+    # New firmware: sw/programs/ws2812.pasm at CLKDIV 5 (120 ns ticks): 0 = 3 + 7 ticks, 1 = 6 + 4 ticks.
+    wit = json.load(open(os.path.join(HERE, "..", "..", "test", "board", "2026-12-09-capture", "witness.json")))
+    rows = [l for l in wit["limits"] if l["param"].startswith("WS2812 T")]
+    fixed = {"T0H": 3 * 120, "T1H": 6 * 120, "T0L": 7 * 120, "T1L": 4 * 120}
+    s = Svg(300, "WS2812 pulse widths against the datasheet",
+            "Four rows, one per WS2812 pulse: 0-bit high, 1-bit high, 0-bit low, 1-bit low. Each shows the "
+            "datasheet's window (nominal plus or minus 150 ns), the width measured on the board on 9 December, and "
+            "the width the corrected firmware gives by the tick rule. Both high times measured inside their "
+            "windows; both low times measured just outside. The corrected values are all inside. The corrected "
+            "firmware has not been captured on the board yet.")
+    s.title(16, 30, "WS2812 on the board: both low times were outside the datasheet")
+    x0, x1 = 150, 690
+    X = lambda ns: x0 + (ns - 100) / 1000 * (x1 - x0)
+    for i, l in enumerate(rows):
+        key = l["param"].split()[1].rstrip(",")
+        y = 58 + i * 48
+        m = l["measured"]
+        mid = (m["min"] + m["max"]) / 2
+        bad = l["verdict"] != "PASS"
+        s.text(16, y + 14, key, 14, "t", bold=True)
+        s.text(16, y + 31, l["param"].split(", ")[1], 12, "m")
+        rect(s, X(l["lo"]), y, X(l["hi"]) - X(l["lo"]), 28, C["BB"], C["B"], 1.5, rx=2)
+        s.line(X(mid), y - 6, X(mid), y + 34, "ln")
+        s.o.append(f'<path d="M{X(mid) - 7},{y - 6} h14 M{X(mid) - 7},{y + 34} h14" stroke="{C["I"]}" stroke-width="1.5"/>')
+        left = mid < l["lo"]
+        s.text(X(mid) + (-10 if left else 10), y + 19, f"{mid:.0f} ns" + (", outside" if bad else ""), 13, "t",
+               "end" if left else "start", bold=bad)
+        s.o.append(f'<circle cx="{X(fixed[key])}" cy="{y + 14}" r="6" fill="{C["N"]}"/>')
+    for ns in range(200, 1001, 200):
+        s.text(X(ns), 262, f"{ns}", 12, "m", "middle")
+    s.text(X(1000) + 22, 262, "ns", 12, "m")
+    ly = 286
+    rect(s, 16, ly - 13, 22, 14, C["BB"], C["B"], 1.5, rx=2)
+    s.text(46, ly, "datasheet window", 13, "m")
+    s.line(190, ly - 14, 190, ly + 2, "ln")
+    s.text(200, ly, "measured on the board, 9 Dec", 13, "m")
+    s.o.append(f'<circle cx="430" cy="{ly - 5}" r="6" fill="{C["N"]}"/>')
+    s.text(444, ly, "corrected firmware (calculated; not yet recaptured)", 13, "m")
+    s.save("wu-ws2812.svg")
+
+
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge()
+    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge(); claim(); ws2812_windows()
