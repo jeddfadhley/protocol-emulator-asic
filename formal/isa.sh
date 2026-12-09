@@ -41,7 +41,7 @@ if echo "$ONLY" | grep -q cover; then
   build $B/cover.smt2 ../src "-DISA_COVER"
   echo "== covers (each must be reached)"
   yosys-smtbmc -s "$SOLVER" -c -t 12 $B/cover.smt2 > $B/cover.log || { tail -30 $B/cover.log; exit 1; }
-  tail -1 $B/cover.log
+  grep "Reached cover" $B/cover.log | sed "s/.*isa_check.v:/   reached isa_check.v:/"; tail -1 $B/cover.log
 fi
 
 if echo "$ONLY" | grep -q neg; then
