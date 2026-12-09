@@ -1,0 +1,29 @@
+name: gates-eq
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  equivalence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Synthesize and prove equivalence
+        run: formal/gates_eq.sh
+      - name: Save the netlist, solver logs and state-point map
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gates-eq
+          path: |
+            formal/build/gates-eq.*/*.log
+            formal/build/gates-eq.*/*.tsv
+            formal/build/gates-eq.*/witness.json
+            formal/build/gates-eq.*/mapped.v
+            formal/build/gates-eq.*/*.ys

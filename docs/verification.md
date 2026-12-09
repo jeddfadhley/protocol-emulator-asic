@@ -881,6 +881,85 @@ the submitted layout reaches about 49.5 MHz (45 MHz leaves a safe margin). All p
 runs at any clock by recomputing `CLKDIV`; USB low speed needs a clock that
 gives about 1.5 Mbit/s (50 MHz gives 1.515 Mbit/s, within USB's ±1.5%).
 
+### Sequential gate equivalence
+
+Run the following from the repository root with a recent OSS CAD Suite
+(`yosys` and `yosys-abc`), Python 3 and Bash.
+
+```sh
+# Synthesize src/ into IHP cells, read back the emitted Verilog, and prove it.
+formal/gates_eq.sh
+
+# Prove the functional netlist from an existing GDS_logs artifact.
+formal/gates_eq.sh runs/wokwi/final/nl/*.nl.v
+```
+
+The default downloads the typical 1.20 V, 25 °C Liberty file and checks its
+SHA-256. For offline runs, set `LIBERTY` to the file or `PDK_ROOT` to the
+directory containing `ihp-sg13cmos5l/`. LibreLane 3.1.0.dev8 recorded IHP
+revision `e73adb4045731ddec21634146d536380057f6a26` in the 66 MHz
+run's `runs/wokwi/resolved.json`. Its synthesis log names this file under
+that revision's root. The SRAM files in `macro/` record their own vendoring
+revision, `2bbec755`.
+
+```text
+ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+```
+
+Supply the RTL revision used for the layout. The standalone synthesis uses
+Yosys, Booth multiplication, `dfflibmap` and ABC. In both modes, the
+reference is a separate elaboration of `src/*.v` with `SYNTHESIS` defined.
+Yosys reads the standard cells' Boolean and sequential functions from Liberty.
+The three 512×16 SRAMs and one 1024×16 SRAM use the port declarations in
+`src/`. Each memory returns its own arbitrary 16-bit word to both designs.
+The miter compares all 370 bits driven into the four SRAMs, including clocks,
+write masks, delay selects and BIST tie-offs, plus all 24 chip output bits.
+
+The SAT problem is a one-step induction over register state. Corresponding
+flops start with the same arbitrary value. The checker verifies their clock
+edges and compares their actual next values for every input and present state.
+Any unmatched state bits vary independently, which can make the induction
+fail even for equivalent implementations. For the MAC read tag, the RTL keeps
+its binary encoding. A separate reset case starts both tag registers in
+arbitrary states and checks their successors on a rising reset edge. The
+inductive case checks all six binary/one-hot pairs, including legality of
+the next code. The result covers both clock edges after synchronization.
+RTL X outputs use Yosys refinement semantics. Delay and slack are covered
+by the timing checks below.
+
+Each run prints its private directory under `formal/build/`. Set
+`GATES_EQ_BUILD` to choose a different parent directory. The script records the
+netlist hash, tool version, wall time, solver transcript and state-point map
+in `run.log`, `proof.log` and `points.tsv`. A failed SAT obligation also
+produces `witness.json` and prints the differing points for that witness.
+The **gates-eq** Actions workflow runs the synthesis case on manual dispatch
+and uploads its evidence. [Local script](../formal/gates_eq.sh) · [Workflow](../.github/workflows/gates-eq.yaml)
+
+Local results on v5-final commit `65634bd2c4ec5850bc263640696df5f0a6b53f34`,
+using Yosys `0.69+post 143eb14f9`. Wall time includes netlist preparation and
+proof with Liberty already available. The synthesis row also includes mapping.
+
+| Netlist | Standard cells | Wall time | ABC time | Result | Netlist SHA-256 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Fresh Yosys synthesis | 24,823 | 177.848 s | 1.45 s | PASS | `a62701ec34afeaa9460406a109692f08876385091d3a1122f905e7c5fff4c8c1` |
+| Home 66 MHz, run 48081230475 | 40,306 | 128.312 s | 1.52 s | PASS | `56447d7c521f560b949f8da08e36bc3764433e2b094d92e99acf09f660592129` |
+
+Both checks proved all 2,813 bit comparisons, with zero unmatched state bits.
+These comprised 394 chip/SRAM interface bits, 2,412 ordinary flop updates
+(2,394 rising and 18 falling), and seven read-tag checks. The physical
+netlists each contained 2,430 flip-flops and four SRAMs.
+
+The home run's saved artifact contained zero `*.nl.v` files. Its final DEF
+had SHA-256 `4cc44562f97053b0682c1bd35f57f3f9fdb68dccde397f5a531eb0d03740ab0f`.
+A separate functional Verilog copy matched all 40,310 functional instance
+names and types, 120,095 signal-pin connections and 43 top-level signal bits
+in that DEF. The routed row uses that copy.
+
+As a negative control, a temporary copy tied the first instruction SRAM's
+`A_DLY` low. The RTL drives it high. The check exited 1 in 136.600 s
+and the SAT witness identified exactly one differing point,
+`u_core.u_imem0.g512.sram.A_DLY`.
+
 ### Timed gate-level simulation (`test/sdf.mk`)
 
 CI's gate-level test runs the routed netlist with zero delays, so it cannot
