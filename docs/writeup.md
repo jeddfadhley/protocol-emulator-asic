@@ -62,7 +62,7 @@ The routed 8 × 4 tile meets 50 MHz at the slow corner with +2.13 ns setup slack
 
 **Eight firmware programs checked against their protocol specifications.** [Firmware proofs](../formal/prog/run.sh) · [Formal run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)
 
-The firmware proofs cover bounded runs. The separate pad-timing proof uses induction. Its 44 negative checks include deliberate faults in the harness and changes to its assumptions. [Negative checks](../formal/ni_pad_sanity.sh)
+The firmware proofs cover bounded runs. The separate pad-timing proof uses induction. Its negative checks include deliberate faults in the harness and changes to its assumptions. [Negative checks](../formal/ni_pad_sanity.sh)
 
 ### Constrained random
 

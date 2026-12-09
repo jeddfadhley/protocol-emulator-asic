@@ -2,7 +2,7 @@
 
 *The hands-on part of the entry: about ten minutes, nothing to install.
 Two minutes on the idea, five trying the chip in your browser, three on why
-the results can be trusted, and one command that reruns every check. The
+the results can be trusted, and commands for rerunning the checks locally. The
 argument in full is the [write-up](writeup.md).*
 
 <!-- VIDEO: docs/site/build_site.py puts the video here when VIDEO_URL is set -->
@@ -14,7 +14,7 @@ argument in full is the [write-up](writeup.md).*
 **PEMU is a chip that speaks hardware protocols in firmware.** It has no
 UART block, no SPI block, no Ethernet block. It has three small engines
 that switch and sample pins on exact clock ticks, and every protocol is a
-short program: 2 instructions for an SPI controller, 64 for a CAN receiver
+short program: 2 instructions for the `spi_fast` transmitter, 64 for a CAN receiver
 that acknowledges frames. 17 of its 27 protocols were written after the
 hardware was frozen.
 
@@ -94,9 +94,9 @@ run that shows it.
 - **The promise is a proof, not a test.** Two copies of the whole chip
   run the same program on different data. A solver proves that, whenever
   the program's branches and waits go the same way, each pad changes only
-  in the same half clocks in both, for runs of any length. Breaking any
-  assumption makes the proof fail (44 of 44 checks), which shows each one
-  is needed ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
+  in the same half clocks in both, for runs of any length. The negative
+  checks weaken assumptions or change the harness. Each must produce a
+  counterexample ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
   [Proof and its limits](verification.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 - **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
   and gate-level test pass
@@ -106,13 +106,13 @@ run that shows it.
 - **Two implementations, one behaviour.** The RTL and a separately written
   Python model agree on every register, pin and RAM word over random
   programs, about 700,000 compared clocks per run, and the run fails
-  unless every opcode and 34 named situations actually happened. 146 chip
+  unless every opcode and 34 named situations actually happened. The RTL chip
   tests run real firmware against device models through the chip's SPI
   pins, also with memories that start full of random junk.
 - **Checks from outside.** Another company's AI wrote 180 tests from the
   spec alone: 164 pass unchanged on this design, and each of the other 16
   is a documented change from the spec they were written for, not a bug.
-  Campaigns of planted bugs are being rerun.
+  The quick run samples 12 planted bugs. The full run checks every entry in `test/mutate.py`.
   [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#verification)
 
 ![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
@@ -134,25 +134,30 @@ ours and showed our LED driver cannot be shortened. Details are in
 ## Verify it yourself
 
 <div class="verify">
-<p class="lbl">One command reruns every check</p>
-<p>Open the repository in a <a href="https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1">GitHub Codespace</a>
-(every tool is installed), then paste:</p>
-<pre><code>./reproduce.sh</code></pre>
+<p class="lbl">Rerun the verification suite</p>
+<p>In the repository's <a href="https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1">GitHub Codespace</a>, the tools and Python packages are already installed. Run <code>./reproduce.sh -j4</code>.</p>
+<p>For a native install on macOS, run <code>brew install python@3.12 icarus-verilog yosys yices2 node sigrok-cli</code>.
+On Ubuntu 24.04, run <code>sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs sigrok-cli</code>.
+For the Linux formal tools, unpack <a href="https://github.com/YosysHQ/oss-cad-suite-build/releases">OSS CAD Suite</a> and append its <code>bin</code> directory to <code>PATH</code>.
+Then run these commands from the repository root.</p>
+<pre><code>python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r test/requirements.txt
+./reproduce.sh -j4</code></pre>
 <dl>
-<dt>What it runs</dt><dd>The model and firmware tests, the formal proofs, the RTL-against-model
-co-simulation, the chip tests over the SPI pins, the planted bugs and the sigrok checks:
-the same commands CI runs.</dd>
-<dt>How long</dt><dd>About 10 to 20 minutes on a laptop. <code>./reproduce.sh --full</code>
-runs at CI scale and adds the program proofs.</dd>
-<dt>What passing looks like</dt><dd>A line per stage as it runs, then a table with
-PASS, FAIL or SKIP for each stage and the numbers this page quotes. It exits with status 0
-only if no stage failed; logs are in <code>build/reproduce/</code>.</dd>
+<dt>Quick run</dt><dd>Allow about 30–45 minutes on four cores for the model and firmware tests,
+RTL module and engine timing proofs, 40-seed co-simulation, chip tests over SPI, a sample of 12 mutations and the sigrok checks. A busy shared machine can take longer.</dd>
+<dt>Full run</dt><dd><code>./reproduce.sh --full -j4</code> uses 150 seeds, checks every mutation and adds the program proofs.
+An <a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149">earlier four-core CI run</a> took about 4.6 hours.</dd>
+<dt>Whole-chip pad proof</dt><dd>Add <code>--pads</code> to either run, or use <code>./reproduce.sh --only pads -j4</code> for the pad proof alone.
+Allow roughly another hour for <code>formal/ni_pad.sh</code> and its negative checks in <code>formal/ni_pad_sanity.sh</code>.</dd>
+<dt>Results</dt><dd>The summary lists PASS, FAIL or SKIP for each selected stage. A failed stage gives a nonzero exit status. Logs are in <code>build/reproduce/</code>.</dd>
 </dl>
-<p>The <a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149">latest full run</a>
-passed every stage. Docker works too:
-<code>docker build -f .devcontainer/Dockerfile -t pemu . &amp;&amp; docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh</code>.
-Only the layout flow (it needs the IHP process kit), the FPGA check (it needs the board)
-and the superoptimiser (it needs z3) are outside the script; their results are linked above.</p>
+<p>To rerun a stranger verdict on the reference model, use <code>python3 stranger/judge.py maple_bus</code> or substitute another protocol name. Allow at least 30 minutes to rerun the second draw in full.</p>
+<pre><code>python3 stranger/judge.py sle44xx em4305 ir_sirc ir_rc6 tdm_audio t55xx maple_bus xy2-100 flexray dsi</code></pre>
+<p>For Docker, allow 5–15 minutes for a cold build. To compare just the real sigrok-cli decoders, append <code>--only sigrok-cli</code> to the run command.</p>
+<pre><code>docker build -f .devcontainer/Dockerfile -t pemu .
+docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh -j4</code></pre>
 </div>
 
 ## What it does not do yet

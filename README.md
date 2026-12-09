@@ -17,28 +17,42 @@ The Maple Bus transmitter uses 42 instructions. Setting its CRC polynomial to x�
 ## Hardware and verification
 
 - Three 512-word instruction SRAMs and one 1,024-word packet RAM fit in an 8 × 4 tile slot. The routed design meets 50 MHz at the slow corner with +2.13 ns setup slack. [Manual](docs/isa.md) · [Layout notes](docs/v5-layout-notes.md)
-- The inventory includes 27 protocols implemented in firmware. The SPI controller uses four instructions. [Inventory](docs/new-protocols.md#every-program-with-its-size)
+- The inventory includes 27 protocols implemented in firmware. The `spi_master` controller uses four instructions. [Inventory](docs/new-protocols.md#every-program-with-its-size)
 - Eight shipped programs have bounded protocol proofs. Randomised co-simulation compares engine state and pins each clock, one rotating packet-RAM address per clock and every address at the end of each seed. [Proof runner](formal/prog/run.sh) · [Checker](test/test_cosim.py)
 - An outside agent wrote 60 blind tests and 120 coverage-guided tests. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. [Results](docs/verification.md#outside-tests-written-from-the-spec-alone-sealed)
 - The shipped recogniser vote answered on 51.2% of 293 selection wires, with 98.7% correct among answers. The sealed evaluation is pending in the recorded results. [Selection results](sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Shipped vote](docs/verification.md#L1231-L1241)
 
 ## Quick start
 
+Install the native tools first, or open the repository in its dev container or a GitHub Codespace for a preinstalled environment.
+
+- **macOS (Homebrew)** — `brew install python@3.12 icarus-verilog yosys yices2 node sigrok-cli`.
+- **Ubuntu 24.04** — `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs sigrok-cli`. For the formal proofs, unpack OSS CAD Suite and append its `bin` directory to `PATH` for `yosys`, `yosys-smtbmc` and `yices-smt2`. [OSS CAD Suite downloads](https://github.com/YosysHQ/oss-cad-suite-build/releases)
+
+Create the Python 3.12 environment and start the quick run from the repository root.
+
 ```bash
-./reproduce.sh                               # quick suite, 40 random seeds
-pip install -r test/requirements.txt         # cocotb, pytest; needs Icarus Verilog
-cd sw && python -m pytest -q tests           # model, assembler, firmware
-python -m pemu.asm programs/uart_tx.pasm     # assemble a program
-cd ../test && make                           # chip-level tests on the RTL
-make TB=core                                 # RTL vs model co-simulation
-../formal/run.sh                             # formal proofs (yosys + yices)
-../formal/ni_run.sh                          # timing non-interference proof
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r test/requirements.txt
+./reproduce.sh -j4
 ```
 
-`./reproduce.sh --full` runs at CI scale; the dev container in
-`.devcontainer/` (or a GitHub Codespace) has every tool it needs. cocotb
-cannot handle a space in the project path; run from a path without one
-(`./reproduce.sh` works around it).
+Allow about **30–45 minutes on four cores** for the quick run (40 co-simulation seeds and a sample of 12 mutations). A busy shared machine can take longer. `./reproduce.sh --full -j4` runs 150 seeds, every mutation and the program proofs. A recorded four-core run took about **4.6 hours**. Add `--pads` to either command for the whole-chip pad proof and its negative checks, or run just those with `./reproduce.sh --only pads -j4`. Allow roughly another hour for the pads.
+
+You can also run individual checks from the repository root.
+
+```bash
+(cd sw && python -m pytest -q tests)           # model, assembler, firmware
+(cd sw && python -m pemu.asm programs/uart_tx.pasm)
+./reproduce.sh --only chip -j4                 # chip-level RTL tests over SPI
+(cd test && make TB=core)                      # RTL vs model co-simulation
+./formal/run.sh                                # RTL module proofs
+./reproduce.sh --only ni                       # engine timing proof and sanity checks
+python3 stranger/judge.py maple_bus            # one stranger verdict on the model
+```
+
+Substitute another protocol name for `maple_bus` to rerun its verdict. Allow at least 30 minutes for the ten-protocol command in the [judge guide](docs/judges.md#verify-it-yourself). For direct cocotb `make` commands use a project path without spaces. The reproduce script handles spaces automatically.
 
 On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
 RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on an

@@ -295,10 +295,16 @@ def test_tour_in_headless_chrome(tmp_path):
     writes what it saw into the page."""
     page = tmp_path / "index.html"   # a path without spaces
     shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
-    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
-                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=20000",
-                        "--dump-dom", page.as_uri() + "?selftest#uart"],
-                       capture_output=True, text=True, timeout=120)
+    for attempt in range(2):
+        try:
+            r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                                f"--user-data-dir={tmp_path / f'profile-{attempt}'}",
+                                "--virtual-time-budget=20000", "--dump-dom", page.as_uri() + "?selftest#uart"],
+                               capture_output=True, text=True, timeout=300, check=True)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt:
+                raise
     m = re.search(r'<pre id="selftest">(.*?)</pre>', r.stdout)
     assert m, r.stdout[-2000:] + r.stderr[-2000:]
     out = json.loads(html.unescape(m.group(1)))

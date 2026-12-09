@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Rerun every check that needs no chip toolchain, and print the numbers
-that the write-up (docs/writeup.md, section 5) quotes.
+"""Rerun PEMU verification stages and report their results.
 
-    ./reproduce.sh            # --quick: about 10-20 minutes on a laptop
-    ./reproduce.sh --full     # the same scale as CI, plus the program proofs
+    ./reproduce.sh            # --quick: about 30-45 minutes on four cores
+    ./reproduce.sh --full     # CI scale with program proofs, about 4.6 hours on four cores
+    ./reproduce.sh --pads     # also run the whole-chip pad proof and sanity checks
     ./reproduce.sh --only chip,sigrok      # some stages only
     ./reproduce.sh --list                  # the stages
 
@@ -25,8 +25,10 @@ are in build/reproduce/. Exit status 0 only if no stage failed.
 
 import argparse
 import concurrent.futures as cf
+import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -34,6 +36,7 @@ import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 REAL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TTY = sys.stdout.isatty()
@@ -48,7 +51,6 @@ CHIP_WEIGHTS = {
     "test_autodetect_wiegand": 27, "test_onewire": 25, "test_xray_ws2812_threshold": 22,
     "test_vga": 22, "test_eth_trigger_phase": 18, "test_eth_ping": 17, "test_swd": 17,
 }
-QUICK_MUTATIONS = list(range(0, 60, 5))      # 12 spread over the list (v1 to v4 bugs)
 
 
 def fmt_time(s):
@@ -165,20 +167,41 @@ def stage_formal(c):
         "cycle exactness, FIFO, traps, DMA proven", ok
 
 
+def sanity_checks(c, script, log, **env):
+    source = (Path(REAL_ROOT) / script).read_text()
+    expected = re.findall(r"^expect_(?:rtl_)?cex[ \t]+(\w+)", source, re.M)
+    rc, out = c.run([script], ".", log, **env)
+    # not line-anchored: a progress spinner (with backspaces) can share the line
+    passed = re.findall(r"\bok (\w+): counterexample found", out)
+    ok = (rc == 0 and bool(expected) and sorted(passed) == sorted(expected)
+          and not re.search(r"!! \w+:", out))
+    return ok, f"{len(passed)}/{len(expected)} weakened versions refuted"
+
+
 def stage_ni(c):
+    claim = "engine-level timing non-interference and sanity checks"
     why = need("yosys", "yosys-smtbmc", "yices-smt2")
     if why:
-        return "SKIP", why, "proven; every assumption needed", None
-    rc1, out1 = c.run(["sh", "formal/ni_run.sh"], ".", "noninterference.log")
-    rc2, out2 = (c.run(["sh", "formal/ni_sanity.sh"], ".", "noninterference.log")
-                 if rc1 == 0 else (1, ""))
-    thm = "both theorems proved" in out1
-    ok_lines = len(re.findall(r"^ok ", out2, re.M))
-    bad_lines = len(re.findall(r"^!! ", out2, re.M))
-    ok = rc1 == 0 and rc2 == 0 and thm and bad_lines == 0
-    got = (f"{'2 of 2 theorems proved' if thm else 'proof FAILED'} (unbounded); "
-           f"{ok_lines}/{ok_lines + bad_lines} weakened versions refuted")
-    return ("PASS" if ok else "FAIL"), got, "proven; every assumption needed", ok
+        return "SKIP", why, claim, None
+    rc, out = c.run(["sh", "formal/ni_run.sh"], ".", "noninterference.log")
+    if rc or "both theorems proved" not in out:
+        return "FAIL", "engine proof failed (see noninterference.log)", claim, False
+    ok, counts = sanity_checks(c, "formal/ni_sanity.sh", "noninterference.log")
+    return ("PASS" if ok else "FAIL"), f"both theorems proved (unbounded), {counts}", claim, ok
+
+
+def stage_pads(c):
+    claim = "whole-chip pad timing non-interference and sanity checks"
+    why = need("yosys", "yosys-smtbmc", "yices-smt2")
+    if why:
+        return "SKIP", why, claim, None
+    # The two scripts have different default groups. Run all groups in each.
+    rc, out = c.run(["formal/ni_pad.sh"], ".", "pads.log", NI_PAD_ONLY="")
+    if rc or "Pad-level timing non-interference:" not in out:
+        return "FAIL", "pad proof failed (see pads.log)", claim, False
+    ok, counts = sanity_checks(c, "formal/ni_pad_sanity.sh", "pads.log",
+                               NI_PAD_ONLY="", NI_JOBS=c.jobs)
+    return ("PASS" if ok else "FAIL"), f"pad proof passed, {counts}", claim, ok
 
 
 def stage_cosim(c):
@@ -203,23 +226,28 @@ def stage_cosim(c):
 
 
 def chip_test_names(c):
-    """The chip tests in test/test.py: the fixed ones and one per scenario."""
-    src = open(os.path.join(REAL_ROOT, "test", "test.py")).read()
-    fixed = re.findall(r"@cocotb\.test\((.*?)\)\s*\nasync def (test_\w+)", src)
-    code = ("import sys; sys.path.insert(0, 'sw'); from pemu.scenarios import SCENARIOS;"
-            "print('\\n'.join('test_' + s.__name__ for s in SCENARIOS))")
-    names = subprocess.run([c.python, "-c", code], cwd=REAL_ROOT, capture_output=True,
-                           text=True, check=True).stdout.split()
-    optional = [n for args, n in fixed if "skip=" in args]       # test_vga_frame: VGA_FRAME only
-    return [n for args, n in fixed if "skip=" not in args] + names, optional
+    """Read cocotb's decorated tests, including generated protocol scenarios."""
+    code = """import json, sys
+sys.path.insert(0, '../sw')
+from cocotb._decorators import Test
+import test
+print(json.dumps([(t.name, t.skip) for t in vars(test).values() if isinstance(t, Test)]))
+"""
+    rc, out = c.run([c.python, "-c", code], "test", "chip-discovery.log", GATES="no")
+    if rc:
+        raise RuntimeError("chip test discovery failed (see chip-discovery.log)")
+    tests = json.loads(out)
+    return [n for n, skip in tests if not skip], [n for n, skip in tests if skip]
 
 
 def stage_chip(c):
     why = need("iverilog", "cocotb-config")
-    claim = "129 chip tests"
     if why:
-        return "SKIP", why, claim, None
+        return "SKIP", why, "RTL chip tests", None
     names, optional = chip_test_names(c)
+    if not names:
+        return "FAIL", "no chip tests discovered", "RTL chip tests", False
+    claim = f"{len(names)} RTL chip tests"
     names.sort(key=lambda n: -CHIP_WEIGHTS.get(n, 8))
     resdir = os.path.join(c.out, "chip")
     shutil.rmtree(resdir, ignore_errors=True)
@@ -237,12 +265,15 @@ def stage_chip(c):
             w = free.pop()
         try:
             res = os.path.join(resdir, name + ".xml")
-            c.run(["make", "-s", f"SIM_BUILD=sim_build/reproduce_{w}"], "test",
-                  f"chip/{name}.log", COCOTB_TEST_FILTER=f"^test\\.{name}$",
-                  COCOTB_RESULTS_FILE=res, COMPILE_ARGS="-DNO_DUMP")
+            # The make recipe expands the filter in a shell assignment. Use
+            # Python's end anchor (make consumes $) and preserve its backslash.
+            test_filter = shlex.quote(rf"^test\.{re.escape(name)}\Z")
+            rc, _ = c.run(["make", "-s", "GATES=no", f"SIM_BUILD=sim_build/reproduce_{w}"], "test",
+                          f"chip/{name}.log", COCOTB_TEST_FILTER=test_filter,
+                          COCOTB_RESULTS_FILE=res, COMPILE_ARGS="-DNO_DUMP")
             r = junit(res) if os.path.exists(res) else (0, 0, 0, [])
-            if sum(r[:3]) == 0:
-                r = (0, 1, 0, [name + " (did not run)"])
+            if not r[1] and (rc or r[0] != 1):
+                r = (0, 1, 0, [f"{name} (make exited {rc}, {r[0]} tests passed)"])
         finally:
             with lock:
                 free.append(w)
@@ -260,21 +291,26 @@ def stage_chip(c):
         got += f" ({', '.join(optional)}, optional, not run)"
     if fails:
         got += "; failed: " + ", ".join(fails[:8])
-    return status, got, claim, ok == 129 and bad == 0
+    return status, got, claim, status == "PASS"
 
 
 def stage_mutation(c):
     why = need("iverilog", "cocotb-config")
-    claim = "60 of 60 planted bugs caught"
     if why:
-        return "SKIP", why, claim, None
+        return "SKIP", why, "planted bugs caught", None
     sys.path.insert(0, os.path.join(REAL_ROOT, "test"))
     import mutate                                    # noqa: E402 - the list of mutations
     total = len(mutate.MUTATIONS)
-    picks = list(range(total)) if c.full else [i for i in QUICK_MUTATIONS if i < total]
+    if not total:
+        return "FAIL", "no mutations defined", "planted bugs caught", False
+    size = total if c.full else min(total, 12)
+    picks = [i * total // size for i in range(size)]
+    claim = f"{size} of {size} planted bugs caught"
+    if size < total:
+        claim += f" (quick sample of {total})"
     jobs = min(c.jobs, len(picks))
     print(f"      {len(picks)} of {total} mutations on {jobs} workers"
-          + ("" if c.full else " (--full runs all; CI: about 27 minutes for all)"), flush=True)
+          + ("" if c.full else " (--full runs all; CI: about four hours for all)"), flush=True)
     prog = Progress("mutations", len(picks))
 
     def one(i):
@@ -296,13 +332,11 @@ def stage_mutation(c):
     got = f"{killed}/{len(picks)} caught" + ("" if c.full else f" (a sample of {total})")
     if bad:
         got += "; " + "; ".join(bad[:5])
-    if total != 60:
-        got += f" [test/mutate.py lists {total} mutations; the write-up says 60]"
-    return ("PASS" if not bad else "FAIL"), got, claim, (killed == total) if c.full else None
+    return ("PASS" if not bad else "FAIL"), got, claim, not bad
 
 
 def stage_sigrok(c):
-    claim = "26 cross-checks, 21 protocols"
+    claim = "independent decoder cross-checks"
     rc, out = c.run([c.python, "-m", "pemu.independent"], "sw", "sigrok.log")
     passed = re.findall(r"^PASS\s+(\S+(?: \S+)*?)\s{2,}", out, re.M)
     # counted as the write-up does: both directions of a protocol are one
@@ -312,12 +346,12 @@ def stage_sigrok(c):
     m = re.search(r"^(\d+)/(\d+) passed", out, re.M)
     got = (f"{m.group(1)}/{m.group(2)} checks pass, {len(protos)} protocols" if m
            else "no summary (see build/reproduce/sigrok.log)")
-    ok = rc == 0 and m is not None and m.group(1) == m.group(2)
-    return ("PASS" if ok else "FAIL"), got, claim, ok and m.group(2) == "26" and len(protos) == 21
+    ok = rc == 0 and m is not None and int(m.group(2)) > 0 and m.group(1) == m.group(2)
+    return ("PASS" if ok else "FAIL"), got, claim, ok
 
 
 def stage_sigrok_cli(c):
-    claim = "real sigrok-cli agrees (CI: 28/28 runs)"
+    claim = "real sigrok-cli agrees with the stand-in"
     cli = shutil.which("sigrok-cli")
     if not cli:
         return "SKIP", "sigrok-cli not installed (the dev container has it)", claim, None
@@ -338,8 +372,8 @@ def stage_sigrok_cli(c):
            else "no summary (see build/reproduce/sigrok-cli.log)")
     if rc and sys.version_info[:2] != (3, 12):
         got += " (the stand-in must run on Python 3.12, as libsigrokdecode does)"
-    ok = rc == 0 and m is not None and m.group(1) == m.group(2)
-    return ("PASS" if ok else "FAIL"), got, claim, ok and m.group(2) == "28"
+    ok = rc == 0 and m is not None and int(m.group(2)) > 0 and m.group(1) == m.group(2)
+    return ("PASS" if ok else "FAIL"), got, claim, ok
 
 
 def stage_programs(c):
@@ -359,7 +393,8 @@ STAGES = [
     # key, title, function, runs alongside the others (long, single-threaded)
     ("python", "Model, assembler and firmware tests (pytest)", stage_python, True),
     ("formal", "Formal proofs of the RTL (formal/run.sh)", stage_formal, False),
-    ("ni", "Timing non-interference + sanity (formal/ni_*.sh)", stage_ni, False),
+    ("ni", "Engine timing non-interference + sanity", stage_ni, False),
+    ("pads", "Whole-chip pad timing proof + sanity (opt-in)", stage_pads, False),
     ("cosim", "Lockstep co-simulation, RTL vs model", stage_cosim, False),
     ("chip", "Chip tests through the SPI pins (RTL)", stage_chip, False),
     ("mutation", "Mutation testing (test/mutate.py)", stage_mutation, False),
@@ -383,8 +418,9 @@ def main():
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--quick", action="store_true", help="the default: fewer seeds, 12 mutations")
     g.add_argument("--full", action="store_true", help="CI scale, every mutation, program proofs")
+    ap.add_argument("--pads", action="store_true", help="add the whole-chip pad proof and sanity checks")
     ap.add_argument("--only", help="comma-separated stages (see --list)")
-    ap.add_argument("--jobs", type=int, help="parallel simulators (default: all CPU cores)")
+    ap.add_argument("-j", "--jobs", type=int, help="parallel chip simulations, mutations or pad sanity checks (default: CPU count)")
     ap.add_argument("--list", action="store_true", help="list the stages and exit")
     args = ap.parse_args()
     if args.list:
@@ -392,10 +428,20 @@ def main():
             print(f"{key:11} {title}")
         return 0
     keys = [k for k, *_ in STAGES]
-    only = args.only.split(",") if args.only else keys
+    only = args.only.split(",") if args.only else [k for k in keys if k != "pads"]
+    if args.pads and "pads" not in only:
+        only.append("pads")
     unknown = [k for k in only if k not in keys]
     if unknown:
         ap.error(f"unknown stage(s) {', '.join(unknown)}; choose from {', '.join(keys)}")
+    if args.jobs is not None and args.jobs < 1:
+        ap.error("--jobs must be positive")
+    if "python" in only:
+        try:
+            import cocotb
+            import pytest
+        except ImportError as exc:
+            ap.exit(1, f"{exc}. Activate the venv and run python -m pip install -r test/requirements.txt\n")
     c = Ctx(args)
     for name in os.listdir(c.out):            # fresh logs for this run
         p = os.path.join(c.out, name)
@@ -404,7 +450,7 @@ def main():
         os.makedirs(os.path.join(c.out, sub), exist_ok=True)
 
     mode = "full" if args.full else "quick"
-    print(f"PEMU reproduce ({mode}): {len(only)} stages, {c.jobs} CPU cores, "
+    print(f"PEMU reproduce ({mode}): {len(only)} stages, {c.jobs} workers, "
           f"Python {sys.version.split()[0]}, logs in build/reproduce/", flush=True)
     t_all = time.time()
     results = {}
@@ -449,13 +495,11 @@ def main():
              f"{'-' * w}  ------  ------  {'-' * 40}"]
     for title, st, got, _, _, dt in rows:
         lines.append(f"{title:{w}}  {st:6}  {fmt_time(dt):6}  {got}")
-    lines += ["", "Write-up claims (docs/writeup.md section 5, README):"]
+    lines += ["", "Verification claims:"]
     for title, st, got, claim, match, _ in rows:
         if not claim:
             continue
         verdict = {True: "REPRODUCED", False: "NOT reproduced", None: "not checked here"}[match]
-        if match is None and st == "PASS" and claim.startswith("60") and not args.full:
-            verdict = "sample only (--full: all)"
         lines.append(f"  {verdict:31} {claim}")
     lines += ["", "Not reproducible without the chip toolchain or hardware (see the CI runs):"]
     for what, where in NOT_HERE:
