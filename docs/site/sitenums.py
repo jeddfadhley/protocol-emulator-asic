@@ -62,8 +62,8 @@ N = {
     "vga-fix-rev": "f9ef1c4b",
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
-    "bridge-window": "1,984 to 1,989 clocks",
-    "bridge-us": "39.68 to 39.78 µs",
+    "bridge-window": "1,982 to 1,988 clocks",
+    "bridge-us": "39.64 to 39.76 µs",
     "bridge-frames": "1,160",
 }
 

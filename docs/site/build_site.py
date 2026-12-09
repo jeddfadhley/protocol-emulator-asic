@@ -293,7 +293,7 @@ def main(output, viewer_dir=None):
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
-    for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/board/basys3-vga-clip.mp4",
+    for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / name, out / name)

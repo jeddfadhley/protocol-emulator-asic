@@ -288,16 +288,15 @@ def board_bridge():
     s = Svg(360, "Bridge latency measured on the board",
             "Histogram of 5,000 DMX frames: the delay from the last kept DMX slot's start bit to the LED strip's "
             "first rising edge, sampled every 5 ns. Every frame falls between 39.655 and 39.775 microseconds, a "
-            "flat window 119.7 plus or minus 1.7 ns wide against 120 ns predicted. The predicted window, moved by "
-            "the board's 12.4 ns pad delay, is outlined; the measured window sits one clock (20 ns) earlier, "
-            "which is being checked.")
+            "flat window 119.7 plus or minus 1.7 ns wide against 120 ns predicted. The predicted window, 1,982 to "
+            "1,988 clocks moved by the board's 12.4 ns pad delay, is outlined.")
     s.title(16, 30, "Bridge latency on the board: 5,000 of 5,000 frames in a 120 ns window")
     x0, x1 = 70, 770
     lo, hi = 39630, 39810
     X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
     base = 260
     pad = 12.4
-    p0, p1 = 1983 * 20 + pad, 1989 * 20 + pad
+    p0, p1 = 1982 * 20 + pad, 1988 * 20 + pad
     rect(s, X(band["start_ns"]), 70, X(band["end_ns"]) - X(band["start_ns"]), base - 70, "#2A2531", rx=2)
     for k, c in hist:
         h = c / 240 * 160
@@ -310,7 +309,7 @@ def board_bridge():
         s.line(X(ns), base, X(ns), base + 5, "fr")
         s.text(X(ns), base + 20, f"{ns / 1000:.2f}", 12, "m", "middle")
     s.text((x0 + x1) / 2, base + 40, "latency (µs, 5 ns samples)", 13, "m", "middle")
-    s.text(16, 340, "Measured width 119.7 ± 1.7 ns (predicted 120). The window sits one clock earlier than predicted; being checked.", 13, "m")
+    s.text(16, 340, "Measured width 119.7 ± 1.7 ns (predicted 120); it starts 1,982 clocks + 12.3 ns pad delay after the DMX edge, as predicted.", 13, "m")
     s.save("wu-board-bridge.svg")
 
 

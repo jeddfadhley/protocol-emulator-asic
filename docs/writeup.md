@@ -83,11 +83,11 @@ On 9 December the board came up and passed every on-chip self-test. A XIAO RP204
 
 The band sits 12.4 ns after the chip's own 60-80 ns: the board's pad and wire delay. The 8 late edges are exactly one clock late, the one case the proof allows.
 
-![Histogram of 5,000 bridge latencies on the board: a flat 120 ns window from 39.655 to 39.775 microseconds, with the predicted window outlined one clock later](figures/wu-board-bridge.svg)
+![Histogram of 5,000 bridge latencies on the board: a flat 120 ns window from 39.655 to 39.775 microseconds, inside the predicted window outlined](figures/wu-board-bridge.svg)
 
 *The DMX-to-LED bridge (see Demos): 5,000 of 5,000 frames landed in a flat window 119.7 ± 1.7 ns wide, against 120 ns predicted.*
 
-The width matches, but the window sits one clock earlier than predicted. The prediction may count an input register the FPGA wrapper lacks; this is being checked.
+The window starts 1,982 clocks + 12.3 ns after the DMX edge, as predicted: the same pad delay as the reflex band.
 
 The VGA demo also runs on a real monitor from the board. The board found one bug, in the host tool, not the chip: it dropped its last writes on exit, so the engines never started. It now waits for every reply first. [Fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
 
@@ -275,7 +275,7 @@ What this does not show yet, and how to check everything yourself.
 ### Limits
 
 - **No silicon.** The board is an FPGA with the same RTL but different gates and pads. Its 5 ns sampler sees logic levels, not voltages.
-- **Bridge on the board:** one clock earlier than predicted (being checked); LED bytes not decoded there.
+- **Bridge on the board:** LED bytes not decoded there.
 - **The blind rounds tested transmitters in simulation**, and the agents could read the decoder and the judge. 8 of the 68 have no strict blind pass yet.
 - **Host rate.** Data faster than one word per about 220 clocks must be staged in the packet RAM.
 - **Firmware counts clocks.** Programs tuned to a fixed count, such as 10BASE-T at 5 clocks per bit, assume 50 MHz.

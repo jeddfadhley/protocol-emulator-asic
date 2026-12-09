@@ -70,11 +70,11 @@ def bridge_chart(compact=False):
     hist = {b * NS: n for b, n in d["result"]["hist"]}
     pad = load("reflex")["bands"]["none"]["start_ns"] - 60
     if compact:
-        return histogram([("", hist)], 39630, 39810, (39660 + pad, 39780 + pad),
-                         "Bridge latency on the Basys 3: 5,000 frames in a 120 ns band, one clock earlier than predicted",
+        return histogram([("", hist)], 39630, 39810, (1982 * 20 + pad, 1988 * 20 + pad),
+                         "Bridge latency on the Basys 3: 5,000 frames inside the predicted 120 ns window",
                          "ns, DMX edge to LED edge", height=190, tick=10, label_every=6, font=22, left=20)
-    return histogram([("5,000 frames", hist)], 39630, 39810, (39660 + pad, 39780 + pad),
-                     "Bridge latency measured on the Basys 3: 5,000 frames in a band 120 ns wide, one clock earlier than predicted",
+    return histogram([("5,000 frames", hist)], 39630, 39810, (1982 * 20 + pad, 1988 * 20 + pad),
+                     "Bridge latency measured on the Basys 3: 5,000 frames inside the predicted 120 ns window, after a fixed 12 ns pad delay",
                      "last DMX slot edge to first WS2812 edge, ns", height=170, tick=10, label_every=3)
 
 

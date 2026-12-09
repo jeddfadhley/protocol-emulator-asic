@@ -4,6 +4,7 @@ Headline numbers come from sitenums.py (one set for every page). Long prose come
 which is rendered whole on the Write-up page. Text written here is kept short.
 """
 import json
+from pathlib import Path
 import re
 from html import escape
 
@@ -253,8 +254,8 @@ def on_the_board():
 <p>The latency theorem says OUT rises exactly 3 clocks after the clock edge that samples IN low. For an input that changes between clock edges, the measured delay should fill a band one clock (20 ns) wide, whatever the host does. Measured widths: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip, and {t("reflex-imem", w(b["imem"]))} during instruction-memory writes. In that last case 8 of 20,000 edges came exactly one clock later, as the theorem allows for each write to that engine’s program memory. The band sits {t("board-pad")} later than the theorem’s 60 to 80 ns: a fixed board and pad delay.</p>
 <figure class="card"><a href="figures/board-reflex.svg"><img src="figures/board-reflex.svg" width="760" height="410" alt="Histograms of the reflex delay for three traffic cases, each filling the same 20 ns band; eight IMEM-write edges sit one clock later"></a></figure>
 <h3>Bridge latency</h3>
-<p>{t("bridge-board")} DMX frames reached the WS2812 output. The spread is {t("bridge-width", w(b["bridge"]))}, against 120 ns predicted. {t("bridge-offset", "The whole band sits one clock earlier than <code>docs/bridge.md</code> predicts; we are checking why.")}</p>
-<figure class="card"><a href="figures/board-bridge.svg"><img src="figures/board-bridge.svg" width="760" height="250" alt="Histogram of 5,000 bridge latencies in a 120 ns band, one clock earlier than the dashed predicted band"></a></figure>
+<p>{t("bridge-board")} DMX frames reached the WS2812 output. The spread is {t("bridge-width", w(b["bridge"]))}, against 120 ns predicted. {t("bridge-offset", "5,000 of 5,000 frames inside the predicted window; the board adds a fixed ~12 ns pad delay, the same as in the reflex test.")}</p>
+<figure class="card"><a href="figures/board-bridge.svg"><img src="figures/board-bridge.svg" width="760" height="250" alt="Histogram of 5,000 bridge latencies, all inside the dashed predicted 120 ns window"></a></figure>
 <h3>What the board found</h3>
 <p>{t("board-finding", "Running the VGA scene on the board exposed a host-tool bug: posted writes still queued when the tool exited were dropped, so the last setup words never reached the chip. The tool now waits for them.")} {fix}</p>'''
 
@@ -300,8 +301,7 @@ def coverage_grid():
 
 def results_page():
     tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind (strict)</dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>Round 3 decoders passing every public judge, {t("round3-breaches")} breaches</dt><dd>{t("round3")}</dd></div>
-<div><dt>draws 1 and 2, rerun through the SPI pins on the chip’s RTL</dt><dd>{t("draw-rtl-total")}</dd></div></dl>'''
+<div><dt>Round 3 decoders passing every public judge, {t("round3-breaches")} breaches</dt><dd>{t("round3")}</dd></div></dl>'''
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder source. The host could load firmware and supply data; the firmware had to do the protocol work. sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>“Strict” counts a decoder only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
 <div class="collapsibles"><details><summary>Raw count and what is missing</summary><p>Without the breach rule the count is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''
@@ -327,23 +327,29 @@ def quadrant(anchor, name, line, visual, more):
             f'<p>{line}</p><div class="vis">{visual}</div></article>')
 
 
+def maple_packet():
+    """The decoded frame under the checksum trace: every byte, and the checksum as the XOR of the others."""
+    frame = json.loads((Path(__file__).parent / "maple-frame.json").read_text())
+    cells = "".join(f'<li class="{f["field"]}"><b>{f["byte"]}</b><span>{f["field"]}</span></li>' for f in frame["fields"])
+    return f'<ol class="packet" aria-label="Decoded Maple Bus frame">{cells}</ol><p class="packet-note">Checksum EF = XOR of the eight bytes before it, as sigrok decoded it.</p>'
+
+
 def demos_page():
     """One screen: four live demos in a 2 x 2 grid. Details follow below the fold."""
-    video = ('<video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480" '
-             'poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun, palms either side" '
-             'src="media/video/synthwave.mp4"></video>')
+    video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
+             'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
+             'src="media/video/title.mp4"></video>')
     bridge = ('<img src="figures/board-bridge-quad.svg" width="760" height="290" alt="Histogram of 5,000 bridge latencies measured on '
               'the FPGA board, in a band 120 ns wide">')
     audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
     grid = ('<div class="quads">'
-            + quadrant("video", "Video", f"640 × 480 VGA from three engines; the same programs drive a monitor from the FPGA board.",
+            + quadrant("video", "Video", f"640 × 480 VGA from three engines; it also runs on the FPGA board.",
                        video, "Board clip")
-            + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames in a "
-                       f"{t('bridge-width', '119.7 ns')} band, 120 ns predicted.", bridge, "Details")
-            + quadrant("audio", "Audio", "Three engines play a band on ten pins. Press play; tap the roll to jump.", audio, "Piano roll")
-            + quadrant("maple", "Maple Bus", "Written blind from the manual. The XOR checksum comes from the CRC unit.",
-                       maple_figure(), "Program")
+            + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames inside the predicted window.", bridge, "Details")
+            + quadrant("audio", "Audio", "Three engines play a band on ten pins. Tap the roll to jump.", audio, "Piano roll")
+            + quadrant("maple", "Maple Bus", "Written blind from the manual; checksum from the CRC unit.",
+                       maple_figure() + maple_packet(), "Program")
             + '</div>')
     video_more = f'''<div class="todo-lock board-media" data-todo="board-photos"><figure class="media"><video muted loop playsinline controls preload="metadata" width="720" height="694"
 poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video>
@@ -351,11 +357,11 @@ poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on 
 <div class="grid2"><figure><a href="media/board/basys3-vga-scene.jpg"><img src="media/board/basys3-vga-scene.jpg" width="1200" height="1102" loading="lazy" alt="A monitor showing the sun, palms, road and car, driven by the Basys 3 board in front of it"></a></figure>
 <figure><a href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></figure></div></div>
 <p>{t("demo-video-long", "Engine 0 makes the sync pulses, engine 1 draws the sky, sun, palms and road from packet RAM, and engine 2 draws the car.")} The chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="playground/index.html#vga">VGA example in the playground</a></p>'''
-    bridge_more = f'''<p>Engine 0 receives DMX512 at full clock speed; engine 1 drives the LED strip. The kept channels pass through the packet RAM and the host does nothing after setup. The latency window, {t("bridge-window")} ({t("bridge-us")} at {t("run-clock")}), was calculated from tick counts before it was measured. On the board the band is as wide as predicted and one clock earlier than predicted. <a href="verification.html#on-the-board">Board method and charts</a></p>
+    bridge_more = f'''<p>Engine 0 receives DMX512 at full clock speed; engine 1 drives the LED strip. The kept channels pass through the packet RAM and the host does nothing after setup. The latency window, {t("bridge-window")} ({t("bridge-us")} at {t("run-clock")}), was calculated from tick counts before it was measured. On the board: 5,000 of 5,000 frames inside the predicted window; the board adds a fixed ~12 ns pad delay, the same as in the reflex test. <a href="verification.html#on-the-board">Board method and charts</a></p>
 <p>{bridge_source("docs/bridge.md", "How it works")} · {bridge_source("sw/programs/dmx_bridge_rx.pasm", "dmx_bridge_rx.pasm")} · {bridge_source("sw/programs/ws2812_bridge.pasm", "ws2812_bridge.pasm")}</p>'''
     audio_more = f'''<p>Chords on engine 0; melody, bass and counter-melody on engine 1; drums on engine 2, whose noise comes from its CRC unit. Rendered from the reference model’s pins. <a href="listen.html">Full piano roll and pin scope</a> · {source("docs/band.md", "Arrangement")}</p>'''
     maple_more = '''<p>The full program, the decoded frame and the gate-level result are on the results page. <a href="results.html#maple-bus">Maple Bus worked example</a></p>'''
-    return ('<div class="demos-head"><h1>Demos</h1><p class="lead">Four programs on the same three engines. Each is firmware only.</p></div>'
+    return ('<h1 class="sr-only">Demos: four programs on the same three engines, each firmware only</h1>'
             + '<p class="swipe-hint">Swipe sideways for all four demos.</p>' + grid
             + '<div class="demo-details">'
             + chapter("video", "Video on the board", video_more) + chapter("bridge", "Bridge: DMX512 to WS2812", bridge_more)

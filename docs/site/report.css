@@ -193,7 +193,7 @@ ul.limits li + li {margin-top:10px}
 .area figcaption {margin-top:16px;border-top:1px solid var(--rule);padding-top:14px;color:var(--muted)}
 .area figcaption p + p {margin-top:8px}
 .area figcaption a {font:inherit}
-.scoreline {display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+.scoreline {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0}
 .scoreline div {padding:18px 15px;display:flex;flex-direction:column-reverse;border-right:1px solid var(--rule)}
 .scoreline div:last-child {border:0}
 .scoreline dd {font:700 clamp(26px,4vw,40px)/1.1 var(--sans);color:var(--stat);margin:0 0 8px}
@@ -365,8 +365,8 @@ noscript svg {width:100%;height:auto}
 .demos-head {padding:24px 0 14px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
 .demos-head h1 {font-size:36px}
 .report .demos-head .lead {color:var(--muted);font-size:18px}
-.quads {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}
-.quad {background:var(--card);padding:14px 18px 16px;display:flex;flex-direction:column;min-width:0;height:calc((100vh - 56px - 96px - 14px) / 2);min-height:300px;max-height:420px}
+.quads {margin-top:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}
+.quad {background:var(--card);padding:12px 18px 14px;display:flex;flex-direction:column;min-width:0;height:calc((100vh - 56px - 36px - 14px) / 2);min-height:300px;max-height:470px}
 .quad header {display:flex;align-items:baseline;gap:12px}
 .report .quad h2 {font-size:22px}
 .report .quad .more {margin-left:auto;font:600 14px var(--sans)}
@@ -399,7 +399,7 @@ noscript svg {width:100%;height:auto}
 @media(max-width:1000px){.doc-main > .ref-grid {grid-template-columns:1fr 1fr}}
 .doc .writeup > p,.doc .writeup .body > p,.doc .writeup li {max-width:70ch}
 @media(max-width:600px){
- .doc-main > .scoreline {grid-template-columns:1fr}
+ .doc-main > .scoreline {grid-auto-flow:row}
  .doc-main > .scoreline div {flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:14px;border-right:0;border-bottom:1px solid var(--rule);padding:12px 15px}
  .doc-main > .scoreline div:last-child {border:0}
  .doc-main > .scoreline dd {font-size:24px;margin:0;white-space:nowrap}
@@ -417,3 +417,18 @@ noscript svg {width:100%;height:auto}
 .writeup .wu-fig img {width:100%;height:auto;display:block}
 .writeup .wu-fig figcaption,.hook figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:10px}
 .report .doc .writeup p,.report .doc .writeup li,.report .doc .chapter .body > p {max-width:37em}
+.quad .vis > video.fill {width:100%;height:100%;object-fit:cover;object-position:50% 80%}
+.quad .vis:has(.packet) {flex-direction:column;gap:10px}
+.packet {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:100%}
+.packet li {background:var(--bg);padding:6px 2px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.packet b {font:600 16px var(--mono);color:var(--text)}
+.packet span {font:11px var(--sans);color:var(--muted)}
+.packet li.checksum {outline:1.5px solid var(--s1)}
+.packet li.checksum b {color:var(--s1)}
+.report .packet-note {font-size:13px;color:var(--muted);margin:0;align-self:flex-start}
+@media(max-width:820px){.quad .vis > video.fill {height:auto;aspect-ratio:4/3}.packet {grid-template-columns:repeat(5,1fr)}}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:821px){
+ .quads > .quad:nth-child(-n+2) {height:calc((100vh - 106px) * .56);max-height:520px}
+ .quads > .quad:nth-child(n+3) {height:calc((100vh - 106px) * .44);max-height:420px;min-height:330px}
+}
