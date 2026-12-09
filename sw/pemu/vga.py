@@ -472,7 +472,7 @@ def car_config(road):
     return EngineConfig(clkdiv=0, out_base=0, out_count=8, autopull=False, pull_thresh=11, y=road)
 
 
-async def setup_scene(b, sync_prog, scene_prog, ram, sky, ground, grid, start=0, car=None):
+async def setup_scene(b, sync_prog, scene_prog, ram, sky, ground, grid, start=0, car=None, loopback=False):
     """Engine 0 (sync) and engine 1 (the scene) both read the ring from word
     `start` (the scene's stream); engine 1 wins every pixel it writes. With
     `car`, engine 2 runs vga_car over it (its words are RAM 0 .. start-1)."""
@@ -483,4 +483,4 @@ async def setup_scene(b, sync_prog, scene_prog, ram, sky, ground, grid, start=0,
     if car is not None:
         await b.setup(2, car, 0, car_config(sky))
         await b.write(CAR_MAC, 2 | 4)       # MAC owner engine 2, enabled
-    await b.start(7 if car is not None else 3)
+    await b.start(7 if car is not None else 3, loopback=loopback)
