@@ -16,21 +16,31 @@
 ; The stream, one record per visible line, the kind in the top 2 bits:
 ;   0 sky:    [0 | 14 unused]
 ;   1 sun:    [1 | L 6 | sun 8] [W 8 | 8 unused]: sky, the sun from pixel
-;             4 + 8 (BASE + 1) + (LEFT_DELAY - 1) / 2 + 2L for 2W + 3
+;             4 + 8 (BASE + 1) + LEFT_DELAY / 2 + 2L for 2W + 3
 ;             pixels, then sky again
 ;   2 ground: [2 | depth 14] [L 8 | W 8]: ground (or grid) colour; from
-;             pixel 3 + 2L a 2-pixel grid-coloured edge, the road for 2W + 3
-;             pixels, an edge, then ground (or grid) again.
+;             pixel 4 + 2L a 2-pixel grid-coloured edge, 2W + 5 pixels of
+;             road, the 2-pixel centre line (when it is on), 2W + 5 pixels of
+;             road, an edge, then ground (or grid) again. L = 154 - W
+;             centres the road on pixel 320.
 ;             The line is a grid line when bits of depth + TIME (GRID_LO up to
 ;             GRID_LO + 3) are 0: TIME moves on by 840,000 clocks a frame, so
 ;             the lines move; the host folds TIME's per-line steps into depth.
+;             The centre line is on when bit GRID_LO + 3 is 0, so the dashes
+;             move with the grid. It is `set pins, DASHV` (R1 G1 B1 VSYNC R0;
+;             the road's G0 and B0 stay). Flags DASH and GRID carry the
+;             line's choice from the start of the line to its end.
 ;   3 end of the frame, after line 479: [3 | 14 unused] [n], then n + 1
 ;     words dropped, so the ring reads exactly 1,024 words a frame.
 .define LINE 0
-.define LEFT_DELAY 1        ; set by the host (vga.scene_program): odd
+.define LEFT_DELAY 0        ; set by the host (vga.scene_program): even
 .define BASE 0              ; set by the host: the sun's leftmost edge
 .define GRID_HI 4           ; 16 - 4 - GRID_LO
 .define GRID_LO 8
+.define GRID_REST 11        ; GRID_LO + 3
+.define DASH 5              ; flag: this line's centre line is on
+.define GRID 6              ; flag: this line is a grid line
+.define DASHV 27            ; set pins value for the centre line (R1 G1 VSYNC R0)
 
     mov isr, x                  ; ISR keeps the ground colour
 next:
@@ -49,18 +59,16 @@ drop:
     out null, 16
     jmp x--, drop
     jmp next
-; ---- 0: sky ----
+; ---- 0: sky, and 1: sun (the same start) ----
 sky:
-    out null, 14
-    wait 1 flag LINE    [31]
-    nop                 [14]
-    mov pins, y                 ; the line's first pixel
-    jmp next
-; ---- 1: sun ----
+    out null, 14                ; (the OSR is now empty: no sun)
 sun:
     wait 1 flag LINE    [31]
     nop                 [14]
-    mov pins, y         [LEFT_DELAY]
+    mov pins, y         [LEFT_DELAY]    ; the line's first pixel
+    jmp !osre, sunrest
+    jmp next
+sunrest:
     set x, BASE
 base:
     jmp x--, base       [15]    ; 16 clocks (8 pixels) a step
@@ -81,31 +89,41 @@ ground:
     mov x, x + time
     mov osr, x
     out null, GRID_HI
-    out x, 4                    ; 4 bits of depth + TIME
+    out x, 1                    ; bit GRID_LO + 3 of depth + TIME
+    jmp !x, low                 ; 0: the dash is on, and maybe a grid line
+    clr flag, DASH
+    clr flag, GRID
+    out null, GRID_REST
+    jmp plain           [6]
+low:
+    set flag, DASH
+    out x, 3                    ; the other 3 bits: all 0 makes a grid line
     out null, GRID_LO
-    jmp !x, gline       [9]
-    mov pins, isr               ; the ground
-    out x, 8                    ; L
+    jmp !x, gline       [5]
+    clr flag, GRID
+plain:
+    mov pins, isr       [1]     ; the ground
+road:
+    out x, 8            [1]     ; L
 gl:
     jmp x--, gl         [3]
     mov pins, crc       [3]     ; road edge, 2 pixels
     mov pins, y                 ; the road
-    out x, 8                    ; W
+    out x, 8                    ; W, half the road
+    mov osr, x          [2]     ; kept for the other half
 gr:
     jmp x--, gr         [3]
-    mov pins, crc       [3]
-    mov pins, isr
-    jmp next
-gline:
-    mov pins, crc               ; a grid line: the whole line but the road
-    out x, 8
-gl2:
-    jmp x--, gl2        [3]
-    mov pins, crc       [3]
+    skip !flag DASH
+    set pins, DASHV     [3]     ; the centre line, 2 pixels
     mov pins, y
-    out x, 8
+    out x, 16           [4]     ; W again
 gr2:
     jmp x--, gr2        [3]
-    mov pins, crc       [3]
-    mov pins, crc
+    mov pins, crc       [2]     ; road edge
+    skip flag GRID
+    mov pins, isr               ; the ground again (a grid line stays)
     jmp next
+gline:
+    set flag, GRID
+    mov pins, crc               ; a grid line: the whole line but the road
+    jmp road

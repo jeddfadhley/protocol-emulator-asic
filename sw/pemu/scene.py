@@ -20,6 +20,8 @@ LINE_TIME = vga.LINE_CLOCKS
 # TIME at vga_scene's `mov x, x + time` in line 0 of the frame the engines
 # start in (measured on the model; checked by every frame comparison).
 T0 = 304
+ROAD_SUM = 154          # L + W puts the centre line on pixels 319-320
+ROAD_MAX = 150          # W: the road is 4W + 16 pixels, edges included
 SPEEDS = {"slow": 8, "medium": 7, "fast": 6}   # GRID_LO: the grid's period is 2^(GRID_LO + 4)
 SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes"}
 
@@ -60,8 +62,12 @@ class Scene:
         lines = float(grid.get("lines", 10))
         self.haze = int(grid.get("haze", 4))
         road = data.get("road", {})
-        _keys(road, {"width"}, "scene.road")
+        _keys(road, {"width", "vanish", "dash"}, "scene.road")
         road_w = int(road.get("width", 360))         # at the bottom line, edges included
+        vanish = int(road.get("vanish", 320))
+        if vanish % 2 or not 160 <= vanish <= 480:
+            raise SceneError("scene.road.vanish must be an even x from 160 to 480")
+        self.dash = self._dash(road.get("dash"), colour)
         sun = data.get("sun")
         self.sun_left = vga.SUN_MIN
         self.records = []        # per line: ("sky",), ("sun", left, width, colour), ("ground", depth, left, W)
@@ -77,11 +83,36 @@ class Scene:
                 self.records.append(("sky",))
                 continue
             depth = round(lines * self.period * (self.haze + 1) / n)
-            hw = road_w / 2 * n / (vga.V_VISIBLE - h)       # half the road, edges included
-            w = max(0, round((2 * hw - 7) / 2))
-            left = round(320 - (2 * w + 7) / 2)
-            L = max(0, (left - 3) // 2)
+            full = road_w * n / (vga.V_VISIBLE - h)         # the road, edges included
+            w = min(ROAD_MAX, max(0, round((full - 16) / 4)))
+            centre = vanish + (320 - vanish) * n / (vga.V_VISIBLE - h)
+            L = round((centre - 320) / 2) + ROAD_SUM - w    # the centre line on pixels 2L + 2W + 11, + 1
+            if not 0 <= L <= 255:
+                raise SceneError(f"scene.road: line {y} puts the road off the screen")
             self.records.append(("ground", depth, L, w))
+
+    def _dash(self, value, colour):
+        """The centre line's 5 set-pin bits (R1 G1 B1 VSYNC R0). The chip
+        keeps G0 and B0 from the road, so the dash colour must share them."""
+        road = self.sky
+        if value is None:
+            return 0b11011                              # red 3, green 2 + the road's G0, B0
+        if value is False:
+            return road & 0x1F                          # no centre line: the road's own colour
+        if not isinstance(value, dict):
+            raise SceneError("scene.road.dash must be an object, or false")
+        _keys(value, {"colour", "width", "per_square", "length", "gap"}, "scene.road.dash")
+        if value.get("width", 2) != 2 or value.get("per_square", 1) != 1 \
+                or value.get("length", 1) != value.get("gap", 1):
+            raise SceneError("scene.road.dash: the chip draws width 2, per_square 1 and "
+                             "length = gap (other values are planned)")
+        if "colour" not in value:
+            return 0b11011
+        c = vga.line_byte(*colour(value["colour"]))
+        if (c ^ road) & 0x60:
+            raise SceneError("scene.road.dash must keep the road's low green and blue bits "
+                             f"(green {road >> 5 & 1}, blue {road >> 6 & 1} in the low bit)")
+        return c & 0x1F
 
     def _sun(self, sun, colour):
         _keys(sun, {"centre", "radius", "stops", "stripes"}, "scene.sun")
@@ -142,7 +173,7 @@ class Scene:
         return open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
 
     def program(self):
-        return vga.scene_program(self.source(), self.sun_left, self.grid_lo)
+        return vga.scene_program(self.source(), self.sun_left, self.grid_lo, self.dash)
 
     def stream(self):
         words = []
@@ -181,13 +212,17 @@ class Scene:
                 rows.append(row)
             else:
                 _, depth, L, W = rec
-                on = (depth + t) % self.period < self.period // 16
-                side = grid if on else ground
-                x0 = 3 + 2 * L
+                d = (depth + t) % self.period
+                side = grid if d < self.period // 16 else ground
+                dash = sky if d >= self.period // 2 else (self.dash | self.sky & 0xE0) & 0x77
+                x0 = 4 + 2 * L
+                half = 2 * W + 5
                 row = [side] * vga.H_VISIBLE
                 row[x0:x0 + 2] = [grid, grid]
-                row[x0 + 2:x0 + 2 * W + 5] = [sky] * (2 * W + 3)
-                row[x0 + 2 * W + 5:x0 + 2 * W + 7] = [grid, grid]
+                row[x0 + 2:x0 + 2 + half] = [sky] * half
+                row[x0 + 2 + half:x0 + 4 + half] = [dash, dash]
+                row[x0 + 4 + half:x0 + 4 + 2 * half] = [sky] * half
+                row[x0 + 4 + 2 * half:x0 + 6 + 2 * half] = [grid, grid]
                 rows.append(row[:vga.H_VISIBLE])
         return rows
 

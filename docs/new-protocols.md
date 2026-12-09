@@ -454,7 +454,7 @@ designed for.
 | [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 64 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and a background colour for every line from a 480-line table in the packet RAM (240 words, two lines per word, streamed by a ring DMA). Flags tell the other engines when a line, a picture row and a frame begin and when a line is about to end | `vga` (45 lines + 20 lines of the pattern, every pixel), `sw/tests/test_vga.py` (whole frames), `test_vga_frame` on the RTL (one whole frame) |
 | [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines; it adds one colour wire (the ink) to the background | same |
 | [`vga_plasma.pasm`](../sw/programs/vga_plasma.pasm) | 21 | a moving 64-colour pattern, no RAM: two engines run it, one per 3-wire colour group; each pixel shows a counter's top bits and adds a step to it | same |
-| [`vga_scene.pasm`](../sw/programs/vga_scene.pasm) | 58 | a synthwave scene from one record per line: a striped sun with its own colour gradient, a road, and ground grid lines that move toward the viewer with the host idle | `sw/tests/test_vga.py`, `test_vga_frame` |
+| [`vga_scene.pasm`](../sw/programs/vga_scene.pasm) | 64 | a synthwave scene from one record per line: a striped sun with its own colour gradient, a road with a dashed centre line, and ground grid lines that move toward the viewer with the host idle | `sw/tests/test_vga.py`, `test_vga_frame` |
 | [`tone.pasm`](../sw/programs/tone.pasm) | 13 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
 | [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag | `music_box` |
 | [`synth.pasm`](../sw/programs/synth.pasm) | 16 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 3) + 3 ticks | `midi_synth`, `sw/tests/test_music.py` |
@@ -500,7 +500,9 @@ pixel. A sun line is the sky colour, then the sun's colour from pixel
 left + 2L for 2W + 3 pixels, then the sky again: two counted loops of 4
 clocks (2 pixels) a step. Stripes are lines without sun. A ground line is
 the ground colour with the road in the middle (its edges in the grid
-colour); it is a grid line when 4 bits of depth + `TIME` are 0. `TIME` moves
+colour); it is a grid line when 4 bits of depth + `TIME` are 0, and the
+road's 2-pixel centre line is on when the top one of those bits is 0, so
+the dashes move with the grid. `TIME` moves
 on by 840,000 clocks a frame, so the lines move toward the viewer every
 frame with no host traffic; the host folds `TIME`'s step per line into the
 stored depth, which is the per-line road table of pseudo-3D racing games

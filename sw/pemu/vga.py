@@ -443,24 +443,26 @@ def sun_base(left):
     if left < SUN_MIN:
         raise ValueError(f"the sun's left edge must be at pixel {SUN_MIN} or more")
     base = (left - 4) // 8 - 1
-    return base, 2 * (left - 4 - 8 * (base + 1)) + 1
+    return base, 2 * (left - 4 - 8 * (base + 1))
 
 
-def scene_program(source, sun_left=SUN_MIN, grid_lo=8):
+def scene_program(source, sun_left=SUN_MIN, grid_lo=8, dash=27):
     """vga_scene with the host's settings: where the sun's L = 0 edge is,
     and the 4 bits of depth + TIME that make a grid line."""
     from .asm import assemble
     base, delay = sun_base(sun_left)
-    src = source.replace(".define LEFT_DELAY 1 ", f".define LEFT_DELAY {delay} ")
+    src = source.replace(".define LEFT_DELAY 0 ", f".define LEFT_DELAY {delay} ")
     src = src.replace(".define BASE 0 ", f".define BASE {base} ")
     src = src.replace(".define GRID_HI 4", f".define GRID_HI {12 - grid_lo}")
     src = src.replace(".define GRID_LO 8", f".define GRID_LO {grid_lo}")
+    src = src.replace(".define GRID_REST 11 ", f".define GRID_REST {grid_lo + 3} ")
+    src = src.replace(".define DASHV 27 ", f".define DASHV {dash} ")
     return assemble(src)
 
 
 def scene_config(sky, ground, grid):
-    return EngineConfig(clkdiv=0, out_base=0, out_count=8, autopull=True, pull_thresh=16,
-                        x=ground, y=sky, crc_init=grid)
+    return EngineConfig(clkdiv=0, out_base=0, out_count=8, set_base=0, set_count=5,
+                        autopull=True, pull_thresh=16, x=ground, y=sky, crc_init=grid)
 
 
 async def setup_scene(b, sync_prog, scene_prog, stream, sky, ground, grid):
