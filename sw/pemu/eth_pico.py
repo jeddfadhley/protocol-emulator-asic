@@ -271,15 +271,16 @@ async def sim_async(a):
 
 # ----- the board: Basys 3 over its USB serial link -----
 
-async def board_async(a):
+async def board_async(a, link=None):
     from . import fpga
     from .hostapi import HostApi
     import pemu_board
-    link = fpga.SerialLink(a.port)
-    warning = fpga.clock_warning(getattr(link, "clock_hz", lambda: None)())
-    if warning:
-        print("warning:", warning)
-    link.reset()
+    if link is None:
+        link = fpga.SerialLink(a.port)
+        warning = fpga.clock_warning(link.clock_hz())
+        if warning:
+            print("warning:", warning)
+        link.reset()
     chip = pemu_board.Pemu(link)
     chip.check()
     b = fpga._Bench(chip)
@@ -296,11 +297,12 @@ async def board_async(a):
         res = await ping_xiao(b, st, wait_us, log, count=a.count, timeout_us=a.timeout_us)
     finally:
         await b.write(0x60, 0)               # stop both engines
-        link.close()
+        if hasattr(link, "close"):
+            link.close()
     return finish(a.out, log, res, {"mode": "board", "settings": vars(a)})
 
 
-def main(argv=None):
+def main(argv=None, link=None):
     p = argparse.ArgumentParser(prog="python3 -m pemu.eth_pico", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="mode", required=True)
     s = sub.add_parser("sim", help="Chronium model + PIO model of pico_eth (lwIP replies modelled)")
@@ -319,7 +321,7 @@ def main(argv=None):
     r.add_argument("--count", type=int, default=10)
     r.add_argument("--timeout-us", type=float, default=1_000_000)
     a = p.parse_args(argv)
-    return asyncio.run(sim_async(a) if a.mode == "sim" else board_async(a))
+    return asyncio.run(sim_async(a) if a.mode == "sim" else board_async(a, link))
 
 
 if __name__ == "__main__":

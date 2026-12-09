@@ -1,4 +1,5 @@
-/* lwIP options for eth_pico: IPv4, ARP and ICMP only; no DHCP, no TCP.
+/* lwIP options for eth_pico: IPv4, ARP and ICMP; no TCP. DHCP is compiled in
+   only because ethpio_arch.c references dhcp_start; it is never started.
    Copied over pico_eth's lwipopts.h by the build. */
 #ifndef _LWIPOPTS_H
 #define _LWIPOPTS_H
@@ -19,7 +20,9 @@
 #define LWIP_RAW                    1
 #define LWIP_UDP                    1
 #define LWIP_TCP                    0
-#define LWIP_DHCP                   0
+#define LWIP_DHCP                   1
+#define DHCP_DOES_ARP_CHECK         0
+#define LWIP_DHCP_DOES_ACD_CHECK    0
 #define LWIP_AUTOIP                 0
 #define LWIP_DNS                    0
 #define LWIP_IGMP                   0
