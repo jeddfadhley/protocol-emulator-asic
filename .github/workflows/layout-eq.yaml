@@ -1,0 +1,111 @@
+# Layout read-back: the submitted GDS, read with KLayout, equals the sign-off
+# netlist, and the netlist read from the GDS is itself proved equal to the RTL
+# (formal/gates_eq.sh). Two planted layout faults must each be caught.
+# See docs/layout-eq.md.
+#
+# Run: gh workflow run layout-eq.yaml --ref layout-eq -f gds_run=48342849016
+name: layout-eq
+on:
+  # create: registers the workflow when a branch is pushed; the jobs are skipped.
+  create:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: 'gds run id whose GDS is read back'
+        required: true
+        default: '48342849016'
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GDS_RUN: ${{ inputs.gds_run }}
+  GH_TOKEN: ${{ github.token }}
+  PDK_REV: e73adb4045731ddec21634146d536380057f6a26
+  KLAYOUT_VERSION: '0.30.14'
+
+jobs:
+  clean:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch the GDS, the sign-off netlists and the PDK library layouts
+        run: formal/layout_eq_fetch.sh
+      - name: 'Read back the GDS: cell identity, extraction, comparison (and plant two faults)'
+        run: |
+          set -o pipefail
+          mkdir -p le/clean
+          le/py/bin/python -I formal/layout_eq.py check le/gds/tt_submission/tt_um_jeddfadhley_protocol_emu.gds \
+            le/pnl.json le/nl.json le/clean $(cat le/libs.txt) --plant 2>&1 | tee le/clean/run.log
+        shell: bash
+      - name: Prove the netlist read from the GDS equal to the RTL (formal/gates_eq.sh)
+        run: |
+          set -o pipefail
+          GATES_EQ_BUILD=formal/build/clean formal/gates_eq.sh le/clean/extracted.v | tee le/clean/gates-eq.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layout-eq-clean
+          path: |
+            le/clean/
+            formal/build/clean/gates-eq.*/*.log
+            formal/build/clean/gates-eq.*/*.tsv
+
+  planted:
+    needs: clean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [via, short]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch the GDS, the sign-off netlists and the PDK library layouts
+        run: formal/layout_eq_fetch.sh
+      - uses: actions/download-artifact@v7
+        with:
+          name: layout-eq-clean
+          path: le/clean-art
+      - name: 'Planted ${{ matrix.fault }}: the read-back must report a mismatch'
+        shell: bash
+        run: |
+          set -uo pipefail
+          gds=$(find le/clean-art -name 'planted-${{ matrix.fault }}.gds')
+          [[ -s $gds ]] || { echo "no planted GDS"; exit 2; }
+          find le/clean-art -name planted.txt -exec cat {} +
+          mkdir -p le/out
+          le/py/bin/python -I formal/layout_eq.py check "$gds" le/pnl.json le/nl.json le/out $(cat le/libs.txt) 2>&1 | tee le/out/run.log
+          rc=${PIPESTATUS[0]}
+          [[ $rc == 1 ]] || { echo "expected exit 1 (mismatch), got $rc"; exit 1; }
+          echo "Caught by the read-back: exit 1"
+      - name: 'Planted ${{ matrix.fault }}: gates-eq on the netlist read from the faulty GDS must not pass'
+        shell: bash
+        run: |
+          set -uo pipefail
+          GATES_EQ_BUILD=formal/build/planted formal/gates_eq.sh le/out/extracted.v 2>&1 | tee le/out/gates-eq.log
+          rc=${PIPESTATUS[0]}
+          [[ $rc == 1 ]] || { echo "expected exit 1 (not equivalent), got $rc"; exit 1; }
+          echo "Caught by gates-eq: exit 1, not equivalent"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layout-eq-planted-${{ matrix.fault }}
+          path: |
+            le/out/*.txt
+            le/out/*.log
+            le/out/extracted.v
+            formal/build/planted/gates-eq.*/*.log
