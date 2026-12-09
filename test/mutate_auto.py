@@ -267,9 +267,12 @@ def classify(work, line, timeout=900):
         if rc == 0:
             return "equivalent", "pins proven equal (submodules as black boxes)"
         return "unproven", "pins differ or unproven"
-    script = (f"{READ}; chformal -remove; delete t:$anyconst t:$anyseq; setundef -zero -undriven; "
-              f"opt_clean; design -save gold; {line}; "
-              f"rename {mod} gate_m; design -stash gate; design -load gold; "
+    # The mutation names cells of the design as READ leaves it (as make_mutant
+    # applies it), so apply it before any clean-up renames or removes cells;
+    # then clean both copies the same way.
+    clean = "chformal -remove; delete t:$anyconst t:$anyseq; setundef -zero -undriven; opt_clean"
+    script = (f"{READ}; design -save raw; {line}; {clean}; "
+              f"rename {mod} gate_m; design -stash gate; design -load raw; {clean}; "
               f"design -copy-from gate -as gate_m gate_m; "
               f"flatten {mod} gate_m; memory_map; opt_clean; async2sync; "
               f"equiv_make {mod} gate_m equiv; hierarchy -top equiv; "

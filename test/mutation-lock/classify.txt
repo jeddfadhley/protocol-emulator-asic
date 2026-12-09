@@ -1,0 +1,22 @@
+# python3 test/mutate_auto.py --classify on the survivors of mutation run 48342886656 (lock commit), Yosys 0.70+286 in the dev container, classify with the mutation applied before clean-up
+[  1] equivalent cnot1 pe_engine.$src/pe_engine.v:513$ne$1126.A[15] (A[15]) at pe_engine.v:513  (proven by equiv_simple/equiv_induct)
+[ 18] unproven   cnot0 pe_engine.$src/pe_engine.v:442$not$975.Y[1] (Y[1]) at pe_engine.v:442  (1 signals unproven)
+[ 62] equivalent inv tt_um_jeddfadhley_protocol_emu.u_core.pin_oe[13] (pin_oe[13]) at project.v:35, project.v:68  (pins proven equal (submodules as black boxes))
+[ 64] equivalent const1 pe_core.$procmux$13410_CMP0.B[0] (B[0]) at pe_core.v:663, pe_core.v:672  (proven by equiv_simple/equiv_induct)
+[ 71] unproven   cnot0 pe_engine.$src/pe_engine.v:278$shr$821.Y[3] (side_val[3]) at pe_engine.v:278  (1 signals unproven)
+[118] equivalent inv pe_engine.$procmux$10408.A[0] (A[0]) at pe_engine.v:574  (proven by equiv_simple/equiv_induct)
+[134] unproven   const0 pe_core.u_dma.chs[56] (dma_chs[56]) at pe_core.v:169, pe_core.v:177  (1 signals unproven)
+[142] equivalent const1 tt_um_jeddfadhley_protocol_emu.u_core.pin_pad[15] (pin_pad[15]) at project.v:35, project.v:68  (pins proven equal (submodules as black boxes))
+[147] equivalent inv pe_core.$src/pe_core.v:422$not$337.A[5] (A[5]) at pe_core.v:422  (proven by equiv_simple/equiv_induct)
+[163] equivalent cnot1 pe_core.$procmux$13403_CMP0.A[2] (A[2]) at pe_core.v:663, pe_core.v:680  (proven by equiv_simple/equiv_induct)
+[170] equivalent const0 pe_engine.$procmux$11010.A[0] (A[0]) at pe_engine.v:505, pe_engine.v:522  (proven by equiv_simple/equiv_induct)
+[172] unproven   cnot1 pe_engine.$src/pe_engine.v:431$not$950.A[3] (A[3]) at pe_engine.v:431  (1 signals unproven)
+[178] equivalent const0 pe_engine.$src/pe_engine.v:107$sub$1419.A[15] (A[15]) at pe_engine.v:107  (proven by equiv_simple/equiv_induct)
+[190] equivalent const0 pe_core.$procmux$13680.A[2] (A[2]) at pe_core.v:119  (proven by equiv_simple/equiv_induct)
+[233] equivalent cnot0 tt_um_jeddfadhley_protocol_emu.u_core.pin_pad[15] (pin_pad[15]) at project.v:35, project.v:68  (pins proven equal (submodules as black boxes))
+[250] unproven   cnot1 tt_um_jeddfadhley_protocol_emu.u_core.pins_ext[0] (uio_in[0]) at project.v:23, project.v:68  (pins differ or unproven)
+[253] unproven   const0 tt_um_jeddfadhley_protocol_emu.u_core.bus_dec[2] (bus_dec[2]) at project.v:33, project.v:68  (pins differ or unproven)
+[260] equivalent cnot1 pe_engine.$src/pe_engine.v:430$and$946.B[12] (B[12]) at pe_engine.v:430  (proven by equiv_simple/equiv_induct)
+
+# python3 test/mutate_killcheck.py: new tests against each survivor
+18, 172: killed by test_engine_corners_2; 250: killed by test_pin_input_isolation; the 15 equivalent mutants pass both tests; the unmutated RTL passes both.
