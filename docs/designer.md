@@ -1,7 +1,8 @@
 # Video designer
 
 A local web page for designing the synthwave scene that Chronium draws on a VGA
-monitor: sky, striped sun, scrolling grid, and black palm and car silhouettes.
+monitor: sky, striped sun, scrolling grid, a road with a dashed centre line, a row of
+palms getting smaller toward the horizon, and the car seen from behind.
 Everything is point and click. The page saves a design file that the build command
 (`python3 -m pemu.video DESIGN.json`, `sw/pemu/video.py`) turns into the chip's
 programs and packet-RAM data.
@@ -24,12 +25,17 @@ To use the chip programs from another checkout, add `--chip PATH`, for example
 |---|---|
 | Preview | The scene, animated at the monitor's 59.5 frames a second. Pause, scrub to a frame, set the clip length, save a frame as PNG. The note under it says after how many frames the animation repeats exactly |
 | Colours | The 64 colours the chip can show (each of red, green and blue is off, 1/3, 2/3 or full). Click a colour box anywhere on the page first, then a colour here. No other colour can be chosen |
-| Sky | A bar showing the sky gradient. Drag a stop up or down; double-click the bar to add a stop; click a stop to recolour it; delete the selected stop. "Smooth" dithers between neighbouring colours over 4 lines. The squares pattern (outline colour, thickness, size, fill, scroll) covers the sky only; the sun is drawn over it |
-| Sun | The sun's own gradient bar (0 % = its top, 100 % = its bottom), then size, position, number of stripes, where they start, the height of the first and last stripe, and how fast they scroll down |
-| Ground and grid | Horizon line, the ground gradient bar, grid colour, line spacing (the perspective constant), scroll speed, haze lines below the horizon and their colour |
-| Silhouettes | Paint the left half of the palms and car on a grid of 5 x 5-pixel cells; the right half is the mirror image, shown live. Pen, eraser, "move a shape" (drag a whole palm or the car), brush size, shift everything by one cell, top line, load and save PNG (64 cells wide, one pixel per cell, dark = black) |
-| Budget | Packet RAM, instruction words per engine, clocks per pixel, engines and host writes per frame against the chip's limits. A bar turns red when over. These are estimates made by the page; the exact run shows the build command's own figures |
-| Exact chip model | "Run on the exact chip model" builds the real programs from the design (the build command's code, through `serve.py`) and runs them on `docs/playground/pemu.js`, the JavaScript copy of the cycle-accurate model that `sw/tests/test_playground.py` checks against `sw/pemu/model.py` clock by clock. It shows the frame the chip makes, a red map of every pixel that differs from the sketch, the count, and whether the VGA timing is clean. About 1 to 3 seconds a frame |
+| Sky and sun | Sky colour, horizon line, the sun's own gradient bar (drag a stop, double-click to add one, click a stop to recolour it), size, position, number of stripes, where they start, first and last stripe height, stripe scroll |
+| Ground and grid | Ground and grid colours, how many grid lines, scroll speed (slow, medium, fast), haze lines under the horizon, converging lines that make squares |
+| Road | On/off, width at the bottom, vanishing point, surface and edge colours, centre dashes (colour, width, dashes per grid square, dash and gap length). The dashes move with the grid |
+| Palm row | Palms each side, where the nearest stands, its size, spacing, motion. One palm bitmap is drawn with a smaller cell for each palm further away, mirrored on the right |
+| Car | On/off, cell size, bottom line, light colour |
+| Painter | Draw the car (left half; the right half is its mirror, shown live) or the palm. Black, light colour (car only) and eraser; add or remove rows and columns; start from a ready-made shape (three cars, two palms); load and save PNG (one pixel per cell, dark = black, red = light) |
+| Budget | Packet RAM, instruction words per engine, objects engine 2 starts on one line, clocks per pixel, engines and host writes per frame against the chip's limits. A bar turns red when over. The exact run adds the build command's own figures |
+| Exact chip model | "Run on the exact chip model" builds the real programs from the part of the design the chip draws today (the build command's code, through `serve.py`) and runs them on `docs/playground/pemu.js`, the JavaScript copy of the cycle-accurate model that `sw/tests/test_playground.py` checks against `sw/pemu/model.py` clock by clock. It shows the chip's frame, a red map of every pixel that differs from the sketch of the same design, the count, whether the VGA timing is clean, and the parts left out because the chip does not draw them yet. About 1 to 3 seconds a frame |
+
+Controls marked **sketch only** are not drawn by the chip programs yet. The sketch shows
+them with the rules fixed in the design format, so they can be designed now.
 
 The top bar has Undo and Redo (also Ctrl+Z, Ctrl+Shift+Z), "Default design"
 (the Chronium sunset drive), Load, Save, and "Export for the chip". The page keeps
@@ -37,12 +43,13 @@ the current design in the browser, so closing the tab loses nothing.
 
 ## Files
 
-- **Save design** writes the design as JSON to the Downloads folder.
-- **Export for the chip** first runs the exact chip model. If every pixel of the
-  chip's frames matches the sketch and the timing is clean, the saved file also holds
-  the SHA-256 of those frames (`"check"`), the same hashes the build command checks.
-  If the exact run is not available or does not match, the page asks before saving
-  without hashes; `python3 -m pemu.video DESIGN.json --store` adds them later.
+- **Save design** writes the whole design as JSON to the Downloads folder, including the
+  sketch-only parts.
+- **Export for the chip** writes `NAME-chip.json`: the part the chip draws today. It first
+  runs the exact chip model; if every pixel matches the sketch and the timing is clean, the
+  file also holds the SHA-256 of those frames (`"check"`), the same hashes the build command
+  checks. Otherwise the page asks before saving without hashes;
+  `python3 -m pemu.video DESIGN.json --store` adds them later.
 - Designs go in `sw/designs/` for the build command. The default design is
   `tools/designer/designs/chronium-sunset-drive.json`.
 
@@ -53,7 +60,8 @@ The file format is the "scene" layout of the design file described in
 
 | File | Role |
 |---|---|
-| `tools/designer/scene.js` | Checks a design, draws the sketch frame (one byte per pixel, the wire values the build command hashes), estimates the budget |
+| `tools/designer/scene.js` | Checks a design, draws the sketch frame (one byte per pixel, the wire values the build command hashes) with the chip's pixel rules, counts the budget, splits off the part the chip draws today |
+| `tools/designer/presets.js` | Ready-made cars and palms |
 | `tools/designer/app.js`, `index.html`, `designer.css` | The page |
 | `tools/designer/exact.js`, `worker.js` | Run the host's register writes on `pemu.js` in a Web Worker and decode the VGA wires the way a monitor does (from each HSYNC fall, pixel x is sampled 288 + 2x + 1 clocks later) |
 | `tools/designer/serve.py` | Serves the page; `POST /api/build` returns the build command's register writes and budget for a design |
@@ -64,15 +72,16 @@ The file format is the "scene" layout of the design file described in
     node tools/designer/test_designer.js [--chip PATH]
 
 Checks that the default design is valid and within budget, that saving and loading
-it gives the same design and the same frames, that bad designs are refused with
-a clear message, and that the sketch draws the sun, the mirrored silhouettes and a
-moving grid. The last check runs the default design on the exact chip model and
-compares the frames with the sketch pixel for pixel; it reports SKIP with the
-reason until the build command draws scenes.
+it gives the same design and frames, that bad designs are refused with a clear message,
+that the sketch reproduces the build command's stored frame hashes of
+`sw/designs/synthwave.json`, and that it draws the car's light bar mirrored and palms
+that shrink with distance. The last check runs the default design on the exact chip
+model and compares the frames with the sketch pixel for pixel, for the part the chip
+draws today; it reports SKIP with the reason when the checkout has no scene programs.
 
 ## Limits
 
-- The sketch is the page's reading of the design format. The exact run is the
-  check: a design is ready only when the exact run reports 0 differing pixels.
-- The budget figures in the meter are estimates until the exact run shows the
-  build command's figures.
+- The exact run is the check: a design is ready only when it reports 0 differing pixels.
+  Sketch-only parts are not in that check until the chip draws them.
+- RAM and the line records follow the build command's rule; the instruction words for
+  sketch-only parts and the objects-per-line limit are estimates.

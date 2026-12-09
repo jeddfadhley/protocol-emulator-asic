@@ -52,3 +52,5 @@ label.inline { font-weight: normal; font-size: 13px; }
 .meter .note { grid-column: 1 / -1; color: var(--dim); font-size: 11px; margin: -4px 0 2px; }
 .errors { color: var(--bad); font-size: 12px; white-space: pre-wrap; }
 .tools label { font-size: 13px; }
+.extra { display: inline-block; font-size: 10px; font-weight: normal; color: #ffd37a; border: 1px solid #806a3d; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
+#painter { width: auto; max-width: 640px; }

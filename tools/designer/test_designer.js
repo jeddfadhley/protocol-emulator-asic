@@ -4,11 +4,13 @@
 //
 // 1. The default design is valid, and saving then loading it gives the same design.
 // 2. Bad designs are refused with a clear message.
-// 3. The sketch draws what the design says (sun, silhouettes, grid moving).
+// 3. The sketch follows the chip's pixel rules (video2's stored frame hashes of
+//    sw/designs/synthwave.json) and draws the extras (car, palm row, moving grid).
 // 4. The exact chip model (pemu.js running the programs built by
 //    sw/pemu/video.py, through serve.py --writes) gives the same frames as
-//    the sketch. Skipped, with the reason, until the chip programs draw
-//    scenes (branch video2). --chip points at another checkout.
+//    the sketch, for the part of the default design the chip draws today
+//    (SCENE.chipDesign). Skipped, with the reason, when the checkout has no
+//    scene programs. --chip points at another checkout (e.g. ../pemu-video2).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -47,35 +49,51 @@ test("save then load gives the same design and the same frames", () => {
 test("bad designs are refused", () => {
   const bad = (f) => { const d = JSON.parse(text); f(d); return S.compile(d).errors; };
   assert.match(bad((d) => { d.scene.grid.colour = "#123456"; }).join(), /not one of the 64 colours \(nearest #005555\)/);
-  assert.match(bad((d) => { d.scene.sky.stops.pop(); }).join(), /must include 0 and 299/);
-  assert.match(bad((d) => { d.scene.sun.radius = 200; }).join(), /outside 4..127/);
-  assert.match(bad((d) => { d.scene.silhouettes.rows[0] = "#"; }).join(), /64 characters/);
+  assert.match(bad((d) => { d.scene.grid.speed = 3; }).join(), /slow, medium, fast/);
+  assert.match(bad((d) => { d.scene.sun.radius = 200; }).join(), /outside 8..126/);
+  assert.match(bad((d) => { d.scene.car.rows[0] = "#"; }).join(), /every row must be/);
   assert.match(bad((d) => { d.scene.sunn = 1; }).join(), /unknown field "sunn"/);
+});
+
+test("the sketch follows scene.py: video2's stored frame hashes", () => {
+  const p = path.join(chip, "sw", "designs", "synthwave.json");
+  if (!fs.existsSync(p)) return "skipped: no sw/designs/synthwave.json in " + chip;
+  const d = JSON.parse(fs.readFileSync(p, "utf8"));
+  const c = S.compile(d);
+  assert.deepStrictEqual(c.errors, []);
+  const crypto = require("crypto");
+  d.check.frames.forEach((k, i) => assert.strictEqual(crypto.createHash("sha256").update(S.render(c.scene, k)).digest("hex"), d.check.sha256[i], `frame ${k}`));
+  return `${d.check.frames.length} frames identical`;
 });
 
 test("the sketch draws the scene", () => {
   const c = S.compile(def).scene, f0 = S.render(c, 0);
   const at = (f, x, y) => f[y * 640 + x];
-  const [cx, cy] = def.scene.sun.centre;
-  // the sun's top line is near its first stop colour; silhouettes are black
-  assert.notStrictEqual(at(f0, cx, cy - def.scene.sun.radius + 3), at(f0, 5, cy - def.scene.sun.radius + 3), "sun differs from sky");
-  const rows = def.scene.silhouettes.rows, top = def.scene.silhouettes.top;
-  const r = rows.findIndex((s) => s.includes("#")), col = rows[r].indexOf("#");
-  assert.strictEqual(at(f0, col * 5 + 2, top + r * 5 + 2), 0, "left silhouette cell black");
-  assert.strictEqual(at(f0, (127 - col) * 5 + 2, top + r * 5 + 2), 0, "mirrored cell black");
-  const colours = new Set(f0);
-  for (const v of colours) assert.strictEqual(v & 0x88, 0, "only colour wires");
+  const s = def.scene, [cx, cy] = s.sun.centre;
+  assert.notStrictEqual(at(f0, cx, cy), at(f0, 5, 20), "sun differs from sky");
+  // car: the light bar row is the light colour on both sides
+  const k = s.car, top = k.bottom - k.rows.length * k.cell + 1, r = k.rows.findIndex((x) => x.includes("o"));
+  const col = k.rows[r].indexOf("o"), x = 320 - (k.rows[0].length - col) * k.cell + 2, y = top + r * k.cell + 2;
+  assert.strictEqual(at(f0, x, y), c.car.light & 0x77, "light bar");
+  assert.strictEqual(at(f0, 639 - x, y), c.car.light & 0x77, "mirrored light bar");
+  const pl = S.palmPlacements(c, 0);
+  assert.ok(pl.length >= 2 && pl[0].cell > pl[pl.length - 1].cell, "palms get smaller with distance");
+  for (const v of new Set(f0)) assert.strictEqual(v & 0x88, 0, "only colour wires");
   const f8 = S.render(c, 8);
-  let moved = 0; for (let y = def.scene.horizon; y < 480; y++) if (at(f0, 2, y) !== at(f8, 2, y)) moved++;
+  let moved = 0; for (let yy = s.horizon; yy < 480; yy++) if (at(f0, 600, yy) !== at(f8, 600, yy)) moved++;
   assert.ok(moved > 0, "the grid moves");
-  return `${colours.size} colours in frame 0; ${moved} ground lines change by frame 8`;
+  return `${new Set(f0).size} colours; palm cells ${pl.map((p) => p.cell).join(", ")}; ${moved} ground lines change by frame 8`;
 });
 
 // ----- the exact chip model -----
+const chipPart = S.chipDesign(def);
 function exactCheck() {
   let out;
   try {
-    out = execFileSync("python3", [path.join(here, "serve.py"), "--writes", defPath, "--chip", chip], { encoding: "utf8", maxBuffer: 1 << 28 });
+    const tmp = path.join(require("os").tmpdir(), `designer-chip-${process.pid}.json`);
+    fs.writeFileSync(tmp, JSON.stringify(chipPart.design));
+    out = execFileSync("python3", [path.join(here, "serve.py"), "--writes", tmp, "--chip", chip], { encoding: "utf8", maxBuffer: 1 << 28 });
+    fs.unlinkSync(tmp);
   } catch (e) {
     out = e.stdout || "";
     if (e.status !== 3 && e.status !== 2) throw new Error(`serve.py --writes failed: ${e.message}`);
@@ -88,10 +106,10 @@ function exactCheck() {
   const t0 = Date.now();
   const res = runExact(P, r.writes, nframes);
   if (res.nproblems) throw new Error(`VGA timing: ${res.problems[0]} (${res.nproblems} problems)`);
-  const c = S.compile(def).scene;
+  const c = S.compile(chipPart.design).scene;
   const diffs = res.frames.map((f, k) => { const s = S.render(c, k); let n = 0; for (let i = 0; i < s.length; i++) if (s[i] !== f[i]) n++; return n; });
   if (diffs.some((d) => d)) throw new Error(`pixels differing from the sketch per frame: ${diffs.join(", ")}`);
-  return { msg: `${res.frames.length} frames identical in ${((Date.now() - t0) / 1000).toFixed(1)} s` };
+  return { msg: `${res.frames.length} frames identical in ${((Date.now() - t0) / 1000).toFixed(1)} s; not on the chip yet, so not compared: ${chipPart.left.join(", ")}` };
 }
 try {
   const r = exactCheck();
