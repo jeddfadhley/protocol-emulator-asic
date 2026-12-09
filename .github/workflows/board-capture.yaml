@@ -1,0 +1,43 @@
+# The real sigrok-cli on protocol captures from the board (Basys 3, read by
+# a XIAO RP2040 as a logic analyser: sw/pemu/boardcapture.py). The .sr files
+# and manifest are committed under docs/board-capture-2026-12-09/; this job
+# runs Ubuntu's sigrok-cli with the decoders of the pinned commit on each
+# and compares every annotation with the stand-in's (sw/pemu/sigrok_cli.py
+# compare); entries with an expected payload are also judged on it.
+name: board-capture
+#
+# workflow_dispatch needs the file on the default branch; until then a run is
+# started by creating a branch board-capture-judge-* from a [skip ci] commit
+# (the `create` event is not skipped and no other workflow listens to it).
+on:
+  create:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: folder with manifest.json
+        default: docs/board-capture-2026-12-09
+jobs:
+  judge:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'board-capture-judge')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install sigrok-cli (Ubuntu package)
+        run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          sigrok-cli --version
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Judge the board captures with sigrok-cli
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Board captures: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare "../${{ inputs.dir || 'docs/board-capture-2026-12-09' }}/manifest.json" | tee ../judge.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: board-capture-judge
+          path: judge.txt

@@ -375,6 +375,17 @@ async def feed(b, words, written, poll_clocks=200, margin=8):
 
 # ----- streaming over the Basys 3's UART bridge -----
 
+def reply_len(data):
+    """Reply bytes the bridge sends for `data`, one or more 'S' frames:
+    one byte per payload byte of each."""
+    n, i = 0, 0
+    while i < len(data):
+        k = int.from_bytes(data[i + 1:i + 3], "big")
+        n += k
+        i += 3 + k
+    return n
+
+
 class BridgeStream:
     """Plans the byte stream for the FPGA's UART-to-SPI bridge ('S' len
     bytes), keeping PEMU's ring between half and nearly full with no
@@ -451,8 +462,14 @@ class BridgeStream:
             self.reads[tag] = (self.pos, self.w)
             return out, tag
         if f >= self.TARGET:
-            n = max(4, int((f - self.TARGET) / self.c) + 4) // 2 * 2
-            out = self._cmd(bytes([self.PAD_ADDR]) + bytes(min(n, 512)))
+            # Padding: single-word writes to an unused register, one SPI
+            # transaction each. A longer burst would not stay there: the
+            # address increments after every word (except at the streaming
+            # ports), so a burst at 0x7F wraps to 0x00 and writes zeros over
+            # the instruction memory and every register (seen on the board,
+            # 9 Dec 2026: the pin went silent after the first pad).
+            n = max(6, int((f - self.TARGET) / self.c) + 4)
+            out = self._cmd(bytes([self.PAD_ADDR, 0, 0])) * max(1, min(n, 516) // 6)
             self.pos += len(out)
             return out, None
         chunk = self.words[self.w:self.w + self.BURST]
@@ -510,14 +527,14 @@ def play_bridge(link, words, clkdiv=CLKDIV, out=None):
             del got[:n]
 
     first = st.start_bytes()
-    expect.append((len(first) - 3, None))
+    expect.append((reply_len(first), None))
     ser.write(first)
     while True:
         nxt = st.next()
         if nxt is None:
             break
         data, tag = nxt
-        expect.append((len(data) - 3, tag))
+        expect.append((reply_len(data), tag))
         ser.write(data)
         collect()
     collect(block=True)

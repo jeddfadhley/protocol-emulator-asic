@@ -61,6 +61,13 @@ def test_pin_is_the_song():
     _edges_match(asyncio.run(_play(words, 3)), words, 3)
 
 
+def streaming_port(addr):
+    """docs/isa.md: a burst's address increments after every word except at
+    an engine's FIFO port (offset 0xF of a block) and RAM_DATA."""
+    from pemu.model import A_RAM_DATA
+    return addr == A_RAM_DATA or (0x40 <= addr < 0x60 and addr & 0xF == 0xF)
+
+
 class BridgeSim:
     """The Basys 3's UART bridge, on the model: byte k of the stream lands
     at k * byte_clocks; each SPI word acts when its second byte is in. The
@@ -90,17 +97,23 @@ class BridgeSim:
             if not queue:
                 break
             data, tag = queue.pop(0)
-            payload = data[3:]
-            addr, rd = payload[0] & 0x7F, payload[0] & 0x80
-            for i in range(1, len(payload), 2):
-                t = t0 + (line + 3 + i + 2) * self.bc
-                if t > b.cycles:
-                    await b.run(t - b.cycles)
-                if rd:
-                    replies.append((line + len(data) + self.latency, tag,
-                                    await b.read(addr, pop=False)))
-                else:
-                    await b.write(addr, payload[i] << 8 | payload[i + 1])
+            j = 0
+            while j < len(data):                 # one or more 'S' frames
+                k = int.from_bytes(data[j + 1:j + 3], "big")
+                payload = data[j + 3:j + 3 + k]
+                addr, rd = payload[0] & 0x7F, payload[0] & 0x80
+                for i in range(1, len(payload), 2):
+                    t = t0 + (line + j + 3 + i + 2) * self.bc
+                    if t > b.cycles:
+                        await b.run(t - b.cycles)
+                    if rd:
+                        replies.append((line + len(data) + self.latency, tag,
+                                        await b.read(addr, pop=False)))
+                    else:
+                        await b.write(addr, payload[i] << 8 | payload[i + 1])
+                    if not streaming_port(addr):
+                        addr = (addr + 1) & 0x7F   # the SPI slave's address increment
+                j += 3 + k
             line += len(data)
 
 
@@ -126,6 +139,22 @@ def test_bridge_stream_keeps_the_ring_fed(byte_clocks):
     log, st = asyncio.run(go())
     assert st.fills and min(f for _, f in st.fills) > 8 and max(f for _, f in st.fills) < 120
     _edges_match(log, words, 15)
+
+
+def test_bridge_padding_writes_nothing_else():
+    """Regression (board, 9 Dec 2026): padding was one long write burst to
+    0x7F; the address increments, wraps to 0x00 and the burst overwrote the
+    instruction memory and the registers with zeros. Every padding frame
+    must be a single-word write to the unused register."""
+    words = [0x5555] * 5000
+    st = dac.BridgeStream(words, 64)
+    st.start_bytes()
+    st.fix = (st.pos, st.w, 900)                 # a full ring: padding next
+    data, tag = st.next()
+    assert tag is None and len(data) % 6 == 0 and len(data) >= 6
+    for i in range(0, len(data), 6):
+        assert data[i:i + 6] == b"S\x00\x03" + bytes([dac.BridgeStream.PAD_ADDR, 0, 0])
+    assert dac.reply_len(data) == len(data) // 2
 
 
 def test_wire_budget():
