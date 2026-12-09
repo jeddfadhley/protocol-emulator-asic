@@ -236,9 +236,12 @@ plan is a subscription):
 | 3 | 19 | $1.28 ($2.36) | 1.14 M (mostly cache reads); 21.7 k output | 6.6 min (18.0) |
 | 4 | 8 | $1.43 ($1.95) | 1.51 M; 23.6 k output | 25.2 min (51.3; three sessions needed a `Continue.` after infrastructure errors) |
 
-The dry run below gives one examiner and one programmer session under
-Round 5's terms. Estimate for all 68: 136 sessions at $1.5 to $2.5, so
-**$200 to $340 list**. At 4 in parallel on the Mac: examiners about 3 hours,
+The dry run below gave one examiner session ($0.52, 2.1 min, 14 turns) and
+one programmer session ($1.00, 2.6 min, 14 turns, 0.68 M tokens) under Round
+5's terms, on a deliberately simple made-up protocol. Real decoders are
+larger and the programmer has no judge, so the estimate is examiner $1 to $2
+and programmer $1.5 to $2.5 per decoder: for all 68, 136 sessions,
+**about $170 to $310 list (central $240)**. At 4 in parallel on the Mac: examiners about 3 hours,
 programmers about 4 to 6 hours. GitHub: sigrok.yaml once, stranger-rtl
 68 jobs (RTL only), controls about 20 shards.
 
@@ -285,7 +288,33 @@ for p in $NAMES; do python3 stranger/judge.py $p-r5; done             # judge 1 
 # (a round-5 set, like set=blind60, over the passes); controls: blind-controls.yaml
 ```
 
-## Dry run (practice protocol, not in the pool)
+## Dry run (practice protocol, not in the pool), 2026-12-09
 
-See "Dry run" in ROUND5-RESULTS.md once written; the record of the
-pre-registration dry run is below.
+Practice protocol **r5pwb** ("pulse-width bytes"): made up for this test,
+with its own spec ([practice/SPEC.md](round5/practice/SPEC.md)) and a
+decoder written in sigrok's decoder API
+([practice/decoders/r5pwb](round5/practice/decoders/r5pwb/pd.py)); not a
+sigrok decoder and not in the pool. Everything else as for the pool.
+
+| step | result | record |
+|---|---|---|
+| examiner session (fresh, sandboxed) | 20:48:44-20:50:48 UTC, 14 turns, $0.52; hidden.py with 5 broken waveforms (slow_clock, lsb_first, short_eof_gap, long_low, no_start), TASK.md 67 lines | [r5/r5pwb/](r5/r5pwb/) |
+| examiner audit | 0 files changed by the agent, 0 added, 0 temp files, 0 Python accesses outside the sandbox (only the stand-in's own `git rev-parse` of its decoder stub); the one "changed" file is r5common.py, which the organiser edited in the repository after the sandbox was built (write_burst counting) | [audit-examiner.txt](results-round5-dryrun/audit-examiner.txt) |
+| organiser selftest in the repository | SELFTEST OK (good PASS; 5 broken, idle and swapped FAIL, 3 seeds) | [r5/r5pwb/selftest.txt](r5/r5pwb/selftest.txt) |
+| seal | SHA256SUMS of hidden.py, TASK.md, NOTES.md, selftest.txt, committed before the programmer ran | [r5/SHA256SUMS](r5/SHA256SUMS) |
+| programmer session (fresh, sandboxed, TASK.md only) | 20:51:20-20:53:56 UTC, 14 turns, $1.00; firmware pwb_tx.pasm (one engine), handin.py sends n+1 words per n-byte message (limit n+4), its own checker written from TASK.md; claimed pass | [r5pwb-r5/](r5pwb-r5/) |
+| programmer audit | 0 files changed, 0 added outside its folder, 0 Python accesses outside the sandbox | [audit-programmer.txt](results-round5-dryrun/audit-programmer.txt) |
+| judge 1, model (stand-in, seed `r5pwb-r5:practice`) | PASS, 1,156,132 clocks | `judge.py r5pwb-r5` |
+| judge 4, RTL (Verilator, `test/stranger_rtl.py`, src/ and model.py identical to 05ab6850) | PASS, 12/12 texts, 0 warnings; pins equal to the model on all 1,164,003 clocks, 10,912 host reads equal; 92 s | [r5pwb-r5.rtl.json](results-round5-dryrun/r5pwb-r5.rtl.json) |
+| controls | see [dryrun-controls.txt](results-round5-dryrun/dryrun-controls.txt) | [round5/dryrun_controls.py](round5/dryrun_controls.py) |
+
+Not exercised by the dry run: judge 2 (sigrok-cli has no copy of a made-up
+decoder; sigrok.yaml runs it for pool decoders only), a protocol with a
+peer, ir_irmp's library path, and the reviewer session.
+
+One finding, no change needed: the task sheet named `spec/SPEC.md` as
+the spec link, which the programmer does not have (only the examiner does);
+the programmer worked from TASK.md alone and said so. For pool decoders the
+link is a public URL, which the programmer cannot open either, so the rule
+"the task sheet carries every fact the judge relies on" is what matters, and
+here it held.
