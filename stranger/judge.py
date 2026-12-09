@@ -87,8 +87,20 @@ def round3_names():
     return _names(ROUND3_FILE)
 
 
+# Round 5 (pre-registered in ROUND5-PREREG.md): hand-ins are stranger/<decoder>-r5/
+# for the decoders in round5.txt, seeded with beacon-round5.txt. The practice
+# protocol's dry run (r5pwb-r5) is seeded with "practice".
+ROUND5_FILE = os.path.join(HERE, "round5.txt")
+BEACON_ROUND5_FILE = os.path.join(HERE, "beacon-round5.txt")
+
+
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
+    if proto == "r5pwb-r5":
+        return "practice"
+    if proto.endswith("-r5") and proto[:-3] in _names(ROUND5_FILE):
+        return open(BEACON_ROUND5_FILE).read().split()[0] if os.path.exists(BEACON_ROUND5_FILE) \
+            else "dry-run"
     if os.path.exists(BEACON_ROUND3_FILE) and proto in round3_names():
         return open(BEACON_ROUND3_FILE).read().split()[0]
     if os.path.exists(BEACON_SWEEP_FILE) and proto in sweep_names():
