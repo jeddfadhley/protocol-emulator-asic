@@ -174,7 +174,7 @@ def sanity_checks(c, script, log, **env):
     # not line-anchored: a progress spinner (with backspaces) can share the line
     passed = re.findall(r"\bok (\w+): counterexample found", out)
     ok = (rc == 0 and bool(expected) and sorted(passed) == sorted(expected)
-          and not re.search(r"^!!", out, re.M))
+          and not re.search(r"!! \w+:", out))
     return ok, f"{len(passed)}/{len(expected)} weakened versions refuted"
 
 
