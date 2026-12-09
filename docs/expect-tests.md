@@ -51,7 +51,7 @@ timing), which moves a pad on the falling edge.
 | `eth_link_pulse` | `eth_tx` | link pulse 5 clocks (100 ns), every 30 ticks with TIMEOUT 20 | `eth_tx.pasm`; `scenarios.eth_tx_cfg` |
 | `eth_preamble` | `eth_tx` | each Manchester half 2.5 clocks (50 ns), each bit 5 | ethernet.md; isa.md 1 (half-clock timing) |
 | `pad_release_model` | none (host writes, then reset) | `uio_out[0]` and `uio_oe[0]` clear on the same edge; the pulled-up wire stays high | isa.md 1 (`PIN_OE` resets to 0, reset strap) |
-| `pad_release_rtl` | RTL, `test_a16_reset_drive_to_release` | the same, from an Icarus VCD | `test/test.py` |
+| `pad_release_rtl` | RTL, `test_a16_reset_drive_to_release` | from an Icarus VCD: `uio_oe[0]` clears first and `uio_out[0]` holds through that release edge, clearing one clock later; the pulled-up wire stays high. The model drawing above clears both on one edge; the two differ only in `uio_out[0]` while `uio_oe[0]` is 0, which no pin can show | `test/test.py`, isa.md 1 (release retention) |
 
 The I2C high time is 7 clocks rather than the minimum because the WAIT that
 allows clock stretching sees SCL rise 3 clocks after releasing it: one for
