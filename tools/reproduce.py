@@ -171,7 +171,8 @@ def sanity_checks(c, script, log, **env):
     source = (Path(REAL_ROOT) / script).read_text()
     expected = re.findall(r"^expect_(?:rtl_)?cex[ \t]+(\w+)", source, re.M)
     rc, out = c.run([script], ".", log, **env)
-    passed = re.findall(r"^ok (\w+):", out, re.M)
+    # not line-anchored: a progress spinner (with backspaces) can share the line
+    passed = re.findall(r"\bok (\w+): counterexample found", out)
     ok = (rc == 0 and bool(expected) and sorted(passed) == sorted(expected)
           and not re.search(r"^!!", out, re.M))
     return ok, f"{len(passed)}/{len(expected)} weakened versions refuted"
