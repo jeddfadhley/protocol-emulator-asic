@@ -282,7 +282,7 @@ def results_page():
     maple_text = '''<p>Maple uses two wires: each in turn carries a bit while the other says when to read it. A frame ends with the exclusive-or (XOR) of its bytes. The chip has no XOR instruction, so the programmer set the CRC polynomial to x⁸ + 1: shifting the bytes through the checksum unit then computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
     under = (f'<p class="grid-note">The 67 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
-             f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. {source("docs/site/results_trace.py", "How the traces were recorded")}</p>')
+             f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
     return doc("Protocol results", f"One chip, {t('blind-strict')} of sigrok’s logic-level decoders. A fresh AI agent wrote each transmitter blind; sigrok judged its pins on the reference model.", signatures() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
