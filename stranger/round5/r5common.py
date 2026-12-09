@@ -127,6 +127,15 @@ async def run(bench, H, A, msgs):
     if hasattr(H, "peers"):
         H.peers(bench)
     g = HostGuard(bench)
+    # a hand-in that waits past MAX_CLOCKS is stopped there (a FAIL), so a
+    # hung finish() cannot run forever on the model or the RTL
+    inner_run = bench.run
+
+    async def capped_run(n):
+        if bench.cycles > H.MAX_CLOCKS:
+            raise TimeoutError(f"past MAX_CLOCKS {H.MAX_CLOCKS}")
+        return await inner_run(n)
+    bench.run = capped_run
     try:
         await A.setup(bench)
         for k, m in enumerate(msgs):
@@ -140,9 +149,12 @@ async def run(bench, H, A, msgs):
             await A.finish(bench)
             g.end()
         g.phase = "after"
-        await bench.run(getattr(H, "TAIL_CLOCKS", 0))
+        await inner_run(getattr(H, "TAIL_CLOCKS", 0))
+    except TimeoutError as e:
+        g.problems.append(f"{g.phase}: {e}")
     finally:
         g.restore()
+        bench.run = inner_run
     problems = list(g.problems)
     if bench.cycles > H.MAX_CLOCKS:
         problems.append(f"{bench.cycles} clocks, more than MAX_CLOCKS {H.MAX_CLOCKS}")

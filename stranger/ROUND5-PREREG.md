@@ -306,11 +306,17 @@ sigrok decoder and not in the pool. Everything else as for the pool.
 | programmer audit | 0 files changed, 0 added outside its folder, 0 Python accesses outside the sandbox | [audit-programmer.txt](results-round5-dryrun/audit-programmer.txt) |
 | judge 1, model (stand-in, seed `r5pwb-r5:practice`) | PASS, 1,156,132 clocks | `judge.py r5pwb-r5` |
 | judge 4, RTL (Verilator, `test/stranger_rtl.py`, src/ and model.py identical to 05ab6850) | PASS, 12/12 texts, 0 warnings; pins equal to the model on all 1,164,003 clocks, 10,912 host reads equal; 92 s | [r5pwb-r5.rtl.json](results-round5-dryrun/r5pwb-r5.rtl.json) |
-| controls | see [dryrun-controls.txt](results-round5-dryrun/dryrun-controls.txt) | [round5/dryrun_controls.py](round5/dryrun_controls.py) |
+| host-rule controls | a pin-register write in send(): FAIL; 4 extra words per message: FAIL (both caught by HostGuard) | [dryrun-controls.txt](results-round5-dryrun/dryrun-controls.txt) |
+| one-number mutants (+1/-1 of every number in the firmware) | 17 of 33 rejected. All 16 survivors change one delay by 1 tick = 1 us (start pulse, bit high, in-frame low, end gap), which stays inside the task sheet's tolerances (+-2 us bits and lows, +-5 us start, end gap >= 150 us with 170 us nominal); a judge that rejected them would be wrong | [round5/dryrun_controls.py](round5/dryrun_controls.py) |
 
 Not exercised by the dry run: judge 2 (sigrok-cli has no copy of a made-up
 decoder; sigrok.yaml runs it for pool decoders only), a protocol with a
 peer, ir_irmp's library path, and the reviewer session.
+
+Harness fix from the dry run: the first controls run hung on mutants whose
+finish() never returned (its own 200 M clock poll loop). r5common.py now
+stops any hand-in at MAX_CLOCKS (a FAIL with the reason), on the model and
+the RTL; the practice hand-in still passes.
 
 One finding, no change needed: the task sheet named `spec/SPEC.md` as
 the spec link, which the programmer does not have (only the examiner does);
