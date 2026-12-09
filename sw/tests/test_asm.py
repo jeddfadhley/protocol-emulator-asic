@@ -68,6 +68,43 @@ def test_labels_wrap_trap_defines():
         p.prog_reg(10)  # origins are multiples of 4
 
 
+@pytest.mark.parametrize("target", [-1, 512])
+def test_trap_out_of_range(target):
+    with pytest.raises(AsmError, match=rf"line 3: .*\.trap.*0-511.*{target}"):
+        assemble(f"; setup\nnop\n.trap {target}\n.trap 0")
+
+
+def test_trap_symbols_report_directive_line():
+    with pytest.raises(AsmError, match=r"line 2: .*\.trap.*0-511.*512"):
+        assemble("nop\n.trap LIMIT\n.define LIMIT 512")
+    with pytest.raises(AsmError, match=r"line 1: .*\.trap.*0-511.*512"):
+        assemble(".trap end\n" + "nop\n" * 512 + "end:")
+    with pytest.raises(AsmError, match=r"line 2: .*\.trap.*missing"):
+        assemble("nop\n.trap missing")
+
+
+@pytest.mark.parametrize("target", [0, 511])
+def test_trap_boundaries(target):
+    assert assemble(f".trap {target}").trap_reg() == target
+
+
+def test_wrap_address_boundaries():
+    source = ".trap last\n" + "nop\n" * 511 + ".wrap_target\nlast: nop\n.wrap\n"
+    program = assemble(source)
+    assert (program.wrap_bottom, program.wrap_top, program.trap) == (511, 511, 511)
+    assert program.trap_reg() == 0x7fff
+    with pytest.raises(AsmError, match=r"line 516: .*\.wrap_target.*0-511.*512"):
+        assemble(source + ".wrap_target")
+
+
+@pytest.mark.parametrize("directive, value", [
+    ("side_set", -1), ("side_set", 4), ("word", -1), ("word", 65536),
+])
+def test_other_directive_overflows(directive, value):
+    with pytest.raises(AsmError, match=rf"line 2: .*{directive}"):
+        assemble(f"nop\n.{directive} {value}")
+
+
 @pytest.mark.parametrize("bad", [
     "jmp 64", "in pins, 17", "in pins, 0", "set x, 32", "wait 2 pin 0",
     "wait 1 flag 8", "frob x", "jmp maybe, 1", "set flag, 9",
@@ -79,7 +116,7 @@ def test_errors(bad):
 
 def test_too_long():
     assert len(assemble("nop\n" * 512)) == 512   # v5: 8 pages
-    with pytest.raises(AsmError):
+    with pytest.raises(AsmError, match="line 513:"):
         assemble("nop\n" * 513)
 
 
