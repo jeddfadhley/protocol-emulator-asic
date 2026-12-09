@@ -14,8 +14,8 @@ argument in full is the [write-up](writeup.md).*
 **Chronium is a chip that speaks hardware protocols in firmware.** It has no
 UART block, no SPI block, no Ethernet block. It has three small engines
 that switch and sample pins on exact clock ticks, and every protocol is a
-short program: 2 instructions for the `spi_fast` transmitter, 64 for a CAN receiver
-that acknowledges frames. 17 of its 27 protocols were written after the
+short program: 2 instructions for the `spi_fast` transmitter, 42 for a CAN receiver
+that acknowledges frames (`can_rx_line`). 17 of its 27 protocols were written after the
 hardware was frozen.
 
 **Its one promise: data cannot move an edge.** Data decides whether a pin
@@ -84,10 +84,9 @@ Each claim is checked in an independent way, and each check links to the
 run that shows it.
 
 - **Protocols nobody prepared for.** In the stranger test, a public random
-  beacon drew ten protocols after the rules were published, and fresh AI
-  agents wrote them with only the manual. On the reference model all ten
+  beacon drew ten protocols after the rules were published. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. On the reference model all ten
   pass every required judge, including the real, unmodified sigrok-cli
-  ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)).
+  ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842)).
   Through the real SPI port on the chip's RTL, 9 of 10 pass: FlexRay needs a
   new FIFO word faster than the SPI host can write one, a host-feed limit, not
   a chip bug ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
@@ -99,7 +98,7 @@ run that shows it.
   the program's branches and waits go the same way, each pad changes only
   in the same half clocks in both, for runs of any length. The negative
   checks weaken assumptions or change the harness. Each must produce a
-  counterexample ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)).
+  counterexample ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)).
   [Proof and its limits](verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 - **The laid-out chip meets timing.** Tiny Tapeout's GDS flow, precheck
   and gate-level test pass
@@ -118,13 +117,9 @@ run that shows it.
   The quick run samples 12 planted bugs. The full run checks every entry in `test/mutate.py`.
   [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#verification)
 
-![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
-
-*Closing 50 MHz at the slow corner on an earlier layout: four fixes took the worst slack from -7.50 ns to +2.13 ns. The submitted layout is signed off at 66 MHz at every corner (run 48222617918).*
-
-Smaller results: two firmware programs proven correct against their
-protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
-every 18-bit frame); a solver that found a shorter edge timestamper than
+Smaller results: eight shipped programs proven against their protocol
+specs on the RTL, bounded to one or two frames (for example `uart_tx` for
+every byte, `eth_tx` to 10 ns for every 18-bit frame); a solver that found a shorter edge timestamper than
 ours and showed our LED driver cannot be shortened. Details are in
 [verification.md](verification.md).
 
@@ -145,7 +140,7 @@ python -m pip install -r test/requirements.txt
 <dt>Quick run</dt><dd>Allow about 30–45 minutes on four cores for the model and firmware tests,
 RTL module and engine timing proofs, 40-seed co-simulation, chip tests over SPI, a sample of 12 mutations and the sigrok checks. A busy shared machine can take longer.</dd>
 <dt>Full run</dt><dd><code>./reproduce.sh --full -j4</code> uses 150 seeds, checks every mutation and adds the program proofs.
-An <a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47708336149">earlier four-core CI run</a> took about 4.6 hours.</dd>
+The full run (<code>--full</code>) took about 2 hours in CI (<a href="https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339">reproduce 48274160339</a>).</dd>
 <dt>Whole-chip pad proof</dt><dd>Add <code>--pads</code> to either run, or use <code>./reproduce.sh --only pads -j4</code> for the pad proof alone.
 Allow roughly another hour for <code>formal/ni_pad.sh</code> and its negative checks in <code>formal/ni_pad_sanity.sh</code>.</dd>
 <dt>Results</dt><dd>The summary lists PASS, FAIL or SKIP for each selected stage. A failed stage gives a nonzero exit status. Logs are in <code>build/reproduce/</code>.</dd>
@@ -159,26 +154,16 @@ docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh -j4</code></pre>
 
 ## What it does not do yet
 
-- **No silicon, and little outside equipment so far.** The chip has not
-  been manufactured. On the FPGA its self-tests pass, but it has not yet
-  talked to a real laptop, sensor or transceiver.
+- **No silicon, and no outside device yet.** The chip has not been
+  manufactured. On a Basys 3 FPGA its timing was measured and ten protocol
+  captures decode in `sigrok-cli`, but it has not yet talked to a real
+  laptop, sensor or transceiver.
 - **Some results are simulation only:** the timing X-ray and the
   bit-error-rate tester, Ethernet answering a laptop, the fixed-time
   trigger reply, and the learning infrared remote. Outside its model family
   the X-ray said "unknown" for 59 of 80 receivers and misnamed the other 21.
-- **The host-side, rule-based "What is this wire?" is much weaker on real signals.** It is right on
-  99.2% of clean simulated signals, but on held-out public logic-analyser
-  captures only 46.1% of the time (when it answers, 64% of the time, it is
-  right 72% of the time), and it rejects only 64% of wires with no
-  protocol on them.
-- **The on-chip neural recogniser answers for only about half of messy
-  real wires.** When it answers it is right about 98% of the time, but it
-  answers for 44% of real wires (51% with the vote rule it ships). These
-  numbers come from the set used to choose the vote rule, so they are
-  optimistic; the final locked test on unseen captures has not been run
-  yet ([round 7](../sw/pemu/nn/ROUND7.md)).
-- **Scope:** CAN acknowledges standard data frames only; USB cannot
-  enumerate (low speed sniffs and injects; full speed receives only);
+- **Scope:** CAN acknowledges standard data frames only; USB: a low-speed device enumerates in simulation; not yet on real hardware
+  (full speed receives only);
   Ethernet is half duplex; IP checksums run on the host. Memories
   start undefined at power-up, so the host writes before use.
 

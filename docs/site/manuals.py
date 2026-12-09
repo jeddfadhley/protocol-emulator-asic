@@ -57,7 +57,7 @@ def manuals(render):
         "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),
                      "## What the chip does, and what the host does")),
         "info": ("Datasheet and pinout", pin_table),
-        "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI ([run 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148)). <span class=\"todo-lock\" data-todo=\"fpga\">The design runs on the board: bring-up and self-test pass, and the timing was measured with a 5 ns probe ([board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)).</span> "
+        "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI ([run 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148)). <span class=\"num\" data-num=\"fpga\">The design runs on the board: bring-up and self-test pass, and the timing was measured with a 5 ns probe ([board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)).</span> "
                  "[Build run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) · "
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
                  "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "

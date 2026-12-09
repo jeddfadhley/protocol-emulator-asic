@@ -1,7 +1,7 @@
 """The one set of headline numbers used by every site page and the meta description.
 
-Each value is shown inside <span class="todo-lock" data-todo="KEY"> so the lock can find and confirm it
-(docs/site/PLACEHOLDERS.md). Change a number here and every page follows.
+Each value is shown inside <span class="num" data-num="KEY">. Change a number here and every page follows;
+tools/selfcheck.py checks README.md against these values.
 Sources are the lock-candidate documents (README.md, docs/verification.md) unless noted.
 """
 from components import REPO
@@ -11,7 +11,7 @@ RUNS = f"{REPO}/actions/runs/"
 N = {
     # Layout sign-off: gds run 48222617918 (README.md:7 on lock-candidate). Firmware and docs assume 50 MHz.
     "signoff-clock": "66 MHz",
-    "signoff-slack": "+0.62 ns",
+    "signoff-slack": "+0.617 ns",
     "signoff-run": "48222617918",
     "run-clock": "50 MHz",
     "tile": "8 × 4 tiles",
@@ -28,6 +28,8 @@ N = {
     "blind-shipped": "18",
     "blind-raw": "65 of 68",
     "round3": "19 of 19",
+    # What the blind agents had (stranger/README.md rules, SWEEP-RESULTS.md); same words on every page.
+    "blind-access": "Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.",
     "round3-breaches": "0",
     "round3-drand": "34676212",
     "round3-run": "48287347261",
@@ -36,7 +38,7 @@ N = {
     "draw-rtl-total": "18 of 20",
     "draw2-model": "10 of 10",
     "draw2-rtl": "9 of 10",
-    "draw-run": "47921036859",
+    "draw-run": "48221258774",
     # Lockstep: docs/verification.md:20.
     "seeds": "150",
     "coverage": "34",
@@ -68,13 +70,32 @@ N = {
     "spi-write-clocks": "220",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
-    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe (not a scope).",
+    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe (not a scope), ten one-pin protocol captures decode in sigrok-cli; no outside device has answered it yet.",
     # Board probe, 9 Dec (board-probe ca01aff5, docs/board-probe.md; docs/media/board/*.json).
     "reflex-band": "20.0 ns",
     "board-pad": "12.4 ns",
     "bridge-board": "5,000 of 5,000",
     "board-probe-rev": "ca01aff5",
     "vga-fix-rev": "f9ef1c4b",
+    # Defined once; README and docs use the same values (tools/selfcheck.py).
+    "gds-lock-run": "48342849016",  # gds on the lock commit: gds and precheck green; same metrics.csv as the sign-off run
+    "sigrok-replay-run": "48380874842",  # every stranger attempt through sigrok-cli built from source: 68/68 identical
+    "sweep-strict": "22 of 28",
+    "sweep-raw": "27 of 28",
+    "rtl-rerun-clocks": "100.6 million",  # stranger/README.md rule 8: 30 attempts
+    "rtl-rerun-attempts": "30",
+    "can-rx-line": "42",  # sw/programs/can_rx_line.pasm (can_rx.pasm without the line decoder: 64)
+    "can-rx": "64",
+    "eth-tx-fcs": "31",
+    "eth-rx-line": "31",
+    "usb-dev": "346",
+    "usb-status": "a low-speed device enumerates in simulation; not yet on real hardware",
+    "repro-full": "about 2 hours",
+    "repro-run": "48274160339",  # reproduce --full on 269e657b
+    "pad-minutes": "28 and 19 minutes",  # formal-pads 48342880770 jobs formal-pads and formal-pads-ct
+    "mutate-yosys": "282 of 300",
+    "mutate-run": "48342886656",
+    "cleanroom": "650 of 650",
     "board-capture-run": 48370602267,  # sigrok-cli on the board captures (branch board-capture 4777d9f1)
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
@@ -85,8 +106,8 @@ N = {
 
 
 def t(key, text=None):
-    """A number from N (or the given text) marked for confirmation at the lock."""
-    return f'<span class="todo-lock" data-todo="{key}">{text if text is not None else N[key]}</span>'
+    """A number from N (or the given text), tagged with its key."""
+    return f'<span class="num" data-num="{key}">{text if text is not None else N[key]}</span>'
 
 
 def run(key, label):

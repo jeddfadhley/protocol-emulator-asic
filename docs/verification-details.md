@@ -392,8 +392,9 @@ other jobs were also using.
 | Pin-path lemma | 1 chip, both edges (`clk2fflogic`) | 6 half clocks | proved | 1 s |
 | Half-clock model = `clk2fflogic` | 1 chip each | 11 half clocks, BMC only | passed | 18 s |
 
-`formal/ni_pad.sh` takes about 45 minutes in all, and
-`formal/ni_pad_sanity.sh` about 3 minutes with 4 jobs. Theorem C is the
+In CI the two pad-proof jobs take 28 and 19 minutes
+([formal-pads 48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)); `formal/ni_pad_sanity.sh`
+takes about 3 minutes locally with 4 jobs. Theorem C is the
 slow one: its k-induction is about 20 minutes on its own.
 
 Covers show that the assumptions leave real behaviour. In theorem P, a
@@ -404,7 +405,7 @@ at half clock 6). In the UART, a pushed byte reaches the blocking `pull`.
 assumption or breaks each piece of the harness in turn, and each time the
 solver must find a counterexample: 48 checks now
 (`formal/ni_pad_sanity.sh:65-154`), all of which do (`formal-pads` run
-48057862405). They cover
+48342880770, lock commit). They cover
 the configuration assumption and each decision input of assumption 4. They
 cover two of the "only when read" gates made too narrow (the WAKE
 condition read when the wait's own condition holds instead of when it
@@ -496,7 +497,7 @@ mid-clock.
 
 **Result** (yosys-smtbmc with Yices, depth 24): A, B and D hold by
 k-induction (unbounded). Each has a cover that OUT rises after host
-traffic. GitHub: formal-pads run 48280309590 (job `reflex`, about 2
+traffic. GitHub: formal-pads run 48342880770 on the lock commit (job `reflex`, about 2
 minutes). Locally about 2.5 minutes for everything.
 
 **Checks that must fail** (BMC from reset, the invariants left out so that
@@ -528,7 +529,7 @@ delays are added by the timed gate-level run and the bench, below.
 | RTL, asynchronous input (`test_reflex_latency_band`) | 60.05 to 79.98 ns | 19.93 ns | the same (traffic runs throughout) |
 | Basys 3, 50 MHz, XIAO RP2040 at 5 ns samples ([board-probe.md](board-probe.md)) | 72.4 to 92.4 ns (fit; includes about 12.4 ns of pad, routing and wire delay) | 20.0 ± 0.3 ns | the same bins under `hammer` and `imem`; 8 of 20,000 `imem` edges one clock later (a program-memory write), none further |
 
-The timed gate-level run (gl-timed run 48280315898) is pending.
+Timed gate level on the lock commit: [gl-timed 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), 178 of 178 chip tests at three corners (only the three long bit-error-rate tests are left out).
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 

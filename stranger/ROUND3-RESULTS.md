@@ -14,8 +14,9 @@ most likely 17 or 18. The result is at the top of that range.
 **Still open:** ROUND3.md also names private replays of judges (2) and
 (3) in an Ubuntu 24.04 container. They need the Mac's docker and have not
 run yet. Until they do, the counts stand on the stand-in and the public
-sigrok-cli replay below, which runs the same two sigrok-cli setups on
-GitHub. If a private replay later disagrees, both verdicts will be
+sigrok-cli replay on GitHub, which gave the same decoder output on all 68
+stranger attempts ([sigrok 48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842), sigrok-cli built
+from source). If a private replay later disagrees, both verdicts will be
 published and the lower one counts.
 
 ## Seed

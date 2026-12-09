@@ -5,9 +5,6 @@ The timing guarantee, Protocol draw results (with the draws marker), Maple Bus (
 Verification (with "### AI-assisted"), Hardware and area (with the area marker), Limits and reproduction.
 Keep those names. Relative links assume the lock commit's tree (checked against lock-merge 0e237a5e).
 Figures: docs/figures/make_writeup_figures.py draws every wu-*.svg (board charts from docs/figures/data/).
-LOCK: every "LOCK:" comment below names a number or link to update in one pass at the lock.
-LOCK: `build_site.py --update-summary` rewrites the draw-summary block below with older wording
-      ("outside AI programmers ... after the hardware froze"); update components.draw_summary or do not run it.
 -->
 
 # Chronium: a protocol chip whose pin timing you can calculate
@@ -20,7 +17,7 @@ Chronium is a small chip that can speak almost any wire protocol, because every 
 
 <!-- draw-summary -->
 
-**60 of sigrok's 68 logic-level decoders passed blind on the reference model** (54 protocols and 6 measurement decoders). Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 36 protocols and the 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
+**60 of sigrok's 68 logic-level decoders passed blind on the reference model** (54 protocols and 6 measurement decoders). Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. Each wrote a transmitter, and sigrok's own decoder judged it. 36 protocols and the 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
 
 <!-- /draw-summary -->
 
@@ -61,7 +58,7 @@ It holds for any program whose branches and waits decide the same way in both co
 
 A second proof bounds what the host and the other engines can do to an edge's time. The shipped "reflex" program waits for an input to go low, then sets an output high: the output rises exactly 3 clocks after the clock edge that first sees the input low. For an input that can change at any moment, at 50 MHz, that is a band from 60 to 80 ns plus pad delays.
 
-Host traffic and the other two engines cannot move it. The one exception: each host write into engine 0's own program memory adds exactly one clock. [Reflex theorem](../formal/lat_reflex.v) · [What can move an edge](isa.md#21-ticks-and-timing) · [CI run 48280309590](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48280309590) <!-- LOCK: reflex run is on branch reflex-proof 3ead5c97; cite the formal-pads/test run on the lock commit. -->
+Host traffic and the other two engines cannot move it. The one exception: each host write into engine 0's own program memory adds exactly one clock. [Reflex theorem](../formal/lat_reflex.v) · [What can move an edge](isa.md#21-ticks-and-timing) · [CI run 48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) (job `reflex`, lock commit)
 
 **Where it stops.** The proofs cover the digital logic; clock-to-pad delay is left to timing sign-off and timed gate-level simulation. Contention for the shared packet RAM can delay DMA and the multiplier.
 
@@ -93,7 +90,7 @@ The rest of the board suite, run the same evening:
 | Sound-card mode: a full song played from the board and recorded on the probe | 0.98 correlation with the stream sent |
 | VGA video on a real monitor | runs on its own after setup |
 
-The board found three bugs, all in the host tool and all fixed, and no chip faults. [Captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) · [X-ray fix 3da348f2](https://github.com/jeddfadhley/protocol-emulator-asic/commit/3da348f2) · [Exit fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
+Every board row has its log: [board suite](board-suite-2026-12-09/README.md) (bit errors, X-ray), [captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) (sigrok, sound card). The board found three bugs, all in the host tool and all fixed, and no chip faults. [Captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) · [X-ray fix 3da348f2](https://github.com/jeddfadhley/protocol-emulator-asic/commit/3da348f2) · [Exit fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
 
 ## Architecture
 
@@ -123,15 +120,15 @@ The catalogue has 27 protocols in 2 to 64 instructions, plus a USB device, video
 | I2C controller | `i2c_master` 27 | sigrok; proof |
 | USB low speed | `usb_ls_tx` 8, `usb_ls_rx` 10, device 346 | sigrok |
 | USB full speed, receive | `usb_fs_rx` 36 | device model |
-| 10BASE-T Ethernet | `eth_tx` 16, `eth_rx` 15 | proof (transmit); device model |
+| 10BASE-T Ethernet | `eth_tx_fcs` 31, `eth_rx_line` 31 (frame check on chip; `eth_tx` 16 without it) | proof (`eth_tx`); device model |
 | JTAG, SWD, PS/2 | 7, 13, 29 | sigrok |
 | CAN | `can_tx` 21, `can_rx_line` 42 | sigrok |
 
-The USB device replies 117 clocks (3.51 bit times) after the host's packet, inside USB's 2 to 6.5 bit-time window. A simulated Linux-style host enumerates it; it has not met a real PC. [USB device](usb-device.md) · [Ethernet](ethernet.md)
+The USB device replies 117 clocks (3.51 bit times) after the host's packet, inside USB's 2 to 6.5 bit-time window. Against a simulated Linux-style host, a low-speed device enumerates in simulation; not yet on real hardware. [USB device](usb-device.md) · [Ethernet](ethernet.md)
 
 ## Protocol draw results
 
-sigrok has 68 decoders that read logic signals directly. For 67 of them a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual (ir_irmp has no attempt yet), and sigrok's decoder judged it on the reference model. 60 passed: 54 protocols and 6 measurement decoders, which the pre-registered rules count apart from protocols. 36 of the protocols and all 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
+sigrok has 68 decoders that read logic signals directly. For 67 of them a fresh AI agent (Claude), with no project history or human help, wrote a transmitter (ir_irmp has no attempt yet), and sigrok's decoder judged it on the reference model. 60 passed: 54 protocols and 6 measurement decoders, which the pre-registered rules count apart from protocols. 36 of the protocols and all 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
 
 Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round 3 results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md) · [The sweep](../stranger/SWEEP.md)
 
@@ -139,9 +136,9 @@ Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley
 
 ### Draws 1 and 2 on the chip RTL
 
-Rerun on the RTL before the last pad fix (`65634bd`) through the real SPI pins, the 20 drawn attempts matched the model on every clock (100.6 million) and 18 of 20 decode. [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774) <!-- LOCK: stranger-rtl 48221258774 ran on 65634bd (before the pad fix); rerun on the lock commit. -->
+Rerun through the real SPI pins on the RTL before the last pad fix (`65634bd`), the 20 drawn attempts decode in 18 cases, and the RTL matched the model on every clock of all 30 attempts rerun (the 20 drawn plus draw 1 on the current chip version; 100.6 million clocks). [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774)
 
-LFAST and FlexRay fail there because they need a host word every 100 to 160 clocks and an SPI write takes about 220; staged in the packet RAM, both pass (not blind, not counted). [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md) <!-- LOCK: the DMA retry (FlexRay 296/296, LFAST 192/192) is on branch gpt-recipes-final 4201c56; repoint once on the lock commit, or delete the last two sentences. -->
+LFAST and FlexRay fail there because they need a host word every 100 to 160 clocks and an SPI write takes about 220; staged in the packet RAM, both pass (not blind, not counted). [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md)
 
 **Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed: each frame ends with the XOR of its bytes, the chip has no XOR instruction, so the agent set the CRC unit's polynomial to x⁸ + 1, which computes exactly that XOR. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) · [Agent's notes](../stranger/maple_bus/NOTES.md)
 
@@ -153,21 +150,21 @@ Each layer of the design is checked against the layer before it, and the stronge
 
 *From the manual to the board. Silicon is the one step not yet taken.*
 
-Every check, from whole-chip proofs to the board, with its CI run, is on the [Verification page](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) and in the [verification matrix](verification.md). Rows ran on the shipping RTL, identical to the signed-off layout commit `f997836`, unless they say otherwise.
+Every check, from whole-chip proofs to the board, with its CI run, is on the [Verification page](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) and in the [verification matrix](verification.md). Rows ran on the lock commit `05ab685` unless they say otherwise; the signed-off layout commit `f997836` differs from it in `src/*.v` by one comment line.
 
-<!-- LOCK: rerun on the lock commit and replace: formal-pads 48274144931 (269e657b), test 48285307823 (lock-candidate 9fa4a621; its meminit (x) job failed on test_reflex_latency_band, harness fixed in 0e237a5e), gates-eq 48275250401 (rerun against the lock gds), reproduce 48274160339 (269e657b). Coverage (test/coverage/README.md) was measured on 65634bd: rerun and drop "measured before the last pad fix". Clean-room 635/635 is a local run on lock-merge 0e237a5e (`python3 sw/indep/diff.py --reading tx_full_at_start --reading div_reset_disabled --reading flush_after_host --reading rx_arm_at_start`); put it in CI or commit its log. sigrok: lock-merge independent.py has 27 checks + 6 real-speed (USB device added); cite the lock run and update "26 checks over 21 protocols" and "28 decoder runs". Board: board-probe ca01aff5 and the host fix f9ef1c4b are on branches board-probe / vga-board-fix; repoint once merged. -->
+
 
 ### The pin-timing proof
 
-A proof can pass for the wrong reason, so 48 deliberately broken versions each drop one assumption and must fail; all 48 do. The two proofs take 28 and 19 minutes in CI. [Step-by-step argument](verification.md#2-the-timing-guarantee-step-by-step) · [Broken versions](../formal/ni_pad_sanity.sh)
+A proof can pass for the wrong reason, so 48 deliberately broken versions each drop one assumption and must fail; all 48 do. The two proofs take 28 and 19 minutes in CI ([48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)). [Step-by-step argument](verification.md#2-the-timing-guarantee-step-by-step) · [Broken versions](../formal/ni_pad_sanity.sh)
 
 ### The clean-room model
 
-A second model written from the manual alone agrees with the first on every clock in 635 of 635 runs (a local run, not in CI), after four same-clock cases the manual left open were written down. [Clean-room model](../sw/indep/model2.py)
+A second model written from the manual alone agrees with the first on every clock in 650 of 650 runs (every shipped program with 5 seeds, plus 300 random programs), after four same-clock cases the manual left open were written down. It runs in CI on every push (`test.yaml`). [Clean-room model](../sw/indep/model2.py) · [Log](../sw/indep/results/diff-release-prep.log)
 
 ### AI-assisted
 
-AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents; the owner directed the work, made the decisions and ran the hardware. No claim counted until a check confirmed it, preferably one the AI did not design, such as sigrok, the sign-off tools or the board. [How AI was used](ai-usage.md) <!-- LOCK: owner decision on how GPT's jobs are credited; keep this paragraph consistent with ai-usage.md. -->
+AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents; the owner directed the work, made the decisions and ran the hardware. No claim counted until a check confirmed it, preferably one the AI did not design, such as sigrok, the sign-off tools or the board. [How AI was used](ai-usage.md)
 
 ### What the checks found
 
@@ -196,7 +193,7 @@ It was built in CI with Tiny Tapeout's flow (LibreLane 3.1.0rc1) from commit `f9
 | DRC, LVS, antenna | 0, 0, 0; precheck passes |
 | Power estimate, default activity, 66 MHz | 17.9 mW; worst IR drop 0.4 mV |
 
-Source: `stats/metrics.csv` in the `tt_submission` artifact of [run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918); timed gate level on the lock commit [48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), which leaves out three long bit-error-rate tests. <!-- LOCK: replace every number in this table from the gds run on the lock commit (lock-candidate gds 48281354655 was still running); the site's area figure (docs/figures/v5-area.json) is from run 47723215536 and must be regenerated from the lock run. -->
+Source: `stats/metrics.csv` in the `tt_submission` artifact of [run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918); the lock commit's gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) gives the same numbers; timed gate level on the lock commit [48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), which leaves out three long bit-error-rate tests.
 
 Renders of the layout are on the [reference page](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html#layout-renders).
 
@@ -229,7 +226,7 @@ formal/ni_pad.sh               # pin-timing proof
 formal/ni_pad_sanity.sh        # its 48 broken versions
 formal/lat_reflex.sh           # reflex latency theorem (about 3 min)
 python3 test/stranger_rtl.py test2   # draw 2 on the RTL
-python3 -m pemu.boardprobe all       # board timing (from sw/, branch board-probe)
+python3 -m pemu.boardprobe all       # board timing (from sw/, needs the board)
 ```
 
-The full reproduction ran in CI in about two hours with no failed stage. [reproduce 48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339) · [Quick start](../README.md#reproduce) <!-- LOCK: tools/reproduce.py still prints stale claim strings ("129 chip tests", "60 of 60"); fix its claim table, rerun on the lock commit and cite that run. -->
+The full reproduction ran in CI in about two hours with no failed stage. [reproduce 48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339) · [Quick start](../README.md#reproduce)

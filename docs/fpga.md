@@ -4,7 +4,7 @@
 
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
-- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)) and ten protocol captures decoded by `sigrok-cli` ([board-capture-2026-12-09/](board-capture-2026-12-09/)); no lockstep result on the board is recorded yet. ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)) and ten protocol captures decoded by `sigrok-cli` ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)); no lockstep result on the board is recorded yet. ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)
 
@@ -852,7 +852,7 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
 - **On a real Basys 3** (2026-12-09): the reflex band and the DMX-to-WS2812
   bridge latency, timed with a XIAO RP2040 ([board-probe.md](board-probe.md)),
   and ten protocol captures decoded by `sigrok-cli`
-  ([board-capture-2026-12-09/](board-capture-2026-12-09/)). Earlier revisions
+  ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)). Earlier revisions
   of the design passed the self-tests and an 18,000-tick lockstep on this
   board (2026-10-11, 2026-11-22). Each lockstep program pair writes both
   program memories first, because reset does not clear the program memories.

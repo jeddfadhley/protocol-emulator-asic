@@ -38,6 +38,9 @@ jobs:
       - name: Model, assembler and firmware tests (Python)
         run: cd sw && python -m pytest -q -n 4 tests --junitxml=../model.xml
 
+      - name: Clean-room model against the reference model (sw/indep/diff.py)
+        run: python3 sw/indep/diff.py --reading tx_full_at_start --reading div_reset_disabled --reading flush_after_host --reading rx_arm_at_start
+
       - name: RTL vs model lockstep co-simulation
         run: |
           cd test

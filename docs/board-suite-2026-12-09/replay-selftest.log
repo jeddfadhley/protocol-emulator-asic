@@ -1,0 +1,2 @@
+PEMU record/replay self-test PASSED (24 edges, every interval exact)
+python3 -m pemu.fpga $c  0.04s user 0.01s system 6% cpu 0.903 total

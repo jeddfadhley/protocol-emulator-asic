@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from pemu.asm import assemble_file  # noqa: E402
+from pemu.timing import load_shipped  # noqa: E402  (vga_scene.pasm is a template)
 from pemu.model import Core  # noqa: E402
 from indep.model2 import Model2  # noqa: E402
 
@@ -166,7 +167,7 @@ def run(code, prog_reg, trap_reg, cfg, rng, clocks, trace=False, host=True):
 
 def programs():
     for f in sorted(glob.glob(os.path.join(HERE, "..", "programs", "*.pasm"))):
-        yield os.path.basename(f)[:-5], assemble_file(f)
+        yield os.path.basename(f)[:-5], load_shipped(f)
 
 
 def main():

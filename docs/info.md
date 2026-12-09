@@ -27,7 +27,7 @@ more) are firmware, so new protocols can be added after the chip is made.
 - **Compare, add and wait-for-either:** `skip <cond>` cancels the next instruction when a
   condition holds (X < Y, X == Y, a pin, a flag, FIFO levels) while keeping its time slot, so branches
   stay constant-time; `mov x, x + src` adds; `wake <cond>` lets a wait also end on a second event. With
-  these, a CAN receiver that checks the CRC and acknowledges frames fits in 64 instructions.
+  these, a CAN receiver that checks the CRC and acknowledges frames fits in 42 instructions (`can_rx_line`, using the line decoder).
 - **Packet RAM and DMA:** a 1,024-word SRAM and one DMA channel per engine, so frames stream at wire speed.
 - **Shared multiply-accumulate unit:** owned by one engine at a time, constant-time (proven). It runs an
   on-chip neural protocol recogniser as engine firmware.

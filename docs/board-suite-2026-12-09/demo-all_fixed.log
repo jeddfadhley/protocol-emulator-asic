@@ -1,0 +1,10 @@
+PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)
+  PASS  chip ID                       0.1 s  PEMU found: chip ID 0x5045, version 5
+  PASS  UART self-test                0.2 s  PEMU self-test PASSED
+  PASS  lockstep with the model      13.5 s  PEMU lockstep PASSED: 240 ticks, every register equal to the model
+  PASS  record/replay self-test       0.8 s  PEMU record/replay self-test PASSED (24 edges, every interval exact)
+  PASS  timing X-ray of uart_rx       0.6 s  PEMU uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
+  PASS  BERT, on-chip loopback        4.9 s  BERT PASSED: 662,341 bits, 0 errors, BER < 4.5e-06
+  PASS  What is this wire? (demo)     0.2 s  wire demo PASSED: sent uart, found UART, decoded live by uart_rx
+ALL 7 PASSED: the board and PEMU work.
+python3 -m pemu.fpga demo-all  0.50s user 0.06s system 2% cpu 20.427 total

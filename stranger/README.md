@@ -405,11 +405,11 @@ Run with `python3 test/stranger_rtl.py test1 test2` (Verilator; `--gates
 attempt (test 1, test 2 and test 1's v5 run), weekly and on changes to the
 chip, model or attempts; it fails if the RTL ever differs from the model,
 the gate level from the RTL, or a verdict from
-[rule8-verdicts.txt](rule8-verdicts.txt). Its first full run,
-[47921036859](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47921036859),
-was still queued behind other jobs when this was written; the numbers
+[rule8-verdicts.txt](rule8-verdicts.txt). The numbers
 below are from the same harness run locally (Verilator 5.052, Icarus 12.0)
-on commit `9710d38`, and the CI run checks them against the same file.
+on commit `9710d38`; CI checks them against the same file, most recently
+on `65634bd`, before the last pad fix
+([48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774)).
 
 ### Results
 

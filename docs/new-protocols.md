@@ -3,7 +3,7 @@
 ## At a glance
 
 - **27 protocols** run as programs of 2 to 64 instructions; the USB low-speed device is 346.
-- Ten more, drawn at random, were written by fresh AI agents from the manual alone ([stranger test](../stranger/README.md#results-of-test-2)).
+- Ten more, drawn at random, were written by fresh AI agents with the manual, example programs, assembler, reference model, judge and decoder source ([stranger test](../stranger/README.md#results-of-test-2)).
 - Each program is tested against a device model that enforces the protocol's rules, and many are also judged by sigrok's decoders.
 - Type in the box below to filter the full list.
 
@@ -217,7 +217,7 @@ ACKs and parity from those shifts, so the same 13 instructions also drive
   bidirectional pin, which floats at reset (the transceiver's pull-up keeps
   the bus recessive), and to enable the output only after setting it high.
 
-## The CAN receiver in 64 instructions
+## The CAN receiver without the line decoder: 64 instructions
 
 With add and compare, [`can_rx.pasm`](../sw/programs/can_rx.pasm) is a
 full CAN 2.0A receiver in exactly 64 instructions. Per bit it re-syncs on

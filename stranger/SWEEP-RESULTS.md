@@ -6,7 +6,7 @@
 firmware the decoder accepts. **On private judging, 22 of 28 pass under the strictest rule** (withholding
 all five agents seen touching shared files); 26 if only the one agent that ran another agent's script is
 withheld; 27 on the raw judge verdicts. The one hard fail, ir_rc5, loaded a file that existed only in its
-sandbox. The public sigrok-cli replay has not run yet; if it disagrees, the lower verdict counts.
+sandbox. The public replay on GitHub ([sigrok 48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842), sigrok-cli built from source) gave the same decoder output as the stand-in on all 68 stranger attempts, the sweep's included. (Ubuntu's packaged libsigrokdecode 0.5.3, judged in the same run for reference, lacks one decoder and names some annotations differently, and differs on 20.)
 Both deductions are retrospective: the preregistration gives no scoring rule for an access breach.
 [Preregistration at `86b2c06`](SWEEP.md) · [Interference evidence](results-sweep/interference.md)
 
@@ -164,7 +164,7 @@ failed 12. Six decoders were absent from Ubuntu's older package.
 | stand-in | 27 | 0 | 1 (ir_rc5 load failure) | 0 |
 | B · sigrok-cli (deb) + pinned decoders | 27 | 0 | 0 | 1 (ir_rc5) |
 | C · sigrok-cli 0.7.2 + libsigrokdecode at pin | 27 | 0 | 0 | 1 (ir_rc5) |
-| **private grade, public replay pending** | **27** | **0** | **1** | **0** |
+| **private grade, public replay agrees** | **27** | **0** | **1** | **0** |
 | A · Ubuntu decoders (report only) | 15 | – | 12 | 1 (ir_rc5) |
 | rule 8 · stand-in decoder on frozen RTL | 26 | – | 1 (dcf77) | 1 (ir_rc5) |
 

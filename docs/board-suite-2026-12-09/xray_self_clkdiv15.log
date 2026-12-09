@@ -1,0 +1,2 @@
+PEMU uart_rx at CLKDIV 15 (390,625 baud): 298 shots, 3567 cells of the glitch map; 0 shots differ from the prediction from uart_rx's instruction timing
+python3 -m pemu.fpga xray self --clkdiv $d  0.68s user 0.06s system 3% cpu 19.298 total
