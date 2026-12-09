@@ -115,7 +115,7 @@ function mediaPlayer(media) {
 }
 
 serialPlayground();
-document.querySelectorAll(".media audio, .media video, .listen audio").forEach(mediaPlayer);
+document.querySelectorAll(".media audio, .media video, .listen audio, .listen-mini audio").forEach(mediaPlayer);
 // Muted looping clips start on their own unless the reader asked for reduced motion; the poster stays otherwise.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {

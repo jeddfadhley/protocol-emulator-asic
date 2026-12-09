@@ -8,7 +8,7 @@ import re
 from html import escape
 
 from components import REPO, draw_results, maple, maple_figure, playground, source
-from sitenums import run, t
+from sitenums import N, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -28,9 +28,24 @@ def title(heading, intro=""):
 
 
 def toc(items):
-    """In-page contents list so each page can be scanned before it is read."""
-    return ('<nav class="toc" aria-label="On this page"><p>On this page</p><ol>'
-            + "".join(f'<li><a href="#{a}">{h}</a></li>' for a, h in items) + '</ol></nav>')
+    """Contents list: a slim sticky side column on wide screens, a collapsed list on phones."""
+    links = "".join(f'<li><a href="#{a}">{h}</a></li>' for a, h in items)
+    return links
+
+
+def doc(heading, lead, hook, contents, body, after=""):
+    """Inner page: title, one plain sentence and a visual first; contents beside the text, never first."""
+    links = toc(contents)
+    side = f'<aside class="side"><nav aria-label="On this page"><p>On this page</p><ol>{links}</ol></nav></aside>' if contents else ""
+    fold = (f'<details class="toc-fold"><summary>On this page</summary><ol>{links}</ol></details>') if contents else ""
+    return (f'<div class="doc">{side}<div class="doc-main"><header class="doc-head"><h1>{heading}</h1>'
+            f'<p class="lead">{lead}</p></header>{hook}{fold}{body}{after}</div></div>')
+
+
+def tiles(items):
+    """A row of result tiles: (number, label, href)."""
+    return '<div class="tiles">' + "".join(
+        f'<a class="tile" href="{href}"><b>{num}</b><span>{label}</span></a>' for num, label, href in items) + '</div>'
 
 
 def next_page(url, label):
@@ -42,21 +57,21 @@ def next_page(url, label):
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">A programmable protocol chip in which data can decide whether a pin changes, but not when.</p>
-<p class="lede">Three engines run short programs that set and sample pins on counted clock ticks. Every protocol is firmware loaded over SPI. A proof by induction on the whole chip shows that, for the same program and host accesses, changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
-<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}. No silicon exists yet. The results on this site come from simulation, formal proof and layout analysis; {t("fpga-hero", "the design also runs on an FPGA board, where bring-up and self-test pass")}.</p>
+<p class="lede">Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
+<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}. No silicon yet; {t("fpga-short", "it runs on a Basys 3 FPGA board")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a></p></div>
 <figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
 poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
-<figcaption class="cap">{t("hero-video", "The chip’s VGA output, recorded from the browser model (60 frames, engines 0, 1 and 2). One frame takes about 1.2 s to simulate, so this is a recording, not a live render.")}
-<a href="demos.html#video">How it is made</a></figcaption></figure></div>'''
+<figcaption class="cap">{t("hero-video", "The chip’s VGA output, recorded from the browser model (60 frames, engines 0, 1 and 2). The same programs drive a real monitor from the FPGA board.")}
+<a href="demos.html#video">On the board</a></figcaption></figure></div>'''
 
 
 def stats():
     return f'''<dl class="stats">
-<div><dt>protocol outputs covered by the pad-timing proof: data can suppress an edge but never move it, for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs")}</dd></div>
-<div><dt>setup margin of the routed tile, signed off at {t("signoff-clock")} (slow corner). The chip runs at {t("run-clock")}. {run("signoff-run", "Sign-off run")}</dt><dd>{t("signoff-slack")}</dd></div>
-<div><dt>protocols drawn at random after the hardware froze, written from the manual by outside AI programmers, accepted on the simulated chip through SPI. <a href="results.html">Results</a></dt><dd>{t("draw-total")}</dd></div></dl>'''
+<div><dt>protocol outputs where data cannot move an edge, proven for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs")}</dd></div>
+<div><dt>of sigrok’s logic-level decoders passed blind (strict). <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
+<div><dt>reflex band measured on the FPGA board, one clock as predicted, with or without host traffic. <a href="verification.html#on-the-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
 
 
 def timing_demo():
@@ -105,21 +120,26 @@ def required_protocols():
             '<a href="new-protocols.html">All programs and their sizes</a></p>')
 
 
-def demo_cards():
-    return f'''<div class="grid2 cards">
-<article class="demo"><a class="thumb" href="demos.html#video" tabindex="-1" aria-hidden="true"><img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt=""></a>
-<h3><a href="demos.html#video">Video</a></h3><p>{t("demo-video", "640 × 480 VGA with 64 colours from three engines. The chip has no video hardware.")}</p></article>
-<article class="demo"><a class="thumb" href="demos.html#bridge" tabindex="-1" aria-hidden="true"><img src="figures/v5-bridge-thumb.svg" width="400" height="150" alt=""></a>
-<h3><a href="demos.html#bridge">Bridge</a></h3><p>DMX512 in, WS2812 out, with no host after setup. The latency window was predicted from tick counts: {t("bridge-window")} at {t("run-clock")}.</p></article>
-<article class="demo"><a class="thumb" href="demos.html#audio" tabindex="-1" aria-hidden="true"><img src="figures/v5-band-thumb.svg" width="400" height="150" alt=""></a>
-<h3><a href="demos.html#audio">Audio</a></h3><p>Three engines play a band on ten pins. The drum noise comes from a CRC unit.</p></article>
-<article class="demo"><a class="thumb" href="results.html#maple-bus" tabindex="-1" aria-hidden="true">{maple_figure()}</a>
-<h3><a href="results.html#maple-bus">A protocol it was not designed for</a></h3><p>Maple Bus, written from the manual by an outside AI programmer. It computes an XOR checksum with the CRC unit.</p></article></div>'''
+def demo_cards(local=False):
+    base = "" if local else "demos.html"
+    cards = [
+        (f"{base}#video", '<img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt="">', "Video",
+         t("demo-video", "640 × 480 VGA from three engines, on a real monitor from the FPGA board.")),
+        (f"{base}#bridge", '<img src="figures/v5-bridge-thumb.svg" width="400" height="150" alt="">', "Bridge",
+         f"DMX512 in, WS2812 out, latency predicted from tick counts: {t('bridge-window')}."),
+        (f"{base}#audio", '<img src="figures/v5-band-thumb.svg" width="400" height="150" alt="">', "Audio",
+         "Three engines play a band on ten pins."),
+        ("results.html#maple-bus", maple_figure(), "Maple Bus",
+         "A protocol it was not designed for, written blind from the manual."),
+    ]
+    return ('<div class="cards4">' + "".join(
+        f'<article class="demo"><a class="thumb" href="{href}" tabindex="-1" aria-hidden="true">{img}</a>'
+        f'<h3><a href="{href}">{name}</a></h3><p>{line}</p></article>' for href, img, name, line in cards) + '</div>')
 
 
 def short_limits():
     return f'''<ul class="limits"><li>No silicon. {t("fpga")}</li>
-<li>The blind draws tested transmitters in simulation; receivers and real devices are not yet measured.</li>
+<li>The blind tests judged transmitters in simulation; the AI programmers could read the published decoder source.</li>
 <li>The timing proof covers digital RTL edges, not clock-to-pad delay or glitches on the routed chip.</li></ul>
 <p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'''
 
@@ -169,9 +189,14 @@ def evidence_rows():
          "Delays. The SRAMs are black boxes.", run("eq-run", "CI run")),
         ("Gate-level simulation", f"Maple Bus: the functional gate-level trace matched the RTL for all {t('gl-clocks')} clocks.",
          "Timed (SDF) behaviour; other programs.", source("stranger/results-rule8/test2/maple_bus.gl.json", "Result")),
-        ("Blind protocol draws (sigrok)",
-         f"{t('draw-total')} accepted through SPI in full-chip simulation across two draws.",
-         "Receivers, physical pins and real devices.", '<a href="results.html">Results</a>'),
+        ("Blind protocols (sigrok)",
+         f"{t('blind-strict')} of sigrok’s logic-level decoders passed blind (strict); Round 3: {t('round3')}, "
+         f"{t('round3-breaches')} breaches. Draws 1 and 2 rerun through the SPI pins on the RTL: {t('draw-rtl-total')}.",
+         "Receivers and real devices. The programmers could read the decoder source.", '<a href="results.html">Results</a>'),
+        ("FPGA board (Basys 3)",
+         f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case; "
+         f"the bridge kept {t('bridge-board')} frames in a 120 ns band.",
+         "Silicon. A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
         ("Tests written from the specification",
          f"An outside agent wrote {t('outside-tests')} tests without seeing the code. The RTL passed {t('outside-pass')} "
          f"and failed {t('outside-fail')}; all failures test register behaviour that was changed on purpose.",
@@ -211,69 +236,130 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 def verification_limits():
     return f'''<ul class="limits"><li>No silicon. {t("fpga")} {run("fpga-run", "Bitstream build")}</li>
 <li>{t("gl-timed", "No complete timed (SDF) gate-level run of this chip is recorded yet.")}</li>
-<li>The blind draws tested transmitters in simulation. Receivers, physical pin captures and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
-<li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#why-two-fail">Analysis</a></li>
+<li>The blind tests judged transmitters in simulation, and the AI programmers could read the published sigrok decoder source. Receivers and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
+<li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#draws-on-the-chip">Analysis</a></li>
 <li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>'''
 
 
+def on_the_board():
+    from board import numbers
+    b = numbers()
+    w = lambda band: f'{band["width_ns"]:.1f} ± {band["width_sd_ns"]:.1f} ns'
+    probe = rev_source("board-probe-rev", "docs/board-probe.md", "Probe method and wiring")
+    fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
+    return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
+<p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer, not a scope: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
+<h3>Reflex latency</h3>
+<p>The latency theorem says OUT rises exactly 3 clocks after the clock edge that samples IN low. For an input that changes between clock edges, the measured delay should fill a band one clock (20 ns) wide, whatever the host does. Measured widths: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip, and {t("reflex-imem", w(b["imem"]))} during instruction-memory writes. In that last case 8 of 20,000 edges came exactly one clock later, as the theorem allows for each write to that engine’s program memory. The band sits {t("board-pad")} later than the theorem’s 60 to 80 ns: a fixed board and pad delay.</p>
+<figure class="card"><a href="figures/board-reflex.svg"><img src="figures/board-reflex.svg" width="760" height="410" alt="Histograms of the reflex delay for three traffic cases, each filling the same 20 ns band; eight IMEM-write edges sit one clock later"></a></figure>
+<h3>Bridge latency</h3>
+<p>{t("bridge-board")} DMX frames reached the WS2812 output. The spread is {t("bridge-width", w(b["bridge"]))}, against 120 ns predicted. {t("bridge-offset", "The whole band sits one clock earlier than <code>docs/bridge.md</code> predicts; we are checking why.")}</p>
+<figure class="card"><a href="figures/board-bridge.svg"><img src="figures/board-bridge.svg" width="760" height="250" alt="Histogram of 5,000 bridge latencies in a 120 ns band, one clock earlier than the dashed predicted band"></a></figure>
+<h3>What the board found</h3>
+<p>{t("board-finding", "Running the VGA scene on the board exposed a host-tool bug: posted writes still queued when the tool exited were dropped, so the last setup words never reached the chip. The tool now waits for them.")} {fix}</p>'''
+
+
 def verification_page(render):
-    return (title("Verification", "How the chip was checked, what each check shows, and what it does not. Every row links to its record.")
-            + toc([("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
-                   ("reproduce", "Reproduce"), ("limits", "Limits")])
-            + chapter("evidence", "What each check shows", evidence_table())
+    hook = tiles([(t("pad-outputs"), "outputs covered by the pad-timing proof", "#timing-proof"),
+                  (t("eq-points"), "netlist points equal to the RTL", "#evidence"),
+                  (t("mutants"), "planted bugs caught", "#evidence"),
+                  (t("reflex-band"), "reflex band on the FPGA board, as predicted", "#on-the-board"),
+                  (t("blind-strict"), "sigrok decoders passed blind", "results.html")])
+    return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
+               [("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
+                ("on-the-board", "On the FPGA board"), ("reproduce", "Reproduce"), ("limits", "Limits")],
+            chapter("evidence", "What each check shows", evidence_table())
             + chapter("timing-proof", "The pad-timing proof", timing_proof())
+            + chapter("on-the-board", "On the FPGA board", on_the_board())
             + chapter("reproduce", "Reproduce", render("From the repository root, with the toolchain installed "
                       "or in the dev container:\n\n" + REPRODUCE)
                       + '<p>' + source("docs/verification.md", "Full verification records") + '</p>')
-            + chapter("limits", "Limits", verification_limits())
-            + next_page("results.html", "blind protocol results"))
+            + chapter("limits", "Limits", verification_limits()), next_page("results.html", "blind protocol results"))
 
 
 # ---------------------------------------------------------------- results
 
+def rev_source(rev_key, path, label):
+    """A source link pinned to a branch commit that is not yet on the lock (marked in sitenums)."""
+    return f'<a href="{REPO}/blob/{N[rev_key]}/{path}">{escape(label)}</a>'
+
+
+def coverage_grid():
+    """68 squares, one per sigrok logic-level decoder, coloured by the test that passed it blind (strict)."""
+    groups = [("Draw 1", 9, "var(--s3)"), ("Draw 2", 10, "var(--s2)"), ("Catalogue sweep", 22, "var(--s1)"),
+              ("Round 3", 19, "var(--pass)"), ("Raw only (sweep breaches)", 5, "outline"), ("No blind pass", 3, "empty")]
+    cells, legend = [], []
+    for name, n, colour in groups:
+        cls = {"outline": "sq out", "empty": "sq none"}.get(colour, "sq")
+        style = "" if colour in ("outline", "empty") else f' style="background:{colour}"'
+        cells += [f'<i class="{cls}"{style}></i>'] * n
+        legend.append(f'<li><i class="{cls}"{style}></i>{name} <b>{n}</b></li>')
+    return (f'<figure class="coverage" role="img" aria-label="68 squares: 60 decoders passed blind (strict), 5 more raw, 3 without a blind pass">'
+            f'<div class="squares" aria-hidden="true">{"".join(cells)}</div><ul class="legend" aria-hidden="true">{"".join(legend)}</ul></figure>')
+
+
 def results_page():
-    rules = f'''<p>After the hardware and the rules were frozen, a public random beacon chose protocols from the sigrok decoder catalogue. Each went to a fresh AI programmer with the manual, examples, assembler, model and the target decoder, and with no project history or human help. The host could load firmware and supply data; the firmware had to do the protocol work. {source("stranger/README.md", "Draw rules and transcripts")} · {source("stranger/prompt.txt", "Agent instructions")}</p>
-<p>Each program was judged twice: by sigrok-cli on the reference model’s pins, and by the sigrok decoder on the pins of the full simulated chip, with the unchanged host program writing through the chip’s SPI port at its fastest specified rate. {run("draw-run", "RTL workflow run")}</p>'''
-    tally = f'''<dl class="scoreline"><div><dt>both draws, accepted through SPI on the simulated chip</dt><dd>{t("draw-total")}</dd></div>
-<div><dt>second draw, decoded on the reference model</dt><dd>{t("draw2-model")}</dd></div>
-<div><dt>second draw, accepted through SPI</dt><dd>{t("draw2-rtl")}</dd></div></dl>'''
-    fail = f'''<p>FlexRay and LFAST both pass on the reference model and fail on the simulated chip for the same reason. Both refill the transmit FIFO from the host during the frame: FlexRay drains a 16-bit word every {t("flexray-clocks")} clocks and LFAST every 160. The model bench can write in one clock; a write through the SPI port takes about {t("spi-write-clocks")} clocks. The FIFO empties mid-frame before the host can refill it. The limit is the host’s data rate through SPI, not the engine. {source("test/stranger_slowhost.py", "Host-rate experiment")}</p>'''
+    tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind (strict)</dt><dd>{t("blind-strict")}</dd></div>
+<div><dt>Round 3 decoders passing every public judge, {t("round3-breaches")} breaches</dt><dd>{t("round3")}</dd></div>
+<div><dt>draws 1 and 2, rerun through the SPI pins on the chip’s RTL</dt><dd>{t("draw-rtl-total")}</dd></div></dl>'''
+    rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder source. The host could load firmware and supply data; the firmware had to do the protocol work. sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
+<p>“Strict” counts a decoder only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
+<div class="collapsibles"><details><summary>Raw count and what is missing</summary><p>Without the breach rule the count is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''
+    round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh programmers in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, with {t("round3-breaches")} breaches. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
+<p>{t("round4", "Round 4, the last eight decoders, is pre-registered and runs next.")}</p>'''
+    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>Draws 1 and 2 were also rerun on the chip’s RTL, with every host access sent over the SPI pins: {t("draw-rtl-total")} decode. FlexRay and LFAST pass on the reference model and fail on the chip for the same reason. Both refill the transmit FIFO from the host during the frame: FlexRay drains a 16-bit word every {t("flexray-clocks")} clocks and LFAST every 160. A write through the SPI port takes about {t("spi-write-clocks")} clocks, so the FIFO empties mid-frame. The limit is the host’s data rate through SPI, not the engine. {source("test/stranger_slowhost.py", "Host-rate experiment")} · {run("draw-run", "RTL workflow run")}</p>'''
     maple_text = '''<p>Maple uses two wires. Each takes a turn carrying a bit while the other signals when to read it. The frame ends with the exclusive-or (XOR) of its header and payload bytes. The chip has no XOR instruction. The programmer set the CRC polynomial to x⁸ + 1, so shifting the bytes through the checksum unit computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
-    return (title("Blind protocol results", "Protocols the chip was not designed for, chosen at random after the hardware "
-                  "froze and written from the manual alone.")
-            + toc([("how-the-draw-worked", "How the draw worked"), ("verdicts", "Verdicts"),
-                   ("why-two-fail", "Why two fail"), ("maple-bus", "Worked example: Maple Bus")])
-            + chapter("how-the-draw-worked", "How the draw worked", rules)
-            + chapter("verdicts", "Verdicts", tally + draw_results())
-            + chapter("why-two-fail", "Why two fail", fail)
-            + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after)
-            + next_page("demos.html", "demos"))
+    return doc("Blind protocol results", "Fresh AI programmers wrote protocols the chip was not designed for, from the "
+               "manual alone, and sigrok judged them.", coverage_grid() + tally,
+               [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"),
+                ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
+            chapter("how-it-works", "How the blind tests work", rules)
+            + chapter("round-3", "Round 3", round3)
+            + chapter("draws-on-the-chip", "Draws 1 and 2 on the chip", fail + draw_results())
+            + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
 
 
 # ---------------------------------------------------------------- demos
 
+def quadrant(anchor, name, line, visual, more):
+    return (f'<article class="quad" id="{anchor}-demo"><header><h2>{name}</h2><a class="more" href="#{anchor}">{more}</a></header>'
+            f'<p>{line}</p><div class="vis">{visual}</div></article>')
+
+
 def demos_page():
-    video = f'''<figure class="screen media wide"><video data-frames="60" muted loop playsinline controls preload="metadata" width="640" height="480"
-poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video></figure>
-<p>{t("demo-video-long", "640 × 480 VGA with 64 colours. Engine 0 makes the sync pulses, engine 1 draws the sky, sun and road from packet RAM, and engine 2 draws the car in black over them.")} The chip has no video hardware. This is recorded from the browser model; one frame takes about 1.2 s to simulate.</p>
-<p><a href="playground/index.html#vga">VGA example in the playground</a> · {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · {source("sw/tests/test_vga.py", "Frame checks")}</p>'''
-    bridge = f'''<p>Engine 0 receives DMX512 lighting data at full clock speed. Engine 1 drives a WS2812 LED strip. The kept channels pass between them through the packet RAM, and after setup the host does nothing. Because both programs run on counted ticks, the delay can be calculated before it is measured.</p>
-<dl class="scoreline"><div><dt>predicted window, last kept DMX slot to first WS2812 edge</dt><dd>{t("bridge-window")}</dd></div>
-<div><dt>the same window at {t("run-clock")}</dt><dd>{t("bridge-us")}</dd></div>
-<div><dt>random model frames, all inside the window</dt><dd>{t("bridge-frames")}</dd></div></dl>
-<figure class="card"><a href="figures/v5-bridge.svg"><img src="figures/v5-bridge.svg" width="800" height="430" alt="DMX512 to WS2812 bridge: the data path through the packet RAM and the measured latency of every frame inside the predicted window"></a></figure>
-<p>The RTL matches the model clock for clock, and the gate-level run at the typical corner passes. {t("bridge-board", "The board measurement is still to do.")}</p>
-<p>{bridge_source("docs/bridge.md", "How it works and how it was measured")} · {bridge_source("sw/programs/dmx_bridge_rx.pasm", "dmx_bridge_rx.pasm")} · {bridge_source("sw/programs/ws2812_bridge.pasm", "ws2812_bridge.pasm")} · {bridge_source("test/test_bridge_rtl.py", "RTL test")}</p>'''
-    audio = f'''<div class="media"><audio controls preload="metadata" aria-label="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio></div>
-<p>The eight bars of <i>Smooth Grooves</i>, rendered from the reference model’s output pins: chords on engine 0; melody, bass and counter-melody on engine 1; drums on engine 2. The drum noise comes from engine 2’s CRC unit. Ten pins, one resistor each, drive one speaker. Simulation only.</p>
-<p><a href="listen.html">Piano roll and pin scope</a> · {source("docs/band.md", "Arrangement and measurements")}</p>'''
-    play = '''<p>The assembly editor runs the reference model in the browser. Edit a program, run it, and see each pin edge and the tick it lands on. Examples include UART, VGA and the band.</p>
-<p><a class="btn" href="playground/index.html">Open the playground</a></p>'''
-    return (title("Demos", "Programs you can watch or hear. Each is firmware only.")
-            + toc([("video", "Video"), ("bridge", "Bridge: DMX512 to WS2812"), ("audio", "Audio"), ("playground", "Playground")])
-            + chapter("video", "Video", video) + chapter("bridge", "Bridge: DMX512 to WS2812", bridge)
-            + chapter("audio", "Audio", audio) + chapter("playground", "Playground", play)
+    """One screen: four live demos in a 2 x 2 grid. Details follow below the fold."""
+    video = ('<video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480" '
+             'poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun, palms either side" '
+             'src="media/video/synthwave.mp4"></video>')
+    bridge = ('<img src="figures/board-bridge-quad.svg" width="760" height="290" alt="Histogram of 5,000 bridge latencies measured on '
+              'the FPGA board, in a band 120 ns wide">')
+    audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
+             'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
+    grid = ('<div class="quads">'
+            + quadrant("video", "Video", f"640 × 480 VGA from three engines; the same programs drive a monitor from the FPGA board.",
+                       video, "Board clip")
+            + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames in a "
+                       f"{t('bridge-width', '119.7 ns')} band, 120 ns predicted.", bridge, "Details")
+            + quadrant("audio", "Audio", "Three engines play a band on ten pins. Press play; tap the roll to jump.", audio, "Piano roll")
+            + quadrant("maple", "Maple Bus", "Written blind from the manual. The XOR checksum comes from the CRC unit.",
+                       maple_figure(), "Program")
+            + '</div>')
+    video_more = f'''<div class="todo-lock board-media" data-todo="board-photos"><figure class="media"><video muted loop playsinline controls preload="metadata" width="720" height="694"
+poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video>
+<figcaption>The chip’s video on a Basys 3 FPGA. After setup the board runs the scene on its own.</figcaption></figure>
+<div class="grid2"><figure><a href="media/board/basys3-vga-scene.jpg"><img src="media/board/basys3-vga-scene.jpg" width="1200" height="1102" loading="lazy" alt="A monitor showing the sun, palms, road and car, driven by the Basys 3 board in front of it"></a></figure>
+<figure><a href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></figure></div></div>
+<p>{t("demo-video-long", "Engine 0 makes the sync pulses, engine 1 draws the sky, sun, palms and road from packet RAM, and engine 2 draws the car.")} The chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="playground/index.html#vga">VGA example in the playground</a></p>'''
+    bridge_more = f'''<p>Engine 0 receives DMX512 at full clock speed; engine 1 drives the LED strip. The kept channels pass through the packet RAM and the host does nothing after setup. The latency window, {t("bridge-window")} ({t("bridge-us")} at {t("run-clock")}), was calculated from tick counts before it was measured. On the board the band is as wide as predicted and one clock earlier than predicted. <a href="verification.html#on-the-board">Board method and charts</a></p>
+<p>{bridge_source("docs/bridge.md", "How it works")} · {bridge_source("sw/programs/dmx_bridge_rx.pasm", "dmx_bridge_rx.pasm")} · {bridge_source("sw/programs/ws2812_bridge.pasm", "ws2812_bridge.pasm")}</p>'''
+    audio_more = f'''<p>Chords on engine 0; melody, bass and counter-melody on engine 1; drums on engine 2, whose noise comes from its CRC unit. Rendered from the reference model’s pins. <a href="listen.html">Full piano roll and pin scope</a> · {source("docs/band.md", "Arrangement")}</p>'''
+    maple_more = '''<p>The full program, the decoded frame and the gate-level result are on the results page. <a href="results.html#maple-bus">Maple Bus worked example</a></p>'''
+    return ('<div class="demos-head"><h1>Demos</h1><p class="lead">Four programs on the same three engines. Each is firmware only.</p></div>'
+            + '<p class="swipe-hint">Swipe sideways for all four demos.</p>' + grid
+            + '<div class="demo-details">'
+            + chapter("video", "Video on the board", video_more) + chapter("bridge", "Bridge: DMX512 to WS2812", bridge_more)
+            + chapter("audio", "Audio", audio_more) + chapter("maple", "Maple Bus", maple_more) + '</div>'
             + next_page("reference.html", "reference"))
 
 
@@ -304,5 +390,8 @@ def writeup_page(text, render, extra=None):
         marker = f"<!-- {name} -->"
         if marker in markup:
             markup = markup.replace(marker, make(), 1)
-    return (title("Write-up", subtitle) + (toc(contents) if len(contents) > 2 else "")
-            + f'<article class="writeup">{markup}</article>' + next_page("verification.html", "verification"))
+    hook = ('<figure class="hook"><a href="figures/v5-block-diagram.svg"><img src="figures/v5-block-diagram.svg" width="800" height="388" '
+            'alt="Block diagram: a host talks SPI to the chip; three engine slices share the pin registers, DMA, packet RAM and a multiply-accumulate unit"></a>'
+            '<figcaption>Three engines, each with its own program memory, share the pins, a packet RAM and a multiply-accumulate unit.</figcaption></figure>')
+    return doc("Write-up", subtitle or "How the chip works and how it was checked.", hook, contents,
+               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

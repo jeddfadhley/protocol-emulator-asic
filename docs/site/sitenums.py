@@ -19,8 +19,17 @@ N = {
     "pad-outputs": "15",
     "pad-neg": "48",
     "pad-run": "48057862405",
-    # Blind draws: docs/verification.md:35, stranger/rule8-verdicts.txt. Draw 2 alone: 10/10 model, 9/10 RTL.
-    "draw-total": "18 of 20",
+    # Blind coverage of sigrok's 68 logic-level decoders (stranger/ROUND3-RESULTS.md on stranger-round3 86728abd).
+    # Strict excludes breaches and harness follow-ups; raw 65 of 68 is shown only in the details.
+    "blind-strict": "60 of 68",
+    "blind-raw": "65 of 68",
+    "round3": "19 of 19",
+    "round3-breaches": "0",
+    "round3-drand": "34676212",
+    "round3-run": "48287347261",
+    "round3-rev": "86728abd",
+    # Draws 1 and 2 rerun on the RTL through the SPI pins (docs/verification.md:35): 18 of 20.
+    "draw-rtl-total": "18 of 20",
     "draw2-model": "10 of 10",
     "draw2-rtl": "9 of 10",
     "draw-run": "47921036859",
@@ -44,7 +53,13 @@ N = {
     "spi-write-clocks": "220",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
-    "fpga": "It runs on a Basys 3 FPGA board (bring-up and self-test pass); board timing traces are pending.",
+    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe (not a scope).",
+    # Board probe, 9 Dec (board-probe ca01aff5, docs/board-probe.md; docs/media/board/*.json).
+    "reflex-band": "20.0 ns",
+    "board-pad": "12.4 ns",
+    "bridge-board": "5,000 of 5,000",
+    "board-probe-rev": "ca01aff5",
+    "vga-fix-rev": "f9ef1c4b",
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
     "bridge-window": "1,984 to 1,989 clocks",
@@ -62,6 +77,7 @@ def run(key, label):
     return f'<a href="{RUNS}{N[key]}">{label}</a>'
 
 
+# The description repeats blind-strict in words; keep them in step.
 DESCRIPTION = (f"Chronium is a programmable protocol chip for Tiny Tapeout. A proof on the whole chip shows that data "
-               f"cannot move an output edge. Layout signed off at {N['signoff-clock']}; {N['draw-total']} randomly drawn "
-               f"protocols accepted in full-chip simulation.")
+               f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind (strict). "
+               f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

@@ -20,6 +20,7 @@ from front import demos_page, landing, results_page, verification_page, writeup_
 from extras import ASSETS as EXTRA_ASSETS, more_firmware
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
 from sitenums import DESCRIPTION, run, t
+from board import bridge_chart, reflex_chart
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
@@ -189,14 +190,13 @@ def reference(viewer):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
             f'<a class="go" href="{url}">Open</a></article>' for url, title, note in items) + '</div>'
-    return ('<header class="extra-title"><h1>Reference</h1>'
-            '<p class="intro">Manuals, records and tools. Each page opens with a short summary; the full manual is on GitHub.</p></header>'
-            '<section class="chapter" id="design-documents"><p class="label">Documents</p><h2>Design documents</h2><div class="body">' + grid(cards) + '</div></section>'
-            '<section class="chapter" id="hardware-and-area"><p class="label">Hardware</p><h2>Hardware and area</h2><div class="body">'
-            + hardware_and_area(viewer)
-            + '</div></section>'
-            + firmware + layout_section +
-            '<section class="chapter" id="browser-tools"><p class="label">Tools</p><h2>Browser tools</h2><div class="body">' + grid(tools) + '</div></section>')
+    # One card grid first (manuals and browser tools together); details below. Same doc layout as the other inner pages.
+    return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
+            '<p class="lead">Manuals, records and tools. Each page opens with a short summary; the full manual is on GitHub.</p></header>'
+            + grid(cards)  # playground and audio are in the header nav and on Demos
+            + '<section class="chapter" id="hardware-and-area"><h2>Hardware and area</h2><div class="body">'
+            + hardware_and_area(viewer) + '</div></section>'
+            + firmware + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
 def hardware_and_area(viewer):
@@ -289,11 +289,15 @@ def main(output, viewer_dir=None):
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
-    for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png"]:
+    for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/board/basys3-vga-clip.mp4",
+                 "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / name, out / name)
     (out / "figures/uart-comparison.svg").write_text(uart_figure())
     (out / "figures/maple-checksum.svg").write_text(maple_figure())
+    (out / "figures/board-reflex.svg").write_text(reflex_chart())
+    (out / "figures/board-bridge.svg").write_text(bridge_chart())
+    (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
@@ -301,13 +305,15 @@ def main(output, viewer_dir=None):
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
     (out / "results.html").write_text(page("Blind protocol results · Chronium", results_page(), "results.html", ["report.js"]))
-    (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html", ["report.js"]))
+    (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
+        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
+    (out / "demos.js").write_text("PemuBand.attachAll();\n")
     for script in ["band-smooth-grooves.js", "band-viz.js"]:
         shutil.copyfile(DOCS / "midi" / script, out / "midi" / script)
     for name, body in manuals(render_md).items():

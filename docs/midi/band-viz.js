@@ -55,7 +55,8 @@
     this.roll = document.createElement("canvas"); this.roll.className = "bv-roll";
     this.scope = document.createElement("canvas"); this.scope.className = "bv-scope";
     this.cap = document.createElement("div"); this.cap.className = "bv-cap";
-    el.append(this.legend, this.roll, this.scope, this.cap);
+    this.compact = "compact" in el.dataset;       // compact: shorter roll, no pin scope (demo grid)
+    if (this.compact) el.append(this.legend, this.roll); else el.append(this.legend, this.roll, this.scope, this.cap);
     this.length = data.length_s;
     const all = [];
     data.voices.forEach(v => v.notes.forEach(n => all.push(n[2])));
@@ -89,7 +90,7 @@
 
   Band.prototype.drawRoll = function () {
     const narrow = (this.roll.clientWidth || 600) < 480;
-    const H = narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
+    const H = this.compact ? 150 : narrow ? 190 : 230, DR = 34;          // DR: the drum lane at the bottom
     const [g, w, h] = sizeCanvas(this.roll, H);
     const key = w + "x" + h;
     if (this.background && this.background.key === key) { g.putImageData(this.background.img, 0, 0); return [g, w, h]; }
@@ -191,6 +192,7 @@
   };
 
   Band.prototype.drawScope = function (t) {
+    if (this.compact) return;
     const rowH = 17, H = 10 * rowH + 18;
     const [g, w, h] = sizeCanvas(this.scope, H);
     g.fillStyle = "#1C1920"; g.fillRect(0, 0, w, h);
