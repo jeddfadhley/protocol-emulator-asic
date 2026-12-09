@@ -23,8 +23,12 @@ must_fail() {
     yosys -q -p "read_verilog -formal $defs -I build/mut ../src/pe_fifo.v ../src/pe_engine.v prog/${spec}_spec.v; prep -top ${spec}_spec; async2sync; dffunmap; write_smt2 -wires build/mut/$name.smt2"
     if yosys-smtbmc -s "$SOLVER" -t "$depth" --presat build/mut/$name.smt2 > build/mut/$name.log 2>&1; then
         echo "NOT CAUGHT: $name"; fails=$((fails + 1))
+    elif grep -aq "Assert failed in ${spec}_spec:" build/mut/$name.log; then
+        echo "caught: $name"
     else
-        grep -a "Assert failed" build/mut/$name.log | head -1 | sed "s/^.*Assert failed/caught: $name: assert failed/"
+        tail -20 build/mut/$name.log
+        echo "ERROR: $name exited without a protocol assertion failure"
+        fails=$((fails + 1))
     fi
 }
 

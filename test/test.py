@@ -279,6 +279,55 @@ async def test_reset_strap(dut):
 
 
 @cocotb.test()
+async def test_uart_print_115200(dut):
+    """Run the board driver's synchronous SPI transactions on the chip pins."""
+    from types import SimpleNamespace
+    from cocotb.task import bridge, resume
+    from pemu.fpga import pemu_board
+    from pemu.periph import UartSink
+    from pemu.sigrok import Trace
+
+    b = await bench(dut)
+    rx = b.monitor(UartSink(12, round(50_000_000 / 115200)))
+    trace = b.monitor(Trace(b))
+    chip = pemu_board.Pemu(SimpleNamespace(transfer=resume(b.transfer)))
+    message = "U\x96"
+    await bridge(chip.uart_print)(message)
+    await b.run(2 * 10 * 434)
+    assert not rx.errors and bytes(rx.bytes) == message.encode("latin1")
+
+    # Starting at the first falling edge after idle, check every system
+    # clock of two back-to-back 8N1 frames, including the stop bits.
+    tx = [s >> 12 & 1 for s in trace.samples]
+    start = tx.index(0, tx.index(1))
+    for ch in message:
+        bits = [0, *(ord(ch) >> i & 1 for i in range(8)), 1]
+        for bit in bits:
+            assert tx[start:start + 432] == [bit] * 432
+            start += 432
+    assert all(tx[start:])
+
+
+@cocotb.test()
+async def test_spi_address_wrap(dut):
+    from pemu import assemble, ctrl
+    from pemu.model import A_CTRL, R_CLKDIV, R_X, engine_base
+
+    b = await bench(dut)
+    # IMEM reads as zero. Continue the read through the whole page to a
+    # distinctive CLKDIV at 0x40 so a stuck or off-by-one address fails.
+    clkdiv = engine_base(0) + R_CLKDIV
+    await b.write(clkdiv, 0x1234)
+    assert await b.read_burst(0x7F, 66) == [0] * 65 + [0x1234]
+
+    # A burst write also wraps. Execute its second word, at address zero.
+    await b.write(0, assemble("set x, 1").code[0])
+    await b.write_burst(0x7F, [0, assemble("set x, 23").code[0]])
+    await b.write(A_CTRL, ctrl(step=1))
+    assert await b.read(engine_base(0) + R_X) == 23
+
+
+@cocotb.test()
 async def test_spi_registers(dut):
     """Register write/read, burst auto-increment, and a streaming port burst."""
     b = await bench(dut)
