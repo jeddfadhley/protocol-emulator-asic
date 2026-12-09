@@ -31,6 +31,21 @@ def plan():
                                      melody=f("trumpet.mid"), counter=f("sax.mid"))[0]
 
 
+def drum_frames(kind):
+    """One hit's frames (band.drum_frames), compactly: runs of [tone, v,
+    frames] (tone 2 high, 1 mid, 0 low) and the noise bits as hex."""
+    segs, bits = [], 0
+    fr = band.drum_frames(kind)
+    for i, (tone, v, bit) in enumerate(fr):
+        code = {"H": 2, "M": 1, "L": 0}[tone]
+        if segs and segs[-1][0] == code and segs[-1][1] == v:
+            segs[-1][2] += 1
+        else:
+            segs.append([code, v, 1])
+        bits |= bit << i
+    return {"seg": segs, "bits": format(bits, "x")}
+
+
 def data():
     p = plan()
     parts = p["parts"]
@@ -54,8 +69,9 @@ def data():
         "voices": voices,
         "drums": [[ms(t), k] for t, k in p["drums"][1]],
         "dropped": [[ms(t), k] for t, k in p["drums"][2]],
-        "kick": {"h0": 2048, "dh": 768, "hmax": 11264, "us": band.DRUM_TICKS[band.KICK]},
-        "noise_us": {"2": band.DRUM_TICKS[band.SNARE], "3": band.DRUM_TICKS[band.HAT]},
+        "drum_us": {str(k): band.DRUM_TICKS[k] for k in (1, 2, 3, 4)},
+        "frame_us": 34,
+        "drum_frames": {str(k): drum_frames(k) for k in (1, 2, 3, 4)},
         "envelopes": {k: list(v) for k, v in band.ENVELOPES.items()},
         "vibrato": list(band.VIBRATO),
     }

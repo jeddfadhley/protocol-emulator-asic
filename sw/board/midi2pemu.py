@@ -402,7 +402,7 @@ def band_plan(song, drums="auto"):
         dh = "the plain backbeat (kick 1 and 3, snare 2 and 4, off-beat hats)"
     else:
         hits, dh = [(s * step, k) for s, k in drum_steps], "channel 10 (kick, snare, hat)"
-    return band.build_parts(p, hits, 60e6 / song["bpm"]), f"{how}; drums: {dh}"
+    return band.build_parts(p, hits), f"{how}; drums: {dh}"
 
 
 def _first_bar_tick(path):
@@ -472,7 +472,7 @@ def band_plan_parts(bass=None, chords=None, drums=None, melody=None, counter=Non
     for k, song in read.items():
         if song["bpm"] != bpm and k != "drums":
             how.append(f"warning: the {k} file's tempo {song['bpm']} differs, {bpm} used")
-    return band.build_parts(p, hits, 60e6 / bpm), "; ".join(how)
+    return band.build_parts(p, hits), "; ".join(how)
 
 
 def _mono(notes, pick):

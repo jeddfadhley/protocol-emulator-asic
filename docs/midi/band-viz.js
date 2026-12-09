@@ -14,7 +14,7 @@
     bass: { color: "#1B7A5A", label: "bass (engine 1, pin 5)" },
     counter: { color: "#B5730F", label: "counter-melody (engine 1, pin 6)" },
   };
-  const DRUM = { 1: "kick", 2: "snare", 3: "hat" };
+  const DRUM = { 1: "kick", 2: "snare", 3: "hat", 4: "kick + snare" };
   const DRUM_INK = "#4A3B8F";
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -124,6 +124,7 @@
     if (!narrow) { g.fillText("kick", 0, ly[1] + 4); g.fillText("snr", 0, ly[2] + 4); g.fillText("hat", 0, ly[3] + 4); }
     else g.fillText("drm", 0, ly[2] + 4);
     const mark = (t, k, hollow) => {
+      if (k === 4) { mark(t, 1, hollow); mark(t, 2, hollow); return; }   // kick + snare: both marks
       const x = this.x(t / 1000, w), yy = ly[k];
       g.fillStyle = DRUM_INK; g.strokeStyle = DRUM_INK; g.lineWidth = 1;
       g.beginPath();
@@ -163,30 +164,28 @@
       }
       return { edges: out, label: NAMES[n[2] % 12] + (Math.floor(n[2] / 12) - 1), part: vv.part };
     }
-    // the drums
-    const hit = this.d.drums.filter(([s, k]) => s <= ms + win * 1000 && (pin === 8 ? k === 1 : k !== 1)).pop();
-    const len = hit ? (hit[1] === 1 ? this.d.kick.us : this.d.noise_us[hit[1]]) / 1e6 : 0;
-    if (!hit || hit[0] / 1000 + len < t) return { edges: [[t, 0]], label: "quiet", drum: true };
-    const s0 = hit[0] / 1000;
-    if (pin === 8) {
-      let c = s0, hh = this.d.kick.h0;
-      while (hh < this.d.kick.hmax && c < t + win) {
-        out.push([c, 1], [c + hh / 1e6, 0]);
-        c += 2 * hh / 1e6; hh += this.d.kick.dh;
+    // the drums: one hit's frames from drums.pasm's reference (band.drum_frames).
+    // Each frame is frame_us long; the tone pin (8) is high for 2(v+1) us
+    // ("high"), v+1 single us ("mid") or not at all; the noise pin (9)
+    // follows the noise bit for 2v+4 us. (The few us of envelope updates
+    // between segments are left out of the picture.)
+    const hit = this.d.drums.filter(([s]) => s <= ms + win * 1000).pop();
+    const len = hit ? this.d.drum_us[hit[1]] / 1e6 : 0;
+    if (!hit || hit[0] / 1000 + len < t || (pin === 8 && hit[1] === 3)) return { edges: [[t, 0]], label: "quiet", drum: true };
+    const s0 = hit[0] / 1000, F = this.d.frame_us / 1e6, fr = this.d.drum_frames[hit[1]];
+    const bits = fr.bits;
+    const bit = i => (parseInt(bits[bits.length - 1 - (i >> 2)] || "0", 16) >> (i & 3)) & 1;
+    let i = 0, c = s0;
+    for (const [tone, v, n] of fr.seg) {
+      for (let k = 0; k < n; k++, i++, c += F) {
+        if (c + F < t) continue;
+        if (c > t + win) break;
+        if (pin === 9) { if (bit(i)) out.push([c, 1], [c + (2 * v + 4) * 1e-6, 0]); }
+        else if (tone === 2) out.push([c + 2e-6, 1], [c + (2 * v + 4) * 1e-6, 0]);
+        else if (tone === 1) for (let q = 0; q <= v; q++) out.push([c + (2 + 2 * q) * 1e-6, 1], [c + (3 + 2 * q) * 1e-6, 0]);
       }
-      return { edges: out, label: "kick", drum: true };
     }
-    // noise: one sample every 137 (snare) or 61 (hat) ticks, high for a shrinking part of it
-    const samp = hit[1] === 2 ? 137e-6 : 61e-6, w0 = hit[1] === 2 ? 62 : 36;
-    let c = Math.max(s0, s0 + Math.floor((t - s0) / samp) * samp), i = Math.round((c - s0) / samp);
-    let seed = (i * 2654435761) >>> 0;
-    while (c < Math.min(t + win, s0 + len)) {
-      seed = (seed * 1103515245 + 12345) >>> 0;
-      const wTicks = Math.max(0, w0 - Math.floor(i / 15));
-      if (seed & 0x10000) out.push([c, 1], [c + wTicks * 1e-6, 0]);
-      c += samp; i++;
-    }
-    out.push([c, 0]);
+    out.push([Math.max(c, t), 0]);
     return { edges: out, label: DRUM[hit[1]], drum: true };
   };
 

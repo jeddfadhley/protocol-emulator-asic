@@ -33,8 +33,10 @@ board played it, and v5 has not run on a board yet.
 
 - **Drums: all of the sound.** Engine 2 synthesises the drums itself
   from one 16-bit word per hit (which drum, and how long to wait). It makes
-  the kick's falling pitch, and it makes the snare and hat noise with the
-  CRC unit used as a random-number generator, including each sound's fade-out.
+  the kick's falling pitch and fade, the snare's body, and the snare and hat
+  noise with the CRC unit used as a random-number generator. Every fade is
+  an exponential computed on the MAC unit, which the band gives to
+  engine 2.
 - **Chords, bass and melody: the timing only.** Engines 0 and 1 replay a list
   of pin changes at exact microsecond times, four pins per engine and all
   four at once. Each pin carries one note, so a chord is several notes
@@ -63,7 +65,7 @@ the chip.
 |---|---|---|---|
 | 0 | `edges` | the chord: up to 4 notes at once | 0-3 (`uio[0..3]`) |
 | 1 | `edges` | melody (on two pins), bass and a counter-melody: three lines at once | 4 and 7 melody, 5 bass, 6 counter-melody (the bass again if there is none) |
-| 2 | `drums` | kick, snare, hat | 8 kick, 9 noise (`uo_out[0]`, `uo_out[1]`, always driven) |
+| 2 | `drums` | kick, snare, hat, kick + snare | 8 tone, 9 noise (`uo_out[0]`, `uo_out[1]`, always driven) |
 
 `edges` (3 instructions) works word by word:
 
@@ -71,31 +73,53 @@ the chip.
 - `[11:0]` is X, and the stretch lasts X + 3 ticks;
 - the pins hold their levels, so a voice is exactly its edge times.
 
-`drums` takes 224 words: 4 pages of 64 words, one routine per page. Each word
-is:
+`drums` takes 438 words in 7 pages of 64. Each word is:
 
-- `[15:14]` the kind (rest, kick, snare, hat);
-- `[13:0]` a gap of that many 1,027-tick units before the hit.
+- `[15:13]` the kind (rest, kick, snare, hat, kick + snare);
+- `[12:0]` a gap of that many 1,027-tick units before the hit.
+
+**Volume on a 1-bit pin.** Every drum sound is made of 34-tick frames
+(29 kHz at 1 µs a tick, above hearing; the mixer's RC and the preview's
+resampler remove it). In each frame the tone pin (8, by side-set) is high
+for 2(v + 1) ticks ("high" frames), for every other one of those ticks
+("mid" frames, exactly half the level) or not at all ("low" frames). The
+noise pin (9) follows the noise bit for 2v + 4 ticks. So v, from 11 down to
+0, is the loudness. v comes from an envelope a (16 bits): v = (a >> 12) - 1,
+and the hit ends when a >> 12 reaches 0. The MAC computes every new a.
 
 The sounds:
 
-- **Kick:** one pin, a square wave whose half period grows from 2,048 to
-  10,496 ticks in steps of 768. That is 244 Hz down to 48 Hz in about
-  151 ms: the pitch drop. It spends about 100 ms below 80 Hz, twice as long
-  as the first version (312 Hz down to 63 Hz in 147 ms), so it is deeper
-  and fuller.
-  - We kept it under 158 ms, a 16th note at 95 bpm. A kick of 180 to
-    220 ms would drop 11 more hits from Smooth Grooves: the hats and the
-    second kicks that come a 16th after a kick.
-- **Snare and hat:** noise from the **CRC unit** used as a 16-bit LFSR
-  (polynomial `0x8005`, stepped by `in null, 1`).
-  - The pin follows the noise for w ticks of each sample and is low for the
-    rest.
-  - w shrinks every 15 samples, so the burst fades out (a decay envelope).
-  - Snare: 124-tick samples, starting at w = 62, 132 ms long.
-  - Hat: 48-tick samples, starting at w = 36, 35 ms long.
+- **Kick.** A tone with no 3rd harmonic: high for 120 degrees of each
+  cycle, mid for 60, low for 120, mid for 60. A pulse 120 degrees wide has
+  no 3rd harmonic, and the mid steps cancel the even ones. A square wave's
+  3rd harmonic is only 9.5 dB under the fundamental.
+  - Once per cycle the engine updates the fade and the pitch:
+    a ← a × (1 − 224 n / 65,536), where n is the number of frames per
+    60 degrees, and n = 95 − (a² >> 25). So the pitch falls with the square
+    of the fade: about 207 Hz on the first cycle, 141, 101, 78, 65, 58, 54,
+    52 Hz.
+  - A click starts it: 16 frames (0.5 ms) of the noise pin.
+  - It lasts 129 ms, under a 16th note at 95 bpm (158 ms), so no hit after
+    it is lost.
+- **Snare.** A 180 Hz square body (its first cycle at 226 Hz) on the tone
+  pin and noise on the noise pin, a new noise bit every frame (29 kHz), so
+  the noise is flat up to the mixer's 5.3 kHz corner. Both fade together
+  (a × 0.906 a cycle). The body stops after 6 cycles, when a >> 12 falls to 6;
+  the noise goes on fading (a × 0.969 every 51 frames) to 139 ms.
+- **Hat.** Noise only, a × 0.969 every 12 frames: a fade of about 13 ms,
+  36 ms long.
+- **Kick + snare.** The kick, with the noise pin playing noise all along at
+  the kick's level. The converter turns a kick and a snare struck together
+  into this one hit, so neither is lost.
+- **Noise.** The **CRC unit** used as a 16-bit LFSR (polynomial `0x8005`,
+  seed `0xF800`, stepped by `out null, 1` with `SHIFT.CRC_OUT`). Its first
+  bit is 1, so a hit sounds at once.
 - A hit that arrives while the previous hit is still playing is dropped. The
   converter reports how many.
+
+`sw/pemu/band.py` (`drum_frames`) computes every frame's tone and noise
+widths as the firmware does, and `sw/tests/test_band.py` checks that the
+model's pins 8 and 9 play exactly that, for each kind.
 
 **The envelope is the pulse width.** A note starts at 10% and opens to a 50%
 square wave within a few milliseconds, then narrows again. The loudness of
@@ -159,8 +183,9 @@ Grooves*.
 | `edges`: instructions per word (one pin change for all 4 voices) | 3 |
 | `edges`: shortest stretch | 3 ticks (3 µs at CLKDIV 49) |
 | `edges`: longest stretch | 4,098 ticks (the host splits longer ones) |
-| `drums`: instruction memory | 224 of 512 words |
-| `drums`: time from a word to the next word | rest 5, kick 150,722, snare 131,939, hat 34,760 ticks (1 µs each) |
+| `drums`: instruction memory | 438 of 512 words |
+| `drums`: time from a word to the next word | rest 7, kick 129,107, snare 138,994, hat 36,064, kick + snare 129,107 ticks (1 µs each) |
+| `drums` on the RTL | one kick and one snare (about 270,000 clocks): the RTL's pins equal the model's on every clock (`test/test_cosim.py`, `test_band_drums_rtl`) |
 | Smooth Grooves, words sent | chord 61,748 + bass/melody/counter-melody 61,780 + drums 60, in 20.3 s (with the extra words that keep the two streams in step, below) |
 | Smooth Grooves, data rate | about 12.3 kB a second on average, peaks of 19.9 kB a second (over 50 ms) |
 | Smooth Grooves, refill deadline | the host must refill the packet RAM at least every 96 ms |
@@ -248,8 +273,8 @@ The resistors set the balance, and the preview uses exactly these values:
 | bass 5 | 6.8 kΩ | just under the melody |
 | counter-melody 6 | 12 kΩ | under the melody, so the two lines do not compete |
 | chord 0-3 | 20 kΩ each | the four notes together sit about 6 dB under the melody, so a full chord does not drown the tune |
-| kick 8 | 4.7 kΩ | the drums are one pin each, so they need lower resistors to be heard |
-| noise 9 | 3.9 kΩ | as for the kick |
+| tone 8 (kick, snare body) | 4.7 kΩ | the drums are one pin each, so they need lower resistors to be heard |
+| noise 9 | 3.9 kΩ | as for the tone pin |
 
 The ten resistors in parallel are 909 Ω. With the 33 nF that is a 5.3 kHz
 low-pass, which takes the edge off the square waves.
@@ -341,8 +366,8 @@ song's tempo, so it fits the grid to within 2% of a 16th note.
   8 hats.
 - On 7 of the hits, a kick and a snare are struck together.
 - The loop plays twice: 74 hits.
-- The drum engine plays one sound at a time, and the kick wins. So the
-  14 snares under a kick are dropped. The engine plays 38 kicks, 6 snares
-  and 16 hats.
+- The drum engine plays one sound at a time, so each kick struck with a
+  snare is played as one kick + snare hit. No hit is dropped. The engine
+  plays 24 kicks, 14 kicks + snares, 6 snares and 16 hats.
 - The transcribed part is `drums.mid`. The recording is `drums.wav`, free
   to use; `sw/tests/test_drums2midi.py` checks the transcription of it.

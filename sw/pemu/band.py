@@ -2,14 +2,15 @@
 
     engine 0  `edges`   the chord: up to 4 notes at once, one pin each
     engine 1  `edges`   the bass and the melody (a pin each, doubled)
-    engine 2  `drums`   a kick (a falling pitch) and snare/hat noise
+    engine 2  `drums`   kick, snare, hat and kick + snare, made on the chip
 
 `edges` is a pin player: each word is a stretch of a pattern of 4 pin
 levels. The host merges every voice's square-wave edges into such words
 (`edge_words`), so every pin holds its own steady note and there is no
 arpeggio: the pins are mixed by resistors, as in docs/fpga.md. The per-voice
 pulse width gives the volume envelope (attack and decay); the melody gets a
-vibrato. `drums` runs by itself from one word per hit. All data comes from
+vibrato. `drums` runs by itself from one word per hit (it owns the MAC unit
+for its envelopes). All data comes from
 the packet RAM by DMA (`play`). See docs/band.md.
 """
 
@@ -19,18 +20,20 @@ import os
 from . import arrange, music
 from .bench import ModelBench
 from .host import EngineConfig
-from .model import A_DMA0_COUNT, A_PIN_OE, A_RAM_ADDR, A_RAM_DATA
+from .model import A_DMA0_COUNT, A_MAC_CTRL, A_PIN_OE, A_RAM_ADDR, A_RAM_DATA
 from .scenarios import program
 
 CHORD_PINS, LINE_PINS = (0, 1, 2, 3), (4, 5, 6, 7)   # engine 0 / engine 1 (melody 4 and 7, bass 5, counter-melody 6)
-KICK_PIN, NOISE_PIN = 8, 9                           # uo_out[0], uo_out[1]: always driven
+KICK_PIN, NOISE_PIN = 8, 9                           # uo_out[0], uo_out[1]: always driven (8: the tone)
 ALL_PINS = tuple(range(10))
 MIN_STRETCH, MAX_STRETCH = 3, 4095 + 3               # ticks a word can last
 GAP_UNIT = 1027                                      # drums: ticks per gap unit
 # ticks from a drums word's pull to the next pull (measured on the model,
-# checked by sw/tests/test_band.py): rest, kick, snare, hat
-DRUM_TICKS = {0: 5, 1: 150_722, 2: 131_940, 3: 34_761}
-KICK, SNARE, HAT = 1, 2, 3
+# checked by sw/tests/test_band.py): rest, kick, snare, hat, kick + snare
+DRUM_TICKS = {0: 7, 1: 129_107, 2: 138_994, 3: 36_064, 4: 129_107}
+KICK, SNARE, HAT, KICK_SNARE = 1, 2, 3, 4
+GAP_BITS = 13                                        # a drums word: [15:13] kind, [12:0] gap
+DRUM_MAC_CTRL = 4 | 2                                # MAC_CTRL: EN, OWNER = engine 2
 RELEASE_US = 3_000                                   # silence at the end of a note (repeated notes stay apart)
 
 # envelope: pulse width (duty) as a share of the period. Full volume is 50%.
@@ -201,53 +204,132 @@ def pattern_drums(bars, bpm, beats=4):
     return out
 
 
-def backbeat(hits, beat_us=None, beats=4):
-    """A kick and a snare struck together (within half a gap unit): the
-    engine plays one sound at a time, so one of them goes. On beats 2 and 4
-    of a bar (the backbeat, when `beat_us` is known) the snare stays;
-    elsewhere the kick does. -> (hits to play, the hits removed)."""
-    hits = sorted(hits)
-    snares = [t for t, k in hits if k == SNARE]
-    kicks = [t for t, k in hits if k == KICK]
-    near = lambda t, ts: any(abs(t - u) < GAP_UNIT / 2 for u in ts)
-
-    def on_backbeat(t):
-        if not beat_us:
-            return False
-        b = round(t / beat_us)
-        return abs(t - b * beat_us) < GAP_UNIT / 2 and b % beats in (1, 3)
-    keep, gone = [], []
-    for t, k in hits:
-        if k == KICK and near(t, snares) and on_backbeat(t):
-            gone.append((t, k))
-        elif k == SNARE and near(t, kicks) and not on_backbeat(t):
-            gone.append((t, k))
-        else:
-            keep.append((t, k))
-    return keep, gone
-
-
-def drum_words(hits, beat_us=None):
+def drum_words(hits):
     """[(time us, kind)] -> (words, [(start us, kind)] as the chip will play
-    them, dropped hits). A kick and a snare together: see `backbeat`. A hit
-    that arrives while the last one is still playing is dropped (the kick
-    takes 151 ms, the snare 132 ms)."""
-    hits, dropped = backbeat(hits, beat_us)
-    words, played, cur = [], [], 0.0
-    for t, kind in sorted(hits):
+    them, dropped hits). A kick and a snare struck together (within half a
+    gap unit) become one kick + snare hit. A hit that arrives while the
+    last one is still playing is dropped (DRUM_TICKS: each hit is under a
+    16th note at 95 bpm)."""
+    hits = sorted(hits)
+    kicks = [t for t, k in hits if k == KICK]
+    snares = [t for t, k in hits if k == SNARE]
+    near = lambda t, ts: any(abs(t - u) < GAP_UNIT / 2 for u in ts)
+    merged = []
+    for t, k in hits:
+        if k == SNARE and near(t, kicks):
+            continue                                 # (played with its kick)
+        merged.append((t, KICK_SNARE if k == KICK and near(t, snares) else k))
+    words, played, dropped, cur = [], [], [], 0.0
+    top = (1 << GAP_BITS) - 1
+    for t, kind in merged:
         if t < cur - GAP_UNIT / 2:
             dropped.append((t, kind))
             continue
         units = max(0, round((t - cur) / GAP_UNIT))
-        while units > 0x3FFF:
-            words.append(0 << 14 | 0x3FFF)
-            cur += 0x3FFF * GAP_UNIT + DRUM_TICKS[0]
-            units -= 0x3FFF
-        words.append(kind << 14 | units)
+        while units > top:
+            words.append(0 << GAP_BITS | top)
+            cur += top * GAP_UNIT + DRUM_TICKS[0]
+            units -= top
+        words.append(kind << GAP_BITS | units)
         cur += units * GAP_UNIT
         played.append((cur, kind))
         cur += DRUM_TICKS[kind]
-    return words, played, sorted(dropped)
+    return words, played, dropped
+
+
+# ----- the drums' sound, computed as the firmware computes it -----
+#
+# A Python reference of drums.pasm (sw/tests/test_band.py compares it with
+# the model's pins): every frame's level, as the high times of the two pins.
+# The tone pin is high for 2(v + 1) ticks in a "high" frame and for v + 1
+# single ticks in a "mid" frame; the noise pin is high for 2v + 4 ticks when
+# the LFSR's top bit is 1.
+
+def _lfsr(v, b):
+    fb = (v >> 15 ^ b) & 1
+    return ((v << 1) & 0xFFFF) ^ (0x8005 if fb else 0)
+
+
+def drum_frames(kind):
+    """-> [(tone, v, noise bit)] for every frame of one hit, tone in "H",
+    "M", "L" (the tone pin high, mid, low)."""
+    frames, mul = [], lambda a, b: (a * b) >> 16
+    seed = 0xF800
+    v, osr = (0xFFFF, 0xFFFF) if kind == KICK else (seed, 0)
+    a, vv = 0xC000, 11
+
+    def play(tone, n, vv):
+        nonlocal v, osr
+        for _ in range(n):
+            frames.append((tone, vv, v >> 15))
+            v = _lfsr(v, osr >> 15)
+            osr = (osr << 1) & 0xFFFF
+
+    def noise_voice(a, n):
+        while True:
+            w = mul(a, 16)
+            if w == 0:
+                return
+            play("L", n + 1, w - 1)
+            a = mul(a, 0xF800)
+    if kind in (KICK, KICK_SNARE):
+        n = 23
+        while True:
+            play("L", 2 * n - 1, vv)
+            play("M", n + 1, vv)
+            play("H", 2 * n + 1, vv)
+            play("M", n + 1, vv)
+            osr = 0
+            n = 95 - (mul(a, a) >> 9)
+            a = mul(a, 0xFFFF - (n << 8) + (n << 5))
+            w = mul(a, 16)
+            if w == 0:
+                break
+            vv = w - 1
+    elif kind == SNARE:
+        n = 64
+        while True:
+            play("H", n + 1, vv)
+            play("L", n, vv)
+            a = mul(a, 0xE800)
+            w = mul(a, 16)
+            if w <= 6:
+                noise_voice(a, 50)
+                break
+            vv, n = w - 1, 80
+    elif kind == HAT:
+        noise_voice(a, 11)
+    return frames
+
+
+def drum_runs(kind):
+    """The high times (ticks) of the tone pin and of the noise pin, in order,
+    for one hit (see drum_frames)."""
+    tone, noise = [], []
+    for t, v, bit in drum_frames(kind):
+        if t == "H":
+            tone.append(2 * (v + 1))
+        elif t == "M":
+            tone += [1] * (v + 1)
+        if bit:
+            noise.append(2 * v + 4)
+    return tone, noise
+
+
+def pin_runs(edges, pin, t0=0):
+    """[(clock, pins)] -> the high times of one pin, from t0 on."""
+    out, start, last = [], None, 0
+    for t, w in edges:
+        if t < t0:
+            last = w >> pin & 1
+            continue
+        lv = w >> pin & 1
+        if lv and not last:
+            start = t
+        elif last and not lv and start is not None:
+            out.append(t - start)
+        last = lv
+    return out
 
 
 def build(song, hits=None):
@@ -257,10 +339,10 @@ def build(song, hits=None):
     if hits is None:
         bar = step * song["steps_per_beat"] * 4
         hits = [h for h in pattern_drums(math.ceil(end / bar), song["bpm"]) if h[0] < end]
-    return build_parts(p, hits, 60e6 / song["bpm"])
+    return build_parts(p, hits)
 
 
-def build_parts(p, hits, beat_us=None):
+def build_parts(p, hits):
     """parts {"chord": [4 note lists], "bass", "melody"} (us) and drum hits
     [(us, kind)] -> {"chord": (words, states), "line": (words, states),
     "drums": (words, played, dropped), "end_us"}."""
@@ -274,7 +356,7 @@ def build_parts(p, hits, beat_us=None):
     cnt = voice_edges(p["counter"], "counter") if p.get("counter") else bas
     w1, s1 = edge_words([mel, bas, cnt, mel7])
     w0, w1 = lockstep(w0, w1)
-    w2, played, dropped = drum_words(hits, beat_us)
+    w2, played, dropped = drum_words(hits)
     end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"], p.get("counter", [])))
     end = max([end] + [t + DRUM_TICKS[k] for t, k in played])
     return {"chord": (w0, s0), "line": (w1, s1), "drums": (w2, played, dropped),
@@ -390,8 +472,14 @@ def configs(clkdiv=0):
     kw = dict(clkdiv=clkdiv, autopull=True, pull_thresh=16)
     return [EngineConfig(out_base=0, out_count=4, **kw),
             EngineConfig(out_base=4, out_count=4, **kw),
-            EngineConfig(clkdiv=clkdiv, set_base=KICK_PIN, set_count=1, out_base=NOISE_PIN,
-                         out_count=1, crc_in=True, crc_poly=0x8005)]
+            EngineConfig(clkdiv=clkdiv, side_base=KICK_PIN, out_base=NOISE_PIN,
+                         out_count=1, crc_out=True, crc_poly=0x8005)]
+
+
+async def setup_drums(b, clkdiv=0):
+    """Load and configure engine 2 with `drums`, and give it the MAC."""
+    await b.setup(2, program("drums"), 0, configs(clkdiv)[2])
+    await b.write(A_MAC_CTRL, DRUM_MAC_CTRL)
 
 
 class PinLog:
@@ -430,8 +518,9 @@ async def play(plan, end_us, clkdiv=0, period=HOST_PERIOD, jitter=HOST_JITTER, s
     b = ModelBench()
     log = b.monitor(PinLog())
     await b.write(A_PIN_OE, 0xFF)
-    for e, name in enumerate(("edges", "edges", "drums")):
-        await b.setup(e, program(name), 0, configs(clkdiv)[e])
+    for e in (0, 1):
+        await b.setup(e, program("edges"), 0, configs(clkdiv)[e])
+    await setup_drums(b, clkdiv)
     streams = (plan["chord"][0], plan["line"][0])
     base = (0, HALF_RING)
 

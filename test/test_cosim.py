@@ -1053,3 +1053,80 @@ async def test_lockstep_line(dut):
     dut._log.info(f"line coverage: {dict(sorted(coverage.items()))}")
     assert coverage["line_bit"] > 1000 and coverage["line_event"] > 100, coverage
     assert min(coverage["line0"], coverage["line1"], coverage["line2"]) > 100, coverage
+
+
+def _drive(coro):
+    """Run one of ModelBench's coroutines to its end (it never waits on anything)."""
+    try:
+        while True:
+            coro.send(None)
+    except StopIteration as stop:
+        return stop.value
+
+
+def drum_ops(start):
+    """The bus inputs, clock by clock, of the band's drum engine on the model
+    (sw/pemu/band.py setup_drums): engine 2 loaded with drums.pasm and given
+    the MAC, then one kick and one snare. `start`: the power-up memories."""
+    from pemu import band
+    from pemu.bench import ModelBench
+    core = Core()
+    core.imem = [list(m) for m in start.imem]
+    core.ram = list(start.ram)
+    ops, clock = [], core.clock
+
+    def rec(ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
+        ops.append((ui_in << 8 | uio_in, int(we), int(re), int(rc), int(pre), addr, wdata))
+        return clock(ui_in, uio_in, we=we, re=re, addr=addr, wdata=wdata, rc=rc, pre=pre)
+    core.clock = rec
+    b = ModelBench(core)
+    _drive(band.setup_drums(b))
+    _drive(b.start(4))
+    _drive(b.run(50))
+    _drive(b.push(2, band.KICK << band.GAP_BITS))
+    _drive(b.push(2, band.SNARE << band.GAP_BITS))
+    _drive(b.run(band.DRUM_TICKS[band.KICK] + band.DRUM_TICKS[band.SNARE] + 1000))
+    return ops
+
+
+@cocotb.test()
+async def test_band_drums_rtl(dut):
+    """The band's drums (drums.pasm on engine 2, with the MAC): one kick and
+    one snare, about 270,000 clocks at CLKDIV 0. The RTL's pins equal the
+    model's on every clock, so the band's preview (rendered from the model)
+    is what the chip plays."""
+    from pemu import band
+    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
+    model = Core()
+    dut.rst_n.value = 0
+    power_up(dut, model)
+    ops = drum_ops(model)
+    for s in ("bus_we", "bus_re", "bus_pre", "bus_rc", "bus_addr", "bus_wdata", "pins_ext"):
+        getattr(dut, s).value = 0
+    await ClockCycles(dut.clk, 2)
+    await Timer(9, unit="ns")
+    dut.rst_n.value = 1
+    toggles = [0, 0]
+    last = 0
+    for cyc, (pins, we, re, rc, pre, addr, wdata) in enumerate(ops):
+        dut.pins_ext.value = pins
+        dut.bus_we.value = we
+        dut.bus_re.value = re
+        dut.bus_rc.value = rc
+        dut.bus_pre.value = pre
+        dut.bus_addr.value = addr
+        dut.bus_wdata.value = wdata
+        await FallingEdge(dut.clk)
+        await cocotb.triggers.ReadOnly()
+        got = int(dut.pin_out.value)
+        assert got == model.pin_out, f"drums cycle {cyc}: pin_out {got:#06x} != {model.pin_out:#06x}"
+        for i, p in enumerate((band.KICK_PIN, band.NOISE_PIN)):
+            toggles[i] += (got ^ last) >> p & 1
+        last = got
+        model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr, wdata=wdata,
+                    rc=bool(rc), pre=bool(pre))
+        await RisingEdge(dut.clk)
+        await Timer(9, unit="ns")
+    assert toggles[0] > 5000 and toggles[1] > 1000, toggles
+    dut._log.info(f"band drums: {len(ops)} clocks (a kick and a snare), RTL pins == model, "
+                  f"pin 8 changed {toggles[0]} times, pin 9 {toggles[1]} times")

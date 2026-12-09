@@ -27,7 +27,7 @@ drive pins with exact timing.
 - **Chords** on engine 0: up to four notes at once, each on its own pin.
   They are true chords, never an arpeggio.
 - **Melody, bass and a counter-melody** on engine 1: three lines at once.
-- **Drums** on engine 2: a kick, a snare and a hat.
+- **Drums** on engine 2: a kick, a snare, a hat, and a kick and snare together.
 - **The mix:** ten pins, one resistor each, into one speaker.
 
 ![Which engine plays what in the band](figures/v5-band.svg)
@@ -38,9 +38,11 @@ decay, and the vibrato. The chip plays those pin changes back, four at a
 time, exact to the microsecond. The drums are made by the chip itself, from
 one word per hit:
 
-- the kick is a falling pitch;
-- the snare and the hat are noise from the chip's CRC unit, with a
-  fade-out.
+- the kick is a tone with a falling pitch, a fade and a click;
+- the snare is a short tone body plus noise from the chip's CRC unit;
+- the hat is noise;
+- every fade is computed on the chip's multiply-accumulate unit, and the
+  volume of a 1-bit pin comes from pulse width at 29 kHz.
 
 The details, the measurements and what is still untested are on
 [the band page](band.md).
@@ -62,8 +64,8 @@ about 20 s.
 - **Counter-melody:** the baritone sax part.
 - **Bass:** the bass part.
 - **Drums:** **transcribed by a script from a drum loop recording** into a
-  kick, snare and hat pattern. The drum engine plays one sound at a time,
-  so where a kick and a snare were struck together, it plays the kick.
+  kick, snare and hat pattern. Where a kick and a snare were struck
+  together, the drum engine plays its kick + snare sound.
 
 ## Play it yourself
 

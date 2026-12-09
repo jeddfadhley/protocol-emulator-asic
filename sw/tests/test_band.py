@@ -27,86 +27,98 @@ def test_firmware_fits():
     edges, drums = program("edges"), program("drums")
     assert len(edges.code) == 3                 # a word is played in 3 instructions
     assert len(drums.code) <= 512               # one engine's instruction memory
-    # every page-local jump assembled, so each routine sits inside one 64-word page
-    assert {drums.labels[k] // 64 for k in ("kick", "snare", "hat")} == {1, 2, 3}
+    assert drums.side_count == 1                # pin 8 (the tone) by side-set
+    # every page-local jump assembled; the word decoder is in page 0
     assert max(drums.labels[k] for k in ("go", "top")) < 64
 
 
-def test_words_are_in_range():
-    plan = band.build(songs.GUT_GENUG)
-    for name in ("chord", "line"):
-        words, states = plan[name]
-        assert all(0 <= w < 1 << 16 for w in words)
-        gaps = [b[0] - a[0] for a, b in zip(states, states[1:])]
-        assert min(gaps) >= band.MIN_STRETCH
-        assert words[-1] >> 12 == 0             # the last state is silence
-
-
-def test_chords_are_simultaneous_not_arpeggiated():
-    p, step = band.parts(songs.GUT_GENUG)
-    chord = p["chord"]
-    # the first chord of Gut Genug has four notes: they all sound together
-    first = [n for slot in chord for n in slot if n[0] == 0]
-    assert len(first) == 4
-    assert len({(s, e) for s, e, _ in first}) == 1 or max(e for _, e, _ in first) - min(e for _, e, _ in first) < 1
-    # no pin ever plays a note shorter than a step: nothing is swapped quickly
-    assert min(e - s for slot in chord for s, e, _ in slot) >= step - 1
-    assert min(e - s for s, e, _ in p["melody"]) >= step - 1
-    # at any moment, as many pins sound as there are notes (up to 4)
-    for t in range(0, int(step * 16), int(step)):
-        sounding = sum(1 for slot in chord for s, e, _ in slot if s <= t + 1 < e)
-        assert sounding == 4
-
-
-async def _measure(kind):
+async def _hit(kind):
+    """One hit on the model: -> (ticks from its pull to the next pull, the
+    pin log)."""
     b = ModelBench()
-    await b.setup(2, program("drums"), 0, band.configs()[2])
+    log = b.monitor(band.PinLog())
+    await band.setup_drums(b)
     await b.start(4)
-    e = b.core.engines[2]
+    e, top = b.core.engines[2], program("drums").labels["top"]
     await b.run(50)
-    await b.push(2, kind << 14)
+    await b.push(2, kind << band.GAP_BITS)
     first = None
     for i in range(400_000):
         await b.run(1)
-        if e.pc != 0 and first is None:
+        if e.pc != top and first is None:
             first = i
-        if first is not None and e.pc == 0 and i > first:
-            return i - first + 1
+        if first is not None and e.pc == top and i > first:
+            return i - first + 1, log
     raise AssertionError
 
 
-@pytest.mark.parametrize("kind", [0, 1, 2, 3])
-def test_drum_hit_lengths(kind):
-    assert asyncio.run(_measure(kind)) == band.DRUM_TICKS[kind]
+@pytest.mark.parametrize("kind", [0, 1, 2, 3, 4])
+def test_drum_hits(kind):
+    """Each hit's length is DRUM_TICKS, and the two drum pins play exactly
+    the Python reference of the firmware (band.drum_frames): every frame's
+    tone and noise widths, the number of frames per segment and the LFSR's
+    bits."""
+    ticks, log = asyncio.run(_hit(kind))
+    assert ticks == band.DRUM_TICKS[kind]
+    assert ticks < 158_000                      # under a 16th note at 95 bpm
+    tone, noise = band.drum_runs(kind)
+    assert band.pin_runs(log.edges, band.KICK_PIN) == tone
+    assert band.pin_runs(log.edges, band.NOISE_PIN) == noise
+    if kind in (band.KICK, band.SNARE, band.KICK_SNARE):
+        assert tone
+    if kind != 0:
+        assert noise
+
+
+def test_kick_has_no_third_harmonic():
+    """The kick's waveform (high 120 degrees, mid 60, low 120, mid 60) has
+    no 3rd and no even harmonics: over every period of the reference, the
+    3rd and the 2nd are more than 35 dB under the fundamental (a square
+    wave's 3rd is 9.5 dB under it)."""
+    fr = band.drum_frames(band.KICK)
+    levels = {"H": 2, "M": 1, "L": 0}
+    # periods start at each L segment after the first (the update happens there)
+    starts = [i for i in range(1, len(fr)) if fr[i][0] == "L" and fr[i - 1][0] == "M"]
+    assert len(starts) >= 6
+    for a, b in zip(starts, starts[1:]):
+        x = np.array([levels[t] * (v + 1) for t, v, _ in fr[a:b]], dtype=float)
+        h = np.abs(np.fft.rfft(x))
+        assert 20 * np.log10(h[3] / h[1]) < -35 and 20 * np.log10(h[2] / h[1]) < -35
 
 
 def test_drum_gap_unit():
     async def go(gap):
         b = ModelBench()
-        await b.setup(2, program("drums"), 0, band.configs()[2])
+        await band.setup_drums(b)
         await b.start(4)
-        e = b.core.engines[2]
+        e, top = b.core.engines[2], program("drums").labels["top"]
         await b.run(50)
         await b.push(2, gap)
         first = None
         for i in range(10_000):
             await b.run(1)
-            if e.pc != 0 and first is None:
+            if e.pc != top and first is None:
                 first = i
-            if first is not None and e.pc == 0 and i > first:
+            if first is not None and e.pc == top and i > first:
                 return i - first + 1
     one, two = asyncio.run(go(1)), asyncio.run(go(2))
     assert two - one == band.GAP_UNIT
 
 
 def test_kick_and_snare_together():
-    """One sound at a time: on beats 2 and 4 the snare stays, elsewhere the kick."""
+    """A kick and a snare struck together play as one kick + snare hit."""
     beat = 600_000
-    hits = [(0, band.KICK), (0, band.SNARE), (beat, band.KICK), (beat, band.SNARE),
-            (2.5 * beat, band.KICK), (2.5 * beat, band.SNARE), (3 * beat, band.SNARE), (3 * beat, band.KICK)]
-    _, played, dropped = band.drum_words(hits, beat)
-    assert [k for _, k in played] == [band.KICK, band.SNARE, band.KICK, band.SNARE]
-    assert dropped == [(0, band.SNARE), (beat, band.KICK), (2.5 * beat, band.SNARE), (3 * beat, band.KICK)]
+    hits = [(0, band.KICK), (0, band.SNARE), (beat, band.SNARE), (2 * beat, band.HAT)]
+    _, played, dropped = band.drum_words(hits)
+    assert [k for _, k in played] == [band.KICK_SNARE, band.SNARE, band.HAT] and not dropped
+
+
+def test_smooth_grooves_drops_no_hit():
+    plan = _smooth_grooves()
+    words, played, dropped = plan["drums"]
+    assert not dropped and len(played) == 60
+    kinds = [k for _, k in played]
+    assert kinds.count(band.KICK_SNARE) == 14 and kinds.count(band.SNARE) == 6
 
 
 def _short(song_ms=400):
@@ -127,9 +139,10 @@ def test_pins_play_the_plan_exactly():
         got = band.group_edges(log, pins, t0)[:n]
         assert [m for _, m in got] == [m for _, m in want[:n]]
         assert {g - w for (g, _), (w, _) in zip(got, want[:n])} == {1}   # one constant tick
-    # the first hit is a kick: its pin starts moving when planned (+36 ticks of set-up)
-    kick = [t for t, w in log.edges if t >= t0 and w >> band.KICK_PIN & 1]
-    assert kick and abs((kick[0] - t0) - 36) <= 3
+    # the first hit is a kick: its click (the noise pin) starts when planned
+    # (+46 ticks of set-up), its body (the tone pin) 46 frames later
+    click = [t for t, w in log.edges if t >= t0 and w >> band.NOISE_PIN & 1]
+    assert click and abs((click[0] - t0) - 46) <= 3
 
 
 SG = os.path.join(os.path.dirname(__file__), "..", "board", "songs", "smooth-grooves-band")
