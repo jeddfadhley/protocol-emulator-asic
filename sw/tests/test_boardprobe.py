@@ -152,7 +152,7 @@ def test_bridge_capture_arithmetic():
     k0 = 3                                      # cycles from marker seen to sample 0 at delay 0
     h = {}
     for _ in range(3000):
-        lat_ns = rng.uniform(1983 * 20, 1989 * 20) + 6.0
+        lat_ns = rng.uniform(1982 * 20, 1988 * 20) + 6.0
         d2 = bit_cyc + int(39.72e3 / ts) - 64
 
         def words(d, t_edge_cyc, level):

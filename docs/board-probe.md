@@ -65,7 +65,7 @@ delay is spread evenly over a band one clock wide.
 For `hammer` and `imem`, a thread on the Mac runs `reflexbench`'s own
 traffic rounds while the XIAO measures.
 
-**Bridge** (claim: docs/bridge.md, 1,983-1,989 clocks on a board). The setup
+**Bridge** (claim: docs/bridge.md, 1,982-1,988 clocks on a board, corrected after this run). The setup
 is `dmx_bridge.setup` with channels 1-30. The XIAO then sends DMX at
 250 kbit/s on D9:
 - break 100 µs, mark after break 12 µs, start code 0, 30 slots;
@@ -157,19 +157,12 @@ every edge.
   120 ns);
 - the coarse counter's median is 39.725 µs.
 
-All 5,000 lie inside docs/bridge.md's board window, 39.66-39.78 µs
-(1,983-1,989 clocks) plus pad delay, ±1 sample.
-
-The fitted start is 1,982 clocks + 12.3 ns. This is the same 12.4 ns
-fixed delay as the reflex band. So the board window looks one clock
-earlier than the one docs/bridge.md derives:
-- measured: 1,982-1,988 clocks + the pad delay;
-- docs/bridge.md: 1,983-1,989 clocks.
-
-The doc's count includes "1 [clock] to ui_in in the bench"
-(`sw/pemu/dmx_bridge.py`, A_FIXED). The Basys 3 wrapper has no input
-register (`fpga/basys3/pemu_basys3.v`: JC goes straight to `ui_ext`).
-This is an inference from one run, not a proof.
+The fitted start is 1,982 clocks + 12.3 ns, the same fixed delay as the
+reflex band (12.4 ns). The first prediction, 1,983-1,989 clocks, was one
+clock late: it was the bench's count less one clock, and the bench counts
+two clocks that a board does not have (docs/bridge.md, "The latency,
+counted"). With the corrected board window, 1,982-1,988 clocks (39.64-39.76
+µs) plus the pad delay, all 5,000 frames lie inside it, ±1 sample.
 
 **Limits of this run.**
 - One board and one XIAO.

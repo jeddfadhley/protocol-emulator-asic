@@ -32,7 +32,7 @@ PROBE = os.path.join(HERE, "..", "xiao", "probe.py")
 
 CHIP_HZ = 50e6
 REFLEX_BAND_NS = (60.0, 80.0)            # docs/reflex-bench.md, plus pad delay
-BRIDGE_WINDOW_CLK = (1983, 1989)         # docs/bridge.md, "What the board should show"
+BRIDGE_WINDOW_CLK = (1982, 1988)         # docs/bridge.md, "What the board should show"
 
 
 # ---------- running the XIAO ----------
