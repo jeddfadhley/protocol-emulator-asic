@@ -30,7 +30,9 @@ concurrency:
 jobs:
   pages:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-24.04
+    # The owner's Mac is a deploy-only runner (label pages-mac) so deploys skip the shared queue.
+    # Set repo variable PAGES_RUNNER=github to fall back to GitHub's runners if the Mac is off.
+    runs-on: ${{ vars.PAGES_RUNNER == 'github' && 'ubuntu-24.04' || 'pages-mac' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -38,10 +40,15 @@ jobs:
       - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v6
+        if: runner.environment == 'github-hosted'
         with:
           python-version: "3.12"
 
-      - run: pip install markdown
+      - name: Python with markdown
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then pip install markdown
+          else python3.12 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install markdown
+               echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"; fi
 
       - name: Get the layout from the latest passing gds run on main
         env:
