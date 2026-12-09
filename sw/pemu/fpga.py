@@ -333,7 +333,14 @@ class SerialLink:
         return hook() if hook else time.monotonic()
 
     def close(self):
-        self.ser.close()
+        """Wait for the bridge to take every posted write, then close. Closing
+        the port with writes still in flight drops them: a demo that ends
+        with posted writes (vga, music: the last one starts the engines)
+        would leave the engines stopped."""
+        try:
+            self._drain()
+        finally:
+            self.ser.close()
 
 
 # ---------------------------------------------------------------- CLI
@@ -642,6 +649,25 @@ def cmd_vga(args, out):
         print("".join("#" if a or b else " " for a, b in zip(row[::2], row[1::2])), file=out)
     print("VGA running: 640x480 at 60 Hz on the Basys 3 VGA port (and Pmod JA, "
           "TinyVGA order)", file=out)
+    return 0
+
+
+def cmd_load(args, out):
+    """Reset the chip and send a list of host register writes, [[addr, value],
+    ...] in JSON (a list, or an object with a "writes" list): the form a
+    video design's writes() gives, so a design rendered on the PC runs
+    unchanged on the board."""
+    import json
+    with open(args.file) as f:
+        data = json.load(f)
+    writes = data["writes"] if isinstance(data, dict) else data
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    for addr, value in writes:
+        chip.write(addr, value)
+    print(f"sent {len(writes)} writes from {os.path.basename(args.file)}", file=out)
     return 0
 
 
@@ -967,6 +993,10 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
+    ld = sub.add_parser("load", help="reset, then send a JSON list of [addr, value] "
+                        "register writes (a video design's writes)")
+    ld.add_argument("file")
+    ld.set_defaults(func=cmd_load)
     mu = sub.add_parser("music", help="play a tune from the packet RAM on PEMU pin 7 "
                         "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=None,
@@ -1068,7 +1098,10 @@ def main(argv=None, link=None, out=None):
         return opened[0]
     args.open_link = open_link
     try:
-        return args.func(args, out)
+        rc = args.func(args, out)
+        if opened and link is None:
+            opened[0].close()         # posted writes reach the chip before we exit
+        return rc
     except (LinkError, RuntimeError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
