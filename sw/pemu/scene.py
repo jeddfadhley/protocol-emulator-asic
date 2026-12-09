@@ -475,11 +475,9 @@ class Scene:
         top = min(L[0][0], R[0][0])
         if not 1 <= top < self.horizon:
             raise SceneError("scene.hills must start above the horizon")
+        # `set pins` sets R1 G1 B1 R0 and keeps G0 B0 of what was there: the
+        # left rim keeps the ground's, the right rim the sky's
         rim = vga.line_byte(*colour(hills.get("rim", "#FF00FF")))
-        for name, c in (("ground", self.ground), ("sky", self.sky)):
-            if (rim ^ c) & 0x60:
-                raise SceneError(f"scene.hills.rim must keep the {name}'s low green and low blue bits "
-                                 f"(the chip sets only R1 G1 B1 R0)")
         def at(k, y, default):
             if y < k[0][0]:
                 return default
@@ -528,7 +526,8 @@ class Scene:
             colour_byte = sun[3] if sun else self.sky
             lines[y] = (a, s1, (e1 - s1 - 3) // 2, colour_byte, b, bool(sun))
             self.records[y] = ("hill", a, s1, (e1 - s1 - 3) // 2, colour_byte, b, bool(sun))
-        return {"lines": lines, "rim": rim, "top": top}
+        return {"lines": lines, "rim": rim, "top": top,
+                "rim_left": (rim & 0x1F) | (self.ground & 0xE0), "rim_right": (rim & 0x1F) | (self.sky & 0xE0)}
 
     def _title(self, title, colour):
         """A title (engine 2, with the car's cell loop, before the palms): rows
@@ -698,12 +697,13 @@ class Scene:
                 rows.append([sky] * vga.H_VISIBLE)
             elif rec[0] == "hill":
                 _, a, s0, W, c, b, _ = rec
-                ground_, rim = self.ground & 0x77, self.hills["rim"] & 0x77
+                ground_ = self.ground & 0x77
+                rl, rr = self.hills["rim_left"] & 0x77, self.hills["rim_right"] & 0x77
                 row = [ground_] * vga.H_VISIBLE
-                row[a - 2:a] = [rim, rim]
+                row[a - 2:a] = [rl, rl]
                 row[a:b] = [sky] * (b - a)
                 row[s0:s0 + 2 * W + 3] = [c & 0x77] * (2 * W + 3)
-                row[b:b + 2] = [rim, rim]
+                row[b:b + 2] = [rr, rr]
                 rows.append(row)
             elif rec[0] == "sun":
                 _, L, W, c = rec
