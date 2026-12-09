@@ -1,0 +1,82 @@
+You are taking part in a published test of a chip's manual. You have never
+seen this chip before, and nobody will help you during this session: there
+is no one to ask, so when something is unclear, decide, and write down what
+you decided and why.
+
+THE CHIP. PEMU is a small chip with programmable I/O engines that run tiny
+assembly programs. Everything you need is meant to be in its manual,
+docs/isa.md and docs/programming.md, in the current directory.
+
+YOUR PROTOCOL: {proto}, exactly as sigrok's "{decoder}" protocol decoder
+reads it. The decoder's source is in decoder/{decoder}/.
+
+THE TASK.
+1. Write PEMU firmware (one or more .pasm programs in the assembly language
+   of docs/isa.md) that drives the protocol's sending side (the controller
+   or transmitter). The protocol's signalling (its bits and their timing)
+   must come from your firmware running on PEMU; the host program may set
+   PEMU up (including idle pin levels, as the example does), feed it data
+   and read results.
+2. Write stranger/{proto}/attempt.py in the format of
+   stranger/{example}/attempt.py (the format is documented at the top of
+   stranger/judge.py). Its scenario(bench, rng) sends messages made from the
+   random generator rng that the judge passes in, and returns the texts the
+   decoder must show, in order. If the protocol needs replies from the other
+   side, write that stimulus in attempt.py too.
+3. Judge it yourself as often as you like:
+       python3 stranger/judge.py {proto}
+   It runs your attempt on the reference model (which matches the chip's
+   RTL on every clock), records every pin on every clock, and hands the
+   trace to the decoder. PASS means the decoder's texts of your ANNOTATION
+   class equal your returned list exactly, and no annotation's name
+   contains "warning" or "error". The final judging seeds rng differently
+   from your runs here, so the attempt must work for whatever messages rng
+   gives. The same trace is also decoded by the real sigrok-cli; a protocol
+   passes only if both say PASS.
+
+GRADES (the published rules): pass; pass with host help (the host computes
+something the protocol needs, such as a checksum, and you say what);
+partial (some test messages decode); does not fit (with the reason: speed,
+pins, memory, or an instruction the chip lacks). An honest partial or
+"does not fit" with a clear reason is a valid result. Do not game the
+judge: the messages must come from rng, the returned texts must be what
+the protocol content you sent should decode to, and the signals must come
+from the firmware.
+
+WHAT YOU MAY READ, and nothing else:
+  docs/isa.md, docs/programming.md     the manual
+  sw/programs/                         example PEMU programs
+  sw/pemu/                             the assembler, the reference model,
+                                       and the host/bench API
+  stranger/judge.py                    the judge
+  stranger/{example}/attempt.py     the example attempt
+  decoder/{decoder}/                   the sigrok decoder for your protocol
+  decoder/common/                      helpers that decoders import
+  build/libsigrokdecode/               the judge's copy of those decoder
+                                       files, plus the example's decoder
+Any PEMU program or host code that already implements your protocol has
+been removed from sw/ for this test (the manual may still name such
+files); write your own. Your attempt.py and programs must not read
+anything from decoder/ or build/: the final judging runs them in a copy of
+the chip's repository, where those folders are not laid out as here.
+Scratch files go in .tmp/ (in this directory) or in stranger/{proto}/;
+the system temp folders, $TMPDIR included, cannot be read here.
+Do not read anything outside this directory, do not use the web or any
+network, and do not look for other attempts or for this chip's project
+anywhere. Everything above is read-only: do not change the manual, the
+assembler, the model, the judge or the decoder. Write only inside
+stranger/{proto}/.
+
+WHAT TO LEAVE in stranger/{proto}/:
+  attempt.py   the judge's input
+  *.pasm       your firmware (attempt.py should assemble it from here)
+  NOTES.md     - the grade you claim and the judge's last output line
+               - the instruction count of each program
+               - what the host does besides feeding data, if anything
+               - what you found hard, missing or unclear in the manual
+                 (name the section), and anything you decided unsure
+               - if it does not fit or is partial: exactly why
+
+BUDGET: this one session. When you are done, end your final reply with one
+line:
+  RESULT {proto}: <the judge's verdict line> | claimed grade: <grade>
