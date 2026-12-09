@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the site's vaporwave pixel scenes as tiny indexed PNGs: python3 docs/site/make_vapor_art.py
 
-All original: a fluted Ionic column, a marble bust, a perspective checker floor and a striped
-sun over a dithered sky, drawn from simple shapes (no source images). Written at 1 px per
+All original: a fluted Ionic column and a striped sun over a horizon glow, and a headless winged
+statue on a ship's prow, drawn from simple shapes (no source images). Written at 1 px per
 pixel; the site scales them by a whole number with image-rendering: pixelated (vapor.css).
 Output: docs/site/vapor/*.png. Needs Pillow.
 """
@@ -17,7 +17,8 @@ OUT = Path(__file__).resolve().parent / "vapor"
 MARBLE = ["#FFFFFF", "#E4DEEA", "#BFB6CA", "#8F86A0", "#5E5670"]
 SUN = ["#FFE45C", "#FFC04A", "#FF9A3C"]
 SKY = ["#55E0F0", "#9FA8F0", "#C9A0FF", "#FF7AC8", "#FF66B8"]
-FLOOR_LIGHT, FLOOR_DARK, HAZE = "#E9E7EC", "#2B2433", "#C9A0FF"
+# Statue: cream marble with lavender and pink in the shadows, light to dark.
+STATUE = ["#FFFBF2", "#F6E6EC", "#E9C6E0", "#C7A6DC", "#9580BE", "#6A5A92"]
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
@@ -41,9 +42,9 @@ def tone(level, x, y):
 class Scene:
     def __init__(self, w, h, horizon):
         self.w, self.h, self.horizon = w, h, horizon
-        self.bg = [[None] * w for _ in range(h)]   # sky and floor: faded at the edges
+        self.bg = [[None] * w for _ in range(h)]   # horizon glow: faded at the edges
         self.mid = [[None] * w for _ in range(h)]  # sun: never faded
-        self.fg = [[None] * w for _ in range(h)]   # column and bust: never faded
+        self.fg = [[None] * w for _ in range(h)]   # column and statue: never faded
 
     def sky(self, glow):
         """A glow above the horizon only, dithered out into the page's dark background (no sky box)."""
@@ -65,21 +66,6 @@ class Scene:
                     if k < 1 + d * 2 // r:
                         continue
                 self.mid[y][x] = ramp(SUN, (y - cy + r) / (2 * r), x, y)
-
-    def floor(self, vx):
-        """Perspective checker floor; each pixel's light share is supersampled, so the far rows blur to haze."""
-        hz = self.horizon
-        for y in range(hz, self.h):
-            for x in range(self.w):
-                light = 0
-                for sy in range(4):
-                    dy = y - hz + (sy + .5) / 4
-                    for sx in range(4):
-                        u = math.floor((x + (sx + .5) / 4 - vx) / dy * 1.6)
-                        light += (u + math.floor(24 / dy)) % 2
-                light /= 16
-                c = FLOOR_LIGHT if light > .7 else FLOOR_DARK if light < .3 else MARBLE[3]
-                self.bg[y][x] = HAZE if dither(x, y, math.exp(-(y - hz + .5) / 1.6)) else c
 
     def column(self, cx, top, bottom, sw):
         """Ionic column centred at cx: volute capital, fluted shaft, base and plinth."""
@@ -112,59 +98,71 @@ class Scene:
             for x in range(cx - w, cx + w):
                 put(x, y, tone(lvl - .5 * max(0, (x - cx) / w), x, y))
 
-    def bust(self, ox, oy, s=1.0):
-        """Marble bust in profile (facing right) on a socle: a drawn outline, shaded as a rounded relief."""
-        outline = [(12, 0), (16, .5), (19, 2), (21, 4.5), (21.5, 7), (22, 9), (22.3, 10), (24.6, 13.6), (22.5, 14.3),
-                   (22.8, 15.2), (22, 16), (22.6, 16.8), (21.6, 17.8), (22, 19.5), (20, 21), (17.5, 21.5), (17.5, 23.5),
-                   (20.5, 25.5), (22, 29), (14, 30.4), (5.5, 29.5), (3.5, 26), (7.5, 23), (9, 20), (6, 17.5), (4.5, 13),
-                   (5, 8), (7, 3.5), (9.5, 1)]
-        pts = [(x * s, y * s) for x, y in outline]
+    def statue(self, ox, oy):
+        """Headless winged figure in wind-blown drapery on a ship's-prow plinth, after the Hellenistic
+        Victory of Samothrace (public domain). Each part is a drawn outline shaded as a rounded relief,
+        back to front: wing, plinth, figure. Facing right, one wing swept back."""
+        wing = [(34, 30), (30, 22), (24, 14), (16, 7), (8, 2), (2, 1), (3, 5), (6, 12), (5, 18), (9, 20), (7, 26),
+                (12, 28), (10, 34), (15, 36), (14, 42), (19, 44), (18, 50), (24, 50), (28, 46), (32, 40)]
+        prow = [(10, 105), (48, 103), (63, 93), (61, 100), (57, 111), (51, 121), (45, 128), (10, 128)]
+        base = [(8, 128), (56, 128), (56, 135), (8, 135)]
+        body = [(37, 27), (41, 27), (45, 31), (47, 37), (45, 42), (46, 50), (49, 60), (53, 78), (51, 92), (56, 103),
+                (46, 103), (46, 92), (45, 80), (40, 70), (35, 82), (32, 92), (31, 103), (24, 103), (26, 90), (29, 80),
+                (32, 64), (31, 54), (32, 42), (34, 31)]
+        cloth = [(33, 50), (22, 53), (11, 56), (16, 61), (9, 69), (15, 75), (11, 86), (22, 90), (30, 80), (34, 66)]
+
+        def wing_tex(x, y):
+            a = math.atan2(y - 36, x - 32)
+            d = math.hypot(x - 32, y - 36)
+            if d < 16:                                                   # rows of small covert feathers, scalloped
+                return -1.1 if math.sin((d + .9 * math.sin(a * 22)) * 1.3) > .8 else 0
+            return -1.2 if math.sin(a * 48) > .7 else 0                 # long flight feathers, thin gaps between
+
+        def body_tex(x, y):
+            phase = x * .95 - y * .36 + 1.6 * math.sin(y * .13)       # folds swept back by the wind
+            if x > 43 and y > 60:                                        # cloth clings to the forward leg
+                return -.8 if math.sin(phase * .7) > .9 else 0
+            return -1.0 if math.sin(phase) > .78 else 0
+
+        def prow_tex(x, y):
+            return -.9 if (y - 104) % 7 == 6 else 0                      # plank seams
+
+        for outline, tex, R in ((wing, wing_tex, 4), (cloth, body_tex, 3), (prow, prow_tex, 3), (base, lambda x, y: 0, 2),
+                                (body, body_tex, 4)):
+            self.relief(ox, oy, outline, tex, R)
+
+    def relief(self, ox, oy, outline, tex, R):
+        """Fill an outline, giving it a rounded height from its edge plus a texture, lit from the upper right."""
+        xs, ys = [p[0] for p in outline], [p[1] for p in outline]
 
         def inside(x, y):
             hit = False
-            for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+            for (x1, y1), (x2, y2) in zip(outline, outline[1:] + outline[:1]):
                 if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
                     hit = not hit
             return hit
-        W, H = int(25 * s) + 1, int(31 * s)
-        mask = {(px, py) for py in range(H) for px in range(W) if inside(px + .5, py + .5)}
-        R = 4 * s
-
-        def height(px, py):
-            if (px, py) not in mask:
-                return 0.0
-            d = min(R, min(math.hypot(px - qx, py - qy) for qx, qy in edge))
-            z = R * math.sqrt(d / R)
-            x, y = px / s, py / s
-            if (y < 6 and x < 19.5) or (x < 13.5 and y < 18) or (y < 4.5):     # hair: tight curls
-                row = round(y / 2.4)                                             # curls on a staggered grid
-                cxl = round((x - row % 2 * 1.3) / 2.6) * 2.6 + row % 2 * 1.3
-                dd = ((x - cxl) ** 2 + (y - row * 2.4) ** 2) / 1.6
-                z += 1.1 * s * max(0, 1 - dd) - .4 * s
-            if math.hypot(x - 11.5, y - 12.5) < 1.6:                            # ear
-                z -= .8 * s
-            if math.hypot(x - 19.6, (y - 10.2) * 1.5) < 1.4:                    # eye socket
-                z -= 1.6 * s
-            if 20.5 < x < 23 and 15.6 < y < 16.4:                               # lips
-                z -= .6 * s
-            if 4 < x < 17 and y > 23:                                           # drapery folds
-                z += .7 * s * math.sin((x * .8 + y * 1.1) * 1.2)
-            return z
-        edge = [(px, py) for px, py in mask if any((px + dx, py + dy) not in mask
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-        L = (.6, -.55, .58)   # light from the upper right, the side the face looks to
-        for px, py in mask:
-            gx = height(px + 1, py) - height(px - 1, py)
-            gy = height(px, py + 1) - height(px, py - 1)
+        mask = {(x, y) for y in range(min(ys), max(ys) + 1) for x in range(min(xs), max(xs) + 1) if inside(x + .5, y + .5)}
+        edge = [(x, y) for x, y in mask if any((x + dx, y + dy) not in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        z = {}
+        for x, y in mask:
+            d = min(R, min(math.hypot(x - qx, y - qy) for qx, qy in edge) + .5)
+            z[x, y] = R * math.sqrt(d / R) + tex(x + .5, y + .5)
+        L = (.5, -.55, .67)
+        # Where this part overlaps one drawn earlier, a dark edge keeps the two apart.
+        seam = {(x, y) for x, y in edge if any((x + dx, y + dy) not in mask and self.fg_at(ox + x + dx, oy + y + dy)
+                                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+        for x, y in mask:
+            if (x, y) in seam:
+                self.put(ox + x, oy + y, STATUE[4])
+                continue
+            gx = z.get((x + 1, y), 0) - z.get((x - 1, y), 0)
+            gy = z.get((x, y + 1), 0) - z.get((x, y - 1), 0)
             n = (-gx / 2, -gy / 2, 1)
             lit = max(0, sum(a * b for a, b in zip(n, L)) / math.sqrt(sum(c * c for c in n)))
-            self.put(ox + px, oy + py, tone(.1 + 1.0 * lit, ox + px, oy + py))
-        # Socle and plinth.
-        cx = ox + int(13 * s)
-        for dy, w, lvl in ((0, 3, .6), (1, 4, .8), (2, 7, .95), (3, 7, .6), (4, 7, .6), (5, 7, .5)):
-            y = oy + H + dy
-            for x in range(cx - int(w * s), cx + int(w * s)):
-                self.put(x, y, tone(lvl - .45 * max(0, (cx - x) / (w * s)), x, y))
+            self.put(ox + x, oy + y, ramp(STATUE, (.8 - lit) * 1.6, ox + x, oy + y))
+
+    def fg_at(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h and self.fg[y][x] is not None
 
     def put(self, x, y, c):
         if 0 <= x < self.w and 0 <= y < self.h:
@@ -217,22 +215,16 @@ def button_strip():
 
 def main():
     OUT.mkdir(exist_ok=True)
-    # Wide header scene: column, sun and floor (Reference, Power).
-    s = Scene(84, 40, 28)
-    s.sky(12); s.sun(54, 20, 12); s.floor(52); s.column(18, 2, 39, 10)
+    for old in OUT.glob("*.png"):
+        old.unlink()
+    # Header scene for Reference: column and sun over a horizon glow.
+    s = Scene(84, 36, 34)
+    s.sky(12); s.sun(54, 20, 12); s.column(18, 2, 36, 10)
     s.save("temple.png")
-    # Wide header scene: bust before the sun (manual pages).
-    s = Scene(84, 40, 28)
-    s.sky(12); s.sun(30, 20, 12); s.floor(42); s.bust(50, 1)
-    s.save("bust-wide.png")
-    # Tall margin scene: bust (Verification).
-    s = Scene(56, 76, 52)
-    s.sky(12); s.sun(30, 34, 15); s.floor(28); s.bust(12, 14, 1.2)
-    s.save("bust-tall.png")
-    # Tall margin scene: column (Results).
-    s = Scene(56, 76, 52)
-    s.sky(12); s.sun(34, 38, 14); s.floor(26); s.column(20, 10, 70, 10)
-    s.save("column-tall.png")
+    # Margin figure for Verification and Results: the winged statue alone.
+    s = Scene(64, 136, 0)
+    s.statue(0, 0)
+    s.save("statue.png")
     button_strip()
 
 
