@@ -115,12 +115,26 @@ jobs:
           CLK_NS: ${{ inputs.clk_ns }}
         run: |
           IN=$PWD/in; mkdir -p out
+          # Icarus stops reading the SDF at the SRAM macros' entries (bus-bit
+          # IOPATHs like A_DOUT[0] are a syntax error to it), which leaves
+          # every cell after them unannotated. The macro models are untimed
+          # anyway: drop those CELL blocks so every standard cell is annotated.
+          python3 - "$IN/typ.sdf" "$IN/typ_cells.sdf" <<'PY'
+          import sys
+          sep = "\n (CELL\n"
+          head, *cells = open(sys.argv[1]).read().split(sep)
+          keep = [c for c in cells if "RM_IHPSG13" not in c.split("(INSTANCE", 1)[0]]
+          print(f"SDF: {len(cells)} cells, {len(cells) - len(keep)} macro entries dropped")
+          assert len(cells) - len(keep) == 4 and cells[-1] is keep[-1]
+          open(sys.argv[2], "w").write(sep.join([head] + keep))
+          PY
           cd test
           set +e
-          make -f power.mk NETLIST=$IN/netlist.v SDF=$IN/typ.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+          make -f power.mk NETLIST=$IN/netlist.v SDF=$IN/typ_cells.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
                CLK_NS=$CLK_NS VCD=$PWD/../out/$W.vcd COCOTB_TEST_FILTER="'$W'" > ../out/sim_$W.log 2>&1
           set -e
-          grep -E "power window|UART bytes|VGA pin|PASS|FAIL|Error|TESTS=" ../out/sim_$W.log | tail -20 || true
+          grep -E "power window|UART bytes|VGA pin|PASS|FAIL|Error|TESTS=|SDF" ../out/sim_$W.log | tail -20 || true
+          if grep -q "SDF ERROR" ../out/sim_$W.log; then echo "::error::SDF not fully annotated"; exit 1; fi
           cp sim_build/power/results.xml ../out/results_$W.xml || true
           ls -la ../out
           test -s ../out/$W.vcd
@@ -131,7 +145,17 @@ jobs:
           IMG: ghcr.io/librelane/librelane:${{ inputs.librelane }}
         run: |
           docker pull -q $IMG
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json); P=${PDK#ihp-}
+          BASE="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${P}_stdcell/lef"
+          curl -fsSL "$BASE/${P}_tech.lef" -o in/tech.lef
+          curl -fsSL "$BASE/${P}_stdcell.lef" -o in/stdcell.lef
           cat > out/power.tcl <<EOF
+          if {[info commands read_lef] ne ""} {
+            read_lef in/tech.lef
+            read_lef in/stdcell.lef
+            read_lef macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef
+            read_lef macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef
+          }
           read_liberty in/stdcell_typ.lib
           read_liberty macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib
           read_liberty macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib
@@ -150,7 +174,7 @@ jobs:
           EOF
           cat out/power.tcl
           docker run --rm -v "$PWD":/w -w /w $IMG bash -lc \
-            'if command -v openroad >/dev/null; then openroad -no_init -exit out/power.tcl; else sta -no_init -exit out/power.tcl; fi' \
+            'if command -v sta >/dev/null; then sta -no_init -exit out/power.tcl; else openroad -no_init -exit out/power.tcl; fi' \
             2>&1 | tee out/power_$W.rpt
           grep -q "^Total" out/power_$W.rpt
           rm -f out/$W.vcd
