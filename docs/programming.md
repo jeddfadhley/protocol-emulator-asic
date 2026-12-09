@@ -12,21 +12,23 @@
 **Edit and run it now:** open the [serial example in the playground](playground/index.html#uart), change the program and press Run.
 
 This guide shows how to write a protocol for PEMU. The normative details are
-in [isa.md](isa.md). Working examples are in [`sw/programs/`](../sw/programs).
+in [isa.md](isa.md), which also cites the test behind each timing statement.
+Working examples are in [`sw/programs/`](../sw/programs).
 
 ## The model in one paragraph
 
 An engine runs a program in a loop. Each of the three engines has its own
-512-word instruction memory: 8 pages of 64 words. A program up to 64
-instructions fits in one page; a longer one runs on into the next page, and a jump to another page
-is `page n` then `jmp` (the assembler's `ljmp`); see "v5 pages" in [isa.md](isa.md). Each
-instruction takes exactly `1 + delay` **ticks**, and a tick is `CLKDIV + 1`
-clocks. You set protocol timing by counting ticks. Data arrives from the host
-through the TX FIFO into the output shift register (OSR), and `OUT` moves bits
-from the OSR to pins or registers. `IN` moves bits from pins into the input
-shift register (ISR), which goes back to the host through the RX FIFO.
-**Side-set** changes up to 3 pins (such as a clock line) in the same tick as
-any other instruction.
+512-word instruction memory: 8 pages of 64 words, addressed by a 9-bit
+program counter. A program of up to 64 instructions fits in one page; a
+longer one runs on into the next page, and a jump to another page is
+`page n` then `jmp` (the assembler's `ljmp`); see "Program memory and pages"
+in [isa.md](isa.md). Each instruction takes exactly `1 + delay` **ticks**,
+and a tick is `CLKDIV + 1` clocks. You set protocol timing by counting
+ticks. Data arrives from the host through the TX FIFO into the output shift
+register (OSR), and `OUT` moves bits from the OSR to pins or registers. `IN`
+moves bits from pins into the input shift register (ISR), which goes back to
+the host through the RX FIFO. **Side-set** changes up to 3 pins (such as a
+clock line) in the same tick as any other instruction.
 
 ## Assembler
 
@@ -47,22 +49,25 @@ Run it from `sw/`, or put `sw/` on `PYTHONPATH`. From Python,
 .define BAUD_TICKS 8    ; named constant
 .trap handler           ; label to jump to when a WAIT ... timeout expires
 .wrap_target            ; loop start (default: first instruction)
-.wrap                   ; loop end (default: last instruction)
 label:
     instr operands  [side v]  [delay]
+.wrap                   ; loop end (default: last instruction)
 .word 0x1234            ; raw instruction word
 ```
 
-Comments start with `;` or `//`. With `.side_set n`, every instruction must
-carry a `side` value, and the delay field shrinks to `5 - n` bits.
+Comments start with `;` or `//`. Numbers are decimal, `0x` hex or `0b`
+binary. With `.side_set n`, every instruction must carry a `side` value, and
+the delay field shrinks to `5 - n` bits. A program can be up to 512
+instructions long.
 
 ### Instructions
 
 | Syntax | Effect |
 |--------|--------|
-| `jmp [cond,] target` | cond: `!x`, `x--`, `!y`, `y--`, `x!=y`, `pin`, `!osre` |
-| `wait <0\|1> gpio <n> [timeout]` | wait for absolute pin n to reach the level |
-| `wait <0\|1> pin <n> [timeout]` | wait for pin IN_BASE + n |
+| `jmp [cond,] target` | cond: `!x`, `x--`, `!y`, `y--`, `x!=y`, `pin`, `!osre`; target in the same 64-word page |
+| `ljmp [cond,] target` | `page n` + `jmp`: a jump to any of the 512 words, one extra tick |
+| `wait <0\|1> gpio <n> [timeout]` | wait for absolute pin n (0-15) to reach the level |
+| `wait <0\|1> pin <n> [timeout]` | wait for pin IN_BASE + n (n = 0-15, mod 16) |
 | `wait <0\|1> edge <n> [timeout]` | wait for a transition to the level on IN_BASE + n (n = 0-7) |
 | `wait any edge <n> [timeout]` | wait for any change of IN_BASE + n from the level first seen |
 | `wait <0\|1> flag <n> [timeout]` | wait for event flag n (waiting for 1 also clears it) |
@@ -72,11 +77,15 @@ carry a `side` value, and the delay field shrinks to `5 - n` bits.
 | `pull [ifempty] [block\|noblock]` | TX FIFO to the OSR |
 | `mov <dst>, [~\|::]<src>` | dst: `pins x y crc pindirs pc isr osr`; `~` inverts, `::` bit-reverses |
 | `mov pins, <src> late` | like `mov pins`, but the pins change half a clock later (10 ns resolution at 50 MHz) |
+| `mov x, x + <src>` / `mov y, y + <src>` | add, modulo 2^16 |
+| `mov crc, crc swap` | exchange the two 16-bit halves of the CRC register |
 | `set <dst>, <0-31>` | dst: `pins x y pindirs` |
 | `set flag, <n>` / `clr flag, <n>` | raise or clear event flag n |
-| `mov x, x + <src>` / `mov y, y + <src>` | add, modulo 2^16 |
 | `skip <cond>` | cancel the next instruction if cond holds; it still takes its ticks |
 | `wake <cond>` | the next `wait` also ends when cond holds |
+| `page <0-7>` | the next instruction's jump goes to that page |
+| `mput mac.<cmd>, <x\|y\|time\|isr>` | give the shared MAC a command (isa.md section 8) |
+| `mget <x\|y\|isr\|osr>, mac.<result>` | read a MAC result |
 | `nop` | `mov y, y` |
 
 Conditions for `skip` and `wake`: `x<y`, `x>=y`, `x==y`, `x!=y`,
@@ -100,7 +109,8 @@ bitloop:
 
 One bit is 8 ticks, so `CLKDIV = clk / (8 * baud) - 1`. The host configures
 `out_base = set_base = TX pin`, `set_count = 1`, LSB-first (`out_right`), and
-`X = 7`.
+`X = 7`. Every low and high run on the pin is a whole number of bit times
+(`sw/pemu/scenarios.py:uart_tx_timing`, run on the model and on the RTL).
 
 ## Host side
 
@@ -131,13 +141,13 @@ bit-banged SPI from MicroPython.
 Use SPI mode 0, MSB first, at up to `clk / 8`. Check both SCK pulse widths
 when using an uneven duty cycle. Hold `CS_N` low through the final SCK falling
 edge of each frame. See the [SPI timing requirements in the ISA](isa.md#spi-timing-requirements)
-for how the core samples these signals.
+for how the core samples these signals and the tests that check them.
 
 ## Tips
 
 - **Count ticks per bit first**, then choose `CLKDIV`. Make every path
-  through the loop take the same number of ticks; the formal properties
-  guarantee that each instruction takes exactly `1 + delay`.
+  through the loop take the same number of ticks; each instruction takes
+  exactly `1 + delay` ticks plus any stalls (isa.md 2.1).
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
@@ -156,39 +166,45 @@ for how the core samples these signals.
   Side-set can drive directions too (`.side_set 1 pindirs`).
 - **Timeouts** make protocols robust: `wait 1 pin 1 timeout` with
   `.trap recover` handles a stuck bus without help from the host.
-- **The engines** (three on v5) can cooperate through event flags (`set flag` and
-  `wait 1 flag`), for example one engine receiving while the other answers.
+- **The three engines** can cooperate through event flags (`set flag` and
+  `wait 1 flag`), for example one engine receiving while another answers.
 - **Loopback mode** (`CTRL.LOOPBACK`) connects the engines to each other's
   outputs, so you can test a protocol pair entirely on-chip.
 - **Bursts at wire speed:** put the data in the packet RAM (`RAM_ADDR`,
-  `RAM_DATA`) and start the engine's DMA channel (`DMA0`/`DMA1`). The DMA
-  keeps the TX FIFO full, or empties the RX FIFO into the RAM, with no host
-  traffic. `eth_tx` and `eth_rx` work this way.
+  `RAM_DATA`) and start the engine's DMA channel (`DMAn_ADDR` and
+  `DMAn_COUNT`, or the one-word form `DMA0`/`DMA1` for words 0-127). The
+  DMA keeps the TX FIFO full, or empties the RX FIFO into the RAM, with no
+  host traffic. `eth_tx` and `eth_rx` work this way.
 - **Half-clock timing:** `mov pins, x late` places an edge between two clock
-  edges. `eth_tx` uses it for 50 ns half bits from a 50 MHz clock.
-- **Continuous capture:** a DMA `COUNT` of 255 never runs out: the channel
-  writes the packet RAM as a ring buffer and the host follows `ADDR`
-  (`usb_ls_rx` sniffing works this way).
+  edges (`test/test.py:test_a7_early_to_late`). `eth_tx` uses it for 50 ns
+  half bits from a 50 MHz clock (`sw/pemu/scenarios.py:eth_tx`).
+- **Continuous capture:** a DMA `COUNT` of 0x7FF (255 in the one-word form)
+  never runs out: the channel writes the packet RAM as a ring buffer and the
+  host follows `ADDR` (`usb_ls_rx` sniffing works this way).
 - **Differential outputs:** set `PINCFG.DIFF` and every write the engine
   makes to `OUT_BASE` also goes, inverted, to `OUT_BASE + 1` (mod 16), with
   the same direction. Choose bases 0–13 for two output wires or 0–6 if
-  both wires must also release. The other engine or the host can still
+  both wires must also release. Other engines and the host can still
   write the mirror pin.
 - **Re-lock on every edge:** a receiver that runs `wait any edge` before
   each sample never drifts, however far apart the two clocks are. Restart
   the wait a fixed number of clocks after each edge to skip transitions you
   don't want (see `eth_rx.pasm`).
+- **Let the line decoder find the bits:** with `LINECFG.EN`, an engine's
+  pins 12-14 become the decoded bit, a bit clock and an event line (NRZ,
+  NRZI, Manchester or biphase-mark, with destuffing), so a receiver is
+  `wait any edge 1` + `in pins, 1` (isa.md 2.6; `usb_fs_rx.pasm`).
 - **Each engine has its own 512-word memory.**
   `load_writes(engine, prog)` selects it through `IMEM_SEL` (engine 0, 1 or
   2); `load_writes("both", prog)` loads the same program into engines 0 and 1
   in one pass (two UARTs, say), and a list such as `[0, 1, 2]` loads it into
   each. A program longer than 64 words goes at origin 0, written page by
-  page through `IMEM_PAGE`. Memories start undefined at power-up on v5:
+  page through `IMEM_PAGE`. The memories power up with arbitrary contents:
   write before use.
-- **Programs are relocatable.** Jump targets are relative to `ORIGIN` (a
-  multiple of 4, an offset within the 64-word page), so the same machine code works at any address, and an
-  engine can hold two short programs and switch between them by rewriting
-  `PROG`.
+- **Short programs are relocatable.** Jump targets are relative to `ORIGIN`
+  (a multiple of 4, an offset within the 64-word page), so the same machine
+  code works at any origin, and an engine can hold two short programs and
+  switch between them by rewriting `PROG`.
 
 ## Example programs
 
@@ -200,48 +216,54 @@ for how the core samples these signals.
 | `ws2812.pasm` | sub-microsecond pulse timing |
 | `sd_cmd.pasm` | CRC unit generating SD-card CRC7 on the fly |
 | `edge_stamp.pasm` | edge waits plus TIME capture (logic analyser) |
-| `usb_ls_tx.pasm` | USB low-speed packets at 1.515 Mbit/s (33 clocks per bit at 50 MHz, +1.0%; USB allows ±1.5%) |
+| `usb_ls_tx.pasm` | USB low-speed packets at 1.515 Mbit/s (33 clocks per bit at 50 MHz, +1.0%; USB allows ±1.5%; `sw/pemu/scenarios.py:usb_ls_tx`) |
 | `eth_tx.pasm`, `eth_rx.pasm` | 10BASE-T Ethernet: Manchester, link pulses, SFD hunt, DMA ([ethernet.md](ethernet.md)) |
+| `eth_tx_fcs.pasm`, `eth_rx_fcs.pasm` | the Ethernet FCS generated and checked on chip with the 32-bit CRC |
 | `usb_ls_rx.pasm` | USB low-speed receiver/sniffer: re-sync on every edge, timeout-driven sampling, ring DMA |
+| `usb_fs_rx.pasm`, `eth_rx_line.pasm`, `can_rx_line.pasm` | receivers built on the line decoder |
 | `onewire.pasm` | 1-Wire master: open drain, one slot loop for reads and writes |
 | `nec_ir.pasm` | NEC infrared remote decoder: timing by sampling, timeout trap drops cut-off frames |
-| `ps2_host.pasm` | PS/2 host, both directions: device-driven clock; v4 waits for "clock or host data" with `wake` |
+| `ps2_host.pasm` | PS/2 host, both directions: device-driven clock; waits for "clock or host data" with `wake` |
 | `swd.pasm` | ARM Serial Wire Debug as a general half-duplex shifter ([`swdhost.py`](../sw/pemu/swdhost.py)) |
 | `can_tx.pasm` | CAN transmitter: arbitration by read-back, timeout as bus-idle detector |
-| `can_rx.pasm` | v4: CAN receiver that checks the CRC and acknowledges frames: add, skip, the OSR count as a counter, constant-time paths |
-| `spi_device.pasm` | v4: the chip as an SPI peripheral (an emulated sensor); `wake pin` drops a transfer the controller cuts short |
-| `quadrature.pasm` | v4: rotary encoder decoder; four states, each waits on one input with `wake` on the other; X is the position |
-| `dht22.pasm` | v4: DHT22 temperature/humidity sensor; pulses timed with `mov x, ~time` / `mov x, x + time`, classified with `skip` |
+| `can_rx.pasm` | CAN receiver that checks the CRC and acknowledges frames: add, skip, the OSR count as a counter, constant-time paths |
+| `spi_device.pasm` | the chip as an SPI peripheral (an emulated sensor); `wake pin` drops a transfer the controller cuts short |
+| `quadrature.pasm` | rotary encoder decoder; four states, each waits on one input with `wake` on the other; X is the position |
+| `dht22.pasm` | DHT22 temperature/humidity sensor; pulses timed with `mov x, ~time` / `mov x, x + time`, classified with `skip` |
 | `dmx_rx.pasm` | DMX512 lighting fixture: break detection by timeout, keeps M channels from address N |
 
-The last five were written after the hardware was frozen, as a test of how
-flexible it is: see [new-protocols.md](new-protocols.md).
+The full catalogue, with program sizes, is in [new-protocols.md](new-protocols.md).
 
 ## Appendix: PEMU compared with RP2040 PIO and TI PRU
 
-
-PIO inspired the shift-register and side-set model. PEMU adds features aimed
-at robust protocols and at being verifiable:
+PEMU's engine is derived from RP2040 PIO (instruction format, side-set,
+shift registers, wrap; isa.md, Overview). What it adds is aimed at robust
+protocols and at being verifiable:
 
 - **Wait timeouts with a trap vector.** `wait 1 pin 1 timeout` jumps to a
   handler if the condition never comes, so a hung I2C bus, a missing 1-Wire
   device or an idle line is handled in firmware without host polling. PIO
   waits forever.
-- **CRC unit.** A left-justified Galois LFSR with any polynomial up to 16
-  bits (CRC-5/7/15/16) is fed by `IN`/`OUT` bit by bit. The SD-card example
-  appends CRC7 in real time.
+- **CRC unit.** A left-justified Galois LFSR with any polynomial up to 32
+  bits (CRC-5/7/15/16, and the Ethernet CRC-32) is fed by `IN`/`OUT` bit by
+  bit. The SD-card example appends CRC7 in real time.
 - **Edge waits and a timestamp counter.** `wait 1 edge n` and `in time, 16`
   make a logic analyser or pulse measurer in four instructions.
-- **Wire-speed packet engine.** A packet RAM with per-engine DMA feeds the
-  engines one word per clock if needed, so a 10 Mbit/s frame never waits for
-  the slow host link. PIO's FIFOs need a CPU or DMA outside the block.
+- **Wire-speed packet engine.** A 1,024-word packet RAM with a DMA channel
+  per engine feeds the engines up to one word per clock
+  (`sw/tests/test_spec_clarifications.py:test_08_host_dma_write_in_a_transfer_clock_keeps_the_transfer`),
+  so a 10 Mbit/s
+  frame never waits for the slow host link. PIO's FIFOs need a CPU or DMA
+  outside the block.
+- **Receive line decoders.** Clock recovery, NRZ/NRZI/Manchester/biphase
+  decoding and destuffing in hardware, one per engine.
 - **Half-clock output timing.** `mov pins, x late` moves an edge to the
   falling clock edge. That is how a 50 MHz chip sends 10BASE-T bits with
-  two exact 50 ns halves.
+  two exact 50 ns halves (`sw/pemu/scenarios.py:eth_tx`).
 - **Differential pairs and any-edge waits.** `PINCFG.DIFF` drives a pair from
   one bit (10BASE-T, RS-485), and `wait any edge` re-locks a receiver's
   timing on every transition, which is how `eth_rx` decodes Manchester at
-  only 5 samples per bit.
+  only 5 samples per bit (`sw/pemu/scenarios.py:eth_rx`, `eth_rx_drift`).
 - **Constant-time conditionals.** `skip <cond>` cancels the next
   instruction, but the cancelled instruction still takes its tick and drives
   its side-set, so both outcomes of a branch take the same time. PIO's
@@ -253,13 +275,12 @@ at robust protocols and at being verifiable:
 - **Safe power-up.** `ui_in[7]` held high during reset (and for two
   clocks after) starts the dedicated outputs high, the idle level of UART
   and CAN.
-- **On-chip loopback.** One engine can drive a protocol while the other
+- **On-chip loopback.** One engine can drive a protocol while another
   receives it, with no external wiring. The demo-board self-tests (UART and
   Ethernet) use this.
 - **Debuggable.** Single-step, readable PC/X/Y/ISR/OSR/status, sticky
   overflow and timeout flags.
 - **Lossless host reads.** A FIFO word is only consumed once all 16 bits
-  have reached the host. The verification flow found the bug that made this
-  necessary.
-- **Small.** Two 16-bit engines plus the packet RAM fit in the 8x4-tile
-  slot. PRU is a full 32-bit RISC core.
+  have reached the host.
+- **Small.** Three 16-bit engines, the packet RAM and the MAC fit in an
+  8x4-tile Tiny Tapeout slot. PRU is a full 32-bit RISC core.
