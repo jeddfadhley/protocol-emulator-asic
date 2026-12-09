@@ -41,7 +41,7 @@ N = {
     "seeds": "150",
     "coverage": "34",
     "long-clocks": "20 million",
-    "long-run": "48204359849",
+    "long-run": "48377560550",  # lockstep-long on the lock commit 05ab6850, 20 x 50 seeds x 20,000 clocks
     # Chip tests over SPI: test run 48342849103 on the lock commit 05ab6850, TESTS=184 PASS=183 SKIP=1
     # (148 scenarios + 36 directed; test_vga_frame needs VGA_FRAME). docs/verification.md, matrix.
     "chip-tests": "184",
@@ -55,8 +55,8 @@ N = {
     "outside-pass": "164",
     "outside-fail": "16",
     "gl-clocks": "41,221",
-    "gl-timed-count": "169 of 169",  # per corner, run gl-timed-run; lock run 48363499661 has 178 per corner, waiting on a rerun of shard slow 8
-    "gl-timed-run": 48276273354,  # gl-timed on gltimed-fix a0f520c3, signed-off layout 48222617918; lock-layout rerun queued
+    "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
+    "gl-timed-run": 48363499661,  # gl-timed on the lock commit 05ab6850 (attempt 2: shard slow 8 rerun after a lost runner)
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",

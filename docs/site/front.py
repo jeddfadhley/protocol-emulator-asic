@@ -185,7 +185,7 @@ def evidence_rows():
         ("Gates equal RTL", f"Sequential equivalence of the signed-off netlist and the RTL: {t('eq-points')} comparison points, none different.",
          "Delays. The SRAMs are black boxes.", run("eq-run", "CI run")),
         ("Gate-level simulation", f"The chip tests on the routed netlist: {t('gl-zero', '172 pass, 3 skipped')} with zero delay; "
-         f"with SDF delays at {t('signoff-clock')}, {t('gl-timed-count', '169 of 169')} pass at the slow, typical and fast corners.",
+         f"with SDF delays at {t('signoff-clock')}, {t('gl-timed-count')} pass at the slow, typical and fast corners.",
          "Three long bit-error-rate tests; the SRAM macros' internal timing beyond their own models.", run("gl-timed-run", "Timed run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-strict')} of sigrok’s logic-level decoders ({t('blind-split')}) passed blind on the reference model; Round 3: {t('round3')}, "
@@ -231,7 +231,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 def verification_limits():
     return f'''<ul class="limits"><li>No silicon. {t("fpga")} {run("fpga-run", "Bitstream build")}</li>
-<li>{t("gl-timed", "Timed (SDF) gate-level simulation of the signed-off layout passes 169 tests at the slow, typical and fast corners, but leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros' own models.")} {run("gl-timed-run", "Timed gate-level run")}</li>
+<li>{t("gl-timed", "Timed (SDF) gate-level simulation of the lock commit's layout passes 178 tests at the slow, typical and fast corners, but leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros' own models.")} {run("gl-timed-run", "Timed gate-level run")}</li>
 <li>The blind tests judged transmitters in simulation, and the AI programmers could read the published sigrok decoder and judge source. Receivers and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
 <li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#draws-on-the-chip">Analysis</a></li>
 <li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>

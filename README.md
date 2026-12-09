@@ -2,13 +2,13 @@
 LOCK PLACEHOLDERS still open (filled from runs on lock-candidate 05ab6850: test 48342849103, formal-pads 48342880770, gl-timed 48363499661):
   {{TAG}}          lock tag name (badges filter on it; if a badge shows "no status", use the run links)
   gds 48342849016 cited below: gds and precheck green; its gl_test was still running. Confirm gl_test, then drop "(gate level running)".
-  {{RUN_LOCKSTEP}} lockstep-long.yaml run on the lock commit (none yet)
+  48377560550 lockstep-long.yaml run on the lock commit (none yet)
   {{RUN_REPRO}}    reproduce.yaml run on the lock commit (48342873939 was still running)
   {{RUN_STRANGER}} stranger-rtl.yaml run on the lock commit (none yet)
   {{RUN_EVIDENCE}} evidence.yaml run on the lock commit (none yet)
 Sign-off run 48222617918 is fixed (f9978367; same src/*.v as the lock). Keep it.
 -->
-[![gds](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) [![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}})
+[![gds](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) [![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550)
 
 # Chronium
 
@@ -39,8 +39,9 @@ Every instruction takes exactly 1 + delay clocks, and each pin edge lands on a 1
 | Claim | Evidence | Rerun |
 |---|---|---|
 | Layout passes the Tiny Tapeout flow at 66 MHz | Setup +0.617 ns slow (1.08 V, 125 °C), +1.80 typical, +2.27 fast; hold +0.110 ns fast; DRC, LVS, antenna, precheck and zero-delay gate-level green. [Run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918) (commit f9978367, same `src/*.v`); on the lock commit [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) (GDS and precheck green; gate level running). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
+| The routed netlist runs the chip tests with real gate delays | Timed (SDF) gate-level simulation at 66 MHz: 178 of 178 tests pass at the slow, typical and fast corners. The three long bit-error-rate tests are left out. [48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661) | `gl-timed` workflow |
 | Data cannot move a pin edge | Inductive proof on the whole-chip RTL at the pads. [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) | `./reproduce.sh --only pads -j4` |
-| RTL and reference model agree | Co-simulation compares engine state and pins every clock, and the packet RAM at the end of each seed. [{{RUN_LOCKSTEP}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}}) · [Checker](test/test_cosim.py) | `cd test && make TB=core` |
+| RTL and reference model agree | Co-simulation compares engine state and pins every clock, and the packet RAM at the end of each seed. [48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) · [Checker](test/test_cosim.py) | `cd test && make TB=core` |
 | Firmware works on the whole chip through the real SPI pins | cocotb chip tests against separately written device models. [48342849103](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) | `./reproduce.sh --only chip -j4` |
 | Eight shipped programs meet their protocol specs | Bounded proofs. [Method](docs/verification-details.md#a-shipped-program-against-its-protocols-spec-formalprogrunsh) | `formal/prog/run.sh` |
 | Protocols not chosen by us run from the manual alone | Fresh AI agents, given only the manual, wrote transmitters for decoders from the sigrok catalogue, drawn or listed in advance against a public random beacon; sigrok judged the pins. 60 of sigrok's 68 logic decoders pass on the model (54 protocols and 6 measurement decoders; 36 of the protocols and all 6 measurement decoders were new to the chip). The 20 drawn in draws 1 and 2 were rerun through SPI on the RTL: 18 of 20 decode. [{{RUN_STRANGER}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_STRANGER}}) · [Rules and transcripts](stranger/README.md) · [Round 3](stranger/ROUND3-RESULTS.md) · [Sweep](stranger/SWEEP-RESULTS.md) | `python3 test/stranger_rtl.py test2` |
@@ -91,7 +92,7 @@ On the Tiny Tapeout demo board (RP2350), see [docs/tt-demoboard.md](docs/tt-demo
 
 - **No silicon.** Every result is simulation, formal proof or layout analysis. The chip is fabricated only if the entry places in the top 4.
 - **One FPGA board, not the chip.** On a Basys 3 the self-tests pass, VGA runs, the reflex band and the bridge latency were measured with a 5 ns sampled probe (not a scope), and ten protocol captures decode in `sigrok-cli` ([board-probe.md](docs/board-probe.md), [captures](docs/board-capture-2026-12-09/)). The FPGA's pads and clock are not the chip's. The Tiny Tapeout demo-board driver has run only against the model.
-- Timed (SDF) gate-level simulation on the lock commit, [run 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661): 35 of 36 shards pass (178 tests at each of the slow, typical and fast corners); slow shard 8 (15 tests) did not finish because its GitHub runner lost contact. The three long bit-error-rate tests are left out.
+- Timed gate level leaves out the three long bit-error-rate tests.
 - The blind-draw programs are transmitters, judged in simulation.
 - USB: a low-speed device (`usb_ls_dev`) enumerates in simulation, not yet on a real PC; full speed receives only. Ethernet is half duplex. IP checksums run on the host.
 - Arithmetic is add, compare, CRC and the shared multiply-accumulate; no divide.
