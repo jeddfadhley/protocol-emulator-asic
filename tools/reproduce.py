@@ -343,17 +343,16 @@ def stage_sigrok_cli(c):
 
 
 def stage_programs(c):
-    claim = "uart_tx exact 8N1, eth_tx exact Manchester"
+    claim = "eight shipped programs proved against their protocol specs"
     if not c.full:
-        return "SKIP", "--full only (about 25-60 minutes)", claim, None
+        return "SKIP", "--full only", claim, None
     why = need("yosys", "yosys-smtbmc", "yices-smt2")
     if why:
         return "SKIP", why, claim, None
-    # the two programs this stage claims; formal/prog/run.sh with no names
-    # also proves six more (about 3 hours, docs/verification.md)
-    rc, out = c.run(["sh", "formal/prog/run.sh", "yices", "uart_tx", "eth_tx"], ".", "program-proofs.log")
-    n = len(re.findall(r"^== ", out, re.M))
-    return ("PASS" if rc == 0 else "FAIL"), f"{n}/4 bounded proofs and covers pass", claim, rc == 0
+    rc, out = c.run(["sh", "formal/prog/run.sh", "yices"], ".", "program-proofs.log")
+    passed = out.count("Status: PASSED")
+    ok = rc == 0 and passed == 24  # 12 bounded checks and 12 reachability covers
+    return ("PASS" if ok else "FAIL"), f"{passed}/24 bounded checks and covers passed", claim, ok
 
 
 STAGES = [

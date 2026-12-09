@@ -138,6 +138,27 @@ jobs:
       - name: Timing non-interference (two-copy proofs) and their sanity checks
         run: formal/ni_run.sh && formal/ni_sanity.sh
 
+      - name: MAC constant-time proof and sanity checks
+        run: formal/mac_run.sh
+
+  formal-programs:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [uart_tx, eth_tx, ws2812, spi_master, uart_rx, i2c_master, irda_tx, sent_rx, sanity]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Program proof and reachability covers
+        if: matrix.program != 'sanity'
+        run: formal/prog/run.sh yices ${{ matrix.program }}
+      - name: Program proof mutation checks
+        if: matrix.program == 'sanity'
+        run: formal/prog/sanity.sh
+
   # The real sigrok-cli judges the stand-in's decoder runs on every test run
   # (including the real-speed protocol checks); see sigrok.yaml
   sigrok:

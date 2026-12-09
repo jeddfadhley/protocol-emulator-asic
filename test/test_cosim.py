@@ -23,7 +23,7 @@ CYCLES = int(os.environ.get("COSIM_CYCLES", "3000"))
 SEED0 = int(os.environ.get("COSIM_SEED0", "1"))
 
 
-async def review_bus(dut):
+async def review_bus(dut, model=None):
     """One register-bus operation per rising edge, with pre-edge readback."""
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     dut.rst_n.value = 0
@@ -44,9 +44,135 @@ async def review_bus(dut):
         data = int(dut.bus_rdata.value) if load else None
         await RisingEdge(dut.clk)
         await Timer(1, unit="ns")
+        if model is not None:
+            expected = model.clock(addr=addr, we=write is not None, wdata=write or 0,
+                                   re=load, rc=commit, pre=pre)
+            if load:
+                assert data == expected, (hex(addr), data, expected)
         return data
 
     return cycle
+
+
+@cocotb.test()
+async def test_pc_wrap_511_to_zero(dut):
+    from pemu import assemble
+    from pemu.model import A_CTRL, A_IMEM_PAGE, A_PC0, R_Y
+
+    cycle = await review_bus(dut, Core())
+    for addr, word in enumerate(assemble("page 7\njmp 63").code):
+        await cycle(addr, write=word)
+    await cycle(A_IMEM_PAGE, write=7)
+    await cycle(63, write=assemble("set y, 29").code[0])
+    # Reset WRAP_TOP is 63. At 511 the ordinary 9-bit increment must wrap.
+    await cycle(A_CTRL, write=1)
+    for pc in (0, 1, 511, 0, 1):
+        assert await cycle(A_PC0, load=True) == pc
+    assert await cycle(engine_base(0) + R_Y, load=True) == 29
+
+
+@cocotb.test()
+async def test_legacy_dma_wrap_no_stalls(dut):
+    from pemu import assemble
+    from pemu.model import (A_CTRL, A_DMA0, A_DMA0_ADDR, A_DMA0_COUNT, A_RAM_ADDR,
+                            A_RAM_DATA, R_PROG, R_STATUS)
+
+    model = Core()
+    cycle = await review_bus(dut, model)
+    program = assemble("pull block [14]\nout null, 16")
+    for addr, word in enumerate(program.code):
+        await cycle(addr, write=word)
+    await cycle(engine_base(0) + R_PROG, write=program.prog_reg(0))
+    words = [0xA001, 0xB002, 0xC003, 0xD004, 0xE005, 0xF006]
+    # Sealed test_47 writes all six in one burst. The host's 10-bit RAM_ADDR
+    # continues at 128, but legacy DMA fetches its third word from 0.
+    for addr, chunk in ((126, words[:2]), (0, words[2:])):
+        await cycle(A_RAM_ADDR, write=addr)
+        for word in chunk:
+            await cycle(A_RAM_DATA, write=word)
+    await cycle(A_DMA0, write=dma_word(126, len(words), False))
+    for addr in (126, 127, 0, 1, 2):
+        assert await cycle(A_DMA0_ADDR, load=True) == addr
+    assert sig(dut, "dut.txl0") == len(model.engines[0].txf) == 4
+    await cycle(A_CTRL, write=1)
+    for word in words:
+        for tick in range(16):
+            await cycle()
+            assert sig(dut, "dut.u_e0.stalled") == model.engines[0].stalled == 0
+            if tick == 0:  # PULL accepted this word on schedule
+                assert sig(dut, "dut.u_e0.osr") == model.engines[0].osr == word
+    assert await cycle(A_DMA0, load=True) == dma_word(4, 0, False)
+    # The next PULL, after all six words, is the first stall.
+    assert await cycle(engine_base(0) + R_STATUS, load=True) == 1 << 11
+    # With RX empty the count stays put. The legacy view reserves 255
+    # for forever, even when the wide COUNT holds a large finite value.
+    await cycle(A_DMA0, write=dma_word(0, 255, True))
+    assert await cycle(A_DMA0_COUNT, load=True) == 0x7FF
+    assert await cycle(A_DMA0, load=True) == dma_word(0, 255, True)
+    await cycle(A_DMA0_COUNT, write=511)
+    assert await cycle(A_DMA0, load=True) == dma_word(0, 254, True)
+
+
+@cocotb.test()
+async def test_host_write_on_dma_landing(dut):
+    from pemu.model import A_DMA0, A_RAM_DATA, R_FIFO, R_STATUS
+
+    model = Core()
+    cycle = await review_bus(dut, model)
+    await cycle(A_RAM_DATA, write=0xD00D)
+    await cycle(A_DMA0, write=dma_word(0, 1, False))
+    status = engine_base(0) + R_STATUS
+    assert await cycle(status, load=True) == 0  # grant, still empty
+    assert sig(dut, "dut.dpush0") == 1
+    await cycle(engine_base(0) + R_FIFO, write=0xBAD0)
+    assert await cycle(status, load=True) == (1 << 14) | (1 << 5)
+    assert sig(dut, "dut.u_e0.tx_head") == model.engines[0].txf[0] == 0xD00D
+
+
+@cocotb.test()
+async def test_mac_busy_and_mget_stalls(dut):
+    from pemu import assemble, ctrl
+    from pemu.model import A_CTRL, A_MAC_CTRL, A_RAM_DATA, R_X
+
+    model = Core()
+    cycle = await review_bus(dut, model)
+    for i in range(64):  # initialize every word reached by the RAM commands
+        await cycle(A_RAM_DATA, write=0x4000 + i)
+    # (command, operand, uncontended BUSY clocks). Include both BIAS forms,
+    # empty and nonempty RUNs, and the two reserved no-op commands.
+    cases = [
+        ("pa", 0, 0), ("pb", 0, 0), ("pw", 0, 0), ("cfg", 0, 0),
+        ("bias", 0, 3), ("bias", 1, 1), ("run", 0, 3), ("run", 1, 5),
+        ("run", 4, 11), ("wr", 5, 2), ("inc", 5, 3), ("rd", 5, 2),
+        ("mula", 3, 0), ("mul", 7, 2), ("macc", 11, 2), ("log", 16, 1),
+        ("give", 0, 0), ("14", 0, 0), ("15", 0, 0),
+    ]
+    for command, operand, busy in cases:
+        for delay in sorted({0, busy, busy + 1}):
+            case = (command, operand, delay)
+            program = assemble(f"mput {command}, x [{delay}]\nmget y, res\nhold: jmp hold")
+            for addr, word in enumerate(program.code):
+                await cycle(addr, write=word)
+            await cycle(engine_base(0) + R_X, write=operand)
+            await cycle(A_MAC_CTRL, write=4)  # enabled, owned by engine 0
+            await cycle(A_CTRL, write=ctrl(enable=1, restart=1))
+            await cycle()  # restart
+            await cycle()  # mput accepted
+            assert sig(dut, "dut.pc0") == model.engines[0].pc == 1, case
+
+            reads = 0
+            for t in range(max(busy, delay) + 1):
+                assert sig(dut, "dut.mac_busy") == model.mac.busy == (t < busy), (case, t)
+                if sig(dut, "dut.mac_gnt") and not sig(dut, "dut.mac_we"):
+                    reads += 1
+                await cycle()
+                assert sig(dut, "dut.u_e0.stalled") == model.engines[0].stalled == (
+                    delay <= t < busy), (case, t)
+                pc = 2 if t == max(busy, delay) else 1
+                assert sig(dut, "dut.pc0") == model.engines[0].pc == pc, (case, t)
+            if command == "run":
+                assert reads == 2 * operand, case
+            await cycle(A_CTRL, write=0)
 
 
 @cocotb.test()
