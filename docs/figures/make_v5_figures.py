@@ -1,5 +1,5 @@
-"""Draw the v5 diagrams (block diagram, recogniser pipeline, engine split,
-stranger grid, 50 MHz timing) as plain SVG with real text.
+"""Draw the Chronium diagrams (block diagram, recogniser pipeline, engine split,
+band, bridge, area chart and others) as plain SVG with real text.
 
     python3 docs/figures/make_v5_figures.py
 
@@ -81,9 +81,9 @@ def block_v5():
     # structure: src/pe_core.v, src/pe_engine.v, src/pe_line.v, src/pe_mac.v, docs/isa.md
     s = Svg(388, "Chronium block diagram",
             "A host talks SPI to the chip's host port. The chip has three identical engine slices; each has an "
-            "engine, a 512 by 16 instruction SRAM, a CRC-32 unit and a pe_line line decoder, and drives the pins. "
+            "engine, a 512 by 16 instruction SRAM, a CRC unit (up to 32-bit) and a pe_line line decoder, and drives the pins. "
             "All three share one 16 by 16 multiply-accumulate unit and a 1,024 by 16 packet RAM with DMA.")
-    s.title(124, 30, "Chronium chip  ·  IHP 130 nm  ·  50 MHz")
+    s.title(124, 30, "Chronium  ·  IHP 130 nm")
     s.box(124, 44, 672, 328, "fr", 10)
     # host + port
     s.box(12, 108, 96, 100); s.label(12, 108, 96, 100, "Host", ("PC or", "RP2040"))
@@ -98,7 +98,7 @@ def block_v5():
     s.box(620, 86, 58, 26, "k", 13); s.text(649, 105, "× 3", 16, "w", "middle", True)
     s.box(296, 118, 100, 106, "n"); s.label(296, 118, 100, 106, "Engine", ("runs the", "program"), "nt")
     s.box(410, 118, 140, 46); s.label(410, 116, 140, 46, "Program SRAM", ("512 × 16",))
-    s.box(410, 178, 140, 46); s.label(410, 178, 140, 46, "CRC-32", ())
+    s.box(410, 178, 140, 46); s.label(410, 178, 140, 46, "CRC", ("up to 32-bit",))
     s.box(564, 118, 114, 106); s.label(564, 118, 114, 106, "Line decoder", ("reads the", "wire"))
     s.arrow(396, 141, 410, 141); s.arrow(396, 201, 410, 201); s.arrow(550, 171, 564, 171)
     # pins
@@ -165,53 +165,6 @@ def split():
     s.save("v5-recogniser-split.svg")
 
 
-# ------------------------------------------------------------- 4. stranger
-# Real sigrok-cli verdict for test 2: None while the sigrok.yaml run is in
-# progress, else the run id (all ten PASS on every required judge).
-SIGROK2 = 47897966685
-
-
-def stranger():
-    # stranger/README.md "Results of test 2", stranger/results2/results.md,
-    # stranger/<p>/NOTES.md (instruction counts, host help); decoder names from
-    # each sigrok decoder's longname/desc.
-    rows = (("sle44xx", "smart-card memory (SLE 44xx)", "9"),
-            ("em4305", "125 kHz RFID tag (EM4305)", "18 + 62"),
-            ("ir_sirc", "Sony infrared remote", "15"),
-            ("ir_rc6", "RC-6 infrared remote", "22"),
-            ("tdm_audio", "multi-channel audio (TDM)", "5"),
-            ("t55xx", "125 kHz RFID tag (T55xx)", "26"),
-            ("maple_bus", "Sega Dreamcast controller bus", "42"),
-            ("xy2-100", "laser scanner mirrors", "12"),
-            ("flexray", "car network, 10 Mbit/s, 2 CRCs", "80 + 14"),
-            ("dsi", "lighting control (DSI)", "11"))
-    real = "PASS" if SIGROK2 else "running"
-    s = Svg(512, "Stranger test 2: ten protocols drawn at random",
-            "Ten protocols drawn by a public random beacon on 7 December 2026, each written for Chronium by a "
-            "fresh AI agent from the manual alone. All ten pass our stand-in judge with no host help; "
-            + ("all ten also pass the real, unmodified sigrok-cli." if SIGROK2 else
-               "the real sigrok-cli confirmation was still running when this figure was drawn."))
-    s.title(16, 30, "Stranger test 2: 10 protocols drawn at random, 7 Dec 2026", size=18)
-    s.text(16, 52, "Each written for Chronium by a fresh AI agent from the manual alone, one session each.", 14, "m")
-    for x, h in ((16, "Protocol"), (346, "Instructions"), (470, "Our judge"), (582, "Real sigrok-cli"),
-                 (710, "Grade")):
-        s.title(x, 84, h, size=14)
-    for i, (p, d, n) in enumerate(rows):
-        y = 94 + i * 34
-        s.text(16, y + 19, p, 14, bold=True)
-        s.text(110, y + 19, d, 14, "m")
-        s.text(346, y + 19, n, 14)
-        s.box(470, y + 2, 98, 26, "b", 4); s.text(482, y + 20, "PASS", 14, "bt", bold=True)
-        s.box(582, y + 2, 116, 26, "b" if SIGROK2 else "g", 4)
-        s.text(594, y + 20, real, 14, "bt" if SIGROK2 else "m", bold=bool(SIGROK2))
-        s.box(710, y + 2, 74, 26, "b" if SIGROK2 else "g", 4)
-        s.text(722, y + 20, "pass" if SIGROK2 else "pending", 14, "bt" if SIGROK2 else "m")
-    s.line(16, 440, 784, 440, "fr")
-    s.title(16, 466, ("Result: 10 of 10 pass every judge, no host help (on the reference model)" if SIGROK2 else
-                      "10 of 10 on our judge, with no host help; sigrok-cli confirmation running"), size=16)
-    s.text(16, 492, "Host help = the host computes something the protocol needs. Here it only loads programs "
-           "and feeds data.", 14, "m")
-    s.save("v5-stranger-grid.svg")
 
 
 # ------------------------------------------------- 6. how the evidence is made
@@ -238,18 +191,6 @@ def flows():
                   ("Engine drives pins", ("every edge on", "its clock tick"))), 140, 17, 4)
     s.save("v5-protocol-flow.svg")
 
-    s = Svg(150, "How the stranger test works",
-            "Rules committed first; a public random beacon picks ten protocols; ten fresh AI agents each "
-            "write one program from the manual alone; two judges, our stand-in and the real sigrok-cli, "
-            "decode the pin trace; everything is published, failures included.")
-    s.title(16, 30, "How the stranger test works")
-    chain(s, 52, (("Rules first", ("committed before", "the draw")),
-                  ("Public beacon", ("drand picks 10", "of sigrok's list")),
-                  ("Fresh AI agents", ("one session each,", "manual only")),
-                  ("Two judges", ("our stand-in and", "real sigrok-cli")),
-                  ("All published", ("grades, transcripts,", "failures too"))), 140, 17)
-    s.save("v5-stranger-flow.svg")
-
 
 # ------------------------------------------------- 7. verification layers
 def layers():
@@ -258,15 +199,16 @@ def layers():
             "Formal methods prove properties for every input: the pad-level timing proof, engine, FIFO and "
             "DMA proofs, program proofs. Constrained random testing compares the RTL with a separate Python "
             "model on every clock, with coverage gates and random memory start-up. AI-assisted "
-            "verification: tests written by another company's AI, the stranger test judged by sigrok, and "
-            "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test.")
+            "verification: tests written by another company's AI, the public-draw protocol test judged by sigrok, and "
+            "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test, "
+            "with timing signed off at 66 MHz at the slow corner.")
     s.title(16, 30, "Three kinds of verification, one chip")
     cols = (("Formal methods", "proof for every input",
              ("Timing proof at the pads", "Engine, FIFO, DMA proofs", "Programs vs their specs")),
             ("Constrained random", "RTL vs model, every clock",
              ("Lockstep co-simulation", "Coverage gates", "Random memory start-up")),
             ("AI-assisted", "AI checking AI's work",
-             ("Outside AI's tests", "Stranger test + sigrok", "Sceptical reviewer agents")))
+             ("Outside AI's tests", "Public-draw test + sigrok", "Sceptical reviewer agents")))
     for k, (head, sub, items) in enumerate(cols):
         x = 16 + k * 260
         s.box(x, 48, 248, 200, "f", 6)
@@ -276,7 +218,7 @@ def layers():
             s.box(x + 14, 112 + j * 44, 220, 34, "b", 4)
             s.text(x + 124, 134 + j * 44, it, 14, "t", "middle")
     s.box(16, 262, 768, 52, "g", 6)
-    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, 50 MHz slow corner")
+    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, signed off at 66 MHz (slow corner)")
     s.save("v5-verification-layers.svg")
 
 
@@ -343,11 +285,95 @@ def band():
     s.save("v5-band.svg")
 
 
+def band_thumb():
+    # Card-size version of v5-band.svg: 400 x 150 like the other demo thumbnails,
+    # so the text stays at least about 11 px on a 300 px wide card.
+    s = Svg(150, "The Chronium band: three engines, ten pins, one speaker",
+            "Engine 0 plays the chords, engine 1 the melody, bass and counter-melody, engine 2 the drums; "
+            "their pins are mixed into one speaker.")
+    s.head = s.head.replace(f'viewBox="0 0 {W} 150" width="{W}"', 'viewBox="0 0 400 150" width="400"') \
+                   .replace(f'width="{W}" height="150"/>', 'width="400" height="150"/>')
+    for i, (e, role) in enumerate((("Engine 0", "chords"), ("Engine 1", "melody, bass"), ("Engine 2", "drums"))):
+        x = 12 + i * 130
+        s.box(x, 14, 116, 70, "n" if i == 2 else "f")
+        s.title(x + 58, 43, e, "nt" if i == 2 else "t", "middle", 18)
+        s.text(x + 58, 68, role, 16, "t", "middle")
+        s.line(x + 58, 84, x + 58, 104)
+    s.line(70, 104, 330, 104)
+    s.arrow(200, 104, 200, 116)
+    s.box(110, 116, 180, 26, "b"); s.text(200, 135, "one speaker", 16, "bt", "middle", True)
+    s.save("v5-band-thumb.svg")
+
+
+# ----------------------------------------------------------- 7. bridge
+# docs/bridge.md on branch bridge ("The latency, counted" and "Evidence"): window
+# 1,984-1,989 clocks; 1,160 frames over 60 random cases, test.yaml run 48279900800
+# (19 of 20 shards) plus shard 10 and the merge on the Mac.
+BRIDGE_HIST = {1984: 189, 1985: 194, 1986: 189, 1987: 206, 1988: 193, 1989: 189}
+
+
+def bridge():
+    assert sum(BRIDGE_HIST.values()) == 1160
+    s = Svg(430, "DMX512 to WS2812 bridge: path and measured latency",
+            "Engine 0 receives DMX512 on pin 10 at one tick per clock and its DMA writes the kept channels to "
+            "the packet RAM. It then sets a flag. Engine 1 waits for the flag, its DMA reads the channels back, "
+            "and it drives the WS2812 strip on pin 13. The host only sets this up. From the start bit of the last "
+            "kept DMX slot to the first WS2812 rising edge takes 1,984 to 1,989 clocks, computed in advance. "
+            "In 1,160 simulated frames with random DMX timing, every latency was inside that window: "
+            + ", ".join(f"{k:,} clocks {v} frames" for k, v in BRIDGE_HIST.items()) + ".")
+    s.title(16, 30, "DMX512 in, WS2812 out, no host after setup", size=18)
+    steps = (("DMX512 in", ("pin 10",), "g"), ("Engine 0", ("receiver", "1 tick/clock"), "n"),
+             ("Packet RAM", ("DMA writes,", "DMA reads"), "b"), ("Engine 1", ("transmitter",), "n"),
+             ("WS2812 out", ("pin 13",), "g"))
+    for i, (h, sub, cls) in enumerate(steps):
+        x = 16 + i * 156
+        s.box(x, 48, 128, 80, cls)
+        s.label(x, 48, 128, 80, h, sub, {"n": "nt", "b": "bt"}.get(cls, "t"))
+        if i:
+            s.arrow(x - 28, 88, x, 88)
+    s.o.append('<path class="ln" d="M236 128V144H548V131" marker-end="url(#ar)"/>')
+    s.box(322, 134, 168, 20, "f"); s.o[-1] = s.o[-1].replace('class="f"', f'fill="{C["P"]}"')
+    s.text(406, 149, "flag: frame ready", 14, "m", "middle")
+    s.line(16, 166, 784, 166, "fr")
+    s.title(16, 194, "Latency, start bit of the last kept DMX slot to the first WS2812 edge")
+    s.text(16, 216, "Computed window 1,984 to 1,989 clocks (39.68 to 39.78 µs at 50 MHz). "
+           "1,160 simulated frames, random DMX timing:", 14, "m")
+    base, top, bw = 380, 246, 96
+    peak = max(BRIDGE_HIST.values())
+    for k, (clk, n) in enumerate(BRIDGE_HIST.items()):
+        x = 140 + k * (bw + 14)
+        h = (base - top) * n / peak
+        s.box(x, base - h, bw, h, "n")
+        s.text(x + bw / 2, base - h - 6, f"{n}", 14, "t", "middle", True)
+        s.text(x + bw / 2, base + 20, f"{clk:,}", 14, "t", "middle")
+    s.line(132, base, 790, base, "fr")
+    s.text(124, base - 4, "frames", 14, "m", "end")
+    s.text(456, base + 42, "latency (clocks); every frame inside the window, none outside", 14, "m", "middle")
+    s.save("v5-bridge.svg")
+
+
+def bridge_thumb():
+    s = Svg(150, "DMX512 to WS2812 bridge",
+            "DMX512 in, engine 0, packet RAM, engine 1, WS2812 out; latency 1,984 to 1,989 clocks.")
+    s.head = s.head.replace(f'viewBox="0 0 {W} 150" width="{W}"', 'viewBox="0 0 400 150" width="400"') \
+                   .replace(f'width="{W}" height="150"/>', 'width="400" height="150"/>')
+    s.text(12, 30, "DMX512", 18, "t", bold=True)
+    s.text(388, 30, "WS2812", 18, "t", "end", True)
+    for i, (h, cls, tcls) in enumerate((("E0", "n", "nt"), ("RAM", "b", "bt"), ("E1", "n", "nt"))):
+        x = 52 + i * 110
+        s.box(x, 46, 76, 44, cls); s.title(x + 38, 74, h, tcls, "middle", 18)
+        s.arrow(x - 40 if i == 0 else x - 34, 68, x, 68)
+    s.arrow(348, 68, 388, 68)
+    s.text(200, 124, "1,984–1,989 clocks", 18, "t", "middle", True)
+    s.text(200, 144, "1,160 frames, all inside", 14, "m", "middle")
+    s.save("v5-bridge-thumb.svg")
+
+
 # ------------------------------------------------------------- 8. area
 # Area chart: the measured categories in v5-area.json, regrouped to six per bar so colour stays readable.
 AREA_GROUPS = [
     [("Engines", "engine0 engine1 engine2", "#FF7AC8"), ("Instruction memories", "imem0 imem1 imem2", "#7FB2FF"),
-     ("Packet RAM", "pram", "#5FD3A6"), ("Shared units: DMA, MAC, CRC, line decoders, SPI", "dma mac crc line spi", "#FFAA55"),
+     ("Packet RAM", "pram", "#5FD3A6"), ("MAC, CRC, DMA, SPI, line decoders", "mac crc dma spi line", "#FFAA55"),
      ("Other glue / shared logic", "other", "#C9A0FF"), ("Unused space", "unused", "#4A4452")],
     [("Flip-flops", "flops", "#FF7AC8"), ("Logic gates", "logic", "#7FB2FF"), ("SRAM macros", "macros", "#5FD3A6"),
      ("Buffers: timing, hold and clock tree", "repair hold clock", "#FFAA55"),
@@ -494,4 +520,4 @@ def glance_flows():
 
 
 if __name__ == "__main__":
-    block_v5(); recogniser(); split(); stranger(); timing(); band(); flows(); layers(); area(); encoding(); pinout(); glance_flows()
+    block_v5(); recogniser(); split(); timing(); band(); band_thumb(); bridge(); bridge_thumb(); flows(); layers(); area(); encoding(); pinout(); glance_flows()
