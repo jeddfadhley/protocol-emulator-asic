@@ -9,6 +9,7 @@ import re
 from html import escape
 
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
+from scrolly import K, scrolly, section
 from sitenums import LIMITS, MEASUREMENT, N, STORY_SENTENCE, STORY_SHORT, run, t
 
 bridge_source = source  # the bridge is on the lock commit
@@ -118,12 +119,11 @@ def protocol_row():
             '(the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
-def layout_render():
-    return ('<figure class="home-render"><a href="tour.html"><img loading="lazy" src="media/render/pemu-v5-pixel-exploded-hero-1280.png" '
-            'width="1280" height="720" style="image-rendering:pixelated" alt="Pixel-art view of the signed-off layout with its layers '
-            'pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four pale SRAM blocks at the front"></a>'
-            f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from the GDS. '
-            '<a href="tour.html">Tour the layout</a></figcaption></figure>')
+def tour_cta():
+    """One row under the hero: the layout, and the way into its tour."""
+    return ('<a class="tour-band" href="tour.html"><img src="media/render/tour/pemu-v5-tour0.webp" width="1280" height="960" alt="" '
+            f'style="image-rendering:pixelated"><span>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from the GDS, in seven stops.</span>'
+            '<b class="pix">Take the layout tour</b></a>')
 
 
 def limits_list():
@@ -143,10 +143,10 @@ OLD_ANCHORS = {
 def landing():
     redirects = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS) + ',h=location.hash.slice(1);'
                  'if(m[h])location.replace(m[h]);})();</script>')
-    return (redirects + hero() + stats()
+    return (redirects + hero() + tour_cta() + stats()
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
-            + protocol_row() + layout_render())
+            + protocol_row())
 
 
 # ---------------------------------------------------------------- verification
@@ -238,10 +238,10 @@ def on_the_board():
 
 
 def verification_page(render):
-    hook = ''
-    hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
-             'gates, layout and board, each checked against the one before">'
-             '</figure>' + phone_flow(LADDER, "ladder"))
+    # The page's one scroll moment: the evidence ladder, a rung a screen. The static ladder is its fallback.
+    hook = scrolly("ladder", '<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
+                   'gates, layout and board, each checked against the one before">'
+                   '</figure>' + phone_flow(LADDER, "ladder"))
     hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
@@ -255,6 +255,38 @@ def verification_page(render):
 def rev_source(rev_key, path, label):
     """A source link pinned to a branch commit that is not yet on the lock (marked in sitenums)."""
     return f'<a href="{REPO}/blob/{N[rev_key]}/{path}">{escape(label)}</a>'
+
+
+GRID_STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
+               "Usually a project tests its transmitter against its own receiver. Here sigrok’s decoder is the judge: {n} of 20 drawn at random passed."),
+              (("sweep",), "The rest of the catalogue", "{n} more passed with no rule broken."),
+              (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten blind: {n} of {n}."),
+              (("round 4",), "Round 4", "{n} of the last 8 passed; ir_irmp was not judged (a harness fault). A pass here does not rest on the project’s own reading of a protocol.")]
+
+
+def coverage_scroll():
+    """The Results page's one scroll moment: the same grid, filled in round by round. The plain grid is its fallback."""
+    rounds = re.findall(r"<li class=\"[^\"]*\"><b>.*?</b><span>(.*?)</span></li>", coverage_grid())
+    stage, steps, keys, done = coverage_grid(), [], [(0, 0)], 0
+    order = {}
+    for i, (labels, head, line) in enumerate(GRID_STEPS):
+        mine = [k for k, r in enumerate(rounds) if r in labels]
+        for j, k in enumerate(mine):                     # one square at a time
+            order[k] = i + 0.12 + 0.7 * j / len(mine)
+        keys += [(i + 0.12, done), (i + 0.82, done + len(mine))]
+        done += len(mine)
+        steps.append((head, line.format(n=len(mine))))
+    assert done == 67 and len(order) == 67, done
+    cell = iter(range(len(rounds)))
+    def dim(m):
+        k = next(cell)
+        at = order.get(k, len(GRID_STEPS) - 0.15)        # the one not judged appears last
+        return m.group(0)[:-1] + K(o=[(at, 0.14), (at + 0.03, 1)]) + ">"
+    stage = re.sub(r'<li class="[^"]*">', dim, stage.replace('class="tap-name"', 'class="tap-name" hidden'))
+    judge = ('<p class="sc-judge">Each square is one protocol: <b>a transmitter written blind</b> by a fresh AI agent, '
+             'judged by <b>the decoder sigrok’s authors wrote</b>.</p>')
+    tally = f'<p class="sc-tally"><b><span{K(n=keys)}>{done}</span> of {len(rounds)}</b><span>passed blind</span></p>'
+    return section("grid", coverage_grid(), f'<div class="sc-head">{tally}{judge}</div>' + stage, steps, track=40)
 
 
 def coverage_grid():
@@ -294,7 +326,7 @@ def results_page():
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
     under = (f'<p class="grid-note">The 67 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              'rewritten blind in Round 3. All were judged on the reference model’s pins.</p>')
-    return doc("Protocol results", "A fresh AI agent wrote a transmitter for each sigrok decoder; sigrok judged it on the reference model.", tally + coverage_grid() + under,
+    return doc("Protocol results", "A fresh AI agent wrote a transmitter for each sigrok decoder; sigrok judged it on the reference model.", tally + coverage_scroll() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)
@@ -388,23 +420,27 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
+        if "wu-claim" in hook:
+            # The opening figure becomes a scroll section; the figure itself is its fallback (scrolly.py).
+            hook = scrolly("claim", hook)
         # The layout loop: the markdown shows its poster; the site plays the loop (paused under reduced motion).
         loop = re.search(r'<img alt="([^"]*)" src="(media/render/pemu-v5-pixel-loop-(\d+))-poster\.png"\s*/?>', hook)
         if loop:
             alt, stem, width = loop.groups()
-            hook = hook.replace('class="hook"', 'class="hook media loop"', 1).replace(loop.group(0),
-                f'<video data-autoloop muted loop playsinline controls preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
-                f'poster="{stem}-poster.png" aria-label="{alt}"><source src="{stem}.webm" type="video/webm">'
+            hook = hook.replace('class="hook"', 'class="hook loop"', 1).replace(loop.group(0),
+                f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
+                f'poster="{stem}-poster.png" aria-description="{alt}"><source src="{stem}.webm" type="video/webm">'
                 f'<source src="{stem}.mp4" type="video/mp4"></video>', 1)
-        elif "pemu-v5-pixel-loop" not in markup:
-            # The layout render loop stays under the opening figure (owner, 9 Dec) until it is decided which one opens the page.
-            stem = "media/render/pemu-v5-pixel-loop-1280"
-            hook += ('<figure class="hook media loop"><video data-autoloop muted loop playsinline controls preload="metadata" '
-                     f'width="1280" height="720" poster="{stem}-poster.png" aria-label="Pixel-art view of the signed-off layout with '
-                     'its layers pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four '
-                     f'pale SRAM blocks at the front"><source src="{stem}.webm" type="video/webm"><source src="{stem}.mp4" '
-                     'type="video/mp4"></video><figcaption>Chronium’s signed-off layout: three engines, four memories, IHP 130 nm. '
-                     '<a href="tour.html">Layout tour</a></figcaption></figure>')
+    # The layout loop plays in "Hardware and area" in place of the still (owner, 9 Dec). No visible controls:
+    # a click, Enter or Space on the video toggles it (report.js); the PDF prints its poster.
+    stem = "media/render/pemu-v5-pixel-loop-1280"
+    still = re.search(r'<figure class="wu-fig">\s*<img alt="([^"]*)"[^>]*pemu-v5-pixel-exploded-hero-1280\.png[^>]*>\s*<figcaption>(.*?)</figcaption>', markup, flags=re.S)
+    if still and "pemu-v5-pixel-loop" not in hook:
+        markup = markup.replace(still.group(0),
+            '<figure class="wu-fig loop"><video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" '
+            f'poster="{stem}-poster.png" aria-description="{still.group(1)}"><source src="{stem}.webm" type="video/webm">'
+            f'<source src="{stem}.mp4" type="video/mp4"></video><figcaption>{still.group(2)} '
+            '<a class="tour-cta" href="tour.html">Take the layout tour</a></figcaption>', 1)
     lead = (subtitle or "How the chip works and how it was checked.") + ' <a href="writeup.pdf">PDF</a>'
     return doc("Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

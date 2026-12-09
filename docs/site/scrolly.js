@@ -1,0 +1,80 @@
+// Scroll sections (scrolly.py): a pinned stage whose drawing follows the scroll position. No scroll hijacking, no library.
+// f runs from 0 to the number of steps while the section's track scrolls past. Every element with data-k lists keyframes
+// against f: "o" opacity, "x"/"y" shift, "sy" vertical scale, "w" windows where it is visible, "n" a number as text.
+// Only opacity and transform change per frame. Without this script, under reduced motion, in print, or when the window is
+// too short to hold the pinned block, the section's static figure shows instead (scrolly.css).
+(function () {
+  const secs = [...document.querySelectorAll(".scrolly")];
+  if (!secs.length) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const mast = document.querySelector(".mast");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function parse(el) {
+    return el.dataset.k.split(";").map(part => {
+      const [p, ...kv] = part.trim().split(/\s+/);
+      return { p, k: kv.map(s => s.split(":").map(Number)) };
+    });
+  }
+  function at(k, f) {
+    if (f <= k[0][0]) return k[0][1];
+    for (let i = 1; i < k.length; i++) if (f < k[i][0]) { const a = k[i - 1], b = k[i]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); }
+    return k[k.length - 1][1];
+  }
+  const S = secs.map(sec => ({
+    sec, pin: sec.querySelector(".sc-pin"), track: sec.querySelector(".sc-track"), n: +sec.dataset.steps, top: 0, last: -1,
+    caps: [...sec.querySelectorAll(".sc-cap")], pips: [...sec.querySelectorAll(".sc-pips li")],
+    items: [...sec.querySelectorAll("[data-k]")].map(el => ({ el, tr: parse(el), svg: el.ownerSVGElement, d: +(el.dataset.d || 0), unit: 1, text: null })),
+  }));
+
+  function layout() {
+    const m = mast ? mast.getBoundingClientRect().height : 0;
+    for (const s of S) {
+      s.sec.classList.remove("sc-off");
+      const h = s.pin.offsetHeight, room = innerHeight - m;
+      s.live = !reduce.matches && h > 0 && h <= room - 16;
+      s.sec.classList.toggle("sc-off", !s.live);
+      s.top = Math.round(m + Math.max(12, (room - h) / 2));
+      s.sec.style.setProperty("--sc-top", s.top + "px");
+      // one SVG unit in device pixels, so shifts can land on whole pixels
+      for (const it of s.items) {
+        const w = it.svg ? it.svg.getBoundingClientRect().width : 0;
+        it.unit = w ? w / it.svg.viewBox.baseVal.width * (devicePixelRatio || 1) : (devicePixelRatio || 1);
+      }
+      s.last = -1;
+    }
+  }
+
+  function render() {
+    for (const s of S) {
+      if (!s.live) continue;
+      const r = s.sec.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const f = s.n * clamp((s.top - r.top) / s.track.offsetHeight, 0, 1);
+      if (f === s.last) continue;
+      s.last = f;
+      for (const it of s.items) {
+        let x = 0, y = 0, sy = 1, moved = false;
+        for (const { p, k } of it.tr) {
+          if (p === "o") it.el.style.opacity = at(k, f);
+          else if (p === "w") it.el.style.opacity = k.some(([a, b]) => f >= a && f < b) ? 1 : 0;
+          else if (p === "n") { const v = at(k, f).toFixed(it.d); if (v !== it.text) it.el.textContent = it.text = v; }
+          else { moved = true; const v = at(k, f); if (p === "x") x = v; else if (p === "y") y = v; else sy = v; }
+        }
+        if (moved) it.el.style.transform = `translate(${Math.round(x * it.unit) / it.unit}px,${Math.round(y * it.unit) / it.unit}px)` + (sy !== 1 ? ` scale(1,${sy})` : "");
+      }
+      const step = Math.min(s.n - 1, Math.floor(f));
+      s.caps.forEach((c, i) => c.classList.toggle("on", i === step));
+      s.pips.forEach((c, i) => c.classList.toggle("on", i <= step));
+    }
+  }
+  let queued = false;
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
+  const again = () => { layout(); ask(); };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", again);
+  addEventListener("load", again);
+  reduce.addEventListener?.("change", again);
+  document.fonts?.ready.then(again);
+  layout();
+  render();
+})();

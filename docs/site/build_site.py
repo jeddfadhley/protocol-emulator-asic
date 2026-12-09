@@ -46,9 +46,9 @@ REFERENCE = {
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+SECTIONS = [("writeup.html", "Write-up"), ("tour.html", "Tour"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html",
+SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
@@ -219,7 +219,6 @@ def reference(viewer):
     # Verification is in the header nav, so it gets no card.
     cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
     cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
-    cards.append(("tour.html", "Layout tour", "Scroll through the signed-off layout, block by block."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
@@ -338,7 +337,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
@@ -357,9 +356,9 @@ def main(output, viewer_dir=None):
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
-    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
-    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],

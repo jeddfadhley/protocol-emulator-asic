@@ -561,7 +561,7 @@ noscript svg {width:100%;height:auto}
 .legend .meas-key::after {top:-1px;right:2px}
 .report .bench.card figcaption.one-line {font-size:16px;color:var(--muted);margin-top:12px}
 .hook:has(img[src*="media/render"]),.hook.loop {padding:0;background:none}
-.hook.loop video {height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+.hook.loop video {width:100%;display:block;height:auto;aspect-ratio:16/9;image-rendering:pixelated;cursor:pointer}
 .hook:has(img[src*="media/render"]) figcaption,.hook.loop figcaption {margin-top:8px}
 /* judges page: one screen on a laptop */
 .report .judges h2 {font-size:22px;margin:20px 0 10px}
@@ -595,3 +595,16 @@ noscript svg {width:100%;height:auto}
  .doc-head .lead a[href="writeup.pdf"] {display:none}
 }
 img.sized {height:auto}
+/* Eight nav items (Tour added): tighter gaps just above the menu breakpoint so the bar stays on one line */
+@media(min-width:821px) and (max-width:960px){.mast .links {gap:13px}.mast .inner {gap:14px}}
+@media(min-width:821px) and (max-width:880px){.mast .links {gap:8px;font-size:14px}.mast .inner {gap:10px}}
+/* Layout loop in the write-up, and the tour call to action on the landing page */
+.writeup .wu-fig.loop {padding:0;background:none}
+.wu-fig.loop video {width:100%;display:block;height:auto;aspect-ratio:16/9;image-rendering:pixelated;cursor:pointer}
+.report .tour-cta {font-weight:700}
+.report a.tour-band {display:flex;align-items:center;gap:20px;background:var(--card);padding:12px 20px 12px 12px;margin:0 0 28px;text-decoration:none;color:var(--muted);font-size:16px;line-height:1.4}
+.tour-band img {width:128px;height:auto;flex:none;display:block;background:#000055}
+.tour-band span {flex:1;min-width:0}
+.tour-band b {flex:none;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;padding:12px 14px;-webkit-font-smoothing:none}
+.report a.tour-band:hover b {background:var(--btn-hover)}
+@media(max-width:700px){.report a.tour-band {flex-wrap:wrap;gap:12px;padding:12px}.tour-band img {width:96px}.tour-band b {width:100%;text-align:center}}

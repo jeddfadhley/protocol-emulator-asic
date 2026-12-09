@@ -9,9 +9,9 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 # Chronium: a protocol chip whose pin timing you can calculate
 
-![Two waveforms from two copies of the chip sending 0x55 and 0x0F with the same program: every edge of both falls on the same dashed lines, and copy B skips some. Below, three boxes: proved, checked by a tool, measured on a board](figures/wu-claim.svg)
+![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
-*Same program, two different bytes. The dashed lines are fixed by the program.*
+*Top: a transmitter written the usual way, branching on each bit (not a shipped program; the assembler flags it). Bottom: the shipped one. The dashed lines are fixed by the program.*
 
 **Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way.**
 

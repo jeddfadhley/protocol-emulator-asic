@@ -1,0 +1,61 @@
+/* Scroll sections (scrolly.py, scrolly.js). Without JavaScript, under reduced motion, in print, or in a window too short
+   to pin the block (.sc-off), the static figure shows and the stage is hidden. */
+.scrolly {margin:32px 0}
+.scrolly > .sc-pin,.scrolly > .sc-track {display:none}
+.sc-js .scrolly:not(.sc-off) > .sc-static {display:none}
+.sc-js .scrolly:not(.sc-off) > .sc-pin {display:block;position:sticky;top:var(--sc-top,69px);background:var(--card);padding:16px 20px 18px}
+.sc-js .scrolly:not(.sc-off) > .sc-track {display:block;height:calc(var(--n) * var(--track,46svh))}
+.sc-static > figure:first-child {margin-top:0}
+.sc-stage svg {display:block;width:100%;height:auto;fill:var(--text);font-size:13px}
+.sc-stage svg text {font-family:var(--mono)}
+.sc-stage svg text:not(.mo):not(.px) {font-family:var(--sans)}
+.sc-stage svg text.px {font-family:var(--pix);letter-spacing:.5px;-webkit-font-smoothing:none}
+.sc-stage [data-k] {will-change:opacity,transform}
+.sc-stage .sc-g {transform-box:fill-box;transform-origin:50% 100%}
+.sc-stage .sc-n {display:none}
+.sc-foot {display:grid;grid-template-columns:auto 1fr auto;gap:0 16px;align-items:start;margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
+.sc-pips {list-style:none;margin:7px 0 0;padding:0;display:flex;gap:5px;grid-row:1;grid-column:1}
+.sc-pips li {width:10px;height:10px;background:var(--guide)}
+.sc-pips li.on {background:var(--stat)}
+.report .sc-hint {grid-row:1;grid-column:3;display:flex;align-items:center;gap:8px;margin:2px 0 0;font-size:14px;line-height:1;color:var(--stat)}
+.sc-caps {display:grid;grid-row:1;grid-column:2;min-width:0}
+.sc-cap {grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.sc-cap.on {opacity:1;visibility:visible}
+.report .sc-cap h3 {font:700 19px/1.3 var(--sans);margin:0}
+.report .doc .writeup .sc-cap p,.report .sc-cap p {font-size:16px;line-height:1.5;margin:4px 0 0;max-width:62ch;color:var(--text)}
+.sc-cap code {font-size:.88em}
+.sc-cap .sc-usual,.sc-cap .sc-here {display:block}
+.sc-cap .sc-usual {color:var(--muted)}
+.sc-cap i {display:inline-block;min-width:72px;font:400 12px/1 var(--pix);font-style:normal;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.sc-cap .sc-here i {color:var(--stat)}
+.sc-head {display:flex;align-items:center;gap:8px 28px;margin:0 0 12px}
+.report .sc-head .sc-tally {margin:0;flex:none}
+.report .sc-judge {font-size:15px;line-height:1.4;color:var(--muted);margin:0;max-width:none}
+.sc-judge b {color:var(--text)}
+/* Results: the decoder grid as a stage */
+.sc-stage .coverage {margin:0;padding:0;background:none}
+.sc-stage .decoders li {will-change:opacity}
+.report .sc-tally {display:flex;align-items:baseline;gap:12px;margin:0 0 14px;max-width:none}
+.sc-tally b {font:700 34px/1 var(--sans);color:var(--stat)}
+.report .sc-tally > span {font-size:15px;color:var(--muted)}
+@media(max-width:640px){
+  .sc-stage .sc-w {display:none}
+  .sc-stage .sc-n {display:block}
+  .sc-js .scrolly:not(.sc-off) > .sc-pin {padding:12px 12px 14px;margin-inline:-6px}
+  .sc-js .scrolly:not(.sc-off) > .sc-track {height:calc(var(--n) * (var(--track,46svh) + 6svh))}
+  .sc-foot {grid-template-columns:1fr auto;gap:8px 12px}
+  .sc-head {display:block}
+  .report .sc-head .sc-judge {margin-top:6px}
+  .sc-caps {grid-row:2;grid-column:1/-1}
+  .sc-hint {grid-column:2}
+  .report .sc-cap h3 {font-size:17px}
+  .report .doc .writeup .sc-cap p,.report .sc-cap p {font-size:15px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-js .scrolly > .sc-static {display:block!important}
+  .sc-js .scrolly > .sc-pin,.sc-js .scrolly > .sc-track {display:none!important}
+}
+@media print {
+  .sc-js .scrolly > .sc-static {display:block!important}
+  .sc-js .scrolly > .sc-pin,.sc-js .scrolly > .sc-track {display:none!important}
+}
