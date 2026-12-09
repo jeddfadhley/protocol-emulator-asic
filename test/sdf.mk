@@ -29,19 +29,28 @@ export PYTHONPATH := $(PWD)/../sw:$(PYTHONPATH)
 export PEMU_CLK_NS := $(CLK_NS)
 
 TIMED_CELLS = $(PWD)/sim_build/sg13cmos5l_stdcell_timed.v
+# The SDF without the SRAM macros' entries. Icarus cannot parse their bus-bit
+# IOPATHs (A_CLK A_DOUT[0]): it stops reading the file there, which left the
+# 1,551 cells after them (long-wire buffers) with no delays. The macro models
+# take no SDF timing anyway (above).
+CELL_SDF = $(PWD)/sim_build/cells.sdf
 # v5: the SRAM macros run as their behavioural model (no timing)
 MACRO = $(PWD)/../macro
 VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/tb.v $(PWD)/sdf_annotate.v \
     $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v \
     $(MACRO)/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v \
     $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v
-COMPILE_ARGS += -gspecify -s sdf_annotate -DSDF_FILE=\"$(SDF)\" -DGL_TEST -DNO_DUMP -DFUNCTIONAL
+COMPILE_ARGS += -gspecify -s sdf_annotate -DSDF_FILE=\"$(CELL_SDF)\" -DGL_TEST -DNO_DUMP -DFUNCTIONAL
 export COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
-$(SIM_BUILD)/sim.vvp: $(TIMED_CELLS)
+$(SIM_BUILD)/sim.vvp: $(TIMED_CELLS) $(CELL_SDF)
 
 $(TIMED_CELLS): $(CELLS)
 	mkdir -p $(dir $@)
 	perl -0pe 's/^\s*\$$(setuphold|recrem|setup|hold|width|period|removal|recovery)\b[^;]*;\s*$$//gm; s/\bdelayed_(\w+)/$$1/g' $< > $@
+
+$(CELL_SDF): $(SDF)
+	mkdir -p $(dir $@)
+	perl -0pe 's/\n \(CELL\n  \(CELLTYPE "RM_IHPSG13[^"]*"\).*?\n \)(?=\n)//gs' $< > $@

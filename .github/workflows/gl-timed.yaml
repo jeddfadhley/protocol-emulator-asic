@@ -284,9 +284,11 @@ jobs:
                CLK_NS=$CLK_NS COCOTB_TEST_FILTER="'$FILTER'" > ../out/log_${CORNER}_${SHARD}.txt 2>&1
           set -e
           echo "$(( $(date +%s) - start ))" > ../out/secs_${CORNER}_${SHARD}.txt
-          grep -E "PASS|FAIL|SKIP|TESTS=" ../out/log_${CORNER}_${SHARD}.txt | tail -60 || true
+          grep -E "PASS|FAIL|SKIP|TESTS=|SDF" ../out/log_${CORNER}_${SHARD}.txt | tail -60 || true
           cp sim_build/sdf/results.xml ../out/results_${CORNER}_${SHARD}.xml
           python -m cocotb_tools.check_results sim_build/sdf/results.xml
+          # every cell annotated: Icarus reports any SDF it cannot read
+          if grep -q "SDF ERROR" ../out/log_${CORNER}_${SHARD}.txt; then echo "::error::SDF not fully read"; exit 1; fi
 
       - uses: actions/upload-artifact@v7
         if: always()
