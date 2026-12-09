@@ -30,7 +30,8 @@
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 20,
+  "CLOCK_PERIOD": 15.151515,
+  "IO_DELAY_CONSTRAINT": 26.4,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "//": "v5-speed: hold is repaired at the slow corner only (PNR_CORNERS below), so with margin",
@@ -55,7 +56,7 @@
   "//": "violation in any corner; the slow corner (1.08 V, 125 C) reaches about",
   "//": "48 MHz and is reported, not hidden, in docs/verification.md 6. Hold is",
   "//": "still checked at every corner.",
-  "TIMING_VIOLATION_CORNERS": ["nom_typ_1p20V_25C"],
+  "TIMING_VIOLATION_CORNERS": ["*"],
 
   "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",
   "//": "IHP-Open-PDK commit 2bbec755, the PDK the cmos5l flow pins). The recipe is tt_um_loom's",
