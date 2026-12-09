@@ -49,16 +49,29 @@ module irda_tx_spec (
   always @(posedge clk) fetch_q <= fetch_addr;
   wire [15:0] out_mask, out_val;
 
+`ifdef IRDA_TAIL
+  wire [8:0] idle_pc;
+  wire [2:0] idle_level;
+  wire [15:0] idle_prog, idle_side_mask;
+  wire idle_annul;
+`endif
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
-      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0),  // v5: no host IMEM writes, no extension bank
+`ifdef IRDA_TAIL
+      .pc_out(idle_pc), .tx_level(idle_level), .prog(idle_prog),
+      .annul(idle_annul), .side_mask(idle_side_mask),
+`else
+      .pc_out(), .tx_level(),
+`endif
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'd0), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
       .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags(8'h0),
       .out_mask(out_mask), .out_val(out_val), .late_val(), .oe_mask(), .oe_val(),
       .flag_set(), .flag_clr(),
       .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(1'b0),
-      .tx_level(), .rx_level(), .rx_word(),
+      .rx_level(), .rx_word(),
       .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
   // ---- the LED pin (dark after reset)
@@ -122,6 +135,20 @@ module irda_tx_spec (
   reg [1:0] frames = 2'd0;
   always @(posedge clk) if (ended) frames <= frames + 2'd1;
   always @(*) cover (frames == 2'd2);
+`ifdef IRDA_TAIL
+  // The stock host sends only two bytes. BMC proves the ordinary waveform
+  // assertions and entry to this state at step 350. The induction job then
+  // asserts tail as a goal too, proving that the state and waveform persist.
+  reg [8:0] age = 0;
+  always @(posedge clk) if (age != 350) age <= age + 1'b1;
+  (* keep *) wire tail = age == 350;
+  always @(*) if (tail) begin
+    assert (cyc == 255 && pushes == 2 && frames == 2);
+    assert (!busy && !led && qn == 0 && wait_cnt == 0 && !ended);
+    assert (idle_pc == 0 && fetch_q == 0 && idle_level == 0);
+    assert (idle_prog[3:0] == 0 && !idle_annul && idle_side_mask == 0);
+  end
+`endif
 `ifdef COVER
   // the cover run pins the data to one concrete pair (quick to solve)
   always @(*) assume (push_byte == (cyc == CFG_N + 2 ? 8'h35 : 8'hCA));

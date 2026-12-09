@@ -50,6 +50,8 @@ module sent_rx_spec (
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
       .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(in_cfg ? (16'h1 << cw[19:16]) : 16'h0), .hwx(2'b00), .hfsel(in_cfg && cw[19:16] == 4'hf),
       .sel(in_cfg), .we(in_cfg), .re(1'b0), .rc(1'b0), .off(cw[19:16]), .wdata(cw[15:0]),
       .rdata(), .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in({6'd0, sync2, 9'd0}), .flags(8'h0),

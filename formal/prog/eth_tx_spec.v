@@ -62,6 +62,8 @@ module eth_tx_spec (
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
       .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b00), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
       .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags({7'd0, flag0}),
@@ -133,8 +135,15 @@ module eth_tx_spec (
     if ((act_e && ue >= 10 * N && s_e == 2'd0) || (act_l && ul >= 10 * N && s_l == 2'd0))
       idle_seen <= 1'b1;
 
+  // The separate link-pulse proof takes over after the first TP_IDL release.
+  // The original frame-only job checks its original assertions throughout.
+`ifdef ETH_LINK_PULSES
+  wire check_frame = !idle_seen;
+`else
+  wire check_frame = 1'b1;
+`endif
   always @(*) begin
-    if (rst_n && started) begin
+    if (rst_n && started && check_frame) begin
       if (!act_e) assert (s_e == 2'd0);
       if (!act_l) assert (s_l == 2'd0);
       if (act_e) assert (ok(s_e, ue));

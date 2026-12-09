@@ -6,6 +6,7 @@
 # Usage: formal/prog/sanity.sh [solver]    (about 15 minutes)
 set -e
 cd "$(dirname "$0")/.."
+. ./counterexample.sh
 SOLVER=${1:-yices}
 mkdir -p build/mut
 P=../sw/programs
@@ -23,11 +24,11 @@ must_fail() {
     yosys -q -p "read_verilog -formal $defs -I build/mut ../src/pe_fifo.v ../src/pe_engine.v prog/${spec}_spec.v; prep -top ${spec}_spec; async2sync; dffunmap; write_smt2 -wires build/mut/$name.smt2"
     if yosys-smtbmc -s "$SOLVER" -t "$depth" --presat build/mut/$name.smt2 > build/mut/$name.log 2>&1; then
         echo "NOT CAUGHT: $name"; fails=$((fails + 1))
-    elif grep -aq "Assert failed in ${spec}_spec:" build/mut/$name.log; then
+    elif found_counterexample "$?" "build/mut/$name.log" && grep -aq "Assert failed in ${spec}_spec:" build/mut/$name.log; then
         echo "caught: $name"
     else
         tail -20 build/mut/$name.log
-        echo "ERROR: $name exited without a protocol assertion failure"
+        echo "ERROR: $name exited without a protocol assertion failure (see build/mut/$name.log)"
         fails=$((fails + 1))
     fi
 }
