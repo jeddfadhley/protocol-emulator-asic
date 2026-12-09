@@ -31,7 +31,10 @@ CAR_LEFT = 320 - CAR_HALF * CAR_CELL    # pixel 232
 CAR_ROW_LINES = 4       # each row is drawn on 4 lines
 PALM_WIDTH = 16         # palm bitmap: 16 cells a row (one word), up to 32 rows
 PALM_ROWS_MAX = 32
-PALM_CELL_MIN, PALM_CELL_MAX = 4, 16    # the palm cell loop: 2 cell clocks, 5 to 32
+PALM_CELL_MIN, PALM_CELL_MAX = 2, 16    # the palm cell loop: 2 cell clocks, 4 to 32
+PALM_CHECK_FRAMES = 64  # frames the palm background check covers (the grid and kerbs move)
+PALM_COUNT_MAX = 3      # palms a side (a MAC slot each: acc0, acc1, rdq)
+PALM_GAP = 16           # pixels between palm boxes
 
 
 def ROAD_MAX_BOTTOM(road_w, h):
@@ -127,7 +130,7 @@ class Scene:
         self.car = self._car(data.get("car"), colour, vanish) if data.get("car") is not None else None
         self.palms = self._palms(data["palms"], colour, vanish) if data.get("palms") is not None else None
         if self.palms:
-            self.palm_check()
+            self.palm_check(range(PALM_CHECK_FRAMES))
 
     def _car(self, car, colour, vanish):
         """The car (vga_car on engine 2): rows of the left half ('#' ink,
@@ -173,7 +176,7 @@ class Scene:
                 v = v << 1 | int(c)
             return v << (16 - len(cells))
         # lines to skip before the car: from the frame, or after the palms' foot line
-        skip = self.car["top"] - 1 if not self.palms else self.car["top"] - self.palms["foot"] - 2
+        skip = self.car["top"] - 1 if not self.palms else self.car["top"] - self.palms["last"] - 2
         words = [skip, 0, 0, 0, 0, 0]
         for lit, cells in self.car["rows"]:
             ink = self.car["light"] if lit else vga.BLANK
@@ -298,9 +301,9 @@ class Scene:
 
 
     def _palms(self, palms, colour, vanish):
-        """Palms (engine 2, before the car on each frame): one 16 x up-to-32
-        bitmap, mirrored about pixel 319.5. This build draws count 1 (one palm a
-        side), on lines above the car."""
+        """Palms (engine 2, on the lines above the car): one 16-wide bitmap of up
+        to 32 rows, drawn `count` times a side at shrinking cell sizes, mirrored
+        about pixel 319.5 (the contract's placement, from depth z = near)."""
         _keys(palms, {"rows", "anchor", "count", "x", "cell", "spacing", "speed", "aim", "near", "colour"},
               "scene.palms")
         if not self.car:
@@ -312,71 +315,98 @@ class Scene:
         for i, r in enumerate(rows):
             if not isinstance(r, str) or len(r) > PALM_WIDTH or set(r) - set(".#"):
                 raise SceneError(f"scene.palms.rows[{i}] must be up to {PALM_WIDTH} characters of '.', '#'")
-            if "#" not in r:
-                raise SceneError(f"scene.palms.rows[{i}] is empty: every row needs a '#'")
             bits.append([c == "#" for c in r.ljust(PALM_WIDTH, ".")])
-        if int(palms.get("count", 1)) != 1:
-            raise SceneError("scene.palms.count: this build draws 1 palm a side")
+        count = int(palms.get("count", 1))
+        if not 1 <= count <= PALM_COUNT_MAX:
+            raise SceneError(f"scene.palms.count: this build draws 1 to {PALM_COUNT_MAX} palms a side")
         if float(palms.get("speed", 0)) != 0:
             raise SceneError("scene.palms.speed: this build draws still palms (speed 0)")
         anchor = int(palms.get("anchor", 5))
         near = float(palms.get("near", 1))
+        spacing = float(palms.get("spacing", 1))
         aim = float(palms.get("aim", vanish))
-        z = near
-        cell = max(2, 2 * round(float(palms.get("cell", 10)) / z / 2))
-        if not PALM_CELL_MIN <= cell <= PALM_CELL_MAX:
-            raise SceneError(f"scene.palms: cell {cell} px; this build draws cells of "
-                             f"{PALM_CELL_MIN}-{PALM_CELL_MAX} px")
-        foot = self.horizon - 1 + round((vga.V_VISIBLE - self.horizon) / z)
-        foot_x = 2 * math.floor((aim + (float(palms.get("x", 8)) - aim) / z) / 2)
-        left = foot_x - anchor * cell
-        top = foot - len(rows) * cell + 1
-        right = 640 - left - PALM_WIDTH * cell
-        if left < 1 or left + PALM_WIDTH * cell > 320 - 16:
-            raise SceneError(f"scene.palms: the left palm covers pixels {left}-{left + PALM_WIDTH * cell - 1}: "
-                             f"it must start at pixel 1 or more and end 16 pixels left of the centre")
-        if top < 1:
-            raise SceneError(f"scene.palms: the palm's top line {top} is above the screen")
-        if foot > self.car["top"] - 2:
-            raise SceneError(f"scene.palms: the palm's foot (line {foot}) must be at least 2 lines above "
-                             f"the car (line {self.car['top']}) in this build")
+        out = []
+        for i in range(count):
+            z = near + i * spacing
+            cell = max(2, 2 * round(float(palms.get("cell", 10)) / z / 2))
+            if not PALM_CELL_MIN <= cell <= PALM_CELL_MAX:
+                raise SceneError(f"scene.palms: palm {i} has cells of {cell} px; the chip draws "
+                                 f"{PALM_CELL_MIN}-{PALM_CELL_MAX} px")
+            foot = self.horizon - 1 + round((vga.V_VISIBLE - self.horizon) / z)
+            foot_x = 2 * math.floor((aim + (float(palms.get("x", 8)) - aim) / z) / 2)
+            left = foot_x - anchor * cell
+            top = foot - len(rows) * cell + 1
+            if left < 2:
+                raise SceneError(f"scene.palms: palm {i} starts at pixel {left}; it must start at pixel 2 or more")
+            if top < 1:
+                raise SceneError(f"scene.palms: palm {i}'s top line {top} is above the screen")
+            if foot > self.car["top"] - 2:
+                raise SceneError(f"scene.palms: palm {i}'s foot (line {foot}) must be at least 2 lines above "
+                                 f"the car (line {self.car['top']})")
+            out.append({"cell": cell, "left": left, "right": 640 - left - PALM_WIDTH * cell,
+                        "top": top, "foot": foot, "slot": i})
+        # every palm is drawn on every palm line (out of its rows: no ink), left to right
+        order = sorted(out, key=lambda q: q["left"])
+        for a, b in zip(order, order[1:]):
+            if b["left"] < a["left"] + PALM_WIDTH * a["cell"] + PALM_GAP:
+                raise SceneError(f"scene.palms: palms at pixels {a['left']} and {b['left']} are less than "
+                                 f"{PALM_GAP} pixels apart (each palm's box is 16 cells wide)")
+        inner = order[-1]
+        if inner["left"] + PALM_WIDTH * inner["cell"] + PALM_GAP // 2 > 320:
+            raise SceneError(f"scene.palms: the palm at pixel {inner['left']} is less than {PALM_GAP} pixels "
+                             f"from its mirror image")
         ink = vga.line_byte(*colour(palms.get("colour", "#000000")))
-        return {"rows": bits, "cell": cell, "left": left, "right": right, "top": top, "foot": foot,
-                "ink": ink, "road": self.sky}
+        return {"rows": bits, "list": out, "order": order, "ink": ink, "road": self.sky,
+                "first": min(q["top"] for q in out), "last": max(q["foot"] for q in out)}
 
-    def palm_check(self, frames=(0, 1)):
-        """The background must stay one colour on each palm line from the pixel
-        before the first ink cell to the restore pixel (left + 16 cells)."""
+    def palm_spans(self, y):
+        """(first ink pixel, restore pixel, cells) of every palm span on line y."""
         p = self.palms
+        out = []
+        for q in p["list"]:
+            if not q["top"] <= y <= q["foot"]:
+                continue
+            cells = p["rows"][(y - q["top"]) // q["cell"]]
+            for x0, cs in ((q["left"], cells), (q["right"], cells[::-1])):
+                if True in cs:
+                    out.append((x0 + cs.index(True) * q["cell"], x0 + PALM_WIDTH * q["cell"], q["cell"], x0, cs))
+        return out
+
+    def palm_check(self, frames=range(2)):
+        """The background must stay one colour on each palm line from 2 pixels
+        before the first ink cell (where it is sampled) to the restore pixel
+        (16 cells from the palm's left)."""
         save, self.palms = self.palms, None
         try:
             for f in frames:
                 rows = self.expected(f)
-                for y in range(p["top"], p["foot"] + 1):
-                    cells = p["rows"][(y - p["top"]) // p["cell"]]
-                    first = cells.index(True)
-                    for x0, cs in ((p["left"], cells), (p["right"], cells[::-1])):
-                        f0 = cs.index(True)
-                        a, b = x0 + f0 * p["cell"] - 1, x0 + PALM_WIDTH * p["cell"]
-                        seg = set(rows[y][a:b + 1])
-                        if len(seg) != 1:
-                            raise SceneError(f"scene.palms: on line {y} the background changes between pixels "
-                                             f"{a} and {b} (a palm needs one background colour across it)")
+                for y in range(save["first"], save["last"] + 1):
+                    self.palms = save
+                    spans = self.palm_spans(y)
+                    self.palms = None
+                    for a, b, *_ in spans:
+                        if len(set(rows[y][a - 2:b + 1])) != 1:
+                            raise SceneError(f"scene.palms: on line {y} (frame {f}) the background changes between "
+                                             f"pixels {a - 2} and {b} (a palm needs one background colour across it)")
         finally:
             self.palms = save
 
     def palm_words(self):
-        """Packet-RAM words for the palms (after the car's): one word a row,
-        cell 0 in bit 15, then a 0 that ends the palm."""
+        """Packet-RAM words for the palms (after the car's): the bitmap (a word
+        a row, cell 0 in bit 15), 4 words a palm [-top, lines, ceil(2^15 / cell),
+        bitmap address], then a word a palm for this line's rows."""
         if not self.palms:
             return []
+        base = len(self.car_words())
         out = []
         for cells in self.palms["rows"]:
             v = 0
             for c in cells:
                 v = v << 1 | int(c)
             out.append(v)
-        return out + [0]
+        for q in self.palms["list"]:
+            out += [-q["top"] & 0xFFFF, len(self.palms["rows"]) * q["cell"], -(-32768 // q["cell"]), base]
+        return out + [0] * len(self.palms["list"])
 
     def engine2_source(self):
         car = open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_car.pasm")).read()
@@ -496,14 +526,12 @@ class Scene:
                     row[x0 + 6 + 2 * half:x0 + 6 + 2 * half + kw] = [kc] * kw
                 rows.append(row[:vga.H_VISIBLE])
         if self.palms:
-            p = self.palms
-            ink = p["ink"] & 0x77
-            for y in range(p["top"], p["foot"] + 1):
-                cells = p["rows"][(y - p["top"]) // p["cell"]]
-                for j, c in enumerate(cells):
-                    if c:
-                        for x in range(p["left"] + p["cell"] * j, p["left"] + p["cell"] * (j + 1)):
-                            rows[y][x] = rows[y][639 - x] = ink
+            ink = self.palms["ink"] & 0x77
+            for y in range(self.palms["first"], self.palms["last"] + 1):
+                for _, _, cell, x0, cs in self.palm_spans(y):
+                    for j, c in enumerate(cs):
+                        if c:
+                            rows[y][x0 + cell * j:x0 + cell * (j + 1)] = [ink] * cell
         if self.car:
             k = self.car
             for y in range(k["top"], k["bottom"] + 1):
@@ -522,15 +550,15 @@ class Scene:
         out = [f"packet RAM: {used + car} / {vga.RAM_WORDS} words: the scene's line records {used} "
                f"(sky 1, sun and ground 2 a line, 2 for the frame's end)"
                + (f", the car {len(self.car_words())} (6 a row of 4 lines, 12 more)" if car else "")
-            + (f", the palm {len(self.palm_words())} (a word a row, 1 to end)" if self.palms else "")]
+            + (f", the palms {len(self.palm_words())} (the bitmap a word a row, 5 a palm)" if self.palms else "")]
         if self.car:
             out.append(f"engine 2: {len(self.car_program().code)} / 512 instruction words, the car: "
                        f"{len(self.car['rows'])} rows of 2 x {CAR_HALF} cells of {CAR_CELL} pixels, "
                        f"lines {self.car['top']}-{self.car['bottom']}, inside the road"
-                       + (f"; one palm a side, cells of {self.palms['cell']} px, pixels {self.palms['left']}-"
-                          f"{self.palms['left'] + PALM_WIDTH * self.palms['cell'] - 1} and mirrored, lines "
-                          f"{self.palms['top']}-{self.palms['foot']} (pins read back: loopback on)"
-                          if self.palms else ""))
+                       + (f"; {len(self.palms['list'])} palm(s) a side (cells "
+                          + ", ".join(f"{q['cell']} px at pixels {q['left']}-{q['left'] + PALM_WIDTH * q['cell'] - 1}, "
+                                      f"lines {q['top']}-{q['foot']}" for q in self.palms["list"])
+                          + "; mirrored; pins read back: loopback on)" if self.palms else ""))
         return out + [
                 f"engine 0: 64 / 512 instruction words, sync (its line colours are overwritten by engine 1)",
                 f"engine 1: {len(prog)} / 512 instruction words, scene: 2 clocks a pixel, colour changes at "
@@ -547,19 +575,20 @@ class Scene:
 PALM_WAKE = 62      # the clock after `wait LINE2` + 62 + 2p is the clock a write shows at pixel p
 
 
-def _const(v, reg="x"):
-    """Instructions that put v (0-1023) in `reg` (x or isr); uses ISR as scratch."""
+def _const(v):
+    """Instructions that put v (0-65535) in X; ISR is scratch."""
     if v < 32:
-        return [f"set x, {v}"] + (["mov isr, x"] if reg == "isr" else [])
-    hi, lo = v >> 3, v & 7
-    if hi >= 32:
-        raise ValueError(v)
-    out = [f"set x, {hi}", "mov isr, x", "in null, 3"]
-    if reg == "isr":
-        if lo:
-            out += [f"set x, {lo}", "mov x, x + isr", "mov isr, x"]
-        return out
-    return out + [f"set x, {lo}", "mov x, x + isr"]
+        return [f"set x, {v}"]
+    parts = []
+    while v:
+        parts.append(v & 15)
+        v >>= 4
+    parts.reverse()
+    out = [f"set x, {parts[0]}"]
+    for d in parts[1:]:
+        out += ["mov isr, x", "in null, 4"]
+        out += [f"set x, {d}", "mov x, x + isr"] if d else ["mov x, isr"]
+    return out
 
 
 class _Delay:
@@ -581,96 +610,149 @@ class _Delay:
         return out
 
 
-def _palm_loop(tag, C, out_label, far):
-    """One palm row: 16 cells of C clocks from the instruction `<tag>pre` (t0
-    of cell 0); every write is at t3 of its cell; leaves at t4 of cell 16 by
-    `jmp`/`ljmp out_label` (far: +1 clock)."""
-    j = "ljmp" if far else "jmp"
+def _palm_loop(tag, C, out_label):
+    """One palm row: 16 cells of C clocks from `<tag>pre` (t0 of cell 0).
+    Writes at t3 of a cell; the background is sampled at t0 of each cell
+    until the first ink (loopback: 2 pixels before it). Every way out
+    reaches `ljmp out_label` at t4 of cell 16 (the label runs at t6)."""
+    d = C - 4
     return [
-        f"{tag}pre: out x, 1",
+        f"{tag}pre: mov crc, pins",
+        f"    out x, 1",
         f"    jmp !x, {tag}pz",
-        f"    mov crc, pins",                 # the background, pixel before the first ink cell
         f"    mov pins, isr",
-        f"    jmp y--, {tag}in [{C - 5}]",
+        f"    jmp y--, {tag}in [{d}]",
         f"    jmp {tag}res",
-        f"{tag}pz: jmp y--, {tag}pre [{C - 3}]",
+        f"{tag}pz: jmp y--, {tag}pre [{d}]",
         f"    jmp {tag}none",
-        f"{tag}in: out x, 1 [1]",
+        f"{tag}in: out x, 1",
         f"    jmp !x, {tag}iz",
         f"    mov pins, isr",
-        f"    jmp y--, {tag}in [{C - 5}]",
+        f"    jmp y--, {tag}in [{d}]",
         f"    jmp {tag}res",
         f"{tag}iz: mov pins, crc",
-        f"    jmp y--, {tag}in [{C - 5}]",
+        f"    jmp y--, {tag}in [{d}]",
         f"    jmp {tag}res",
-        f"{tag}res: nop [1]",
-        f"    mov pins, crc",                 # the restore pixel: left + 16 cells
-        f"    {j} {out_label}",
         f"{tag}none: nop [1]",
         f"    nop",
-        f"    {j} {out_label}",
+        f"    ljmp {out_label}",
+        f"{tag}res: nop",
+        f"    mov pins, crc",                 # the restore pixel: left + 16 cells
+        f"    ljmp {out_label}",
     ]
 
 
-def _words(lines):
-    n = 0
-    for l in lines:
-        t = l.split(";")[0].strip()
-        if ":" in t:
-            t = t.split(":", 1)[1].strip()
-        if t and not t.startswith("."):
-            n += 2 if t.startswith("ljmp") else 1
-    return n
-
-
-def _pad(lines, words):
-    n = _words(lines)
-    if n > words:
-        raise SceneError(f"engine 2 program: {n} words, more than {words}")
-    return lines + ["    nop"] * (words - n)
+SLOTS = ("mac.acc0", "mac.acc1", "mac.rdq")
 
 
 def palm_source(car_src, p, base):
-    """vga_car with a palm phase in front: frame -> palms (lines top..foot)
-    -> the car's own frame code (from `carfr`)."""
-    C = 2 * p["cell"]
+    """vga_car with a palm phase in front: frame -> palm lines first..last
+    (every palm on every line, left to right; out of its rows a palm has no
+    ink) -> the car's own frame code (from `carfr`)."""
     old = ("frame:\n    wait 1 flag FRAME\n    clr flag, LINE2             ; stale from the last lines of the frame\n")
     if old not in car_src:
         raise SceneError("vga_car.pasm: frame entry not found")
     car = car_src.replace(old, "frame:\n    ljmp palms\ncarfr:\n")
-    car_lines = car.splitlines()
-    # pad the car (pages 0-1) to 128 words
-    head = [l for l in car_lines]
     from .asm import assemble
     n = len(assemble(car + "\npalms:\n    nop\n").code) - 1
     if n > 128:
         raise SceneError("vga_car is longer than 2 pages")
-    head += ["    nop"] * (128 - n)
-    # page 2: frame start, the line's wait, the left palm
-    pg2 = ["palms:", "    wait 1 flag FRAME", "    clr flag, LINE2"]
-    pg2 += _const(base)
-    pg2 += ["    mput mac.rd, x", "    set y, 1", "    mov x, x + y", "    mput mac.mula, x",
-            "    set x, 1", "    mput mac.mul, x",                       # ACC = the next row's address
-            f"    set x, {p['cell'] - 1}", "    mov crc, x", "    mov crc, crc swap"]   # H = lines left in the row
-    pg2 += _const(p["top"] - 1)
-    pg2 += ["pskp: wait 1 flag LINE2", "    jmp x--, pskp"]
-    pg2 += _const(p["ink"], "isr")
-    # write of cell 0 at wake + DL + 3 (mget, mov, set) + 3 = wake + PALM_WAKE + 2 left
-    DL = PALM_WAKE + 2 * p["left"] - 6
-    pg2 += ["pl: wait 1 flag LINE2"] + _Delay.make(DL) + ["    mget x, mac.rdq", "    mov osr, x", "    set y, 15"]
-    pg2 += _palm_loop("l", C, "rgt", far=True)
-    # page 3: the right palm, the next line's row
-    # left leaves (ljmp) at t4..t5, rgt at t6 of cell 16; then delay + 3 instructions -> right t0
-    DR = 2 * (p["right"] - p["left"]) - 16 * C - 9
-    if DR < 0:
-        raise SceneError("scene.palms: the right palm is too close to the left one")
-    pg3 = ["rgt:"] + _Delay.make(DR) + ["    mget x, mac.rdq", "    mov osr, ::x", "    set y, 15"]
-    pg3 += _palm_loop("r", C, "rdone", far=False)
-    pg3 += ["rdone: mov crc, crc swap", "    mov x, crc", "    jmp x--, psame",
-            "    mget x, mac.acc0", "    mput mac.rd, x", "    set y, 1", "    mov x, x + y",
-            "    mput mac.mula, x", "    set x, 1", "    mput mac.mul, x",
-            "    mget x, mac.rdq", "    jmp !x, pdone", f"    set x, {p['cell'] - 1}",
-            "psame: mov crc, x", "    mov crc, crc swap", "    ljmp pl",
-            "pdone:"] + _const(p["road"]) + ["    mov y, x", "    ljmp carfr"]   # vga_car keeps the road colour in Y
-    src = head + _pad(pg2, 64) + pg3
-    return "\n".join(src) + "\n"
+    code = car.splitlines() + ["    nop"] * (128 - n)
+    nrows = len(p["rows"])
+    params = base + nrows
+    scratch = params + 4 * len(p["list"])
+
+    def block(lines):
+        """Append a block that must not cross a page (pad before it: the
+        padding follows an ljmp, so it never runs)."""
+        used = _words(code)
+        size = _words(lines)
+        if size > 64:
+            raise SceneError("engine 2: a palm block is longer than a page")
+        if used % 64 + size > 64:
+            code.extend(["    nop"] * (64 - used % 64))
+        code.extend(lines)
+
+    # frame start: the MAC's RES = ACC >> 15, H = the first palm line, skip to it
+    block(["palms:", "    wait 1 flag FRAME", "    clr flag, LINE2", "    set x, 15", "    mput mac.cfg, x"]
+          + _const(p["first"]) + ["    mov crc, x", "    mov crc, crc swap"]
+          + _const(p["first"] - 1) + ["pskp: wait 1 flag LINE2", "    jmp x--, pskp", "    ljmp prow"])
+    # segments, left to right: left palms by x, then their mirrors
+    segs = [(q, "l", q["left"]) for q in p["order"]] + [(q, "r", q["right"]) for q in reversed(p["order"])]
+    prev_end = None
+    for k, (q, side, x0) in enumerate(segs):
+        C = 2 * q["cell"]
+        tag = f"s{k}"
+        nxt = f"s{k + 1}" if k + 1 < len(segs) else "pnext"
+        head = []
+        if k == 0:
+            head = ["s0: wait 1 flag LINE2"]
+            # wake + D + 3 = t0, write at t0 + 3 = wake + PALM_WAKE + 2 x0
+            D = PALM_WAKE + 2 * x0 - 6
+        else:
+            head = [f"s{k}:"]
+            # the label runs at t6 of the last segment's cell 16
+            D = 2 * (x0 - prev_x) - 16 * prev_C - 6 - 3
+            if D < 0:
+                raise SceneError("scene.palms: two palms are too close")
+        head += _Delay.make(D) + [f"    mget x, {SLOTS[q['slot']]}",
+                                  "    mov osr, x" if side == "l" else "    mov osr, ::x", "    set y, 15"]
+        block(head + _palm_loop(tag, C, nxt))
+        prev_x, prev_C = x0, C
+    # the next line: H = y + 1; past the last palm line, on to the car
+    block(["pnext: mov crc, crc swap", "    mov x, crc", "    set y, 1", "    mov x, x + y",
+           "    mov crc, x", "    mov crc, crc swap", "    mov y, x"] + _const(p["last"] + 1)
+          + ["    skip x!=y", "    jmp pdn", "    ljmp prow", "pdn: ljmp pdone"])
+    block(["pdone:"] + _const(p["road"]) + ["    mov y, x", "    ljmp carfr"])   # vga_car keeps the road colour in Y
+    # each palm's row for line H: W = bitmap[(H - top) / cell], or 0 off its rows
+    rows = ["prow:"] + _const(scratch) + ["    mput mac.pw, x"] + _const(params) + ["    mput mac.pa, x"]
+    rows += [f"    set x, {len(p['list']) - 1}", "    mov crc, x",   # V = palms left
+             "ploop: set x, 0",
+             "    mput mac.bias, x",                 # [-top, lines]
+             "    mget isr, mac.acc0",
+             "    mget y, mac.acc1",
+             "    mov crc, crc swap",
+             "    mov x, crc",
+             "    mov crc, crc swap",
+             "    mov x, x + isr",                   # d = H - top
+             "    mput mac.mula, x",
+             "    mov osr, x",
+             "    set x, 0",
+             "    mput mac.bias, x",                 # [2^15 / cell, -]
+             "    mget x, mac.acc0",
+             "    mput mac.mul, x",                  # RES = d / cell
+             "    mov x, osr",
+             "    skip x<y",
+             "    jmp pzero",
+             "    mget x, mac.res",
+             "    mov y, x"] + _const(base) + [
+             "    mov x, x + y",
+             "    mput mac.rd, x",
+             "    mget x, mac.rdq",
+             "    jmp pwr",
+             "pzero: set x, 0",
+             "pwr: mput mac.wr, x",
+             "    mov x, crc",
+             "    jmp x--, pnx",
+             "    jmp pfin",
+             "pnx: mov crc, x",
+             "    jmp ploop",
+             "pfin:"]
+    blk = []
+    tail = _const(scratch) + ["    mput mac.pa, x", "    set x, 0", "    mput mac.bias, x"]
+    if len(p["list"]) > 2:
+        tail += _const(scratch + 2) + ["    mput mac.rd, x"]
+    tail += _const(p["ink"]) + ["    mov isr, x", "    mget x, mac.acc0", "    ljmp s0"]   # (waits for the MAC)
+    # split the row code into page-sized blocks joined by ljmp
+    pieces = [rows] + blk + [tail]
+    cur, k = [], 0
+    for piece in pieces:
+        if _words(cur) + _words(piece) + 2 > 64:
+            k += 1
+            block(cur + [f"    ljmp prow{k}"])
+            cur = [f"prow{k}:"]
+        cur += piece
+    block(cur)
+    if _words(code) > 512:
+        raise SceneError(f"engine 2 program: {_words(code)} words, more than 512")
+    return "\n".join(code) + "\n"
