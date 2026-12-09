@@ -51,13 +51,14 @@ UNITSIZE = 3
 
 # ----- writing sigrok session files -----
 
-def write_sr(path, samples, samplerate):
-    """Write a trace (ints, bit k = CHANNELS[k]) as a sigrok session file
-    (srzip version 2, as written by libsigrok's output/srzip.c)."""
+def write_sr(path, samples, samplerate, names=CHANNELS):
+    """Write a trace (ints, bit k = names[k]; 24 channels) as a sigrok
+    session file (srzip version 2, as written by libsigrok's output/srzip.c)."""
+    assert len(names) == len(CHANNELS)
     meta = ["[global]", "sigrok version=0.5.2", "", "[device 1]",
-            "capturefile=logic-1", f"total probes={len(CHANNELS)}",
+            "capturefile=logic-1", f"total probes={len(names)}",
             f"samplerate={int(samplerate)}", "total analog=0"]
-    meta += [f"probe{k + 1}={name}" for k, name in enumerate(CHANNELS)]
+    meta += [f"probe{k + 1}={name}" for k, name in enumerate(names)]
     meta += [f"unitsize={UNITSIZE}", ""]
     words = array.array("I", samples)            # 32-bit, then keep the low 3 bytes
     if sys.byteorder == "big":

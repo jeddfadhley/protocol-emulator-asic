@@ -53,6 +53,17 @@ jobs:
           # make will return success even if the test fails, so check for failure in the results.xml
           test -f results.xml && ! grep failure results.xml
 
+      - name: An RTL waveform through the PulseView exporter (uart_tx, sigrok decodes it)
+        # Icarus writes VCD (not FST) into tb.fst with FST=-vcd; the full run's
+        # tb.fst is kept aside and put back for the upload below
+        run: |
+          cd test
+          cp results.xml results_chip.xml && mv tb.fst tb_full.fst
+          COCOTB_RESULTS_FILE=results_rtl_vcd.xml make FST=-vcd COCOTB_TEST_FILTER='test_uart_tx$'
+          test -f results_rtl_vcd.xml && ! grep failure results_rtl_vcd.xml
+          mv tb.fst tb_uart_tx.vcd && mv tb_full.fst tb.fst && mv results_chip.xml results.xml
+          cd ../sw && PEMU_RTL_VCD=../test/tb_uart_tx.vcd python -m pytest -q tests/test_export_pulseview.py -k rtl_uart_tx
+
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
