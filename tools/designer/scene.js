@@ -22,6 +22,7 @@
   const SPEEDS = { slow: 8, medium: 7, fast: 6 };     // GRID_LO; period 2^(GRID_LO + 4)
   const SUN_MIN = 12;
   const RAM_WORDS = 1024;
+  const PALM_W = 16, PALM_COUNT = 3;     // engine 2: a 16-cell word a palm row, up to 3 palms a side
 
   // Python's round(): halves go to the even neighbour
   function pyRound(x) {
@@ -67,8 +68,7 @@
   const EXTRAS = {
     "sun.stripes.speed": "moving sun stripes",
     "grid.verticals": "converging grid lines (squares)",
-    "palms": "palm row",
-    "car": "car",
+    "palms.speed": "moving palms",
   };
   function getPath(o, p) { return p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o); }
   function delPath(o, p) {
@@ -85,7 +85,7 @@
     for (const [p, what] of Object.entries(EXTRAS)) {
       const v = getPath(d.scene, p);
       if (v === undefined) continue;
-      const same = p === "sun.stripes.speed" && v === 0;
+      const same = (p === "sun.stripes.speed" || p === "palms.speed") && v === 0;
       if (!same) left.push(what);
       delPath(d.scene, p);
     }
@@ -139,7 +139,7 @@
     };
     if (design && design.frames !== undefined) num(e, "frames", design.frames, 1, 600, { int: true });
     const s = design && design.scene;
-    if (!keys(e, "scene", s, ["horizon", "sky", "ground", "sun", "road", "grid", "palms", "car"])) return { errors: e, scene: null };
+    if (!keys(e, "scene", s, ["horizon", "sky", "ground", "sun", "road", "grid", "palms", "car", "title"])) return { errors: e, scene: null };
     const c = {};
     const h = c.horizon = num(e, "scene.horizon", s.horizon, 100, 460, { int: true, def: 300 });
     const N = H - h;
@@ -236,20 +236,26 @@
       if (L < 0 || L > 255) { err(e, "scene.road", `line ${y} puts the road off the screen (narrower road or vanishing point nearer the centre)`); break; }
       c.records.push({ kind: "ground", depth, L, W: w, n, centre });
     }
-    // palm row (sketch only): one bitmap reused at smaller cell sizes
-    if (s.palms !== undefined && keys(e, "scene.palms", s.palms, ["rows", "anchor", "count", "x", "aim", "cell", "spacing", "speed"])) {
+    // palm row (scene.py _palms): one 16-wide bitmap at shrinking cell sizes, mirrored
+    if (s.palms !== undefined && keys(e, "scene.palms", s.palms, ["rows", "anchor", "count", "x", "aim", "near", "cell", "spacing", "speed", "colour"])) {
       const p = s.palms;
-      const sp = sprite(e, "scene.palms.rows", p.rows, 32, ".#");
+      const sp = sprite(e, "scene.palms.rows", p.rows, PALM_W, ".#");
+      if (sp.rows.length > 32) err(e, "scene.palms.rows", "at most 32 rows");
       c.palms = {
         ...sp,
-        anchor: num(e, "scene.palms.anchor", p.anchor, 0, 31, { int: true, def: Math.floor(sp.w / 2) }),
-        count: num(e, "scene.palms.count", p.count, 0, 6, { int: true, def: 3 }),
-        x: num(e, "scene.palms.x", p.x, 0, 318, { int: true, even: true, def: 60 }),
+        anchor: num(e, "scene.palms.anchor", p.anchor, 0, PALM_W - 1, { int: true, def: Math.floor(sp.w / 2) }),
+        count: num(e, "scene.palms.count", p.count, 1, PALM_COUNT, { int: true, def: 3 }),
+        x: num(e, "scene.palms.x", p.x, -640, 638, { int: true, even: true, def: 60 }),
         cell: num(e, "scene.palms.cell", p.cell, 2, 16, { int: true, even: true, def: 10 }),
         aim: p.aim === undefined ? undefined : num(e, "scene.palms.aim", p.aim, -640, 1280, { int: true, even: true }),
-        spacing: num(e, "scene.palms.spacing", p.spacing, 0.25, 8, { def: 1 }),
+        near: num(e, "scene.palms.near", p.near, 1, 8, { def: 1 }),
+        spacing: num(e, "scene.palms.spacing", p.spacing, 0.1, 8, { def: 1 }),
         speed: num(e, "scene.palms.speed", p.speed, 0, 0.25, { def: 0 }),
+        ink: wireOf(colour("scene.palms.colour", p.colour, "#000000")),
       };
+      // the chip reads one 16-bit word a row: pad narrower bitmaps on the right
+      c.palms.rows = c.palms.rows.map((r) => r.concat(Array(PALM_W - r.length).fill(0)));
+      c.palms.w = PALM_W;
     }
     if (s.car !== undefined && keys(e, "scene.car", s.car, ["rows", "cell", "bottom", "light"])) {
       const k = s.car;
@@ -259,6 +265,32 @@
         bottom: num(e, "scene.car.bottom", k.bottom, h, H - 1, { int: true, def: 470 }),
         light: wireOf(colour("scene.car.light", k.light, "#FF0055")),
       };
+      // vga_car: 22 cells a half of 4 pixels, a row all black or all light, 4 lines a row
+      if (c.car.cell !== 4) err(e, "scene.car.cell", "the chip draws cells of 4 pixels");
+      if (c.car.w !== 22) err(e, "scene.car.rows", "the chip draws a half of 22 cells");
+      c.car.rows.forEach((r, i) => { if (r.includes(1) && r.includes(2)) err(e, `scene.car.rows[${i}]`, "a row is all black or all light ('#' or 'o', not both)"); });
+      if (c.road.vanish !== 320) err(e, "scene.car", "needs road.vanish 320 (the car sits on the centre line)");
+      if (c.car.bottom - c.car.rows.length * c.car.cell + 1 <= h) err(e, "scene.car", "must be below the horizon");
+    }
+    if ((s.palms !== undefined || s.title !== undefined) && s.car === undefined) err(e, "scene", "palms and the title need the car (engine 2 runs them in one program)");
+    // title (scene.py _title): vga_car's loop, 44 cells of 4 pixels from x, 4 lines a row
+    if (s.title !== undefined && keys(e, "scene.title", s.title, ["rows", "colours", "top", "x"])) {
+      const t = s.title;
+      const sp = sprite(e, "scene.title.rows", t.rows, 44, ".#");
+      if (sp.w !== 44) err(e, "scene.title.rows", "every row must be 44 characters");
+      if (sp.rows.length > 16) err(e, "scene.title.rows", "at most 16 rows");
+      sp.rows.forEach((r, i) => { if (r[21] !== r[22]) err(e, `scene.title.rows[${i}]`, "cells 21 and 22 are drawn as one cell: they must match"); });
+      const cols = Array.isArray(t.colours) ? t.colours : [];
+      if (cols.length !== sp.rows.length) err(e, "scene.title.colours", "one colour a row");
+      c.title = {
+        rows: sp.rows, inks: sp.rows.map((_, i) => wireOf(colour(`scene.title.colours[${i}]`, cols[i], "#FFFF55"))),
+        top: num(e, "scene.title.top", t.top, 1, H - 1, { int: true, def: 40 }),
+        x: num(e, "scene.title.x", t.x, 2, W - 4 * 45, { int: true, even: true, def: 232 }),
+      };
+      c.title.bottom = c.title.top + 4 * sp.rows.length - 1;
+      for (let y = c.title.top; y <= Math.min(H - 1, c.title.bottom); y++) {
+        if (c.records[y] && c.records[y].kind !== "sky") { err(e, "scene.title", `line ${y} is not plain sky`); break; }
+      }
     }
     return { errors: e, scene: e.length ? null : c };
   }
@@ -272,15 +304,16 @@
     const p = c.palms; if (!p || !p.count) return [];
     const N = H - c.horizon, out = [];
     const phase = mod(frame * p.speed, p.spacing);
-    const zmax = 1 + (p.count - 1) * p.spacing;
+    const near = p.near || 1, zmax = near + (p.count - 1) * p.spacing;
     for (let i = 0; i <= p.count; i++) {
-      const z = 1 + i * p.spacing - phase;
+      const z = near + i * p.spacing - phase;
       if (z > zmax + 1e-9 || z <= 0.2) continue;
       const cell = Math.max(2, 2 * pyRound(p.cell / z / 2));      // engine 2: even cells only
       const base = c.horizon - 1 + pyRound(N / z);
       const aim = p.aim === undefined ? c.road.vanish : p.aim;       // where the row converges
       const xb = 2 * Math.floor((aim + (p.x - aim) / z) / 2);
-      out.push({ i, z, cell, base, x0: xb - p.anchor * cell, top: base - p.rows.length * cell + 1 });
+      const x0 = xb - p.anchor * cell;
+      out.push({ i, z, cell, base, x0, right: W - x0 - PALM_W * cell, top: base - p.rows.length * cell + 1 });
     }
     return out;
   }
@@ -339,8 +372,17 @@
       put(row, x0 + 4 + half, x0 + 4 + 2 * half, sky);
       put(row, x0 + 4 + 2 * half, x0 + 6 + 2 * half, grid);
     }
-    // palms: black, mirrored about the screen centre, below the horizon line - 1 only
+    // title (vga_car's loop on engine 2): a colour a row
+    if (c.title) {
+      const t = c.title;
+      for (let y = t.top; y <= t.bottom && y < H; y++) {
+        const ri = Math.floor((y - t.top) / 4), r = t.rows[ri], v = t.inks[ri] & 0x77;
+        r.forEach((b, j) => { if (b) for (let xx = 0; xx < 4; xx++) out[y * W + t.x + 4 * j + xx] = v; });
+      }
+    }
+    // palms: the palm colour, mirrored about the screen centre
     if (c.palms) {
+      const ink = c.palms.ink & 0x77;
       for (const pl of palmPlacements(c, frame)) {
         c.palms.rows.forEach((r, ri) => {
           for (let yy = 0; yy < pl.cell; yy++) {
@@ -350,7 +392,7 @@
               if (!b) return;
               for (let xx = 0; xx < pl.cell; xx++) {
                 const x = pl.x0 + j * pl.cell + xx;
-                if (x >= 0 && x < W) { out[y * W + x] = 0; out[y * W + (W - 1 - x)] = 0; }
+                if (x >= 0 && x < W) { out[y * W + x] = ink; out[y * W + (W - 1 - x)] = ink; }
               }
             });
           }
@@ -415,72 +457,119 @@
     }
     return e;
   }
+  // scene.py's rules for engine 2 (palm_check and _palms): every palm is
+  // drawn on every palm line at a fixed time, so the palm boxes (16 cells)
+  // must not overlap: GAP pixels apart, left to right, and from their
+  // mirrors; boxes from pixel 2; the palms and the title above the car; one
+  // background colour on each palm line from 2 pixels before the first black
+  // cell (where the background is sampled) to the box's end (where it is
+  // written back), over the frames the grid takes to repeat (64).
+  const CHECK_FRAMES = 64;
   function engine2Check(c, frame = 0) {
     const found = new Map();            // message -> [first line, last line]
     const note = (msg, y) => { const r = found.get(msg); if (r) r[1] = y; else found.set(msg, [y, y]); };
+    const done = () => ({ problems: [...found].map(([m, [a, b]]) => (a === b ? `line ${a}: ${m}` : `lines ${a}-${b}: ${m}`)), most });
     let most = 0;
-    if (!c.palms && !c.car) return { problems: [], most };
+    if (!c.palms && !c.car) return done();
+    const carTop = c.car ? c.car.bottom - c.car.rows.length * c.car.cell + 1 : H;
     const pls = palmPlacements(c, frame);
-    for (let y = 0; y < H; y++) {
-      const objs = objectsOnLine(c, pls, y);
-      most = Math.max(most, objs.length);
-      for (let i = 1; i < objs.length; i++) {
-        const g = objs[i].a - objs[i - 1].b;
-        if (g < GAP) note(g < 0 ? `${objs[i - 1].name} and ${objs[i].name} overlap` : `${objs[i - 1].name} and ${objs[i].name} are ${g} px apart (need ${GAP})`, y);
+    if (c.palms) {
+      const name = (p) => `palm ${p.i + 1} (cell ${p.cell})`;
+      for (const p of pls) {
+        if (p.x0 < 2) note(`${name(p)} starts at pixel ${p.x0} (from pixel 2)`, Math.max(0, p.top));
+        if (p.top < 1) note(`${name(p)} goes above the screen`, 0);
+        if (p.base > carTop - 2) note(`${name(p)}'s foot is not 2 lines above the car (line ${carTop})`, p.base);
       }
-      const edges = engine1Edges(c, y, frame);
-      if (!edges.length) continue;
-      for (const o of objs) {
-        if (o.car) {
-          // the car's black and light runs (left half and its mirror) must not contain a sun or road edge
-          const k = c.car, inner = edges.centre || [];
-          const runs = [];
-          let j = 0;
-          while (j < k.w) {
-            if (!o.row[j]) { j++; continue; }
-            let q = j; while (q < k.w && o.row[q]) q++;
-            const a = 320 - (k.w - j) * k.cell, b = 320 - (k.w - q) * k.cell;
-            runs.push([a, b], [W - b, W - a]);
-            j = q;
-          }
-          // a run that reaches the centre joins its mirror: one run across the middle
-          if (o.row[k.w - 1]) { const a = 320 - (k.w - o.row.lastIndexOf(0) - 1) * k.cell; runs.push([a, W - a]); }
-          for (const [a, b] of runs) {
-            if (edges.some((x) => x > a && x < b && !inner.includes(x))) { note(`the car covers a ${c.records[y].kind === "sun" ? "sun" : "road"} edge`, y); break; }
-          }
-          continue;
+      const o = pls.slice().sort((p, q) => p.x0 - q.x0);
+      for (let i = 1; i < o.length; i++) {
+        const g = o[i].x0 - (o[i - 1].x0 + PALM_W * o[i - 1].cell);
+        if (g < GAP) note(`${name(o[i - 1])} and ${name(o[i])}: their 16-cell boxes are ${g} px apart (need ${GAP})`, Math.max(o[i].top, o[i - 1].top));
+      }
+      if (o.length) {
+        const q = o[o.length - 1], g = 2 * (320 - (q.x0 + PALM_W * q.cell));
+        if (g < GAP) note(`${name(q)} is ${g} px from its mirror (need ${GAP})`, q.top);
+      }
+      most = 2 * pls.length;
+      // the background on each palm line, without the engine-2 objects
+      const bare = Object.assign({}, c, { palms: null, car: null, title: null, verticals: null });   // verticals: sketch only
+      const first = Math.max(1, Math.min(...pls.map((p) => p.top))), last = Math.min(H - 1, Math.max(...pls.map((p) => p.base)));
+      const spans = [];
+      for (let y = first; y <= last; y++) {
+        for (const p of pls) {
+          if (y < p.top || y > p.base) continue;
+          const r = c.palms.rows[Math.floor((y - p.top) / p.cell)];
+          const f = r.indexOf(1), l = r.lastIndexOf(1);
+          if (f < 0) continue;
+          spans.push([y, p.x0 + f * p.cell - 2, p.x0 + PALM_W * p.cell, name(p) + " left"]);
+          spans.push([y, p.right + (PALM_W - 1 - l) * p.cell - 2, p.right + PALM_W * p.cell, name(p) + " right"]);
         }
-        // the palm's black runs on this line
-        let j = 0;
-        while (j < o.row.length) {
-          if (!o.row[j]) { j++; continue; }
-          let k = j; while (k < o.row.length && o.row[k]) k++;
-          let a = o.x0 + j * o.cell, b = o.x0 + k * o.cell;
-          if (o.mirror) [a, b] = [W - b, W - a];
-          if (edges.some((x) => x > a && x < b)) note(`${o.name} covers a ${c.records[y].kind === "sun" ? "sun" : "road"} edge`, y);
-          j = k;
+      }
+      const buf = new Uint8Array(W * H);
+      for (let f = 0; f < CHECK_FRAMES && spans.length; f++) {
+        render(bare, f, buf);
+        for (const [y, a, b, nm] of spans) {
+          const row = y * W, v = buf[row + Math.max(0, a)];
+          for (let x = Math.max(0, a); x <= Math.min(W - 1, b); x++) if (buf[row + x] !== v) { note(`${nm} crosses a colour change (sun, road, kerb or grid edge)`, y); break; }
         }
       }
     }
-    const problems = [...found].map(([m, [a, b]]) => (a === b ? `line ${a}: ${m}` : `lines ${a}-${b}: ${m}`));
-    return { problems, most };
+    if (c.title && c.palms && pls.length && c.title.bottom > Math.min(...pls.map((p) => p.top)) - 2) note("the title must end 2 lines above the first palm line", c.title.bottom);
+    // the car's black and light runs (left half and its mirror) must not contain a sun or road edge
+    if (c.car) {
+      for (let y = carTop; y <= c.car.bottom; y++) {
+        const o = objectsOnLine(c, [], y).find((q) => q.car);
+        if (!o) continue;
+        most = Math.max(most, 1);
+        const edges = engine1Edges(c, y, frame);
+        const k = c.car, inner = edges.centre || [];
+        const runs = [];
+        let j = 0;
+        while (j < k.w) {
+          if (!o.row[j]) { j++; continue; }
+          let q = j; while (q < k.w && o.row[q]) q++;
+          const a = 320 - (k.w - j) * k.cell, b = 320 - (k.w - q) * k.cell;
+          runs.push([a, b], [W - b, W - a]);
+          j = q;
+        }
+        if (o.row[k.w - 1]) { const a = 320 - (k.w - o.row.lastIndexOf(0) - 1) * k.cell; runs.push([a, W - a]); }
+        for (const [a, b] of runs) {
+          if (edges.some((x) => x > a && x < b && !inner.includes(x))) { note(`the car covers a ${c.records[y].kind === "sun" ? "sun" : "road"} edge`, y); break; }
+        }
+      }
+    }
+    return done();
   }
   // the nearest palm row that passes engine2Check: changes spacing, x, then count
   function legalPalms(design) {
     const base = compile(design);
     if (!base.scene || !base.scene.palms) return null;
-    const p0 = design.scene.palms;
+    const p0 = design.scene.palms, c0 = base.scene.palms;
     const tries = [];
-    for (let dc = 0; dc <= p0.count - 1; dc++) for (let dx = 0; dx <= 120; dx += 4) for (let ds = 0; ds <= 2.5; ds += 0.05) {
-      for (const sx of dx ? [-1, 1] : [1]) tries.push({ count: p0.count - dc, x: p0.x + sx * dx, spacing: Math.round((p0.spacing + ds) * 100) / 100, cost: dc * 1000 + dx + ds * 100 });
-    }
+    for (let count = c0.count; count >= 1; count--)
+      for (let near = 1; near <= 3.01; near += 0.05)
+        for (let sp = 0.2; sp <= 2.01; sp += 0.1)
+          for (let aim = 0; aim <= 640; aim += 40)
+            for (let x = -400; x <= 300; x += 10) {
+              const t = { count, near: Math.round(near * 100) / 100, spacing: Math.round(sp * 10) / 10, aim, x };
+              t.cost = (c0.count - count) * 1e6 + Math.abs(t.near - c0.near) * 1000 + Math.abs(t.spacing - c0.spacing) * 200
+                + Math.abs(aim - (c0.aim === undefined ? base.scene.road.vanish : c0.aim)) + Math.abs(x - c0.x);
+              tries.push(t);
+            }
     tries.sort((a, b) => a.cost - b.cost);
+    // cheap geometry first, then the full check
+    let n = 0;
     for (const t of tries) {
-      if (t.x < 0 || t.x > 318 || t.spacing > 8) continue;
       const d = JSON.parse(JSON.stringify(design));
-      Object.assign(d.scene.palms, { count: t.count, x: t.x, spacing: t.spacing });
+      Object.assign(d.scene.palms, { count: t.count, near: t.near, spacing: t.spacing, aim: t.aim, x: t.x });
       const c = compile(d);
-      if (c.scene && !engine2Check(c.scene).problems.length) return { count: t.count, x: t.x, spacing: t.spacing };
+      if (!c.scene) continue;
+      const pls = palmPlacements(c.scene, 0), carTop = c.scene.car ? c.scene.car.bottom - c.scene.car.rows.length * c.scene.car.cell + 1 : H;
+      if (pls.some((p) => p.x0 < 2 || p.top < 1 || p.base > carTop - 2)) continue;
+      const o = pls.slice().sort((p, q) => p.x0 - q.x0);
+      if (o.some((p, i) => i && p.x0 - (o[i - 1].x0 + PALM_W * o[i - 1].cell) < GAP)) continue;
+      if (2 * (320 - (o[o.length - 1].x0 + PALM_W * o[o.length - 1].cell)) < GAP) continue;
+      if (++n > 400) break;
+      if (!engine2Check(c.scene).problems.length) return { count: t.count, near: t.near, spacing: t.spacing, aim: t.aim, x: t.x };
     }
     return null;
   }
@@ -508,18 +597,18 @@
   // ----- budget -----
   function budget(c, frame = 0) {
     const items = [];
-    const stream = c.records.reduce((a, r) => a + (r.kind === "sky" ? 1 : 2), 0) + 2;
-    const palmWords = c.palms ? c.palms.rows.length * Math.ceil(c.palms.w / 16) : 0;
-    const carLight = !!(c.car && c.car.rows.some((r) => r.includes(2)));
-    const carWords = c.car ? c.car.rows.length * Math.ceil(c.car.w * (carLight ? 2 : 1) / 16) : 0;
-    const nPalms = c.palms ? (c.palms.speed ? c.palms.count + 1 : c.palms.count) : 0;
-    const place = 2 * nPalms + (c.car ? 2 : 0);
-    items.push({ name: "Packet RAM", used: stream + palmWords + carWords + place, limit: RAM_WORDS, unit: "words",
-      note: `line records ${stream} (sky 1, sun and ground 2 a line) · palm bitmap ${palmWords} (drawn at every size) · car ${carWords}`
-        + `${carLight ? " (2 bits a cell for the light bar)" : ""} · placements ${place} (2 a palm, mirror free)` });
+    // as scene.py: a run of sky lines is 1 word, sun and ground lines 2, 2 for the frame's end
+    let stream = 2;
+    c.records.forEach((r, y) => { if (r.kind !== "sky") stream += 2; else if (!y || c.records[y - 1].kind !== "sky") stream += 1; });
+    const nPalms = c.palms ? c.palms.count : 0;
+    const palmWords = c.palms ? c.palms.rows.length + 5 * nPalms : 0;
+    const carWords = c.car ? 6 * c.car.rows.length + 12 : 0;
+    const titleWords = c.title ? 6 * c.title.rows.length : 0;
+    items.push({ name: "Packet RAM", used: stream + palmWords + carWords + titleWords + 1, limit: RAM_WORDS, unit: "words",
+      note: `line records ${stream} (a run of sky lines 1, sun and ground 2 a line) · palms ${palmWords} (bitmap a word a row, 5 a palm) · car ${carWords} (6 a row) · title ${titleWords} (6 a row) · 1 dropped at least` });
     items.push({ name: "Engine 0 program", used: 64, limit: 512, unit: "words", note: "sync" });
     items.push({ name: "Engine 1 program", used: 64, limit: 512, unit: "words", note: "sky, sun, ground, grid, road and centre line (scene.py today)" });
-    items.push({ name: "Engine 2 program", used: c.palms || c.car ? 120 : 0, limit: 512, unit: "words", note: "palms and car: estimate" });
+    items.push({ name: "Engine 2 program", used: c.car ? 128 + (c.palms ? 340 + (c.title ? 42 : 0) : 0) : 0, limit: 512, unit: "words", note: "car, palms and title: about 470-510 words when all three are on (video2's build reports the exact count)" });
     const chk = engine2Check(c, frame), most = chk.most;
     items.push({ name: "Objects on one line", used: most, limit: 8, unit: "", note: "palms both sides and the car, left to right (estimate of what engine 2 can set up)" });
     items.push({ name: "Engine 2 layout problems", used: chk.problems.length, limit: 0, unit: "",

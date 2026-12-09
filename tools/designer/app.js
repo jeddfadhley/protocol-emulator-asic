@@ -334,7 +334,7 @@
     $("btn-preset").onclick = () => {
       const key = which(), list = key === "car" ? PRESETS.cars : PRESETS.palms, name = $("preset-sel").value;
       edit((d) => {
-        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 4, bottom: 474, light: "#FF0055" } : { count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 };
+        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 4, bottom: 474, light: "#FF0055" } : { count: 3, x: -390, aim: 480, near: 1.95, cell: 10, spacing: 0.7 };
         d.scene[key].rows = list[name].slice();
         if (key === "palms") d.scene.palms.anchor = Math.max(0, list[name][list[name].length - 1].indexOf("#") + 1);
       });
@@ -516,7 +516,7 @@
     $("grid-speed").onchange = (e) => edit((d) => { d.scene.grid.speed = e.target.value; });
     toggle("vert-on", "grid.verticals", () => ({ spacing: 120 }));
     $("dash-on").onchange = (e) => edit((d) => { if (e.target.checked) { if (d.scene.road.dash === false) delete d.scene.road.dash; } else d.scene.road.dash = false; });
-    toggle("palms-on", "palms", () => ({ rows: PRESETS.palms.Palm.slice(), anchor: 5, count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 }));
+    toggle("palms-on", "palms", () => ({ rows: PRESETS.palms.Palm.slice(), anchor: 5, count: 3, x: -390, aim: 480, near: 1.95, cell: 10, spacing: 0.7 }));
     toggle("car-on", "car", () => ({ rows: PRESETS.cars["Louvred fastback"].slice(), cell: 4, bottom: 474, light: "#FF0055" }));
     $("btn-car-legal").onclick = () => {
       const L = S.legalCar(design);

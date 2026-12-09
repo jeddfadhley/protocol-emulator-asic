@@ -7,7 +7,11 @@
     "pink": "#FF00AA",
     "yellow": "#FFFF55",
     "orange": "#FFAA00",
-    "rose": "#FF0055"
+    "rose": "#FF0055",
+    "title yellow": "#FFFF55",
+    "title orange": "#FFAA00",
+    "title red": "#FF5500",
+    "title salmon": "#FF5555"
   },
   "scene": {
     "horizon": 300,
@@ -18,17 +22,32 @@
       "colour": "purple"
     },
     "sun": {
-      "centre": [320, 205],
+      "centre": [
+        320,
+        205
+      ],
       "radius": 110,
       "stops": [
-        [0, "yellow"],
-        [0.5, "orange"],
-        [1, "rose"]
+        [
+          0,
+          "yellow"
+        ],
+        [
+          0.5,
+          "orange"
+        ],
+        [
+          1,
+          "rose"
+        ]
       ],
       "stripes": {
         "from": 0.5,
         "count": 6,
-        "gap": [2, 8]
+        "gap": [
+          2,
+          8
+        ]
       }
     },
     "road": {
@@ -83,11 +102,11 @@
       ],
       "anchor": 5,
       "count": 3,
-      "x": 8,
+      "x": -390,
       "cell": 10,
-      "spacing": 1.3,
-      "speed": 0,
-      "aim": 300
+      "spacing": 0.7,
+      "aim": 480,
+      "near": 1.95
     },
     "car": {
       "rows": [
@@ -113,6 +132,28 @@
       "cell": 4,
       "bottom": 474,
       "light": "#FF0055"
+    },
+    "title": {
+      "rows": [
+        "..####.#...#.####...###..#...#.#.#...#.#...#",
+        "..#....#...#.#...#.#...#.##..#.#.#...#.##.##",
+        "..#....#...#.#...#.#...#.#.#.#.#.#...#.#.#.#",
+        "..#....#####.####..#...#.#..##.#.#...#.#.#.#",
+        "..#....#...#.#.#...#...#.#...#.#.#...#.#...#",
+        "..#....#...#.#..#..#...#.#...#.#.#...#.#...#",
+        "..####.#...#.#...#..###..#...#.#..###..#...#"
+      ],
+      "colours": [
+        "title yellow",
+        "title yellow",
+        "title orange",
+        "title orange",
+        "title red",
+        "title salmon",
+        "rose"
+      ],
+      "top": 40,
+      "x": 228
     }
   },
   "frames": 64

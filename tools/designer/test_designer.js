@@ -58,9 +58,12 @@ test("bad designs are refused", () => {
   assert.match(bad((d) => { d.scene.road.dash = { width: 4 }; }).join(), /width 2, per_square 1/);
   assert.match(bad((d) => { d.scene.road.vanish = 600; }).join(), /outside 160..480/);
   assert.match(bad((d) => { d.scene.palms.cell = 5; }).join(), /must be even/);
-  { const d = JSON.parse(text); d.scene.car.cell = 6; const c = S.compile(d).scene;
-    assert.ok(S.engine2Check(c).problems.some((m) => /car covers a road edge/.test(m)), "car over the road edge refused");
-    assert.deepStrictEqual(S.legalCar(d), { cell: 4, bottom: d.scene.car.bottom }); }
+  assert.match(bad((d) => { d.scene.car.cell = 6; }).join(), /cells of 4 pixels/);
+  assert.match(bad((d) => { d.scene.title.rows[0] = "#".repeat(21) + "#." + ".".repeat(21); }).join(), /cells 21 and 22/);
+  { const d = JSON.parse(text); d.scene.palms.x = -600; const c = S.compile(d).scene;
+    assert.ok(S.engine2Check(c).problems.some((m) => /starts at pixel/.test(m)), "palm off the screen refused"); }
+  { const d = JSON.parse(text); d.scene.palms.near = 1; const c = S.compile(d).scene;
+    assert.ok(S.engine2Check(c).problems.length, "palms over the car refused"); }
 });
 
 test("the sketch follows scene.py: video2's stored frame hashes", () => {
@@ -109,7 +112,7 @@ function exactCheck() {
   const r = JSON.parse(out);
   if (!r.ok && r.waiting) return { skip: r.waiting };
   if (!r.ok) throw new Error("the build command refused the default design: " + r.error);
-  const P = require(path.join(root, "docs", "playground", "pemu.js"));
+  const P = require(path.join(fs.existsSync(path.join(chip, "docs", "playground", "pemu.js")) ? chip : root, "docs", "playground", "pemu.js"));
   const { runExact } = require("./exact.js");
   const t0 = Date.now();
   const res = runExact(P, r.writes, nframes);
