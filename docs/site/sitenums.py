@@ -23,10 +23,11 @@ LIMITS = [
 ]
 
 N = {
-    # Layout sign-off: gds run 48222617918 (README.md:7 on lock-candidate). Firmware and docs assume 50 MHz.
+    # Layout sign-off: gds run 48342849016 on the lock commit. Its GDS equals that of the first sign-off run 48222617918 (f9978367)
+    # byte for byte apart from timestamps (compared 9 Dec, sha256 of the timestamp-zeroed stream 9e4d6b2a). Docs assume 50 MHz.
     "signoff-clock": "66 MHz",
     "signoff-slack": "+0.617 ns",
-    "signoff-run": "48222617918",
+    "signoff-run": "48342849016",
     "run-clock": "50 MHz",
     "tile": "8 × 4 tiles",
     # Pad-timing proof: formal-pads run 48342880770 on the lock commit 05ab6850 (48/48 counterexamples), formal/ni_pad_sanity.sh.

@@ -165,7 +165,7 @@ AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents;
 | Setup slack at 66 MHz, slow corner | +0.617 ns |
 | DRC, LVS, antenna | 0, 0, 0; precheck passes |
 
-Built in CI with Tiny Tapeout's flow. [Sign-off run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
+Built in CI with Tiny Tapeout's flow. [Sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
 
 ## Limits and reproduction
 

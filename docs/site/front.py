@@ -189,7 +189,7 @@ def evidence_rows():
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band.",
          "Silicon. A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
         ("Layout sign-off", f"Setup and hold met at {t('signoff-clock')} on the routed tile; slow-corner setup margin "
-         f"{t('signoff-slack')}. Firmware and documents assume {t('run-clock')}.", "Measurement on silicon.", run("signoff-run", "gds run")),
+         f"{t('signoff-slack')}. Firmware and documents assume {t('run-clock')}.", "Measured timing; static timing analysis is a model.", run("signoff-run", "gds run")),
     ]
 
 

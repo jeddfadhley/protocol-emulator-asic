@@ -8,7 +8,7 @@ from html import escape
 
 from components import DOCS, read_json
 
-RUN = "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918"
+RUN = "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016"
 ASSETS = [f"media/render/tour/pemu-v5-tour{i}.webp" for i in range(7)] + [
     "figures/v5-floorplan.json", "figures/floorplan_v5.py"]
 # Overlay colours: the chip's VGA palette (RGB222), picked to stand apart from the render's cyan, pink and orange.
@@ -31,7 +31,7 @@ def stops():
          "130 nm process. The metal layers are pulled apart so you can see them. Orange stripes and posts carry power, "
          "blue, pink and purple are signal wires, and the four pale blocks along the front are memories. "
          f"About {p('unused')} of the tile is empty space or filler cells.",
-         "Sign-off run 48222617918; layer heights exaggerated"),
+         "Sign-off run 48342849016; layer heights exaggerated"),
         (1, ["pins"], "Pins",
          f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge, within 191 µm of the corner. "
          "The tile has no pads of its own: Tiny Tapeout’s multiplexer connects them to the chip’s pads.",

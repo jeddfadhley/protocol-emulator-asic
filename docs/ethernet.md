@@ -188,7 +188,7 @@ a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
 - The firmware's timing assumes a 50 MHz clock (5 clocks per bit), and
   10BASE-T allows only ±0.01%, so Ethernet needs exactly 50 MHz. The
   layout is signed off at 66 MHz at every corner (setup slack +0.617 ns
-  at the slow corner, 1.08 V, 125 °C; run 48222617918, `src/config.json`),
+  at the slow corner, 1.08 V, 125 °C; gds run 48342849016, `src/config.json`),
   so 50 MHz has about 5.5 ns of setup margin at every corner.
 
 ## Verification

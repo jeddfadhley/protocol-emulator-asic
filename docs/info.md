@@ -60,7 +60,7 @@ The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhle
 
 Clock the design at 50 MHz. The layout is constrained and signed off at
 66 MHz (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
-setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
+setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)).
 50 MHz runs with that margin.
 The host SPI clock must be at most clk / 8.
 
