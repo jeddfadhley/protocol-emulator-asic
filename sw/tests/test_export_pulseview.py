@@ -25,7 +25,10 @@ CLI = os.environ.get("SIGROK_CLI") or shutil.which("sigrok-cli")
 
 
 def used_texts(results, used):
-    """(decoder, class, text) of the annotation classes a check reads."""
+    """(decoder, class, text) of the annotation classes a check reads, in
+    (start, end, decoder, class, text) order: sigrok-cli prints annotations
+    that start together (an I2C address and its R/W bit, a USB packet and
+    its CRC) in another order than the stand-in collects them."""
     out = []
     for ss, es, dec, kind, d in results:
         if kind != "ann":
@@ -33,9 +36,9 @@ def used_texts(results, used):
         for u in used:
             udec, ucls = u.split("=", 1)
             if udec in ("*", dec) and ucls in ("*", d[0]):
-                out.append((dec, d[0], d[1][0]))
+                out.append((ss, es, dec, d[0], d[1][0]))
                 break
-    return out
+    return [r[2:] for r in sorted(out)]
 
 
 def decode_vcd_standin(path, stack, names):
