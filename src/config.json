@@ -57,7 +57,7 @@
   "TIMING_VIOLATION_CORNERS": ["*"],
 
   "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",
-  "//": "IHP-Open-PDK commit 2bbec755, the PDK the cmos5l flow pins). The recipe is tt_um_loom's",
+  "//": "IHP-Open-PDK 2bbec755; byte-identical at e73adb40, the PDK of run 48222617918). Recipe: tt_um_loom's",
   "//": "(github.com/thomasgilbert481/tt_um_loom, src/config.json and src/pdn_cfg.tcl), which took a",
   "//": "512x16 through hardening, precheck and gl_test on cmos5l, with KLayout DRC sign-off as in",
   "//": "github.com/MarcosAsh/protocol-emulator (three 512x16 along the bottom edge of an 8x4 block).",

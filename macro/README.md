@@ -5,7 +5,9 @@ fixed copy:
 
 - Repository: <https://github.com/IHP-GmbH/IHP-Open-PDK>, commit
   `2bbec755dc67ca3db0261c3d6163e15735d66710` (the PDK the Tiny Tapeout cmos5l
-  flow pins; `ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram` links to these files)
+  flow pins; `ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram` links to these files).
+  The same files are byte-identical (same git blob hashes) at PDK commit
+  `e73adb40`, which the signed-off GDS run 48222617918 used.
 - Path: `ihp-sg13g2/libs.ref/sg13g2_sram/{gds,lef,lib,cdl,verilog}/`
 - Licence: Apache License 2.0, `LICENSE-IHP-Open-PDK` (copied from the
   repository root at that commit)

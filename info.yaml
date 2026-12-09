@@ -40,7 +40,7 @@ pinout:
   ui[4]: "HOST_CS_N"
   ui[5]: "HOST_SCK"
   ui[6]: "HOST_MOSI"
-  ui[7]: "IN15 (engine input)"
+  ui[7]: "IN15 (engine input); reset strap: high during reset starts uo_out[6:0] high"
 
   # Outputs
   uo[0]: "OUT8 (engine output)"

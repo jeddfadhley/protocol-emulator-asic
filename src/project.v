@@ -5,7 +5,7 @@
 
 `default_nettype none
 
-// PEMU: a programmable protocol emulator. Two engines run firmware that
+// PEMU: a programmable protocol emulator. Three engines run firmware that
 // drives and samples pins with cycle-exact timing. A host loads programs
 // and moves data over SPI. See docs/isa.md.
 //
