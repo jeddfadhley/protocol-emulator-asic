@@ -349,6 +349,14 @@ def test_cli_closes_link_after_posted_writes(monkeypatch):
     assert made[0].ser.spi.core.ctrl & 3 == 3
 
 
+def test_cli_load(link, tmp_path):
+    f = tmp_path / "w.json"
+    f.write_text('{"writes": [[100, 255], [96, 0]]}')
+    rc, out = run(["load", str(f)], link)
+    assert rc == 0 and "sent 2 writes" in out, out
+    assert link.ser.spi.core.pin_oe & 0xFF == 0xFF
+
+
 def test_cli_vga_text(link):
     rc, out = run(["vga", "Hi", "there"], link)
     assert rc == 0, out

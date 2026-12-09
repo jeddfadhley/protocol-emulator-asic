@@ -616,6 +616,25 @@ def cmd_vga(args, out):
     return 0
 
 
+def cmd_load(args, out):
+    """Reset the chip and send a list of host register writes, [[addr, value],
+    ...] in JSON (a list, or an object with a "writes" list): the form a
+    video design's writes() gives, so a design rendered on the PC runs
+    unchanged on the board."""
+    import json
+    with open(args.file) as f:
+        data = json.load(f)
+    writes = data["writes"] if isinstance(data, dict) else data
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    for addr, value in writes:
+        chip.write(addr, value)
+    print(f"sent {len(writes)} writes from {os.path.basename(args.file)}", file=out)
+    return 0
+
+
 IR_DIV = 657          # 13.16 us ticks: half a 38 kHz carrier period at 50 MHz
 
 
@@ -934,6 +953,10 @@ def build_parser():
     vg.add_argument("--emu", action="store_true",
                     help="draw the emu beside the text (lines of up to 5 letters)")
     vg.set_defaults(func=cmd_vga)
+    ld = sub.add_parser("load", help="reset, then send a JSON list of [addr, value] "
+                        "register writes (a video design's writes)")
+    ld.add_argument("file")
+    ld.set_defaults(func=cmd_load)
     mu = sub.add_parser("music", help="play a tune from the packet RAM on PEMU pin 7 "
                         "(Basys 3: Pmod JA10)")
     mu.add_argument("--bpm", type=int, default=None,
