@@ -562,3 +562,22 @@ def test_no_os_specific_code():
     for bad in ("subprocess", "os.system", "glob.glob", "osascript", "termios", "fcntl",
                 "winreg", "sys.platform"):
         assert bad not in src, bad
+
+
+def test_sleep_waits_for_posted_writes():
+    """sleep() must start only after the bridge has taken every posted write.
+    On a real board the posted write that starts the engines can still be
+    queued on the USB link; sleeping at once let the following stop write
+    arrive right behind it (xray self on a Basys 3: every shot cut short)."""
+    seen = []
+
+    class Bridge(FakeBridge):
+        def sleep(self, seconds):
+            seen.append(lk._pending)
+            super().sleep(seconds)
+
+    lk = fpga.SerialLink(ser=Bridge())
+    lk.transfer(bytes([0x00, 0x00, 0x12, 0x34]))     # a posted register write
+    assert lk._pending
+    lk.sleep(1e-3)
+    assert seen == [0]
