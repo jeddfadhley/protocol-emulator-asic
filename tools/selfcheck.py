@@ -66,8 +66,8 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"decide the same way for every input", r"decide the same way for any data",
                   r"whose pin timing you can calculate", r"almost any wire protocol",
                   r"data cannot move (its|an) output edge", r"while the program's branches and waits"]
-STORY_FIRST = ["README.md", "docs/judges.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
-LIMITS_PAGES = ["README.md", "docs/judges.md"]                 # must list the four LIMITS verbatim
+STORY_FIRST = ["README.md", "docs/writeup.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
+LIMITS_PAGES = ["README.md"]                 # must list the four LIMITS verbatim
 
 # docs/writeup.md phrase -> sitenums key, as for the README. The write-up also opens with STORY_SENTENCE.
 WRITEUP_NUMS = [
@@ -106,7 +106,6 @@ WRITEUP_NUMS = [
     (r"(\d+ of \d+) drawn attempts decode", "draw-rtl-total", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"SPI write takes about (\d+)", "spi-write-clocks", None),
-    (r"takes about (\d+) clocks per write", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
     (r"([\d,]+) comparison points", "eq-points", None),

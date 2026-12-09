@@ -1,4 +1,4 @@
-# A judge following README.md and docs/judges.md literally on a clean runner.
+# A judge following README.md and the write-up's "Check it yourself" (docs/writeup.md) literally on a clean runner.
 # The commands and expected output are extracted from the markdown by
 # tools/readme_literal.py, so docs and test cannot drift. Fails on any exit
 # code, output mismatch, missing tool, or a step much slower than stated.

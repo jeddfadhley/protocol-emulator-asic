@@ -8,7 +8,7 @@ A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet blo
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
-[Write-up](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html) · [For judges](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) · [Verification](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) · [Results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Demos](https://jeddfadhley.github.io/protocol-emulator-asic/demos.html) · [Playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) · [Reference](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html)
+[Write-up](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html) · [Check it yourself](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html#check-it-yourself) · [Verification](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) · [Results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Demos](https://jeddfadhley.github.io/protocol-emulator-asic/demos.html) · [Playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) · [Reference](https://jeddfadhley.github.io/protocol-emulator-asic/reference.html)
 
 ## Pin timing is fixed by the program
 

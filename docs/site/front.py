@@ -73,7 +73,7 @@ def hero():
 <p class="lede">{escape(STORY_SENTENCE)} Three engines run short programs on counted clock ticks, and a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a> <a href="judges.html">For judges: ten minutes</a></p></div></div>'''
+<a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div></div>'''
 
 
 def stats():
@@ -242,7 +242,7 @@ def verification_page(render):
     hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
              'gates, layout and board, each checked against the one before">'
              '</figure>' + phone_flow(LADDER, "ladder"))
-    hook += '<p class="judges-link"><a href="judges.html">For judges: five checks in ten minutes</a></p>'
+    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
             chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + evidence_table())
@@ -353,6 +353,8 @@ def writeup_page(text, render, extra=None):
         contents.append((anchor, inline(heading)))
         sections.append(chapter(anchor, inline(heading), render(md)))
     markup = "".join(sections)
+    # The five checks (formerly judges.html) stack as cards on phones.
+    markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
     for name, make in components.items():
         marker = f"<!-- {name} -->"
@@ -408,22 +410,11 @@ def writeup_page(text, render, extra=None):
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
 
 
-# ---------------------------------------------------------------- judges
-
-def judges_page(render):
-    """docs/judges.md on one screen: the claim as the lead, the five checks as one table (cards on phones), the limits.
-    Template keys are not allowed in judges.md (tools/selfcheck.py)."""
-    text = re.sub(r"<!--.*?-->", "", (Path(__file__).parent.parent / "judges.md").read_text(), flags=re.S)
-    head, rest = text.split("\n## Five checks\n", 1)
-    checks, limits = rest.split("\n## Limits\n", 1)
-    claim = re.search(r"\*\*(.+?)\*\*", head, re.S).group(1)
-    body = (render(checks).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
-            .replace(f"{REPO}/blob/{REV}/docs/verification.md", "verification.html"))
+def stack_table(body):
+    """A record table becomes labelled cards on phones (the "Check it yourself" table)."""
     heads = re.findall(r"<th>(.*?)</th>", body)
     def label(row):
         cells = re.findall(r"<td>(.*?)</td>", row.group(0), re.S)
         return "<tr>" + labelled(cells, heads) + "</tr>"
-    body = re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
-    return doc("For judges: ten minutes", escape(claim), "", [],
-               f'<section class="judges" id="checks"><h2>Five checks</h2>{body}</section>'
-               f'<section class="judges" id="limits"><h2>Limits</h2>{render(limits)}</section>')
+    return re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
+

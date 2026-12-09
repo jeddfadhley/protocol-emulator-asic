@@ -2,7 +2,8 @@
 Write-up for the Jane Street x Tiny Tapeout protocol emulator competition.
 The first sentence is STORY_SENTENCE in docs/site/sitenums.py, verbatim; the numbers are sitenums values
 (tools/selfcheck.py checks both). The site (docs/site/front.py) links these "## " headings: Measured on a
-real board, Protocols, Hardware and area, Limits and reproduction. Keep those names.
+real board, Protocols, Hardware and area, Limits and reproduction, Check it yourself. Keep those names;
+tools/readme_literal.py runs the "Check it yourself" table literally.
 The first figure becomes the page's opening picture. docs/figures/make_writeup_figures.py draws every wu-*.svg.
 -->
 
@@ -14,7 +15,7 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 **Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way.**
 
-That is proved on the whole chip, checked by a tool for every shipped program, and measured on an FPGA board. [Checks for judges](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) · [Manual](isa.md) · [Pins](../info.yaml)
+That is proved on the whole chip, checked by a tool for every shipped program, and measured on an FPGA board. [Check it yourself](#check-it-yourself) · [Manual](isa.md) · [Pins](../info.yaml)
 
 | | |
 |---|---|
@@ -135,7 +136,7 @@ Each layer is checked against the layer before it.
 
 ![Five steps left to right: model, RTL, gates, layout and board, each checked against the one before](figures/wu-ladder.svg)
 
-*From the manual to the board. Silicon is the one step not taken.*
+*From the manual to the board.*
 
 | Check | Result |
 |---|---|
@@ -169,15 +170,19 @@ Built in CI with Tiny Tapeout's flow. [Sign-off run 48342849016](https://github.
 
 ## Limits and reproduction
 
-- **No outside device yet.** The same RTL runs on an FPGA board, and no outside device has answered it yet. The USB keyboard and three real-device tests (a BME280 sensor, a W25Q flash chip, a second microcontroller as UART receiver) are ready and have run in simulation only. [Bench plan](real-devices.md)
+- **No outside device yet.** The same RTL runs on an FPGA board, and no outside device has answered it yet. The USB keyboard and three real-device tests have run in simulation only. [Bench plan](real-devices.md)
 - **Proof scope.** The proof covers digital edges, not pad delay, glitches, the SPI data-out pin or the memories, and only programs whose branches and waits do not depend on data.
-- **Blind tests** were transmitters in simulation, with the decoder source visible.
-- **Host rate.** The host's SPI takes about 220 clocks per write; faster data must be staged in the packet RAM.
 
-To check it yourself, from the repository root:
+## Check it yourself
 
-```sh
-./reproduce.sh -j4
-```
+Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, both in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
 
-The [judges page](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) has five checks with one command each and the output to expect.
+| Check | Run | You should see | Record |
+|---|---|---|---|
+| 1. A 6-instruction program sends text on a pin (1 s) | `(cd sw && python3 hello_uart.py)` | `Hi` | [Program](../sw/hello_uart.py) |
+| 2. Data cannot move an edge in one engine, for runs of any length; 17 weakened versions must fail (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | The whole-chip version (all 15 outputs at the pads, 48 broken versions, 47 min): [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) |
+| 3. The RTL equals the Python model on every clock (in CI; 15 min locally with `./reproduce.sh --only cosim -j4`) | open the run | lockstep, 150 random programs x 3,000 clocks per CI run; 20 million random clocks in the long run | [Long run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
+| 4. A protocol drawn by a public beacon and written by a fresh AI agent passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
+| 5. Shipped firmware passes sigrok's protocol decoders (1 min) | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` | [sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
+
+All checks at once: `./reproduce.sh -j4` (30 to 45 minutes on four cores). Sign-off facts: IHP 130 nm, 8 × 4 tiles, signed off at 66 MHz (setup slack +0.617 ns at the slow corner), firmware at 50 MHz, [gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016).

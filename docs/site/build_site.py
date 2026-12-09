@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, judges_page, landing, results_page, verification_page, writeup_page
+from front import demos_page, landing, results_page, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
@@ -28,7 +28,7 @@ SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
 DESC = DESCRIPTION
 TOOLS = ["playground"]
 # Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
-# Their old URLs redirect so outside links keep working. The judges page is back as a one-screen page (plan item h).
+# Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
 RETIRED = {
     "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
@@ -36,6 +36,8 @@ RETIRED = {
     # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
     "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
     "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
+    # The judges page is folded into the write-up (owner, 9 Dec): "the write-up should be for judges".
+    "judges.html": ("Check it yourself", "writeup.html#check-it-yourself"),
 }
 REFERENCE = {
     "isa": "Instruction set and registers", "programming": "Assembly programming",
@@ -53,8 +55,8 @@ LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "
 
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
-    # Pages outside the top bar name themselves; judges.html is not under any section, so no tab is marked.
-    here = {"judges.html": "For judges", "power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
+    # Pages outside the top bar name themselves.
+    here = {"power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
@@ -357,8 +359,6 @@ def main(output, viewer_dir=None):
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
-    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(lambda md: render_md(md, LOCAL_PAGES)), "judges.html",
-        description="Ten minutes: the claim, five checks with one command each and their expected output, and the limits."))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))

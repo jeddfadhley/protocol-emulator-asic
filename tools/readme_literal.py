@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Follow the README and docs/judges.md literally, as a judge on a clean machine.
+"""Follow the README and the write-up's "Check it yourself" literally, as a judge on a clean machine.
 
 The commands and the expected output are read from the markdown, so the docs
 and this test cannot drift apart:
 
-  README.md "Native tools first" line   install commands for this OS
+  "Native tools first" line             install commands for this OS (README.md, or test/README.md it links)
   README.md "First five minutes"        numbered steps; inline `commands`
-  docs/judges.md "Five checks"          the "Once" setup command, then the table:
+  docs/writeup.md "Check it yourself"   the "Once" setup command, then the table:
                                         Run / You should see / "(N s|min)" in Check
 
 Every command runs in ONE shell session, in document order, so `cd` and
@@ -63,9 +63,10 @@ def is_command(code):
 
 def install_steps(readme):
     """README 'Native tools first: macOS `brew ...`; Ubuntu `sudo apt ...`, plus OSS CAD Suite'."""
-    line = next((l for l in readme.splitlines() if l.startswith("Native tools first")), None)
+    # The README links its native-tools line to test/README.md ("Running the checks locally"); follow the link.
+    line = next((l for t in (readme, read("test/README.md")) for l in t.splitlines() if l.startswith("Native tools first")), None)
     if line is None:
-        sys.exit("README has no 'Native tools first' line")
+        sys.exit("neither README.md nor test/README.md has a 'Native tools first' line")
     steps = []
     osname = "macOS" if platform.system() == "Darwin" else "Ubuntu"
     m = re.search(rf"{osname} `([^`]+)`", line)
@@ -112,7 +113,7 @@ def five_minutes(readme):
 
 
 def judges(md):
-    sec = section(md, "Five checks")
+    sec = section(md, "Check it yourself")
     steps = []
     once = next((l for l in sec.splitlines() if l.startswith("Once")), None)
     if once:
@@ -124,15 +125,17 @@ def judges(md):
     ci, ri, ei = head.index("Check"), head.index("Run"), head.index("You should see")
     for row in rows[2:]:
         cells = [c.strip() for c in row.strip("|").split("|")]
-        run = CODE.search(cells[ri]).group(1)
-        exp = CODE.search(cells[ei]).group(1)
+        run, exp = CODE.search(cells[ri]), CODE.search(cells[ei])
+        if not run or not exp:
+            continue  # a record to open (e.g. a CI run), not a command to run
+        run, exp = run.group(1), exp.group(1)
         steps.append(dict(src="judges " + cells[ci].split(".")[0], cmd=run, run=run, expect=exp,
                           stated=stated_seconds(cells[ci])))
     return steps
 
 
 def plan(skip_install=False):
-    readme, jmd = read("README.md"), read("docs/judges.md")
+    readme, jmd = read("README.md"), read("docs/writeup.md")
     steps = [] if skip_install else install_steps(readme)
     steps += five_minutes(readme)
     steps += judges(jmd)
