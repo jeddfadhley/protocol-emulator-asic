@@ -60,6 +60,6 @@ Fix (in `test/mutate_auto.py`, `make_mutant`): any
 `$paramod\<module>\<P>=s32'<bits>...` instance becomes
 `<module> #(.P(<value>), ...)`, and connections to `.f_*_o` ports are
 wrapped in `` `ifdef FORMAL ``. With the fix, the unmutated netlist of
-`pe_core` and of the top level both build (Mac, iverilog 12). The sample of
+`pe_core` and of the top level both build and pass the 12-seed co-simulation (Mac, iverilog 12, Yosys 0.69), so a kill in those modules is a real test failure, not a netlist artefact. The sample of
 300 does not change (same seed, same Yosys), so the next run scores the
 same mutants with pe_core and the top level included.
