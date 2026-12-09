@@ -1,0 +1,262 @@
+# The signed-off layout at its signed-off clock (66 MHz, src/config.json
+# CLOCK_PERIOD 15.151515 ns), timed gate-level simulation at the slow corner
+# (setup) and the fast corner (hold). See docs/gl-slow66.md.
+#
+#   tests  - the chip tests (gl-timed.yaml, the same selection as every
+#            timed gate-level run) at 15.151515 ns; a shard fails on any
+#            SDF error or warning.
+#   fuzz   - random three-engine programs (test/test_gl_fuzz.py, cases from
+#            test/fuzz_programs.py) through the pins, every pin and enable
+#            compared with the Python model at both clock edges, on the RTL
+#            and at each corner; the merge also compares each corner's
+#            sampled pins with the RTL's, clock for clock.
+#
+# Run: gh workflow run gl-slow66.yaml --ref gl-slow66 [-f gds_run_id=48342849016]
+name: gl-slow66
+on:
+  # create: registers the workflow when the branch is pushed; the jobs are skipped.
+  create:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run whose netlist and SDFs are simulated'
+        type: string
+        default: '48342849016'
+      corners:
+        type: string
+        default: 'slow,fast'
+      clk_ns:
+        type: string
+        default: '15.151515'
+      fuzz_seed0:
+        type: string
+        default: '1'
+      fuzz_cases:
+        description: 'random cases per corner'
+        type: string
+        default: '200'
+      fuzz_shards:
+        description: 'jobs per corner for the random cases'
+        type: string
+        default: '20'
+      fuzz_clocks:
+        description: 'run clocks per case after the setup'
+        type: string
+        default: '2080'
+      run_tests:
+        description: 'also run the chip tests'
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_tests
+    uses: ./.github/workflows/gl-timed.yaml
+    with:
+      gds_run_id: ${{ inputs.gds_run_id }}
+      corners: ${{ inputs.corners }}
+      clk_ns: ${{ inputs.clk_ns }}
+      shards: 12
+
+  fuzz-plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - name: Netlist, SDFs and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in/sdf
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          cp logs/runs/wokwi/final/sdf/*/*.sdf in/sdf/
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $LIB" >> in/gds.txt
+          sha256sum in/netlist.v in/sdf/*.sdf | tee -a in/gds.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-inputs
+          path: in/
+          retention-days: 7
+
+      - name: Matrix
+        id: m
+        env:
+          CORNERS: ${{ inputs.corners }}
+          SEED0: ${{ inputs.fuzz_seed0 }}
+          CASES: ${{ inputs.fuzz_cases }}
+          SHARDS: ${{ inputs.fuzz_shards }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          s0, n, k = int(os.environ["SEED0"]), int(os.environ["CASES"]), int(os.environ["SHARDS"])
+          per = -(-n // k)
+          inc = []
+          for c in ["rtl"] + [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]:
+              step = n if c == "rtl" else per          # the RTL is fast: one job
+              for i, a in enumerate(range(s0, s0 + n, step)):
+                  inc.append({"corner": c, "shard": i, "seed0": a, "count": min(step, s0 + n - a)})
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": inc}) + "\n")
+          print(len(inc), "jobs")
+          EOF
+
+  fuzz:
+    needs: fuzz-plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.fuzz-plan.outputs.matrix) }}
+    name: fuzz ${{ matrix.corner }} ${{ matrix.shard }} (seeds ${{ matrix.seed0 }}+${{ matrix.count }})
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: fuzz-inputs
+          path: in
+
+      - name: Random programs, pins compared with the model
+        env:
+          CORNER: ${{ matrix.corner }}
+          SHARD: ${{ matrix.shard }}
+          GLFUZZ_SEED0: ${{ matrix.seed0 }}
+          GLFUZZ_COUNT: ${{ matrix.count }}
+          GLFUZZ_CLOCKS: ${{ inputs.fuzz_clocks }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          IN=$PWD/in
+          mkdir -p out
+          export GLFUZZ_OUT=$PWD/out/fuzz_${CORNER}_${SHARD}.json
+          export GLFUZZ_TRACE_DIR=$PWD/out/traces_${CORNER}
+          LOG=$PWD/out/fuzzlog_${CORNER}_${SHARD}.txt
+          cd test
+          set +e
+          if [ "$CORNER" = rtl ]; then
+            make COCOTB_TEST_MODULES=test_gl_fuzz > $LOG 2>&1
+            RES=sim_build/rtl
+          else
+            SDF=$(ls $IN/sdf/*nom_${CORNER}_*.sdf | head -1)
+            echo "corner $CORNER: $SDF, clock $CLK_NS ns"
+            make -f sdf.mk NETLIST=$IN/netlist.v SDF=$SDF CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+                 CLK_NS=$CLK_NS COCOTB_TEST_MODULES=test_gl_fuzz > $LOG 2>&1
+            RES=sim_build/sdf
+          fi
+          set -e
+          grep -E "glfuzz|TESTS=|SDF (ERROR|WARNING|INFO)" $LOG | cut -c1-600 || true
+          if grep -E "SDF (ERROR|WARNING)" $LOG; then echo "::error::SDF not fully read"; exit 1; fi
+          test -f "$GLFUZZ_OUT"
+          python -m cocotb_tools.check_results $(ls $RES/results.xml results.xml 2>/dev/null | head -1)
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fuzz-${{ matrix.corner }}-${{ matrix.shard }}
+          path: out/
+          retention-days: 30
+
+  fuzz-merge:
+    needs: [fuzz-plan, fuzz]
+    if: always() && needs.fuzz-plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fuzz-*
+          path: res
+          merge-multiple: true
+
+      - name: Per-corner table, and each corner's pins against the RTL's
+        env:
+          CORNERS: ${{ inputs.corners }}
+          CLK_NS: ${{ inputs.clk_ns }}
+          SEED0: ${{ inputs.fuzz_seed0 }}
+          CASES: ${{ inputs.fuzz_cases }}
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, gzip, json, os
+          s0, n = int(os.environ["SEED0"]), int(os.environ["CASES"])
+          seeds = range(s0, s0 + n)
+          print(f"## Random programs at the pins, {os.environ['CLK_NS']} ns clock\n")
+          print(open("res/gds.txt").read().splitlines()[0] + "\n")
+          print("| run | cases | clocks | MISO checks | pad changes (model) | mismatches | X samples | hidden pad diffs | same pins as RTL |")
+          print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+          bad = []
+          def trace(c, s):
+              f = f"res/traces_{c}/trace-{s}.json.gz"
+              return json.load(gzip.open(f, "rt")) if os.path.exists(f) else None
+          for c in ["rtl"] + [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]:
+              cases = {}
+              for f in glob.glob(f"res/fuzz_{c}_*.json"):
+                  for r in json.load(open(f))["cases"]:
+                      cases[r["seed"]] = r
+              miss = [s for s in seeds if s not in cases]
+              rs = [cases[s] for s in seeds if s in cases]
+              mm = [r["seed"] for r in rs if r["mismatches"]]
+              same = "-"
+              if c != "rtl":
+                  eq = diff = 0
+                  for s in seeds:
+                      a, b = trace("rtl", s), trace(c, s)
+                      if a is None or b is None:
+                          continue
+                      if a == b:
+                          eq += 1
+                      else:
+                          diff += 1
+                          k = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
+                          bad.append(f"{c}: seed {s} pins differ from RTL first at row {k}: rtl {a[k]} gl {b[k]}")
+                  same = f"{eq} / {eq + diff}"
+              print(f"| {c} | {len(rs)} / {n} | {sum(r['clocks'] for r in rs):,} | {sum(r['miso_checks'] for r in rs):,} | "
+                    f"{sum(r['pad_changes'] for r in rs):,} | {len(mm)} | {sum(r['x_samples'] for r in rs)} | "
+                    f"{sum(r['hidden_pad_diffs'] for r in rs)} | {same} |")
+              bad += [f"{c}: seed {s} no result" for s in miss]
+              bad += [f"{c}: seed {r['seed']} {r['first']}" for r in rs if r["mismatches"]]
+          print("\nhidden pad diffs: clocks where a pad bit of a pin with its enable off "
+                "(not visible at the pin) differs from the model's.\n")
+          if bad:
+              print("**Problems:**\n\n" + "\n".join(f"- {b}" for b in bad[:60]))
+          else:
+              print(f"**{n} / {n} cases match the model at every pin and enable, at every corner; each corner's pins equal the RTL's.**")
+          open("verdict", "w").write("fail" if bad else "ok")
+          EOF
+          test "$(cat verdict)" = ok
