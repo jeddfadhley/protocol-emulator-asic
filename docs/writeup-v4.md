@@ -271,7 +271,7 @@ shows the latest layout built from this repository.*
 
 The hardest problem was wiring: the first 8x4 layouts ran past GitHub's
 6-hour limit. One read port per program memory and latch memories fixed it
-([verification.md](verification.md#6-physical-implementation)).
+([verification.md](verification-details.md#physical-implementation)).
 
 ## 7. Limitations
 

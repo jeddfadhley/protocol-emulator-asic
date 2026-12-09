@@ -1,6 +1,6 @@
 # Timing non-interference proved at the chip's pads (two-chip miter, both clock edges).
-# Theorem P + UART + lemmas + model check, and the 44 sanity mutations; theorem C in parallel.
-# See docs/verification.md (non-interference section). By hand: gh workflow run formal-pads.yaml
+# Theorem P + UART + lemmas + model check, and the 48 sanity mutations; theorem C in parallel.
+# See docs/verification-details.md (section 3). By hand: gh workflow run formal-pads.yaml
 name: formal-pads
 
 on:

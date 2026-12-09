@@ -70,7 +70,7 @@ chip, firmware only).
 | `replay` + `record` or `uart_rx` | (above) | timing X-ray: no new program | final chip |
 
 Shorter versions found with the superoptimiser
-([verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt)).
+([verification.md](verification-details.md#6-shortest-programs-the-superoptimiser-toolssuperopt)).
 The shipped programs are unchanged; none of these has a complete
 correctness proof (bounded solver checks and tests only):
 

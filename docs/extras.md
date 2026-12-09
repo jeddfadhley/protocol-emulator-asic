@@ -28,7 +28,7 @@ The music box plays a melody from note words in packet memory. The browser conve
 
 Three firmware programs use the shared multiplier to classify pulse lengths. On the 293 selection wires, the shipped five-window vote gave an answer for 51.2% of wires and was correct on 98.7% of its answers. The project used this set to select the vote rule. Its sealed evaluation is pending in the recorded results.
 
-[Selection results for the shipped vote](../sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Firmware and tests](verification.md#v5-stage-3-shared-mac-and-the-on-chip-recogniser-branch-v5-c) · [UART demo with earlier weights](verification.md#L1242-L1253)
+[Selection results for the shipped vote](../sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Firmware and tests](verification-details.md#v5-stage-3-shared-mac-and-the-on-chip-recogniser-branch-v5-c) · [UART demo with earlier weights](verification-details.md#v5-stage-3-shared-mac-and-the-on-chip-recogniser-branch-v5-c)
 
 ### Timing X-ray explorer
 

@@ -14,7 +14,7 @@
 ## Overview
 
 PEMU was designed to *speak* protocols. Because its timing is exact to the
-clock, and proven not to depend on data ([verification.md](verification.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
+clock, and proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
 (They were built and measured on the previous revision, which v5 runs

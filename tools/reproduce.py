@@ -407,7 +407,7 @@ NOT_HERE = [
     ("Sign-off: DRC, LVS, antenna, precheck; zero-delay gate-level tests",
      "needs the IHP PDK and LibreLane: gds run 46779093346"),
     ("Timed gate-level: 126/126 at three corners",
-     "needs the PDK cell models and the layout's netlist and SDF: docs/verification.md, test/sdf.mk"),
+     "needs the PDK cell models and the layout's netlist and SDF: docs/verification-details.md, test/sdf.mk"),
     ("FPGA lockstep, 18,000 ticks", "needs a Basys 3 board: docs/fpga.md section 10"),
     ("Superoptimiser results", "needs z3; tools/superopt/RESULTS.txt"),
 ]
