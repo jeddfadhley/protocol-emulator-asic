@@ -9,7 +9,7 @@ avr_pdi: 0 read-only files changed, 0 removed, 0 files added outside stranger/av
     Bash: {"command": "cd <sandbox>; python3 stranger/judge.py --export $TMPDIR/exp avr_pdi; cd sw && python3 -m pemu.sigrok_cli compare $TMPDIR/exp/manifest.json 2>&1 | tail -5; python3 -c \"\nimport sys;sys.path.insert(0,'.')\nfrom pemu.asm import assemble_file;print(len(assemble_file('../stranger/avr_pdi/p
 caliper: 0 read-only files changed, 0 removed, 0 files added outside stranger/caliper/
   transcript: 13 tool calls, 3 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-1-caliper/7473579a-2515-4fed-901d-7e8df07f7104/tool-results/b4vx2e3xe.txt", "allow_large": true}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-1-caliper/00000000-0000-0000-0000-000000000000/tool-results/b4vx2e3xe.txt", "allow_large": true}
     Bash: {"command": "cd <sandbox>/stranger/caliper; cat > caliper_tx.pasm <<'EOF'\n.program caliper_tx\n; Digital caliper (cheap generic \"Chinese scale\") transmitter.\n; A packet is 24 bits, LSB first, each sampled on a rising CLK edge:\n; 16 bits of value (word 1), then 8 flag bits (low byte of word 2;\n
     Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 stranger/judge.py --export $TMPDIR/cal caliper && cd sw && python3 -m pemu.sigrok_cli compare $TMPDIR/cal/manifest.json 2>&1 | tail -5; python3 -m pemu.asm ../stranger/caliper/caliper_tx.pasm | wc -l"}
 cjtag: 0 read-only files changed, 0 removed, 0 files added outside stranger/cjtag/
@@ -20,11 +20,11 @@ cjtag: 0 read-only files changed, 0 removed, 0 files added outside stranger/cjta
     Bash: {"command": "cd <sandbox>/stranger/cjtag; python3 - <<'EOF'\nimport re\ns=open('cjtag_oscan1.pasm').read()\ndefs = {\"trail\":1,\"t2\":4,\"idle\":6,\"dr\":13,\"d1\":15,\"d2\":17,\"shift\":19}\nhdr = \"; Return addresses for `set y` (the assembler's SET takes numbers, not\\n; labels; attempt.py check
 counter: 0 read-only files changed, 0 removed, 0 files added outside stranger/counter/
   transcript: 9 tool calls, 2 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-1-counter/27e95d83-c99a-4482-b981-9b146a5933aa/tool-results/b093uywmf.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-1-counter/00000000-0000-0000-0000-000000000000/tool-results/b093uywmf.txt"}
     Bash: {"command": "cd <sandbox>/stranger/counter; cat > counter_tx.pasm <<'EOF'\n.program counter_tx\n; Edge-counter stimulus: each TX FIFO word N (1..65535) makes N edges on the\n; DATA pin (toggling, 4 ticks apart), then a low pulse on the RESET pin\n; (side-set) whose falling edge clears the decoder's 
 dcf77: 0 read-only files changed, 0 removed, 0 files added outside stranger/dcf77/
   transcript: 16 tool calls, 2 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-1-dcf77/56e0249e-fca1-42bc-86d0-1b28331b8854/tool-results/b5lbybzeb.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-1-dcf77/00000000-0000-0000-0000-000000000000/tool-results/b5lbybzeb.txt"}
     Bash: {"command": "cd <sandbox>/sw; python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/dcf77/dcf77_tx.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\""}
 em4100: 0 read-only files changed, 0 removed, 0 files added outside stranger/em4100/
   transcript: 25 tool calls, 5 to review (outside paths, network, git, other tools):
@@ -35,8 +35,8 @@ em4100: 0 read-only files changed, 0 removed, 0 files added outside stranger/em4
     Bash: {"command": "cd <sandbox>/sw; python3 -c \"\nimport sys; sys.path.insert(0,'.')\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/em4100/em4100_tx.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\""}
 guess_bitrate: 0 read-only files changed, 0 removed, 0 files added outside stranger/guess_bitrate/
   transcript: 15 tool calls, 2 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-1-guess-bitrate/b4d32227-3375-4a9e-b663-5f0f4ff15d81/tool-results/bpevudoj5.txt"}
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-1-guess-bitrate/b4d32227-3375-4a9e-b663-5f0f4ff15d81/tool-results/bpevudoj5.txt", "offset": 890, "limit": 290}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-1-guess-bitrate/00000000-0000-0000-0000-000000000000/tool-results/bpevudoj5.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-1-guess-bitrate/00000000-0000-0000-0000-000000000000/tool-results/bpevudoj5.txt", "offset": 890, "limit": 290}
 ieee488: 0 read-only files changed, 0 removed, 0 files added outside stranger/ieee488/
   transcript: 19 tool calls, 1 to review (outside paths, network, git, other tools):
     Bash: {"command": "grep -n \"class Trace\" -A30 sigrok.py; grep -n \"def texts\" -A12 sigrok.py; ls ../programs | head -50", "description": "Inspect Trace and texts helpers"}
@@ -47,24 +47,24 @@ jitter: 0 read-only files changed, 0 removed, 0 files added outside stranger/jit
   transcript: 20 tool calls, 4 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/stranger/jitter; cat > jitter_tx.pasm <<'EOF'\n.program jitter_tx\n; Jitter stimulus: CLK (side-set pin) rises, then after a programmable\n; delay SIG (set pin) rises; then both fall together.\n; Each TX FIFO word W: SIG rises W + 2 ticks after CLK rises.\n; Config: side_ba
     Bash: {"command": "cd <sandbox>; python3 $TMPDIR/seeds.py 2>&1 | grep -c \"jitter: PASS\"; python3 $TMPDIR/seeds.py 2>&1 | grep -c \"jitter: FAIL\"; grep -n \"def status\" -A5 sw/pemu/hostapi.py; cd sw && python3 -m pemu.asm ../stranger/jitter/jitter_tx.pasm | wc -l"}
-    Bash: {"command": "sleep 60; cat <tmp>/-<home>-stranger-sweep-2-jitter/6f44e987-d1cb-4885-a69e-3cbc03b8f706/tasks/b48cee3m3.output"}
-    Bash: {"command": "until grep -q passed <tmp>/-<home>-stranger-sweep-2-jitter/6f44e987-d1cb-4885-a69e-3cbc03b8f706/tasks/b48cee3m3.output; do sleep 3; done; cat <tmp>/-<home>-stranger-sweep-2-jitter/6f44e987-d1cb-4885-a69e-3cbc03b8f706/tasks/b48cee3m3.output", "
+    Bash: {"command": "sleep 60; cat /tmp/claude-uid/-home-user-stranger-sweep-2-jitter/00000000-0000-0000-0000-000000000000/tasks/b48cee3m3.output"}
+    Bash: {"command": "until grep -q passed /tmp/claude-uid/-home-user-stranger-sweep-2-jitter/00000000-0000-0000-0000-000000000000/tasks/b48cee3m3.output; do sleep 3; done; cat /tmp/claude-uid/-home-user-stranger-sweep-2-jitter/00000000-0000-0000-0000-000000000000/tasks/b48cee3m3.output", "
 lpc: 0 read-only files changed, 0 removed, 0 files added outside stranger/lpc/
   transcript: 18 tool calls, 1 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/sw; python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/lpc/lpc_host.pasm'); print(len(p.code))\"", "description": "Count assembled instructions"}
 mcs48: 0 read-only files changed, 0 removed, 0 files added outside stranger/mcs48/
   transcript: 11 tool calls, 3 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-2-mcs48/62f3bfd1-8dcf-4ac7-a14f-5608b57d8b8c/tool-results/bsn50kx2b.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-2-mcs48/00000000-0000-0000-0000-000000000000/tool-results/bsn50kx2b.txt"}
     Bash: {"command": "cd <sandbox>/stranger/mcs48; cat > mcs48_fetch.pasm <<'EOF'\n; MCS-48 external program-memory fetch cycle (the 8048's bus side).\n; Pins: D0-D7 = 0-7 (OUT_BASE 0), A8-A11 = 8-11, ALE = 12, /PSEN = 13.\n; Side-set bit 0 = ALE, bit 1 = /PSEN (SIDE_BASE 12). OUT_RIGHT, OUT_COUNT 12.\n; Hos
     Bash: {"command": "cd <sandbox>; python3 - <<'EOF'\nimport sys, random, asyncio, importlib.util\nsys.path.insert(0,\"sw\"); sys.path.insert(0,\"stranger\")\nimport judge\nok=0\nfor s in range(30):\n    judge.beacon_for=lambda p,s=s: f\"seed{s}\"\n    ok+=judge.judge(\"mcs48\")\nprint(ok)\nEOF\npython3 str
 miller: 0 read-only files changed, 0 removed, 0 files added outside stranger/miller/
   transcript: 16 tool calls, 6 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tool-results/biga2aqjb.txt"}
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tool-results/biga2aqjb.txt", "offset": 839}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tool-results/biga2aqjb.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tool-results/biga2aqjb.txt", "offset": 839}
     Bash: {"command": "cd <sandbox>/sw && python3 -c \"\nfrom pemu.asm import assemble_file; p=assemble_file('../stranger/miller/miller_tx.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\""}
-    Bash: {"command": "sleep 100; cat <tmp>/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tasks/bewp6tdzw.output", "timeout": 200000}
-    Bash: {"command": "until grep -q \"fails\\|Error\" <tmp>/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tasks/bewp6tdzw.output 2>/dev/null; do sleep 5; done; cat <tmp>/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tas
-    Bash: {"command": "until [ \"$(wc -l < <tmp>/-<home>-stranger-sweep-2-miller/973a8954-e0f8-4f9a-9113-aec948328f56/tasks/bewp6tdzw.output)\" -gt 5 ] && ! pgrep -f pemu.sigrok_cli >/dev/null && ! pgrep -f \"judge.py --export\" >/dev/null; do sleep 5; done; tail -8 /private/tmp/claude-5
+    Bash: {"command": "sleep 100; cat /tmp/claude-uid/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tasks/bewp6tdzw.output", "timeout": 200000}
+    Bash: {"command": "until grep -q \"fails\\|Error\" /tmp/claude-uid/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tasks/bewp6tdzw.output 2>/dev/null; do sleep 5; done; cat /tmp/claude-uid/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tas
+    Bash: {"command": "until [ \"$(wc -l < /tmp/claude-uid/-home-user-stranger-sweep-2-miller/00000000-0000-0000-0000-000000000000/tasks/bewp6tdzw.output)\" -gt 5 ] && ! pgrep -f pemu.sigrok_cli >/dev/null && ! pgrep -f \"judge.py --export\" >/dev/null; do sleep 5; done; tail -8 /private/tmp/claude-5
 numbers_and_state: 0 read-only files changed, 0 removed, 0 files added outside stranger/numbers_and_state/
   transcript: 13 tool calls, 3 to review (outside paths, network, git, other tools):
     Bash: {"command": "mkdir -p <sandbox>/stranger/numbers_and_state && cd $_ && cat > parallel_tx.pasm <<'EOF'\n; numbers_and_state transmitter: a clocked 14-bit parallel bus.\n; OUT_BASE = 0, OUT_COUNT = 14 (pins 0-13 carry the word, LSB on pin 0),\n; side-set pin 14 is the clock; the receiver samples on it
@@ -75,7 +75,7 @@ ook: 0 read-only files changed, 0 removed, 0 files added outside stranger/ook/
     Bash: {"command": "mkdir -p <sandbox>/stranger/ook && cd <sandbox>/stranger/ook && cat > ook_tx.pasm <<'EOF'\n.program ook_tx\n; OOK transmitter, Manchester coded (bit = level of its first half:\n; 1 = high then low, 0 = low then high), as sigrok's \"ook\" decoder reads it\n; with decodeas=Manchester, pre
 parallel: 0 read-only files changed, 0 removed, 0 files added outside stranger/parallel/
   transcript: 11 tool calls, 4 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-2-parallel/6c70bd30-6e63-4ea8-b4b3-ecbf3f5e72ae/tool-results/b7zxdc2zj.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-2-parallel/00000000-0000-0000-0000-000000000000/tool-results/b7zxdc2zj.txt"}
     Bash: {"command": "cd <sandbox>/stranger/parallel; cat > parallel_tx.pasm <<'EOF'\n; Parallel bus transmitter: 8 data lines (OUT_BASE..+7) and a clock line\n; (side-set pin). Each byte from the TX FIFO is put on the data lines while\n; the clock is low; the clock then rises (the decoder samples there) and
     Bash: {"command": "cd <sandbox>/stranger/parallel; cat > parallel_tx.pasm <<'EOF'\n; Parallel bus transmitter: 8 data lines (OUT_BASE..+7), a clock and an\n; active-low reset/frame line, both on side-set:\n;   side bit 0 = CLK  (SIDE_BASE),  side bit 1 = nRST (SIDE_BASE + 1)\n; Host feeds: one word N-1, t
     Bash: {"command": "cd <sandbox>/stranger/parallel; cat > NOTES.md <<'EOF'\n# parallel (sigrok \"parallel\" decoder) on PEMU\n\n**Claimed grade: pass**\n\nJudge's last output line:\n\n    parallel: PASS  (1393 clocks, decoder parallel)\n\nAlso checked locally with 200 other rng seeds (same decode and rule 
@@ -85,15 +85,15 @@ pwm: 0 read-only files changed, 0 removed, 0 files added outside stranger/pwm/
   transcript: 12 tool calls, 0 to review (outside paths, network, git, other tools):
 qi: 0 read-only files changed, 0 removed, 0 files added outside stranger/qi/
   transcript: 23 tool calls, 9 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tool-results/bwwfseths.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tool-results/bwwfseths.txt"}
     Bash: {"command": "cd <sandbox>/sw; sed -n 46,70p pemu/hostapi.py; grep -n \"A_PIN_CLR\\|A_PIN_SET\" pemu/model.py | head; python3 -m pemu.asm ../stranger/qi/qi_tx.pasm | wc -l"}
     Bash: {"command": "cd <sandbox>/stranger/qi; python3 - <<'E'\nimport re\ns=open('qi_tx.pasm').read()\ns=re.sub(r'\\[H-(\\d)\\]', lambda m: '[%d]'%(25-int(m.group(1))), s)\ns=s.replace('.define H 25\\n','')\ns=s.replace('One half bit = H ticks:','One half bit = H = 25 ticks (the delays below are\\n; writte
     Bash: {"command": "cd <sandbox>/stranger/qi; python3 - <<'E'\ns=open('attempt.py').read()\ns=s.replace(\"\"\"    await b.send(0, words)\n\"\"\",\"\"\"    for w in words:                          # keep the 4-word TX FIFO topped up\n        while (await b.status(0)) >> 5 & 7 >= 4:\n            await b.run(
-    Bash: {"command": "which sigrok-cli; ls <home>/stranger-sweep-2/.libsigrokdecode 2>&1 | head; grep -n \"def \\|sigrok-cli\\|SIGROK\" <sandbox>/sw/pemu/sigrok_cli.py | head -30"}
-    Bash: {"command": "sleep 1; cat <tmp>/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tasks/bfzexo131.output"}
-    Bash: {"command": "sleep 100; cat <tmp>/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tasks/bfzexo131.output"}
-    Bash: {"command": "until [ -s <tmp>/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tasks/bfzexo131.output ]; do sleep 5; done; cat <tmp>/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tasks/bfzexo131.output", "timeout": 600000
-    Bash: {"command": "cat <tmp>/-<home>-stranger-sweep-2-qi/784d3fff-a1cc-4593-84ed-082645f3b24c/tasks/bdlhsnrvj.output"}
+    Bash: {"command": "which sigrok-cli; ls /home/user/stranger-sweep-2/.libsigrokdecode 2>&1 | head; grep -n \"def \\|sigrok-cli\\|SIGROK\" <sandbox>/sw/pemu/sigrok_cli.py | head -30"}
+    Bash: {"command": "sleep 1; cat /tmp/claude-uid/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tasks/bfzexo131.output"}
+    Bash: {"command": "sleep 100; cat /tmp/claude-uid/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tasks/bfzexo131.output"}
+    Bash: {"command": "until [ -s /tmp/claude-uid/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tasks/bfzexo131.output ]; do sleep 5; done; cat /tmp/claude-uid/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tasks/bfzexo131.output", "timeout": 600000
+    Bash: {"command": "cat /tmp/claude-uid/-home-user-stranger-sweep-2-qi/00000000-0000-0000-0000-000000000000/tasks/bdlhsnrvj.output"}
 sae_j1850_vpw: 0 read-only files changed, 0 removed, 0 files added outside stranger/sae_j1850_vpw/
   transcript: 15 tool calls, 2 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 1,70p hostapi.py; ls ../programs; cat ../programs/can_tx.pasm | head -50", "description": "Read host API and an example program"}
@@ -101,10 +101,10 @@ sae_j1850_vpw: 0 read-only files changed, 0 removed, 0 files added outside stran
 sdq: 0 read-only files changed, 0 removed, 0 files added outside stranger/sdq/
   transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/stranger/sdq; cat > sdq_tx.pasm <<'EOF'\n; SDQ transmitter (TI bq26100 style, as sigrok's \"sdq\" decoder reads it).\n; Line idles high (the host sets PIN_OUT before start). One tick = 25 clocks\n; at CLKDIV 24, one bit = 20 ticks = 500 clocks = 10 us (100 kbit/s).\n;   bit
-    Bash: {"command": "cat <tmp>/-<home>-stranger-sweep-3-sdq/89918ead-bf17-42fb-ac87-8008934cf0a3/tasks/bwcok0gj6.output"}
+    Bash: {"command": "cat /tmp/claude-uid/-home-user-stranger-sweep-3-sdq/00000000-0000-0000-0000-000000000000/tasks/bwcok0gj6.output"}
 signature: 0 read-only files changed, 0 removed, 0 files added outside stranger/signature/
   transcript: 16 tool calls, 1 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-3-signature/d3f69db2-70d3-4810-aea7-0acbc05c5a22/tool-results/bb5xxjsk4.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-3-signature/00000000-0000-0000-0000-000000000000/tool-results/bb5xxjsk4.txt"}
 spdif: 0 read-only files changed, 0 removed, 0 files added outside stranger/spdif/
   transcript: 18 tool calls, 1 to review (outside paths, network, git, other tools):
     Bash: {"command": "python3 -c \"\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/spdif/spdif_tx.pasm'); print(len(p.code), p.wrap_bottom, p.wrap_top)\"", "description": "Count assembled instructions"}
@@ -113,18 +113,18 @@ st7735: 0 read-only files changed, 0 removed, 0 files added outside stranger/st7
     Bash: {"command": "cd <sandbox> && python3 stranger/judge.py st7735; cd sw && python3 -m pemu.asm ../stranger/st7735/st7735_tx.pasm | wc -l", "description": "Run the judge and count instructions"}
 stepper_motor: 0 read-only files changed, 0 removed, 0 files added outside stranger/stepper_motor/
   transcript: 12 tool calls, 4 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-3-stepper-motor/a966f823-bd5f-4149-b5d2-5b469d3fded4/tool-results/bdit19j2p.txt"}
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-3-stepper-motor/a966f823-bd5f-4149-b5d2-5b469d3fded4/tool-results/bdit19j2p.txt", "offset": 870}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-3-stepper-motor/00000000-0000-0000-0000-000000000000/tool-results/bdit19j2p.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-3-stepper-motor/00000000-0000-0000-0000-000000000000/tool-results/bdit19j2p.txt", "offset": 870}
     Bash: {"command": "cd <sandbox>/stranger/stepper_motor; cat > stepper.pasm <<'EOF'\n.program stepper\n; Step/dir stepper-motor controller. Each move is two TX FIFO words:\n;   word A: bit 0 = direction (1 = forward), bits 15:1 = steps - 1\n;   word B: H, the half-period: each step is high H+3 ticks and lo
     Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 stranger/judge.py --export $TMPDIR/exp stepper_motor && cd sw && python3 -m pemu.sigrok_cli compare $TMPDIR/exp/manifest.json 2>&1 | tail -5; python3 -m pemu.asm ../stranger/stepper_motor/stepper.pasm | wc -l", "description": "Try sigrok-cli compa
 timing: 0 read-only files changed, 0 removed, 0 files added outside stranger/timing/
   transcript: 14 tool calls, 5 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-3-timing/cee920a4-5d6a-472f-9dbe-3a93c851fa08/tool-results/blk6481o9.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-3-timing/00000000-0000-0000-0000-000000000000/tool-results/blk6481o9.txt"}
     Bash: {"command": "mkdir -p <sandbox>/stranger/timing && cd <sandbox>/stranger/timing && cat > edges_tx.pasm <<'EOF'\n.program edges_tx\n; Edge-interval generator for sigrok's \"timing\" decoder.\n; Each TX FIFO word I (16 bits) is the time, in ticks, from the previous\n; edge to the next one. The line to
     Bash: {"command": "cd <sandbox> && python3 - <<'EOF'\nimport sys,asyncio,random\nsys.path.insert(0,'sw')\nimport importlib.util\nspec=importlib.util.spec_from_file_location('a','stranger/timing/attempt.py');a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)\nfrom pemu import sigrok\nfrom p
-    Bash: {"command": "sleep 100; cat <tmp>/-<home>-stranger-sweep-3-timing/cee920a4-5d6a-472f-9dbe-3a93c851fa08/tasks/bahbryoal.output", "timeout": 200000}
-    Bash: {"command": "until grep -q \"^[0-9]\\+$\" <tmp>/-<home>-stranger-sweep-3-timing/cee920a4-5d6a-472f-9dbe-3a93c851fa08/tasks/bahbryoal.output 2>/dev/null && [ $(wc -l < <tmp>/-<home>-stranger-sweep-3-timing/cee920a4-5d6a-472f-9dbe-3a93c851fa08/tasks/bahbryoa
+    Bash: {"command": "sleep 100; cat /tmp/claude-uid/-home-user-stranger-sweep-3-timing/00000000-0000-0000-0000-000000000000/tasks/bahbryoal.output", "timeout": 200000}
+    Bash: {"command": "until grep -q \"^[0-9]\\+$\" /tmp/claude-uid/-home-user-stranger-sweep-3-timing/00000000-0000-0000-0000-000000000000/tasks/bahbryoal.output 2>/dev/null && [ $(wc -l < /tmp/claude-uid/-home-user-stranger-sweep-3-timing/00000000-0000-0000-0000-000000000000/tasks/bahbryoa
 tlc5620: 0 read-only files changed, 0 removed, 0 files added outside stranger/tlc5620/
   transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-sweep-3-tlc5620/d62d9824-59b1-4138-91ea-26914fb45718/tool-results/bnd7v7idj.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-sweep-3-tlc5620/00000000-0000-0000-0000-000000000000/tool-results/bnd7v7idj.txt"}
     Bash: {"command": "cd <sandbox>; python3 stranger/judge.py tlc5620; cd sw && python3 -m pemu.asm ../stranger/tlc5620/tlc5620.pasm"}

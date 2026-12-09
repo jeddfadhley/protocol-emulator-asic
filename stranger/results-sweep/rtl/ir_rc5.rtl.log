@@ -1,25 +1,25 @@
-     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at <home>/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /opt/python/bin/python3.12
      -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
      0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
      0.00ns INFO     cocotb                             Seeding Python random module with 1796683789
-     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/python/lib/python3.12/site-packages/cocotb
      0.00ns INFO     cocotb                             Running tests
      0.00ns INFO     cocotb.regression                  running test_stranger_rtl.test_stranger (1/1)
-     0.00ns WARNING  ..Test test_stranger.test_stranger [Errno 2] No such file or directory: '<home>/IdeaProjects/pemu-sweep/stranger/ir_rc5/../../decoder/ir_rc5/lists.py'
+     0.00ns WARNING  ..Test test_stranger.test_stranger [Errno 2] No such file or directory: '/home/user/src/pemu-sweep/stranger/ir_rc5/../../decoder/ir_rc5/lists.py'
                                                         Traceback (most recent call last):
-                                                          File "<home>/IdeaProjects/pemu-sweep/test/test_stranger_rtl.py", line 214, in test_stranger
+                                                          File "/home/user/src/pemu-sweep/test/test_stranger_rtl.py", line 214, in test_stranger
                                                             att = _load(os.path.join(pdir, proto, "attempt.py"), f"attempt_{proto}")
                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                                                          File "<home>/IdeaProjects/pemu-sweep/test/test_stranger_rtl.py", line 70, in _load
+                                                          File "/home/user/src/pemu-sweep/test/test_stranger_rtl.py", line 70, in _load
                                                             spec.loader.exec_module(mod)
                                                           File "<frozen importlib._bootstrap_external>", line 999, in exec_module
                                                           File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
-                                                          File "<home>/IdeaProjects/pemu-sweep/stranger/ir_rc5/attempt.py", line 36, in <module>
+                                                          File "/home/user/src/pemu-sweep/stranger/ir_rc5/attempt.py", line 36, in <module>
                                                             _spec.loader.exec_module(_lists)
                                                           File "<frozen importlib._bootstrap_external>", line 995, in exec_module
                                                           File "<frozen importlib._bootstrap_external>", line 1132, in get_code
                                                           File "<frozen importlib._bootstrap_external>", line 1190, in get_data
-                                                        FileNotFoundError: [Errno 2] No such file or directory: '<home>/IdeaProjects/pemu-sweep/stranger/ir_rc5/../../decoder/ir_rc5/lists.py'
+                                                        FileNotFoundError: [Errno 2] No such file or directory: '/home/user/src/pemu-sweep/stranger/ir_rc5/../../decoder/ir_rc5/lists.py'
      0.00ns WARNING  cocotb.regression                  test_stranger_rtl.test_stranger failed
      0.00ns INFO     cocotb.regression                  *****************************************************************************************
                                                         ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
@@ -29,5 +29,5 @@
                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                     0.00           0.01          0.00  **
                                                         *****************************************************************************************
 - :0: Verilog $finish
-make[1]: *** [<home>/radioconda/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: <home>/IdeaProjects/pemu-sweep/stranger/results-sweep/rtl/ir_rc5.rtl.xml] Error 1
-make: *** [<home>/radioconda/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make[1]: *** [/opt/python/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: /home/user/src/pemu-sweep/stranger/results-sweep/rtl/ir_rc5.rtl.xml] Error 1
+make: *** [/opt/python/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

@@ -1,97 +1,136 @@
-# The catalogue sweep: results
+# Catalogue sweep results
 
-The rules, the 28 decoders and the prediction are in [SWEEP.md](SWEEP.md)
-(pre-registration commit `86b2c06`, before any agent ran). Nothing there was
-changed. This file records what happened.
+28 fresh Claude agents were each given one sigrok protocol decoder and PEMU's manual, and asked to write
+firmware the decoder accepts. **On private judging, 22 of 28 pass under the strictest rule** (withholding
+all five agents seen touching shared files); 26 if only the one agent that ran another agent's script is
+withheld; 27 on the raw judge verdicts. The one hard fail, ir_rc5, loaded a file that existed only in its
+sandbox. The public sigrok-cli replay has not run yet; if it disagrees, the lower verdict counts.
+Both deductions are retrospective: the preregistration gives no scoring rule for an access breach.
+[Preregistration at `86b2c06`](SWEEP.md) · [Interference evidence](results-sweep/interference.md)
 
-## In plain English
+| Provisional count (private judging) | Sweep passes | Of 68 catalogue decoders |
+|---|---:|---:|
+| Withhold all five observed breaches | **22/28** | 59 |
+| Withhold the one agent that ran foreign code | **26/28** | 63 |
+| Recorded private judge verdicts | **27/28** | 64 |
 
-28 fresh AI agents each got one sigrok decoder and the PEMU manual, and
-nothing else. Each one wrote a PEMU program that makes signals for that
-decoder to read.
+Each agent's permitted
+material included the chip manual, example programs and attempt, assembler,
+reference model, judge and the assigned decoder. Each test covers the sending
+side or signal generator in the configuration listed below. All 27 private
+passes were graded as requiring no host help.
 
-- **27 of the 28 pass every judge**: the stand-in decoder and the real
-  sigrok-cli, built both ways the rules name. No attempt needed the host to
-  compute anything for the protocol.
-- **One fails: `ir_rc5`.** Its program is fine, but `attempt.py` loads a
-  helper file from the `decoder/` folder that the agent's sandbox had and
-  the repository does not. In the repository it does not load, so every
-  judge scores it FAIL. That is the official result. A follow-up, clearly
-  marked and not counted, judged it with that one file in place: it passes
-  every judge. This is a harness fault (the sandbox layout differs from the
-  repository), like test 1's swim, and it was not fixed in the official run.
-- **Prediction:** 22 to 27 of 28, most likely 24 to 26. The result, 27,
-  is at the top of the predicted range and above the "most likely" band.
-  Every "medium risk" decoder passed. dcf77, the one marked "hard", passed
-  by running the chip at a declared 10 kHz clock (see below).
-- **On the chip's RTL** (rule 8, reported separately): the RTL matched the
-  reference model on every clock of every attempt that ran, with no
-  difference in any pin or host read. The decoder's verdict on the RTL's own
-  trace: 26 of 27 PASS. The one that fails, `dcf77`, fails for the same
-  reason as `lfast` and `flexray` in tests 1 and 2: its timing assumes a
-  faster host than the SPI port allows (here, because the chip runs at only
-  10 kHz, so loading the program over SPI takes about 1.5 seconds and
-  stretches the 2-second lead-in the decoder uses to find the minute). The
-  model with slowed host accesses fails the same way.
+- In the shared temporary directory, `jitter` probably ran `miller`'s
+  seed-check script first (its output was filtered away), then ran and
+  read `pjdl`'s. Jitter's firmware and expectations
+  were already in place. The three private judges passed all 23 expected
+  annotations on the sweep seed. `pjdl` and `st7735` saw other agents'
+  exported filenames. `cjtag` and `qi` listed the decoder checkout reserved
+  for the judge. Four overlapping comparisons may have opened another
+  export manifest. They stopped before displaying entries or decoding a
+  trace. [Transcript timeline](results-sweep/interference.md)
+- `ir_rc5` failed to load a sandbox-only helper in the repository. It had
+  no exported trace and no verdict from either pinned build. Supplying the
+  helper in a separate follow-up produced a pass. The table excludes that
+  follow-up from every count.
+- In the frozen RTL simulation, the outputs matched the model on all
+  **29,708,112 clocks across 27 attempts**. All **83,210 compared host
+  reads** also matched. The stand-in decoder passed 26 of the 27 traces.
+  At its declared 10 kHz chip
+  clock, `dcf77` missed the first minute marker with SPI host timing.
+  The public sigrok-cli replay and FPGA-board run are outstanding.
 
 ## How it ran
 
-- **Agents:** 28 sessions of Claude Opus 5.5 (`claude-opus-5-5`, Claude
-  Code 2.1.334, [claude-version.txt](results-sweep/claude-version.txt)),
-  three batches (`~/stranger-sweep-1`, `-2`, `-3`), the prompt and
-  sandbox of test 2. All 28 sessions ended normally (exit 0); none died of an
-  infrastructure error, none was resumed or rerun.
-- **Seed:** drand quicknet round 34625212 (2026-12-07 21:30:00 UTC),
-  randomness `05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921`,
-  fetched after the round from api.drand.sh and cross-checked on
-  drand.cloudflare.com (same randomness and signature):
-  [beacon-sweep.txt](beacon-sweep.txt), [beacon-sweep.json](beacon-sweep.json).
-- **Audit:** `sandbox.py check` on all 28
-  ([audit.txt](results-sweep/audit.txt)); attempts brought back with
-  `sandbox.py back` (each `stranger/<name>/` equals its sandbox copy, apart
-  from Python's `__pycache__`); transcripts in
-  [transcripts-sweep/](transcripts-sweep/).
-- **Stand-in judge:** `python3 stranger/collect.py --test 3`
-  ([results-sweep/results.md](results-sweep/results.md), `.json`, one
-  `.log` per attempt).
-- **Real sigrok-cli, privately:** an Ubuntu 24.04 container replaying
-  sigrok.yaml's steps ([Dockerfile](results-sweep/sigrok-cli/Dockerfile),
-  [judge.sh](results-sweep/sigrok-cli/judge.sh)): traces exported with
-  `judge.py --export` (Python 3.12.9), then (A) Ubuntu's sigrok-cli 0.7.2
-  package (libsigrokdecode 0.5.3) with Ubuntu's decoders, report only;
-  (B) the same with the decoders at the pinned commit `71f4514`; (C)
-  sigrok-cli 0.7.2 built from source against libsigrokdecode built at the
-  pinned commit. Versions: [versions.txt](results-sweep/sigrok-cli/versions.txt);
-  log: [sigrok-cli-private.log](results-sweep/sigrok-cli/sigrok-cli-private.log).
-  The container ran on an arm64 Mac (Docker, `aarch64` Ubuntu packages);
-  sigrok.yaml runs on x86-64. The public sigrok.yaml run on the published
-  commit is still to come (SWEEP.md: "and then again by the public
-  sigrok.yaml"); if it ever disagrees, both are published and the lower
-  verdict counts.
-- **RTL (rule 8):** `test/stranger_rtl.py` / `test/test_stranger_rtl.py`
-  as on `main` (commit `05a3e0c`; the chip, model and stand-in are
-  unchanged since `86b2c06`), Verilator 5.052, full length, no cap
-  ([results-sweep/rtl/](results-sweep/rtl/)). Gate level was not run.
+- **Agent sessions.** Claude Opus 5.5 (`claude-opus-5-5`, Claude Code
+  2.1.334) ran in three batches with the prompt and sandbox from test 2.
+  All 28 sessions finished on their first run with exit code zero.
+  [Version record](results-sweep/claude-version.txt) · [Transcripts](transcripts-sweep/)
+- **Seed.** Drand quicknet round 34625212 was published on 2026-12-07
+  at 21:30 UTC. The sweep used its randomness,
+  `05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921`.
+  The original run checked the randomness and signature from api.drand.sh
+  against drand.cloudflare.com. [Seed](beacon-sweep.txt) · [Beacon record](beacon-sweep.json)
+- **Submitted files.** The original run used `sandbox.py check` on all
+  28 sandboxes and `sandbox.py back` to collect the attempts. Each
+  submitted program and scenario matched its sandbox copy.
+  [Audit](results-sweep/audit.txt)
+- **Private judges.** The stand-in ran the attempts on the preregistered
+  reference model via `python3 stranger/collect.py --test 3`, and `judge.py --export`
+  exported the model traces. Three configurations
+  of sigrok-cli 0.7.2 decoded those traces in an arm64 Ubuntu 24.04
+  container. A used Ubuntu's libsigrokdecode 0.5.3 and decoder package
+  for information only. B used Ubuntu's binaries with decoders at
+  `71f4514`. C used a source build against libsigrokdecode at that same
+  revision. The public workflow runs on x86-64.
+  [Stand-in results](results-sweep/results.md) · [Dockerfile](results-sweep/sigrok-cli/Dockerfile) · [Judge commands](results-sweep/sigrok-cli/judge.sh) · [Versions](results-sweep/sigrok-cli/versions.txt) · [Private log](results-sweep/sigrok-cli/sigrok-cli-private.log)
+- **Frozen RTL (rule 8).** The uncapped replay used the submitted attempts
+  and sweep beacon, and took the RTL, Python model and testbench from
+  `v5-final` at `3c950a61f6f411794d5595b176011df2878b259e`. After reset,
+  the bench sampled 15 protocol output bits and eight GPIO output enables
+  on each falling edge. On host reads it compared the modelled data
+  with the read data at the core side of the SPI port.
+  Host accesses went through the simulated SPI pins. Verilator 5.052,
+  cocotb 2.0.1 and Python 3.12.10 ran with zero-initialized SRAM.
+  The sweep has no gate-level or FPGA-board results.
+  [Frozen replay by attempt](results-sweep/rtl-v5-final.tsv) · [Original sweep RTL records](results-sweep/rtl/)
+
+The original and frozen runs produced identical pin traces, clock counts,
+compared-read counts, decoder counts and verdicts for every submitted
+attempt that ran. The separate RC-5 follow-up also reproduced its trace
+and counts. No sweep verdict changed with the combined A1 DMA race,
+A5 Manchester decoder, A9 NRZI, A10 SPI burst and other frozen fixes.
+This comparison covers the sweep beacon and settings listed below
+(replay output: [`rtl-v5-final.tsv`](results-sweep/rtl-v5-final.tsv); the
+frozen-run raw logs are not published).
+
+### Reproduce the numbers
+
+From this branch, fetch the frozen commit, print the judge and access-rule
+counts, then run the full simulator comparison. Use the Python environment
+with the test requirements, Verilator and a C++ toolchain. Use a new, space-free
+directory for the worktree, build products, raw logs and traces.
+The replay can fetch its pinned decoders or reuse a clean libsigrokdecode
+checkout at `71f4514` through `PEMU_SIGROK_DIR`.
+
+```sh
+git fetch origin v5-final
+python3 stranger/sweep_report.py
+python3 stranger/sweep_report.py --replay /tmp/pemu-catalogue-replay -j 6
+```
+
+The script checks the frozen run against the published per-attempt table.
+Each trace hash covers the uncompressed pin values and run lengths.
+The following commands compare the historical and frozen tables, decode
+the frozen DCF77 trace, and reproduce the model host-delay test.
+
+```sh
+python3 stranger/sweep_report.py --rtl stranger/results-sweep/rtl \
+    stranger/results-sweep/followup-ir_rc5/rtl > /tmp/pemu-original-sweep.tsv
+diff -u /tmp/pemu-original-sweep.tsv stranger/results-sweep/rtl-v5-final.tsv
+python3 stranger/sweep_report.py --dcf77 /tmp/pemu-catalogue-replay/rtl
+python3 test/stranger_slowhost.py dcf77
+```
 
 ## Results
 
-Grades follow SWEEP.md: a decoder passes only if every required judge says
-PASS (stand-in, B, C). Column A is report only. "Instr." is the number of
-PEMU instructions the attempt loads. RTL is rule 8 and never changes the
-grade.
+These grades record the private judging on the stand-in, B and C. A pass
+requires all three. Column A is report only. “Instr.” counts the PEMU
+instructions loaded. The ir_rc5 count comes from the follow-up. The last
+two columns give the frozen-RTL results.
 
-| decoder | kind | stand-in | A: Ubuntu decoders (report only) | B: sigrok-cli (deb) + pinned decoders | C: sigrok-cli 0.7.2 + libsigrokdecode built at pin | **grade** | instr. | RTL = model, every clock | decoder on RTL trace |
+| decoder | kind | stand-in | A: Ubuntu decoders (report only) | B: sigrok-cli (deb) + pinned decoders | C: sigrok-cli 0.7.2 + libsigrokdecode built at pin | **private grade** | instr. | frozen RTL outputs = model, every clock | decoder on RTL trace |
 |---|---|---|---|---|---|---|---|---|---|
 | `ac97` | protocol | PASS 78/78 | PASS | PASS | PASS | **pass** | 16 | yes | PASS |
 | `avr_pdi` | protocol | PASS 14/14 | PASS | PASS | PASS | **pass** | 23 | yes | PASS |
 | `caliper` | protocol | PASS 16/16 | FAIL (no such decoder) | PASS | PASS | **pass** | 8 | yes | PASS |
 | `cjtag` | protocol | PASS 8/8 | FAIL (no such decoder) | PASS | PASS | **pass** | 57 | yes | PASS |
 | `counter` | measurement | PASS 183/183 | PASS | PASS | PASS | **pass** | 7 | yes | PASS |
-| `dcf77` | protocol | PASS 177/177 | FAIL (class renamed) | PASS | PASS | **pass** (chip clock 10 kHz, declared) | 58 | yes | **FAIL** 117/177 (host speed) |
+| `dcf77` | protocol | PASS 177/177 | FAIL (class renamed) | PASS | PASS | **pass** (chip clock 10 kHz, declared) | 58 | yes | **FAIL** 117 decoded, 58/177 in place (host speed) |
 | `em4100` | protocol | PASS 3/3 | PASS | PASS | PASS | **pass** | 53 | yes | PASS |
 | `guess_bitrate` | measurement | PASS 11/11 | PASS | PASS | PASS | **pass** | 7 | yes | PASS |
 | `ieee488` | protocol | PASS 61/61 | PASS | PASS | PASS | **pass** | 11 | yes | PASS |
-| `ir_rc5` | protocol | FAIL (does not load) | not exported | not exported | not exported | **fail** (harness: sandbox-only file); follow-up passes all | 10 | did not load; follow-up: yes | did not load; follow-up: PASS 6/6 |
+| `ir_rc5` | protocol | FAIL (does not load) | unjudged | unjudged | unjudged | **fail** (sandbox-only file) | 10 | did not load; follow-up: yes | did not load; follow-up: PASS 6/6 |
 | `jitter` | measurement | PASS 23/23 | PASS | PASS | PASS | **pass** | 6 | yes | PASS |
 | `lpc` | protocol | PASS 16/16 | PASS | PASS | PASS | **pass** | 24 | yes | PASS |
 | `mcs48` | protocol | PASS 24/24 | PASS | PASS | PASS | **pass** | 6 | yes | PASS |
@@ -111,131 +150,129 @@ grade.
 | `timing` | measurement | PASS 200/200 | PASS | PASS | PASS | **pass** | 10 | yes | PASS |
 | `tlc5620` | protocol | PASS 16/16 | PASS | PASS | PASS | **pass** | 7 | yes | PASS |
 
-"n/m" is the expected messages the decoder showed, in order, of those
-expected; no attempt had a warning or error annotation. Column A fails come
-from Ubuntu's older libsigrokdecode 0.5.3: six of these decoders do not
-exist there, and others have renamed annotation classes or older behaviour.
-That column is report only, as in tests 1 and 2.
-
-**Disagreements between the required judges:** none. B and C agree with
-the stand-in on every annotation of all 27 exported traces (no "differs"
-line in either run).
+The stand-in column counts expected messages shown in order. All 27
+passing traces had zero warning or error annotations. B and C matched every
+stand-in annotation on those 27 exported model traces. A passed 15 and
+failed 12. Six decoders were absent from Ubuntu's older package.
 
 ### Totals
 
-| | pass | pass with host help | fail |
-|---|---|---|---|
-| stand-in | 27 | 0 | 1 (ir_rc5) |
-| sigrok-cli (deb) + pinned decoders | 27 | 0 | 1 (ir_rc5, not exported) |
-| sigrok-cli 0.7.2 + libsigrokdecode at pin | 27 | 0 | 1 (ir_rc5, not exported) |
-| **final grade** | **27** | **0** | **1** |
-| *report only:* Ubuntu decoders | 15 | – | 12 |
-| *rule 8:* decoder on the RTL trace | 26 | – | 1 (dcf77); ir_rc5 did not load (follow-up: PASS) |
+| | pass | pass with host help | fail | unjudged |
+|---|---:|---:|---:|---:|
+| stand-in | 27 | 0 | 1 (ir_rc5 load failure) | 0 |
+| B · sigrok-cli (deb) + pinned decoders | 27 | 0 | 0 | 1 (ir_rc5) |
+| C · sigrok-cli 0.7.2 + libsigrokdecode at pin | 27 | 0 | 0 | 1 (ir_rc5) |
+| **private grade, public replay pending** | **27** | **0** | **1** | **0** |
+| A · Ubuntu decoders (report only) | 15 | – | 12 | 1 (ir_rc5) |
+| rule 8 · stand-in decoder on frozen RTL | 26 | – | 1 (dcf77) | 1 (ir_rc5) |
 
-Counted as SWEEP.md says:
+| Provisional count | Sweep passes | Of 21 protocols | Of 7 measurements | Distinct protocols across all tests | Of 68 catalogue decoders |
+|---|---:|---:|---:|---:|---:|
+| Withhold all five observed breaches | 22/28 | 16 | 6 | 53 | 59 |
+| Withhold the one agent that ran foreign code | 26/28 | 20 | 6 | 57 | 63 |
+| Recorded private judge verdicts | 27/28 | 20 | 7 | 57 | 64 |
 
-- **Distinct protocols, sigrok-verified:** 20 of the 21 protocols (all but
-  ir_rc5), none with host help.
-- **Measurement decoders:** 7 of 7 (counter, guess_bitrate, jitter,
-  numbers_and_state, pwm, signature, timing), never added to the protocol
-  count.
-- **Against the prediction** (22 to 27; most likely 24 to 26; 28 of 28
-  roughly one in ten): 27, inside the range, above the most likely band.
-  The one miss is not one the prediction named: a harness fault, which the
-  prediction listed as possible ("a harness fault, like test 1's swim").
-- **Catalogue coverage** (of the 68 logic-level decoders, official
-  results only): 18 shipped + 9 from test 1 + 10 from test 2 + 27 from the
-  sweep = **64 of 68**. Not counted: test 1's swim and the sweep's ir_rc5
-  (both pass only in labelled follow-ups after harness faults; with them,
-  66), and z80 and ir_irmp (excluded before the sweep).
+The recorded private count of 27 reaches the upper end of the preregistered
+22–27 prediction and exceeds the most likely range of 24–26. The prediction
+applied to judge grades, before the two access-rule deductions.
+
+The cumulative counts start from 37 protocols: 18 already shipped, nine
+test-1 passes and ten test-2 passes. Test 2's completed public verdicts are recorded at
+`bc6fd49`. The catalogue denominator is the 68 decoders that accept logic
+signals directly at libsigrokdecode revision `71f4514`. It includes the
+seven measurement decoders and both preregistered exclusions, `z80` and `ir_irmp`. The
+`swim` and `ir_rc5` follow-ups are excluded from the numerators.
+A protocol pass covers the messages and settings exercised below.
+
+### Decoder settings and modes exercised
+
+Each row is one configuration. A dash means the attempt passed no decoder
+options and used the decoder defaults. The mode or signal column describes
+the actual test. These settings add zero to the protocol count. Pin assignments
+and the full sigrok-cli arguments for the 27 official exports are in [the private log, lines 377–403](results-sweep/sigrok-cli/sigrok-cli-private.log#L377).
+
+| Decoder | Options passed | Mode or signal exercised |
+|---|---|---|
+| ac97 | — | controller output, raw slots |
+| avr_pdi | — | programmer clock and bidirectional data, device replies as stimulus |
+| caliper | — | 24-bit packets with sign and inch/metric flags |
+| cjtag | — | OScan1, IR and DR scans |
+| counter | `data_edge=any`, `reset_edge=falling` | edge counts with reset |
+| dcf77 | — | minute frames, 10 kHz chip clock |
+| em4100 | `polarity=active-high`, `datarate=64`, `coilfreq=125000` | Manchester tag frames |
+| guess_bitrate | — | varying bit periods |
+| ieee488 | — | eight-bit parallel GPIB with listener handshake |
+| ir_rc5 | `polarity=active-high`, `protocol=standard` | RC-5 command, sandbox and follow-up only |
+| jitter | `clk_polarity=rising`, `sig_polarity=rising` | delay between CLK and SIG |
+| lpc | — | I/O and memory reads on the four-bit LAD bus |
+| mcs48 | — | external program ROM fetch |
+| miller | `baudrate=107759`, `edge=falling` | Modified Miller bitstrings |
+| numbers_and_state | `clkedge=rising`, `count=14`, `interp=signed` | 14-bit signed parallel values |
+| ook | `decodeas=Manchester`, `preamble=1010`, `preamlen=7`, `invert=no` | Manchester with alternating preamble |
+| parallel | `clock_edge=rising`, `reset_polarity=low-active` | eight data lines and frame reset |
+| pjdl | `mode=1` | PJDL frame bytes |
+| pwm | `polarity=active-high` | duty cycle |
+| qi | — | receiver-to-transmitter packets |
+| sae_j1850_vpw | — | 1× VPW, 10.4 kbit/s |
+| sdq | `bitrate=100000` | break followed by data bytes |
+| signature | `clk_edge=f` | falling-edge signature of gated data |
+| spdif | — | biphase-mark audio subframes |
+| st7735 | — | four-wire SPI mode 0 with data/command pin |
+| stepper_motor | `unit=steps` | step/direction, position in steps |
+| timing | — | intervals between edges, full time format |
+| tlc5620 | — | LDAC low, immediate voltage update |
 
 ### Notes on single attempts
 
-- **dcf77, time-scaled clock.** The attempt declares `SAMPLERATE = 10 kHz`:
-  it runs the chip at 10 kHz (CLKDIV 99, one tick = 10 ms), so three
-  minutes of DCF77 are 1.81 million clocks rather than 9 billion. SWEEP.md
-  asks for this to be said next to the grade. The chip would really have to
-  be clocked at 10 kHz for this program; at 50 MHz the same firmware needs
-  a CLKDIV beyond 16 bits. The firmware computes the parity bits itself
-  (1-bit CRC trick).
-- **signature, an option value outside the listed ones.** The decoder's
-  default `clk_edge = 'falling'` crashed the stand-in, which accepts only
-  one-letter wait conditions; real libsigrokdecode reads only the first
-  letter. The agent set `OPTIONS = {"clk_edge": "f"}`, which both judges
-  read as "falling edge". This is a stand-in limitation the agent worked
-  around, not a fault in the attempt; it is recorded here and not fixed
-  (the rules forbid changing the judges because of results).
-- **ir_rc5, harness fault.** `attempt.py` (line 34) loads
-  `../../decoder/ir_rc5/lists.py` to turn the RC-5 address and command
-  into the decoder's names. The sandbox gives each agent its decoder under
-  `decoder/<name>/` (sandbox.py); the repository keeps the decoders under
-  `build/libsigrokdecode/decoders/`, so in the repository the file is not
-  there and the attempt does not load. The agent's own judge run in the
-  sandbox passed. **Follow-up, post hoc and not part of the official
-  result:** in a scratch copy of this commit with the pinned
-  `decoders/ir_rc5/` copied to `decoder/ir_rc5/` (identical to the
-  sandbox's copy), the unchanged attempt, with the sweep seed, is PASS on
-  the stand-in (9,174,167 clocks), PASS on B and C, and PASS on the
-  Ubuntu decoders; logs in
-  [results-sweep/followup-ir_rc5/](results-sweep/followup-ir_rc5/). RTL:
-  the RTL equals the model on all 9,159,783 clocks and 15,234 host reads,
-  and the decoder gives PASS (6/6) on the RTL trace.
-- **dcf77 on the RTL (rule 8).** The RTL equals the model on all 1,810,000
-  clocks and 10,982 host reads, so the chip is not at fault. The scenario
-  runs to a fixed clock count and assumes the program is in place at once.
-  Over SPI (SCK = clk/8, the manual's limit) the setup takes about 15,000
-  clocks, which is 1.5 s at a 10 kHz chip clock. The first pulse then comes
-  at 3.56 s instead of 2.02 s, the decoder does not take the lead-in as a
-  minute mark, and it decodes 117 bits of 177, 58 of them in place. On the
-  model alone with every host access slowed
-  ([test/stranger_slowhost.py](../test/stranger_slowhost.py)): PASS at +0
-  and +50 clocks per access, FAIL from +100 (58/177 in place), the same
-  failure as the RTL. It is the same class as `lfast` and `flexray` in
-  tests 1 and 2 (a faster host than any real host). The official grade
-  does not change.
+- **dcf77, declared clock.** The scenario runs three minutes of DCF77 in
+  1,810,000 clocks at 10 kHz. CLKDIV 99 gives a 10 ms tick. At 50 MHz the
+  same tick would need a divider beyond the 16-bit range. The firmware
+  computes the parity bits.
+- **signature, decoder option.** The stand-in rejected the default
+  `clk_edge='falling'`. The attempt passed `clk_edge='f'`, which the
+  stand-in and real libsigrokdecode accepted as a falling edge.
+- **ir_rc5, separate follow-up.** The submitted attempt imports
+  `decoder/ir_rc5/lists.py` to label the RC-5 address and command. The
+  sandbox supplied that path. The repository keeps the helper under
+  `build/libsigrokdecode/decoders/`. With the helper at the sandbox
+  path, the historical stand-in passed in 9,174,167 clocks and the
+  original three private sigrok-cli configurations passed.
+  On the frozen RTL the follow-up matched the model for 9,159,783 clocks
+  and 15,234 compared reads. Its trace decoded all six expected commands.
+  [Historical follow-up](results-sweep/followup-ir_rc5/) · [Frozen follow-up row](results-sweep/rtl-v5-final.tsv)
+- **dcf77, SPI host timing.** The frozen RTL and model matched for all
+  1,810,000 clocks and 10,982 compared reads. With the host driving SPI
+  at SCK = clk/8, setup delayed the first pulse until 3.56 s at the
+  declared 10 kHz clock. The decoder missed the minute marker. It decoded
+  117 raw bits, of which 58 matched the corresponding positions in the
+  177 expected texts. On the original model, adding 0 or 50 clocks to
+  each host access gave a pass. Adding 100, 150 or 216 gave a fail.
+  [Host-delay test](../test/stranger_slowhost.py) · [DCF77 scenario](dcf77/attempt.py)
 
 ## The audit, and what it flagged
 
 `sandbox.py check` found, for all 28: **0 read-only files changed, 0
-removed, 0 files added outside the agent's own folder.** The transcript
-scan lists 74 tool calls "to review"; read by hand, they are:
+removed, 0 files added outside the agent's own folder.** Those counts cover
+the sandbox trees. The audit flagged 74 tool calls for review. They include absolute paths
+inside the agent's sandbox, saved tool output, and attempts to call the
+uninstalled sigrok-cli.
+The audit does not check the shared temporary folder for file changes.
 
-- reads of the agent's own Claude Code tool-result files and background
-  task output (paths under the agent's own session folders);
-- `cd <sandbox>/...` commands, which the scan flags as outside paths
-  because they use absolute paths;
-- `which sigrok-cli` and `pemu.sigrok_cli compare` attempts (most agents
-  tried the second judge; sigrok-cli is not installed in the sandbox, so
-  each failed with `FileNotFoundError` and the agent said so in NOTES.md);
-- `qi` listed `~/stranger-sweep-2/.libsigrokdecode`, the pinned decoder
-  checkout the harness gives every agent (allowed by the sandbox settings).
+The transcript review found one agent running foreign scratch code
+(`jitter`), two listing other attempts' exported filenames (`pjdl` and
+`st7735`), and two listing the shared decoder checkout outside the judge
+(`qi` and `cjtag`). The runbook explicitly places that last access outside
+rule 2. All five private judge passes have separate log evidence.
+[Timeline, per-attempt verdicts and access-rule counts](results-sweep/interference.md)
 
-Two things worth saying plainly:
-
-- **A shared temporary folder.** `pjdl` (batch 2) and `st7735` (batch 3)
-  ran `ls $TMPDIR/exp` after exporting their own trace, and the listing
-  showed exported traces (`.sr` files and a `manifest.json` with the
-  stand-in's annotations) of other attempts, from this sweep and from tests
-  1 and 2. So `$TMPDIR` was shared between sandboxes and with earlier runs.
-  A scan of every transcript found **no agent opening another attempt's
-  file** (no read of another decoder's `.sr`, and no path into another
-  attempt's folder). The listings contain traces, not programs or notes.
-  Still, the sandbox did not isolate temporary files, and a future run
-  should give each agent its own `$TMPDIR`.
-- **Scripts outside the attempt folder.** Some agents (e.g. ieee488, which
-  says so in NOTES.md) put scratch scripts in `$TMPDIR`; these are not
-  part of the attempt and the audit's "files added outside" count is over
-  the sandbox tree only.
-
-An automated scan of the transcripts for e-mail addresses and access
-tokens found only the authors' addresses in sigrok decoder file headers
-(public) and no tokens. They have not been read end to end for anything
-private (RUNBOOK section 3). Local paths in the transcripts, logs and audit
-are replaced by `<home>` and `<tmp>`, as in the transcripts of tests 1 and 2.
+The publication scan found local account, project and session paths,
+account metadata, and upstream decoder authors' credits in the transcripts
+and logs. The published files replace the local paths and metadata in
+place, so cited line numbers are unchanged. [Privacy hits](results-sweep/interference.md#privacy-hits)
 
 ## What the agents found unclear in the manual
 
-From each NOTES.md (several agents said the manual was enough):
+These observations refer to the manual the agents received at `86b2c06`.
 
 - **isa.md out of date or out of order:** §2 still gives the PC as 6 bits
   (v5 has 9; counter, st7735); sections 2.6 before 2.4 (avr_pdi, ir_rc5,
@@ -260,13 +297,16 @@ From each NOTES.md (several agents said the manual was enough):
   decoders with several classes need a choice (sae_j1850_vpw, st7735,
   stepper_motor); the stand-in's `'falling'` limitation (signature).
 
-## Still to do before publishing
+## Still to do
 
-1. Push the `sweep` branch and run the public sigrok.yaml on it, for the
-   record (SWEEP.md); `python3 stranger/collect.py --test 3 --ci <run-id>`.
-   Note that sigrok.yaml exports every attempt, and ir_rc5 will fail to
-   load there too (it shows as a warning, the others are still judged).
-2. Optionally run the sweep's attempts in stranger-rtl.yaml (its matrix
-   covers tests 1 and 2 only) and at gate level.
-3. Merge into `main` (and `main` into `v5`) with `[skip ci]`, and update
-   the site's catalogue-sweep placeholder.
+1. The owner decides whether the remaining metadata can be published and
+   whether earlier Git history needs redaction.
+2. Publish the reviewed sweep commit and dispatch the public `sigrok.yaml`
+   on that revision. Record the run ID, check each exported attempt on both
+   pinned jobs, and record the missing `ir_rc5` export. If a verdict differs,
+   publish both and use the lower grade. Collect the public results in
+   their own directory with
+   `python3 stranger/collect.py --test 3 --ci <run-id> --out stranger/results-sweep/public`.
+3. Run the passing programs on the FPGA board to complete rule 8.
+4. Integrate the results and update the site's catalogue-sweep entry
+   when the owner is ready to publish.

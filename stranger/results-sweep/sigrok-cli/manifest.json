@@ -2,7 +2,7 @@
  "kind": "stranger",
  "stand_in": "sw/pemu/sigrok.py",
  "decoders_commit": "71f451443029322d57376214c330b518efd84f88",
- "decoders_dir": "build/libsigrokdecode",
+ "decoders_dir": "/home/user/src/pemu-sweep/build/libsigrokdecode",
  "entries": [
   {
    "name": "ac97",

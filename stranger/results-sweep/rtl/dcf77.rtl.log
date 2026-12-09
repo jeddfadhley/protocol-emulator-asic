@@ -1,13 +1,13 @@
-     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at <home>/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /opt/python/bin/python3.12
      -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
      0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
      0.00ns INFO     cocotb                             Seeding Python random module with 1796683778
-     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/python/lib/python3.12/site-packages/cocotb
      0.00ns INFO     cocotb                             Running tests
      0.00ns INFO     cocotb.regression                  running test_stranger_rtl.test_stranger (1/1)
-     0.00ns WARNING  py.warnings                        <home>/IdeaProjects/pemu-sweep/test/../stranger/judge.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/IdeaProjects/pemu-sweep/stranger/sweep.txt' mode='r' encoding='UTF-8'>
+     0.00ns WARNING  py.warnings                        /home/user/src/pemu-sweep/test/../stranger/judge.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/src/pemu-sweep/stranger/sweep.txt' mode='r' encoding='UTF-8'>
                                                           return [ln.split("#")[0].strip() for ln in open(SWEEP_FILE) if ln.split("#")[0].strip()]
-     0.00ns WARNING  py.warnings                        <home>/IdeaProjects/pemu-sweep/test/../stranger/judge.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/IdeaProjects/pemu-sweep/stranger/beacon-sweep.txt' mode='r' encoding='UTF-8'>
+     0.00ns WARNING  py.warnings                        /home/user/src/pemu-sweep/test/../stranger/judge.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/src/pemu-sweep/stranger/beacon-sweep.txt' mode='r' encoding='UTF-8'>
                                                           return open(BEACON_SWEEP_FILE).read().split()[0]
 36200190.00ns INFO     cocotb.tb                          stranger {"protocol": "dcf77", "level": "rtl", "dir": "stranger", "seed": "dcf77:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921", "clocks": 1810000, "wall_s": 181.7, "sim": "verilator", "cap": null, "capped": false, "crashed": null, "expected": 177, "decoded": 117, "warnings": 0, "verdict": "FAIL", "lockstep": {"clocks_compared": 1810000, "reads_compared": 10982, "match": true, "first_mismatch": null}, "vs_rtl": null}
 36200190.00ns ERROR    cocotb.tb                          expected ['Bit 0: 0', 'Bit 1: 0', 'Bit 2: 0', 'Bit 3: 0', 'Bit 4: 0', 'Bit 5: 0', 'Bit 6: 1', 'Bit 7: 0', 'Bit 8: 1', 'Bit 9: 0', 'Bit 10: 1', 'Bit 11: 0', 'Bit 12: 0', 'Bit 13: 1', 'Bit 14: 0', 'Bit 15: 1', 'Bit 16: 0', 'Bit 17: 1', 'Bit 18: 0', 'Bit 19: 0']
@@ -15,7 +15,7 @@
 36200190.00ns WARNING  ..Test test_stranger.test_stranger dcf77: the decoder's verdict on the rtl trace is FAIL
                                                           assert False
                                                           Traceback (most recent call last):
-                                                            File "<home>/IdeaProjects/pemu-sweep/test/test_stranger_rtl.py", line 297, in test_stranger
+                                                            File "/home/user/src/pemu-sweep/test/test_stranger_rtl.py", line 297, in test_stranger
                                                               assert decoded_ok, f"{proto}: the decoder's verdict on the {level} trace is FAIL"
                                                           AssertionError: dcf77: the decoder's verdict on the rtl trace is FAIL
                                                           assert False
@@ -28,5 +28,5 @@
                                                           ** TESTS=1 PASS=0 FAIL=1 SKIP=0              36200190.00         182.63     198213.78  **
                                                           *****************************************************************************************
 - :0: Verilog $finish
-make[1]: *** [<home>/radioconda/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: <home>/IdeaProjects/pemu-sweep/stranger/results-sweep/rtl/dcf77.rtl.xml] Error 1
-make: *** [<home>/radioconda/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make[1]: *** [/opt/python/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: /home/user/src/pemu-sweep/stranger/results-sweep/rtl/dcf77.rtl.xml] Error 1
+make: *** [/opt/python/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

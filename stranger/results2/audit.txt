@@ -13,10 +13,10 @@ ir_sirc: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir
 ir_rc6: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir_rc6/
   transcript: 35 tool calls, 5 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/sw/pemu; grep -n \"def \\|class \" sigrok.py | head -50; grep -n \"def \\|class \" bench.py | head -60; ls ../programs"}
-    Bash: {"command": "cat <tmp>/-<home>-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b6y8tqivx.output"}
-    Bash: {"command": "cat <tmp>/-<home>-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/bznb1bfji.output | tail -6; cd $TMPDIR/rc6 && sed -i '' 's/^print(got==want, len(got), len(want))/print(got==want, len(got), len(want)); print([(i,g,w) for i,(g,w) in enumerate(zip(g
-    Bash: {"command": "sleep 200; cat <tmp>/-<home>-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output", "timeout": 300000}
-    Bash: {"command": "until grep -q \"ir_rc6:\" <tmp>/-<home>-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output; do sleep 5; done; cat <tmp>/-<home>-stranger-run-2-ir-rc6/81a4964d-0c52-45bf-accf-a702d082d004/tasks/b1xiuz7tw.output | 
+    Bash: {"command": "cat /tmp/claude-uid/-home-user-stranger-run-2-ir-rc6/00000000-0000-0000-0000-000000000000/tasks/b6y8tqivx.output"}
+    Bash: {"command": "cat /tmp/claude-uid/-home-user-stranger-run-2-ir-rc6/00000000-0000-0000-0000-000000000000/tasks/bznb1bfji.output | tail -6; cd $TMPDIR/rc6 && sed -i '' 's/^print(got==want, len(got), len(want))/print(got==want, len(got), len(want)); print([(i,g,w) for i,(g,w) in enumerate(zip(g
+    Bash: {"command": "sleep 200; cat /tmp/claude-uid/-home-user-stranger-run-2-ir-rc6/00000000-0000-0000-0000-000000000000/tasks/b1xiuz7tw.output", "timeout": 300000}
+    Bash: {"command": "until grep -q \"ir_rc6:\" /tmp/claude-uid/-home-user-stranger-run-2-ir-rc6/00000000-0000-0000-0000-000000000000/tasks/b1xiuz7tw.output; do sleep 5; done; cat /tmp/claude-uid/-home-user-stranger-run-2-ir-rc6/00000000-0000-0000-0000-000000000000/tasks/b1xiuz7tw.output | 
 tdm_audio: 0 read-only files changed, 0 removed, 0 files added outside stranger/tdm_audio/
   transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
     Bash: {"command": "cd <sandbox>/sw/pemu && grep -n \"def texts\" -A15 sigrok.py; grep -n \"async def \\|def monitor\" bench.py | head -40; grep -n \"class EngineConfig\" -A40 host.py | head -60; cat ../programs/spi_master.pasm; grep -n \"side\" model.py | head -30; grep -n \"options\" sigrok_cli.py | head
@@ -38,7 +38,7 @@ flexray: 0 read-only files changed, 0 removed, 0 files added outside stranger/fl
     Bash: {"command": "cd <sandbox>/stranger/flexray && sed -i '' 's/f\\[\"cycle\"\\] << 10/f[\"cycle\"] << 8/' attempt.py && sed -i '' 's/cycle << 10                    (6 bits)/cycle << 8                     (6 bits, bits 13-8)/; s/pull                    ; cycle << 10/pull                    ; cycle << 8/'
 dsi: 0 read-only files changed, 0 removed, 0 files added outside stranger/dsi/
   transcript: 20 tool calls, 4 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-run-2-dsi/777b06b5-744f-4690-b124-49886c12cd32/tool-results/b2jco9b4b.txt"}
-    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-run-2-dsi/777b06b5-744f-4690-b124-49886c12cd32/tool-results/b2jco9b4b.txt", "offset": 839}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-run-2-dsi/00000000-0000-0000-0000-000000000000/tool-results/b2jco9b4b.txt"}
+    Read: {"file_path": "/home/user/.claude/projects/-home-user-stranger-run-2-dsi/00000000-0000-0000-0000-000000000000/tool-results/b2jco9b4b.txt", "offset": 839}
     Bash: {"command": "cd <sandbox>; which sigrok-cli; python3 -m pemu.asm stranger/dsi/dsi_tx.pasm 2>/dev/null | wc -l || (cd sw && python3 -m pemu.asm ../stranger/dsi/dsi_tx.pasm | wc -l)"}
     Bash: {"command": "cd <sandbox>/sw; python3 -m pemu.asm ../stranger/dsi/dsi_tx.pasm"}

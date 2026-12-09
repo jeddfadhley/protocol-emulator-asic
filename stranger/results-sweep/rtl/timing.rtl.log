@@ -1,13 +1,13 @@
-     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at <home>/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /opt/python/bin/python3.12
      -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
      0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
      0.00ns INFO     cocotb                             Seeding Python random module with 1796683998
-     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/python/lib/python3.12/site-packages/cocotb
      0.00ns INFO     cocotb                             Running tests
      0.00ns INFO     cocotb.regression                  running test_stranger_rtl.test_stranger (1/1)
-     0.00ns WARNING  py.warnings                        <home>/IdeaProjects/pemu-sweep/test/../stranger/judge.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/IdeaProjects/pemu-sweep/stranger/sweep.txt' mode='r' encoding='UTF-8'>
+     0.00ns WARNING  py.warnings                        /home/user/src/pemu-sweep/test/../stranger/judge.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/src/pemu-sweep/stranger/sweep.txt' mode='r' encoding='UTF-8'>
                                                           return [ln.split("#")[0].strip() for ln in open(SWEEP_FILE) if ln.split("#")[0].strip()]
-     0.00ns WARNING  py.warnings                        <home>/IdeaProjects/pemu-sweep/test/../stranger/judge.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/IdeaProjects/pemu-sweep/stranger/beacon-sweep.txt' mode='r' encoding='UTF-8'>
+     0.00ns WARNING  py.warnings                        /home/user/src/pemu-sweep/test/../stranger/judge.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/src/pemu-sweep/stranger/beacon-sweep.txt' mode='r' encoding='UTF-8'>
                                                           return open(BEACON_SWEEP_FILE).read().split()[0]
 26872030.00ns INFO     cocotb.tb                          stranger {"protocol": "timing", "level": "rtl", "dir": "stranger", "seed": "timing:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921", "clocks": 1343592, "wall_s": 151.7, "sim": "verilator", "cap": null, "capped": false, "crashed": null, "expected": 200, "decoded": 200, "warnings": 0, "verdict": "PASS", "lockstep": {"clocks_compared": 1343592, "reads_compared": 0, "match": true, "first_mismatch": null}, "vs_rtl": null}
 26872030.00ns INFO     cocotb.regression                  test_stranger_rtl.test_stranger passed
