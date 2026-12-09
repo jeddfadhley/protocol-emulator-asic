@@ -47,8 +47,9 @@ jobs:
       - name: Python with markdown
         run: |
           if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then pip install markdown
-          else python3.12 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install markdown
-               echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          else V="$HOME/pemu-pages-cache/venv"   # kept between deploys on the owner's Mac
+               [ -x "$V/bin/python3" ] && "$V/bin/python3" -c "import markdown" 2>/dev/null || { python3.12 -m venv "$V" && "$V/bin/pip" -q install markdown; }
+               echo "$V/bin" >> "$GITHUB_PATH"
                # upload-pages-artifact calls GNU tar as gtar; macOS has bsdtar. A small stand-in:
                mkdir -p "$RUNNER_TEMP/bin"
                cat > "$RUNNER_TEMP/bin/gtar" <<'SH'
@@ -77,10 +78,16 @@ jobs:
           fi
           echo "layout from gds run $RUN_ID"
           mkdir -p viewer
+          # On the owner's Mac, keep each gds run's layout files: they only change when the chip does
+          CACHE="$HOME/pemu-pages-cache/gds-$RUN_ID"
+          if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ] && [ -f "$CACHE/tinytapeout.gds" ]; then
+            cp -R "$CACHE/." viewer/ && echo "layout from the local cache" && exit 0
+          fi
           if gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub \
              && gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n gds_render -D viewer; then
             cp sub/tt_submission/*.gds viewer/tinytapeout.gds
             cp sub/tt_submission/*.oas viewer/tinytapeout.oas
+            if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then mkdir -p "$CACHE" && cp -R viewer/. "$CACHE/"; fi
           else
             echo "::warning::layout artifacts not available; site built without the 3D viewer"
           fi
@@ -89,7 +96,22 @@ jobs:
 
       # The write-up as a PDF (docs/writeup.md with the site's styles, printed by headless Chrome)
       - name: Write-up PDF
-        run: python3 tools/writeup_pdf.py site --max-pages 20
+        run: |
+          # The PDF depends only on the built write-up page and its styles/figures; reuse it when they are unchanged
+          KEY=$(python3 - <<'PY'
+          import hashlib, re, pathlib
+          site = pathlib.Path("site"); page = (site / "writeup.html").read_text(encoding="utf-8")
+          h = hashlib.sha256(page.encode() + pathlib.Path("tools/writeup_pdf.py").read_bytes())
+          for ref in sorted(set(re.findall(r'(?:src|href)="([^"#?]+)', page))):
+              f = site / ref
+              if f.is_file(): h.update(ref.encode() + f.read_bytes())
+          print(h.hexdigest()[:16])
+          PY
+          )
+          C="$HOME/pemu-pages-cache/pdf-$KEY.pdf"
+          if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ] && [ -f "$C" ]; then cp "$C" site/writeup.pdf; echo "PDF unchanged, reused"
+          else python3 tools/writeup_pdf.py site --max-pages 20
+               if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then mkdir -p "$HOME/pemu-pages-cache" && cp site/writeup.pdf "$C"; fi; fi
 
       - uses: actions/upload-pages-artifact@v5
         with:
