@@ -59,6 +59,7 @@ class Program:
     side_pindir: bool = False
     trap: int = 0
     defines: dict = field(default_factory=dict)
+    lines: list = field(default_factory=list)  # (source line number, text) per word
 
     def __len__(self):
         return len(self.code)
@@ -214,6 +215,7 @@ def assemble(source, name=None):
         side_pindir=side_pindir,
         trap=trap,
         defines=defines,
+        lines=[(ln, text if text is not None else lines[i - 1][1]) for i, (ln, text) in enumerate(lines)],
     )
 
 
@@ -512,6 +514,12 @@ def assemble_file(path):
 
 def main(argv=None):
     import argparse
+
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if "--timing" in argv:  # static timing pass (pemu/timing.py)
+        from .timing import main as timing_main
+        argv.remove("--timing")
+        return timing_main(argv)
 
     ap = argparse.ArgumentParser(description="PEMU assembler")
     ap.add_argument("source")

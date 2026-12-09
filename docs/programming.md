@@ -35,7 +35,15 @@ clock line) in the same tick as any other instruction.
 ```
 python3 -m pemu.asm programs/uart_tx.pasm             # hex words to stdout
 python3 -m pemu.asm prog.pasm -o prog.hex
+python3 -m pemu.asm --timing programs/uart_tx.pasm    # the tick of every pin write
 ```
+
+`--timing` lists, for each instruction that can write a pin, its tick
+counted from the last wait (or restart), and every decision on data that
+can change when a pin is written. `--config autopull,pull_thresh=8` sets the
+configuration (shipped programs use the scenarios' own). The table for
+every shipped program, checked against the model, is in
+[timing-table.md](timing-table.md).
 
 Run it from `sw/`, or put `sw/` on `PYTHONPATH`. From Python,
 `pemu.assemble(text)` returns a `Program` with `.code`, `.wrap_bottom`,

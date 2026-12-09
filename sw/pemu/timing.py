@@ -1,0 +1,1214 @@
+"""Static timing pass: when can each instruction write a pin?
+
+`python3 -m pemu.asm --timing prog.pasm` prints, for every place in a
+program that can write an output pin, its tick offset as a formula, and
+lists every decision on data that can change when a pin is written.
+
+Rules used (docs/isa.md section 2.1): an instruction takes 1 + delay ticks
+unless it stalls; side-set is written on every evaluated tick, including
+stalled and cancelled ones; a cancelled instruction (after a `skip` whose
+condition held) still takes its ticks.
+
+Terms
+-----
+* **Anchor.** An instruction that can stall for a time the program does not
+  set: a WAIT, a blocking PULL/PUSH, an OUT that autopulls (OSR count at
+  PULL_THRESH), an IN that autopushes (ISR count reaching PUSH_THRESH), and
+  mput/mget. Restart and a WAIT's timeout trap are anchors too. Every offset
+  is counted in ticks from the last anchor: from the tick the anchor
+  completes (offset 0), or from the first tick after restart (offset 0).
+  The anchor's own first evaluation belongs to the segment before it.
+* **Offset formula.** A set of constants and terms `c + g*k` (k = 0, 1, ...).
+  A loop whose count is a constant is unrolled and gives constants. A loop
+  that runs forever, or whose count the host sets (X, Y or CRC at start) or
+  the data sets, gives `c + g*k`.
+* **Write opportunity.** A tick on which an instruction writes a pin group
+  (side-set pins, `set` pins, `out` pins, `mov` pins, or their directions).
+  The value written may depend on data; the tick may not, unless flagged.
+* **Flag.** Two copies of the engine run the program from the same state.
+  Wherever a decision reads data (X, Y or CRC loaded from data, an input
+  pin, ISR, OSR, TIME, a MAC result) the copies may go different ways.
+  Decisions on constants, on values the host set before the start, on OSR
+  and ISR bit counts, and on events (flags, FIFO levels, waits) are taken
+  the same way in both, as in Theorem P (docs/verification.md). A flag
+  means: some data can make the two copies write pins on different ticks,
+  or reach their next anchor on different ticks.
+
+This is a host tool. It does not change the assembler's output.
+"""
+
+import math
+import random
+import sys
+from dataclasses import dataclass, field
+
+from .asm import OP_IN, OP_JMP, OP_JMP_HI, OP_MOV, OP_OUT, OP_PUSHPULL, OP_SET, OP_WAIT, disassemble
+
+M16 = 0xFFFF
+D = "D"        # a value that depends on data
+HOST = "H"     # a value derived from what the host set before the start
+NODE_LIMIT = 200_000
+PAIR_LIMIT = 400_000
+
+# Configuration that changes timing (the SHIFTCTRL fields). Pin bases and
+# counts do not change when pins are written, only which pins.
+TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "x", "y", "crc")
+
+# Per shipped program, the timing configuration the scenarios use (captured
+# from every EngineConfig the model scenarios pass to setup; the rest from
+# the module that loads the program, cited). Programs that do not appear
+# run with everything off.
+SHIPPED_CONFIG = {
+    # not in the scenarios: from the module that loads the program, or the
+    # program's own header
+    "autobaud": [dict(pull_thresh=8)],                                  # pemu/autobaud.py:84
+    "dac": [dict(autopull=True)],                                       # pemu/dac.py:68
+    "dmx_bridge_rx": [dict()],                                          # pemu/dmx_bridge.py:154
+    "drums": [dict(crc_in=True)],                                       # pemu/band.py:356
+    "edges": [dict(autopull=True)],                                     # pemu/band.py:353
+    "edge_stamp_min": [dict(autopush=True)],                            # program header
+    "edge_stamp_any_min": [dict(autopush=True)],                        # program header
+    "irda_tx_min": [dict(pull_thresh=9)],                               # program header
+    "reflex": [dict()],                                                 # pemu/reflexbench.py:65
+    "uart_tx_min": [dict(pull_thresh=8)],                               # program header
+    "ws2812_bridge": [dict(autopull=True, pull_thresh=8)],              # pemu/dmx_bridge.py:158
+    # every distinct EngineConfig the scenarios pass to setup (captured by
+    # running them on the model), plus X, Y or CRC where the program's
+    # header says the host sets them
+    "bert_rx": [dict(crc_in=True)],
+    "can_rx": [dict(pull_thresh=4, push_thresh=14, crc_in=True)],
+    "can_rx_line": [dict(autopush=True, crc_in=True)],
+    "can_tx": [dict(autopull=True)],
+    "conductor": [dict()],
+    "dali": [dict()],
+    "dht22": [dict(autopush=True, push_thresh=8, y=48)],
+    "dmx_rx": [dict()],
+    "dshot": [dict()],
+    "edge_stamp": [dict(autopush=True)],
+    "eth_rx": [dict(autopush=True)],
+    "eth_rx_fcs": [dict(autopush=True, crc_in=True)],
+    "eth_rx_line": [dict(autopush=True, crc_in=True)],
+    "eth_trigger": [dict(crc_in=True)],
+    "eth_tx": [dict(autopull=True)],
+    "eth_tx_fcs": [dict(autopull=True, crc_out=True)],
+    "hdlc_rx": [dict(autopush=True)],
+    "hdlc_tx": [dict(crc_out=True)],
+    "i2c_master": [dict()],
+    "i2s": [dict(autopull=True)],
+    "irda_rx": [dict()],
+    "irda_tx": [dict(y=0)],
+    "jtag": [dict(autopull=True, autopush=True)],
+    "lin": [dict()],
+    "mdio": [dict(autopull=True)],
+    "nec_ir": [dict(autopush=True)],
+    "onewire": [dict()],
+    "pdm_mic": [dict(autopush=True)],
+    "prbs_tx": [dict(crc_in=True)],
+    "ps2_host": [dict()],
+    "pulse_bits": [dict(autopush=True), dict(autopush=True, push_thresh=8)],
+    "qspi_read": [dict(autopull=True, autopush=True)],
+    "quadrature": [dict()],
+    "record": [dict(autopush=True)],
+    "replay": [dict()],
+    "replay_ir": [dict()],
+    "sbus_rx": [dict(crc_in=True)],
+    "sd_cmd": [dict(crc_out=True)],
+    "sent_rx": [dict(autopush=True)],
+    "smbus_pec": [dict(crc_in=True)],
+    "spi_device": [dict(autopush=True, push_thresh=8)],
+    "spi_fast": [dict(autopull=True)],
+    "spi_master": [dict(autopull=True, autopush=True, pull_thresh=8, push_thresh=8)],
+    "swd": [dict(autopull=True, autopush=True)],
+    "synth": [dict()],
+    "tone": [dict()],
+    "uart_rx": [dict()],
+    "uart_tx": [dict(x=7)],
+    "usb_fs_rx": [dict(autopush=True, push_thresh=8, crc_in=True)],
+    "usb_ls_dev": [dict(autopull=True, crc_in=True, crc_out=True)],
+    "usb_ls_rx": [dict(autopush=True)],
+    "usb_ls_tx": [dict(autopull=True)],
+    "vga_pixels": [dict(pull_thresh=15)],
+    "vga_sync": [dict(x=14, crc=478)],
+    "wiegand": [dict(autopush=True, push_thresh=15)],
+    "ws2812": [dict(autopull=True, pull_thresh=8)],
+}
+
+
+@dataclass(frozen=True)
+class Cfg:
+    autopull: bool = False
+    autopush: bool = False
+    pull_thresh: int = 16
+    push_thresh: int = 16
+    crc_in: bool = False
+    crc_out: bool = False
+    x: int = None      # X, Y, CRC as the host sets them before the start (None: any value)
+    y: int = None
+    crc: int = None
+
+    def text(self):
+        parts = []
+        if self.autopull:
+            parts.append(f"autopull at {self.pull_thresh}")
+        elif self.pull_thresh != 16:
+            parts.append(f"PULL_THRESH {self.pull_thresh}")
+        if self.autopush:
+            parts.append(f"autopush at {self.push_thresh}")
+        elif self.push_thresh != 16:
+            parts.append(f"PUSH_THRESH {self.push_thresh}")
+        if self.crc_in:
+            parts.append("CRC_IN")
+        if self.crc_out:
+            parts.append("CRC_OUT")
+        for r in ("x", "y", "crc"):
+            if getattr(self, r) is not None:
+                parts.append(f"{r.upper()} = {getattr(self, r)}")
+        return ", ".join(parts) or "defaults"
+
+
+def parse_cfg(text):
+    """'autopull,pull_thresh=8' -> Cfg."""
+    kw = {}
+    for item in filter(None, (t.strip() for t in (text or "").split(","))):
+        k, _, v = item.partition("=")
+        k = k.strip().lower()
+        if k not in TIMING_FIELDS:
+            raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS)})")
+        kw[k] = int(v, 0) if k.endswith("thresh") or k in ("x", "y", "crc") else (v.strip().lower() not in ("0", "false", "no") if v else True)
+    return Cfg(**kw)
+
+
+def shipped_cfgs(name):
+    return [Cfg(**c) for c in SHIPPED_CONFIG.get(name, [dict()])]
+
+
+# ----- one instruction, abstractly -----
+# State: (pc, x, y, crc, osr_cnt, isr_cnt, annul, page). x, y, crc: an int,
+# D (data), or a host symbol ("X0", "Y0", "C0", "H"). OSR and ISR bit counts
+# never depend on data, so they are tracked exactly.
+
+@dataclass
+class Info:
+    kind: str                      # "normal", "anchor" or "off" (past the program)
+    word: int = 0
+    delay: int = 0
+    side: tuple = ()               # side-set group written on every evaluated tick
+    own: tuple = ()                # the instruction's own pin groups
+    succs: list = field(default_factory=list)   # next states (normal), or completion states (anchor)
+    fork: str = None               # None, "data", "host" or "event": what decides between succs
+    why: str = ""                  # what the decision reads
+    waits: str = ""                # anchor: what it waits for
+    trap: tuple = None             # anchor with timeout: the state after the trap
+
+
+def _kind(*vals):
+    if all(isinstance(v, int) for v in vals):
+        return None
+    return "data" if D in vals else "host"
+
+
+def _h(v):
+    """A value computed from v by an operation the pass does not follow."""
+    return D if v == D else HOST
+
+
+def _cond(code, x, y, oc, cfg):
+    """skip/wake condition: (known result or None, fork kind, what it reads)."""
+    sel, neg = code & 15, bool(code & 16)
+    if sel in (0, 1):
+        k = _kind(x, y)
+        if k is None:
+            r = x < y if sel == 0 else x == y
+            return r != neg, None, ""
+        return None, k, "X and Y"
+    if sel in (2, 3):
+        if isinstance(x, int):
+            r = (x >> 15 & 1) if sel == 2 else (x & 1)
+            return bool(r) != neg, None, ""
+        return None, _kind(x), "X"
+    if sel == 4:
+        return None, "event", "TX FIFO level"
+    if sel == 5:
+        return None, "event", "RX FIFO level"
+    if sel == 6:
+        return None, "data", "input pin JMP_PIN"
+    if sel == 7:
+        return (oc >= cfg.pull_thresh) != neg, None, ""
+    return None, "event", f"flag {sel - 8}"
+
+
+def _side(prog):
+    if not prog.side_count:
+        return ()
+    return (("side", "dir" if prog.side_pindir else "val", prog.side_count),)
+
+
+def own_groups(word):
+    op = word >> 13
+    if op == OP_OUT:
+        dst, n = (word >> 5) & 7, (word & 15) or 16
+        if dst in (0, 4):
+            return (("out", "dir" if dst == 4 else "val", n),)
+    elif op == OP_MOV:
+        dst, mop = (word >> 5) & 7, (word >> 3) & 3
+        if dst == 0:
+            return (("out", "late" if mop == 3 else "val", "OUT_COUNT"),)
+        if dst == 4:
+            return (("out", "dir", "OUT_COUNT"),)
+    elif op == OP_SET:
+        dst = (word >> 5) & 7
+        if dst in (0, 4):
+            return (("set", "dir" if dst == 4 else "val", "SET_COUNT"),)
+    return ()
+
+
+def group_text(g):
+    base, kind, n = g
+    pins = {"side": "side-set", "out": "OUT", "set": "SET"}[base]
+    what = {"val": "value", "dir": "direction", "late": "value, late"}[kind]
+    return f"{pins} pins ({what})"
+
+
+_NEEDS = {}
+
+
+def _needs(prog, cfg):
+    """Which parts of the state can change timing: the OSR count (autopull,
+    `pull ifempty` that blocks, `jmp !osre`, `skip osre`), the ISR count
+    (autopush, `push iffull` that blocks), and X, Y and CRC when a decision
+    reads them, directly or through a `mov`. The others are held constant,
+    which keeps the state space small (a position counter, for example)."""
+    key = (id(prog), tuple(prog.code), cfg)
+    if key in _NEEDS:
+        return _NEEDS[key]
+    oc, ic = cfg.autopull, cfg.autopush
+    live = set()
+    flows = []   # (dst, srcs): dst's value comes from srcs
+    srcname = {1: "x", 2: "y", 4: "crc", 6: "isr"}
+    for pc, w in enumerate(prog.code):
+        op = w >> 13
+        if op == OP_PUSHPULL and not w & 16 and w & 0x60 == 0x60:
+            if w & 128:
+                oc = True
+            else:
+                ic = True
+        elif op in (OP_JMP, OP_JMP_HI):
+            cond = (w >> 5) & 7
+            tgt = (w & 31) | (32 if op == OP_JMP_HI else 0)
+            same = tgt == (next_pc(prog, pc) & 63) and pc + 1 < len(prog.code)
+            if cond == 7:
+                oc = True
+            elif not same:
+                live |= {1: {"x"}, 2: {"x"}, 3: {"y"}, 4: {"y"}, 5: {"x", "y"}}.get(cond, set())
+        elif op == OP_SET and (w >> 5) & 7 == 6:
+            sel = w & 15
+            if sel == 7:
+                oc = True
+            live |= {0: {"x", "y"}, 1: {"x", "y"}, 2: {"x"}, 3: {"x"}}.get(sel, set())
+        elif op == OP_MOV:
+            dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
+            d = {1: "x", 2: "y", 3: "crc", 5: "pc", 6: "isr"}.get(dst)
+            srcs = {srcname[src]} if src in srcname else set()
+            if mop == 3 and dst in (1, 2):
+                srcs.add(d)
+            if d == "pc":
+                live |= srcs
+            elif d:
+                flows.append((d, srcs))
+    changed = True
+    while changed:
+        changed = False
+        for d, srcs in flows:
+            if d in live and not srcs <= live:
+                live |= srcs
+                changed = True
+    _NEEDS[key] = (oc, ic, "crc" in live, "x" in live, "y" in live, "isr" in live)
+    return _NEEDS[key]
+
+
+def next_pc(prog, pc):
+    return prog.wrap_bottom if pc == prog.wrap_top else (pc + 1) & 511
+
+
+def step_info(prog, cfg, s):
+    """What the instruction at state s does (one evaluation)."""
+    pc, x, y, crc, oc, ic, annul, page, isr = s
+    if pc >= len(prog.code):
+        return Info("off")
+    w = prog.code[pc]
+    op, sd, sc = w >> 13, (w >> 8) & 31, prog.side_count
+    dly = sd & ((1 << (5 - sc)) - 1)
+    side, own = _side(prog), own_groups(w)
+    jpage = ((page & 7) if page else pc >> 6) << 6
+    npc = next_pc(prog, pc)
+
+    need_oc, need_ic, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
+
+    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr):
+        return (pc, x if need_x else "X0", y if need_y else "Y0", crc if need_crc else "C0",
+                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0)
+
+    def normal(succs, fork=None, why=""):
+        return Info("normal", w, dly, side, own, succs, fork, why)
+
+    def anchor(succs, waits, trap=None):
+        return Info("anchor", w, dly, side, own, succs, None, "", waits, trap)
+
+    if annul:  # cancelled: no effect, same ticks, side-set still written
+        return normal([st()])
+
+    if op in (OP_JMP, OP_JMP_HI):
+        cond, tgt = (w >> 5) & 7, jpage | (w & 31) | (32 if op == OP_JMP_HI else 0)
+        if cond == 0:
+            return normal([st(pc=tgt)])
+        if cond in (1, 2):
+            if isinstance(x, int):
+                take = x == 0 if cond == 1 else x != 0
+                nx = (x - 1) & M16 if cond == 2 else x
+                return normal([st(pc=tgt if take else npc, x=nx)])
+            if cond == 1:
+                return normal([st(pc=tgt, x=0), st()], _kind(x), "X")
+            return normal([st(pc=tgt), st()], _kind(x), "X")
+        if cond in (3, 4):
+            if isinstance(y, int):
+                take = y == 0 if cond == 3 else y != 0
+                ny = (y - 1) & M16 if cond == 4 else y
+                return normal([st(pc=tgt if take else npc, y=ny)])
+            if cond == 3:
+                return normal([st(pc=tgt, y=0), st()], _kind(y), "Y")
+            return normal([st(pc=tgt), st()], _kind(y), "Y")
+        if cond == 5:
+            k = _kind(x, y)
+            if k is None:
+                return normal([st(pc=tgt if x != y else npc)])
+            return normal([st(pc=tgt), st()], k, "X and Y")
+        if cond == 6:
+            return normal([st(pc=tgt), st()], "data", "input pin JMP_PIN")
+        return normal([st(pc=tgt if oc < cfg.pull_thresh else npc)])
+
+    if op == OP_WAIT:
+        pol, src, tmo, idx = (w >> 7) & 1, (w >> 5) & 3, (w >> 4) & 1, w & 15
+        what = [f"pin {idx} = {pol}", f"pin IN_BASE+{idx} = {pol}", f"flag {idx & 7} = {pol}",
+                f"any edge on pin IN_BASE+{idx & 7}" if idx & 8 else
+                f"{'rising' if pol else 'falling'} edge on pin IN_BASE+{idx & 7}"][src]
+        if pc and prog.code[pc - 1] >> 13 == OP_SET and (prog.code[pc - 1] >> 5) & 7 == 5:
+            from .asm import cond_name
+            what += f" (or {cond_name(prog.code[pc - 1] & 31)}, armed by wake)"
+        trap = st(pc=prog.trap) if tmo else None
+        if tmo:
+            what += ", timeout"
+        return anchor([st()], what, trap)
+
+    if op == OP_IN:
+        src, n = (w >> 5) & 7, (w & 15) or 16
+        ncrc = D if cfg.crc_in and n == 1 else crc
+        ncnt = min(ic + n, 16)
+        if cfg.autopush and ncnt >= cfg.push_thresh:
+            return anchor([st(crc=ncrc, ic=0, isr=0)], "RX FIFO space (autopush)")
+        return normal([st(crc=ncrc, ic=ncnt, isr=D)])
+
+    if op == OP_OUT:
+        dst, n = (w >> 5) & 7, (w & 15) or 16
+        pulls = cfg.autopull and oc >= cfg.pull_thresh
+        ncnt = min((0 if pulls else oc) + n, 16)
+        ncrc = D if cfg.crc_out and n == 1 else crc
+        kw = dict(oc=ncnt, crc=ncrc)
+        if dst == 1:
+            kw["x"] = D
+        elif dst == 2:
+            kw["y"] = D
+        elif dst == 6:
+            kw["ic"] = n
+            kw["isr"] = D
+        if dst == 5:
+            succs = [st(pc=jpage | v, **kw) for v in range(min(64, 1 << n))]
+        else:
+            succs = [st(**kw)]
+        if pulls:
+            return anchor(succs, "TX FIFO word (autopull)")
+        if len(succs) > 1:
+            return normal(succs, "data", "OSR (out pc)")
+        return normal(succs)
+
+    if op == OP_PUSHPULL and w & 16:  # mput / mget
+        if w & 128:
+            dst = (w >> 5) & 3
+            kw = [dict(x=D), dict(y=D), dict(ic=16, isr=D), dict(oc=0)][dst]
+            return anchor([st(**kw)], "the MAC (mget)")
+        return anchor([st()], "the MAC (mput)")
+
+    if op == OP_PUSHPULL:
+        is_pull, ifc, block = (w >> 7) & 1, (w >> 6) & 1, (w >> 5) & 1
+        if is_pull:
+            if ifc and oc < cfg.pull_thresh:
+                return normal([st()])
+            if block:
+                return anchor([st(oc=0)], "TX FIFO word (pull)")
+            return normal([st(oc=0)])
+        if ifc and ic < cfg.push_thresh:
+            return normal([st()])
+        if block:
+            return anchor([st(ic=0, isr=0)], "RX FIFO space (push)")
+        return normal([st(ic=0, isr=0)])
+
+    if op == OP_MOV:
+        dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
+        v = [D, x, y, 0, crc, D, isr, D][src]
+        if mop == 1:
+            v = (~v & M16) if isinstance(v, int) else _h(v)
+        elif mop == 2:
+            v = int(f"{v:016b}"[::-1], 2) if isinstance(v, int) else _h(v)
+        if dst == 1:
+            if mop == 3:
+                v = (x + v) & M16 if isinstance(x, int) and isinstance(v, int) else (D if D in (x, v) else HOST)
+            return normal([st(x=v)])
+        if dst == 2:
+            if mop == 3:
+                v = (y + v) & M16 if isinstance(y, int) and isinstance(v, int) else (D if D in (y, v) else HOST)
+            return normal([st(y=v)])
+        if dst == 3:
+            return normal([st(crc=D if mop == 3 else v)])
+        if dst == 5:
+            if isinstance(v, int):
+                return normal([st(pc=jpage | v & 63)])
+            return normal([st(pc=jpage | t) for t in range(64)], _kind(v), "a register (mov pc)")
+        if dst == 6:
+            return normal([st(ic=0, isr=v)])
+        if dst == 7:
+            return normal([st(oc=0)])
+        return normal([st()])
+
+    # SET
+    dst, imm = (w >> 5) & 7, w & 31
+    if dst == 1:
+        return normal([st(x=imm)])
+    if dst == 2:
+        return normal([st(y=imm)])
+    if dst == 6:
+        r, k, why = _cond(imm, x, y, oc, cfg)
+        if r is not None:
+            return normal([st(annul=int(r))])
+        return normal([st(annul=0), st(annul=1)], k, why)
+    if dst == 7:
+        return normal([st(page=8 | imm & 7)])
+    return normal([st()])
+
+
+# ----- offset sets: constants and c + g*k -----
+
+class Offsets:
+    def __init__(self, terms=()):
+        self.terms = set(terms)   # (c, g): g = 0 is the constant c
+
+    def add(self, other, shift=0, period=0):
+        changed = False
+        for c, g in other.terms:
+            t = (c + shift, math.gcd(g, period))
+            if t not in self.terms:
+                self.terms.add(t)
+                changed = True
+        return changed
+
+    def normal(self):
+        consts0 = {c for c, g in self.terms if not g}
+        per = set()
+        for c, g in (t for t in self.terms if t[1]):
+            while c - g in consts0:  # 9, 17, ... and 25 + 8k is 9 + 8k
+                c -= g
+            per.add((c, g))
+        per = sorted(per, key=lambda t: (t[1], t[0]))
+        keep = []
+        for c, g in per:
+            if not any(c >= c2 and (c - c2) % g2 == 0 and g % g2 == 0 for c2, g2 in keep):
+                keep.append((c, g))
+        consts = sorted(c for c, g in self.terms if not g
+                        and not any(c >= c2 and (c - c2) % g2 == 0 for c2, g2 in keep))
+        return consts, keep
+
+    def __contains__(self, o):
+        return any(o == c if not g else (o >= c and (o - c) % g == 0) for c, g in self.terms)
+
+    def is_single(self):
+        return len(self.terms) == 1 and not next(iter(self.terms))[1]
+
+    def text(self, limit=6):
+        consts, per = self.normal()
+        parts = []
+        i = 0
+        while i < len(consts):  # arithmetic runs of 3 or more
+            j = i + 1
+            if j < len(consts):
+                d = consts[j] - consts[i]
+                while j + 1 < len(consts) and consts[j + 1] - consts[j] == d:
+                    j += 1
+                if j - i >= 2:
+                    parts.append(f"{consts[i]} + {d}k (k = 0..{j - i})")
+                    i = j + 1
+                    continue
+            parts.append(str(consts[i]))
+            i += 1
+        parts += [f"{c} + {g}k" for c, g in per]
+        if len(parts) > limit:
+            parts = parts[:limit] + [f"... ({len(parts) - limit} more)"]
+        return ", ".join(parts) if parts else "none"
+
+
+# ----- the pass -----
+
+@dataclass
+class Site:
+    pc: int
+    groups: tuple
+    offsets: Offsets
+    when: str = "eval"        # "eval" or "completion" (an anchor's own write)
+
+
+@dataclass
+class Result:
+    prog: object
+    cfg: Cfg
+    anchors: dict = field(default_factory=dict)    # id -> description
+    sites: dict = field(default_factory=dict)      # id -> {(pc, when): Site}
+    next_anchor: dict = field(default_factory=dict)  # id -> {anchor pc: Offsets of its first evaluation}
+    flags: list = field(default_factory=list)      # dicts: pc, why, detail
+    warnings: list = field(default_factory=list)
+    writes_pins: bool = False
+    waits: dict = field(default_factory=dict)      # anchor pc -> what it waits for
+    states: int = 0
+    decisions: dict = field(default_factory=dict)  # pc -> (kind, why) of every non-constant decision
+    complete: bool = True
+
+    @property
+    def flagged(self):
+        return bool(self.flags)
+
+    def check(self, anchor, pc, when, offset):
+        site = self.sites.get(anchor, {}).get((pc, when))
+        return site is not None and offset in site.offsets
+
+
+def _line(prog, pc):
+    if pc < len(prog.lines):
+        return prog.lines[pc][0]
+    return None
+
+
+def anchor_text(prog, aid):
+    if aid == "start":
+        return "restart (first tick = 0)"
+    kind, pc = aid
+    ln = _line(prog, pc)
+    src = prog.lines[pc][1] if pc < len(prog.lines) else disassemble(prog.code[pc], prog.side_count)
+    if kind == "trap":
+        return f"timeout trap of `{src}` (line {ln})"
+    return f"`{src}` (line {ln}) completes"
+
+
+def initial_state(cfg=None):
+    cfg = cfg or Cfg()
+    host = lambda v, sym: sym if v is None else v
+    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0)
+
+
+def analyse(prog, cfg=None):
+    cfg = cfg or Cfg()
+    res = Result(prog, cfg)
+    res.writes_pins = bool(prog.side_count) or any(own_groups(w) for w in prog.code)
+    infos = {}
+
+    def info(s):
+        if s not in infos:
+            infos[s] = step_info(prog, cfg, s)
+        return infos[s]
+
+    # Phase 1: every reachable state; the states each anchor completes into.
+    s0 = initial_state(cfg)
+    roots = {"start": ({s0}, 0, ())}
+    seen, todo = {s0}, [s0]
+    while todo:
+        s = todo.pop()
+        inf = info(s)
+        if inf.fork:
+            res.decisions[s[0]] = (inf.fork, inf.why)
+        if inf.kind == "off":
+            continue
+        nxt = list(inf.succs)
+        if inf.kind == "anchor":
+            res.waits[s[0]] = inf.waits
+            r = roots.setdefault(("wait", s[0]), (set(), 1 + inf.delay, inf.own))
+            r[0].update(inf.succs)
+            if inf.trap:
+                roots.setdefault(("trap", s[0]), (set(), 1, ()))[0].add(inf.trap)
+                nxt.append(inf.trap)
+        for t in nxt:
+            if t not in seen:
+                seen.add(t)
+                todo.append(t)
+                if len(seen) > NODE_LIMIT:
+                    res.complete = False
+                    res.warnings.append(f"over {NODE_LIMIT} reachable states; stopped")
+                    return res
+    res.states = len(seen)
+
+    # Phase 2: one graph per anchor, from all the states it completes into.
+    for aid, (starts, first, own0) in roots.items():
+        res.anchors[aid] = anchor_text(prog, aid)
+        sites = res.sites.setdefault(aid, {})
+        if own0:
+            sites[(aid[1], "completion")] = Site(aid[1], own0, Offsets([(0, 0)]), "completion")
+        order = sorted(starts, key=str)
+        nodes, edges = set(order), {}
+        k = 0
+        while k < len(order):
+            s = order[k]
+            k += 1
+            inf = info(s)
+            edges[s] = [(t, 1 + inf.delay) for t in inf.succs] if inf.kind == "normal" else []
+            for t, _ in edges[s]:
+                if t not in nodes:
+                    nodes.add(t)
+                    order.append(t)
+        offs = _segment_offsets(order, edges, len(starts), first)
+        for s, o in offs.items():
+            inf = info(s)
+            if inf.kind == "off":
+                res.warnings.append(f"can run past the last word (pc {s[0]}) after {res.anchors[aid]}")
+                continue
+            groups = inf.side + inf.own if inf.kind == "normal" else inf.side
+            if groups:
+                site = sites.setdefault((s[0], "eval"), Site(s[0], groups, Offsets()))
+                site.groups = tuple(dict.fromkeys(site.groups + groups))
+                site.offsets.add(o)
+            if inf.kind == "anchor":
+                res.next_anchor.setdefault(aid, {}).setdefault(s[0], Offsets()).add(o)
+    if res.writes_pins:
+        _flags(prog, cfg, res, info)
+    return res
+
+
+def _segment_offsets(order, edges, nroots, first):
+    """Offsets of every node from the anchor: SCCs in topological order;
+    inside a cycle, the shortest path plus multiples of the gcd of its cycle
+    lengths (a superset of the exact set, exact for a single loop)."""
+    idx = {s: i for i, s in enumerate(order)}
+    succ = [[(idx[t], w) for t, w in edges[s]] for s in order]
+    n = len(order)
+    # Tarjan, iterative
+    index, low, on, stack, comp = [None] * n, [0] * n, [False] * n, [], [None] * n
+    comps, counter = [], 0
+    for v0 in range(n):
+        if index[v0] is not None:
+            continue
+        work = [(v0, 0)]
+        while work:
+            v, i = work.pop()
+            if i == 0:
+                index[v] = low[v] = counter
+                counter += 1
+                stack.append(v)
+                on[v] = True
+            recurse = False
+            while i < len(succ[v]):
+                u = succ[v][i][0]
+                i += 1
+                if index[u] is None:
+                    work.append((v, i))
+                    work.append((u, 0))
+                    recurse = True
+                    break
+                if on[u]:
+                    low[v] = min(low[v], index[u])
+            if recurse:
+                continue
+            if low[v] == index[v]:
+                c = []
+                while True:
+                    u = stack.pop()
+                    on[u] = False
+                    comp[u] = len(comps)
+                    c.append(u)
+                    if u == v:
+                        break
+                comps.append(c)
+            if work:
+                p = work[-1][0]
+                low[p] = min(low[p], low[v])
+    # Tarjan gives reverse topological order.
+    offs = [Offsets() for _ in range(n)]
+    incoming = [Offsets() for _ in range(n)]
+    for i in range(nroots):
+        incoming[i].add(Offsets([(first, 0)]))
+    for ci in range(len(comps) - 1, -1, -1):
+        c = comps[ci]
+        members = set(c)
+        cyclic = len(c) > 1 or any(u == c[0] for u, _ in succ[c[0]])
+        if not cyclic:
+            v = c[0]
+            offs[v] = incoming[v]
+        else:
+            # gcd of cycle lengths from potentials
+            pot = {c[0]: 0}
+            todo = [c[0]]
+            while todo:
+                v = todo.pop()
+                for u, w in succ[v]:
+                    if u in members and u not in pot:
+                        pot[u] = pot[v] + w
+                        todo.append(u)
+            g = 0
+            for v in c:
+                for u, w in succ[v]:
+                    if u in members:
+                        g = math.gcd(g, abs(pot[v] + w - pot[u]))
+            for e in c:
+                if not incoming[e].terms:
+                    continue
+                dist = _dijkstra(e, succ, members)
+                for v, dv in dist.items():
+                    offs[v].add(incoming[e], dv, g)
+        for v in c:
+            for u, w in succ[v]:
+                if comp[u] != ci:
+                    incoming[u].add(offs[v], w)
+    return {order[i]: offs[i] for i in range(n) if offs[i].terms}
+
+
+def _dijkstra(src, succ, members):
+    import heapq
+    dist, h = {src: 0}, [(0, src)]
+    while h:
+        d, v = heapq.heappop(h)
+        if d > dist[v]:
+            continue
+        for u, w in succ[v]:
+            if u in members and d + w < dist.get(u, 1 << 60):
+                dist[u] = d + w
+                heapq.heappush(h, (d + w, u))
+    return dist
+
+
+# ----- flags: two copies, tick by tick -----
+
+def _is_h(v):
+    return isinstance(v, str) and v != D
+
+
+def _reads(word):
+    """Registers a decision reads, and a key: two decisions with the same
+    key on equal values go the same way."""
+    op = word >> 13
+    if op in (OP_JMP, OP_JMP_HI):
+        cond = (word >> 5) & 7
+        return {1: (0,), 2: (0,), 3: (1,), 4: (1,), 5: (0, 1)}.get(cond, ()), ("jmp", cond)
+    if op == OP_SET and (word >> 5) & 7 == 6:
+        sel = word & 15
+        return {0: (0, 1), 1: (0, 1), 2: (0,), 3: (0,)}.get(sel, ()), ("skip", word & 31)
+    if op == OP_MOV and (word >> 5) & 7 == 5:
+        return {1: (0,), 2: (1,), 4: (2,)}.get(word & 7, ()), ("movpc", word & 31)
+    return (), None
+
+
+def _kstep(word, s0, s1, k, live):
+    """Decrements of host-set X, Y, CRC since the copies were last equal
+    (k[r] = n: the value is the shared value minus n; None: unrelated)."""
+    if s0[6]:  # cancelled: nothing changes
+        return k
+    nk = list(k)
+    op = word >> 13
+    if op in (OP_JMP, OP_JMP_HI):
+        cond = (word >> 5) & 7
+        for r, c in ((0, 2), (1, 4)):
+            if cond == c and _is_h(s0[1 + r]) and nk[r] is not None:
+                nk[r] = nk[r] + 1 if nk[r] < 4096 else None
+    elif op == OP_MOV:
+        dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
+        r = {1: 0, 2: 1, 3: 2}.get(dst)
+        if r is not None:
+            sr = {1: 0, 2: 1, 4: 2}.get(src)
+            nk[r] = k[sr] if mop == 0 and sr is not None else None
+    for r in range(3):
+        if not live[r] or not _is_h(s1[1 + r]):
+            nk[r] = 0
+    return tuple(nk)
+
+
+def _flags(prog, cfg, res, info):
+    """Two copies, tick by tick, from restart (see the module docstring)."""
+    _, _, need_crc, need_x, need_y, _ = _needs(prog, cfg)
+    live = (need_x, need_y, need_crc)
+    zero = (0, 0, 0)
+
+    def tick(c):
+        """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], fork, word)."""
+        s, d, k = c
+        if d:
+            return "run", (), [((s, d - 1, k), 0)], None, None
+        inf = info(s)
+        if inf.kind == "off":
+            return "off", (), [], None, None
+        if inf.kind == "anchor":
+            return "anchor", inf.side, [], None, inf.word
+        return ("run", inf.side + inf.own,
+                [((t, inf.delay, _kstep(inf.word, s, t, k, live)), i) for i, t in enumerate(inf.succs)],
+                inf.fork, inf.word)
+
+    def completions(c):
+        s, _, k = c
+        inf = info(s)
+        out = [(t, inf.delay, _kstep(inf.word, s, t, k, live)) for t in inf.succs]
+        if inf.trap:
+            out.append((inf.trap, 0, k))
+        return out
+
+    def norm(a, b):
+        if a == b:
+            a = b = (a[0], a[1], zero)
+        return a, b
+
+    c0 = (initial_state(cfg), 0, zero)
+    start = (c0, c0)
+    seen = {start}
+    todo = [(start, None)]
+    flagged_at = set()
+    while todo:
+        (a, b), why0 = todo.pop()
+        if len(seen) > PAIR_LIMIT:
+            res.complete = False
+            res.warnings.append(f"two-copy search stopped at {PAIR_LIMIT} states")
+            return
+        nxt = []
+        if a == b:
+            kind, wr, nexts, fork, word = tick(a)
+            if kind == "anchor":
+                nxt = [((t, t), None) for t in completions(a)]
+            elif fork == "data":
+                pc = a[0][0]
+                nxt = [((t, u), None if t == u else (pc, info(a[0]).why)) for t, _ in nexts for u, _ in nexts]
+            else:
+                nxt = [((t, t), None) for t, _ in nexts]
+        else:
+            pc0, why0txt = why0
+            if pc0 in flagged_at:
+                continue  # this decision is already flagged
+            ka, wa, na, fa, worda = tick(a)
+            kb, wb, nb, fb, wordb = tick(b)
+            if set(wa) != set(wb):
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"one copy writes {', '.join(map(group_text, wa)) or 'nothing'}, "
+                      f"the other {', '.join(map(group_text, wb)) or 'nothing'} on the same tick")
+                continue
+            if ka == "anchor" or kb == "anchor":
+                if ka == kb == "anchor" and a[0][0] == b[0][0]:
+                    ca, cb = completions(a), completions(b)
+                    nxt = [((t, u), why0) for t, u in zip(ca, cb)]
+                else:
+                    which = a if ka == "anchor" else b
+                    _flag(res, prog, flagged_at, pc0, why0txt,
+                          f"the copies reach their next wait on different ticks "
+                          f"(one at `{prog.lines[which[0][0]][1]}`, line {_line(prog, which[0][0])})")
+                    continue
+            elif ka == "off" or kb == "off":
+                continue
+            else:
+                joint = False
+                if fa == fb == "host":
+                    ra, keya = _reads(worda)
+                    rb, keyb = _reads(wordb)
+                    joint = (keya == keyb and ra == rb and ra and
+                             all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r]
+                                 for r in ra))
+                nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
+        for (t, u), w in nxt:
+            t, u = norm(t, u)
+            p = (t, u)
+            if p not in seen:
+                seen.add(p)
+                todo.append((p, w if t != u else None))
+
+
+def _flag(res, prog, flagged_at, pc, why, detail):
+    if pc in flagged_at:
+        return
+    flagged_at.add(pc)
+    res.flags.append(dict(pc=pc, line=_line(prog, pc), src=prog.lines[pc][1], why=why, detail=detail))
+
+
+# ----- cross-check against the Python model -----
+
+def cross_check(prog, cfg, res, seed=1, ticks=20_000, x=None, y=None, crc=None):
+    """Run the model's engine with random data, inputs, flags and FIFO traffic
+    and check every pin write against res. Returns a dict of counts and the
+    first mismatches."""
+    from .host import EngineConfig
+    from .model import Effects, Engine
+
+    rnd = random.Random(seed)
+    ec = EngineConfig(out_base=0, out_count=4, set_base=5, set_count=3, side_base=9,
+                      autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
+                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out)
+    e = Engine()
+    e.prog = prog.prog_reg(0)
+    e.trap = prog.trap_reg()
+    e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
+    e.timeout = rnd.choice([0xFFFF, rnd.randrange(64)])
+    e.crcpoly = rnd.randrange(1 << 16)
+    e.restart()
+    pick = lambda given, fixed: given if given is not None else fixed if fixed is not None else rnd.randrange(24)
+    e.x, e.y, e.crc = pick(x, cfg.x), pick(y, cfg.y), pick(crc, cfg.crc)
+    imem = list(prog.code) + [0] * (512 - len(prog.code))
+    pin_in, flags, out, oe = rnd.randrange(1 << 16), 0, 0, 0
+    p_pin, p_flag, p_tx, p_rx = (rnd.choice([0.002, 0.02, 0.2]) for _ in range(4))
+    anchor, anchor_t = "start", 0
+    stall_pc = None
+    stats = dict(writes=0, edges=0, anchors=0, mismatches=0, unchecked=0)
+    bad = []
+    observed = {}
+
+    def miss(msg):
+        stats["mismatches"] += 1
+        if len(bad) < 5:
+            bad.append(msg)
+
+    for t in range(ticks):
+        # the environment
+        for p in range(16):
+            if rnd.random() < p_pin:
+                pin_in ^= 1 << p
+        if rnd.random() < p_flag:
+            flags |= 1 << rnd.randrange(8)
+        if rnd.random() < p_flag:
+            flags &= ~(1 << rnd.randrange(8))
+        if len(e.txf) < 4 and rnd.random() < p_tx:
+            # full words, and words with short fields, so that long counts
+            # (gaps, lengths) do not hide the rest of the program
+            e.txf.append(rnd.randrange(1 << 16) & rnd.choice((0xFFFF, 0xF00F, 0xC003, 0x00FF, 0xFF00)))
+        if e.rxf and rnd.random() < p_rx:
+            e.rxf.pop(0)
+        in_delay = e.delay > 0
+        pc, annul, oc, ic = e.pc, e.annul, e.osr_cnt, e.isr_cnt
+        fx = Effects()
+        e.execute(pin_in, flags, imem, fx, None)
+        flags = (flags | fx.flag_set) & ~fx.flag_clr
+        if fx.tx_pop:
+            e.txf.pop(0)
+        if fx.rx_push is not None:
+            e.rxf.append(fx.rx_push)
+        new_out = (out & ~fx.out_mask) | (fx.out_val & fx.out_mask)
+        new_oe = (oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
+        edge = (new_out ^ out) | (new_oe ^ oe)
+        out, oe = new_out, new_oe
+        wrote = bool(fx.out_mask or fx.oe_mask)
+        if in_delay:
+            stall_pc = None
+            if wrote or edge:
+                miss(f"tick {t}: a pin write in a delay tick")
+            continue
+        if pc >= len(prog.code):
+            if wrote:
+                miss(f"tick {t}: write from pc {pc}, past the program")
+            stall_pc = None
+            continue
+        inf = step_info(prog, cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0))
+        is_anchor = inf.kind == "anchor"
+        stalled = e.stalled and not fx.ev_timed_out
+        first = stall_pc != pc
+        completed = not e.stalled
+        if not is_anchor and not completed:
+            miss(f"tick {t}: pc {pc} stalled, but the pass says it cannot")
+        own_now = is_anchor and completed and bool(inf.own)
+        if first:
+            groups = inf.side + (inf.own if not is_anchor else ())
+            if wrote and not groups and not own_now:
+                miss(f"tick {t}: pc {pc} wrote pins; the pass lists no write")
+            if groups:
+                stats["writes"] += 1
+                off = t - anchor_t
+                observed.setdefault((anchor, pc), set()).add(off)
+                if res.check(anchor, pc, "eval", off):
+                    if edge:
+                        stats["edges"] += 1
+                else:
+                    miss(f"tick {t}: pc {pc} (line {_line(prog, pc)}) at offset {off} after "
+                         f"{anchor_text(prog, anchor)}; formula: "
+                         f"{res.sites.get(anchor, {}).get((pc, 'eval'), Site(pc, (), Offsets())).offsets.text()}")
+        elif edge and not own_now:
+            miss(f"tick {t}: an edge on a repeated stall tick of pc {pc}")
+        if is_anchor and completed:
+            stats["anchors"] += 1
+            anchor, anchor_t = ("wait", pc), t
+            if inf.own:
+                stats["writes"] += 1
+                if res.check(anchor, pc, "completion", 0):
+                    if edge and not (first and groups):
+                        stats["edges"] += 1
+                else:
+                    miss(f"tick {t}: completion write of pc {pc} not in the table")
+        elif fx.ev_timed_out:
+            stats["anchors"] += 1
+            anchor, anchor_t = ("trap", pc), t
+        stall_pc = pc if stalled else None
+    stats["bad"] = bad
+    stats["observed"] = observed
+    return stats
+
+
+# ----- reports -----
+
+def report(res, title=None):
+    prog = res.prog
+    out = [f"; timing: {title or prog.name} ({len(prog)} words; config: {res.cfg.text()})"]
+    if not res.writes_pins:
+        out.append("; writes no output pins")
+    for aid in sorted(res.anchors, key=lambda a: (a != "start", str(a))):
+        out.append(f"; after {res.anchors[aid]}:")
+        sites = res.sites.get(aid, {})
+        for (pc, when), s in sorted(sites.items()):
+            src = prog.lines[pc][1]
+            tag = " (as it completes)" if when == "completion" else ""
+            out.append(f";   line {_line(prog, pc):4} {src:32} {', '.join(map(group_text, s.groups))}{tag}: "
+                       f"tick {s.offsets.text()}")
+        for pc, o in sorted(res.next_anchor.get(aid, {}).items()):
+            out.append(f";   line {_line(prog, pc):4} {prog.lines[pc][1]:32} waits for {res.waits[pc]}: "
+                       f"from tick {o.text()}")
+    if res.flags:
+        out.append("; DATA CAN MOVE A PIN WRITE:")
+        for f in res.flags:
+            out.append(f";   line {f['line']} `{f['src']}` decides on {f['why']}: {f['detail']}")
+    elif res.writes_pins:
+        out.append("; no decision on data changes when a pin is written")
+    for w in dict.fromkeys(res.warnings):
+        out.append(f"; warning: {w}")
+    return "\n".join(out)
+
+
+DOC_HEAD = """# Pin timing per program
+
+Generated by `python3 -m pemu.timing --doc ../docs/timing-table.md` (run in `sw/`)
+from [`sw/pemu/timing.py`](../sw/pemu/timing.py). Do not edit by hand.
+
+For each shipped program, the assembler's timing pass lists every
+instruction that can write an output pin and the engine tick on which it
+writes, counted from the last **anchor**: restart, or the completion of an
+instruction that can stall (a `wait`, a blocking `pull`/`push`, an `out`
+that autopulls, an `in` that autopushes, `mput`/`mget`), or a wait's
+timeout trap. Ticks use the rule of [isa.md](isa.md) section 2.1: each
+instruction takes 1 + delay ticks, side-set is written on every evaluated
+tick, and a cancelled instruction still takes its ticks. A loop with a
+constant count is unrolled (`9 + 8k (k = 0..7)`); a loop that runs forever,
+or whose count the host or the data sets, gives `c + gk` for every k >= 0.
+
+**Data moves a write** (column "Data can move a write") means: two copies
+of the engine start from the same state, and wherever a decision reads data
+(X, Y or CRC loaded from data, an input pin, ISR, OSR, TIME, a MAC result)
+the copies may decide differently. Decisions on constants, on values the
+host set before the start, on OSR/ISR bit counts and on events (flags, FIFO
+levels, waits) are taken the same way in both, which is the premise of
+Theorem P in [verification.md](verification.md). The program is flagged
+if some data makes the copies write pins on different ticks or reach their
+next anchor on different ticks. An unflagged program meets that premise for
+every data value: its pin writes happen on the listed ticks whatever the
+data is, and data only chooses the values written. A flagged program meets
+it only for the decisions listed; in most of them the data is a duration
+(tone, synth, replay, drums), a count or length taken from the TX FIFO
+word, or a received bit that the protocol answers.
+
+**Model check** runs the Python model's engine (`sw/pemu/model.py`) with
+random TX FIFO words, input pins, flags, FIFO traffic and host-set X, Y and
+CRC, and checks every pin write (and so every edge) against the table: its
+offset from the last anchor must be in the listed set. The counts below are
+from %(seeds)d seeds of %(ticks)d ticks per program and configuration. The
+same check runs in `sw/tests/test_asm_timing.py`.
+
+Limits: offsets inside a loop whose count is not a constant are a superset
+(every multiple of the loop's period), and the check is a test with random
+data, not a proof; a program whose output path the random inputs never
+reach (0 writes in the last column) is covered by the static table only.
+The configuration (autopull, autopush, thresholds) is
+the one the scenarios use; another configuration can change which
+instructions are anchors (`--config`).
+"""
+
+
+def doc(paths, seeds=3, ticks=20_000):
+    from .asm import assemble_file
+    rows, details = [], []
+    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0)
+    for path in paths:
+        prog = assemble_file(path)
+        for cfg in shipped_cfgs(prog.name):
+            res = analyse(prog, cfg)
+            st = dict(writes=0, edges=0, mismatches=0)
+            for seed in range(seeds):
+                r = cross_check(prog, cfg, res, seed=seed, ticks=ticks)
+                for k in st:
+                    st[k] += r[k]
+            totals["programs"] += 1
+            for k in st:
+                totals[k] += st[k]
+            totals["flagged"] += res.flagged
+            nsites = sum(len(v) for v in res.sites.values())
+            waits = sorted(set(res.waits.values()))
+            lines = sorted(f["line"] for f in res.flags)
+            flag = ("no output pins" if not res.writes_pins else
+                    "yes: line " + ", ".join(map(str, lines[:4])) + (f" and {len(lines) - 4} more" if len(lines) > 4 else "")
+                    if res.flags else "no")
+            name = prog.name + ("" if len(shipped_cfgs(prog.name)) == 1 else f" ({cfg.text()})")
+            rows.append(f"| [{name}](#{prog.name}) | {cfg.text()} | {len(waits)} | {nsites} | {flag} | "
+                        f"{st['writes']} / {st['edges']} / {st['mismatches']} |")
+            details.append(f"<details id=\"{prog.name}\"><summary><b>{name}</b>: "
+                           f"{'data can move a write' if res.flags else 'fixed ticks' if res.writes_pins else 'no output pins'}"
+                           f"</summary>\n\n```\n{report(res)}\n```\n</details>\n")
+    head = DOC_HEAD % dict(seeds=seeds, ticks=ticks)
+    summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged; "
+               f"model check: {totals['writes']} pin writes, {totals['edges']} edges, "
+               f"{totals['mismatches']} mismatches.\n\n")
+    table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
+             "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n")
+    return head + "\n" + summary + table + "## Per program\n\n" + "\n".join(details), totals
+
+
+def main(argv=None):
+    import argparse
+
+    from .asm import AsmError, assemble_file
+    ap = argparse.ArgumentParser(description="PEMU static timing pass")
+    ap.add_argument("source", nargs="?")
+    ap.add_argument("--doc", metavar="FILE", help="write the table for every program in sw/programs")
+    ap.add_argument("--config", help="timing config, e.g. 'autopull,pull_thresh=8' "
+                    "(default: the shipped program's config, else all off)")
+    ap.add_argument("--check", type=int, default=0, metavar="N",
+                    help="also run the model with random data for N seeds and compare")
+    args = ap.parse_args(argv)
+    if args.doc:
+        import glob
+        import os
+        paths = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "programs", "*.pasm")))
+        text, totals = doc(paths)
+        with open(args.doc, "w") as f:
+            f.write(text)
+        print(totals)
+        return int(bool(totals["mismatches"]))
+    if not args.source:
+        ap.error("a source file is needed")
+    try:
+        prog = assemble_file(args.source)
+    except AsmError as exc:
+        print(f"{args.source}: {exc}", file=sys.stderr)
+        return 1
+    cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+    rc = 0
+    for cfg in cfgs:
+        res = analyse(prog, cfg)
+        print(report(res))
+        for seed in range(args.check):
+            st = cross_check(prog, cfg, res, seed=seed)
+            print(f"; check seed {seed}: {st['writes']} writes, {st['edges']} edges, "
+                  f"{st['anchors']} anchors, {st['mismatches']} mismatches")
+            for b in st["bad"]:
+                print(f";   {b}")
+            rc |= bool(st["mismatches"])
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())
