@@ -1,5 +1,6 @@
 # Gate-level simulation with the routed delays (SDF) of one corner.
-# Gate-level run: tests that probe internal RTL signals skip themselves when GATES=yes.
+# Gate-level run: tests that probe internal RTL signals skip themselves when
+# GATES=yes, unless COCOTB_TEST_FILTER names them (cocotb then runs them anyway).
 export GATES ?= yes
 #
 # The CI gate-level test runs the netlist with zero delays. This runs it with

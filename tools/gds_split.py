@@ -387,8 +387,12 @@ def cmd_gl_plan(a):
     import importlib
     import xml.etree.ElementTree as ET
     sys.path[:0] = ["test", "sw"]
+    # Gate-level: drop tests marked skip=(GATES == "yes"). cocotb runs a skipped
+    # test anyway when COCOTB_TEST_FILTER names it, so the shard filters must not.
+    os.environ["GATES"] = "yes"
     mod = importlib.import_module("test")
-    tests = [v.name for v in vars(mod).values() if type(v).__name__ == "Test"]
+    tests = [v.name for v in vars(mod).values()
+             if type(v).__name__ == "Test" and not getattr(v, "skip", False)]
     ns = {}
     if a.rtl and os.path.exists(a.rtl):
         for c in ET.parse(a.rtl).getroot().iter("testcase"):
