@@ -26,7 +26,7 @@ the 68 is in exactly one group.
 | drawn in stranger test 1 ([drawn1.txt](drawn1.txt)) | 10 | aud, cec, lfast, microwire, morse, rc_encode, sda2506, seven_segment, swim, usb_power_delivery |
 | drawn in stranger test 2 ([draw2.txt](draw2.txt)) | 10 | dsi, em4305, flexray, ir_rc6, ir_sirc, maple_bus, sle44xx, t55xx, tdm_audio, xy2-100 |
 | **the sweep** ([sweep.txt](sweep.txt)) | **28** | see below |
-| excluded: physically impossible on PEMU | 2 | z80, ir_irmp (reasons below) |
+| excluded from the sweep | 2 | z80 (physically impossible), ir_irmp (not impossible: see the correction below) |
 
 ### The sweep: 28 decoders, in three batches
 
@@ -77,6 +77,19 @@ Batches (order of [sweep.txt](sweep.txt), alphabetical):
   library, which neither judge ships. Not a wire format of its own (IRMP's
   protocols are IR protocols, several of which PEMU covers through ir_nec,
   ir_rc5, ir_rc6, ir_sirc).
+
+  **Correction (2026-12-09, after the sweep).** Calling ir_irmp
+  "physically impossible" was wrong. It was excluded because it needs a
+  native library, and that is true for the stand-in and for Ubuntu's
+  package. But the source-built judge of sigrok.yaml runs libsigrokdecode's
+  own `configure`, which builds the IRMP library (`libirmp`) by default
+  (configure.ac:149-153 at the pinned commit), so that judge can run it.
+  IRMP samples at 20 kHz (irmp/irmpconfig.h:50); our IR traces are 50 MHz,
+  an exact multiple, so they need no resampling. sigrok.yaml now runs
+  ir_irmp on the existing NEC, RC-6 and SIRC traces with no firmware
+  change and compares its protocol, address and command with what was
+  sent (sw/pemu/irmp_judge.py). The sweep itself is unchanged: ir_irmp
+  had no sweep agent, so it is not part of the sweep's results.
 
 Nothing else is excluded: no analog-only decoder and no pure software
 stack is among the 68 (those are all stacked decoders, outside the count).
