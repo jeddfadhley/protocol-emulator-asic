@@ -19,7 +19,7 @@ from manuals import manuals
 from front import demos_page, landing, results_page, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS, more_firmware
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION
+from sitenums import DESCRIPTION, run, t
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
@@ -191,11 +191,14 @@ def reference(viewer):
 
 
 def hardware_and_area(viewer):
-    """The write-up's hardware section when it has one, with the area chart; otherwise the chart alone."""
-    text = sections_of_writeup().get("Hardware and area", "<!-- area -->")
-    if "<!-- area -->" not in text:
-        text += "\n\n<!-- area -->"
-    return render_md(text.replace("<!-- area -->", "AREA-MARK"), LOCAL_PAGES).replace("<p>AREA-MARK</p>", area(viewer))
+    """Short hardware summary with the area chart. Numbers come from sitenums.py."""
+    text = ("The host loads three engines over SPI. Each has 512 words of instruction memory, a CRC unit (up to 32-bit) "
+            "and a receive line decoder. All three share a 1,024-word packet RAM with DMA and a multiply-accumulate unit. "
+            "The engines drive seven output pins and eight bidirectional pins. "
+            "[Architecture](isa.md) · [Pin assignments](../info.yaml)")
+    signoff = (f'<p>The routed {t("tile")} tile is signed off at {t("signoff-clock")} with {t("signoff-slack")} setup margin '
+               f'at the slow corner; firmware and documents assume {t("run-clock")}. {run("signoff-run", "Sign-off run")}</p>')
+    return render_md(text, LOCAL_PAGES) + signoff + area(viewer)
 
 
 def sections_of_writeup():

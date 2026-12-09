@@ -47,7 +47,7 @@ def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">A programmable protocol chip in which data can decide whether a pin changes, but not when.</p>
 <p class="lede">Three engines run short programs that set and sample pins on counted clock ticks. Every protocol is firmware loaded over SPI. A proof by induction on the whole chip shows that, for the same program and host accesses, changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
-<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}. No silicon exists yet: every result on this site comes from simulation, formal proof or layout analysis.</p>
+<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}. No silicon exists yet. The results on this site come from simulation, formal proof and layout analysis; {t("fpga-hero", "the design also runs on an FPGA board, where bring-up and self-test pass")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a></p></div>
 <figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
@@ -122,7 +122,7 @@ def demo_cards():
 
 
 def short_limits():
-    return '''<ul class="limits"><li>No silicon. Nothing here is a measurement on a manufactured chip, and the design has not yet run on an FPGA board.</li>
+    return f'''<ul class="limits"><li>No silicon. Nothing here is a measurement on a manufactured chip. {t("fpga")}</li>
 <li>The blind draws tested transmitters in simulation. Receivers and real devices are not yet measured.</li>
 <li>The timing proof covers digital RTL edges. Clock-to-pad delay and glitches on the routed chip are outside it.</li>
 <li>Host traffic, other engines and RAM contention can change timing; the manual states the rules.</li>
@@ -215,7 +215,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 
 def verification_limits():
-    return f'''<ul class="limits"><li>No silicon, and the design has not yet run on an FPGA board. The bitstream builds in CI.</li>
+    return f'''<ul class="limits"><li>No silicon. {t("fpga")} {run("fpga-run", "Bitstream build")}</li>
 <li>{t("gl-timed", "No complete timed (SDF) gate-level run of this chip is recorded yet.")}</li>
 <li>The blind draws tested transmitters in simulation. Receivers, physical pin captures and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
 <li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#why-two-fail">Analysis</a></li>

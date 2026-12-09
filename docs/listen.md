@@ -46,8 +46,7 @@ The details, the measurements and what is still untested are on
 
 **This recording is a simulation.** It was rendered from the simulated
 chip's pin output: the reference model (`sw/pemu`) ran the real firmware
-on the real data. No chip, FPGA or board was recorded, and the design has
-not run on a board yet. The renderer,
+on the real data. No chip, FPGA or board was recorded. The renderer,
 [`sw/board/midi2pemu.py`](../sw/board/midi2pemu.py), also checks that every
 pin played exactly what it was given.
 

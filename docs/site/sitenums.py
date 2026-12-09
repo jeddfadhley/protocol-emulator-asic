@@ -43,6 +43,9 @@ N = {
     "flexray-clocks": "50",
     "spi-write-clocks": "220",
     "protocols": "27",
+    # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
+    "fpga": "It runs on a Basys 3 FPGA board (bring-up and self-test pass); board timing traces are pending.",
+    "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
     "bridge-window": "1,984 to 1,989 clocks",
     "bridge-us": "39.68 to 39.78 µs",
