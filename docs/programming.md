@@ -213,9 +213,74 @@ for how the core samples these signals.
 | `quadrature.pasm` | v4: rotary encoder decoder; four states, each waits on one input with `wake` on the other; X is the position |
 | `dht22.pasm` | v4: DHT22 temperature/humidity sensor; pulses timed with `mov x, ~time` / `mov x, x + time`, classified with `skip` |
 | `dmx_rx.pasm` | DMX512 lighting fixture: break detection by timeout, keeps M channels from address N |
+| `autobaud.pasm` | UART at an unknown baud rate: times a 0x55 sync byte, then receives at the measured rate (below) |
 
-The last five were written after the hardware was frozen, as a test of how
-flexible it is: see [new-protocols.md](new-protocols.md).
+The five before `autobaud.pasm` were written after the hardware was
+frozen, as a test of how flexible it is: see
+[new-protocols.md](new-protocols.md).
+
+## Autobaud as a program: what the chip was not designed for
+
+The engines have no baud-rate detector. [`autobaud.pasm`](../sw/programs/autobaud.pasm)
+(56 words, one page, CLKDIV 0) adds one in firmware. The sender first
+sends 0x55, as a LIN sync field does. The program times two of its falling
+edges, at the start bit and at data bit 7, which are 8 bit times apart. It pushes the
+bit period T, in clocks, as the first RX word. It then receives every
+following byte at that rate.
+
+- **Measuring.** Each edge ends a `wait 0/1 pin` and the next instruction
+  reads `TIME`, so every edge is timed to one clock (20 ns at 50 MHz). T
+  is round(D / 8), where D is the 8-bit span. The division is `in null, 3`
+  with `IN_RIGHT`, the same shift the receiver needs anyway. `TIME` has
+  16 bits, so D wraps below about 6 kbaud. The program undoes the wrap
+  with the start-bit width T1, which always fits:
+  T = T1 + floor((D - 8 T1 + 4) / 8). It adds a bias of 0x8000 so the
+  shift stays unsigned, and takes the bias off again through OSR.
+- **Receiving.** Y holds P = T - 5. Each bit is
+  `mov x, y` / `jmp x--` (P + 1 ticks) / `in pins, 1` / `out null, 1` /
+  `jmp !osre`, which is exactly T ticks. The OSR count counts the 8 bits,
+  so X and Y stay free. After the start edge, a delay of P/2 + 4 ticks
+  followed by one full bit puts the first sample 1.5 T after the edge.
+
+**Measured on the model** (`python3 -m pemu.autobaud matrix`, 720 cases):
+
+- **Rates and conditions.** 20 rates from 1200 baud to 4.5 Mbaud. Sender
+  rate error of -2 %, 0 and +2 %. Edge jitter of none, ±1 clock and ±2 %
+  of T. Data sent back-to-back after the sync byte, and after a pause of
+  one character. Two seeds each, with a random sub-clock phase.
+- **Every byte is received.**
+- **Period accuracy.** The reported period is always within
+  0.5 + (1 + 2 × jitter) / 8 clocks of the sender's real period. Up to
+  115,200 baud that is within 0.12 % with no jitter or ±1 clock of jitter,
+  and within 0.47 % with ±2 % jitter. At 4 Mbaud it is 0.5 clock, or 4 %.
+- **Sample position.** Measured from the sender's jitter-free bit edges,
+  every sample up to 115,200 baud is at least 44 % of a bit from either
+  edge (49 % without jitter). Above that, rounding the period to whole
+  clocks moves the later samples off centre, down to 6.9 % at 4 Mbaud
+  with ±1 clock of jitter.
+
+The RTL runs 8 of these cases in cocotb (`test/test_autobaud_rtl.py`):
+1200 baud to 4.7 Mbaud. Its words equal the model's.
+
+The ceiling sweep (`python3 -m pemu.autobaud ceiling`, bit times 8 to 20
+clocks in steps of 0.1, 8 seeds) finds these limits. Each is set by an
+instruction count:
+
+| Condition | Every case passes for | Limit set by |
+|---|---|---|
+| Data right after sync, no jitter | T ≥ 10.5 clocks (4.7 Mbaud) | The next start bit arrives 2 T after the sync byte's last falling edge. 21 ticks of arithmetic and frame setup must fit before it. |
+| One-character pause after sync | T ≥ 10.5 clocks. Below that, only near whole-clock periods: failures at 10.4, 9.4-9.5 and 8.4-8.7. | The bit period is a whole number of ticks (`jmp x--` counts 1 tick). Rounding by up to 0.5 clock per bit adds up over 8.5 bits. |
+| Edge jitter ±1 clock | T ≥ 12.7 clocks (3.9 Mbaud) | The same rounding, plus the jitter |
+| Slowest | T ≤ 65,540 clocks (763 baud at 50 MHz) | P = T - 5 must fit in the 16-bit Y. 770 baud passes (`sw/tests/test_autobaud.py:test_slowest_rate_770_baud`). The wrap fix also needs the start bit within 4,096 clocks of T. |
+
+The firmware has these limits:
+
+- **No stop-bit check.** The stop bit is not sampled, so a framing error is
+  not reported. A line held low gives one 0x00 byte, and the program then
+  waits for the line to go high.
+- **No break detection.** A LIN break (13 bits or more low) is out of
+  scope: the program expects 0x55 on an idle line.
+- **One measurement.** To measure a new rate, restart the engine.
 
 ## Appendix: PEMU compared with RP2040 PIO and TI PRU
 
