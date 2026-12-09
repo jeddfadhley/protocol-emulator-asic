@@ -56,7 +56,7 @@ function serialPlayground() {
       }
     });
     s += narrow ? '<rect x="4" y="206" width="12" height="12" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
-      '<text x="24" y="218" font-size="17" fill="' + C.dim + '">no edge here; the other trace has one</text>'
+      '<text x="24" y="218" font-size="17" fill="' + C.dim + '">edge only in the other trace</text>'
       : '<rect x="' + L + '" y="186" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
       '<text x="' + (L + 18) + '" y="196" fill="' + C.dim + '">no edge in this trace; the other trace has one at the same tick</text>';
     document.getElementById("wave").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" shape-rendering="crispEdges" aria-label="UART pin traces for ' +

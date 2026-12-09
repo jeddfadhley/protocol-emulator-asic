@@ -14,7 +14,7 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 **Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way.**
 
-That is proved on the whole chip, checked by a tool for every shipped program, and measured on an FPGA board. There is no silicon yet. [Checks for judges](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) · [Manual](isa.md) · [Pins](../info.yaml)
+That is proved on the whole chip, checked by a tool for every shipped program, and measured on an FPGA board. [Checks for judges](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) · [Manual](isa.md) · [Pins](../info.yaml)
 
 | | |
 |---|---|
@@ -133,7 +133,7 @@ Rerun through the real SPI pins on the RTL, 18 of 20 drawn attempts decode. LFAS
 
 Each layer is checked against the layer before it.
 
-![Six steps left to right: model, RTL, gates, layout, board, and silicon (not made yet), each checked against the one before](figures/wu-ladder.svg)
+![Five steps left to right: model, RTL, gates, layout and board, each checked against the one before](figures/wu-ladder.svg)
 
 *From the manual to the board. Silicon is the one step not taken.*
 
@@ -169,7 +169,7 @@ Built in CI with Tiny Tapeout's flow. [Sign-off run 48222617918](https://github.
 
 ## Limits and reproduction
 
-- **No silicon.** The same RTL runs on an FPGA board, and no outside device has answered it yet. The USB keyboard and three real-device tests (a BME280 sensor, a W25Q flash chip, a second microcontroller as UART receiver) are ready and have run in simulation only. [Bench plan](real-devices.md)
+- **No outside device yet.** The same RTL runs on an FPGA board, and no outside device has answered it yet. The USB keyboard and three real-device tests (a BME280 sensor, a W25Q flash chip, a second microcontroller as UART receiver) are ready and have run in simulation only. [Bench plan](real-devices.md)
 - **Proof scope.** The proof covers digital edges, not pad delay, glitches, the SPI data-out pin or the memories, and only programs whose branches and waits do not depend on data.
 - **Blind tests** were transmitters in simulation, with the decoder source visible.
 - **Host rate.** The host's SPI takes about 220 clocks per write; faster data must be staged in the packet RAM.

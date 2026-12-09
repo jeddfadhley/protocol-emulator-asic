@@ -46,14 +46,15 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html", "judges.html": "verification.html",
+SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
 
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
-    here = dict(SECTIONS).get(section, "")
+    # Pages outside the top bar name themselves; judges.html is not under any section, so no tab is marked.
+    here = {"judges.html": "For judges", "power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'

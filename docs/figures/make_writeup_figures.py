@@ -155,25 +155,20 @@ def ladder():
              ("RTL", "Verilog design", "matches the model every clock"),
              ("Gates", "synthesised netlist", "2,813 of 2,813 points equal"),
              ("Layout", "routed chip", "0 DRC, 0 LVS; timed tests pass"),
-             ("Board", "Basys 3 FPGA", "self-tests and timing pass"),
-             ("Silicon", "not made yet", "")]
+             ("Board", "Basys 3 FPGA", "self-tests and timing pass")]
     s = Svg(200, "Verification ladder",
             "Each step is checked against the one before it: the Python model from the manual, the RTL against "
             "the model on every clock, the gate netlist against the RTL by equivalence checking (2,813 of 2,813 "
             "comparison points), the routed layout by sign-off checks and timed gate-level tests, and the same "
-            "RTL on a Basys 3 FPGA board, where self-tests and the timing measurements pass. No silicon exists yet.")
+            "RTL on a Basys 3 FPGA board, where self-tests and the timing measurements pass.")
     s.title(16, 30, "Each step checked against the one before")
-    bw, gap, y = 116, 14, 60
+    bw, gap, y = 142, 14, 60
     for i, (head, sub, check) in enumerate(steps):
         x = 16 + i * (bw + gap)
-        last = head == "Silicon"
-        if last:
-            rect(s, x, y, bw, 70, C["P"], C["R"], 1.5, "5 4", 6)
-        else:
-            s.box(x, y, bw, 70, "n" if head == "Board" else "b", 6)
-        s.title(x + bw / 2, y + 30, head, "m" if last else "t", "middle")
-        s.text(x + bw / 2, y + 52, sub, 12, "m" if last else "t", "middle")
-        for j, part in enumerate(_wrap(check, 18) if check else []):
+        s.box(x, y, bw, 70, "n" if head == "Board" else "b", 6)
+        s.title(x + bw / 2, y + 30, head, "t", "middle")
+        s.text(x + bw / 2, y + 52, sub, 12, "t", "middle")
+        for j, part in enumerate(_wrap(check, 20) if check else []):
             s.text(x + bw / 2, y + 96 + j * 17, part, 13, "m", "middle")
         if i < len(steps) - 1:
             s.arrow(x + bw + 1, y + 35, x + bw + gap - 1, y + 35)

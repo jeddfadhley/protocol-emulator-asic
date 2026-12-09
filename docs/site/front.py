@@ -50,7 +50,7 @@ def phone_flow(steps, cls=""):
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
           ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; 0 DRC, 0 LVS; timed tests pass"),
-          ("Board", "Basys 3 FPGA; self-tests and timing pass"), ("Silicon", "not made yet")]
+          ("Board", "Basys 3 FPGA; self-tests and timing pass")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
@@ -78,9 +78,9 @@ def hero():
 
 def stats():
     return f'''<dl class="stats">
-<div><dt>protocol output pins where data cannot move an edge, proven for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs-all", "15 of 15")}</dd></div>
-<div><dt>of sigrok’s logic-level decoders ({t("blind-split")}): each transmitter written by a fresh AI agent and passed by sigrok on the chip’s reference model; {t("blind-access-short")}. <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>width of the measured input-to-output delay on the FPGA board: one clock, as predicted, with or without host traffic. <a href="verification.html#on-the-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
+<div><dt>protocol output pins where data cannot move an edge, proven for runs of any length, for programs whose branches and waits decide the same way. Of the {t("timing-configs")} shipped program configurations, {t("timing-fixed")} that write pins meet that condition, {t("timing-flagged")} are flagged by the checker and {t("timing-nowrite")} write no pin. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs-all", "15 of 15")}</dd></div>
+<div><dt>of sigrok’s logic-level decoders ({t("blind-split")}) passed by sigrok on the chip’s reference model; the transmitters were {t("blind-access-short")}. <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
+<div><dt>width of the measured input-to-output delay on the FPGA board, sampled every 5 ns and fitted over thousands of edges: one clock, as predicted, with or without host traffic. 8 of 20,000 edges with the host writing program memory land exactly one clock late, the one case the proof allows. <a href="writeup.html#measured-on-a-real-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
 
 
 def timing_demo():
@@ -172,11 +172,13 @@ def evidence_rows():
         ("Chip tests over SPI",
          f"{t('chip-tests-pass')} tests pass, 1 optional test skipped. They run real firmware on the whole chip through the SPI pins against separately written device models.",
          "The device models are the project’s own.", run("test-run", "CI run")),
-        ("Mutation testing", f"{t('mutants')} planted RTL bugs are caught by the tests.",
-         "Bugs written by the same authors as the tests.", source("test/mutate.py", "Mutants")),
+        ("Mutation testing", f"Tool-chosen: {t('mutate-yosys')} RTL mutants killed; of the {t('mutate-survivors')} survivors, "
+         f"{t('mutate-equivalent')} cannot change behaviour and {t('mutate-gaps')} were test gaps, now covered. "
+         f"Hand-written: {t('mutants')} planted bugs caught.",
+         "Hand-written bugs come from the same authors as the tests.", run("mutate-run", "Tool-chosen run") + " · " + source("test/mutate.py", "Hand-written mutants")),
         ("Gates equal RTL; gate-level simulation",
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With SDF delays at "
-         f"{t('signoff-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}.",
+         f"{t('signoff-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')} (the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test).",
          "Three long bit-error-rate tests; the SRAM macros' internal timing beyond their own models.", run("gl-timed-run", "Timed run") + " · " + run("eq-run", "Equivalence run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-strict')} of sigrok’s logic-level decoders ({t('blind-split')}) passed blind on the reference model; Round 3: {t('round3')}, "
@@ -237,8 +239,8 @@ def on_the_board():
 
 def verification_page(render):
     hook = ''
-    hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Six steps left to right: model, RTL, '
-             'gates, layout, board, and silicon (not made yet), each checked against the one before">'
+    hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
+             'gates, layout and board, each checked against the one before">'
              '</figure>' + phone_flow(LADDER, "ladder"))
     hook += '<p class="judges-link"><a href="judges.html">For judges: five checks in ten minutes</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
@@ -370,13 +372,17 @@ def writeup_page(text, render, extra=None):
                     r'<figure class="wu-fig">\1<figcaption>\2\3</figcaption></figure>', markup, flags=re.S)
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="wu-fig">\1</figure>', markup)
     # Detailed timing drawings keep their size on phones and scroll sideways, with a visible cue.
-    markup = re.sub(r'<figure class="wu-fig">(<img [^>]*(?:wu-tick-ruler|wu-proof)[^>]*>)',
+    # Every SVG drawing except the opening one (it gets the same treatment as the hook below); text in them is unreadable when shrunk.
+    markup = re.sub(r'<figure class="wu-fig">(<img (?![^>]*wu-claim)[^>]*\.svg"[^>]*>)',
                     r'<figure class="wu-fig scroll-phone"><p class="scroll-cue">Scroll sideways to see the whole drawing →</p><div class="scroller">\1</div>', markup)
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
     first = re.search(r'<figure class="wu-fig">.*?</figure>', markup, flags=re.S)
     hook = ""
     if first:
         hook = first.group(0).replace('class="wu-fig"', 'class="hook"', 1)
+        if ".svg" in hook and "<img" in hook:
+            hook = re.sub(r'(<img [^>]*>)', r'<p class="scroll-cue">Scroll sideways to see the whole drawing →</p><div class="scroller">\1</div>', hook, count=1)
+            hook = hook.replace('class="hook"', 'class="hook scroll-phone"', 1)
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
