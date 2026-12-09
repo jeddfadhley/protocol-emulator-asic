@@ -9,6 +9,7 @@ import re
 from html import escape
 
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
+from scrolly import SCRIPT, scrolly
 from sitenums import LIMITS, MEASUREMENT, N, STORY_SENTENCE, STORY_SHORT, run, t
 
 bridge_source = source  # the bridge is on the lock commit
@@ -388,19 +389,23 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
+        if "wu-claim" in hook:
+            # The opening figure becomes a scroll section; the figure itself is its fallback (scrolly.py).
+            hook = SCRIPT + scrolly("claim", hook)
         # The layout loop: the markdown shows its poster; the site plays the loop (paused under reduced motion).
         loop = re.search(r'<img alt="([^"]*)" src="(media/render/pemu-v5-pixel-loop-(\d+))-poster\.png"\s*/?>', hook)
         if loop:
             alt, stem, width = loop.groups()
-            hook = hook.replace('class="hook"', 'class="hook media loop"', 1).replace(loop.group(0),
-                f'<video data-autoloop muted loop playsinline controls preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
-                f'poster="{stem}-poster.png" aria-label="{alt}"><source src="{stem}.webm" type="video/webm">'
+            hook = hook.replace('class="hook"', 'class="hook loop"', 1).replace(loop.group(0),
+                f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
+                f'poster="{stem}-poster.png" aria-description="{alt}"><source src="{stem}.webm" type="video/webm">'
                 f'<source src="{stem}.mp4" type="video/mp4"></video>', 1)
         elif "pemu-v5-pixel-loop" not in markup:
             # The layout render loop stays under the opening figure (owner, 9 Dec) until it is decided which one opens the page.
             stem = "media/render/pemu-v5-pixel-loop-1280"
-            hook += ('<figure class="hook media loop"><video data-autoloop muted loop playsinline controls preload="metadata" '
-                     f'width="1280" height="720" poster="{stem}-poster.png" aria-label="Pixel-art view of the signed-off layout with '
+            # No visible controls (owner, 9 Dec): a click, Enter or Space on the video toggles it (report.js).
+            hook += ('<figure class="hook loop"><video data-autoloop data-toggle muted loop playsinline preload="metadata" '
+                     f'width="1280" height="720" poster="{stem}-poster.png" aria-description="Pixel-art view of the signed-off layout with '
                      'its layers pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four '
                      f'pale SRAM blocks at the front"><source src="{stem}.webm" type="video/webm"><source src="{stem}.mp4" '
                      'type="video/mp4"></video><figcaption>Chronium’s signed-off layout: three engines, four memories, IHP 130 nm. '

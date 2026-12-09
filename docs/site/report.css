@@ -561,7 +561,7 @@ noscript svg {width:100%;height:auto}
 .legend .meas-key::after {top:-1px;right:2px}
 .report .bench.card figcaption.one-line {font-size:16px;color:var(--muted);margin-top:12px}
 .hook:has(img[src*="media/render"]),.hook.loop {padding:0;background:none}
-.hook.loop video {height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+.hook.loop video {width:100%;display:block;height:auto;aspect-ratio:16/9;image-rendering:pixelated;cursor:pointer}
 .hook:has(img[src*="media/render"]) figcaption,.hook.loop figcaption {margin-top:8px}
 /* judges page: one screen on a laptop */
 .report .judges h2 {font-size:22px;margin:20px 0 10px}
@@ -595,3 +595,5 @@ noscript svg {width:100%;height:auto}
  .doc-head .lead a[href="writeup.pdf"] {display:none}
 }
 img.sized {height:auto}
+/* Eight nav items (Tour added): tighter gaps just above the menu breakpoint so the bar stays on one line */
+@media(min-width:821px) and (max-width:960px){.mast .links {gap:13px}.mast .inner {gap:14px}}

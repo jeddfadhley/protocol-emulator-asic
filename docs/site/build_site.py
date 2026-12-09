@@ -46,9 +46,9 @@ REFERENCE = {
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+SECTIONS = [("writeup.html", "Write-up"), ("tour.html", "Tour"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html",
+SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
@@ -338,7 +338,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
@@ -357,7 +357,7 @@ def main(output, viewer_dir=None):
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",

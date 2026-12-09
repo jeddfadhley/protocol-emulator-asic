@@ -124,6 +124,17 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {
   if (!still.matches) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
+  if (!("toggle" in video.dataset)) return;
+  // The layout loop has no visible controls: a click, Enter or Space on it pauses or plays.
+  const label = () => video.setAttribute("aria-label", video.paused ? "Play animation" : "Pause animation");
+  const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+  video.tabIndex = 0;
+  video.setAttribute("role", "button");
+  video.addEventListener("click", toggle);
+  video.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } });
+  video.addEventListener("play", label);
+  video.addEventListener("pause", label);
+  label();
 });
 function openLinkedSection() {
   const id = location.hash.slice(1);
