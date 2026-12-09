@@ -318,6 +318,25 @@ def publish_tools(out):
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
 
+def bust_cache(out):
+    """GitHub Pages caches files for 10 minutes, so a reader can get new HTML with old CSS/JS. Tag each local
+    stylesheet and script link with a short hash of its contents so a changed file is always fetched fresh."""
+    import hashlib, re
+    for page in out.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        def tag(m):
+            ref = m.group(2)
+            if "://" in ref or "?" in ref:
+                return m.group(0)
+            f = (page.parent / ref).resolve()
+            if not f.is_file():
+                return m.group(0)
+            return f'{m.group(1)}="{ref}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}"'
+        new = re.sub(r'(href|src)="([^"#]+\.(?:css|js))"', tag, html)
+        if new != html:
+            page.write_text(new, encoding="utf-8")
+
+
 def main(output, viewer_dir=None):
     out = Path(output)
     if out.exists():
@@ -393,6 +412,7 @@ def main(output, viewer_dir=None):
     (out / ".nojekyll").touch()
     for rel in sorted(set(MISSING)):
         print(f"warning: linked file not in this tree: {rel}")
+    bust_cache(out)
     print(f"Built {out} (3D layout {'included' if viewer else 'unavailable'})")
 
 
