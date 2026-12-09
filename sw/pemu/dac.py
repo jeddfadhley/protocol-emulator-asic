@@ -178,6 +178,84 @@ def mix(perf, rate, end_s=None):
     return out * (LEVEL / peak)
 
 
+# ----- drums (the band's pattern, pemu.band.pattern_drums), synthesised -----
+
+KICK, SNARE, HAT = 1, 2, 3          # pemu.band's kinds
+DRUM_LEVEL = 0.55                   # the drums' peak against the music's
+
+
+def drum_sound(kind, rate, seed=0):
+    """One hit: kick = a sine falling from 120 to 45 Hz, fast decay; snare =
+    band-passed noise (about 1-6 kHz) and a 190 Hz body; hat = high-passed
+    noise, very short. Peak 1."""
+    import numpy as np
+    rng = np.random.default_rng(seed + kind)
+    if kind == KICK:
+        t = np.arange(int(0.16 * rate)) / rate
+        f = 45 + 75 * np.exp(-t / 0.03)
+        x = np.sin(2 * np.pi * np.cumsum(f) / rate) * np.exp(-t / 0.045)
+    elif kind == SNARE:
+        t = np.arange(int(0.14 * rate)) / rate
+        nz = _band(rng.standard_normal(len(t)), rate, 1000, 6000)
+        nz /= np.max(np.abs(nz)) or 1
+        x = 0.8 * nz * np.exp(-t / 0.04) + 0.4 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.03)
+    elif kind == HAT:
+        t = np.arange(int(0.05 * rate)) / rate
+        nz = _band(rng.standard_normal(len(t)), rate, 7000, None)
+        nz /= np.max(np.abs(nz)) or 1
+        x = nz * np.exp(-t / 0.008)
+    else:
+        raise ValueError(kind)
+    x[:16] *= np.linspace(0, 1, 16)            # no step at the start
+    return x / (np.max(np.abs(x)) or 1)
+
+
+def _band(x, rate, lo, hi):
+    """One-pole high-pass at lo, then (if hi) one-pole low-pass at hi."""
+    import numpy as np
+    from scipy.signal import lfilter
+    a = math.exp(-2 * math.pi * lo / rate)
+    y = lfilter([(1 + a) / 2, -(1 + a) / 2], [1, -a], x)
+    if hi:
+        b = math.exp(-2 * math.pi * hi / rate)
+        y = lfilter([1 - b], [1, -b], y)
+    return np.asarray(y)
+
+
+DRUM_GAIN = {KICK: 1.0, SNARE: 0.7, HAT: 0.3}
+
+
+def drums(hits, rate, n):
+    """Drum hits [(time us, kind)] -> a track of n samples, peak 1."""
+    import numpy as np
+    out = np.zeros(n)
+    sounds = {}
+    for t_us, kind in hits:
+        snd = sounds.get(kind)
+        if snd is None:
+            snd = sounds[kind] = drum_sound(kind, rate) * DRUM_GAIN[kind]
+        a = int(t_us * 1e-6 * rate)
+        if a >= n:
+            continue
+        b = min(n, a + len(snd))
+        out[a:b] += snd[:b - a]
+    return out / (np.max(np.abs(out)) or 1)
+
+
+def with_drums(music, hits, rate):
+    """The music (peak LEVEL) with the drums under it, peak LEVEL again."""
+    import numpy as np
+    x = music + DRUM_LEVEL * LEVEL * drums(hits, rate, len(music))
+    return x * (LEVEL / (np.max(np.abs(x)) or 1))
+
+
+def song_hits(song, end_s):
+    """The band's drum pattern (pemu.band.pattern_drums) for a song, up to end_s."""
+    from .band import pattern_drums
+    bar = 4 * 60.0 / song["bpm"]
+    return [h for h in pattern_drums(math.ceil(end_s / bar), song["bpm"]) if h[0] < end_s * 1e6]
+
+
 FADE_S, LEAD_S = 0.02, 0.03
 
 
@@ -256,12 +334,16 @@ def unpack(words):
     return np.unpackbits(np.array(words, dtype=">u2").view(np.uint8))
 
 
-def render(perf, clkdiv=CLKDIV, clk_hz=CLK_HZ):
-    """A performance -> (stream words, the mix it was made from, bit rate)."""
+def render(perf, clkdiv=CLKDIV, clk_hz=CLK_HZ, hits=None):
+    """A performance (and drum hits [(time us, kind)], pemu.band's pattern)
+    -> (stream words, the mix it was made from, bit rate)."""
     import numpy as np
     rate = bit_rate(clkdiv, clk_hz)
     lead = np.zeros(int(LEAD_S * rate))
-    music = np.concatenate([lead, mix(perf, rate), lead])
+    m = mix(perf, rate)
+    if hits:
+        m = with_drums(m, hits, rate)
+    music = np.concatenate([lead, m, lead])
     f = fade(rate)
     bits = sigma_delta_2(f) + sigma_delta(music) + sigma_delta_2(f[::-1])
     return pack(bits), np.concatenate([f, music, f[::-1]]), rate
@@ -411,7 +493,11 @@ class BridgeStream:
     PAD_ADDR = 0x7F              # unused (v4 and v5): writes are ignored
     BURST = 256                  # words per RAM_DATA burst
     READ_EVERY = 4               # bursts between DMA0 reads
-    TARGET = 64
+    # Ring fill to keep (words). 64 (1.3 ms) was too little on the board
+    # (9 Dec 2026): at CLKDIV 63 the pin held its level for 26 us or more
+    # about 280 times a second (heard as a clicking metronome); with 384
+    # (7.9 ms) a 4 s test tone had 19 such holds instead of 1,137.
+    TARGET = 384
 
     def __init__(self, words, written, clkdiv=CLKDIV, clk_hz=CLK_HZ, baud=1_000_000,
                  prefetched=4):

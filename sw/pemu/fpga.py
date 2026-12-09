@@ -762,8 +762,12 @@ def cmd_dac(args, out):
         title = song["title"]
         mid = os.path.join(_BOARD, "songs", args.song + ".mid")
         perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
-    print(f"mixing {title}: {len(perf)} notes, every one of them ...", file=out, flush=True)
-    words, _, rate = dac.render(perf, clkdiv, clk)
+    hits = None
+    if not args.song.endswith((".mid", ".midi")) and not args.no_drums:
+        hits = dac.song_hits(song, max(e for _, e, _, _ in perf))     # the band's pattern
+    print(f"mixing {title}: {len(perf)} notes, every one of them"
+          f"{f', and {len(hits)} drum hits' if hits else ''} ...", file=out, flush=True)
+    words, _, rate = dac.render(perf, clkdiv, clk, hits)
     print(f"streaming {len(words) * 2 / 1e6:.2f} MB at {rate / 1e3:.2f} kbit/s "
           f"({dac.bytes_per_second(clkdiv, clk) / (baud / 10):.1%} of the link) to PEMU pin 7 "
           "(Pmod JA10): through 1 kOhm, with 10 nF to ground, to the amplifier", file=out,
@@ -976,6 +980,8 @@ def build_parser():
                     help="a song (gut-genug, smooth-grooves, ode-to-joy-3) or a .mid file")
     da.add_argument("--clkdiv", type=int, default=None,
                     help="dac.pasm's CLKDIV (default 63: 781 kbit/s, 97.7%% of the link)")
+    da.add_argument("--no-drums", action="store_true",
+                    help="leave out the drums (kick, snare, hat: pemu.band's pattern)")
     da.set_defaults(func=cmd_dac)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")

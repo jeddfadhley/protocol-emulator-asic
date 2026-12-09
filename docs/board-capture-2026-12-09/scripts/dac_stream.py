@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
 from pemu import dac, songs
 SC = "/private/tmp/claude-504/s/708699344187/scratchpad/cap"
-OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board.wav"
+OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board-v2.wav"
 PROBE = "/Users/jedd/IdeaProjects/pemu-capture/sw/xiao/probe.py"
 CLKDIV = 63
 rate = dac.bit_rate(CLKDIV)
@@ -14,7 +14,7 @@ t = time.time()
 song = songs.SONGS["smooth-grooves"]
 mid = "/Users/jedd/IdeaProjects/pemu-capture/sw/board/songs/smooth-grooves.mid"
 perf = dac.performance(mid) if os.path.exists(mid) else dac.song_performance(song)
-words, mixed, _ = dac.render(perf, CLKDIV)
+words, mixed, _ = dac.render(perf, CLKDIV, hits=dac.song_hits(song, max(e for _, e, _, _ in perf)))
 want_bits = dac.unpack(words)
 dur = len(want_bits) / rate
 print(f"render {time.time() - t:.0f} s: {dur:.1f} s of stream, midi={os.path.exists(mid)}", flush=True)

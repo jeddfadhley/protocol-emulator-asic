@@ -4,7 +4,7 @@ from scipy.signal import butter, sosfilt, resample_poly, correlate
 sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
 from pemu import dac, songs
 SC = "/private/tmp/claude-504/s/708699344187/scratchpad/cap"
-OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board.wav"
+OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board-v2.wav"
 rate = dac.bit_rate(63)
 bits = np.load(SC + "/dac_bits.npy").astype(np.float64)
 # 1st stage: the board's RC (1 kOhm, 10 nF, 15.9 kHz), exactly; 2nd: 4th-order 12 kHz low-pass
@@ -19,7 +19,7 @@ def to48(b):
 got = to48(bits)
 perf_mid = "/Users/jedd/IdeaProjects/pemu-capture/sw/board/songs/smooth-grooves.mid"
 perf = dac.performance(perf_mid) if os.path.exists(perf_mid) else dac.song_performance(songs.SONGS["smooth-grooves"])
-words, _, _ = dac.render(perf, 63)
+words, _, _ = dac.render(perf, 63, hits=dac.song_hits(songs.SONGS["smooth-grooves"], max(e for _, e, _, _ in perf)))
 want = to48(dac.unpack(words).astype(np.float64))
 # align: cross-correlate the DC-free envelopes on 8 s from the music
 g = got - got.mean(); w = want - want.mean()

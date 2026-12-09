@@ -137,7 +137,8 @@ def test_bridge_stream_keeps_the_ring_fed(byte_clocks):
         await b.run(16 * 16 * (dac.RING + 8))
         return log, st
     log, st = asyncio.run(go())
-    assert st.fills and min(f for _, f in st.fills) > 8 and max(f for _, f in st.fills) < 120
+    t = dac.BridgeStream.TARGET
+    assert st.fills and min(f for _, f in st.fills) > 8 and max(f for _, f in st.fills) < t + 56
     _edges_match(log, words, 15)
 
 
@@ -155,6 +156,29 @@ def test_bridge_padding_writes_nothing_else():
     for i in range(0, len(data), 6):
         assert data[i:i + 6] == b"S\x00\x03" + bytes([dac.BridgeStream.PAD_ADDR, 0, 0])
     assert dac.reply_len(data) == len(data) // 2
+
+
+def test_drums_in_the_mix():
+    """The band's pattern synthesised under the music: each kind where it
+    belongs in the spectrum, hits at the pattern's times, peak LEVEL."""
+    import numpy as np
+    rate = 48_000
+    for kind, (lo, hi) in {dac.KICK: (30, 200), dac.SNARE: (150, 12000), dac.HAT: (5000, 24000)}.items():
+        x = dac.drum_sound(kind, rate)
+        sp = np.abs(np.fft.rfft(x)) ** 2
+        f = np.fft.rfftfreq(len(x), 1 / rate)
+        assert sp[(f >= lo) & (f <= hi)].sum() > 0.6 * sp.sum(), kind
+    song = {"bpm": 120}
+    hits = dac.song_hits(song, 2.0)
+    assert [k for _, k in hits[:4]] == [dac.KICK, dac.HAT, dac.SNARE, dac.HAT]
+    assert hits[2][0] == 500_000 and all(t < 2e6 for t, _ in hits)
+    music = 0.01 * np.sin(np.arange(2 * rate) * 0.05)
+    x = dac.with_drums(music * dac.LEVEL / np.max(np.abs(music)), hits, rate)
+    assert abs(np.max(np.abs(x)) - dac.LEVEL) < 1e-9
+    d = dac.drums(hits, rate, 2 * rate)
+    for t_us, _ in hits:                      # every hit starts where the pattern puts it
+        k = int(t_us * 1e-6 * rate)
+        assert np.abs(d[k + 16:k + 400]).max() > 0.05
 
 
 def test_wire_budget():
@@ -232,7 +256,7 @@ def test_cli_dac(monkeypatch):
     from pemu import fpga
     random.seed(3)
     words = [random.getrandbits(16) for _ in range(900)]
-    monkeypatch.setattr(dac, "render", lambda perf, clkdiv, clk: (words, None, 781250.0))
+    monkeypatch.setattr(dac, "render", lambda perf, clkdiv, clk, hits=None: (words, None, 781250.0))
     ser = FakeBridge(clk_hz=50_000_000)
     out = io.StringIO()
     assert fpga.main(["dac", "--song", "gut-genug"], link=fpga.SerialLink(ser=ser), out=out) == 0
