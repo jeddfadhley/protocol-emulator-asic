@@ -180,7 +180,7 @@ The USB keyboard and three real-device tests have run in simulation only. [Bench
 
 ## Check it yourself
 
-Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, both in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
+Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, both in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
 
 | Check | Run | You should see | Record |
 |---|---|---|---|
