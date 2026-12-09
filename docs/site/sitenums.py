@@ -50,12 +50,12 @@ N = {
     "chip-tests-pass": "183 of 184",
     "test-run": "48342849103",
     # Assembler timing table: docs/timing-table.md summary, regenerated on release-prep (python3 -m pemu.timing --doc).
-    "timing-configs": "71",
+    "timing-configs": "72",
     "timing-edges": "210,234",
     "timing-mismatches": "0",
     "timing-nowrite": "25",
     "timing-fixed": "18",
-    "timing-flagged": "28",
+    "timing-flagged": "29",
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
@@ -90,7 +90,9 @@ N = {
     "eth-tx-fcs": "31",
     "eth-rx-line": "31",
     "usb-dev": "346",
-    "usb-status": "a low-speed device enumerates in simulation; not yet on real hardware",
+    "usb-hid": "363",  # sw/programs/usb_ls_hid.pasm; VID:PID 1209:0002 is a pid.codes test PID
+    "sigrok-checks": "28",  # python3 -m pemu.independent: 28/28 (usb_hid_keyboard added)
+    "usb-status": "enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware",
     "repro-full": "about 2 hours",
     "repro-run": "48274160339",  # reproduce --full on 269e657b
     "pad-minutes": "28 and 19 minutes",  # formal-pads 48342880770 jobs formal-pads and formal-pads-ct

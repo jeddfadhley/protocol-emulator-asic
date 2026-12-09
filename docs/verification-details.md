@@ -141,6 +141,7 @@ Each scenario runs twice with identical code:
 | `eth_ping` | a laptop model sends ARP and ping; the host code answers through the chip |
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
 | `usb_device_enum`, `usb_device_robust` | the chip as a USB low-speed device: a reference host (±0.25% clock, ±3 ns jitter, random gaps, keep-alives) enumerates it in Linux's order; every reply starts exactly 117 clocks after the host's EOP (allowed 67-216), every bit is 33 clocks, every EOP 66; tokens for another address or endpoint, bad CRCs and truncated packets get no answer ([usb-device.md](usb-device.md)) |
+| `usb_hid_keyboard` | the chip as a USB HID boot keyboard: the same reference host enumerates it, sends the HID class requests (GET_DESCRIPTOR HID and report, SET_IDLE, SET_PROTOCOL, SET_REPORT), then polls interrupt endpoint 1 and must read exactly the press/release reports for "Chronium", each once, toggles alternating, with a SET_REPORT arriving while a report is staged; every reply 117 clocks after the host's EOP ([usb-device.md](usb-device.md#hid-keyboard)) |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
 | `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make COCOTB_TEST_FILTER='test_vga_frame$'`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
@@ -779,7 +780,7 @@ Notes:
   | NEC | 3514 | unit = 562.4 us (spec 562.5) | sigrok workflow |
 
   The last five take from about 10 seconds to 3 minutes each on the model
-  at real speed (NEC is 22 million clocks), so the 27 checks above also
+  at real speed (NEC is 22 million clocks), so the 28 checks above also
   keep a fast variant of each: the scenario runs 10 to 880 times faster
   and the decoder is given a matching "fake" sample rate (the same
   signal, uniformly sped up, relabelled). The fast variants run in the
@@ -805,7 +806,7 @@ Notes:
 - sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
   Bosch CAN 2.0A. That warning is the only one accepted.
 
-Run: `cd sw && python3 -m pemu.independent` (the 27 checks, about 40 seconds),
+Run: `cd sw && python3 -m pemu.independent` (the 28 checks, about 90 seconds),
 `python3 -m pemu.independent --timing real` (the six real-speed variants,
 about 10 minutes), and for sigrok-cli
 `python3 -m pemu.sigrok_cli export-independent --timing all OUT` then

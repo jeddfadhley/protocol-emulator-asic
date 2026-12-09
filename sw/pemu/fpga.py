@@ -33,6 +33,7 @@ Command line (run from the sw/ directory):
                                             it through an IR LED on JB1
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga usb-device         a USB device on JA9/JA10 that a PC enumerates
+    python3 -m pemu.fpga usb-keyboard TEXT  a USB keyboard on JA9/JA10 that types TEXT
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
@@ -573,6 +574,47 @@ def cmd_usb_device(args, out):
     return 0
 
 
+def cmd_usb_keyboard(args, out):
+    """Chronium as a USB low-speed HID keyboard (sw/programs/usb_ls_hid.pasm);
+    this computer plays the RP2350's part and, once the PC has configured
+    the keyboard and --delay seconds have passed, types the text."""
+    from . import usbhid
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    b = _Bench(chip)
+    _run(usbhid.usb_hid_start(b))
+    fw = usbhid.HidKeyboard(b)
+    print("Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), "
+          "GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; "
+          "Ctrl-C stops.", file=out)
+    text = " ".join(args.text)
+    shown, polls, t_cfg, typing = 0, 0, None, False
+    try:
+        while args.polls is None or polls < args.polls:
+            polls += 1
+            _run(fw.poll())
+            for req in fw.requests[shown:]:
+                print(f"  {usbhid.describe_request(req)}", file=out)
+            shown = len(fw.requests)
+            if fw.configured and t_cfg is None:
+                t_cfg = time.monotonic()
+                print(f"configured; typing in {args.delay:g} s: click into the window "
+                      "that should receive the text", file=out, flush=True)
+            if t_cfg is not None and not typing and time.monotonic() - t_cfg >= args.delay:
+                fw.type(text)
+                typing = True
+            if typing and not fw.reports:
+                print(f"typed {text!r}: {len(fw.sent)} reports taken by the PC, "
+                      f"{fw.cancels} taken back for a SETUP; LEDs {fw.leds}", file=out)
+                break
+    except KeyboardInterrupt:
+        pass
+    print(f"{shown} requests; device address {fw.addr}", file=out)
+    return 0 if typing and not fw.reports else 1
+
+
 def _ip(s):
     parts = tuple(int(p) for p in s.split("."))
     if len(parts) != 4 or not all(0 <= p < 256 for p in parts):
@@ -990,6 +1032,12 @@ def build_parser():
                                            "(the PC enumerates it)")
     ud.add_argument("--polls", type=int, default=None, help="stop after this many polls")
     ud.set_defaults(func=cmd_usb_device)
+    uk = sub.add_parser("usb-keyboard", help="be a USB keyboard on Pmod JA9/JA10 and type TEXT")
+    uk.add_argument("text", nargs="+")
+    uk.add_argument("--delay", type=float, default=5.0,
+                    help="seconds between configuration and typing (default 5)")
+    uk.add_argument("--polls", type=int, default=None, help="stop after this many polls")
+    uk.set_defaults(func=cmd_usb_keyboard)
     ls = sub.add_parser("lockstep", help="compare the board with the Python model, tick by tick")
     ls.add_argument("--seed", type=int, default=1)
     ls.add_argument("--programs", type=int, default=40)

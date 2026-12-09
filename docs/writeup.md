@@ -124,7 +124,7 @@ The catalogue has 27 protocols in 2 to 64 instructions, plus a USB device, video
 | JTAG, SWD, PS/2 | 7, 13, 29 | sigrok |
 | CAN | `can_tx` 21, `can_rx_line` 42 | sigrok |
 
-The USB device replies 117 clocks (3.51 bit times) after the host's packet, inside USB's 2 to 6.5 bit-time window. Against a simulated Linux-style host, a low-speed device enumerates in simulation; not yet on real hardware. [USB device](usb-device.md) · [Ethernet](ethernet.md)
+The USB device replies 117 clocks (3.51 bit times) after the host's packet, inside USB's 2 to 6.5 bit-time window. Against a simulated Linux-style host it enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware. [USB device](usb-device.md) · [Ethernet](ethernet.md)
 
 ## Protocol draw results
 

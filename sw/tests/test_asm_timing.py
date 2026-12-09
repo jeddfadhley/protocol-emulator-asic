@@ -143,7 +143,7 @@ EXPECTED_FLAGGED = {
     "can_tx", "eth_tx", "eth_tx_fcs", "hdlc_tx", "i2c_master", "jtag", "mdio", "qspi_read",
     "smbus_pec", "swd", "usb_ls_tx",
     "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
-    "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev",
+    "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev", "usb_ls_hid",
 }
 
 
