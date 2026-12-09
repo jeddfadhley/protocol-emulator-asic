@@ -143,6 +143,7 @@ Each layer is checked against the layer before it.
 | RTL against the model, every clock | 20 million random clocks ([run 48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550)) |
 | A second model written from the manual alone | agrees in 650 of 650 runs |
 | Gates equal RTL | 2,813 comparison points, all equal ([run 48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294)) |
+| Layout read back from the GDS | 40,492 nets and 94,829 instances match the sign-off netlist; proved equal to the RTL ([run 48418705299](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299)) |
 | Timed gate-level tests | 178 of 178 at three corners ([run 48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)) |
 | Tool-chosen mutants | 282 of 300 killed ([run 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)) |
 
