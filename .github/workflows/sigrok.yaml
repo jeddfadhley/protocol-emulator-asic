@@ -11,6 +11,11 @@
 # real-speed signal), and every stranger/*/attempt.py through
 # stranger/judge.py --export. It writes them as sigrok session files (.sr)
 # with the stand-in's annotations; the stand-in's own checks must pass.
+# A separate step exports the 12 stacked device decoders (sw/pemu/stacked.py:
+# SPI flash, SD card, MAX7219, LTC2421, nRF24L01+, M24C32, DS1307, LM75,
+# MCP23017, Modbus RTU, STM32 JTAG, DS28EA00) to out/stacked; they are
+# judged in their own steps and reported as "stacked decoders: N/12",
+# never added to the protocol count.
 # Two jobs then run the unmodified sigrok-cli on each file and compare every
 # annotation with the stand-in's (sw/pemu/sigrok_cli.py):
 #   apt     Ubuntu's sigrok-cli with Ubuntu's decoders (older than our
@@ -46,6 +51,8 @@ jobs:
           cd .. && python stranger/judge.py --export out/stranger \
             $(for d in stranger/*/attempt.py; do basename $(dirname $d); done) \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+      - name: Export the stacked device decoders (a separate count)
+        run: cd sw && python -m pemu.sigrok_cli export-independent --timing stacked ../out/stacked
       - uses: actions/upload-artifact@v7
         with:
           name: sigrok-traces
@@ -75,6 +82,8 @@ jobs:
           echo "## Ubuntu sigrok-cli, Ubuntu decoders (report only)" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare --no-fail ../out/independent/manifest.json
           python -m pemu.sigrok_cli compare --no-fail ../out/stranger/manifest.json
+          echo "## Stacked device decoders, Ubuntu decoders (report only; separate count)" >> $GITHUB_STEP_SUMMARY
+          python -m pemu.sigrok_cli compare --no-fail ../out/stacked/manifest.json
       - name: Judge with the pinned decoders
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
@@ -82,6 +91,11 @@ jobs:
           echo "## Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare ../out/independent/manifest.json
           python -m pemu.sigrok_cli compare ../out/stranger/manifest.json
+      - name: Judge the stacked device decoders with the pinned decoders (separate count)
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Stacked device decoders: Ubuntu sigrok-cli, decoders at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare ../out/stacked/manifest.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -134,3 +148,9 @@ jobs:
           echo "## sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/independent/manifest.json
           python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stranger/manifest.json
+      - name: Judge the stacked device decoders with sigrok-cli built at the pinned commit (separate count)
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Stacked device decoders: sigrok-cli 0.7.2 + libsigrokdecode at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stacked/manifest.json
