@@ -1,14 +1,14 @@
 <!--
 LOCK PLACEHOLDERS still open (filled from runs on lock-candidate 05ab6850: test 48342849103, formal-pads 48342880770, gl-timed 48363499661):
   {{TAG}}          lock tag name (badges filter on it; if a badge shows "no status", use the run links)
-  {{RUN_GDS}}      gds.yaml run on the lock commit (48342849016 was still running gl_test)
+  gds 48342849016 cited below: gds and precheck green; its gl_test was still running. Confirm gl_test, then drop "(gate level running)".
   {{RUN_LOCKSTEP}} lockstep-long.yaml run on the lock commit (none yet)
   {{RUN_REPRO}}    reproduce.yaml run on the lock commit (48342873939 was still running)
   {{RUN_STRANGER}} stranger-rtl.yaml run on the lock commit (none yet)
   {{RUN_EVIDENCE}} evidence.yaml run on the lock commit (none yet)
 Sign-off run 48222617918 is fixed (f9978367; same src/*.v as the lock). Keep it.
 -->
-[![gds](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_GDS}}) [![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}})
+[![gds](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) [![test](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) [![formal-pads](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/formal-pads.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) [![lockstep-long](https://github.com/jeddfadhley/protocol-emulator-asic/actions/workflows/lockstep-long.yaml/badge.svg?branch={{TAG}})](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}})
 
 # Chronium
 
@@ -38,7 +38,7 @@ Every instruction takes exactly 1 + delay clocks, and each pin edge lands on a 1
 
 | Claim | Evidence | Rerun |
 |---|---|---|
-| Layout passes the Tiny Tapeout flow at 66 MHz | Setup +0.617 ns slow (1.08 V, 125 °C), +1.80 typical, +2.27 fast; hold +0.110 ns fast; DRC, LVS, antenna, precheck and zero-delay gate-level green. [Run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918) (commit f9978367, same `src/*.v`); on this commit [{{RUN_GDS}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_GDS}}). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
+| Layout passes the Tiny Tapeout flow at 66 MHz | Setup +0.617 ns slow (1.08 V, 125 °C), +1.80 typical, +2.27 fast; hold +0.110 ns fast; DRC, LVS, antenna, precheck and zero-delay gate-level green. [Run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918) (commit f9978367, same `src/*.v`); on the lock commit [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) (GDS and precheck green; gate level running). [Layout notes](docs/v5-layout-notes.md) | `gds` workflow |
 | Data cannot move a pin edge | Inductive proof on the whole-chip RTL at the pads. [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) | `./reproduce.sh --only pads -j4` |
 | RTL and reference model agree | Co-simulation compares engine state and pins every clock, and the packet RAM at the end of each seed. [{{RUN_LOCKSTEP}}](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/{{RUN_LOCKSTEP}}) · [Checker](test/test_cosim.py) | `cd test && make TB=core` |
 | Firmware works on the whole chip through the real SPI pins | cocotb chip tests against separately written device models. [48342849103](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) | `./reproduce.sh --only chip -j4` |
