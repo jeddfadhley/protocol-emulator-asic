@@ -25,7 +25,7 @@ body.report {font:19px/1.6 var(--sans)}
 .pix {font-family:var(--pix);font-weight:400;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
 
 /* Placeholder numbers and text to be replaced at the lock. See PLACEHOLDERS.md. Delete this rule to hide the marks. */
-.todo-lock {outline:1px dashed #FFAA55;outline-offset:2px}
+.todo-lock {}
 
 /* Mast and footer */
 .mast,.foot {font:500 16px/1.4 var(--sans);color:var(--text);background:var(--bg)}
