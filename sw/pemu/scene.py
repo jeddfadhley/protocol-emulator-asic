@@ -414,7 +414,7 @@ class Scene:
         of 44 cells of 4 pixels from pixel 232, 4 lines a row, one colour a
         row. The loop draws cells 21 and 22 (pixels 316-323) as one cell, so
         they must match."""
-        _keys(title, {"rows", "colours", "top"}, "scene.title")
+        _keys(title, {"rows", "colours", "top", "x"}, "scene.title")
         if not self.palms:
             raise SceneError("scene.title needs scene.palms (engine 2's generated program)")
         rows, cols = title.get("rows"), title.get("colours")
@@ -432,13 +432,16 @@ class Scene:
             out.append((vga.line_byte(*colour(cols[i])), [c == "#" for c in r]))
         top = int(title.get("top", 40))
         bottom = top + CAR_ROW_LINES * len(rows) - 1
+        x = int(title.get("x", CAR_LEFT))       # cell 0's left pixel
+        if x % 2 or not 2 <= x <= 640 - 4 * (2 * CAR_HALF + 1):
+            raise SceneError(f"scene.title.x must be even, 2 to {640 - 4 * (2 * CAR_HALF + 1)}")
         if top < 1 or bottom > self.palms["first"] - 2:
             raise SceneError(f"scene.title: lines {top}-{bottom} must start at line 1 or below and end 2 lines "
                              f"above the first palm line ({self.palms['first']})")
         for y in range(top, bottom + 1):
             if self.records[y][0] != "sky":
                 raise SceneError(f"scene.title: line {y} is not plain sky")
-        return {"rows": out, "top": top, "bottom": bottom}
+        return {"rows": out, "top": top, "bottom": bottom, "x": x}
 
     def title_words(self):
         """6 words a title row, bottom row first: [ink, L1, L2, 0, R1, R2] as vga_car's rows."""
@@ -580,7 +583,8 @@ class Scene:
                 ink, cells = self.title["rows"][(y - self.title["top"]) // CAR_ROW_LINES]
                 for j, c in enumerate(cells):
                     if c:
-                        rows[y][CAR_LEFT + CAR_CELL * j:CAR_LEFT + CAR_CELL * (j + 1)] = [ink & 0x77] * CAR_CELL
+                        x0 = self.title["x"] + CAR_CELL * j
+                        rows[y][x0:x0 + CAR_CELL] = [ink & 0x77] * CAR_CELL
         if self.palms:
             ink = self.palms["ink"] & 0x77
             for y in range(self.palms["first"], self.palms["last"] + 1):
@@ -750,7 +754,7 @@ def palm_source(car_src, p, base, title=None, tbase=0):
                  "    mput mac.pa, x", "    set x, 0", "    mput mac.bias, x", "    mget isr, mac.acc0",
                  "    mget osr, mac.acc1", "    mput mac.bias, x", "    mget x, mac.acc0", "    mov crc, x",
                  "    set x, 0", "    mput mac.bias, x",
-                 "    set x, CAR_DELAY", "    wait 1 flag LINE2", "tdly: jmp x--, tdly [15]", "    nop [7]",
+                 "    wait 1 flag LINE2"] + _Delay.make(520 + 2 * (title["x"] - CAR_LEFT)) + [   # as vga_car's start
                  "    ljmp ic1"])
         block(["tnext: mov crc, crc swap", "    mov x, crc", "    jmp x--, tmore",
                  "    clr flag, 7", "    set x, 15", "    mput mac.cfg, x"] + _const(p["first"])
