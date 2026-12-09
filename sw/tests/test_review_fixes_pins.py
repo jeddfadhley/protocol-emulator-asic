@@ -51,6 +51,8 @@ def test_a16_reset_drive_to_release():
     assert core.outputs() == (1, 1, 0)
     core.reset(strap=1)  # the model represents the active reset clock
     assert core.outputs() == (0, 0, 0x7f)
-    assert core.pad_early() == core.read(A_PIN_OUT) == 0x7f00
+    assert core.pad_early() == 0x7f01
+    assert core.read(A_PIN_OUT) == 0x7f00
+    assert core.read(A_PIN_LATE) == 0
     host.idle(3)
     assert core.outputs() == (0, 0, 0x7f)

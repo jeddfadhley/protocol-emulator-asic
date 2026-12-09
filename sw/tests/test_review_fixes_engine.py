@@ -277,3 +277,38 @@ async def check_live_timeout_equality(clock):
 
 def test_live_timeout_equality():
     asyncio.run(check_live_timeout_equality(model_clock()))
+
+
+async def check_nrz_stuff_restart(clock):
+    rx = await write_line_config(clock, 0x0210, 0x80, 0, 0x8000)
+    for t in range(17):
+        # Samples at t=0,2,4,...; every third zero is the error.
+        if t % 2 == 0:
+            rx = ((rx ^ 2) & 2) | (4 if t % 6 == 4 else 0)
+        assert (await clock()).rx == rx, t
+
+
+def test_nrz_stuff_restart():
+    asyncio.run(check_nrz_stuff_restart(model_clock()))
+
+
+async def check_live_line_code(clock, new_cfg):
+    rx = await write_line_config(clock, 0x50, 0x80, 0, 0x1000)
+    # At t=3 the synchronized rising edge delivers a Manchester one on the
+    # CODE write. Hold the pads steady through the next two sample points.
+    for t in range(1, 28):
+        write = (engine_base(0), new_cfg) if t == 3 else None
+        if t == 3:
+            rx = 3
+        elif t in (11, 27):
+            # Biphase has no boundary edge. NRZI sees the same level as
+            # at the switch. NRZ reads the selected level directly.
+            event = (new_cfg >> 5 & 3) == 3
+            bit = 0 if new_cfg == 0x11 else 1  # pin 1 stays low
+            rx = (int(event) << 2) | ((rx ^ 2) & 2) | bit
+        assert (await clock(1, write)).rx == rx, (new_cfg, t)
+
+
+@pytest.mark.parametrize("new_cfg", [0x70, 0x11, 0xB0])
+def test_live_line_code(new_cfg):
+    asyncio.run(check_live_line_code(model_clock(), new_cfg))

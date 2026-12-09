@@ -160,7 +160,8 @@
 // (uo_out[6:0], uio_out[7:0]) and each output enable (uio_oe[7:0]) of
 // EITHER chip changes only on a pin in Opp of chip a: after a rising edge,
 // opp_pos/opp_oe of the clock that just ended; after a falling edge,
-// opp_neg (the late writes) and no output enable at all. The harness also
+// opp_neg, plus an early value on a GPIO released on the preceding rise.
+// The raw data must hold on release and equal PIN_OUT after the fall. The harness also
 // asserts a_opp_* == b_opp_*, so Opp is one set for both chips.
 `define NI_PAD_CLAIM \
   reg [15:0] opp_pos_q, opp_neg_q, opp_oe_q; \
@@ -170,11 +171,13 @@
     opp_oe_q  <= a_opp_oe; \
   end \
   reg [14:0] pad_a_q, pad_b_q; \
-  reg [7:0]  oe_a_q, oe_b_q; \
+  reg [7:0]  oe_a_q, oe_b_q, release_a_q, release_b_q; \
   reg [1:0]  f_half = 2'd0; \
   always @($global_clock) begin \
     pad_a_q <= a_pad; \
     pad_b_q <= b_pad; \
+    release_a_q <= oe_a_q & ~a_uoe; \
+    release_b_q <= oe_b_q & ~b_uoe; \
     oe_a_q  <= a_uoe; \
     oe_b_q  <= b_uoe; \
     if (f_half != 2'd3) f_half <= f_half + 2'd1; \
@@ -187,8 +190,14 @@
       if (clk) begin \
         assert (((chg_a | chg_b) & ~opp_pos_q[14:0]) == 15'h0); \
         assert ((chg_oe & ~opp_oe_q[7:0]) == 8'h0); \
+        if (f_half == 3) begin \
+          assert ((chg_a[7:0] & oe_a_q & ~a_uoe) == 0); \
+          assert ((chg_b[7:0] & oe_b_q & ~b_uoe) == 0); \
+        end \
       end else begin \
-        assert (((chg_a | chg_b) & ~opp_neg_q[14:0]) == 15'h0); \
+        assert ((chg_a & ~(opp_neg_q[14:0] | {7'd0, release_a_q & opp_pos_q[7:0]})) == 0); \
+        assert ((chg_b & ~(opp_neg_q[14:0] | {7'd0, release_b_q & opp_pos_q[7:0]})) == 0); \
+        assert (a_uio == a_pin_out[7:0] && b_uio == b_pin_out[7:0]); \
         assert (chg_oe == 8'h0); \
         assert (a_pin_neg == a_pin_out && b_pin_neg == b_pin_out); \
       end \

@@ -114,6 +114,9 @@ async def test_a16_reset_drive_to_release(dut):
     assert gpio_outputs(dut) == (1, 1, 0)
     await RisingEdge(dut.clk)
     await Timer(5, unit="ns")
+    assert gpio_outputs(dut) == (1, 0, 0x7f)
+    await FallingEdge(dut.clk)
+    await Timer(5, unit="ns")
     assert gpio_outputs(dut) == (0, 0, 0x7f)
     await b.run(2)
     dut.rst_n.value = 1
@@ -122,6 +125,59 @@ async def test_a16_reset_drive_to_release(dut):
     assert int(dut.uio0_pulled_up.value) == 1
     assert not low.done(), f"GPIO 0 fell at {low.result()} ns"
     low.cancel()
+
+
+@cocotb.test()
+@cocotb.parametrize(old=[0, 1])
+async def test_gpio_release(dut, old):
+    """Every released GPIO holds data through a slower external OE path."""
+    from pemu import EngineConfig, assemble, ctrl
+    from pemu.model import A_CTRL
+
+    b = await bench(dut)
+    program = assemble(".side_set 1 pindirs\nmov pins, x side 0")
+    resolved = dut.pulled_up if old else dut.pulled_down
+    for bit in range(8):
+        mask = 1 << bit
+        await b.setup(0, program, 0, EngineConfig(out_base=bit, out_count=1,
+                                                side_base=bit, x=1 - old))
+        await b.write(A_PIN_OUT, mask * old)
+        await b.write(A_PIN_OE, mask)
+        assert (int(resolved.value) >> bit & 1) == old
+
+        async def excursion():
+            while True:
+                await ValueChange(resolved)
+                if (int(resolved.value) >> bit & 1) != old:
+                    return get_sim_time(unit="ns")
+
+        async def first_data_change():
+            while True:
+                await ValueChange(dut.uio_out)
+                if (int(dut.uio_out.value) >> bit & 1) != old:
+                    return int(dut.clk.value), get_sim_time(unit="ns")
+
+        async def release():
+            await ValueChange(dut.uio_oe)
+            await Timer(2, unit="ns")
+            assert int(dut.slow_oe.value) & mask == 0
+            assert int(dut.uio_oe.value) & mask == 0
+            assert (int(dut.uio_out.value) >> bit & 1) == old, (bit, old)
+            await FallingEdge(dut.clk)
+            fall = get_sim_time(unit="ns")
+            await Timer(2, unit="ns")
+            assert (int(dut.uio_out.value) >> bit & 1) == 1 - old
+            return fall
+
+        pulse = cocotb.start_soon(excursion())
+        data_edge = cocotb.start_soon(first_data_change())
+        edge = cocotb.start_soon(release())
+        await b.write(A_CTRL, ctrl(step=1))
+        fall = await edge
+        phase, time = data_edge.result()
+        assert phase == 0 and time >= fall, (bit, old, fall, time)
+        assert not pulse.done(), (bit, old, pulse.result())
+        pulse.cancel()
 
 
 @cocotb.test()

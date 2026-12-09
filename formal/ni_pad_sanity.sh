@@ -89,7 +89,7 @@ expect_cex h_no_host     H ni_pad_chip.vh -e 's/| {16{C``_hval || !rst_n}};/| {1
 # a SKIP that cancels the mirrored write leaves the side-set write early
 expect_cex h_diff_replaces H ni_pad_lib.v -e "s/if (diff \&\& (fl \& mb) != 16.h0) fl = fl | mm;/if (diff \&\& (fl \& mb) != 16'h0) begin fl = fl | mm; fe = fe \& ~mm; end/"
 # late is really late: a claim that no pad moves after a falling edge fails
-expect_cex h_never_late  H ni_pad_chip.vh -e "s/assert (((chg_a | chg_b) \& ~opp_neg_q\[14:0\]) == 15'h0);/assert ((chg_a | chg_b) == 15'h0);/"
+expect_cex h_never_late  H ni_pad_chip.vh -e 's/assert ((chg_a . ~(opp_neg_q.*== 0);/assert ((chg_a | chg_b) == 0);/'
 # and it is the pads that are compared: chip b's pads count too
 # and both chips' pads are compared: give chip b its own PINMAP (and drop
 # the engine-level assertions that would see that) and its pads must leave

@@ -76,7 +76,7 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
 
 # tt_xh: the same netlist stepped in half clocks, for the proofs at the pads.
 # Every flip-flop of tt_x is written by Yosys as a one-statement
-# `always @(posedge clk)` block (or begin-end block), except the late path's one `always @(negedge clk)`. Each becomes `always @($global_clock) if (ni_rise)`
+# `always @(posedge clk)` block (or begin-end block), except the pad path's `always @(negedge clk)` blocks. Each becomes `always @($global_clock) if (ni_rise)`
 # (resp. `if (ni_fall)`): one solver step per half clock, a rising-edge
 # flip-flop takes its input only on the step that crosses a rising edge, the
 # falling-edge one only on a falling edge. This is clk2fflogic's semantics
@@ -110,8 +110,10 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe
   rename $NI_CORE.pin_late c_pin_late; rename $NI_CORE.pin_neg c_pin_neg
   rename $NI_CORE.pad_if_low c_pad_if_low; rename $NI_CORE.pad_if_high c_pad_if_high
+  rename $NI_CORE.gpio_rise c_gpio_rise; rename $NI_CORE.gpio_valid c_gpio_valid
+  rename $NI_CORE.reset_fall c_reset_fall
   expose -input $NI_BUS $PCUT
-  expose c_pin_out c_pin_oe c_pin_late c_pin_neg c_pad_if_low c_pad_if_high; cd ..; opt_clean
+  expose c_pin_out c_pin_oe c_pin_late c_pin_neg c_pad_if_low c_pad_if_high c_gpio_rise c_gpio_valid c_reset_fall; cd ..; opt_clean
   rename $NI_TOP tt_pins
   write_verilog -noattr build/tt_pins.v"
 

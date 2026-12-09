@@ -48,7 +48,8 @@
 //   the same for both chips. Opp for the half clock after a rising edge is
 //   the early footprint of the instructions evaluated in the clock before,
 //   plus every pin on a host pin write or reset; after a falling edge, the
-//   late footprint of the clock before. Without NI_HALF (one step per
+//   late footprint, plus a deferred early write on a released GPIO.
+//   Without NI_HALF (one step per
 //   clock; used by the sanity checks for speed) only Opp and the timing
 //   state are compared.
 module ni_pad (

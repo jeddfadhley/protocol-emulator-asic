@@ -440,7 +440,7 @@
       if (pending) raw = this.man_lvl;
       const drop = stuffN !== 0 && this.stuff_pend && !this.hold;
       const serr = drop && raw === this.run_val;
-      const sameRun = raw === this.run_val && this.run_len !== 7 && !(code === 2 && this.hold);
+      const sameRun = raw === this.run_val && this.run_len !== 7 && !this.hold;
       const lenN = sameRun ? this.run_len + 1 : 1;
       const pendN = stuffN !== 0 && lenN === stuffN && (!ones || raw) && !(this.hold && raw);
       const en = this.en;
@@ -448,9 +448,11 @@
       const evViol = en && sample && !se0 && viol;
       const evSerr = en && sample && !se0 && !viol && serr;
       const deliver = en && sample && !se0 && !viol && !drop;
-      this.prev_in = lvl;
-      if (!en) {
-        this.phase = 0; this.prev_lvl = lvl; this.seen = 0; this.unlocked = 1; this.quiet = 15;
+      const recode = en && wOff === 0 && (wdata & 0x10) && ((wdata >> 5) & 3) !== code;
+      const seedLvl = recode ? ((pinIn >> (wdata & 15)) ^ (wdata >> 7)) & 1 : lvl;
+      this.prev_in = seedLvl;
+      if (!en || recode) {
+        this.phase = 0; this.prev_lvl = seedLvl; this.seen = 0; this.unlocked = 1; this.quiet = 15;
         this.man_pending = this.man_valid = this.man_due = 0;
         this.man_start = this.man_hunt = 1;
         this.run_val = 0; this.run_len = 0; this.stuff_pend = 0; this.hold = 1;
@@ -538,6 +540,7 @@
       this.ctrl = 0; this.ctrl2 = 0; this.flags = 0;
       this.pin_out = strap ? 0x7f00 : 0;
       this.pin_oe = 0; this.pin_late = 0;
+      this.gpio_release = 0;
       this.pin_prev = this.pin_out;
       this.sync1 = 0; this.sync2 = 0;
       this.pulses = [many(() => 0), many(() => 0), many(() => 0)];  // restart, step, flush
@@ -561,7 +564,10 @@
       }
       return this.sync2;
     }
-    padEarly() { return ((this.pin_prev & this.pin_late) | (this.pin_out & ~this.pin_late)) & M16; }
+    padEarly() {
+      const delayed = this.pin_late | this.gpio_release;
+      return ((this.pin_prev & delayed) | (this.pin_out & ~delayed)) & M16;
+    }
 
     read(addr) {
       addr &= 0x7f;
@@ -659,7 +665,9 @@
       if (ramPre && !ramWe) this.pramRaw = this.ram[this.ram_addr];
       else if (dmaSel !== null && !this.dch[dmaSel].rx) this.pramRaw = this.ram[this.dch[dmaSel].addr];
       if (!running) {
+        const previous = this.pin_out, released = this.pin_oe & 0xff;
         this.resetRegisters(ui_in & 0x80);
+        this.pin_prev = previous; this.gpio_release = released;
         return rdata;
       }
       const pinIn = this.pinIn();
@@ -855,6 +863,7 @@
         if (fxs[i].ev_rx_ovf) this.engines[i].rx_ovf = 1;
       }
 
+      this.gpio_release = this.pin_oe & ~pinOe & 0xff;
       this.pin_prev = this.pin_out;
       this.pin_out = pinOut & M16; this.pin_oe = pinOe & M16; this.flags = flags & 0xff;
       this.pin_late = pinLate & M16;

@@ -29,6 +29,15 @@ module tb ();
   tri1 uio0_pulled_up;
   bufif1 (uio0_pulled_up, uio_out[0], uio_oe[0]);
 
+  // Emulate a slower OE path on release. A changed data input is observable
+  // at the resolved wire until the delayed driver actually disconnects.
+  wire [7:0] slow_oe;
+  assign #1 slow_oe = uio_oe;
+  tri1 [7:0] pulled_up;
+  tri0 [7:0] pulled_down;
+  bufif1 up[7:0]   (pulled_up,   uio_out, slow_oe);
+  bufif1 down[7:0] (pulled_down, uio_out, slow_oe);
+
   // Design under test:
   tt_um_jeddfadhley_protocol_emu user_project (
       .ui_in  (ui_in),    // Dedicated inputs

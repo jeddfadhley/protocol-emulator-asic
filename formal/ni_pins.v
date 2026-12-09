@@ -18,9 +18,8 @@
 //
 // Claim, for ANY engine outputs and any host traffic: a pad value changes
 // after a rising edge only on a pin some engine wrote early (or the host
-// wrote, or reset), after a falling edge only on a pin some engine wrote
-// late in the clock before; an output enable changes only after a rising
-// edge, on a pin an engine or the host wrote. With ni_pad.v's NI_FOOT
+// wrote, or reset). A falling edge can deliver a late write or an early
+// value held through OE release. OE changes only after a rising edge. With ni_pad.v's NI_FOOT
 // lemma (engine writes lie inside the footprint) this is "every pad
 // changes only at an opportunity".
 module ni_pins (
@@ -42,7 +41,9 @@ module ni_pins (
 
   wire [7:0]  uo, uio, uoe;
   wire [15:0] pin_out, pin_oe, pin_late, pin_neg;
-  wire [15:0] pad_if_low, pad_if_high;
+  wire [15:8] pad_if_low, pad_if_high;
+  wire [7:0] gpio_rise, gpio_valid;
+  wire reset_fall;
   tt_pins chip (
       .ui_in(ui_in), .uo_out(uo), .uio_in(uio_in), .uio_out(uio), .uio_oe(uoe),
       .ena(1'b1), .clk(clk), .rst_n(rst_n),
@@ -52,7 +53,8 @@ module ni_pins (
       .in_om1(om1), .in_ov1(ov1), .in_lv1(lv1), .in_em1(em1), .in_ev1(ev1),
       .in_om2(om2), .in_ov2(ov2), .in_lv2(lv2), .in_em2(em2), .in_ev2(ev2),
       .c_pin_out(pin_out), .c_pin_oe(pin_oe), .c_pin_late(pin_late), .c_pin_neg(pin_neg),
-      .c_pad_if_low(pad_if_low), .c_pad_if_high(pad_if_high));
+      .c_pad_if_low(pad_if_low), .c_pad_if_high(pad_if_high),
+      .c_gpio_rise(gpio_rise), .c_gpio_valid(gpio_valid), .c_reset_fall(reset_fall));
 
   // what the engines and the host write on this clock
   wire        hval = rst_n && bus_we && (bus_addr == 7'h63 || bus_addr == 7'h66 || bus_addr == 7'h67);
@@ -76,7 +78,11 @@ module ni_pins (
   reg [2:0]  f_steps = 3'd0;
   reg [14:0] pad_prev;
   reg [7:0]  oe_prev;
+  reg [7:0] released, rise_prev, valid_prev;
   always @($global_clock) begin
+    released <= oe_prev & ~uoe;
+    rise_prev <= gpio_rise;
+    valid_prev <= gpio_valid;
     f_past   <= 1'b1;
     if (f_steps != 3'd7) f_steps <= f_steps + 3'd1;
     pad_prev <= pad;
@@ -88,18 +94,31 @@ module ni_pins (
   always @(*) begin
     if (f_steps < 3'd4) assume (!rst_n);   // reset across two rising edges
     if (f_past && f_steps >= 3'd2) begin
-      // All three legal codes are ordered bitwise. Check the actual
-      // controls and pad against the architectural values on both edges.
-      assert (pad_if_low  == (pin_out & ~pin_late));
-      assert (pad_if_high == (pin_out |  pin_late));
-      assert (pad == ((pin_out[14:0] & ~pin_late[14:0]) | (pin_neg[14:0] & pin_late[14:0])));
+      // Dedicated pins retain the three monotonic A7 codes.
+      assert (pad_if_low  == (pin_out[15:8] & ~pin_late[15:8]));
+      assert (pad_if_high == (pin_out[15:8] |  pin_late[15:8]));
+      assert (pad[14:8] == ((pin_out[14:8] & ~pin_late[14:8]) | (pin_neg[14:8] & pin_late[14:8])));
+      // No invalid phase can belong to a driven GPIO. An invalid GPIO
+      // is in its reset state, which seeds both phases by the falling edge.
+      assert ((uoe & ~gpio_valid) == 0);
+      assert (((gpio_rise | pin_out[7:0]) & ~gpio_valid) == 0);
       if (clk) begin
-        // the half clock after a rising edge
+        // A release holds every rising control, even on warm reset.
+        if (f_steps >= 4) begin
+          // The startup mask is open throughout every release rise, so
+          // movement of architectural PIN_OUT cannot reach the driver.
+          if (|(oe_prev & ~uoe)) assert (!reset_fall);
+          assert (((oe_prev & ~uoe) & (pad_chg[7:0] | (gpio_rise ^ rise_prev) |
+                                        (gpio_valid ^ valid_prev))) == 0);
+          assert (uio == ((pad_prev[7:0] & (pin_late[7:0] | (oe_prev & ~uoe))) |
+                          (pin_out[7:0] & ~(pin_late[7:0] | (oe_prev & ~uoe)))));
+        end
         assert ((pad_chg & ~early_q[14:0]) == 15'h0);
         assert ((oe_chg & ~oe_q[7:0]) == 8'h0);
       end else begin
-        // the half clock after a falling edge: only late writes land here
-        assert ((pad_chg & ~late_q[14:0]) == 15'h0);
+        // A deferred early write can land here only on a released GPIO.
+        assert ((pad_chg & ~(late_q[14:0] | {7'd0, released & early_q[7:0]})) == 0);
+        assert (uio == pin_out[7:0]);
         assert (oe_chg == 8'h0);
         // induction strengthening: the falling-edge register has caught up
         assert (pin_neg == pin_out);

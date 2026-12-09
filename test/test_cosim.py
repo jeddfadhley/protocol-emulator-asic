@@ -50,6 +50,32 @@ async def review_bus(dut):
 
 
 @cocotb.test()
+async def test_one_clock_power_on_reset(dut):
+    """Start from X on Icarus. One reset rise/fall must seed all eight GPIOs."""
+    from pemu.model import A_PIN_OE, A_PIN_OUT
+
+    dut.clk.value = dut.rst_n.value = dut.pins_ext.value = 0
+    dut.bus_re.value = dut.bus_pre.value = dut.bus_rc.value = 0
+    dut.bus_we.value = dut.bus_addr.value = dut.bus_wdata.value = 0
+
+    async def clock():
+        await Timer(10, unit="ns")
+        dut.clk.value = 1
+        await Timer(10, unit="ns")
+        dut.clk.value = 0
+        await Timer(1, unit="ns")
+
+    await clock()
+    assert int(dut.pin_pad.value) == int(dut.pin_oe.value) == 0
+    dut.rst_n.value = dut.bus_we.value = 1
+    dut.bus_addr.value, dut.bus_wdata.value = A_PIN_OUT, 0xA5
+    await clock()
+    dut.bus_addr.value, dut.bus_wdata.value = A_PIN_OE, 0xFF
+    await clock()
+    assert int(dut.pin_pad.value) == 0xA5 and int(dut.pin_oe.value) == 0xFF
+
+
+@cocotb.test()
 async def test_a1_fifo_commit_after_rx_dma(dut):
     from pemu import assemble
 
@@ -125,6 +151,39 @@ async def test_absent_engine_write(dut):
     await cycle(engine_base(2) + R_X, write=0x2222)
     await cycle(engine_base(3) + R_X, write=0x3333)
     assert await cycle(engine_base(2) + R_X, load=True) == 0x2222
+
+
+@cocotb.test()
+async def test_host_oe_release_vs_engine_data(dut):
+    """The host releases half the GPIOs on the engine's value-write edge."""
+    from pemu import assemble, ctrl
+    from pemu.model import A_CTRL, A_PIN_IN, A_PIN_LATE, A_PIN_OE, A_PIN_OUT, R_X
+
+    cycle = await review_bus(dut)
+    for addr, word in enumerate(assemble("mov pins, x\nmov y, pins").code):
+        await cycle(addr, write=word)
+    await cycle(engine_base(0) + R_X, write=0x3C)
+    await cycle(A_PIN_OUT, write=0xC3)
+    await cycle(A_PIN_OE, write=0xFF)
+    await cycle(A_CTRL, write=ctrl(step=1, loopback=True))
+    await cycle(A_PIN_OE, write=0xAA)
+    assert int(dut.pin_oe.value) == 0xAA
+    assert int(dut.pin_pad.value) == (0xC3 & 0x55) | (0x3C & 0xAA)
+    dut.bus_we.value = 0
+    for addr, expected in ((A_PIN_OUT, 0x3C), (A_PIN_LATE, 0), (A_PIN_IN, 0x7D)):
+        dut.bus_addr.value = addr
+        await Timer(1, unit="ns")
+        assert int(dut.bus_rdata.value) == expected
+    async def check_preload():
+        await FallingEdge(dut.clk)
+        await Timer(1, unit="ns")
+        assert int(dut.pin_pad.value) == 0x3C
+
+    preload = cocotb.start_soon(check_preload())
+    await cycle(A_CTRL, write=ctrl(step=1, loopback=True))
+    await preload
+    await cycle()
+    assert int(dut.dut.u_e0.y.value) == 0x7D
 
 
 @cocotb.test()

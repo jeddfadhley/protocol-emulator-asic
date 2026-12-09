@@ -290,7 +290,10 @@ are modelled, so `late` edges in the middle of a clock count. The set
 *may* write, by the ISA: their pin footprint (`set`/`out`/`mov` to pins or
 pindirs, side-set, the `DIFF` mirror; early writes after the rising edge,
 `late` writes after the falling edge), plus every pin on a host pin write
-or during reset. So the program and the decisions it makes fix **when** a
+or during reset. On v6 a GPIO that actually releases OE must hold its data
+on that rising edge. An early write to that pin can then reach the undriven
+`uio_out` on the following fall. The one-chip and two-chip assertions check
+that exception per pin and per chip. So the program and the decisions it makes fix **when** a
 pad can change; data only decides **whether** it does. The assertions are
 on the chips' real output ports, and the RTL's internal `done`, `jump` and
 `annul` signals are **asserted** equal, never assumed.
@@ -366,7 +369,7 @@ bit by bit, is the separate `uart_tx_spec` proof below.)
 with one mechanical rewrite. Every clocked block (all of them are on `clk`;
 the script stops if it finds any other kind) updates only on the steps
 that cross its edge: the rising-edge flip-flops on rising edges, and the
-`late` path's one falling-edge register on falling edges. Inputs are held
+pad path's falling-edge registers on falling edges. Inputs are held
 for a whole clock, as the chip's own inputs are: the bus comes from
 `pe_spi`'s rising-edge flip-flops, and the instruction from a memory
 addressed by a rising-edge register. This is the semantics of Yosys's
@@ -394,8 +397,9 @@ state, reachable or not). The pin
 path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`, priority, the registered pad controls
 and the falling-edge sample), driven by
 **any** engine writes, moves a pad only on a pin some write names
-([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks both
-pad controls against the architectural registers at each half clock.
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks each half against the architectural pin values. It also
+checks that both rising-edge GPIO controls hold when OE falls and that
+every GPIO data input matches `PIN_OUT` after the falling edge.
 The A7 Icarus regression also records every pad transition between samples.
 The theorems above do
 not rely on them. One subtlety the solver found while they were written:

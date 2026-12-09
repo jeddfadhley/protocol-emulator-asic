@@ -4,7 +4,8 @@ import cocotb
 from cocotb.triggers import Timer
 
 from test_review_fixes_engine import (
-    Outputs, check_fractional_manchester, check_live_timeout_equality, check_manchester_early_sample,
+    Outputs, check_fractional_manchester, check_live_line_code, check_live_timeout_equality,
+    check_manchester_early_sample, check_nrz_stuff_restart,
     check_manchester_pending, check_manchester_rate_resume, check_manchester_resync,
     check_manchester_stuff_restart, check_nrzi_after_se0, check_remapped_edge_wait, check_replaced_edge_wait,
 )
@@ -83,3 +84,14 @@ async def test_nrzi_after_se0(dut):
 @cocotb.test()
 async def test_live_timeout_equality(dut):
     await check_live_timeout_equality(await rtl_clock(dut))
+
+
+@cocotb.test()
+async def test_nrz_stuff_restart(dut):
+    await check_nrz_stuff_restart(await rtl_clock(dut))
+
+
+@cocotb.test()
+@cocotb.parametrize(new_cfg=[0x70, 0x11, 0xB0])
+async def test_live_line_code(dut, new_cfg):
+    await check_live_line_code(await rtl_clock(dut), new_cfg)

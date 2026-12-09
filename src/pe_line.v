@@ -74,6 +74,10 @@ module pe_line (
   assign rx = {rx_evt, rx_clk, rx_bit};
 
   wire lvl  = pin_in[rx_pin] ^ inv;
+  // The write-edge indication belongs to the old code. Start the new
+  // decoder at phase zero with both comparators in its input polarity.
+  wire recode = en && wr[0] && wdata[4] && wdata[6:5] != code;
+  wire seed_lvl = recode ? pin_in[wdata[3:0]] ^ wdata[7] : lvl;
   wire edg  = lvl != prev_in;
   wire fall = prev_in && !lvl;
   wire in_win = phase[15] ^ phase[14];   // 0x4000-0xBFFF: the mid-bit window
@@ -144,7 +148,7 @@ module pe_line (
   wire       stuffing = stuff_n != 3'd0;
   wire       drop     = stuffing && stuff_pend && !hold;
   wire       serr     = drop && raw == run_val;
-  wire [2:0] len_n    = (raw == run_val && !(man && hold) && run_len != 3'd7) ? run_len + 3'd1 : 3'd1;
+  wire [2:0] len_n    = (raw == run_val && !hold && run_len != 3'd7) ? run_len + 3'd1 : 3'd1;
   wire       pend_n   = stuffing && len_n == stuff_n && (!ones || raw) && !(hold && raw);
 
   wire ev_se0  = en && se0 && sample;
@@ -179,10 +183,10 @@ module pe_line (
       rx_clk <= 1'b0;
       rx_evt <= 1'b0;
     end else begin
-      prev_in <= lvl;
-      if (!en) begin
+      prev_in <= seed_lvl;
+      if (!en || recode) begin
         phase <= 16'd0;
-        prev_lvl <= lvl;
+        prev_lvl <= seed_lvl;
         man_pending <= 1'b0;
         man_due <= 1'b0;
         man_valid <= 1'b0;
@@ -294,7 +298,7 @@ module pe_line (
       if ($past(deliver)) assert (!rx_evt && rx_bit == $past(raw));
       if ($past(event_)) assert (rx_evt);
       // the phase depends only on the pin, the configuration and itself
-      if ($past(en)) assert (phase == $past(nxt));
+      assert (phase == ($past(en && !recode) ? $past(nxt) : 16'd0));
       // events always land in LINESTAT, even against a clear
       if ($past(ev_se0)) assert (stat[2]);
       if ($past(ev_viol)) assert (stat[1]);

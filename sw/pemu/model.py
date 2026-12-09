@@ -920,8 +920,8 @@ class Line:
             raw = self.man_lvl
         drop = stuff_n != 0 and self.stuff_pend and not self.hold
         serr = drop and raw == self.run_val
-        # After a Manchester violation the first zero starts a fresh stuff run.
-        same_run = raw == self.run_val and self.run_len != 7 and not (code == 2 and self.hold)
+        # The first zero after an event starts a fresh stuff run in every code.
+        same_run = raw == self.run_val and self.run_len != 7 and not self.hold
         len_n = self.run_len + 1 if same_run else 1
         pend_n = stuff_n != 0 and len_n == stuff_n and (not ones or raw) and not (self.hold and raw)
         en = self.en
@@ -930,9 +930,11 @@ class Line:
         ev_serr = en and sample and not se0 and not viol and serr
         deliver = en and sample and not se0 and not viol and not drop
 
-        self.prev_in = lvl
-        if not en:
-            self.phase, self.prev_lvl, self.seen, self.unlocked, self.quiet = 0, lvl, 0, 1, 15
+        recode = en and w_off == 0 and wdata & 0x10 and ((wdata >> 5) & 3) != code
+        seed_lvl = ((pin_in >> (wdata & 15)) ^ (wdata >> 7)) & 1 if recode else lvl
+        self.prev_in = seed_lvl
+        if not en or recode:
+            self.phase, self.prev_lvl, self.seen, self.unlocked, self.quiet = 0, seed_lvl, 0, 1, 15
             self.man_pending = self.man_valid = self.man_due = 0
             self.man_start = self.man_hunt = 1
             self.run_val = self.run_len = self.stuff_pend = 0
@@ -1056,6 +1058,7 @@ class Core:
         self.pin_out = 0x7F00 if strap else 0
         self.pin_oe = 0
         self.pin_late = 0
+        self.gpio_release = 0
         self.pin_prev = self.pin_out  # PIN_OUT one clock ago: what late pins show first
         self.sync1 = 0
         self.sync2 = 0
@@ -1101,8 +1104,9 @@ class Core:
 
     def pad_early(self):
         """Pin values in the first half of the current clock: pins written
-        late still show their previous value until the falling edge."""
-        return ((self.pin_prev & self.pin_late) | (self.pin_out & ~self.pin_late)) & M16
+        late and GPIOs releasing OE hold their value until the falling edge."""
+        delayed = self.pin_late | self.gpio_release
+        return ((self.pin_prev & delayed) | (self.pin_out & ~delayed)) & M16
 
     def read(self, addr):
         addr &= 0x7F
@@ -1194,7 +1198,9 @@ class Core:
         elif mac_gnt and not mwe:
             self.pram_raw = self.ram[maddr]
         if not rst_n:
+            previous, released = self.pin_out, self.pin_oe & 0xFF
             self._reset_registers(ui_in & 0x80)
+            self.pin_prev, self.gpio_release = previous, released
             return rdata
 
         pin_in = self.pin_in()
@@ -1440,6 +1446,7 @@ class Core:
             if fx.ev_rx_ovf:
                 e.rx_ovf = 1
 
+        self.gpio_release = self.pin_oe & ~pin_oe & 0xFF
         self.pin_prev = self.pin_out
         self.pin_out, self.pin_oe, self.flags = pin_out, pin_oe, flags
         self.pin_late = pin_late & M16

@@ -77,13 +77,31 @@ module pe_core (
   reg [15:0] pin_late;  // pins whose last write was "late"
   reg [15:0] pin_neg;   // PIN_OUT captured on the falling clock edge
 
-  // Rising-edge pad controls encode early 0, late, early 1 as 00, 01, 11
+  // Dedicated-output rising-edge controls encode early 0, late, early 1 as 00, 01, 11
   // (pad_if_low, pad_if_high). Between any two codes the bits move in
   // the same direction, so clock-to-Q skew cannot pulse this AND-OR.
   // On the falling edge only pin_neg can change.
-  reg [15:0] pad_if_low, pad_if_high;
+  reg [15:8] pad_if_low, pad_if_high;
   always @(negedge clk) pin_neg <= pin_out;
-  assign pin_pad = pad_if_low | (pad_if_high & pin_neg);
+  assign pin_pad[15:8] = pad_if_low | (pad_if_high & pin_neg[15:8]);
+
+  // Dual-edge GPIO data. Only one XOR input can move on each edge.
+  // At a fall, choose the falling phase that makes the pad equal PIN_OUT.
+  // At a rise, an early write can change the rising phase. A late write
+  // or OE release holds it. No release depends on relative cell delays.
+  reg [7:0] gpio_rise, gpio_fall, gpio_valid;
+  reg reset_rise, reset_fall;
+  always @(posedge clk) reset_rise <= !rst_n;
+  always @(negedge clk) begin
+    reset_fall <= reset_rise;
+    gpio_fall <= reset_rise ? 8'h00 : pin_out[7:0] ^ gpio_rise;
+  end
+  // A reset fall supplies a known zero reference even if the power-up
+  // phases were X. PIN_OUT is zero on that fall. On the first live rise
+  // an early one can pass, and a late write starts from zero. By the
+  // following fall the ordinary two-phase encoding is established again.
+  wire [7:0] gpio_from_reset = {8{!reset_fall}} | pin_out[7:0];
+  assign pin_pad[7:0] = gpio_from_reset & gpio_valid & (gpio_rise ^ gpio_fall);
 
   wire loopback = ctrl[2];
 
@@ -499,6 +517,19 @@ module pe_core (
   wire [7:0]  flag_keep  = ~(({8{w_flags}}) | ({8{w_flag_clr}} & bus_wdata[7:0]));
   wire [7:0]  flag_setm  = {8{w_flags || w_flag_set}} & bus_wdata[7:0];
 
+  wire [15:0] next_out = (out_e & pout_keep) | pout_set;
+  wire [15:0] next_late = lt_e & plate_keep;
+  wire [15:0] next_oe = w_pin_oe ? bus_wdata : oe_e;
+  wire [7:0] releasing = pin_oe[7:0] & ~({8{rst_n}} & next_oe[7:0]);
+  always @(posedge clk) begin
+    // Seed both phases to zero across reset even at unknown power-up.
+    // A driven pin already has valid phases. Keep both rising-edge
+    // controls unchanged on its release, including the first reset edge.
+    gpio_valid <= {8{rst_n}} | pin_oe[7:0];
+    gpio_rise <= (gpio_rise & (releasing | ({8{rst_n && !reset_fall}} & next_late[7:0])))
+               | ((next_out[7:0] ^ gpio_fall) & {8{rst_n}} & ~releasing & ~next_late[7:0]);
+  end
+
   always @(posedge clk) begin
     if (!rst_n) begin
       ctrl    <= 3'b000;
@@ -512,8 +543,8 @@ module pe_core (
       pin_out <= {1'b0, {7{pins_ext[15]}}, 8'h00};
       pin_oe  <= 16'h0000;
       pin_late <= 16'h0000;
-      pad_if_low  <= {1'b0, {7{pins_ext[15]}}, 8'h00};
-      pad_if_high <= {1'b0, {7{pins_ext[15]}}, 8'h00};
+      pad_if_low  <= {1'b0, {7{pins_ext[15]}}};
+      pad_if_high <= {1'b0, {7{pins_ext[15]}}};
       sync1   <= 16'h0000;
       sync2   <= 16'h0000;
       ram_addr <= 10'd0;
@@ -524,13 +555,13 @@ module pe_core (
       // v5-speed: host writes to the pins and flags enter last, as a keep
       // mask and a set mask made from the strobes and the write data alone,
       // so the engines' late result passes one AND-OR, not the decode
-      pin_out <= (out_e & pout_keep) | pout_set;
-      pin_late <= lt_e & plate_keep;
-      pin_oe  <= w_pin_oe ? bus_wdata : oe_e;
+      pin_out <= next_out;
+      pin_late <= next_late;
+      pin_oe  <= next_oe;
       // Parallel to the architectural registers. A host value write is
       // always early, so it replaces both controls with the written bit.
-      pad_if_low  <= ((out_e & ~lt_e) & plate_keep) | pout_set;
-      pad_if_high <= ((out_e |  lt_e) & plate_keep) | pout_set;
+      pad_if_low  <= ((out_e[15:8] & ~lt_e[15:8]) & plate_keep[15:8]) | pout_set[15:8];
+      pad_if_high <= ((out_e[15:8] |  lt_e[15:8]) & plate_keep[15:8]) | pout_set[15:8];
       flags   <= (fl_e & flag_keep) | flag_setm;
       if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
@@ -646,9 +677,9 @@ module pe_core (
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
     if (f_past_valid) begin
-      assert (pad_if_low == (pin_out & ~pin_late));
-      assert (pad_if_high == (pin_out | pin_late));
-      assert (pin_pad == ((pin_late & pin_neg) | (~pin_late & pin_out)));
+      assert (pad_if_low == (pin_out[15:8] & ~pin_late[15:8]));
+      assert (pad_if_high == (pin_out[15:8] | pin_late[15:8]));
+      assert (pin_pad[15:8] == ((pin_late[15:8] & pin_neg[15:8]) | (~pin_late[15:8] & pin_out[15:8])));
     end
     // v5-speed: the decoded bus is the decode of this clock's bus
     assume (bus_dec == f_dec);

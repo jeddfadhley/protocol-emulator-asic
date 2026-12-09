@@ -60,6 +60,17 @@ clocks after releasing reset (reset takes longer than `ui_in[7]` to reach
 every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drain behaviour (I2C) is done by keeping
 `PIN_OUT` at 0 and toggling `PIN_OE`.
 
+On GPIOs 0–7, a rising edge that releases OE holds the previous pad data
+through the release. This includes synchronous reset, engine writes and host
+writes. The undriven data input to the pad takes the current `PIN_OUT` value
+on the following falling edge. `PIN_OUT`, `PIN_OE`, `PIN_LATE` and the
+loopback read all update on their usual rising edge.
+
+Enabling OE alongside an early data write changes data and OE on the same
+edge through the Tiny Tapeout output mux. With a late write, OE rises first
+and the data changes on the falling edge. For a glitch-free enable, write
+the desired data at least one clock before enabling OE.
+
 **Differential pairs.** With `PINCFG.DIFF` set, every write an engine makes
 to pin `OUT_BASE` (value or direction, from any instruction or side-set) is
 also applied to pin `(OUT_BASE + 1) mod 16`: the value inverted, the direction the
@@ -300,6 +311,14 @@ The [formal proof](../formal/manchester.md) assumes Manchester is selected
 whenever the decoder is enabled. If the selected pin level after `INV`
 stays low on every clock since reset, every RX_CLK toggle carries RX_EVT.
 
+**Live code changes.** When a `LINECFG` write changes `CODE` with `EN` high
+before and after the write, the old code can deliver its bit or event on the
+write edge. The new code starts the following clock at phase zero, unlocked,
+with no pending result, transition credit or stuff run. Both edge and sample
+comparators start from the new `RX_PIN` level on the write edge, adjusted by
+the new `INV`. RX outputs hold the last indication until the next delivery
+or event. Sticky status retains events from the old code.
+
 **Decoding.** NRZ: the level. NRZI and biphase-mark: 1 when the level equals
 the level at the previous sample (no transition between samples; for
 biphase-mark, sampled after the mid-bit point, that means a mid-bit
@@ -314,14 +333,16 @@ the idle level (RX_PIN high, adjusted by `INV`).
 **Destuffing.** After `STUFF` equal bits (1s only with `ONES`) the next bit
 must differ and is dropped; if it does not differ, that is a stuff error.
 After any event, destuffing waits for the first 0 (CAN's SOF, USB's SYNC, an
-HDLC flag's last bit), so an idle line of 1s is not a stream of errors.
+HDLC flag's last bit). That zero is data and counts as bit one of a fresh
+run in every code. With NRZ, `STUFF=2`, `ONES=0` and continuous zero, the
+receiver repeatedly delivers two zeros followed by one stuff error.
 
 **Timing.** All three outputs are registers. The decoder sees the same
 synchronised inputs as the engines (`PIN_IN`, two flops after the pad, or
 the loopback view). A bit or event delivered in clock t is visible at the
 outputs at the end of clock t and to an engine instruction in clock t + 1.
 Edge detection compares the selected pin level after `INV` on consecutive
-clocks. Changing `INV` while enabled can create an edge on a constant pin.
+clocks. Changing `INV` while enabled with the same `CODE` can create an edge on a constant pin.
 SE0 tests whether both raw pins are low, regardless of `INV`.
 
 **LOCKED** (LINESTAT[3]) is 1 when an edge was accepted within the last 8
