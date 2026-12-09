@@ -10,7 +10,7 @@ from pemu.host import ModelHost
 from pemu.model import A_CTRL, A_PIN_IN, A_PIN_LATE, A_PIN_OE, A_PIN_OUT
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "test"))
-from pin_cases import differential_pair_map, differential_remap
+from pin_cases import differential_late_pair, differential_pair_map, differential_remap
 
 
 def test_a7_early_to_late():
@@ -41,6 +41,11 @@ def test_a11_differential_pair_map():
 def test_a12_differential_remap():
     b = ModelBench()
     asyncio.run(differential_remap(b, b.core.outputs))
+
+
+def test_differential_late_pair():
+    b = ModelBench()
+    asyncio.run(differential_late_pair(b, b.core.outputs))
 
 
 def test_a16_reset_drive_to_release():

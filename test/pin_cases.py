@@ -1,7 +1,7 @@
 """SPI register sequences shared by the model and chip-level pad regressions."""
 
 from pemu import EngineConfig, assemble, ctrl
-from pemu.model import A_CTRL, A_PIN_OE, A_PIN_OUT, R_PINMAP, engine_base
+from pemu.model import A_CTRL, A_PIN_LATE, A_PIN_OE, A_PIN_OUT, R_PINMAP, engine_base
 
 
 async def step(b):
@@ -62,3 +62,19 @@ async def differential_remap(b, pads):
     await write_dirs(0, 0b0011)
     await b.write(engine_base(0) + R_PINMAP, 0)
     await write_dirs(0, 0)
+
+
+async def differential_late_pair(b, pads):
+    """A late MOV to a differential pair makes both pins late, at every
+    OUT_BASE, including the pair that wraps from pin 15 to pin 0."""
+    program = assemble("mov pins, x late")
+    await b.setup(0, program, 0, EngineConfig(diff=True, x=1))
+    for base in range(16):
+        primary = 1 << base
+        mirror = 1 << ((base + 1) % 16)
+        await b.write(engine_base(0) + R_PINMAP, base)
+        await b.write(A_PIN_OUT, 0)  # also clears every late flag
+        assert await b.read(A_PIN_LATE) == 0, base
+        await step(b)
+        assert await b.read(A_PIN_OUT) == primary, base
+        assert await b.read(A_PIN_LATE) == primary | mirror, base

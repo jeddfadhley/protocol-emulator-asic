@@ -137,6 +137,12 @@ def short(line):
             f"[{field(line, 'portbit')}] ({what}[{bit}]) at {', '.join(src)}")
 
 
+def unparam(m):
+    """`\\$paramod\\mod\\P=s32'bits...` -> `mod #(.P(value), ...) `."""
+    ps = re.findall(r"\\(\w+)=s32'([01]+)", m.group(2))
+    return f"{m.group(1)} #(" + ", ".join(f".{p}({int(v, 2)})" for p, v in ps) + ") "
+
+
 def make_mutant(work, line):
     """Apply one mutation in `work`: rewrite the module's source as the mutated
     netlist, and write SMT2 models for the formal checks. Returns the module."""
@@ -153,10 +159,16 @@ def make_mutant(work, line):
     if rc != 0:
         raise RuntimeError("yosys failed to apply mutation: " + out[-1000:])
     net = open(os.path.join(work, "mutant.v")).read()
-    # Instances of the parameterised pe_ram come out under Yosys's derived
-    # name; point them back at the source module with its parameter.
-    net = re.sub(r"\\\$paramod\\pe_ram\\AW=s32'([01]+)\s",
-                 lambda m: f"pe_ram #(.AW({int(m.group(1), 2)})) ", net)
+    # Instances of parameterised modules (pe_sram, pe_dma, pe_hostdec) come
+    # out under Yosys's derived names, e.g. `\$paramod\pe_sram\AW=s32'...1001`;
+    # point them back at the source module with its parameters. Without this
+    # every pe_core and top-level mutant failed to build.
+    net = re.sub(r"\\\$paramod\\(\w+)((?:\\\w+=s32'[01]+)+)\s", unparam, net)
+    # The design is read with -DFORMAL, so pe_core's netlist connects
+    # pe_sram's formal-only ports (f_addr_o, f_word_o); keep those
+    # connections formal-only again. (Ports are written in alphabetical
+    # order, so an f_* connection is never the last and keeps its comma.)
+    net = re.sub(r"^(\s*\.f_\w+_o\(.*\),\n)", r"`ifdef FORMAL\n\1`endif\n", net, flags=re.M)
     path = os.path.join(work, "src", FILE_OF[mod])
     text = open(path).read()
     span = mutkit.module_span(text, mod)
