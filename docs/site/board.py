@@ -9,14 +9,20 @@ from html import escape
 from components import DOCS, FIG
 
 NS = 5  # ns per probe sample at 200 MHz
+# Band fills: the prediction, its one-sample margin, and the band one clock later that the proof allows (neutral, not an alarm).
+PRED, MARGIN, ALLOW = "#433C4E", "#26222C", "#2E3A4C"
 
 
 def load(name):
     return json.loads((DOCS / f"media/board/{name}.json").read_text())
 
 
-def histogram(rows, lo, hi, band, title, xlabel, height=150, tick=5, label_every=1, outlier_from=None, note=None, font=14, left=120):
-    """rows: [(label, {bin_ns: count})]. band: (start_ns, end_ns) drawn behind every row."""
+def histogram(rows, lo, hi, band, title, xlabel, height=150, tick=5, label_every=1, outlier_from=None, note=None, font=14, left=120,
+              later=None):
+    """rows: [(label, {bin_ns: count})]. band: (start_ns, end_ns) drawn behind every row, with a light one-sample margin
+    either side (the bins that hold its ends reach up to 5 ns past it). later: {row label: (start_ns, end_ns)}, a second,
+    allowed band for that row. Every bar must lie inside a drawn band, margin included."""
+    later = later or {}
     W, L, R = 760, left, 740
     top, rh = 30, height
     H = top + rh * len(rows) + 2 * font + 26
@@ -25,16 +31,19 @@ def histogram(rows, lo, hi, band, title, xlabel, height=150, tick=5, label_every
     for k, (label, hist) in enumerate(rows):
         y0 = top + rh * k
         peak = max(hist.values())
-        s.append(f'<rect x="{x(band[0]):.1f}" y="{y0 + 8}" width="{x(band[1]) - x(band[0]):.1f}" height="{rh - 30}" '
-                 f'fill="none" stroke="{FIG["s2"]}" stroke-width="1.5" stroke-dasharray="5 4"/>')
+        extra = later.get(label)
+        a, b = band[0], (extra or band)[1]
+        box = lambda p, q, fill: f'<rect x="{x(p):.1f}" y="{y0 + 8}" width="{x(q) - x(p):.1f}" height="{rh - 30}" fill="{fill}"/>'
+        s.append(box(a - NS, b + NS, MARGIN) + box(*band, PRED) + (box(*extra, ALLOW) if extra else ""))
         for ns, n in sorted(hist.items()):
-            # A count at sample value v means a delay in (v - 5, v] ns: the first sample at which the edge was seen.
+            # A count at sample value v means a delay in (v - 5, v] ns (sw/pemu/boardprobe.py, band()).
+            assert a - NS <= ns - NS and ns <= b + NS, (label, ns, n)
             out = outlier_from is not None and ns >= outlier_from
             h = max((rh - 34) * n / peak, 5 if out else 2)
-            colour = FIG["s2"] if out else FIG["s1"]
+            colour = FIG["s1"]
             s.append(f'<rect x="{x(ns - NS) + 1:.1f}" y="{y0 + rh - 22 - h:.1f}" width="{x(ns) - x(ns - NS) - 2:.1f}" height="{h:.1f}" fill="{colour}"/>')
         if note and k == len(rows) - 1:
-            s.append(f'<text x="{x(outlier_from - NS):.1f}" y="{y0 + rh - 34}" fill="{FIG["s2"]}">{escape(note)}</text>')
+            s.append(f'<text x="{x(outlier_from - NS) + 4:.1f}" y="{y0 + 30}" fill="{FIG["ink"]}">{escape(note)}</text>')
         s.append(f'<text x="{L - 12}" y="{y0 + rh / 2}" text-anchor="end">{escape(label)}</text>'
                  f'<path d="M{L} {y0 + rh - 22}H{R}" stroke="{FIG["dim"]}"/>')
     base = top + rh * len(rows) - 22
@@ -45,9 +54,16 @@ def histogram(rows, lo, hi, band, title, xlabel, height=150, tick=5, label_every
             anchor = "start" if i == 0 else "end" if i == len(ticks) - 1 else "middle"
             s.append(f'<text x="{x(ns):.1f}" y="{base + font + 8}" text-anchor="{anchor}" fill="{FIG["dim"]}">{ns:g}</text>')
     y2 = base + 2 * font + 18
-    s.append(f'<text x="{R}" y="{y2}" text-anchor="end" fill="{FIG["dim"]}">{escape(xlabel)}</text>'
-             f'<rect x="{L}" y="{y2 - font * .7:.0f}" width="22" height="{font * .7:.0f}" fill="none" stroke="{FIG["s2"]}" stroke-dasharray="5 4"/>'
-             f'<text x="{L + 30}" y="{y2}" fill="{FIG["dim"]}">predicted band</text>')
+    s.append(f'<text x="{R}" y="{y2}" text-anchor="end" fill="{FIG["dim"]}">{escape(xlabel)}</text>')
+    keys = [(PRED, "predicted band"), (MARGIN, "± 1 sample (5 ns)")]
+    if later:
+        keys.append((ALLOW, "allowed: one clock later during program-memory writes (the proof allows it)"))
+    for k, (fill, words) in enumerate(keys):
+        yk = y2 + (font + 10) * (k + 1)
+        lx = 20 if later else L
+        s.append(f'<rect x="{lx}" y="{yk - font * .75:.0f}" width="22" height="{font * .8:.0f}" fill="{fill}" stroke="{FIG["guide"]}"/>'
+                 f'<text x="{lx + 30}" y="{yk}" fill="{FIG["dim"]}">{escape(words)}</text>')
+    H += (font + 10) * len(keys)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(title)}" '
             f'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="{font}" fill="{FIG["ink"]}">'
             f'<title>{escape(title)}</title><rect width="{W}" height="{H}" fill="{FIG["bg"]}"/>' + "".join(s) + '</svg>')
@@ -59,10 +75,11 @@ def reflex_chart():
     rows = []
     for key, label in [("none", "no traffic"), ("hammer", "host traffic"), ("imem", "IMEM writes")]:
         rows.append((label, {b * NS: n for b, n in d["results"][key]["hist"]}))
-    return histogram(rows, 70, 120, (60 + pad, 80 + pad),
-                     "Reflex delay measured on the Basys 3, three traffic cases: every edge in a 20 ns band except 8 of 20,000 "
-                     "one clock later during instruction-memory writes", "IN low to OUT high, ns", height=110,
-                     outlier_from=100, note="8 edges, one clock later")
+    return histogram(rows, 65, 120, (60 + pad, 80 + pad),
+                     "Reflex delay measured on the Basys 3, three traffic cases, in 5 ns samples: every edge in the predicted "
+                     "20 ns band give or take one sample, except 8 of 20,000 during instruction-memory writes, which lie in the "
+                     "allowed band one clock later", "IN low to OUT high, ns (5 ns samples)", height=110,
+                     outlier_from=100, note="8 edges, one clock later", later={"IMEM writes": (80 + pad, 100 + pad)})
 
 
 def bridge_chart(compact=False):

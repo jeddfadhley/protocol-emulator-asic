@@ -23,6 +23,18 @@ body.report {font:19px/1.6 var(--sans)}
 .skiplink {position:absolute;left:-10000px}
 .skiplink:focus {left:10px;top:5px;background:var(--card);color:var(--text);z-index:2;padding:6px}
 .pix {font-family:var(--pix);font-weight:400;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+/* One type rule for the whole site (owner, 9 Dec), as on the Verification ladder: the pixel font for big numbers and
+   statements (.big) and for short labels (.lab); the sans for every sentence, caption and explanation (.say).
+   Two sizes only: --pix-big for stats, --pix-small for labels. Long text never goes in the pixel font. */
+:root {--pix-big:32px;--pix-small:14px}
+@media(max-width:640px){:root {--pix-big:24px}}
+.report .big,.report .lab {font-family:var(--pix);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.report .big {font-size:var(--pix-big);line-height:1.1;color:var(--stat);white-space:nowrap;word-spacing:-.25em}
+.report .lab {font-size:var(--pix-small);line-height:1.2}
+.report .say {font-family:var(--sans);font-size:16px;line-height:1.5}
+.report .stat {display:flex;flex-direction:column;gap:10px;margin:0}
+.report .stat > .big,.report .doc .writeup .stat > p {margin:0}
+.report .stat > .say {margin:0;color:var(--muted)}
 
 /* Placeholder numbers and text to be replaced at the lock. See PLACEHOLDERS.md. Delete this rule to hide the marks. */
 .num {}
@@ -72,9 +84,7 @@ body.report {font:19px/1.6 var(--sans)}
 .screen video,.screen img {display:block;width:100%;height:auto;image-rendering:pixelated;background:#000}
 .report .screen .cap {font:15px/1.5 var(--sans);color:var(--muted);margin-top:12px;max-width:none}
 .stats {display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:0;padding:8px 0 8px}
-.stats div {display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.stats dd {font:700 40px/1.1 var(--sans);color:var(--stat);letter-spacing:-.01em;margin:0}
-.stats dt {font-size:17px;line-height:1.5;margin-top:10px}
+.stats .stat {justify-content:flex-start}
 
 /* Sections */
 .report section.chapter {padding:88px 0 0;scroll-margin-top:52px}
@@ -194,10 +204,8 @@ ul.limits li + li {margin-top:10px}
 .area figcaption p + p {margin-top:8px}
 .area figcaption a {font:inherit}
 .scoreline {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0}
-.scoreline div {padding:18px 15px;display:flex;flex-direction:column-reverse;border-right:1px solid var(--rule)}
-.scoreline div:last-child {border:0}
-.scoreline dd {font:700 clamp(26px,4vw,40px)/1.1 var(--sans);color:var(--stat);margin:0 0 8px}
-.scoreline dt {font:15px/1.4 var(--sans);color:var(--muted)}
+.scoreline .stat {padding:18px 15px;border-right:1px solid var(--rule)}
+.scoreline .stat:last-child {border:0}
 .listen {max-width:none;margin:20px 0;background:var(--card);padding:16px}
 .chapter .body img {max-width:100%;height:auto}
 noscript svg {width:100%;height:auto}
@@ -295,7 +303,6 @@ noscript svg {width:100%;height:auto}
 .report .mast .menu {border:0;padding:0}
 .report .mast .menu summary::before {content:none}
 .report .mast .menu > nav {margin-top:0}
-.scoreline div {justify-content:flex-end}
 .report .next-page {max-width:none}
 .writeup-intro {margin-top:40px}
 .ref-card img.pixel {width:100%;height:auto;image-rendering:pixelated;max-height:260px;object-fit:contain;background:#000}
@@ -311,7 +318,7 @@ noscript svg {width:100%;height:auto}
 .side a:hover {color:var(--link);text-decoration:underline}
 .doc-head h1 {font-size:48px}
 .report .doc-head .lead {margin-top:14px;font-size:21px;line-height:1.5;color:var(--muted);max-width:60ch}
-.doc-main > .hook,.doc-main > .tiles,.doc-main > .cards4,.doc-main > .coverage {margin-top:32px}
+.doc-main > .hook,.doc-main > .cards4,.doc-main > .coverage {margin-top:32px}
 .doc-main > .scoreline {margin-top:16px}
 .hook {background:var(--card);padding:20px}
 .hook img {width:100%;height:auto;display:block}
@@ -320,11 +327,6 @@ noscript svg {width:100%;height:auto}
 .doc .chapter .body > p,.doc .chapter .body li {max-width:68ch}
 .report .doc section.chapter {padding-top:64px}
 .report .doc section.chapter::before {margin-bottom:40px}
-.tiles {display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.report .tile {background:var(--card);padding:18px 16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text)}
-.report .tile:hover {outline:1px solid var(--link)}
-.report .tile b {font:700 27px/1.1 var(--sans);color:var(--stat);white-space:nowrap}
-.tile > span {font-size:15px;line-height:1.35;color:var(--muted)}
 .cards4 {display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .cards4 .thumb {display:flex;aspect-ratio:4/3;background:var(--card);align-items:center;justify-content:center;overflow:hidden}
 .cards4 .thumb img,.cards4 .thumb svg {width:100%;height:100%;object-fit:contain;display:block}
@@ -340,7 +342,7 @@ noscript svg {width:100%;height:auto}
 .legend li {display:flex;align-items:center;gap:10px}
 .legend li + li {margin-top:6px}
 .legend .sq {width:14px;height:14px;flex:none}
-.legend b {margin-left:auto;padding-left:12px;color:var(--stat)}
+.legend .lab {color:var(--stat)}
 .board-media .grid2 {gap:16px;margin-top:16px}
 .board-media figcaption {color:var(--muted);font-size:15px;margin-top:8px}
 .board-media video {max-height:560px;object-fit:contain;background:#000}
@@ -350,15 +352,12 @@ noscript svg {width:100%;height:auto}
  .toc-fold {display:block;margin-top:20px;background:var(--card);padding:12px 16px}
  .report .toc-fold {border:0}
  .toc-fold ol {margin:8px 0 0;padding-left:22px;line-height:1.8}
- .tiles {grid-template-columns:repeat(2,1fr)}
- .tiles .tile:last-child {grid-column:span 2}
  .cards4 {grid-template-columns:repeat(2,1fr);gap:14px}
  .coverage {grid-template-columns:1fr}
  .squares {grid-template-columns:repeat(12,minmax(0,1fr))}
  .sq {width:auto;aspect-ratio:1;height:auto}
  .doc-head h1 {font-size:36px}
  .report .doc-head .lead {font-size:18px}
- .report .tile b {font-size:24px}
 }
 
 /* Demos: four live demos on one screen */
@@ -401,9 +400,8 @@ noscript svg {width:100%;height:auto}
 .doc .writeup > p,.doc .writeup .body > p,.doc .writeup li {max-width:70ch}
 @media(max-width:600px){
  .doc-main > .scoreline {grid-auto-flow:row}
- .doc-main > .scoreline div {flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:14px;border-right:0;border-bottom:1px solid var(--rule);padding:12px 15px}
- .doc-main > .scoreline div:last-child {border:0}
- .doc-main > .scoreline dd {font-size:24px;margin:0;white-space:nowrap}
+ .doc-main > .scoreline .stat {gap:6px;border-right:0;border-bottom:1px solid var(--rule);padding:14px 15px}
+ .doc-main > .scoreline .stat:last-child {border:0}
  .coverage {padding:14px}
  .legend li + li {margin-top:2px}
 }
@@ -622,3 +620,4 @@ img.sized {height:auto}
 .tour-band b {flex:none;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;padding:12px 14px;-webkit-font-smoothing:none}
 .report a.tour-band:hover b {background:var(--btn-hover)}
 @media(max-width:700px){.report a.tour-band {flex-wrap:wrap;gap:12px;padding:12px}.tour-band img {width:96px}.tour-band b {width:100%;text-align:center}}
+.report .extra-title > .stat {max-width:62ch;margin:28px 0}

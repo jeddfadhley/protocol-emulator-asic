@@ -16,11 +16,11 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, landing, results_page, verification_page, writeup_page
+from front import demos_page, landing, results_page, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION, run, t
+from sitenums import DESCRIPTION, N, run, t
 from board import bridge_chart, reflex_chart
 import vapor
 
@@ -400,7 +400,15 @@ def main(output, viewer_dir=None):
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '
         '<a href="reference.html">Reference</a></p></header></div></div>', "404.html",
         base=f'<base href="{urlsplit(SITE).path}">'))
-    (out / "power.html").write_text(page("Power estimate · Chronium", report(DOCS / "power.md", {}), "power.html", ["report.js"],
+    # The headline estimate as a stat block (pixel-font number, sans words), under the page title. The font has no
+    # lower case, so the unit is spelled out: "mW" would read as "MW".
+    watts = stat(N["power-typ"].replace(" mW", " milliwatts"), f"estimated at 50 MHz, typical corner, from gate-level simulation of "
+                 f"the routed layout: {N['power-idle']} mW idle to {N['power-eth']} mW with Ethernet loopback. Not a measurement.")
+    power = report(DOCS / "power.md", {})
+    at = power.index("</header>")
+    at = power.find('<div class="tw">', 0, at) if '<div class="tw">' in power[:at] else at  # above the table, under the lead
+    power = power[:at] + watts + power[at:]
+    (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():

@@ -239,19 +239,29 @@ def coverage():
 
 # ------------------------------------------------------------ 6. board charts
 def board_reflex():
+    """The reflex histograms with the prediction drawn honestly for a sampled timer.
+
+    The XIAO reports whole 5 ns samples, and bin j holds delays in ((j-1)*5, j*5] ns (sw/pemu/boardprobe.py, band()).
+    So each bar is a 5 ns interval, and the 20 ns band (predicted width, placed at the fitted start) is drawn with a
+    ±1 sample margin: the bins that hold its ends reach up to 5 ns past it. During program-memory writes the proof
+    allows an edge one clock later; that band is drawn too. Every bar is checked to lie inside a drawn band."""
     r = json.load(open(os.path.join(DATA, "reflex.json")))
+    TS, CLK = 5, 20
     modes = [("none", "No host traffic", "5,000 edges", "20.0 ± 0.3 ns"),
              ("hammer", "Host hammering the chip", "5,000 edges", "19.9 ± 0.3 ns"),
              ("imem", "Host writing engine 0's program memory", "20,000 edges", "20.0 ± 0.1 ns")]
-    s = Svg(470, "Reflex delay measured on the board",
+    s = Svg(520, "Reflex delay measured on the board",
             "Histograms of the delay from input falling to output rising, measured on the Basys 3 board with a "
-            "XIAO RP2040 sampling every 5 ns. With no traffic, with the host hammering the chip, and with the "
-            "host writing engine 0's program memory, the delay fills the same band one clock (20 ns) wide, "
-            "72.5 to 92.5 ns. During program-memory writes, 8 of 20,000 edges came exactly one clock later.")
+            "XIAO RP2040 sampling every 5 ns, so each bar is one 5 ns sample. With no traffic, with the host hammering "
+            "the chip, and with the host writing engine 0's program memory, every edge lies in the predicted band one "
+            "clock (20 ns) wide, 72.5 to 92.5 ns, give or take one 5 ns sample. During program-memory writes, 8 of "
+            "20,000 edges came exactly one clock later; they lie in a second band, 92.5 to 112.5 ns, the one case the "
+            "proof allows.")
     s.title(16, 30, "Reflex delay on the board: one clock wide, whatever the host does")
     x0, x1 = 230, 770
-    lo, hi = 70, 120
+    lo, hi = 65, 120
     X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
+    MARGIN, PRED, ALLOW = "#26222C", "#433C4E", "#2E3A4C"
     for i, (key, name, n, fit) in enumerate(modes):
         y = 60 + i * 115
         hist = dict(r["results"][key]["hist"])
@@ -261,21 +271,32 @@ def board_reflex():
             s.text(16, y + 48, "program memory", 14, "t", bold=True)
         s.text(16, y + (68 if len(name) >= 26 else 50), n, 13, "m")
         s.text(16, y + (86 if len(name) >= 26 else 68), "band width " + fit, 13, "m")
-        band = r["bands"][key]
-        rect(s, X(band["start_ns"]), y, X(band["end_ns"]) - X(band["start_ns"]), 82, "#2A2531", rx=2)
-        for b, c in hist.items():
-            share = c / total
-            h = max(share / 0.27 * 80, 3)
-            colour = C["N"] if b * 5 >= 100 else C["B"]
-            rect(s, X(b * 5 - 5) + 2, y + 82 - h, X(5) - X(0) - 4, h, colour)
+        a = r["bands"][key]["start_ns"]
+        b = a + CLK + (CLK if key == "imem" else 0)          # imem: the band one clock later is allowed too
+        rect(s, X(a - TS), y, X(b + TS) - X(a - TS), 82, MARGIN)
+        rect(s, X(a), y, X(a + CLK) - X(a), 82, PRED)
+        if key == "imem":
+            rect(s, X(a + CLK), y, X(b) - X(a + CLK), 82, ALLOW)
+        for j, c in hist.items():
+            # ((j-1)*5, j*5] must lie inside the drawn bands, margin included; fail loudly if a bar ever falls out.
+            assert a - TS <= (j - 1) * TS and j * TS <= b + TS, (key, j, c)
+            h = max(c / total / 0.27 * 80, 3)
+            rect(s, X(j * TS - TS) + 2, y + 82 - h, X(TS) - X(0) - 4, h, C["B"])
         s.line(x0, y + 82, x1, y + 82, "fr")
         if key == "imem":
-            s.text(X(105), y + 50, "8 edges, exactly", 12, "nt", "middle")
-            s.text(X(105), y + 64, "one clock later", 12, "nt", "middle")
+            s.text(X(a + CLK * 1.5), y + 50, "8 edges, exactly", 12, "t", "middle")
+            s.text(X(a + CLK * 1.5), y + 64, "one clock later", 12, "t", "middle")
     for ns in range(70, 121, 10):
-        s.text(X(ns), 418, f"{ns}", 12, "m", "middle")
-    s.text((x0 + x1) / 2, 438, "delay from input falling to output rising (ns, 5 ns samples)", 13, "m", "middle")
-    s.text(16, 460, "Shaded: the fitted band. It sits 12.4 ns after the chip's own 60-80 ns: the board's pad and wire delay.", 12, "m")
+        s.line(X(ns), 402, X(ns), 407, "fr")
+        s.text(X(ns), 422, f"{ns}", 12, "m", "middle")
+    s.text((x0 + x1) / 2, 442, "delay from input falling to output rising (ns); each bar is one 5 ns sample", 13, "m", "middle")
+    for k, (fill, words) in enumerate([(PRED, "predicted: one clock (20 ns) wide"), (MARGIN, "± 1 sample (5 ns)"),
+                                       (ALLOW, "allowed: one clock later while the host writes program memory (the case the proof allows)")]):
+        ly = 470 + (k // 2) * 22
+        lx = 16 + (k % 2) * 300
+        rect(s, lx, ly - 11, 22, 13, fill, C["R"], 1)
+        s.text(lx + 30, ly, words, 13, "t")
+    s.text(16, 510, "The band's position is fitted: 12.4 ns after the chip's own 60-80 ns, the board's pad and wire delay.", 12, "m")
     s.save("wu-board-reflex.svg")
 
 

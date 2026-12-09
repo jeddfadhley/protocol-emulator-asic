@@ -56,10 +56,9 @@ HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads t
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
 
-def tiles(items):
-    """A row of result tiles: (number, label, href)."""
-    return '<div class="tiles">' + "".join(
-        f'<a class="tile" href="{href}"><b>{num}</b><span>{label}</span></a>' for num, label, href in items) + '</div>'
+def stat(big, say):
+    """The site's one stat block: a big number or statement in the pixel font, its explanation in the sans under it."""
+    return f'<div class="stat"><p class="big">{big}</p><p class="say">{say}</p></div>'
 
 
 def next_page(url, label):
@@ -94,10 +93,14 @@ def hero_spin():
 
 
 def stats():
-    return f'''<dl class="stats">
-<div><dt>protocol output pins where data cannot move an edge, proven for runs of any length, for programs whose branches and waits decide the same way. Of the {t("timing-configs")} shipped program configurations, {t("timing-fixed")} that write pins meet that condition, {t("timing-flagged")} are flagged by the checker and {t("timing-nowrite")} write no pin. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs-all", "15 of 15")}</dd></div>
-<div><dt>of sigrok’s logic-level decoders ({t("blind-split")}) passed by sigrok on the chip’s reference model; the transmitters were {t("blind-access-short")}. <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>width of the measured input-to-output delay on the FPGA board, sampled every 5 ns and fitted over thousands of edges: one clock, as predicted, with or without host traffic. 8 of 20,000 edges with the host writing program memory land exactly one clock late, the one case the proof allows. <a href="writeup.html#measured-on-a-real-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
+    return ('<div class="stats">'
+            + stat(f'{t("pad-outputs-all", "15 of 15")}',
+                   f'protocol output pins where data cannot move an edge, proven for runs of any length, for programs whose branches and waits decide the same way. Of the {t("timing-configs")} shipped program configurations, {t("timing-fixed")} that write pins meet that condition, {t("timing-flagged")} are flagged by the checker and {t("timing-nowrite")} write no pin. <a href="verification.html#timing-proof">The proof</a>')
+            + stat(f'{t("blind-strict")}',
+                   f'of sigrok’s logic-level decoders ({t("blind-split")}) passed by sigrok on the chip’s reference model; the transmitters were {t("blind-access-short")}. <a href="results.html">Results</a>')
+            + stat(f'{t("reflex-band")}',
+                   f'width of the measured input-to-output delay on the FPGA board, sampled every 5 ns and fitted over thousands of edges: one clock, as predicted, with or without host traffic. 8 of 20,000 edges with the host writing program memory land exactly one clock late, the one case the proof allows. <a href="writeup.html#measured-on-a-real-board">Board results</a>')
+            + '</div>')
 
 
 def timing_demo():
@@ -294,7 +297,7 @@ def coverage_scroll():
     stage = re.sub(r'<li class="[^"]*">', dim, stage.replace('class="tap-name"', 'class="tap-name" hidden'))
     judge = ('<p class="sc-judge">Each square is one protocol: <b>a transmitter written blind</b> by a fresh AI agent, '
              'judged by <b>the decoder sigrok’s authors wrote</b>.</p>')
-    tally = f'<p class="sc-tally"><b><span{K(n=keys)}>{done}</span> of {len(rounds)}</b><span>passed blind</span></p>'
+    tally = f'<p class="sc-tally"><b class="big"><span{K(n=keys)}>{done}</span> of {len(rounds)}</b><span class="say">passed blind</span></p>'
     return section("grid", coverage_grid(), f'<div class="sc-head">{tally}{judge}</div>' + stage, steps, track=40)
 
 
@@ -311,18 +314,20 @@ def coverage_grid():
         kind += " meas" if name in MEASUREMENT else ""
         cells.append(f'<li class="{kind}"><b>{escape(name).replace("_", "_<wbr>")}</b><span>{escape(label)}</span></li>')
     assert len(cells) == 68 and counts["pass"] == 67, counts
-    legend = (f'<ul class="legend"><li><i class="sq"></i>Passed blind <b>{counts["pass"]}</b></li>'
-              + (f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b>{counts["out"]}</b></li>' if counts["out"] else '')
-              + f'<li><i class="sq none"></i>Not judged (ir_irmp, harness fault) <b>{counts["none"]}</b></li>'
+    legend = (f'<ul class="legend"><li><i class="sq"></i>Passed blind <b class="lab">{counts["pass"]}</b></li>'
+              + (f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b class="lab">{counts["out"]}</b></li>' if counts["out"] else '')
+              + f'<li><i class="sq none"></i>Not judged (ir_irmp, harness fault) <b class="lab">{counts["none"]}</b></li>'
               f'<li><i class="sq meas-key"></i>Measurement decoder, counted apart from protocols</li></ul>')
     return (f'<figure class="coverage named"><ol class="decoders" aria-label="sigrok logic-level decoders and their outcome">{"".join(cells)}</ol>'
             f'{legend}<p class="tap-name" aria-hidden="true">Tap a square for its decoder.</p></figure>')
 
 
 def results_page():
-    tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}</dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken</dt><dd>{t("round3")}</dd></div>
-<div><dt>in Round 4: the 8 decoders still without a strict pass, under Round 3’s isolation</dt><dd>{t("round4")}</dd></div></dl>'''
+    tally = ('<div class="scoreline">'
+             + stat(f'{t("blind-strict")}', f'of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}')
+             + stat(f'{t("round3")}', f'in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken')
+             + stat(f'{t("round4")}', f'in Round 4: the 8 decoders still without a strict pass, under Round 3’s isolation')
+             + '</div>')
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to one agent. {escape(N["blind-access"])} The host could load firmware and supply data; the firmware had to do the protocol work (one pass, morse, used host help: the host looked up the dot-dash table). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
 <div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is also {t("blind-raw")}: the five earlier breaches passed again in Round 4 with no rule broken. The one missing is <code>ir_irmp</code>: in Round 4 it was not judged by sigrok-cli because of a harness fault (fixed in <a href="{REPO}/commit/ca510af1">ca510af1</a>). Its follow-up run is reported separately and not counted, as the pre-registration says.</p></details></div>'''
@@ -407,6 +412,7 @@ def writeup_page(text, render, extra=None):
         return m.group(0) if rows <= 10 else (f'<details class="table-fold"><summary>All {rows} checks, with their records</summary>'
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
+    markup = stat_tables(markup)
     # On the site, links to the site are relative, and the board charts are the same files as on Verification and Demos.
     markup = markup.replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
     markup = markup.replace("figures/wu-board-reflex.svg", "figures/board-reflex.svg").replace("figures/wu-board-bridge.svg", "figures/board-bridge.svg")
@@ -463,3 +469,27 @@ def stack_table(body):
         return "<tr>" + labelled(cells, heads) + "</tr>"
     return re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
 
+
+def stat_tables(markup):
+    """Write-up tables that are really stat lines become the site's stat blocks (big number in the pixel font, words in
+    the sans). The markdown keeps its tables for GitHub. A table that no longer has the expected shape is left alone."""
+    def rows(table):
+        return [[re.sub(r"\s+", " ", c).strip() for c in re.findall(r"<td>(.*?)</td>", r, re.S)]
+                for r in re.findall(r"<tr>\s*<td>.*?</tr>", table, re.S)]
+    def configs(m):
+        r = rows(m.group(0))
+        if not all(len(c) == 2 and re.fullmatch(r"[\d,]+", c[0]) for c in r):
+            return m.group(0)
+        return f'<p>{m.group(1)}:</p><div class="stats">' + "".join(stat(a, b) for a, b in r) + '</div>'
+    markup = re.sub(r'<div class="tw"><table>\s*<thead>\s*<tr>\s*<th>(Of the [\d,]+ shipped program configurations)</th>.*?</table></div>',
+                    configs, markup, count=1, flags=re.S)
+    def hardware(m):
+        r = dict(c for c in rows(m.group(0)) if len(c) == 2)
+        slack, checks, mem = r.get("Setup slack at 66 MHz, slow corner", ""), r.get("DRC, LVS, antenna", ""), r.get("Memories", "")
+        if not (re.fullmatch(r"\+[\d.]+ ns", slack) and checks.startswith("0, 0, 0; ") and mem.startswith("three 512 × 16 SRAM blocks (programs), one ")):
+            return m.group(0)
+        return ('<div class="stats">' + stat(slack, "setup slack at 66 MHz, slow corner")
+                + stat("0, 0, 0", "DRC, LVS and antenna errors; " + checks.split("; ", 1)[1])
+                + stat("4 SRAM blocks", mem) + '</div>')
+    return re.sub(r'<div class="tw"><table>\s*<thead>\s*<tr>\s*<th></th>\s*<th></th>\s*</tr>\s*</thead>\s*<tbody>\s*<tr>\s*<td>Memories</td>.*?</table></div>',
+                  hardware, markup, count=1, flags=re.S)

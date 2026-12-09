@@ -12,7 +12,7 @@ scale, "w" windows where it is visible, "n" a number written as text.
 """
 from html import escape
 
-from board import NS, load, numbers
+from board import MARGIN, NS, PRED, load, numbers
 from components import DOCS, FIG, read_json, source
 from sitenums import N, run, t
 
@@ -205,9 +205,13 @@ def vis_board(d, pw, f0):
     x = lambda ns: pw * (ns - lo) / (hi - lo)
     hist = data["results"]["none"]["hist"]
     peak = max(n for _, n in hist)
-    s = [rect(x(band["none"]["start_ns"]), top - 6, x(band["none"]["end_ns"]) - x(band["none"]["start_ns"]), base - top + 6, "none", DIM, 1.5, "5 4"),
-         text(x(band["none"]["start_ns"]) + 2, top - 12, "PREDICTED: ONE CLOCK", "px", DIM, size=11)]
+    a, e = band["none"]["start_ns"], band["none"]["end_ns"]
+    # The probe reads whole 5 ns samples (bin b holds delays in ((b-1)*5, b*5] ns), so the band carries a one-sample margin.
+    s = [rect(x(a - NS), top - 6, x(e + NS) - x(a - NS), base - top + 6, MARGIN),
+         rect(x(a), top - 6, x(e) - x(a), base - top + 6, PRED),
+         text(x(a - NS) + 2, top - 12, "PREDICTED: ONE CLOCK, ± 1 SAMPLE", "px", DIM, size=11)]
     for i, (b, n) in enumerate(hist):                   # one bar at a time
+        assert a - NS <= b * NS - NS and b * NS <= e + NS, (b, n)
         h = (base - top - 8) * n / peak
         at = f0 + 0.15 + 0.11 * i
         s.append(rect(x(b * NS - NS) + 3, base - h, x(b * NS) - x(b * NS - NS) - 6, h, S1, cls="sc-g",
@@ -296,7 +300,7 @@ def section(name, static, stage, steps, track=46):
     caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3><p>{body}</p></div>'
                    for i, (head, body) in enumerate(steps))
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
-    hint = ('<p class="sc-hint" data-k="o 0.05:1 0.3:0" aria-hidden="true"><span class="pix">Scroll</span>'
+    hint = ('<p class="sc-hint" data-k="o 0.05:1 0.3:0" aria-hidden="true"><span class="lab">Scroll</span>'
             '<svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path d="M3 0h1v5h1v1h-1v1h-1v-1h-1v-1h1zM1 4h1v1h-1zM5 4h1v1h-1z" fill="currentColor"/></svg></p>')
     return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}" style="--n:{len(steps)};--track:{track}svh">'
             f'<div class="sc-static">{static}</div>'

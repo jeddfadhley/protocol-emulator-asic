@@ -72,9 +72,9 @@ On the reference model with random data, 210,234 edges all fell on a listed tick
 
 The same RTL was loaded onto a Basys 3 FPGA board. A XIAO RP2040 microcontroller timed the pins, sampling every 5 ns. [Method and raw data](board-probe.md)
 
-![Three histograms of the reflex delay on the board, with no traffic, with the host hammering the chip, and with the host writing program memory; all fill the same 20 ns band, and 8 of 20,000 edges in the last case land one clock later](figures/wu-board-reflex.svg)
+![Three histograms of the reflex delay on the board, with no traffic, with the host hammering the chip, and with the host writing program memory. Each bar is one 5 ns sample. Every bar lies inside the predicted 20 ns band give or take one sample; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-*The reflex band is one clock (20.0 ns) wide and does not move when the host is busy. The 8 late edges are exactly one clock late, the one case the proof allows.*
+*The reflex band is one clock (20.0 ns) wide and does not move when the host is busy. The probe reads whole 5 ns samples, so the shaded band carries a ±1 sample margin. The 8 late edges sit in the band one clock later, the one case the proof allows.*
 
 Also on the board: a DMX-to-LED bridge put 5,000 of 5,000 frames inside its predicted 120 ns window; 131 million loopback bits had 0 errors; ten one-pin protocol captures decode in `sigrok-cli`; VGA runs on a monitor. [Board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)
 
