@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Check one clock edge from arbitrary state in the flattened synthesis RTL.
+"""Check pad release and bounded output reset in the flattened synthesis RTL.
 
 A release must hold *each* source of the pad-data cone, including a control
-masked at the settled output. Primary inputs are stable across each edge.
+masked at the settled output. The release check holds inputs stable across the edge.
+Reset compares observable pad values on both edges of the second reset clock.
 SRAM outputs and synthesis don't-cares are unconstrained. A witness from unreachable state
 is possible. The check measures neither propagation delay nor pulse width.
 """
@@ -104,35 +105,32 @@ class Circuit:
             return z3.Not(terms[0]) if len(terms) == 1 else z3.And(*terms)
         return expr
 
+    def update(self, b, frame, rising):
+        pins, (polarity, reset_pol, reset_value) = self.flops[b]
+        if pins["C"] != [self.clk]:
+            raise ValueError(f"unsupported clock on output-cone flop {self.names.get(b, b)}")
+        value = frame(pins["D"][0]) if rising == (polarity == "P") else frame(b)
+        if reset_pol:
+            active = frame(pins["R"][0]) == (reset_pol == "P")
+            value = z3.If(active, reset_value == "1", value)
+        return value
+
     def check_edge(self, rising):
         edge = "posedge" if rising else "negedge"
         findings = []
 
-        def old_state(copy):
-            def leaf(b):
-                if b == self.clk:
-                    return z3.BoolVal(not rising)
-                return z3.Bool(f"in_{b}" if b in self.inputs else f"{copy}_{b}")
-            return self.frame(leaf)
+        def old_leaf(b):
+            if b == self.clk:
+                return z3.BoolVal(not rising)
+            return z3.Bool(f"in_{b}" if b in self.inputs else f"q_{b}")
 
-        old = old_state("q")
-        other = old_state("other")
-
-        def update(b, frame):
-            pins, (polarity, reset_pol, reset_value) = self.flops[b]
-            if pins["C"] != [self.clk]:
-                raise ValueError(f"unsupported clock on output-cone flop {self.names.get(b, b)}")
-            value = frame(pins["D"][0]) if rising == (polarity == "P") else frame(b)
-            if reset_pol:
-                active = frame(pins["R"][0]) == (reset_pol == "P")
-                value = z3.If(active, reset_value == "1", value)
-            return value
+        old = self.frame(old_leaf)
 
         def next_leaf(b):
             if b == self.clk:
                 return z3.BoolVal(rising)
             if b in self.flops:
-                return update(b, old)
+                return self.update(b, old, rising)
             if b in self.opaque:
                 return z3.Bool(f"next_{b}")
             return old(b)
@@ -158,27 +156,75 @@ class Circuit:
                     if rising and b in self.opaque:
                         findings.append(Finding("Output driver", f"{port}[{i}]: opaque output driver "
                                                 f"{self.names.get(b, b)}"))
-                    if b not in self.flops:
-                        continue
-                    pins, (polarity, _, _) = self.flops[b]
-                    if rising != (polarity == "P"):
-                        continue
-                    # Reset may sample a strap. Both copies share primary inputs
-                    # but have independent prior flop and SRAM contents.
-                    solver = z3.Solver()
-                    solver.add(z3.Not(old(self.reset)), update(b, old) != update(b, other))
-                    name = self.names.get(b, str(b))
-                    location = f"{port}[{i}] {edge}: {name}"
-                    if satisfiable(solver):
-                        known = not rising and (
-                            (port == "uio_out" and i < 8 and name == f"u_core.pin_neg[{i}]") or
-                            (port == "uo_out" and i < 7 and name == f"u_core.pin_neg[{8 + i}]"))
-                        findings.append(Finding("Output reset", f"{location} depends on prior state "
-                                                "under reset", known))
-                    elif self.reset not in self.frontier(pins["D"][0]) and (
-                            "R" not in pins or self.reset not in self.frontier(pins["R"][0])):
-                        findings.append(Finding("Output reset", f"{location} has no reset control"))
         return findings
+
+    def reset_frame(self, copy, step, previous=None):
+        """Frame zero precedes the first rising edge with rst_n already low."""
+        rising = step % 2 == 1
+
+        def leaf(b):
+            if b == self.reset:
+                return z3.BoolVal(False)
+            if b == self.clk:
+                return z3.BoolVal(rising)
+            if b in self.inputs:
+                return z3.Bool(f"in_{step}_{b}")  # same input history in both copies
+            if previous is not None and b in self.flops:
+                return z3.simplify(self.update(b, previous, rising))
+            # Arbitrary initial flop state, fresh independent macro/undef outputs.
+            return z3.Bool(f"{copy}_{step}_{b}")
+
+        return self.frame(leaf)
+
+    def reset_masks(self, frame, solver):
+        """Prove masking at the first reset posedge, even for a stale data flop."""
+        evidence = []
+        for port in ("uio_out", "uo_out"):
+            for i, data in enumerate(self.ports[port]):
+                sources = sorted(self.frontier(data) & self.flops.keys())
+                if not sources:
+                    continue
+                oe = self.ports["uio_oe"][i] if port == "uio_out" else "1"
+                if not satisfiable(solver, frame(oe)):
+                    names = ", ".join(self.names.get(b, str(b)) for b in sources)
+                    evidence.append(f"First posedge: uio_oe[{i}] is 0, masking {names}.")
+                    continue
+                for source in sources:
+                    # Cut this Q at the pad cone and compare its two cofactors,
+                    # keeping all other Qs at their actual post-edge values.
+                    def forced_drive(value):
+                        forced = self.frame(lambda b: z3.BoolVal(value) if b == source else frame(b))
+                        return z3.And(forced(oe), forced(data))
+
+                    if not satisfiable(solver, forced_drive(False) != forced_drive(True)):
+                        name = self.names.get(source, str(source))
+                        evidence.append(f"First posedge: forcing {name} to 0 vs 1 gives "
+                                        f"equal driven values at {port}[{i}].")
+        return evidence
+
+    def check_reset(self):
+        solver = z3.Solver()
+        left, right = (self.reset_frame(copy, 0) for copy in ("left", "right"))
+        findings = []
+        for step, edge in enumerate(("posedge", "negedge", "posedge", "negedge"), start=1):
+            left = self.reset_frame("left", step, left)
+            right = self.reset_frame("right", step, right)
+            if step == 1:
+                masks = self.reset_masks(left, solver)
+            if step <= 2:
+                continue
+            for port in ("uio_oe", "uio_out", "uo_out"):
+                for i, bit in enumerate(self.ports[port]):
+                    a, b = left(bit), right(bit)
+                    pad = f"{port}[{i}]"
+                    if port == "uio_out":
+                        oe = self.ports["uio_oe"][i]
+                        a, b = z3.And(left(oe), a), z3.And(right(oe), b)
+                        pad = f"uio[{i}] (OE & data)"
+                    if satisfiable(solver, a != b):
+                        findings.append(Finding("Output reset", f"{pad} depends on prior state "
+                                                f"or opaque data at reset clock 2 {edge}"))
+        return findings, masks
 
 
 def satisfiable(solver, *assumptions):
@@ -191,7 +237,7 @@ def satisfiable(solver, *assumptions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expect-a16", action="store_true",
-                        help="accept the v5-final pad release and pin_neg reset findings")
+                        help="accept the documented v5-final pad release findings")
     args = parser.parse_args()
     try:
         circuit = Circuit(elaborate())
@@ -201,6 +247,8 @@ def main():
     print("**PASS — Yosys driver and latch checks**")
     try:
         findings = circuit.check_edge(True) + circuit.check_edge(False)
+        reset_findings, masks = circuit.check_reset()
+        findings.extend(reset_findings)
     except (ValueError, RuntimeError) as error:
         print(f"\n**ERROR — Pad and reset analysis could not finish**\n\n{error}")
         return 2
@@ -211,6 +259,10 @@ def main():
         failures = len(group) - expected
         unexpected += failures
         print(f"\n**{'FAIL' if failures else 'PASS'} — {check}** ({failures} unexpected, {expected} expected)\n")
+        if check == "Output reset":
+            print("Compared OE, OE & data, and dedicated pad values on both edges of reset clock 2.")
+            for mask in masks:
+                print(f"- {mask}")
         for f in group:
             status = "EXPECTED v5-final" if args.expect_a16 and f.known_on_v5_final else "FAIL"
             print(f"- {status} `{f.detail}`")

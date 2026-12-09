@@ -899,13 +899,25 @@ GATES=yes PDK_ROOT="$PWD/../inputs/pdk" make WAVES=0 COCOTB_TEST_FILTER=test_a16
 The independent structural job checks both clock edges of every bidirectional
 pad. It reports a possible release if OE falls while any register or other
 source in the pad-data logic changes, even if the settled output hides the
-change. It also checks for latches, multiple drivers and output-driving flops
-whose value depends on prior state under reset or which lack a reset control.
-These are one-edge checks starting from arbitrary register and SRAM state.
-The reset strap may select the reset value.
+change. It also checks for latches, multiple drivers and opaque output drivers.
 
-On `v5-final` at `65634bd2`, this check flags all eight pads on rising-edge
-release and the 15 falling-edge `pin_neg` flops feeding outputs. Pushes and
+The Output reset bound is **two clocks**. With `rst_n` held low, two copies of
+the synthesized logic start with independent arbitrary register and SRAM state
+and receive the same primary input history, including the reset strap. After
+both the rising and falling edges of the second clock, the solver checks that
+the copies agree on every dedicated output, every OE and every `OE & data` bit.
+Checking OE distinguishes a released pad from a pad driving zero.
+
+The summary also gives structural evidence at the first reset rising edge.
+On the pad-fix branch, each bidirectional OE is already zero while the pad-data
+flops can hold their previous values on release. For each dedicated engine pad,
+forcing its falling-edge data flop to either value gives the same output through
+the synthesized mux. These queries use the actual output cones and arbitrary
+strap values. Signal names identify the results.
+
+On `v5-final` at `65634bd2`, output reset passes. The release check flags
+both pad-data flops on all eight pads at the rising edge with reset asserted
+and deasserted (32 findings). Pushes and
 manual runs are strict by default. For a manual run on the `v5-final` branch,
 select `expect_a16` to mark these findings as expected. The local equivalent
 is `python tools/gl_pad_lint.py --expect-a16`. The release check tests each
