@@ -147,4 +147,9 @@ jobs:
           export LD_LIBRARY_PATH=$HOME/srd/lib
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           ls -l $HOME/srd/lib/libirmp*
-          cd sw && python -m pemu.irmp_judge --cli $HOME/srd/bin/sigrok-cli ../out
+          # sigrok-cli embeds Ubuntu's Python 3.12; with setup-python's on PATH it
+          # loads that one's _ctypes (undefined symbol). So run this step with
+          # Ubuntu's python3 and setup-python's directories off PATH.
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          cd sw && /usr/bin/python3 -m pemu.irmp_judge --cli $HOME/srd/bin/sigrok-cli ../out
