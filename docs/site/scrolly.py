@@ -12,7 +12,7 @@ scale, "w" windows where it is visible, "n" a number written as text.
 """
 from html import escape
 
-from board import MARGIN, NS, PRED, load, numbers
+from board import NS, PINK, PINK_FILL, expected, load, measured_band, numbers
 from components import DOCS, FIG, read_json, source
 from sitenums import N, run, t
 
@@ -200,26 +200,28 @@ def vis_layout(d, pw, f0):
 
 
 def vis_board(d, pw, f0):
-    data, band = load("reflex"), numbers()
+    data, start = load("reflex"), 60 + numbers()["pad"]
     lo, hi, base, top = 65, 105, 132, 18
     x = lambda ns: pw * (ns - lo) / (hi - lo)
     hist = data["results"]["none"]["hist"]
-    peak = max(n for _, n in hist)
-    a, e = band["none"]["start_ns"], band["none"]["end_ns"]
-    # The probe reads whole 5 ns samples (bin b holds delays in ((b-1)*5, b*5] ns), so the band carries a one-sample margin.
-    s = [rect(x(a - NS), top - 6, x(e + NS) - x(a - NS), base - top + 6, MARGIN),
-         rect(x(a), top - 6, x(e) - x(a), base - top + 6, PRED),
-         text(x(a - NS) + 2, top - 12, "PREDICTED: ONE CLOCK, ± 1 SAMPLE", "px", DIM, size=11)]
+    exp = expected(start, 20, data["results"]["none"]["events"])
+    peak = max(max(n for _, n in hist), max(exp.values()))
+    pa, pb = measured_band(start, 20)            # one clock + one 5 ns sample: what the sampler should show
+    s = [rect(x(pa), top - 6, x(pb) - x(pa), base - top + 6, PINK_FILL, PINK, 1.5),
+         text(x(pa), top - 12, "PREDICTED: ONE CLOCK + ONE 5 NS SAMPLE", "px", PINK, size=11)]
     for i, (b, n) in enumerate(hist):                   # one bar at a time
-        assert a - NS <= b * NS - NS and b * NS <= e + NS, (b, n)
+        assert pa <= b * NS - NS and b * NS <= pb, (b, n)
         h = (base - top - 8) * n / peak
         at = f0 + 0.15 + 0.11 * i
         s.append(rect(x(b * NS - NS) + 3, base - h, x(b * NS) - x(b * NS - NS) - 6, h, S1, cls="sc-g",
                       extra=K(sy=[(at, 0), (at + 0.11, 1)], o=[(at, 0), (at + 0.005, 1)])))
+    path = f"M{num(x(pa))} {base}" + "".join(f"V{num(base - (base - top - 8) * e / peak)}H{num(x(v))}" for v, e in sorted(exp.items()))
+    s.append(f'<path d="{path}V{base}" fill="none" stroke="{PINK}" stroke-width="2"/>')
     s.append(f'<path d="M0 {base}H{pw}" stroke="{DIM}"/>')
     for ns in range(70, 101, 10):
         s.append(f'<path d="M{num(x(ns))} {base}v5" stroke="{DIM}"/>' + text(x(ns), base + 20, f"{ns} ns" if ns == 100 else ns, "mo", DIM, "middle"))
-    return "".join(s), base + 24
+    s.append(text(0, base + 40, "outline: expected bars; position: board wire delay, fitted", "", DIM, size=12))
+    return "".join(s), base + 44
 
 
 def scene_ladder(d, narrow):
@@ -284,7 +286,7 @@ def ladder(d):
                 f"the submitted GDS is read back from its shapes and proved equal to the RTL. {run('layout-eq-run', 'Read-back run')}")),
         ("Measured on an FPGA board",
          versus("a few captures are looked at by eye.",
-                f"{events} edges were timed, and all fall in the one-clock band predicted. Silicon is the rung not taken. "
+                f"{events} edges were timed, and all fall in the band predicted: one clock plus one 5 ns sample. Silicon is the rung not taken. "
                 '<a href="#on-the-board">Board results</a>')),
     ]
     return scene_ladder(d, False) + scene_ladder(d, True), steps
