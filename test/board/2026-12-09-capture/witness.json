@@ -1377,7 +1377,8 @@
   "Replayed waveforms: NEC and DMX have no transmit program on the chip. replay.pasm plays a host-computed edge list: the chip places each edge, the waveform comes from the host.",
   "64 idle samples are added in front of each trace (the capture starts at the trigger edge); they are the only samples not measured.",
   "SPI and I2C need two pins; the second probe wire (JB8 to GP1) gave no edges, so they were not run.",
-  "analysis/*.json: each edge against the Python model's edge (from the trigger, after a straight-line ppm fit); 1,615 of 1,616 edges within one sample. stand-in/manifest.json: the stand-in decoder's annotations (sw/pemu/sigrok.py), identical to sigrok-cli's in run 48370602267."
+  "analysis/*.json: each edge against the Python model's edge (from the trigger, after a straight-line ppm fit); 1,615 of 1,616 edges within one sample. stand-in/manifest.json: the stand-in decoder's annotations (sw/pemu/sigrok.py), identical to sigrok-cli's in run 48370602267.",
+  "WS2812 low times fixed in firmware at d41a6622 (ws2812.pasm: 0 = 360/840 ns, 1 = 720/480 ns); this run stays as recorded. Board recapture pending: queued for the next capture run when the board is back."
  ],
  "verdict": "FAIL"
 }

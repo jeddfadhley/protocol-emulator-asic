@@ -13,7 +13,7 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 |---|---|---|
 | [2026-12-09-suite](2026-12-09-suite/) | self-tests, X-ray, demo-all with lockstep, BERT (2 x 65M bits) | PASS |
 | [2026-12-09-suite-hostbug](2026-12-09-suite-hostbug/) | the first X-ray runs, failed on a host-tool bug since fixed (kept) | FAIL |
-| [2026-12-09-capture](2026-12-09-capture/) | ten protocols decoded by sigrok-cli; payloads all PASS; WS2812 low times outside the datasheet's +-150 ns | FAIL |
+| [2026-12-09-capture](2026-12-09-capture/) | ten protocols decoded by sigrok-cli; payloads all PASS; WS2812 low times outside the datasheet's +-150 ns (firmware fixed in d41a6622; board recapture pending) | FAIL |
 | [2026-12-09-audio](2026-12-09-audio/) | tone engine pitch, sound-card stream | PASS |
 | [2026-12-09-probe](2026-12-09-probe/) | reflex band and bridge window, 5 ns samples | PASS |
 
