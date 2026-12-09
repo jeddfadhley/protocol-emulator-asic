@@ -1,0 +1,22 @@
+# Round 3 (ROUND3.md): one fresh agent per decoder, in this order, batches of 4.
+# The 18 decoders PEMU shipped (SWEEP.md, first row of the catalogue table):
+am230x
+can
+dali
+graycode
+i2c
+i2s
+ir_nec
+jtag
+mdio
+onewire_link
+ps2
+rgb_led_ws281x
+sdcard_sd
+spi
+swd
+uart
+usb_signalling
+wiegand
+# Excluded from the sweep on a channel miscount (ROUND3.md, correction):
+z80

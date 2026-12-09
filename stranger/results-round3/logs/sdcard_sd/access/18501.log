@@ -1,0 +1,3 @@
+1796812805.933 start ['stranger/judge.py', '--export', '.tmp/exp', 'sdcard_sd']
+1796812807.004 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/sdcard_sd/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812807.066 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/sdcard_sd/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

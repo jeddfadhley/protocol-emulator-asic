@@ -1,0 +1,4 @@
+1796810694.557 start ['.tmp/check.py', 's1', 's2', 's3']
+1796810745.266 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/am230x/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810798.955 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/am230x/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810853.930 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/am230x/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

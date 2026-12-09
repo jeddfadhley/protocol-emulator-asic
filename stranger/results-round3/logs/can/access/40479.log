@@ -1,0 +1,7 @@
+1796810524.533 start ['stranger/can/check_local.py', '0', '6']
+1796810531.425 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810538.369 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810544.888 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810552.040 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810558.360 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796810564.808 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/can/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

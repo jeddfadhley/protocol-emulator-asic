@@ -64,15 +64,33 @@ SWEEP_FILE = os.path.join(HERE, "sweep.txt")
 BEACON_SWEEP_FILE = os.path.join(HERE, "beacon-sweep.txt")
 
 
-def sweep_names():
-    """The sweep's decoder ids (sweep.txt: one per line, '#' starts a comment)."""
-    if not os.path.exists(SWEEP_FILE):
+# Round 3 (pre-registered in ROUND3.md): the decoders listed in round3.txt are
+# seeded with beacon-round3.txt.
+ROUND3_FILE = os.path.join(HERE, "round3.txt")
+BEACON_ROUND3_FILE = os.path.join(HERE, "beacon-round3.txt")
+
+
+def _names(path):
+    """Decoder ids in a list file (one per line, '#' starts a comment)."""
+    if not os.path.exists(path):
         return []
-    return [ln.split("#")[0].strip() for ln in open(SWEEP_FILE) if ln.split("#")[0].strip()]
+    return [ln.split("#")[0].strip() for ln in open(path) if ln.split("#")[0].strip()]
+
+
+def sweep_names():
+    """The sweep's decoder ids (sweep.txt)."""
+    return _names(SWEEP_FILE)
+
+
+def round3_names():
+    """Round 3's decoder ids (round3.txt)."""
+    return _names(ROUND3_FILE)
 
 
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
+    if os.path.exists(BEACON_ROUND3_FILE) and proto in round3_names():
+        return open(BEACON_ROUND3_FILE).read().split()[0]
     if os.path.exists(BEACON_SWEEP_FILE) and proto in sweep_names():
         return open(BEACON_SWEEP_FILE).read().split()[0]
     if os.path.exists(BEACON2_FILE) and os.path.exists(DRAW2_FILE):

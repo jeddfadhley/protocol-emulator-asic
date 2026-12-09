@@ -1,0 +1,2 @@
+1796811487.410 start ['-m', 'compare', '../.tmp/out/manifest.json']
+1796811487.445 subprocess.Popen ('sigrok-cli', ['sigrok-cli', '--version'], None, None)

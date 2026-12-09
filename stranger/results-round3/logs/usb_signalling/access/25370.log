@@ -1,0 +1,2 @@
+1796813414.130 start ['stranger/judge.py', 'usb_signalling']
+1796813414.583 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/usb_signalling/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
