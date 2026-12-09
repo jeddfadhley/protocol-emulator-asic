@@ -109,24 +109,13 @@ def required_protocols():
             '<a href="new-protocols.html">All programs and their sizes</a></p>')
 
 
-def bridge_thumb():
-    return ('<svg viewBox="0 0 400 150" role="img" aria-label="Diagram: DMX512 into engine 0, through packet RAM to engine 1, WS2812 out" '
-            'font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#E9E7EC"><rect width="400" height="150" fill="#1C1920"/>'
-            '<rect x="96" y="50" width="76" height="50" fill="none" stroke="#ABA6B2" stroke-width="1.5"/>'
-            '<rect x="228" y="50" width="76" height="50" fill="none" stroke="#ABA6B2" stroke-width="1.5"/>'
-            '<text x="134" y="80" text-anchor="middle">engine 0</text><text x="266" y="80" text-anchor="middle">engine 1</text>'
-            '<path d="M14 75H92M176 75H224M308 75H386" stroke="#FFAA55" stroke-width="3"/>'
-            '<text x="14" y="62">DMX512</text><text x="386" y="62" text-anchor="end">WS2812</text>'
-            '<text x="200" y="124" text-anchor="middle" fill="#ABA6B2">packet RAM</text></svg>')
-
-
 def demo_cards():
     return f'''<div class="grid2 cards">
 <article class="demo"><a class="thumb" href="demos.html#video" tabindex="-1" aria-hidden="true"><img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt=""></a>
 <h3><a href="demos.html#video">Video</a></h3><p>{t("demo-video", "640 × 480 VGA with 64 colours from three engines. The chip has no video hardware.")}</p></article>
-<article class="demo"><a class="thumb" href="demos.html#bridge" tabindex="-1" aria-hidden="true">{bridge_thumb()}</a>
+<article class="demo"><a class="thumb" href="demos.html#bridge" tabindex="-1" aria-hidden="true"><img src="figures/v5-bridge-thumb.svg" width="400" height="150" alt=""></a>
 <h3><a href="demos.html#bridge">Bridge</a></h3><p>DMX512 in, WS2812 out, with no host after setup. The latency window was predicted from tick counts: {t("bridge-window")} at {t("run-clock")}.</p></article>
-<article class="demo"><a class="thumb" href="demos.html#audio" tabindex="-1" aria-hidden="true"><img src="figures/v5-band.svg" width="800" height="300" alt=""></a>
+<article class="demo"><a class="thumb" href="demos.html#audio" tabindex="-1" aria-hidden="true"><img src="figures/v5-band-thumb.svg" width="400" height="150" alt=""></a>
 <h3><a href="demos.html#audio">Audio</a></h3><p>Three engines play a band on ten pins. The drum noise comes from a CRC unit.</p></article>
 <article class="demo"><a class="thumb" href="results.html#maple-bus" tabindex="-1" aria-hidden="true">{maple_figure()}</a>
 <h3><a href="results.html#maple-bus">A protocol it was not designed for</a></h3><p>Maple Bus, written from the manual by an outside AI programmer. It computes an XOR checksum with the CRC unit.</p></article></div>'''
@@ -279,6 +268,7 @@ poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a roa
 <dl class="scoreline"><div><dt>predicted window, last kept DMX slot to first WS2812 edge</dt><dd>{t("bridge-window")}</dd></div>
 <div><dt>the same window at {t("run-clock")}</dt><dd>{t("bridge-us")}</dd></div>
 <div><dt>random model frames, all inside the window</dt><dd>{t("bridge-frames")}</dd></div></dl>
+<figure class="card"><a href="figures/v5-bridge.svg"><img src="figures/v5-bridge.svg" width="800" height="430" alt="DMX512 to WS2812 bridge: the data path through the packet RAM and the measured latency of every frame inside the predicted window"></a></figure>
 <p>The RTL matches the model clock for clock, and the gate-level run at the typical corner passes. {t("bridge-board", "The board measurement is still to do.")}</p>
 <p>{bridge_source("docs/bridge.md", "How it works and how it was measured")} · {bridge_source("sw/programs/dmx_bridge_rx.pasm", "dmx_bridge_rx.pasm")} · {bridge_source("sw/programs/ws2812_bridge.pasm", "ws2812_bridge.pasm")} · {bridge_source("test/test_bridge_rtl.py", "RTL test")}</p>'''
     audio = f'''<div class="media"><audio controls preload="metadata" aria-label="Smooth Grooves" src="media/audio/smooth-grooves-band.mp3"></audio></div>

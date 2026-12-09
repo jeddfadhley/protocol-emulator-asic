@@ -266,7 +266,8 @@ def main(output, viewer_dir=None):
     if not viewer:
         (out / "viewer.html").write_text(redirect("Layout renders", "reference.html#layout-renders"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
-              "figures/v5-block-diagram.svg", "figures/v5-band.svg",
+              "figures/v5-block-diagram.svg", "figures/v5-band.svg", "figures/v5-band-thumb.svg",
+              "figures/v5-bridge-thumb.svg", "figures/v5-bridge.svg",
               "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)

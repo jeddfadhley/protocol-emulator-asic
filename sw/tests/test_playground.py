@@ -199,11 +199,11 @@ def test_examples_decode_what_they_send():
                        capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr
     out = json.loads(r.stdout)
-    assert out["uart"]["text"] == "Hi from PEMU!"
-    assert "".join(out["uart"]["marks"]) == "Hi from PEMU!"
+    assert out["uart"]["text"] == "Hi from Chronium!"
+    assert "".join(out["uart"]["marks"]) == "Hi from Chronium!"
     assert out["leds"]["leds"] == [[0xFF, 0, 0], [0xFF, 0xA0, 0], [0x30, 0xD0, 0x30],
                                    [0, 0x60, 0xFF], [0xB0, 0x40, 0xFF]]
-    img = vga.emu_picture(["PEMU", "HELLO"])
+    img = vga.emu_picture(["HELLO", "VGA"])
     assert out["vga"]["vga"]["rows"] == "".join(str(b) for row in img for b in row)
     assert out["vga"]["vga"]["linesOk"]
     names = [n for n, _ in music.ODE_TO_JOY]

@@ -57,7 +57,7 @@ def manuals(render):
         "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),
                      "## What the chip does, and what the host does")),
         "info": ("Datasheet and pinout", pin_table),
-        "fpga": ("FPGA setup", "The v5 Basys 3 bitstream was built in CI. The protocol draw has no FPGA pin capture. "
+        "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI. The design has not yet run on a board, so no result on this site is an FPGA measurement. "
                  "[Build run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) · "
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
                  "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "

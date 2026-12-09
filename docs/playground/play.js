@@ -391,7 +391,7 @@
         { prog: "uart_rx", cfg: { clkdiv: UART_DIV, in_base: 12, jmp_pin: 12, in_right: true } },
       ],
       loopback: true, pinSet: 1 << 12, drain: [false, true],
-      inputs: [{ id: "text", label: "Text to send", value: "Hi from PEMU!" }],
+      inputs: [{ id: "text", label: "Text to send", value: "Hi from Chronium!" }],
       setup: (h, inp) => h.send(0, bytesOf(inp.text)),
       clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
       pins: [[12, "TX (pin 12)"]],
@@ -432,13 +432,13 @@
     {
       id: "vga",
       title: "VGA picture",
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture (the PEMU emu, unless you turn it off) that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
+      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture (an emu, unless you turn it off) that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, set_base: 3, set_count: 5, crc_init: 478, x: 14 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
       ],
       pinOE: 0xff,
-      inputs: [{ id: "line1", label: "Big text", value: "PEMU" }, { id: "line2", label: "Small text", value: "HELLO" },
+      inputs: [{ id: "line1", label: "Big text", value: "HELLO" }, { id: "line2", label: "Small text", value: "VGA" },
                { id: "emu", label: "Emu (yes/no)", value: "yes" }],
       setup: (h, inp) => {
         const lines = [inp.line1, inp.line2];

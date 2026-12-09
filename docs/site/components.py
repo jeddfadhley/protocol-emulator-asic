@@ -199,7 +199,7 @@ def draw_results():
             'sigrok after the harness was repaired. The table keeps its official model grade. '
             + source("stranger/README.md#follow-up-2026-12-07-swim-judged-after-fixing-a-harness-bug", "SWIM follow-up")
             + ' · ' + source("stranger/rule8-verdicts.txt", "All RTL verdicts") + '.</p>' + tables[1]
-            + '<p>A separate set of ten programs written for the same first-draw protocols passed all ten RTL checks on v5, '
+            + '<p>A separate set of ten programs written for the same first-draw protocols passed all ten RTL checks on the chip, '
             'including a different LFAST transmitter. These attempts are outside the 18/20 total. '
             + source("stranger/README.md#the-same-draw-on-v5-separate-run", "Separate model grades")
             + ' · ' + source("stranger/rule8-verdicts.txt", "Ten separate RTL verdicts") + '.</p><ul class="repeat-verdicts">'
