@@ -8,12 +8,12 @@ Gold power straps cross the v5 tile above the signal wiring. The top view shows 
 [Layout notes](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
 
 ## CAN bus receiver
-The firmware catalogue includes a CAN receiver that fits in 64 instructions. It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit. The waveform shows the sender, the receiver and the resulting bus level in simulation.
+The firmware catalogue includes a CAN receiver that fits in 64 instructions. It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit.
 
 [Receiver tests](../sw/pemu/scenarios_ext.py#L413-L436) · [Receiver program](../sw/programs/can_rx.pasm)
 
 ## VGA video
-One engine generates the monitor timing and another reads a 64 × 32 picture from packet memory. Together they produce a 640 × 480 VGA signal. This frame was decoded from the RTL simulation. In the playground you can change the lettering and run it again.
+One engine generates the monitor timing and another reads a 64 × 32 picture from packet memory. Together they produce a 640 × 480 VGA signal. In the playground you can change the lettering and run it again.
 
 [Video programs and tests](new-protocols.md#after-sign-off-video-music-and-midi) · [Frame checks](../sw/tests/test_vga.py)
 

@@ -53,26 +53,35 @@ The evidence table's CI run links reuse the runs already cited in `docs/writeup.
 - The playground page title still says "PEMU Playground" (its own template, `docs/playground/template.html`).
   The site name filter (`rename()` in `build_site.py`) only touches Markdown rendered by the site builder.
 
-## Cuts pending owner approval (not applied)
+## Cuts (approved by the owner 9 Dec, applied)
 
-Plan section 6.2. All pages still build and are linked from the footer; the main nav no longer lists "For judges" or "Extras".
+| Item | Done |
+|---|---|
+| `judges.html` | Redirects to `index.html#evidence` |
+| `extras.html`, `instruments.html` | Redirect to `reference.html` |
+| Neural recogniser, "What is this wire?", X-ray explorer, bit-error-rate tester, shortest edge recorder | Removed from the site; `xray-explorer/index.html` redirects to `reference.html` |
+| Band, MIDI, listen | One audio page `listen.html` (band recording, custom player, dark piano roll and pin scope) and the Audio card on the front page; `band.html` and `midi/index.html` redirect to it |
+| CAN, VGA, record/replay, Ethernet | Short entries under "More firmware" on `reference.html` (from `docs/extras.md`, now trimmed to these and the layout renders) |
 
-| Item | Proposal | Status |
-|---|---|---|
-| `judges.html` | Remove, redirect to `index.html` | Pending; still built, linked from the footer |
-| Neural signal recogniser, "What is this wire?" (Extras) | Remove from the site | Pending |
-| Band page, MIDI instruments, `listen.html` | Collapse into the Audio demo card | Pending; the card links to `listen.html` |
-| Timing X-ray explorer, bit-error-rate tester, shortest edge recorder | Off the front page; at most one Reference link | Pending; the explorer is still a Reference tool card |
-| CAN, Ethernet timed reply, record/replay | One line each in the protocol catalogue | Pending |
+Redirects are listed in `RETIRED` in `build_site.py`. The Markdown files `judges.md`, `instruments.md`, `band.md` stay in the repo unchanged.
 
-## Design items left for stage 2
+## STAGE2-TODO
 
-| Item | Why left | Effort (plan 3.3) |
-|---|---|---|
-| `docs/figures/make_v5_figures.py` figures (block diagram, timing, encoding, pinout, verification layers, stranger flow and grid, protocol flow, who did what, FPGA steps) | Still white. Not restyled in stage 1 | About 3 h |
-| `v5-area.svg` (inline on the Reference page) | White card on the dark page; 24 categories need regrouping to about 6 | About 2 h |
-| `can-ack.svg`, `ethernet.svg`, `xray-*.png`, `vga-frame.png`, `v5-band.svg` | Only if those demos stay | 1 to 3 h |
-| Playground, X-ray explorer and MIDI tool canvases and templates | Their own CSS and canvas colours; they inherit only the mast and footer | 2 to 3 h for the playground |
-| Extras page MIDI/band canvases | Drawn by `docs/midi/*.js` in the old colours | With the cuts decision |
-| Audio card has no thumbnail | Waiting for the cuts decision (piano roll or band figure) | 0.5 h |
-| Not checked: Safari, Firefox, screen reader, colour-blindness simulator | Stage 1 checked headless Chrome only | 0.25 day |
+Done on `site-chronium`:
+- Cuts above; footer is Reference, Verification records, AI use, Audio, GitHub. Link check clean except the playground's own `#uart`/`#vga` hash routes (handled by its script).
+- Playground template renamed to Chronium and switched to the dark tokens (`docs/playground/template.html`, regenerated `index.html`; `sw/tests/test_playground.py` passes).
+- Piano roll (`docs/midi/band-viz.js`) recoloured for the dark page.
+- `docs/figures/make_v5_figures.py`: dark palette (same values as the site tokens), square boxes, chip name Chronium; all its SVGs regenerated. Area chart regrouped to six categories per bar.
+- Seek track contrast: unplayed `--track` #77707F is 4.1:1 on the page, 3.6:1 on cards (`check_contrast.py`).
+- Audio card thumbnail is the band figure.
+
+Left:
+1. Placeholders in the table above: confirm or replace at the lock; then delete the `.todo-lock` rule.
+2. `REV` in `components.py` -> lock tag. Logo number/mass, `og.jpg`, hero video (replace the preview clip with the shipped scene).
+3. Bridge and USB cards: fill in when the demos and their tests are on the shipping branch, or drop the cards.
+4. `docs/figures/make_figures.py` (`can-ack.svg`, `ethernet.svg`) and `make_xray_figures.py` PNGs still light; no longer shown on the site, used only by Markdown docs on GitHub.
+5. Light twin of the figures for a printed write-up or README (owner decision 5): not made. Figures now carry a dark background on GitHub too.
+6. Some boxes in `make_v5_figures.py` pass an explicit corner radius (pinout chip box, the "x 3" badge); make them square if wanted.
+7. Playground canvases: check trace and grid colours on the dark tokens by eye at phone width; the timeline and register table were checked only at 1440 px.
+8. Re-record clips that show the old design (`docs/media/clips/*`), if any are linked.
+9. Checks not done: Safari, Firefox, screen reader, colour-blindness simulator; the live-site check after merge.

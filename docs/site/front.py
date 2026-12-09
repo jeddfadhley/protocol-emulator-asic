@@ -107,7 +107,7 @@ def demos():
 <article class="demo"><span class="thumb"><img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt="Still frame of the chip's video scene: a striped sun over a grid"></span>
 <h3>Video</h3><p>{todo("demo-video", "640 × 480 VGA with 64 colours. Engine 0 makes the sync; engine 1 draws the scene from 839 words of packet RAM.")}</p>
 <p class="links"><a href="#content">Watch it at the top of the page</a> · <a href="playground/index.html#vga">VGA example in the playground</a></p></article>
-<article class="demo">{band}<h3>Audio</h3><p>The full eight bars of <i>Smooth Grooves</i>, rendered from the reference model’s output pins. Engine 2 makes the drums; its CRC unit generates the noise.</p>
+<article class="demo"><a class="thumb" href="listen.html"><img src="figures/v5-band.svg" width="800" height="300" alt="The three engines: chords on engine 0, melody, bass and counter-melody on engine 1, drums on engine 2, ten pins into one speaker"></a>{band}<h3>Audio</h3><p>The full eight bars of <i>Smooth Grooves</i>, rendered from the reference model’s output pins. Engine 2 makes the drums; its CRC unit generates the noise.</p>
 <p class="links"><a href="listen.html">Piano roll</a> · {source("docs/band.md", "Arrangement and measurements")}</p></article>
 <article class="demo"><span class="thumb">{bridge}</span><h3>Bridge {pending}</h3><p>{todo("demo-bridge", "One protocol in, another out, with the latency window calculated from tick counts and then measured. Not yet on this branch.")}</p>
 <p class="links">{todo("demo-bridge-links", "Program and measurement links at the lock")}</p></article>

@@ -260,7 +260,7 @@ def main(output, viewer_dir=None):
     (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", body, "index.html", scripts))
     (out / "listen.html").write_text(page("Audio · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
-    (out / "reference.html").write_text(page("Chronium reference", reference(viewer), "reference.html"))
+    (out / "reference.html").write_text(page("Chronium reference", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
