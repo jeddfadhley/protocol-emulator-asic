@@ -16,19 +16,20 @@ MAX_TX_BYTES = ((TX_WORDS - 1) * 16 - 1) // 8 - 8   # frame incl. FCS: 117
 
 
 class Station:
-    def __init__(self, bench, rd_pin=ETH_RD, loopback=False, tx_timeout=0xFFFF, nlp_div=11):
+    def __init__(self, bench, rd_pin=ETH_RD, loopback=False, tx_timeout=0xFFFF, nlp_div=None):
         self.b = bench
+        self.core_hz = getattr(bench, "core_hz", 50_000_000)
         self.rd_pin = rd_pin
         self.loopback = loopback
-        self.tx_cfg = eth_tx_cfg(timeout=tx_timeout, nlp_div=nlp_div)
+        self.tx_cfg = eth_tx_cfg(timeout=tx_timeout, nlp_div=nlp_div, core_hz=self.core_hz)
         self.rx_cfg = eth_rx_cfg(rd_pin, MAX_RX_BYTES)
         self.x = self.rx_cfg.x
 
     async def start(self):
         b = self.b
         await b.write(0x60, 0)
-        await b.setup(0, program("eth_tx"), 0, self.tx_cfg)
-        await b.setup(1, program("eth_rx"), 0, self.rx_cfg)
+        await b.setup(0, program("eth_tx", self.core_hz), 0, self.tx_cfg)
+        await b.setup(1, program("eth_rx", self.core_hz), 0, self.rx_cfg)
         await b.flag_clr(3)
         await b.dma(1, RX_BASE, RX_WORDS, rx=True)
         await b.start(3, loopback=self.loopback)

@@ -345,12 +345,14 @@ def clock_warning(hz):
     """A warning (or None) for PEMU clocked at hz instead of 50 MHz."""
     if hz is None or abs(hz - NOMINAL_HZ) <= NOMINAL_HZ * 1e-4:
         return None
+    if abs(hz - 60_000_000) <= 6000:
+        return "60 MHz Ethernet firmware selected. Other 50 MHz presets run at 1.2x speed."
     ratio = hz / NOMINAL_HZ
     if abs(ratio - 1) <= 0.003:
         return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board "
                 f"({(ratio - 1) * 100:+.2f} %): "
                 "every protocol is that much off speed. Fine for UART, I2C, SPI, USB, VGA and "
-                "music; Ethernet asks for 0.01 %, so some receivers may reject it.")
+                "music; the on-wire Ethernet preset requires a clock within 0.01 %.")
     return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
             f"runs at {ratio:.2f} times its normal speed (UART 115200 baud becomes "
             f"{115200 * ratio:,.0f}). Ethernet, USB, VGA and the music pitch will not work; the "

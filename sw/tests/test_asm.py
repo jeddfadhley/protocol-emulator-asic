@@ -49,6 +49,14 @@ def test_side_set_and_delay_share_bits():
         one("nop", ".side_set 1")  # side value is mandatory
 
 
+def test_named_parameters_override_source_defaults():
+    source = ".define D 1\nnop [D]"
+    assert assemble(source, parameters={"D": 2}).code == assemble("nop [2]").code
+    assert assemble(source).code == assemble("nop [1]").code
+    with pytest.raises(AsmError, match="unknown .define"):
+        assemble(source, parameters={"TYPO": 2})
+
+
 def test_labels_wrap_trap_defines():
     p = assemble("""
         .program t

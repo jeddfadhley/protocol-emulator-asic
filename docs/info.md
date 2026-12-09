@@ -54,9 +54,10 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 
 ## How to test
 
-Clock the design at 50 MHz. The routed layout meets timing at 50 MHz at the
-slow corner (1.08 V, 125 °C) with 2.13 ns of setup slack.
-The host SPI clock must be at most clk / 8.
+The demo board Ethernet profile requests 60 MHz. Its host SPI limit is
+7.5 MHz (clk / 8). The routed layout result at 50 MHz and the 60 MHz
+functional simulation are separate measurements. See [Ethernet](ethernet.md)
+and [clock settings for the other demos](clock-rates.md).
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from
 the repository to the demo board and run:
@@ -82,7 +83,7 @@ RD+/RD- through a comparator into `ui_in[0]`), give the laptop the address 192.1
 `ping 192.168.7.2`.
 
 **VGA picture:** plug a TinyVGA Pmod into the `uio` header and run
-`pemu_board.Pemu(pemu_board.TTBoardSpi()).vga()`: 640x480 at 60 Hz, a 64x32 picture
+`pemu_board.Pemu(pemu_board.TTBoardSpi(clock_hz=50_000_000)).vga()`: 640x480 at 60 Hz, a 64x32 picture
 from the packet RAM. `vga(words)` shows your own (128 words, 4 per row).
 
 **Music box:** a piezo buzzer, or the input of a powered speaker, on `uio[7]` through a 1 kΩ resistor,

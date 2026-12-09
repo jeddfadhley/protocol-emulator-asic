@@ -64,7 +64,8 @@ lower clock.
 
 ### The clock
 
-PEMU's firmware and the PC software assume **50 MHz**. A board port should
+The original FPGA presets assume **50 MHz**. Ethernet also has a 60 MHz
+profile selected from the bridge clock. See [clock rates](clock-rates.md). A board port should
 make exactly 50 MHz with the FPGA's PLL (Xilinx: PLLE2/MMCM; Lattice:
 EHXPLLL, `ecppll -i 25 -o 50` writes it; Gowin: rPLL, `gowin_pll -i 27 -o 50`
 finds the closest, 50.14 MHz; Intel: ALTPLL), or feed a 50 MHz oscillator
@@ -75,9 +76,9 @@ PEMU at another frequency and set `CLK_HZ` to match (that is the generic
 fallback: no PLL needed, just the board's own oscillator). PEMU still
 works, but every protocol runs at `CLK_HZ / 50 MHz` of its normal speed:
 at 25 MHz, the 115200-baud UART demo sends at 57600 baud, and so on. The
-on-chip self-tests, `lockstep` and the slower protocols are fine; Ethernet
-(10BASE-T), USB, VGA and the music pitch need 50 MHz (within about 0.3 %;
-Ethernet's standard asks for 0.01 %). The build prints `PEMU warning:
+on-chip self-tests, `lockstep` and the slower protocols are fine. USB, VGA
+and music depend on their firmware clock. Ethernet needs the selected 50
+or 60 MHz clock within ±0.01%. The build prints `PEMU warning:
 clocked at ... Hz`, and the PC tool reads the clock from the board and warns
 too.
 

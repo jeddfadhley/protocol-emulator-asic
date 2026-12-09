@@ -52,6 +52,18 @@ def test_demos_file_is_current():
         "regenerate: python3 sw/board/gen_demos.py > sw/board/pemu_demos.py"
 
 
+@pytest.mark.parametrize("name,expected", [
+    ("UART_TX", [64]), ("UART_LOOPBACK", [64, 64]), ("I2C", [59]),
+    ("WS2812", [7]), ("MUSIC", [599, 59]), ("MUSIC2", [119, 119]),
+])
+def test_tt_demo_dividers_at_60mhz(name, expected):
+    link = ModelLink()
+    link.core_hz = 60_000_000
+    chip = pemu_board.Pemu(link)
+    chip.load_demo(name)
+    assert [chip.read(pemu_board.engine_base(i)) for i in range(len(expected))] == expected
+
+
 def test_selftest_passes_on_model():
     assert pemu_board.selftest(ModelLink())
 
@@ -84,7 +96,8 @@ def test_ethernet_selftest_on_model():
     assert pemu_board.eth_selftest(ModelLink(idle_clocks=50))
 
 
-def test_ethernet_serves_ping_on_model():
+@pytest.mark.parametrize("core_hz", [50_000_000, 60_000_000])
+def test_ethernet_serves_ping_on_model(core_hz):
     """The board driver answers a ping that a laptop model sends."""
     from pemu import eth
     from pemu.periph import EthMonitor, EthSource, resolve
@@ -94,8 +107,9 @@ def test_ethernet_serves_ping_on_model():
             super().__init__(idle_clocks=50)
             mac, ip = b"\xaa\xbb\xcc\x00\x00\x01", (192, 168, 7, 1)
             req = eth.icmp_echo_request(mac, eth.DEFAULT_MAC, ip, eth.DEFAULT_IP, 9, 3, b"hi")
-            self.src = EthSource([eth.with_fcs(req)], start_ns=200_000)
-            self.mon = EthMonitor(0, 1)
+            self.core_hz = core_hz
+            self.src = EthSource([eth.with_fcs(req)], start_ns=200_000, core_hz=core_hz)
+            self.mon = EthMonitor(0, 1, core_hz)
 
         def transfer(self, data):
             rx = bytearray(1)

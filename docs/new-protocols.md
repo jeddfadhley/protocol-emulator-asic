@@ -1,5 +1,8 @@
 # Protocols and programs
 
+The clock and program sizes in this inventory refer to the 50 MHz profile. See [60 MHz Ethernet](ethernet.md) and [the 60 MHz protocol-rate table](clock-rates.md).
+
+
 ## At a glance
 
 - **27 protocols** run as programs of 2 to 64 instructions; 17 were written after the hardware was frozen.

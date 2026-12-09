@@ -3,20 +3,19 @@
 Engine 1 runs `eth_trigger`, eth_rx's receiver with the CRC unit hashing
 the first 112 bits of every frame (both MAC addresses and the EtherType).
 When the signature matches Y, it waits the 9.6 us interframe gap after the
-frame ends and raises flag 0. Engine 0 runs the unchanged `eth_tx`, which
-sends the frame the host staged in the packet RAM beforehand.
+frame ends and raises flag 0. At 60 MHz it reserves engine 0 with flag 7
+before the gap. Engine 0 finishes any NLP and preloads the staged count.
 
 The test times the reply's first bit against the sender's scheduled end
-of TP_IDL. Frame contents and length do not affect that interval. The
-receiver samples to one clock (20 ns) as the sender's phase varies.
-This is the kind of thing trading systems pay for: a pre-armed answer that
-leaves at a known instant, decided by hardware, not software.
+of TP_IDL. An aligned sender gives 485 clocks at 50 MHz or 578 at 60 MHz,
+with engine 0 pre-armed. The asynchronous input adds up to one
+clock of sampling uncertainty.
 """
 
 from .. import eth
 from ..periph import EthMonitor, EthSource
 from ..host import EngineConfig
-from . import program
+
 
 POLY = 0x1021          # CRC-16/CCITT, left-justified (16 bits)
 HEADER_BITS = 112      # destination MAC, source MAC, EtherType
@@ -59,19 +58,30 @@ async def arm(b, frame):
     await b.dma(0, 0, len(img))
 
 
-async def _run(b, frames, phase_ns=0.0, ppm=0.0):
+async def _run(b, frames, phase_ns=0.0, ppm=0.0, tx_timeout=4000, nlp_div=1, align_to_pulse=False):
     """Send `frames` to the chip; re-arm a reply after each one it answers.
     Returns (monitor, source)."""
-    from ..scenarios import eth_tx_cfg    # (scenarios imports this module)
-    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1))
-    await b.setup(0, program("eth_tx"), 0, eth_tx_cfg(timeout=4000, nlp_div=1))
-    await b.setup(1, program("eth_trigger"), 0, trigger_cfg(signature(trigger_frame(b""))))
+    from ..scenarios import eth_tx_cfg, program    # (scenarios imports this module)
+    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1, b.core_hz))
+    await b.setup(0, program("eth_tx_trigger", b.core_hz), 0, eth_tx_cfg(timeout=tx_timeout, nlp_div=nlp_div))
+    await b.setup(1, program("eth_trigger", b.core_hz), 0, trigger_cfg(signature(trigger_frame(b""))))
     await b.push(1, HEADER_BITS - 1)
     await arm(b, reply_frame(0))
     await b.start(3)
-    src = b.ui(EthSource([eth.with_fcs(f) for f in frames], gap_ns=400_000,
-                         start_ns=40_000, phase_ns=phase_ns, ppm=ppm), ETH_RD - 8)
-    src.t0 = b.cycles          # the source's time 0 (its first step adds 20 ns)
+    wire = [eth.with_fcs(f) for f in frames]
+    start_ns = 40_000
+    if align_to_pulse:
+        # Anchor to an observed pulse so SPI setup time cannot move the test
+        # out of the collision window. Put the fire flag inside the next NLP.
+        await b.run_until(lambda: mon.nlps, 20_000)
+        next_pulse = mon.nlps[-1] + (nlp_div + 1) * (tx_timeout + 2) + 9
+        frame_clocks = 48 * (8 + len(wire[0])) + 18
+        start_clocks = next_pulse + 3 - 572 - frame_clocks - (b.cycles - 1)
+        assert start_clocks > 0
+        start_ns = round(start_clocks / 3) * 50  # three clocks, integer ns
+    src = b.ui(EthSource(wire, core_hz=b.core_hz, gap_ns=400_000,
+                         start_ns=start_ns, phase_ns=phase_ns, ppm=ppm), ETH_RD - 8)
+    src.t0 = b.cycles          # the first step advances one core clock
     answered = 0
     while not src.done or len(mon.frames) > answered:
         await b.run_until(lambda: len(mon.frames) > answered or src.done, 2_000_000)
@@ -85,7 +95,7 @@ async def _run(b, frames, phase_ns=0.0, ppm=0.0):
 
 def latencies(mon, src, which):
     """Clocks from the source's scheduled end of TP_IDL to the first TX bit."""
-    ends = [src.t0 - 1 + src.frame_ends[i] / 20.0 for i in which]
+    ends = [src.t0 - 1 + src.frame_ends[i] * src.core_hz / 1e9 for i in which]
     return [t - e for t, e in zip(mon.frame_times, ends)]
 
 
@@ -103,7 +113,9 @@ async def eth_trigger(b):
     mon, src = await _run(b, frames)
     assert mon.frames == [eth.with_fcs(reply_frame(n)) for n in range(3)], len(mon.frames)
     lat = latencies(mon, src, [0, 3, 4])
-    assert lat == [485.0] * 3, lat
+    expected = {50_000_000: 485, 60_000_000: 578}[b.core_hz]
+    print(f"{b.core_hz} Hz aligned trigger latency (clocks): {lat}")
+    assert lat == [expected] * 3, lat
 
 
 async def eth_trigger_phase(b):
@@ -113,10 +125,20 @@ async def eth_trigger_phase(b):
     mon, src = await _run(b, frames, phase_ns=13.0, ppm=100.0)
     assert len(mon.frames) == 2, len(mon.frames)
     lat = latencies(mon, src, [0, 1])
+    print(f"{b.core_hz} Hz, +100 ppm period, 13 ns phase (clocks): {lat}")
     assert max(lat) - min(lat) <= 1, lat
-    assert all(abs(t - 485) <= 1 for t in lat), lat
-    expected = (485.0605, 484.5550)
-    assert all(abs(t - ref) <= 1 for t, ref in zip(lat, expected, strict=True)), lat
+    nominal = {50_000_000: 485, 60_000_000: 578}[b.core_hz]
+    assert all(abs(t - nominal) <= 1 for t in lat), lat
+    expected = ((485.0605, 484.5550) if b.core_hz == 50_000_000 else (578.8726, 578.2660))
+    assert all(abs(t - ref) < 0.0001 for t, ref in zip(lat, expected, strict=True)), lat
+
+
+async def eth_trigger_pulse_overlap(b):
+    """An ordinary TX would enter its pulse handler as the timed flag arrives."""
+    mon, src = await _run(b, [trigger_frame(b"go")], align_to_pulse=True,
+                          tx_timeout=4200, nlp_div=0)
+    assert mon.frames == [eth.with_fcs(reply_frame(0))]
+    assert latencies(mon, src, [0]) == [578.0]
 
 
 SCENARIOS = [eth_trigger, eth_trigger_phase]

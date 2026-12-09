@@ -102,6 +102,10 @@ One bit is 8 ticks, so `CLKDIV = clk / (8 * baud) - 1`. The host configures
 `out_base = set_base = TX pin`, `set_count = 1`, LSB-first (`out_right`), and
 `X = 7`.
 
+See [60 MHz rates and settings](clock-rates.md) for the board UART table and other protocols.
+The Python assembler accepts `parameters={"NAME": value}` or CLI `-D NAME=value`
+to override a numeric `.define` in a program.
+
 ## Host side
 
 The host writes registers over SPI (see the register map in

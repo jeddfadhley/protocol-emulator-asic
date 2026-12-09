@@ -70,7 +70,7 @@ One engine records the gaps between edges, then another plays them back from the
 
 ### Ethernet and a timed reply
 
-The Ethernet transmitter makes a 10BASE-T signal on a pair of pins. A second program checks the start of an incoming frame and triggers a reply already in memory. In the documented simulations, the reply began 485 clocks after the matching frame’s last edge.
+The Ethernet transmitter makes a 10BASE-T signal on a pair of pins. A second program checks the start of an incoming frame and triggers a reply already in memory. In the documented simulations, the reply began 578 clocks at 60 MHz (485 at 50 MHz) after the sender’s scheduled end of TP_IDL.
 
 [Transmitter and receiver](ethernet.md) · [Trigger latency tests](../sw/pemu/more/ethtrigger.py)
 

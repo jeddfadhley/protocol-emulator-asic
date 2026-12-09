@@ -290,18 +290,39 @@ async def test_v5_pages_and_wide_ram(dut):
     assert await b.read(0x7D) == 0x001F             # FEATURES: CRC32 (S2), MAC (S3), three engines (S4), LINE (S5)
 
 
-def _scenario_test(scenario):
+def _scenario_test(scenario, core_hz=50_000_000):
     async def run(dut):
-        b = await bench(dut)
+        b = RtlBench(dut, core_hz=core_hz)
+        await b.start_clock()
         await scenario(b)
+        if core_hz == 60_000_000:
+            await RisingEdge(dut.clk)
+            start = get_sim_time(unit="ps")
+            for _ in range(6):
+                await RisingEdge(dut.clk)
+            assert get_sim_time(unit="ps") - start == 100_000  # one 10BASE-T bit
 
-    run.__name__ = run.__qualname__ = f"test_{scenario.__name__}"
+    run.__name__ = run.__qualname__ = f"test_{scenario.__name__}" + ("_60mhz" if core_hz == 60_000_000 else "")
     run.__doc__ = scenario.__doc__
     return cocotb.test()(run)
 
 
 for _s in SCENARIOS:
     globals()[f"test_{_s.__name__}"] = _scenario_test(_s)
+    if _s.__name__.startswith("eth_") and os.getenv("GATES") != "yes":
+        globals()[f"test_{_s.__name__}_60mhz"] = _scenario_test(_s, 60_000_000)
+
+
+from pemu.scenarios_v5 import ETH_PROFILE_CASES, profile_scenario
+
+
+@cocotb.test(skip=os.getenv("GATES") == "yes")
+@cocotb.parametrize(profile=ETH_PROFILE_CASES)
+async def test_eth_clock_profile(dut, profile):
+    hz, case = profile
+    b = RtlBench(dut, core_hz=hz)
+    await b.start_clock()
+    await profile_scenario(b, case)
 
 
 @cocotb.test(skip=os.environ.get("VGA_FRAME") is None)

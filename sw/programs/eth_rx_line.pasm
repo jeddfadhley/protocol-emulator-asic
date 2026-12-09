@@ -1,11 +1,12 @@
 .program eth_rx_line
 ; 10BASE-T receiver using the line helper (v5 stage 5): Manchester decoding
 ; and clock recovery in pe_line, the FCS checked on chip (stage 2). Three
-; instructions per 5-clock bit; eth_rx needs every clock of the bit.
+; instructions per recovered bit, independent of the core clock.
 ;
 ; Pins (with LINECFG.EN): IN_BASE = 12 (RX_BIT, RX_CLK), JMP_PIN = 14
 ; (RX_EVT: a code violation, i.e. the line stopped toggling: the end of the
-; frame). LINECFG: RX_PIN = RD, EN, Manchester; BITINC 13107, SAMPLE 0xC0.
+; frame). LINECFG: RX_PIN = RD, EN, Manchester; SAMPLE 0xC0.
+; BITINC = round(65536 * 10 Mbit/s / core Hz): 13107/10923/9930 at 50/60/66 MHz.
 ; Config: IN_RIGHT, AUTOPUSH (16), CRC_IN, CRC32, CRCPOLY 0x04C1,
 ; CRCPOLY_X 0x1DB7, TIMEOUT 0 (a TRAP is "the bit was 0"), Y = 0xC704, the
 ; residue's high half; the host pushes 0xDD7B, its low half, once.

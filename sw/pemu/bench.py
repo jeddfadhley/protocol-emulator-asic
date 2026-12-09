@@ -11,7 +11,8 @@ from .hostapi import HostApi
 
 
 class ModelBench(HostApi):
-    def __init__(self, core=None):
+    def __init__(self, core=None, *, core_hz=50_000_000):
+        self.core_hz = core_hz
         self.core = core or Core()
         self.gpio_devs = []
         self.ui_devs = []  # (device, ui bit)

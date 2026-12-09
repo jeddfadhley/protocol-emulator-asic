@@ -10,14 +10,16 @@ from .asm import assemble, assemble_file
 from .host import EngineConfig, ctrl
 from .model import (A_CTRL, A_FLAGS, A_ID, A_PIN_CLR, A_PIN_OE, A_PIN_SET,
                     CHIP_ID, R_STATUS, R_X, engine_base)
-from . import eth, usb
+from . import eth, ethfirmware, usb
 from .periph import (EthMonitor, EthSource, I2cTarget, PulseRecorder, SpiSlave, SquareWave,
                      UartSink, UartSource, UsbLsMonitor, UsbLsSource)
 
 PROGRAMS = os.path.join(os.path.dirname(__file__), "..", "programs")
 
 
-def program(name):
+def program(name, core_hz=50_000_000):
+    if name.startswith("eth_"):
+        return ethfirmware.program(name, core_hz)
     return assemble_file(os.path.join(PROGRAMS, name + ".pasm"))
 
 
@@ -503,13 +505,15 @@ async def usb_loopback(b):
     assert got == packets, [p.hex() for p in got]
 
 
-# ----- 10BASE-T Ethernet (50 MHz clock) -----
+# ----- 10BASE-T Ethernet -----
 
 
 
-def eth_tx_cfg(timeout=0xFFFF, nlp_div=11):
-    """eth_tx config. Link pulses are (nlp_div + 1) * (timeout + 2) + 8 ticks
-    apart: 12 x 65537 + 8 ticks = 15.7 ms at 50 MHz with the defaults."""
+def eth_tx_cfg(timeout=0xFFFF, nlp_div=None, core_hz=50_000_000):
+    """In continuous idle the pulse period is (nlp_div + 1) * (timeout + 2)
+    + 3 + pulse_width clocks, where pulse_width is one 100 ns bit."""
+    if nlp_div is None:
+        nlp_div = ethfirmware.nlp_divider(core_hz)
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
                         set_count=1, diff=True, out_right=True, autopull=True,
                         timeout=timeout, crc_init=nlp_div, y=nlp_div)
@@ -550,8 +554,8 @@ async def eth_loopback(b):
     """Engine 0 sends a frame, engine 1 receives it, on-chip."""
     frame = eth.with_fcs(eth_hello())
     _, x = eth.rx_words(len(frame))
-    await b.setup(0, program("eth_tx"), 0, eth_tx_cfg(timeout=300, nlp_div=1))
-    await b.setup(1, program("eth_rx"), 0, eth_rx_cfg(ETH_TD, len(frame)))
+    await b.setup(0, program("eth_tx", b.core_hz), 0, eth_tx_cfg(timeout=300, nlp_div=1))
+    await b.setup(1, program("eth_rx", b.core_hz), 0, eth_rx_cfg(ETH_TD, len(frame)))
     await b.dma(1, 64, 64, rx=True)
     await b.start(3, loopback=True)
     await eth_send(b, eth_hello())
@@ -564,8 +568,8 @@ async def eth_loopback(b):
 
 async def eth_tx(b):
     """A link partner checks link pulses and every bit's timing."""
-    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1))
-    await b.setup(0, program("eth_tx"), 0, eth_tx_cfg(timeout=400, nlp_div=2))
+    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1, b.core_hz))
+    await b.setup(0, program("eth_tx", b.core_hz), 0, eth_tx_cfg(timeout=400, nlp_div=2))
     await b.start(1)
     await b.run_until(lambda: len(mon.nlps) >= 2, 20_000)
     frames = [eth_hello(1), eth.udp_frame(bytes(range(100)))]
@@ -578,7 +582,8 @@ async def eth_tx(b):
     assert mon.frames == [eth.with_fcs(f) for f in frames]
     quiet = [(t0, t1) for t0, t1 in zip(mon.nlps, mon.nlps[1:])
              if not any(t0 < f < t1 for f in mon.frame_times)]
-    assert len(quiet) >= 2 and {t1 - t0 for t0, t1 in quiet} == {3 * 402 + 8}, mon.nlps
+    period = 3 * 402 + 3 + b.core_hz // 10_000_000
+    assert len(quiet) >= 2 and {t1 - t0 for t0, t1 in quiet} == {period}, mon.nlps
 
 
 async def _eth_rx(b, **line):
@@ -586,8 +591,8 @@ async def _eth_rx(b, **line):
               eth.with_fcs(eth.udp_frame(bytes(range(256))[:90]))]
     max_bytes = 100
     _, x = eth.rx_words(max_bytes)
-    src = EthSource(frames, gap_ns=120_000, **line)
-    await b.setup(1, program("eth_rx"), 0, eth_rx_cfg(ETH_RD, max_bytes))
+    src = EthSource(frames, core_hz=b.core_hz, gap_ns=120_000, **line)
+    await b.setup(1, program("eth_rx", b.core_hz), 0, eth_rx_cfg(ETH_RD, max_bytes))
     await b.dma(1, 0, 128, rx=True)
     await b.start(2)
     b.ui(src, ETH_RD - 8)
@@ -609,7 +614,7 @@ async def eth_rx(b):
 
 
 async def eth_rx_drift(b):
-    """Receive with the sender's clock 100 ppm fast, phase offset and jitter."""
+    """Receive with the sender's bit period 100 ppm long, phase offset and jitter."""
     await _eth_rx(b, phase_ns=13.0, ppm=100.0, jitter_ns=3.0)
 
 
@@ -623,12 +628,12 @@ async def eth_rx_long(b):
     short = eth.with_fcs(eth.udp_frame(b"after"))
     max_bytes = 80
     _, x = eth.rx_words(max_bytes)
-    await b.setup(1, program("eth_rx"), 0, eth_rx_cfg(ETH_RD, max_bytes))
+    await b.setup(1, program("eth_rx", b.core_hz), 0, eth_rx_cfg(ETH_RD, max_bytes))
     await b.dma(1, 0, 128, rx=True)
     await b.start(2)
     for ppm, ph in [(-100, 3.0), (0, 4.0), (0, 8.0), (100, 1.0), (100, 13.0), (50, 17.0)]:
         start = (await b.dma_state(1))[0]
-        src = b.ui(EthSource([long, short], gap_ns=80_000, phase_ns=ph, ppm=ppm), ETH_RD - 8)
+        src = b.ui(EthSource([long, short], core_hz=b.core_hz, gap_ns=80_000, phase_ns=ph, ppm=ppm), ETH_RD - 8)
         ends = [await eth_wait_frame(b) for _ in range(2)]
         await b.run_until(lambda: src.done, 100_000)
         await b.run(2_000)
@@ -648,10 +653,10 @@ async def eth_ping(b):
     requests = [eth.arp_request(laptop_mac, laptop_ip, eth.DEFAULT_IP),
                 eth.icmp_echo_request(laptop_mac, eth.DEFAULT_MAC, laptop_ip, eth.DEFAULT_IP,
                                       0x1234, 7, bytes(range(56)))]
-    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1))
+    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1, b.core_hz))
     st = Station(b, tx_timeout=4000, nlp_div=1)
     await st.start()
-    b.ui(EthSource([eth.with_fcs(r) for r in requests], gap_ns=600_000), ETH_RD - 8)
+    b.ui(EthSource([eth.with_fcs(r) for r in requests], core_hz=b.core_hz, gap_ns=600_000), ETH_RD - 8)
     await st.serve(frames=2, polls=100_000)
     await b.run_until(lambda: len(mon.frames) >= 2 or mon.errors, 100_000)
     assert not mon.errors, mon.errors

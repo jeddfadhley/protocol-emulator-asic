@@ -54,18 +54,19 @@ def demos():
     i2c = i2c_cfg()
     i2c.clkdiv = round(CLK_HZ / (10 * 100_000)) - 1  # ~100 kHz
     i2c.timeout = 2000
-    etx, erx = program("eth_tx"), program("eth_rx")
-    yield "ETHERNET", (
-        f"10BASE-T: TD+/TD- on GPIO{ETH_TD}/GPIO{ETH_TD + 1}, receive comparator on "
-        f"IN{ETH_RD} (ui_in[{ETH_RD - 8}]). Needs a 50 MHz clock.",
-        setup(0, etx, 0, eth_tx_cfg())
-        + setup(1, erx, 0, eth_rx_cfg(ETH_RD, MAX_RX_BYTES)),
-        0x3, False, 0)
-    yield "ETH_LOOPBACK", (
-        "10BASE-T on-chip: engine 1 receives what engine 0 transmits.",
-        setup(0, etx, 0, eth_tx_cfg())
-        + setup(1, erx, 0, eth_rx_cfg(ETH_TD, MAX_RX_BYTES)),
-        0x3, True, 0)
+    for hz, suffix in ((50_000_000, ""), (60_000_000, "_60")):
+        etx, erx = program("eth_tx", hz), program("eth_rx", hz)
+        yield "ETHERNET" + suffix, (
+            f"10BASE-T: TD+/TD- on GPIO{ETH_TD}/GPIO{ETH_TD + 1}, receive comparator on "
+            f"IN{ETH_RD} (ui_in[{ETH_RD - 8}]). Needs a {hz // 1_000_000} MHz clock.",
+            setup(0, etx, 0, eth_tx_cfg(core_hz=hz))
+            + setup(1, erx, 0, eth_rx_cfg(ETH_RD, MAX_RX_BYTES)),
+            0x3, False, 0)
+        yield "ETH_LOOPBACK" + suffix, (
+            "10BASE-T on-chip: engine 1 receives what engine 0 transmits.",
+            setup(0, etx, 0, eth_tx_cfg(core_hz=hz))
+            + setup(1, erx, 0, eth_rx_cfg(ETH_TD, MAX_RX_BYTES)),
+            0x3, True, 0)
     yield "USB_SNIFF", (
         f"USB low-speed sniffer: D+ on IN{USB_RX_DP} (ui_in[{USB_RX_DP - 8}]), D- on "
         f"IN{USB_RX_DP + 1} (ui_in[{USB_RX_DP - 7}]). Engine 1, ring-buffer DMA into the packet RAM.",

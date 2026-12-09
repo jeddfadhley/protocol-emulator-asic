@@ -1,4 +1,5 @@
 .program eth_tx_fcs
+; 50 MHz FPGA variant. For the demo board see 60mhz/eth_tx_fcs.pasm.
 ; 10BASE-T Ethernet transmitter that computes the FCS on chip (v5 stage 2:
 ; CRC32 and CRC_FCS). Same line timing as eth_tx (50 MHz, CLKDIV 0, 5 ticks
 ; per bit, Manchester with a late mid-bit write), but the host sends only

@@ -1,5 +1,8 @@
 # Verification
 
+The 60 MHz demo-board Ethernet waveforms, phase tests and exact trigger timestamps have a [separate test record](ethernet.md#verification). The clock-specific historical runs below retain their original frequencies.
+
+
 ## At a glance
 
 - Three kinds of check: **formal proofs** (true for every input), **constrained random** testing (the design against a separate model, every clock) and **AI-assisted** checks (tests and judges we did not write).

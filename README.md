@@ -17,6 +17,7 @@ The Maple Bus transmitter uses 42 instructions. Setting its CRC polynomial to x�
 ## Hardware and verification
 
 - Three 512-word instruction SRAMs and one 1,024-word packet RAM fit in an 8 × 4 tile slot. The routed design meets 50 MHz at the slow corner with +2.13 ns setup slack. [Manual](docs/isa.md) · [Layout notes](docs/v5-layout-notes.md)
+- The Tiny Tapeout Ethernet profile uses 60 MHz. [Ethernet timing and tests](docs/ethernet.md) · [Other firmware clock rates](docs/clock-rates.md)
 - The inventory includes 27 protocols implemented in firmware. The SPI controller uses four instructions. [Inventory](docs/new-protocols.md#every-program-with-its-size)
 - Eight shipped programs have bounded protocol proofs. Randomised co-simulation compares engine state and pins each clock, one rotating packet-RAM address per clock and every address at the end of each seed. [Proof runner](formal/prog/run.sh) · [Checker](test/test_cosim.py)
 - An outside agent wrote 60 blind tests and 120 coverage-guided tests. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. [Results](docs/verification.md#outside-tests-written-from-the-spec-alone-sealed)

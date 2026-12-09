@@ -341,7 +341,7 @@ class EthMonitor:
 
     The line state is +1 when TD+ is high and TD- low, -1 for the reverse and
     0 when both wires are equal (released: both pulled up). This checks the
-    transmitter strictly at 10 ns resolution (half a clock at 50 MHz): every
+    transmitter at half-clock resolution (10 ns at 50 MHz, 8 1/3 ns at 60 MHz): every
     bit is exactly 100 ns with its mid-bit transition after 50 ns, normal
     link pulses are exactly 100 ns, and frames end with TP_IDL (positive for
     250-375 ns). Times (`nlps`, `frame_times`) are in clocks.
@@ -351,17 +351,21 @@ class EthMonitor:
     """
 
     half_clock = True
-    UNIT_NS = 10
 
-    def __init__(self, tdp, tdn):
+    def __init__(self, tdp, tdn, core_hz=50_000_000):
+        self.half_units, remainder = divmod(core_hz, 10_000_000)
+        if remainder:
+            raise ValueError("Manchester halves must fit the half-clock monitor grid")
+        self.unit_ns = 5e8 / core_hz
         self.tdp, self.tdn = tdp, tdn
-        self.u = 0              # time in 10 ns units
+        self.u = 0              # time in half-clock units
         self.cur, self.n = 0, 0
         self.runs = []
         self.start = 0
         self.nlps = []
         self.frames = []        # bytes after the SFD (including FCS)
         self.frame_times = []
+        self.frame_releases = []
         self.errors = []
 
     def _state(self, wires):
@@ -391,21 +395,22 @@ class EthMonitor:
 
     def _burst(self, runs):
         t = self.start // 2
-        if runs == [(1, 10)]:
+        half = self.half_units
+        if runs == [(1, 2 * half)]:
             self.nlps.append(t)
             return
         line = [s for s, n in runs for _ in range(n)]
         bits, k = [], 0
-        while k + 10 <= len(line):
-            first, second = set(line[k:k + 5]), set(line[k + 5:k + 10])
+        while k + 2 * half <= len(line):
+            first, second = set(line[k:k + half]), set(line[k + half:k + 2 * half])
             if len(first) != 1 or len(second) != 1 or first == second:
                 break
             bits.append(1 if second == {1} else 0)
-            k += 10
+            k += 2 * half
         idle = line[k:]
-        if set(idle) != {1} or not 25 <= len(idle) <= 37:
+        if set(idle) != {1} or not 250 <= len(idle) * self.unit_ns <= 375:
             self.errors.append(f"t={t}: bad end after {len(bits)} bits: "
-                               f"{len(idle)} x 10 ns {sorted(set(idle))}")
+                               f"{len(idle)} x {self.unit_ns:g} ns {sorted(set(idle))}")
             return
         if len(bits) < 8 * 72 or len(bits) % 8:
             self.errors.append(f"t={t}: {len(bits)} bits is not a whole frame")
@@ -417,20 +422,23 @@ class EthMonitor:
             return
         self.frames.append(data[8:])
         self.frame_times.append(t)
+        self.frame_releases.append(self.u / 2)
 
 
 class EthSource:
     """A 10BASE-T link partner's transmitter, after the receive comparator.
 
     Drives one ui_in bit. Frames (bytes without preamble) are sent at
-    10 Mbit/s from an independent clock: `ppm` sets its frequency error and
-    `phase_ns` its offset from the chip's 50 MHz clock, and `jitter_ns`
+    10 Mbit/s from an independent clock: `ppm` sets its bit-period error and
+    `phase_ns` its offset from the chip clock, and `jitter_ns`
     moves every edge randomly. The idle line is 0; each frame ends with
     TP_IDL (high for 300 ns).
     """
 
     def __init__(self, frames=(), gap_ns=20_000, phase_ns=0.0, ppm=0.0, jitter_ns=0.0,
-                 seed=1, start_ns=2_000, link_pulses=False):
+                 seed=1, start_ns=2_000, link_pulses=False, core_hz=50_000_000):
+        self.core_hz = core_hz
+        self.steps = 0
         import random
         from .eth import PREAMBLE, bits_lsb_first, manchester
         self.rng = random.Random(seed)
@@ -464,7 +472,8 @@ class EthSource:
         self.end_ns = t
 
     def step(self, wires):
-        self.t += 20.0
+        self.steps += 1
+        self.t = self.steps * 1_000_000_000 / self.core_hz
         while self.k < len(self.edges) and self.edges[self.k][0] <= self.t:
             self.level = self.edges[self.k][1]
             self.k += 1

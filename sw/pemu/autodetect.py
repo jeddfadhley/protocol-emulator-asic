@@ -30,7 +30,7 @@ Supported, with the program loaded for the live decode:
   UART 8N1/8N2 -> uart_rx, DMX512 -> dmx_rx, S.BUS -> sbus_rx, NEC IR ->
   nec_ir, SENT -> sent_rx (+ host CRC), IrDA SIR -> irda_rx, DShot and
   WS2812 -> pulse_bits (new), Manchester with an Ethernet-style preamble
-  and SFD -> eth_rx (CLKDIV = bit/5 - 1), PRBS-7/15 at 11 ticks per bit ->
+  and SFD -> eth_rx (five or six engine ticks per bit), PRBS-7/15 at 11 ticks per bit ->
   bert_rx. Each only when the measured rate fits the program's fixed
   ticks-per-bit (uart_rx within 1% for gap-free streams, 4% otherwise).
 Decoded by the host from a fresh live recording (no receiver program, or
@@ -1596,6 +1596,17 @@ def _div(T, ticks_per_bit, tol=0.04):
     return d if abs(ticks_per_bit * (d + 1) / T - 1) <= tol else None
 
 
+def _eth_timing(bit_clocks):
+    # Try both receiver loops, including slowed-down Manchester recordings.
+    # Keep the closer representation when both integer dividers fit.
+    choices = []
+    for ticks in (5, 6):
+        div = _div(bit_clocks, ticks, 0.15)
+        if div is not None:
+            choices.append((abs(ticks * (1 + div) - bit_clocks), ticks, div))
+    return min(choices)[1:] if choices else None
+
+
 def decoder_for(det):
     """(program name, description) the host will load for a detection."""
     p, q = det.protocol, det.params
@@ -1619,7 +1630,7 @@ def decoder_for(det):
     if p in ("DShot", "WS2812"):
         return "pulse_bits"
     if p.startswith("Manchester") and q["sfd"] and q["convention"] == "IEEE 802.3" \
-            and _div(q["bit_clocks"], 5, 0.15) is not None:
+            and _eth_timing(q["bit_clocks"]) is not None:
         return "eth_rx"
     if p in ("PRBS-7", "PRBS-15") and q["taps"] in ((6, 7), (14, 15)) \
             and _div(q["bit_clocks"], 11, 0.003) is not None:
@@ -1705,7 +1716,10 @@ async def live_decode(b, det, wait, pins=(SIG_IN,), clkdiv=0, clock=None):
                            x=max(0, round(thr) - 3), timeout=round(1.2 * P / tk))
     elif name == "eth_rx":
         x = 8 * 30 - 1
-        cfg = EngineConfig(clkdiv=_div(q["bit_clocks"], 5, 0.15), in_base=pin, jmp_pin=pin,
+        from . import ethfirmware
+        ticks, div = _eth_timing(q["bit_clocks"])
+        prog = ethfirmware.program(name, ticks * 10_000_000)
+        cfg = EngineConfig(clkdiv=div, in_base=pin, jmp_pin=pin,
                            in_right=True, autopush=True, timeout=4, x=x, y=x)
     await flush_fifos(b)                       # nothing stale reaches the decoder
     await b.setup(0, prog, 0, cfg)

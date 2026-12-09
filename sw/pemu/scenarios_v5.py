@@ -5,7 +5,7 @@ appends the FCS from the CRC register, eth_rx_fcs checks the CRC-32 residue
 and reports good/bad per frame.
 """
 
-from . import eth
+from . import eth, ethfirmware
 from .host import EngineConfig
 from .model import A_DMA0_ADDR, A_DMA0_COUNT
 from .periph import EthMonitor, EthSource
@@ -25,8 +25,10 @@ async def dma_addr(b, channel):
     return (await b.read(A_DMA0_ADDR + 2 * channel, pop=False)) & 1023
 
 
-def eth_tx_fcs_cfg(timeout=0xFFFF, nlp_div=11):
+def eth_tx_fcs_cfg(timeout=0xFFFF, nlp_div=None, core_hz=50_000_000):
     """eth_tx_fcs: eth_tx's pins and link pulses; the CRC makes the FCS."""
+    if nlp_div is None:
+        nlp_div = ethfirmware.nlp_divider(core_hz)
     return EngineConfig(out_base=ETH_TD, set_base=ETH_TD, side_base=ETH_TD, out_count=1,
                         set_count=1, diff=True, out_right=True, autopull=True,
                         timeout=timeout, y=nlp_div, crc_out=True, crc32=True, crc_fcs=True,
@@ -40,7 +42,7 @@ def eth_rx_fcs_cfg(rd_pin):
 
 
 async def eth_rx_fcs_setup(b, engine, rd_pin, addr, count):
-    await b.setup(engine, program("eth_rx_fcs"), 0, eth_rx_fcs_cfg(rd_pin))
+    await b.setup(engine, program("eth_rx_fcs", b.core_hz), 0, eth_rx_fcs_cfg(rd_pin))
     await b.push(engine, RES_H)  # the residue's low half, pulled once into OSR
     await dma_wide(b, engine, addr, count, rx=True)
 
@@ -56,8 +58,8 @@ async def eth_send_fcs(b, frame, origin=0, channel=0):
 async def eth_tx_fcs(b):
     """The link partner sees correct frames whose FCS the chip computed, and
     the same exact bit timing and link pulses as eth_tx."""
-    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1))
-    await b.setup(0, program("eth_tx_fcs"), 0, eth_tx_fcs_cfg(timeout=400, nlp_div=2))
+    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1, b.core_hz))
+    await b.setup(0, program("eth_tx_fcs", b.core_hz), 0, eth_tx_fcs_cfg(timeout=400, nlp_div=2))
     await b.start(1)
     await b.run_until(lambda: len(mon.nlps) >= 2, 20_000)
     frames = [eth.udp_frame(b"FCS made on chip"), eth.udp_frame(bytes(range(100))), b"\x01" * 20]
@@ -70,11 +72,12 @@ async def eth_tx_fcs(b):
     assert mon.frames == [eth.with_fcs(f) for f in frames]
     quiet = [(t0, t1) for t0, t1 in zip(mon.nlps, mon.nlps[1:])
              if not any(t0 < f < t1 for f in mon.frame_times)]
-    assert len(quiet) >= 2 and {t1 - t0 for t0, t1 in quiet} == {3 * 402 + 8}, mon.nlps
+    period = 3 * 402 + 3 + b.core_hz // 10_000_000
+    assert len(quiet) >= 2 and {t1 - t0 for t0, t1 in quiet} == {period}, mon.nlps
 
 
 async def _rx_fcs(b, frames, expect, gap_ns=120_000, **line):
-    src = EthSource(frames, gap_ns=gap_ns, **line)
+    src = EthSource(frames, core_hz=b.core_hz, gap_ns=gap_ns, **line)
     await eth_rx_fcs_setup(b, 1, ETH_RD, 0, 0x7FF)
     await b.start(2)
     b.ui(src, ETH_RD - 8)
@@ -114,7 +117,7 @@ async def eth_rx_fcs_full(b):
 async def eth_loopback_fcs(b):
     """eth_tx_fcs to eth_rx_fcs on chip: no FCS computed on the host."""
     frame = eth.udp_frame(b"FCS made and checked on chip")
-    await b.setup(0, program("eth_tx_fcs"), 0, eth_tx_fcs_cfg(timeout=300, nlp_div=1))
+    await b.setup(0, program("eth_tx_fcs", b.core_hz), 0, eth_tx_fcs_cfg(timeout=300, nlp_div=1))
     await eth_rx_fcs_setup(b, 1, ETH_TD, 512, 400)
     await b.start(3, loopback=True)
     await eth_send_fcs(b, frame)
@@ -122,6 +125,33 @@ async def eth_loopback_fcs(b):
     end = await dma_addr(b, 1)
     data, nbits, ok = eth.rx_fcs_decode(await b.ram_read(512, end - 512))
     assert data == eth.with_fcs(frame) and ok, data.hex()
+
+
+async def eth_queued_pair(b, fcs):
+    """Keep the next TX request pending across TP_IDL and measure the idle gap."""
+    from .scenarios import eth_tx_cfg
+    mon = b.monitor(EthMonitor(ETH_TD, ETH_TD + 1, b.core_hz))
+    frames = [eth.udp_frame(bytes([i])) for i in (1, 2)]
+    wire = [eth.with_fcs(f) for f in frames]
+    if fcs:
+        name, cfg = "eth_tx_fcs", eth_tx_fcs_cfg(core_hz=b.core_hz)
+        words = eth.tx_fcs_image(frames[0]) + eth.tx_fcs_image(frames[1])
+    else:
+        name, cfg = "eth_tx", eth_tx_cfg(core_hz=b.core_hz)
+        words = eth.tx_image(wire[0]) + eth.tx_image(wire[1])
+    await b.setup(0, program(name, b.core_hz), 0, cfg)
+    await b.ram_write(0, words)
+    await dma_wide(b, 0, 0, len(words))
+    await b.start(1)
+    await b.flag_set(1)
+    await b.run_until(lambda: mon.cur != 0, 500)
+    await b.flag_set(1)
+    await b.run_until(lambda: len(mon.frames) == 2 or mon.errors, 20_000)
+    assert not mon.errors and mon.frames == wire, mon.errors
+    for start, release, frame in zip(mon.frame_times, mon.frame_releases, wire, strict=True):
+        assert release - start == (8 + len(frame)) * 8 * 6 + 18
+    # Release, 576 guard clocks, restore divider + jump, WAIT and TX setup.
+    assert mon.frame_times[1] - mon.frame_releases[0] == (589 if fcs else 583), mon.frame_times
 
 
 V5_SCENARIOS = [eth_tx_fcs, eth_rx_fcs, eth_rx_fcs_full, eth_loopback_fcs]
@@ -224,9 +254,7 @@ async def usb_fs_rx_slow(b):
     assert got == [(packets[0], True), (packets[1], False)], got
 
 
-# 10BASE-T at 50 MHz: 5 clocks per bit
-ETH_BITINC = 13107
-
+# 10BASE-T with the recovered line clock
 
 def eth_rx_line_cfg(rd_pin):
     return EngineConfig(in_base=RX_BIT, jmp_pin=RX_EVT, in_right=True, autopush=True,
@@ -245,17 +273,17 @@ def eth_line_decode(words):
     return bytes(data), not status & 1
 
 
-async def eth_rx_line(b):
+async def eth_rx_line(b, ppm=100, phase_ns=9):
     """10BASE-T receive with pe_line doing Manchester decoding and clock
-    recovery: 3 instructions per 5-clock bit, the FCS checked on chip, with
+    recovery: 3 instructions per bit, the FCS checked on chip, with
     clock error, phase offset and jitter; one bad frame. Untested on hardware."""
     good = [eth.with_fcs(eth.udp_frame(b"line helper")), eth.with_fcs(eth.udp_frame(bytes(range(99))))]
     bad = bytearray(good[0])
     bad[30] ^= 1
     frames = [good[0], bytes(bad), good[1]]
-    src = EthSource(frames, gap_ns=120_000, phase_ns=9.0, ppm=100.0, jitter_ns=3.0, link_pulses=True)
-    await b.setup(1, program("eth_rx_line"), 0, eth_rx_line_cfg(ETH_RD))
-    await line_setup(b, 1, linecfg(ETH_RD, CODE_MAN), ETH_BITINC, 0xC0)
+    src = EthSource(frames, core_hz=b.core_hz, gap_ns=120_000, phase_ns=phase_ns, ppm=ppm, jitter_ns=3.0, link_pulses=True)
+    await b.setup(1, program("eth_rx_line", b.core_hz), 0, eth_rx_line_cfg(ETH_RD))
+    await line_setup(b, 1, linecfg(ETH_RD, CODE_MAN), ethfirmware.bitinc(b.core_hz), 0xC0)
     await b.push(1, RES_H)
     await dma_wide(b, 1, 0, 0x7FF, rx=True)
     await b.start(2)
@@ -349,3 +377,22 @@ def can_line_split(words):
 
 
 V5_SCENARIOS += [usb_fs_rx, usb_fs_rx_slow, eth_rx_line, can_rx_line, can_rx_line_bad_crc]
+
+
+async def profile_scenario(b, case):
+    if case == "trigger_pulse":
+        from .more.ethtrigger import eth_trigger_pulse_overlap
+        await eth_trigger_pulse_overlap(b)
+    elif case == "queued":
+        await eth_queued_pair(b, False)
+    elif case == "queued_fcs":
+        await eth_queued_pair(b, True)
+    else:
+        ppm, phase = case
+        await eth_rx_line(b, ppm=ppm, phase_ns=phase)
+
+
+ETH_PROFILE_CASES = [(60_000_000, "trigger_pulse"), (60_000_000, "queued"), (60_000_000, "queued_fcs")] + [
+    (hz, (ppm, phase)) for hz in (60_000_000, 66_000_000)
+    for ppm, phase in ((-100, 1), (-100, 12), (100, 4), (100, 15))
+]

@@ -112,7 +112,8 @@ clear_srams = fill_srams  # the name it had while it only cleared
 
 
 class RtlBench(HostApi):
-    def __init__(self, dut, half_period=4):
+    def __init__(self, dut, half_period=4, *, core_hz=50_000_000):
+        self.core_hz = core_hz
         self.dut = dut
         self.half = half_period  # SCK half period in clocks (4 = clk / 8)
         self.gpio_devs = []
@@ -127,8 +128,11 @@ class RtlBench(HostApi):
     async def start_clock(self, strap=0):
         # 20 ns (50 MHz) unless PEMU_CLK_NS says otherwise (sdf.mk uses it to
         # run the slow corner at a clock it meets).
-        period = float(os.environ.get("PEMU_CLK_NS", "20"))
-        cocotb.start_soon(Clock(self.dut.clk, period, unit="ns").start())
+        if self.core_hz == 50_000_000:
+            period = float(os.environ.get("PEMU_CLK_NS", "20"))
+            cocotb.start_soon(Clock(self.dut.clk, period, unit="ns").start())
+        else:
+            cocotb.start_soon(self._fractional_clock())
         d = self.dut
         d.ena.value = 1
         # ui_in[7] during reset is the v4 strap: 1 starts uo_out[6:0] high
@@ -147,6 +151,17 @@ class RtlBench(HostApi):
         d.ui_in.value = self.spi_bits
         cocotb.start_soon(self._pins())
         cocotb.start_soon(self._half_clock())
+
+    async def _fractional_clock(self):
+        # Round absolute half-edge times to the testbench's 1 ps grid.
+        # At 60 MHz three periods total exactly 50 ns.
+        edge, now = 0, 0
+        while True:
+            self.dut.clk.value = 1 - edge % 2
+            edge += 1
+            deadline = (edge * 500_000_000_000 + self.core_hz // 2) // self.core_hz
+            await Timer(deadline - now, unit="ps")
+            now = deadline
 
     # ----- wiring (same as ModelBench) -----
 

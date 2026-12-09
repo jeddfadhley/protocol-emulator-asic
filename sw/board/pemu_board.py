@@ -36,6 +36,7 @@ except ImportError:
 
 (A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
  A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION) = range(0x60, 0x6F)
+TT_CLOCK_HZ = 60_000_000
 CHIP_ID = 0x5045
 R_STATUS, R_FIFO = 0xD, 0xF
 
@@ -49,7 +50,8 @@ class TTBoardSpi:
 
     CS, SCK, MOSI, MISO = 4, 5, 6, 7
 
-    def __init__(self, project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
+    def __init__(self, project="tt_um_jeddfadhley_protocol_emu", clock_hz=TT_CLOCK_HZ):
+        self.core_hz = clock_hz
         from ttboard.demoboard import DemoBoard
         tt = DemoBoard.get()
         getattr(tt.shuttle, project).enable()
@@ -85,7 +87,8 @@ class HwSpi:
     RX. UNTESTED: check the pin map of your board's revision first."""
 
     def __init__(self, baudrate=6_250_000, cs=17, sck=18, mosi=19, miso=16,
-                 project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
+                 project="tt_um_jeddfadhley_protocol_emu", clock_hz=TT_CLOCK_HZ):
+        self.core_hz = clock_hz
         from machine import SPI, Pin
         try:
             from ttboard.demoboard import DemoBoard
@@ -130,8 +133,35 @@ class Pemu:
         if ident != CHIP_ID:
             raise RuntimeError("PEMU not found (ID read %#06x)" % ident)
 
+    def _demo(self, name):
+        hz = getattr(self.link, "core_hz", None)
+        if name in ("ETHERNET", "ETH_LOOPBACK"):
+            if hz is None:
+                hz = getattr(self.link, "clock_hz", lambda: None)() or CLK_HZ
+            if abs(hz - TT_CLOCK_HZ) <= TT_CLOCK_HZ // 10000:
+                name += "_60"
+            elif abs(hz - CLK_HZ) > CLK_HZ // 10000 and name == "ETHERNET":
+                raise ValueError("10BASE-T needs a 50 or 60 MHz clock within 100 ppm")
+        elif hz == TT_CLOCK_HZ and (name in ("UART_TX", "UART_LOOPBACK", "I2C", "WS2812")
+                                    or name.startswith("MUSIC")):
+            # These board presets encode the wire rate entirely in CLKDIV.
+            # Keep the existing music note/tempo words at their original tick.
+            desc, writes, en, lb, pins = DEMOS[name]
+            adjusted = []
+            for addr, value in writes:
+                if addr in (engine_base(0), engine_base(1)):
+                    if name.startswith("UART"):
+                        value = round(hz / (8 * 115200)) - 1
+                    elif name == "WS2812":
+                        value = round(hz / 8_000_000) - 1
+                    else:
+                        value = round((value + 1) * hz / CLK_HZ) - 1
+                adjusted.append((addr, value))
+            return desc, adjusted, en, lb, pins
+        return DEMOS[name]
+
     def load_demo(self, name):
-        _desc, writes, enable, loopback, pin_set = DEMOS[name]
+        _desc, writes, enable, loopback, pin_set = self._demo(name)
         self.write(A_CTRL, 0)
         for addr, value in writes:
             self.write(addr, value)
@@ -334,9 +364,9 @@ class Pemu:
     ETH_RX_BASE, ETH_TX_BASE, ETH_WORDS = 0, 64, 64
 
     def eth_start(self, loopback=False):
+        _desc, writes, enable, lb, _pins = self._demo("ETH_LOOPBACK" if loopback else "ETHERNET")
         self.write(A_CTRL, 0)
         self.write(A_FLAG_CLR, 3)
-        _desc, writes, enable, lb, _pins = DEMOS["ETH_LOOPBACK" if loopback else "ETHERNET"]
         for addr, value in writes:
             self.write(addr, value)
         self.dma(1, self.ETH_RX_BASE, self.ETH_WORDS, rx=True)

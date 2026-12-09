@@ -87,7 +87,8 @@ pin remembers whether its last value write was late (`PIN_LATE`). Any other
 value write, by an engine or the host, clears that. Side-set writes are never
 late, and the `DIFF` mirror copies the late flag. This gives the outputs
 10 ns resolution at 50 MHz. `eth_tx` uses it so that both halves of every
-10BASE-T bit are exactly 50 ns (2.5 clocks).
+10BASE-T bit are exactly 50 ns (2.5 clocks). At 60 MHz pin resolution is
+8⅓ ns and Ethernet uses two ordinary rising-edge writes three clocks apart.
 
 Inputs pass through a 2-flop synchronizer, so engines see a pin change two
 clocks after it happens.

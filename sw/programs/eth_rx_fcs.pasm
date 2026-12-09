@@ -13,24 +13,27 @@
 ; eth_rx), then a status word, 0 = FCS good, 1 = bad; flag 1 is raised.
 ; Config: IN_BASE = JMP_PIN = RD, IN_RIGHT, AUTOPUSH (16), CRC_IN, CRC32,
 ; CRCPOLY 0x04C1, CRCPOLY_X 0x1DB7, TIMEOUT 4, Y = 0xC704.
+; Defaults below describe 50 MHz. At 60 MHz re-arm at +4 on all paths.
+.define HUNT_DELAY 1
+.define DATA_DELAY 0
 .trap frame_end
     pull                          ; OSR = 0xDD7B, the residue's low half
     jmp preset
 hunt1:
     wait any edge 0               ; the previous bit was 1
-    jmp pin, data           [1]   ; 1, 1: end of the SFD
+    jmp pin, data           [HUNT_DELAY]  ; 1, 1: end of the SFD
 hunt0:                            ; (a 0 falls through to here)
 .wrap_target
     wait any edge 0               ; looking for a 1 bit
-    jmp pin, hunt1          [1]   ; (a 0 wraps back for free)
+    jmp pin, hunt1          [HUNT_DELAY]  ; (a 0 wraps back for free)
 .wrap
 data:
     wait any edge 0 timeout       ; mid-bit edge
     in pins, 1                    ; the bit (and into the CRC)
-    jmp x--, data                 ; back 3 clocks after the edge
+    jmp x--, data           [DATA_DELAY]   ; same re-arm time as hunt/drain
 drain:
     wait any edge 0 timeout       ; buffer full: skip to the end of the frame
-    jmp drain               [1]
+    jmp drain               [HUNT_DELAY]
 frame_end:
     push                          ; partial last word
     in x, 16                      ; unused bit count (autopush)

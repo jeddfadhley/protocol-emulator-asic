@@ -5,10 +5,11 @@ import zlib
 
 import pytest
 
-from pemu import eth
+from pemu import eth, ethfirmware
 from pemu import scenarios as S
 from pemu.bench import ModelBench
 from pemu.periph import EthSource
+from pemu.scenarios_v5 import ETH_PROFILE_CASES, eth_tx_fcs_cfg, profile_scenario
 
 
 def test_crc32_matches_zlib():
@@ -53,16 +54,17 @@ def test_rx_decode_inverts_the_receiver_layout():
     assert eth.rx_decode(words, x) == (data, len(bits))
 
 
-async def _receive(phase, ppm, jitter, seed):
-    b = ModelBench()
+async def _receive(phase, ppm, jitter, seed, core_hz=50_000_000):
+    b = ModelBench(core_hz=core_hz)
     frame = eth.with_fcs(eth.udp_frame(bytes((seed * 7 + i) & 255 for i in range(40))))
     _, x = eth.rx_words(100)
-    src = EthSource([frame], gap_ns=5000, phase_ns=phase, ppm=ppm, jitter_ns=jitter, seed=seed)
-    await b.setup(1, S.program("eth_rx"), 0, S.eth_rx_cfg(S.ETH_RD, 100))
+    src = EthSource([frame], gap_ns=5000, phase_ns=phase, ppm=ppm, jitter_ns=jitter, seed=seed,
+                    core_hz=core_hz)
+    await b.setup(1, S.program("eth_rx", core_hz), 0, S.eth_rx_cfg(S.ETH_RD, 100))
     await b.dma(1, 0, 128, rx=True)
     await b.start(2)
     b.ui(src, 0)
-    end = await S.eth_wait_frame(b, limit=4000)
+    end = await S.eth_wait_frame(b, limit=4000 * core_hz // 50_000_000)
     data, _ = eth.rx_decode(await b.ram_read(0, end), x)
     return data == frame
 
@@ -74,3 +76,29 @@ def test_rx_tolerance(ppm):
     results = [asyncio.run(_receive(phase, ppm, 4.0, seed))
                for phase in range(0, 20, 2) for seed in range(3)]
     assert all(results), results.count(False)
+
+
+@pytest.mark.parametrize("ppm", [-100, 0, 100])
+def test_60mhz_rx_phase(ppm):
+    for phase in range(17):
+        assert asyncio.run(_receive(phase, ppm, 3, phase, core_hz=60_000_000)), (phase, ppm)
+
+
+@pytest.mark.parametrize("hz,case", ETH_PROFILE_CASES)
+def test_ethernet_profile(hz, case):
+    asyncio.run(profile_scenario(ModelBench(core_hz=hz), case))
+
+
+@pytest.mark.parametrize("hz,expected", [(50_000_000, 786452), (60_000_000, 983064)])
+def test_production_nlp_settings(hz, expected):
+    for cfg, divider in ((S.eth_tx_cfg, "crc_init"), (eth_tx_fcs_cfg, "y")):
+        tx = cfg(core_hz=hz)
+        clocks = (getattr(tx, divider) + 1) * (tx.timeout + 2) + hz // 10_000_000 + 3
+        assert clocks == expected
+        assert 0.008 <= clocks / hz <= 0.024
+
+
+def test_60mhz_transmitter_entries():
+    for name, entry in (("eth_tx", "idle"), ("eth_tx_trigger", "prime")):
+        p = ethfirmware.program(name, 60_000_000)
+        assert p.defines["IDLE_ENTRY"] == p.labels[entry]

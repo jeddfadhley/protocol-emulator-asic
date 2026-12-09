@@ -123,8 +123,9 @@ def cond_name(code):
     return name
 
 
-def assemble(source, name=None):
-    """Assemble one program from source text. Returns a Program."""
+def assemble(source, name=None, *, parameters=None):
+    """Assemble one program, optionally overriding named .define constants."""
+    parameters = parameters or {}
     defines = {}
     labels = {}
     side_count = 0
@@ -162,7 +163,8 @@ def assemble(source, name=None):
                         raise AsmError("side_set count must be 0-3")
                     side_pindir = len(parts) > 2 and parts[2].lower() == "pindirs"
                 elif d == ".define":
-                    defines[parts[1]] = _num(parts[2], defines)
+                    value = _num(parts[2], defines)
+                    defines[parts[1]] = parameters.get(parts[1], value)
                 elif d == ".wrap_target":
                     wrap_bottom = len(lines)
                 elif d == ".wrap":
@@ -179,6 +181,10 @@ def assemble(source, name=None):
                 lines.append((lineno, None))  # ljmp is two words: page, jmp
         except (AsmError, IndexError) as exc:
             raise AsmError(f"line {lineno}: {exc}") from None
+
+    unknown = parameters.keys() - defines.keys()
+    if unknown:
+        raise AsmError(f"unknown .define parameter(s): {', '.join(sorted(unknown))}")
 
     if len(lines) > MAX_WORDS:
         raise AsmError(f"program is {len(lines)} instructions; the limit is {MAX_WORDS}")
@@ -498,9 +504,9 @@ def disassemble(word, side_count=0):
     return text
 
 
-def assemble_file(path):
+def assemble_file(path, *, parameters=None):
     with open(path) as f:
-        return assemble(f.read())
+        return assemble(f.read(), parameters=parameters)
 
 
 def main(argv=None):
@@ -509,9 +515,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="PEMU assembler")
     ap.add_argument("source")
     ap.add_argument("-o", "--output", help="write hex words, one per line")
+    ap.add_argument("-D", dest="defines", metavar="NAME=INT", action="append", default=[],
+                    help="override a .define in the source")
     args = ap.parse_args(argv)
+    parameters = {}
+    for arg in args.defines:
+        name, _, value = arg.partition("=")
+        try:
+            parameters[name] = int(value, 0)
+        except ValueError:
+            ap.error(f"expected -D NAME=INT, got {arg!r}")
     try:
-        prog = assemble_file(args.source)
+        prog = assemble_file(args.source, parameters=parameters)
     except AsmError as exc:
         print(f"{args.source}: {exc}", file=sys.stderr)
         return 1

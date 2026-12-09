@@ -1,4 +1,5 @@
 .program eth_tx
+; 50 MHz FPGA variant. For the demo board see 60mhz/eth_tx.pasm.
 ; 10BASE-T Ethernet transmitter. Needs a 50 MHz clock and CLKDIV 0, so one
 ; bit is exactly 5 ticks (100 ns). Manchester code: each bit is sent as its
 ; inverse, then itself, so every bit has a transition in the middle; the

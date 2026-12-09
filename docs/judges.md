@@ -21,7 +21,7 @@ hardware was frozen.
 **Its one promise: data cannot move an edge.** Data decides whether a pin
 changes, never when (except through a branch or wait the program makes on
 it). This is proven on the whole chip, at the pads, to the half clock. It
-is why a 9.70 µs Ethernet reply arrives at exactly 9.70 µs, and why PEMU
+is why the aligned Ethernet reply takes 9.70 µs at 50 MHz (9.633333 µs at 60 MHz), and why PEMU
 can measure other chips (below).
 
 ![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
