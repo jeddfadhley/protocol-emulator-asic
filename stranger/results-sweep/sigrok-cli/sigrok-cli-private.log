@@ -1,0 +1,462 @@
++ git config --global --add safe.directory '*'
++ cd /w/sw
+=== A: Ubuntu sigrok-cli, Ubuntu decoders (report only)
++ echo '=== A: Ubuntu sigrok-cli, Ubuntu decoders (report only)'
++ python3 -m pemu.sigrok_cli compare --no-fail /out/manifest.json
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| ac97 | `ac97.sr` | `ac97:sync=uo1:clk=uo0:out=uo2` | 6472 | 1678 | 1678 | yes | yes |
+| avr_pdi | `avr_pdi.sr` | `avr_pdi:reset=uo0:data=uio0` | 7883 | 1096 | 1096 | yes | yes |
+| caliper | `caliper.sr` | `caliper:clk=uo0:data=uo1` | 124577 | 16 | 0 | NO | NO |
+| cjtag | `cjtag.sr` | `cjtag:tckc=uio0:tmsc=uio1` | 58581 | 1258 | 0 | NO | NO |
+| counter | `counter.sr` | `counter:data=uo0:reset=uo1:data_edge=any:reset_edge=falling` | 4092 | 195 | 195 | yes | yes |
+| dcf77 | `dcf77.sr` | `dcf77:data=uo0` | 1810000 | 228 | 228 | NO | NO |
+| em4100 | `em4100.sr` | `em4100:data=uo0:polarity=active-high:datarate=64:coilfreq=125000` | 5070073 | 275 | 275 | yes | yes |
+| guess_bitrate | `guess_bitrate.sr` | `guess_bitrate:data=uo0` | 304076 | 11 | 11 | yes | yes |
+| ieee488 | `ieee488.sr` | `ieee488:dio1=uo0:dio2=uo1:dio3=uo2:dio4=uo3:dio5=uo4:dio6=uo5:dio7=uo6:dio8=uio0:eoi=uio1:atn=uio2:dav=uio3:nrfd=ui0:ndac=ui1` | 24892 | 132 | 132 | yes | yes |
+| jitter | `jitter.sr` | `jitter:clk=uo4:sig=uo5:clk_polarity=rising:sig_polarity=rising` | 212256 | 23 | 23 | yes | yes |
+| lpc | `lpc.sr` | `lpc:lframe=uio4:lclk=uio5:lad0=uio0:lad1=uio1:lad2=uio2:lad3=uio3` | 2245 | 144 | 144 | yes | yes |
+| mcs48 | `mcs48.sr` | `mcs48:ale=uo4:psen=uo5:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:a8=uo0:a9=uo1:a10=uo2:a11=uo3` | 654 | 24 | 24 | yes | yes |
+| miller | `miller.sr` | `miller:data=uo4:baudrate=107759:edge=falling` | 397370 | 395 | 395 | yes | yes |
+| numbers_and_state | `numbers_and_state.sr` | `numbers_and_state:clk=uo6:bit0=uio0:bit1=uio1:bit2=uio2:bit3=uio3:bit4=uio4:bit5=uio5:bit6=uio6:bit7=uio7:bit8=uo0:bit9=uo1:bit10=uo2:bit11=uo3:bit12=uo4:bit13=uo5:clkedge=rising:count=14:interp=signed` | 491 | 98 | 0 | NO | NO |
+| ook | `ook.sr` | `ook:data=uo0:decodeas=Manchester:preamble=1010:preamlen=7:invert=no` | 21894 | 280 | 280 | yes | yes |
+| parallel | `parallel.sr` | `parallel:clk=uo0:rst=uo1:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:clock_edge=rising:reset_polarity=low-active` | 1299 | 45 | 0 | NO | NO |
+| pjdl | `pjdl.sr` | `pjdl:data=uo4:mode=1` | 1582028 | 557 | 0 | NO | NO |
+| pwm | `pwm.sr` | `pwm:data=uo0:polarity=active-high` | 84077 | 120 | 80 | yes | NO |
+| qi | `qi.sr` | `qi:qi=uo0` | 15775619 | 706 | 706 | NO | NO |
+| sae_j1850_vpw | `sae_j1850_vpw.sr` | `sae_j1850_vpw:data=uo0` | 2196006 | 426 | 0 | NO | NO |
+| sdq | `sdq.sr` | `sdq:sdq=uo4:bitrate=100000` | 245357 | 375 | 0 | NO | NO |
+| signature | `signature.sr` | `signature:start=uo0:stop=uo1:clk=uo2:data=uo3:clk_edge=f` | 7683 | 12 | 12 | NO | NO |
+| spdif | `spdif.sr` | `spdif:data=uo0` | 34928 | 1124 | 1 | NO | NO |
+| st7735 | `st7735.sr` | `st7735:cs=uo1:clk=uo0:mosi=uo2:dc=uo3` | 11232 | 849 | 108 | NO | NO |
+| stepper_motor | `stepper_motor.sr` | `stepper_motor:step=uo0:dir=uo1:unit=steps` | 49418 | 268 | 268 | yes | yes |
+| timing | `timing.sr` | `timing:data=uo0` | 1312712 | 400 | 400 | yes | yes |
+| tlc5620 | `tlc5620.sr` | `tlc5620:clk=uo0:data=uo1:load=uo2:ldac=uo3` | 3430 | 256 | 256 | yes | yes |
+
+**ac97** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**avr_pdi** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**caliper** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**caliper** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder caliper: import by name failed: No module named 'caliper'"]
+
+`sigrok-cli -i /out/caliper.sr -P caliper:clk=uo0:data=uo1 -A caliper --protocol-decoder-samplenum -l 4`
+
+**cjtag** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**cjtag** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder cjtag: import by name failed: No module named 'cjtag'"]
+
+`sigrok-cli -i /out/cjtag.sr -P cjtag:tckc=uio0:tmsc=uio1 -A cjtag --protocol-decoder-samplenum -l 4`
+
+**counter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dcf77** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**dcf77** differs: first difference at #0: stand-in [20179, 21179, 'dcf77', 'raw-bit', 'Bit 0: 0'] / sigrok-cli [20179, 21179, 'dcf77', 'raw-bits', 'Bit 0: 0']
+
+`sigrok-cli -i /out/dcf77.sr -P dcf77:data=uo0 -A dcf77 --protocol-decoder-samplenum -l 4`
+
+**em4100** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**guess_bitrate** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ieee488** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**jitter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**lpc** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**mcs48** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**miller** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**numbers_and_state** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**numbers_and_state** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder numbers_and_state: import by name failed: No module named 'numbers_and_state'"]
+
+`sigrok-cli -i /out/numbers_and_state.sr -P numbers_and_state:clk=uo6:bit0=uio0:bit1=uio1:bit2=uio2:bit3=uio3:bit4=uio4:bit5=uio5:bit6=uio6:bit7=uio7:bit8=uo0:bit9=uo1:bit10=uo2:bit11=uo3:bit12=uo4:bit13=uo5:clkedge=rising:count=14:interp=signed -A numbers_and_state --protocol-decoder-samplenum -l 4`
+
+**ook** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**parallel** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**parallel** differs: sigrok-cli exit 1: []
+
+`sigrok-cli -i /out/parallel.sr -P parallel:clk=uo0:rst=uo1:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:clock_edge=rising:reset_polarity=low-active -A parallel --protocol-decoder-samplenum -l 4`
+
+**pjdl** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**pjdl** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder pjdl: import by name failed: No module named 'pjdl'"]
+
+`sigrok-cli -i /out/pjdl.sr -P pjdl:data=uo4:mode=1 -A pjdl --protocol-decoder-samplenum -l 4`
+
+**pwm** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pwm** differs: first difference at #2: stand-in [133, 2241, 'pwm', 'frequency', '23.719 kHz'] / sigrok-cli [2241, 5567, 'pwm', 'duty-cycle', '51.623572%']
+
+`sigrok-cli -i /out/pwm.sr -P pwm:data=uo0:polarity=active-high -A pwm --protocol-decoder-samplenum -l 4`
+
+**qi** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**qi** differs: first difference at #0: stand-in [339561, 376561, 'qi', 'bit', '0'] / sigrok-cli [339561, 376561, 'qi', 'bits', '0']
+
+`sigrok-cli -i /out/qi.sr -P qi:qi=uo0 -A qi --protocol-decoder-samplenum -l 4`
+
+**sae_j1850_vpw** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**sae_j1850_vpw** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sae_j1850_vpw: import by name failed: No module named 'sae_j1850_vpw'"]
+
+`sigrok-cli -i /out/sae_j1850_vpw.sr -P sae_j1850_vpw:data=uo0 -A sae_j1850_vpw --protocol-decoder-samplenum -l 4`
+
+**sdq** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**sdq** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sdq: import by name failed: No module named 'sdq'"]
+
+`sigrok-cli -i /out/sdq.sr -P sdq:sdq=uo4:bitrate=100000 -A sdq --protocol-decoder-samplenum -l 4`
+
+**signature** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**signature** differs: first difference at #0: stand-in [36, 44, 'signature', 'signature', '0000'] / sigrok-cli [36, 44, 'signature', 'sig', '0000']
+
+`sigrok-cli -i /out/signature.sr -P signature:start=uo0:stop=uo1:clk=uo2:data=uo3:clk_edge=f -A signature --protocol-decoder-samplenum -l 4`
+
+**spdif** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**spdif** differs: first difference at #0: stand-in [0, 163, 'spdif', 'bit', 'Skip'] / sigrok-cli [0, 243, 'spdif', 'bitrate', 'Signal Bitrate: 462962 Mbit/s (=> 7233 kHz)']
+
+`sigrok-cli -i /out/spdif.sr -P spdif:data=uo0 -A spdif --protocol-decoder-samplenum -l 4`
+
+**st7735** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**st7735** differs: first difference at #2: stand-in [47, 927, 'st7735', 'description', 'Unknown command: 14. Data: 1D 87 91 7F 6C 3C 94 DF 46 06'] / sigrok-cli [55, 59, 'st7735', 'bit', '0']
+
+`sigrok-cli -i /out/st7735.sr -P st7735:cs=uo1:clk=uo0:mosi=uo2:dc=uo3 -A st7735 --protocol-decoder-samplenum -l 4`
+
+**stepper_motor** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**timing** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**tlc5620** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+14/27 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): ac97: PASS, avr_pdi: PASS, caliper: FAIL, cjtag: FAIL, counter: PASS, dcf77: FAIL, em4100: PASS, guess_bitrate: PASS, ieee488: PASS, jitter: PASS, lpc: PASS, mcs48: PASS, miller: PASS, numbers_and_state: FAIL, ook: PASS, parallel: FAIL, pjdl: FAIL, pwm: PASS, qi: FAIL, sae_j1850_vpw: FAIL, sdq: FAIL, signature: FAIL, spdif: FAIL, st7735: FAIL, stepper_motor: PASS, timing: PASS, tlc5620: PASS
+=== B: Ubuntu sigrok-cli, decoders at the pinned commit
++ echo '=== B: Ubuntu sigrok-cli, decoders at the pinned commit'
++ git -C /build/libsigrokdecode rev-parse HEAD
+71f451443029322d57376214c330b518efd84f88
++ SIGROKDECODE_DIR=/build/libsigrokdecode/decoders
++ python3 -m pemu.sigrok_cli compare /out/manifest.json
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| ac97 | `ac97.sr` | `ac97:sync=uo1:clk=uo0:out=uo2` | 6472 | 1678 | 1678 | yes | yes |
+| avr_pdi | `avr_pdi.sr` | `avr_pdi:reset=uo0:data=uio0` | 7883 | 1096 | 1096 | yes | yes |
+| caliper | `caliper.sr` | `caliper:clk=uo0:data=uo1` | 124577 | 16 | 16 | yes | yes |
+| cjtag | `cjtag.sr` | `cjtag:tckc=uio0:tmsc=uio1` | 58581 | 1258 | 1258 | yes | yes |
+| counter | `counter.sr` | `counter:data=uo0:reset=uo1:data_edge=any:reset_edge=falling` | 4092 | 195 | 195 | yes | yes |
+| dcf77 | `dcf77.sr` | `dcf77:data=uo0` | 1810000 | 228 | 228 | yes | yes |
+| em4100 | `em4100.sr` | `em4100:data=uo0:polarity=active-high:datarate=64:coilfreq=125000` | 5070073 | 275 | 275 | yes | yes |
+| guess_bitrate | `guess_bitrate.sr` | `guess_bitrate:data=uo0` | 304076 | 11 | 11 | yes | yes |
+| ieee488 | `ieee488.sr` | `ieee488:dio1=uo0:dio2=uo1:dio3=uo2:dio4=uo3:dio5=uo4:dio6=uo5:dio7=uo6:dio8=uio0:eoi=uio1:atn=uio2:dav=uio3:nrfd=ui0:ndac=ui1` | 24892 | 132 | 132 | yes | yes |
+| jitter | `jitter.sr` | `jitter:clk=uo4:sig=uo5:clk_polarity=rising:sig_polarity=rising` | 212256 | 23 | 23 | yes | yes |
+| lpc | `lpc.sr` | `lpc:lframe=uio4:lclk=uio5:lad0=uio0:lad1=uio1:lad2=uio2:lad3=uio3` | 2245 | 144 | 144 | yes | yes |
+| mcs48 | `mcs48.sr` | `mcs48:ale=uo4:psen=uo5:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:a8=uo0:a9=uo1:a10=uo2:a11=uo3` | 654 | 24 | 24 | yes | yes |
+| miller | `miller.sr` | `miller:data=uo4:baudrate=107759:edge=falling` | 397370 | 395 | 395 | yes | yes |
+| numbers_and_state | `numbers_and_state.sr` | `numbers_and_state:clk=uo6:bit0=uio0:bit1=uio1:bit2=uio2:bit3=uio3:bit4=uio4:bit5=uio5:bit6=uio6:bit7=uio7:bit8=uo0:bit9=uo1:bit10=uo2:bit11=uo3:bit12=uo4:bit13=uo5:clkedge=rising:count=14:interp=signed` | 491 | 98 | 98 | yes | yes |
+| ook | `ook.sr` | `ook:data=uo0:decodeas=Manchester:preamble=1010:preamlen=7:invert=no` | 21894 | 280 | 280 | yes | yes |
+| parallel | `parallel.sr` | `parallel:clk=uo0:rst=uo1:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:clock_edge=rising:reset_polarity=low-active` | 1299 | 45 | 45 | yes | yes |
+| pjdl | `pjdl.sr` | `pjdl:data=uo4:mode=1` | 1582028 | 557 | 557 | yes | yes |
+| pwm | `pwm.sr` | `pwm:data=uo0:polarity=active-high` | 84077 | 120 | 120 | yes | yes |
+| qi | `qi.sr` | `qi:qi=uo0` | 15775619 | 706 | 706 | yes | yes |
+| sae_j1850_vpw | `sae_j1850_vpw.sr` | `sae_j1850_vpw:data=uo0` | 2196006 | 426 | 426 | yes | yes |
+| sdq | `sdq.sr` | `sdq:sdq=uo4:bitrate=100000` | 245357 | 375 | 375 | yes | yes |
+| signature | `signature.sr` | `signature:start=uo0:stop=uo1:clk=uo2:data=uo3:clk_edge=f` | 7683 | 12 | 12 | yes | yes |
+| spdif | `spdif.sr` | `spdif:data=uo0` | 34928 | 1124 | 1124 | yes | yes |
+| st7735 | `st7735.sr` | `st7735:cs=uo1:clk=uo0:mosi=uo2:dc=uo3` | 11232 | 849 | 849 | yes | yes |
+| stepper_motor | `stepper_motor.sr` | `stepper_motor:step=uo0:dir=uo1:unit=steps` | 49418 | 268 | 268 | yes | yes |
+| timing | `timing.sr` | `timing:data=uo0` | 1312712 | 400 | 400 | yes | yes |
+| tlc5620 | `tlc5620.sr` | `tlc5620:clk=uo0:data=uo1:load=uo2:ldac=uo3` | 3430 | 256 | 256 | yes | yes |
+
+**ac97** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**avr_pdi** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**caliper** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**cjtag** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**counter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dcf77** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**em4100** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**guess_bitrate** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ieee488** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**jitter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**lpc** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**mcs48** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**miller** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**numbers_and_state** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ook** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**parallel** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pjdl** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pwm** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**qi** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sae_j1850_vpw** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sdq** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**signature** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**spdif** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**st7735** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**stepper_motor** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**timing** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**tlc5620** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+27/27 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): ac97: PASS, avr_pdi: PASS, caliper: PASS, cjtag: PASS, counter: PASS, dcf77: PASS, em4100: PASS, guess_bitrate: PASS, ieee488: PASS, jitter: PASS, lpc: PASS, mcs48: PASS, miller: PASS, numbers_and_state: PASS, ook: PASS, parallel: PASS, pjdl: PASS, pwm: PASS, qi: PASS, sae_j1850_vpw: PASS, sdq: PASS, signature: PASS, spdif: PASS, st7735: PASS, stepper_motor: PASS, timing: PASS, tlc5620: PASS
++ echo 'B exit 0'
++ echo '=== C: sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit'
+B exit 0
+=== C: sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit
++ LD_LIBRARY_PATH=/root/srd/lib
++ SIGROKDECODE_DIR=/build/libsigrokdecode/decoders
++ python3 -m pemu.sigrok_cli compare --cli /root/srd/bin/sigrok-cli /out/manifest.json
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| ac97 | `ac97.sr` | `ac97:sync=uo1:clk=uo0:out=uo2` | 6472 | 1678 | 1678 | yes | yes |
+| avr_pdi | `avr_pdi.sr` | `avr_pdi:reset=uo0:data=uio0` | 7883 | 1096 | 1096 | yes | yes |
+| caliper | `caliper.sr` | `caliper:clk=uo0:data=uo1` | 124577 | 16 | 16 | yes | yes |
+| cjtag | `cjtag.sr` | `cjtag:tckc=uio0:tmsc=uio1` | 58581 | 1258 | 1258 | yes | yes |
+| counter | `counter.sr` | `counter:data=uo0:reset=uo1:data_edge=any:reset_edge=falling` | 4092 | 195 | 195 | yes | yes |
+| dcf77 | `dcf77.sr` | `dcf77:data=uo0` | 1810000 | 228 | 228 | yes | yes |
+| em4100 | `em4100.sr` | `em4100:data=uo0:polarity=active-high:datarate=64:coilfreq=125000` | 5070073 | 275 | 275 | yes | yes |
+| guess_bitrate | `guess_bitrate.sr` | `guess_bitrate:data=uo0` | 304076 | 11 | 11 | yes | yes |
+| ieee488 | `ieee488.sr` | `ieee488:dio1=uo0:dio2=uo1:dio3=uo2:dio4=uo3:dio5=uo4:dio6=uo5:dio7=uo6:dio8=uio0:eoi=uio1:atn=uio2:dav=uio3:nrfd=ui0:ndac=ui1` | 24892 | 132 | 132 | yes | yes |
+| jitter | `jitter.sr` | `jitter:clk=uo4:sig=uo5:clk_polarity=rising:sig_polarity=rising` | 212256 | 23 | 23 | yes | yes |
+| lpc | `lpc.sr` | `lpc:lframe=uio4:lclk=uio5:lad0=uio0:lad1=uio1:lad2=uio2:lad3=uio3` | 2245 | 144 | 144 | yes | yes |
+| mcs48 | `mcs48.sr` | `mcs48:ale=uo4:psen=uo5:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:a8=uo0:a9=uo1:a10=uo2:a11=uo3` | 654 | 24 | 24 | yes | yes |
+| miller | `miller.sr` | `miller:data=uo4:baudrate=107759:edge=falling` | 397370 | 395 | 395 | yes | yes |
+| numbers_and_state | `numbers_and_state.sr` | `numbers_and_state:clk=uo6:bit0=uio0:bit1=uio1:bit2=uio2:bit3=uio3:bit4=uio4:bit5=uio5:bit6=uio6:bit7=uio7:bit8=uo0:bit9=uo1:bit10=uo2:bit11=uo3:bit12=uo4:bit13=uo5:clkedge=rising:count=14:interp=signed` | 491 | 98 | 98 | yes | yes |
+| ook | `ook.sr` | `ook:data=uo0:decodeas=Manchester:preamble=1010:preamlen=7:invert=no` | 21894 | 280 | 280 | yes | yes |
+| parallel | `parallel.sr` | `parallel:clk=uo0:rst=uo1:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:clock_edge=rising:reset_polarity=low-active` | 1299 | 45 | 45 | yes | yes |
+| pjdl | `pjdl.sr` | `pjdl:data=uo4:mode=1` | 1582028 | 557 | 557 | yes | yes |
+| pwm | `pwm.sr` | `pwm:data=uo0:polarity=active-high` | 84077 | 120 | 120 | yes | yes |
+| qi | `qi.sr` | `qi:qi=uo0` | 15775619 | 706 | 706 | yes | yes |
+| sae_j1850_vpw | `sae_j1850_vpw.sr` | `sae_j1850_vpw:data=uo0` | 2196006 | 426 | 426 | yes | yes |
+| sdq | `sdq.sr` | `sdq:sdq=uo4:bitrate=100000` | 245357 | 375 | 375 | yes | yes |
+| signature | `signature.sr` | `signature:start=uo0:stop=uo1:clk=uo2:data=uo3:clk_edge=f` | 7683 | 12 | 12 | yes | yes |
+| spdif | `spdif.sr` | `spdif:data=uo0` | 34928 | 1124 | 1124 | yes | yes |
+| st7735 | `st7735.sr` | `st7735:cs=uo1:clk=uo0:mosi=uo2:dc=uo3` | 11232 | 849 | 849 | yes | yes |
+| stepper_motor | `stepper_motor.sr` | `stepper_motor:step=uo0:dir=uo1:unit=steps` | 49418 | 268 | 268 | yes | yes |
+| timing | `timing.sr` | `timing:data=uo0` | 1312712 | 400 | 400 | yes | yes |
+| tlc5620 | `tlc5620.sr` | `tlc5620:clk=uo0:data=uo1:load=uo2:ldac=uo3` | 3430 | 256 | 256 | yes | yes |
+
+**ac97** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**avr_pdi** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**caliper** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**cjtag** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**counter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dcf77** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**em4100** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**guess_bitrate** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ieee488** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**jitter** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**lpc** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**mcs48** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**miller** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**numbers_and_state** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ook** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**parallel** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pjdl** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pwm** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**qi** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sae_j1850_vpw** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sdq** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**signature** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**spdif** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**st7735** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**stepper_motor** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**timing** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**tlc5620** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+27/27 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): ac97: PASS, avr_pdi: PASS, caliper: PASS, cjtag: PASS, counter: PASS, dcf77: PASS, em4100: PASS, guess_bitrate: PASS, ieee488: PASS, jitter: PASS, lpc: PASS, mcs48: PASS, miller: PASS, numbers_and_state: PASS, ook: PASS, parallel: PASS, pjdl: PASS, pwm: PASS, qi: PASS, sae_j1850_vpw: PASS, sdq: PASS, signature: PASS, spdif: PASS, st7735: PASS, stepper_motor: PASS, timing: PASS, tlc5620: PASS
++ echo 'C exit 0'
+C exit 0

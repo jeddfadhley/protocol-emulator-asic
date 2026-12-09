@@ -1,0 +1,33 @@
+{
+ "protocol": "cjtag",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "cjtag:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 73695,
+ "wall_s": 7.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 73695,
+  "reads_compared": 96,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "DR TDI: 00100011011010011110110010011110111001010100111 (0x11b4f64f72a7), 47 bits",
+  "DR TDI: 11011101101100100001 (0xddb21), 20 bits",
+  "IR TDI: 000000001 (0x1), 9 bits",
+  "DR TDI: 1010011000010101111011110111110000101101100000000111011 (0x530af7be16c03b), 55 bits",
+  "DR TDI: 10010000011101011001100101100111000100111101110111111000001001001100011 (0x483accb389eefc1263), 71 bits",
+  "DR TDI: 1010 (0xa), 4 bits",
+  "DR TDI: 1100011110111111001001111110 (0xc7bf27e), 28 bits",
+  "DR TDI: 0001111011110011011001111101101100001101111001 (0x7bcd9f6c379), 46 bits"
+ ]
+}

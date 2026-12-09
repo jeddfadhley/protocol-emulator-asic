@@ -1,0 +1,37 @@
+{
+ "protocol": "signature",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "signature:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 24031,
+ "wall_s": 2.3,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 24031,
+  "reads_compared": 40,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "0000",
+  "1C56",
+  "U4U3",
+  "95UF",
+  "CC5U",
+  "99CA",
+  "04A3",
+  "0358",
+  "0001",
+  "40U1",
+  "4608",
+  "3423"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "protocol": "pjdl",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "pjdl:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 1587711,
+ "wall_s": 156.8,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 5,
+ "decoded": 5,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 1587711,
+  "reads_compared": 6742,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "INIT cb db 6f e4 32 18 cf ca 20",
+  "INIT 3c 20 a2 25 c0 cc a8 36 32",
+  "INIT 57 df f6 a3 2f 0e 16 da f8 79 af",
+  "INIT cc 34 8f 75 f8 af 85 14",
+  "INIT 2d f7 75 d9 b6 a5 53 90 1f 7c"
+ ]
+}

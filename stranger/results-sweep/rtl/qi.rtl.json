@@ -1,0 +1,33 @@
+{
+ "protocol": "qi",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "qi:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 15803843,
+ "wall_s": 1440.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 15803843,
+  "reads_compared": 4376,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Proprietary",
+  "Proprietary",
+  "Proprietary",
+  "Proprietary",
+  "Configuration: Power Class = 1, Maximum Power = 18, Prop = 1,Count = 0, Window Size = 21, Window Offset = 7",
+  "Proprietary",
+  "Unknown",
+  "Proprietary"
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "protocol": "lpc",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "lpc:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 29031,
+ "wall_s": 3.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 16,
+ "decoded": 16,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 29031,
+  "reads_compared": 128,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Address: 0x6c30f221",
+  "Address: 0xeae6",
+  "Address: 0x67ff5bf1",
+  "Address: 0x1d7a",
+  "Address: 0xe0cc10b5",
+  "Address: 0x87cc",
+  "Address: 0x97f4",
+  "Address: 0x91976a44",
+  "Address: 0xcf8b",
+  "Address: 0x5c03bf09",
+  "Address: 0x43a8e73f",
+  "Address: 0xf68280b6",
+  "Address: 0x3b49",
+  "Address: 0xb2ac",
+  "Address: 0x50a4",
+  "Address: 0x6f84"
+ ]
+}

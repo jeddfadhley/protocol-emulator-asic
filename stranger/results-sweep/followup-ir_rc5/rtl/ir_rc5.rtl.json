@@ -1,0 +1,31 @@
+{
+ "protocol": "ir_rc5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_rc5:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 9159783,
+ "wall_s": 674.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 6,
+ "decoded": 6,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 9159783,
+  "reads_compared": 15234,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Command: 46 (Unknown)",
+  "Command: 14 (Personal preferences)",
+  "Command: 49 (Unknown)",
+  "Command: 1 (1)",
+  "Command: 29 (Unknown)",
+  "Command: 57 (Unknown)"
+ ]
+}

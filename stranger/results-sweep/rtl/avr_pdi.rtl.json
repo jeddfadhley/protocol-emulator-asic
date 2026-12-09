@@ -1,0 +1,39 @@
+{
+ "protocol": "avr_pdi",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "avr_pdi:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 26503,
+ "wall_s": 2.8,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 14,
+ "decoded": 14,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 26503,
+  "reads_compared": 36,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "STS 0xd8767d 0x190c",
+  "KEY 0x1aa5b120cd4457fa",
+  "KEY 0xe941c52fc66ccadf",
+  "LDCS ctrl 0xad",
+  "KEY 0x95ac53ccce32d492",
+  "LDS 0xfa25 0xc8",
+  "STCS r7 0xff",
+  "LDCS ctrl 0x28",
+  "STS 0x9628234f 0xcb",
+  "STCS r10 0x72",
+  "LDCS r4 0x93",
+  "ST *(ptr) 0x999114",
+  "KEY 0xbb399147f1671d09",
+  "STS 0x64 0xbffc"
+ ]
+}
