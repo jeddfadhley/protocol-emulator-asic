@@ -30,9 +30,16 @@ Some ui_in pins read 0 until their device is attached (the bench drives
 ui_in from devices only). Where that would look like a bus event, the
 trace is cut to start where the line first sits at its idle level.
 
-    cd sw && python3 -m pemu.independent                # the 26 checks (CHECKS)
-    cd sw && python3 -m pemu.independent --timing real  # the 5 real-speed variants
+    cd sw && python3 -m pemu.independent                # the 27 checks (CHECKS)
+    cd sw && python3 -m pemu.independent --timing real  # the 6 real-speed variants
     cd sw && python3 -m pemu.independent --timing all   # both
+    cd sw && python3 -m pemu.independent --timing stacked  # the 12 stacked device decoders
+
+The stacked device decoders (pemu.stacked: an SPI flash, an SD card, an
+I2C RTC, Modbus RTU, an STM32 JTAG chain, a 1-Wire thermometer, ...) are a
+separate set with their own count ("stacked decoders: N/12"). They read
+device transactions sent through the same shipped programs; they are not
+protocols and are never added to the protocol count above.
 """
 
 import argparse
@@ -409,6 +416,35 @@ def check_usb_rx():
     return f"received {len(pkts)} packets (SETUP ... DATA0 [02 00 0B 0C ...])"
 
 
+def check_usb_device(real=False):
+    """The device enumerating (usbdev.usb_device_enum): sigrok decodes the
+    whole bus, packets and control transfers, from the pins alone. Real
+    timing: Linux's waits (10 ms resets and 10 ms after SET_ADDRESS)."""
+    from . import usbdev
+    b = ModelBench()
+    tr = b.monitor(sigrok.Trace(b))
+    timing = usbdev.LINUX_TIMING if real else usbdev.SHORT_TIMING
+    host, fw = asyncio.run(usbdev.usb_device_enum(b, seed=11 if real else 1, timing=timing))
+    r = sigrok.decode("usb_signalling", tr.samples, {"dp": usbdev.DP, "dm": usbdev.DM}, CLOCK,
+                      {"signalling": "low-speed"},
+                      stack=[("usb_packet", {"signalling": "low-speed"}), ("usb_request", {})])
+    got = [t for *_, t in anns(r, {"request-setup-read", "request-setup-write"})]
+
+    def spaced(h):
+        return "".join(" " + h[i:i + 2].upper() for i in range(0, len(h), 2))
+    want = []
+    for setup, data in host.log:
+        kind = "in" if int(setup[:2], 16) & 0x80 else "out"
+        want.append(f"SETUP {kind}: [{spaced(setup)} ][{spaced(data)} ] : ACK")
+    stalled = "SETUP in: [ C0 42 00 00 00 00 04 00 ][ ] : STALL"
+    want.insert(len(want) - 1, stalled)       # it ends when the next SETUP starts
+    expect(got, want, "control transfers")
+    resets = anns(r, "reset", "usb_signalling")
+    expect(len(resets), 2, "bus resets")
+    no_problems(r)
+    return f"{len(got)} control transfers, {len(resets)} resets, {len(tr.samples)} samples"
+
+
 # ----- DALI -----
 
 def check_dali(real=False):
@@ -728,6 +764,8 @@ CHECKS = [
     ("WS2812", "ws2812", "rgb_led_ws281x", check_ws2812),
     ("USB LS TX", "usb_ls_tx", "usb_signalling > usb_packet", check_usb_tx),
     ("USB LS RX", "usb_ls_rx", "usb_signalling > usb_packet", check_usb_rx),
+    ("USB LS device", "usb_device_enum", "usb_signalling > usb_packet > usb_request",
+     check_usb_device),
     ("DALI", "more.dali.dali", "dali", check_dali),
     ("Wiegand", "more.wiegand.wiegand", "wiegand", check_wiegand),
     ("JTAG", "more.jtag.jtag", "jtag", check_jtag),
@@ -743,26 +781,32 @@ CHECKS = [
     ("Quadrature", "encoder", "graycode", check_encoder),
 ]
 
-# The real-speed variants of the five checks that CHECKS runs time-scaled
+# The real-speed variants of the six checks that CHECKS runs time-scaled
 # (each takes 10 s to a few minutes on the model). The other three
 # timing-sensitive checks (WS2812, DHT22, DMX512) are real-speed in CHECKS.
 REAL_TIMING = [
     (proto + " real", scen, pd, functools.partial(fn, real=True))
     for proto, scen, pd, fn in CHECKS
-    if fn in (check_onewire, check_nec_ir, check_dali, check_wiegand, check_sbus)
+    if fn in (check_onewire, check_nec_ir, check_dali, check_wiegand, check_sbus, check_usb_device)
 ]
 
 
 def checks(timing="fast"):
-    """fast: CHECKS; real: REAL_TIMING; all: both."""
+    """fast: CHECKS; real: REAL_TIMING; all: both; stacked: the stacked
+    device decoders (pemu.stacked), a separate set."""
+    if timing == "stacked":
+        from . import stacked
+        return stacked.STACKED
     return {"fast": CHECKS, "real": REAL_TIMING, "all": CHECKS + REAL_TIMING}[timing]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
-                    help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
-    todo = checks(ap.parse_args(argv).timing)
+    ap.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
+                    help="fast: the 27 checks; real: the 6 real-speed variants; all: both; "
+                         "stacked: the 12 stacked device decoders (a separate count)")
+    timing = ap.parse_args(argv).timing
+    todo = checks(timing)
     failed = 0
     t0 = time.time()
     for proto, scen, pd, fn in todo:
@@ -772,7 +816,8 @@ def main(argv=None):
         except Exception as exc:                     # noqa: BLE001 - report every failure
             failed += 1
             print(f"FAIL  {proto:13} {scen:21} {pd:30} {type(exc).__name__}: {exc}")
-    print(f"{len(todo) - failed}/{len(todo)} passed in {time.time() - t0:.0f} s")
+    what = "stacked decoders: " if timing == "stacked" else ""
+    print(f"{what}{len(todo) - failed}/{len(todo)} passed in {time.time() - t0:.0f} s")
     return 1 if failed else 0
 
 

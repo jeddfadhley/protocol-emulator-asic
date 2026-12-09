@@ -38,6 +38,7 @@
   ni_eview v_``C``E ( \
       .tick(C``_e``E``_tick), .delay(C``_e``E``_delay), .instr(INSTR), .cancel(C``_cn``E), \
       .armed(C``_e``E``_armed), .edge_lvl(C``_e``E``_edge_lvl), \
+      .edge_sel(C``_e``E``_edge_sel), \
       .wake(C``_e``E``_wake), .pinmap(C``_e``E``_pinmap), .pincfg(C``_e``E``_pincfg), \
       .shiftcfg(C``_e``E``_shiftcfg), .x(C``_e``E``_x), .y(C``_e``E``_y), .osr(C``_e``E``_osr), \
       .isr(C``_e``E``_isr), .crc(C``_e``E``_crc), .time_cnt(C``_e``E``_time_cnt), \
@@ -55,6 +56,7 @@
   wire        C``_e``E``_cop_ready; \
   wire        C``_e``E``_div_hit, C``_e``E``_stalled, C``_e``E``_armed, C``_e``E``_edge_lvl; \
   wire [4:0]  C``_e``E``_delay, C``_e``E``_osr_cnt, C``_e``E``_isr_cnt; \
+  wire [4:0]  C``_e``E``_edge_sel; \
   wire [8:0]  C``_e``E``_jump_addr, C``_e``E``_pc; \
   wire [14:0] C``_e``E``_trap; \
   wire [5:0]  C``_e``E``_wake; \
@@ -85,6 +87,7 @@
   .e``E``_shiftcfg(C``_e``E``_shiftcfg), .e``E``_timeout(C``_e``E``_timeout), .e``E``_trap(C``_e``E``_trap), \
   .e``E``_smask(C``_e``E``_smask), .e``E``_wake(C``_e``E``_wake), .e``E``_armed(C``_e``E``_armed), \
   .e``E``_edge_lvl(C``_e``E``_edge_lvl), .e``E``_x(C``_e``E``_x), .e``E``_y(C``_e``E``_y), \
+  .e``E``_edge_sel(C``_e``E``_edge_sel), \
   .e``E``_osr(C``_e``E``_osr), .e``E``_isr(C``_e``E``_isr), .e``E``_osr_cnt(C``_e``E``_osr_cnt), \
   .e``E``_isr_cnt(C``_e``E``_isr_cnt), .e``E``_tx_count(C``_e``E``_tx_count), \
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \
@@ -147,7 +150,8 @@
 // half clocks (clk toggles on $global_clock, inputs held for a whole
 // clock). In every half clock from the first one after reset, each pad
 // (uo_out[6:0], uio_out[7:0]) and each output enable (uio_oe[7:0]) of
-// EITHER chip changes only on a pin in Opp of chip a: after a rising edge,
+// EITHER chip changes only on a pin in Opp of chip a (GPIO data is
+// compared while continuously driven, with OE checked on every edge): after a rising edge,
 // opp_pos/opp_oe of the clock that just ended; after a falling edge,
 // opp_neg (the late writes) and no output enable at all. The harness also
 // asserts a_opp_* == b_opp_*, so Opp is one set for both chips.
@@ -168,8 +172,8 @@
     oe_b_q  <= b_uoe; \
     if (f_half != 2'd3) f_half <= f_half + 2'd1; \
   end \
-  wire [14:0] chg_a  = a_pad ^ pad_a_q; \
-  wire [14:0] chg_b  = b_pad ^ pad_b_q; \
+  wire [14:0] chg_a  = (a_pad ^ pad_a_q) & {7'h7f, a_uoe & oe_a_q}; \
+  wire [14:0] chg_b  = (b_pad ^ pad_b_q) & {7'h7f, b_uoe & oe_b_q}; \
   wire [7:0]  chg_oe = (a_uoe ^ oe_a_q) | (b_uoe ^ oe_b_q); \
   always @(*) begin \
     if (f_half >= 2'd2) begin \

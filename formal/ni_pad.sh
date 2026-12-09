@@ -2,7 +2,10 @@
 # Pad-level timing non-interference (see formal/ni_pad.v), on the whole
 # chip top level, unbounded (k-induction) with yosys-smtbmc.
 # Usage: formal/ni_pad.sh [solver]
-#   NI_PAD_ONLY="xh foot pins P C uart" selects proofs (default: all).
+#   NI_PAD_ONLY="xh foot pins P C uart" is the original default suite.
+#   The additional modes release and xh_induct check per-pin OE release and
+#   prove the netlist rewrite compositionally for an unbounded run.
+#   P_induct and C_induct run the split two-predecessor physical-pad proofs.
 #
 # The design is read from src/ unchanged. Everything that names the RTL is
 # a variable here, so a branch whose chip differs (v5: SRAM program memory)
@@ -22,6 +25,7 @@
 # stage 5: the line decoders' too, and each engine's own pin view is exposed.
 set -e
 cd "$(dirname "$0")"
+. ./counterexample.sh
 SOLVER=${1:-yices}
 S=../src
 NI_SRC=${NI_SRC:-"$S/project.v $S/pe_spi.v $S/pe_core.v $S/pe_engine.v $S/pe_fifo.v $S/pe_dma.v $S/pe_mac.v $S/pe_line.v $S/pe_sram.v $S/RM_IHPSG13_1P_512x16_c2_bm_bist.v $S/RM_IHPSG13_1P_1024x16_c2_bm_bist.v"}
@@ -52,7 +56,7 @@ mkdir -p build
 
 # Signals the harness reads, lifted to ports (expose) without touching the RTL
 ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
-       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl
+       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl edge_sel
        x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in"
 CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
        dma0 dma1 imem_sel bank freeze"
@@ -71,7 +75,7 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   cd $NI_TOP; $REN
   expose -input $NI_BUS $CUTP
   expose $EXP; cd ..; opt_clean; memory; opt_clean; rename $NI_TOP tt_x
-  write_verilog -noattr build/tt_x.v" 2>&1 | grep -v "Latch inferred" || true
+  write_verilog -noattr build/tt_x.v"
 
 # tt_xh: the same netlist stepped in half clocks, for the proofs at the pads.
 # Every flip-flop of tt_x is written by Yosys as a one-statement
@@ -108,22 +112,25 @@ yosys -q -p "read_verilog -DPEMU_HOSTDEC_COMB $NI_SRC
   cd $NI_TOP; $PREN
   rename $NI_CORE.pin_out c_pin_out; rename $NI_CORE.pin_oe c_pin_oe
   rename $NI_CORE.pin_late c_pin_late; rename $NI_CORE.pin_neg c_pin_neg
+  rename $NI_CORE.pad_if_low c_pad_if_low; rename $NI_CORE.pad_if_high c_pad_if_high
   expose -input $NI_BUS $PCUT
-  expose c_pin_out c_pin_oe c_pin_late c_pin_neg; cd ..; opt_clean
+  expose c_pin_out c_pin_oe c_pin_late c_pin_neg c_pad_if_low c_pad_if_high; cd ..; opt_clean
   rename $NI_TOP tt_pins
-  write_verilog -noattr build/tt_pins.v" 2>&1 | grep -v "Latch inferred" || true
+  write_verilog -noattr build/tt_pins.v"
 
 # smt2 for one proof: $1 name, $2 defines, $3 harness, $4 top, $5 design.
 # With NI_HALF the design is tt_xh (half-clock steps, see above);
 # $5 = clk2fflogic takes tt_x through Yosys's clk2fflogic instead (ni_pins.v,
 # whose design is tt_pins, always does: it is small).
 smt() {
-  d=tt_x; flow="prep -top $4; async2sync; dffunmap"
+  prep="prep -top $4"
+  if [ "${NI_FLATTEN:-0}" = 1 ]; then prep="$prep -flatten; opt -full"; fi
+  d=tt_x; flow="$prep; async2sync; dffunmap"
   case " $2 " in *" -DNI_HALF "*)
-    if [ "${NI_HALF_FLOW:-}" = clk2fflogic ]; then flow="prep -top $4; clk2fflogic"
+    if [ "${NI_HALF_FLOW:-}" = clk2fflogic ]; then flow="$prep; clk2fflogic"
     else d=tt_xh; fi ;; esac
-  case "$5" in tt_pins) d=tt_pins; flow="prep -top $4; clk2fflogic" ;; esac
-  yosys -q -p "read_verilog -formal build/$d.v; read_verilog -formal -I. -Ibuild $2 $( [ $d = tt_xh ] && echo -DNI_XH ) ni_pad_lib.v $3; $flow; write_smt2 -wires build/$1.smt2" 2>&1 | grep -v parallel_case || true
+  case "$5" in tt_pins) d=tt_pins; flow="$prep; clk2fflogic" ;; esac
+  yosys -q -p "read_verilog -formal build/$d.v; read_verilog -formal -I. -Ibuild $2 $( [ $d = tt_xh ] && echo -DNI_XH ) ni_pad_lib.v $3; $flow; write_smt2 -wires build/$1.smt2"
 }
 
 status() { tr "\r" "\n" < "$1" | grep -o "##.*Status.*" | tail -1; }
@@ -156,22 +163,40 @@ for m in $ONLY; do case $m in
     # Then the same check must FAIL when the
     # rewrite moves the falling-edge flip-flop to the rising edge.
     xh_check() {
-      yosys -q -p "read_verilog -formal build/tt_x.v build/$1.v ni_xh_equiv.v; prep -top ni_xh_equiv; setundef -zero -init; clk2fflogic; write_smt2 -wires build/$2.smt2" 2>&1 | grep -v -e parallel_case -e "chparam" || true
+      yosys -q -p "read_verilog -formal build/tt_x.v build/$1.v ni_xh_equiv.v; prep -top ni_xh_equiv; setundef -zero -init; clk2fflogic; write_smt2 -wires build/$2.smt2" || return 2
       yosys-smtbmc -s "$SOLVER" -t ${DEPTH_XH:-11} --presat build/$2.smt2 > build/$2.log 2>&1
     }
     t0=$(date +%s)
     xh_check tt_xh ni_xh_equiv || { tail -20 build/ni_xh_equiv.log; exit 1; }
     echo "== ni_xh_equiv: BMC depth ${DEPTH_XH:-11}: $(status build/ni_xh_equiv.log) ($(( $(date +%s) - t0 )) s)"
     sed 's/always @(\$global_clock) if (ni_fall)/always @($global_clock) if (ni_rise)/' build/tt_xh.v > build/tt_xh_mut.v
-    if xh_check tt_xh_mut ni_xh_mut; then echo "!! ni_xh_equiv does not catch a wrong rewrite"; exit 1; fi
+    if xh_check tt_xh_mut ni_xh_mut; then
+      echo "!! ni_xh_equiv does not catch a wrong rewrite"; exit 1
+    elif ! found_counterexample "$?" build/ni_xh_mut.log; then
+      echo "!! wrong-edge check failed to produce a counterexample"; exit 1
+    fi
     echo "== ni_xh_equiv: a falling-edge flip-flop moved to the rising edge is caught" ;;
+  xh_induct)
+    python3 deep/xh_structure.py build/tt_x.v build/tt_xh.v
+    yosys -qp 'read_verilog -formal deep/xh_cell.v; prep -top xh_cell; clk2fflogic; write_smt2 -wires build/xh_cell.smt2'
+    prove xh_cell ${DEPTH_XH_INDUCT:-24} ;;
   foot)
     smt ni_pad_foot "-DNI_FOOT" ni_pad.v ni_pad
-    prove ni_pad_foot 1 ;;
+    prove ni_pad_foot 2 ;;
   pins)
     smt ni_pins "-DNI_HALF" ni_pins.v ni_pins tt_pins  # NI_HALF: both edges
     prove ni_pins ${DEPTH_PINS:-6}
     cover ni_pins 16 "a pad changes after a falling edge" ;;
+  release)
+    smt ni_release "-DNI_HALF -DRELEASE_CHECK" ni_pins.v ni_pins tt_pins
+    prove ni_release ${DEPTH_RELEASE:-24}
+    cover ni_release 24 "OE falls with no data write and with a same-clock data write the pad must not take" ;;
+  P_induct|C_induct)
+    name=ni_pad_${m%_induct}_cert
+    defines=-DNI_HALF
+    if [ "$m" = C_induct ]; then defines="$defines -DNI_CT"; fi
+    NI_FLATTEN=1 smt "$name" "$defines" ni_pad.v ni_pad
+    python3 deep/pad_induct.py "build/$name.smt2" "$SOLVER" ;;
   P)
     smt ni_pad_P "-DNI_HALF" ni_pad.v ni_pad
     prove ni_pad_P ${DEPTH_P:-8}

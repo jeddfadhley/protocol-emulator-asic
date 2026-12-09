@@ -38,6 +38,8 @@ A USB logic analyser is no longer needed: the scope's logic pod does that job.
   built-in signal). Proves the new features run on hardware.
 - [ ] **1b. Rehearse the lab signals:** `python3 -m pemu.fpga lab ...` for each
   signal used in sitting 2, so nothing is debugged in the lab.
+- [ ] Wire the MicroPython XIAO for SPI, load `pemu_basys3_pico.bit` and press the Basys centre reset. [Image, wiring and mpremote setup](https://github.com/jeddfadhley/protocol-emulator-asic/tree/7170cd3b6193c996a90acb7917f4bf81903505bf/pico)
+  From the repo root, run `python3 pico/morse_board.py --port XIAO_PORT "SOS TEST"`. LED 8 and JB1 key high for 40 ms per dot and 120 ms per dash.
 
 ## Sitting 2: the lab, with the RTB2004 (about 2.5 hours)
 
@@ -83,6 +85,14 @@ VGA cable. One wiring session, then the tests one after another.
   `fpga midi` on the buzzer.
 - [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
   PEMU; Wireshark records the frames. One frame seen in Wireshark counts.
+
+## Tiny Tapeout ASIC bring-up
+
+- [ ] On the RP2350 demo board, run `pemu_board.selftest()` at the default
+  50 MHz, then repeat with `pemu_board.selftest(pemu_board.TTBoardSpi(clock_hz=66_000_000))`.
+  Save each UART loopback result and a project CLK capture showing the period
+  and both pulse widths. The expected system clocks are 100 MHz and 132 MHz
+  respectively. See the [ASIC wiring and scope settings](lab-wiring.md#tiny-tapeout-demo-board-v3-rp2350).
 
 ## Sitting 4: the video
 

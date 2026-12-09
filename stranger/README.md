@@ -9,6 +9,8 @@ removes both.
 These rules were committed **before** the protocols were drawn. They will not
 change after the draw; anything we learn goes in the results, not here.
 
+Local machine paths in recorded transcripts were replaced with placeholders on 9 Dec 2026; no other content changed.
+
 ## The draw
 
 - **Pool** ([pool.txt](pool.txt)): every protocol decoder in sigrok, the
@@ -424,8 +426,9 @@ the model given the same host traffic. The cause is the host, not the chip:
 - Both attempts feed the transmit FIFO from the host, one SPI write per
   FIFO word, while the protocol runs. The judge's model bench does a host
   write in 1 clock; over SPI a write takes about 220 clocks. lfast drains a
-  16-bit word every 160 clocks (10 clocks per bit), FlexRay a byte every 40
-  (5 clocks per bit). Over SPI the FIFO runs dry in the middle of frames,
+  16-bit word every 160 clocks (10 clocks per bit), FlexRay a byte every 50
+  (two BSS bits plus 8 data bits at 5 clocks per bit), so a two-byte FIFO
+  word every 100. Over SPI the FIFO runs dry in the middle of frames,
   and the decoder sees broken frames (lfast: 144 texts of 192, 58
   warnings; FlexRay: 610 texts where 296 were expected, none in place).
 - Checked on the model alone, by padding each host access of the model

@@ -1,6 +1,6 @@
 # PEMU v5 plan (design memo, 5 Dec 2026)
 
-Working branch `v5` (this worktree: /Users/jedd/IdeaProjects/pemu-v5). Fallback: tag `v4-final` / `main`, untouched and submittable.
+Working branch `v5`. Fallback: tag `v4-final` / `main`, untouched and submittable.
 Go/no-go 22 Dec 2026. Feature freeze 8 Jan 2027. Submit 15 Jan (deadline 18 Jan AoE).
 
 ## Macro facts (IHP SRAM, single port, synchronous, registered output: data valid 1 clock after address)

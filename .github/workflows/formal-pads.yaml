@@ -1,39 +1,71 @@
 # Timing non-interference proved at the chip's pads (two-chip miter, both clock edges).
-# Theorem P + UART + lemmas + model check, and the 44 sanity mutations; theorem C in parallel.
-# See docs/verification.md (non-interference section). By hand: gh workflow run formal-pads.yaml
+# Theorem P + UART + lemmas + model check, and the 48 sanity mutations; theorem C in parallel.
+# See docs/verification-details.md (section 3). By hand: gh workflow run formal-pads.yaml
+# The reflex latency theorem (formal/lat_reflex.sh) runs here too, and alone
+# with: gh workflow run formal-pads.yaml -f reflex_only=true
 name: formal-pads
 
 on:
   workflow_dispatch:
+    inputs:
+      reflex_only:
+        description: Run only the reflex theorem
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: formal-pads-${{ github.workflow == 'formal-pads' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  formal-pads:
+  reflex:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
         uses: YosysHQ/setup-oss-cad-suite@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Timing non-interference at the pads (P, UART, lemmas, model check)
+      - name: Reflex theorem (A CLKDIV 0, B IMEM writes, D any CLKDIV 1-15), covers, checks that must fail
+        run: formal/lat_reflex.sh
+
+  formal-pads:
+    if: ${{ !inputs.reflex_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: formal/ni_pad.sh (P, UART, lemmas)
         run: NI_PAD_ONLY="xh foot pins P uart" formal/ni_pad.sh
-      - name: Pad-level sanity (44 checks that must each find a counterexample)
+      - name: formal/ni_pad_sanity.sh
         run: NI_JOBS=4 formal/ni_pad_sanity.sh
 
   formal-pads-ct:
+    if: ${{ !inputs.reflex_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
         uses: YosysHQ/setup-oss-cad-suite@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Timing non-interference at the pads, constant-time programs (theorem C)
+      - name: formal/ni_pad.sh (C)
         run: NI_PAD_ONLY=C formal/ni_pad.sh

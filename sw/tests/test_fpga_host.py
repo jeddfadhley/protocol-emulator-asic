@@ -29,12 +29,21 @@ class ModelSpi:
         self.midi = None             # optional UartSource on ui_in[3] (MIDI in)
         self.ui_devs = []            # (device, ui bit): step(wires) -> level, as ModelBench.ui
         self.ui_drive = 0xFF         # what the ui devices drive (seen one clock later)
+        self.gpio_devs = []          # devices on pins 0-7, as ModelBench.gpio
+        self.dev_low = self.dev_high = self.pulldown = 0
 
     def clock(self, **bus):
         """One clock with the pins wired up; returns the bus read data."""
         c = self.core
-        wires, uio, _ = resolve(c.pin_out, c.pin_oe, 0, 0xFF)
-        early, _, _ = resolve(c.pad_early(), c.pin_oe, 0, 0xFF)
+        wires, uio, _ = resolve(c.pin_out, c.pin_oe, self.dev_low, 0xFF, self.dev_high,
+                                self.pulldown)
+        early, _, _ = resolve(c.pad_early(), c.pin_oe, self.dev_low, 0xFF, self.dev_high,
+                              self.pulldown)
+        low = high = 0
+        for d in self.gpio_devs:
+            r = d.step(wires)
+            low, high = (low | r[0], high | r[1]) if isinstance(r, tuple) else (low | r, high)
+        self.dev_low, self.dev_high = low, high
         self.eth.step2(early, wires)
         ui = self.ui_drive
         drive = ui
@@ -67,7 +76,7 @@ class ModelSpi:
                 rx += bytes((w >> 8, w & 0xFF))
             else:
                 self.clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-            if not is_port(addr):
+            if not is_port(addr, self.core.bank, self.core.n):
                 addr = (addr + 1) & 0x7F
         rx += bytes(len(data) - len(rx))          # odd trailing byte reads 0
         self.idle(400 + (self.latency if rd else 0))
@@ -103,9 +112,11 @@ class FakeBridge:
             elif c == ord("R"):
                 del buf[0]
                 midi, devs = self.spi.midi, self.spi.ui_devs   # what is plugged in stays
+                gpio, pd = self.spi.gpio_devs, self.spi.pulldown
                 cycles = self.spi.cycles     # time goes on across a reset
                 self.spi = ModelSpi(self.latency)
                 self.spi.midi, self.spi.ui_devs, self.spi.cycles = midi, devs, cycles
+                self.spi.gpio_devs, self.spi.pulldown = gpio, pd
                 self.outbuf += b"R"
             elif c == ord("S"):
                 if len(buf) < 3:
@@ -266,6 +277,23 @@ def test_cli_usb_sniff_decodes_a_keyboard(link):
     assert rc == 0, out
     assert "typed so far: 'Hi'" in out, out
     assert "! " not in out, out
+
+
+def test_cli_usb_device_enumerates(link):
+    """usb-device over the slow UART bridge: a host following Linux's order
+    (waits shortened) enumerates the board, which switches address on its
+    own after SET_ADDRESS."""
+    from pemu import usbdev
+    host = usbdev.UsbLsHost(usbdev.DP, usbdev.DM, seed=3, attach_after=150_000,
+                            **usbdev.SHORT_TIMING)
+    link.ser.spi.gpio_devs.append(host)
+    link.ser.spi.pulldown = host.pulldown
+    rc, out = run(["usb-device", "--polls", "500"], link)
+    assert rc == 0, out
+    assert host.done and not host.errors, (host.errors[:4], out)
+    assert "SET_ADDRESS 5" in out and "SET_CONFIGURATION 1" in out, out
+    assert "device address 5" in out, out
+    usbdev.check_enumeration(host, None)
 
 
 def test_cli_usb_selftest(link):

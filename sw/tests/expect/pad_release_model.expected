@@ -1,0 +1,21 @@
+# Pad release at reset (model). GPIO0 driven high, with a pull-up; ui_in[7] (strap) = 1.
+# uio_out[0] and uio_oe[0] fall on the same edge, so the wire stays high.
+clock       0 1 2 3 4 5 6 7    (1 column = half a clock)
+            | | | | | | | |
+            ____      ______
+rst_n           |_____|
+            ______
+uio_out[0]        |_________
+            ______
+uio_oe[0]         |_________
+            ________________
+GPIO0 wire
+                  __________
+uo_out[0]   ______|
+
+runs, in clocks, from clock 0:
+rst_n       1x2 0x3 1x3
+uio_out[0]  1x3 0x5
+uio_oe[0]   1x3 0x5
+GPIO0 wire  1x8
+uo_out[0]   0x3 1x5

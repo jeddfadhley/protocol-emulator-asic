@@ -1,12 +1,40 @@
 # Lab wiring card: PEMU on the Basys 3 with the R&S RTB2004
 
 For sitting 2 of the [bench plan](bench-plan.md). Print this page. Every
-command runs from the `sw` folder of the repository, prints the same pins and
+Basys 3 command runs from the `sw` folder of the repository, prints the same pins and
 settings again before it starts, and keeps sending until **Ctrl-C**.
 Rehearse each command at home first (sitting 1b): `python3 -m pemu.fpga lab`
 with no signal name lists them.
 
-## Before you start
+## Tiny Tapeout demo board v3 (RP2350)
+
+For the ASIC sitting, use the Tiny Tapeout MicroPython firmware in
+`ASIC_RP_CONTROL` mode with the input DIP switches off. Copy
+`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` to the board.
+At the REPL, run one of these two clock settings:
+
+```python
+import pemu_board
+pemu_board.selftest()                                  # 50 MHz, default
+pemu_board.selftest(pemu_board.TTBoardSpi(clock_hz=66_000_000))  # 66 MHz
+```
+
+The driver asserts reset, stops any running clock, enables PEMU and pulses
+the project clock ten times with CS high and the reset straps low. It then
+releases reset and starts PWM. The SDK selects a 100 MHz system clock for
+50 MHz or 132 MHz for 66 MHz. Dividing by two gives one system tick high
+and one low. Probe project CLK (GPIO16) against GND. Expect 10 ns per half
+at 50 MHz and 7.58 ns per half at 66 MHz. Use 50 MHz for the shipped demo
+timings and 66 MHz to test silicon speed.
+
+For a host SPI capture, use CS_N on GPIO21 (`ui_in[4]`), SCK on GPIO22
+(`ui_in[5]`), MOSI on GPIO23 (`ui_in[6]`) and MISO on GPIO40
+(`uo_out[7]`). Decode mode 0, MSB first. `TTBoardSpi` bit-bangs these pins
+because the RP2350 assigns GPIO22/23 to SPI0 and GPIO40 to SPI1.
+[Tiny Tapeout board pinout](https://github.com/TinyTapeout/tt-demo-pcb#rp2-pinout)
+and [RP2350 GPIO functions](https://www.raspberrypi.com/documentation/pico-sdk/hardware.html).
+
+## Before you start on the Basys 3
 
 **The Pmod headers are sockets.** Push a male–male jumper wire into each
 Pmod pin you need, and clip the scope lead onto the free end of the jumper

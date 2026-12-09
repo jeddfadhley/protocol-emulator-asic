@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 500" width="910" height="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" role="img" aria-labelledby="t d">
+<title id="t">PEMU block diagram</title>
+<desc id="d">A host talks SPI to the chip's SPI slave, which drives a register bus. The chip has three identical engine slices. Each slice has a 512 by 16 instruction SRAM, an engine that runs one instruction per tick, a CRC unit, a 4-word TX FIFO, a 4-word RX FIFO and a receive line decoder. All three slices share a pin and flag register stage with a half-clock output stage and a two-flop input synchroniser, a three-channel DMA, a 1,024 by 16 packet RAM and a multiply-accumulate unit. The chip has 16 engine pins: 0 to 7 bidirectional, 8 to 14 outputs, 8 to 15 inputs.</desc>
+<style>
+.b{fill:#fff;stroke:#000;stroke-width:1.5}
+.s{fill:#fff;stroke:#000;stroke-width:1.5}
+.c{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:6 4}
+.l{fill:none;stroke:#000;stroke-width:1.5}
+.h{font-weight:700;font-size:13px}
+.m{text-anchor:middle}
+text{fill:#000}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect width="910" height="500" fill="#fff"/>
+
+<!-- chip outline -->
+<text x="116" y="32" class="h" font-size="14">PEMU chip (src/project.v)</text>
+<rect class="c" x="116" y="44" width="674" height="436" rx="8"/>
+
+<!-- host -->
+<rect class="b" x="8" y="150" width="84" height="80" rx="4"/>
+<text x="50" y="186" class="h m">Host</text>
+<text x="50" y="204" class="m">MCU or PC</text>
+<path class="l" d="M92,190 H132" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="103" y="180" class="m">SPI</text>
+
+<!-- SPI slave -->
+<rect class="b" x="132" y="150" width="124" height="80" rx="4"/>
+<text x="194" y="180" class="h m">Host SPI slave</text>
+<text x="194" y="198" class="m">mode 0, 4 pins</text>
+<text x="194" y="214" class="m">pe_spi</text>
+
+<!-- register bus -->
+<path class="l" d="M256,190 H276"/>
+<path class="l" d="M276,135 V456"/>
+<text transform="translate(269,440) rotate(-90)">register bus, 16-bit data</text>
+<path class="l" d="M276,135 H308" marker-end="url(#a)"/>
+<path class="l" d="M276,256 H308" marker-end="url(#a)"/>
+<path class="l" d="M308,296 H276" marker-end="url(#a)"/>
+<path class="l" d="M276,456 H521 V428" marker-end="url(#a)"/>
+<text x="290" y="472">Packet RAM has one port. Priority: host, then DMA, then multiply-accumulate.</text>
+
+<!-- engine slices, three stacked -->
+<rect class="s" x="308" y="66" width="314" height="250" rx="6"/>
+<rect class="s" x="302" y="72" width="314" height="250" rx="6"/>
+<rect class="s" x="296" y="78" width="314" height="250" rx="6"/>
+<text x="308" y="99" class="h" font-size="14">Engine slice, 3 identical copies</text>
+
+<rect class="b" x="308" y="110" width="124" height="50" rx="4"/>
+<text x="370" y="131" class="h m">Instruction SRAM</text>
+<text x="370" y="149" class="m">512 × 16</text>
+
+<rect class="b" x="308" y="172" width="124" height="48" rx="4"/>
+<text x="370" y="192" class="h m">CRC unit</text>
+<text x="370" y="210" class="m">16 or 32 bits</text>
+
+<rect class="b" x="308" y="236" width="124" height="40"/>
+<text x="370" y="261" class="m"><tspan class="h">TX FIFO</tspan> 4 × 16</text>
+<rect class="b" x="308" y="276" width="124" height="40"/>
+<text x="370" y="301" class="m"><tspan class="h">RX FIFO</tspan> 4 × 16</text>
+
+<rect class="b" x="456" y="110" width="142" height="110" rx="4"/>
+<text x="527" y="134" class="h m">Engine</text>
+<text x="527" y="154" class="m">1 instruction per tick</text>
+<text x="527" y="171" class="m">X, Y, shift registers</text>
+<text x="527" y="188" class="m">clock divider, timeout</text>
+<text x="527" y="208" class="m">pe_engine</text>
+
+<rect class="b" x="492" y="244" width="106" height="72" rx="4"/>
+<text x="545" y="262" class="h m">Line decoder</text>
+<text x="545" y="278" class="m">clock recovery</text>
+<text x="545" y="293" class="m">NRZI, Manchester</text>
+<text x="545" y="308" class="m">biphase, destuff</text>
+
+<!-- inside the slice -->
+<path class="l" d="M432,135 H456" marker-end="url(#a)"/>
+<path class="l" d="M432,196 H456" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="l" d="M432,256 H466 V220" marker-end="url(#a)"/>
+<path class="l" d="M480,220 V296 H432" marker-end="url(#a)"/>
+<path class="l" d="M545,244 V220" marker-end="url(#a)"/>
+
+<!-- pins side -->
+<rect class="b" x="644" y="90" width="130" height="110" rx="4"/>
+<text x="709" y="114" class="h m">Pin and flag</text>
+<text x="709" y="130" class="h m">registers</text>
+<text x="709" y="151" class="m">later writer wins:</text>
+<text x="709" y="167" class="m">engine 0, 1, 2,</text>
+<text x="709" y="183" class="m">then host</text>
+
+<rect class="b" x="644" y="212" width="130" height="44" rx="4"/>
+<text x="709" y="231" class="h m">Output stage</text>
+<text x="709" y="247" class="m">half-clock steps</text>
+
+<rect class="b" x="644" y="270" width="130" height="50" rx="4"/>
+<text x="709" y="291" class="h m">Input synchroniser</text>
+<text x="709" y="308" class="m">2 flip-flops</text>
+
+<path class="l" d="M598,140 H644" marker-end="url(#a)"/>
+<path class="l" d="M709,200 V212" marker-end="url(#a)"/>
+<path class="l" d="M644,295 H598" marker-end="url(#a)"/>
+<path class="l" d="M633,295 V180 H598" marker-end="url(#a)"/>
+<circle cx="633" cy="295" r="3"/>
+
+<rect class="b" x="812" y="110" width="90" height="220" rx="4"/>
+<text x="857" y="140" class="h m">16 pins</text>
+<text x="857" y="166" class="m">0–7 in/out</text>
+<text x="857" y="184" class="m">8–14 out</text>
+<text x="857" y="202" class="m">8–15 in</text>
+<path class="l" d="M774,234 H812" marker-end="url(#a)"/>
+<path class="l" d="M812,295 H774" marker-end="url(#a)"/>
+
+<!-- shared blocks -->
+<rect class="b" x="308" y="372" width="124" height="56" rx="4"/>
+<text x="370" y="396" class="h m">DMA</text>
+<text x="370" y="414" class="m">1 channel per engine</text>
+
+<rect class="b" x="460" y="372" width="122" height="56" rx="4"/>
+<text x="521" y="396" class="h m">Packet RAM</text>
+<text x="521" y="414" class="m">1,024 × 16</text>
+
+<rect class="b" x="610" y="372" width="164" height="56" rx="4"/>
+<text x="692" y="396" class="h m">Multiply-accumulate</text>
+<text x="692" y="414" class="m">shared, one owner engine</text>
+
+<path class="l" d="M370,316 V372" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="l" d="M432,400 H460" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="l" d="M582,400 H610" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="l" d="M604,328 V350 H692 V372" marker-start="url(#a)" marker-end="url(#a)"/>
+</svg>

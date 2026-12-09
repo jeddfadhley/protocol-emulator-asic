@@ -12,8 +12,9 @@ pops the RX FIFO at commit, and only if the FIFO was non-empty at load, so
 an aborted or speculative read never loses data.
 
 v5: the memories are single-port synchronous SRAMs. A read of RAM_DATA
-needs a pre-read (`pre`) at RAM_DATA in the clock before its load, as the
-SPI slave issues it; the read helpers here do that. A host write to an
+needs a pre-read (`pre`) at RAM_DATA in the clock before its load. The read
+helpers supply the strobes that the core samples on rising clock edges.
+The SPI synchronizers and MISO pad are outside this bus model. A host write to an
 instruction memory takes its port, so an enabled engine that fetches from it
 stands still for the next clock (no tick, divider held). A TX DMA transfer
 reads the RAM in one clock and its word lands in the TX FIFO at the end of
@@ -68,10 +69,13 @@ def bank_of(e):
     return e >> 1
 
 
-def is_port(addr):
+def is_port(addr, bank=0, engines=ENGINES):
     """Streaming ports: an SPI burst does not advance the address past them."""
     addr &= 0x7F
-    return (addr & 0x60) == 0x40 and (addr & 15) == R_FIFO or addr == A_RAM_DATA
+    if addr == A_RAM_DATA:
+        return True
+    engine = (bank & 1) * 2 + ((addr >> 4) & 1)
+    return (addr & 0x6F) == 0x40 + R_FIFO and not (bank & 2) and engine < engines
 
 
 def dma_word(addr, count, rx):
@@ -410,6 +414,7 @@ class Engine:
     osr: int = 0
     osr_cnt: int = 16
     armed: int = 0
+    edge_sel: int = 0
     edge_lvl: int = 0
     to_cnt: int = 0
     time: int = 0
@@ -557,6 +562,9 @@ class Engine:
         page = 0   # v5 1b: the page armed by this instruction
         pins = Effects()  # instruction's own pin writes, merged under side-set
         cancelled, self.annul = self.annul, 0
+        wait_sel = (ins & 15) | (16 if ins & 0x80 and not ins & 8 else 0)
+        edge_armed = self.armed and self.edge_sel == wait_sel
+        self.armed = 0
 
         if cancelled:
             pass  # skipped: no operation, but side-set and delay as usual
@@ -585,14 +593,14 @@ class Engine:
                     fx.flag_clr |= 1 << (idx & 7)
             elif idx & 8:  # any edge: a change from the level first seen
                 p = rel(idx & 7)
-                done = bool(self.armed) and p != self.edge_lvl
-                if not self.armed:
-                    self.armed, self.edge_lvl = 1, p
+                done = edge_armed and p != self.edge_lvl
+                self.armed = 1
+                if not edge_armed:
+                    self.edge_lvl = p
             else:
                 p = rel(idx & 7)
-                done = bool(self.armed) and p == pol
-                if not done and p != pol:
-                    self.armed = 1
+                done = edge_armed and p == pol
+                self.armed = int(p != pol)
             # An armed WAKE condition also finishes the wait
             if not done and self.wake and self.cond(self.wake, pin_in, flags):
                 done = True
@@ -775,6 +783,8 @@ class Engine:
             self.wake = 0
         else:
             self.to_cnt = (self.to_cnt + 1) & M16
+            if self.armed:
+                self.edge_sel = wait_sel
             self.stalled = 1
 
 
@@ -791,6 +801,12 @@ class Line:
     phase: int = 0
     prev_in: int = 0
     prev_lvl: int = 0
+    man_lvl: int = 0
+    man_pending: int = 0
+    man_valid: int = 0
+    man_due: int = 0
+    man_start: int = 1
+    man_hunt: int = 1
     seen: int = 0
     unlocked: int = 1
     quiet: int = 15
@@ -832,7 +848,7 @@ class Line:
         in_win = (self.phase >> 15 ^ self.phase >> 14) & 1
         bil = code >= 2
         if code == 2:
-            accept, resync = edge and (in_win or self.unlocked), 0x8000
+            accept, resync = edge and (in_win or self.man_hunt), 0x8000
         elif code == 3:
             accept, resync = edge and (not in_win or self.unlocked), 0
         else:
@@ -840,14 +856,39 @@ class Line:
         base = resync if accept else self.phase
         nxt = base + self.bitinc
         thr = self.sample_at << 8
-        sample = nxt >= thr if base < thr else nxt >= thr + 0x10000
+        sample_phase = thr if base < thr else thr + 0x10000
+        sample = nxt >= sample_phase
+        mid_target = 0x80 <= self.sample_at < 0xC0
+        window_end = 0xC000 if base < 0xC000 else 0x1C000
+        end_window = nxt >= window_end
+        pending = code == 2 and self.man_pending
         seen_now = self.seen or (accept and bil)
-        viol = bil and not seen_now
+        valid = seen_now
+        if code == 2:
+            # A result belongs to its edge (or empty window). SAMPLE is
+            # live but cannot change the identity of the oldest result.
+            hit = sample
+            miss = end_window and not self.seen
+            miss_due = mid_target or (hit and sample_phase >= window_end)
+            first_miss = (self.man_start and thr < 0x8000 and hit and
+                          (not end_window or sample_phase < window_end))
+            edge_due = hit or thr == 0x8000 or (mid_target and thr <= self.phase < 0xC000)
+            if accept:
+                sample = pending or edge_due
+            else:
+                sample = (pending and (self.man_due or hit or miss)) or first_miss or (miss and miss_due)
+            sample = bool(self.bitinc and sample)
+            valid = self.man_valid if pending else accept
+        viol = bil and not valid
         se0 = se0_on and not (pin_in >> rx_pin & 1) and not (pin_in >> ((rx_pin + 1) & 15) & 1)
         raw = int(lvl == self.prev_lvl) if code in (1, 3) else lvl
+        if pending:
+            raw = self.man_lvl
         drop = stuff_n != 0 and self.stuff_pend and not self.hold
         serr = drop and raw == self.run_val
-        len_n = self.run_len + 1 if raw == self.run_val and self.run_len != 7 else 1
+        # After a Manchester violation the first zero starts a fresh stuff run.
+        same_run = raw == self.run_val and self.run_len != 7 and not (code == 2 and self.hold)
+        len_n = self.run_len + 1 if same_run else 1
         pend_n = stuff_n != 0 and len_n == stuff_n and (not ones or raw) and not (self.hold and raw)
         en = self.en
         ev_se0 = en and sample and se0
@@ -858,10 +899,34 @@ class Line:
         self.prev_in = lvl
         if not en:
             self.phase, self.prev_lvl, self.seen, self.unlocked, self.quiet = 0, lvl, 0, 1, 15
+            self.man_pending = self.man_valid = self.man_due = 0
+            self.man_start = self.man_hunt = 1
             self.run_val = self.run_len = self.stuff_pend = 0
             self.hold = 1
         else:
             self.phase = nxt & M16
+            if code != 2:
+                self.man_pending = self.man_due = 0
+                self.man_start = self.man_hunt = 1
+            else:
+                if accept or end_window or sample:
+                    self.man_start = 0
+                if accept:
+                    self.man_hunt = 0
+                elif sample and viol:
+                    self.man_hunt = 1
+                if self.bitinc:
+                    if accept:
+                        self.man_lvl = lvl
+                        self.man_valid = 1
+                        self.man_pending = int(pending or not edge_due)
+                        self.man_due = int(pending and edge_due)
+                    elif miss:
+                        self.man_valid = 0
+                        self.man_pending = int(pending or first_miss or not miss_due)
+                        self.man_due = int((pending or first_miss) and miss_due)
+                    elif sample:
+                        self.man_pending = self.man_due = 0
             if ev_se0 or ev_viol or ev_serr:
                 self.hold = 1
             elif deliver and not raw:
@@ -870,12 +935,16 @@ class Line:
                 self.quiet = 0
             elif sample and self.quiet != 15:
                 self.quiet += 1
-            self.seen = 0 if sample else int(bool(seen_now))
+            if code == 2:
+                self.seen = int(bool((seen_now and not end_window) and (not accept or self.bitinc)))
+            else:
+                self.seen = int(bool(not sample and seen_now))
             if sample:
                 if bil:
                     self.unlocked = int(bool(viol))
                 if se0:
-                    self.prev_lvl, self.run_val, self.run_len, self.stuff_pend = 1, 0, 0, 0
+                    self.prev_lvl = int(not (code == 1 and inv))
+                    self.run_val, self.run_len, self.stuff_pend = 0, 0, 0
                 else:
                     self.prev_lvl = lvl
                     if not viol:
@@ -902,7 +971,7 @@ _power_ups = itertools.count(1)
 def power_up_words(n):
     """n words of SRAM contents at power-up. Zero, as the tests were written
     for, unless the environment variable PEMU_MEMINIT is random:<seed>: then
-    seeded random words, different at every reset, as real SRAM powers up
+    seeded random words, different at every power-up, as real SRAM powers up
     (test/rtl_bench.py does the same to the RTL and gate-level SRAMs). A
     program or host that reads a word before writing it then misbehaves."""
     v = os.environ.get("PEMU_MEMINIT", "").strip().lower()
@@ -918,22 +987,25 @@ class Core:
 
     def __init__(self, strap=0, engines=ENGINES):
         self.n = engines
-        self.reset(strap)
+        self.imem = [power_up_words(IMEM_WORDS * IMEM_PAGES) for _ in range(engines)]
+        self.ram = power_up_words(PRAM_WORDS)
+        self.pram_dout = None  # SRAM output is unknown until the first read
+        self._reset_registers(strap)
 
     @property
     def features(self):
         return (FEATURES & ~(7 << 3)) | self.n << 3
 
     def reset(self, strap=0):
-        """Reset. `strap` is ui_in[7] while reset is held: when 1, the
+        """One reset clock with the host bus idle. `strap` is ui_in[7]: when 1, the
         dedicated outputs uo_out[6:0] (pins 8-14) start high (v4)."""
-        n, ne = IMEM_WORDS * IMEM_PAGES, self.n
-        self.imem = [power_up_words(n) for _ in range(ne)]  # one per engine
+        self.clock(ui_in=0x80 if strap else 0, rst_n=False)
+
+    def _reset_registers(self, strap):
+        ne = self.n
         self.imem_sel = 3   # IMEM_SEL: memories a host write reaches
         self.imem_page = 0  # IMEM_PAGE (v5): the page the 0x00-0x3F window writes
         self.freeze = [0] * ne  # v5: the engine's memory was written last clock
-        self.ram = power_up_words(PRAM_WORDS)
-        self.pram_dout = None  # v5: the packet RAM's output register (None: unknown)
         self.dma_land = [None] * ne  # v5: TX word read last clock, landing now
         self.ram_addr = 0
         self.dch = [DmaChannel() for _ in range(ne)]  # v5 1b
@@ -987,13 +1059,13 @@ class Core:
         return self.sync2
 
     def outputs(self):
-        """(uio_out, uio_oe, uo_out[6:0]) as driven by the core."""
+        """(uio_out, uio_oe, uo_out[6:0]) after the falling edge."""
         return self.pin_out & 0xFF, self.pin_oe & 0xFF, (self.pin_out >> 8) & 0x7F
 
     def pad_early(self):
         """Pin values in the first half of the current clock: pins written
         late still show their previous value until the falling edge."""
-        return (self.pin_late & self.pin_prev) | (~self.pin_late & self.pin_out) & M16
+        return ((self.pin_prev & self.pin_late) | (self.pin_out & ~self.pin_late)) & M16
 
     def read(self, addr):
         addr &= 0x7F
@@ -1043,12 +1115,46 @@ class Core:
 
     # ----- one clock -----
 
-    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False):
+    def _dma_grant(self, host_push, host_commit):
+        """First channel able to transfer, when the host leaves the RAM port free."""
+        for c, ch in enumerate(self.dch):
+            if ch.count == 0:
+                continue
+            e = self.engines[c]
+            if ch.rx:
+                if e.rxf and host_commit != c:
+                    return c
+            elif host_push != c and len(e.txf) + (self.dma_land[c] is not None) < FIFO_DEPTH:
+                return c
+        return None
+
+    def clock(self, ui_in=0, uio_in=0, we=False, re=False, addr=0, wdata=0, rc=False, pre=False,
+              rst_n=True):
         """Advance one clock. Returns the read data for this cycle's bus address.
-        `pre` is the SPI slave's pre-read, the clock before a read load."""
+        `pre` is the SPI slave's pre-read, the clock before a read load.
+        With rst_n low, the packet SRAM samples its read before registers reset."""
         addr &= 0x7F
         wdata &= M16
         rdata = self.read(addr)
+        # pe_core clocks a granted packet SRAM read even on a reset edge.
+        # A selected write holds the output even when reset suppresses the write.
+        fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
+        ram_we = we and addr == A_RAM_DATA
+        ram_pre = pre and addr == A_RAM_DATA
+        dma_sel = None if ram_we or ram_pre else self._dma_grant(
+            fifo_eng if we else None, fifo_eng if rc else None)
+        mreq, mwe, maddr, _ = self.mac.request()
+        mac_gnt = mreq and not (ram_we or ram_pre) and dma_sel is None
+        if ram_pre and not ram_we:
+            self.pram_dout = self.ram[self.ram_addr]
+        elif dma_sel is not None and not self.dch[dma_sel].rx:
+            self.pram_dout = self.ram[self.dch[dma_sel].addr]
+        elif mac_gnt and not mwe:
+            self.pram_dout = self.ram[maddr]
+        if not rst_n:
+            self._reset_registers(ui_in & 0x80)
+            return rdata
+
         pin_in = self.pin_in()
         # CTRL/CTRL2 pulses act on the clock after the write. CTRL[10]/[11]
         # restart engines 2/3, so one CTRL write restarts every engine.
@@ -1101,53 +1207,27 @@ class Core:
             pin_oe = (pin_oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
             flags = (flags & ~fx.flag_clr) | fx.flag_set
 
-        # DMA: at most one transfer per clock, channel 0 first, then 1, 2. v5: the
-        # packet RAM has one port, and the host's write or pre-read has it
-        # first. A TX transfer reads the word now; it lands next clock, and
-        # the room test counts it. A channel also stands aside when the host
-        # uses the same FIFO in this clock.
-        ram_we = we and addr == A_RAM_DATA
-        ram_pre = pre and addr == A_RAM_DATA
+        # A granted TX word lands in the FIFO on the following clock.
         dma_push, dma_pop = self.dma_land, [False] * ne
         land = [None] * ne
         dch = [DmaChannel(**vars(ch)) for ch in self.dch]
         ram = self.ram
-        if ram_pre:
-            self.pram_dout = self.ram[self.ram_addr]
-        fifo_eng = self.block_engine(addr) if (addr & 0x6F) == 0x40 + R_FIFO else None
-        dma_used = False
-        for c in range(ne):
+        if dma_sel is not None:
+            c = dma_sel
             ch = self.dch[c]
-            e = self.engines[c]
-            if ch.count == 0 or ram_we or ram_pre:
-                continue
-            if ch.rx:
-                ok = e.rxf and not (rc and fifo_eng == c)
-            else:
-                room = len(e.txf) + (dma_push[c] is not None) < FIFO_DEPTH
-                ok = room and not (we and fifo_eng == c)
-            if not ok:
-                continue
             if ch.rx:
                 ram = list(ram)
-                ram[ch.addr] = e.rxf[0]
+                ram[ch.addr] = self.engines[c].rxf[0]
                 dma_pop[c] = True
             else:
-                land[c] = self.pram_dout = self.ram[ch.addr]
+                land[c] = self.pram_dout
             dch[c].advance()
-            dma_used = True
-            break
 
         # v5 stage 3: the MAC has the RAM port last, when nobody above uses it
         cmd = next((fx.mac_cmd for fx in fxs if fx.mac_cmd is not None), None)
-        mreq, mwe, maddr, _ = self.mac.request()
-        if mreq and not (ram_we or ram_pre or dma_used):
-            if mwe and ram is self.ram:
-                ram = list(ram)
-            elif not mwe:
-                self.pram_dout = ram[maddr]  # the SRAM's output register
-        self.mac.step(not (ram_we or ram_pre or dma_used), ram, cmd,
-                      wdata if (we and addr == A_MAC_CTRL) else None)
+        if mac_gnt and mwe:
+            ram = list(ram)
+        self.mac.step(mac_gnt, ram, cmd, wdata if (we and addr == A_MAC_CTRL) else None)
 
         # FIFOs
         for i, (e, fx) in enumerate(zip(self.engines, fxs)):
@@ -1160,6 +1240,8 @@ class Core:
             if rx_load:
                 e.pop_armed = int(len(rxf) > 0)
             elif rx_commit:
+                e.pop_armed = 0
+            if dma_pop[i] or flush[i]:
                 e.pop_armed = 0
             ntx = txf[1:] if fx.tx_pop else list(txf)
             if tx_push:
@@ -1202,7 +1284,10 @@ class Core:
                     e, off = Engine(), -1  # nothing else
                 if off == R_CLKDIV: e.clkdiv = wdata
                 elif off == R_PROG: e.prog = wdata
-                elif off == R_PINMAP: e.pinmap = wdata
+                elif off == R_PINMAP:
+                    if wdata >> 12 != e.in_base:
+                        e.armed = 0
+                    e.pinmap = wdata
                 elif off == R_PINCFG: e.pincfg = wdata & PINCFG_MASK
                 elif off == R_SHIFT: e.shift = wdata & SHIFT_MASK
                 elif off == R_TIMEOUT: e.timeout = wdata

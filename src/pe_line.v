@@ -42,6 +42,12 @@ module pe_line (
   reg [15:0] phase;
   reg        prev_in;  // line level last clock (edge detection)
   reg        prev_lvl; // line level at the last sample (NRZI, biphase)
+  reg        man_lvl;  // level after the accepted Manchester mid-bit edge
+  reg        man_pending; // an accepted bit (or a closed, missed window) awaits delivery
+  reg        man_valid; // pending result came from an edge, rather than a miss
+  reg        man_due;   // its deadline already passed on a busy delivery clock
+  reg        man_start; // early sample before the first edge/window close
+  reg        man_hunt;  // accept the first edge after enable or violation
   reg        seen;     // Manchester/biphase: the bit's transition was seen
   reg        unlocked; // Manchester/biphase: the last sample was a violation
   reg [3:0]  quiet;    // samples since the last accepted edge (saturates)
@@ -77,7 +83,7 @@ module pe_line (
   reg [15:0] resync;
   always @(*) begin
     case (code)
-      C_MAN:   begin accept = edg && (in_win || unlocked);  resync = 16'h8000; end
+      C_MAN:   begin accept = edg && (in_win || man_hunt); resync = 16'h8000; end
       C_BIPH:  begin accept = edg && (!in_win || unlocked); resync = 16'h0000; end
       default: begin accept = edg && (!sync_fall || fall);  resync = 16'h0000; end
     endcase
@@ -99,26 +105,53 @@ module pe_line (
   wire        smp_ph  = bitinc > gap_ph;
   wire        smp_rs  = bitinc > gap_rs;
   wire [15:0] nxt     = accept ? nxt_rs : nxt_ph;
-  wire        sample  = accept ? smp_rs : smp_ph;
+  // Each accepted edge makes one bit. Closing an uncredited window
+  // makes one miss. Either result can outlive the window that made it.
+  wire man = code == C_MAN;
+  wire running = |bitinc;
+  wire mid_target = sample_at[7:6] == 2'b10;
+  wire before_target = phase[15:8] < sample_at;
+  wire end_window = bitinc > {~in_win, phase[14], ~phase[13:0]};
+  wire miss = end_window && !seen;  // free-running phase candidate only
+  // Order the target and close on the circular interval (phase, phase+inc].
+  wire after_close = phase[15:14] == 2'b11;
+  wire target_last = (sample_at[7:6] == 2'b11 || !before_target) &&
+                     (!after_close || (sample_at[7:6] == 2'b11 && !before_target));
+  wire miss_due = mid_target || (smp_ph && target_last);
+  wire first_early = man_start && !sample_at[7] && (!end_window || !target_last);
+  wire first_miss = first_early && smp_ph;
+  wire target_on_edge = sample_at == 8'h80 ||
+                        (mid_target && phase[15:14] == 2'b10 && !before_target);
+  wire edge_due = smp_rs || target_on_edge;
 
-  // the sample, decoded
+  // At most one new result per clock. A new result forces out any older
+  // result. If both are due, carry the younger one's deadline forward.
+  // Compute enables alongside the threshold comparison. The carry path
+  // only selects an already qualified sample.
+  wire on_target = !man || man_pending || first_early || (miss && target_last);
+  wire free_now = man && ((man_due && running) || (miss && (man_pending || mid_target)));
+  wire edge_now = man && running && (man_pending || target_on_edge);
+  wire sample = accept ? (smp_rs || edge_now) : ((on_target && smp_ph) || free_now);
   wire seen_now = seen || (accept && biphase_like);
-  wire viol     = biphase_like && !seen_now;
+  wire valid = man ? (man_pending ? man_valid : accept) : seen_now;
+  wire viol = biphase_like && !valid;
   wire se0      = se0_on && !pin_in[rx_pin] && !pin_in[rx_pin + 4'd1];
-  wire raw      = (code == C_NRZI || code == C_BIPH) ? (lvl == prev_lvl) : lvl;
+  // The pin may already be in the first half of the following bit.
+  wire raw      = (code == C_NRZI || code == C_BIPH) ? (lvl == prev_lvl) :
+                  (man && man_pending) ? man_lvl : lvl;
   // destuffing: after STUFF equal bits (ones only with ONES) the next bit
   // must differ and is dropped
   wire       stuffing = stuff_n != 3'd0;
   wire       drop     = stuffing && stuff_pend && !hold;
   wire       serr     = drop && raw == run_val;
-  wire [2:0] len_n    = (raw == run_val && run_len != 3'd7) ? run_len + 3'd1 : 3'd1;
+  wire [2:0] len_n    = (raw == run_val && !(man && hold) && run_len != 3'd7) ? run_len + 3'd1 : 3'd1;
   wire       pend_n   = stuffing && len_n == stuff_n && (!ones || raw) && !(hold && raw);
 
-  wire ev_se0  = en && sample && se0;
-  wire ev_viol = en && sample && !se0 && viol;
-  wire ev_serr = en && sample && !se0 && !viol && serr;
-  wire deliver = en && sample && !se0 && !viol && !drop;
-  wire event_  = ev_se0 || ev_viol || ev_serr;
+  wire ev_se0  = en && se0 && sample;
+  wire ev_viol = en && !se0 && viol && sample;
+  wire ev_serr = en && !se0 && !viol && serr && sample;
+  wire deliver = en && !se0 && !viol && !drop && sample;
+  wire event_  = en && (se0 || viol || serr) && sample;
 
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -129,6 +162,12 @@ module pe_line (
       phase <= 16'd0;
       prev_in <= 1'b0;
       prev_lvl <= 1'b0;
+      man_lvl <= 1'b0;
+      man_pending <= 1'b0;
+      man_due <= 1'b0;
+      man_valid <= 1'b0;
+      man_start <= 1'b1;
+      man_hunt <= 1'b1;
       seen <= 1'b0;
       unlocked <= 1'b1;
       quiet <= 4'd15;
@@ -144,6 +183,11 @@ module pe_line (
       if (!en) begin
         phase <= 16'd0;
         prev_lvl <= lvl;
+        man_pending <= 1'b0;
+        man_due <= 1'b0;
+        man_valid <= 1'b0;
+        man_start <= 1'b1;
+        man_hunt <= 1'b1;
         seen <= 1'b0;
         unlocked <= 1'b1;
         quiet <= 4'd15;
@@ -153,15 +197,43 @@ module pe_line (
         hold <= 1'b1;
       end else begin
         phase <= nxt;
+        if (!man) begin
+          man_pending <= 0;
+          man_due <= 0;
+          man_start <= 1;
+          man_hunt <= 1;
+        end else begin
+          if (accept || end_window || sample) man_start <= 0;
+          if (accept) man_hunt <= 0;
+          else if (sample && viol) man_hunt <= 1;
+          if (running) begin
+            if (accept) begin
+              man_lvl <= lvl;
+              man_valid <= 1;
+              man_pending <= man_pending || !edge_due;
+              man_due <= man_pending && edge_due;
+            end else if (miss) begin
+              man_valid <= 0;
+              man_pending <= man_pending || first_miss || !miss_due;
+              man_due <= (man_pending || first_miss) && miss_due;
+            end else if (sample) begin
+              man_pending <= 0;
+              man_due <= 0;
+            end
+          end
+        end
         if (event_) hold <= 1'b1;
         else if (deliver && !raw) hold <= 1'b0;
         if (accept) quiet <= 4'd0;
         else if (sample && quiet != 4'd15) quiet <= quiet + 4'd1;
-        seen <= sample ? 1'b0 : seen_now;
+        if (man)
+          seen <= accept ? running && bitinc < 16'h4000 : seen && !end_window;
+        else
+          seen <= !sample && seen_now;
         if (sample) begin
           if (biphase_like) unlocked <= viol;
           if (se0) begin
-            prev_lvl <= 1'b1;  // the idle state (J) follows an SE0
+            prev_lvl <= !(code == C_NRZI && inv);  // J in the NRZI comparator's polarity
             run_val <= 1'b0;
             run_len <= 3'd0;
             stuff_pend <= 1'b0;
@@ -230,6 +302,11 @@ module pe_line (
     end
   end
   always @(*) begin
+    // Check the constant-window comparator and the ordering on a step
+    // that crosses both thresholds, including a wrap or an exact hit.
+    assert (end_window == (bitinc > (16'hBFFF - phase)));
+    if (man && end_window && smp_ph)
+      assert (target_last == (gap_ph >= (16'hBFFF - phase)));
     // a sample is a bit, a dropped stuff bit or one event, never two
     assert (!(deliver && event_));
     assert ((ev_se0 + ev_viol + ev_serr) <= 2'd1);

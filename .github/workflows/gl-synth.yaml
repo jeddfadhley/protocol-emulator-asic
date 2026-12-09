@@ -2,6 +2,11 @@ name: gl-synth
 
 on:
   workflow_dispatch:
+    inputs:
+      expect_a16:
+        description: 'Accept the documented v5-final pad-release findings'
+        type: boolean
+        default: false
   push:
     branches: [v5-final, v6, 'v5-*', 'v6-*']
     paths: ['src/**', 'test/**']
@@ -21,7 +26,7 @@ jobs:
     env:
       PDK: ihp-sg13cmos5l
       # ttihp27a on sg13cmos5l, also recorded in A16's tt_submission/pdk.json.
-      LIBRELANE_VERSION: 3.1.0.dev8
+      LIBRELANE_VERSION: 3.1.0rc1
       PDK_VERSION: e73adb4045731ddec21634146d536380057f6a26
     steps:
       - uses: actions/checkout@v6
@@ -40,11 +45,11 @@ jobs:
       - name: Run LibreLane through technology mapping and the Yosys checks
         run: |
           python -m librelane --docker-no-tty --dockerized --pdk "$PDK" \
-            --run-tag synth --force-run-dir runs/synth --hide-progress-bar \
+            --run-tag synth --hide-progress-bar \
             --to Checker.YosysSynthChecks src/config_merged.json
       - name: Package the synthesis netlist and the functional GL inputs
         run: |
-          run=runs/synth
+          run=src/runs/synth
           mkdir -p inputs/pdk
           cp "$(jq -er .nl "$run"/*-yosys-synthesis/state_out.json)" inputs/gate_level_netlist.v
           root=$(jq -er .PDK_ROOT "$run/resolved.json")
@@ -71,11 +76,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Check drivers, latches, output resets and both edges of every pad
+      - name: Install structural check tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y yosys
           pip install pyyaml z3-solver
-          python tools/gl_pad_lint.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test the bounded pad reset check
+        run: python test/test_gl_pad_lint.py
+      - name: Check drivers, latches, output resets and both edges of every pad
+        env:
+          EXPECT_A16: ${{ inputs.expect_a16 && github.ref == 'refs/heads/v5-final' }}
+        run: |
+          args=()
+          if [[ "$EXPECT_A16" == true ]]; then args+=(--expect-a16); fi
+          python tools/gl_pad_lint.py "${args[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
   plan:
     runs-on: ubuntu-24.04
@@ -112,6 +125,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       GATES: 'yes'

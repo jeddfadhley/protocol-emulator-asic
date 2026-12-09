@@ -32,8 +32,8 @@
 // NI_HALF steps in half clocks; ni_pad.sh also defines NI_XH so the chip is
 // tt_xh (ni_pad_chip.vh), or leaves it out to use Yosys's clk2fflogic.
 //
-// NI_FOOT (one chip, one solver step per clock, every state, reachable or
-//   not, no assumptions): what each engine actually writes on a clock lies
+// NI_FOOT (one chip, one solver step per clock, arbitrary initial state
+//   and inputs): after the first edge, what each engine writes lies
 //   inside its footprint (ni_pad_lib.v), early writes inside the early
 //   part and late writes inside the late part. A lemma: the theorems below
 //   do not depend on it, it says the footprint is not loose.
@@ -43,7 +43,7 @@
 //   NI_HALF both clock edges are modelled (clk2fflogic: one solver step
 //   per half clock, so the falling-edge register of the late path is the
 //   real RTL) and THE CLAIM is on the pads themselves: in each half clock,
-//   every pad (uo_out[6:0], uio_out[7:0]) and every output enable
+//   every continuously driven pad (uo_out[6:0], enabled uio_out[7:0]) and every output enable
 //   (uio_oe[7:0]) of EITHER chip changes only on a pin in Opp, and Opp is
 //   the same for both chips. Opp for the half clock after a rising edge is
 //   the early footprint of the instructions evaluated in the clock before,
@@ -122,14 +122,15 @@ module ni_pad (
 
 `ifdef NI_FOOT
   // ------------------------------------------------------------------
-  // One chip, any state at all (BMC and induction at depth 1). What each
-  // engine actually writes this clock lies inside its footprint, with the
-  // right timing.
+  // Every rising edge loads the cached MOV, SET and side-set masks for
+  // the new PINMAP/PINCFG. Check from that first edge even without reset.
+  reg foot_clocked = 1'b0;
+  always @(posedge clk) foot_clocked <= 1'b1;
   `define NI_FOOT_E(E) \
       assert ((a_e``E``_out_mask & ~a_e``E``_late_val & ~a_fe``E) == 16'h0); \
       assert ((a_e``E``_out_mask & a_e``E``_late_val & ~a_fl``E) == 16'h0); \
       assert ((a_e``E``_oe_mask & ~a_fo``E) == 16'h0);
-  always @(*) begin
+  always @(*) if (foot_clocked) begin
     `NI_FOOT_E(0)
     `NI_FOOT_E(1)
     `NI_FOOT_E(2)
@@ -221,6 +222,7 @@ module ni_pad (
   // ---------------------------------------------------------------- ASSERT
   // The timing state, asserted (the induction needs it, and it is the
   // claim at the engine level): never assumed.
+  // The saved any-edge selector always has its unused polarity bit clear.
   `define NI_SAME(E) \
       assert (a_e``E``_clkdiv == b_e``E``_clkdiv && a_e``E``_prog == b_e``E``_prog); \
       assert (a_e``E``_pinmap == b_e``E``_pinmap && a_e``E``_pincfg == b_e``E``_pincfg); \
@@ -233,6 +235,9 @@ module ni_pad (
       assert (a_e``E``_to_cnt == b_e``E``_to_cnt && a_e``E``_stalled == b_e``E``_stalled); \
       assert (a_e``E``_wake == b_e``E``_wake); \
       assert (a_e``E``_armed == b_e``E``_armed && a_e``E``_edge_lvl == b_e``E``_edge_lvl); \
+      assert (a_e``E``_edge_sel == b_e``E``_edge_sel); \
+      assert (!(a_e``E``_edge_sel[3] && a_e``E``_edge_sel[4])); \
+      assert (!(b_e``E``_edge_sel[3] && b_e``E``_edge_sel[4])); \
       assert (a_e``E``_done == b_e``E``_done && a_e``E``_trapped == b_e``E``_trapped); \
       assert (a_e``E``_jump == b_e``E``_jump); \
       if (a_e``E``_jump) assert (a_e``E``_jump_addr == b_e``E``_jump_addr); \

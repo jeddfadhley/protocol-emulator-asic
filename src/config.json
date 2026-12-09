@@ -30,12 +30,14 @@
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 20,
+  "//": "Constrained and signed off at 66 MHz; run at 50 MHz (info.yaml clock_hz).",
+  "CLOCK_PERIOD": 15.151515,
+  "IO_DELAY_CONSTRAINT": 26.4,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "//": "v5-speed: hold is repaired at the slow corner only (PNR_CORNERS below), so with margin",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.35,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.3,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.20,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.10,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
@@ -50,15 +52,12 @@
   "//": "ran past CI's 6-hour limit.",
   "OPENROAD_THREADS": 4,
 
-  "//": "PEMU: sign off setup timing at the typical corner (1.20 V, 25 C), as v2 was",
-  "//": "and as the timing repair targets. LibreLane 3.1 fails the run on a setup",
-  "//": "violation in any corner; the slow corner (1.08 V, 125 C) reaches about",
-  "//": "48 MHz and is reported, not hidden, in docs/verification.md 6. Hold is",
-  "//": "still checked at every corner.",
-  "TIMING_VIOLATION_CORNERS": ["nom_typ_1p20V_25C"],
+  "//": "Setup and hold are checked at every corner. Signed off at 66 MHz on LibreLane 3.1.0rc1",
+  "//": "(run 48222617918): setup slack +0.617 ns slow / +1.80 typ / +2.27 fast, hold +0.110 ns fast; run at 50 MHz.",
+  "TIMING_VIOLATION_CORNERS": ["*"],
 
   "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",
-  "//": "IHP-Open-PDK commit 2bbec755, the PDK the cmos5l flow pins). The recipe is tt_um_loom's",
+  "//": "IHP-Open-PDK 2bbec755; byte-identical at e73adb40, the PDK of run 48222617918). Recipe: tt_um_loom's",
   "//": "(github.com/thomasgilbert481/tt_um_loom, src/config.json and src/pdn_cfg.tcl), which took a",
   "//": "512x16 through hardening, precheck and gl_test on cmos5l, with KLayout DRC sign-off as in",
   "//": "github.com/MarcosAsh/protocol-emulator (three 512x16 along the bottom edge of an 8x4 block).",

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>How PEMU is checked</title>
+<desc>The specification is executed by the Python reference model. The RTL is run in lockstep with the model on every clock in constrained-random tests, and formal proofs cover the RTL's pad timing and eight firmware programs. The gate-level netlist is compared with the RTL. An FPGA bitstream is built in CI but has not been run on a board. In the stranger test, programs written by outside agents run on the model, RTL and gate level, and unmodified sigrok decoders judge the pin traces.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A1A1A"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6B6B"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4315C"/></marker></defs>
+<rect width="800" height="470" fill="#FFFFFF"/>
+<text x="16" y="28" font-size="18" fill="#1A1A1A" font-weight="700">How the chip is checked</text>
+<text x="16" y="50" font-size="13" fill="#6B6B6B">Arrows point from what is checked to what checks it, or from a design to the next form of it.</text>
+<rect x="16" y="196" width="106" height="84" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="69" y="233.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Spec</text>
+<text x="69" y="252.54" font-size="13" fill="#6B6B6B" text-anchor="middle">docs/isa.md</text>
+<rect x="146" y="196" width="150" height="84" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="221" y="224.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Reference model</text>
+<text x="221" y="243.04" font-size="13" fill="#6B6B6B" text-anchor="middle">Python, executes</text>
+<text x="221" y="262.04" font-size="13" fill="#6B6B6B" text-anchor="middle">the spec</text>
+<rect x="386" y="196" width="150" height="84" rx="4" fill="#F6E3EA" stroke="#B4315C" stroke-width="1.5"/>
+<text x="461" y="233.4" font-size="15" fill="#1A1A1A" text-anchor="middle" font-weight="700">RTL</text>
+<text x="461" y="253.4" font-size="14" fill="#6B6B6B" text-anchor="middle">Verilog, src/</text>
+<rect x="626" y="196" width="158" height="84" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="705" y="224.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Gate level</text>
+<text x="705" y="243.04" font-size="13" fill="#6B6B6B" text-anchor="middle">netlist from</text>
+<text x="705" y="262.04" font-size="13" fill="#6B6B6B" text-anchor="middle">the layout flow</text>
+<line x1="122" y1="246" x2="144" y2="246" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="341" y="214" font-size="12" fill="#1A1A1A" text-anchor="middle">lockstep,</text>
+<text x="341" y="228" font-size="12" fill="#1A1A1A" text-anchor="middle">every clock</text>
+<line x1="298" y1="246" x2="384" y2="246" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="384" y1="262" x2="298" y2="262" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="581" y="214" font-size="12" fill="#1A1A1A" text-anchor="middle">same pins,</text>
+<text x="581" y="228" font-size="12" fill="#1A1A1A" text-anchor="middle">every clock</text>
+<line x1="538" y1="246" x2="624" y2="246" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="146" y="74" width="210" height="62" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="251" y="100.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Constrained random</text>
+<text x="251" y="119.54" font-size="13" fill="#6B6B6B" text-anchor="middle">150 seeds in CI</text>
+<path d="M251,136 L251,160 L341,160 L341,200" fill="none" stroke="#6B6B6B" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<rect x="386" y="74" width="226" height="62" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="499" y="100.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Formal proofs on the RTL</text>
+<text x="499" y="119.54" font-size="13" fill="#6B6B6B" text-anchor="middle">pad timing · 8 programs</text>
+<line x1="461" y1="194" x2="461" y2="138" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="640" y="74" width="144" height="62" rx="4" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="712" y="91.68" font-size="13" fill="#6B6B6B" text-anchor="middle" font-weight="700">FPGA board</text>
+<text x="712" y="109.68" font-size="12" fill="#6B6B6B" text-anchor="middle">built in CI,</text>
+<text x="712" y="127.68" font-size="12" fill="#6B6B6B" text-anchor="middle">not yet run</text>
+<path d="M520,196 L520,166 L712,166 L712,138" fill="none" stroke="#6B6B6B" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<line x1="16" y1="312" x2="784" y2="312" stroke="#BDBDBD" stroke-width="1"/>
+<text x="16" y="334" font-size="15" fill="#1A1A1A" font-weight="700">Programs written by outsiders, judged by someone else's decoder</text>
+<rect x="16" y="352" width="170" height="76" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="101" y="376.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Stranger test</text>
+<text x="101" y="395.04" font-size="13" fill="#6B6B6B" text-anchor="middle">outside agent writes</text>
+<text x="101" y="414.04" font-size="13" fill="#6B6B6B" text-anchor="middle">the program</text>
+<rect x="226" y="352" width="170" height="76" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="311" y="376.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Run it</text>
+<text x="311" y="395.04" font-size="13" fill="#6B6B6B" text-anchor="middle">model, RTL over SPI,</text>
+<text x="311" y="414.04" font-size="13" fill="#6B6B6B" text-anchor="middle">gate level</text>
+<rect x="436" y="352" width="150" height="76" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="511" y="385.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Pin trace</text>
+<text x="511" y="404.54" font-size="13" fill="#6B6B6B" text-anchor="middle">every clock</text>
+<rect x="626" y="352" width="158" height="76" rx="4" fill="#F6E3EA" stroke="#B4315C" stroke-width="1.5"/>
+<text x="705" y="376.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">sigrok decoder</text>
+<text x="705" y="395.04" font-size="13" fill="#6B6B6B" text-anchor="middle">unmodified</text>
+<text x="705" y="414.04" font-size="13" fill="#6B6B6B" text-anchor="middle">→ pass or fail</text>
+<line x1="186" y1="390" x2="224" y2="390" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="396" y1="390" x2="434" y2="390" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="586" y1="390" x2="624" y2="390" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M221,282 L221,294 L705,294 L705,282" fill="none" stroke="#6B6B6B" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<line x1="461" y1="282" x2="461" y2="294" stroke="#6B6B6B" stroke-width="1.25" stroke-dasharray="4 3"/>
+<line x1="311" y1="294" x2="311" y2="350" stroke="#6B6B6B" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<text x="318" y="308" font-size="12" fill="#6B6B6B">the same three</text>
+<text x="16" y="456" font-size="11" fill="#6B6B6B">Sources: docs/writeup.md (Verification, Protocol draw results), docs/verification.md, stranger/README.md (Rule 8), docs/fpga.md.</text>
+</svg>

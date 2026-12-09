@@ -14,6 +14,7 @@
 # v5 stage 4: P2 and H2 are P and H with NI_FOCUS2 (engine 2 alone, engines
 # 0 and 1 off), for the mutations that need the third engine to run.
 cd "$(dirname "$0")"
+. ./counterexample.sh
 SOLVER=${1:-yices}
 ONLY=${NI_PAD_ONLY:-"P H C P2 H2 foot pins uart"}
 JOBS=${NI_JOBS:-8}
@@ -39,7 +40,7 @@ check() {
   # $m, so the mutated copy is the one read
   d=tt_x; sync="async2sync; dffunmap"
   case $mode in
-    foot) defs="-DNI_FOOT";                   top=ni_pad;  h=ni_pad.v;  flow=$sync; t=1 ;;
+    foot) defs="-DNI_FOOT";                   top=ni_pad;  h=ni_pad.v;  flow=$sync; t=2 ;;
     pins) defs="-DNI_HALF";                   top=ni_pins; h=ni_pins.v; flow="clk2fflogic"; t=12; d=tt_pins ;;
     P)    defs="-DNI_FOCUS";                  top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
     H)    defs="-DNI_FOCUS -DNI_HALF -DNI_XH"; top=ni_pad; h=ni_pad.v;  flow=$sync; t=14; d=tt_xh ;;
@@ -48,12 +49,12 @@ check() {
     C)    defs="-DNI_FOCUS -DNI_CT";          top=ni_pad;  h=ni_pad.v;  flow=$sync; t=10 ;;
     uart) defs="";                            top=ni_uart; h=ni_uart.v; flow=$sync; t=20 ;;
   esac
-  (cd $m && yosys -q -p "read_verilog -formal ../../$d.v; read_verilog -formal $defs ni_pad_lib.v $h; prep -top $top; $flow; write_smt2 -wires check.smt2" > yosys.log 2>&1)
+  (cd $m && yosys -q -p "read_verilog -formal ../../$d.v; read_verilog -formal $defs ni_pad_lib.v $h; prep -top $top; $flow; write_smt2 -wires check.smt2" > yosys.log 2>&1) || { echo "!! $name: yosys failed (see $m/yosys.log)"; return; }
   [ -s $m/check.smt2 ] || { echo "!! $name: yosys failed (see $m/yosys.log)"; return; }
   t0=$(date +%s)
   if yosys-smtbmc -s "$SOLVER" -t $t --presat $m/check.smt2 > $m/bmc.log 2>&1; then
     echo "!! $name: no counterexample in $t steps (the proof would be vacuous)"
-  elif grep -q "Assert failed" $m/bmc.log; then
+  elif found_counterexample "$?" "$m/bmc.log"; then
     echo "ok $name: counterexample found, as it should be ($(tr '\r' '\n' < $m/bmc.log | grep -o 'Assert failed in [a-z_]*' | head -1 | cut -d' ' -f4), step $(tr '\r' '\n' < $m/bmc.log | grep -o 'Checking assertions in step [0-9]*' | tail -1 | grep -o '[0-9]*$'), $(( $(date +%s) - t0 )) s)"
   else
     echo "!! $name: the check did not run (see $m/)"

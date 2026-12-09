@@ -46,7 +46,8 @@ module tb_core ();
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
       .bus_rdata(bus_rdata),
-      .bus_dec  (bus_dec)
+      .bus_dec  (bus_dec),
+      .fifo_port()
   );
 
   // v5-speed: the bus decode of this clock's bus (on the chip it is

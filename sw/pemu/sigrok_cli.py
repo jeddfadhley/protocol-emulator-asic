@@ -10,9 +10,11 @@ and the stand-in's annotations, and later runs the real, unmodified
 sigrok-cli + libsigrokdecode (C) on the same file and compares.
 
     cd sw
-    python3 -m pemu.sigrok_cli export-independent OUT   # the 26 checks of pemu.independent
+    python3 -m pemu.sigrok_cli export-independent OUT   # the 27 checks of pemu.independent
     python3 -m pemu.sigrok_cli export-independent --timing all OUT
-                                    # + the 5 real-speed variants (minutes; parallel)
+                                    # + the 6 real-speed variants (minutes; parallel)
+    python3 -m pemu.sigrok_cli export-independent --timing stacked OUT
+                                    # the 12 stacked device decoders (pemu.stacked)
     python3 -m pemu.sigrok_cli compare OUT/manifest.json # needs sigrok-cli on PATH
 
 stranger/judge.py --export OUT does the same for the stranger test.
@@ -49,13 +51,14 @@ UNITSIZE = 3
 
 # ----- writing sigrok session files -----
 
-def write_sr(path, samples, samplerate):
-    """Write a trace (ints, bit k = CHANNELS[k]) as a sigrok session file
-    (srzip version 2, as written by libsigrok's output/srzip.c)."""
+def write_sr(path, samples, samplerate, names=CHANNELS):
+    """Write a trace (ints, bit k = names[k]; 24 channels) as a sigrok
+    session file (srzip version 2, as written by libsigrok's output/srzip.c)."""
+    assert len(names) == len(CHANNELS)
     meta = ["[global]", "sigrok version=0.5.2", "", "[device 1]",
-            "capturefile=logic-1", f"total probes={len(CHANNELS)}",
+            "capturefile=logic-1", f"total probes={len(names)}",
             f"samplerate={int(samplerate)}", "total analog=0"]
-    meta += [f"probe{k + 1}={name}" for k, name in enumerate(CHANNELS)]
+    meta += [f"probe{k + 1}={name}" for k, name in enumerate(names)]
     meta += [f"unitsize={UNITSIZE}", ""]
     words = array.array("I", samples)            # 32-bit, then keep the low 3 bytes
     if sys.byteorder == "big":
@@ -184,7 +187,7 @@ def standin_version():
             "decoders_dir": d}
 
 
-# ----- export: the 26 independent checks (and their real-speed variants) -----
+# ----- export: the 27 independent checks (and their real-speed variants) -----
 
 def _export_one(outdir, timing, index):
     """Run check `index` of independent.checks(timing) with recording on and
@@ -239,6 +242,8 @@ def export_independent(outdir, timing="fast", jobs=None):
 # ----- compare: run the real sigrok-cli -----
 
 LINE = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "(.*?)"(?: ".*")?$')
+LINE_START = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "')
+LINE_MULTI = re.compile(r'^(\d+)-(\d+) ([^:]+): ([^:]+): "(.*?)"(?: ".*")?$', re.S)
 
 
 def sigrok_cli_cmd(entry, path, cli="sigrok-cli"):
@@ -253,14 +258,29 @@ def run_cli(entry, path, cli="sigrok-cli"):
     cmd = sigrok_cli_cmd(entry, path, cli)
     p = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     rows, junk = [], []
+    pending = None
     for line in p.stdout.splitlines():
-        m = LINE.match(line)
+        # A text with newlines in it (spiflash's status register decode)
+        # comes out over several lines: join them until the quotes close.
+        if pending is not None:
+            pending += "\n" + line
+            m = LINE_MULTI.match(pending)
+            if not m:
+                continue
+            pending = None
+        else:
+            m = LINE.match(line)
+            if not m and LINE_START.match(line):
+                pending = line
+                continue
         if m:
             # sigrok-cli names the decoder instance ("uart-1"); the stand-in the decoder
             rows.append([int(m.group(1)), int(m.group(2)), re.sub(r"-\d+$", "", m.group(3)),
                          m.group(4), m.group(5)])
         elif line.strip():
             junk.append(line)
+    if pending is not None:
+        junk.append(pending)
     crit = [ln for ln in p.stderr.splitlines() if "critical" in ln.lower() or "error" in ln.lower()]
     return rows, {"cmd": cmd, "rc": p.returncode, "unparsed": junk[:10], "stderr": crit[:10]}
 
@@ -295,13 +315,28 @@ def stranger_verdict(rows, want, ann):
     return got == list(want) and not bad, got, bad
 
 
+def stacked_line(entries, same_by_name):
+    """The separate count of the stacked device decoders: a check passes
+    when its assertions held on the stand-in and sigrok-cli gave identical
+    annotations for every decoder run of it."""
+    checks = {}
+    for e in entries:
+        ok = e["check_status"] == "PASS" and same_by_name.get(e["name"], False)
+        checks[e["check"]] = checks.get(e["check"], True) and ok
+    good = [c for c, ok in checks.items() if ok]
+    bad = [c for c, ok in checks.items() if not ok]
+    return (f"\n**stacked decoders: {len(good)}/{len(checks)}** (device decoders stacked on "
+            f"the bus decoders; a separate count, not protocols)" +
+            (f"; failing: {', '.join(bad)}" if bad else ""))
+
+
 def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
     with open(manifest_path) as f:
         man = json.load(f)
     base = os.path.dirname(os.path.abspath(manifest_path))
     ver = subprocess.run([cli, "--version"], capture_output=True, text=True).stdout
     print(ver)
-    rows_out, failures, stranger = [], 0, []
+    rows_out, failures, stranger, same_by_name = [], 0, [], {}
     for e in man["entries"]:
         ids = [layer["id"] for layer in e["stack"]]
         real, info = run_cli(e, os.path.join(base, e["file"]), cli)
@@ -328,6 +363,7 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
             ok_std, _, _ = stranger_verdict(a, e["want"], e["annotation"])
             verdict = f"stand-in {'PASS' if ok_std else 'FAIL'}, sigrok-cli {'PASS' if ok_real else 'FAIL'}"
             stranger.append((e["name"], ok_std and ok_real))
+        same_by_name[e["name"]] = same
         rows_out.append((e.get("check", e["name"]), e["name"], e["P"], e["samples"],
                          len(a), len(b), {True: "yes", False: "NO", None: "n/a"}[used_ok],
                          "yes" if same else "NO", verdict, diff, " ".join(info["cmd"])))
@@ -345,6 +381,8 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
             lines.append(f"\n**{r[1]}** differs: {r[9]}\n\n`{r[10]}`")
     n = len(rows_out)
     lines.append(f"\n{n - failures}/{n} decoder runs identical between the stand-in and sigrok-cli.")
+    if man.get("timing") == "stacked":
+        lines.append(stacked_line(man["entries"], same_by_name))
     if stranger:
         lines.append("Stranger verdicts (PASS needs both judges): " +
                      ", ".join(f"{s}: {'PASS' if ok else 'FAIL'}" for s, ok in stranger))
@@ -360,10 +398,11 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    e = sub.add_parser("export-independent", help="write the 26 checks' traces + manifest")
+    e = sub.add_parser("export-independent", help="write the 27 checks' traces + manifest")
     e.add_argument("outdir")
-    e.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
-                   help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
+    e.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
+                   help="fast: the 27 checks; real: the 6 real-speed variants; all: both; "
+                        "stacked: the 12 stacked device decoders")
     e.add_argument("--jobs", type=int, default=None, help="processes (default: CPUs)")
     c = sub.add_parser("compare", help="run sigrok-cli on a manifest and compare")
     c.add_argument("manifest")

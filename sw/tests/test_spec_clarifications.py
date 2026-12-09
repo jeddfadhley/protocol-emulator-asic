@@ -14,8 +14,8 @@ level passed to a call is the level present at that edge.
 from pemu import EngineConfig, assemble, setup_writes
 from pemu.model import (A_CTRL, A_DMA0, A_FLAG_CLR, A_FLAG_SET, A_FLAGS, A_ID, A_IMEM_SEL,
                         A_PIN_CLR, A_PIN_IN, A_PIN_LATE, A_PIN_OE, A_PIN_OUT, A_PIN_SET,
-                        A_RAM_ADDR, A_VERSION, R_CRC, R_FIFO, R_ISR, R_OSR, R_STATUS, R_TIME,
-                        R_X, R_Y, Core, dma_word, engine_base)
+                        A_RAM_ADDR, A_VERSION, R_CRC, R_FIFO, R_ISR, R_OSR, R_PINCFG, R_STATUS,
+                        R_TIME, R_TRAP, R_X, R_Y, Core, dma_word, engine_base)
 
 EN0, EN1 = 1, 2
 RESTART0, RESTART1, STEP0, STEP1, FLUSH0 = 1 << 4, 1 << 5, 1 << 6, 1 << 7, 1 << 8
@@ -533,3 +533,57 @@ def test_14_reserved_encodings():
     # swap` (the CRC's halves exchanged: the low half H is 0 here)
     assert ch.reg(0, R_CRC) == 0
     assert ch.reg(0, R_OSR) == 0x3A50 and ch.eng(0).osr_cnt == 4
+
+
+# Cases from the independent model review ------------------------------------
+
+def test_d1_host_push_into_full_tx_fifo_on_pull():
+    ch = Chip()
+    ch.setup(0, "pull block")
+    for word in (1, 2, 3, 4):
+        ch.wreg(0, R_FIFO, word)
+    ch.write(A_CTRL, EN0)
+    ch.wreg(0, R_FIFO, 5)
+    assert ch.reg(0, R_OSR) == 1
+    assert ch.eng(0).txf == [2, 3, 4]
+    assert ch.reg(0, R_STATUS) & (1 << 14)  # TX_OVERFLOW
+
+
+def test_d2_empty_rx_load_on_first_push():
+    ch = Chip()
+    ch.setup(0, "mov isr, x\n.wrap_target\npush block\n.wrap", x=0xBEEF)
+    ch.write(A_CTRL, EN0)
+    ch.clock()  # MOV seeds the first PUSH with a distinguishable word.
+    port = engine_base(0) + R_FIFO
+    assert ch.clock(re=True, addr=port) == 0
+    ch.clock(rc=True, addr=port)  # The second PUSH occurs on the commit.
+    assert ch.eng(0).rxf == [0xBEEF, 0]
+
+
+def test_d3_flush_discards_same_clock_host_push():
+    ch = Chip()
+    ch.write(A_CTRL, FLUSH0)
+    ch.wreg(0, R_FIFO, 7)
+    assert ch.eng(0).txf == []
+    ch.wreg(0, R_FIFO, 8)
+    assert ch.eng(0).txf == [8]
+
+
+def test_d4_disable_discards_partial_divider_period():
+    ch = Chip()
+    ch.setup(0, "jmp 0", clkdiv=2)
+    ch.write(A_CTRL, EN0)
+    ch.clock()
+    ch.write(A_CTRL, 0)    # Second enabled edge of a three-clock period.
+    ch.write(A_CTRL, EN0)  # One disabled edge, then enable without restart.
+    ch.run(2)
+    assert ch.reg(0, R_TIME) == 0
+    ch.clock()
+    assert ch.reg(0, R_TIME) == 1
+
+
+def test_d5_pincfg_and_trap_reserved_bits_read_zero():
+    ch = Chip()
+    for off, expected in ((R_PINCFG, 0xF7FF), (R_TRAP, 0x7FFF)):
+        ch.wreg(0, off, 0xFFFF)
+        assert ch.reg(0, off) == expected

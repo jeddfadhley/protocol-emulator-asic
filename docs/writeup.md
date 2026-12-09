@@ -32,7 +32,7 @@ Sigrok-cli judged the reference-model traces. For the second verdict, the unchan
 
 <!-- draws -->
 
-**FlexRay ran out of data mid-frame.** Its transmitter consumes one byte every 40 clocks. The model bench can write in one clock. A write through the SPI port takes about 220 clocks. The FIFO empties before the host can refill it. This program still fails on the simulated chip. [Host-rate experiment](../test/stranger_slowhost.py) · [Failure analysis](../stranger/README.md#rule-8-reruns-on-the-rtl)
+**FlexRay ran out of data mid-frame.** Its transmitter consumes one byte every 50 clocks, a two-byte FIFO word every 100 ([firmware](../stranger/flexray/flexray_tx.pasm)). The model bench can write in one clock. A write through the SPI port takes about 220 clocks. The FIFO empties before the host can refill it. This program still fails on the simulated chip. [Host-rate experiment](../test/stranger_slowhost.py) · [Failure analysis](../stranger/README.md#rule-8-reruns-on-the-rtl)
 
 ## The timing guarantee
 
@@ -54,7 +54,7 @@ The host loads three engines over SPI. Each has 512 words of instruction memory,
 
 <!-- area -->
 
-The routed 8 × 4 tile meets 50 MHz at the slow corner with +2.13 ns setup slack. Two placements of this design used 56.9% and 61.1% of the placement area. Their fast-corner hold margins were +0.05 ns and +0.31 ns respectively. The latter layout was submitted. [Layout notes](v5-layout-notes.md#option-1-working-repair-at-the-slow-corner-6-dec-evening) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+The routed 8 × 4 tile is constrained and signed off at 66 MHz (15.15 ns clock period, every corner checked, [src/config.json](../src/config.json)) on LibreLane 3.1.0rc1: setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast (`metrics.json` in the run's `GDS_logs` artifact). Run it at 50 MHz, so the difference is margin. [Sign-off run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
 ## Verification
 
@@ -62,7 +62,7 @@ The routed 8 × 4 tile meets 50 MHz at the slow corner with +2.13 ns setup slack
 
 **Eight firmware programs checked against their protocol specifications.** [Firmware proofs](../formal/prog/run.sh) · [Formal run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47858421343)
 
-The firmware proofs cover bounded runs. The separate pad-timing proof uses induction. Its 44 negative checks include deliberate faults in the harness and changes to its assumptions. [Negative checks](../formal/ni_pad_sanity.sh)
+The firmware proofs cover bounded runs. The separate pad-timing proof uses induction. Its negative checks include deliberate faults in the harness and changes to its assumptions. [Negative checks](../formal/ni_pad_sanity.sh)
 
 ### Constrained random
 
@@ -74,7 +74,7 @@ The checker compares engine state and pins each clock, checks one rotating packe
 
 **A reviewer found that a recording could start inverted.** A regression now varies the start phase. [Regression test](../sw/tests/test_autodetect.py#L377-L401) · [Review account](ai-usage.md)
 
-An outside agent wrote 60 blind tests from the public specification and 120 more for named coverage areas. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. Eleven failures expected the host RAM pointer to wrap at word 127. [Test accounting and triage](verification.md#outside-tests-written-from-the-spec-alone-sealed)
+An outside agent wrote 60 blind tests from the public specification and 120 more for named coverage areas. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. Eleven failures expected the host RAM pointer to wrap at word 127. [Test accounting and triage](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed)
 
 ## Limits and reproduction
 

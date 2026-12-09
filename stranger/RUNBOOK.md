@@ -333,8 +333,8 @@ the agents get exactly the pre-registered manual and model whatever lands on
 is started by hand.
 
 ```sh
-MAIN="/Users/jedd/IdeaProjects/tiny tapeout/ttihp-verilog-template-cmos5l"
-W=/Users/jedd/IdeaProjects/pemu-stranger2      # not under $HOME directly: run_agents.sh
+MAIN="$HOME/path/to/this-repo"                 # the main checkout
+W=$HOME/path/to/pemu-stranger2                 # not under $HOME directly: run_agents.sh
                                               # denies reads of the repo's parent folder
 CHAIN=52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971
 ```

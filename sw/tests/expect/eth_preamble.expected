@@ -1,0 +1,14 @@
+# eth_tx, start of a frame: the preamble 1010..., LSB first, at 10 Mbit/s (CLKDIV 0).
+# Manchester: each bit is its inverse, then itself. 1 bit = 5 clocks; every half 2.5.
+# bits: the bit each 5-clock cell carries
+clock         0         5         10        15        20        25        30        35    (1 column = half a clock)
+        . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . . | . . . .
+bits          1         0         1         0         1         0         1         0
+                   __________          __________          __________          __________
+TD+     ------_____|         |_________|         |_________|         |_________|         |____
+              _____          __________          __________          __________          _____
+TD-     ------     |_________|         |_________|         |_________|         |_________|
+
+runs, in clocks, from clock -3:
+TD+     zx3 0x2.5 1x5 0x5 1x5 0x5 1x5 0x5 1x5 0x2.5
+TD-     zx3 1x2.5 0x5 1x5 0x5 1x5 0x5 1x5 0x5 1x2.5

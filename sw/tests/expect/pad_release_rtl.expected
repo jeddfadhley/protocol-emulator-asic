@@ -1,0 +1,22 @@
+# Pad release at reset (RTL, Icarus). The cocotb test lowers rst_n 2 ns after a falling edge:
+# clock 0 is that clock. Reset is synchronous, so the pins change at the next rising edge.
+# GPIO0 wire: tb.uio0_pulled_up (uio_out[0] through a buffer enabled by uio_oe[0], tri1).
+clock       -3  -1  1 2 3    (1 column = half a clock)
+            | | | | | | |
+            _______   ____
+rst_n              |__|
+            __________
+uio_out[0]            |___
+            ________
+uio_oe[0]           |_____
+            ______________
+GPIO0 wire
+                    ______
+uo_out[0]   ________|
+
+runs, in clocks, from clock -3:
+rst_n       1x3.5 0x1.5 1x2
+uio_out[0]  1x5 0x2
+uio_oe[0]   1x4 0x3
+GPIO0 wire  1x7
+uo_out[0]   0x4 1x3

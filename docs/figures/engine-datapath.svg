@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>One PEMU engine: fetch loop and datapath</title>
+<desc>Clock divider and delay counter decide when an instruction is evaluated. The next fetch address (PC plus one or wrap, jump target, trap, hold, restart) goes to the 512-word instruction SRAM, whose word arrives the next clock for decode and execute. Execute updates X, Y, ISR, OSR, CRC and TIME, writes pins through the pin mapping into PIN_OUT and PIN_OE, and reads synchronised input pins. The TX and RX FIFOs connect the shift registers to the host over SPI and to the shared packet RAM through DMA.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A1A1A"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6B6B"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4315C"/></marker></defs>
+<rect width="800" height="560" fill="#FFFFFF"/>
+<text x="16" y="28" font-size="18" fill="#1A1A1A" font-weight="700">One engine: fetch loop and datapath</text>
+<text x="16" y="50" font-size="13" fill="#6B6B6B">Each of the three engines has its own copy of everything here except the shared block at bottom right.</text>
+<rect x="300" y="74" width="104" height="52" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="352" y="95.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">Clock divider</text>
+<text x="352" y="113.68" font-size="12" fill="#6B6B6B" text-anchor="middle">CLKDIV + 1 clocks</text>
+<rect x="416" y="74" width="104" height="52" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="468" y="95.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">Delay counter</text>
+<text x="468" y="113.68" font-size="12" fill="#6B6B6B" text-anchor="middle">counts down</text>
+<line x1="352" y1="126" x2="352" y2="158" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="468" y1="126" x2="468" y2="158" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="358" y="146" font-size="12" fill="#6B6B6B">tick</text>
+<text x="474" y="146" font-size="12" fill="#6B6B6B">zero?</text>
+<rect x="16" y="160" width="240" height="92" rx="4" fill="#F6E3EA" stroke="#B4315C" stroke-width="1.5"/>
+<text x="136" y="182.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Next fetch address</text>
+<text x="136" y="201.54" font-size="13" fill="#6B6B6B" text-anchor="middle">PC + 1, or wrap to WRAP_BOTTOM</text>
+<text x="136" y="220.54" font-size="13" fill="#6B6B6B" text-anchor="middle">jump target · trap · hold</text>
+<text x="136" y="239.54" font-size="13" fill="#6B6B6B" text-anchor="middle">restart at ORIGIN</text>
+<rect x="16" y="292" width="240" height="74" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="136" y="315.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Instruction SRAM</text>
+<text x="136" y="334.04" font-size="13" fill="#6B6B6B" text-anchor="middle">512 × 16 (8 pages of 64)</text>
+<text x="136" y="353.04" font-size="13" fill="#6B6B6B" text-anchor="middle">address registered</text>
+<rect x="300" y="160" width="220" height="92" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="410" y="192.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Decode and execute</text>
+<text x="410" y="211.04" font-size="13" fill="#6B6B6B" text-anchor="middle">8 opcodes, side-set on any</text>
+<text x="410" y="230.04" font-size="13" fill="#6B6B6B" text-anchor="middle">skip, wake, conditions</text>
+<line x1="136" y1="252" x2="136" y2="290" stroke="#B4315C" stroke-width="2" marker-end="url(#aha)"/>
+<path d="M256,329 L278,329 L278,232 L298,232" fill="none" stroke="#B4315C" stroke-width="2" stroke-linejoin="round" marker-end="url(#aha)"/>
+<text x="128" y="276" font-size="12" fill="#B4315C" text-anchor="end">address</text>
+<text x="272" y="276" font-size="12" fill="#B4315C" text-anchor="end">word, next clock</text>
+<line x1="300" y1="184" x2="258" y2="184" stroke="#B4315C" stroke-width="2" marker-end="url(#aha)"/>
+<text x="262" y="176" font-size="11" fill="#B4315C">done,</text>
+<text x="262" y="202" font-size="11" fill="#B4315C">jump</text>
+<rect x="300" y="272" width="220" height="228" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="410" y="292" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Engine state</text>
+<rect x="312" y="300" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="322" y="321" font-size="13" fill="#1A1A1A" font-weight="700">X</text>
+<text x="398" y="321" font-size="11" fill="#6B6B6B" text-anchor="end">16 bits</text>
+<rect x="414" y="300" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="424" y="321" font-size="13" fill="#1A1A1A" font-weight="700">Y</text>
+<text x="500" y="321" font-size="11" fill="#6B6B6B" text-anchor="end">16 bits</text>
+<rect x="312" y="340" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="322" y="361" font-size="13" fill="#1A1A1A" font-weight="700">CRC</text>
+<text x="398" y="361" font-size="11" fill="#6B6B6B" text-anchor="end">16 or 32</text>
+<rect x="414" y="340" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="424" y="361" font-size="13" fill="#1A1A1A" font-weight="700">TIME</text>
+<text x="500" y="361" font-size="11" fill="#6B6B6B" text-anchor="end">ticks</text>
+<rect x="312" y="380" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="322" y="401" font-size="13" fill="#1A1A1A" font-weight="700">OSR</text>
+<text x="398" y="401" font-size="11" fill="#6B6B6B" text-anchor="end">+ count</text>
+<rect x="414" y="380" width="94" height="32" rx="3" fill="#F2F2F2" stroke="#BDBDBD" stroke-width="1"/>
+<text x="424" y="401" font-size="13" fill="#1A1A1A" font-weight="700">ISR</text>
+<text x="500" y="401" font-size="11" fill="#6B6B6B" text-anchor="end">+ count</text>
+<rect x="312" y="438" width="94" height="50" rx="3" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25"/>
+<text x="359" y="458" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">TX FIFO</text>
+<text x="359" y="476" font-size="12" fill="#6B6B6B" text-anchor="middle">4 × 16</text>
+<rect x="414" y="438" width="94" height="50" rx="3" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.25"/>
+<text x="461" y="458" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">RX FIFO</text>
+<text x="461" y="476" font-size="12" fill="#6B6B6B" text-anchor="middle">4 × 16</text>
+<line x1="359" y1="437" x2="359" y2="414" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="366" y="430" font-size="11" fill="#6B6B6B">pull</text>
+<line x1="461" y1="412" x2="461" y2="435" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="468" y="430" font-size="11" fill="#6B6B6B">push</text>
+<line x1="410" y1="252" x2="410" y2="270" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="560" y="74" width="184" height="52" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="652" y="95.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">PIN_OUT, PIN_OE</text>
+<text x="652" y="113.68" font-size="12" fill="#6B6B6B" text-anchor="middle">engine 0, 1, 2, then host</text>
+<rect x="560" y="160" width="184" height="92" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="652" y="183.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">Pin mapping</text>
+<text x="652" y="201.68" font-size="12" fill="#6B6B6B" text-anchor="middle">OUT, SET, side-set bases</text>
+<text x="652" y="219.68" font-size="12" fill="#6B6B6B" text-anchor="middle">DIFF mirror</text>
+<text x="652" y="237.68" font-size="12" fill="#6B6B6B" text-anchor="middle">late: pad on falling edge</text>
+<rect x="560" y="292" width="184" height="74" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="652" y="315.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">Input path</text>
+<text x="652" y="333.68" font-size="12" fill="#6B6B6B" text-anchor="middle">2-flop synchroniser</text>
+<text x="652" y="351.68" font-size="12" fill="#6B6B6B" text-anchor="middle">line decoder, pins 12–14</text>
+<line x1="520" y1="206" x2="558" y2="206" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="652" y1="160" x2="652" y2="128" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="558" y1="329" x2="522" y2="329" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="526" y="320" font-size="11" fill="#6B6B6B">pins</text>
+<rect x="760" y="74" width="24" height="292" rx="3" fill="#F2F2F2" stroke="#6B6B6B" stroke-width="1.25"/>
+<text x="777" y="220" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700" transform="rotate(-90 777 220)">pads</text>
+<line x1="744" y1="100" x2="758" y2="100" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="760" y1="329" x2="746" y2="329" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="16" y="418" width="240" height="82" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="136" y="445.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Host over SPI</text>
+<text x="136" y="464.04" font-size="13" fill="#6B6B6B" text-anchor="middle">loads programs, sets registers</text>
+<text x="136" y="483.04" font-size="13" fill="#6B6B6B" text-anchor="middle">writes TX, reads RX</text>
+<line x1="136" y1="416" x2="136" y2="368" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="144" y="396" font-size="11" fill="#6B6B6B">a program write stalls</text>
+<text x="144" y="409" font-size="11" fill="#6B6B6B">the engine for 1 clock</text>
+<line x1="256" y1="452" x2="298" y2="452" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="298" y1="476" x2="258" y2="476" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="560" y="418" width="224" height="82" rx="4" fill="#F2F2F2" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="672" y="445.68" font-size="13" fill="#1A1A1A" text-anchor="middle" font-weight="700">Shared by all three</text>
+<text x="672" y="463.68" font-size="12" fill="#6B6B6B" text-anchor="middle">packet RAM, 1,024 words</text>
+<text x="672" y="481.68" font-size="12" fill="#6B6B6B" text-anchor="middle">DMA channel per engine · MAC</text>
+<line x1="558" y1="452" x2="522" y2="452" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="522" y1="476" x2="558" y2="476" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="532" y="446" font-size="11" fill="#6B6B6B">DMA</text>
+<text x="16" y="530" font-size="12" fill="#6B6B6B">Pink: the fetch loop. The next address is chosen in the same clock as the decision, so a taken jump costs no extra clock.</text>
+<text x="16" y="548" font-size="11" fill="#6B6B6B">Sources: docs/isa.md sections 1, 2, 2.1, 2.4, 2.6, 3a, 8; src/pe_engine.v (fetch_addr, freeze).</text>
+</svg>

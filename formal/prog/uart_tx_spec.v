@@ -18,12 +18,20 @@
 // not asked for, and each frame starting within 3 clocks of its byte being
 // available. (CLKDIV = 0 here; ticks are CLKDIV + 1 clocks apart for any
 // CLKDIV, proven in formal/run.sh.)
+`ifdef UART_TX_MIN
+module uart_tx_min_spec (
+`else
 module uart_tx_spec (
+`endif
     input wire       clk,
     input wire       push_req,   // the host pushes a byte now (any clock)
     input wire [7:0] push_byte   // any value
 );
+`ifdef UART_TX_MIN
+`include "uart_tx_min.vh"
+`else
 `include "uart_tx.vh"
+`endif
 
   localparam TX = 8;
 
@@ -53,6 +61,8 @@ module uart_tx_spec (
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
       .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b00), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(we), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
       .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags(8'h0),

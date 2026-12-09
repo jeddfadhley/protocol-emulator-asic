@@ -10,7 +10,7 @@ linked files; this page only points at them.
   routed 50 MHz with +2.13 ns slack at the slow corner
   (`docs/v5-layout-notes.md`). Plan, decisions and merge log:
   `docs/v5-plan.md`; stage designs: `docs/v5-stage-designs.md`.
-- `v5` (local worktree `/Users/jedd/IdeaProjects/pemu-v5`) holds the same
+- `v5` (a local worktree) holds the same
   content as main; hardware work continues there and merges into main.
 - History: tag `v4-final` = the v4 chip sign-off; tag `v4-main-final` =
   main's last v4 head (docs/firmware after sign-off; chip RTL identical).

@@ -182,10 +182,10 @@ a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
 - The host computes the FCS and handles every protocol above Ethernet. The
   chip moves bits at wire speed; the host only touches whole frames.
 - The firmware's timing assumes a 50 MHz clock (5 clocks per bit), and
-  10BASE-T allows only ±0.01%, so Ethernet cannot use the slower clock
-  advised for the worst corner (1.08 V, 125 °C, where the layout reaches
-  about 49.5 MHz). At room temperature or the nominal 1.2 V, 50 MHz has
-  margin: +2.13 ns at the typical corner.
+  10BASE-T allows only ±0.01%, so Ethernet needs exactly 50 MHz. The
+  layout is signed off at 66 MHz at every corner (setup slack +0.617 ns
+  at the slow corner, 1.08 V, 125 °C; run 48222617918, `src/config.json`),
+  so 50 MHz has about 5.5 ns of setup margin at every corner.
 
 ## Verification
 

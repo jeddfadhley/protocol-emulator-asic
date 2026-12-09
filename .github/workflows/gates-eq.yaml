@@ -1,0 +1,83 @@
+name: gates-eq
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: 'gds run id: prove its submitted netlist (empty = fresh Yosys synthesis)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  equivalence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      # Signed-off 66 MHz layout: gds run 48222617918 (commit f9978367).
+      GDS_RUN: ${{ inputs.gds_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch the submitted netlist and check it was built from this RTL
+        if: env.GDS_RUN != ''
+        run: |
+          set -euo pipefail
+          [[ $GDS_RUN =~ ^[0-9]+$ ]] || { echo "gds_run must be a run id"; exit 2; }
+          gh run view "$GDS_RUN" -R "$GITHUB_REPOSITORY" --json workflowName,headBranch,headSha,conclusion
+          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D "$RUNNER_TEMP/gds"
+          nl="$RUNNER_TEMP/gds/tt_submission/tt_um_jeddfadhley_protocol_emu.v"
+          [[ -s $nl ]] || { echo "No submitted netlist in run $GDS_RUN"; exit 2; }
+          cat "$RUNNER_TEMP/gds/tt_submission/commit_id.json"
+          gds_sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' \
+                    "$RUNNER_TEMP/gds/tt_submission/commit_id.json")
+          git cat-file -e "$gds_sha^{commit}" || git fetch -q origin "$gds_sha"
+          # The proof reads this checkout's src/*.v, which must equal the layout's RTL.
+          if ! git diff --quiet "$gds_sha" HEAD -- 'src/*.v'; then
+            git diff --stat "$gds_sha" HEAD -- 'src/*.v'
+            echo "src/*.v differs from the layout commit $gds_sha"; exit 2
+          fi
+          echo "src/*.v identical to layout commit $gds_sha"
+          sha256sum "$nl"
+          echo "NETLIST=$nl" >> "$GITHUB_ENV"
+      - name: Prove equivalence
+        run: formal/gates_eq.sh ${NETLIST:+"$NETLIST"}
+      - name: 'Negative control: tie imem0 SRAM A_DLY low, expect a failed proof naming it'
+        run: |
+          set -euo pipefail
+          src=${NETLIST:-$(ls formal/build/gates-eq.*/mapped.v | head -n 1)}
+          bad="$RUNNER_TEMP/planted.v"
+          python3 - "$src" "$bad" <<'PY'
+          import re, sys
+          text = open(sys.argv[1]).read()
+          inst = re.search(r'\\u_core\.u_imem0\.g512\.sram\s*\(', text)
+          m = re.compile(r'\.A_DLY\(\s*[^)]*\)').search(text, inst.end())
+          open(sys.argv[2], "w").write(text[:m.start()] + ".A_DLY(1'b0)" + text[m.end():])
+          print("planted:", m.group(0), "-> .A_DLY(1'b0)")
+          PY
+          set +e
+          GATES_EQ_BUILD=formal/build/planted formal/gates_eq.sh "$bad" | tee "$RUNNER_TEMP/planted.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          [[ $rc == 1 ]] || { echo "expected exit 1, got $rc"; exit 1; }
+          grep -q 'u_core\.u_imem0\.g512\.sram\.A_DLY' "$RUNNER_TEMP/planted.log" \
+            || { echo "witness did not name the planted point"; exit 1; }
+          echo "Negative control caught: exit 1, witness names u_core.u_imem0.g512.sram.A_DLY"
+      - name: Save the netlist, solver logs and state-point map
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gates-eq
+          path: |
+            formal/build/**/gates-eq.*/*.log
+            formal/build/**/gates-eq.*/*.tsv
+            formal/build/**/gates-eq.*/witness.json
+            formal/build/gates-eq.*/mapped.v
+            formal/build/**/gates-eq.*/*.ys

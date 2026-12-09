@@ -4,6 +4,7 @@
 # Each line is: name, defines, sed edit applied to ni_timing.v.
 # Usage: formal/ni_sanity.sh [solver]   (run formal/ni_run.sh first)
 cd "$(dirname "$0")"
+. ./counterexample.sh
 SOLVER=${1:-yices}
 fail=0
 
@@ -11,11 +12,13 @@ expect_cex() {
   name=$1; defs=$2; edit=$3
   sed "$edit" ni_timing.v > build/ni_$name.v
   if cmp -s ni_timing.v build/ni_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
-  yosys -q -p "read_verilog build/pe_engine_x.v; read_verilog -formal $defs build/ni_$name.v; prep -top ni_timing; async2sync; dffunmap; write_smt2 -wires build/ni_$name.smt2" 2>/dev/null
+  yosys -q -p "read_verilog build/pe_engine_x.v; read_verilog -formal $defs build/ni_$name.v; prep -top ni_timing; async2sync; dffunmap; write_smt2 -wires build/ni_$name.smt2" || { echo "!! $name: Yosys elaboration failed"; fail=1; return; }
   if yosys-smtbmc -s "$SOLVER" -t 12 --presat build/ni_$name.smt2 > build/ni_$name.log; then
     echo "!! $name: no counterexample (the proof would be vacuous)"; fail=1
-  else
+  elif found_counterexample "$?" "build/ni_$name.log"; then
     echo "ok $name: counterexample found, as it should be"
+  else
+    echo "!! $name: solver error (see build/ni_$name.log)"; fail=1
   fi
 }
 
@@ -55,13 +58,15 @@ expect_rtl_cex() {
   sed "$edit" ../src/$mod.v > build/${mod}_$name.v
   if cmp -s ../src/$mod.v build/${mod}_$name.v; then echo "!! $name: edit did not apply"; fail=1; return; fi
   rm -f build/${mod}_$name.smt2
-  yosys -q -p "read_verilog -formal -DFORMAL $extra build/${mod}_$name.v; prep -top $mod; async2sync; dffunmap; write_smt2 -wires build/${mod}_$name.smt2" 2>/dev/null
+  yosys -q -p "read_verilog -formal -DFORMAL $extra build/${mod}_$name.v; prep -top $mod; async2sync; dffunmap; write_smt2 -wires build/${mod}_$name.smt2" || { echo "!! $name: Yosys elaboration failed"; fail=1; return; }
   # v5-speed: a mutant that does not build proves nothing
   if [ ! -s build/${mod}_$name.smt2 ]; then echo "!! $name: mutant did not build"; fail=1; return; fi
   if yosys-smtbmc -s "$SOLVER" -t 6 --presat build/${mod}_$name.smt2 > build/${mod}_$name.log; then
     echo "!! $name: no counterexample (the property would be vacuous)"; fail=1
-  else
+  elif found_counterexample "$?" "build/${mod}_$name.log"; then
     echo "ok $name: counterexample found, as it should be"
+  else
+    echo "!! $name: solver error (see build/${mod}_$name.log)"; fail=1
   fi
 }
 # Stage 2: the write-1 clear wins over a new event again (the v4 race)
@@ -71,7 +76,7 @@ expect_rtl_cex s2_crc16   's/{c\[14:0\], w32 \& h\[15\]}/{c[14:0], h[15]}/'
 # Stage 5 (pe_line): the write-1 clear of LINESTAT beats a new event
 expect_rtl_cex s5_race 's/stat <= (stat \& ~/stat <= ((stat | {ev_se0, ev_viol, ev_serr}) \& ~/; s/^              | {ev_se0, ev_viol, ev_serr};/;/' pe_line ""
 # ...and RX_CLK toggles on an edge, not only on a sample
-expect_rtl_cex s5_clk  's/wire deliver = en \&\& sample/wire deliver = en \&\& (sample || edg)/' pe_line ""
+expect_rtl_cex s5_clk  '/wire deliver =/s/&& sample;/\&\& (sample || edg);/' pe_line ""
 
 [ $fail = 0 ] && echo "Sanity: every assumption is needed and the proofs are not vacuous."
 exit $fail

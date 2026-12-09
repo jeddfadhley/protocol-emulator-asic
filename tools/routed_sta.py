@@ -14,6 +14,7 @@ RUN_DIR is runs/wokwi (or any directory holding the NN-openroad-stapostpnr step)
 import argparse
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -174,11 +175,20 @@ def main():
     ap.add_argument("--label", default="")
     ap.add_argument("--json")
     ap.add_argument("--paths", type=int, default=1)
+    ap.add_argument("--check-slack", action="store_true",
+                    help="require nonnegative post-route setup and hold slack at every corner")
     a = ap.parse_args()
     r = summarise(a.run, a.paths)
     print(table(a.label or a.run, r))
     if a.json:
         json.dump(r, open(a.json, "w"), indent=1)
+    if a.check_slack:
+        for corner in CORNERS:
+            for metric in ("setup_ws", "hold_ws"):
+                slack = r.get("corners", {}).get(corner, {}).get(metric)
+                if not isinstance(slack, (int, float)) or not math.isfinite(slack) or slack < 0:
+                    print(f"{corner} {metric}: {slack}", file=sys.stderr)
+                    return 1
     return 0
 
 

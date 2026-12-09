@@ -39,7 +39,8 @@ module pe_core (
     // registered in step with them, so no write enable waits for an address
     // compare; it always equals pe_hostdec's decode of this clock's bus_we
     // and bus_addr (formal/hostdec.v proves it)
-    input  wire [`HD_W-1:0] bus_dec
+    input  wire [`HD_W-1:0] bus_dec,
+    output wire             fifo_port
 );
 
   localparam A_CTRL = 7'h60, A_FLAGS = 7'h61, A_PIN_IN = 7'h62, A_PIN_OUT = 7'h63,
@@ -76,11 +77,13 @@ module pe_core (
   reg [15:0] pin_late;  // pins whose last write was "late"
   reg [15:0] pin_neg;   // PIN_OUT captured on the falling clock edge
 
-  // Half-clock pin timing: a pin written late shows its new value from the
-  // falling edge after the write. The switch between pin_out and pin_neg
-  // happens when both hold the same value, so it never glitches.
+  // Rising-edge pad controls encode early 0, late, early 1 as 00, 01, 11
+  // (pad_if_low, pad_if_high). Between any two codes the bits move in
+  // the same direction, so clock-to-Q skew cannot pulse this AND-OR.
+  // On the falling edge only pin_neg can change.
+  reg [15:0] pad_if_low, pad_if_high;
   always @(negedge clk) pin_neg <= pin_out;
-  assign pin_pad = (pin_late & pin_neg) | (~pin_late & pin_out);
+  assign pin_pad = pad_if_low | (pad_if_high & pin_neg);
 
   wire loopback = ctrl[2];
 
@@ -263,6 +266,7 @@ module pe_core (
   wire [15:0] xw2  = (bank == 2'b11) ? wlo : 16'h0000;
   // the FIFO port is addressed (reads: with bus_re / bus_rc)
   wire [2:0]  fsel = {bank == 2'b01 && a4f, bank == 2'b00 && a5f, bank == 2'b00 && a4f};
+  assign fifo_port = |fsel;
   wire [15:0] lrd0, lrd1, lrd2;
   wire        len0, len1, len2;
   wire [2:0]  lrx0, lrx1, lrx2;
@@ -413,15 +417,6 @@ module pe_core (
   // ---------------------------------------------------------------------
   // Shared state: engine 0, then engine 1, then engine 2, then the host:
   // the later writer wins.
-  //
-  // Built as a tree, not a chain (stage 4): the engines' writes arrive late
-  // in the clock (instruction memory -> execute), the current register
-  // value early. Two engines' writes combine into one (the later one wins
-  // where both write), the pairs combine the same way, and only the result
-  // meets the register: engine 2's write passes two multiplexer levels,
-  // engines 0/1 three (a fourth engine pairs with engine 2 and changes
-  // nothing). Combining is associative, so this is exactly the chain
-  // "engine 0, then 1, then 2".
   function [15:0] merge(input [15:0] cur, input [15:0] mask, input [15:0] val);
     begin
       merge = (cur & ~mask) | (val & mask);
@@ -432,18 +427,10 @@ module pe_core (
       flag_merge = (cur & ~clr) | set;
     end
   endfunction
-  // engines 0 and 1 combined, then with engine 2: masks OR, values merge
-  wire [15:0] om01 = om0 | om1,  ov01 = merge(ov0, om1, ov1),  lv01 = merge(lv0, om1, lv1);
-  wire [15:0] em01 = em0 | em1,  ev01 = merge(ev0, em1, ev1);
-  wire [15:0] om_a = om01 | om2, ov_a = merge(ov01, om2, ov2), lv_a = merge(lv01, om2, lv2);
-  wire [15:0] em_a = em01 | em2, ev_a = merge(ev01, em2, ev2);
   // flags: clear then set per engine; combined, a later clear removes an
   // earlier set
   wire [7:0]  fc01 = fc0 | fc1,  fs01 = (fs0 & ~fc1) | fs1;
   wire [7:0]  fc_a = fc01 | fc2, fs_a = (fs01 & ~fc2) | fs2;
-  wire [15:0] out_e = merge(pin_out, om_a, ov_a);
-  wire [15:0] oe_e  = merge(pin_oe, em_a, ev_a);
-  wire [15:0] lt_e  = merge(pin_late, om_a, lv_a);
   wire [7:0]  fl_e  = flag_merge(flags, fc_a, fs_a);
 
   // Host writes to PIN_OUT (all pins, late flags cleared), PIN_SET / PIN_CLR
@@ -452,9 +439,31 @@ module pe_core (
   wire        w_pin_out = `WC(A_PIN_OUT), w_pin_set = `WC(A_PIN_SET), w_pin_clr = `WC(A_PIN_CLR);
   wire        w_pin_oe  = `WC(A_PIN_OE);
   wire        w_flags = `WC(A_FLAGS), w_flag_set = `WC(A_FLAG_SET), w_flag_clr = `WC(A_FLAG_CLR);
-  wire [15:0] pout_keep  = ~(({16{w_pin_out}}) | ({16{w_pin_clr}} & bus_wdata));
-  wire [15:0] pout_set   = {16{w_pin_out || w_pin_set}} & bus_wdata;
-  wire [15:0] plate_keep = ~(({16{w_pin_out}}) | ({16{w_pin_set || w_pin_clr}} & bus_wdata));
+  // For each pin, resolve all writers above engine 0 in parallel with it.
+  // The same grant selects the output value and its half-clock timing.
+  wire [15:0] host_keep = ~({16{w_pin_out}} | ({16{w_pin_set || w_pin_clr}} & bus_wdata));
+  wire [15:0] host_set  = {16{w_pin_out || w_pin_set}} & bus_wdata;
+  wire [15:0] allow0 = host_keep & ~(om1 | om2);
+  wire [15:0] allow1 = host_keep & om1 & ~om2;
+  wire [15:0] allow2 = host_keep & om2;
+  wire [15:0] upper_out  = host_set | (ov1 & allow1) | (ov2 & allow2);
+  wire [15:0] upper_late = (lv1 & allow1) | (lv2 & allow2);
+  wire [15:0] n_out  = upper_out  | (allow0 & merge(pin_out, om0, ov0));
+  wire [15:0] n_late = upper_late | (allow0 & merge(pin_late, om0, lv0));
+  wire [15:0] oe_allow0 = {16{!w_pin_oe}} & ~(em1 | em2);
+  wire [15:0] upper_oe = w_pin_oe ? bus_wdata : ((ev1 & em1 & ~em2) | (ev2 & em2));
+  wire [15:0] n_oe = upper_oe | (oe_allow0 & merge(pin_oe, em0, ev0));
+  // Only pins 0-7 have tristate drivers. Keep both pad flops stationary
+  // on their release edge, regardless of data/OE clock or output skew.
+  wire [15:0] next_oe = rst_n ? n_oe : 16'b0;
+  wire [15:0] hold_pad = {8'b0, pin_oe[7:0] & ~next_oe[7:0]};
+  wire [15:0] pad_reset = {1'b0, {7{pins_ext[15]}}, 8'h00};
+  always @(posedge clk) begin
+    pin_oe <= next_oe;
+    pad_if_low  <= merge(pad_if_low,  ~hold_pad, rst_n ? n_out & ~n_late : pad_reset);
+    pad_if_high <= merge(pad_if_high, ~hold_pad, rst_n ? n_out |  n_late : pad_reset);
+  end
+
   wire [7:0]  flag_keep  = ~(({8{w_flags}}) | ({8{w_flag_clr}} & bus_wdata[7:0]));
   wire [7:0]  flag_setm  = {8{w_flags || w_flag_set}} & bus_wdata[7:0];
 
@@ -468,8 +477,7 @@ module pe_core (
       // Strap (v4): ui_in[7] high during reset starts the dedicated
       // outputs uo_out[6:0] (pins 8-14) high, the idle level of most
       // buses (UART, CAN TXD, chip selects). Low keeps them at 0.
-      pin_out <= {1'b0, {7{pins_ext[15]}}, 8'h00};
-      pin_oe  <= 16'h0000;
+      pin_out <= pad_reset;
       pin_late <= 16'h0000;
       sync1   <= 16'h0000;
       sync2   <= 16'h0000;
@@ -478,12 +486,8 @@ module pe_core (
     end else begin
       sync1   <= pins_ext;
       sync2   <= sync1;
-      // v5-speed: host writes to the pins and flags enter last, as a keep
-      // mask and a set mask made from the strobes and the write data alone,
-      // so the engines' late result passes one AND-OR, not the decode
-      pin_out <= (out_e & pout_keep) | pout_set;
-      pin_late <= lt_e & plate_keep;
-      pin_oe  <= w_pin_oe ? bus_wdata : oe_e;
+      pin_out  <= n_out;
+      pin_late <= n_late;
       flags   <= (fl_e & flag_keep) | flag_setm;
       if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
@@ -591,8 +595,20 @@ module pe_core (
     f_fetch2 <= fetch2;
     f_wr <= {iwe2, iwe1, iwe0};
   end
+  reg [15:0] f_previous_oe, f_prev_low, f_prev_high;
+  always @(posedge clk) begin
+    f_previous_oe <= {8'b0, pin_oe[7:0]};  // compare actual OE on successive edges
+    f_prev_low <= pad_if_low;
+    f_prev_high <= pad_if_high;
+  end
+  wire [15:0] f_release = f_previous_oe & ~pin_oe;
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
+    if (f_past_valid) begin
+      assert (pad_if_low == merge(pin_out & ~pin_late, f_release, f_prev_low));
+      assert (pad_if_high == merge(pin_out | pin_late, f_release, f_prev_high));
+      assert (((pin_pad ^ ((pin_late & pin_neg) | (~pin_late & pin_out))) & ~f_release) == 0);
+    end
     // v5-speed: the decoded bus is the decode of this clock's bus
     assume (bus_dec == f_dec);
     // one bus operation per clock, as pe_spi issues them
@@ -616,6 +632,9 @@ module pe_core (
     end
     // the packet RAM: one access per clock, the host first
     assert (!(pram_we && dma_ram_re) && !((host_ram_we || host_ram_pre) && (dma_ram_we || dma_ram_re)));
+    // Reset suppresses writes. The SRAM still samples the granted read.
+    if (!rst_n)
+      assert (!pram_we && pram_re == ((!host_ram_we && host_ram_pre) || dma_ram_re || (mac_gnt && !mac_we)));
     // v5 stage 3: the MAC has the port exactly when it asks and nobody above
     // it does; then the port does exactly the MAC's access
     assert (mac_gnt == (mac_req && !host_ram_we && !host_ram_pre && !dma_ram_we && !dma_ram_re));

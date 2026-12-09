@@ -3,7 +3,7 @@
 ## At a glance
 
 - **The owner** does not write code: they made the decisions and ran the hardware.
-- **Claude** (Anthropic) wrote the RTL, model, firmware, tests, proofs and documents.
+- **AI tools** (Anthropic's Claude and OpenAI's models) wrote the code, tests and documentation and helped plan.
 - **The rule:** trust nothing without a test, preferably one the AI did not design. Separate agents reviewed the claims.
 - Every AI mistake found, and the check that caught it, is listed below.
 
@@ -64,15 +64,23 @@ never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
 and brought the files back; they are fingerprinted as received and run
 unmodified. Results:
 
-- all 180 pass on the RTL (the Python model passes 178, and skips 2 that
-  need raw SPI pins, which it does not have);
-- against the 59 hand-planted RTL bugs, round 1 catches 43, round 1b 46,
+- on this chip, unchanged, 164 of 180 pass on the RTL. Each of the other
+  16 tests behaviour that changed by design after the spec they were
+  written for ([triage](../sealed/results/round1-on-v5-triage.md),
+  [details](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed));
+- against the 59 hand-planted RTL bugs of the earlier revision they were
+  written for, round 1 catches 43, round 1b 46,
   and together 56 (95%); the 3 left need same-clock or corner cases;
 - its questions about the spec found 14 unclear places. Each true
   behaviour was confirmed on the model and the RTL and pinned by tests,
-  and the spec now says it ([isa.md](isa.md#clarifications-after-an-outside-review-2026-12-05)).
+  and the spec now says it in the relevant section ([isa.md](isa.md), [tests](../sw/tests/test_spec_clarifications.py)).
   On one (the input synchronizer) the outside reading was right and ours
   was not.
+
+**Disclosure.** AI tools (Anthropic's Claude and OpenAI's models) were
+used to write code, tests and documentation and to help plan. The owner
+directed the work and made the design decisions. All results are checked
+by the tests and proofs in this repository.
 
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
@@ -88,7 +96,7 @@ and recorded the reasons in the commit messages and in
 
 The last four features (the timing X-ray, the bit-error-rate tester,
 "What is this wire?" and the superoptimiser:
-[instruments.md](instruments.md), [verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt))
+[instruments.md](instruments.md), [verification.md](verification-details.md#6-shortest-programs-the-superoptimiser-toolssuperopt))
 were made with a builder-and-sceptic workflow:
 
 1. **Design.** A Claude Fable agent proposed each feature and what would
@@ -146,13 +154,14 @@ result in these documents comes from a tool, not from the AI's say-so.
   catches each. An automated campaign of 300 bugs chosen by Yosys, with its
   seed and size declared before running, caught 271 (90.3%) blind; 5 tests
   written after seeing the survivors raise that to 93.0%, and the rest are
-  equivalent ([verification.md](verification.md#5-mutation-testing-testmutatepy)).
+  equivalent ([verification.md](verification-details.md#7-mutation-testing-testmutatepy)).
 - **Tests from outside.** 180 tests written by another vendor's AI from
   the spec alone, run unmodified (above).
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** The same RTL runs on a Basys 3 FPGA board, where the
+- **Real hardware.** v5 has not been run on a board yet. Earlier revisions
+  ran on a Basys 3 FPGA board, where the
   UART, USB and Ethernet self-tests pass, 100 out of 100 Ethernet frames got
   through (v2), and v4 matches the Python model register for register over
   18,000 single-stepped ticks (`python3 -m pemu.fpga lockstep`).

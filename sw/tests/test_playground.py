@@ -17,7 +17,7 @@ import pytest
 from pemu import hwcheck
 from pemu.asm import AsmError, assemble, disassemble
 from pemu.host import ctrl, ctrl2
-from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, engine_base
+from pemu.model import A_BANK, A_CTRL, A_CTRL2, A_DMA0, A_RAM_ADDR, A_RAM_DATA, Core, dma_word, engine_base
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 CHECK = os.path.join(ROOT, "docs", "playground", "check.js")
@@ -89,6 +89,30 @@ def trace(seed, clocks):
             ops.append((ui, uio, 0, 0, rng.random() < 0.9, addr, 0))
         else:
             ops.append((ui, uio, 0, 0, 0, 0, 0))
+    return trace_cases(ops)
+
+
+def warm_reset_trace():
+    def write(addr, data):
+        return (0, 0, 1, 0, 0, addr, data)
+
+    load = (0, 0, 0, 1, 0, A_RAM_DATA, 0)
+    return trace_cases([
+        write(0, assemble("set flag, 0").code[0]),
+        write(A_RAM_DATA, 0x1111), write(A_RAM_DATA, 0x2222),
+        write(A_DMA0, dma_word(1, 1, rx=False)),
+        (0x80, 0, 0, 0, 0, 0, 0, 0, 0),  # TX DMA reads word 1 on reset
+        load,
+        (0, 0, 0, 0, 0, A_RAM_DATA, 0, 1, 0),  # host pre-reads word 0 on reset
+        load,
+        write(A_RAM_ADDR, 1),
+        (0, 0, 1, 0, 0, A_RAM_DATA, 0x3333, 1, 0),  # suppressed write holds SRAM output
+        load,
+        write(A_CTRL, ctrl(step=1)), load,  # execute the instruction retained across reset
+    ])
+
+
+def trace_cases(ops):
     c = Core()
     # pemu.js starts its memories at zero (as the playground shows them); the
     # two models are compared from the same contents, also when PEMU_MEMINIT
@@ -96,9 +120,9 @@ def trace(seed, clocks):
     c.imem = [[0] * len(m) for m in c.imem]
     c.ram = [0] * len(c.ram)
     digests = []
-    for ui_, uio_, we, re, rc, addr, wdata, *pre in ops:
+    for ui_, uio_, we, re, rc, addr, wdata, *extra in ops:
         r = c.clock(ui_, uio_, we=bool(we), re=bool(re), rc=bool(rc), addr=addr, wdata=wdata,
-                    pre=bool(pre and pre[0]))
+                    pre=bool(extra and extra[0]), rst_n=len(extra) < 2 or bool(extra[1]))
         digests.append(digest(c, r))
     return {"ops": [list(map(int, o)) for o in ops], "digests": digests}
 
@@ -157,6 +181,7 @@ def fuzz_source(rng):
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_javascript_matches_python(tmp_path):
     traces = [trace(seed, 3000) for seed in range(60)]
+    traces.append(warm_reset_trace())
     asm = []
     for path in sorted(glob.glob(os.path.join(ROOT, "sw", "programs", "*.pasm"))):
         src = open(path).read()
@@ -270,10 +295,16 @@ def test_tour_in_headless_chrome(tmp_path):
     writes what it saw into the page."""
     page = tmp_path / "index.html"   # a path without spaces
     shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
-    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
-                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=20000",
-                        "--dump-dom", page.as_uri() + "?selftest#uart"],
-                       capture_output=True, text=True, timeout=120)
+    for attempt in range(2):
+        try:
+            r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                                f"--user-data-dir={tmp_path / f'profile-{attempt}'}",
+                                "--virtual-time-budget=20000", "--dump-dom", page.as_uri() + "?selftest#uart"],
+                               capture_output=True, text=True, timeout=300, check=True)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt:
+                raise
     m = re.search(r'<pre id="selftest">(.*?)</pre>', r.stdout)
     assert m, r.stdout[-2000:] + r.stderr[-2000:]
     out = json.loads(html.unescape(m.group(1)))

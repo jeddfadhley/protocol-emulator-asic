@@ -14,7 +14,7 @@
 ## Overview
 
 PEMU was designed to *speak* protocols. Because its timing is exact to the
-clock, and proven not to depend on data ([verification.md](verification.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
+clock, and proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
 (They were built and measured on the previous revision, which v5 runs
@@ -284,8 +284,8 @@ host:
 2. **loads the matching decoder** into engine 0, configured from the
    measured timing, and decodes the live traffic that follows. Where no
    on-chip decoder fits, the host decodes a fresh recording itself.
-3. **exports a VCD file** for PulseView or GTKWave, so PEMU also works as a
-   small logic analyser.
+3. **exports a VCD file** for PulseView or GTKWave (see
+   [Opening a run in PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy)).
 
 **18 protocols, and "a clock":** UART (5 to 9 data bits, with or
 without parity), DMX512, S.BUS, NEC and Sony SIRC infrared, SENT, IrDA,

@@ -131,7 +131,7 @@ def assemble(source, name=None):
     side_pindir = False
     wrap_bottom = None
     wrap_top = None
-    trap_label = None
+    trap_targets = []  # Resolve forward references after collecting all labels.
     prog_name = name or "program"
     lines = []  # (lineno, text)
 
@@ -165,12 +165,14 @@ def assemble(source, name=None):
                     defines[parts[1]] = _num(parts[2], defines)
                 elif d == ".wrap_target":
                     wrap_bottom = len(lines)
+                    if wrap_bottom >= MAX_WORDS:
+                        raise AsmError(f".wrap_target must be 0-{MAX_WORDS - 1}, got {wrap_bottom}")
                 elif d == ".wrap":
                     if not lines:
                         raise AsmError(".wrap before any instruction")
                     wrap_top = len(lines) - 1
                 elif d == ".trap":
-                    trap_label = parts[1]
+                    trap_targets.append((lineno, parts[1]))
                 else:
                     raise AsmError(f"unknown directive {d}")
                 continue
@@ -181,7 +183,7 @@ def assemble(source, name=None):
             raise AsmError(f"line {lineno}: {exc}") from None
 
     if len(lines) > MAX_WORDS:
-        raise AsmError(f"program is {len(lines)} instructions; the limit is {MAX_WORDS}")
+        raise AsmError(f"line {lines[MAX_WORDS][0]}: program is {len(lines)} words; the limit is {MAX_WORDS}")
 
     # Pass 2: encode.
     code = []
@@ -194,15 +196,20 @@ def assemble(source, name=None):
             raise AsmError(f"line {lineno}: {exc}: '{text}'") from None
 
     trap = 0
-    if trap_label is not None:
-        trap = _num(trap_label, defines, labels)
+    for lineno, target in trap_targets:
+        try:
+            trap = _num(target, defines, labels)
+            if not 0 <= trap < MAX_WORDS:
+                raise AsmError(f"target must be 0-{MAX_WORDS - 1}, got {trap}")
+        except AsmError as exc:
+            raise AsmError(f"line {lineno}: .trap {target}: {exc}") from None
 
     return Program(
         name=prog_name,
         code=code,
         labels=labels,
         wrap_bottom=0 if wrap_bottom is None else wrap_bottom,
-        wrap_top=len(code) - 1 if wrap_top is None else wrap_top,
+        wrap_top=max(0, len(code) - 1) if wrap_top is None else wrap_top,
         side_count=side_count,
         side_pindir=side_pindir,
         trap=trap,

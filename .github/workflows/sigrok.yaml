@@ -4,34 +4,70 @@
 # Runs on every run of the test workflow (test.yaml calls it), and by hand:
 #     gh workflow run sigrok.yaml && gh run watch
 #
-# The export job regenerates the traces with the repo's Python: the 26
+# The export job regenerates the traces with the repo's Python: the 27
 # decoder checks of sw/pemu/independent.py plus the real-speed variants of
-# the five that the 26 run time-scaled (--timing all; together every
+# the six that the 27 run time-scaled (--timing all; together every
 # timing-sensitive decoder is judged on true 50 MHz samples of a
 # real-speed signal), and every stranger/*/attempt.py through
 # stranger/judge.py --export. It writes them as sigrok session files (.sr)
 # with the stand-in's annotations; the stand-in's own checks must pass.
+# A separate step exports the 12 stacked device decoders (sw/pemu/stacked.py:
+# SPI flash, SD card, MAX7219, LTC2421, nRF24L01+, M24C32, DS1307, LM75,
+# MCP23017, Modbus RTU, STM32 JTAG, DS28EA00) to out/stacked; they are
+# judged in their own steps and reported as "stacked decoders: N/12",
+# never added to the protocol count.
 # Two jobs then run the unmodified sigrok-cli on each file and compare every
 # annotation with the stand-in's (sw/pemu/sigrok_cli.py):
 #   apt     Ubuntu's sigrok-cli with Ubuntu's decoders (older than our
 #           pinned commit: reported, does not fail the job), then with the
 #           decoders of the pinned commit (SIGROKDECODE_DIR): must match
 #   source  libsigrokdecode (C and decoders) built at the pinned commit,
-#           sigrok-cli 0.7.2 built against it (cached by commit): must match
+#           sigrok-cli 0.7.2 built against it (cached by commit): must match;
+#           then ir_irmp, which needs the IRMP C library (libirmp, built by
+#           the same configure; no other judge has it), on the NEC, RC-6
+#           and SIRC traces: its frames must equal what was sent
+#           (sw/pemu/irmp_judge.py)
+# The apt job also runs sw/tests/test_export_pulseview.py with sigrok-cli on
+# PATH: VCDs written by pemu.export_pulseview, read by libsigrok's own VCD
+# input, must decode to the same bytes as the checks assert.
 #
 # The stand-in runs on Python 3.12, the version libsigrokdecode embeds on
 # ubuntu-24.04: decoders are Python, and Python 3.12 changed float sum()
 # (compensated summation), which moves one graycode 'average' text by
 # 1 ns (777 vs 778 ns) between 3.11 and 3.12. Same interpreter, same text.
+#
+# realrx (only by hand: gh workflow run sigrok.yaml -f realrx=true; the jobs
+# above are skipped then): the real-world receive test of docs/realrx.md
+# judged by the real sigrok-cli. It fetches the harvested captures by
+# SHA-256 at their pinned commits (never committed; round 7's copyleft group
+# is not fetched), cuts the same windows, runs the chip model on them, writes
+# each window as a sigrok session file, and runs sigrok-cli 0.7.2 +
+# libsigrokdecode built at the pinned commit on every one: its annotations
+# must equal the stand-in's, and the bytes taken from them recount the
+# result against the chip's bytes. Only results.json and the report are
+# uploaded (not the windows).
 name: sigrok
 on:
   workflow_dispatch:
+    inputs:
+      realrx:
+        description: 'Run only the real-world receive job'
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
 jobs:
   export:
+    if: ${{ !inputs.realrx }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -46,6 +82,8 @@ jobs:
           cd .. && python stranger/judge.py --export out/stranger \
             $(for d in stranger/*/attempt.py; do basename $(dirname $d); done) \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+      - name: Export the stacked device decoders (a separate count)
+        run: cd sw && python -m pemu.sigrok_cli export-independent --timing stacked ../out/stacked
       - uses: actions/upload-artifact@v7
         with:
           name: sigrok-traces
@@ -56,6 +94,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
         with:
           name: sigrok-traces
@@ -71,17 +111,48 @@ jobs:
       - name: Fetch the decoders at the pinned commit
         run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
       - name: Judge with Ubuntu's decoders (report only)
+        shell: bash
         run: |
           echo "## Ubuntu sigrok-cli, Ubuntu decoders (report only)" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare --no-fail ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare --no-fail ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare --no-fail "../out/$suite/manifest.json" | tee "../ubuntu-$suite.txt" || rc=1
+          done
+          echo "## Stacked device decoders, Ubuntu decoders (report only; separate count)" >> $GITHUB_STEP_SUMMARY
+          python -m pemu.sigrok_cli compare --no-fail ../out/stacked/manifest.json || rc=1
+          exit "$rc"
       - name: Judge with the pinned decoders
+        shell: bash
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           git -C build/libsigrokdecode rev-parse HEAD
           echo "## Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
+          done
+          exit "$rc"
+      - name: Judge the stacked device decoders with the pinned decoders (separate count)
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Stacked device decoders: Ubuntu sigrok-cli, decoders at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare ../out/stacked/manifest.json
+      - name: PulseView exporter round trip (VCDs through libsigrok's VCD input and sigrok-cli)
+        run: |
+          pip install -r test/requirements.txt
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          cd sw && PEMU_REQUIRE_SIGROK_CLI=1 python -m pytest -q tests/test_export_pulseview.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-apt-judging
+          path: |
+            ubuntu-*.txt
+            independent.txt
+            stranger.txt
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -93,6 +164,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
         with:
           name: sigrok-traces
@@ -128,9 +201,110 @@ jobs:
       - name: Fetch the decoders at the pinned commit
         run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
       - name: Judge with sigrok-cli built at the pinned commit
+        shell: bash
         run: |
           export LD_LIBRARY_PATH=$HOME/srd/lib
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
+          done
+          exit "$rc"
+      - name: Judge the stacked device decoders with sigrok-cli built at the pinned commit (separate count)
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Stacked device decoders: sigrok-cli 0.7.2 + libsigrokdecode at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stacked/manifest.json
+      - name: ir_irmp (the IRMP C library) on the IR traces
+        if: success() || failure()     # also when the comparison above fails
+        # ir_irmp loads libirmp.so through ctypes; the source build installs it
+        # next to libsigrokdecode, and LD_LIBRARY_PATH finds it. IRMP detects
+        # the protocol itself; its frames are compared with what was sent.
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          ls -l $HOME/srd/lib/libirmp*
+          # sigrok-cli embeds Ubuntu's Python 3.12; with setup-python's on PATH it
+          # loads that one's _ctypes (undefined symbol). So run this step with
+          # Ubuntu's python3 and setup-python's directories off PATH.
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          cd sw && /usr/bin/python3 -m pemu.irmp_judge --cli $HOME/srd/bin/sigrok-cli ../out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-source-judging
+          path: |
+            independent.txt
+            stranger.txt
+
+  realrx:
+    if: ${{ inputs.realrx }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev \
+            python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/libsigrokdecode
+          git -C build/libsigrokdecode checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/libsigrokdecode && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - name: sigrok-cli version
+        run: LD_LIBRARY_PATH=$HOME/srd/lib $HOME/srd/bin/sigrok-cli --version
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Fetch the captures by hash (round 6; round 7 without the copyleft group)
+        run: |
+          cd sw && python -s -E -c "
+          from pemu.nn import r6data as R6, r7data as R7
+          R6.fetch('$GITHUB_WORKSPACE/build/nn/r6_data')
+          R7.fetch('$GITHUB_WORKSPACE/build/nn/r7_data', names=[n for n, s in R7.SOURCES.items() if not s.get('copyleft')])"
+          du -sh $GITHUB_WORKSPACE/build/nn/*
+      - name: Windows, chip model, stand-in; write the windows as sigrok session files
+        run: |
+          mkdir -p out/realrx
+          cd sw && python -s -E -m pemu.realrx run -j 4 --data $GITHUB_WORKSPACE/build/nn \
+            --sr $GITHUB_WORKSPACE/out/realrx --out $GITHUB_WORKSPACE/out/realrx/results.json > ../out/realrx-run.log
+          tail -40 ../out/realrx-run.log
+          python -s -E -m pemu.realrx report ../out/realrx/results.json > ../out/realrx-report.md
+      - name: Judge with sigrok-cli built at the pinned commit
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          cd sw && python -s -E -m pemu.realrx judge ../out/realrx/manifest.json -j 4 \
+            --cli $HOME/srd/bin/sigrok-cli
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: realrx-results
+          path: |
+            out/realrx/results.json
+            out/realrx-run.log
+            out/realrx-report.md

@@ -9,7 +9,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-PEMU is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
+Chronium is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
 sampling pins with cycle-exact timing. Hardware protocols (UART, SPI, I2C, WS2812, SD card commands and
 more) are firmware, so new protocols can be added after the chip is made.
 
@@ -49,13 +49,15 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 |------|-----|
 | `uio[7:0]` | engine pins 0-7, bidirectional (open-drain capable) |
 | `uo_out[6:0]` | engine pins 8-14, outputs |
-| `ui_in[3:0]`, `ui_in[7]` | engine inputs (pins 8-11, 15). `ui_in[7]` is also read during reset: high starts `uo_out[6:0]` high (v4). Hold it for 2 clocks after releasing reset |
+| `ui_in[3:0]`, `ui_in[7]` | engine inputs (pins 8-11, 15). `ui_in[7]` is also read during reset: high starts `uo_out[6:0]` high. Hold it for 2 clocks after releasing reset |
 | `ui_in[4]`, `ui_in[5]`, `ui_in[6]`, `uo_out[7]` | host SPI: CS_N, SCK, MOSI, MISO |
 
 ## How to test
 
-Clock the design at 50 MHz. The routed layout meets timing at 50 MHz at the
-slow corner (1.08 V, 125 °C) with 2.13 ns of setup slack.
+Clock the design at 50 MHz. The layout is constrained and signed off at
+66 MHz (15.15 ns clock period, [src/config.json](../src/config.json)):
+setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
+50 MHz runs with that margin.
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from

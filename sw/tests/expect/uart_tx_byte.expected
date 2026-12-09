@@ -1,0 +1,11 @@
+# uart_tx, CLKDIV 1, byte 0x4B, 8N1, LSB first. 1 bit = 8 ticks = 16 clocks.
+# Clock 0 is the start bit; the byte was pushed at clock -5.
+# bits: S start, data bits LSB first, P stop
+clock      0    10   20   30   40   50   60   70   80   90   100  110  120  130  140  150  160    (1 column = 2 clocks)
+        ...|....|....|....|....|....|....|....|....|....|....|....|....|....|....|....|....|..
+bits          S       1       1       0       1       0       0       1       0       P
+        ___        ________________        ________                ________        ___________
+TX         |_______|               |_______|       |_______________|       |_______|
+
+runs, in clocks, from clock -6:
+TX      1x6 0x16 1x32 0x16 1x16 0x32 1x16 0x16 1x22

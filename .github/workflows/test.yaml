@@ -1,5 +1,16 @@
 name: test
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
+      meminit_seed:
+        type: string
+        default: ''
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -7,6 +18,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref || github.sha }}
           submodules: recursive
 
       - name: Install iverilog
@@ -24,7 +36,7 @@ jobs:
         run: pip install -r test/requirements.txt
 
       - name: Model, assembler and firmware tests (Python)
-        run: cd sw && python -m pytest -q tests
+        run: cd sw && python -m pytest -q tests --junitxml=../model.xml
 
       - name: RTL vs model lockstep co-simulation
         run: |
@@ -40,6 +52,17 @@ jobs:
           make
           # make will return success even if the test fails, so check for failure in the results.xml
           test -f results.xml && ! grep failure results.xml
+
+      - name: An RTL waveform through the PulseView exporter (uart_tx, sigrok decodes it)
+        # Icarus writes VCD (not FST) into tb.fst with FST=-vcd; the full run's
+        # tb.fst is kept aside and put back for the upload below
+        run: |
+          cd test
+          cp results.xml results_chip.xml && mv tb.fst tb_full.fst
+          COCOTB_RESULTS_FILE=results_rtl_vcd.xml make FST=-vcd COCOTB_TEST_FILTER='test_uart_tx$'
+          test -f results_rtl_vcd.xml && ! grep failure results_rtl_vcd.xml
+          mv tb.fst tb_uart_tx.vcd && mv tb_full.fst tb.fst && mv results_chip.xml results.xml
+          cd ../sw && PEMU_RTL_VCD=../test/tb_uart_tx.vcd python -m pytest -q tests/test_export_pulseview.py -k rtl_uart_tx
 
       - name: Test Summary
         uses: test-summary/action@v2.6
@@ -57,12 +80,69 @@ jobs:
             test/results*.xml
             test/output/*
 
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: model-tests
+          path: model.xml
+
+  # The DMX512 -> WS2812 bridge (docs/bridge.md) on the model: 20 shards of
+  # 58 frames (1,160 in all), random timing, each frame read back by sigrok's
+  # own dmx512 and rgb_led_ws281x decoders (the stand-in, sw/pemu/sigrok.py)
+  # and its latency checked against the predicted window. Then the merge job
+  # prints the latency histogram and lets the real sigrok-cli judge the
+  # exported traces (the first case of each shard).
+  dmx-bridge:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    name: dmx-bridge ${{ matrix.shard }}/20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: 58 frames, judged by sigrok's decoders
+        run: cd sw && python -m pemu.dmx_bridge_judge run --shard ${{ matrix.shard }} --shards 20 --cases 3 --frames 26 ../out/bridge
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dmx-bridge-${{ matrix.shard }}
+          path: out/bridge/
+
+  dmx-bridge-merge:
+    needs: dmx-bridge
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: dmx-bridge-*
+          merge-multiple: true
+          path: out/bridge/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Latency histogram (at least 1,000 frames, all inside the window)
+        run: cd sw && python -m pemu.dmx_bridge_judge merge --min-frames 1000 ../out/bridge
+      - name: Install sigrok-cli (Ubuntu package)
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: The real sigrok-cli judges the exported traces
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## DMX bridge traces: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare ../out/bridge/sr/manifest.json
+
   # Real SRAM powers up with random contents; every other job starts the
   # memories at zero. This one runs the model tests, the lockstep and the
   # chip tests with seeded random contents (a new seed each run: the run
   # number), and the chip tests with every word X, so anything that reads a
   # word before it was written fails. Reproduce locally with the printed
-  # seed: PEMU_MEMINIT=random:<seed> (docs/verification.md, power-up section).
+  # seed: PEMU_MEMINIT=random:<seed> (docs/verification-details.md, section 8).
   meminit:
     runs-on: ubuntu-24.04
     strategy:
@@ -71,10 +151,12 @@ jobs:
         fill: [random, x]
     name: meminit (${{ matrix.fill }})
     env:
-      SEED: ${{ github.run_number }}
+      SEED: ${{ inputs.meminit_seed || github.run_number }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install iverilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
@@ -90,17 +172,18 @@ jobs:
       - name: Model and firmware tests, memories random at power-up
         if: matrix.fill == 'random'
         run: |
+          echo "$SEED" > seed.txt
           echo "PEMU_MEMINIT=random:$SEED"
-          cd sw && PEMU_MEMINIT=random:$SEED python -m pytest -q tests
+          cd sw && PEMU_MEMINIT=random:$SEED python -m pytest -q tests --junitxml=../model.xml
 
       - name: Lockstep co-simulation, memories random at power-up
         if: matrix.fill == 'random'
         run: |
           cd test
           make clean
+          export COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/results_meminit_cosim.xml"
           PEMU_MEMINIT=random:$SEED make TB=core COSIM_SEEDS=150 COSIM_CYCLES=3000
-          test -f results.xml && ! grep failure results.xml
-          cp results.xml results_meminit_cosim.xml
+          python -m cocotb_tools.check_results "$COCOTB_RESULTS_FILE"
 
       - name: Chip-level tests, memories ${{ matrix.fill }} at power-up
         env:
@@ -110,46 +193,92 @@ jobs:
           echo "PEMU_MEMINIT=$PEMU_MEMINIT"
           cd test
           make clean
+          export COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/results_meminit_chip.xml"
           make
-          test -f results.xml && ! grep failure results.xml
-          cp results.xml results_meminit_chip.xml
+          python -m cocotb_tools.check_results "$COCOTB_RESULTS_FILE"
 
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
-          paths: "test/results_meminit*.xml"
+          paths: "results_meminit*.xml"
         if: always()
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: meminit-${{ matrix.fill }}
+          path: |
+            model.xml
+            results_meminit*.xml
+            seed.txt
 
   formal:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        id: cad
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           # Authenticated, so shared runners don't hit the anonymous API rate limit
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Formal proofs (BMC + k-induction)
+      - name: formal/run.sh
         run: DEPTH=16 formal/run.sh
 
-      - name: Timing non-interference (two-copy proofs) and their sanity checks
-        run: formal/ni_run.sh && formal/ni_sanity.sh
+      - name: formal/ni_run.sh
+        id: ni
+        if: "!cancelled() && steps.cad.outcome == 'success'"
+        run: formal/ni_run.sh
+
+      - name: formal/ni_sanity.sh
+        if: "!cancelled() && steps.ni.outcome == 'success'"
+        run: formal/ni_sanity.sh
+
+      - name: MAC constant-time proof and sanity checks
+        run: formal/mac_run.sh
+
+      - name: Reflex theorem (exact pin-to-pin latency under any host traffic) and its checks that must fail
+        run: formal/lat_reflex.sh
+
+  formal-programs:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [uart_tx, eth_tx, ws2812, spi_master, uart_rx, i2c_master, irda_tx, sent_rx, sanity]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Program proof and reachability covers
+        if: matrix.program != 'sanity'
+        run: formal/prog/run.sh yices ${{ matrix.program }}
+      - name: Program proof mutation checks
+        if: matrix.program == 'sanity'
+        run: formal/prog/sanity.sh
 
   # The real sigrok-cli judges the stand-in's decoder runs on every test run
   # (including the real-speed protocol checks); see sigrok.yaml
   sigrok:
     uses: ./.github/workflows/sigrok.yaml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
 
   # The RTL tests and the co-simulation on Verilator as well as Icarus: same
   # result and same clock count for every test (see verilator.yaml; the long
   # lockstep there runs only by hand)
   verilator:
     uses: ./.github/workflows/verilator.yaml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
 
-  # The 59 hand-written mutations, CI mode (lockstep, plus the SPI tests for
+  # The 81 hand-written mutations, CI mode (lockstep, plus the SPI tests for
   # SPI mutations), in 10 shards: one job ran past GitHub's 6-hour limit.
   # Shard k runs mutations k, k+10, k+20, ...; each must kill all of its own.
   mutation:
@@ -163,6 +292,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install iverilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
@@ -192,7 +323,14 @@ jobs:
             | tar -xz -C ~
 
       - name: Mutation testing (every planted RTL bug must be caught)
+        shell: bash
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           yosys -V
-          python test/mutate.py --shard ${{ matrix.shard }}/10
+          python test/mutate.py --shard ${{ matrix.shard }}/10 | tee ci-mutations.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ci-mutations-${{ matrix.shard }}
+          path: ci-mutations.txt

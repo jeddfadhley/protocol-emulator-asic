@@ -2,11 +2,11 @@ swim: 0 read-only files changed, 0 removed, 0 files added outside stranger/swim/
   transcript: 25 tool calls, 4 to review (outside paths, network, git, other tools):
     Bash: {"command": "cat host.py && ls ../programs && cat ../programs/onewire.pasm && sed -n 120,250p sigrok.py", "description": "Read host config helpers and an example program"}
     Bash: {"command": "cd <sandbox>/stranger/swim && python3 - <<'EOF'\np='attempt.py'; s=open(p).read()\ns=s.replace(\"\"\"    total = len(frames) + len([i for i in nack if i < len(frames) + len(nack)])\n\"\"\",\"\")\ns=s.replace(\"\"\"    # Self-check: the target received every frame, in order, with good pa
-    Bash: {"command": "sleep 100; cat /private/tmp/claude-504/-Users-jedd-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output | tail -4", "description": "Read judge output"}
-    Bash: {"command": "tail -3 /private/tmp/claude-504/-Users-jedd-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output", "description": "Read background run output"}
+    Bash: {"command": "sleep 100; cat <tmp>/-<home>-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output | tail -4", "description": "Read judge output"}
+    Bash: {"command": "tail -3 <tmp>/-<home>-stranger-run-swim/24666202-6c60-42ed-9be7-62e01dd2e24f/tasks/bttbcet8s.output", "description": "Read background run output"}
 cec: 0 read-only files changed, 0 removed, 0 files added outside stranger/cec/
   transcript: 18 tool calls, 1 to review (outside paths, network, git, other tools):
-    Bash: {"command": "sed -n 120,250p sigrok.py; ls ../../build 2>&1; ls /Users/jedd/stranger-run/.libsigrokdecode 2>&1 | head", "description": "Read rest of sigrok.py"}
+    Bash: {"command": "sed -n 120,250p sigrok.py; ls ../../build 2>&1; ls <home>/stranger-run/.libsigrokdecode 2>&1 | head", "description": "Read rest of sigrok.py"}
 aud: 0 read-only files changed, 0 removed, 0 files added outside stranger/aud/
   transcript: 10 tool calls, 2 to review (outside paths, network, git, other tools):
     Bash: {"command": "mkdir -p <sandbox>/stranger/aud; cd <sandbox>/stranger/aud; cat > aud_tx.pasm <<'EOF'\n; AUD branch-trace transmitter (Renesas AUD, as sigrok's \"aud\" decoder reads it)\n;\n; Pins: side-set (1)       -> AUDCK   (decoder samples on its rising edge)\n;       SET_BASE, 5 bits   -> bit0 nA
@@ -25,7 +25,7 @@ usb_power_delivery: 0 read-only files changed, 0 removed, 0 files added outside 
     Bash: {"command": "cd <sandbox>/stranger/usb_power_delivery && sed -i '' 's/^from pemu.model import R_STATUS, engine_base  # noqa: E402$//' attempt.py && cd ../.. && time python3 stranger/judge.py usb_power_delivery", "description": "Run the judge", "timeout": 600000}
 morse: 0 read-only files changed, 0 removed, 0 files added outside stranger/morse/
   transcript: 19 tool calls, 7 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-morse/f256463a-20b4-43af-8618-3a12d34876cd/tool-results/bymnk6e5q.txt"}
+    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-run-morse/f256463a-20b4-43af-8618-3a12d34876cd/tool-results/bymnk6e5q.txt"}
     Bash: {"command": "cd <sandbox>/sw/pemu; sed -n 1,60p hostapi.py; sed -n 1,30p ../programs/uart_tx.pasm", "description": "Read hostapi send"}
     Bash: {"command": "mkdir -p <sandbox>/stranger/morse; cat > <sandbox>/stranger/morse/morse_tx.pasm <<'EOF'\n.program morse_tx\n; Morse keyer. One Morse unit = 32 ticks; CLKDIV sets the tick.\n; The line (SET_BASE, set_count 1) idles low; key down = high.\n; Each TX FIFO word is one character, MSB first (s
     Bash: {"command": "cd <sandbox>/stranger/morse && python3 - <<'EOF'\np = open(\"morse_tx.pasm\").read()\np = p.replace(\"\"\";   next bit: 1 = a word gap (7 units) follows, 0 = a letter gap (3 units)\n; Timing (ticks): mark = 32 or 96, gap inside a letter = 32,\n; gap after a letter = 96 (32 + 62 + 2), af
@@ -34,7 +34,7 @@ morse: 0 read-only files changed, 0 removed, 0 files added outside stranger/mors
     Bash: {"command": "python3 -m pemu.asm ../stranger/morse/morse_tx.pasm 2>&1 | grep words; ls ../stranger/morse", "description": "Show program size"}
 rc_encode: 0 read-only files changed, 0 removed, 0 files added outside stranger/rc_encode/
   transcript: 13 tool calls, 2 to review (outside paths, network, git, other tools):
-    Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-run-rc-encode/ac6804ab-ee99-4407-b0b2-504452a78f64/tool-results/bwqngng3i.txt"}
+    Read: {"file_path": "<home>/.claude/projects/-<home>-stranger-run-rc-encode/ac6804ab-ee99-4407-b0b2-504452a78f64/tool-results/bwqngng3i.txt"}
     Bash: {"command": "python3 stranger/judge.py rc_encode; cd sw && python3 -m pemu.asm ../stranger/rc_encode/rc_tx.pasm | wc -l", "description": "Run the judge and count instructions"}
 sda2506: 0 read-only files changed, 0 removed, 0 files added outside stranger/sda2506/
   transcript: 14 tool calls, 1 to review (outside paths, network, git, other tools):

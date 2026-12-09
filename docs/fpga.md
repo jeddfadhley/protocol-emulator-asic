@@ -168,7 +168,7 @@ Then:
 
 | Board | FPGA | Clock for PEMU | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | **tested on hardware**: everything in [section 10](#10-what-has-been-tested) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; **v5 not yet run on a board** (the previous revision passed everything in [section 10](#10-what-has-been-tested)) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): v5 is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7) that v4 used; nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing on v5 and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
@@ -410,6 +410,7 @@ Ethernet commands:
 | Command | What it does |
 |---------|--------------|
 | `python3 -m pemu.fpga usb-selftest` | engine 0 sends USB low-speed packets from the packet RAM, engine 1 records and decodes them, inside the chip; no wiring needed |
+| `python3 -m pemu.fpga usb-device` | Chronium becomes a USB low-speed device on **JA9** (D-) and **JA10** (D+) that a PC enumerates; this computer supplies the descriptors. Wiring, the D+ pull-up change and limits: [usb-device.md](usb-device.md). Not yet tried on a board |
 | `python3 -m pemu.fpga eth-selftest` | sends a 10BASE-T frame from engine 0 to engine 1 inside the chip; no wiring needed |
 | `python3 -m pemu.fpga lockstep` | runs random programs (and directed ones for skip, wake and add) on the board and on the Python model, one tick at a time, and compares every engine register, the pins and the flags after each tick. About 5 minutes; `--seed N` for other programs |
 | `python3 -m pemu.fpga eth-send "hello"` | broadcasts a UDP packet (port 7777, from 192.168.7.2). Add `--count 10` to send several, one per second. Watch them arrive in Wireshark on the laptop. |
@@ -588,8 +589,7 @@ Options:
   with its own clock, and USB delays make that unsafe when the counter
   wraps faster than every 20 ms.
 - `wire --pin JC3` records another input (JC1-JC4); `--vcd signal.vcd`
-  also saves the recording for PulseView or GTKWave (PEMU as a logic
-  analyser); `--seconds 5` waits longer for the signal to start;
+  also saves the recording for PulseView or GTKWave; `--seconds 5` waits longer for the signal to start;
   `--clkdiv 49` records in 1 µs steps instead of 20 ns, for signals with
   pauses longer than 1.3 ms (slow serial, IR remotes, servo pulses).
 
