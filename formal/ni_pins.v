@@ -126,8 +126,10 @@ module ni_pins (
     cover (!reset_q);
   end
 
-  // On release the data port follows the winning data write independently
-  // of OE. A direction-only release preserves the previous half-clock value.
+  // On release the data port keeps its previous half-clock value, even when
+  // a data write lands in the same clock (src/pe_core.v release retention).
+  // `expected` tracks that winning write only so the covers can show a
+  // release whose same-clock write would otherwise have moved the pad.
 `ifdef RELEASE_CHECK
   genvar p;
   generate for (p = 0; p < 8; p = p + 1) begin : release_pin
@@ -153,12 +155,11 @@ module ni_pins (
       end
     end
     always @(*) if (f_steps >= 4 && clk && oe_prev[p] && !uoe[p]) begin
-      assert (uio[p] == expected);
-      if (!value_written) assert (uio[p] == pad_prev[p]);
+      assert (uio[p] == pad_prev[p]);
     end
     always @(*) if (f_steps >= 4 && clk && rst_n && oe_prev[p] && !uoe[p]) begin
-      cover (!value_written && !pad_chg[p]);
-      cover (value_written && pad_chg[p]);
+      cover (!value_written);
+      cover (value_written && expected != pad_prev[p]);
     end
   end endgenerate
 `endif

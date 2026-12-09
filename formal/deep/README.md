@@ -53,10 +53,12 @@ table, including the time spent on interrupted queries.
   `0xe001` with `PINCFG=0x0290`, SET and side-set based at pin 0. SET writes
   data one while side-set writes direction zero. Pin 0 was driving zero
   before the rising edge. In the core replay the sample at **126 ns** reads
-  data one and OE zero. The per-pin proof checks the winning writer's value
-  on release, including stability on a direction-only release. It compares
-  the digital data port. All eight pins have witnesses for a direction-only
-  release and for a release with a simultaneous data change at half-step 7.
+  data one and OE zero. This campaign ran on `65634bd`. The pad-retention
+  fix `4daffae` (in the shipping RTL) removes this case: on every release the
+  data port keeps its previous value. The per-pin check `ni_release` now
+  asserts that hold; its covers reach, on every pin, a release with no data
+  write and one whose same-clock write the pad must not take (BMC and
+  k-induction depth 24, checked on the shipping RTL).
   The external voltage after release depends on the
   board. [Pin contract](../../docs/isa.md) · [Reproducer](release_tb.v)
 * **The original speed-equivalence miter cannot elaborate on this branch.**

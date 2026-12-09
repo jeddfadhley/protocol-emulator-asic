@@ -190,7 +190,7 @@ for m in $ONLY; do case $m in
   release)
     smt ni_release "-DNI_HALF -DRELEASE_CHECK" ni_pins.v ni_pins tt_pins
     prove ni_release ${DEPTH_RELEASE:-24}
-    cover ni_release 24 "OE falls with stable data and with a simultaneous data change" ;;
+    cover ni_release 24 "OE falls with no data write and with a same-clock data write the pad must not take" ;;
   P_induct|C_induct)
     name=ni_pad_${m%_induct}_cert
     defines=-DNI_HALF
