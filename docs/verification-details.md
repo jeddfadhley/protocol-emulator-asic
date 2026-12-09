@@ -566,16 +566,15 @@ Run the following from the repository root with a recent OSS CAD Suite
 # Synthesize src/ into IHP cells, read back the emitted Verilog, and prove it.
 formal/gates_eq.sh
 
-# Prove the functional netlist from an existing GDS_logs artifact.
-formal/gates_eq.sh runs/wokwi/final/nl/*.nl.v
+# Prove the submitted netlist from a gds run's tt_submission artifact.
+formal/gates_eq.sh tt_submission/tt_um_jeddfadhley_protocol_emu.v
 ```
 
 The default downloads the typical 1.20 V, 25 °C Liberty file and checks its
 SHA-256. For offline runs, set `LIBERTY` to the file or `PDK_ROOT` to the
-directory containing `ihp-sg13cmos5l/`. LibreLane 3.1.0.dev8 recorded IHP
-revision `e73adb4045731ddec21634146d536380057f6a26` in the 66 MHz
-run's `runs/wokwi/resolved.json`. Its synthesis log names this file under
-that revision's root. The SRAM files in `macro/` record their own vendoring
+directory containing `ihp-sg13cmos5l/`. The signed-off layout (gds run
+48222617918, LibreLane 3.1.0rc1) records IHP revision
+`e73adb4045731ddec21634146d536380057f6a26` in `tt_submission/pdk.json`. The SRAM files in `macro/` record their own vendoring
 revision, `2bbec755`.
 
 ```text
@@ -608,34 +607,35 @@ Each run prints its private directory under `formal/build/`. Set
 netlist hash, tool version, wall time, solver transcript and state-point map
 in `run.log`, `proof.log` and `points.tsv`. A failed SAT obligation also
 produces `witness.json` and prints the differing points for that witness.
-The **gates-eq** Actions workflow runs the synthesis case on manual dispatch
-and uploads its evidence. [Local script](../formal/gates_eq.sh) · [Workflow](../.github/workflows/gates-eq.yaml)
+The **gates-eq** Actions workflow takes a `gds_run` input (empty means fresh
+synthesis). Given a run, it downloads that run's `tt_submission` netlist,
+fails unless `src/*.v` equals the RTL at the run's recorded commit, proves the
+netlist, then repeats the proof with a planted fault (below) and fails unless
+that proof fails at the planted point. It uploads the evidence. [Local script](../formal/gates_eq.sh) · [Workflow](../.github/workflows/gates-eq.yaml)
 
-Local results on v5-final commit `65634bd2c4ec5850bc263640696df5f0a6b53f34`
-(before the pad-retention fix `4daffae`, which changed `src/pe_core.v`; not yet
-rerun on the shipping RTL),
-using Yosys `0.69+post 143eb14f9`. Wall time includes netlist preparation and
-proof with Liberty already available. The synthesis row also includes mapping.
+Results for the RTL of layout commit
+`f9978367981e172830934d767d2355944b790396` (gds run 48222617918). Wall time
+includes netlist preparation and proof with Liberty already available. The
+synthesis row also includes mapping. Standard cells exclude fill and decap
+cells and include 111 antenna diodes.
 
-| Netlist | Standard cells | Wall time | ABC time | Result | Netlist SHA-256 |
-| --- | ---: | ---: | ---: | --- | --- |
-| Fresh Yosys synthesis | 24,823 | 177.848 s | 1.45 s | PASS | `a62701ec34afeaa9460406a109692f08876385091d3a1122f905e7c5fff4c8c1` |
-| Home 66 MHz, run 48081230475 | 40,306 | 128.312 s | 1.52 s | PASS | `56447d7c521f560b949f8da08e36bc3764433e2b094d92e99acf09f660592129` |
+| Netlist | Where | Yosys | Standard cells | Wall time | ABC time | Result | Netlist SHA-256 |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| Submitted, gds run 48222617918 | gates-eq run 48275250401 | 0.71+218 | 40,545 | 42.645 s | 1.68 s | PASS | `3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b` |
+| Submitted, gds run 48222617918 | local | 0.69+post | 40,545 | 47.023 s | 1.75 s | PASS | same |
+| Fresh Yosys synthesis | local | 0.69+post | 24,824 | 52.750 s | 1.76 s | PASS | `beace5ab1d11e7eda0086a7e022a325e389c2fdc1802589549c24f5fad7522f0` |
 
-Both checks proved all 2,813 bit comparisons, with zero unmatched state bits.
-These comprised 394 chip/SRAM interface bits, 2,412 ordinary flop updates
-(2,394 rising and 18 falling), and seven read-tag checks. The physical
-netlists each contained 2,430 flip-flops and four SRAMs.
+Each check proved all 2,813 bit comparisons, with zero unmatched state bits.
+These comprised 394 chip/SRAM interface bits (24 chip outputs, 370 SRAM
+inputs), 2,412 ordinary flop updates (2,394 rising and 18 falling), and seven
+read-tag checks. The submitted netlist contains 2,430 flip-flops and four
+SRAMs. The submitted netlist is the `tt_um_jeddfadhley_protocol_emu.v` file in
+the run's `tt_submission` artifact, as listed in its `commit_id.json`.
 
-The home run's saved artifact contained zero `*.nl.v` files. Its final DEF
-had SHA-256 `4cc44562f97053b0682c1bd35f57f3f9fdb68dccde397f5a531eb0d03740ab0f`.
-A separate functional Verilog copy matched all 40,310 functional instance
-names and types, 120,095 signal-pin connections and 43 top-level signal bits
-in that DEF. The routed row uses that copy.
-
-As a negative control, a temporary copy tied the first instruction SRAM's
-`A_DLY` low. The RTL drives it high. The check exited 1 in 136.600 s
-and the SAT witness identified exactly one differing point,
+As a negative control, a copy of the submitted netlist tied the first
+instruction SRAM's `A_DLY` low (`.A_DLY(net20984)` to `.A_DLY(1'b0)`). The
+RTL drives it high. In gates-eq run 48275250401 the check exited 1 in
+50.987 s and the SAT witness identified exactly one differing point,
 `u_core.u_imem0.g512.sram.A_DLY`.
 
 ## 4. Judged by code we did not write (`sw/pemu/independent.py`)

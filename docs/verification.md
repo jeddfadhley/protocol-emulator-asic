@@ -27,8 +27,8 @@ same `src/`, `formal/` and `sw/pemu/model.py` as the documented commit
 | **Formal: MAC constant time** | The MAC's busy time and its RAM request trace do not depend on operands, RAM words or the accumulator. | The MAC alone, not the engines that use it. | [formal/mac_run.sh](../formal/mac_run.sh): 6 negative checks ([:55-65](../formal/mac_run.sh#L55-L65)). CI `formal` job ([test.yaml:180-181](../.github/workflows/test.yaml#L180-L181)). |
 | **Mutation testing (hand-written)** | The checks notice realistic bugs. 81 bugs are planted one at a time in the RTL ([test/mutate.py:41](../test/mutate.py#L41)) and every one must be caught. | The bugs were written by the people who wrote the tests. Zero-delay simulation cannot see a race between clock edges. | CI run: 10 shards (9 + 9 x 8 = **81/81 killed**). |
 | **Gate-level simulation** | The chip tests run on the routed netlist. This is how the pad glitch in section 3 was found. | Zero-delay functional cells: no pulse widths, no setup or hold. No timed (SDF) gate-level run of v5 is recorded yet ([gl-timed.yaml](../.github/workflows/gl-timed.yaml) exists). | `gds.yaml` `gl_test`. Run [48072982610](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48072982610) (a 66 MHz candidate layout, `57fb65a`): A16 failed. The run was cancelled at test 149 of 173. |
-| **Formal: gates equal RTL** | Sequential equivalence of a fresh Yosys synthesis and of the routed 66 MHz netlist against the RTL: 2,813 comparison points, 0 non-equivalent, with the four SRAMs as black boxes. A planted netlist change is caught. | Run on `65634bd`, before the pad-retention fix `4daffae`; not yet rerun on the shipping RTL. Functional equivalence only: no delays. | [formal/gates_eq.sh](../formal/gates_eq.sh); [verification-details.md, section 3](verification-details.md#gates-equal-rtl-sequential-equivalence-formalgates_eqsh); manual [gates-eq.yaml](../.github/workflows/gates-eq.yaml). |
-| **Code coverage** | Verilator line, branch and toggle coverage of `src/` over the core and chip suites: lines 986/990 (99.6%), branches 397/398 (99.75%), toggles 11,178/11,482 (97.35%). Eight directed tests closed 231 missing counters; every remaining point is classified. | Measured on `65634bd`. Coverage shows a line ran, not that its result was checked. | [test/coverage/README.md](../test/coverage/README.md), [holes.tsv](../test/coverage/holes.tsv). |
+| **Formal: gates equal RTL** | Sequential equivalence of the submitted, signed-off netlist (gds run 48222617918) and of a fresh Yosys synthesis against the shipping RTL: 2,813 comparison points, 0 non-equivalent, with the four SRAMs as black boxes. A planted netlist fault is caught. | Functional equivalence only: no delays. Manual dispatch, not on every push. | [formal/gates_eq.sh](../formal/gates_eq.sh); gates-eq run [48275250401](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48275250401); [verification-details.md, section 3](verification-details.md#gates-equal-rtl-sequential-equivalence-formalgates_eqsh). |
+| **Code coverage** | Verilator line, branch and toggle coverage of `src/` over the core and chip suites: lines 986/990 (99.6%), branches 397/398 (99.75%), toggles 11,178/11,482 (97.35%). Eight directed tests closed 231 missing counters; every remaining point is classified. | Measured on the pre-fix RTL (`65634bd`); rerun on the lock commit pending. Coverage shows a line ran, not that its result was checked. | [test/coverage/README.md](../test/coverage/README.md), [holes.tsv](../test/coverage/holes.tsv). |
 | **Random-program fuzzing** | Three random engine programs with DMA and SPI host traffic, RTL (Verilator) against the model on every clock, with an automatic reducer. The assembler fuzz (1,010,000 inputs) found 0 crashes and 0 round-trip failures, and found one bug: out-of-range `.trap`/`.wrap` targets, now rejected. | Local and manual-dispatch runs only. | [test/fuzz_programs.py](../test/fuzz_programs.py), [test/fuzz_evidence/README.md](../test/fuzz_evidence/README.md), [fuzz-programs.yaml](../.github/workflows/fuzz-programs.yaml). |
 | **sigrok cross-check** | Our traces are decoded by sigrok's protocol decoders, which other people wrote from the specs. 26 scenarios are decoded ([sw/pemu/independent.py:716](../sw/pemu/independent.py#L716)), plus 5 at real protocol speed ([:746](../sw/pemu/independent.py#L746)). The unmodified `sigrok-cli` must produce the same annotations as our in-process stand-in. | Traces come from the model, not the RTL. sigrok does not check everything; missing checks (CAN CRC, 1-Wire CRC) are added from the spec. | [sigrok.yaml](../.github/workflows/sigrok.yaml), called from `test.yaml`: `sigrok / apt` and `sigrok / source` pass in the CI run. |
 | **Stranger blind test** | Fresh AI agents, given only the manual, wrote firmware for protocols drawn at random from a public beacon. sigrok judged the results. Test 2 (v5): **10 of 10 pass** on the model. Rule 8 reran every attempt on the chip: the RTL equals the model on every clock (30/30 attempts, 100.6 million clocks), and the gate-level netlist equals the RTL (30/30). On the RTL through real SPI, 18 of 20 official attempts decode. lfast and FlexRay fail because their host programs refill the FIFO faster than SPI can. | Transmitters only, in simulation only. Not run on a board. | [stranger/README.md:412-436](../stranger/README.md); [test/stranger_rtl.py](../test/stranger_rtl.py); `stranger-rtl` run [47921036859](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47921036859) (`05a3e0c`, a v5 commit before the final fixes); sigrok run [47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685). |
@@ -194,10 +194,9 @@ More bugs found by the checks are listed in
   run on a board.
 - **No timed gate-level run of this chip recorded.** The zero-delay
   gate-level run in section 3 was cancelled before it finished.
-- **Proofs are on the RTL.** The gate-equivalence check ties the netlist
-  to the RTL functionally, but it ran on `65634bd`, before the pad fix.
-  The netlist is otherwise checked by gate-level simulation, and timing by
-  static timing analysis.
+- **Proofs are on the RTL.** The gate-equivalence check ties the
+  submitted netlist to the RTL functionally (no delays). Timing is checked
+  by static timing analysis and the netlist by gate-level simulation.
 - **Bounded firmware proofs.** The eight program proofs cover 1-2 frames.
 - **Tests outside CI.** The outside tests, the gate-equivalence check and
   the fuzzer run on demand only.
@@ -216,9 +215,8 @@ More bugs found by the checks are listed in
   events are seen 2 clocks later, with one clock of uncertainty near an
   edge.
 - **Reference clock.** Firmware and these docs use 50 MHz, the
-  recommended clock. The layout is signed off at 66 MHz (15.15 ns, setup
-  checked at every corner, [src/config.json](../src/config.json)), which
-  is the margin. Layout numbers are in
+  recommended clock. The layout is signed off at 66 MHz (15.15 ns,
+  setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast; [gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)), which is the margin. Layout numbers are in
   [v5-layout-notes.md](v5-layout-notes.md).
 
 ## 5. Running the checks
