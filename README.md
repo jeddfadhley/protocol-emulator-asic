@@ -32,7 +32,7 @@ Every instruction takes exactly 1 + delay clocks, and each pin edge lands on a 1
 | USB | [`usb_ls_tx`](sw/programs/usb_ls_tx.pasm) 8, [`usb_ls_rx`](sw/programs/usb_ls_rx.pasm) 10, [`usb_fs_rx`](sw/programs/usb_fs_rx.pasm) 36 | low speed transmit and sniff; full speed receive | cannot enumerate as a device: the host link is too slow for the reply deadline |
 | Ethernet 10BASE-T | [`eth_tx_fcs`](sw/programs/eth_tx_fcs.pasm) 31, [`eth_rx_line`](sw/programs/eth_rx_line.pasm) 31 | transmit and receive, CRC-32 frame check made and checked on chip | half duplex; frames limited by RAM and host link |
 
-27 protocols in all, from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812. [Every program, and what does not fit](docs/new-protocols.md)
+27 protocols in all, from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812, plus a USB low-speed device (346 instructions). [Every program](docs/new-protocols.md)
 
 ## Claims, evidence, rerun
 
@@ -54,6 +54,12 @@ The full dated table for this commit, with every workflow result, is the `EVIDEN
 ## Clock
 
 Run Chronium at **50 MHz**. The layout is constrained and signed off at 66 MHz (15.15 ns, [src/config.json](src/config.json)), so 50 MHz has that margin. Firmware, docs and the host SPI rate (clk/8) assume 50 MHz.
+
+## First five minutes
+
+1. In the browser, no install: the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
+2. On a laptop with Python 3 only: `cd sw && python3 -m pemu.asm programs/uart_tx.pasm` prints the 6 program words; `python3 hello_uart.py` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](sw/hello_uart.py)).
+3. On the Tiny Tapeout demo board: [docs/tt-demoboard.md](docs/tt-demoboard.md), then `import chronium; chronium.hello()`.
 
 ## Reproduce
 

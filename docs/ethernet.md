@@ -1,4 +1,4 @@
-# 10BASE-T Ethernet on PEMU
+# 10BASE-T Ethernet on Chronium
 
 ## At a glance
 
@@ -11,7 +11,7 @@
 
 ## Overview
 
-PEMU speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
+Chronium speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
 on the chip. Two short programs do the line coding: `eth_tx`
 (16 instructions) and `eth_rx` (15 instructions). The packet RAM and DMA
 feed them at wire speed. The aim: plug the chip into a laptop, and the
@@ -65,7 +65,7 @@ A bit is 5 clocks, so each half has to be 2.5 clocks. The mid-bit write is
 `mov pins, x late`: its pins change half a clock after the instruction, on
 the falling clock edge. So both halves of every bit are exactly 50 ns, as
 the standard specifies, from a 50 MHz clock. This half-clock timing is a
-general PEMU feature (every pin has 10 ns resolution), not an Ethernet
+general Chronium feature (every pin has 10 ns resolution), not an Ethernet
 special case.
 
 **Receive.** After each mid-bit edge, the bit is the line level just after
@@ -92,7 +92,7 @@ flag 1 for the host.
 ## Measured tolerance (receive)
 
 The tolerance test (`sw/tests/test_eth.py`) sends frames from an independent
-10 Mbit/s clock at every phase relative to PEMU's clock:
+10 Mbit/s clock at every phase relative to Chronium's clock:
 
 | Sender clock error | Edge jitter ±0-4 ns | ±6 ns | ±8 ns |
 |--------------------|---------------------|-------|-------|

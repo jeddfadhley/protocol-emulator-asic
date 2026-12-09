@@ -144,9 +144,9 @@ Each scenario runs twice with identical code:
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
 | `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make COCOTB_TEST_FILTER='test_vga_frame$'`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
-| December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#december-twelve-more-on-the-final-chip) |
+| December protocols (33 scenarios, [`sw/pemu/more/`](../sw/pemu/more/)) | LIN, DALI, Wiegand, JTAG, MDIO, I2S, S.BUS, DShot, PDM, IrDA, HDLC and SENT against device models written from each standard: decoded content, checksums/CRCs/FCS, bit timing to the clock, clock tolerance where the standard sets one, and an error case for each (bad parity or CRC, corrupted bit, missing device, broken frame). Table in [new-protocols.md](new-protocols.md#twelve-more-firmware-only) |
 | `midi_synth` | MIDI at 31,250 baud (scaled) into `uart_rx`, the host parser, `synth`: a note, a low note that needs the repeat count, a three-key chord played as an arpeggio (notes in turn, in order) and note-off: every half wave on the speaker pin, and never more than one waiting note in the FIFO |
-| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live; on real logic-analyser captures from public sigrok-dumps, a held-out test set run once, it is right on 46.1% of windows, 72% when it answers, which it does on 64% of them, and it rejects 64% of the non-protocol negatives) and the timing X-ray (5: path calibration, PEMU's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
+| Instruments (36 scenarios, [instruments.md](instruments.md)) | the bit-error-rate tester (14: reference PRBS-7/15 sequences, exact error positions, a foreign generator, a late start, lost reports, a dead line, jitter, clock offset, 50,000 bits), protocol autodetect (17: one per protocol, record, classify, load the decoder, decode live; on real logic-analyser captures from public sigrok-dumps, a held-out test set run once, it is right on 46.1% of windows, 72% when it answers, which it does on 64% of them, and it rejects 64% of the non-protocol negatives) and the timing X-ray (5: path calibration, Chronium's own `uart_rx` predicted cell by cell, a hidden LED threshold, a 3-sample-vote UART) |
 
 The USB receiver also has a tolerance test (`sw/tests/test_usb.py`, on the
 model): it decodes every packet with the sender's clock off by up to ±4%, at
@@ -836,7 +836,7 @@ own assertions must pass first. One example per base protocol:
 
 | Protocol | Command | Decoders in the `.pvs` |
 |---|---|---|
-| UART | `check uart_tx OUT` | `uart`, TX at 1,562,500 baud ("Hi PEMU\r\n") |
+| UART | `check uart_tx OUT` | `uart`, TX at 1,562,500 baud ("Hi Chronium\r\n") |
 | SPI | `check spi_host OUT` | `spi`, mode 0 (JEDEC ID read: 9F / FF EF 40 18) |
 | I2C | `check i2c OUT` | `i2c` (write, repeated-start read, NACK) |
 | 1-Wire | `check 1_wire_real OUT` | `onewire_link` > `onewire_network`, real speed (`check 1_wire` is the time-scaled variant) |
@@ -854,7 +854,7 @@ Other sources:
   `python3 -m pemu.export_pulseview rtl ../test/tb.fst OUT -P uart:tx=uo4:baudrate=1562500`.
   The exporter samples the pins at every rising edge of `tb.clk`. The test
   workflow does this on every run and checks that sigrok decodes
-  "Hi PEMU\r\n" from the RTL waveform.
+  "Hi Chronium\r\n" from the RTL waveform.
 - **Edges the chip recorded.** The chip can record edges: 20 ns stamps
   (TIME at CLKDIV 0 and 50 MHz, `edge_stamp.pasm`), about 1,000 edges (the
   1,024-word packet RAM through DMA, [isa.md](isa.md) section 3a), and 3

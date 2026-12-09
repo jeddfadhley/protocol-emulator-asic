@@ -1,4 +1,4 @@
-# Lab wiring card: PEMU on the Basys 3 with the R&S RTB2004
+# Lab wiring card: Chronium on the Basys 3 with the R&S RTB2004
 
 For sitting 2 of the [bench plan](bench-plan.md). Print this page. Every
 Basys 3 command runs from the `sw` folder of the repository, prints the same pins and
@@ -21,7 +21,7 @@ pemu_board.selftest()                                  # 50 MHz, default
 pemu_board.selftest(pemu_board.TTBoardSpi(clock_hz=66_000_000))  # 66 MHz
 ```
 
-The driver asserts reset, stops any running clock, enables PEMU and pulses
+The driver asserts reset, stops any running clock, enables Chronium and pulses
 the project clock ten times with CS high and the reset straps low. It then
 releases reset and starts PWM. The SDK selects a 100 MHz system clock for
 50 MHz or 132 MHz for 66 MHz. Dividing by two gives one system tick high
@@ -50,9 +50,9 @@ the board; pins 1–6 are one row, 7–12 the other (7 next to 1). **Pins 5 and
 3.3 V except a pull-up resistor.
 
 **One setup for the whole session.** The logic pod's lead numbers match
-PEMU's pin numbers, so nothing needs re-clipping between 2b, 2c and 2d:
+Chronium's pin numbers, so nothing needs re-clipping between 2b, 2c and 2d:
 
-| Logic pod lead | Basys 3 pin | PEMU pin | Used in |
+| Logic pod lead | Basys 3 pin | Chronium pin | Used in |
 |----------------|-------------|----------|---------|
 | D0 | JA1 | 0 (SPI clock SCK) | 2b SPI |
 | D1 | JA2 | 1 (SPI data MOSI) | 2b SPI |
@@ -62,14 +62,14 @@ PEMU's pin numbers, so nothing needs re-clipping between 2b, 2c and 2d:
 | D0–D7 ground lead | JA5 | GND | |
 | D8 | JB1 | 8 out (X-ray stimulus) | 2d |
 | D9 | JC1 | 9 in (X-ray response) | 2d |
-| D11 | JC3 | 11 in (serial into PEMU) | 2c |
-| D12 | JB7 | 12 out (serial out of PEMU) | 2b, 2c |
+| D11 | JC3 | 11 in (serial into Chronium) | 2c |
+| D12 | JB7 | 12 out (serial out of Chronium) | 2b, 2c |
 | D8–D15 ground lead | JB5 (or JB11) | GND | |
 | Analogue CH1 | JB7 (2a); JXADC2 (2e) | 12; 0 | 2a, 2e |
 | Analogue CH2 | JXADC8 (2e) | 1 | 2e |
 | Analogue ground clips | JB5 (2a); JXADC5 (2e) | GND | |
 
-**Logic pod threshold:** 1.5 V (user setting) or the TTL preset. All PEMU
+**Logic pod threshold:** 1.5 V (user setting) or the TTL preset. All Chronium
 signals are 0–3.3 V. **Menu names below are approximate:** the RTB2004's
 keys are Trigger, Horizontal, Protocol (serial buses), Display, Save/Recall.
 The serial decoders need the scope's options (I2C/SPI: K1, UART: K2). If an
@@ -97,10 +97,10 @@ Save/Recall → Screenshot (PNG). Waveform: Save/Recall → Waveforms → source
 
 **What the screen should show:** thousands of random bytes drawn on top of
 each other. Every edge, up or down, lands on one of a set of fixed vertical
-lines **8.64 µs apart** (one bit at 115,741 baud: 432 ticks of PEMU's
+lines **8.64 µs apart** (one bit at 115,741 baud: 432 ticks of Chronium's
 50 MHz clock). Between the lines the trace is flat high or flat low: a
 "ladder", never a smear. The data decides *whether* an edge happens, never
-*when*. PEMU sends the bytes back to back, so every edge on the screen is on
+*when*. Chronium sends the bytes back to back, so every edge on the screen is on
 the grid, whatever the trigger caught.
 
 **Measure:**
@@ -108,14 +108,14 @@ the grid, whatever the trigger caught.
    86.4 µs (8.64 µs a bit).
 2. Spread: set the horizontal position to 86.4 µs and the timebase to
    **2 ns/div**. The edge stays a thin line; its width is the spread. Expect
-   under 1 ns (that is the scope's own jitter, not PEMU's). Note the value.
+   under 1 ns (that is the scope's own jitter, not Chronium's). Note the value.
 
 **Save:** `2a_ladder.png` (20 µs/div), `2a_edge_spread.png` (2 ns/div),
 `2a_bit_time.png` (with the cursors).
 
 ---
 
-## 2b. The scope decodes PEMU
+## 2b. The scope decodes Chronium
 
 Logic pod as in the table above. Run each command in turn (Ctrl-C between).
 
@@ -138,7 +138,7 @@ Logic pod as in the table above. Run each command in turn (Ctrl-C between).
   falling, Normal).
 - Decoder: I2C, SDA D4, SCL D5, 7-bit addresses.
 - Should show: Start, **address 0x50, write**, then `50 45 4D 55`
-  ("PEMU") and a counter byte, then Stop, at 100 kHz. **Every byte shows
+  ("Chronium") and a counter byte, then Stop, at 100 kHz. **Every byte shows
   NACK**: no I2C chip is connected, so nobody answers. That is expected,
   and the decoder still shows every byte.
 - Save: `2b_i2c.png`, `2b_i2c.csv`.
@@ -155,14 +155,14 @@ Logic pod as in the table above. Run each command in turn (Ctrl-C between).
 
 ---
 
-## 2c. A real computer reads PEMU
+## 2c. A real computer reads Chronium
 
 A borrowed USB-serial adapter, **set to 3.3 V** (many have a jumper). If it
 only does 5 V, put a 10 kΩ / 20 kΩ divider between its TX and JC3.
 
 **Wiring (breadboard rows, so the logic pod stays on):**
-- adapter **RX** ← **JB7** (PEMU sends)
-- adapter **TX** → **JC3** (PEMU receives)
+- adapter **RX** ← **JB7** (Chronium sends)
+- adapter **TX** → **JC3** (Chronium receives)
 - adapter **GND** → **JB5**
 
 **Step 1:** `python3 -m pemu.fpga lab uart-text`. On the laptop, a terminal
@@ -172,8 +172,8 @@ on the adapter's port: `python3 -m serial.tools.miniterm PORT 115200`
 `2c_laptop_reads.png`.
 
 **Step 2:** Ctrl-C, then `python3 -m pemu.fpga lab echo`. Type in the
-miniterm window: every letter appears in the `lab echo` window (PEMU
-decoded it) and comes back in miniterm (PEMU sent it back). On the scope
+miniterm window: every letter appears in the `lab echo` window (Chronium
+decoded it) and comes back in miniterm (Chronium sent it back). On the scope
 (timebase 2 ms/div, trigger Edge D11 falling, Normal; UART decoders on D11
 and D12) each byte on D11 is followed a few milliseconds later by the same
 byte on D12. Type; don't paste long texts. Save: `2c_echo.png` and a photo
@@ -198,7 +198,7 @@ python3 -c "import serial,sys; s=serial.Serial(sys.argv[1],115200,timeout=0.01);
 **Command:** `python3 -m pemu.fpga xray uart --baud 115200`
 
 **Scope:** timebase 50 µs/div, trigger Edge D8 falling, Normal. Should show
-PEMU's deliberately damaged frames (glitches, shifted edges) on D8 and the
+Chronium's deliberately damaged frames (glitches, shifted edges) on D8 and the
 adapter's echoes on D9.
 
 **Save:** the terminal output as `2d_xray_<chip>.txt` (copy and paste), and

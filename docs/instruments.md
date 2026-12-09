@@ -1,8 +1,8 @@
-# PEMU as an instrument
+# Chronium as an instrument
 
 ## At a glance
 
-- Exact timing lets PEMU **measure** other equipment, with firmware and host software only.
+- Exact timing lets Chronium **measure** other equipment, with firmware and host software only.
 - **Timing X-ray:** send precisely damaged signals and map where a receiver stops understanding; the map's shape gives away its design.
 - **Bit-error-rate tester** and **"What is this wire?"**, which names an unknown signal.
 - All tested in simulation; no real part has been measured yet.
@@ -13,7 +13,7 @@
 
 ## Overview
 
-PEMU was designed to *speak* protocols. Because its timing is exact to the
+Chronium was designed to *speak* protocols. Because its timing is exact to the
 clock, and proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
@@ -47,7 +47,7 @@ three samples, whether it checks the start bit again. None of this is in a
 datasheet, but it decides which damaged signals the receiver still
 understands.
 
-PEMU can send a signal that is wrong in a precisely known way: a UART bit
+Chronium can send a signal that is wrong in a precisely known way: a UART bit
 3% too short, a 0.8 µs glitch at a chosen point inside bit 5, a WS2812 pulse
 exactly 140 ns long. It then reads the device's answer. Sweeping the damage
 over two axes gives a **shmoo map** of where the device still understands.
@@ -56,7 +56,7 @@ away how it is built.
 
 This needs exact timing. A glitch placed 20 ns off would move the map's
 edges by 20 ns, and the inference would be about the tester, not the
-device. PEMU's edges are where the program puts them, every time.
+device. Chronium's edges are where the program puts them, every time.
 
 ### How one measurement works
 
@@ -128,7 +128,7 @@ measured 8 / 8 and 1 / 8.
 shot can be predicted exactly from their code, and the X-ray was checked
 against those predictions cell by cell:
 
-- PEMU's own `uart_rx`, predicted from its instruction timing with
+- Chronium's own `uart_rx`, predicted from its instruction timing with
   constants derived from the ISA spec: 3,483 map cells in 926 shots, every
   byte and framing flag compared, **0 differ**. This X-ray needs no wiring
   (on-chip loopback). The generic X-ray, not told what it was looking at,
@@ -139,9 +139,9 @@ against those predictions cell by cell:
   differ**. The generic X-ray correctly says "unknown": sigrok samples
   once at a computed instant and has no oversampling clock.
 
-![Three maps of PEMU's own uart_rx: glitch in frame bit 1, glitch in frame bit 8, and baud error against late rising edges. A staircase-shaped orange prediction line runs exactly along the boundary between blue (received right) and grey cells in each panel.](figures/xray-self-uart_rx.png)
+![Three maps of Chronium's own uart_rx: glitch in frame bit 1, glitch in frame bit 8, and baud error against late rising edges. A staircase-shaped orange prediction line runs exactly along the boundary between blue (received right) and grey cells in each panel.](figures/xray-self-uart_rx.png)
 
-*Figure 2. PEMU X-rays its own `uart_rx` (CLKDIV 9, real firmware,
+*Figure 2. Chronium X-rays its own `uart_rx` (CLKDIV 9, real firmware,
 loopback). The orange line is predicted from the program's instruction
 timing alone; the staircase is the receiver's own tick. 3,483 cells, none
 differ from the prediction.*
@@ -162,7 +162,7 @@ samples. 8,253 cells, none differ.*
 ![Three WS2812-style LED maps: high time of a 0 bit across, high time of a 1 bit down. Each has a blue rectangle where every bit is read right, a black threshold line and an orange band one oscillator tick wide. Labels give the inferred threshold, oscillator period, sample tick and reset time for each LED.](figures/xray-ws2812-variants.png)
 
 *Figure 4. Three simulated LEDs with invented parameters (named after the
-designs they resemble, not measured parts). PEMU reads what LED 1 forwards
+designs they resemble, not measured parts). Chronium reads what LED 1 forwards
 and infers its threshold, the period of its internal oscillator (the
 orange band, where bits read at random), and its reset time. The circle is
 the datasheet's 400/800 ns.*
@@ -205,10 +205,10 @@ try. Wiring and level shifting are in the docstring of
 ## 2. Bit-error-rate tester
 
 A bit-error-rate tester (BERT) sends a known pseudo-random pattern over a
-link and counts the bits that arrive wrong. Lab BERTs are expensive. PEMU's
+link and counts the bits that arrive wrong. Lab BERTs are expensive. Chronium's
 takes 17 instructions.
 
-**What it does.** PEMU's BERT checks every bit of a standard PRBS-7
+**What it does.** Chronium's BERT checks every bit of a standard PRBS-7
 (x^7 + x^6 + 1, the PRBS7 of OIF-CEI test patterns and common transceiver
 pattern checkers) or ITU-T O.150 PRBS-15, at up to 4.5 Mbit/s, and reports
 the exact position of each error.
@@ -262,7 +262,7 @@ cd sw && python3 -m pemu.more bert
 ```
 
 **Limits.** There is no clock recovery: the bit phase is set once, at the
-first edge. The far end must share PEMU's clock or be within a few tens of
+first edge. The far end must share Chronium's clock or be within a few tens of
 ppm (at 100 ppm the first slip comes after about 5,500 bits; each is
 reported and the checker re-locks). It tolerates about ±0.2 bit of edge
 jitter. The fastest rate is 11 ticks a bit (4.545 Mbit/s at 50 MHz).
@@ -270,7 +270,7 @@ jitter. The fastest rate is 11 ticks a bit (4.545 Mbit/s at 50 MHz).
 ## 3. What is this wire?
 
 Connect an unknown signal to `ui_in[1]` (and a second wire to `ui_in[2]`
-for a two-wire bus). PEMU records it edge by edge with `record`, and the
+for a two-wire bus). Chronium records it edge by edge with `record`, and the
 host:
 
 1. **names the protocol.** One fitter per protocol tries to explain the

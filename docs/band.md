@@ -1,4 +1,4 @@
-# The PEMU band
+# The Chronium band
 
 ## At a glance
 

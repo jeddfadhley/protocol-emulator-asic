@@ -18,8 +18,9 @@ test, a proof or a CI run has not checked.
 
 **The AI** was Claude (Anthropic), working through Claude Code, a command-line
 tool that lets it read and edit files, run simulations and drive git and
-GitHub. Every commit except one merge carries its `Co-Authored-By: Claude
-Opus 5.5` trailer. Claude wrote:
+GitHub. When this page was written, 477 of the 558 commits on the release
+branch carried a `Co-Authored-By: Claude` trailer; the rest are merges,
+lock-fix commits and CI bot commits. Claude wrote:
 
 - the RTL (`src/`), the instruction set and its spec (`docs/isa.md`);
 - the Python reference model, assembler, device models and protocol
@@ -36,7 +37,7 @@ files. Their part was direction and the things a person has to do:
 - the decisions that shape the project: accepting the 8x4-tile allocation,
   asking for a blind test of protocols added after the hardware freeze,
   asking for the larger program memory, freezing the chip, and later
-  reopening it for v4 (keeping the frozen v3 as a fallback);
+  reopening it (keeping the frozen revision as a fallback);
 - running the design on real hardware: flashing the Basys 3 FPGA board and
   running its self-tests, which no AI can do;
 - the GitHub account, the competition correspondence and the submission.
@@ -140,7 +141,7 @@ result in these documents comes from a tool, not from the AI's say-so.
   twice, in the same way, to go unnoticed. Both were written by the same
   AI, though, so a misreading of the spec could be shared. The device
   models are also the AI's, but they are written from each protocol's own
-  published timing rules rather than from PEMU's spec, so they check the
+  published timing rules rather than from Chronium's spec, so they check the
   chip against a different source. Real external equipment (a PC's Ethernet
   port, a sensor) has not been connected yet; that would be the fully
   independent check.
@@ -160,11 +161,12 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** v5 has not been run on a board yet. Earlier revisions
-  ran on a Basys 3 FPGA board, where the
-  UART, USB and Ethernet self-tests pass, 100 out of 100 Ethernet frames got
-  through (v2), and v4 matches the Python model register for register over
-  18,000 single-stepped ticks (`python3 -m pemu.fpga lockstep`).
+- **Real hardware.** The design has had one board run on a Basys 3 FPGA:
+  edge timing of the reflex and the DMX-to-WS2812 bridge, measured with a
+  XIAO RP2040, and ten protocol captures decoded by `sigrok-cli`
+  ([board-probe.md](board-probe.md)). The lockstep check has not been rerun
+  on the board for this revision; earlier revisions passed the self-tests and
+  an 18,000-tick lockstep there.
 
 ## Where the AI was wrong, and what caught it
 
@@ -185,11 +187,11 @@ happened. Each was caught by a check, not by luck.
 | Three mutations had silently stopped applying after an RTL change, so "43/43 caught" covered 43 of 46 | the mutation runner's "SKIP" lines, now part of the review |
 | The latch memory added a half-clock path that failed timing at the slow corner | the layout's timing report |
 | A script that watched for CI results queried the wrong workflow name, so a failed layout went unreported for two days | noticing that the script never printed a run ID |
-| v4's first `skip` jumped over the next instruction in zero ticks, so a branch's timing depended on its condition, breaking the "every path takes the same time" style the firmware relies on | writing the CAN receiver, whose sample point and ACK edge must stay on the bit grid on every path; `skip` was changed to cancel the instruction instead, before any layout run |
-| v4's tests did not exercise `x<y` with X equal to Y, so a comparison off by one would have passed | mutation testing (the `x<=y` mutant survived); a directed boundary test was added |
+| The first `skip` jumped over the next instruction in zero ticks, so a branch's timing depended on its condition, breaking the "every path takes the same time" style the firmware relies on | writing the CAN receiver, whose sample point and ACK edge must stay on the bit grid on every path; `skip` was changed to cancel the instruction instead, before any layout run |
+| The tests did not at first exercise `x<y` with X equal to Y, so a comparison off by one would have passed | mutation testing (the `x<=y` mutant survived); a directed boundary test was added |
 | The assembler lower-cased condition names, so `skip !flag F` could not use a `.define`d flag number | assembling the CAN receiver |
 | The reset-strap test released reset and the strap on the same clock edge, which only works with zero delays: in the real layout reset arrives later than the strap | the timed gate-level simulation, at all three corners; the test now holds the strap two clocks longer, and the docs state the rule |
-| The first FPGA lockstep check assumed reset clears the program memories. It does on the chip, but not on the FPGA, so leftover instructions showed up as false differences | the check itself, on the board; it now writes every word before each program |
+| The first FPGA lockstep check assumed reset clears the program memories. It does not (on the chip or the FPGA), so leftover instructions showed up as false differences | the check itself, on the board; it now writes every word before each program |
 | The browser playground's simulator is a hand translation of the Python model and assembler, the kind of copy that drifts. The first fuzzed assembler tests missed a planted bug in the delay range check, because random lines rarely had a valid instruction with an out-of-range delay | planting bugs in the translation on purpose: five model bugs were caught at once, the delay bug was not, so the fuzzer now builds valid instructions with random side-set values and delays, and catches it |
 | The Ethernet receiver's frame-skipping loop re-armed one clock early, so a frame longer than the buffer was followed by 2-3 phantom frames at most sender phases (the earlier tests used one phase) | building the Ethernet trigger with a drifting sender; `eth_rx_long` now sends long frames at six offsets and phases, and fails on the old loop |
 | The first sigrok stand-in stored its own state in names (`_bits`) that a sigrok decoder also uses, so the Wiegand decoder crashed | running the decoder on a real trace; the stand-in's names are now prefixed `_srd_` |
@@ -205,10 +207,10 @@ happened. Each was caught by a check, not by luck.
 | The `spi_master` program read MISO one bit early at its fastest setting (CLKDIV 0, 12.5 MHz) | an agent review; it now samples on the falling edge, and scenarios show the old bug and the fix on the model and the RTL |
 | The X-ray reported a -1.8% clock error for a receiver with no error when run over the board link | an agent review; the cause (a refinement window that cut off the estimate, and startup echoes) was fixed with regression tests and the study re-run |
 
-One limit of simulation came up and is stated rather than hidden: a latch
-closing on the wrong clock edge passes every zero-delay test. The design
-avoids it by construction, and the routed netlist was also simulated with its
-real gate delays (section 6 of [verification.md](verification.md)).
+One limit of simulation came up and is stated rather than hidden: earlier
+latch-based memories raised a hazard that zero-delay simulation cannot see.
+The shipped design uses SRAM macros, and the routed netlist was simulated
+with real gate delays (section 6 of [verification.md](verification.md)).
 
 ## What this means for the claims
 

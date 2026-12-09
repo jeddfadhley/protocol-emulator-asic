@@ -277,8 +277,8 @@ def main(output, viewer_dir=None):
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
               "figures/v5-block-diagram.svg", "figures/v5-band.svg",
               "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
-    # Every local picture the write-up shows (its wu-*.svg figures, the VGA frame, the layout render).
-    for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text()):
+    # Every local picture the write-up and the datasheet show (wu-*.svg figures, the VGA frame, the layout render, the pinout).
+    for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
         if pic not in assets:
             assets.append(pic)
     for asset in assets:

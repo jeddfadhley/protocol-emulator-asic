@@ -1,4 +1,4 @@
-# PEMU architecture and ISA reference
+# Chronium architecture and ISA reference
 
 ## At a glance
 
@@ -7,16 +7,16 @@
 - Eight opcodes, two of which are `JMP`: `JMP`, `WAIT`, `IN`, `OUT`, `PUSH`/`PULL`, `MOV`, `SET`. **Side-set** changes pins as part of any instruction, at no extra time.
 - Each engine also has a CRC unit, a receive line decoder and FIFOs to the host; the engines share a packet RAM with DMA and a multiply-accumulate unit.
 
-![One PEMU instruction: 3-bit opcode, 5 bits of side-set and delay, 8 bits of operands; the eight opcodes](figures/v5-encoding.svg)
+![One Chronium instruction: 3-bit opcode, 5 bits of side-set and delay, 8 bits of operands; the eight opcodes](figures/v5-encoding.svg)
 
 **Try it:** write and run instructions in the [playground](playground/index.html). The full specification follows.
 
 ## Overview
 
-PEMU is a programmable protocol emulator. Three small **engines**, each
+Chronium is a programmable protocol emulator. Three small **engines**, each
 with its own 512-word instruction SRAM (8 pages of 64 words), run programs
 and drive or sample up to 16 pins with cycle-exact timing. A host (for
-example the RP2040 on the Tiny Tapeout demo board) loads programs and moves
+example the RP2350 on the Tiny Tapeout demo board) loads programs and moves
 data over an SPI slave interface. A 1,024-word **packet RAM** with one DMA
 channel per engine feeds the engines at wire speed, so a burst (an Ethernet
 frame, for example) does not depend on how fast the host is. The engines

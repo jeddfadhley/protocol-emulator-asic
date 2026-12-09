@@ -19,7 +19,7 @@ more) are firmware, so new protocols can be added after the chip is made.
   side-set pins that change in the same cycle as any instruction.
 - **Every instruction takes exactly 1 + delay ticks**, so the timing is set by the program. The core
   properties are proven formally.
-- **Beyond RP2040 PIO:** waits with a hardware timeout that traps to a recovery routine (bus hang
+- **Additions to the RP2040 PIO model:** waits with a hardware timeout that traps to a recovery routine (bus hang
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
   check is made and checked on chip); edge-triggered waits; a
   timestamp counter; relocatable programs; single-step debugging; and an **on-chip loopback mode**, in which
@@ -33,17 +33,19 @@ more) are firmware, so new protocols can be added after the chip is made.
   on-chip neural protocol recogniser as engine firmware.
 - **Receive line decoding:** per engine, clock recovery plus NRZ, NRZI, Manchester and biphase-mark
   decoding and bit destuffing, for USB full-speed, 10BASE-T and CAN receivers.
-- **Memories start undefined at power-up:** the host writes every memory before use.
 - **USB low-speed sniffer:** records and decodes USB keyboard/mouse traffic (firmware + ring-buffer DMA).
 - **Half-clock pin timing:** 10 ns output resolution at 50 MHz.
 - **10BASE-T Ethernet in firmware:** the chip can be plugged into a laptop and pinged (see
-  docs/ethernet.md). Differential output pairs and any-edge waits make this possible.
+  [docs/ethernet.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ethernet.md); not yet tried with a real laptop). Differential output pairs and any-edge waits make this possible.
 - **Host interface:** SPI slave (mode 0). The host loads programs, configures engines and moves data
   through the FIFOs and the packet RAM.
 
-The full ISA and register map are in [docs/isa.md](isa.md) in the project repository.
+The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/isa.md) in the project repository,
+<https://github.com/jeddfadhley/protocol-emulator-asic>.
 
 ### Pins
+
+![Pinout: ui 0-3 and ui 7 are engine inputs IN8-IN11 and IN15; ui 4-6 and uo 7 are the host SPI port; uo 0-6 are engine outputs OUT8-OUT14; uio 0-7 are eight bidirectional engine pins](pinout.png)
 
 | Pins | Use |
 |------|-----|
@@ -55,16 +57,18 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 ## How to test
 
 Clock the design at 50 MHz. The layout is constrained and signed off at
-66 MHz (15.15 ns clock period, [src/config.json](../src/config.json)):
+66 MHz (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
 setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
 50 MHz runs with that margin.
 The host SPI clock must be at most clk / 8.
 
-**Demo board loader:** [tt-demoboard.md](tt-demoboard.md) covers selecting the design, the 50 MHz clock,
+Memories start undefined at power-up: the host writes every memory before use (the demo functions do).
+
+**Demo board loader:** [docs/tt-demoboard.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/tt-demoboard.md) covers selecting the design, the 50 MHz clock,
 loading programs, reloading after a deselect, Pmod use and what the board clock means for Ethernet.
 
 **Self-test with no external hardware.** Copy `sw/ttboard/chronium.py`, `sw/ttboard/chronium_programs.py`,
-`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` to the demo board and run:
+`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from the repository (<https://github.com/jeddfadhley/protocol-emulator-asic>) to the demo board and run:
 
 ```python
 import pemu_board
@@ -81,7 +85,7 @@ prints PASSED when every byte comes back intact.
 board as `pemu_eth.py`). Engine 0 transmits a 10BASE-T frame, and engine 1 receives it through the
 loopback.
 
-**Ping the chip:** wire an RJ45 jack with magnetics (TD+/TD- from `uio[0]`/`uio[1]` through 33-47 Ω,
+**Ping the chip (untested on real hardware):** wire an RJ45 jack with magnetics (TD+/TD- from `uio[0]`/`uio[1]` through 33-47 Ω,
 RD+/RD- through a comparator into `ui_in[0]`), give the laptop the address 192.168.7.1/24, run
 `chip = pemu_board.Pemu(pemu_board.TTBoardSpi()); chip.eth_start(); chip.eth_serve()`, then
 `ping 192.168.7.2`.

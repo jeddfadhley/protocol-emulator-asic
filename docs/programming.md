@@ -1,4 +1,4 @@
-# Programming PEMU
+# Programming Chronium
 
 ## At a glance
 
@@ -11,7 +11,7 @@
 
 **Edit and run it now:** open the [serial example in the playground](playground/index.html#uart), change the program and press Run.
 
-This guide shows how to write a protocol for PEMU. The normative details are
+This guide shows how to write a protocol for Chronium. The normative details are
 in [isa.md](isa.md), which also cites the test behind each timing statement.
 Working examples are in [`sw/programs/`](../sw/programs).
 
@@ -299,9 +299,9 @@ The firmware has these limits:
   scope: the program expects 0x55 on an idle line.
 - **One measurement.** To measure a new rate, restart the engine.
 
-## Appendix: PEMU compared with RP2040 PIO and TI PRU
+## Appendix: Chronium compared with RP2040 PIO and TI PRU
 
-PEMU's engine is derived from RP2040 PIO (instruction format, side-set,
+Chronium's engine is derived from RP2040 PIO (instruction format, side-set,
 shift registers, wrap; isa.md, Overview). What it adds is aimed at robust
 protocols and at being verifiable:
 
@@ -333,7 +333,7 @@ protocols and at being verifiable:
   instruction, but the cancelled instruction still takes its tick and drives
   its side-set, so both outcomes of a branch take the same time. PIO's
   conditional jumps are also single-cycle, but have far fewer conditions;
-  PEMU's include X < Y, X == Y, FIFO levels and any event flag.
+  Chronium's include X < Y, X == Y, FIFO levels and any event flag.
 - **Wait for either of two events.** `wake txdata` + `wait 0 pin 1`
   ends on whichever comes first: a device starting to talk or the host
   having something to send.

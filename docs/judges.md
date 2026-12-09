@@ -1,4 +1,4 @@
-# For judges: a ten-minute tour of PEMU
+# For judges: a ten-minute tour of Chronium
 
 *The hands-on part of the entry: about ten minutes, nothing to install.
 Two minutes on the idea, five trying the chip in your browser, three on why
@@ -11,7 +11,7 @@ argument in full is the [write-up](writeup.md).*
 
 ## The idea in two minutes
 
-**PEMU is a chip that speaks hardware protocols in firmware.** It has no
+**Chronium is a chip that speaks hardware protocols in firmware.** It has no
 UART block, no SPI block, no Ethernet block. It has three small engines
 that switch and sample pins on exact clock ticks, and every protocol is a
 short program: 2 instructions for the `spi_fast` transmitter, 64 for a CAN receiver
@@ -21,7 +21,7 @@ hardware was frozen.
 **Its one promise: data cannot move an edge.** Data decides whether a pin
 changes, never when (except through a branch or wait the program makes on
 it). This is proven on the whole chip, at the pads, to the half clock. It
-is why a 9.70 µs Ethernet reply arrives at exactly 9.70 µs, and why PEMU
+is why a 9.70 µs Ethernet reply arrives at exactly 9.70 µs, and why Chronium
 can measure other chips (below).
 
 ![Animation: the UART waveforms of two different bytes, then 160 bytes drawn on top of each other; every edge falls on the same 8.64 µs grid](media/clips/promise-data-never-moves-an-edge.gif)
@@ -59,14 +59,14 @@ driven by a 4-instruction program, or the
 where one engine sends text and the other reads it back. The **Your own
 program** tab starts from a blank square wave if you want to write one.
 
-**Measuring another chip by its timing.** Because PEMU's timing is exact,
+**Measuring another chip by its timing.** Because Chronium's timing is exact,
 it can send a receiver deliberately damaged signals and see exactly where
 it stops understanding. The shape of that map gives away how the receiver
 is built inside. Open the
 [timing X-ray on a receiver that takes a 3-sample vote](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html#dev=16x-3vote&tick=8&err=1.5):
 the flat floor of the "V" is the vote, and the shift between the two maps
 is the receiver's clock error. Move the sliders and the map changes. Then
-choose PEMU's own `uart_rx`: its whole map was predicted in advance from
+choose Chronium's own `uart_rx`: its whole map was predicted in advance from
 its instruction timing, and the counter shows every cell matching. (This
 runs on simulated receivers; no real part has been measured yet.)
 
@@ -114,12 +114,6 @@ run that shows it.
   is a documented change from the spec they were written for, not a bug.
   The quick run samples 12 planted bugs. The full run checks every entry in `test/mutate.py`.
   [All checks, in three kinds: formal, constrained random, AI-assisted](writeup.md#verification)
-
-![How the stranger test works: rules committed first, a public random beacon picks ten protocols, fresh AI agents write one program each from the manual alone, two judges decode the pins, and everything is published.](figures/v5-stranger-flow.svg)
-
-![Stranger test 2 grid: ten protocols drawn at random on 7 December 2026, with their instruction counts; all ten pass every judge, the real sigrok-cli included, with no host help.](figures/v5-stranger-grid.svg)
-
-*Stranger test 2, protocol by protocol.*
 
 ![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
 
