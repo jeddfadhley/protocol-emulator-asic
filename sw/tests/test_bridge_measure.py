@@ -83,9 +83,11 @@ def test_pico_to_analyse(tmp_path):
     res = M.analyse(samples, rate, probes["ui2"], probes["uo5"], first, count)
     assert [c for _, c in res] == [[(k * 7 + c * 31) & 255 for c in range(first, first + count)]
                                    for k in range(3)]
-    # measured on the pin trace the window starts a clock earlier than
-    # D.latency_window(), which counts from the clock the source drives the
-    # edge (the trace shows it when the chip's input flop takes it)
+    # on the pin trace (one sample a clock) every latency is one clock less
+    # than the bench's count: the trace shows the DMX edge in the clock the
+    # chip's input flop takes it, not the clock the source sets it. A real
+    # edge falls up to one clock earlier still, so a board shows lo - 2 to
+    # hi - 1 (docs/bridge.md); analyse checks that window.
     lo, hi = D.latency_window()
     assert all(lo - 1 <= round(t * 50e6) <= hi - 1 for t, _ in res), res
     assert M.main(["analyse", path, "--dmx", "ui2", "--led", "uo5", "--first", str(first),
