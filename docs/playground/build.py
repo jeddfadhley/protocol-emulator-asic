@@ -1,5 +1,5 @@
 """Build the playground page (index.html) from template.html, pemu.js,
-play.js, tour.js and data.js, and write data.js from the real firmware and tables.
+play.js, tour.js, dare.js and data.js, and write data.js from the real firmware and tables.
 
     python3 docs/playground/build.py [--fragment PATH]
 
@@ -67,7 +67,8 @@ def page(data):
         open(os.path.join(HERE, "pemu.js")).read(), data,
         open(os.path.join(HERE, "..", "midi", "midi2pemu.js")).read(),
         open(os.path.join(HERE, "..", "midi", "viz.js")).read(),
-        open(os.path.join(HERE, "play.js")).read(), open(os.path.join(HERE, "tour.js")).read()))
+        open(os.path.join(HERE, "play.js")).read(), open(os.path.join(HERE, "tour.js")).read(),
+        open(os.path.join(HERE, "dare.js")).read()))
     return tpl.replace("<!-- SCRIPTS -->\n", scripts)
 
 

@@ -434,21 +434,13 @@
     {
       id: "vga",
       title: "VGA picture",
-<<<<<<< HEAD
       summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
-=======
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame. Engine 1 draws a 64×32 picture (an emu, unless you turn it off) that DMA streams from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
->>>>>>> origin/site-chronium
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, out_base: 0, out_count: 8, set_base: 3, set_count: 5, autopull: true, pull_thresh: 16, crc_init: 478, x: 14, y: 0x88 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
       ],
       pinOE: 0xff,
-<<<<<<< HEAD
       inputs: [{ id: "line1", label: "Text", value: "CHRO" }, { id: "line2", label: "More text", value: "NIUM" },
-=======
-      inputs: [{ id: "line1", label: "Big text", value: "HELLO" }, { id: "line2", label: "Small text", value: "VGA" },
->>>>>>> origin/site-chronium
                { id: "emu", label: "Emu (yes/no)", value: "yes" }],
       setup: (h, inp) => {
         const lines = [inp.line1, inp.line2];

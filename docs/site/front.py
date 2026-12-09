@@ -73,7 +73,7 @@ def hero():
 <p class="lede">Data can decide whether a pin changes, but not when. Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that, while the program’s branches and waits decide the same way, changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a></p></div>
+<a href="playground/index.html">Open the playground</a> <a href="judges.html">For judges: ten minutes</a></p></div>
 <figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
 poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
 <figcaption class="cap">{t("hero-video", "A 60-frame preview of the VGA demo scene. The VGA demo also runs on a real monitor from the FPGA board.")}
@@ -418,5 +418,28 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
-    return doc("Write-up", subtitle or "How the chip works and how it was checked.", hook, contents,
+    lead = (subtitle or "How the chip works and how it was checked.") + ' <a href="writeup.pdf">PDF</a>'
+    return doc("Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
+
+
+# ---------------------------------------------------------------- judges
+
+def judges_page(render):
+    """docs/judges.md on one screen: the claim as the lead, the five checks as one table (cards on phones), the limits.
+    {{...}} placeholders show as amber todo-lock marks until the lock fills them (docs/site/PLACEHOLDERS.md)."""
+    text = re.sub(r"<!--.*?-->", "", (Path(__file__).parent.parent / "judges.md").read_text(), flags=re.S)
+    head, rest = text.split("\n## Five checks\n", 1)
+    checks, limits = rest.split("\n## Limits\n", 1)
+    claim = re.search(r"\*\*(.+?)\*\*", head, re.S).group(1)
+    body = (render(checks).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+            .replace(f"{REPO}/blob/{REV}/docs/verification.md", "verification.html"))
+    heads = re.findall(r"<th>(.*?)</th>", body)
+    def label(row):
+        cells = re.findall(r"<td>(.*?)</td>", row.group(0), re.S)
+        return "<tr>" + labelled(cells, heads) + "</tr>"
+    body = re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
+    body = re.sub(r"\{\{(\w+)\}\}", lambda m: t(m[1].lower(), "pending" if m[1].startswith("RUN_") else "pending: " + m[1]), body)
+    return doc("For judges: ten minutes", escape(claim), "", [],
+               f'<section class="judges" id="checks"><h2>Five checks</h2>{body}</section>'
+               f'<section class="judges" id="limits"><h2>Limits</h2>{render(limits)}</section>')
