@@ -46,9 +46,9 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html", "judges.html": "verification.html",
+SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html", "judges.html": "verification.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
-LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen")}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
 
 def nav(up="", current=""):
@@ -215,6 +215,7 @@ REFERENCE_NOTES = {
 def reference(viewer):
     # Verification is in the header nav, so it gets no card.
     cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
+    cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
     cards.append(("tour.html", "Layout tour", "Scroll through the signed-off layout, block by block."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
@@ -369,6 +370,8 @@ def main(output, viewer_dir=None):
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '
         '<a href="reference.html">Reference</a></p></header></div></div>', "404.html",
         base=f'<base href="{urlsplit(SITE).path}">'))
+    (out / "power.html").write_text(page("Power estimate · Chronium", report(DOCS / "power.md", {}), "power.html", ["report.js"],
+        description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

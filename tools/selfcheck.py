@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "docs" / "site"))
 from sitenums import LIMITS, N, STORY_SENTENCE  # noqa: E402
 
 # Public pages: what the site, the README and a judge read.
-PUBLIC = ["README.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
+PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
           "docs/new-protocols.md", "docs/extras.md", "docs/programming.md", "docs/fpga.md",
           "docs/ai-usage.md", "docs/verification-details.md", "stranger/README.md", "docs/board-probe.md", "docs/tt-demoboard.md", "docs/timing-table.md",
           "test/board/2026-12-09-suite/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
@@ -120,6 +120,21 @@ WRITEUP_NUMS = [
 ]
 
 
+POWER_ROWS = [("idle after reset", "power-idle"), ("UART TX 115200", "power-uart"), ("VGA on engines", "power-vga"),
+              ("Ethernet loopback", "power-eth")]
+
+
+def check_power(bad):
+    """docs/power.md table totals and run equal sitenums."""
+    text = (ROOT / "docs" / "power.md").read_text()
+    for label, key in POWER_ROWS:
+        m = re.search(rf"^\| {re.escape(label)}[^|]*\| ([\d.]+) \|", text, flags=re.M)
+        if not m or m.group(1) != N[key]:
+            bad.append(f"power: {key} row says {m.group(1) if m else None!r}, sitenums has {N[key]!r}")
+    if f"workflow run {N['power-run']}" not in text:
+        bad.append("power: docs/power.md does not cite sitenums power-run")
+
+
 def check_writeup(bad):
     """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
@@ -208,6 +223,7 @@ def main():
         if run not in values:
             bad.append(f"README cites run {run}, which is not a sitenums value")
     check_writeup(bad)
+    check_power(bad)
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")

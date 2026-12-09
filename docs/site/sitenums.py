@@ -81,7 +81,15 @@ N = {
     "outside-fail": "16",
     "gl-clocks": "41,221",
     "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
-    "gl-timed-run": 48363499661,  # gl-timed on the lock commit 05ab6850 (attempt 2: shard slow 8 rerun after a lost runner)
+    "gl-timed-run": 48388480514,  # gl-timed on the lock RTL with the SDF fix (branch gl-timed-sdffix ab4d648d): 178/178 at typ/slow/fast, 0 SDF errors
+    # Power estimate (docs/power.md): power run 48387097837, OpenSTA report_power on gate-level VCDs of the lock layout
+    # (gds run 48342849016), typ corner 1.20 V 25 C, 50 MHz. An estimate, not a measurement; pads excluded.
+    "power-run": 48387097837,
+    "power-typ": "13 mW",
+    "power-idle": "12.99",
+    "power-uart": "13.13",
+    "power-vga": "13.62",
+    "power-eth": "14.18",
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",

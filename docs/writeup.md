@@ -142,7 +142,7 @@ Each layer is checked against the layer before it.
 | RTL against the model, every clock | 20 million random clocks ([run 48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550)) |
 | A second model written from the manual alone | agrees in 650 of 650 runs |
 | Gates equal RTL | 2,813 comparison points, all equal ([run 48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294)) |
-| Timed gate-level tests | 178 of 178 at three corners ([run 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661)) |
+| Timed gate-level tests | 178 of 178 at three corners ([run 48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)) |
 | Tool-chosen mutants | 282 of 300 killed ([run 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)) |
 
 The 18 surviving mutants were then examined one by one: 15 cannot change any pin or bus read, and 3 were real test gaps, now covered by new tests, leaving 0 open. The score stays 282, because those tests were written after seeing the survivors. [Triage table](verification.md#4a-the-tool-chosen-mutants-that-survived)

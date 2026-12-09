@@ -530,7 +530,7 @@ delays are added by the timed gate-level run and the bench, below.
 | RTL, asynchronous input (`test_reflex_latency_band`) | 60.05 to 79.98 ns | 19.93 ns | the same (traffic runs throughout) |
 | Basys 3, 50 MHz, XIAO RP2040 at 5 ns samples ([board-probe.md](board-probe.md)) | 72.4 to 92.4 ns (fit; includes about 12.4 ns of pad, routing and wire delay) | 20.0 ± 0.3 ns | the same bins under `hammer` and `imem`; 8 of 20,000 `imem` edges one clock later (a program-memory write), none further |
 
-Timed gate level on the lock commit: [gl-timed 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), 178 of 178 chip tests at three corners (only the three long bit-error-rate tests are left out).
+Timed gate level on the lock RTL: [gl-timed 48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514), 178 of 178 chip tests at three corners (only the three long bit-error-rate tests are left out).
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 

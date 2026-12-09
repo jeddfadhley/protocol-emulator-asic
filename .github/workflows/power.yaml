@@ -1,0 +1,235 @@
+# Power estimate of the routed chip (docs/power.md).
+#
+#   inputs - from a gds.yaml run: the final netlist, the SPEF (nom RC) and the
+#            typ-corner SDF (GDS_logs), the PDK's standard-cell Verilog/UDP
+#            models and typ liberty at the PDK commit that run used
+#            (tt_submission/pdk.json).
+#   power  - one job per workload in test/power_test.py: timed gate-level
+#            simulation (Icarus, typ SDF, test/power.mk) writes a VCD of the
+#            whole chip over the workload's window, then OpenSTA in the
+#            LibreLane container (the version the layout used) reads the
+#            netlist, liberty (sg13cmos5l typ 1.20 V 25 C + the SRAM macros'
+#            typ libs), the SPEF and the VCD, and runs report_power.
+#   table  - one row per workload in the run summary (power.md artifact).
+#
+# Run: gh workflow run power.yaml --ref power-report [-f gds_run_id=<id>]
+# (A workflow only dispatches by name once it is on the default branch; until
+# then, on branch power-report gl-timed.yaml is a stand-in that calls this one:
+# gh workflow run gl-timed.yaml --ref power-report.)
+name: power
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist/SPEF/SDF from'
+        type: string
+        default: '48342849016'
+      clk_ns:
+        description: 'clock period (ns)'
+        type: string
+        default: '20'
+      librelane:
+        description: 'LibreLane container tag (the layout used 3.1.0rc1)'
+        type: string
+        default: '3.1.0rc1'
+
+  workflow_call:
+    inputs:
+      gds_run_id: {type: string, default: '48342849016'}
+      clk_ns: {type: string, default: '20'}
+      librelane: {type: string, default: '3.1.0rc1'}
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Netlist, SPEF, SDF, cell models and liberty
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in
+          F=logs/runs/wokwi/final
+          find $F -maxdepth 2 | sort
+          cp $F/nl/*.nl.v in/netlist.v
+          cp $(ls $F/sdf/*/*.sdf | grep nom_typ | head -1) in/typ.sdf
+          SPEF=$(find $F/spef -name '*.spef' | grep -E '/nom[^/]*/' | head -1)
+          [ -n "$SPEF" ] || SPEF=$(find $F/spef -name '*nom*.spef' | head -1)
+          echo "spef: $SPEF" | tee -a gds.txt
+          cp "$SPEF" in/nom.spef
+          # the flow's own vectorless power report at typ (for reference)
+          R=$(ls -d logs/runs/wokwi/*-openroad-stapostpnr | sort -t- -k1,1n | tail -1)
+          cp $R/nom_typ_1p20V_25C/power.rpt in/flow_vectorless_power.rpt 2>/dev/null || ls $R $R/*typ* || true
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json); P=${PDK#ihp-}
+          BASE="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${P}_stdcell"
+          curl -fsSL "$BASE/verilog/${P}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$BASE/verilog/${P}_udp.v" -o in/udp.v
+          curl -fsSL "$BASE/lib/${P}_stdcell_typ_1p20V_25C.lib" -o in/stdcell_typ.lib
+          echo "PDK $PDK $VER" >> in/gds.txt
+          ls -la in; cat in/gds.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: power-inputs
+          path: in/
+          retention-days: 30
+
+  power:
+    needs: inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        workload: [power_idle, power_uart_tx, power_three, power_eth_loopback]
+    name: ${{ matrix.workload }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pull the LibreLane container (in the background)
+        run: (docker pull -q ghcr.io/librelane/librelane:${{ inputs.librelane }} > pull.log 2>&1 &)
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          name: power-inputs
+          path: in
+      - name: Timed gate-level simulation (typ SDF) to VCD
+        env:
+          W: ${{ matrix.workload }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          IN=$PWD/in; mkdir -p out
+          # Icarus stops reading the SDF at the SRAM macros' entries (bus-bit
+          # IOPATHs like A_DOUT[0] are a syntax error to it), which leaves
+          # every cell after them unannotated. The macro models are untimed
+          # anyway: drop those CELL blocks so every standard cell is annotated.
+          python3 - "$IN/typ.sdf" "$IN/typ_cells.sdf" <<'PY'
+          import sys
+          sep = "\n (CELL\n"
+          head, *cells = open(sys.argv[1]).read().split(sep)
+          keep = [c for c in cells if "RM_IHPSG13" not in c.split("(INSTANCE", 1)[0]]
+          print(f"SDF: {len(cells)} cells, {len(cells) - len(keep)} macro entries dropped")
+          assert len(cells) - len(keep) == 4 and cells[-1] is keep[-1]
+          open(sys.argv[2], "w").write(sep.join([head] + keep))
+          PY
+          cd test
+          set +e
+          make -f power.mk NETLIST=$IN/netlist.v SDF=$IN/typ_cells.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS VCD=$PWD/../out/$W.vcd COCOTB_TEST_FILTER="'$W'" > ../out/sim_$W.log 2>&1
+          set -e
+          grep -E "power window|UART bytes|VGA pin|PASS|FAIL|Error|TESTS=|SDF" ../out/sim_$W.log | tail -20 || true
+          if grep -q "SDF ERROR" ../out/sim_$W.log; then echo "::error::SDF not fully annotated"; exit 1; fi
+          cp sim_build/power/results.xml ../out/results_$W.xml || true
+          ls -la ../out
+          test -s ../out/$W.vcd
+      - name: report_power (OpenSTA, typ liberty, SPEF, VCD activity)
+        env:
+          W: ${{ matrix.workload }}
+          CLK_NS: ${{ inputs.clk_ns }}
+          IMG: ghcr.io/librelane/librelane:${{ inputs.librelane }}
+        run: |
+          docker pull -q $IMG
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json); P=${PDK#ihp-}
+          BASE="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${P}_stdcell/lef"
+          curl -fsSL "$BASE/${P}_tech.lef" -o in/tech.lef
+          curl -fsSL "$BASE/${P}_stdcell.lef" -o in/stdcell.lef
+          cat > out/power.tcl <<EOF
+          if {[info commands read_lef] ne ""} {
+            read_lef in/tech.lef
+            read_lef in/stdcell.lef
+            read_lef macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef
+            read_lef macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.lef
+          }
+          read_liberty in/stdcell_typ.lib
+          read_liberty macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib
+          read_liberty macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist_typ_1p20V_25C.lib
+          read_verilog in/netlist.v
+          link_design tt_um_jeddfadhley_protocol_emu
+          read_spef in/nom.spef
+          create_clock -name clk -period $CLK_NS [get_ports clk]
+          set_propagated_clock [all_clocks]
+          puts "== vcd"
+          read_vcd -scope tb/user_project out/$W.vcd
+          catch { report_activity_annotation }
+          puts "== power"
+          report_power -digits 6
+          puts "== sram"
+          report_power -instances [get_cells *sram*] -digits 6
+          EOF
+          cat out/power.tcl
+          docker run --rm -v "$PWD":/w -w /w $IMG bash -lc \
+            'if command -v sta >/dev/null; then sta -no_init -exit out/power.tcl; else openroad -no_init -exit out/power.tcl; fi' \
+            2>&1 | tee out/power_$W.rpt
+          grep -q "^Total" out/power_$W.rpt
+          rm -f out/$W.vcd
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: power-${{ matrix.workload }}
+          path: |
+            out/*.rpt
+            out/*.log
+            out/*.xml
+            out/power.tcl
+          retention-days: 90
+
+  table:
+    needs: [inputs, power]
+    if: always() && needs.inputs.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: power-*
+          path: res
+          merge-multiple: true
+      - name: Table
+        env:
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          python3 - <<'EOF' | tee power.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, os, re
+          print(f"## Power at typ (1.20 V, 25 C), {os.environ['CLK_NS']} ns clock\n")
+          print("Inputs: " + open("res/gds.txt").read().replace("\n", "; ") + "\n")
+          print("| workload | total mW | internal | switching | leakage | SRAM (Macro) mW | clock mW |")
+          print("|---|---:|---:|---:|---:|---:|---:|")
+          for f in sorted(glob.glob("res/power_*.rpt")):
+              w = f[len("res/power_"):-4]
+              txt = open(f).read()
+              body = txt.split("== power", 1)[-1].split("== sram", 1)[0]
+              rows = {}
+              for line in body.splitlines():
+                  p = line.split()
+                  if p and p[0] in ("Sequential", "Combinational", "Clock", "Macro", "Pad", "Total") \
+                     and len(p) >= 5 and re.match(r"^-?[\d.]+(e[-+]?\d+)?$", p[1]):
+                      rows[p[0]] = [float(x) * 1e3 for x in p[1:5]]
+              if "Total" not in rows:
+                  print(f"| {w} | no result | | | | | |"); continue
+              t = rows["Total"]; m = rows.get("Macro", [0] * 4); c = rows.get("Clock", [0] * 4)
+              print(f"| {w} | {t[3]:.3f} | {t[0]:.3f} | {t[1]:.3f} | {t[2]:.4f} | {m[3]:.3f} | {c[3]:.3f} |")
+          print("\nPer-file reports: artifacts power-<workload> (power_<workload>.rpt).")
+          EOF
+          cat power.md
+          for f in res/power_*.rpt; do echo "=== $f"; sed -n '/== vcd/,$p' $f | head -80; done
+          cat res/flow_vectorless_power.rpt 2>/dev/null | head -40 || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: power-table
+          path: power.md
+          retention-days: 90
