@@ -12,6 +12,7 @@ See sw/programs/vga_scene.pasm for the record formats.
 
 import math
 import os
+import re
 
 from . import vga
 
@@ -31,6 +32,23 @@ CAR_ROW_LINES = 4       # each row is drawn on 4 lines
 PALM_WIDTH = 16         # palm bitmap: 16 cells a row (one word), up to 32 rows
 PALM_ROWS_MAX = 32
 PALM_CELL_MIN, PALM_CELL_MAX = 4, 16    # the palm cell loop: 2 cell clocks, 5 to 32
+
+
+def ROAD_MAX_BOTTOM(road_w, h):
+    """W at the bottom line (as in Scene: the road's half width in loop steps)."""
+    return min(ROAD_MAX, max(0, round((road_w * (vga.V_VISIBLE - h) / (vga.V_VISIBLE - h) - 16) / 4)))
+
+
+def _words(lines):
+    """Instruction words in pasm lines (ljmp is 2)."""
+    n = 0
+    for line in lines:
+        t = line.split(";")[0].strip()
+        if re.match(r"^[A-Za-z0-9_]+:", t):
+            t = t.split(":", 1)[1].strip()
+        if t and not t.startswith("."):
+            n += 2 if t.split()[0] == "ljmp" else 1
+    return n
 
 
 class SceneError(ValueError):
@@ -76,6 +94,7 @@ class Scene:
             raise SceneError("scene.road.vanish must be an even x from 160 to 480")
         self.dash = self._dash(road.get("dash"), colour)
         self.kerb = self._kerb(road.get("kerb"), colour)
+        self.kerb_w = {}             # line -> kerb width (pixels)
         sun = data.get("sun")
         self.sun_left = vga.SUN_MIN
         self.records = []        # per line: ("sky",), ("sun", left, width, colour), ("ground", depth, left, W)
@@ -98,7 +117,10 @@ class Scene:
             if not 0 <= L <= 255:
                 raise SceneError(f"scene.road: line {y} puts the road off the screen")
             if self.kerb:
-                kw = self.kerb["width"]
+                # the kerb grows with the road: the nearest of the widths the chip has
+                want = self.kerb["width"] * (4 * w + 16) / (4 * ROAD_MAX_BOTTOM(road_w, h) + 16)
+                kw = min(self.kerb["widths"], key=lambda v: (abs(v - want), v))
+                self.kerb_w[y] = kw
                 if L < kw // 2 + 1 or 2 * L + 4 * w + 20 + kw > vga.H_VISIBLE:
                     raise SceneError(f"scene.road.kerb: on line {y} a kerb is off the screen")
             self.records.append(("ground", depth, L, w))
@@ -196,9 +218,9 @@ class Scene:
         if not isinstance(value, dict):
             raise SceneError("scene.road.kerb must be an object, or false")
         _keys(value, {"width", "colours"}, "scene.road.kerb")
-        width = int(value.get("width", 6))
-        if width % 2 or not 2 <= width <= 16:
-            raise SceneError("scene.road.kerb.width must be an even number of pixels, 2-16")
+        width = int(value.get("width", 18))
+        if width % 2 or not 2 <= width <= 30:
+            raise SceneError("scene.road.kerb.width (at the bottom line) must be an even number of pixels, 2-30")
         cols = value.get("colours", ["#FFAAFF", "#FF0055"])
         if not isinstance(cols, list) or len(cols) != 2:
             raise SceneError("scene.road.kerb.colours must be two colours [A, B]")
@@ -217,7 +239,9 @@ class Scene:
             else:
                 ins = f"set pins, {c & 0x1F}"
             out.append((c, ins))
-        return {"width": width, "a": out[0], "b": out[1]}
+        # 7 widths from 2 to `width` (even): one copy of the ground code each
+        widths = sorted({max(2, 2 * round((2 + (width - 2) * i / 6) / 2)) for i in range(7)})
+        return {"width": width, "widths": widths, "a": out[0], "b": out[1]}
 
     def _sun(self, sun, colour):
         _keys(sun, {"centre", "radius", "stops", "stripes"}, "scene.sun")
@@ -363,27 +387,42 @@ class Scene:
     # ----- to the chip -----
 
     def source(self):
-        """vga_scene, with its kerb lines (;K+) or the plain road's (;K-)."""
+        """vga_scene, with its kerb lines (;K+) or the plain road's (;K-),
+        and one copy of the ground code per kerb width, each in its own page."""
         src = open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
         drop = ";K-" if self.kerb else ";K+"
-        src = "\n".join(line for line in src.split("\n") if drop not in line) + "\n"
-        # the ground lines start page 1 (they no longer fit in page 0 with the rest)
-        lines = src.split("\n")
+        lines = [line for line in src.split("\n") if drop not in line]
         g = lines.index("ground:")
-        words = 0
-        for line in lines[:g]:
-            t = line.split(";")[0].strip()
-            if ":" in t:
-                t = t.split(":", 1)[1].strip()
-            if t and not t.startswith("."):
-                words += 2 if t.startswith("ljmp") else 1
-        src = "\n".join(lines[:g] + ["    nop"] * (64 - words) + lines[g:])
-        if self.kerb:
-            kw = self.kerb["width"]
-            for name, v in (("KDL", 2 * kw - 2), ("KDL1", 2 * kw - 1), ("KDR", 2 * kw - 4), ("KDR1", 2 * kw - 3)):
-                src = src.replace(f"[{name}]", f"[{v}]")
-            src = src.replace("KERBA ", self.kerb["a"][1] + " ").replace("KERBB ", self.kerb["b"][1] + " ")
-        return src
+        head, body = lines[:g], lines[g:]
+        widths = self.kerb["widths"] if self.kerb else [0]
+        table = []
+        for k in range(len(widths)):
+            if k:
+                table += [f"    jmp x--, gk{k}", f"gk{k}:"]
+            table.append(f"    ljmp !x, ground_{k}")
+        gi = next(i for i, line in enumerate(head) if line.startswith("GROUNDS"))
+        head[gi:gi + 1] = table
+        labels = [line.split(":")[0] for line in body if re.match(r"^[a-z0-9_]+:", line)]
+        out = head
+        for k, kw in enumerate(widths):
+            text = "\n".join(body)
+            for lab in labels:
+                text = re.sub(rf"\b{lab}\b", f"{lab}_{k}", text)
+            if kw:
+                kdl, kdr = 2 * kw - 2, 2 * kw - 4      # clocks of the kerb's set and its join
+                el, er = max(0, kdl - 30), max(0, kdr - 30)
+                kdl, kdr = kdl - el, kdr - er
+                text = (text.replace("[KDL]", f"[{kdl}]").replace("[KDL1]", f"[{kdl + 1}]")
+                        .replace("[KDR]", f"[{kdr}]").replace("[KDR1]", f"[{kdr + 1}]"))
+                # wider than the delays reach: a nop after the join (its 1 clock counted)
+                if el:
+                    text = text.replace(f"kl_{k}:", f"kl_{k}:\n    nop [{el - 1}]")
+                if er:
+                    text = text.replace(f"kr_{k}:", f"kr_{k}:\n    nop [{er - 1}]")
+                text = text.replace("KERBA ", self.kerb["a"][1] + " ").replace("KERBB ", self.kerb["b"][1] + " ")
+            words = _words(out)
+            out = out + ["    nop"] * (-words % 64) + text.split("\n")
+        return "\n".join(out) + "\n"
 
     def program(self):
         return vga.scene_program(self.source(), self.sun_left, self.grid_lo, self.dash)
@@ -400,15 +439,18 @@ class Scene:
                 _, depth, L, W = rec
                 # fold in TIME at this line, so depth + TIME = depth + (frame's part)
                 d = (depth - T0 - LINE_TIME * y) % self.period
+                k = 0
                 if self.kerb:
-                    L -= self.kerb["width"] // 2 + 1        # the left kerb's start
-                words += [2 << 14 | d, L << 8 | W]
+                    kw = self.kerb_w[y]
+                    k = self.kerb["widths"].index(kw)
+                    L -= kw // 2 + 1                        # the left kerb's start
+                words += [1 << 15 | k << 12 | d, L << 8 | W]
         n = vga.RAM_WORDS - len(words) - 2      # the ring drops the rest (the car's words too)
         e2 = len(self.car_words()) + len(self.palm_words())
         if n - e2 < 1:
             raise SceneError(f"the scene needs {len(words) + e2 + 3} packet-RAM words, "
                              f"more than {vga.RAM_WORDS}")
-        return words + [3 << 14, n - 1]
+        return words + [1 << 13, n - 1]
 
     def ram(self):
         """The packet RAM: engine 2's words from 0 (car, palms), then the scene's stream."""
@@ -425,7 +467,7 @@ class Scene:
         sky, ground, grid = self.sky & 0x77, self.ground & 0x77, self.grid & 0x77
         t = FRAME_TIME * frame
         rows = []
-        for rec in self.records:
+        for y, rec in enumerate(self.records):
             if rec[0] == "sky":
                 rows.append([sky] * vga.H_VISIBLE)
             elif rec[0] == "sun":
@@ -448,7 +490,7 @@ class Scene:
                 row[x0 + 4 + half:x0 + 4 + 2 * half] = [sky] * half
                 row[x0 + 4 + 2 * half:x0 + 6 + 2 * half] = [grid, grid]
                 if self.kerb:
-                    kw = self.kerb["width"]
+                    kw = self.kerb_w[y]
                     kc = (self.kerb["a"] if d < self.period // 2 else self.kerb["b"])[0] & 0x77
                     row[x0 - kw:x0] = [kc] * kw
                     row[x0 + 6 + 2 * half:x0 + 6 + 2 * half + kw] = [kc] * kw
@@ -493,8 +535,9 @@ class Scene:
                 f"engine 0: 64 / 512 instruction words, sync (its line colours are overwritten by engine 1)",
                 f"engine 1: {len(prog)} / 512 instruction words, scene: 2 clocks a pixel, colour changes at "
                 f"2-pixel steps; sun and road edges cost no pixel time",
-                *([f"kerbs: {self.kerb['width']} pixels outside each road edge, A/B with the centre line's "
-                   f"phase (no RAM; engine 1 only)"] if self.kerb else []),
+                *([f"kerbs: outside each road edge, A/B with the centre line's phase, widths "
+                   f"{self.kerb['widths']} px growing with the road (a copy of the ground code each; "
+                   f"no RAM)"] if self.kerb else []),
                 f"grid: a line every {self.period} depth units, moving {FRAME_TIME % self.period} a frame "
                 f"(chip only), colours: all 64"]
 

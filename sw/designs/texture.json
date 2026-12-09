@@ -51,7 +51,7 @@
     "road": {
       "width": 360,
       "kerb": {
-        "width": 14,
+        "width": 18,
         "colours": [
           "kerb white",
           "rose"
@@ -96,8 +96,8 @@
       1
     ],
     "sha256": [
-      "33f240252a903848b4e5ca8d276a0b062031eefd9b1ef5826fbe19a871bc98bd",
-      "16d522cc2852dffbe2816bee1fbf85f753da397fb6e0ea7132de4a5e23b75813"
+      "07c5f82e0f8a2aa4401fe0d122cd3a752a319e3dc3ef79e79407185c7e9714f4",
+      "fea94ee5e7cbe72cbdf3a928147aeda0bc40c5652ae59bd6c18bc8126aaa0696"
     ]
   }
 }

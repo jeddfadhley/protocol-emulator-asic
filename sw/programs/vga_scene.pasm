@@ -14,11 +14,11 @@
 ; (vga.line_byte, both syncs idle).
 ;
 ; The stream, one record per visible line, the kind in the top 2 bits:
-;   0 sky:    [0 | 14 unused]
-;   1 sun:    [1 | L 6 | sun 8] [W 8 | 8 unused]: sky, the sun from pixel
+;   sky:      [000 | 13 unused]
+;   sun:      [01 | L 6 | sun 8] [W 8 | 8 unused]: sky, the sun from pixel
 ;             4 + 8 (BASE + 1) + LEFT_DELAY / 2 + 2L for 2W + 3
 ;             pixels, then sky again
-;   2 ground: [2 | depth 14] [L 8 | W 8]: ground (or grid) colour; from
+;   ground:   [1 | K 3 | depth 12] [L 8 | W 8]: ground (or grid) colour; from
 ;             pixel 4 + 2L a 2-pixel grid-coloured edge, 2W + 5 pixels of
 ;             road, the 2-pixel centre line (when it is on), 2W + 5 pixels of
 ;             road, an edge, then ground (or grid) again. L = 154 - W
@@ -31,11 +31,14 @@
 ;             the road's G0 and B0 stay). Flags DASH and GRID carry the
 ;             line's choice from the start of the line to its end.
 ;             Kerbs (lines marked ;K+ are kept only with kerbs, ;K- only
-;             without; scene.py picks): a KERB_W-pixel stripe just outside
-;             each road edge, colour A when bit GRID_LO + 3 is 0 (with the
-;             dashes), else B, so the kerbs move with the grid. With kerbs
-;             the stream's L is the left kerb's start: L - KERB_W / 2 - 1.
-;   3 end of the frame, after line 479: [3 | 14 unused] [n], then n + 1
+;             without; scene.py picks): a stripe just outside each road
+;             edge, colour A when bit GRID_LO + 3 is 0 (with the dashes),
+;             else B, so the kerbs move with the grid. The kerb's width
+;             grows with the road: scene.py makes one copy of the ground
+;             code per width (up to 7, each in its own page, the delays
+;             KDL.. set for that width) and K picks the copy. With kerbs
+;             the stream's L is the left kerb's start: L - width / 2 - 1.
+;   end of the frame, after line 479: [001 | 13 unused] [n], then n + 1
 ;     words dropped, so the ring reads exactly 1,024 words a frame.
 .define LINE 0
 .define LEFT_DELAY 0        ; set by the host (vga.scene_program): even
@@ -53,24 +56,27 @@
 
     mov isr, x                  ; ISR keeps the ground colour
 next:
-    out x, 2                    ; the line's kind
+    out x, 1                    ; 1: a ground line
+    jmp !x, notg
+    out x, 3                    ; K: which copy of the ground code
+GROUNDS                         ; scene.py: ljmp to ground copy K (in page K + 1)
+notg:
+    out x, 1                    ; 1: sun
+    jmp !x, se
+    jmp sun
+se:
+    out x, 1                    ; 0: sky, 1: the end of the frame
     jmp !x, sky
-    jmp x--, k1
-k1:
-    jmp !x, sun
-    jmp x--, k2
-k2:
-    ljmp !x, ground             ; page 1 (scene.py pads page 0 with nops)
-; ---- 3: end of the frame ----
-    out null, 14
+; ---- the end of the frame ----
+    out null, 13
     out x, 16                   ; words to drop - 1
 drop:
     out null, 16
     jmp x--, drop
     jmp next
-; ---- 0: sky, and 1: sun (the same start) ----
+; ---- sky, and sun (the same start) ----
 sky:
-    out null, 14                ; (the OSR is now empty: no sun)
+    out null, 13                ; (the OSR is now empty: no sun)
 sun:
     wait 1 flag LINE    [31]
     nop                 [14]
@@ -91,9 +97,9 @@ right:
     mov pins, y                 ; the sky again
     out null, 8
     jmp next
-; ---- 2: ground ----
+; ---- ground (scene.py copies this to the end, once per kerb width) ----
 ground:
-    out x, 14                   ; depth
+    out x, 12                   ; depth
     wait 1 flag LINE    [31]
     mov x, x + time
     mov osr, x
