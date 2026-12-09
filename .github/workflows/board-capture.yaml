@@ -5,7 +5,12 @@
 # and compares every annotation with the stand-in's (sw/pemu/sigrok_cli.py
 # compare); entries with an expected payload are also judged on it.
 name: board-capture
+#
+# workflow_dispatch needs the file on the default branch; until then a run is
+# started by creating a branch board-capture-judge-* from a [skip ci] commit
+# (the `create` event is not skipped and no other workflow listens to it).
 on:
+  create:
   workflow_dispatch:
     inputs:
       dir:
@@ -13,6 +18,7 @@ on:
         default: docs/board-capture-2026-12-09
 jobs:
   judge:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'board-capture-judge')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -29,7 +35,7 @@ jobs:
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## Board captures: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare "../${{ inputs.dir }}/manifest.json" | tee ../judge.txt
+          cd sw && python -m pemu.sigrok_cli compare "../${{ inputs.dir || 'docs/board-capture-2026-12-09' }}/manifest.json" | tee ../judge.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
