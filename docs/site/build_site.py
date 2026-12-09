@@ -54,7 +54,7 @@ LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "
 
 
 # Paints the page-transition band (transition.css) with palette blocks in a random order on each navigation.
-VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return;let c=["#FF00FF","#FF00AA","#550055","#55FFFF","#000055"].sort(()=>Math.random()-.5),s="";for(let y=0;y<12;y++)for(let x=0;x<22;x++)s+=`<rect x=\'${x}\' y=\'${y}\' width=\'1\' height=\'1\' fill=\'${c[Math.min(4,Math.max(0,(x/4.4|0)+(Math.random()*3|0)-1))]}\'/>`;document.documentElement.style.setProperty("--vt-band",`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 22 12\' preserveAspectRatio=\'none\' shape-rendering=\'crispEdges\'>${s}</svg>`)}")`)})</script>'
+VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return;let c=["#FF00FF","#FF00AA","#550055","#55FFFF","#000055","#FF9A3C","#FFE45C"].sort(()=>Math.random()-.5),s="";for(let y=0;y<12;y++)for(let x=0;x<22;x++)s+=`<rect x=\'${x}\' y=\'${y}\' width=\'1\' height=\'1\' fill=\'${c[Math.min(6,Math.max(0,(x/3.15|0)+(Math.random()*3|0)-1))]}\'/>`;document.documentElement.style.setProperty("--vt-band",`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 22 12\' preserveAspectRatio=\'none\' shape-rendering=\'crispEdges\'>${s}</svg>`)}")`)})</script>'
 
 
 def nav(up="", current=""):
