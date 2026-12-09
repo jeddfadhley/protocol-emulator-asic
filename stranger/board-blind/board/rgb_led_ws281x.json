@@ -1,0 +1,47 @@
+{
+ "name": "rgb_led_ws281x",
+ "attempt_ref": "86728abdfdb632e8da06189ea624f7ba53226b1d",
+ "decoder": "rgb_led_ws281x",
+ "seed": "rgb_led_ws281x:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "attempt_pin": 8,
+ "mode": "capture",
+ "trig_level": 1,
+ "xiao_div": 2,
+ "ts_ns": 10.0,
+ "note": "3.6 ms window from the first rising edge",
+ "declared_samplerate": 50000000.0,
+ "scenario_seconds": 0.535,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 2,
+  "trig_pin": 3,
+  "samples": 360000,
+  "trig_level": 1,
+  "words": 36000,
+  "words_asked": 36000
+ },
+ "last_edge_fraction": 0.3087,
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "host_writes": 107,
+ "host_reads": 0,
+ "remapped_writes": [
+  [
+   "0x42",
+   "0x88",
+   "0x77"
+  ]
+ ],
+ "first_sample_kept": 0,
+ "verdict": "PASS",
+ "expected": 27,
+ "in_order": 27,
+ "decoded": 27,
+ "problems": [],
+ "samples": 360064,
+ "samplerate_given": 100000000.0,
+ "crashed": null,
+ "wall_s": 1.9
+}

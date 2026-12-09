@@ -1,0 +1,60 @@
+{
+ "name": "uart",
+ "attempt_ref": "86728abdfdb632e8da06189ea624f7ba53226b1d",
+ "decoder": "uart",
+ "seed": "uart:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "attempt_pin": 0,
+ "mode": "stream",
+ "trig_level": null,
+ "xiao_div": 256,
+ "ts_ns": 1280.0,
+ "note": "",
+ "declared_samplerate": 50000000.0,
+ "scenario_seconds": 0.896,
+ "xiao": {
+  "words": 4096,
+  "overruns": 0,
+  "pin": 3,
+  "sys_hz": 200000000,
+  "mode": "stream",
+  "mhz_asked": 200,
+  "buffers": 65,
+  "div": 256
+ },
+ "stream_gaps": [],
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "host_writes": 46,
+ "host_reads": 10,
+ "remapped_writes": [
+  [
+   "0x42",
+   "0x0",
+   "0x7777"
+  ],
+  [
+   "0x43",
+   "0x11",
+   "0x7011"
+  ],
+  [
+   "0x66",
+   "0x1",
+   "0x80"
+  ],
+  [
+   "0x64",
+   "0x1",
+   "0x80"
+  ]
+ ],
+ "first_sample_kept": 4990,
+ "verdict": "PASS",
+ "expected": 25,
+ "in_order": 25,
+ "decoded": 25,
+ "problems": [],
+ "samples": 118997,
+ "samplerate_given": 781250.0,
+ "crashed": null,
+ "wall_s": 13.0
+}

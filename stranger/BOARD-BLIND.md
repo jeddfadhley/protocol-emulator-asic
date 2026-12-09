@@ -198,4 +198,24 @@ cleanly at 320 ns and finer.
 
 ## Results
 
-Not run yet.
+Board run, 2026-12-09 23:20 GMT. Bitstream: basys3 run 48342849115 (lock-candidate 05ab6850), sha256 350824c4...1dff4f. Runner commit 0b2f6d6f. The pre-registered files were not changed. The stand-in judge ran on the Mac. The real sigrok-cli judge on GitHub has not run yet.
+Output: `board-blind/board/` (`run.log`, `manifest.json`, per-attempt `.json` and `.sr`).
+
+| attempt | board (stand-in judge) | messages | samples | note |
+|---|---|---|---|---|
+| uart | PASS | 25/25 | 118,997 at 1.28 us (stream) | |
+| dali | PASS | 18/18 | 143,363 at 1.28 us (stream) | |
+| rgb_led_ws281x | PASS | 27/27 | 360,064 at 10 ns | |
+| ir_nec | FAIL | 6/8 | 360,064 at 640 ns | time-scaled; the first 6 match in order, the window ended before the last 2 |
+| am230x | FAIL | 20/40 | 360,064 at 320 ns | the first 20 match in order, the window ended before the rest |
+| onewire_link | PASS | 88/88 | 360,064 at 320 ns | no slave on the board |
+
+**Board: 4 of 6 round-3 blind programs pass.** The 13 that need more wires or devices were not run.
+
+What the two FAILs show (these are measurements, not a re-grade):
+- In both, every decoded message is correct and in order. The decoded list stops early.
+- The scenarios took 0.84 s and 0.81 s on the board. The fixed windows are 230 ms (ir_nec) and 115 ms (am230x).
+- The board's host reads are slower than the 1 ms the dry run assumed, which is the risk named above for ir_nec. The runner did not print a window warning: the last edge sits at 0.92 and 0.88 of the window, not at its end.
+- The allowed rerun (`--mode stream --div 128`, 640 ns) failed in the rig for both: the XIAO's stream code raised a UnicodeError and returned no samples. Run 2026-12-09 23:21, attempted once each.
+- No other sample period fits: 1.28 us fails in the dry run, and a triggered capture at 640 ns or finer holds at most 230 ms.
+- Under the rules above, both stay FAILs as recorded. Telling a rig fault from a chip fault needs a capture longer than the scenario, for example the XIAO stream at 640 ns once it works.

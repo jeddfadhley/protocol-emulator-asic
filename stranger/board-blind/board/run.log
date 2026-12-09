@@ -1,0 +1,7 @@
+uart             PASS  25/25 in order, 0 warnings, 118997 samples at 1280 ns (13.0 s)
+dali             PASS  18/18 in order, 0 warnings, 143363 samples at 1280 ns (12.8 s)
+rgb_led_ws281x   PASS  27/27 in order, 0 warnings, 360064 samples at 10 ns (1.9 s)
+ir_nec           FAIL  6/8 in order, 0 warnings, 360064 samples at 640 ns (2.0 s)
+am230x           FAIL  20/40 in order, 0 warnings, 360064 samples at 320 ns (1.9 s)
+onewire_link     PASS  88/88 in order, 0 warnings, 360064 samples at 320 ns (1.9 s)
+exit=1
