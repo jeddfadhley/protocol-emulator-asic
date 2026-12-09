@@ -44,32 +44,32 @@ def uart_figure():
     traces = [(t["byte"], [1 + (c - data["start"]) / tick for c in t["edges"]]) for t in data["traces"][:2]]
     union = sorted(set(traces[0][1]) | set(traces[1][1]))
     bg, ink, dim, guide = FIG["bg"], FIG["ink"], FIG["dim"], FIG["guide"]
-    W, H, L, R, T0, T1 = 760, 310, 96, 736, -3, 81
+    W, H, L, R, T0, T1 = 760, 204, 96, 736, -3, 81
     def x(t):
         return L + (R - L) * (t - T0) / (T1 - T0)
     s = []
     names = ["S", *map(str, range(8)), "P"]
     for i in range(11):
         t = 1 + 8 * i
-        s.append(f'<path d="M{x(t):.1f} 52V246" stroke="{guide}" stroke-dasharray="2 4"/>'
-                 f'<text x="{x(t):.1f}" y="270" text-anchor="middle">{t}</text>')
+        s.append(f'<path d="M{x(t):.1f} 28V150" stroke="{guide}" stroke-dasharray="2 4"/>'
+                 f'<text x="{x(t):.1f}" y="172" text-anchor="middle">{t}</text>')
         if i < 10:
-            s.append(f'<text x="{x(t + 4):.1f}" y="40" text-anchor="middle" fill="{dim}">{names[i]}</text>')
-    s.append(f'<text x="{L - 14}" y="270" text-anchor="end" fill="{dim}">tick</text>'
-             f'<text x="{L - 14}" y="40" text-anchor="end" fill="{dim}">bit</text>'
-             f'<path d="M{L} 250H{R}" stroke="{dim}"/>')
+            s.append(f'<text x="{x(t + 4):.1f}" y="20" text-anchor="middle" fill="{dim}">{names[i]}</text>')
+    s.append(f'<text x="{L - 14}" y="172" text-anchor="end" fill="{dim}">tick</text>'
+             f'<text x="{L - 14}" y="20" text-anchor="end" fill="{dim}">bit</text>'
+             f'<path d="M{L} 154H{R}" stroke="{dim}"/>')
     for t in range(0, T1 + 1):
-        s.append(f'<path d="M{x(t):.1f} 250v{6 if (t - 1) % 8 == 0 else 3}" stroke="{dim}"/>')
+        s.append(f'<path d="M{x(t):.1f} 154v{6 if (t - 1) % 8 == 0 else 3}" stroke="{dim}"/>')
     for k, (byte, edges) in enumerate(traces):
-        top = 66 + 96 * k
-        hi, lo, level, path = top, top + 54, 1, f"M{L} {top}"
+        top = 38 + 62 * k
+        hi, lo, level, path = top, top + 40, 1, f"M{L} {top}"
         for t in edges:
             level ^= 1
             path += f"H{x(t):.1f}V{lo if level == 0 else hi}"
         color = (FIG["s1"], FIG["s2"])[k]
         s.append(f'<path d="{path}H{R}" fill="none" stroke="{color}" stroke-width="3"/>'
-                 f'<text x="14" y="{top + 26}" font-weight="bold" font-size="18">0x{byte:02X}</text>'
-                 f'<rect x="14" y="{top + 36}" width="26" height="4" fill="{color}"/>')
+                 f'<text x="14" y="{top + 22}" font-weight="bold" font-size="17">0x{byte:02X}</text>'
+                 f'<rect x="14" y="{top + 30}" width="26" height="4" fill="{color}"/>')
         level, own = 1, set(edges)
         for t in union:
             if t in own:
@@ -77,8 +77,8 @@ def uart_figure():
             else:
                 y = hi if level else lo
                 s.append(f'<rect x="{x(t) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="{bg}" stroke="{color}" stroke-width="2"/>')
-    s.append(f'<rect x="{L}" y="288" width="10" height="10" fill="{bg}" stroke="{ink}" stroke-width="2"/>'
-             f'<text x="{L + 18}" y="298" fill="{dim}">no edge in this trace; the other trace has one at the same tick</text>')
+    s.append(f'<rect x="{L}" y="186" width="10" height="10" fill="{bg}" stroke="{ink}" stroke-width="2"/>'
+             f'<text x="{L + 18}" y="196" fill="{dim}">no edge in this trace; the other trace has one at the same tick</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" shape-rendering="crispEdges" '
             f'aria-label="UART TX pin for bytes 0x50 and 0x45 on one tick ruler. Every edge of both traces is at tick 1 + 8k." '
             f'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="{ink}">'
