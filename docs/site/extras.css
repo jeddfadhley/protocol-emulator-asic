@@ -17,7 +17,8 @@
 .extra-links {font:500 14px/1.6 var(--sans);display:flex;flex-direction:column;align-items:start;gap:5px;padding-top:16px;margin-top:auto}
 .extra-links > a {font-weight:700}
 .extra-links div {color:var(--muted)}
-.render-gallery {display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.render-gallery {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.render-gallery a:has(img[src*="layout-top"]) {grid-column:1 / -1;order:-1}
 .render-gallery a {background:var(--card)}
 .render-gallery figure {height:100%;display:flex;flex-direction:column;justify-content:center}
 .render-gallery img {margin:auto 0;object-fit:contain}
@@ -49,3 +50,5 @@
   .extras-intro nav {gap:7px 16px}
   .extra-copy p {font-size:16px}
 }
+.render-gallery figure {width:100%}
+.render-gallery img {width:100%;height:auto;display:block}

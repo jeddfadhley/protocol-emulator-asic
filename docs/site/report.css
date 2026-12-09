@@ -526,3 +526,13 @@ noscript svg {width:100%;height:auto}
  .decoders b {font-size:12px;line-height:1.2}
  .decoders span {font-size:11px;line-height:1.2}
 }
+.tap-name {display:none}
+.doc-main > .scoreline + .coverage {margin-top:16px}
+@media(max-width:600px){
+ .decoders {grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+ .decoders li {aspect-ratio:1;padding:0;cursor:pointer}
+ .decoders li b,.decoders li span {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .decoders li.sel {outline:2px solid var(--text)}
+ .report .tap-name {display:block;font:14px var(--mono);color:var(--text);margin:10px 0 0;min-height:1.4em}
+}
+@media(max-width:600px){.decoders li.pass {background:var(--stat);border-color:var(--stat)}.coverage.named .legend .sq {background:var(--stat)}}

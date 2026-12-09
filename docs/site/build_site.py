@@ -304,7 +304,7 @@ def main(output, viewer_dir=None):
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
-    (out / "results.html").write_text(page("Blind protocol results · Chronium", results_page(), "results.html", ["report.js"]))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],

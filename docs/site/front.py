@@ -268,7 +268,7 @@ def verification_page(render):
             chapter("evidence", "What each check shows", evidence_table())
             + chapter("timing-proof", "The pad-timing proof", timing_proof())
             + chapter("on-the-board", "On the FPGA board", on_the_board())
-            + chapter("limits", "Limits", verification_limits()), next_page("results.html", "blind protocol results"))
+            + chapter("limits", "Limits", verification_limits()), next_page("results.html", "protocol results"))
 
 
 # ---------------------------------------------------------------- results
@@ -294,7 +294,7 @@ def coverage_grid():
               f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b>{counts["out"]}</b></li>'
               f'<li><i class="sq none"></i>No blind pass yet <b>{counts["none"]}</b></li></ul>')
     return (f'<figure class="coverage named"><ol class="decoders" aria-label="sigrok logic-level decoders and their outcome">{"".join(cells)}</ol>'
-            f'{legend}</figure>')
+            f'{legend}<p class="tap-name" aria-hidden="true">Tap a square for its decoder.</p></figure>')
 
 
 def results_page():
@@ -312,7 +312,7 @@ def results_page():
              'rewritten blind in Round 3. All were judged on the reference model’s pins, not on the RTL or the board, and the '
              'programmers could read the published decoder and judge source.</p>')
     return doc("Protocol results", "Fresh AI programmers wrote a transmitter for each sigrok decoder from the manual alone; "
-               "sigrok judged it on the reference model.", coverage_grid() + under + tally,
+               "sigrok judged it on the reference model.", tally + coverage_grid() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)
@@ -353,7 +353,7 @@ def demos_page():
                        maple_figure() + maple_packet(), "Worked example", "results.html#maple-bus")
             + '</div>')
     board = f'''<section class="board-row todo-lock" id="on-the-board" data-todo="board-photos"><h2>On the FPGA board</h2><div class="board-media">
-<video muted loop playsinline controls preload="metadata" width="720" height="694" style="flex:1.04" poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video>
+<div class="clip" style="flex:1.04"><video muted loop playsinline controls preload="metadata" width="720" height="694" poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video></div>
 <a style="flex:1.06" href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></div>
 <p class="board-cap">The chip’s video on a Basys 3 FPGA. After setup the board runs the scene on its own; the chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="verification.html#on-the-board">Board timing results</a></p></section>'''
     return ('<h1 class="sr-only">Demos: four programs on the same three engines, each firmware only</h1>'
