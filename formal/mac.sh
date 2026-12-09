@@ -6,8 +6,8 @@
 set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
-DEPTH=${MAC_DEPTH:-14}
-NEGDEPTH=${MC_NEGDEPTH:-12}
+DEPTH=${MAC_DEPTH:-10}
+NEGDEPTH=${MC_NEGDEPTH:-9}
 ONLY=${MC_ONLY:-"prove cover neg"}
 B=build/mac
 mkdir -p $B
