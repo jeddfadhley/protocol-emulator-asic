@@ -97,6 +97,10 @@ N = {
     "mutate-yosys": "282 of 300",
     "mutate-run": "48342886656",
     "cleanroom": "650 of 650",
+    # ISA conformance proof (formal/isa.sh, branch formal-isa 5ccaf573): run 48385506852, BMC + k-induction, 4/4 covers, 15/15 mutations
+    "isa-run": "48385506852",
+    "isa-mutations": "15 of 15",
+    "isa-scope": "one engine's RTL matches a spec written from docs/isa.md, tick by tick from any reachable state, for any instruction word; excluded: clocks where the host or DMA touches that engine, when ticks happen, and pe_core arbitration, packet RAM, DMA and MAC.",
     "board-capture-run": 48370602267,  # sigrok-cli on the board captures (branch board-capture 4777d9f1)
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).

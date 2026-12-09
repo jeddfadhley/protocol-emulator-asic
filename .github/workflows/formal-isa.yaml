@@ -1,0 +1,43 @@
+# ISA conformance of one engine: src/pe_engine.v against formal/isa_spec.v
+# (the instruction set written from docs/isa.md), BMC + k-induction, covers,
+# and spec/RTL mutations that must fail. See formal/isa_check.v for the claim.
+# By hand: gh workflow run formal-isa.yaml --ref <branch>
+name: formal-isa
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: BMC + k-induction
+        run: ISA_ONLY=prove formal/isa.sh
+      - name: Covers
+        run: ISA_ONLY=cover formal/isa.sh
+
+  negative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Spec and RTL mutations (each must fail)
+        run: ISA_ONLY=neg formal/isa.sh
+      - name: docs/isa.md 2.4 claim (count 16 implies OSR 0)
+        run: ISA_ONLY=doc formal/isa.sh
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-isa-logs
+          path: formal/build/isa/**/*.log

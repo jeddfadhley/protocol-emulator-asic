@@ -379,7 +379,12 @@ A threshold field of 0 means 16. Counts saturate at 16. `IN` without a push
 adds n to the ISR count, and the ISR keeps the newest 16 bits
 (`sw/tests/test_spec_clarifications.py:test_09_isr_count_saturates_and_isr_keeps_the_newest_bits`).
 `OUT` from an empty OSR (count 16) gives zeros and the count stays 16
-(`test_09_out_from_an_empty_osr_gives_zeros_and_count_stays_16`). `IN` takes
+(`test_09_out_from_an_empty_osr_gives_zeros_and_count_stays_16`), provided
+the shift direction is not changed part way through a word: if the host sets
+or clears `SHIFT.OUT_RIGHT` between two `OUT`s, bits not yet shifted out in
+the new direction remain, and the OSR can be nonzero at count 16 (found by
+the ISA conformance proof, `formal/isa.sh`). Set the direction before the
+word is pulled. `IN` takes
 the low n bits of its source in order; `OUT` to X, Y or ISR writes its n bits
 zero-extended (`test_09_narrow_values_keep_bit_order_and_are_zero_extended`).
 
