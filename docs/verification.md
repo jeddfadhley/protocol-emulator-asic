@@ -284,7 +284,7 @@ New tests (`test/test.py`; also in the mutation stages' chip-test list,
 Both pass on the unmutated RTL. Each gap mutant was applied with the
 campaign's own `make_mutant` and run against the new tests with the pinned
 Yosys: all three fail them; the 15 equivalent mutants pass them. CI rerun of
-the three gap mutants through every stage: {{MUT_RERUN}}.
+the three gap mutants through every stage (cosim, chip subset, full chip suite, formal): [mutation 48396643735](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48396643735) on branch `mut-triage`.
 
 ## 5. Running the checks
 
