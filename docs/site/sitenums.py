@@ -175,5 +175,5 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 
 # The description repeats blind-strict in words; keep them in step.
 DESCRIPTION = (f"{STORY_SENTENCE} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
-               f"{N['blind-strict'].split(' of ')[0]} of sigrok's 68 logic-level decoders passed, every transmitter written blind by a fresh AI agent. "
+               f"67 of sigrok's 68 logic-level decoders passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

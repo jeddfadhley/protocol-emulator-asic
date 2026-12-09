@@ -99,7 +99,7 @@ WRITEUP_NUMS = [
     (r"`can_rx_line` (\d+)", "can-rx-line", None),
     (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
     (r"\*\*(\d+ of) sigrok's (68) logic-level decoders", "blind-strict", lambda v: tuple(v.replace("of ", "of|").split("|"))),
-    (r"own decoder\*\*: (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"blind\*\*: (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
     (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
     (r"; (\d+) it already ships", "blind-shipped", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),

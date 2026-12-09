@@ -97,7 +97,7 @@ def stats():
             + stat(f'{t("pad-outputs-all", "15 of 15")}',
                    f'protocol output pins where data cannot move an edge, proven for runs of any length, for programs whose branches and waits decide the same way. Of the {t("timing-configs")} shipped program configurations, {t("timing-fixed")} that write pins meet that condition, {t("timing-flagged")} are flagged by the checker and {t("timing-nowrite")} write no pin. <a href="verification.html#timing-proof">The proof</a>')
             + stat(f'{t("blind-strict")}',
-                   f'of sigrok’s 68 logic-level decoders passed: every transmitter written blind by a fresh AI agent and judged by sigrok’s own decoder on the reference model ({t("blind-split")}). Not a hidden test: the agents could read the decoder source. <a href="results.html">Results</a>')
+                   f'of sigrok’s logic-level decoders ({t("blind-split")}) passed by sigrok on the chip’s reference model; the transmitters were {t("blind-access-short")}. <a href="results.html">Results</a>')
             + stat(f'{t("reflex-band")}',
                    f'width of the measured input-to-output delay on the FPGA board, sampled every 5 ns and fitted over thousands of edges: one clock, as predicted, with or without host traffic. 8 of 20,000 edges with the host writing program memory land exactly one clock late, the one case the proof allows. <a href="writeup.html#measured-on-a-real-board">Board results</a>')
             + '</div>')
@@ -324,7 +324,7 @@ def coverage_grid():
 
 def results_page():
     tally = ('<div class="scoreline">'
-             + stat(f'{t("blind-strict")}', f'of sigrok’s 68 logic-level decoders passed, every transmitter written blind by a fresh AI agent and judged by sigrok’s own decoder on the reference model: {t("blind-split")}')
+             + stat(f'{t("blind-strict")}', f'of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}')
              + stat(f'{t("round3")}', f'in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken')
              + stat(f'{t("round4")}', f'in Round 4: the 8 decoders still without a strict pass, under Round 3’s isolation')
              + '</div>')
