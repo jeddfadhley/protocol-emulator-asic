@@ -63,8 +63,8 @@ The host SPI clock must be at most clk / 8.
 **Demo board loader:** [tt-demoboard.md](tt-demoboard.md) covers selecting the design, the 50 MHz clock,
 loading programs, reloading after a deselect, Pmod use and what the board clock means for Ethernet.
 
-**Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from
-the repository to the demo board and run:
+**Self-test with no external hardware.** Copy `sw/ttboard/chronium.py`, `sw/ttboard/chronium_programs.py`,
+`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` to the demo board and run:
 
 ```python
 import pemu_board

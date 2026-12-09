@@ -117,10 +117,11 @@ python3 sw/ttboard/mkprograms.py --custom MINE \
     --pin-set 0x1000
 ```
 
-For the self-tests, Ethernet, USB and the host-driven music, use the
-larger driver `sw/board/pemu_board.py` with `pemu_demos.py`. It uses the
-same select and reset sequence. Run `pemu_board.bringup()` on the first
-day with silicon.
+`chronium.py` is the one entry point for selecting, resetting, clocking
+and loading. The self-tests, Ethernet, USB and host-driven music in
+`sw/board/pemu_board.py` (with `pemu_demos.py`) are built on top of it:
+copy all four files and run `pemu_board.bringup()` on the first day with
+silicon.
 
 ## Deselect and reselect
 
@@ -174,8 +175,9 @@ guarantees that another board will be.
   not been tested.
 - **To meet the standard:** stop the RP2350 clock
   (`tt.clock_project_stop()` releases the clock pin) and drive the
-  project clock from a 50 MHz oscillator of ±50 ppm or better. Check the
-  demo board schematic for where to connect it. This has not been tried.
+  project clock from a 50 MHz oscillator of ±50 ppm or better. Open
+  item: where an external clock connects on the demo board is not yet
+  checked against its schematic. This has not been tried.
 
 Ethernet also needs an RJ45 jack with magnetics on a Pmod. TD+ and TD-
 come from `uio[0]` and `uio[1]` through 33-47 Ohm. RD+ and RD- go through

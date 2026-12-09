@@ -235,15 +235,16 @@ def test_programs_file_is_current():
         "regenerate: python3 sw/ttboard/mkprograms.py"
 
 
-def test_select_sequence(board):
+@pytest.mark.parametrize("hz", [50_000_000, 66_000_000])
+def test_select_sequence(board, hz):
     tt, chronium = board
-    chronium.Board()
+    chronium.Board(clock_hz=hz)
     assert tt.mode == 1 and tt.uio_oe_pico.value == 0 and tt.apply_configs
     names = [c[0] for c in tt.calls]
     assert names[:3] == ["reset", "clock_stop", "enable"]
     once = [c for c in tt.calls if c[0] == "clock_once"]
     assert len(once) == 10 and all(v == 1 << 4 for _, v in once)   # CS_N high, strap low
-    assert tt.calls[-2:] == [("reset", False), ("pwm", 50_000_000)]
+    assert tt.calls[-2:] == [("reset", False), ("pwm", hz)]
 
 
 def test_hello_comes_out_of_the_uart(board):

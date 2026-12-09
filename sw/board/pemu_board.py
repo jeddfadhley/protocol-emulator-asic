@@ -1,24 +1,30 @@
-"""PEMU host driver for MicroPython on the Tiny Tapeout demo board (RP2350).
+"""Demos, self-tests, Ethernet and USB for Chronium on the Tiny Tapeout
+demo board (MicroPython, RP2350), on top of the loader chronium.py.
 
-Copy pemu_board.py and pemu_demos.py to the board, then:
+Copy chronium.py, chronium_programs.py (sw/ttboard), pemu_board.py and
+pemu_demos.py to the board, then:
 
     >>> import pemu_board
     >>> pemu_board.selftest()          # on-chip UART loopback, no wiring needed
     >>> pemu_board.bringup()           # every on-chip self-test (day one)
-    >>> link = pemu_board.TTBoardSpi()  # 50 MHz; use clock_hz=66_000_000 for 66 MHz
+    >>> link = pemu_board.TTBoardSpi()  # chronium.Board: select, reset, 50 MHz
     >>> chip = pemu_board.Pemu(link)
-    >>> chip.uart_print("Hello from PEMU\\r\\n")
+    >>> chip.uart_print("Hello from Chronium\\r\\n")
 
-The host link is SPI mode 0 on ui_in[4] (CS_N), ui_in[5] (SCK), ui_in[6]
-(MOSI) and uo_out[7] (MISO), bit-banged from MicroPython. The chip only
-requires SCK <= clk / 8, which bit-banging never approaches.
-
-NOTE: the TTBoardSpi adapter targets the Tiny Tapeout MicroPython SDK
-(ttboard). It has not been run on silicon yet; the Pemu class above it is
-tested against the reference model (sw/tests/test_board_driver.py).
+Selecting the design, reset, the clock and the SPI link are chronium.py's
+(see docs/tt-demoboard.md). NOT YET RUN ON A REAL DEMO BOARD; the Pemu class
+is tested against the reference model (sw/tests/test_board_driver.py).
 """
 
-from pemu_demos import CLK_HZ, DEMOS, ETH_RX_X, SONGS2
+try:
+    import chronium
+except ImportError:  # CPython, from the repository
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ttboard"))
+    import chronium
+
+from pemu_demos import DEMOS, ETH_RX_X, SONGS2
 
 try:  # CPython (FPGA host): the package; MicroPython: copy sw/pemu/eth.py as pemu_eth.py
     from pemu import eth
@@ -37,89 +43,22 @@ except ImportError:
 
 (A_CTRL, A_FLAGS, A_PIN_IN, A_PIN_OUT, A_PIN_OE, A_ID, A_PIN_SET, A_PIN_CLR,
  A_RAM_ADDR, A_RAM_DATA, A_DMA0, A_DMA1, A_FLAG_SET, A_FLAG_CLR, A_VERSION) = range(0x60, 0x6F)
-CHIP_ID = 0x5045
 R_STATUS, R_FIFO = 0xD, 0xF
+
+TTBoardSpi = chronium.Board        # the demo board link: one implementation
 
 
 def engine_base(e):
     return 0x40 + 16 * e
 
 
-def _start_project_clock(tt, hz):
-    from machine import freq
-
-    if hz <= 0:
-        raise ValueError("project clock must be positive")
-    # The TT SDK selects the RP system clock as part of starting PWM.
-    pwm = tt.clock_project_PWM(hz, duty_u16=32768)
-    if (freq() % (2 * hz) or pwm is None or pwm.freq() != hz
-            or pwm.duty_u16() != 32768):
-        tt.clock_project_stop()
-        raise ValueError("cannot generate %d Hz with exact 50%% duty" % hz)
-
-
-class TTBoardSpi:
-    """Bit-banged SPI over the demo board's ui_in/uo_out pins."""
-
-    CS, SCK, MOSI, MISO = 4, 5, 6, 7
-
-    def __init__(self, project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
-        from ttboard.demoboard import DemoBoard
-        tt = DemoBoard.get()
-        tt.reset_project(True)
-        tt.clock_project_stop()
-        # The SDK's project config callback can release reset and start PWM.
-        apply_configs = tt.apply_configs
-        tt.apply_configs = False
-        try:
-            if not getattr(tt.shuttle, project).enable():
-                raise RuntimeError("could not enable project " + project)
-        finally:
-            tt.apply_configs = apply_configs
-        tt.ui_in.value = 1 << self.CS
-        for _ in range(10):
-            tt.clock_project_once()
-        tt.reset_project(False)
-        _start_project_clock(tt, clock_hz)
-        self.tt = tt
-
-    def transfer(self, data):
-        ui, uo = self.tt.ui_in, self.tt.uo_out
-        rx = bytearray(len(data))
-        ui[self.CS] = 0
-        for i, byte in enumerate(data):
-            r = 0
-            for b in range(7, -1, -1):
-                ui[self.MOSI] = (byte >> b) & 1
-                ui[self.SCK] = 1
-                r = (r << 1) | ((int(uo.value) >> self.MISO) & 1)
-                ui[self.SCK] = 0
-            rx[i] = r
-        ui[self.CS] = 1
-        return rx
-
-
-class Pemu:
-    """Register-level access to the chip over any transport with transfer()."""
+class Pemu(chronium.Chronium):
+    """Chronium register access (write, read, check, push, ram_write) plus
+    the demos, over any transport with transfer()."""
 
     def __init__(self, link):
-        self.link = link
-
-    def write(self, addr, *words):
-        buf = bytearray([addr & 0x7F])
-        for w in words:
-            buf += bytes(((w >> 8) & 0xFF, w & 0xFF))
-        self.link.transfer(buf)
-
-    def read(self, addr, n=1):
-        rx = self.link.transfer(bytearray([0x80 | (addr & 0x7F)]) + bytearray(2 * n))
-        words = [rx[1 + 2 * i] << 8 | rx[2 + 2 * i] for i in range(n)]
-        return words[0] if n == 1 else words
-
-    def check(self):
-        ident = self.read(A_ID)
-        if ident != CHIP_ID:
-            raise RuntimeError("PEMU not found (ID read %#06x)" % ident)
+        self.board = self.link = link
+        self.loaded = None
 
     def load_demo(self, name):
         _desc, writes, enable, loopback, pin_set = DEMOS[name]
@@ -130,15 +69,6 @@ class Pemu:
             self.write(A_PIN_SET, pin_set)
         # Enable + restart the engines in one write so they start together
         self.write(A_CTRL, enable | (4 if loopback else 0) | enable << 4)
-
-    def status(self, engine):
-        return self.read(engine_base(engine) + R_STATUS)
-
-    def push(self, engine, word):
-        """Push one word, waiting for TX FIFO space."""
-        while (self.status(engine) >> 5) & 7 >= 4:
-            pass
-        self.write(engine_base(engine) + R_FIFO, word)
 
     def pop(self, engine, timeout=1000):
         """Pop one word from the RX FIFO, or None after `timeout` polls."""
@@ -302,11 +232,6 @@ class Pemu:
         return written
 
     # ----- packet RAM and DMA -----
-
-    def ram_write(self, addr, words):
-        self.write(A_RAM_ADDR, addr)
-        for i in range(0, len(words), 32):
-            self.write(A_RAM_DATA, *words[i:i + 32])
 
     def ram_read(self, addr, n):
         self.write(A_RAM_ADDR, addr)
@@ -528,7 +453,7 @@ def bringup(link=None, clocks_hz=None):
     results = {}
     for hz in (clocks_hz or [None]):
         if hz is not None:
-            _start_project_clock(link.tt, hz)
+            chronium.start_clock(link.tt, hz)
         row = {}
         for name, test in tests:
             if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
