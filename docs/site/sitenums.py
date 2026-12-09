@@ -24,8 +24,8 @@ N = {
     "blind-strict": "60 of 68",
     # stranger/SWEEP.md pre-registers 7 measurement decoders that never count as protocols; 6 of them passed (jitter broke a rule).
     "blind-split": "54 protocols and 6 measurement decoders",
-    "blind-new": "35 protocols and 6 measurement decoders",
-    "blind-shipped": "19",
+    "blind-new": "36 protocols and 6 measurement decoders",  # reconciliation: z80 was never shipped
+    "blind-shipped": "18",
     "blind-raw": "65 of 68",
     "round3": "19 of 19",
     "round3-breaches": "0",

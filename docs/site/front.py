@@ -265,7 +265,7 @@ def verification_page(render):
                   (t("blind-strict"), "sigrok decoders passed blind on the model", "results.html")])
     hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Six steps left to right: model, RTL, '
              'gates, layout, board, and silicon (not made yet), each checked against the one before">'
-             '<figcaption>Each step is checked against the one before it.</figcaption></figure>' + phone_flow(LADDER, "ladder"))
+             '</figure>' + phone_flow(LADDER, "ladder"))
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
                 ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
@@ -305,7 +305,7 @@ def coverage_grid():
 
 def results_page():
     tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}</dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>in Round 3: protocols the project already ships, rewritten blind, no rule broken</dt><dd>{t("round3")}</dd></div></dl>'''
+<div><dt>in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken</dt><dd>{t("round3")}</dd></div></dl>'''
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder and judge source. The host could load firmware and supply data; the firmware had to do the protocol work (one pass, morse, used host help: the host looked up the dot-dash table). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
 <div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''

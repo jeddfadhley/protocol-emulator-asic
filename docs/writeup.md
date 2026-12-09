@@ -20,7 +20,7 @@ Chronium is a small chip that can speak almost any wire protocol, because every 
 
 <!-- draw-summary -->
 
-**60 of sigrok's 68 logic-level decoders passed blind on the reference model** (54 protocols and 6 measurement decoders). Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 35 protocols and the 6 measurement decoders were new to the chip; 19 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
+**60 of sigrok's 68 logic-level decoders passed blind on the reference model** (54 protocols and 6 measurement decoders). Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 36 protocols and the 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
 
 <!-- /draw-summary -->
 
@@ -131,7 +131,7 @@ The USB device replies 117 clocks (3.51 bit times) after the host's packet, insi
 
 ## Protocol draw results
 
-sigrok has 68 decoders that read logic signals directly. For 67 of them a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual (ir_irmp has no attempt yet), and sigrok's decoder judged it on the reference model. 60 passed: 54 protocols and 6 measurement decoders, which the pre-registered rules count apart from protocols. 35 of the protocols and all 6 measurement decoders were new to the chip; 19 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
+sigrok has 68 decoders that read logic signals directly. For 67 of them a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual (ir_irmp has no attempt yet), and sigrok's decoder judged it on the reference model. 60 passed: 54 protocols and 6 measurement decoders, which the pre-registered rules count apart from protocols. 36 of the protocols and all 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
 
 Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round 3 results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md) · [The sweep](../stranger/SWEEP.md)
 
