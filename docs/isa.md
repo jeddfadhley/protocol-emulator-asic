@@ -215,7 +215,9 @@ act at edge w + 1. All times below are from
   w + 1 + m(N + 1), m = 1, 2, ... (`test_02_restart_clock_is_not_a_tick_first_tick_n_plus_1_after_it`).
   Engines restarted by one write tick together
   (`test_02_engines_restarted_by_one_write_tick_together`).
-- The divider is held at 0 while an engine is disabled. An engine enabled
+- Each disabled clock holds the divider at 0, so disabling an engine partway
+  through a divider period discards that partial period
+  (`test_d4_disable_discards_partial_divider_period`). An engine enabled
   without a restart ticks at w + m(N + 1)
   (`test_02_enable_without_restart_first_tick_n_clocks_after_it_takes_effect`).
 - `STEP` runs exactly one tick of a disabled engine, whatever `CLKDIV` is,
@@ -316,6 +318,10 @@ bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
 - **Autopull:** before an `OUT`, if the OSR count is at least `PULL_THRESH`,
   the OSR is refilled from the TX FIFO in the same instruction. If the FIFO is
   empty, the OUT stalls.
+
+If the TX FIFO is full at the start of a clock, a host push is dropped and
+sets `TX_OVERFLOW` even if the engine pulls a word on that clock
+(`sw/tests/test_spec_clarifications.py:test_d1_host_push_into_full_tx_fifo_on_pull`).
 
 A threshold field of 0 means 16. Counts saturate at 16. `IN` without a push
 adds n to the ISR count, and the ISR keeps the newest 16 bits
@@ -772,8 +778,11 @@ word is never clocked out (`CS_N` rises first) costs only that clock
 A read of a FIFO port pops the RX FIFO only when the 16th bit of the word
 has been clocked, and only if the FIFO held data when the word started. A
 read that is cut short leaves the data in the FIFO, and an empty FIFO reads
-as 0 without losing a word that arrives during the read. If RX DMA or FLUSH
-takes the loaded head before the commit, the host still receives its
+as 0 without losing a word that arrives during the read. If the RX FIFO is
+empty at the start of the read-load clock, the host loads 0 and the commit
+pops nothing even if the engine pushes the first word on that load clock
+(`sw/tests/test_spec_clarifications.py:test_d2_empty_rx_load_on_first_push`).
+If RX DMA or FLUSH takes the loaded head before the commit, the host still receives its
 snapshot and the commit leaves the next FIFO word in place
 (`sw/tests/test_review_fixes_host.py:test_a1_commit_only_pops_the_loaded_head`,
 `test/test_cosim.py:test_a1_fifo_commit_after_rx_dma`).
@@ -864,6 +873,10 @@ Engine block offsets:
 (Reset values: `sw/tests/test_spec_clarifications.py:test_03_reset_values_of_read_only_engine_registers`,
 `test/test.py:test_power_up_quiet`.)
 
+Reserved bits `PINCFG[11]` and `TRAP[15]` always read 0, so writing `0xFFFF`
+to both registers reads back as `0xF7FF` and `0x7FFF`, respectively
+(`sw/tests/test_spec_clarifications.py:test_d5_pincfg_and_trap_reserved_bits_read_zero`).
+
 **Extension registers** (the engine block's offsets with `BANK.EXT` = 1;
 with `BANK` = 3, the 0x40 block's are engine 2's; other offsets read 0 and
 ignore writes, and the FIFO port has no effect):
@@ -885,6 +898,8 @@ contents and the sticky bits (`TIMED_OUT`, `RX_OVERFLOW`, `TX_OVERFLOW`)
 (`sw/tests/test_spec_clarifications.py:test_03_restart_keeps_fifos_and_sticky_bits_and_zeroes_isr_osr`).
 It does not affect the DMA channels or the MAC. **Step** runs one tick of a
 disabled engine (2.1). **Flush** empties both FIFOs of an engine (3a).
+A host TX push on the clock when that engine's `FLUSH` pulse acts is discarded
+(`sw/tests/test_spec_clarifications.py:test_d3_flush_discards_same_clock_host_push`).
 
 ## 8. The shared multiply-accumulate unit
 
