@@ -160,7 +160,8 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** The same RTL runs on a Basys 3 FPGA board, where the
+- **Real hardware.** v5 has not been run on a board yet. Earlier revisions
+  ran on a Basys 3 FPGA board, where the
   UART, USB and Ethernet self-tests pass, 100 out of 100 Ethernet frames got
   through (v2), and v4 matches the Python model register for register over
   18,000 single-stepped ticks (`python3 -m pemu.fpga lockstep`).

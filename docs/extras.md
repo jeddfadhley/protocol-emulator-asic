@@ -6,7 +6,7 @@ Explore the routed chip, listen to music made from its simulated pins, or use it
 
 Gold power straps cross the v5 tile above the signal wiring. The top view shows three instruction memories along the lower edge and the taller packet memory at the lower right. Both views were rendered from the GDS, with layer heights exaggerated.
 
-[Layout notes](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+[Layout notes](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
 ## Music
 
@@ -98,7 +98,7 @@ An emu, its egg and the letters PEMU are drawn in the top metal of the earlier v
 
 The layout notes follow the slowest path through a series of v5 builds. They record which changes helped the design meet its 50 MHz target and the setup and hold margins measured after routing.
 
-[Timing experiments](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
+[Timing experiments](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
 
 ### Design and review log
 

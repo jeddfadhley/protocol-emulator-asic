@@ -123,7 +123,7 @@ run that shows it.
 
 ![Slow-corner setup slack after routing: minus 7.50 nanoseconds at the start, minus 6.78 after the registered host decode and parallel line decoder, plus 2.13 nanoseconds after the early differential-pin decision, SRAM pin buffers and slow-corner repair.](figures/v5-timing.svg)
 
-*Closing 50 MHz at the slow corner: four fixes took the worst slack from -7.50 ns to +2.13 ns.*
+*Closing 50 MHz at the slow corner on an earlier layout: four fixes took the worst slack from -7.50 ns to +2.13 ns. The submitted layout is signed off at 66 MHz at every corner (run 48222617918).*
 
 Smaller results: two firmware programs proven correct against their
 protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for

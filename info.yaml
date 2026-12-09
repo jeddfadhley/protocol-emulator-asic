@@ -1,6 +1,6 @@
 # Tiny Tapeout project information
 project:
-  title:        "Protocol Emulator"      # Project title
+  title:        "Chronium"      # Project title
   author:       "Jedd Fadhley"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "Programmable protocol emulator: three cycle-exact pin engines, DMA, CRC-32, MAC and line decoding run UART/SPI/I2C/CAN/USB/Ethernet firmware"      # One line description of what your project does

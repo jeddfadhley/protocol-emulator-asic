@@ -168,7 +168,7 @@ Then:
 
 | Board | FPGA | Clock for PEMU | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | **tested on hardware**: everything in [section 10](#10-what-has-been-tested) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; **v5 not yet run on a board** (the previous revision passed everything in [section 10](#10-what-has-been-tested)) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): v5 is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7) that v4 used; nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing on v5 and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
