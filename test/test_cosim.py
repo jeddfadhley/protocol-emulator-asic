@@ -461,6 +461,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
     pins = rng.randrange(1 << 16)
     toggle_p = rng.choice([0.01, 0.05, 0.2])
 
+    released = previous_out = previous_late = 0
     pending = None  # a load whose pre-read went out last clock
     hist = []
     for cyc in range(len(script) + cycles):
@@ -505,7 +506,11 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             f"{ctx}: rdata[{addr:#x}] {int(dut.bus_rdata.value):#06x} != {exp_rdata:#06x}"
         assert int(dut.pin_out.value) == model.pin_out, f"{ctx}: pin_out"
         assert sig(dut, "dut.pin_late") == model.pin_late, f"{ctx}: pin_late"
-        assert int(dut.pin_pad.value) == model.pin_out, f"{ctx}: pad (second half)"
+        # Released pins retain the old pad code. Its late input still
+        # samples the architectural PIN_OUT on the falling edge.
+        expected_pad = (previous_out & ~previous_late) | (model.pin_out & previous_late)
+        expected_pad = (expected_pad & released) | (model.pin_out & ~released)
+        assert int(dut.pin_pad.value) == expected_pad, f"{ctx}: pad (second half)"
         assert int(dut.pin_oe.value) == model.pin_oe, f"{ctx}: pin_oe"
         assert sig(dut, "dut.flags") == model.flags, f"{ctx}: flags"
         assert sig(dut, "dut.ram_addr") == model.ram_addr, f"{ctx}: ram_addr"
@@ -572,6 +577,7 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
             coverage["freeze"] += model.freeze[i] and model.enabled(i)
             coverage[f"freeze{i}"] += model.freeze[i] and model.enabled(i)
         coverage["pre_ram"] += pre and addr == 0x69
+        previous_oe, previous_out, previous_late = model.pin_oe, model.pin_out, model.pin_late
         model.clock(pins >> 8, pins & 0xFF, we=bool(we), re=bool(re), addr=addr,
                     wdata=wdata, rc=bool(rc), pre=bool(pre))
         if model.mac.owner != owner_before and not (we and addr == 0x7A):
@@ -599,7 +605,9 @@ async def run_lockstep(dut, rng, script, cycles, coverage, name, toggle=None, qu
                 coverage[f"dma{c}_{'rx' if rx0 else 'tx'}"] += 1
         await RisingEdge(dut.clk)
         await cocotb.triggers.ReadOnly()
-        assert int(dut.pin_pad.value) == model.pad_early(), f"{ctx}: pad (first half)"
+        released = previous_oe & ~model.pin_oe & 0xff
+        expected_pad = (previous_out & released) | (model.pad_early() & ~released)
+        assert int(dut.pin_pad.value) == expected_pad, f"{ctx}: pad (first half)"
         coverage["late_pins"] += bool(model.pin_late & (model.pin_out ^ model.pin_prev))
         await Timer(9, unit="ns")
 

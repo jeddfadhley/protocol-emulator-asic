@@ -150,7 +150,8 @@
 // half clocks (clk toggles on $global_clock, inputs held for a whole
 // clock). In every half clock from the first one after reset, each pad
 // (uo_out[6:0], uio_out[7:0]) and each output enable (uio_oe[7:0]) of
-// EITHER chip changes only on a pin in Opp of chip a: after a rising edge,
+// EITHER chip changes only on a pin in Opp of chip a (GPIO data is
+// compared while continuously driven, with OE checked on every edge): after a rising edge,
 // opp_pos/opp_oe of the clock that just ended; after a falling edge,
 // opp_neg (the late writes) and no output enable at all. The harness also
 // asserts a_opp_* == b_opp_*, so Opp is one set for both chips.
@@ -171,8 +172,8 @@
     oe_b_q  <= b_uoe; \
     if (f_half != 2'd3) f_half <= f_half + 2'd1; \
   end \
-  wire [14:0] chg_a  = a_pad ^ pad_a_q; \
-  wire [14:0] chg_b  = b_pad ^ pad_b_q; \
+  wire [14:0] chg_a  = (a_pad ^ pad_a_q) & {7'h7f, a_uoe & oe_a_q}; \
+  wire [14:0] chg_b  = (b_pad ^ pad_b_q) & {7'h7f, b_uoe & oe_b_q}; \
   wire [7:0]  chg_oe = (a_uoe ^ oe_a_q) | (b_uoe ^ oe_b_q); \
   always @(*) begin \
     if (f_half >= 2'd2) begin \

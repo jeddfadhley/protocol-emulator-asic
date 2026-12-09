@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Compare the chip pads at both clock edges. Keep the actual pin registers,
-# A7 pad controls, PINMAP, PINCFG and the new mask flops in the miter.
+# Compare driven pads at both clock edges against the frozen shipping RTL.
+# Keep the pin registers, A7 pad controls, PINMAP, PINCFG and mask flops.
 # At every other original register, give the copies a common arbitrary Q
 # and compare D and CLK.
 # Their edge polarities must also match. Proving these comparisons for every
@@ -9,29 +9,30 @@
 set -eu
 cd "$(dirname "$0")/.."
 build=formal/build/speed-equiv
+gold_ref=65634bd2c4ec  # v5-final before GPIO release retention
 mkdir -p "$build/gold"
 top=tt_um_jeddfadhley_protocol_emu
 files="project pe_core pe_engine pe_spi pe_fifo pe_dma pe_mac pe_line pe_sram
        RM_IHPSG13_1P_512x16_c2_bm_bist RM_IHPSG13_1P_1024x16_c2_bm_bist"
 for f in $files; do
-    git show "origin/v5-fixes:src/$f.v" > "$build/gold/$f.v"
+    git show "$gold_ref:src/$f.v" > "$build/gold/$f.v"
 done
 
 cat > "$build/clock.v" <<VERILOG
 module speed_clock_top(input [7:0] ui_in, uio_in, input ena, rst_n,
                        output [7:0] uo_out, uio_out, uio_oe, output reg clk = 0);
   always @(\$global_clock) clk <= !clk;
+  wire [7:0] raw_data;
+  assign uio_out = raw_data & uio_oe;
   $top chip(.clk(clk), .rst_n(rst_n), .ena(ena), .ui_in(ui_in), .uio_in(uio_in),
-            .uo_out(uo_out), .uio_out(uio_out), .uio_oe(uio_oe));
+            .uo_out(uo_out), .uio_out(raw_data), .uio_oe(uio_oe));
 endmodule
 VERILOG
 
 for copy in gold gate; do
     dir=src
-    retained=21
     if [ "$copy" = gold ]; then
         dir=$build/gold
-        retained=12
     fi
     sources=
     for f in $files; do sources="$sources $dir/$f.v"; done
@@ -53,13 +54,13 @@ select -assert-count 2 c:*.fall
 select -assert-none t:\$dff c:*.fall c:*.rise %u %d
 select -set pins c:chip.u_core.pin_neg.fall c:chip.u_core.pin_out.rise c:chip.u_core.pin_oe.rise c:chip.u_core.pin_late.rise c:chip.u_core.pad_if_low.rise c:chip.u_core.pad_if_high.rise
 select -set retained @pins c:*.pinmap.rise c:*.pincfg.rise c:*.mov_mask.rise c:*.set_mask.rise c:*.side_mask.rise
-select -assert-count $retained @retained
+select -assert-count 21 @retained
 # The read words of the four SRAM macros may vary arbitrarily. Check every
 # input of each macro so identical physical memories always see the same
 # commands, including host writes, and may start with any shared contents.
 select -assert-count 4 t:RM_*
 expose -evert t:RM_* t:\$dff @retained %d
-expose w:chip.u_core.pin_neg w:chip.u_core.pin_out w:chip.u_core.pin_oe w:chip.u_core.pin_late w:chip.u_core.pad_if_low w:chip.u_core.pad_if_high w:*.pinmap w:*.pincfg
+expose w:chip.u_core.pin_neg w:chip.u_core.pin_out w:chip.u_core.pin_oe w:chip.u_core.pin_late w:*.pinmap w:*.pincfg w:*.mov_mask w:*.set_mask w:*.side_mask
 cd ..
 rename speed_clock_top $copy
 opt_clean
@@ -68,17 +69,18 @@ YOSYS
     yosys -ql "$build/$copy.log" -s "$build/$copy.ys"
 done
 # Apply reset across the first rising edge. Match the original state before
-# that edge, including the unreset falling-edge register. Leave the new mask
-# flops unconstrained. After reset, every primary input is free on each half
-# clock. Induction uses none of these initial assumptions.
+# that edge, including the unreset falling-edge register. After reset, every
+# primary input is free on each half clock. Induction is unconstrained.
 {
     echo initial
     echo 'assume (not [in_rst_n])'
-    for reg in pin_neg pin_out pin_oe pin_late pad_if_low pad_if_high; do
+    echo 'assume [cmp_uio_out]'
+    echo 'assume [cmp_uo_out]'
+    for reg in pin_neg pin_out pin_oe pin_late; do
         echo "assume [cmp_chip.u_core.$reg]"
     done
     for e in 0 1 2; do
-        for reg in pinmap pincfg; do
+        for reg in pinmap pincfg mov_mask set_mask side_mask; do
             echo "assume [cmp_chip.u_core.u_e$e.$reg]"
         done
     done

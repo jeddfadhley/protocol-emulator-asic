@@ -271,7 +271,7 @@ traffic, the data the host writes, and every input pin. Suppose that
 whenever an instruction makes a control decision, the values the ISA says
 that decision reads are the same in both chips. Then for every pad there
 is one set of half clocks, the same for both chips, and in **either** chip
-the pad's value (`uo_out[6:0]`, `uio_out[7:0]`) and output enable
+the driven data (`uo_out[6:0]`, or `uio_out[i]` while its OE stays high) and output enable
 (`uio_oe[7:0]`) change only in half clocks in that set. Both clock edges
 are modelled, so `late` edges in the middle of a clock count. The set
 (*Opp*) is the pins that the instructions evaluated in the clock before
@@ -376,9 +376,10 @@ inside early and late inside late (`ni_pad.v` with `NI_FOOT`, from the first
 rising edge of an arbitrary initial state, with reset unconstrained). The pin
 path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`, priority, the registered pad controls
 and the falling-edge sample), driven by
-**any** engine writes, moves a pad only on a pin some write names
-([`ni_pins.v`](../formal/ni_pins.v), both edges). The lemma checks both
-pad controls against the architectural registers at each half clock.
+**any** engine writes, changes continuously driven data only on a pin some write names
+([`ni_pins.v`](../formal/ni_pins.v), both edges). Both raw GPIO pad controls must hold on every release and resume their
+architectural encoding on the next rising edge. Covers reach a normal
+release and a reset release with all eight GPIOs previously driving high.
 The A7 Icarus regression also records every pad transition between samples.
 The theorems above do
 not rely on them. One subtlety the solver found while they were written:

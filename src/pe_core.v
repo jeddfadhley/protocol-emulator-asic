@@ -452,6 +452,18 @@ module pe_core (
   wire [15:0] n_late = upper_late | (allow0 & merge(pin_late, om0, lv0));
   wire [15:0] oe_allow0 = {16{!w_pin_oe}} & ~(em1 | em2);
   wire [15:0] upper_oe = w_pin_oe ? bus_wdata : ((ev1 & em1 & ~em2) | (ev2 & em2));
+  wire [15:0] n_oe = upper_oe | (oe_allow0 & merge(pin_oe, em0, ev0));
+  // Only pins 0-7 have tristate drivers. Keep both pad flops stationary
+  // on their release edge, regardless of data/OE clock or output skew.
+  wire [15:0] next_oe = rst_n ? n_oe : 16'b0;
+  wire [15:0] hold_pad = {8'b0, pin_oe[7:0] & ~next_oe[7:0]};
+  wire [15:0] pad_reset = {1'b0, {7{pins_ext[15]}}, 8'h00};
+  always @(posedge clk) begin
+    pin_oe <= next_oe;
+    pad_if_low  <= merge(pad_if_low,  ~hold_pad, rst_n ? n_out & ~n_late : pad_reset);
+    pad_if_high <= merge(pad_if_high, ~hold_pad, rst_n ? n_out |  n_late : pad_reset);
+  end
+
   wire [7:0]  flag_keep  = ~(({8{w_flags}}) | ({8{w_flag_clr}} & bus_wdata[7:0]));
   wire [7:0]  flag_setm  = {8{w_flags || w_flag_set}} & bus_wdata[7:0];
 
@@ -465,11 +477,8 @@ module pe_core (
       // Strap (v4): ui_in[7] high during reset starts the dedicated
       // outputs uo_out[6:0] (pins 8-14) high, the idle level of most
       // buses (UART, CAN TXD, chip selects). Low keeps them at 0.
-      pin_out <= {1'b0, {7{pins_ext[15]}}, 8'h00};
-      pin_oe  <= 16'h0000;
+      pin_out <= pad_reset;
       pin_late <= 16'h0000;
-      pad_if_low  <= {1'b0, {7{pins_ext[15]}}, 8'h00};
-      pad_if_high <= {1'b0, {7{pins_ext[15]}}, 8'h00};
       sync1   <= 16'h0000;
       sync2   <= 16'h0000;
       ram_addr <= 10'd0;
@@ -479,9 +488,6 @@ module pe_core (
       sync2   <= sync1;
       pin_out  <= n_out;
       pin_late <= n_late;
-      pad_if_low  <= n_out & ~n_late;
-      pad_if_high <= n_out |  n_late;
-      pin_oe   <= upper_oe   | (oe_allow0 & merge(pin_oe, em0, ev0));
       flags   <= (fl_e & flag_keep) | flag_setm;
       if (`WC(A_CTRL))      ctrl <= bus_wdata[2:0];
       if (`WC(A_CTRL2))     ctrl2 <= bus_wdata[0];
@@ -589,12 +595,19 @@ module pe_core (
     f_fetch2 <= fetch2;
     f_wr <= {iwe2, iwe1, iwe0};
   end
+  reg [15:0] f_previous_oe, f_prev_low, f_prev_high;
+  always @(posedge clk) begin
+    f_previous_oe <= {8'b0, pin_oe[7:0]};  // compare actual OE on successive edges
+    f_prev_low <= pad_if_low;
+    f_prev_high <= pad_if_high;
+  end
+  wire [15:0] f_release = f_previous_oe & ~pin_oe;
   always @(*) begin
     if (!f_past_valid) assume (!rst_n);
     if (f_past_valid) begin
-      assert (pad_if_low == (pin_out & ~pin_late));
-      assert (pad_if_high == (pin_out | pin_late));
-      assert (pin_pad == ((pin_late & pin_neg) | (~pin_late & pin_out)));
+      assert (pad_if_low == merge(pin_out & ~pin_late, f_release, f_prev_low));
+      assert (pad_if_high == merge(pin_out | pin_late, f_release, f_prev_high));
+      assert (((pin_pad ^ ((pin_late & pin_neg) | (~pin_late & pin_out))) & ~f_release) == 0);
     end
     // v5-speed: the decoded bus is the decode of this clock's bus
     assume (bus_dec == f_dec);

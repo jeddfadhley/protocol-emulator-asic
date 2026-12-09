@@ -94,12 +94,12 @@ async def test_a12_differential_remap(dut):
 
 @cocotb.test()
 async def test_a16_reset_drive_to_release(dut):
-    """An actively high GPIO with a pull-up stays high through synchronous reset."""
+    """Release all eight high GPIOs on reset and watch GPIO 0 against its pull-up."""
     b = await bench(dut)
     b.ui_drive |= 0x80  # hold the dedicated-output strap high throughout reset
-    await b.write(A_PIN_OUT, 1)
-    await b.write(A_PIN_OE, 1)
-    assert gpio_outputs(dut) == (1, 1, 0)
+    await b.write(A_PIN_OUT, 0xff)
+    await b.write(A_PIN_OE, 0xff)
+    assert gpio_outputs(dut) == (0xff, 0xff, 0)
     assert int(dut.uio0_pulled_up.value) == 1
 
     async def first_low():
@@ -111,17 +111,63 @@ async def test_a16_reset_drive_to_release(dut):
     await Timer(2, unit="ns")
     dut.rst_n.value = 0
     await Timer(2, unit="ns")
-    assert gpio_outputs(dut) == (1, 1, 0)
+    assert gpio_outputs(dut) == (0xff, 0xff, 0)
+    await RisingEdge(dut.clk)
+    await Timer(5, unit="ns")
+    assert gpio_outputs(dut) == (0xff, 0, 0x7f)
     await RisingEdge(dut.clk)
     await Timer(5, unit="ns")
     assert gpio_outputs(dut) == (0, 0, 0x7f)
-    await b.run(2)
     dut.rst_n.value = 1
     await b.run(3)
     assert gpio_outputs(dut) == (0, 0, 0x7f)
     assert int(dut.uio0_pulled_up.value) == 1
     assert not low.done(), f"GPIO 0 fell at {low.result()} ns"
     low.cancel()
+
+
+@cocotb.test()
+async def test_gpio_data_held_on_release(dut):
+    """Observe raw pad data throughout each release half-cycle, even with OE skew."""
+    from pemu import EngineConfig, assemble, ctrl
+    from pemu.model import A_CTRL
+
+    b = await bench(dut)
+    program = assemble(".side_set 1 pindirs\nmov pins, x side 0")
+    for bit in range(8):
+        mask = 1 << bit
+        for old in (0, 1):
+            await b.setup(0, program, 0, EngineConfig(
+                out_base=bit, out_count=1, side_base=bit, x=1 - old))
+            await b.write(A_PIN_OUT, old << bit)
+            await b.write(A_PIN_OE, mask)
+            assert gpio_outputs(dut)[:2] == (old << bit, mask)
+
+            # If data runs ahead of the OE path, even a zero-time excursion
+            # at release is significant. Watch data from before the command
+            # until the falling edge following release.
+            async def data_changed():
+                while True:
+                    await ValueChange(dut.uio_out)
+                    if bool(int(dut.uio_out.value) & mask) != bool(old):
+                        return get_sim_time(unit="ns")
+
+            watch = cocotb.start_soon(data_changed())
+
+            async def check_release():
+                await ValueChange(dut.uio_oe)
+                assert int(dut.uio_oe.value) & mask == 0
+                await FallingEdge(dut.clk)
+                assert not watch.done(), f"GPIO {bit} left {old} at {watch.result()} ns"
+                assert int(dut.uio_out.value) & mask == old << bit
+                watch.cancel()
+
+            release = cocotb.start_soon(check_release())
+            await b.write(A_CTRL, ctrl(step=1))
+            assert release.done(), f"GPIO {bit} did not release"
+            await release
+            assert gpio_outputs(dut)[:2] == ((1 - old) << bit, 0)
+            assert await b.read(A_PIN_OUT) == (1 - old) << bit
 
 
 @cocotb.test()

@@ -70,6 +70,20 @@ clocks after releasing reset (reset takes longer than `ui_in[7]` to reach
 every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drain behaviour (I2C) is done by keeping
 `PIN_OUT` at 0 and toggling `PIN_OE`.
 
+When a GPIO releases, its pad data controls retain their previous value on
+that rising edge, including the rising edge that samples reset. A late
+write already issued can still land on a falling edge before reset is
+sampled. After release, a retained late selection can follow its usual
+falling-edge sample while the driver is off. Both pad controls resume on
+the next rising edge. Register writes and readback take effect on the usual
+edge.
+
+When enabling a GPIO, data and OE can switch on the same edge through
+the Tiny Tapeout output mux. For a glitch-free
+enable, write the data with OE already off at least one clock before
+enabling it. If a write also releases OE, leave it off through the next
+rising edge so the pad controls can catch up.
+
 **Differential pairs.** With `PINCFG.DIFF` set, every write an engine makes
 to pin `OUT_BASE` (value or direction, from any instruction or side-set) is
 also applied to pin `(OUT_BASE + 1) mod 16`: the value inverted, the direction the

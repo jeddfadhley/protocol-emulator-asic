@@ -16,7 +16,8 @@ port, bit by bit, as on the board. Its pins are recorded every clock
      the same pins (ui_in, uio_in) and the same host bus operation the RTL's
      SPI slave hands its core (bus_we/re/pre/rc/addr/wdata, read from the
      RTL). Every clock the RTL's pins (uo_out[6:0], uio_out, uio_oe) must
-     equal the model's, and on every host read the RTL's read data must
+     equal the model's, except raw data on a GPIO just released. On every
+     host read the RTL's read data must
      equal the model's. The model has no SPI slave, so this is the core
      compared under the exact host traffic the chip saw; the SPI slave
      itself is checked by the verdict below (a wrong load or a lost word
@@ -117,13 +118,15 @@ class StrangerBench(RtlBench):
         then give the model the inputs the next rising edge acts on."""
         d = self.dut
         m = self.model
+        released = 0
         while True:
             await FallingEdge(d.clk)
             pin_out, pin_oe, _ = self.outputs(miso=False)
             if m is not None and self.cycles == self.selftest:
                 m.pin_out ^= 1 << 12    # STRANGER_SELFTEST: the check must catch this
             if m is not None and self.mismatch is None:
-                if (pin_out & 0x7FFF) != (m.pin_out & 0x7FFF) or (pin_oe & 0xFF) != (m.pin_oe & 0xFF):
+                # Only the raw pad data on this release edge may differ.
+                if ((pin_out ^ m.pin_out) & 0x7FFF & ~released) or ((pin_oe ^ m.pin_oe) & 0xFF):
                     self.mismatch = (self.cycles, f"pins: RTL out {pin_out:#06x} oe {pin_oe:#04x}, "
                                                   f"model out {m.pin_out & 0x7FFF:#06x} oe {m.pin_oe & 0xFF:#04x}")
                 we, re, pre, rc, addr, wdata, rdata = (int(s.value) for s in self.sig)
@@ -141,7 +144,9 @@ class StrangerBench(RtlBench):
             d.uio_in.value = uio
             d.ui_in.value = ui_val
             if m is not None and self.mismatch is None:
+                previous_oe = m.pin_oe
                 got = m.clock(ui_val, uio, we=we, re=re, addr=addr, wdata=wdata, rc=rc, pre=pre)
+                released = previous_oe & ~m.pin_oe & 0xFF
                 self.compared += 1
                 if re and not (addr == 0x69 and got is None):
                     self.reads += 1

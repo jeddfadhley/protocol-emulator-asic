@@ -43,7 +43,7 @@
 //   NI_HALF both clock edges are modelled (clk2fflogic: one solver step
 //   per half clock, so the falling-edge register of the late path is the
 //   real RTL) and THE CLAIM is on the pads themselves: in each half clock,
-//   every pad (uo_out[6:0], uio_out[7:0]) and every output enable
+//   every continuously driven pad (uo_out[6:0], enabled uio_out[7:0]) and every output enable
 //   (uio_oe[7:0]) of EITHER chip changes only on a pin in Opp, and Opp is
 //   the same for both chips. Opp for the half clock after a rising edge is
 //   the early footprint of the instructions evaluated in the clock before,

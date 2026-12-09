@@ -16,7 +16,7 @@
 // wiring to uo_out/uio_out/uio_oe. Both
 // clock edges are modelled (clk2fflogic): one solver step per half clock.
 //
-// Claim, for ANY engine outputs and any host traffic: a pad value changes
+// Claim, for ANY engine outputs and any host traffic: a continuously driven pad changes
 // after a rising edge only on a pin some engine wrote early (or the host
 // wrote, or reset), after a falling edge only on a pin some engine wrote
 // late in the clock before; an output enable changes only after a rising
@@ -66,7 +66,14 @@ module ni_pins (
   // the writes of the clock that just ended, held for both halves of the
   // next one
   reg [15:0] early_q, late_q, oe_q;
+  reg reset_q;
+  reg [7:0] previous_oe;
+  reg [15:0] previous_low, previous_high;
   always @(posedge clk) begin
+    reset_q <= !rst_n;
+    previous_oe <= uoe;
+    previous_low <= pad_if_low;
+    previous_high <= pad_if_high;
     early_q <= w_early;
     late_q  <= w_late;
     oe_q    <= w_oe;
@@ -85,26 +92,38 @@ module ni_pins (
   wire [14:0] pad_chg = pad ^ pad_prev;
   wire [7:0]  oe_chg  = uoe ^ oe_prev;
 
+  wire [15:0] released = {8'b0, previous_oe & ~uoe};
+  wire [14:0] driven = {7'h7f, uoe & oe_prev};
   always @(*) begin
     if (f_steps < 3'd4) assume (!rst_n);   // reset across two rising edges
     if (f_past && f_steps >= 3'd2) begin
-      // All three legal codes are ordered bitwise. Check the actual
-      // controls and pad against the architectural values on both edges.
-      assert (pad_if_low  == (pin_out & ~pin_late));
-      assert (pad_if_high == (pin_out |  pin_late));
-      assert (pad == ((pin_out[14:0] & ~pin_late[14:0]) | (pin_neg[14:0] & pin_late[14:0])));
+      // Test the retained code on exactly the release cycle. Every
+      // other bit must follow the original code, even with OE off.
+      assert ((pad_if_low & released) == (previous_low & released));
+      assert ((pad_if_high & released) == (previous_high & released));
+      assert (((pad_if_low ^ (pin_out & ~pin_late)) & ~released) == 0);
+      assert (((pad_if_high ^ (pin_out | pin_late)) & ~released) == 0);
+      assert (pad == (pad_if_low[14:0] | (pad_if_high[14:0] & pin_neg[14:0])));
+      if (reset_q) assert (uoe == 0);
       if (clk) begin
         // the half clock after a rising edge
-        assert ((pad_chg & ~early_q[14:0]) == 15'h0);
+        assert ((pad_chg[7:0] & released[7:0]) == 0);
+        assert ((pad_chg & driven & ~early_q[14:0]) == 15'h0);
         assert ((oe_chg & ~oe_q[7:0]) == 8'h0);
       end else begin
         // the half clock after a falling edge: only late writes land here
-        assert ((pad_chg & ~late_q[14:0]) == 15'h0);
+        assert ((pad_chg & driven & ~late_q[14:0]) == 15'h0);
         assert (oe_chg == 8'h0);
         // induction strengthening: the falling-edge register has caught up
         assert (pin_neg == pin_out);
       end
     end
+  end
+
+  // Reach a warm reset and a normal all-pin release from actively high.
+  always @(*) if (f_steps >= 4 && clk && released[7:0] == 8'hff && uio == 8'hff) begin
+    cover (reset_q);
+    cover (!reset_q);
   end
 
   // the late path is live: a pad really changes after a falling edge

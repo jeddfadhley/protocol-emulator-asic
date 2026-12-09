@@ -138,9 +138,10 @@ either pin configuration register updates the corresponding masks on that
 edge. A computed jump still presents its target to the SRAM on the execution
 clock.
 
-Run `formal/speed_equiv.sh` to compare the two chip tops from reset. The
-miter checks every pad output on both halves of the clock, all four SRAM
-interfaces, and the state updates of the original registers. The inputs and
+On the GPIO release branch, `formal/speed_equiv.sh` compares against frozen
+`v5-final` (65634bd). The miter checks OE and all driven pad data on both
+halves of the clock, all four SRAM interfaces, and architectural register
+updates. The original speed comparison is in commit 703b602. The inputs and
 instruction words can change on every half clock.
 
 | Path from engine 0 SRAM output | Original gate levels | Revised gate levels |
