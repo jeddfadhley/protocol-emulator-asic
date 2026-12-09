@@ -14,6 +14,8 @@ Python model (sw/tests/test_real_devices.py) before anything is wired.
     PioUartRx     the XIAO's receiver: sw/xiao/uart_rx.py's own PIO program,
                   loaded through a stand-in for MicroPython's rp2 module and
                   run cycle by cycle at the RP2040's PIO clock
+    Pl011Rx       the XIAO's hardware UART0 receiver (16x oversampling, FE/BE bits)
+    Pl011Tx       the XIAO's hardware UART1 transmitter, bytes back to back
 
 What the models leave out: analogue levels, rise times, the I2C and SPI
 timing limits (the RP2040's input synchronisers, the flash's tV/tSU), and the
@@ -430,3 +432,102 @@ class PioUartRx:
             self.next += self.t_pio
         self.t = end
         return 0
+
+
+def _pl011_bit_time(baud, clk=125e6, ppm=0.0):
+    """Seconds per 1/16 bit of an RP2040 PL011 set to `baud` (pico-sdk's
+    divider: 16x oversampling, 1/64 fractional), its crystal `ppm` fast."""
+    div = int(8 * clk) // int(baud) + 1
+    ib, fb = div >> 7, (div & 0x7F) >> 1
+    return (ib + fb / 64) / clk / (1 + ppm * 1e-6)
+
+
+class Pl011Rx:
+    """The XIAO's hardware UART0 receiver (sw/xiao/uart_hw.py, forward) on
+    Chronium pin `pin` (0-14): 16x oversampling, start bit confirmed at its
+    middle, data and stop sampled at bit middles. Each byte is kept with the
+    UARTDR error bits the DMA would read: FE (bit 8), BE (bit 10)."""
+
+    def __init__(self, pin, baud, chip_hz=50e6, ppm=0.0):
+        self.pin = pin
+        self.t_tick = _pl011_bit_time(baud, ppm=ppm)
+        self.t_chip = 1 / chip_hz
+        self.t = self.next = 0.0
+        self.state, self.cnt, self.bits, self.n = "idle", 0, 0, 0
+        self.words = []
+
+    @property
+    def rx(self):
+        return [w & 0xFF for w in self.words]
+
+    def _tick(self, level):
+        if self.state == "idle":
+            if not level:
+                self.state, self.cnt = "start", 0
+            return
+        self.cnt += 1
+        if self.state == "start":
+            if self.cnt == 8:
+                if level:
+                    self.state = "idle"            # a glitch, not a start bit
+                else:
+                    self.state, self.cnt, self.bits, self.n = "data", -8, 0, 0
+            return
+        if self.cnt == 8:                          # middle of a data or stop bit
+            self.cnt = -8
+            if self.state == "data":
+                self.bits |= level << self.n
+                self.n += 1
+                if self.n == 8:
+                    self.state = "stop"
+            else:
+                err = 0 if level else (1 << 8) | ((self.bits == 0) << 10)
+                self.words.append(self.bits | err)
+                self.state = "idle" if level else "wait_high"
+        elif self.state == "wait_high" and level:
+            self.state = "idle"
+
+    def step(self, wires):
+        level = bit(wires, self.pin)
+        end = self.t + self.t_chip
+        while self.next < end:
+            self._tick(level)
+            self.next += self.t_tick
+        self.t = end
+        return 0
+
+
+class Pl011Tx:
+    """The XIAO's hardware UART1 transmitter (sw/xiao/uart_hw.py, reverse):
+    8N1 from a queue, back to back as DMA feeds it. A ui_in device:
+    step(wires) -> the line level."""
+
+    def __init__(self, baud, chip_hz=50e6, ppm=0.0):
+        self.t_bit = 16 * _pl011_bit_time(baud, ppm=ppm)
+        self.t_chip = 1 / chip_hz
+        self.t = 0.0
+        self.queue = []
+        self.frame_t0 = None
+        self.frame = None
+        self.sent = 0
+
+    def step(self, wires):
+        self.t += self.t_chip
+        if self.frame is None:
+            if not self.queue:
+                return 1
+            b = self.queue.pop(0)
+            self.frame = [0] + [(b >> i) & 1 for i in range(8)] + [1]
+            self.frame_t0 = self.t
+        k = int((self.t - self.frame_t0) / self.t_bit)
+        if k >= 10:
+            self.sent += 1
+            self.frame = None
+            return self.step_idle()
+        return self.frame[k]
+
+    def step_idle(self):
+        return 1
+
+    def busy(self):
+        return bool(self.queue or self.frame)
