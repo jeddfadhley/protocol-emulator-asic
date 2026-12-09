@@ -35,7 +35,7 @@ body {
   padding-right: max(17px, env(safe-area-inset-right, 0px)); padding-block: 0 51px;
 }
 .wrap { max-width: 1320px; margin: 0 auto; }
-html body .mast .inner, html body .foot .inner { max-width: 1384px; } /* header and footer span the playground width */
+body > .mast, body > .foot { margin-inline: calc(-1 * max(17px, env(safe-area-inset-left, 0px))) calc(-1 * max(17px, env(safe-area-inset-right, 0px))); } /* header and footer as on every other page: full width, not inset by the body padding */
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 a { color: var(--ink); text-decoration: underline; text-underline-offset: 1.75px; }
 button, input, select { font: inherit; color: inherit; }
