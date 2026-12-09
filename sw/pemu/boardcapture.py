@@ -59,7 +59,8 @@ from .scenarios import PROGRAMS, program
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROBE = os.path.join(HERE, "..", "xiao", "probe.py")
 CLOCK = 50e6
-P9, P13 = 9, 13                     # PEMU pins on JB2 / JB8
+P9 = int(os.environ.get("PEMU_CAPTURE_PIN_A", 7))   # PEMU pin on XIAO GP3: 7 (JA10) or 9 (JB2)
+P13 = 13                            # PEMU pin 13 on JB8, XIAO GP1
 GPIO = {P9: 3, P13: 1}              # XIAO GPIO of each
 XIAO_BIT = {P9: 2, P13: 0}          # bit in a capture sample (base GP1)
 XIAO_NS = 5.0                       # one system clock at 200 MHz
@@ -137,24 +138,24 @@ def uart_pair(b9, b13, d9, d13, xdiv, name, trig=P9):
     w += [(A_PIN_SET, 1 << P9 | 1 << P13)]
     act = lambda b: CLOCK / (8 * (uart_div(b) + 1))          # noqa: E731
     longest = max(len(d9) * 10 / act(b9), len(d13) * 10 / act(b13))
-    dec = [(f"{name}_pin9", "uart", {"tx": P9}, {"baudrate": round(act(b9))}, [], "tx-data",
+    dec = [(f"{name}_pin{P9}", "uart", {"tx": P9}, {"baudrate": round(act(b9))}, [], "tx-data",
             ["%02X" % x for x in d9], "uart"),
            (f"{name}_pin13", "uart", {"tx": P13}, {"baudrate": round(act(b13))}, [], "tx-data",
             ["%02X" % x for x in d13], "uart")]
     return dict(setup=w, start=[(A_CTRL, ctrl(enable=3, restart=3))], trig=(trig, 0), xdiv=xdiv,
                 idle={P9: 1, P13: 1},
                 clocks=int(longest * CLOCK * 1.05) + 2000, decode=dec,
-                setting=f"pin 9 {act(b9):,.0f} Bd, pin 13 {act(b13):,.0f} Bd (8N1, DMA)")
+                setting=f"pin {P9} {act(b9):,.0f} Bd, pin 13 {act(b13):,.0f} Bd (8N1, DMA)")
 
 
 def p_uart_slow():
-    d9 = list(b"Chronium UART at 115200 baud, pin 9, every byte by DMA.\r\n")
+    d9 = list(b"Chronium UART at 115200 baud, every byte by DMA.\r\n")
     d13 = list(b"9600 baud!\r\n")
     return uart_pair(115200, 9600, d9, d13, 8, "uart_slow")
 
 
 def p_uart_fast():
-    d9 = list(b"230400 Bd on JB2: 0123456789\r\n")
+    d9 = list(b"230400 Bd: 0123456789 Chronium\r\n")
     d13 = list(b"1.5625 MBd on JB8 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz\r\n")[:64]
     return uart_pair(230400, 1_562_500, d9, d13, 1, "uart_fast", trig=P13)
 
@@ -185,7 +186,7 @@ def p_spi(div, xdiv, name):
                 clocks=int(len(msg) * 8 * 4 * (div + 1) * 1.1) + 2000,
                 decode=[(name, "spi", {"clk": P9, "mosi": P13}, {"cpol": 0, "cpha": 0}, [],
                          "mosi-data", ["%02X" % b for b in msg], "spi")],
-                setting=f"spi_master mode 0, SCK {f / 1e6:.4g} MHz on pin 9, MOSI pin 13, no CS")
+                setting=f"spi_master mode 0, SCK {f / 1e6:.4g} MHz on pin {P9}, MOSI pin 13, no CS")
 
 
 def p_spi_1m():
@@ -209,7 +210,7 @@ def p_i2c(khz, name):
         [i2c_word_pp(msg[-1], stop=True)]
     cfg = EngineConfig(clkdiv=div, out_base=P9, set_base=P9, set_count=1, side_base=P13,
                        in_base=P9, timeout=2000)
-    w = setup_writes(0, i2c_pushpull(), 0, cfg) + [(A_PIN_SET, 1 << P9 | 1 << P13 | 1 << 10)]
+    w = setup_writes(0, i2c_pushpull(), 0, cfg) + [(A_PIN_SET, 1 << P9 | 1 << P13 | 1 << (P9 + 1))]
     w += ram(0, words) + [(A_DMA0, dma_word(0, len(words), False))]
     want = ["Start", "Address write: 50", "Write", "NACK"]
     for b in msg:
@@ -221,7 +222,7 @@ def p_i2c(khz, name):
                 decode=[(name, "i2c", {"scl": P13, "sda": P9}, {}, [],
                          {"start", "repeat-start", "stop", "ack", "nack", "address-read",
                           "address-write", "data-read", "data-write"}, want, "i2c")],
-                setting=f"i2c_master (push-pull) SCL {f / 1e3:.4g} kHz on pin 13, SDA pin 9; "
+                setting=f"i2c_master (push-pull) SCL {f / 1e3:.4g} kHz on pin 13, SDA pin {P9}; "
                         "no device: NACKs")
 
 
@@ -246,7 +247,7 @@ def p_can(div, name, ident, data):
                 decode=[(name, "can", {"can_rx": P9}, {"nominal_bitrate": round(rate)}, [],
                          None, None, "can")],
                 can=(ident, bytes(data)),
-                setting=f"can_tx {rate / 1e3:g} kbit/s on pin 9 (loopback; no other node: no ACK)")
+                setting=f"can_tx {rate / 1e3:g} kbit/s on pin {P9} (loopback; no other node: no ACK)")
 
 
 def p_can_1m():
@@ -362,7 +363,7 @@ def p_dmx():
                                                      for k, v in enumerate(slots[1:], 1)],
                          "dmx512")],
                 setting=f"replay.pasm, 250 kbit/s DMX512 (break 100 us, MAB 12 us), "
-                        f"{len(slots) - 1} slots, pin 9")
+                        f"{len(slots) - 1} slots, pin {P9}")
 
 
 PROTOCOLS = {
@@ -374,6 +375,16 @@ PROTOCOLS = {
 
 
 # ---------------------------------------------------------------- the model
+
+def setup_list(spec):
+    """The setup writes; a uio pin (0-7) is made an output first, with its
+    level at the idle high of every protocol here (the uo pins start high
+    through the reset strap)."""
+    if P9 < 8:
+        from .model import A_PIN_OE
+        return [(A_PIN_SET, 1 << P9), (A_PIN_OE, 1 << P9)] + spec["setup"]
+    return spec["setup"]
+
 
 class EdgeMonitor:
     """Records (clock, pin, level) of every change on pins 9 and 13."""
@@ -397,7 +408,7 @@ def model_edges(spec):
     from .model import Core
     b = ModelBench(Core(strap=1))          # the Basys 3 pulls ui_in[7] (JC4) high: uo_out starts high
     asyncio.run(b.write(A_CTRL, 0))
-    for a, v in spec["setup"]:
+    for a, v in setup_list(spec):
         asyncio.run(b.write(a, v))
     mon = b.monitor(EdgeMonitor())
     for a, v in spec["start"]:
@@ -637,7 +648,7 @@ def capture_one(name, a, chip=None, link=None):
             chip.read(A_CTRL)
         link.reset()
         chip.write(A_CTRL, 0)
-        for ad, v in spec["setup"]:
+        for ad, v in setup_list(spec):
             chip.write(ad, v)
         chip.read(A_CTRL)
         wait_s = max(3.0, words * 10 * ts * 1e-9 + 2)
