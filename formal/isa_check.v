@@ -253,6 +253,10 @@ module isa_check (
     assert (!e_annul && !e_stalled);
   end
 
+`ifdef ISA_DOCCLAIM
+  always @(*) if (!f_init && rst_n) assert (!(e_osr_cnt == 5'd16 && e_osr != 16'h0));
+`endif
+
   // Reachability: the claims must not hold vacuously
 `ifdef ISA_COVER
   always @(*) if (!f_init && quiet) begin

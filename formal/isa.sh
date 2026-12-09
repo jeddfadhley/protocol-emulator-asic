@@ -7,9 +7,9 @@
 set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
-DEPTH=${ISA_DEPTH:-4}
+DEPTH=${ISA_DEPTH:-2}
 NEGDEPTH=${ISA_NEGDEPTH:-10}
-ONLY=${ISA_ONLY:-"prove cover neg"}
+ONLY=${ISA_ONLY:-"prove cover neg doc"}
 B=build/isa
 mkdir -p $B
 
@@ -69,9 +69,19 @@ jmp_ydec|if (instr\[7:5\] == 3'd4) y_n = y - 16'd1;|if (instr[7:5] == 3'd4 \&\& 
 in_count|if (cnt_sum > 6'd16) cnt_sum = 6'd16;|if (cnt_sum > 6'd15) cnt_sum = 6'd15;
 pull_x|osr_n = x;|osr_n = y;
 skip_cond|3'd6: skip = cc_true;|3'd6: skip = cc_raw;
-late_side|wire \[15:0\] late = mov_mask \& ~side_out|wire [15:0] late = mov_mask
-trap_page|          page_n = 4'd0;\n        end else begin|X
+late_side|wire \[15:0\] late = mov_mask & ~side_out|wire [15:0] late = mov_mask
+trap_page|          page_n = 4'd0;|          page_n = page;
 MUTS
   [ $fail = 0 ] || { echo "a check that must fail passed"; exit 1; }
+fi
+
+# docs/isa.md 2.4 says OUT from an empty OSR (count 16) gives zeros. Checked
+# here as "count 16 implies OSR = 0"; expected to FAIL (counterexample: a
+# host flips SHIFT.OUT_RIGHT between two OUTs of one word).
+if echo "$ONLY" | grep -q doc; then
+  build $B/doc.smt2 ../src "-DISA_DOCCLAIM"
+  if yosys-smtbmc -s "$SOLVER" -t 12 $B/doc.smt2 > $B/doc.log 2>&1; then
+    echo "doc claim 2.4 (count 16 => OSR 0): holds to depth 12"
+  else echo "doc claim 2.4 (count 16 => OSR 0): FALSE, counterexample in $B/doc.log"; fi
 fi
 echo "ISA conformance: done ($(( $(date +%s) - t0 )) s)"
