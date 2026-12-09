@@ -16,45 +16,53 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import front
+from front import demos_page, landing, results_page, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS, more_firmware
-from components import (DOCS, REPO, REV, ROOT, area, draw_results,
-                        maple, maple_figure, playground, source, sync_summary, uart_figure)
+from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
+from sitenums import DESCRIPTION
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
-DESC = ("Chronium: a programmable protocol chip whose pin timing can be calculated. "
-        "Ten drawn transmitters decoded on the model and nine through SPI in full-chip simulation.")
+DESC = DESCRIPTION
 TOOLS = ["playground"]
-# Cut from the site (owner, 9 Dec): judges page, recogniser, instruments, separate MIDI and Extras pages.
+# Cut from the site (owner, 9 Dec): judges page, recogniser, instruments, separate MIDI page.
 # Their old URLs redirect so outside links keep working.
 RETIRED = {
-    "judges.html": ("Chronium", "index.html#evidence"), "extras.html": ("Reference", "reference.html"),
+    "judges.html": ("Verification", "verification.html"), "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
     "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
 }
 REFERENCE = {
     "isa": "Instruction set and registers", "programming": "Assembly programming",
-    "new-protocols": "Firmware protocol catalogue", "verification": "Verification records",
+    "new-protocols": "Firmware protocol catalogue", "verification": "Verification",
     "info": "Datasheet and pinout", "ethernet": "Ethernet firmware", "fpga": "FPGA setup",
-    "ai-usage": "AI-assisted development and review",
+    "ai-usage": "How AI was used",
 }
+# Site sections in reading order. Each page belongs to one; the header names it and marks it current.
+SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
+SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html",
+              **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ethernet", "fpga", "ai-usage", "listen")}
 
 
 def nav(up="", current=""):
-    links = [("playground/index.html", "Playground"), ("index.html#protocol-draw-results", "Results"),
-             ("index.html#evidence", "Verification"), ("index.html#demos", "Demos"), ("reference.html", "Reference")]
-    items = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else '') + f'>{label}</a>'
-                    for url, label in links)
-    return (f'<nav class="mast" aria-label="Site"><div class="inner"><a class="wordmark" href="{up}index.html">'
-            f'<img src="{up}brand/lockup.png" width="116" height="32" alt="Chronium home"></a>{items}'
-            f'<a href="{REPO}">GitHub</a></div></nav>')
+    section = SECTION_OF.get(current, current)
+    here = dict(SECTIONS).get(section, "")
+    links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
+                                             ' aria-current="true"' if url == section else '') + f'>{label}</a>'
+                    for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
+    return (f'<header class="mast"><div class="inner"><a class="wordmark" href="{up}index.html" aria-label="Chronium home">'
+            f'<img src="{up}brand/mark.svg" width="28" height="28" alt=""><span class="pix">Chronium</span></a>'
+            + (f'<span class="here"><span aria-hidden="true">/</span> {here}</span>' if here else '')
+            + f'<nav class="links" aria-label="Site">{links}</nav>'
+            f'<details class="menu"><summary>Menu</summary><nav aria-label="Site menu">{links}</nav></details></div></header>')
 
 
 def footer(up=""):
+    links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
-            f'<img src="{up}brand/tile-64.png" width="64" height="64" alt=""><b>Chronium</b></a>'
-            f'<a href="{up}reference.html">Reference</a><a href="{up}verification.html">Verification records</a>'
+            f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
             f'<a href="{up}ai-usage.html">AI use</a><a href="{up}listen.html">Audio</a>'
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
@@ -62,7 +70,7 @@ def footer(up=""):
 def page(title, body, path, scripts=(), description=DESC, styles=()):
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
-    title = html.escape(title)
+    title = html.escape(rename(title))
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#100D12">
@@ -73,29 +81,40 @@ def page(title, body, path, scripts=(), description=DESC, styles=()):
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
 <body class="report"><a class="skiplink" href="#content">Skip to content</a>{nav(current=path)}
-<main id="content">{body}</main>{footer()}</body></html>"""
+<main id="content">{rename(body)}</main>{footer()}</body></html>"""
 
 
-NAME = [(re.compile(r"\bPEMU v5’s\b"), "Chronium’s"), (re.compile(r"\bPEMU v5\b"), "Chronium"),
-        (re.compile(r"\bPEMU\b"), "Chronium")]
+NAME = [(re.compile(r"\bPEMU v5[’']s\b"), "Chronium’s"), (re.compile(r"\bPEMU v5\b"), "Chronium"),
+        (re.compile(r"\bPEMU(?![_.\w])"), "Chronium")]
+VISIBLE_ATTR = re.compile(r'((?:alt|title|aria-label|placeholder|value)=")([^"]*)(")')
+
+
+def rename_text(text):
+    for pattern, name in NAME:
+        text = pattern.sub(name, text)
+    return text
 
 
 def rename(markup):
-    """Use the public name in visible prose. Tags, attributes, code and preformatted text are left alone."""
+    """Use the public name in visible prose and visible attributes. Code, preformatted text, scripts, styles,
+    URLs and identifiers are left alone."""
     out, skip = [], 0
     for part in re.split(r"(<[^>]+>)", markup):
         if part.startswith("<"):
             tag = re.match(r"</?(\w+)", part)
-            if tag and tag[1] in ("code", "pre", "script", "style"):
+            if tag and tag[1] in ("code", "pre", "script", "style", "textarea"):
                 skip += -1 if part.startswith("</") else 1
+            elif not skip:
+                part = VISIBLE_ATTR.sub(lambda m: m[1] + rename_text(m[2]) + m[3], part)
             out.append(part)
         elif skip:
             out.append(part)
         else:
-            for pattern, name in NAME:
-                part = pattern.sub(name, part)
-            out.append(part)
+            out.append(rename_text(part))
     return "".join(out)
+
+
+MISSING = []
 
 
 def render_md(text, local_links=None):
@@ -109,7 +128,7 @@ def render_md(text, local_links=None):
             return f'href="{html.escape(local_links[path] + separator + fragment)}"'
         rel = posixpath.normpath(posixpath.join("docs", url))
         if not (ROOT / rel.split("#")[0]).is_file():
-            raise ValueError(f"Missing evidence file {rel}")
+            MISSING.append(rel)
         return f'href="{REPO}/blob/{REV}/{html.escape(rel)}"'
     return rename(re.sub(r'href="([^"]+)"', evidence, body))
 
@@ -161,14 +180,22 @@ def reference(viewer):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
             f'<a class="go" href="{url}">Open</a></article>' for url, title, note in items) + '</div>'
-    return ('<header class="extra-title"><p class="label">Reference</p><h1>Manuals, records and tools</h1>'
-            '<p>Each page opens with a short summary; the full manual is on GitHub.</p></header>'
+    return ('<header class="extra-title"><h1>Reference</h1>'
+            '<p class="intro">Manuals, records and tools. Each page opens with a short summary; the full manual is on GitHub.</p></header>'
             '<section class="chapter" id="design-documents"><p class="label">Documents</p><h2>Design documents</h2><div class="body">' + grid(cards) + '</div></section>'
             '<section class="chapter" id="hardware-and-area"><p class="label">Hardware</p><h2>Hardware and area</h2><div class="body">'
-            + render_md(sections_of_writeup()["Hardware and area"].replace("<!-- area -->", "AREA-MARK")).replace("<p>AREA-MARK</p>", area(viewer))
+            + hardware_and_area(viewer)
             + '</div></section>'
             + firmware + layout_section +
             '<section class="chapter" id="browser-tools"><p class="label">Tools</p><h2>Browser tools</h2><div class="body">' + grid(tools) + '</div></section>')
+
+
+def hardware_and_area(viewer):
+    """The write-up's hardware section when it has one, with the area chart; otherwise the chart alone."""
+    text = sections_of_writeup().get("Hardware and area", "<!-- area -->")
+    if "<!-- area -->" not in text:
+        text += "\n\n<!-- area -->"
+    return render_md(text.replace("<!-- area -->", "AREA-MARK"), LOCAL_PAGES).replace("<p>AREA-MARK</p>", area(viewer))
 
 
 def sections_of_writeup():
@@ -246,7 +273,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
     for name in ["report.js", "report.css", "extras.css", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
-                 "brand/lockup.png", "brand/tile-64.png", "brand/favicon-16.png"]:
+                 "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png"]:
@@ -255,12 +282,16 @@ def main(output, viewer_dir=None):
     (out / "figures/uart-comparison.svg").write_text(uart_figure())
     (out / "figures/maple-checksum.svg").write_text(maple_figure())
     publish_tools(out)
-    body = front(render_md)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", body, "index.html", scripts))
-    (out / "listen.html").write_text(page("Audio · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
+    (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
+    (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
+    (out / "results.html").write_text(page("Blind protocol results · Chronium", results_page(), "results.html", ["report.js"]))
+    (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html", ["report.js"]))
+    (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
-    (out / "reference.html").write_text(page("Chronium reference", reference(viewer), "reference.html", styles=["extras.css"]))
+    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
@@ -270,6 +301,8 @@ def main(output, viewer_dir=None):
         body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{name}.md"')
         (out / f"{name}.html").write_text(page(REFERENCE[name] + " · Chronium", body, f"{name}.html", ["report.js"], REFERENCE[name] + " for Chronium."))
     (out / ".nojekyll").touch()
+    for rel in sorted(set(MISSING)):
+        print(f"warning: linked file not in this tree: {rel}")
     print(f"Built {out} (3D layout {'included' if viewer else 'unavailable'})")
 
 
