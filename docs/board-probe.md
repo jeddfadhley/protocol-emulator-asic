@@ -116,6 +116,65 @@ The stand-ins run on GP20-24, which are not on the XIAO's headers.
   - measured 38.665 to 38.785 µs;
   - fitted width 121 ± 5 ns.
 
-## Board results
+## Board results (2026-12-09)
 
-Not run yet.
+The setup:
+- Basys 3 with `pemu_basys3.bit` (branch vga-board-fix), chip clock
+  50 MHz from the 100 MHz oscillator through an MMCM;
+- XIAO RP2040 at 200 MHz, so 5 ns samples;
+- before the run, `python3 -m pemu.probe_preflight` checked every wire.
+
+The raw output (text, JSON, PNG, log) is in
+[`board-probe-2026-12-09/`](board-probe-2026-12-09/).
+
+**Reflex** (`reflex.txt`). In every run, IN was read back at sample 4 for
+every edge.
+
+| Traffic | Edges | Edges per bin, 75 / 80 / 85 / 90 / 95 ns | Fitted band | Fitted width | Outside the band |
+|---|---|---|---|---|---|
+| none | 5,000 | 650 / 1,255 / 1,247 / 1,239 / 609 | 72.4-92.4 ns | 20.0 ± 0.3 ns | 0 |
+| hammer (134 rounds) | 5,000 | 616 / 1,251 / 1,276 / 1,243 / 614 | 72.5-92.4 ns | 19.9 ± 0.3 ns | 0 |
+| imem (366 rounds) | 20,000 | 2,484 / 4,969 / 5,027 / 5,016 / 2,496 | 72.5-92.5 ns | 20.0 ± 0.1 ns | 8 |
+
+- **Width.** The band is one clock wide (20 ns) to within the fit's
+  0.3 ns.
+- **Traffic.** Host traffic did not move the band: the bins are the same,
+  and the fitted ends agree to 0.1 ns.
+- **imem.** The 8 edges outside the band, in bins 100-115 ns, all lie in
+  the band moved by one clock (92.5-112.5 ns, the last bin 110-115 ns).
+  None is further out.
+- **Rate.** The +1 clock edges were 8 in 20,000. The model's figure is 7 in
+  1,856 (docs/reflex-bench.md), but the serial link sends far fewer imem
+  writes per second than the model's bus.
+- **Fixed delay.** The band sits 12.4 ns after 60-80 ns. This is the
+  Basys 3's input and output pad and routing delay, plus the wires, to
+  ±1 sample.
+
+**Bridge** (`bridge.txt`). Over 5,000 frames:
+- the DMX edge was read back at sample 32 every frame;
+- every latency was 39.655 to 39.775 µs: 25 bins of 5 ns, flat inside;
+- the fitted window is 39.652-39.772 µs, width 119.7 ± 1.7 ns (predicted
+  120 ns);
+- the coarse counter's median is 39.725 µs.
+
+All 5,000 lie inside docs/bridge.md's board window, 39.66-39.78 µs
+(1,983-1,989 clocks) plus pad delay, ±1 sample.
+
+The fitted start is 1,982 clocks + 12.3 ns. This is the same 12.4 ns
+fixed delay as the reflex band. So the board window looks one clock
+earlier than the one docs/bridge.md derives:
+- measured: 1,982-1,988 clocks + the pad delay;
+- docs/bridge.md: 1,983-1,989 clocks.
+
+The doc's count includes "1 [clock] to ui_in in the bench"
+(`sw/pemu/dmx_bridge.py`, A_FIXED). The Basys 3 wrapper has no input
+register (`fpga/basys3/pemu_basys3.v`: JC goes straight to `ui_ext`).
+This is an inference from one run, not a proof.
+
+**Limits of this run.**
+- One board and one XIAO.
+- Levels after the RP2040's synchroniser; no voltages or edge shapes.
+- Absolute times ±1 sample: the XIAO's own pad delays are not measured.
+- The bridge run checks timing only. The WS2812 bytes were not decoded:
+  without a logic analyser, the frame contents are not checked on the
+  board.

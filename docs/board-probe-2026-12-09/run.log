@@ -1,0 +1,81 @@
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+reflex 'none': 5000 edges on the XIAO ...
+  5000 edges, 0 traffic rounds
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+reflex 'hammer': 5000 edges on the XIAO ...
+  5000 edges, 134 traffic rounds
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+reflex 'imem': 20000 edges on the XIAO ...
+  20000 edges, 366 traffic rounds
+
+== reflex, traffic 'none': 5000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 5000} (constant = good)
+       75.0 ns  ##########################                         650
+       80.0 ns  ################################################## 1255
+       85.0 ns  ################################################## 1247
+       90.0 ns  #################################################  1239
+       95.0 ns  ########################                           609
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 5000 edges)
+  uniform-phase fit: 72.4 to 92.4 ns, width 20.0 +- 0.3 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+
+== reflex, traffic 'hammer': 5000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 5000} (constant = good)
+       75.0 ns  ########################                           616
+       80.0 ns  #################################################  1251
+       85.0 ns  ################################################## 1276
+       90.0 ns  #################################################  1243
+       95.0 ns  ########################                           614
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 5000 edges)
+  uniform-phase fit: 72.5 to 92.4 ns, width 19.9 +- 0.3 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+
+== reflex, traffic 'imem': 20000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 20000} (constant = good)
+       75.0 ns  #########################                          2484
+       80.0 ns  #################################################  4969
+       85.0 ns  ################################################## 5027
+       90.0 ns  ################################################## 5016
+       95.0 ns  #########################                          2496
+      100.0 ns                                                     2
+      105.0 ns                                                     1
+      110.0 ns                                                     3
+      115.0 ns                                                     2
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 19992 edges)
+  uniform-phase fit: 72.5 to 92.5 ns, width 20.0 +- 0.1 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+  outside the band: 100 ns x2 (+5 ns past its last bin), 105 ns x1 (+10 ns past its last bin), 110 ns x3 (+15 ns past its last bin), 115 ns x2 (+20 ns past its last bin)
+  'hammer' band vs 'none': 75-95 vs 75-95 ns: same bins
+  'imem' band vs 'none': 75-95 vs 75-95 ns: same bins
+bridge running (channels 1-30); 5000 frames on the XIAO ...
+
+== bridge: 5000 DMX frames, channels 1-30, a frame every 2560 us (200 MHz, 5 ns samples)
+  DMX edge read back at sample {32: 5000} (constant = good); window re-centred never
+  predicted (docs/bridge.md): 39.66-39.78 us (1983-1989 clocks at 50 MHz) + fixed pad delay, +-1 sample; marked |
+    39655.0 ns  ###################                      112
+    39660.0 ns  ####################################     206  |
+    39665.0 ns  #######################################  227  |
+    39670.0 ns  #####################################    213  |
+    39675.0 ns  ####################################     211  |
+    39680.0 ns  ##################################       198  |
+    39685.0 ns  ##################################       197  |
+    39690.0 ns  ######################################   221  |
+    39695.0 ns  ####################################     211  |
+    39700.0 ns  ##################################       200  |
+    39705.0 ns  ##################################       197  |
+    39710.0 ns  ######################################## 230  |
+    39715.0 ns  ##################################       199  |
+    39720.0 ns  ###############################          182  |
+    39725.0 ns  ######################################   218  |
+    39730.0 ns  ####################################     208  |
+    39735.0 ns  ################################         184  |
+    39740.0 ns  ################################         188  |
+    39745.0 ns  #######################################  224  |
+    39750.0 ns  ###################################      204  |
+    39755.0 ns  ####################################     206  |
+    39760.0 ns  ######################################   223  |
+    39765.0 ns  #######################################  225  |
+    39770.0 ns  ######################################## 232  |
+    39775.0 ns  ##############                           84  |
+  measured 39.6550-39.7750 us; 5000 of 5000 inside 39.66-39.795 us (window + up to 15 ns pad delay, +-1 sample)
+  uniform-phase fit: width 120 +- 2 ns [predicted 120 ns]
+  coarse cross-check (2-cycle counter from the marker): median 39.725 us after the DMX edge
+VGA scene restored (load /Users/jedd/IdeaProjects/tiny tapeout/private/video-preview/more-palms-ram.json): exit 0
+results in /Users/jedd/chronium-trace/probe-1
