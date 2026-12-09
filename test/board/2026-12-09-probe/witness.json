@@ -1,0 +1,232 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Reflex latency band and DMX-to-WS2812 bridge window on the board, 5 ns samples, 2026-12-09",
+ "summary": "A XIAO RP2040 at 200 MHz drives Chronium's inputs and times its outputs in whole 5 ns samples. Reflex: IN falls (JC3, pin 11) to OUT rises (JB2, pin 9), 5,000 to 20,000 edges under three kinds of host traffic. Bridge: DMX start bit in (JC2, pin 10) to the WS2812 output's first edge (JB8, pin 13), 5,000 frames. Method and wiring: docs/board-probe.md.",
+ "folder": "test/board/2026-12-09-probe",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)",
+   "chip_id": "0x5045, version 5 (read through the bridge)",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "93f0369f9c9b693206c9d6dc953bd33c731ea15575ff5220d87f74a61d0b03cd",
+   "built_by": "GitHub Actions run 48274166148 (workflow basys3, branch v5-final-rst, commit 269e657bf80fe26bb7d84f7ab5f8e4e1a6d9d4af): its pemu_basys3 artifact has this SHA-256",
+   "note": "hashed on the bench computer after the runs; the file there was last written 15:59 UTC, before the first run (17:16 UTC)"
+  },
+  "host_tool_commit": "ca01aff5b51b1b4fd5a8d3add538cf1a9524223e (branch board-probe)",
+  "probe": "Seeed XIAO RP2040, system clock 200 MHz, PIO sampling into RAM by DMA (sw/xiao/probe.py), levels after the RP2040's input synchroniser; no voltages or edge shapes; GND-JC5, D8(GP2)-JC3, D10(GP3)-JB2, D9(GP4)-JC2, D7(GP1)-JB8; the XIAO drives only Basys inputs"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout ca01aff5b51b1b4fd5a8d3add538cf1a9524223e   # branch board-probe",
+  "python3 -m pemu.probe_preflight",
+  "python3 -m pemu.boardprobe all > ../logs/run.log"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "reflex delay, traffic none",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "informational: chip 60-80 ns plus the board's fixed pad delay",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "none",
+     "hist"
+    ],
+    "bin_ns": 5
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 75.0,
+    "max": 95.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "reflex band width in whole samples, traffic none",
+   "lo": 0,
+   "hi": 20,
+   "unit": "ns",
+   "source": "one 50 MHz clock (20 ns) wide: the input is sampled once a clock (docs/reflex-bench.md)",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "none",
+     "hist"
+    ],
+    "bin_ns": 5,
+    "stat": "span"
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "reflex delay, traffic hammer",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "informational: chip 60-80 ns plus the board's fixed pad delay",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "hammer",
+     "hist"
+    ],
+    "bin_ns": 5
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 75.0,
+    "max": 95.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "reflex band width in whole samples, traffic hammer",
+   "lo": 0,
+   "hi": 20,
+   "unit": "ns",
+   "source": "one 50 MHz clock (20 ns) wide: the input is sampled once a clock (docs/reflex-bench.md)",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "hammer",
+     "hist"
+    ],
+    "bin_ns": 5,
+    "stat": "span"
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "reflex delay, traffic imem",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "informational: chip 60-80 ns plus the board's fixed pad delay",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "imem",
+     "hist"
+    ],
+    "bin_ns": 5
+   },
+   "note": "",
+   "measured": {
+    "n": 20000,
+    "min": 75.0,
+    "max": 115.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "reflex band width in whole samples, traffic imem",
+   "lo": 0,
+   "hi": 40,
+   "unit": "ns",
+   "source": "one 50 MHz clock (20 ns) wide: the input is sampled once a clock (docs/reflex-bench.md); imem conflicts can add one clock (docs/reflex-bench.md)",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/reflex.json",
+    "path": [
+     "results",
+     "imem",
+     "hist"
+    ],
+    "bin_ns": 5,
+    "stat": "span"
+   },
+   "note": "",
+   "measured": {
+    "n": 20000,
+    "min": 40.0,
+    "max": 40.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "bridge latency, DMX start bit to WS2812 edge",
+   "lo": 39635,
+   "hi": 39780,
+   "unit": "ns",
+   "source": "docs/board-probe.md: 1,982-1,988 clocks (39.64-39.76 us) plus up to 15 ns pad delay, +-1 sample",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/bridge.json",
+    "path": [
+     "result",
+     "hist"
+    ],
+    "bin_ns": 5
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 39655.0,
+    "max": 39775.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "bridge window width in whole samples",
+   "lo": 0,
+   "hi": 125,
+   "unit": "ns",
+   "source": "6 clocks (120 ns) plus one sample (docs/bridge.md)",
+   "measure": {
+    "kind": "json_hist",
+    "file": "results/bridge.json",
+    "path": [
+     "result",
+     "hist"
+    ],
+    "bin_ns": 5,
+    "stat": "span"
+   },
+   "note": "",
+   "measured": {
+    "n": 5000,
+    "min": 120.0,
+    "max": 120.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Absolute times are +-1 sample; the XIAO's own pad delays are not measured. The band sits 12.4 ns after the chip's 60-80 ns: the Basys 3's pad and routing delay and the wires.",
+  "imem traffic: 8 of 20,000 edges are one clock late (100-115 ns), all within the band moved by one clock.",
+  "The bridge run checks timing only; the WS2812 bytes were not decoded."
+ ],
+ "verdict": "PASS"
+}

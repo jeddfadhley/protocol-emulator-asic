@@ -1,0 +1,73 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Board suite, first X-ray runs: failed on a host-tool bug (kept on purpose), 2026-12-09",
+ "summary": "The first `demo-all` and `xray self --quick` on the board failed: every X-ray shot lost bytes. Cause: the host's register writes are posted, and `SerialLink.sleep()` began timing at once, so the stop write could land just after the start write and cut each shot short. Fixed in sw/pemu/fpga.py at 3da348f2 (`sleep()` drains posted writes first; regression test `test_sleep_waits_for_posted_writes`). The runs after the fix are in 2026-12-09-suite. No chip fault was found.",
+ "folder": "test/board/2026-12-09-suite-hostbug",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)",
+   "chip_id": "0x5045, version 5 (read through the bridge)",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "93f0369f9c9b693206c9d6dc953bd33c731ea15575ff5220d87f74a61d0b03cd",
+   "built_by": "GitHub Actions run 48274166148 (workflow basys3, branch v5-final-rst, commit 269e657bf80fe26bb7d84f7ab5f8e4e1a6d9d4af): its pemu_basys3 artifact has this SHA-256",
+   "note": "hashed on the bench computer after the runs; the file there was last written 15:59 UTC, before the first run (17:16 UTC)"
+  },
+  "host_tool_commit": "d01c38e54d80d1f8ea8390c6ce6e63e9deb806 (branch vga-board-fix, before the fix)",
+  "probe": "none (nothing wired)"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout d01c38e54d80d1f8ea8390c6ce6e63e9deb806",
+  "python3 -m pemu.fpga demo-all --verbose > ../logs/demo-all_verbose.log 2>&1",
+  "python3 -m pemu.fpga xray self --quick > ../logs/xray_self_quick.log 2>&1"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "X-ray shots that differ from the prediction (xray self --quick)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "prediction from uart_rx's instruction timing (sw/pemu/xray.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_quick.log",
+    "regex": "(\\d+) shots differ"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 8.0,
+    "max": 8.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "demo-all checks FAIL",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/demo-all_verbose.log",
+    "regex": "^  FAIL ",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "FAIL"
+  }
+ ],
+ "notes": [],
+ "verdict": "FAIL"
+}
