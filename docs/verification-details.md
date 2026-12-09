@@ -700,6 +700,7 @@ cells and include 111 antenna diodes.
 | Netlist | Where | Yosys | Standard cells | Wall time | ABC time | Result | Netlist SHA-256 |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | Submitted, gds run 48222617918 | gates-eq run 48275250401 | 0.71+218 | 40,545 | 42.645 s | 1.68 s | PASS | `3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b` |
+| Lock commit, gds run 48342849016 (same netlist) | gates-eq run 48392034294 | | 40,545 | | | PASS | same |
 | Submitted, gds run 48222617918 | local | 0.69+post | 40,545 | 47.023 s | 1.75 s | PASS | same |
 | Fresh Yosys synthesis | local | 0.69+post | 24,824 | 52.750 s | 1.76 s | PASS | `beace5ab1d11e7eda0086a7e022a325e389c2fdc1802589549c24f5fad7522f0` |
 

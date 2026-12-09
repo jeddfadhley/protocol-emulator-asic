@@ -58,7 +58,7 @@ N = {
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
-    "eq-run": "48275250401",
+    "eq-run": "48392034294",
     "outside-tests": "180",
     "outside-pass": "164",
     "outside-fail": "16",
