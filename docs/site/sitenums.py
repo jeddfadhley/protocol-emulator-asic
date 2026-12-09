@@ -33,14 +33,19 @@ N = {
     "pad-outputs": "15",
     "pad-neg": "48",
     "pad-run": "48342880770",
-    # Blind coverage of sigrok's 68 logic-level decoders (stranger/ROUND3-RESULTS.md on stranger-round3 86728abd).
-    # Strict excludes breaches and harness follow-ups; raw 65 of 68 is shown only in the details.
-    "blind-strict": "60 of 68",
+    # Blind coverage of sigrok's 68 logic-level decoders: 60 after round 3 (stranger/ROUND3-RESULTS.md, 86728abd) plus 7 in round 4
+    # (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5; sigrok run 48389448499 on stranger-round4 aaf311b7, drand 34682212; owner
+    # approved the count 9 Dec). ir_irmp was not judged by sigrok-cli (harness fault, fixed in ca510af1); its follow-up is not counted.
+    "blind-strict": "67 of 68",
     # stranger/SWEEP.md pre-registers 7 measurement decoders that never count as protocols; 6 of them passed (jitter broke a rule).
-    "blind-split": "54 protocols and 6 measurement decoders",
-    "blind-new": "36 protocols and 6 measurement decoders",  # reconciliation: z80 was never shipped
+    "blind-split": "60 protocols and 7 measurement decoders",
+    "blind-new": "42 protocols and 7 measurement decoders",  # reconciliation: z80 was never shipped
     "blind-shipped": "18",
-    "blind-raw": "65 of 68",
+    "blind-raw": "67 of 68",
+    "round4": "7 of 8",
+    "round4-run": "48389448499",
+    "round4-drand": "34682212",
+    "round4-rev": "aaf311b7",
     "round3": "19 of 19",
     # What the blind agents had (stranger/README.md rules, SWEEP-RESULTS.md); same words on every page.
     "blind-access-short": "written by fresh AI agents; not a hidden test",
@@ -162,5 +167,5 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 
 # The description repeats blind-strict in words; keep them in step.
 DESCRIPTION = (f"{STORY_SENTENCE} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
-               f"60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
+               f"67 of sigrok's 68 logic-level decoders passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

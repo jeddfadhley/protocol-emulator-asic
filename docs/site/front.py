@@ -262,15 +262,15 @@ def coverage_grid():
     texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)[1:137]
     cells, counts = [], {"pass": 0, "out": 0, "none": 0}
     for name, rnd in zip(texts[::2], texts[1::2]):
-        kind = {"raw only": "out", "not yet": "none"}.get(rnd, "pass")
+        kind = {"raw only": "out", "not yet": "none", "not judged": "none"}.get(rnd, "pass")
         counts[kind] += 1
         label = {"raw only": "broke a rule", "not yet": "no pass yet"}.get(rnd, rnd)
         kind += " meas" if name in MEASUREMENT else ""
         cells.append(f'<li class="{kind}"><b>{escape(name).replace("_", "_<wbr>")}</b><span>{escape(label)}</span></li>')
-    assert len(cells) == 68 and counts["pass"] == 60, counts
+    assert len(cells) == 68 and counts["pass"] == 67, counts
     legend = (f'<ul class="legend"><li><i class="sq"></i>Passed blind <b>{counts["pass"]}</b></li>'
-              f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b>{counts["out"]}</b></li>'
-              f'<li><i class="sq none"></i>No blind pass yet <b>{counts["none"]}</b></li>'
+              + (f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b>{counts["out"]}</b></li>' if counts["out"] else '')
+              + f'<li><i class="sq none"></i>Not judged (ir_irmp, harness fault) <b>{counts["none"]}</b></li>'
               f'<li><i class="sq meas-key"></i>Measurement decoder, counted apart from protocols</li></ul>')
     return (f'<figure class="coverage named"><ol class="decoders" aria-label="sigrok logic-level decoders and their outcome">{"".join(cells)}</ol>'
             f'{legend}<p class="tap-name" aria-hidden="true">Tap a square for its decoder.</p></figure>')
@@ -278,22 +278,26 @@ def coverage_grid():
 
 def results_page():
     tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}</dt><dd>{t("blind-strict")}</dd></div>
-<div><dt>in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken</dt><dd>{t("round3")}</dd></div></dl>'''
+<div><dt>in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken</dt><dd>{t("round3")}</dd></div>
+<div><dt>in Round 4: the 8 decoders still without a strict pass, under Round 3’s isolation</dt><dd>{t("round4")}</dd></div></dl>'''
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to one agent. {escape(N["blind-access"])} The host could load firmware and supply data; the firmware had to do the protocol work (one pass, morse, used host help: the host looked up the dot-dash table). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
-<div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''
+<div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is also {t("blind-raw")}: the five earlier breaches passed again in Round 4 with no rule broken. The one missing is <code>ir_irmp</code>: in Round 4 it was not judged by sigrok-cli because of a harness fault (fixed in <a href="{REPO}/commit/ca510af1">ca510af1</a>). Its follow-up run is reported separately and not counted, as the pre-registration says.</p></details></div>'''
     round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh programmers in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
+'''
+    round4 = f'''<p>Round 4 gave the 8 decoders still without a strict pass (five whose earlier pass broke an access rule, SWIM and RC-5 after harness faults, and ir_irmp, never attempted) to fresh agents under Round 3’s isolation. The rules were published before any agent ran and a public drand beacon (round {t("round4-drand")}) seeded the judge. Result: {t("round4")} pass sigrok-cli (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5), with no rule broken; ir_irmp was not judged by sigrok-cli because of a harness fault. {rev_source("round4-rev", "stranger/ROUND4.md", "Round 4 rules")} · {run("round4-run", "sigrok run")}</p>
 '''
     fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>Draws 1 and 2 (20 decoders drawn at random) were also rerun on the chip’s RTL, with every host access sent over the SPI pins: {t("draw-rtl-total")} decode. FlexRay and LFAST pass on the reference model and fail on the chip for the same reason. Both need a host word every {t("flexray-clocks")} to 160 clocks; an SPI write takes about {t("spi-write-clocks")}, so the FIFO empties mid-frame. {source("test/stranger_slowhost.py", "Host-rate experiment")} · {run("draw-run", "RTL workflow run")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
     maple_text = '''<p>Maple uses two wires. Each takes a turn carrying a bit while the other signals when to read it. The frame ends with the exclusive-or (XOR) of its header and payload bytes. The chip has no XOR instruction. The programmer set the CRC polynomial to x⁸ + 1, so shifting the bytes through the checksum unit computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
-    under = (f'<p class="grid-note">The 60 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
+    under = (f'<p class="grid-note">The 67 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              'rewritten blind in Round 3. All were judged on the reference model’s pins.</p>')
     return doc("Protocol results", "A fresh AI agent wrote a transmitter for each sigrok decoder; sigrok judged it on the reference model.", tally + coverage_grid() + under,
-               [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"),
+               [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)
             + chapter("round-3", "Round 3", round3)
+            + chapter("round-4", "Round 4", round4)
             + chapter("draws-on-the-chip", "Draws 1 and 2 on the chip", fail)
             + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
 
