@@ -180,6 +180,9 @@ jobs:
       - name: MAC constant-time proof and sanity checks
         run: formal/mac_run.sh
 
+      - name: Reflex theorem (exact pin-to-pin latency under any host traffic) and its checks that must fail
+        run: formal/lat_reflex.sh
+
   formal-programs:
     runs-on: ubuntu-24.04
     strategy:

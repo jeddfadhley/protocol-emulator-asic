@@ -148,6 +148,8 @@ every 10BASE-T bit are exactly 50 ns (2.5 clocks) (`sw/pemu/scenarios.py:eth_tx`
 at rising clock edge k is in `PIN_IN` after edge k + 1 and is first seen by
 the instruction evaluated at edge k + 2
 (`sw/tests/test_spec_clarifications.py:test_01_input_level_is_seen_by_the_instruction_two_edges_later`).
+So a `wait` on the pin completes at edge k + 2 and a `set` right after it
+drives its pin from edge k + 3 (section 2.1, "What can move an output edge").
 
 **Loopback mode** (`CTRL.LOOPBACK`) replaces the input of every pin with what
 the chip itself is driving: pins 0-7 read `PIN_OE ? PIN_OUT : 1` (a released
@@ -252,6 +254,41 @@ host rewrote that word, the engine runs the new word
 (`sw/tests/test_review_fixes_engine.py:test_replaced_edge_wait`). A disabled
 engine is unaffected, so loading a program before enabling the engine costs
 nothing.
+
+**Reflex latency.** An engine at `CLKDIV` 0 running `wait 0 pin 0` then
+`set pins, 1` drives its output high exactly at rising edge k + 3, and not
+before, where k is the edge that samples the input low after it was high
+at edges k - 2 and k - 1. A one-clock low pulse is enough. At `CLKDIV` d the edge is k + 3 + d + φ, where φ in
+[0, d] is the divider phase (always within [k + 3 + d, k + 3 + 2d]), with
+the input held low until then. For an asynchronous input edge at 50 MHz
+this is 60 to 80 ns at CLKDIV 0, plus the input and output pad delays: one
+clock wide, because the input edge can fall anywhere in the clock before
+edge k. This is proved on the whole chip, unbounded, for every host access
+and every program on the other two engines outside the exclusions below
+([`formal/lat_reflex.v`](../formal/lat_reflex.v), run by
+`formal/lat_reflex.sh`; [verification.md](verification.md)).
+
+**What can move an output edge, and by how much.** The timing proofs
+([verification.md](verification.md)) show that data never moves an edge. This table is
+about the other question: what the host and the other engines can do to
+**when** an engine's edge happens.
+
+| Cause | Effect on the engine's edges | Bound | Status |
+|---|---|---|---|
+| Host write to the instruction memory of this engine while it is enabled (`IMEM_SEL` selects it) | the engine stands still for one clock (no tick, divider holds): every later edge is one clock later | exactly +1 clock per write; the SPI rate limit (SCK at most clk/8, 16 bits a word) allows at most 1 write per 128 clocks | proved for the reflex program (variant B: exactly k + 3 + f for f writes) |
+| A `wait` on a pin, a flag (`FLAGS`, `FLAG_SET` or another engine's `set flag`), a FIFO level (blocking `push`/`pull`, autopush/autopull) or the MAC (`mput`/`mget`) | the edge follows the event the program waits for, at the reflex latency above for a pin; this is the program's own decision | as long as the event takes | by design; the decision is the only path (theorems P and C) |
+| MAC `mput`/`mget` by the owner | `BUSY` grows by one clock for every clock the unit's RAM access waits for the host (a `RAM_DATA` write or pre-read) or for any DMA channel (section 8.3, Contention) | +1 clock per contended clock; unbounded while a DMA channel streams without pause | by design |
+| TX DMA delayed (host RAM access, a higher-priority channel) | only through a blocking `pull` that finds the FIFO empty (row 2) | no bound is stated for DMA throughput under contention | **not proven** |
+| Engine configuration (`CLKDIV`, `PROG`, `PINMAP`, `PINCFG`, `SHIFTCTRL`, `TIMEOUT`, `TRAP`), `CTRL` enable, restart or loopback, and writes to the output pin itself (`PIN_OUT`, `PIN_SET`/`PIN_CLR` of that pin, another engine writing it: the later writer wins) | these change the program, its configuration or the pin's value | n/a | configuration, not interference: excluded from the theorem |
+| Anything else: every other register (including this engine's `X`, `Y`, `CRC`, `ISR`, `OSR`, `STATUS`, `TIME` and FIFO port), the packet RAM, DMA, MAC and flag registers, `CTRL2`, `BANK`, `IMEM_SEL`, `IMEM_PAGE`, `STEP` while enabled, `FLUSH`, reads of any register, and any program on the other engines (with their instruction-memory writes) | none | 0 clocks | proved for the reflex program (`formal/lat_reflex.v`, variant A) |
+
+The last row is proved for one program. Part of it is general: the proof
+shows that the engine ticks exactly on the divider's schedule (every d + 1
+clocks from the restart, a frozen clock not counted) under all of that
+traffic, and the tick logic reads no instruction. That the rest of a
+program's timing state is untouched by that traffic is what the RTL and
+the model show for other programs too, but it is not proved for every
+program.
 
 ### 2.2 Wait timeouts (trap)
 
@@ -940,7 +977,10 @@ every other engine, and for all engines when EN = 0, `mput` completes at
 once and does nothing and `mget` completes at once and gives 0: non-owners
 never stall. **OWNER changes only by a host write or the owner's GIVE**
 (`mput mac.give, src`, below): there is no run-time arbitration, so no
-engine's timing depends on another engine's use of the unit. OWNER = 0, 1,
+engine's timing depends on another engine's use of the unit. The owner's
+own `mput`/`mget` timing does depend on RAM traffic: every clock the
+unit's RAM access waits for the host or for any DMA channel, including
+another engine's, adds one clock to `BUSY` (8.3, Contention). OWNER = 0, 1,
 2 names that engine; OWNER = 3 names no engine (every `mput`/`mget` is a
 no-op).
 
