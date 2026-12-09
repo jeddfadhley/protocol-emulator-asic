@@ -1129,12 +1129,24 @@ instructions are anchors (`--config`).
 """
 
 
-def doc(paths, seeds=3, ticks=20_000):
+def load_shipped(path):
+    """A shipped program as the host loads it. vga_scene.pasm is a template
+    (the host fills in its ground copies and constants, pemu/scene.py), so it
+    is built from the default design, designs/synthwave.json."""
+    import os
     from .asm import assemble_file
+    if os.path.basename(path) == "vga_scene.pasm":
+        from .video import Design
+        here = os.path.dirname(os.path.abspath(__file__))
+        return Design.load(os.path.join(here, "..", "designs", "synthwave.json")).scene.program()
+    return assemble_file(path)
+
+
+def doc(paths, seeds=3, ticks=20_000):
     rows, details = [], []
     totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0)
     for path in paths:
-        prog = assemble_file(path)
+        prog = load_shipped(path)
         for cfg in shipped_cfgs(prog.name):
             res = analyse(prog, cfg)
             st = dict(writes=0, edges=0, mismatches=0)

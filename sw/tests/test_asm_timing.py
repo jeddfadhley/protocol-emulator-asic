@@ -11,7 +11,7 @@ import os
 import pytest
 
 from pemu.asm import assemble, assemble_file
-from pemu.timing import Cfg, analyse, cross_check, main, shipped_cfgs
+from pemu.timing import Cfg, analyse, cross_check, load_shipped, main, shipped_cfgs
 
 PROGRAMS = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "programs", "*.pasm")))
 
@@ -142,14 +142,14 @@ def test_cli(capsys):
 EXPECTED_FLAGGED = {
     "can_tx", "eth_tx", "eth_tx_fcs", "hdlc_tx", "i2c_master", "jtag", "mdio", "qspi_read",
     "smbus_pec", "swd", "usb_ls_tx",
-    "drums", "edges", "replay", "replay_ir", "synth", "tone",
+    "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
     "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev",
 }
 
 
 @pytest.mark.parametrize("path", PROGRAMS, ids=lambda p: os.path.basename(p)[:-5])
 def test_shipped_program_matches_model(path):
-    prog = assemble_file(path)
+    prog = load_shipped(path)
     for cfg in shipped_cfgs(prog.name):
         res = analyse(prog, cfg)
         assert res.complete, res.warnings

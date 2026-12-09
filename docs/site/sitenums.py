@@ -47,6 +47,12 @@ N = {
     "chip-tests": "184",
     "chip-tests-pass": "183 of 184",
     "test-run": "48342849103",
+    # Assembler timing table: docs/timing-table.md summary, regenerated on release-prep (python3 -m pemu.timing --doc).
+    "timing-configs": "71",
+    "timing-edges": "210,234",
+    "timing-mismatches": "0",
+    "timing-fixed": "18",
+    "timing-flagged": "28",
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",

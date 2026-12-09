@@ -44,7 +44,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 68 program configurations; 26 flagged; model check: 448083 pin writes, 208415 edges, 0 mismatches.
+**Summary:** 71 program configurations; 28 flagged; model check: 452103 pin writes, 210234 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -111,8 +111,11 @@ instructions are anchors (`--config`).
 | [usb_ls_dev](#usb_ls_dev) | autopull at 16, CRC_IN, CRC_OUT | 9 | 24 | yes: line 48, 51, 55, 60 and 11 more | 0 / 0 / 0 |
 | [usb_ls_rx](#usb_ls_rx) | autopush at 16 | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [usb_ls_tx](#usb_ls_tx) | autopull at 16 | 1 | 8 | yes: line 17 | 3657 / 1806 / 0 |
+| [vga_car](#vga_car) | defaults | 4 | 20 | yes: line 56, 72, 81, 92 and 2 more | 0 / 0 / 0 |
 | [vga_pixels](#vga_pixels) | PULL_THRESH 15 | 3 | 9 | no | 3196 / 861 / 0 |
-| [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 3 / 0 |
+| [vga_plasma](#vga_plasma) | defaults | 1 | 5 | no | 3693 / 20 / 0 |
+| [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 5 more | 327 / 2 / 0 |
+| [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 1800 / 0 |
 | [wiegand](#wiegand) | autopush at 15 | 6 | 0 | no output pins | 0 / 0 / 0 |
 | [ws2812](#ws2812) | autopull at 8 | 1 | 5 | no | 7973 / 5313 / 0 |
 | [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 26 | no | 3299 / 1790 / 0 |
@@ -2228,6 +2231,99 @@ instructions are anchors (`--config`).
 ```
 </details>
 
+<details id="vga_car"><summary><b>vga_car</b>: data can move a write</summary>
+
+```
+; timing: vga_car (118 words; config: defaults)
+; after restart (first tick = 0):
+;   line  121 wait 1 flag FRAME                waits for flag 4 = 1: from tick 2
+; after `mput mac.mula, x` (line 149) completes:
+;   line  151 mput mac.bias, x                 waits for the MAC (mput): from tick 2
+; after `mput mac.bias, x` (line 151) completes:
+;   line  152 mget isr, mac.acc0               waits for the MAC (mget): from tick 1
+; after `mget isr, mac.acc0` (line 152) completes:
+;   line  153 mget osr, mac.acc1               waits for the MAC (mget): from tick 1
+; after `mget osr, mac.acc1` (line 153) completes:
+;   line  154 mput mac.bias, x                 waits for the MAC (mput): from tick 1
+; after `mput mac.bias, x` (line 154) completes:
+;   line  155 mget x, mac.acc0                 waits for the MAC (mget): from tick 1
+; after `mget x, mac.acc0` (line 155) completes:
+;   line  158 mput mac.bias, x                 waits for the MAC (mput): from tick 3
+; after `mput mac.bias, x` (line 158) completes:
+;   line  121 wait 1 flag FRAME                waits for flag 4 = 1: from tick 3
+;   line  162 wait 1 flag LINE2                waits for flag 2 = 1: from tick 4
+; after `wait 1 flag LINE2` (line 162) completes:
+;   line   36 mov pins, isr       [2]          OUT pins (value): tick 527 + 8k (k = 0..15)
+;   line   41 mov pins, isr       [2]          OUT pins (value): tick 655
+;   line   47 mov pins, y         [2]          OUT pins (value): tick 527 + 8k (k = 0..15)
+;   line   52 mov pins, isr       [2]          OUT pins (value): tick 655
+;   line   58 mov pins, isr       [2]          OUT pins (value): tick 663 + 8k (k = 0..14)
+;   line   74 mov pins, y         [2]          OUT pins (value): tick 655 + 8k (k = 0..15)
+;   line   60 mget osr, mac.acc0               waits for the MAC (mget): from tick 779
+;   line   76 mget osr, mac.acc0               waits for the MAC (mget): from tick 779
+; after `mget osr, mac.acc0` (line 60) completes:
+;   line   62 mov pins, isr                    OUT pins (value): tick 2
+;   line   65 mov pins, isr                    OUT pins (value): tick 6
+;   line   68 mov pins, isr       [2]          OUT pins (value): tick 12
+;   line   83 mov pins, isr       [2]          OUT pins (value): tick 20 + 8k (k = 0..14)
+;   line   94 mov pins, y         [2]          OUT pins (value): tick 12 + 8k (k = 0..15)
+;   line   85 mget osr, mac.acc1               waits for the MAC (mget): from tick 136
+;   line   96 mget osr, mac.acc1               waits for the MAC (mget): from tick 136
+; after `mget osr, mac.acc0` (line 76) completes:
+;   line   68 mov pins, isr       [2]          OUT pins (value): tick 12
+;   line   83 mov pins, isr       [2]          OUT pins (value): tick 20 + 8k (k = 0..14)
+;   line   94 mov pins, y         [2]          OUT pins (value): tick 12 + 8k (k = 0..15)
+;   line   85 mget osr, mac.acc1               waits for the MAC (mget): from tick 136
+;   line   96 mget osr, mac.acc1               waits for the MAC (mget): from tick 136
+; after `mget osr, mac.acc1` (line 85) completes:
+;   line   88 mov pins, isr       [1]          OUT pins (value): tick 4
+;   line  109 mov pins, isr       [2]          OUT pins (value): tick 12 + 8k (k = 0..14)
+;   line  116 mov pins, y         [2]          OUT pins (value): tick 4 + 8k (k = 0..15)
+;   line  136 mput mac.mul, x                  waits for the MAC (mput): from tick 130
+; after `mget osr, mac.acc1` (line 96) completes:
+;   line   99 mov pins, isr       [1]          OUT pins (value): tick 4
+;   line  109 mov pins, isr       [2]          OUT pins (value): tick 12 + 8k (k = 0..14)
+;   line  116 mov pins, y         [2]          OUT pins (value): tick 4 + 8k (k = 0..15)
+;   line  136 mput mac.mul, x                  waits for the MAC (mput): from tick 130
+; after `wait 1 flag FRAME` (line 121) completes:
+;   line  124 mput mac.cfg, x                  waits for the MAC (mput): from tick 3
+; after `mput mac.cfg, x` (line 124) completes:
+;   line  126 mput mac.mula, x                 waits for the MAC (mput): from tick 2
+; after `mput mac.mula, x` (line 126) completes:
+;   line  128 mput mac.pa, x                   waits for the MAC (mput): from tick 2
+; after `mput mac.pa, x` (line 128) completes:
+;   line  129 mput mac.bias, x                 waits for the MAC (mput): from tick 1
+; after `mput mac.bias, x` (line 129) completes:
+;   line  130 mget x, mac.acc0                 waits for the MAC (mget): from tick 1
+; after `mget x, mac.acc0` (line 130) completes:
+;   line  132 wait 1 flag LINE2                waits for flag 2 = 1: from tick 1
+; after `wait 1 flag LINE2` (line 132) completes:
+;   line  132 wait 1 flag LINE2                waits for flag 2 = 1: from tick 2
+;   line  136 mput mac.mul, x                  waits for the MAC (mput): from tick 3
+; after `mput mac.mul, x` (line 136) completes:
+;   line  137 mget x, mac.acc0                 waits for the MAC (mget): from tick 1
+; after `mget x, mac.acc0` (line 137) completes:
+;   line  139 mget x, mac.res                  waits for the MAC (mget): from tick 2
+; after `mget x, mac.res` (line 139) completes:
+;   line  140 mput mac.mula, x                 waits for the MAC (mput): from tick 1
+; after `mput mac.mula, x` (line 140) completes:
+;   line  142 mput mac.mul, x                  waits for the MAC (mput): from tick 2
+; after `mput mac.mul, x` (line 142) completes:
+;   line  143 mget x, mac.acc0                 waits for the MAC (mget): from tick 1
+; after `mget x, mac.acc0` (line 143) completes:
+;   line  144 mput mac.pa, x                   waits for the MAC (mput): from tick 1
+; after `mput mac.pa, x` (line 144) completes:
+;   line  149 mput mac.mula, x                 waits for the MAC (mput): from tick 5
+; DATA CAN MOVE A PIN WRITE:
+;   line 81 `jmp !x, cw3       [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc1`, line 85)
+;   line 92 `jmp x--, iw3      [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc1`, line 96)
+;   line 56 `jmp !x, cw2       [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc0`, line 60)
+;   line 72 `jmp x--, iw2      [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc0`, line 76)
+;   line 160 `jmp !x, frame` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag FRAME`, line 121)
+;   line 133 `jmp x--, skipl` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE2`, line 132)
+```
+</details>
+
 <details id="vga_pixels"><summary><b>vga_pixels</b>: fixed ticks</summary>
 
 ```
@@ -2260,31 +2356,91 @@ instructions are anchors (`--config`).
 ```
 </details>
 
+<details id="vga_plasma"><summary><b>vga_plasma</b>: fixed ticks</summary>
+
+```
+; timing: vga_plasma (21 words; config: defaults)
+; after restart (first tick = 0):
+;   line   25 wait 1 flag START   [LEAD]       waits for flag 0 = 1: from tick 1
+; after `wait 1 flag START   [LEAD]` (line 25) completes:
+;   line   30 mov pins, ::x                    OUT pins (value): tick 47 + 4k
+;   line   36 mov pins, ::x                    OUT pins (value): tick 51 + 4k
+;   line   38 mov pins, ::x                    OUT pins (value): tick 55 + 4k
+;   line   40 mov pins, ::x                    OUT pins (value): tick 59 + 4k
+;   line   42 set pins, 0                      SET pins (value): tick 63 + 4k
+;   line   25 wait 1 flag START   [LEAD]       waits for flag 0 = 1: from tick 69 + 4k
+; no decision on data changes when a pin is written
+```
+</details>
+
+<details id="vga_scene"><summary><b>vga_scene</b>: data can move a write</summary>
+
+```
+; timing: vga_scene (101 words; config: defaults)
+; after restart (first tick = 0):
+;   line   80 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 8 + 1k
+;   line   87 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 6 + 1k
+;   line  136 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 7 + 1k
+; after `wait 1 flag LINE    [31]` (line 80) completes:
+;   line   82 mov pins, y         [LEFT_DELAY] OUT pins (value): tick 47
+;   line   80 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 61, 69 + 1k
+;   line   87 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 67 + 1k
+;   line  136 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 68 + 1k
+; after `wait 1 flag LINE    [31]` (line 87) completes:
+;   line   89 mov pins, y         [LEFT_DELAY] OUT pins (value): tick 47
+;   line   80 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 69 + 1k
+;   line   87 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 67 + 1k
+;   line  136 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 68 + 1k
+; after `wait 1 flag LINE    [31]` (line 136) completes:
+;   line  153 mov pins, isr       [1]          OUT pins (value): tick 47
+;   line  158 mov pins, crc       [3]          OUT pins (value): tick 55 + 4k
+;   line  159 mov pins, y                      OUT pins (value): tick 59 + 4k
+;   line  165 set pins, DASHV     [3]          SET pins (value): tick 69 + 4k
+;   line  166 mov pins, y                      OUT pins (value): tick 73 + 4k
+;   line  170 mov pins, crc       [2]          OUT pins (value): tick 83 + 4k
+;   line  172 mov pins, isr                    OUT pins (value): tick 87 + 4k
+;   line  176 mov pins, crc                    OUT pins (value): tick 47
+;   line   80 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 97 + 1k
+;   line   87 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 95 + 1k
+;   line  136 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 96 + 1k
+; DATA CAN MOVE A PIN WRITE:
+;   line 64 `jmp !x, se` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
+;   line 74 `jmp x--, drop` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
+;   line 68 `jmp !x, sky` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 80)
+;   line 83 `jmp x--, skyl` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 80)
+;   line 61 `ljmp !x, ground_0` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 136)
+;   line 169 `jmp x--, gr2_0        [3]` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
+;   line 163 `jmp x--, gr_0         [3]` decides on X: one copy writes SET pins (value), the other nothing on the same tick
+;   line 157 `jmp x--, gl_0         [3]` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
+;   line 59 `jmp !x, notg` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
+```
+</details>
+
 <details id="vga_sync"><summary><b>vga_sync</b>: fixed ticks</summary>
 
 ```
-; timing: vga_sync (50 words; config: X = 14, CRC = 478)
+; timing: vga_sync (64 words; config: X = 14, CRC = 478)
 ; after restart (first tick = 0):
-;   line   28 set pins, HSYNC_ON        [11]   SET pins (value): tick 0 + 52500k
-;   line   29 set pins, IDLE     [2]           SET pins (value): tick 12 + 52500k
-;   line   31 set pins, VISIBLE                SET pins (value): tick 18 + 52500k
-;   line   40 set pins, IDLE                   SET pins (value): tick 98 + 52500k
-;   line   44 set pins, HSYNC_ON        [11]   SET pins (value): tick 100 + 52500k, 200 + 52500k, 300 + 52500k, 400 + 52500k, 500 + 52500k, 600 + 52500k, ... (473 more)
-;   line   45 set pins, IDLE     [2]           SET pins (value): tick 112 + 52500k, 212 + 52500k, 312 + 52500k, 412 + 52500k, 512 + 52500k, 612 + 52500k, ... (473 more)
-;   line   47 set pins, VISIBLE                SET pins (value): tick 118 + 52500k, 218 + 52500k, 318 + 52500k, 418 + 52500k, 518 + 52500k, 618 + 52500k, ... (473 more)
-;   line   56 set pins, IDLE                   SET pins (value): tick 198 + 52500k, 298 + 52500k, 398 + 52500k, 498 + 52500k, 598 + 52500k, 698 + 52500k, ... (473 more)
-;   line   59 set pins, HSYNC_ON        [11]   SET pins (value): tick 48000 + 52500k
-;   line   60 set pins, IDLE     [31]          SET pins (value): tick 48012 + 52500k
-;   line   64 set pins, HSYNC_ON        [11]   SET pins (value): tick 48100 + 52500k, 48200 + 52500k, 48300 + 52500k, 48400 + 52500k, 48500 + 52500k, 48600 + 52500k, ... (3 more)
-;   line   65 set pins, IDLE     [31]          SET pins (value): tick 48112 + 52500k, 48212 + 52500k, 48312 + 52500k, 48412 + 52500k, 48512 + 52500k, 48612 + 52500k, ... (3 more)
-;   line   69 set pins, VSYNC_HS  [11]         SET pins (value): tick 49000 + 52500k
-;   line   70 set pins, VSYNC     [31]         SET pins (value): tick 49012 + 52500k
-;   line   74 set pins, VSYNC_HS  [11]         SET pins (value): tick 49100 + 52500k
-;   line   75 set pins, VSYNC     [31]         SET pins (value): tick 49112 + 52500k
-;   line   79 set pins, HSYNC_ON        [11]   SET pins (value): tick 49200 + 52500k
-;   line   80 set pins, IDLE     [31]          SET pins (value): tick 49212 + 52500k
-;   line   84 set pins, HSYNC_ON        [11]   SET pins (value): tick 49300 + 52500k, 49400 + 52500k, 49500 + 52500k, 49600 + 52500k, 49700 + 52500k, 49800 + 52500k, ... (26 more)
-;   line   85 set pins, IDLE     [31]          SET pins (value): tick 49312 + 52500k, 49412 + 52500k, 49512 + 52500k, 49612 + 52500k, 49712 + 52500k, 49812 + 52500k, ... (26 more)
+;   line   36 set pins, HSYNC_ON  [11]         SET pins (value): tick 1 + 52500k
+;   line   37 set pins, IDLE                   SET pins (value): tick 13 + 52500k
+;   line   41 out pins, 8                      OUT pins (value): tick 19 + 52500k
+;   line   52 mov pins, isr                    OUT pins (value): tick 99 + 52500k
+;   line   56 set pins, HSYNC_ON  [11]         SET pins (value): tick 101 + 52500k, 201 + 52500k, 301 + 52500k, 401 + 52500k, 501 + 52500k, 601 + 52500k, ... (473 more)
+;   line   57 set pins, IDLE                   SET pins (value): tick 113 + 52500k, 213 + 52500k, 313 + 52500k, 413 + 52500k, 513 + 52500k, 613 + 52500k, ... (473 more)
+;   line   61 out pins, 8                      OUT pins (value): tick 119 + 52500k, 219 + 52500k, 319 + 52500k, 419 + 52500k, 519 + 52500k, 619 + 52500k, ... (473 more)
+;   line   71 mov pins, isr                    OUT pins (value): tick 199 + 52500k, 299 + 52500k, 399 + 52500k, 499 + 52500k, 599 + 52500k, 699 + 52500k, ... (473 more)
+;   line   74 set pins, HSYNC_ON  [11]         SET pins (value): tick 48001 + 52500k
+;   line   75 set pins, IDLE      [31]         SET pins (value): tick 48013 + 52500k
+;   line   79 set pins, HSYNC_ON  [11]         SET pins (value): tick 48101 + 52500k, 48201 + 52500k, 48301 + 52500k, 48401 + 52500k, 48501 + 52500k, 48601 + 52500k, ... (3 more)
+;   line   80 set pins, IDLE      [31]         SET pins (value): tick 48113 + 52500k, 48213 + 52500k, 48313 + 52500k, 48413 + 52500k, 48513 + 52500k, 48613 + 52500k, ... (3 more)
+;   line   84 set pins, VSYNC_HS  [11]         SET pins (value): tick 49001 + 52500k
+;   line   85 set pins, VSYNC     [31]         SET pins (value): tick 49013 + 52500k
+;   line   89 set pins, VSYNC_HS  [11]         SET pins (value): tick 49101 + 52500k
+;   line   90 set pins, VSYNC     [31]         SET pins (value): tick 49113 + 52500k
+;   line   94 set pins, HSYNC_ON  [11]         SET pins (value): tick 49201 + 52500k
+;   line   95 set pins, IDLE                   SET pins (value): tick 49213 + 52500k
+;   line  103 set pins, HSYNC_ON  [11]         SET pins (value): tick 49301 + 52500k, 49401 + 52500k, 49501 + 52500k, 49601 + 52500k, 49701 + 52500k, 49801 + 52500k, ... (26 more)
+;   line  104 set pins, IDLE                   SET pins (value): tick 49313 + 52500k, 49413 + 52500k, 49513 + 52500k, 49613 + 52500k, 49713 + 52500k, 49813 + 52500k, ... (26 more)
 ; no decision on data changes when a pin is written
 ```
 </details>
