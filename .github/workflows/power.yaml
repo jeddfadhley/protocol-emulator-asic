@@ -13,6 +13,9 @@
 #   table  - one row per workload in the run summary (power.md artifact).
 #
 # Run: gh workflow run power.yaml --ref power-report [-f gds_run_id=<id>]
+# (A workflow only dispatches by name once it is on the default branch; until
+# then, on branch power-report gl-timed.yaml is a stand-in that calls this one:
+# gh workflow run gl-timed.yaml --ref power-report.)
 name: power
 
 on:
@@ -30,6 +33,12 @@ on:
         description: 'LibreLane container tag (the layout used 3.1.0rc1)'
         type: string
         default: '3.1.0rc1'
+
+  workflow_call:
+    inputs:
+      gds_run_id: {type: string, default: '48342849016'}
+      clk_ns: {type: string, default: '20'}
+      librelane: {type: string, default: '3.1.0rc1'}
 
 permissions:
   actions: read
