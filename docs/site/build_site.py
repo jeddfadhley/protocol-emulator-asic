@@ -22,6 +22,7 @@ from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
 from sitenums import DESCRIPTION, run, t
 from board import bridge_chart, reflex_chart
+import vapor
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
@@ -79,6 +80,9 @@ def footer(up=""):
 
 
 def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
+    body, decorated = vapor.decorate(body, path)
+    if decorated:
+        scripts, styles = [*scripts, "vapor.js"], [*styles, "vapor.css"]
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
@@ -363,6 +367,7 @@ def main(output, viewer_dir=None):
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
     for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
+                 "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)

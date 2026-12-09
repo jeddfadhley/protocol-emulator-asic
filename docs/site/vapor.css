@@ -1,0 +1,43 @@
+/* Vaporwave nods on the plainer pages only (vapor.py). Decoration sits in existing whitespace: beside the
+   page title, never behind text, never changing page height. */
+
+/* Pixel scenes: whole-pixel scale (3x), crisp. Absolutely placed, so the page layout is unchanged. */
+.doc-head,.extra-title {position:relative}
+.vp-scene {position:absolute;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;user-select:none}
+.vp-head {right:0;top:-20px}
+@media (max-width:1099px) {.vp-head {display:none}}
+
+/* Win95-style window chrome: bevelled grey frame, pink-to-cyan title bar, three pixel buttons.
+   The frame and bar replace padding the box already had, so each box keeps its height. */
+.w95 {--w95-bar:linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0);
+  background:#C0C0C0;padding:2px;border:2px solid;border-color:#FFFFFF #404040 #404040 #FFFFFF;
+  box-shadow:inset -1px -1px #808080,inset 1px 1px #DFDFDF;position:relative;min-width:0}
+.w95::before {content:attr(data-title);display:block;height:18px;padding:0 58px 0 6px;
+  background:url("vapor/buttons.svg") right 2px top 2px/50px 14px no-repeat,var(--w95-bar);
+  font:700 12px/18px var(--sans);color:#1A0A12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.report .w95 > pre {padding:10px 18px 6px}
+
+/* Results panels: the existing header becomes the title bar. */
+.scope.w95::before {content:none}
+.scope.w95 > header {background:url("vapor/buttons.svg") right 2px top 2px/50px 14px no-repeat,var(--w95-bar);
+  color:#1A0A12;font:700 13px/18px var(--sans);padding:0 58px 0 6px;min-height:18px;border:0;margin-bottom:2px;flex-wrap:nowrap}
+.scope.w95 > header small {color:#1A0A12;font-size:12px;white-space:nowrap}
+.scope.w95 > .panel-pad,.scope.w95 > footer {background:var(--card)}
+.scope.w95 > footer {border-top:1px solid var(--rule)}
+.scope.w95 > .panel-pad {flex-grow:1}
+
+/* Close-button easter egg (vapor.js): an invisible target over the pixel close button, and the dialog. */
+.w95-x {position:absolute;top:4px;right:4px;width:16px;height:14px;cursor:default}
+.w95-dlg {position:fixed;z-index:50;left:50%;top:40%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));
+  background:#C0C0C0;color:#0A0A0A;border:2px solid;border-color:#FFFFFF #404040 #404040 #FFFFFF;
+  box-shadow:inset -1px -1px #808080,inset 1px 1px #DFDFDF,6px 6px 0 rgba(0,0,0,.45);padding:2px;font:14px/1.4 var(--sans)}
+.w95-dlg .bar {height:18px;padding:0 6px;background:var(--w95-bar,linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0));font:700 12px/18px var(--sans);color:#1A0A12}
+.w95-dlg .msg {display:flex;gap:14px;align-items:flex-start;padding:16px 14px 10px}
+.w95-dlg .msg svg {flex:none;width:32px;height:32px;shape-rendering:crispEdges}
+.w95-dlg .msg p {margin:4px 0 0;max-width:none}
+.w95-dlg .ok {display:flex;justify-content:center;padding:6px 0 12px}
+.report .w95-dlg button {font:14px/1 var(--sans);color:#0A0A0A;background:#C0C0C0;min-width:76px;padding:6px 10px;border:2px solid;
+  border-color:#FFFFFF #404040 #404040 #FFFFFF;box-shadow:inset -1px -1px #808080,inset 1px 1px #DFDFDF;cursor:default}
+.report .w95-dlg button:hover {background:#C0C0C0;color:#0A0A0A}
+.report .w95-dlg button:active {border-color:#404040 #FFFFFF #FFFFFF #404040;box-shadow:inset 1px 1px #808080}
+.report .w95-dlg button:focus-visible {outline:1px dotted #0A0A0A;outline-offset:-5px}
