@@ -32,6 +32,7 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga ir-learn           record a TV remote (IR receiver on JC1), replay
                                             it through an IR LED on JB1
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
+    python3 -m pemu.fpga usb-device         a USB device on JA9/JA10 that a PC enumerates
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
@@ -530,6 +531,34 @@ def cmd_usb_sniff(args, out):
     return 0
 
 
+def cmd_usb_device(args, out):
+    """Chronium as a USB low-speed device (sw/programs/usb_ls_dev.pasm); this
+    computer plays the RP2350's part: requests in, descriptor bytes out."""
+    from . import usbdev
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    b = _Bench(chip)
+    _run(usbdev.usb_dev_start(b))
+    fw = usbdev.Rp2350(b)
+    print("Chronium is a USB low-speed device: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), "
+          "GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; "
+          "Ctrl-C stops.", file=out)
+    shown, polls = 0, 0
+    try:
+        while args.polls is None or polls < args.polls:
+            polls += 1
+            _run(fw.poll())
+            for req in fw.requests[shown:]:
+                print(f"  {usbdev.describe_request(req)}", file=out)
+            shown = len(fw.requests)
+    except KeyboardInterrupt:
+        pass
+    print(f"{shown} requests; device address {fw.addr}", file=out)
+    return 0
+
+
 def _ip(s):
     parts = tuple(int(p) for p in s.split("."))
     if len(parts) != 4 or not all(0 <= p < 256 for p in parts):
@@ -565,7 +594,7 @@ class _Bench:
         from .hostapi import HostApi
         self.chip = chip
         for name in ("apply", "setup", "start", "push", "send", "drain", "status", "pop",
-                     "ram_write", "dma", "dma_wide", "banked", "flag_set", "flag_clr"):
+                     "ram_write", "ram_read", "dma", "dma_wide", "banked", "flag_set", "flag_clr"):
             setattr(self, name, getattr(HostApi, name).__get__(self))
 
     async def write(self, addr, value):
@@ -573,6 +602,13 @@ class _Bench:
 
     async def read(self, addr, pop=True):
         return self.chip.read(addr)
+
+    async def write_burst(self, addr, values):
+        self.chip.write(addr, *values)
+
+    async def read_burst(self, addr, n):
+        words = self.chip.read(addr, n)
+        return words if n > 1 else [words]
 
     async def run(self, n):
         time.sleep(n / 50e6)
@@ -917,6 +953,10 @@ def build_parser():
     us.add_argument("--packets", type=int, default=None, help="stop after this many shown")
     us.add_argument("--polls", type=int, default=None, help="stop after this many polls")
     us.set_defaults(func=cmd_usb_sniff)
+    ud = sub.add_parser("usb-device", help="be a USB low-speed device on Pmod JA9/JA10 "
+                                           "(the PC enumerates it)")
+    ud.add_argument("--polls", type=int, default=None, help="stop after this many polls")
+    ud.set_defaults(func=cmd_usb_device)
     ls = sub.add_parser("lockstep", help="compare the board with the Python model, tick by tick")
     ls.add_argument("--seed", type=int, default=1)
     ls.add_argument("--programs", type=int, default=40)

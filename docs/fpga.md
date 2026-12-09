@@ -410,6 +410,7 @@ Ethernet commands:
 | Command | What it does |
 |---------|--------------|
 | `python3 -m pemu.fpga usb-selftest` | engine 0 sends USB low-speed packets from the packet RAM, engine 1 records and decodes them, inside the chip; no wiring needed |
+| `python3 -m pemu.fpga usb-device` | Chronium becomes a USB low-speed device on **JA9** (D-) and **JA10** (D+) that a PC enumerates; this computer supplies the descriptors. Wiring, the D+ pull-up change and limits: [usb-device.md](usb-device.md). Not yet tried on a board |
 | `python3 -m pemu.fpga eth-selftest` | sends a 10BASE-T frame from engine 0 to engine 1 inside the chip; no wiring needed |
 | `python3 -m pemu.fpga lockstep` | runs random programs (and directed ones for skip, wake and add) on the board and on the Python model, one tick at a time, and compares every engine register, the pins and the flags after each tick. About 5 minutes; `--seed N` for other programs |
 | `python3 -m pemu.fpga eth-send "hello"` | broadcasts a UDP packet (port 7777, from 192.168.7.2). Add `--count 10` to send several, one per second. Watch them arrive in Wireshark on the laptop. |
