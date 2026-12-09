@@ -212,7 +212,7 @@ def area(viewer):
     rounding_um2 = data["checks"]["nominal_minus_measured_nm2"] / 1_000_000
     chart = (DOCS / "figures/v5-area.svg").read_text()
     layout_link = ' · <a href="viewer.html">3D layout viewer</a>' if viewer else ''
-    return (f'<figure class="area">{chart}<figcaption>'
+    return (f'<figure class="area">{chart}<figcaption><details class="area-notes"><summary>How the area was measured</summary>'
             f'<p>Both bars cover the same {tile["width_um"]:,.3f} × {tile["height_um"]:,.3f} µm tile '
             f'({tile["area_mm2"]:.10f} mm²). Multiplying the rounded dimensions of 1,724 × 711 µm gives '
             f'{rounding_um2:,.4f} µm² more. Unused area includes empty space and filler, decap and tap cells.</p>'
@@ -220,7 +220,7 @@ def area(viewer):
             'surviving signal names and circuit connections to assign logic to blocks. '
             'Other glue includes shared logic and cells without an identifiable owner.</p>'
             f'<p>Detailed routing used {route["wirelength_um"]:,} µm of wire and {route["vias"]:,} vias. '
-            'The sign-off metrics give no percentage of routing tracks used.</p>'
+            'The sign-off metrics give no percentage of routing tracks used.</p></details>'
             '<p><a href="figures/v5-area.svg">Full-size figure</a> · <a href="figures/v5-area.json">Area data (JSON)</a> · '
             '<a href="figures/measure_v5_area.py">Measurement script</a> · '
             f'<a href="figures/v5-block-diagram.svg">Hardware block diagram</a>{layout_link}</p></figcaption></figure>')

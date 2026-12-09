@@ -164,24 +164,7 @@ Each layer of the design is checked against the layer before it, and the stronge
 
 *From the manual to the board. Silicon is the one step not yet taken.*
 
-Rows ran on the shipping RTL, identical to the signed-off layout commit `f997836`, unless they say otherwise. [Verification matrix](verification.md) · [Details](verification-details.md)
-
-| Check | Result | Record |
-|---|---|---|
-| Pin-timing proof, whole chip, any run length | proved; 48 of 48 deliberately broken versions are caught | [formal-pads 48274144931](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274144931) |
-| Block proofs: tick rule, buffers, DMA, multiplier, line decoder | proved | [test 48285307823](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48285307823), `formal` job |
-| Eight shipped programs against their protocol rules | 8 of 8 hold (1-2 frames); planted program bugs caught | same run, `formal-programs` jobs |
-| Gates equal RTL (signed-off netlist, equivalence check) | 2,813 of 2,813 comparison points equal; a planted fault is caught | [gates-eq 48275250401](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48275250401) |
-| RTL against the model, random programs, every clock | 150 seeds × 3,000 clocks; 34 named coverage items must be hit | [test.yaml](../.github/workflows/test.yaml#L28-L33), [checker](../test/test_cosim.py) |
-| Chip tests through the real SPI and GPIO pins | 180 tests: 179 pass, 1 optional skipped | [test 48285307823](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48285307823) |
-| 81 hand-written RTL bugs, planted one at a time | 81 of 81 caught | same run, `mutation` jobs |
-| Second model written from the manual only | 635 of 635 runs agree on every clock (local run) | [sw/indep/diff.py](../sw/indep/diff.py) |
-| Code coverage, measured before the last pad fix | lines 986/990, branches 397/398, toggles 97.35%; every hole explained | [coverage](../test/coverage/README.md) |
-| sigrok decoders on model traces | 26 checks over 21 protocols pass; the real `sigrok-cli` agrees on all 28 decoder runs | [reproduce 48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339) |
-| Real recordings from other people's logic analysers, fed to the receivers | 100 of 142 match sigrok at the stated baud, 124 of 140 at the measured baud | [realrx.md](realrx.md), [sigrok 48286645773](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48286645773) |
-| Tests written by another vendor's AI from the public spec only | 164 of 180 pass; the 16 others test behaviour changed on purpose | [sealed results](verification-details.md#5-outside-tests-written-from-the-spec-alone-sealed) |
-| Gate level, routed netlist | zero delay: 172 pass, 3 skipped, 0 fail; with real delays at 66 MHz: 169 of 169 at slow, typical and fast | [gds 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918), [gl-timed 48276273354](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48276273354) |
-| Basys 3 FPGA board | self-tests pass; reflex band and bridge window measured (above) | [board-probe.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/ca01aff5/docs/board-probe.md) |
+Every check, from whole-chip proofs to the board, with its CI run, is on the [Verification page](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html) and in the [verification matrix](verification.md). Rows ran on the shipping RTL, identical to the signed-off layout commit `f997836`, unless they say otherwise.
 
 <!-- LOCK: rerun on the lock commit and replace: formal-pads 48274144931 (269e657b), test 48285307823 (lock-candidate 9fa4a621; its meminit (x) job failed on test_reflex_latency_band, harness fixed in 0e237a5e), gates-eq 48275250401 (rerun against the lock gds), reproduce 48274160339 (269e657b), gl-timed 48276273354 (gltimed-fix a0f520c3). Coverage (test/coverage/README.md) was measured on 65634bd: rerun and drop "measured before the last pad fix". Clean-room 635/635 is a local run on lock-merge 0e237a5e (`python3 sw/indep/diff.py --reading tx_full_at_start --reading div_reset_disabled --reading flush_after_host --reading rx_arm_at_start`); put it in CI or commit its log. sigrok: lock-merge independent.py has 27 checks + 6 real-speed (USB device added); cite the lock run and update "26 checks over 21 protocols" and "28 decoder runs". Board: board-probe ca01aff5 and the host fix f9ef1c4b are on branches board-probe / vga-board-fix; repoint once merged. -->
 
@@ -191,13 +174,11 @@ A proof can pass for the wrong reason, so 48 deliberately broken versions each d
 
 ### The clean-room model
 
-The model and RTL came from the same AI and manual, so they could share a misreading. A second model was written from the manual alone. At first 69 of 635 runs differed, all in four same-clock cases the manual left open; the manual now states them, and the models agree in 635 of 635. [Clean-room model](../sw/indep/model2.py) · [The four cases](../sw/indep/repro.py)
+A second model written from the manual alone agrees with the first on every clock in 635 of 635 runs, after four same-clock cases the manual left open were written down. [Clean-room model](../sw/indep/model2.py)
 
 ### AI-assisted
 
-AI tools (Anthropic's Claude and OpenAI's models) wrote the RTL, model, assembler, firmware, tests, proofs and documents. The owner directed the work, made the decisions and ran the hardware, and did not write code.
-
-The rule was that no claim counts until a check confirms it, preferably one the AI did not design: sigrok, another vendor's tests, the sign-off tools, the clean-room model and the board. [How AI was used](ai-usage.md) <!-- LOCK: owner decision on how GPT's jobs are credited; keep this paragraph consistent with ai-usage.md. -->
+AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents; the owner directed the work, made the decisions and ran the hardware. No claim counted until a check confirmed it, preferably one the AI did not design, such as sigrok, the sign-off tools or the board. [How AI was used](ai-usage.md) <!-- LOCK: owner decision on how GPT's jobs are credited; keep this paragraph consistent with ai-usage.md. -->
 
 ### What the checks found
 

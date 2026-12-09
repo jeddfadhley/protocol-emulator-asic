@@ -64,7 +64,6 @@ def footer(up=""):
     links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
             f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
-            f'<a href="{up}ai-usage.html">AI use</a><a href="{up}listen.html">Audio</a>'
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 

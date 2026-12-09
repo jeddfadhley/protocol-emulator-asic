@@ -474,3 +474,16 @@ noscript svg {width:100%;height:auto}
 .writeup .wu-fig {margin:24px 0}
 .report .table-fold {background:var(--card);padding:14px 18px;margin:20px 0}
 .report .table-fold summary {font:600 17px var(--sans);cursor:pointer}
+/* Write-up density: figures at text width, a slightly smaller body size, tighter section rhythm */
+.report .doc .writeup {font-size:18px;line-height:1.55}
+.report .doc .writeup p {margin-top:12px}
+.writeup .wu-fig img {max-width:680px;margin-inline:auto}
+.writeup .wu-fig {padding:12px 16px}
+.writeup .area svg,.writeup .area img {max-height:520px;width:auto;max-width:100%;display:block;margin-inline:auto}
+.report .doc .writeup section.chapter {padding-top:36px}
+.report .doc .writeup section.chapter::before {margin-bottom:24px}
+.report .doc .writeup h2 {font-size:34px}
+.report .doc .writeup h3 {margin-top:24px}
+.report .writeup table {font-size:15px}
+.writeup .wu-fig img {max-height:330px;width:auto;max-width:100%}
+.report .area-notes summary {cursor:pointer;font-weight:600}

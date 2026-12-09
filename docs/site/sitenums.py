@@ -40,6 +40,7 @@ N = {
     "long-run": "48204359849",
     # Chip tests over SPI: docs/verification.md:21 (146 scenarios + 34 directed).
     "chip-tests": "180",
+    "chip-tests-pass": "179 of 180",  # 1 optional test skipped (writeup verification row, test 48285307823)
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
@@ -79,6 +80,6 @@ def run(key, label):
 
 
 # The description repeats blind-strict in words; keep them in step.
-DESCRIPTION = (f"Chronium is a programmable protocol chip for Tiny Tapeout. A proof on the whole chip shows that data "
+DESCRIPTION = (f"Chronium is a protocol chip for Tiny Tapeout whose pin timing you can calculate. A proof on the whole chip shows that data "
                f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

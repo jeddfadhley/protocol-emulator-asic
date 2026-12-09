@@ -57,8 +57,8 @@ def next_page(url, label):
 
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
-<p class="desc">A programmable protocol chip in which data can decide whether a pin changes, but not when.</p>
-<p class="lede">Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
+<p class="desc">A protocol chip whose pin timing you can calculate.</p>
+<p class="lede">Data can decide whether a pin changes, but not when. Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}. No silicon yet; {t("fpga-short", "it runs on a Basys 3 FPGA board")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a></p></div>
@@ -185,7 +185,7 @@ def evidence_rows():
          f"that must each be hit. A long run covered {t('long-clocks')} random clocks.",
          "A mistake shared by the model and the RTL; the SPI interface.", run("long-run", "Long run")),
         ("Chip tests over SPI",
-         f"{t('chip-tests')} tests run real firmware on the whole chip through the SPI pins against separately written device models.",
+         f"{t('chip-tests-pass', '179 of 180')} tests pass, 1 optional test skipped. They run real firmware on the whole chip through the SPI pins against separately written device models.",
          "The device models are the project’s own.", source("test/test.py", "Tests")),
         ("Mutation testing", f"{t('mutants')} planted RTL bugs are caught by the tests.",
          "Bugs written by the same authors as the tests.", source("test/mutate.py", "Mutants")),
@@ -203,7 +203,7 @@ def evidence_rows():
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band.",
          "Silicon. A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
         ("Tests written from the specification",
-         f"An outside agent wrote {t('outside-tests')} tests without seeing the code. The RTL passed {t('outside-pass')} "
+         f"Another vendor’s AI wrote {t('outside-tests')} tests without seeing the code. The RTL passed {t('outside-pass')} "
          f"and failed {t('outside-fail')}; all failures test register behaviour that was changed on purpose.",
          "Areas the specification does not describe.", source("docs/verification.md", "Records")),
         ("Layout sign-off", f"Setup and hold met at {t('signoff-clock')} on the routed tile; slow-corner setup margin "
