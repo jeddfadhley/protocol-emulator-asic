@@ -154,7 +154,7 @@ def ladder():
     steps = [("Model", "from the manual", "the spec, in Python"),
              ("RTL", "Verilog design", "matches the model every clock"),
              ("Gates", "synthesised netlist", "2,813 of 2,813 points equal"),
-             ("Layout", "routed chip", "0 DRC, 0 LVS; timed tests pass"),
+             ("Layout", "routed chip", "read back from the GDS and proved equal to the RTL"),
              ("Board", "Basys 3 FPGA", "self-tests and timing pass")]
     s = Svg(200, "Verification ladder",
             "Each step is checked against the one before it: the Python model from the manual, the RTL against "

@@ -49,7 +49,7 @@ def phone_flow(steps, cls=""):
 
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
-          ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; 0 DRC, 0 LVS; timed tests pass"),
+          ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
           ("Board", "Basys 3 FPGA; self-tests and timing pass")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
@@ -171,6 +171,11 @@ def evidence_rows():
          f"{t('mutate-equivalent')} cannot change behaviour and {t('mutate-gaps')} were test gaps, now covered. "
          f"Hand-written: {t('mutants')} planted bugs caught.",
          "Hand-written bugs come from the same authors as the tests.", run("mutate-run", "Tool-chosen run") + " · " + source("test/mutate.py", "Hand-written mutants")),
+        ("Layout read back from the GDS",
+         f"KLayout extracts the submitted GDS from its shapes: {t('layout-eq-nets')} nets and {t('layout-eq-instances')} instances match the "
+         f"sign-off netlist, and the read-back netlist is proved equal to the RTL ({t('layout-eq-checks')} checks). Planted layout faults caught: {t('layout-eq-faults')}.",
+         "LibreLane's own LVS extracts from the DEF, not the GDS, and treats standard cells as black boxes; this check exists for that gap.",
+         run("layout-eq-run", "Run") + " · " + source("docs/layout-eq.md", "Method")),
         ("Gates equal RTL; gate-level simulation",
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With SDF delays at "
          f"{t('signoff-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')} (the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test).",

@@ -82,6 +82,13 @@ N = {
     "mutants": "81 of 81",
     "eq-points": "2,813",
     "eq-run": "48392034294",
+    # Layout read-back (docs/layout-eq.md, branch layout-eq c5500813): KLayout extracts the submitted GDS (sha256 620bb361...),
+    # matches pnl.v net for net and instance for instance, and formal/gates_eq.sh proves the read-back netlist equal to the RTL.
+    "layout-eq-run": "48418705299",
+    "layout-eq-nets": "40,492",
+    "layout-eq-instances": "94,829",
+    "layout-eq-checks": "2,412",
+    "layout-eq-faults": "2 of 2",
     "outside-tests": "180",
     "outside-pass": "164",
     "outside-fail": "16",

@@ -1,0 +1,76 @@
+# Verilator line, branch and toggle coverage of src/ over the core and chip
+# suites, measured by test/coverage/run.sh (see test/coverage/README.md).
+#
+# Run: gh workflow run coverage.yaml --ref layout-eq -f ref=lock-candidate
+# The checkout is the input ref, so the numbers belong to that revision;
+# the run prints the resolved commit.
+name: coverage
+on:
+  # create: registers the workflow when a branch is pushed; the job is skipped.
+  create:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or commit to measure'
+        type: string
+        default: lock-candidate
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+
+jobs:
+  coverage:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Revision measured
+        run: git log -1 --format='%H %s'
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: Coverage (test/coverage/run.sh)
+        run: |
+          set -euo pipefail
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          verilator --version
+          export TMPDIR="$RUNNER_TEMP"
+          test/coverage/run.sh | tee "$RUNNER_TEMP/coverage-summary.txt"
+          d=$(ls -d "$RUNNER_TEMP"/pemu-cover.* | head -n 1)
+          verilator_coverage --write "$d/merged.dat" "$d"/*.dat
+          python3 test/coverage/points.py "$d/merged.dat" | tee -a "$RUNNER_TEMP/coverage-summary.txt"
+          python3 test/coverage/points.py --zeros "$d/merged.dat" > "$d/zeros.txt" || true
+          wc -l "$d/zeros.txt"
+          for x in "$d"/*.xml; do
+            printf '%s ' "$(basename "$x")"
+            python3 -c 'import sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); c=list(r.iter("testcase")); f=[t for t in c if t.find("failure") is not None]; print(len(c),"cases",len(f),"failures")' "$x"
+          done
+          mkdir -p cov-out && cp "$d"/*.dat "$d"/*.xml "$d"/*.log "$d/zeros.txt" "$RUNNER_TEMP/coverage-summary.txt" cov-out/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: cov-out/

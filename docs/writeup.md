@@ -143,6 +143,7 @@ Each layer is checked against the layer before it.
 | RTL against the model, every clock | 20 million random clocks ([run 48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550)) |
 | A second model written from the manual alone | agrees in 650 of 650 runs |
 | Gates equal RTL | 2,813 comparison points, all equal ([run 48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294)) |
+| Layout read back from the GDS | 40,492 nets and 94,829 instances match the sign-off netlist; proved equal to the RTL ([run 48418705299](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299)) |
 | Timed gate-level tests | 178 of 178 at three corners ([run 48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)) |
 | Tool-chosen mutants | 282 of 300 killed ([run 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)) |
 
@@ -179,7 +180,7 @@ The USB keyboard and three real-device tests have run in simulation only. [Bench
 
 ## Check it yourself
 
-Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, both in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
+Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, both in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
 
 | Check | Run | You should see | Record |
 |---|---|---|---|
