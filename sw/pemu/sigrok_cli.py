@@ -10,7 +10,7 @@ and the stand-in's annotations, and later runs the real, unmodified
 sigrok-cli + libsigrokdecode (C) on the same file and compares.
 
     cd sw
-    python3 -m pemu.sigrok_cli export-independent OUT   # the 27 checks of pemu.independent
+    python3 -m pemu.sigrok_cli export-independent OUT   # the 28 checks of pemu.independent
     python3 -m pemu.sigrok_cli export-independent --timing all OUT
                                     # + the 6 real-speed variants (minutes; parallel)
     python3 -m pemu.sigrok_cli export-independent --timing stacked OUT
@@ -398,10 +398,10 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    e = sub.add_parser("export-independent", help="write the 27 checks' traces + manifest")
+    e = sub.add_parser("export-independent", help="write the 28 checks' traces + manifest")
     e.add_argument("outdir")
     e.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
-                   help="fast: the 27 checks; real: the 6 real-speed variants; all: both; "
+                   help="fast: the 28 checks; real: the 6 real-speed variants; all: both; "
                         "stacked: the 12 stacked device decoders")
     e.add_argument("--jobs", type=int, default=None, help="processes (default: CPUs)")
     c = sub.add_parser("compare", help="run sigrok-cli on a manifest and compare")

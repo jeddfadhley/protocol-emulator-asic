@@ -130,7 +130,7 @@ Each scenario runs twice with identical code:
 | `sd_cmd` | CRC7 from the CRC unit matches SD CMD0/CMD8 (0x95, 0x87) |
 | `i2c` | write, then repeated-START read, ACK/NAK, clock stretching, missing device |
 | `i2c_timeout` | SCL held low: trap fires, bus error flagged, recovery afterwards |
-| `ws2812` | 24 bits with exact 10-tick periods and 2/7-tick high times |
+| `ws2812` | 24 bits with exact 10-tick periods and 3/6-tick high times |
 | `edge_stamp` | edge timestamps differ by exactly the input pulse widths |
 | `single_step` | debug stepping with PC visible after every tick |
 | `program_memory` | a 64-word program: far and near jumps across the halves, a trap into the upper half, PC bit 5 in STATUS; loading engine 1 leaves engine 0's memory alone; IMEM reads as 0 |
@@ -141,6 +141,7 @@ Each scenario runs twice with identical code:
 | `eth_ping` | a laptop model sends ARP and ping; the host code answers through the chip |
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
 | `usb_device_enum`, `usb_device_robust` | the chip as a USB low-speed device: a reference host (±0.25% clock, ±3 ns jitter, random gaps, keep-alives) enumerates it in Linux's order; every reply starts exactly 117 clocks after the host's EOP (allowed 67-216), every bit is 33 clocks, every EOP 66; tokens for another address or endpoint, bad CRCs and truncated packets get no answer ([usb-device.md](usb-device.md)) |
+| `usb_hid_keyboard` | the chip as a USB HID boot keyboard: the same reference host enumerates it, sends the HID class requests (GET_DESCRIPTOR HID and report, SET_IDLE, SET_PROTOCOL, SET_REPORT), then polls interrupt endpoint 1 and must read exactly the press/release reports for "Chronium", each once, toggles alternating, with a SET_REPORT arriving while a report is staged; every reply 117 clocks after the host's EOP ([usb-device.md](usb-device.md#hid-keyboard)) |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
 | `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make COCOTB_TEST_FILTER='test_vga_frame$'`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
@@ -578,7 +579,7 @@ every value, and every timing within the stated limits.
 
 | Program | Proven (bounded, from reset) | Depth | Time | Cover step |
 |---|---|---|---|---|
-| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 2 ticks (0) or 7 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
+| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 3 ticks (0) or 6 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
 | `spi_master` | Mode 0 at CLKDIV 0, 1, 2 and 3. Two bytes of ANY value (at CLKDIV 0 pushed at ANY clocks). A device returns ANY two bytes and takes ANY time up to the documented 4(CLKDIV+1)-2 clocks after each SCK fall, with garbage on MISO until then. Proven: 8 SCK pulses per byte, high exactly 2 ticks, low exactly 2; MOSI right at every rise, set up at least 1 tick and held at least 2; the program never drives CS or a direction; every byte read is exactly the device's byte, in the FIFO within 2 ticks of its last fall | 90, 150, 215, 285 | 30 min, 16 s, 21 s, 34 s | 79, 142, 206, 270 |
 | `uart_rx` | CLKDIV 3 (32 clocks a bit). A frame of ANY byte and ANY stop bit; every edge ANY clock within +-12 of nominal (37% of a bit, so any baud error up to 3.7% either way, plus jitter). A good frame gives exactly its byte and no error flag; a low stop bit raises flag 0 and gives no byte | 365 | 12.5 min | 343 (good and bad frame) |
 | `i2c_master` | START, ANY byte, ACK or NAK from the target, STOP, at CLKDIV 0. The target releases ACK up to 3 clocks late and stretches SCL by ANY amount up to 3 clocks after each fall; a second run allows one stretch of up to 8 after every fall. Proven: idle until START; exactly 9 pulses; SDA never moves while SCL is high except START and STOP; the bits MSB first, then the ACK slot with SDA released; STOP, then idle for good. Timing in ticks: t_HD;STA >= 4, t_LOW >= 5, t_HIGH >= 3, t_SU;DAT >= 4, SDA moved only while SCL low and not on its fall, t_SU;STO >= 4. Never drives a line high; no bus error; the RX word is exactly {byte, ACK} | 185, 235 | 33 s, 24 min | 146 |
@@ -769,7 +770,7 @@ Notes:
 
   | Decoder | CLKDIV | Real-speed timing | Where |
   |---|---|---|---|
-  | WS2812 | 5 | 1.2 us bits, 240 / 840 ns highs | every run |
+  | WS2812 | 5 | 1.2 us bits, 360 / 720 ns highs | every run |
   | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
   | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
   | 1-Wire | 49 | 1 us ticks | sigrok workflow |

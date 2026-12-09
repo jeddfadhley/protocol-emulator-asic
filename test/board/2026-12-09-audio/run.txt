@@ -1,0 +1,6 @@
+git checkout bb31742b143fd57b7b9dac5b3d39155a1597b60f   # branch board-capture
+cd docs/board-capture-2026-12-09/scripts
+OUT=2026-12-09-ode-to-joy-board.wav python3 audio.py   # runs `python3 -m pemu.fpga music --song ode-to-joy`, XIAO capture 20 us/sample, 7.2 s
+# smooth grooves, one voice: audio.py with --song smooth-grooves and DIV = 8000 (40 us/sample), 14.4 s
+git checkout 4777d9f121826205f31e9e3b16865150b107f953   # the dac padding fix
+python3 dac_stream.py && python3 dac_analyse.py   # `pemu.fpga dac`, XIAO stream mode, 1.28 us/sample

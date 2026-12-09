@@ -1,0 +1,4 @@
+cd sw
+git checkout d01c38e54d80d1f8ea8390c6ce6e63e9deb806
+python3 -m pemu.fpga demo-all --verbose > ../logs/demo-all_verbose.log 2>&1
+python3 -m pemu.fpga xray self --quick > ../logs/xray_self_quick.log 2>&1

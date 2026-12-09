@@ -62,6 +62,7 @@ only, after the layout was signed off).
 | [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK | later firmware |
 | [`autobaud`](../sw/programs/autobaud.pasm) | 56 | UART receiver for an unknown baud rate, locked on a 0x55 sync byte | later firmware |
 | [`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) | 346 | USB low-speed device, endpoint 0; enumerates in simulation ([usb-device.md](usb-device.md)), not yet on a real PC | later firmware |
+| [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) | 363 | USB low-speed HID keyboard: `usb_ls_dev` plus interrupt endpoint 1; enumerates and types in simulation ([usb-device.md](usb-device.md#hid-keyboard)), not yet on a real computer | later firmware |
 | **Beyond protocols** |  |  |  |
 | [`reflex`](../sw/programs/reflex.pasm) | 5 | pin-to-pin reflex, used by the latency proof and the board probe | later firmware |
 | [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 18 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |

@@ -1,0 +1,39 @@
+# Board-run witnesses (test/board/<date>-<what>/, format in sw/pemu/witness.py):
+# re-hash every file, re-measure every limit from the raw captures and logs,
+# re-decode every capture with Ubuntu's sigrok-cli and the decoders at the
+# pinned commit, and compare every verdict. Then break copies of each witness
+# on purpose (edited file, flipped verdict, changed number, edited log, forged
+# capture with its decode and hashes redone): each copy must fail the check.
+name: witness
+on:
+  push:
+    paths: ['test/board/**', 'sw/pemu/witness.py', 'sw/pemu/sigrok_cli.py', 'tools/check_witness.py',
+            '.github/workflows/witness.yaml']
+  pull_request:
+    paths: ['test/board/**', 'sw/pemu/witness.py', 'sw/pemu/sigrok_cli.py', 'tools/check_witness.py']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install sigrok-cli (Ubuntu package)
+        run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          sigrok-cli --version
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Check every witness, then the broken copies
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          python tools/check_witness.py --require-sigrok --control | tee witness-check.txt
+      - name: Unit tests of the format
+        run: pip install pytest && cd sw && python -m pytest -q tests/test_witness.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: witness-check
+          path: witness-check.txt

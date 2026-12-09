@@ -30,7 +30,7 @@ Some ui_in pins read 0 until their device is attached (the bench drives
 ui_in from devices only). Where that would look like a bus event, the
 trace is cut to start where the line first sits at its idle level.
 
-    cd sw && python3 -m pemu.independent                # the 27 checks (CHECKS)
+    cd sw && python3 -m pemu.independent                # the 28 checks (CHECKS)
     cd sw && python3 -m pemu.independent --timing real  # the 6 real-speed variants
     cd sw && python3 -m pemu.independent --timing all   # both
     cd sw && python3 -m pemu.independent --timing stacked  # the 12 stacked device decoders
@@ -367,10 +367,10 @@ def check_nec_ir(real=False):
 # ----- WS2812 -----
 
 def check_ws2812():
-    # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip: 10 ticks of
-    # 120 ns a bit (1.2 us, 833 kbit/s; 800 kbit/s would need CLKDIV 5.25),
-    # high 240 ns for a 0 and 840 ns for a 1 (WS2812B-V5: 220-380 and
-    # 580-1000 ns). 3000 more clocks (60 us): the LEDs latch after >= 50 us low.
+    # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip (120 ns ticks):
+    # 1.2 us bits, a 0 is 360 ns high + 840 ns low, a 1 720 + 480 ns (WS2812
+    # datasheet 350/800 and 700/600 ns, WS2812B 400/850 and 800/450 ns, each
+    # +-150 ns). 3000 more clocks (60 us): the LEDs latch after >= 50 us low.
     tr = record(functools.partial(sc.ws2812, clkdiv=5), after=3000)
     r = sigrok.decode("rgb_led_ws281x", tr, {"din": sc.LED_PIN}, CLOCK,
                       {"wireorder": "grb", "textorder": "grb"})
@@ -444,6 +444,41 @@ def check_usb_device(real=False):
     no_problems(r)
     return f"{len(got)} control transfers, {len(resets)} resets, {len(tr.samples)} samples"
 
+
+
+def check_usb_hid():
+    """The keyboard (usbhid.usb_hid_keyboard): sigrok decodes every control
+    transfer, the HID class requests included, and every key report on
+    endpoint 1, from the pins alone."""
+    from . import usbhid
+    b = ModelBench()
+    tr = b.monitor(sigrok.Trace(b))
+    host, fw = asyncio.run(usbhid.usb_hid_keyboard(b))
+    r = sigrok.decode("usb_signalling", tr.samples, {"dp": usbhid.DP, "dm": usbhid.DM}, CLOCK,
+                      {"signalling": "low-speed"},
+                      stack=[("usb_packet", {"signalling": "low-speed"}), ("usb_request", {})])
+    got = [t for *_, t in anns(r, {"request-setup-read", "request-setup-write"})]
+
+    def spaced(h):
+        return "".join(" " + h[i:i + 2].upper() for i in range(0, len(h), 2))
+    want = []
+    for setup, data in host.log:
+        kind = "in" if int(setup[:2], 16) & 0x80 else "out"
+        want.append(f"SETUP {kind}: [{spaced(setup)} ][{spaced(data)} ] : ACK")
+    stalled = "SETUP in: [ C0 42 00 00 00 00 04 00 ][ ] : STALL"
+    if stalled not in got:
+        raise AssertionError(f"the STALLed vendor request is missing: {got[-4:]}")
+    got.remove(stalled)
+    expect(got, want, "control transfers")
+    reports = [t for *_, t in anns(r, "request-bulk-read")]
+    # sigrok's usb_request labels every non-control IN "BULK" (it does not
+    # read the endpoint type); NAKed polls carry no data and are left out
+    want_reports = [f"BULK in: [{spaced(p.hex())} ] : ACK" for p in host.result["reports"]]
+    expect([t for t in reports if not t.endswith("NAK")], want_reports, "endpoint 1 reports")
+    expect(usbhid.typed(host.result["reports"]), usbhid.TEXT, "typed text")
+    no_problems(r)
+    return (f"{len(got) + 1} control transfers, {len(want_reports)} key reports "
+            f"typing {usbhid.TEXT!r}, {len(tr.samples)} samples")
 
 # ----- DALI -----
 
@@ -766,6 +801,8 @@ CHECKS = [
     ("USB LS RX", "usb_ls_rx", "usb_signalling > usb_packet", check_usb_rx),
     ("USB LS device", "usb_device_enum", "usb_signalling > usb_packet > usb_request",
      check_usb_device),
+    ("USB HID keyboard", "usb_hid_keyboard", "usb_signalling > usb_packet > usb_request",
+     check_usb_hid),
     ("DALI", "more.dali.dali", "dali", check_dali),
     ("Wiegand", "more.wiegand.wiegand", "wiegand", check_wiegand),
     ("JTAG", "more.jtag.jtag", "jtag", check_jtag),
@@ -803,7 +840,7 @@ def checks(timing="fast"):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
-                    help="fast: the 27 checks; real: the 6 real-speed variants; all: both; "
+                    help="fast: the 28 checks; real: the 6 real-speed variants; all: both; "
                          "stacked: the 12 stacked device decoders (a separate count)")
     timing = ap.parse_args(argv).timing
     todo = checks(timing)

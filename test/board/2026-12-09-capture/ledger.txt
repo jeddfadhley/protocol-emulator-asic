@@ -1,0 +1,14 @@
+bitstream.built_by: GitHub Actions run 48274166148 (workflow basys3, branch v5-final-rst, commit 269e657bf80fe26bb7d84f7ab5f8e4e1a6d9d4af): its pemu_basys3 artifact has this SHA-256
+bitstream.file: pemu_basys3.bit
+bitstream.note: hashed on the bench computer after the runs; the file there was last written 15:59 UTC, before the first run (17:16 UTC)
+bitstream.sha256: 93f0369f9c9b693206c9d6dc953bd33c731ea15575ff5220d87f74a61d0b03cd
+board.chip_clock: 50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)
+board.chip_id: 0x5045, version 5 (read through the bridge)
+board.host_link: the board's USB-UART bridge to a macOS laptop (port name not kept)
+board.name: Digilent Basys 3 (Xilinx Artix-7 XC7A35T)
+date: 2026-12-09
+decoders.libsigrokdecode_commit: 71f451443029322d57376214c330b518efd84f88
+decoders.libsigrokdecode_repo: https://github.com/sigrokproject/libsigrokdecode.git
+decoders.sigrok_cli: sigrok-cli 0.7.2 (Ubuntu 24.04 package)
+host_tool_commit: 8ebe6938c808c8c945fb90877c42b23327a6f376 (branch board-capture)
+probe: Seeed XIAO RP2040, system clock 200 MHz, PIO sampling into RAM by DMA (sw/xiao/probe.py), levels after the RP2040's input synchroniser; no voltages or edge shapes; Chronium pin 7 (JA10) to XIAO GP3 (D10), one wire plus ground

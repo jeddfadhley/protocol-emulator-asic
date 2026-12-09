@@ -125,7 +125,8 @@ The setup:
 - before the run, `python3 -m pemu.probe_preflight` checked every wire.
 
 The raw output (text, JSON, PNG, log) is in
-[`board-probe-2026-12-09/`](board-probe-2026-12-09/).
+[`test/board/2026-12-09-probe/`](../test/board/2026-12-09-probe/) (a witness folder:
+`python3 tools/check_witness.py test/board/2026-12-09-probe` re-checks it).
 
 **Reflex** (`reflex.txt`). In every run, IN was read back at sample 4 for
 every edge.

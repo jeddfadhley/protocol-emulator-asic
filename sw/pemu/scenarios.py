@@ -344,9 +344,9 @@ async def i2c_timeout(b):
 
 
 async def ws2812(b, clkdiv=0):
-    """GRB FF 00 5A out of ws2812.pasm: 10 ticks a bit, high 2 ticks for a
-    0 and 7 for a 1. CLKDIV 0 is fast simulation (10 clocks a bit); at
-    50 MHz the real setting is CLKDIV 5 (1.2 us bits, 240/840 ns highs:
+    """GRB FF 00 5A out of ws2812.pasm: 10 ticks a bit, high 3 ticks for a
+    0 and 6 for a 1. CLKDIV 0 is fast simulation (10 clocks a bit); at
+    50 MHz the real setting is CLKDIV 5 (1.2 us bits, 360/720 ns highs:
     pemu.independent's real-timing check runs that)."""
     t = clkdiv + 1                      # clocks per tick
     rec = b.monitor(PulseRecorder(LED_PIN))
@@ -364,10 +364,10 @@ async def ws2812(b, clkdiv=0):
     for i in range(24):
         (hl, hn), (ll, ln) = runs[2 * i], runs[2 * i + 1] if 2 * i + 1 < len(runs) else (0, 999)
         assert hl == 1 and ll == 0
-        assert hn in (2 * t, 7 * t), f"bit {i}: high for {hn}"
+        assert hn in (3 * t, 6 * t), f"bit {i}: high for {hn}"
         if i < 23:
             assert hn + ln == 10 * t, f"bit {i}: period {hn + ln}"
-        bits.append(int(hn == 7 * t))
+        bits.append(int(hn == 6 * t))
     value = int("".join(map(str, bits)), 2)
     assert value == (grb[0] << 16 | grb[1] << 8 | grb[2]), hex(value)
 
@@ -727,3 +727,5 @@ from .scenarios_v5 import V5_SCENARIOS  # noqa: E402
 SCENARIOS += V5_SCENARIOS
 from .usbdev import USB_SCENARIOS  # noqa: E402
 SCENARIOS += USB_SCENARIOS
+from .usbhid import HID_SCENARIOS  # noqa: E402
+SCENARIOS += HID_SCENARIOS

@@ -1,0 +1,142 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Music and sound-card stream from the board, recorded on pin 7, 2026-12-09",
+ "summary": "Chronium on a Basys 3 plays music on pin 7 (Pmod JA10); a XIAO RP2040 on GP3 records the pin. Two runs of the tone engine (`pemu.fpga music`) are kept as raw captures; the pitch of every note is measured from them. The sound-card run (`pemu.fpga dac`, a 1-bit stream from the PC) is kept as the rendered WAV and the analysis numbers only.",
+ "folder": "test/board/2026-12-09-audio",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)",
+   "chip_id": "0x5045, version 5 (read through the bridge)",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "93f0369f9c9b693206c9d6dc953bd33c731ea15575ff5220d87f74a61d0b03cd",
+   "built_by": "GitHub Actions run 48274166148 (workflow basys3, branch v5-final-rst, commit 269e657bf80fe26bb7d84f7ab5f8e4e1a6d9d4af): its pemu_basys3 artifact has this SHA-256",
+   "note": "hashed on the bench computer after the runs; the file there was last written 15:59 UTC, before the first run (17:16 UTC)"
+  },
+  "host_tool_commit": {
+   "music": "d01c38e54d80d1f8ea8390c6ce6e63e9deb806 (branch vga-board-fix: pemu.fpga music); capture scripts at bb31742b143fd57b7b9dac5b3d39155a1597b60f (branch board-capture)",
+   "dac": "4777d9f121826205f31e9e3b16865150b107f953 (branch board-capture: after the padding fix)"
+  },
+  "probe": "Seeed XIAO RP2040, system clock 200 MHz, PIO sampling into RAM by DMA (sw/xiao/probe.py), levels after the RP2040's input synchroniser; no voltages or edge shapes; Chronium pin 7 (JA10) to XIAO GP3 (D10)"
+ },
+ "commands": [
+  "git checkout bb31742b143fd57b7b9dac5b3d39155a1597b60f   # branch board-capture",
+  "cd docs/board-capture-2026-12-09/scripts",
+  "OUT=2026-12-09-ode-to-joy-board.wav python3 audio.py   # runs `python3 -m pemu.fpga music --song ode-to-joy`, XIAO capture 20 us/sample, 7.2 s",
+  "# smooth grooves, one voice: audio.py with --song smooth-grooves and DIV = 8000 (40 us/sample), 14.4 s",
+  "git checkout 4777d9f121826205f31e9e3b16865150b107f953   # the dac padding fix",
+  "python3 dac_stream.py && python3 dac_analyse.py   # `pemu.fpga dac`, XIAO stream mode, 1.28 us/sample"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "ode-to-joy: note pitch error",
+   "lo": -5,
+   "hi": 5,
+   "unit": "cents",
+   "source": "A4 = 440 Hz (ISO 16), equal temperament; no tolerance is standardised, 5 cents is the bar chosen here (about the smallest pitch step listeners notice)",
+   "measure": {
+    "kind": "sr_tones",
+    "file": "captures/ode-to-joy.sr",
+    "channel": "uio7"
+   },
+   "note": "",
+   "measured": {
+    "n": 15,
+    "min": -0.6585692578,
+    "max": 0.1091286802
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "smooth-grooves: note pitch error",
+   "lo": -5,
+   "hi": 5,
+   "unit": "cents",
+   "source": "A4 = 440 Hz (ISO 16), equal temperament; no tolerance is standardised, 5 cents is the bar chosen here (about the smallest pitch step listeners notice)",
+   "measure": {
+    "kind": "sr_tones",
+    "file": "captures/smooth-grooves.sr",
+    "channel": "uio7"
+   },
+   "note": "",
+   "measured": {
+    "n": 27,
+    "min": -1.419264527,
+    "max": 0.9139664227
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "dac stream: XIAO buffer overruns",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the XIAO's stream mode reports each lost buffer",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/dac_stream_meta.json",
+    "path": [
+     "xiao",
+     "overruns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "dac stream: music length in the recording",
+   "lo": 20.0,
+   "hi": null,
+   "unit": "s",
+   "source": "the song is 20.1 s (analysis/dac_stream_result.json music_s)",
+   "measure": {
+    "kind": "wav_seconds",
+    "file": "wav/2026-12-09-smooth-grooves-dac-board.wav"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 20.34370833,
+    "max": 20.34370833
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "dac stream: correlation with the PC's stream, worst window",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "recorded only (raw dump not kept)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/dac_stream_result.json",
+    "path": [
+     "corr_min"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.9648615186,
+    "max": 0.9648615186
+   },
+   "verdict": "INFO"
+  }
+ ],
+ "notes": [
+  "captures/*.sr hold the XIAO's raw samples (one bit per sample, channel uio7), converted from the capture script's bit dump without change.",
+  "The sound-card run's raw bit dump was not kept (the file was empty after the run). Its correlation numbers (analysis/dac_stream_result.json: median 0.981, minimum 0.965 over 19 one-second windows, against the stream the PC rendered) cannot be recomputed from this folder; only the WAV length can.",
+  "wav/*.wav are rendered from the captures (low-pass and resampled to 48 kHz); they are for listening, the limits use the raw captures."
+ ],
+ "verdict": "PASS"
+}
