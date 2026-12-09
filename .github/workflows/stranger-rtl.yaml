@@ -31,6 +31,19 @@ on:
         description: 'gate level: clocks per attempt at most (0 = no cap)'
         type: string
         default: '1000000'
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
+      attempts_ref:
+        description: Revision of the separate v5 stranger attempt fixtures
+        type: string
+        default: origin/v5-stranger
+      rtl_only:
+        type: boolean
+        default: false
   schedule:
     - cron: '17 3 * * 0'    # weekly
   push:
@@ -47,7 +60,7 @@ on:
       - '.github/workflows/stranger-rtl.yaml'
 
 concurrency:
-  group: stranger-rtl-${{ github.ref }}
+  group: stranger-rtl-${{ github.workflow == 'stranger-rtl' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -72,6 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
       - name: Which attempt
@@ -79,13 +93,14 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
           SLOT: ${{ matrix.proto }}
+          ATTEMPTS_REF: ${{ inputs.attempts_ref || 'origin/v5-stranger' }}
         run: |
           k=${SLOT#a}
           case $GROUP in
             test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
             test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
             v5run) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=v5run/stranger
-                   mkdir -p v5run && git archive origin/v5-stranger stranger | tar -x -C v5run ;;
+                   mkdir -p v5run && git archive "$ATTEMPTS_REF" stranger | tar -x -C v5run ;;
           esac
           p=$(echo "$list" | sed -n "$((k + 1))p")
           echo "proto=$p" >> "$GITHUB_OUTPUT"; echo "dir=$dir" >> "$GITHUB_OUTPUT"
@@ -125,6 +140,7 @@ jobs:
           tail -3 out/$PROTO.rtl.log
 
       - name: Gate-level netlist and cell models from the gds run
+        if: ${{ !inputs.rtl_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -143,6 +159,7 @@ jobs:
           curl -fsSL "$B/${C}_io/verilog/${C}_io.v" -o $L/${C}_io/verilog/${C}_io.v
 
       - name: Gate level (Icarus), compared with the RTL trace
+        if: ${{ !inputs.rtl_only }}
         env:
           PROTO: ${{ steps.which.outputs.proto }}
           DIR: ${{ steps.which.outputs.dir }}
@@ -155,9 +172,10 @@ jobs:
         if: always()
         env:
           GROUP: ${{ matrix.group }}
+          RTL_ONLY: ${{ inputs.rtl_only }}
         run: |
           mkdir -p up/$GROUP && cp out/*.json out/*.log out/*.txt up/$GROUP/ 2>/dev/null || true
-          cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true
+          if [ "$RTL_ONLY" != true ]; then cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -171,17 +189,35 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v8
         with:
           pattern: stranger-rtl-*
           path: up
           merge-multiple: true
       - name: Table
+        shell: bash
+        env:
+          RTL_ONLY: ${{ inputs.rtl_only }}
         run: |
+          verdicts=stranger/rule8-verdicts.txt
+          if [ "$RTL_ONLY" = true ]; then
+            awk '$3 == "rtl"' "$verdicts" > expected.txt
+            verdicts=expected.txt
+          fi
+          cp "$verdicts" up/expected.txt
           rc=0
           for g in test1 test2 v5run; do
             { echo "### $g"; echo; cat up/$g/gds.txt 2>/dev/null | head -1; echo
               python3 test/stranger_rtl.py --table up/$g || true; echo; } >> "$GITHUB_STEP_SUMMARY"
           done
-          python3 test/stranger_rtl.py --check up stranger/rule8-verdicts.txt | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          python3 test/stranger_rtl.py --check up "$verdicts" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
           exit $rc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stranger-verdicts
+          path: |
+            up/*/*.rtl.json
+            up/expected.txt

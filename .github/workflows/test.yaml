@@ -1,5 +1,16 @@
 name: test
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
+      meminit_seed:
+        type: string
+        default: ''
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -7,6 +18,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref || github.sha }}
           submodules: recursive
 
       - name: Install iverilog
@@ -24,7 +36,7 @@ jobs:
         run: pip install -r test/requirements.txt
 
       - name: Model, assembler and firmware tests (Python)
-        run: cd sw && python -m pytest -q tests
+        run: cd sw && python -m pytest -q tests --junitxml=../model.xml
 
       - name: RTL vs model lockstep co-simulation
         run: |
@@ -57,6 +69,12 @@ jobs:
             test/results*.xml
             test/output/*
 
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: model-tests
+          path: model.xml
+
   # Real SRAM powers up with random contents; every other job starts the
   # memories at zero. This one runs the model tests, the lockstep and the
   # chip tests with seeded random contents (a new seed each run: the run
@@ -71,10 +89,12 @@ jobs:
         fill: [random, x]
     name: meminit (${{ matrix.fill }})
     env:
-      SEED: ${{ github.run_number }}
+      SEED: ${{ inputs.meminit_seed || github.run_number }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install iverilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
@@ -90,17 +110,18 @@ jobs:
       - name: Model and firmware tests, memories random at power-up
         if: matrix.fill == 'random'
         run: |
+          echo "$SEED" > seed.txt
           echo "PEMU_MEMINIT=random:$SEED"
-          cd sw && PEMU_MEMINIT=random:$SEED python -m pytest -q tests
+          cd sw && PEMU_MEMINIT=random:$SEED python -m pytest -q tests --junitxml=../model.xml
 
       - name: Lockstep co-simulation, memories random at power-up
         if: matrix.fill == 'random'
         run: |
           cd test
           make clean
+          export COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/results_meminit_cosim.xml"
           PEMU_MEMINIT=random:$SEED make TB=core COSIM_SEEDS=150 COSIM_CYCLES=3000
-          test -f results.xml && ! grep failure results.xml
-          cp results.xml results_meminit_cosim.xml
+          python -m cocotb_tools.check_results "$COCOTB_RESULTS_FILE"
 
       - name: Chip-level tests, memories ${{ matrix.fill }} at power-up
         env:
@@ -110,44 +131,66 @@ jobs:
           echo "PEMU_MEMINIT=$PEMU_MEMINIT"
           cd test
           make clean
+          export COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/results_meminit_chip.xml"
           make
-          test -f results.xml && ! grep failure results.xml
-          cp results.xml results_meminit_chip.xml
+          python -m cocotb_tools.check_results "$COCOTB_RESULTS_FILE"
 
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
-          paths: "test/results_meminit*.xml"
+          paths: "results_meminit*.xml"
         if: always()
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: meminit-${{ matrix.fill }}
+          path: |
+            model.xml
+            results_meminit*.xml
+            seed.txt
 
   formal:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        id: cad
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           # Authenticated, so shared runners don't hit the anonymous API rate limit
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Formal proofs (BMC + k-induction)
+      - name: formal/run.sh
         run: DEPTH=16 formal/run.sh
 
-      - name: Timing non-interference (two-copy proofs) and their sanity checks
-        run: formal/ni_run.sh && formal/ni_sanity.sh
+      - name: formal/ni_run.sh
+        id: ni
+        if: "!cancelled() && steps.cad.outcome == 'success'"
+        run: formal/ni_run.sh
+
+      - name: formal/ni_sanity.sh
+        if: "!cancelled() && steps.ni.outcome == 'success'"
+        run: formal/ni_sanity.sh
 
   # The real sigrok-cli judges the stand-in's decoder runs on every test run
   # (including the real-speed protocol checks); see sigrok.yaml
   sigrok:
     uses: ./.github/workflows/sigrok.yaml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
 
   # The RTL tests and the co-simulation on Verilator as well as Icarus: same
   # result and same clock count for every test (see verilator.yaml; the long
   # lockstep there runs only by hand)
   verilator:
     uses: ./.github/workflows/verilator.yaml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
 
   # The 59 hand-written mutations, CI mode (lockstep, plus the SPI tests for
   # SPI mutations), in 10 shards: one job ran past GitHub's 6-hour limit.
@@ -163,6 +206,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install iverilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
@@ -192,7 +237,14 @@ jobs:
             | tar -xz -C ~
 
       - name: Mutation testing (every planted RTL bug must be caught)
+        shell: bash
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           yosys -V
-          python test/mutate.py --shard ${{ matrix.shard }}/10
+          python test/mutate.py --shard ${{ matrix.shard }}/10 | tee ci-mutations.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ci-mutations-${{ matrix.shard }}
+          path: ci-mutations.txt

@@ -5,10 +5,17 @@
 # Run it by hand (it never runs on push):
 #     gh workflow run reproduce.yaml && gh run watch
 name: reproduce
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
 # One run per branch: a newer run cancels the older one still running.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: reproduce-${{ github.workflow == 'reproduce' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -17,6 +24,8 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Build the dev container image
         run: docker build -f .devcontainer/Dockerfile -t pemu-dev .

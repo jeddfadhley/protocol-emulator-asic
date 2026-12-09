@@ -43,6 +43,10 @@ on:
         default: ''
   workflow_call:
     inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
       shards:
         type: number
         default: 0
@@ -79,6 +83,8 @@ jobs:
     name: ${{ matrix.sim }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
       # install 8-26 s. Same package either way (falls back to apt on a miss).
@@ -161,6 +167,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v8
         with:
           pattern: vl-*
@@ -220,6 +228,8 @@ jobs:
     name: lockstep ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - uses: actions/setup-python@v6
         with:
