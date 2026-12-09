@@ -338,13 +338,9 @@ def stage_mutation(c):
 def stage_sigrok(c):
     claim = "independent decoder cross-checks"
     rc, out = c.run([c.python, "-m", "pemu.independent"], "sw", "sigrok.log")
-    passed = re.findall(r"^PASS\s+(\S+(?: \S+)*?)\s{2,}", out, re.M)
-    # counted as the write-up does: both directions of a protocol are one
-    # (UART TX and RX), and SD card commands travel over SPI
-    protos = {re.sub(r" (TX|RX|host|device)$", "", p).replace("SD card cmds", "SPI")
-              for p in passed}
+    # The protocol count is defined once (docs/site/sitenums.py); this stage reports checks only.
     m = re.search(r"^(\d+)/(\d+) passed", out, re.M)
-    got = (f"{m.group(1)}/{m.group(2)} checks pass, {len(protos)} protocols" if m
+    got = (f"{m.group(1)}/{m.group(2)} checks pass" if m
            else "no summary (see build/reproduce/sigrok.log)")
     ok = rc == 0 and m is not None and int(m.group(2)) > 0 and m.group(1) == m.group(2)
     return ("PASS" if ok else "FAIL"), got, claim, ok

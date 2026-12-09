@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Run Chronium firmware in your browser and watch the pins, cycle by cycle.">
+<meta name="description" content="Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way. Run its firmware in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -375,7 +375,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>The guarantee: data decides whether a pin changes, never when, for programs whose branches and waits decide the same way for every input. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -391,8 +391,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
     <div>
       <h2>Simulation</h2>
-      <p>This page runs a JavaScript model. Tests compare it with the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>.</p>
-      <p class="facts">clock 50 MHz · 3 engines × 512 words · 4-word FIFOs · 1,024-word packet RAM with DMA · CRC unit · 8 bidirectional pins, 7 outputs, 5 inputs</p>
+      <p>This page runs a JavaScript model, checked against the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>.</p>
     </div>
     <div>
       <h2>Writing programs</h2>
@@ -4586,7 +4585,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
             + (r.edge ? `Pin ${r.edge.pin} changes at tick ${r.edge.tick} in run ${r.edge.run}; the other run writes no pin on that tick. `
               : `The runs write pins on different ticks from tick ${r.moved}. `)
             + `Responsible: ${lineRef(r)}, which decided differently in the two runs at tick ${r.parted}. `
-            + "This program is outside the guarantee: it covers only programs whose branches and waits decide the same way for every input.";
+            + "This program is outside the guarantee, which holds as long as the program's branches and waits decide the same way.";
         }
         draw(r);
       }, 20);

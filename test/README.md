@@ -1,6 +1,6 @@
-# PEMU testbenches
+# Chronium testbenches
 
-cocotb testbenches for the PEMU chip. See [../docs/verification.md](../docs/verification.md)
+cocotb testbenches for the Chronium chip (code name PEMU). See [../docs/verification.md](../docs/verification.md)
 for the overall strategy.
 
 | File | What it does |
@@ -70,3 +70,28 @@ Using Surfer
 ```sh
 surfer tb.fst
 ```
+
+
+## Running the checks locally
+
+```bash
+python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt && ./reproduce.sh -j4
+export PYTHONPATH=$PWD/sw          # so `from pemu import ...` works from any folder
+```
+
+Native tools first: macOS `brew install python@3.12 icarus-verilog yosys yices2 node`; Ubuntu `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) on `PATH` for the proofs. `sigrok-cli` is optional (`brew install sigrok-cli` pulls about 50 Homebrew formulae; `apt install sigrok-cli` is quick): without it the `sigrok-cli` stage reports SKIP, and every verdict comes from sigrok's decoders run in-process by the stand-in. CI runs the real `sigrok-cli` on every push.
+
+The quick run takes 30–45 minutes on four cores (40 co-simulation seeds, 12 sampled mutations). `--full` adds 150 seeds, every mutation and the program proofs (about 2 hours in CI, [48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339)). `--pads` adds the whole-chip pad proof (28 and 19 minutes for its two jobs in CI, [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)).
+
+Single checks:
+
+```bash
+(cd sw && python -m pytest -q -n 4 tests)      # model, assembler, firmware: 28 min on one core in CI, -n 4 splits it
+(cd sw && python -m pemu.asm programs/uart_tx.pasm)
+python3 stranger/judge.py maple_bus            # one blind-draw verdict on the model
+```
+
+`stranger/judge.py` judges with sigrok's decoders run in-process by the stand-in (`sw/pemu/sigrok.py`); the real `sigrok-cli` judges only the traces it exports with `--export OUT` (see the docstring at the top of `stranger/judge.py`). It takes protocol names only.
+
+For direct cocotb `make` commands, use a path without spaces; `reproduce.sh` handles spaces itself.
+

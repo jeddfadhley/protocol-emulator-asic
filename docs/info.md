@@ -9,7 +9,9 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Chronium is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
+Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way.
+
+It is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
 sampling pins with cycle-exact timing. Hardware protocols (UART, SPI, I2C, WS2812, SD card commands and
 more) are firmware, so new protocols can be added after the chip is made.
 

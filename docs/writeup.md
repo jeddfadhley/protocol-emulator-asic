@@ -9,7 +9,7 @@ Figures: docs/figures/make_writeup_figures.py draws every wu-*.svg (board charts
 
 # Chronium: a protocol chip whose pin timing you can calculate
 
-Chronium is a small chip that can speak almost any wire protocol, because every protocol is a program. You load the program, and you can work out from it, by hand, exactly when each pin will change. [Manual](isa.md) · [Pins](../info.yaml)
+Chronium is a small chip that runs wire protocols as programs. You load the program, and you can work out from it, by hand, exactly when each pin will change. [Manual](isa.md) · [Pins](../info.yaml)
 
 ![Angled view of the signed-off layout: power straps glowing pink to amber above cyan, pink and purple signal wiring, with four lavender SRAM blocks over a magenta grid floor](media/render/pemu-v5-hero-1200.jpg)
 

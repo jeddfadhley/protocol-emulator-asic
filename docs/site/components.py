@@ -132,7 +132,7 @@ def maple():
 <div class="panel-pad"><p class="label">Host configuration</p><code class="config">crc_out=True, <mark>crc_poly=0x0100</mark></code>
 <p class="label">Firmware excerpt · word address</p><div class="listing">{''.join(excerpt)}</div>
 <p class="note">The two one-bit OUTs feed the CRC. The marked instruction copies the result into the output shift register.</p>
-<details><summary>All {len(code)} instructions</summary><pre>{escape(program)}</pre></details></div>
+</div>
 <footer>{source('stranger/maple_bus/maple_tx.pasm', 'Assembly source')} · {source('stranger/maple_bus/attempt.py', 'Host configuration')}</footer></div>
 <div class="scope"><header>Decoded frame 1 <small>Full-chip RTL</small></header>
 <div class="panel-pad"><dl class="fields"><dt>Header</dt><dd>{header}</dd><dt>Payload</dt><dd>{payload}</dd>

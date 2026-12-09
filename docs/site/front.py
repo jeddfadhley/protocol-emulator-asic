@@ -9,7 +9,7 @@ import re
 from html import escape
 
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
-from sitenums import MEASUREMENT, N, run, t
+from sitenums import LIMITS, MEASUREMENT, N, STORY_SENTENCE, STORY_SHORT, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -69,21 +69,17 @@ def next_page(url, label):
 
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
-<p class="desc">A protocol chip whose pin timing you can calculate.</p>
-<p class="lede">Data can decide whether a pin changes, but not when. Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that, while the program’s branches and waits decide the same way, changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
+<p class="desc">{escape(STORY_SHORT)}</p>
+<p class="lede">{escape(STORY_SENTENCE)} Three engines run short programs on counted clock ticks, and a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a> <a href="judges.html">For judges: ten minutes</a></p></div>
-<figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
-poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
-<figcaption class="cap">{t("hero-video", "A 60-frame preview of the VGA demo scene. The VGA demo also runs on a real monitor from the FPGA board.")}
-<a href="demos.html#video">On the board</a></figcaption></figure></div>'''
+<a href="playground/index.html">Open the playground</a> <a href="judges.html">For judges: ten minutes</a></p></div></div>'''
 
 
 def stats():
     return f'''<dl class="stats">
 <div><dt>protocol output pins where data cannot move an edge, proven for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs-all", "15 of 15")}</dd></div>
-<div><dt>of sigrok’s logic-level decoders ({t("blind-split")}): each transmitter written by a fresh AI agent and passed by sigrok on the chip’s reference model. {t("blind-access")} <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
+<div><dt>of sigrok’s logic-level decoders ({t("blind-split")}): each transmitter written by a fresh AI agent and passed by sigrok on the chip’s reference model; {t("blind-access-short")}. <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
 <div><dt>width of the measured input-to-output delay on the FPGA board: one clock, as predicted, with or without host traffic. <a href="verification.html#on-the-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
 
 
@@ -117,13 +113,9 @@ REQUIRED = [
 
 
 def protocol_row():
-    """The protocols the brief asks for, as one row; the full table with programs and checks is in the write-up."""
-    items = [("UART", ""), ("SPI controller", ""), ("SPI device", ""), ("I2C controller", ""), ("USB low speed", ""),
-             ("USB full speed", "receive"), ("Ethernet 10BASE-T", ""), ("CAN 2.0A", "")]
-    cells = "".join(f'<li>{name}' + (f' <small>{note}</small>' if note else '') + '</li>' for name, note in items)
-    return (f'<section class="proto" id="protocols"><h2>The protocols the brief asks for</h2><ul class="proto-row">{cells}</ul>'
-            '<p>All run in simulation; USB and Ethernet have not yet been tried with a real host or network. '
-            '<a href="writeup.html#protocols">Programs and checks</a></p></section>')
+    """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
+    return ('<section class="proto" id="protocols"><p>UART, SPI, I2C, USB, Ethernet and CAN are programs of 4 to 42 instructions '
+            '(the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
 def layout_render():
@@ -134,11 +126,13 @@ def layout_render():
             '<a href="reference.html#layout-renders">More renders</a></figcaption></figure>')
 
 
+def limits_list():
+    """The canonical four limits (sitenums.LIMITS), the same words on every page."""
+    return '<ul class="limits">' + "".join(f"<li>{escape(l)}</li>" for l in LIMITS) + '</ul>'
+
+
 def short_limits():
-    return f'''<ul class="limits"><li>No silicon. {t("fpga")}</li>
-<li>The blind tests judged transmitters in simulation; the AI programmers could read the published decoder and judge source.</li>
-<li>The timing proof covers digital RTL edges, not clock-to-pad delay or glitches on the routed chip.</li></ul>
-<p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'''
+    return limits_list() + '<p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'
 
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
@@ -157,8 +151,7 @@ def landing():
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
             + protocol_row() + layout_render()
-            + '<section class="home-limits" id="limits"><h2>What is not shown</h2>' + short_limits() + '</section>'
-            + next_page("writeup.html", "the write-up"))
+            + '<section class="home-limits" id="limits"><h2>What is not shown</h2>' + short_limits() + '</section>')
 
 
 # ---------------------------------------------------------------- verification
@@ -166,39 +159,33 @@ def landing():
 def evidence_rows():
     return [
         ("Pad-timing proof (induction)",
-         f"Two whole chips compared at their output pads. On {t('pad-outputs')} protocol outputs, data can suppress an edge "
-         f"but not move it, for runs of any length. {t('pad-neg')} negative checks must each produce a counterexample.",
+         f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
+         f"{escape(STORY_SHORT[:-1].lower())}, for runs of any length. {t('pad-neg')} negative checks must each produce a counterexample.",
          "Clock-to-pad delay and glitches on the routed chip; the SPI MISO pin; the memories.", run("pad-run", "CI run")),
         ("Firmware proofs (bounded)",
-         f"{t('firmware-proofs')} shipped programs (UART, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
+         f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",
          "Runs longer than one or two frames; other programs.", source("formal/prog/run.sh", "Runner")),
         ("Lockstep against the model",
-         f"RTL equals the Python model on every clock: {t('seeds')} seeds in CI and {t('coverage')} named coverage conditions "
-         f"that must each be hit. A long run covered {t('long-clocks')} random clocks.",
+         f"RTL equals the Python model on every clock: {t('lockstep-ci')} in every CI run, and {t('long-clocks')} random clocks in the long run.",
          "A mistake shared by the model and the RTL; the SPI interface.", run("long-run", "Long run")),
         ("Chip tests over SPI",
          f"{t('chip-tests-pass')} tests pass, 1 optional test skipped. They run real firmware on the whole chip through the SPI pins against separately written device models.",
          "The device models are the project’s own.", run("test-run", "CI run")),
         ("Mutation testing", f"{t('mutants')} planted RTL bugs are caught by the tests.",
          "Bugs written by the same authors as the tests.", source("test/mutate.py", "Mutants")),
-        ("Gates equal RTL", f"Sequential equivalence of the signed-off netlist and the RTL: {t('eq-points')} comparison points, none different.",
-         "Delays. The SRAMs are black boxes.", run("eq-run", "CI run")),
-        ("Gate-level simulation", f"The chip tests on the routed netlist: {t('gl-zero', '172 pass, 3 skipped')} with zero delay; "
-         f"with SDF delays at {t('signoff-clock')}, {t('gl-timed-count')} pass at the slow, typical and fast corners.",
-         "Three long bit-error-rate tests; the SRAM macros' internal timing beyond their own models.", run("gl-timed-run", "Timed run")),
+        ("Gates equal RTL; gate-level simulation",
+         f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With SDF delays at "
+         f"{t('signoff-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}.",
+         "Three long bit-error-rate tests; the SRAM macros' internal timing beyond their own models.", run("gl-timed-run", "Timed run") + " · " + run("eq-run", "Equivalence run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-strict')} of sigrok’s logic-level decoders ({t('blind-split')}) passed blind on the reference model; Round 3: {t('round3')}, "
          f"no rule broken. Draws 1 and 2 rerun through the SPI pins on the RTL: {t('draw-rtl-total')}.",
-         "Receivers and real devices. The programmers could read the published decoder and judge source.", '<a href="results.html">Results</a>'),
+         "Receivers and real devices. The agents could read the decoder source.", '<a href="results.html">Results</a>'),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band.",
          "Silicon. A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
-        ("Tests written from the specification",
-         f"Another vendor’s AI wrote {t('outside-tests')} tests without seeing the code. The RTL passed {t('outside-pass')} "
-         f"and failed {t('outside-fail')}; all failures test register behaviour that was changed on purpose.",
-         "Areas the specification does not describe.", source("docs/verification.md", "Records")),
         ("Layout sign-off", f"Setup and hold met at {t('signoff-clock')} on the routed tile; slow-corner setup margin "
          f"{t('signoff-slack')}. Firmware and documents assume {t('run-clock')}.", "Measurement on silicon.", run("signoff-run", "gds run")),
     ]
@@ -209,13 +196,6 @@ def evidence_table():
                    for m, shows, gap, link in evidence_rows())
     return ('<div class="card tw"><table class="evidence stack"><thead><tr><th scope="col">Method</th><th scope="col">Shows</th>'
             '<th scope="col">Does not cover</th><th scope="col">Record</th></tr></thead><tbody>' + body + '</tbody></table></div>')
-
-
-def timing_proof():
-    return f'''<p>The proof compares two copies of the whole three-engine chip at their output ports, with both clock edges modelled.
-For each of the {t("pad-outputs")} protocol outputs it establishes one set of permitted clock edges for runs of any length. A pin can change only within that set, in either run. Data can leave a pin at its current level; it cannot add or move an edge.</p>
-<p>Checked by k-induction, so it holds for runs of any length; {t("pad-neg")} negative checks must each produce a counterexample. It does not cover wire and gate delays on the routed chip, inputs that change near a clock edge, the SPI MISO pin or the memories. {source("formal/ni_pad.v", "Matched inputs")} · {source("formal/ni_pad_sanity.sh", "Negative checks")} · <a href="isa.html#2-engines">Engine timing</a></p>
-<p>Run it with <code>bash formal/ni_pad.sh</code> from the repository root. {run("pad-run", "Recorded run")}</p>'''
 
 
 REPRODUCE = """```sh
@@ -230,12 +210,10 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 
 def verification_limits():
-    return f'''<ul class="limits"><li>No silicon. {t("fpga")} {run("fpga-run", "Bitstream build")}</li>
-<li>{t("gl-timed", "Timed (SDF) gate-level simulation of the lock commit's layout passes 178 tests at the slow, typical and fast corners, but leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros' own models.")} {run("gl-timed-run", "Timed gate-level run")}</li>
-<li>The blind tests judged transmitters in simulation, and the AI programmers could read the published sigrok decoder and judge source. Receivers and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
-<li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#draws-on-the-chip">Analysis</a></li>
-<li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>
-<p><a href="writeup.html#limits-and-reproduction">Commands to reproduce every check</a> · {source("docs/verification.md", "Full verification records")}</p>'''
+    extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros\' own models. '
+             + run("gl-timed-run", "Timed run") + '</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
+    return (limits_list() + extra + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
+            + source("docs/verification.md", "Full verification records") + '</p>')
 
 
 def on_the_board():
@@ -246,32 +224,26 @@ def on_the_board():
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer, not a scope: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<p><b>Reflex.</b> The latency theorem predicts a delay band exactly one clock (20 ns) wide whatever the host does; the board measured {t("reflex-none", w(b["none"]))} with no traffic and {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip, and 8 of 20,000 edges came one clock later during program-memory writes, the one case the theorem allows. <a href="writeup.html#measured-on-a-real-board">Charts and method</a></p>
-<p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output. The spread is {t("bridge-width", w(b["bridge"]))}, against 120 ns predicted. {t("bridge-offset", "5,000 of 5,000 frames inside the predicted window; the board adds a fixed ~12 ns pad delay, the same as in the reflex test.")} <a href="writeup.html#measured-on-a-real-board">Bridge chart</a></p>
+<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip. <a href="writeup.html#measured-on-a-real-board">Charts and method</a></p>
+<p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output inside the predicted 120 ns window (spread {t("bridge-width", w(b["bridge"]))}). <a href="writeup.html#measured-on-a-real-board">Bridge chart</a></p>
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Timing X-ray: the UART receiver hit with glitches, compared with the prediction from its program</td><td data-label="Result">{t("board-xray", "0 of 20,153 cells differ")}</td></tr>
-<tr><td data-label="Test">10 protocols captured on the probe and decoded by <code>sigrok-cli</code> (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies)</td><td data-label="Result">{t("board-captures", "same decode as the stand-in; 1,615 of 1,616 edges within one sample of the model")} {run("board-capture-run", "sigrok run")}</td></tr>
+<tr><td data-label="Test">10 protocols captured on the probe and decoded by <code>sigrok-cli</code> (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies)</td><td data-label="Result">{t("board-captures", "same decode as the stand-in; 1,615 of 1,616 edges within one sample of the model. WS2812 low times were outside the datasheet windows: fixed in firmware (d41a6622), board not yet recaptured")} {run("board-capture-run", "sigrok run")}</td></tr>
 <tr><td data-label="Test">Sound-card mode: a full song played from the board, recorded on the probe</td><td data-label="Result">{t("board-dac", "0.98 correlation with the stream sent")}</td></tr>
 </tbody></table></div>
 <p>{t("board-finding", "The board found three bugs, all in the host tool and all fixed, and no chip faults.")} <a href="{REPO}/commit/3da348f2">X-ray fix</a> · {fix.replace(">fix<", ">Exit fix<")} · <a href="{REPO}/tree/4777d9f1/docs/board-capture-2026-12-09">Captures</a></p>'''
 
 
 def verification_page(render):
-    hook = tiles([(t("pad-outputs-all", "15 of 15"), "protocol output pins covered by the pad-timing proof", "#timing-proof"),
-                  (t("eq-points"), "netlist points equal to the RTL", "#evidence"),
-                  (t("mutants"), "planted bugs caught", "#evidence"),
-                  (t("reflex-band"), "measured input-to-output delay on the FPGA board: one clock, as predicted", "#on-the-board"),
-                  (t("blind-strict"), "sigrok decoders passed blind on the model", "results.html")])
+    hook = ''
     hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Six steps left to right: model, RTL, '
              'gates, layout, board, and silicon (not made yet), each checked against the one before">'
              '</figure>' + phone_flow(LADDER, "ladder"))
-    hook += '<p class="judges-link"><a href="judges.html">For judges: five checks to run in ten minutes</a></p>'
+    hook += '<p class="judges-link"><a href="judges.html">For judges: five checks in ten minutes</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
-               [("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
-                ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
-            chapter("evidence", "What each check shows", evidence_table())
-            + chapter("timing-proof", "The pad-timing proof", timing_proof())
+               [("evidence", "What each check shows"), ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
+            chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + evidence_table())
             + chapter("on-the-board", "On the FPGA board", on_the_board())
             + chapter("limits", "Limits", verification_limits()), next_page("results.html", "protocol results"))
 
@@ -307,18 +279,17 @@ def coverage_grid():
 def results_page():
     tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind on the reference model: {t("blind-split")}</dt><dd>{t("blind-strict")}</dd></div>
 <div><dt>in Round 3: the 18 protocols the project already ships plus Z80, written blind, no rule broken</dt><dd>{t("round3")}</dd></div></dl>'''
-    rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder and judge source. The host could load firmware and supply data; the firmware had to do the protocol work (one pass, morse, used host help: the host looked up the dot-dash table). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
+    rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to one agent. {escape(N["blind-access"])} The host could load firmware and supply data; the firmware had to do the protocol work (one pass, morse, used host help: the host looked up the dot-dash table). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
 <div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''
     round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh programmers in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
-<p>{t("round4", "Round 4, the last eight decoders, is pre-registered and runs next.")}</p>'''
-    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>Draws 1 and 2 (20 decoders drawn at random) were also rerun on the chip’s RTL, with every host access sent over the SPI pins: {t("draw-rtl-total")} decode. FlexRay and LFAST pass on the reference model and fail on the chip for the same reason. Both refill the transmit FIFO from the host during the frame: FlexRay drains a 16-bit word every {t("flexray-clocks")} clocks and LFAST every 160. A write through the SPI port takes about {t("spi-write-clocks")} clocks, so the FIFO empties mid-frame. The limit is the host’s data rate through SPI, not the engine. {source("test/stranger_slowhost.py", "Host-rate experiment")} · {run("draw-run", "RTL workflow run")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
+'''
+    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>Draws 1 and 2 (20 decoders drawn at random) were also rerun on the chip’s RTL, with every host access sent over the SPI pins: {t("draw-rtl-total")} decode. FlexRay and LFAST pass on the reference model and fail on the chip for the same reason. Both need a host word every {t("flexray-clocks")} to 160 clocks; an SPI write takes about {t("spi-write-clocks")}, so the FIFO empties mid-frame. {source("test/stranger_slowhost.py", "Host-rate experiment")} · {run("draw-run", "RTL workflow run")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
     maple_text = '''<p>Maple uses two wires. Each takes a turn carrying a bit while the other signals when to read it. The frame ends with the exclusive-or (XOR) of its header and payload bytes. The chip has no XOR instruction. The programmer set the CRC polynomial to x⁸ + 1, so shifting the bytes through the checksum unit computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
     under = (f'<p class="grid-note">The 60 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
-             'rewritten blind in Round 3. All were judged on the reference model’s pins, not on the RTL or the board, and the '
-             'programmers could read the published decoder and judge source.</p>')
-    return doc("Protocol results", "A fresh AI agent wrote a transmitter for each sigrok decoder; sigrok judged it on the reference model. " + N["blind-access"], tally + coverage_grid() + under,
+             'rewritten blind in Round 3. All were judged on the reference model’s pins.</p>')
+    return doc("Protocol results", "A fresh AI agent wrote a transmitter for each sigrok decoder; sigrok judged it on the reference model.", tally + coverage_grid() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)

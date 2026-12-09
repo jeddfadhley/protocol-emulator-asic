@@ -8,6 +8,20 @@ from components import REPO
 
 RUNS = f"{REPO}/actions/runs/"
 
+# The one statement of the claim (owner's wording, 9 Dec). Used verbatim as the first sentence of the landing page,
+# README, judges page, datasheet, info.yaml, the playground dare and the meta description; tools/selfcheck.py
+# flags any other wording.
+STORY_SENTENCE = "Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way."
+STORY_SHORT = "Data decides whether, never when."
+# The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
+# the long list is on Verification (docs/verification.md section 4).
+LIMITS = [
+    "No silicon. The same RTL runs on a Basys 3 FPGA board; no outside device has answered it yet.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits decide the same way.",
+    "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
+    "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
+]
+
 N = {
     # Layout sign-off: gds run 48222617918 (README.md:7 on lock-candidate). Firmware and docs assume 50 MHz.
     "signoff-clock": "66 MHz",
@@ -29,6 +43,8 @@ N = {
     "blind-raw": "65 of 68",
     "round3": "19 of 19",
     # What the blind agents had (stranger/README.md rules, SWEEP-RESULTS.md); same words on every page.
+    "blind-access-short": "written by fresh AI agents; not a hidden test",
+    "lockstep-ci": "150 random programs x 3,000 clocks",
     "blind-access": "Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.",
     "round3-breaches": "0",
     "round3-drand": "34676212",
@@ -38,7 +54,7 @@ N = {
     "draw-rtl-total": "18 of 20",
     "draw2-model": "10 of 10",
     "draw2-rtl": "9 of 10",
-    "draw-run": "48221258774",
+    "draw-run": "48377566561",
     # Lockstep: docs/verification.md:20.
     "seeds": "150",
     "coverage": "34",
@@ -124,6 +140,6 @@ def run(key, label):
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
 # The description repeats blind-strict in words; keep them in step.
-DESCRIPTION = (f"Chronium is a protocol chip for Tiny Tapeout whose pin timing you can calculate. A proof on the whole chip shows that data "
-               f"cannot move an output edge while the program's branches and waits decide the same way. 60 of sigrok's 68 logic-level decoders (54 protocols, 6 measurement decoders) passed blind on the reference model. "
+DESCRIPTION = (f"{STORY_SENTENCE} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
+               f"60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

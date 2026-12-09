@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import N  # noqa: E402
+from sitenums import LIMITS, N, STORY_SENTENCE  # noqa: E402
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -41,33 +41,33 @@ SUPERSEDED = [r"64 for a CAN receiver", r"`eth_tx` 16, `eth_rx` 15", r"4\.6 hour
 README_NUMS = [
     (r"Setup (\+[\d.]+) ns slow", "signoff-slack", lambda v: v.replace(" ns", "")),
     (r"(\d+ of \d+) tests pass at the slow, typical and fast", "gl-timed-count", None),
-    (r"for all (\d+) shipped program configurations", "timing-configs", None),
-    (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
-    (r"\((\d+) mismatches\)", "timing-mismatches", None),
-    (r"(\d+) write no output pin", "timing-nowrite", None),
-    (r"(\d+) write pins on fixed ticks", "timing-fixed", None),
-    (r"and (\d+) are flagged: a data decision", "timing-flagged", None),
     (r"(\d+) of sigrok's 68 logic decoders pass", "blind-strict", lambda v: v.split(" of ")[0]),
     (r"\((\d+ protocols and \d+ measurement decoders);", "blind-split", None),
     (r"(\d+) of the protocols and all 6 measurement decoders were new", "blind-new", lambda v: v.split()[0]),
     (r"(\d+ of \d+) decode \(\[", "draw-rtl-total", None),
-    (r"(\d+) of 180 pass", "outside-pass", None),
-    (r"the other (\d+) test behaviour", "outside-fail", None),
-    (r"acknowledges frames is (\d+) \(`can_rx_line`", "can-rx-line", None),
-    (r"(\d+) without it, `can_rx`", "can-rx", None),
+    (r"(written by fresh AI agents; not a hidden test)", "blind-access-short", None),
     (r"`eth_tx_fcs`\]\([^)]*\) (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line`\]\([^)]*\) (\d+)", "eth-rx-line", None),
     (r"USB low-speed device \((\d+) instructions\)", "usb-dev", None),
     (r"USB device: (enumerates as .*?hardware) \(", "usb-status", None),
-    (r"USB: (enumerates as .*?hardware);", "usb-status", None),
     (r"USB HID keyboard \((\d+)\)", "usb-hid", None),
-    (r"program proofs \((about 2 hours) in CI", "repro-full", None),
-    (r"\((28 and 19 minutes) for its two jobs", "pad-minutes", None),
     (r"(\d+) protocols in all", "protocols", None),
-    (r"(Eight) shipped programs meet", "firmware-proofs", None),
+    (r"Lockstep co-simulation every clock: (.*?) in every CI run", "lockstep-ci", None),
+    (r"in every CI run, (.*?) random clocks in the long run", "long-clocks", None),
+    (r"Sequential equivalence, ([\d,]+) comparison points", "eq-points", None),
+    (r"\[(\d+)\]\([^)]*\) \(the `formal-pads` workflow name", "isa-run", None),
     (r"Run Chronium at \*\*(\d+ MHz)\*\*", "run-clock", None),
     (r"signed off at (\d+ MHz) \(", "signoff-clock", None),
 ]
+
+# Other wordings of the claim. The claim is sitenums.STORY_SENTENCE / STORY_SHORT, verbatim.
+# docs/writeup.md is rewritten from sitenums by its own agent and is checked once it lands.
+STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", r"except through a branch",
+                  r"decide the same way for every input", r"decide the same way for any data",
+                  r"whose pin timing you can calculate", r"almost any wire protocol",
+                  r"data cannot move (its|an) output edge", r"while the program's branches and waits"]
+STORY_FIRST = ["README.md", "docs/judges.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
+LIMITS_PAGES = ["README.md", "docs/judges.md"]                 # must list the four LIMITS verbatim
 
 
 def main():
@@ -108,6 +108,21 @@ def main():
             r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True)
             if r.returncode:
                 bad.append(f"{rel}: commit {sha} is not in this branch's history")
+    for rel in PUBLIC + ["info.yaml", "docs/playground/template.html"]:
+        if rel == "docs/writeup.md" or not (ROOT / rel).exists() or rel.endswith("selfcheck.py"):
+            continue
+        for i, line in enumerate((ROOT / rel).read_text().splitlines(), 1):
+            for pat in STORY_VARIANTS:
+                if re.search(pat, line):
+                    bad.append(f"{rel}:{i}: claim worded differently ('{pat}'): {line.strip()[:100]}")
+    for rel in STORY_FIRST + ["info.yaml", "docs/playground/template.html"]:
+        if STORY_SENTENCE not in (ROOT / rel).read_text():
+            bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
+    for rel in LIMITS_PAGES:
+        text = (ROOT / rel).read_text()
+        for lim in LIMITS:
+            if f"- {lim}" not in text:
+                bad.append(f"{rel}: canonical limit missing: {lim[:60]}")
     readme = (ROOT / "README.md").read_text()
     for pat, key, norm in README_NUMS:
         hits = re.findall(pat, readme)
