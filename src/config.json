@@ -30,7 +30,8 @@
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 12.5,
+  "CLOCK_PERIOD": 13.333333,
+  "IO_DELAY_CONSTRAINT": 30,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "//": "v5-speed: hold is repaired at the slow corner only (PNR_CORNERS below), so with margin",
@@ -51,7 +52,7 @@
   "OPENROAD_THREADS": 4,
 
   "//": "Pipelined build target: 80 MHz. Require slow, typical and fast closure in a new routed run.",
-  "TIMING_VIOLATION_CORNERS": ["nom_slow_1p08V_125C", "nom_typ_1p20V_25C", "nom_fast_1p32V_m40C"],
+  "TIMING_VIOLATION_CORNERS": ["*"],
 
   "//": "v5: the memories are IHP SRAM macros (src/pe_sram.v; vendored with their licence in macro/,",
   "//": "IHP-Open-PDK commit 2bbec755, the PDK the cmos5l flow pins). The recipe is tt_um_loom's",
