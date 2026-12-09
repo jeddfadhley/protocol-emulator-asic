@@ -1,0 +1,219 @@
+# Differential fuzzing of the timing pass (docs/fuzz-timing.md).
+#
+#   rtl    - shards of seeded random cases: the timing pass's table, the
+#            Python model's pin edges, the RTL in Icarus, pair runs with
+#            different data (test/fuzz_timing/fuzz_timing.py).
+#   gl-in  - the lock commit's gate-level netlist (gds run) and the PDK's
+#            cell models at that run's PDK commit.
+#   gl     - a smaller sample of the same seeds on the netlist (zero delay).
+#   merge  - one table, every failure, the verdict.
+#
+# Run: gh workflow run fuzz-timing.yaml --ref <branch> [-f shards=30] [-f cases_per_shard=100]
+name: fuzz-timing
+
+on:
+  # create: registers the workflow when the branch is pushed; the jobs are skipped.
+  create:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'RTL shards'
+        type: number
+        default: 30
+      cases_per_shard:
+        description: 'cases per RTL shard (seeds 1 .. shards * cases)'
+        type: number
+        default: 100
+      gl_shards:
+        description: 'gate-level shards'
+        type: number
+        default: 10
+      gl_cases_per_shard:
+        description: 'cases per gate-level shard (seeds 1 .. gl_shards * cases)'
+        type: number
+        default: 20
+      clocks:
+        description: 'clocks of host traffic after the start writes'
+        type: number
+        default: 3000
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist from (default: the lock commit 05ab685)'
+        type: string
+        default: '48342849016'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    outputs:
+      rtl: ${{ steps.m.outputs.rtl }}
+      gl: ${{ steps.m.outputs.gl }}
+    steps:
+      - id: m
+        env:
+          S: ${{ inputs.shards }}
+          G: ${{ inputs.gl_shards }}
+        run: |
+          echo "rtl=$(python3 -c "import json,os; print(json.dumps(list(range(1, int(os.environ['S']) + 1))))")" >> "$GITHUB_OUTPUT"
+          echo "gl=$(python3 -c "import json,os; print(json.dumps(list(range(1, int(os.environ['G']) + 1))))")" >> "$GITHUB_OUTPUT"
+
+  rtl:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.rtl) }}
+    name: rtl ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Timing pass vs model vs RTL, pair runs
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ inputs.shards }}
+          N: ${{ inputs.cases_per_shard }}
+          CLOCKS: ${{ inputs.clocks }}
+        run: |
+          set +e
+          python3 test/fuzz_timing/fuzz_timing.py --first "$SHARD" --stride "$SHARDS" --count "$N" \
+              --clocks "$CLOCKS" --sim rtl --out out 2>&1 | tee out-log.txt
+          echo "exit $?" >> out-log.txt
+          mkdir -p out && mv out-log.txt out/log-rtl-$SHARD.txt
+          ls out/summary-*.json   # no summary: the shard itself broke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fuzz-timing-rtl-${{ matrix.shard }}
+          path: out/
+          retention-days: 90
+
+  gl-in:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Netlist and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          mkdir -p in
+          cp sub/tt_submission/tt_um_jeddfadhley_protocol_emu.v in/netlist.v
+          PDK=$(jq -r .PDK sub/tt_submission/pdk.json); VER=$(jq -r .PDK_VERSION sub/tt_submission/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $PDK at $VER" >> gds.txt
+          cp gds.txt in/
+          (cd in && sha256sum netlist.v stdcell.v udp.v) | tee -a in/gds.txt
+          cat in/gds.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-timing-gl-inputs
+          path: in/
+          retention-days: 30
+
+  gl:
+    needs: [plan, gl-in]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.gl) }}
+    name: gl ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v8
+        with:
+          name: fuzz-timing-gl-inputs
+          path: in
+      - name: Timing pass vs model vs gate-level netlist, pair runs
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ inputs.gl_shards }}
+          N: ${{ inputs.gl_cases_per_shard }}
+          CLOCKS: ${{ inputs.clocks }}
+        run: |
+          set +e
+          python3 test/fuzz_timing/fuzz_timing.py --first "$SHARD" --stride "$SHARDS" --count "$N" \
+              --clocks "$CLOCKS" --sim gl --netlist in/netlist.v --cells in/stdcell.v --udp in/udp.v \
+              --out out 2>&1 | tee out-log.txt
+          echo "exit $?" >> out-log.txt
+          mkdir -p out && mv out-log.txt out/log-gl-$SHARD.txt
+          cp in/gds.txt out/gds-$SHARD.txt
+          ls out/summary-*.json   # no summary: the shard itself broke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fuzz-timing-gl-${{ matrix.shard }}
+          path: out/
+          retention-days: 90
+
+  merge:
+    needs: [plan, rtl, gl]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fuzz-timing-*-*
+          path: res
+      - name: Table, failures and verdict
+        run: |
+          rm -rf res/fuzz-timing-gl-inputs
+          mkdir -p fig
+          cp -r res fig/shards
+          set +e
+          python3 test/fuzz_timing/fuzz_timing.py --merge res --md fig/fuzz-timing-table.md
+          rc=$?
+          set -e
+          ls res | wc -l
+          { echo "## Timing-pass fuzz"; echo; head -c 60000 fig/fuzz-timing-table.md; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fuzz-timing
+          path: fig/
+          retention-days: 90
