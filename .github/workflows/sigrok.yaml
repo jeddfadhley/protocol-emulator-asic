@@ -28,9 +28,25 @@
 # ubuntu-24.04: decoders are Python, and Python 3.12 changed float sum()
 # (compensated summation), which moves one graycode 'average' text by
 # 1 ns (777 vs 778 ns) between 3.11 and 3.12. Same interpreter, same text.
+#
+# realrx (only by hand: gh workflow run sigrok.yaml -f realrx=true; the jobs
+# above are skipped then): the real-world receive test of docs/realrx.md
+# judged by the real sigrok-cli. It fetches the harvested captures by
+# SHA-256 at their pinned commits (never committed; round 7's copyleft group
+# is not fetched), cuts the same windows, runs the chip model on them, writes
+# each window as a sigrok session file, and runs sigrok-cli 0.7.2 +
+# libsigrokdecode built at the pinned commit on every one: its annotations
+# must equal the stand-in's, and the bytes taken from them recount the
+# result against the chip's bytes. Only results.json and the report are
+# uploaded (not the windows).
 name: sigrok
 on:
   workflow_dispatch:
+    inputs:
+      realrx:
+        description: 'Run only the real-world receive job'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -39,6 +55,7 @@ on:
         default: ''
 jobs:
   export:
+    if: ${{ !inputs.realrx }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -196,3 +213,71 @@ jobs:
           path: |
             independent.txt
             stranger.txt
+
+  realrx:
+    if: ${{ inputs.realrx }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev \
+            python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/libsigrokdecode
+          git -C build/libsigrokdecode checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/libsigrokdecode && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - name: sigrok-cli version
+        run: LD_LIBRARY_PATH=$HOME/srd/lib $HOME/srd/bin/sigrok-cli --version
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Fetch the captures by hash (round 6; round 7 without the copyleft group)
+        run: |
+          cd sw && python -s -E -c "
+          from pemu.nn import r6data as R6, r7data as R7
+          R6.fetch('$GITHUB_WORKSPACE/build/nn/r6_data')
+          R7.fetch('$GITHUB_WORKSPACE/build/nn/r7_data', names=[n for n, s in R7.SOURCES.items() if not s.get('copyleft')])"
+          du -sh $GITHUB_WORKSPACE/build/nn/*
+      - name: Windows, chip model, stand-in; write the windows as sigrok session files
+        run: |
+          mkdir -p out/realrx
+          cd sw && python -s -E -m pemu.realrx run -j 4 --data $GITHUB_WORKSPACE/build/nn \
+            --sr $GITHUB_WORKSPACE/out/realrx --out $GITHUB_WORKSPACE/out/realrx/results.json > ../out/realrx-run.log
+          tail -40 ../out/realrx-run.log
+          python -s -E -m pemu.realrx report ../out/realrx/results.json > ../out/realrx-report.md
+      - name: Judge with sigrok-cli built at the pinned commit
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          cd sw && python -s -E -m pemu.realrx judge ../out/realrx/manifest.json -j 4 \
+            --cli $HOME/srd/bin/sigrok-cli
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: realrx-results
+          path: |
+            out/realrx/results.json
+            out/realrx-run.log
+            out/realrx-report.md
