@@ -99,6 +99,16 @@ def test_drum_gap_unit():
     assert two - one == band.GAP_UNIT
 
 
+def test_kick_and_snare_together():
+    """One sound at a time: on beats 2 and 4 the snare stays, elsewhere the kick."""
+    beat = 600_000
+    hits = [(0, band.KICK), (0, band.SNARE), (beat, band.KICK), (beat, band.SNARE),
+            (2.5 * beat, band.KICK), (2.5 * beat, band.SNARE), (3 * beat, band.SNARE), (3 * beat, band.KICK)]
+    _, played, dropped = band.drum_words(hits, beat)
+    assert [k for _, k in played] == [band.KICK, band.SNARE, band.KICK, band.SNARE]
+    assert dropped == [(0, band.SNARE), (beat, band.KICK), (2.5 * beat, band.SNARE), (3 * beat, band.KICK)]
+
+
 def _short(song_ms=400):
     return band.build(songs.GUT_GENUG), song_ms * 1000
 

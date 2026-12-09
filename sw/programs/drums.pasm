@@ -149,7 +149,8 @@ snare:                      ; w from 62, a sample every 124 + 13 ticks
     mov x, x + x
     mov osr, x              ; w = 62
     set x, 31
-    mov crc, x              ; the noise seed
+    mov x, ::x              ; 0xF800: the noise seed (the output bit, CRC[15], is 1 at once)
+    mov crc, x
 sstage:
     set x, 1
     mov isr, x
@@ -211,12 +212,12 @@ sexit:
     mov y, y
     mov y, y
     mov y, y
-    mov y, y
 hat:                        ; w from 36, a sample every 48 + 13 ticks
     set x, 18
     mov x, x + x
     mov osr, x              ; w = 36
     set x, 31
+    mov x, ::x              ; 0xF800, as for the snare
     mov crc, x
 hstage:
     set x, 1

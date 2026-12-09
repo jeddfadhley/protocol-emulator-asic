@@ -29,7 +29,7 @@ MIN_STRETCH, MAX_STRETCH = 3, 4095 + 3               # ticks a word can last
 GAP_UNIT = 1027                                      # drums: ticks per gap unit
 # ticks from a drums word's pull to the next pull (measured on the model,
 # checked by sw/tests/test_band.py): rest, kick, snare, hat
-DRUM_TICKS = {0: 5, 1: 150_722, 2: 131_939, 3: 34_760}
+DRUM_TICKS = {0: 5, 1: 150_722, 2: 131_940, 3: 34_761}
 KICK, SNARE, HAT = 1, 2, 3
 RELEASE_US = 3_000                                   # silence at the end of a note (repeated notes stay apart)
 
@@ -194,11 +194,39 @@ def pattern_drums(bars, bpm, beats=4):
     return out
 
 
-def drum_words(hits):
+def backbeat(hits, beat_us=None, beats=4):
+    """A kick and a snare struck together (within half a gap unit): the
+    engine plays one sound at a time, so one of them goes. On beats 2 and 4
+    of a bar (the backbeat, when `beat_us` is known) the snare stays;
+    elsewhere the kick does. -> (hits to play, the hits removed)."""
+    hits = sorted(hits)
+    snares = [t for t, k in hits if k == SNARE]
+    kicks = [t for t, k in hits if k == KICK]
+    near = lambda t, ts: any(abs(t - u) < GAP_UNIT / 2 for u in ts)
+
+    def on_backbeat(t):
+        if not beat_us:
+            return False
+        b = round(t / beat_us)
+        return abs(t - b * beat_us) < GAP_UNIT / 2 and b % beats in (1, 3)
+    keep, gone = [], []
+    for t, k in hits:
+        if k == KICK and near(t, snares) and on_backbeat(t):
+            gone.append((t, k))
+        elif k == SNARE and near(t, kicks) and not on_backbeat(t):
+            gone.append((t, k))
+        else:
+            keep.append((t, k))
+    return keep, gone
+
+
+def drum_words(hits, beat_us=None):
     """[(time us, kind)] -> (words, [(start us, kind)] as the chip will play
-    them, dropped hits). A hit that arrives while the last one is still
-    playing is dropped (the kick takes 151 ms, the snare 132 ms)."""
-    words, played, dropped, cur = [], [], [], 0.0
+    them, dropped hits). A kick and a snare together: see `backbeat`. A hit
+    that arrives while the last one is still playing is dropped (the kick
+    takes 151 ms, the snare 132 ms)."""
+    hits, dropped = backbeat(hits, beat_us)
+    words, played, cur = [], [], 0.0
     for t, kind in sorted(hits):
         if t < cur - GAP_UNIT / 2:
             dropped.append((t, kind))
@@ -212,7 +240,7 @@ def drum_words(hits):
         cur += units * GAP_UNIT
         played.append((cur, kind))
         cur += DRUM_TICKS[kind]
-    return words, played, dropped
+    return words, played, sorted(dropped)
 
 
 def build(song, hits=None):
@@ -222,10 +250,10 @@ def build(song, hits=None):
     if hits is None:
         bar = step * song["steps_per_beat"] * 4
         hits = [h for h in pattern_drums(math.ceil(end / bar), song["bpm"]) if h[0] < end]
-    return build_parts(p, hits)
+    return build_parts(p, hits, 60e6 / song["bpm"])
 
 
-def build_parts(p, hits):
+def build_parts(p, hits, beat_us=None):
     """parts {"chord": [4 note lists], "bass", "melody"} (us) and drum hits
     [(us, kind)] -> {"chord": (words, states), "line": (words, states),
     "drums": (words, played, dropped), "end_us"}."""
@@ -237,7 +265,7 @@ def build_parts(p, hits):
     cnt = voice_edges(p["counter"], "counter") if p.get("counter") else bas
     w1, s1 = edge_words([mel, bas, cnt, mel])
     w0, w1 = lockstep(w0, w1)
-    w2, played, dropped = drum_words(hits)
+    w2, played, dropped = drum_words(hits, beat_us)
     end = max(max((e for _, e, _ in n), default=0) for n in (*p["chord"], p["bass"], p["melody"], p.get("counter", [])))
     end = max([end] + [t + DRUM_TICKS[k] for t, k in played])
     return {"chord": (w0, s0), "line": (w1, s1), "drums": (w2, played, dropped),
