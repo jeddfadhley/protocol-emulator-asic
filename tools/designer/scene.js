@@ -400,7 +400,7 @@
       const k = c.car, top = k.bottom - k.rows.length * k.cell + 1;
       if (y >= top && y <= k.bottom) {
         const r = k.rows[Math.floor((y - top) / k.cell)], f = r.findIndex((v) => v);
-        if (f >= 0) out.push({ name: "car", a: 320 - (k.w - f) * k.cell, b: 320 + (k.w - f) * k.cell, car: true });
+        if (f >= 0) out.push({ name: "car", a: 320 - (k.w - f) * k.cell, b: 320 + (k.w - f) * k.cell, car: true, row: r, cell: k.cell });
       }
     }
     return out.sort((p, q) => p.a - q.a);
@@ -411,6 +411,7 @@
     if (rec.kind === "ground") {
       const x0 = 4 + 2 * rec.L, h = 2 * rec.W + 5;
       e.push(x0, x0 + 2, x0 + 2 + h, x0 + 4 + h, x0 + 4 + 2 * h, x0 + 6 + 2 * h);
+      e.centre = [x0 + 2 + h, x0 + 4 + h];      // the centre line's edges: the car program knows them
     }
     return e;
   }
@@ -430,7 +431,25 @@
       const edges = engine1Edges(c, y, frame);
       if (!edges.length) continue;
       for (const o of objs) {
-        if (o.car) continue;
+        if (o.car) {
+          // the car's black and light runs (left half and its mirror) must not contain a sun or road edge
+          const k = c.car, inner = edges.centre || [];
+          const runs = [];
+          let j = 0;
+          while (j < k.w) {
+            if (!o.row[j]) { j++; continue; }
+            let q = j; while (q < k.w && o.row[q]) q++;
+            const a = 320 - (k.w - j) * k.cell, b = 320 - (k.w - q) * k.cell;
+            runs.push([a, b], [W - b, W - a]);
+            j = q;
+          }
+          // a run that reaches the centre joins its mirror: one run across the middle
+          if (o.row[k.w - 1]) { const a = 320 - (k.w - o.row.lastIndexOf(0) - 1) * k.cell; runs.push([a, W - a]); }
+          for (const [a, b] of runs) {
+            if (edges.some((x) => x > a && x < b && !inner.includes(x))) { note(`the car covers a ${c.records[y].kind === "sun" ? "sun" : "road"} edge`, y); break; }
+          }
+          continue;
+        }
         // the palm's black runs on this line
         let j = 0;
         while (j < o.row.length) {
@@ -462,6 +481,26 @@
       Object.assign(d.scene.palms, { count: t.count, x: t.x, spacing: t.spacing });
       const c = compile(d);
       if (c.scene && !engine2Check(c.scene).problems.length) return { count: t.count, x: t.x, spacing: t.spacing };
+    }
+    return null;
+  }
+
+  // the nearest car that passes engine2Check: smaller even cells, then a lower or higher bottom line
+  function legalCar(design) {
+    const base = compile(design);
+    if (!base.scene || !base.scene.car) return null;
+    const k0 = design.scene.car;
+    const tries = [];
+    for (const cell of [8, 6, 4, 2]) for (let db = 0; db <= 120; db += 2) for (const sb of db ? [1, -1] : [1]) {
+      tries.push({ cell, bottom: k0.bottom + sb * db, cost: Math.abs(cell - k0.cell) * 1000 + (cell > k0.cell ? 500 : 0) + db });
+    }
+    tries.sort((a, b) => a.cost - b.cost);
+    for (const t of tries) {
+      if (t.bottom < base.scene.horizon || t.bottom > H - 1) continue;
+      const d = JSON.parse(JSON.stringify(design));
+      Object.assign(d.scene.car, { cell: t.cell, bottom: t.bottom });
+      const c = compile(d);
+      if (c.scene && !engine2Check(c.scene).problems.some((m) => m.includes("car"))) return { cell: t.cell, bottom: t.bottom };
     }
     return null;
   }
@@ -507,7 +546,7 @@
     return n;
   }
 
-  const api = { W, H, PALETTE, EXTRAS, SPEEDS, GAP, dashOk, dashLegal, engine2Check, legalPalms, levelsOf, hexOf, wireOf, rgbOfWire, nearest, pyRound, compile, render, budget, loopFrames, chipDesign, palmPlacements };
+  const api = { W, H, PALETTE, EXTRAS, SPEEDS, GAP, dashOk, dashLegal, engine2Check, legalPalms, legalCar, levelsOf, hexOf, wireOf, rgbOfWire, nearest, pyRound, compile, render, budget, loopFrames, chipDesign, palmPlacements };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SCENE = api;
 })(typeof window !== "undefined" ? window : globalThis);

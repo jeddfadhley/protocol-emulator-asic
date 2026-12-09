@@ -234,7 +234,10 @@
     }
     const chk = S.engine2Check(compiled, frame);
     $("e2-warn").textContent = chk.problems.length ? "Engine 2 cannot draw this layout:\n" + chk.problems.slice(0, 6).join("\n") + (chk.problems.length > 6 ? `\n(+${chk.problems.length - 6} more)` : "") : "";
-    $("btn-legal").disabled = !chk.problems.length || !compiled.palms;
+    const carP = chk.problems.filter((m) => m.includes("car covers"));
+    $("car-warn").textContent = carP.length ? "Engine 2 cannot draw this car:\n" + carP.join("\n") : "";
+    $("btn-car-legal").disabled = !carP.length;
+    $("btn-legal").disabled = !chk.problems.some((m) => m.includes("palm")) || !compiled.palms;
     const loop = S.loopFrames(compiled);
     $("loop-note").textContent = loop ? `The animation repeats exactly every ${loop} frames (${(loop / 59.5).toFixed(1)} s at 59.5 frames a second).` : "Moving stripes: no exact repeat.";
   }
@@ -331,7 +334,7 @@
     $("btn-preset").onclick = () => {
       const key = which(), list = key === "car" ? PRESETS.cars : PRESETS.palms, name = $("preset-sel").value;
       edit((d) => {
-        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 6, bottom: 474, light: "#FF0055" } : { count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 };
+        if (!d.scene[key]) d.scene[key] = key === "car" ? { cell: 4, bottom: 474, light: "#FF0055" } : { count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 };
         d.scene[key].rows = list[name].slice();
         if (key === "palms") d.scene.palms.anchor = Math.max(0, list[name][list[name].length - 1].indexOf("#") + 1);
       });
@@ -514,7 +517,13 @@
     toggle("vert-on", "grid.verticals", () => ({ spacing: 120 }));
     $("dash-on").onchange = (e) => edit((d) => { if (e.target.checked) { if (d.scene.road.dash === false) delete d.scene.road.dash; } else d.scene.road.dash = false; });
     toggle("palms-on", "palms", () => ({ rows: PRESETS.palms.Palm.slice(), anchor: 5, count: 3, x: 8, aim: 300, cell: 10, spacing: 1.3 }));
-    toggle("car-on", "car", () => ({ rows: PRESETS.cars["Louvred fastback"].slice(), cell: 6, bottom: 474, light: "#FF0055" }));
+    toggle("car-on", "car", () => ({ rows: PRESETS.cars["Louvred fastback"].slice(), cell: 4, bottom: 474, light: "#FF0055" }));
+    $("btn-car-legal").onclick = () => {
+      const L = S.legalCar(design);
+      if (!L) { $("car-legal-note").textContent = "No legal size found; draw the car narrower."; return; }
+      edit((d) => Object.assign(d.scene.car, L));
+      $("car-legal-note").textContent = `Now cell ${L.cell}, bottom line ${L.bottom}.`;
+    };
     $("btn-legal").onclick = () => {
       const L = S.legalPalms(design);
       if (!L) { $("legal-note").textContent = "No legal layout found by moving the row; try a smaller nearest palm or the slim palm."; return; }

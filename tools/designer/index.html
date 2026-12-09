@@ -172,7 +172,11 @@
         <label>Bottom line</label><span><input type="range" id="car-bottom" min="300" max="479" step="1"> <output></output></span>
         <label>Light colour</label><span><button class="slot" data-slot="car.light"></button></span>
       </div>
-      <div class="hint">Centred on the screen, where the road starts. Draw it in the painter on the left.</div>
+      <div id="car-warn" class="errors"></div>
+      <div class="row"><button id="btn-car-legal">Use the nearest legal car size</button> <span id="car-legal-note" class="hint"></span></div>
+      <div class="hint">Centred on the screen, where the road starts. Draw it in the painter on the left. Engine 2 cannot
+        draw the car where a road or sun edge falls inside its black or light cells (the centre line is allowed): keep it
+        inside the road.</div>
     </div>
   </section>
 </main>

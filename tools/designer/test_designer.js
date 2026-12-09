@@ -58,6 +58,9 @@ test("bad designs are refused", () => {
   assert.match(bad((d) => { d.scene.road.dash = { width: 4 }; }).join(), /width 2, per_square 1/);
   assert.match(bad((d) => { d.scene.road.vanish = 600; }).join(), /outside 160..480/);
   assert.match(bad((d) => { d.scene.palms.cell = 5; }).join(), /must be even/);
+  { const d = JSON.parse(text); d.scene.car.cell = 6; const c = S.compile(d).scene;
+    assert.ok(S.engine2Check(c).problems.some((m) => /car covers a road edge/.test(m)), "car over the road edge refused");
+    assert.deepStrictEqual(S.legalCar(d), { cell: 4, bottom: d.scene.car.bottom }); }
 });
 
 test("the sketch follows scene.py: video2's stored frame hashes", () => {
