@@ -1,0 +1,41 @@
+{
+ "name": "ir_nec",
+ "decoder": "ir_nec",
+ "seed": "ir_nec:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "attempt_pin": 8,
+ "mode": "capture",
+ "trig_level": 0,
+ "xiao_div": 128,
+ "ts_ns": 640.0,
+ "note": "time-scaled: the attempt declares a 1 MHz chip clock; 230 ms window from the first falling edge",
+ "declared_samplerate": 1000000.0,
+ "source": "model (board conditions), resampled as the XIAO samples",
+ "model_clocks": 1673673,
+ "board_seconds_est": 0.033,
+ "capture_span_needed_ms": 31.631,
+ "capture_window_ms": 230.4,
+ "host_writes": 88,
+ "host_reads": 28,
+ "remapped_writes": [
+  [
+   "0x42",
+   "0x80",
+   "0x70"
+  ],
+  [
+   "0x66",
+   "0x100",
+   "0x80"
+  ]
+ ],
+ "first_sample_kept": 0,
+ "verdict": "PASS",
+ "expected": 8,
+ "in_order": 8,
+ "decoded": 8,
+ "problems": [],
+ "samples": 360064,
+ "samplerate_given": 31250.0,
+ "crashed": null,
+ "wall_s": 30.2
+}

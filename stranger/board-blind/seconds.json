@@ -1,0 +1,8 @@
+{
+ "am230x": 11,
+ "dali": 11,
+ "ir_nec": 11,
+ "onewire_link": 11,
+ "rgb_led_ws281x": 11,
+ "uart": 11
+}

@@ -8,6 +8,7 @@ name: board-capture
 #
 # workflow_dispatch needs the file on the default branch; until then a run is
 # started by creating a branch board-capture-judge-* from a [skip ci] commit
+# (board-capture-judge-blind-*: the blind programs, stranger/board-blind/board)
 # (the `create` event is not skipped and no other workflow listens to it).
 on:
   create:
@@ -35,7 +36,7 @@ jobs:
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## Board captures: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare "../${{ inputs.dir || 'docs/board-capture-2026-12-09' }}/manifest.json" | tee ../judge.txt
+          cd sw && python -m pemu.sigrok_cli compare "../${{ inputs.dir || (startsWith(github.ref_name, 'board-capture-judge-blind') && 'stranger/board-blind/board' || 'docs/board-capture-2026-12-09') }}/manifest.json" | tee ../judge.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:

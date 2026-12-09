@@ -1,0 +1,41 @@
+{
+ "name": "onewire_link",
+ "decoder": "onewire_link",
+ "seed": "onewire_link:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "attempt_pin": 0,
+ "mode": "capture",
+ "trig_level": 0,
+ "xiao_div": 64,
+ "ts_ns": 320.0,
+ "note": "open drain on the JA10 pull-up; no slave, so no presence pulse; 115 ms window",
+ "declared_samplerate": 50000000.0,
+ "source": "model (board conditions), resampled as the XIAO samples",
+ "model_clocks": 944109,
+ "board_seconds_est": 0.019,
+ "capture_span_needed_ms": 10.264,
+ "capture_window_ms": 115.2,
+ "host_writes": 88,
+ "host_reads": 7,
+ "remapped_writes": [
+  [
+   "0x42",
+   "0x0",
+   "0x7777"
+  ],
+  [
+   "0x43",
+   "0x11",
+   "0x7011"
+  ]
+ ],
+ "first_sample_kept": 0,
+ "verdict": "PASS",
+ "expected": 88,
+ "in_order": 88,
+ "decoded": 88,
+ "problems": [],
+ "samples": 360064,
+ "samplerate_given": 3125000.0,
+ "crashed": null,
+ "wall_s": 17.1
+}

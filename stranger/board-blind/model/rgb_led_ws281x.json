@@ -1,0 +1,36 @@
+{
+ "name": "rgb_led_ws281x",
+ "decoder": "rgb_led_ws281x",
+ "seed": "rgb_led_ws281x:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "attempt_pin": 8,
+ "mode": "capture",
+ "trig_level": 1,
+ "xiao_div": 2,
+ "ts_ns": 10.0,
+ "note": "3.6 ms window from the first rising edge",
+ "declared_samplerate": 50000000.0,
+ "source": "model (board conditions), resampled as the XIAO samples",
+ "model_clocks": 388780,
+ "board_seconds_est": 0.008,
+ "capture_span_needed_ms": 1.111,
+ "capture_window_ms": 3.6,
+ "host_writes": 107,
+ "host_reads": 0,
+ "remapped_writes": [
+  [
+   "0x42",
+   "0x88",
+   "0x77"
+  ]
+ ],
+ "first_sample_kept": 0,
+ "verdict": "PASS",
+ "expected": 27,
+ "in_order": 27,
+ "decoded": 27,
+ "problems": [],
+ "samples": 360064,
+ "samplerate_given": 100000000.0,
+ "crashed": null,
+ "wall_s": 8.4
+}
