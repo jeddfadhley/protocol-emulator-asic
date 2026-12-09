@@ -249,7 +249,7 @@ Now the deadline is the play time of half the RAM:
   finished with, and tops up the drum FIFO.
 
 With that host, the whole of Smooth Grooves renders with **every pin change
-exactly on time**, and a ring never had fewer than 466 words left (of the 512 a refill gives).
+exactly on time**, and a ring never had fewer than 456 words left (of the 512 a refill gives).
 `sw/tests/test_band.py` also plays the busiest 2 s with a much slower host
 (every 20 ms, up to 30 ms late) and checks that it is still exact. A host
 that visits only every 250 ms does glitch, as expected.
