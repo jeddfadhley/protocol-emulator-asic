@@ -1,0 +1,53 @@
+# MicroPython for the Seeed XIAO RP2040, built from source, so the XIAO can go
+# back from the sigrok-pico firmware to the MicroPython the bench scripts use
+# (sw/xiao/*.py). The XIAO ran MicroPython v1.29.0 before (private night log,
+# 8 Dec 16:56); this builds the same release from its tag commit. No prebuilt
+# binary is used.
+#
+#   runs on a push to branch sigrok-pico that changes this file.
+name: micropython-xiao
+on:
+  workflow_dispatch:
+  push:
+    branches: [sigrok-pico]
+    paths: [.github/workflows/micropython-xiao.yaml]
+env:
+  MICROPYTHON_TAG: v1.29.0
+  MICROPYTHON_COMMIT: 0fd6c573ea815774668bbb16b8e197c8822368b2   # micropython/micropython tag v1.29.0 (peeled)
+  BOARD: SEEED_XIAO_RP2040
+jobs:
+  uf2:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-newlib build-essential python3
+          arm-none-eabi-gcc --version | head -1
+      - name: Source at the pinned commit
+        run: |
+          mkdir -p src/micropython && cd src/micropython && git init -q
+          git remote add origin https://github.com/micropython/micropython.git
+          git fetch -q --depth 1 origin $MICROPYTHON_COMMIT && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$MICROPYTHON_COMMIT"
+          ls ports/rp2/boards/$BOARD
+      - name: Build
+        run: |
+          cd src/micropython
+          make -C mpy-cross -j4
+          make -C ports/rp2 BOARD=$BOARD submodules
+          make -C ports/rp2 BOARD=$BOARD -j4
+      - name: Package
+        run: |
+          mkdir -p out
+          cp src/micropython/ports/rp2/build-$BOARD/firmware.uf2 out/micropython-$MICROPYTHON_TAG-xiao-rp2040.uf2
+          cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+          {
+            echo "micropython $MICROPYTHON_TAG $MICROPYTHON_COMMIT, BOARD=$BOARD"
+            arm-none-eabi-gcc --version | head -1
+          } > BUILD.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: micropython-xiao-uf2
+          path: out/

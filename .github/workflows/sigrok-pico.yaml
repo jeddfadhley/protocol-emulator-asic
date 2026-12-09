@@ -25,6 +25,7 @@ on:
   workflow_dispatch:
   push:
     branches: [sigrok-pico]
+    paths: [.github/workflows/sigrok-pico.yaml]
 env:
   SIGROK_PICO_COMMIT: 9b7d1442be236d38c87959eb1475ce17a6e2cdd9   # pico-coder/sigrok-pico, 2026-08-07
   PICO_SDK_COMMIT: 95ea6acad131124694cda1c162c52cd30e0aece0      # raspberrypi/pico-sdk tag 2.1.0
