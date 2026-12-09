@@ -89,7 +89,7 @@ def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og.jpg">
 <meta name="twitter:description" content="{description}"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
+<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="transition.css">{tags}</head>
 <body class="report"><a class="skiplink" href="#content">Skip to content</a>{nav(current=path)}
 <main id="content">{strip_comments(rename(body))}</main>{footer()}</body></html>"""
 
@@ -310,7 +310,7 @@ def publish_tools(out):
                   f'<link rel="canonical" href="{SITE}{tool}/index.html"><meta name="twitter:card" content="summary_large_image">'
                   '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml">'
                   '<link rel="apple-touch-icon" href="../apple-touch-icon.png">')
-        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"></head>', 1)
+        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="../transition.css"></head>', 1)
         text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
@@ -338,7 +338,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
