@@ -48,6 +48,7 @@ N = {
     "outside-pass": "164",
     "outside-fail": "16",
     "gl-clocks": "41,221",
+    "gl-timed-run": 48276273354,  # gl-timed on gltimed-fix a0f520c3, signed-off layout 48222617918; lock-layout rerun queued
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",
