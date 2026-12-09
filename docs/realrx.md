@@ -278,7 +278,19 @@ A window passes only if all of these hold:
 
 The job then recounts both headline numbers from sigrok-cli's bytes.
 
-(The run id goes here once the job is green.)
+First run: GitHub Actions run 48286645773, 2026-12-09, commit 733d8b8d,
+green. It used sigrok-cli 0.7.2 with libsigrokdecode
+0.6.0-git-71f4514 (Python 3.12.3) on ubuntu-24.04. The job log shows:
+
+- All 142/142 windows give annotations identical to the stand-in's, with
+  the same bytes and the same verdict.
+- sigrok-cli decodes 6,613 bytes.
+- 100/142 match at the nominal-baud divider.
+- 124/140 match with the divider set from the measured baud.
+- By protocol: UART 59/95, SPI 28/28, PS/2 8/14, WS2812 5/5 (nominal
+  divider).
+
+The numbers in "Result" therefore hold with the real sigrok-cli as judge.
 
 ## Run it
 
