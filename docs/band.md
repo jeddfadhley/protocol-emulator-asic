@@ -166,9 +166,9 @@ Every edge time is rounded to a whole microsecond, so a cycle is at most
 - **Basys 3 bridge.** The 1 Mbaud serial line carries 100,000 bytes a
   second, and `RAM_DATA` takes a burst of words at 2 bytes each. 7.5 kB a
   second is about 8% of the line (12% at the peaks).
-- **Tiny Tapeout demo board.** The RP2040's bit-banged MicroPython SPI
-  manages only a few kB a second. That is **not enough**. The RP2040's PIO
-  or hardware SPI would be, but that is untested.
+- **Tiny Tapeout demo board.** The RP2350 driver bit-bangs SPI from MicroPython.
+  Its estimated throughput of a few kB per second falls below the streaming
+  rate for this arrangement.
 
 **Latency: solved in the model, not yet tried on a board.**
 

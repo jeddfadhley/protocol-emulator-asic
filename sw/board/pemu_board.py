@@ -1,11 +1,12 @@
-"""PEMU host driver for MicroPython on the Tiny Tapeout demo board (RP2040).
+"""PEMU host driver for MicroPython on the Tiny Tapeout demo board (RP2350).
 
 Copy pemu_board.py and pemu_demos.py to the board, then:
 
     >>> import pemu_board
     >>> pemu_board.selftest()          # on-chip UART loopback, no wiring needed
     >>> pemu_board.bringup()           # every on-chip self-test (day one)
-    >>> chip = pemu_board.Pemu(pemu_board.TTBoardSpi())
+    >>> link = pemu_board.TTBoardSpi()  # 50 MHz; use clock_hz=66_000_000 for 66 MHz
+    >>> chip = pemu_board.Pemu(link)
     >>> chip.uart_print("Hello from PEMU\\r\\n")
 
 The host link is SPI mode 0 on ui_in[4] (CS_N), ui_in[5] (SCK), ui_in[6]
@@ -44,6 +45,19 @@ def engine_base(e):
     return 0x40 + 16 * e
 
 
+def _start_project_clock(tt, hz):
+    from machine import freq
+
+    if hz <= 0:
+        raise ValueError("project clock must be positive")
+    # The TT SDK selects the RP system clock as part of starting PWM.
+    pwm = tt.clock_project_PWM(hz, duty_u16=32768)
+    if (freq() % (2 * hz) or pwm is None or pwm.freq() != hz
+            or pwm.duty_u16() != 32768):
+        tt.clock_project_stop()
+        raise ValueError("cannot generate %d Hz with exact 50%% duty" % hz)
+
+
 class TTBoardSpi:
     """Bit-banged SPI over the demo board's ui_in/uo_out pins."""
 
@@ -52,11 +66,21 @@ class TTBoardSpi:
     def __init__(self, project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
         from ttboard.demoboard import DemoBoard
         tt = DemoBoard.get()
-        getattr(tt.shuttle, project).enable()
-        tt.clock_project_PWM(clock_hz)
-        tt.ui_in.value = 1 << self.CS
         tt.reset_project(True)
+        tt.clock_project_stop()
+        # The SDK's project config callback can release reset and start PWM.
+        apply_configs = tt.apply_configs
+        tt.apply_configs = False
+        try:
+            if not getattr(tt.shuttle, project).enable():
+                raise RuntimeError("could not enable project " + project)
+        finally:
+            tt.apply_configs = apply_configs
+        tt.ui_in.value = 1 << self.CS
+        for _ in range(10):
+            tt.clock_project_once()
         tt.reset_project(False)
+        _start_project_clock(tt, clock_hz)
         self.tt = tt
 
     def transfer(self, data):
@@ -67,44 +91,11 @@ class TTBoardSpi:
             r = 0
             for b in range(7, -1, -1):
                 ui[self.MOSI] = (byte >> b) & 1
-                ui[self.SCK] = 0
                 ui[self.SCK] = 1
-                r = (r << 1) | uo[self.MISO]
+                r = (r << 1) | ((int(uo.value) >> self.MISO) & 1)
+                ui[self.SCK] = 0
             rx[i] = r
-        ui[self.SCK] = 0
         ui[self.CS] = 1
-        return rx
-
-
-class HwSpi:
-    """The RP2040's own SPI peripheral instead of bit-banging: about 780 kB/s
-    on the wire at 6.25 MHz (PEMU's limit at 50 MHz is clk / 8), enough to
-    stream the sound card (Pemu.dac_play). This assumes the demo board's
-    RP2040 pins: ui_in[4] (CS_N) GPIO 17, ui_in[5] (SCK) GPIO 18, ui_in[6]
-    (MOSI) GPIO 19, uo_out[7] (MISO) GPIO 16, which are SPI0's SCK, TX and
-    RX. UNTESTED: check the pin map of your board's revision first."""
-
-    def __init__(self, baudrate=6_250_000, cs=17, sck=18, mosi=19, miso=16,
-                 project="tt_um_jeddfadhley_protocol_emu", clock_hz=CLK_HZ):
-        from machine import SPI, Pin
-        try:
-            from ttboard.demoboard import DemoBoard
-            tt = DemoBoard.get()
-            getattr(tt.shuttle, project).enable()
-            tt.clock_project_PWM(clock_hz)
-            tt.reset_project(True)
-            tt.reset_project(False)
-        except ImportError:
-            pass
-        self.cs = Pin(cs, Pin.OUT, value=1)
-        self.spi = SPI(0, baudrate=baudrate, polarity=0, phase=0, bits=8, firstbit=SPI.MSB,
-                       sck=Pin(sck), mosi=Pin(mosi), miso=Pin(miso))
-
-    def transfer(self, data):
-        rx = bytearray(len(data))
-        self.cs(0)
-        self.spi.write_readinto(data, rx)
-        self.cs(1)
         return rx
 
 
@@ -267,7 +258,7 @@ class Pemu:
         """Play a 1-bit stream made by the PC (midi2pemu.py --dac --pdm FILE:
         big-endian 16-bit words) on uio[7]: `stream` is an open file (or
         bytes). Keeps the packet RAM ring topped up, reading DMA0's address
-        to see how far the chip has got. Needs a fast link (HwSpi): at the
+        to see how far the chip has got. Needs a fast host link: at the
         default CLKDIV 63 the chip takes 97,656 bytes a second, and the
         ring holds 2.6 ms. -> the number of words played."""
         if isinstance(stream, (bytes, bytearray)):
@@ -528,18 +519,16 @@ def selftest(link=None):
 def bringup(link=None, clocks_hz=None):
     """Day one with real silicon: every on-chip self-test, no wiring needed.
 
-    With clocks_hz (e.g. range(40_000_000, 66_000_000, 2_000_000)) on the
-    demo board, the project clock is stepped through each frequency and the
-    tests rerun, which measures how fast this chip really is, against the
-    layout's 50 MHz typical / 49.5 MHz worst-corner sign-off. Returns
-    {clock: {test: passed}}."""
+    Pass clocks_hz=(50_000_000, 66_000_000) to run the tests at both
+    frequencies on the demo board. Each clock must divide the system clock
+    evenly into equal high and low times. Returns {clock: {test: passed}}."""
     link = link or TTBoardSpi()
     tests = (("UART", selftest), ("record/replay", replay_selftest),
              ("USB", usb_selftest), ("Ethernet", eth_selftest))
     results = {}
     for hz in (clocks_hz or [None]):
         if hz is not None:
-            link.tt.clock_project_PWM(hz)
+            _start_project_clock(link.tt, hz)
         row = {}
         for name, test in tests:
             if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
