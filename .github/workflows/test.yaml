@@ -138,10 +138,8 @@ jobs:
       - name: Timing non-interference (two-copy proofs) and their sanity checks
         run: formal/ni_run.sh && formal/ni_sanity.sh
 
-  # The reflex latency theorem: an exact input-to-output clock count under
-  # any host traffic and any programs on the other engines (formal-reflex.yaml)
-  reflex:
-    uses: ./.github/workflows/formal-reflex.yaml
+      - name: Reflex theorem (exact pin-to-pin latency under any host traffic) and its checks that must fail
+        run: formal/lat_reflex.sh
 
   # The real sigrok-cli judges the stand-in's decoder runs on every test run
   # (including the real-speed protocol checks); see sigrok.yaml
