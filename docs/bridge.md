@@ -129,6 +129,20 @@ the merge job prints the histogram. The real `sigrok-cli` then decodes the
 first case of each shard from the exported `.sr` files, and its annotations
 must match the stand-in's exactly.
 
+Result (2026-12-09): 60 cases and 1,160 frames (71.2 M clocks). Every frame
+agreed byte for byte, and every latency was inside 1,984-1,989. Each value
+of the window occurred:
+
+| Latency (clocks) | 1,984 | 1,985 | 1,986 | 1,987 | 1,988 | 1,989 |
+|---|---|---|---|---|---|---|
+| Frames | 189 | 194 | 189 | 206 | 193 | 189 |
+
+Where the shards ran: 19 of the 20 passed on GitHub (test.yaml run
+48279900800). Shard 10 and the merge job were cancelled with the rest of
+that run. Shard 10 and the merge were also run on the Mac, with the same
+commands. The real `sigrok-cli` comparison has not run yet. It runs in the
+`dmx-bridge-merge` job.
+
 **RTL.** The RTL tests run on Icarus:
 - `test/test_bridge_rtl.py` (`make COCOTB_TEST_MODULES=test_bridge_rtl`),
   2 cases of 3 frames;
@@ -146,6 +160,8 @@ change for change, to the clock, and it does. The latencies are
 - the data and the window are checked. The restart pulse cannot be seen in
   the flattened netlist, so the clock-for-clock comparison with the model is
   RTL only.
+- Result: passed at the typical corner with the layout's delays (SDF), at a
+  20 ns clock (gl-timed run 48279906796).
 
 ## Board measurement (FPGA now, the chip later)
 
