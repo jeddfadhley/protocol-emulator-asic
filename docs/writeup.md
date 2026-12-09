@@ -155,7 +155,7 @@ AI tools wrote the RTL, model, assembler, firmware, tests, proofs and documents;
 
 ## Hardware and area
 
-![Angled view of the signed-off layout: power straps above signal wiring, with four SRAM blocks](media/render/pemu-v5-hero-1200.jpg)
+![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 
 *The signed-off layout: three engines, four memories.*
 

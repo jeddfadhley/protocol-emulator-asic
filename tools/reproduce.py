@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Rerun PEMU verification stages and report their results.
+"""Rerun Chronium verification stages and report their results.
 
     ./reproduce.sh            # --quick: about 30-45 minutes on four cores
     ./reproduce.sh --full     # CI scale with program proofs, about 4.6 hours on four cores
@@ -410,7 +410,7 @@ NOT_HERE = [
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Rerun PEMU's checks and print the write-up's numbers.")
+    ap = argparse.ArgumentParser(description="Rerun Chronium's checks and print the write-up's numbers.")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--quick", action="store_true", help="the default: fewer seeds, 12 mutations")
     g.add_argument("--full", action="store_true", help="CI scale, every mutation, program proofs")
@@ -446,7 +446,7 @@ def main():
         os.makedirs(os.path.join(c.out, sub), exist_ok=True)
 
     mode = "full" if args.full else "quick"
-    print(f"PEMU reproduce ({mode}): {len(only)} stages, {c.jobs} workers, "
+    print(f"Chronium reproduce ({mode}): {len(only)} stages, {c.jobs} workers, "
           f"Python {sys.version.split()[0]}, logs in build/reproduce/", flush=True)
     t_all = time.time()
     results = {}
@@ -506,7 +506,7 @@ def main():
     text = "\n".join(lines)
     print(text)
     with open(os.path.join(c.out, "summary.txt"), "w") as f:
-        f.write(f"PEMU reproduce ({mode})\n{text}\n")
+        f.write(f"Chronium reproduce ({mode})\n{text}\n")
     return 1 if failed else 0
 
 

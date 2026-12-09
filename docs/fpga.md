@@ -753,14 +753,14 @@ resistors shrink the signal to about 0.6 V, which is marginal.
          │                  │
       [ 49.9 Ω ]          100 nF
          │                  │
-  RD- ───┴──────────────────┼─[ 470 Ω ]──────── JXADC7  (XA1_N, FPGA pin K3)
-                            │
-                           GND
+  RD- ───┴──────────────────┼─[ 470 Ω ]──┬───── JXADC7  (XA1_N, FPGA pin K3)
+                            │              │
+                           GND          [ 4.7 kΩ ]
+                                           │
+                                     JXADC12 (3.3 V)
 
-  bias point:  JXADC6 (3.3 V) ──[ 2.2 kΩ ]──┬──[ 1.5 kΩ ]── JXADC5 (GND)
+  bias point:  JXADC6 (3.3 V) ──[ 2.2 kΩ ]──┬──[ 1.0 kΩ ]── JXADC5 (GND)
                                              └── bias point
-
-  idle offset: 2.2 kΩ from RD- to JXADC12 (3.3 V)
 ```
 
 What each part does:
@@ -769,12 +769,21 @@ What each part does:
   internal termination cannot be used in this bank (it runs at 3.3 V).
 - **The bias point** sets the middle voltage of the pair to about 1.3 V,
   where the FPGA's differential receiver works (the transformer's output
-  floats otherwise). The 2.2 kΩ / 1.5 kΩ divider makes the voltage; the
-  100 nF capacitor keeps it steady.
-- **The idle offset** (2.2 kΩ from RD- to 3.3 V) holds RD- about 45 mV
-  above RD+ when nothing is being sent. The FPGA's differential receiver has
-  no hysteresis, so without it the idle line would read as random noise. A
-  real signal is tens of times bigger and overrides it.
+  floats otherwise). The 2.2 kΩ / 1.0 kΩ divider makes the voltage; the
+  100 nF capacitor keeps it steady. The divider's lower resistor is 1.0 kΩ,
+  not 1.5 kΩ, because the idle-offset current below also flows into this
+  point; with 1.5 kΩ the bias would rise to about 1.6 V.
+- **The idle offset** (4.7 kΩ from JXADC7, on the FPGA side of the 470 Ω,
+  to 3.3 V) sends about 0.4 mA through that 470 Ω, so the FPGA's N input
+  sits about 180 mV above its P input when nothing is being sent. The
+  offset must be on the FPGA side: the MagJack's receive winding joins RD+
+  and RD- at DC (about 1 Ω), so a resistor on RD- itself would leave only
+  about 1 mV across the pair. The FPGA's differential receiver has no
+  hysteresis, so without the offset the idle line would read as random
+  noise. A real signal is several times bigger and overrides it.
+- **Polarity matters.** The receive program has no automatic polarity
+  correction. If nothing is received, swap RD+ and RD- (the laptop's
+  adapter corrects its own side, so only this pair matters).
 - **470 Ω in series** with each wire protects the FPGA pins. The inputs draw
   almost no current, so these do not reduce the signal.
 
