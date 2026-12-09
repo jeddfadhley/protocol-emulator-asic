@@ -17,7 +17,8 @@ import markdown
 
 from manuals import manuals
 from front import demos_page, judges_page, landing, results_page, verification_page, writeup_page
-from extras import ASSETS as EXTRA_ASSETS, more_firmware
+from extras import ASSETS as EXTRA_ASSETS
+from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
 from sitenums import DESCRIPTION, run, t
 from board import bridge_chart, reflex_chart
@@ -42,7 +43,7 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "judges.html": "verification.html",
+SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html", "judges.html": "verification.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ethernet", "fpga", "ai-usage", "listen")}
 
@@ -180,11 +181,11 @@ REFERENCE_NOTES = {
 
 def reference(viewer):
     cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items()]
-    cards.append(("viewer.html" if viewer else "#layout-renders", "Routed layout in 3D" if viewer else "Layout renders",
-                  "The routed tile, rendered from the GDS."))
+    cards.append(("tour.html", "Layout tour", "Scroll through the signed-off layout, block by block."))
+    if viewer:
+        cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
              ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
-    firmware, layout_section = more_firmware(render_md)
     def grid(items):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
@@ -193,7 +194,7 @@ def reference(viewer):
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
             '<p class="lead">Manuals, records and tools.</p></header>'
             + grid(cards)  # playground and audio are in the header nav and on Demos
-            + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
+            + '<span id="layout-renders"></span><span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
 def hardware_and_area(viewer):
@@ -230,7 +231,7 @@ def layout(out, directory):
         return False
     for ext in ("gds", "oas"):
         shutil.copyfile(directory / f"{stem}.{ext}", out / f"tinytapeout.{ext}")
-    still = "media/render/pemu-v5-layout-top-2400.jpg"
+    still = "media/render/pemu-v5-pixel-exploded-hero-1920.png"
     if (directory / "gds_render.png").is_file():
         still = "gds_render.png"
         shutil.copyfile(directory / still, out / still)
@@ -273,10 +274,12 @@ def main(output, viewer_dir=None):
     out.mkdir(parents=True)
     viewer = layout(out, Path(viewer_dir) if viewer_dir else None)
     if not viewer:
-        (out / "viewer.html").write_text(redirect("Layout renders", "reference.html#layout-renders"))
+        (out / "viewer.html").write_text(redirect("Layout tour", "tour.html"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
               "figures/v5-block-diagram.svg", "figures/v5-band.svg",
-              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
+              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS,
+              "media/render/pemu-v5-pixel-exploded-hero-1280.png", "media/render/pemu-v5-pixel-exploded-hero-1920.png",
+              "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4"]
     # Every local picture the write-up and the datasheet show (wu-*.svg figures, the VGA frame, the layout render, the pinout).
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
         if pic not in assets:
@@ -284,7 +287,7 @@ def main(output, viewer_dir=None):
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)
-    for name in ["report.js", "report.css", "extras.css", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
@@ -311,6 +314,8 @@ def main(output, viewer_dir=None):
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
+    (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
+        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

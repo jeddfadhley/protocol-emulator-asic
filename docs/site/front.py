@@ -127,11 +127,11 @@ def protocol_row():
 
 
 def layout_render():
-    return ('<figure class="home-render"><a href="media/render/pemu-v5-hero-2400.jpg"><img loading="lazy" src="media/render/pemu-v5-hero-1200.webp" '
-            'width="1200" height="675" alt="Angled view of the routed tile: power straps glowing pink to amber above cyan, pink and purple '
-            'signal wiring, with four lavender SRAM blocks over a magenta grid floor"></a>'
-            f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), rendered from the GDS. '
-            '<a href="reference.html#layout-renders">More renders</a></figcaption></figure>')
+    return ('<figure class="home-render"><a href="tour.html"><img loading="lazy" src="media/render/pemu-v5-pixel-exploded-hero-1280.png" '
+            'width="1280" height="720" style="image-rendering:pixelated" alt="Pixel-art view of the signed-off layout with its layers '
+            'pulled apart: orange power straps and posts over blue, pink and purple signal wiring, with four pale SRAM blocks at the front"></a>'
+            f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from the GDS. '
+            '<a href="tour.html">Tour the layout</a></figcaption></figure>')
 
 
 def short_limits():
@@ -418,6 +418,14 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
+        # The layout loop: the markdown shows its poster; the site plays the loop (paused under reduced motion).
+        loop = re.search(r'<img alt="([^"]*)" src="(media/render/pemu-v5-pixel-loop-(\d+))-poster\.png"\s*/?>', hook)
+        if loop:
+            alt, stem, width = loop.groups()
+            hook = hook.replace('class="hook"', 'class="hook media loop"', 1).replace(loop.group(0),
+                f'<video data-autoloop muted loop playsinline controls preload="metadata" width="{width}" height="{int(width) * 9 // 16}" '
+                f'poster="{stem}-poster.png" aria-label="{alt}"><source src="{stem}.webm" type="video/webm">'
+                f'<source src="{stem}.mp4" type="video/mp4"></video>', 1)
     lead = (subtitle or "How the chip works and how it was checked.") + ' <a href="writeup.pdf">PDF</a>'
     return doc("Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

@@ -558,8 +558,9 @@ noscript svg {width:100%;height:auto}
 .coverage.named .legend .sq.meas-key {position:relative;background:var(--stat);border:1.5px solid var(--stat)}
 .legend .meas-key::after {top:-1px;right:2px}
 .report .bench.card figcaption.one-line {font-size:16px;color:var(--muted);margin-top:12px}
-.hook:has(img[src*="media/render"]) {padding:0;background:none}
-.hook:has(img[src*="media/render"]) figcaption {margin-top:8px}
+.hook:has(img[src*="media/render"]),.hook.loop {padding:0;background:none}
+.hook.loop video {height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+.hook:has(img[src*="media/render"]) figcaption,.hook.loop figcaption {margin-top:8px}
 /* judges page: one screen on a laptop */
 .report .judges h2 {font-size:22px;margin:20px 0 10px}
 .report .judges > p {font-size:15px;max-width:none}
