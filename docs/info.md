@@ -54,9 +54,10 @@ The full ISA and register map are in [docs/isa.md](isa.md) in the project reposi
 
 ## How to test
 
-Clock the design at 50 MHz. The routed layout meets timing at 50 MHz at the
-slow corner (1.08 V, 125 °C) with 2.13 ns of setup slack.
-The layout is signed off at 66 MHz (15.15 ns clock period, setup checked at every corner, [src/config.json](../src/config.json)); the recommended clock is 50 MHz, so the difference is margin.
+Clock the design at 50 MHz. The layout is constrained and signed off at
+66 MHz (15.15 ns clock period, setup checked at every corner including slow,
+1.08 V, 125 °C; [src/config.json](../src/config.json)), so 50 MHz runs with
+that margin.
 The host SPI clock must be at most clk / 8.
 
 **Self-test with no external hardware.** Copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from
