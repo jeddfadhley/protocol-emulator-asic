@@ -40,7 +40,7 @@ body {
   padding-right: max(17px, env(safe-area-inset-right, 0px)); padding-block: 0 51px;
 }
 .wrap { max-width: 1320px; margin: 0 auto; }
-.mast .inner, .foot .inner { max-width: 1384px; } /* header and footer span the playground width */
+html body .mast .inner, html body .foot .inner { max-width: 1384px; } /* header and footer span the playground width */
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 a { color: var(--ink); text-decoration: underline; text-underline-offset: 1.75px; }
 button, input, select { font: inherit; color: inherit; }
@@ -182,7 +182,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 .wave canvas { display: block; width: 100%; touch-action: pan-y; cursor: grab; }
 .wave canvas.dragging { cursor: grabbing; }
 
-/* registers: a data table */
+/* registers: a data table, collapsed until asked for */
+.regs > summary { cursor: pointer; list-style: none; }
+.regs > summary h3 { display: inline; }
+.regs > summary::after { content: " +"; color: var(--muted, #ABA6B2); }
+.regs[open] > summary::after { content: " −"; }
 .regs { overflow-x: auto; }
 .regs table { border-collapse: collapse; font-size: 13.8125px; width: 100%; font-variant-numeric: tabular-nums; }
 .regs th, .regs td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -331,10 +335,10 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         </div>
         <div class="wave"><canvas id="wave" height="160"></canvas></div>
       </div>
-      <div class="section regs">
-        <h3>Registers after the run</h3>
+      <details class="section regs">
+        <summary><h3>Registers after the run</h3></summary>
         <div id="regs"></div>
-      </div>
+      </details>
     </section>
   </div>
 

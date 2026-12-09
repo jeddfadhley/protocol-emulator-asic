@@ -43,6 +43,18 @@ def doc(heading, lead, hook, contents, body, after=""):
             f'<p class="lead">{lead}</p></header>{hook}{fold}{body}{after}</div></div>')
 
 
+def phone_flow(steps, cls=""):
+    """A vertical, legible stand-in for a wide figure on phones: [(title, detail)] joined by arrows. Hidden on wide screens."""
+    return (f'<ol class="phone-flow {cls}" aria-hidden="true">' + "".join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in steps) + '</ol>')
+
+
+LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
+          ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; 0 DRC, 0 LVS; timed tests pass"),
+          ("Board", "Basys 3 FPGA; self-tests and timing pass"), ("Silicon", "not made yet")]
+HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
+               ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
+
+
 def tiles(items):
     """A row of result tiles: (number, label, href)."""
     return '<div class="tiles">' + "".join(
@@ -70,7 +82,7 @@ poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a roa
 
 def stats():
     return f'''<dl class="stats">
-<div><dt>protocol outputs where data cannot move an edge, proven for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs")}</dd></div>
+<div><dt>protocol output pins where data cannot move an edge, proven for runs of any length. <a href="verification.html#timing-proof">The proof</a></dt><dd>{t("pad-outputs-all", "15 of 15")}</dd></div>
 <div><dt>of sigrok’s logic-level decoders: fresh AI programmers wrote each one from the manual and sigrok passed it on the chip’s reference model. <a href="results.html">Results</a></dt><dd>{t("blind-strict")}</dd></div>
 <div><dt>width of the measured input-to-output delay on the FPGA board: one clock, as predicted, with or without host traffic. <a href="verification.html#on-the-board">Board results</a></dt><dd>{t("reflex-band")}</dd></div></dl>'''
 
@@ -124,26 +136,9 @@ def layout_render():
             '<a href="reference.html#layout-renders">More renders</a></figcaption></figure>')
 
 
-def demo_cards(local=False):
-    base = "" if local else "demos.html"
-    cards = [
-        (f"{base}#video", '<img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt="">', "Video",
-         t("demo-video", "640 × 480 VGA from three engines, on a real monitor from the FPGA board.")),
-        (f"{base}#bridge", '<img src="figures/v5-bridge-thumb.svg" width="400" height="150" alt="">', "Bridge",
-         f"DMX512 in, WS2812 out, latency predicted from tick counts: {t('bridge-window')}."),
-        (f"{base}#audio", '<img src="figures/v5-band-thumb.svg" width="400" height="150" alt="">', "Audio",
-         "Three engines play a band on ten pins."),
-        ("results.html#maple-bus", maple_figure(), "Maple Bus",
-         "A protocol it was not designed for, written blind from the manual."),
-    ]
-    return ('<div class="cards4">' + "".join(
-        f'<article class="demo"><a class="thumb" href="{href}" tabindex="-1" aria-hidden="true">{img}</a>'
-        f'<h3><a href="{href}">{name}</a></h3><p>{line}</p></article>' for href, img, name, line in cards) + '</div>')
-
-
 def short_limits():
     return f'''<ul class="limits"><li>No silicon. {t("fpga")}</li>
-<li>The blind tests judged transmitters in simulation; the AI programmers could read the published decoder source.</li>
+<li>The blind tests judged transmitters in simulation; the AI programmers could read the published decoder and judge source.</li>
 <li>The timing proof covers digital RTL edges, not clock-to-pad delay or glitches on the routed chip.</li></ul>
 <p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'''
 
@@ -197,7 +192,7 @@ def evidence_rows():
         ("Blind protocols (sigrok)",
          f"{t('blind-strict')} of sigrok’s logic-level decoders passed blind on the reference model; Round 3: {t('round3')}, "
          f"no rule broken. Draws 1 and 2 rerun through the SPI pins on the RTL: {t('draw-rtl-total')}.",
-         "Receivers and real devices. The programmers could read the decoder source.", '<a href="results.html">Results</a>'),
+         "Receivers and real devices. The programmers could read the published decoder and judge source.", '<a href="results.html">Results</a>'),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band.",
@@ -239,7 +234,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 def verification_limits():
     return f'''<ul class="limits"><li>No silicon. {t("fpga")} {run("fpga-run", "Bitstream build")}</li>
 <li>{t("gl-timed", "Timed (SDF) gate-level simulation of the signed-off layout passes 169 tests at the slow, typical and fast corners, but leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros' own models.")} {run("gl-timed-run", "Timed gate-level run")}</li>
-<li>The blind tests judged transmitters in simulation, and the AI programmers could read the published sigrok decoder source. Receivers and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
+<li>The blind tests judged transmitters in simulation, and the AI programmers could read the published sigrok decoder and judge source. Receivers and real devices are not measured. {source("stranger/RECEIVE-PLAN.md", "Receive-test plan")}</li>
 <li>Through SPI, one register write takes about {t("spi-write-clocks")} clocks, so programs that need data faster than that fail (FlexRay, LFAST). <a href="results.html#draws-on-the-chip">Analysis</a></li>
 <li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>
 <p><a href="writeup.html#limits-and-reproduction">Commands to reproduce every check</a> · {source("docs/verification.md", "Full verification records")}</p>'''
@@ -253,22 +248,20 @@ def on_the_board():
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer, not a scope: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<h3>Reflex latency</h3>
-<p>The latency theorem says OUT rises exactly 3 clocks after the clock edge that samples IN low. For an input that changes between clock edges, the measured delay should fill a band one clock (20 ns) wide, whatever the host does. Measured widths: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip, and {t("reflex-imem", w(b["imem"]))} during instruction-memory writes. In that last case 8 of 20,000 edges came exactly one clock later, as the theorem allows for each write to that engine’s program memory. The band sits {t("board-pad")} later than the theorem’s 60 to 80 ns: a fixed board and pad delay.</p>
-<figure class="card"><a href="figures/board-reflex.svg"><img src="figures/board-reflex.svg" width="760" height="410" alt="Histograms of the reflex delay for three traffic cases, each filling the same 20 ns band; eight IMEM-write edges sit one clock later"></a></figure>
+<p><b>Reflex.</b> The latency theorem predicts a delay band exactly one clock (20 ns) wide whatever the host does; the board measured {t("reflex-none", w(b["none"]))} with no traffic and {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip, and 8 of 20,000 edges came one clock later during program-memory writes, the one case the theorem allows. <a href="writeup.html#measured-on-a-real-board">Charts and method</a></p>
 <p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output. The spread is {t("bridge-width", w(b["bridge"]))}, against 120 ns predicted. {t("bridge-offset", "5,000 of 5,000 frames inside the predicted window; the board adds a fixed ~12 ns pad delay, the same as in the reflex test.")} <a href="writeup.html#measured-on-a-real-board">Bridge chart</a></p>
 <p><b>What the board found.</b> {t("board-finding", "Running the VGA scene on the board exposed a host-tool bug: posted writes still queued when the tool exited were dropped, so the last setup words never reached the chip. The tool now waits for them.")} {fix}</p>'''
 
 
 def verification_page(render):
-    hook = tiles([(t("pad-outputs"), "outputs covered by the pad-timing proof", "#timing-proof"),
+    hook = tiles([(t("pad-outputs-all", "15 of 15"), "protocol output pins covered by the pad-timing proof", "#timing-proof"),
                   (t("eq-points"), "netlist points equal to the RTL", "#evidence"),
                   (t("mutants"), "planted bugs caught", "#evidence"),
-                  (t("reflex-band"), "reflex band on the FPGA board, as predicted", "#on-the-board"),
+                  (t("reflex-band"), "measured input-to-output delay on the FPGA board: one clock, as predicted", "#on-the-board"),
                   (t("blind-strict"), "sigrok decoders passed blind on the model", "results.html")])
     hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Six steps left to right: model, RTL, '
              'gates, layout, board, and silicon (not made yet), each checked against the one before">'
-             '<figcaption>Each step is checked against the one before it.</figcaption></figure>')
+             '<figcaption>Each step is checked against the one before it.</figcaption></figure>' + phone_flow(LADDER, "ladder"))
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
                 ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
@@ -286,23 +279,28 @@ def rev_source(rev_key, path, label):
 
 
 def coverage_grid():
-    """68 squares, one per sigrok logic-level decoder, coloured by outcome; the round shows on hover."""
-    groups = [("Draw 1", 9, "sq"), ("Draw 2", 10, "sq"), ("Catalogue sweep", 22, "sq"), ("Round 3", 19, "sq"),
-              ("Catalogue sweep, passed but broke a rule", 5, "sq out"), ("No blind pass yet", 3, "sq none")]
-    cells = []
-    for name, n, cls in groups:
-        cells += [f'<i class="{cls}" title="{name}"></i>'] * n
-    legend = [("sq", "Passed blind", t("blind-strict", "60")), ("sq out", "Passed, but the attempt broke a rule", "5"),
-              ("sq none", "No blind pass yet", "3")]
-    items = "".join(f'<li><i class="{c}"></i>{name} <b>{n}</b></li>' for c, name, n in legend)
-    return (f'<figure class="coverage" role="img" aria-label="68 squares: 60 decoders passed blind, 5 passed but broke a rule, 3 without a blind pass">'
-            f'<div class="squares" aria-hidden="true">{"".join(cells)}</div><ul class="legend" aria-hidden="true">{items}</ul></figure>')
+    """All 68 sigrok logic-level decoders by name, coloured by outcome, with the round that tested each.
+    Names and rounds come from the write-up figure's data (docs/figures/wu-coverage-68.svg)."""
+    svg = (Path(__file__).parent.parent / "figures/wu-coverage-68.svg").read_text()
+    texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)[1:137]
+    cells, counts = [], {"pass": 0, "out": 0, "none": 0}
+    for name, rnd in zip(texts[::2], texts[1::2]):
+        kind = {"raw only": "out", "not yet": "none"}.get(rnd, "pass")
+        counts[kind] += 1
+        label = {"raw only": "broke a rule", "not yet": "no pass yet"}.get(rnd, rnd)
+        cells.append(f'<li class="{kind}"><b>{escape(name).replace("_", "_<wbr>")}</b><span>{escape(label)}</span></li>')
+    assert len(cells) == 68 and counts["pass"] == 60, counts
+    legend = (f'<ul class="legend"><li><i class="sq"></i>Passed blind <b>{counts["pass"]}</b></li>'
+              f'<li><i class="sq out"></i>Passed, but the attempt broke a rule <b>{counts["out"]}</b></li>'
+              f'<li><i class="sq none"></i>No blind pass yet <b>{counts["none"]}</b></li></ul>')
+    return (f'<figure class="coverage named"><ol class="decoders" aria-label="sigrok logic-level decoders and their outcome">{"".join(cells)}</ol>'
+            f'{legend}</figure>')
 
 
 def results_page():
     tally = f'''<dl class="scoreline"><div><dt>of sigrok’s 68 logic-level decoders passed blind on the reference model</dt><dd>{t("blind-strict")}</dd></div>
 <div><dt>in Round 3: protocols the project already ships, rewritten blind, no rule broken</dt><dd>{t("round3")}</dd></div></dl>'''
-    rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder source. The host could load firmware and supply data; the firmware had to do the protocol work. sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
+    rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to a fresh AI programmer with the manual, examples, assembler and reference model, and no project history or human help. The programmer could also read the published sigrok decoder and judge source. The host could load firmware and supply data; the firmware had to do the protocol work. sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted.</p>
 <div class="collapsibles"><details><summary>Count without the rule check, and what is missing</summary><p>Counting attempts that broke a rule, the total is {t("blind-raw")}. The most possible is 67: <code>ir_irmp</code> has no blind attempt. The other two without a blind pass are SWIM and RC-5, whose repeats came after harness faults and are not counted.</p></details></div>'''
     round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh programmers in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
@@ -356,7 +354,6 @@ def demos_page():
             + '</div>')
     board = f'''<section class="board-row todo-lock" id="on-the-board" data-todo="board-photos"><h2>On the FPGA board</h2><div class="board-media">
 <video muted loop playsinline controls preload="metadata" width="720" height="694" style="flex:1.04" poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video>
-<a style="flex:1.09" href="media/board/basys3-vga-scene.jpg"><img src="media/board/basys3-vga-scene.jpg" width="1200" height="1102" loading="lazy" alt="A monitor showing the sun, palms, road and car, driven by the Basys 3 board in front of it"></a>
 <a style="flex:1.06" href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></div>
 <p class="board-cap">The chip’s video on a Basys 3 FPGA. After setup the board runs the scene on its own; the chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="verification.html#on-the-board">Board timing results</a></p></section>'''
     return ('<h1 class="sr-only">Demos: four programs on the same three engines, each firmware only</h1>'
@@ -404,11 +401,16 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>\s*<p>\s*<em>((?:(?!</p>).)*?)</em>((?:(?!</p>).)*)</p>',
                     r'<figure class="wu-fig">\1<figcaption>\2\3</figcaption></figure>', markup, flags=re.S)
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="wu-fig">\1</figure>', markup)
+    # Detailed timing drawings keep their size on phones and scroll sideways, with a visible cue.
+    markup = re.sub(r'<figure class="wu-fig">(<img [^>]*(?:wu-tick-ruler|wu-proof)[^>]*>)',
+                    r'<figure class="wu-fig scroll-phone"><p class="scroll-cue">Scroll sideways to see the whole drawing →</p><div class="scroller">\1</div>', markup)
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
     first = re.search(r'<figure class="wu-fig">.*?</figure>', markup, flags=re.S)
     hook = ""
     if first:
         hook = first.group(0).replace('class="wu-fig"', 'class="hook"', 1)
+        if "wu-how-it-runs" in hook:
+            hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
     return doc("Write-up", subtitle or "How the chip works and how it was checked.", hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

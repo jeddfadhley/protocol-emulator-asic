@@ -20,7 +20,7 @@ Chronium is a small chip that can speak almost any wire protocol, because every 
 
 <!-- draw-summary -->
 
-**60 of sigrok's 68 logic-level decoders passed blind** (strict; 65 raw). Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged the result. The latest round passed 19 of 19 with no rule breaches. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
+**60 of sigrok's 68 logic-level decoders passed blind on the reference model.** Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 41 of the 60 are protocols the chip had no program for; 19 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
 
 <!-- /draw-summary -->
 
@@ -93,14 +93,10 @@ Three identical engines share the pins and two helpers, so three protocols can r
 
 | Part | What it is | What programs use it for |
 |---|---|---|
-| Engine (× 3) | 8 instruction types, 16-bit instructions, two scratch registers, shift registers, clock divider, 512-word program memory | one protocol or one direction |
 | Side-set and `late` | pin writes attached to any instruction, optionally half a clock later | clocks, chip selects, Manchester half-bits |
 | Waits with timeout | wait for a pin, edge or flag; jump to a handler if it does not come | start bits, clock stretching, end of frame |
 | CRC unit (per engine) | any checksum polynomial up to 32 bits | CRC-5 to CRC-32, parity, XOR checksums |
 | Line decoder (per engine) | NRZI, bit unstuffing, Manchester, clock recovery | USB, CAN and Ethernet receivers |
-| Packet RAM and DMA | 1,024 × 16 shared memory, one DMA channel per engine | bursts faster than the host, engine-to-engine data |
-| Multiply-accumulate | one shared 16 × 16 unit | arithmetic; packet-RAM reads from a program |
-| Host port | SPI, clock up to 1/8 of the chip clock | loading programs, feeding data, reading results |
 
 The instruction set follows the Raspberry Pi RP2040's PIO blocks. The additions serve robust protocols and checkable timing: timeouts, the CRC unit, the line decoder, half-clock outputs, the packet RAM, and a documented cycle cost for every operation. After the four host pins, 20 pins remain: 8 two-way, 7 output, 5 input. [Overview](isa.md#overview) · [CRC](isa.md#23-crc-unit) · [Line decoder](isa.md#26-receive-line-decoding) · [Packet RAM](isa.md#3a-packet-ram-and-dma) · [MAC](isa.md#8-the-shared-multiply-accumulate-unit) · [SPI timing](isa.md#spi-timing-requirements) · [Pins](isa.md#1-pins)
 
@@ -127,22 +123,9 @@ The USB device replies 117 clocks (3.51 bit times) after the host's packet, insi
 
 ## Protocol draw results
 
-The competition judges mainly on protocols the chip was not designed for, so this is the main evidence.
+sigrok has 68 decoders that read logic signals directly. For each, a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual, and sigrok's decoder judged it on the reference model. 60 passed: 41 are protocols the chip had no program for, and 19 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
 
-sigrok has 68 decoders that read logic signals directly. For each, a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual, and sigrok's decoder judged it. "Strict" counts only agents that kept to the access rules; "raw" adds five that passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
-
-![A grid of 68 squares, one per sigrok logic decoder: 60 filled (strict passes), 5 outlined (passed with a rule breach), 3 grey (no blind pass yet)](figures/wu-coverage-68.svg)
-
-*Every logic-level decoder in sigrok, and how far each got.*
-
-| Round | How chosen | Decoders | Passed (strict) | Record |
-|---|---|---|---|---|
-| Draw 1 | public randomness (drand), 7 Dec | 10 | 9 | [grades](../stranger/README.md#grades), [sigrok 47821435900](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47821435900) |
-| Draw 2 | public randomness (drand), 7 Dec | 10 | 10 | [grades](../stranger/README.md#grades-1), [sigrok 47897966685](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685) |
-| Catalogue sweep | all remaining, pre-registered | 28 | 22 (27 raw) | [SWEEP.md](../stranger/SWEEP.md), [counts](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md#counts) |
-| Round 3 | the 18 the designers had written, plus z80; pre-registered | 19 | 19, 0 breaches | [results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md), [sigrok 48287347261](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48287347261) |
-| Round 4 | the last 8, pre-registered | 8 | next | |
-| **Total** | | **68** | **60 (65 raw)** | |
+Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round 3 results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md) · [The sweep](../stranger/SWEEP.md)
 
 Round 3 gave each agent its own locked-down sandbox and withheld the project's own code for that protocol. Its judging seed was drand round 34676212, published after the agents finished. [Round 3 rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3.md)
 
@@ -223,7 +206,7 @@ What this does not show yet, and how to check everything yourself.
 
 - **No silicon.** The board is an FPGA with the same RTL but different gates and pads. Its 5 ns sampler sees logic levels, not voltages.
 - **Bridge on the board:** LED bytes not decoded there.
-- **The blind rounds tested transmitters in simulation**, and the agents could read the decoder and the judge. 8 of the 68 have no strict blind pass yet.
+- **The blind rounds tested transmitters in simulation**, and the agents could read the published decoder and judge source. 8 of the 68 have no blind pass that kept the rules yet.
 - **Host rate.** Data faster than one word per about 220 clocks must be staged in the packet RAM.
 - **Firmware counts clocks.** Programs tuned to a fixed count, such as 10BASE-T at 5 clocks per bit, assume 50 MHz.
 - **Proof scope.** Digital edges and data independence only, MISO excluded; the program proofs cover one or two frames.

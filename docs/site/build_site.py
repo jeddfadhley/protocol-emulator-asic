@@ -275,8 +275,7 @@ def main(output, viewer_dir=None):
     if not viewer:
         (out / "viewer.html").write_text(redirect("Layout renders", "reference.html#layout-renders"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
-              "figures/v5-block-diagram.svg", "figures/v5-band.svg", "figures/v5-band-thumb.svg",
-              "figures/v5-bridge-thumb.svg", "figures/v5-bridge.svg",
+              "figures/v5-block-diagram.svg", "figures/v5-band.svg",
               "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
     # Every local picture the write-up shows (its wu-*.svg figures, the VGA frame, the layout render).
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text()):

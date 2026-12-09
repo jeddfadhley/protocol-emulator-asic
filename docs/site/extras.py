@@ -47,7 +47,7 @@ def more_firmware(render):
     cards, layout = [], ""
     for key, title, description, sources in firmware_entries(render):
         if key == "layout-renders":
-            layout = (f'<section class="chapter" id="layout-renders"><p class="label">Layout</p><h2>{escape(title)}</h2>'
+            layout = (f'<section class="chapter" id="layout-renders"><h2>{escape(title)}</h2>'
                       f'<div class="body">{description}{renders()}{sources}</div></section>')
             continue
         image = ('<a href="figures/vga-synthwave.png"><img class="pixel" src="figures/vga-synthwave.png" width="640" height="480" '

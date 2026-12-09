@@ -28,17 +28,18 @@ function serialPlayground() {
     if (event) event.preventDefault();
     const current = simulate(parseInt(form.elements.byte.value, 16));
     const rows = [ticks(baseline), ticks(current)];
-    const W = 760, H = 204, L = 96, R = 736, T0 = -3, T1 = 81;
+    const narrow = document.getElementById("wave").clientWidth < 560;  // phones: fewer, larger labels
+    const W = narrow ? 400 : 760, H = narrow ? 236 : 204, L = narrow ? 74 : 96, R = narrow ? 392 : 736, T0 = -3, T1 = 81, F = narrow ? 21 : 14;
     const x = t => (L + (R - L) * (t - T0) / (T1 - T0)).toFixed(1);
     const union = [...new Set(rows.flatMap(r => r.edges))].sort((p, q) => p - q);
     const names = ["S", "0", "1", "2", "3", "4", "5", "6", "7", "P"];
     let s = '<rect width="' + W + '" height="' + H + '" fill="' + C.bg + '"/>';
     for (let i = 0; i < 11; i++) {
       const t = 1 + 8 * i;
-      s += '<path d="M' + x(t) + ' 28V150" stroke="' + C.guide + '" stroke-dasharray="2 4"/><text x="' + x(t) + '" y="172" text-anchor="middle">' + t + '</text>';
+      s += '<path d="M' + x(t) + ' 28V150" stroke="' + C.guide + '" stroke-dasharray="2 4"/>' + (narrow && i % 2 ? '' : '<text x="' + x(t) + '" y="' + (narrow ? 178 : 172) + '" text-anchor="middle">' + t + '</text>');
       if (i < 10) s += '<text x="' + x(t + 4) + '" y="20" text-anchor="middle" fill="' + C.dim + '">' + names[i] + '</text>';
     }
-    s += '<text x="' + (L - 14) + '" y="172" text-anchor="end" fill="' + C.dim + '">tick</text><text x="' + (L - 14) + '" y="20" text-anchor="end" fill="' + C.dim + '">bit</text>';
+    s += '<text x="' + (L - 14) + '" y="' + (narrow ? 178 : 172) + '" text-anchor="end" fill="' + C.dim + '">tick</text><text x="' + (L - 14) + '" y="20" text-anchor="end" fill="' + C.dim + '">bit</text>';
     s += '<path d="M' + L + ' 154H' + R + '" stroke="' + C.dim + '"/>';
     for (let t = 0; t <= T1; t++) s += '<path d="M' + x(t) + ' 154v' + ((t - 1) % 8 === 0 ? 6 : 3) + '" stroke="' + C.dim + '"/>';
     [baseline, current].forEach((result, k) => {
@@ -46,18 +47,20 @@ function serialPlayground() {
       let level = 1, path = "M" + L + " " + hi;
       for (const t of rows[k].edges) { level ^= 1; path += "H" + x(t) + "V" + (level ? hi : lo); }
       s += '<path d="' + path + 'H' + R + '" fill="none" stroke="' + C.s[k] + '" stroke-width="3"/>' +
-        '<text x="14" y="' + (top + 22) + '" font-weight="bold" font-size="17">' + hex(result.received) + '</text>' +
-        '<rect x="14" y="' + (top + 30) + '" width="26" height="4" fill="' + C.s[k] + '"/>';
+        '<text x="' + (narrow ? 4 : 14) + '" y="' + (top + 22) + '" font-weight="bold" font-size="' + (narrow ? 22 : 17) + '">' + hex(result.received) + '</text>' +
+        '<rect x="' + (narrow ? 4 : 14) + '" y="' + (top + 30) + '" width="26" height="4" fill="' + C.s[k] + '"/>';
       level = 1;
       for (const t of union) {
         if (own.has(t)) { level ^= 1; continue; }
         s += '<rect x="' + (x(t) - 5).toFixed(1) + '" y="' + ((level ? hi : lo) - 5) + '" width="10" height="10" fill="' + C.bg + '" stroke="' + C.s[k] + '" stroke-width="2"/>';
       }
     });
-    s += '<rect x="' + L + '" y="186" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
+    s += narrow ? '<rect x="4" y="206" width="12" height="12" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
+      '<text x="24" y="218" font-size="17" fill="' + C.dim + '">no edge here; the other trace has one</text>'
+      : '<rect x="' + L + '" y="186" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
       '<text x="' + (L + 18) + '" y="196" fill="' + C.dim + '">no edge in this trace; the other trace has one at the same tick</text>';
     document.getElementById("wave").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" shape-rendering="crispEdges" aria-label="UART pin traces for ' +
-      hex(baseline.received) + ' and ' + hex(current.received) + ' on one tick ruler" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="' + C.ink + '">' + s + '</svg>';
+      hex(baseline.received) + ' and ' + hex(current.received) + ' on one tick ruler" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="' + F + '" fill="' + C.ink + '">' + s + '</svg>';
     const all = rows.flatMap(r => r.edges), off = all.filter(t => (t - 1) % 8 !== 0).length;
     document.getElementById("received").textContent = "Browser model: engine 1 received " + hex(current.received) + " · " + rows[1].perBit +
       " clocks per bit · " + rows[1].perTick + " clocks per tick · " + off + " of " + all.length + " edges off the 8-tick grid";
@@ -115,7 +118,7 @@ function mediaPlayer(media) {
 }
 
 serialPlayground();
-document.querySelectorAll(".media audio, .media video, .listen audio, .listen-mini audio").forEach(mediaPlayer);
+document.querySelectorAll(".media audio, .media video, .listen audio, .listen-mini audio, .board-media video").forEach(mediaPlayer);
 // Muted looping clips start on their own unless the reader asked for reduced motion; the poster stays otherwise.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {
