@@ -168,14 +168,3 @@ function openLinkedSection() {
 openLinkedSection();
 addEventListener("hashchange", openLinkedSection);
 
-// Results grid on phones: squares without labels; tapping one shows its decoder and outcome.
-document.querySelectorAll(".decoders").forEach(list => {
-  const out = list.parentElement.querySelector(".tap-name");
-  list.addEventListener("click", event => {
-    const cell = event.target.closest("li");
-    if (!cell || !out) return;
-    list.querySelectorAll(".sel").forEach(c => c.classList.remove("sel"));
-    cell.classList.add("sel");
-    out.textContent = cell.querySelector("b").textContent + " · " + cell.querySelector("span").textContent;
-  });
-});

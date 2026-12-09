@@ -1,6 +1,7 @@
 // Scroll sections (scrolly.py): a pinned stage whose drawing follows the scroll position. No scroll hijacking, no library.
 // f runs from 0 to the number of steps while the section's track scrolls past. Every element with data-k lists keyframes
-// against f: "o" opacity, "x"/"y" shift, "sy" vertical scale, "w" windows where it is visible, "n" a number as text.
+// against f: "o" opacity, "x"/"y" shift, "sy" vertical scale, "w" windows where it is visible, "n" a number as text,
+// "c" the point from which it has the class "on".
 // Only opacity and transform change per frame. Without this script, under reduced motion, in print, or when the window is
 // too short to hold the pinned block, the section's static figure shows instead (scrolly.css).
 (function () {
@@ -57,6 +58,7 @@
         for (const { p, k } of it.tr) {
           if (p === "o") it.el.style.opacity = at(k, f);
           else if (p === "w") it.el.style.opacity = k.some(([a, b]) => f >= a && f < b) ? 1 : 0;
+          else if (p === "c") { const on = f >= k[0][0]; if (on !== it.on) it.el.classList.toggle("on", it.on = on); }
           else if (p === "n") { const v = at(k, f).toFixed(it.d); if (v !== it.text) it.el.textContent = it.text = v; }
           else { moved = true; const v = at(k, f); if (p === "x") x = v; else if (p === "y") y = v; else sy = v; }
         }
