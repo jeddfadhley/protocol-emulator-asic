@@ -108,7 +108,40 @@ def latency_window(clkdiv_a, clkdiv_b):
     return lo, lo + clkdiv_a + clkdiv_b
 
 
-def programs():
+# Two flags: A sets flag 1 after even frames and flag 2 after odd ones (OSR
+# bit 15 holds the parity), and B waits on them in the same order (ISR holds
+# its parity). A can then finish two frames while B is busy without the two
+# doorbells merging. The DMX bridge (sw/programs/dmx_bridge_rx.pasm,
+# ws2812_bridge.pasm) works this way.
+A2_SRC = A_SRC.replace(f"""    set flag, {FLAG}
+.wrap""", """    mov x, osr
+    mov osr, ~osr
+    skip !xneg
+    jmp odd
+    set flag, 1
+    jmp frame
+odd:
+    set flag, 2
+.wrap""")
+
+B2_SRC = B_SRC.replace(f"""frame:
+    wait 1 flag {FLAG}  side 0
+""", """frame:
+    mov x, isr          side 0
+    mov isr, ~isr       side 0
+    jmp !x, even        side 0
+    wait 1 flag 2       side 0
+    jmp go              side 0
+even:
+    wait 1 flag 1       side 0
+    nop                 side 0
+go:
+""")
+
+
+def programs(flags=1):
+    if flags == 2:
+        return assemble(A2_SRC), assemble(B2_SRC)
     return assemble(A_SRC), assemble(B_SRC)
 
 
@@ -195,7 +228,7 @@ def make_frames(rng, n, max_len, min_len=1):
 
 
 async def bridge(b, frames, gaps, clkdiv_a=1, clkdiv_b=0, base=0, hi=None, lo=None,
-                 junk_words=1024, host_ram_traffic=False, rng=None, limit=None):
+                 junk_words=1024, host_ram_traffic=False, rng=None, limit=None, flags=1):
     """Run the pipe. Returns (source, sink). The caller checks the results
     with check()."""
     from .model import A_RAM_DATA
@@ -203,7 +236,7 @@ async def bridge(b, frames, gaps, clkdiv_a=1, clkdiv_b=0, base=0, hi=None, lo=No
     ta, tb = clkdiv_a + 1, clkdiv_b + 1
     hi = hi or (lambda: rng.randint(2 * ta, 4 * ta))
     lo = lo or (lambda: rng.randint(max(16 * ta, 36 * tb), max(24 * ta, 48 * tb)))
-    pa, pb = programs()
+    pa, pb = programs(flags)
     await b.setup(0, pa, 0, EngineConfig(clkdiv=clkdiv_a, in_base=0, push_thresh=16))
     await b.setup(1, pb, 0, EngineConfig(clkdiv=clkdiv_b, out_base=OUT_PIN, out_count=1,
                                          side_base=CLK_PIN, pull_thresh=16))

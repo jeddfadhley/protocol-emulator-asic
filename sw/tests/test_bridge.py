@@ -97,3 +97,27 @@ def test_doorbell_is_one_bit():
         asyncio.run(bridge(b2, [long_, a, c, d], [200, 0, 0, 20_000], clkdiv_a=0,
                            clkdiv_b=5, rng=random.Random(5)))
     assert b2.monitors[0].words == long_ + a + c
+
+
+def test_two_flags_do_not_merge():
+    """The fix used by the DMX bridge: flags 1 and 2 on alternate frames.
+    The case above, where one flag lost a doorbell, now delivers every frame:
+    A may finish two frames while B is busy (three would merge again)."""
+    rng = random.Random(5)
+    long_, a, c, d = ([rng.randrange(256) for _ in range(n)] for n in (20, 1, 1, 1))
+    for frames, gaps in (([long_, a, c], [200, 0, 0]),
+                         ([long_, a, c, d], [200, 0, 0, 20_000])):
+        src, sink = asyncio.run(bridge(ModelBench(), frames, gaps, clkdiv_a=0, clkdiv_b=5,
+                                       rng=random.Random(5), flags=2))
+        check(src, sink, frames)
+
+
+@pytest.mark.parametrize("da,db", [(0, 0), (1, 2)])
+def test_two_flags_random(da, db):
+    """The two-flag pipe over random frames, as test_random_frames."""
+    rng = random.Random(f"2f-{da}-{db}")
+    frames = make_frames(rng, 60, 20, min_len=0)
+    src, sink = asyncio.run(bridge(ModelBench(), frames, make_gaps(rng, frames, db),
+                                   clkdiv_a=da, clkdiv_b=db, rng=rng,
+                                   base=rng.randrange(1024), flags=2))
+    check(src, sink, frames)

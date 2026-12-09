@@ -130,7 +130,9 @@ DMX512 to WS2812 with fixed M channels meets it: a DMX slot takes 44 µs and
 a WS2812 byte takes about 10 µs. The random tests pick their gaps so that the
 rule holds (`make_gaps`). If a bridge cannot meet it, the fix is to give it
 more flags. A could set flags 1 and 2 on alternate frames, and B would wait
-on them in turn. That allows two frames of slack. It is not built.
+on them in turn. That allows two frames of slack. It is now built: `flags=2` in
+`scenarios_bridge.py` (`test_two_flags_*`), and the DMX512 to WS2812 bridge
+uses it (docs/bridge.md).
 
 ## Not covered here
 

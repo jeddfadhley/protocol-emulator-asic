@@ -769,3 +769,16 @@ async def test_engine_corners(dut):
     want = await _engine_corner_cases(ModelBench())
     got = await _engine_corner_cases(await bench(dut))
     assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
+
+
+@cocotb.test()
+async def test_dmx_bridge(dut):
+    """DMX512 in (engine 0), WS2812 out (engine 1), the channels passed
+    through the packet RAM with no host after setup (docs/bridge.md): 2
+    frames, the strip's bytes and every latency inside the window, and on
+    the RTL the WS2812 line equal to the model's to the clock."""
+    from pemu import dmx_bridge as D
+    b = await bench(dut)
+    lat, matched = await D.case_on(b, 101, 2)
+    dut._log.info(f"latencies {lat}, window {D.latency_window()}, model match {matched}")
+    assert matched or os.environ.get("GATES") == "yes"

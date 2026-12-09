@@ -77,3 +77,25 @@ async def test_bridge_rtl_mid_frame(dut):
     doorbell comes."""
     busy = await _run(dut, 0, 0, 3, 8, gaps=[100] + [0] * 7, mid=True)
     assert busy >= 1
+
+
+async def _dmx(dut, seed, n):
+    from pemu import dmx_bridge as D
+    b = RtlBench(dut)
+    await b.start_clock()
+    lat, matched = await D.case_on(b, seed, n)
+    dut._log.info(f"dmx bridge case {seed}: latencies {lat} (window {D.latency_window()}), "
+                  f"same WS2812 line as the model to the clock: {matched}")
+    assert matched
+
+
+@cocotb.test()
+async def test_dmx_bridge_rtl_a(dut):
+    """DMX512 -> WS2812 through the packet RAM, 3 frames: data, latency
+    window, and the WS2812 line equal to the model's to the clock."""
+    await _dmx(dut, 101, 3)
+
+
+@cocotb.test()
+async def test_dmx_bridge_rtl_b(dut):
+    await _dmx(dut, 102, 3)
