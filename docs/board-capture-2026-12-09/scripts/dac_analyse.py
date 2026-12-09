@@ -1,10 +1,11 @@
-import json, os, sys, wave
+import json, os, sys, tempfile, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, resample_poly, correlate
-sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
+SW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "sw")
+sys.path.insert(0, SW)
 from pemu import dac, songs
-SC = "/private/tmp/claude-504/s/708699344187/scratchpad/cap"
-OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-smooth-grooves-dac-board.wav"
+SC = os.environ.get("SCRATCH", tempfile.gettempdir())
+OUT = os.environ.get("OUT", "2026-12-09-smooth-grooves-dac-board.wav")
 rate = dac.bit_rate(63)
 bits = np.load(SC + "/dac_bits.npy").astype(np.float64)
 # 1st stage: the board's RC (1 kOhm, 10 nF, 15.9 kHz), exactly; 2nd: 4th-order 12 kHz low-pass
@@ -17,7 +18,7 @@ def to48(b):
     y = sosfilt(butter(4, 12000, fs=rate, output="sos"), y)
     return resample_poly(y, 384, 6250)               # 781.25 kHz * 384/6250 = 48 kHz
 got = to48(bits)
-perf_mid = "/Users/jedd/IdeaProjects/pemu-capture/sw/board/songs/smooth-grooves.mid"
+perf_mid = os.path.join(SW, "board", "songs", "smooth-grooves.mid")
 perf = dac.performance(perf_mid) if os.path.exists(perf_mid) else dac.song_performance(songs.SONGS["smooth-grooves"])
 words, _, _ = dac.render(perf, 63)
 want = to48(dac.unpack(words).astype(np.float64))

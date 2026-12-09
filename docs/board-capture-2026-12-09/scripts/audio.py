@@ -1,13 +1,15 @@
-import json, math, subprocess, sys, wave, struct, array
-sys.path.insert(0, "/Users/jedd/IdeaProjects/pemu-capture/sw")
+import json, math, os, subprocess, sys, tempfile, wave, struct, array
+SW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "sw")
+SC = os.environ.get("SCRATCH", tempfile.gettempdir())
+sys.path.insert(0, SW)
 from pemu import boardcapture as B
-OUT = "/Users/jedd/IdeaProjects/tiny tapeout/private/board-evidence/2026-12-09-ode-to-joy-board.wav"
+OUT = os.environ.get("OUT", "2026-12-09-ode-to-joy-board.wav")
 DIV = 4000                      # 20 us samples
 TS = DIV * 5e-9
 procs = []
 def armed():
     procs.append(subprocess.Popen(["python3", "-m", "pemu.fpga", "music", "--song", "ode-to-joy"],
-                                  cwd="/Users/jedd/IdeaProjects/pemu-reflex/sw",
+                                  cwd=SW,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True))
 res, words = B.run_xiao_capture(B.xiao_port(), {"mode": "capture", "mhz": 200, "trig_pin": 3,
                                 "trig_level": 1, "div": DIV, "words": 36000, "wait_s": 40}, armed, timeout=200)
@@ -15,8 +17,8 @@ if procs:
     print("music:", procs[0].communicate()[0].strip()[-300:])
 s = [(x >> 2) & 1 for x in B.unpack(words)]
 print("xiao", {k: res[k] for k in ("sys_hz", "samples", "complete")}, "seconds", len(s) * TS)
-json.dump({"res": res, "ts": TS}, open("/private/tmp/claude-504/s/708699344187/scratchpad/cap/audio_meta.json", "w"))
-open("/private/tmp/claude-504/s/708699344187/scratchpad/cap/audio_bits.bin", "wb").write(bytes(s))
+json.dump({"res": res, "ts": TS}, open(os.path.join(SC, "audio_meta.json"), "w"))
+open(os.path.join(SC, "audio_bits.bin"), "wb").write(bytes(s))
 rises = [i for i in range(1, len(s)) if s[i] and not s[i - 1]]
 print("edges", sum(1 for i in range(1, len(s)) if s[i] != s[i - 1]), "rises", len(rises))
 # WAV: low-pass (two one-pole stages, ~4 kHz) at 50 kHz, resample to 48 kHz
