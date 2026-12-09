@@ -81,7 +81,7 @@ in `src/`, `sw/` or `test/` is changed. An FPGA backend can implement the same
    then runs on the model (one subprocess per file, `python -I`) and on the
    RTL (one cocotb test per file, a fresh reset each). Options:
    `--model-only`, `--rtl-only`, `--only <substring>`. The RTL needs
-   cocotb 2 and Icarus; the project path has a space, so `run.py` works
+   cocotb 2 and Icarus. If the checkout path contains a space, `run.py` works
    through a space-free symlink (`$PEMU_NOSPACE`, or one it makes in the temp
    directory).
 4. **Triage.** `results/<round>.md` is regenerated on every run.
@@ -109,8 +109,8 @@ in `src/`, `sw/` or `test/` is changed. An FPGA backend can implement the same
 
 ## Rounds
 
-- **Round 1 = v4, now.** Kit made from the v4 docs (the chip on main).
-- **Round 2 = v5 additions,** after the v5 ISA is frozen: a new kit from the
+- **Round 1 (done, earlier revision).** Kit made from the docs of the previous revision (v4).
+- **Round 2 = v5 additions** (the new kit was not made; the rerun of round 1 on v5 described here was run: [results/round1-on-v5.md](results/round1-on-v5.md)): a new kit from the
   v5 isa.md/programming.md (and assembler), a new brief that asks only for
   the v5 additions, a new chat (no memory of round 1). In the same step,
   **rerun the round-1 tests unchanged on v5** as a compatibility check:

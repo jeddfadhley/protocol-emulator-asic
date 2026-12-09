@@ -36,7 +36,7 @@ jobs:
         run: pip install -r test/requirements.txt
 
       - name: Model, assembler and firmware tests (Python)
-        run: cd sw && python -m pytest -q tests --junitxml=../model.xml
+        run: cd sw && python -m pytest -q -n 4 tests --junitxml=../model.xml
 
       - name: RTL vs model lockstep co-simulation
         run: |

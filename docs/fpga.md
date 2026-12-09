@@ -269,13 +269,14 @@ time the code changes.
 1. On the repository's GitHub page, click **Actions**, then the workflow
    on the left: **basys3** for the Basys 3, **fpga-ports** for the ULX3S and
    the Tang Nano 20K.
-2. Click the most recent run with a green tick.
+2. Set the branch filter to **main** and click the most recent run with a
+   green tick (runs on other branches build work in progress).
 3. Under **Artifacts** at the bottom, download **pemu_basys3**,
    **pemu_ulx3s** or **pemu_tangnano20k**. It is a zip file; unzip it to get
    `pemu_basys3.bit`, `pemu_ulx3s.bit` or `pemu_tangnano20k.fs`.
 
 (With the GitHub command-line tool this is one command, e.g.
-`gh run download --repo jeddfadhley/protocol-emulator-asic -n pemu_basys3`.)
+`gh run download --repo jeddfadhley/protocol-emulator-asic -n pemu_basys3 $(gh run list --repo jeddfadhley/protocol-emulator-asic --workflow basys3.yaml --branch main --status success -L 1 --json databaseId -q '.[0].databaseId')`.)
 
 **Build it yourself:**
 

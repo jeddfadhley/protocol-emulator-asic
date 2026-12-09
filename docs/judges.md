@@ -83,13 +83,16 @@ shows the signed-off layout; the [write-up](writeup.md#hardware-and-area) explai
 Each claim is checked in an independent way, and each check links to the
 run that shows it.
 
-- **Protocols nobody prepared for: 10 of 10, sigrok-confirmed (on the reference model).** In the stranger test, a
-  public random beacon drew ten protocols after the rules were published,
-  and fresh AI agents wrote them for v5 with only the manual. All ten pass
-  with no host help: the host only loads the programs and feeds data.
-  That includes FlexRay, a 10 Mbit/s car network with two checksums, both
-  made on the chip. Every required judge, including the real, unmodified sigrok-cli, says PASS ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)).
-  Rerun on the chip's RTL: 18 of 20 also pass; two (lfast, FlexRay) need a faster host link than the real SPI port, a limit of our test bench, now fixed for future tests ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
+- **Protocols nobody prepared for.** In the stranger test, a public random
+  beacon drew ten protocols after the rules were published, and fresh AI
+  agents wrote them with only the manual. On the reference model all ten
+  pass every required judge, including the real, unmodified sigrok-cli
+  ([sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685)).
+  Through the real SPI port on the chip's RTL, 9 of 10 pass: FlexRay needs a
+  new FIFO word faster than the SPI host can write one, a host-feed limit, not
+  a chip bug ([rule 8 reruns](../stranger/README.md#rule-8-reruns-on-the-rtl)).
+  Across all rounds, 60 of sigrok's 68 logic decoders pass blind on the model
+  ([Round 3 results](../stranger/ROUND3-RESULTS.md)).
   [Results, transcripts and grades](../stranger/README.md#results-of-test-2)
 - **The promise is a proof, not a test.** Two copies of the whole chip
   run the same program on different data. A solver proves that, whenever

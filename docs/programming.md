@@ -9,7 +9,7 @@
 
 ![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
 
-**Edit and run it now:** open the [serial example in the playground](playground/index.html#uart), change the program and press Run.
+**Edit and run it now:** open the [serial example in the playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart), change the program and press Run.
 
 This guide shows how to write a protocol for Chronium. The normative details are
 in [isa.md](isa.md), which also cites the test behind each timing statement.
@@ -115,7 +115,8 @@ One bit is 8 ticks, so `CLKDIV = clk / (8 * baud) - 1`. The host configures
 ## Host side
 
 The host writes registers over SPI (see the register map in
-[isa.md](isa.md)). From Python, `pemu.host` builds the register writes:
+[isa.md](isa.md)). From Python, `pemu.host` builds the register writes
+(run from the repository root with `export PYTHONPATH=$PWD/sw`):
 
 ```python
 from pemu import assemble_file, EngineConfig, load_writes, config_writes, ctrl
@@ -126,6 +127,23 @@ writes = load_writes(0, prog) + config_writes(0, prog, 0, cfg)
 writes += [(0x66, 1 << 12),                       # PIN_SET: TX idles high
            (0x60, ctrl(enable=1, restart=1))]     # start engine 0
 ```
+
+Run them on the cycle-exact model and watch the pin (`uo_out[4]` is engine
+pin 12):
+
+```python
+from pemu import Core
+chip = Core(); chip.reset()
+for addr, value in writes + [(0x4F, ord("H"))]:   # 0x4F: engine 0's TX FIFO
+    chip.clock(we=True, addr=addr, wdata=value)
+pin = []
+for _ in range(432 * 11):                         # 432 clocks per bit at CLKDIV 53
+    chip.clock(); pin.append(chip.outputs()[2] >> 4 & 1)
+start = pin.index(0)                              # the start bit's falling edge
+print("".join(str(b) for b in pin[start + 216::432][:10]))   # 0000100101: start, 0x48 LSB first, stop
+```
+
+[`sw/hello_uart.py`](../sw/hello_uart.py) decodes the bits back to text.
 
 On the Tiny Tapeout demo board, `sw/ttboard/mkprograms.py` turns these
 writes into a data file that `sw/ttboard/chronium.py` loads over
