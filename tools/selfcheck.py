@@ -5,7 +5,7 @@
 
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
-2. Every number README.md states for a sitenums key equals that key's value.
+2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value; the write-up opens with STORY_SENTENCE.
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import N  # noqa: E402
+from sitenums import N, STORY_SENTENCE  # noqa: E402
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -67,6 +67,76 @@ README_NUMS = [
     (r"Run Chronium at \*\*(\d+ MHz)\*\*", "run-clock", None),
     (r"signed off at (\d+ MHz) \(", "signoff-clock", None),
 ]
+
+# docs/writeup.md phrase -> sitenums key, as for the README. The write-up also opens with STORY_SENTENCE.
+WRITEUP_NUMS = [
+    (r"Tiny Tapeout (8 × 4 tiles)", "tile", None),
+    (r"firmware assumes (\d+ MHz)", "run-clock", None),
+    (r"signed off at (\d+ MHz)", "signoff-clock", None),
+    (r"on all (\d+) protocol output pins", "pad-outputs", None),
+    (r"(\d+) deliberately weakened versions", "pad-neg", None),
+    (r"and all (\d+) do", "pad-neg", None),
+    (r"(\d+ of \d+) planted errors are caught", "isa-mutations", None),
+    (r"Of the (\d+) shipped program configurations", "timing-configs", None),
+    (r"\| (\d+) \| write pins on fixed ticks", "timing-fixed", None),
+    (r"\| (\d+) \| are flagged", "timing-flagged", None),
+    (r"\| (\d+) \| write no output pin", "timing-nowrite", None),
+    (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
+    (r"with (\d+) mismatches", "timing-mismatches", None),
+    (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
+    (r"put (5,000 of 5,000) frames", "bridge-board", None),
+    (r"ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
+    (r"ns and ([\d,]+ to [\d,]+ ns)\.", "ws2812-t1l", None),
+    (r"commit/([0-9a-f]{8})\)\); the new widths", "ws2812-fix-rev", None),
+    (r"Of the (\d+) witness folders", "witness-folders", None),
+    (r"folders, (\d+) record a FAIL", "witness-recorded-fail", None),
+    (r"Catalogue of (\d+) protocols", "protocols", None),
+    (r"device (\d+); keyboard", "usb-dev", None),
+    (r"keyboard (\d+) \|", "usb-hid", None),
+    (r"`eth_tx_fcs` (\d+)", "eth-tx-fcs", None),
+    (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
+    (r"`can_rx_line` (\d+)", "can-rx-line", None),
+    (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
+    (r"\*\*(\d+ of) sigrok's (68) logic-level decoders", "blind-strict", lambda v: tuple(v.replace("of ", "of|").split("|"))),
+    (r"blind\*\*: (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"(\d+ protocols) and the (6 measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
+    (r"; (\d+) it already ships", "blind-shipped", None),
+    (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
+    (r"(\d+ of \d+) drawn attempts decode", "draw-rtl-total", None),
+    (r"every (\d+) to 160 clocks", "flexray-clocks", None),
+    (r"SPI write takes about (\d+)", "spi-write-clocks", None),
+    (r"takes about (\d+) clocks per write", "spi-write-clocks", None),
+    (r"(20 million) random clocks", "long-clocks", None),
+    (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
+    (r"([\d,]+) comparison points", "eq-points", None),
+    (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
+    (r"(\d+ of \d+) killed", "mutate-yosys", None),
+    (r"The (\d+) surviving mutants", "mutate-survivors", None),
+    (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
+    (r"and (\d+) were real test gaps", "mutate-gaps", None),
+    (r"leaving (\d+) open", "mutate-open", None),
+    (r"slow corner \| (\+[\d.]+ ns)", "signoff-slack", None),
+]
+
+
+def check_writeup(bad):
+    """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
+    text = (ROOT / "docs" / "writeup.md").read_text()
+    if f"**{STORY_SENTENCE}**" not in text:
+        bad.append("writeup: STORY_SENTENCE (sitenums.py) is not in docs/writeup.md verbatim")
+    for pat, key, norm in WRITEUP_NUMS:
+        hits = re.findall(pat, text)
+        if not hits:
+            bad.append(f"writeup: no match for {key} ({pat})")
+            continue
+        want = str(N[key]) if norm is None else norm(str(N[key]))
+        for got in hits:
+            if got != want:
+                bad.append(f"writeup: {key} says {got!r}, sitenums has {N[key]!r}")
+    values = {str(v) for v in N.values()}
+    for run in sorted(set(re.findall(r"actions/runs/(\d+)", text))):
+        if run not in values:
+            bad.append(f"writeup cites run {run}, which is not a sitenums value")
 
 
 def main():
@@ -121,9 +191,10 @@ def main():
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", readme))):
         if run not in values:
             bad.append(f"README cites run {run}, which is not a sitenums value")
+    check_writeup(bad)
     for b in bad:
         print(b)
-    print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README numbers checked against sitenums.py")
+    print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")
     return 1 if bad else 0
 
 

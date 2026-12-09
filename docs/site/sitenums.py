@@ -8,6 +8,11 @@ from components import REPO
 
 RUNS = f"{REPO}/actions/runs/"
 
+# The one-sentence story (owner's wording, 9 Dec). Pages quote these verbatim; tools/selfcheck.py checks docs/writeup.md.
+STORY_SENTENCE = ("Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, "
+                  "as long as the program's branches and waits decide the same way.")
+STORY_SHORT = "Data decides whether, never when."
+
 N = {
     # Layout sign-off: gds run 48222617918 (README.md:7 on lock-candidate). Firmware and docs assume 50 MHz.
     "signoff-clock": "66 MHz",
@@ -101,6 +106,21 @@ N = {
     "isa-run": "48385506852",
     "isa-mutations": "15 of 15",
     "isa-scope": "one engine's RTL matches a spec written from docs/isa.md, tick by tick from any reachable state, for any instruction word; excluded: clocks where the host or DMA touches that engine, when ticks happen, and pe_core arbitration, packet RAM, DMA and MAC.",
+    # Tool-chosen mutants, triaged (docs/verification.md section 4a, branch mut-triage bca862a2): 18 survivors of mutate-run.
+    "mutate-survivors": "18",
+    "mutate-equivalent": "15",
+    "mutate-gaps": "3",
+    "mutate-open": "0",
+    # Board-run witness folders (test/board/README.md, branch board-witness 0cbeaf73): python3 tools/check_witness.py.
+    "witness-folders": "5",
+    "witness-recorded-fail": "2",
+    # WS2812 on the board (test/board/2026-12-09-capture/README.md): low times outside the datasheet's +-150 ns; fixed in d41a6622.
+    "ws2812-t0l": "955 to 960 ns",
+    "ws2812-t1l": "355 to 360 ns",
+    "ws2812-fix-rev": "d41a6622",
+    # USB HID boot keyboard (docs/usb-device.md, branch usb-hid 2111c90c): sw/programs/usb_ls_hid.pasm, 363 words.
+    "usb-hid": "363",
+    "usb-reply-clocks": "117",
     "board-capture-run": 48370602267,  # sigrok-cli on the board captures (branch board-capture 4777d9f1)
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
