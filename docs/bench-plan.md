@@ -84,6 +84,14 @@ VGA cable. One wiring session, then the tests one after another.
 - [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
   PEMU; Wireshark records the frames. One frame seen in Wireshark counts.
 
+## Tiny Tapeout ASIC bring-up
+
+- [ ] On the RP2350 demo board, run `pemu_board.selftest()` at the default
+  50 MHz, then repeat with `pemu_board.selftest(pemu_board.TTBoardSpi(clock_hz=66_000_000))`.
+  Save each UART loopback result and a project CLK capture showing the period
+  and both pulse widths. The expected system clocks are 100 MHz and 132 MHz
+  respectively. See the [ASIC wiring and scope settings](lab-wiring.md#tiny-tapeout-demo-board-v3-rp2350).
+
 ## Sitting 4: the video
 
 - [ ] Film 2–3 minutes from sittings 2 and 3 (Claude writes the shot list and

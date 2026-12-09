@@ -32,10 +32,7 @@ carry over.) What each host link can carry:
 * Tiny Tapeout demo board (sw/board/pemu_board.py): the shipped driver
   bit-bangs SPI from MicroPython, roughly a few kB/s (estimated, not
   measured): far too slow to stream, and the packet RAM holds only 2.6 ms
-  of stream, so there is no useful clip mode either. With the RP2040's
-  SPI peripheral (`pemu_board.HwSpi`, 6.25 MHz: 780 kB/s on the wire)
-  the link is fast enough; the stream (2 MB for 20 s at full rate) then
-  has to come from the board's flash.
+  of stream. Continuous playback needs a faster transport.
 
 Preview: `rc_preview()` runs the bits through the RC filter (R_OHM,
 C_FARAD: 1 kOhm and 10 nF, a 15.9 kHz corner) exactly, bit by bit, and

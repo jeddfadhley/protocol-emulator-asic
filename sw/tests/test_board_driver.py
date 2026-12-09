@@ -8,6 +8,8 @@ accesses, so the driver's framing and demo sequences are checked end to end
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -17,6 +19,76 @@ BOARD = os.path.join(os.path.dirname(__file__), "..", "board")
 sys.path.insert(0, BOARD)
 
 import pemu_board  # noqa: E402
+
+
+@pytest.fixture
+def board(monkeypatch):
+    tt = Mock(apply_configs=True, sys_hz=100_000_000)
+    tt.clock_project_PWM.return_value = SimpleNamespace(freq=lambda: 50_000_000,
+                                                       duty_u16=lambda: 32768)
+    sdk = SimpleNamespace(DemoBoard=SimpleNamespace(get=lambda: tt))
+    monkeypatch.setitem(sys.modules, "ttboard.demoboard", sdk)
+    monkeypatch.setitem(sys.modules, "machine", SimpleNamespace(freq=lambda: tt.sys_hz))
+    return tt
+
+
+@pytest.mark.parametrize("options, hz", [({}, 50_000_000), ({"clock_hz": 66_000_000}, 66_000_000)])
+def test_reset_and_project_clock(board, options, hz):
+    board.sys_hz = 2 * hz
+    board.clock_project_PWM.return_value = SimpleNamespace(freq=lambda: hz, duty_u16=lambda: 32768)
+
+    def enable():
+        assert not board.apply_configs  # the real SDK callback could release reset
+        return True
+
+    board.shuttle.tt_um_jeddfadhley_protocol_emu.enable.side_effect = enable
+    # Sample the strap and SPI idle levels on every reset clock.
+    levels = []
+    board.clock_project_once.side_effect = lambda: levels.append(board.ui_in.value)
+    pemu_board.TTBoardSpi(**options)
+    assert board.apply_configs
+    assert len(levels) >= 10 and all(value == 0x10 for value in levels)
+    assert board.mock_calls == [
+        call.reset_project(True), call.clock_project_stop(),
+        call.shuttle.tt_um_jeddfadhley_protocol_emu.enable(),
+    ] + [call.clock_project_once()] * len(levels) + [
+        call.reset_project(False), call.clock_project_PWM(hz, duty_u16=32768),
+    ]
+
+
+@pytest.mark.parametrize("sys_hz", [150_000_000, 125_000_000])  # odd and fractional dividers
+def test_sweep_rejects_inexact_clock(board, sys_hz):
+    board.sys_hz = sys_hz
+    with pytest.raises(ValueError, match="exact 50% duty"):
+        pemu_board.bringup(SimpleNamespace(tt=board), clocks_hz=[50_000_000])
+    board.clock_project_stop.assert_called_once_with()
+
+
+def test_ttboard_spi_pinout(board):
+    # Map the SDK ports to physical pins from the demo board v3 pinout.
+    gpio = {}
+    sent = []
+    reply = iter([1, 1, 0, 0, 1, 0, 1, 0])
+
+    class Inputs:
+        def __setitem__(self, bit, value):
+            gpio[17 + bit] = value
+            if bit == 5 and value:
+                assert gpio[21] == 0
+                sent.append(gpio[23])
+                gpio[40] = next(reply)
+
+    class Outputs:
+        @property
+        def value(self):
+            assert gpio[22] == 1
+            return gpio[40] << (40 - 33)
+
+    board.ui_in, board.uo_out = Inputs(), Outputs()
+    link = pemu_board.TTBoardSpi()
+    assert link.transfer(b"\xa6") == b"\xca"
+    assert sent == [1, 0, 1, 0, 0, 1, 1, 0]
+    assert (gpio[21], gpio[22]) == (1, 0)
 
 
 class ModelLink:
