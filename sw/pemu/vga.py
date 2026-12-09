@@ -465,11 +465,22 @@ def scene_config(sky, ground, grid):
                         autopull=True, pull_thresh=16, x=ground, y=sky, crc_init=grid)
 
 
-async def setup_scene(b, sync_prog, scene_prog, stream, sky, ground, grid):
-    """Engine 0 (sync) and engine 1 (the scene) both read the stream from
-    word 0; engine 1 wins every pixel it writes."""
-    ram = (list(stream) + [0] * RAM_WORDS)[:RAM_WORDS]
-    await start_sync(b, sync_prog, ram, table=0)
+CAR_MAC = 0x7A          # MAC_CTRL
+
+
+def car_config(road):
+    return EngineConfig(clkdiv=0, out_base=0, out_count=8, autopull=False, pull_thresh=11, y=road)
+
+
+async def setup_scene(b, sync_prog, scene_prog, ram, sky, ground, grid, start=0, car=None):
+    """Engine 0 (sync) and engine 1 (the scene) both read the ring from word
+    `start` (the scene's stream); engine 1 wins every pixel it writes. With
+    `car`, engine 2 runs vga_car over it (its words are RAM 0 .. start-1)."""
+    ram = (list(ram) + [0] * RAM_WORDS)[:RAM_WORDS]
+    await start_sync(b, sync_prog, ram, table=start)
     await b.setup(1, scene_prog, 0, scene_config(sky, ground, grid))
-    await b.dma_wide(1, 0, 0x7FF)
-    await b.start(3)
+    await b.dma_wide(1, start, 0x7FF)
+    if car is not None:
+        await b.setup(2, car, 0, car_config(sky))
+        await b.write(CAR_MAC, 2 | 4)       # MAC owner engine 2, enabled
+    await b.start(7 if car is not None else 3)

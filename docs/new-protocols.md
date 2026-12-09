@@ -61,7 +61,7 @@ chip, firmware only).
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
 | [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | final chip |
 | [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
-| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm), [`vga_plasma`](../sw/programs/vga_plasma.pasm), [`vga_scene`](../sw/programs/vga_scene.pasm) | 64, 30, 21, 58 | 640×480 VGA video, 64 colours | after sign-off |
+| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm), [`vga_plasma`](../sw/programs/vga_plasma.pasm), [`vga_scene`](../sw/programs/vga_scene.pasm), [`vga_car`](../sw/programs/vga_car.pasm) | 64, 30, 21, 64, 118 | 640×480 VGA video, 64 colours | after sign-off |
 | [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 13 | music box | after sign-off |
 | [`synth`](../sw/programs/synth.pasm) | 16 | MIDI synthesizer voice | after sign-off |
 | **Instruments** ([instruments.md](instruments.md)) |  |  |  |
@@ -455,6 +455,7 @@ designed for.
 | [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines; it adds one colour wire (the ink) to the background | same |
 | [`vga_plasma.pasm`](../sw/programs/vga_plasma.pasm) | 21 | a moving 64-colour pattern, no RAM: two engines run it, one per 3-wire colour group; each pixel shows a counter's top bits and adds a step to it | same |
 | [`vga_scene.pasm`](../sw/programs/vga_scene.pasm) | 64 | a synthwave scene from one record per line: a striped sun with its own colour gradient, a road with a dashed centre line, and ground grid lines that move toward the viewer with the host idle | `sw/tests/test_vga.py`, `test_vga_frame` |
+| [`vga_car.pasm`](../sw/programs/vga_car.pasm) | 118 | engine 2 over `vga_scene`: a car seen from behind, 2 x 22 mirrored cells of 4 pixels a line, black or a light colour, its rows read from the packet RAM through the MAC unit (`mac.bias`, a row record every 4 lines) | `sw/tests/test_vga.py`, `test_vga_frame` |
 | [`tone.pasm`](../sw/programs/tone.pasm) | 13 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
 | [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag | `music_box` |
 | [`synth.pasm`](../sw/programs/synth.pasm) | 16 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 3) + 3 ticks | `midi_synth`, `sw/tests/test_music.py` |
@@ -502,7 +503,14 @@ clocks (2 pixels) a step. Stripes are lines without sun. A ground line is
 the ground colour with the road in the middle (its edges in the grid
 colour); it is a grid line when 4 bits of depth + `TIME` are 0, and the
 road's 2-pixel centre line is on when the top one of those bits is 0, so
-the dashes move with the grid. `TIME` moves
+the dashes move with the grid. A third engine, `vga_car`, draws a car
+over the road: engine 2 wins the clocks it writes in, and pins hold their
+value, so each cell is written once at its start, clear cells put the road
+colour back, and the cells over the centre line are written again in the
+centre line's clocks. The car stays inside the road on every line, so
+nothing else changes colour under it. Its rows come from the packet RAM
+through the MAC unit, which reads any address, so one row record serves
+four lines. `TIME` moves
 on by 840,000 clocks a frame, so the lines move toward the viewer every
 frame with no host traffic; the host folds `TIME`'s step per line into the
 stored depth, which is the per-line road table of pseudo-3D racing games

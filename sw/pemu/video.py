@@ -163,7 +163,7 @@ class Design:
     def programs(self):
         sync = program("vga_sync")
         if self.scene:
-            return [sync, self.scene.program()]
+            return [sync, self.scene.program()] + ([self.scene.car_program()] if self.scene.car else [])
         if self.pattern:
             src = open(os.path.join(PROGRAMS, "vga_plasma.pasm")).read()
             return [sync, *vga.plasma_programs(src)]
@@ -187,7 +187,7 @@ class Design:
 
     def ram(self):
         if self.scene:
-            return (self.scene.stream() + [0] * vga.RAM_WORDS)[:vga.RAM_WORDS]
+            return (self.scene.ram() + [0] * vga.RAM_WORDS)[:vga.RAM_WORDS]
         return vga.ram_image(vga.picture(self.img) if self.img else [], self.lines)
 
     def writes(self):

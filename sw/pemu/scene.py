@@ -23,7 +23,11 @@ T0 = 304
 ROAD_SUM = 154          # L + W puts the centre line on pixels 319-320
 ROAD_MAX = 150          # W: the road is 4W + 16 pixels, edges included
 SPEEDS = {"slow": 8, "medium": 7, "fast": 6}   # GRID_LO: the grid's period is 2^(GRID_LO + 4)
-SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes"}
+SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes", "car"}
+CAR_CELL = 4            # vga_car: 4-pixel cells (8 clocks)
+CAR_HALF = 22           # cells in each half
+CAR_LEFT = 320 - CAR_HALF * CAR_CELL    # pixel 232
+CAR_ROW_LINES = 4       # each row is drawn on 4 lines
 
 
 class SceneError(ValueError):
@@ -90,6 +94,61 @@ class Scene:
             if not 0 <= L <= 255:
                 raise SceneError(f"scene.road: line {y} puts the road off the screen")
             self.records.append(("ground", depth, L, w))
+        self.car = self._car(data.get("car"), colour, vanish) if data.get("car") is not None else None
+
+    def _car(self, car, colour, vanish):
+        """The car (vga_car on engine 2): rows of the left half ('#' ink,
+        'o' the light colour, '.' clear), mirrored about pixel 320."""
+        _keys(car, {"rows", "cell", "bottom", "light"}, "scene.car")
+        if int(car.get("cell", CAR_CELL)) != CAR_CELL:
+            raise SceneError(f"scene.car.cell: the chip draws cells of {CAR_CELL} pixels")
+        rows = car.get("rows")
+        if not isinstance(rows, list) or not rows or len(rows) > 40:
+            raise SceneError("scene.car.rows must be 1 to 40 strings")
+        light = vga.line_byte(*colour(car.get("light", "#FF0055")))
+        out = []
+        for i, r in enumerate(rows):
+            if not isinstance(r, str) or len(r) != CAR_HALF or set(r) - set(".#o"):
+                raise SceneError(f"scene.car.rows[{i}] must be {CAR_HALF} characters of '.', '#', 'o'")
+            if "#" in r and "o" in r:
+                raise SceneError(f"scene.car.rows[{i}]: a row is all black or all light ('#' or 'o', not both)")
+            out.append(("o" in r, [c != "." for c in r]))
+        bottom = int(car.get("bottom", 474))
+        top = bottom - len(rows) * CAR_ROW_LINES + 1
+        if vanish != 320:
+            raise SceneError("scene.car needs road.vanish 320 (the car sits on the centre line)")
+        if top <= self.horizon or bottom > vga.V_VISIBLE - 1:
+            raise SceneError("scene.car must be below the horizon and above line 480")
+        for y in range(top, bottom + 1):
+            rec = self.records[y]
+            if rec[0] != "ground":
+                raise SceneError(f"scene.car: line {y} has no road")
+            _, _, L, W = rec
+            x0 = 4 + 2 * L
+            if x0 + 2 > CAR_LEFT or 640 - CAR_LEFT + CAR_CELL > x0 + 4 + 4 * W + 10:
+                raise SceneError(f"scene.car: on line {y} the car (pixels {CAR_LEFT}-"
+                                 f"{639 - CAR_LEFT + CAR_CELL}) is not inside the road")
+        return {"rows": out, "top": top, "bottom": bottom, "light": light}
+
+    def car_words(self):
+        """Packet-RAM words 0.. for vga_car (empty without a car)."""
+        if not self.car:
+            return []
+        def bits(cells):
+            v = 0
+            for c in cells:
+                v = v << 1 | int(c)
+            return v << (16 - len(cells))
+        words = [self.car["top"] - 1, 0, 0, 0, 0, 0]
+        for lit, cells in self.car["rows"]:
+            ink = self.car["light"] if lit else vga.BLANK
+            words += [ink, bits(cells[:11]), bits(cells[11:]), 0,
+                      bits(cells[20:9:-1]), bits(cells[9::-1] + [False])]
+        return words + [0] * 6
+
+    def car_program(self):
+        from .asm import assemble
+        return assemble(open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_car.pasm")).read())
 
     def _dash(self, value, colour):
         """The centre line's 5 set-pin bits (R1 G1 B1 VSYNC R0). The chip
@@ -188,13 +247,20 @@ class Scene:
                 # fold in TIME at this line, so depth + TIME = depth + (frame's part)
                 d = (depth - T0 - LINE_TIME * y) % self.period
                 words += [2 << 14 | d, L << 8 | W]
-        n = vga.RAM_WORDS - len(words) - 2
-        if n < 1:
-            raise SceneError(f"the scene needs {len(words) + 3} packet-RAM words, more than {vga.RAM_WORDS}")
+        n = vga.RAM_WORDS - len(words) - 2      # the ring drops the rest (the car's words too)
+        if n - len(self.car_words()) < 1:
+            raise SceneError(f"the scene needs {len(words) + len(self.car_words()) + 3} packet-RAM words, "
+                             f"more than {vga.RAM_WORDS}")
         return words + [3 << 14, n - 1]
 
+    def ram(self):
+        """The packet RAM: vga_car's words from 0, then the scene's stream."""
+        return self.car_words() + self.stream()
+
     async def setup(self, b, sync_prog):
-        await vga.setup_scene(b, sync_prog, self.program(), self.stream(), self.sky, self.ground, self.grid)
+        car = self.car_words()
+        await vga.setup_scene(b, sync_prog, self.program(), self.ram(), self.sky, self.ground, self.grid,
+                              start=len(car), car=self.car_program() if car else None)
 
     def expected(self, frame):
         """Engine frame `frame` (0 = the frame the engines start in)."""
@@ -224,13 +290,29 @@ class Scene:
                 row[x0 + 4 + half:x0 + 4 + 2 * half] = [sky] * half
                 row[x0 + 4 + 2 * half:x0 + 6 + 2 * half] = [grid, grid]
                 rows.append(row[:vga.H_VISIBLE])
+        if self.car:
+            k = self.car
+            for y in range(k["top"], k["bottom"] + 1):
+                lit, cells = k["rows"][(y - k["top"]) // CAR_ROW_LINES]
+                ink = (k["light"] if lit else vga.BLANK) & 0x77
+                for j, c in enumerate(cells):
+                    if c:
+                        for x in range(CAR_LEFT + CAR_CELL * j, CAR_LEFT + CAR_CELL * (j + 1)):
+                            rows[y][x] = rows[y][639 - x] = ink
         return rows
 
     def budget(self):
         used = sum(1 if r[0] == "sky" else 2 for r in self.records) + 2
+        car = len(self.car_words())
         prog = self.program()
-        return [f"packet RAM: {used} / {vga.RAM_WORDS} words hold the scene's line records "
-                f"(sky 1, sun and ground 2 a line, 2 for the frame's end); the rest are dropped each frame",
+        out = [f"packet RAM: {used + car} / {vga.RAM_WORDS} words: the scene's line records {used} "
+               f"(sky 1, sun and ground 2 a line, 2 for the frame's end)"
+               + (f", the car {car} (6 a row of 4 lines, 12 more)" if car else "")]
+        if self.car:
+            out.append(f"engine 2: {len(self.car_program().code)} / 512 instruction words, the car: "
+                       f"{len(self.car['rows'])} rows of 2 x {CAR_HALF} cells of {CAR_CELL} pixels, "
+                       f"lines {self.car['top']}-{self.car['bottom']}, inside the road")
+        return out + [
                 f"engine 0: 64 / 512 instruction words, sync (its line colours are overwritten by engine 1)",
                 f"engine 1: {len(prog)} / 512 instruction words, scene: 2 clocks a pixel, colour changes at "
                 f"2-pixel steps; sun and road edges cost no pixel time",
