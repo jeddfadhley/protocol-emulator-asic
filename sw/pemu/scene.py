@@ -69,12 +69,13 @@ class Scene:
         lines = float(grid.get("lines", 10))
         self.haze = int(grid.get("haze", 4))
         road = data.get("road", {})
-        _keys(road, {"width", "vanish", "dash"}, "scene.road")
+        _keys(road, {"width", "vanish", "dash", "kerb"}, "scene.road")
         road_w = int(road.get("width", 360))         # at the bottom line, edges included
         vanish = int(road.get("vanish", 320))
         if vanish % 2 or not 160 <= vanish <= 480:
             raise SceneError("scene.road.vanish must be an even x from 160 to 480")
         self.dash = self._dash(road.get("dash"), colour)
+        self.kerb = self._kerb(road.get("kerb"), colour)
         sun = data.get("sun")
         self.sun_left = vga.SUN_MIN
         self.records = []        # per line: ("sky",), ("sun", left, width, colour), ("ground", depth, left, W)
@@ -96,6 +97,10 @@ class Scene:
             L = round((centre - 320) / 2) + ROAD_SUM - w    # the centre line on pixels 2L + 2W + 11, + 1
             if not 0 <= L <= 255:
                 raise SceneError(f"scene.road: line {y} puts the road off the screen")
+            if self.kerb:
+                kw = self.kerb["width"]
+                if L < kw // 2 + 1 or 2 * L + 4 * w + 20 + kw > vga.H_VISIBLE:
+                    raise SceneError(f"scene.road.kerb: on line {y} a kerb is off the screen")
             self.records.append(("ground", depth, L, w))
         self.car = self._car(data.get("car"), colour, vanish) if data.get("car") is not None else None
         self.palms = self._palms(data["palms"], colour, vanish) if data.get("palms") is not None else None
@@ -180,6 +185,39 @@ class Scene:
             raise SceneError("scene.road.dash must keep the road's low green and blue bits "
                              f"(green {road >> 5 & 1}, blue {road >> 6 & 1} in the low bit)")
         return c & 0x1F
+
+    def _kerb(self, value, colour):
+        """Kerbs: a stripe just outside each road edge, colour A when the
+        centre line is on, else B. A colour is the grid, ground or sky
+        colour (any of the 64), or one that keeps the low green and blue
+        bits of both the ground and the grid (`set pins` writes R1 G1 B1 R0)."""
+        if value is None or value is False:
+            return None
+        if not isinstance(value, dict):
+            raise SceneError("scene.road.kerb must be an object, or false")
+        _keys(value, {"width", "colours"}, "scene.road.kerb")
+        width = int(value.get("width", 6))
+        if width % 2 or not 2 <= width <= 16:
+            raise SceneError("scene.road.kerb.width must be an even number of pixels, 2-16")
+        cols = value.get("colours", ["#FFAAFF", "#FF0055"])
+        if not isinstance(cols, list) or len(cols) != 2:
+            raise SceneError("scene.road.kerb.colours must be two colours [A, B]")
+        out = []
+        for c in cols:
+            c = vga.line_byte(*colour(c))
+            if c == self.grid:
+                ins = "mov pins, crc"
+            elif c == self.ground:
+                ins = "mov pins, isr"
+            elif c == self.sky:
+                ins = "mov pins, y"
+            elif (c ^ self.ground) & 0x60 or (c ^ self.grid) & 0x60:
+                raise SceneError("scene.road.kerb.colours: a kerb colour must be the grid, ground or sky "
+                                 "colour, or keep the low green and blue bits of the ground and the grid")
+            else:
+                ins = f"set pins, {c & 0x1F}"
+            out.append((c, ins))
+        return {"width": width, "a": out[0], "b": out[1]}
 
     def _sun(self, sun, colour):
         _keys(sun, {"centre", "radius", "stops", "stripes"}, "scene.sun")
@@ -325,7 +363,27 @@ class Scene:
     # ----- to the chip -----
 
     def source(self):
-        return open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
+        """vga_scene, with its kerb lines (;K+) or the plain road's (;K-)."""
+        src = open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_scene.pasm")).read()
+        drop = ";K-" if self.kerb else ";K+"
+        src = "\n".join(line for line in src.split("\n") if drop not in line) + "\n"
+        # the ground lines start page 1 (they no longer fit in page 0 with the rest)
+        lines = src.split("\n")
+        g = lines.index("ground:")
+        words = 0
+        for line in lines[:g]:
+            t = line.split(";")[0].strip()
+            if ":" in t:
+                t = t.split(":", 1)[1].strip()
+            if t and not t.startswith("."):
+                words += 2 if t.startswith("ljmp") else 1
+        src = "\n".join(lines[:g] + ["    nop"] * (64 - words) + lines[g:])
+        if self.kerb:
+            kw = self.kerb["width"]
+            for name, v in (("KDL", 2 * kw - 2), ("KDL1", 2 * kw - 1), ("KDR", 2 * kw - 4), ("KDR1", 2 * kw - 3)):
+                src = src.replace(f"[{name}]", f"[{v}]")
+            src = src.replace("KERBA ", self.kerb["a"][1] + " ").replace("KERBB ", self.kerb["b"][1] + " ")
+        return src
 
     def program(self):
         return vga.scene_program(self.source(), self.sun_left, self.grid_lo, self.dash)
@@ -342,6 +400,8 @@ class Scene:
                 _, depth, L, W = rec
                 # fold in TIME at this line, so depth + TIME = depth + (frame's part)
                 d = (depth - T0 - LINE_TIME * y) % self.period
+                if self.kerb:
+                    L -= self.kerb["width"] // 2 + 1        # the left kerb's start
                 words += [2 << 14 | d, L << 8 | W]
         n = vga.RAM_WORDS - len(words) - 2      # the ring drops the rest (the car's words too)
         e2 = len(self.car_words()) + len(self.palm_words())
@@ -387,6 +447,11 @@ class Scene:
                 row[x0 + 2 + half:x0 + 4 + half] = [dash, dash]
                 row[x0 + 4 + half:x0 + 4 + 2 * half] = [sky] * half
                 row[x0 + 4 + 2 * half:x0 + 6 + 2 * half] = [grid, grid]
+                if self.kerb:
+                    kw = self.kerb["width"]
+                    kc = (self.kerb["a"] if d < self.period // 2 else self.kerb["b"])[0] & 0x77
+                    row[x0 - kw:x0] = [kc] * kw
+                    row[x0 + 6 + 2 * half:x0 + 6 + 2 * half + kw] = [kc] * kw
                 rows.append(row[:vga.H_VISIBLE])
         if self.palms:
             p = self.palms
@@ -428,6 +493,8 @@ class Scene:
                 f"engine 0: 64 / 512 instruction words, sync (its line colours are overwritten by engine 1)",
                 f"engine 1: {len(prog)} / 512 instruction words, scene: 2 clocks a pixel, colour changes at "
                 f"2-pixel steps; sun and road edges cost no pixel time",
+                *([f"kerbs: {self.kerb['width']} pixels outside each road edge, A/B with the centre line's "
+                   f"phase (no RAM; engine 1 only)"] if self.kerb else []),
                 f"grid: a line every {self.period} depth units, moving {FRAME_TIME % self.period} a frame "
                 f"(chip only), colours: all 64"]
 

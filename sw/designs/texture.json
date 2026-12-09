@@ -1,0 +1,103 @@
+{
+  "chronium_video": 1,
+  "title": "Synthwave with kerbs: a striped sun, a moving grid, a car and red-white kerbs",
+  "palette": {
+    "night": "#000055",
+    "purple": "#550055",
+    "pink": "#FF00AA",
+    "yellow": "#FFFF55",
+    "orange": "#FFAA00",
+    "rose": "#FF0055",
+    "magenta": "#FF00FF",
+    "kerb white": "#FFAAFF"
+  },
+  "scene": {
+    "horizon": 300,
+    "sky": {
+      "colour": "night"
+    },
+    "ground": {
+      "colour": "purple"
+    },
+    "sun": {
+      "centre": [
+        320,
+        205
+      ],
+      "radius": 110,
+      "stops": [
+        [
+          0.0,
+          "yellow"
+        ],
+        [
+          0.5,
+          "orange"
+        ],
+        [
+          1.0,
+          "rose"
+        ]
+      ],
+      "stripes": {
+        "from": 0.5,
+        "count": 6,
+        "gap": [
+          2,
+          8
+        ]
+      }
+    },
+    "road": {
+      "width": 360,
+      "kerb": {
+        "width": 14,
+        "colours": [
+          "kerb white",
+          "rose"
+        ]
+      }
+    },
+    "grid": {
+      "colour": "magenta",
+      "lines": 40,
+      "speed": "slow",
+      "haze": 6
+    },
+    "car": {
+      "rows": [
+        ".........#############",
+        "........##############",
+        ".......###############",
+        "......##..............",
+        "......################",
+        ".....##...............",
+        ".....#################",
+        "....##................",
+        ".#####################",
+        ".#####################",
+        ".ooooooooooooooooooooo",
+        ".#####################",
+        ".###############....##",
+        ".###############....##",
+        ".#####################",
+        "######################",
+        ".#######.......##.....",
+        ".#######.............."
+      ],
+      "cell": 4,
+      "bottom": 474,
+      "light": "#FF0055"
+    }
+  },
+  "check": {
+    "frames": [
+      0,
+      1
+    ],
+    "sha256": [
+      "33f240252a903848b4e5ca8d276a0b062031eefd9b1ef5826fbe19a871bc98bd",
+      "16d522cc2852dffbe2816bee1fbf85f753da397fb6e0ea7132de4a5e23b75813"
+    ]
+  }
+}

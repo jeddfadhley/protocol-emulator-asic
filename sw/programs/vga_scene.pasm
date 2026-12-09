@@ -30,6 +30,11 @@
 ;             move with the grid. It is `set pins, DASHV` (R1 G1 B1 VSYNC R0;
 ;             the road's G0 and B0 stay). Flags DASH and GRID carry the
 ;             line's choice from the start of the line to its end.
+;             Kerbs (lines marked ;K+ are kept only with kerbs, ;K- only
+;             without; scene.py picks): a KERB_W-pixel stripe just outside
+;             each road edge, colour A when bit GRID_LO + 3 is 0 (with the
+;             dashes), else B, so the kerbs move with the grid. With kerbs
+;             the stream's L is the left kerb's start: L - KERB_W / 2 - 1.
 ;   3 end of the frame, after line 479: [3 | 14 unused] [n], then n + 1
 ;     words dropped, so the ring reads exactly 1,024 words a frame.
 .define LINE 0
@@ -41,6 +46,10 @@
 .define DASH 5              ; flag: this line's centre line is on
 .define GRID 6              ; flag: this line is a grid line
 .define DASHV 27            ; set pins value for the centre line (R1 G1 VSYNC R0)
+.define KDL 10              ; kerb: 2 KERB_W - 2 (left), 2 KERB_W - 4 (right)
+.define KDL1 11
+.define KDR 8
+.define KDR1 9
 
     mov isr, x                  ; ISR keeps the ground colour
 next:
@@ -51,7 +60,7 @@ k1:
     jmp !x, sun
     jmp x--, k2
 k2:
-    jmp !x, ground
+    ljmp !x, ground             ; page 1 (scene.py pads page 0 with nops)
 ; ---- 3: end of the frame ----
     out null, 14
     out x, 16                   ; words to drop - 1
@@ -107,6 +116,13 @@ road:
     out x, 8            [1]     ; L
 gl:
     jmp x--, gl         [3]
+    skip !flag DASH     [2]     ;K+ the left kerb: A or B, written in the same clock
+    jmp kla                     ;K+
+    KERBB               [KDL]   ;K+
+    jmp kl                      ;K+
+kla:                            ;K+
+    KERBA               [KDL1]  ;K+
+kl:                             ;K+
     mov pins, crc       [3]     ; road edge, 2 pixels
     mov pins, y                 ; the road
     out x, 8                    ; W, half the road
@@ -119,10 +135,25 @@ gr:
     out x, 16           [4]     ; W again
 gr2:
     jmp x--, gr2        [3]
-    mov pins, crc       [2]     ; road edge
-    skip flag GRID
-    mov pins, isr               ; the ground again (a grid line stays)
-    jmp next
+    mov pins, crc       [2]     ;K- road edge
+    skip flag GRID              ;K-
+    mov pins, isr               ;K- the ground again (a grid line stays)
+    ljmp next                   ;K-
+    mov pins, crc       [1]     ;K+ road edge
+    skip !flag DASH             ;K+ the right kerb, 2 pixels after the edge
+    jmp kra                     ;K+
+    KERBB               [KDR]   ;K+
+    jmp kr                      ;K+
+kra:                            ;K+
+    KERBA               [KDR1]  ;K+
+kr:                             ;K+
+    skip !flag GRID             ;K+ then the ground, or the grid on a grid line
+    jmp krg                     ;K+
+    mov pins, isr               ;K+
+    ljmp next                   ;K+
+krg:                            ;K+
+    mov pins, crc               ;K+
+    ljmp next                   ;K+
 gline:
     set flag, GRID
     mov pins, crc               ; a grid line: the whole line but the road
