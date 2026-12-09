@@ -24,7 +24,7 @@ T0 = 304
 ROAD_SUM = 154          # L + W puts the centre line on pixels 319-320
 ROAD_MAX = 150          # W: the road is 4W + 16 pixels, edges included
 SPEEDS = {"slow": 8, "medium": 7, "fast": 6}   # GRID_LO: the grid's period is 2^(GRID_LO + 4)
-SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes", "car", "palms"}
+SCENE_KEYS = {"horizon", "sky", "ground", "sun", "road", "grid", "silhouettes", "car", "palms", "title"}
 CAR_CELL = 4            # vga_car: 4-pixel cells (8 clocks)
 CAR_HALF = 22           # cells in each half
 CAR_LEFT = 320 - CAR_HALF * CAR_CELL    # pixel 232
@@ -129,6 +129,7 @@ class Scene:
             self.records.append(("ground", depth, L, w))
         self.car = self._car(data.get("car"), colour, vanish) if data.get("car") is not None else None
         self.palms = self._palms(data["palms"], colour, vanish) if data.get("palms") is not None else None
+        self.title = self._title(data["title"], colour) if data.get("title") is not None else None
         if self.palms:
             self.palm_check(range(PALM_CHECK_FRAMES))
 
@@ -408,11 +409,57 @@ class Scene:
             out += [-q["top"] & 0xFFFF, len(self.palms["rows"]) * q["cell"], -(-32768 // q["cell"]), base]
         return out + [0] * len(self.palms["list"])
 
+    def _title(self, title, colour):
+        """A title (engine 2, with the car's cell loop, before the palms): rows
+        of 44 cells of 4 pixels from pixel 232, 4 lines a row, one colour a
+        row. The loop draws cells 21 and 22 (pixels 316-323) as one cell, so
+        they must match."""
+        _keys(title, {"rows", "colours", "top"}, "scene.title")
+        if not self.palms:
+            raise SceneError("scene.title needs scene.palms (engine 2's generated program)")
+        rows, cols = title.get("rows"), title.get("colours")
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
+            raise SceneError("scene.title.rows must be 1 to 16 strings")
+        if not isinstance(cols, list) or len(cols) != len(rows):
+            raise SceneError("scene.title.colours must give one colour a row")
+        out = []
+        for i, r in enumerate(rows):
+            if not isinstance(r, str) or len(r) != 2 * CAR_HALF or set(r) - set(".#"):
+                raise SceneError(f"scene.title.rows[{i}] must be {2 * CAR_HALF} characters of '.', '#'")
+            if r[CAR_HALF - 1] != r[CAR_HALF]:
+                raise SceneError(f"scene.title.rows[{i}]: cells {CAR_HALF - 1} and {CAR_HALF} (pixels 316-323) "
+                                 f"are drawn as one cell: they must match")
+            out.append((vga.line_byte(*colour(cols[i])), [c == "#" for c in r]))
+        top = int(title.get("top", 40))
+        bottom = top + CAR_ROW_LINES * len(rows) - 1
+        if top < 1 or bottom > self.palms["first"] - 2:
+            raise SceneError(f"scene.title: lines {top}-{bottom} must start at line 1 or below and end 2 lines "
+                             f"above the first palm line ({self.palms['first']})")
+        for y in range(top, bottom + 1):
+            if self.records[y][0] != "sky":
+                raise SceneError(f"scene.title: line {y} is not plain sky")
+        return {"rows": out, "top": top, "bottom": bottom}
+
+    def title_words(self):
+        """6 words a title row, bottom row first: [ink, L1, L2, 0, R1, R2] as vga_car's rows."""
+        if not self.title:
+            return []
+        def bits(cells):
+            v = 0
+            for c in cells:
+                v = v << 1 | int(c)
+            return v << (16 - len(cells))
+        out = []
+        for ink, cells in reversed(self.title["rows"]):
+            out += [ink, bits(cells[:11]), bits(cells[11:22]), 0, bits(cells[23:34]), bits(cells[34:44] + [False])]
+        return out
+
     def engine2_source(self):
         car = open(os.path.join(os.path.dirname(__file__), "..", "programs", "vga_car.pasm")).read()
         if not self.palms:
             return car
-        return palm_source(car, self.palms, len(self.car_words()))
+        return palm_source(car, self.palms, len(self.car_words()), self.title,
+                           len(self.car_words()) + len(self.palm_words()))
 
     # ----- to the chip -----
 
@@ -479,7 +526,7 @@ class Scene:
                     L -= kw // 2 + 1                        # the left kerb's start
                 words += [1 << 15 | k << 12 | d, L << 8 | W]
         n = vga.RAM_WORDS - len(words) - 2      # the ring drops the rest (the car's words too)
-        e2 = len(self.car_words()) + len(self.palm_words())
+        e2 = len(self.car_words()) + len(self.palm_words()) + len(self.title_words())
         if n - e2 < 1:
             raise SceneError(f"the scene needs {len(words) + e2 + 3} packet-RAM words, "
                              f"more than {vga.RAM_WORDS}")
@@ -487,12 +534,12 @@ class Scene:
 
     def ram(self):
         """The packet RAM: engine 2's words from 0 (car, palms), then the scene's stream."""
-        return self.car_words() + self.palm_words() + self.stream()
+        return self.car_words() + self.palm_words() + self.title_words() + self.stream()
 
     async def setup(self, b, sync_prog):
         car = self.car_words()
         await vga.setup_scene(b, sync_prog, self.program(), self.ram(), self.sky, self.ground, self.grid,
-                              start=len(car) + len(self.palm_words()), car=self.car_program() if car else None,
+                              start=len(car) + len(self.palm_words()) + len(self.title_words()), car=self.car_program() if car else None,
                               loopback=bool(self.palms))
 
     def expected(self, frame):
@@ -528,6 +575,12 @@ class Scene:
                     row[x0 - kw:x0] = [kc] * kw
                     row[x0 + 6 + 2 * half:x0 + 6 + 2 * half + kw] = [kc] * kw
                 rows.append(row[:vga.H_VISIBLE])
+        if self.title:
+            for y in range(self.title["top"], self.title["bottom"] + 1):
+                ink, cells = self.title["rows"][(y - self.title["top"]) // CAR_ROW_LINES]
+                for j, c in enumerate(cells):
+                    if c:
+                        rows[y][CAR_LEFT + CAR_CELL * j:CAR_LEFT + CAR_CELL * (j + 1)] = [ink & 0x77] * CAR_CELL
         if self.palms:
             ink = self.palms["ink"] & 0x77
             for y in range(self.palms["first"], self.palms["last"] + 1):
@@ -548,12 +601,13 @@ class Scene:
 
     def budget(self):
         used = len(self.stream())         # the records, with the 2 for the frame's end
-        car = len(self.car_words()) + len(self.palm_words())
+        car = len(self.car_words()) + len(self.palm_words()) + len(self.title_words())
         prog = self.program()
         out = [f"packet RAM: {used + car} / {vga.RAM_WORDS} words: the scene's line records {used} "
                f"(1 a run of sky lines, sun and ground 2 a line, 2 for the frame's end)"
                + (f", the car {len(self.car_words())} (6 a row of 4 lines, 12 more)" if car else "")
-            + (f", the palms {len(self.palm_words())} (the bitmap a word a row, 5 a palm)" if self.palms else "")]
+            + (f", the palms {len(self.palm_words())} (the bitmap a word a row, 5 a palm)" if self.palms else "")
+            + (f", the title {len(self.title_words())} (6 a row)" if self.title else "")]
         if self.car:
             out.append(f"engine 2: {len(self.car_program().code)} / 512 instruction words, the car: "
                        f"{len(self.car['rows'])} rows of 2 x {CAR_HALF} cells of {CAR_CELL} pixels, "
@@ -575,6 +629,7 @@ class Scene:
 
 # ----- engine 2 with palms: generated from vga_car.pasm + a palm phase -----
 
+E2_WORDS = 512      # engine 2's program memory
 PALM_WAKE = 62      # the clock after `wait LINE2` + 62 + 2p is the clock a write shows at pixel p
 
 
@@ -648,7 +703,7 @@ def _palm_loop(tag, C, out_label):
 SLOTS = ("mac.acc0", "mac.acc1", "mac.rdq")
 
 
-def palm_source(car_src, p, base):
+def palm_source(car_src, p, base, title=None, tbase=0):
     """vga_car with a palm phase in front: frame -> palm lines first..last
     (every palm on every line, left to right; out of its rows a palm has no
     ink) -> the car's own frame code (from `carfr`)."""
@@ -656,8 +711,14 @@ def palm_source(car_src, p, base):
     if old not in car_src:
         raise SceneError("vga_car.pasm: frame entry not found")
     car = car_src.replace(old, "frame:\n    ljmp palms\ncarfr:\n")
+    if title:
+        # the car loop's way out: back to the title while flag 7 is set
+        if car.count("    jmp setup\n") != 2:
+            raise SceneError("vga_car.pasm: the loop's exits not found")
+        car = car.replace("    jmp setup\n", "    jmp cexit\n").replace(
+            "frame:\n", "cexit: skip flag 7\n    jmp setup\n    ljmp tnext\nframe:\n")
     from .asm import assemble
-    n = len(assemble(car + "\npalms:\n    nop\n").code) - 1
+    n = len(assemble(car + "\npalms:\ntnext:\n    nop\n").code) - 1
     if n > 128:
         raise SceneError("vga_car is longer than 2 pages")
     code = car.splitlines() + ["    nop"] * (128 - n)
@@ -665,21 +726,42 @@ def palm_source(car_src, p, base):
     params = base + nrows
     scratch = params + 4 * len(p["list"])
 
+    blocks = []
+
     def block(lines):
-        """Append a block that must not cross a page (pad before it: the
-        padding follows an ljmp, so it never runs)."""
-        used = _words(code)
-        size = _words(lines)
-        if size > 64:
+        """A block that must not cross a page; every block ends in a jump, so
+        blocks can go in any order (packed into pages below)."""
+        if _words(lines) > 64:
             raise SceneError("engine 2: a palm block is longer than a page")
-        if used % 64 + size > 64:
-            code.extend(["    nop"] * (64 - used % 64))
-        code.extend(lines)
+        blocks.append(lines)
 
     # frame start: the MAC's RES = ACC >> 15, H = the first palm line, skip to it
-    block(["palms:", "    wait 1 flag FRAME", "    clr flag, LINE2", "    set x, 15", "    mput mac.cfg, x"]
-          + _const(p["first"]) + ["    mov crc, x", "    mov crc, crc swap"]
-          + _const(p["first"] - 1) + ["pskp: wait 1 flag LINE2", "    jmp x--, pskp", "    ljmp prow"])
+    if title:
+        n = CAR_ROW_LINES * len(title["rows"])
+        # frame start: flag 7 (the car loop returns here), RES = ACC >> 2, H = lines left - 1
+        block(["palms:", "    wait 1 flag FRAME", "    clr flag, LINE2", "    set flag, 7", "    set x, 2",
+               "    mput mac.cfg, x"] + _const(n - 1) + ["    mov crc, x", "    mov crc, crc swap"]
+              + _const(title["top"] - 1) + ["tskp: wait 1 flag LINE2", "    jmp x--, tskp", "    ljmp tset"])
+        # each title line: the record of row H / 4 (stored bottom row first), then vga_car's own start
+        block(["tset: mov crc, crc swap", "    mov x, crc", "    mov crc, crc swap",
+               "    mput mac.mula, x", "    set x, 1", "    mput mac.mul, x", "    mget x, mac.res",
+               "    mput mac.mula, x", "    set x, 6", "    mput mac.mul, x"] + _const(tbase)
+              + ["    mput mac.mula, x", "    set x, 1", "    mput mac.macc, x", "    mget x, mac.acc0",
+                 "    mput mac.pa, x", "    set x, 0", "    mput mac.bias, x", "    mget isr, mac.acc0",
+                 "    mget osr, mac.acc1", "    mput mac.bias, x", "    mget x, mac.acc0", "    mov crc, x",
+                 "    set x, 0", "    mput mac.bias, x",
+                 "    set x, CAR_DELAY", "    wait 1 flag LINE2", "tdly: jmp x--, tdly [15]", "    nop [7]",
+                 "    ljmp ic1"])
+        block(["tnext: mov crc, crc swap", "    mov x, crc", "    jmp x--, tmore",
+                 "    clr flag, 7", "    set x, 15", "    mput mac.cfg, x"] + _const(p["first"])
+              + ["    mov crc, x", "    mov crc, crc swap"]
+              + _const(p["first"] - title["bottom"] - 2) + ["pskp: wait 1 flag LINE2", "    jmp x--, pskp",
+                                                             "    ljmp prow",
+                 "tmore: mov crc, x", "    mov crc, crc swap", "    ljmp tset"])
+    else:
+        block(["palms:", "    wait 1 flag FRAME", "    clr flag, LINE2", "    set x, 15", "    mput mac.cfg, x"]
+              + _const(p["first"]) + ["    mov crc, x", "    mov crc, crc swap"]
+              + _const(p["first"] - 1) + ["pskp: wait 1 flag LINE2", "    jmp x--, pskp", "    ljmp prow"])
     # segments, left to right: left palms by x, then their mirrors
     segs = [(q, "l", q["left"]) for q in p["order"]] + [(q, "r", q["right"]) for q in reversed(p["order"])]
     prev_end = None
@@ -756,6 +838,18 @@ def palm_source(car_src, p, base):
             cur = [f"prow{k}:"]
         cur += piece
     block(cur)
-    if _words(code) > 512:
+    pages = []                  # first fit, largest blocks first
+    for b in sorted(blocks, key=lambda b: -_words(b)):
+        for pg in pages:
+            if _words(pg) + _words(b) <= 64:
+                pg.extend(b)
+                break
+        else:
+            pages.append(list(b))
+    for pg in pages:
+        code.extend(pg + ["    nop"] * (64 - _words(pg)))
+    while code[-1] == "    nop":
+        code.pop()
+    if _words(code) > E2_WORDS:
         raise SceneError(f"engine 2 program: {_words(code)} words, more than 512")
     return "\n".join(code) + "\n"
