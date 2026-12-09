@@ -322,7 +322,14 @@ class SerialLink:
 
     def sleep(self, seconds):
         """Let PEMU run for a while. (A test stand-in for the serial port
-        can provide sleep() and clock() of its own: the model's time.)"""
+        can provide sleep() and clock() of its own: the model's time.)
+
+        The wait starts once the bridge has taken every posted write:
+        otherwise a posted write that starts the engines can still be in
+        the USB/serial queue when the wait ends, so the engines run for
+        far less than `seconds` (on a Basys 3 this cut every `xray self`
+        shot short, and the stop write arrived right behind the start)."""
+        self._drain()
         hook = getattr(self.ser, "sleep", None)
         (hook or time.sleep)(seconds)
 
