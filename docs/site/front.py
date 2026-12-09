@@ -390,8 +390,15 @@ def writeup_page(text, render, extra=None):
         marker = f"<!-- {name} -->"
         if marker in markup:
             markup = markup.replace(marker, make(), 1)
-    hook = ('<figure class="hook"><a href="figures/v5-block-diagram.svg"><img src="figures/v5-block-diagram.svg" width="800" height="388" '
-            'alt="Block diagram: a host talks SPI to the chip; three engine slices share the pin registers, DMA, packet RAM and a multiply-accumulate unit"></a>'
-            '<figcaption>Three engines, each with its own program memory, share the pins, a packet RAM and a multiply-accumulate unit.</figcaption></figure>')
+    # Image paragraphs become figures; an italic paragraph right after an image is its caption.
+    markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>\s*<p>\s*<em>((?:(?!</p>).)*?)</em>((?:(?!</p>).)*)</p>',
+                    r'<figure class="wu-fig">\1<figcaption>\2\3</figcaption></figure>', markup, flags=re.S)
+    markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="wu-fig">\1</figure>', markup)
+    # The first figure is the page's opening visual, shown under the title instead of inside the first section.
+    first = re.search(r'<figure class="wu-fig">.*?</figure>', markup, flags=re.S)
+    hook = ""
+    if first:
+        hook = first.group(0).replace('class="wu-fig"', 'class="hook"', 1)
+        markup = markup[:first.start()] + markup[first.end():]
     return doc("Write-up", subtitle or "How the chip works and how it was checked.", hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))

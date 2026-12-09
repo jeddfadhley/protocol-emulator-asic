@@ -323,7 +323,7 @@ noscript svg {width:100%;height:auto}
 .tiles {display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .report .tile {background:var(--card);padding:18px 16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text)}
 .report .tile:hover {outline:1px solid var(--link)}
-.report .tile b {font:700 30px/1.1 var(--sans);color:var(--stat)}
+.report .tile b {font:700 27px/1.1 var(--sans);color:var(--stat);white-space:nowrap}
 .tile > span {font-size:15px;line-height:1.35;color:var(--muted)}
 .cards4 {display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .cards4 .thumb {display:flex;aspect-ratio:4/3;background:var(--card);align-items:center;justify-content:center;overflow:hidden}
@@ -413,3 +413,7 @@ noscript svg {width:100%;height:auto}
  .hero .lede + .lede {display:none}
  .hero-actions {margin-top:18px}
 }
+.writeup .wu-fig {margin:32px 0;background:var(--card);padding:16px}
+.writeup .wu-fig img {width:100%;height:auto;display:block}
+.writeup .wu-fig figcaption,.hook figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:10px}
+.report .doc .writeup p,.report .doc .writeup li,.report .doc .chapter .body > p {max-width:37em}
