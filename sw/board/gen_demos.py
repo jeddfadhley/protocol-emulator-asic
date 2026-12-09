@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from pemu.host import EngineConfig, config_writes, load_writes  # noqa: E402
 from pemu.ethhost import MAX_RX_BYTES  # noqa: E402
 from pemu import arrange, dac, music, songs, vga  # noqa: E402
-from pemu.model import (A_DMA0, A_DMA1, A_FLAG_SET, A_PIN_OE, A_RAM_ADDR,  # noqa: E402
+from pemu.model import (A_DMA0, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1, A_FLAG_SET, A_PIN_OE, A_RAM_ADDR,  # noqa: E402
                         A_RAM_DATA, dma_word)
 from pemu.scenarios import (ETH_RD, ETH_TD,  # noqa: E402
                             LED_PIN, SCL, SDA, UART_TX_PIN, USB_DP, USB_RX_DP, eth_rx_cfg,
@@ -84,7 +84,8 @@ def demos():
         "packet RAM (replace it with ram_write(0, 128 words) at any time).",
         [(A_PIN_OE, 0xFF)] + setup(0, program("vga_sync"), 0, sync)
         + setup(1, program("vga_pixels"), 0, pixels)
-        + [(A_RAM_ADDR, 0)] + [(A_RAM_DATA, w) for w in words]
+        + [(A_RAM_ADDR, 0)] + [(A_RAM_DATA, w) for w in vga.ram_image(words, vga.sunset_lines())]
+        + [(A_DMA0_ADDR, vga.TABLE_ADDR), (A_DMA0_COUNT, 0x7FF)]   # engine 0: the line-table ring
         + [(A_DMA1, dma_word(0, 255, False)), (A_FLAG_SET, 1 << 1)],
         0x3, False, 0)
     # Record and replay, on-chip (see replay_selftest in pemu_board.py)
