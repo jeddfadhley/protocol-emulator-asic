@@ -1,0 +1,37 @@
+
+== reflex, traffic 'none': 5000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 5000} (constant = good)
+       75.0 ns  ##########################                         650
+       80.0 ns  ################################################## 1255
+       85.0 ns  ################################################## 1247
+       90.0 ns  #################################################  1239
+       95.0 ns  ########################                           609
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 5000 edges)
+  uniform-phase fit: 72.4 to 92.4 ns, width 20.0 +- 0.3 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+
+== reflex, traffic 'hammer': 5000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 5000} (constant = good)
+       75.0 ns  ########################                           616
+       80.0 ns  #################################################  1251
+       85.0 ns  ################################################## 1276
+       90.0 ns  #################################################  1243
+       95.0 ns  ########################                           614
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 5000 edges)
+  uniform-phase fit: 72.5 to 92.4 ns, width 19.9 +- 0.3 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+
+== reflex, traffic 'imem': 20000 falling edges (200 MHz, 5 ns samples)
+  XIAO's own IN read back at sample {4: 20000} (constant = good)
+       75.0 ns  #########################                          2484
+       80.0 ns  #################################################  4969
+       85.0 ns  ################################################## 5027
+       90.0 ns  ################################################## 5016
+       95.0 ns  #########################                          2496
+      100.0 ns                                                     2
+      105.0 ns                                                     1
+      110.0 ns                                                     3
+      115.0 ns                                                     2
+  band: 75.0 to 95.0 ns in whole samples (5 bins, 19992 edges)
+  uniform-phase fit: 72.5 to 92.5 ns, width 20.0 +- 0.1 ns (1 sd) [claim: 20 ns wide, 60-80 ns + fixed pad delay]
+  outside the band: 100 ns x2 (+5 ns past its last bin), 105 ns x1 (+10 ns past its last bin), 110 ns x3 (+15 ns past its last bin), 115 ns x2 (+20 ns past its last bin)
+  'hammer' band vs 'none': 75-95 vs 75-95 ns: same bins
+  'imem' band vs 'none': 75-95 vs 75-95 ns: same bins
