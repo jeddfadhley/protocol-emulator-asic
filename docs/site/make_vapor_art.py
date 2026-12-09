@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Draw the site's vaporwave pixel scenes as tiny indexed PNGs: python3 docs/site/make_vapor_art.py
 
-All original: a fluted Ionic column and a striped sun over a horizon glow, and a headless winged
-statue on a ship's prow, drawn from simple shapes (no source images). Written at 1 px per
+All original: a fluted Ionic column and a striped sun over a horizon glow, drawn from simple shapes (no source images). Written at 1 px per
 pixel; the site scales them by a whole number with image-rendering: pixelated (vapor.css).
 Output: docs/site/vapor/*.png. Needs Pillow.
 """
@@ -17,8 +16,6 @@ OUT = Path(__file__).resolve().parent / "vapor"
 MARBLE = ["#FFFFFF", "#E4DEEA", "#BFB6CA", "#8F86A0", "#5E5670"]
 SUN = ["#FFE45C", "#FFC04A", "#FF9A3C"]
 SKY = ["#55E0F0", "#9FA8F0", "#C9A0FF", "#FF7AC8", "#FF66B8"]
-# Statue: cream marble with lavender and pink in the shadows, light to dark.
-STATUE = ["#FFFBF2", "#F6E6EC", "#E9C6E0", "#C7A6DC", "#9580BE", "#6A5A92"]
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
@@ -44,7 +41,7 @@ class Scene:
         self.w, self.h, self.horizon = w, h, horizon
         self.bg = [[None] * w for _ in range(h)]   # horizon glow: faded at the edges
         self.mid = [[None] * w for _ in range(h)]  # sun: never faded
-        self.fg = [[None] * w for _ in range(h)]   # column and statue: never faded
+        self.fg = [[None] * w for _ in range(h)]   # column: never faded
 
     def sky(self, glow):
         """A glow above the horizon only, dithered out into the page's dark background (no sky box)."""
@@ -97,72 +94,6 @@ class Scene:
             w = half + grow
             for x in range(cx - w, cx + w):
                 put(x, y, tone(lvl - .5 * max(0, (x - cx) / w), x, y))
-
-    def statue(self, ox, oy):
-        """Headless winged figure in wind-blown drapery on a ship's-prow plinth, after the Hellenistic
-        Victory of Samothrace (public domain). Each part is a drawn outline shaded as a rounded relief,
-        back to front: wing, plinth, figure. Facing right, one wing swept back."""
-        wing = [(34, 30), (30, 22), (24, 14), (16, 7), (8, 2), (2, 1), (3, 5), (6, 12), (5, 18), (9, 20), (7, 26),
-                (12, 28), (10, 34), (15, 36), (14, 42), (19, 44), (18, 50), (24, 50), (28, 46), (32, 40)]
-        prow = [(10, 105), (48, 103), (63, 93), (61, 100), (57, 111), (51, 121), (45, 128), (10, 128)]
-        base = [(8, 128), (56, 128), (56, 135), (8, 135)]
-        body = [(37, 27), (41, 27), (45, 31), (47, 37), (45, 42), (46, 50), (49, 60), (53, 78), (51, 92), (56, 103),
-                (46, 103), (46, 92), (45, 80), (40, 70), (35, 82), (32, 92), (31, 103), (24, 103), (26, 90), (29, 80),
-                (32, 64), (31, 54), (32, 42), (34, 31)]
-        cloth = [(33, 50), (22, 53), (11, 56), (16, 61), (9, 69), (15, 75), (11, 86), (22, 90), (30, 80), (34, 66)]
-
-        def wing_tex(x, y):
-            a = math.atan2(y - 36, x - 32)
-            d = math.hypot(x - 32, y - 36)
-            if d < 16:                                                   # rows of small covert feathers, scalloped
-                return -1.1 if math.sin((d + .9 * math.sin(a * 22)) * 1.3) > .8 else 0
-            return -1.2 if math.sin(a * 48) > .7 else 0                 # long flight feathers, thin gaps between
-
-        def body_tex(x, y):
-            phase = x * .95 - y * .36 + 1.6 * math.sin(y * .13)       # folds swept back by the wind
-            if x > 43 and y > 60:                                        # cloth clings to the forward leg
-                return -.8 if math.sin(phase * .7) > .9 else 0
-            return -1.0 if math.sin(phase) > .78 else 0
-
-        def prow_tex(x, y):
-            return -.9 if (y - 104) % 7 == 6 else 0                      # plank seams
-
-        for outline, tex, R in ((wing, wing_tex, 4), (cloth, body_tex, 3), (prow, prow_tex, 3), (base, lambda x, y: 0, 2),
-                                (body, body_tex, 4)):
-            self.relief(ox, oy, outline, tex, R)
-
-    def relief(self, ox, oy, outline, tex, R):
-        """Fill an outline, giving it a rounded height from its edge plus a texture, lit from the upper right."""
-        xs, ys = [p[0] for p in outline], [p[1] for p in outline]
-
-        def inside(x, y):
-            hit = False
-            for (x1, y1), (x2, y2) in zip(outline, outline[1:] + outline[:1]):
-                if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
-                    hit = not hit
-            return hit
-        mask = {(x, y) for y in range(min(ys), max(ys) + 1) for x in range(min(xs), max(xs) + 1) if inside(x + .5, y + .5)}
-        edge = [(x, y) for x, y in mask if any((x + dx, y + dy) not in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-        z = {}
-        for x, y in mask:
-            d = min(R, min(math.hypot(x - qx, y - qy) for qx, qy in edge) + .5)
-            z[x, y] = R * math.sqrt(d / R) + tex(x + .5, y + .5)
-        L = (.5, -.55, .67)
-        # Where this part overlaps one drawn earlier, a dark edge keeps the two apart.
-        seam = {(x, y) for x, y in edge if any((x + dx, y + dy) not in mask and self.fg_at(ox + x + dx, oy + y + dy)
-                                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-        for x, y in mask:
-            if (x, y) in seam:
-                self.put(ox + x, oy + y, STATUE[4])
-                continue
-            gx = z.get((x + 1, y), 0) - z.get((x - 1, y), 0)
-            gy = z.get((x, y + 1), 0) - z.get((x, y - 1), 0)
-            n = (-gx / 2, -gy / 2, 1)
-            lit = max(0, sum(a * b for a, b in zip(n, L)) / math.sqrt(sum(c * c for c in n)))
-            self.put(ox + x, oy + y, ramp(STATUE, (.8 - lit) * 1.6, ox + x, oy + y))
-
-    def fg_at(self, x, y):
-        return 0 <= x < self.w and 0 <= y < self.h and self.fg[y][x] is not None
 
     def put(self, x, y, c):
         if 0 <= x < self.w and 0 <= y < self.h:
@@ -221,10 +152,6 @@ def main():
     s = Scene(84, 36, 34)
     s.sky(12); s.sun(54, 20, 12); s.column(18, 2, 36, 10)
     s.save("temple.png")
-    # Margin figure for Verification and Results: the winged statue alone.
-    s = Scene(64, 136, 0)
-    s.statue(0, 0)
-    s.save("statue.png")
     button_strip()
 
 

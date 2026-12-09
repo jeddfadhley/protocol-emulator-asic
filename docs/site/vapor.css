@@ -1,13 +1,11 @@
 /* Vaporwave nods on the plainer pages only (vapor.py). Decoration sits in existing whitespace: beside the
-   page title or in the right margin, never behind text, never changing page height. */
+   page title, never behind text, never changing page height. */
 
 /* Pixel scenes: whole-pixel scale (3x), crisp. Absolutely placed, so the page layout is unchanged. */
 .doc-head,.extra-title {position:relative}
 .vp-scene {position:absolute;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none;user-select:none}
 .vp-head {right:0;top:-20px}
-.vp-margin {left:calc(100% + 20px);top:-8px}
 @media (max-width:1099px) {.vp-head {display:none}}
-@media (max-width:1479px) {.vp-margin {display:none}}
 
 /* Win95-style window chrome: bevelled grey frame, pink-to-cyan title bar, three pixel buttons.
    The frame and bar replace padding the box already had, so each box keeps its height. */

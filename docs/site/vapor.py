@@ -1,17 +1,16 @@
-"""Vaporwave decoration for the plainer pages (Reference, Verification, Results, manuals).
+"""Vaporwave decoration for the plainer pages (Reference, Results, manuals).
 
-A pixel scene on three pages in existing whitespace (beside the Reference title; a winged statue in the
-right margin of Verification and Results on wide screens), and Win95-style window chrome on code listings
-and the Results panels. Nothing goes behind text, nothing changes page height. The write-up, the landing page and the tour are never decorated.
+One pixel scene beside the Reference title, in existing whitespace, and Win95-style window chrome on code
+listings and the Results panels. Nothing goes behind text, nothing changes page height. The write-up, the landing page and the tour are never decorated.
 Art: docs/site/vapor/*, drawn by make_vapor_art.py. Styles: vapor.css. Close-button easter egg: vapor.js.
 """
 import re
 
 SCALE = 3  # whole-pixel scale for the scenes
-SIZES = {"temple": (84, 36), "statue": (64, 136)}
+SIZES = {"temple": (84, 36)}
 MANUALS = ("isa", "programming", "new-protocols", "info", "ai-usage")
-# page -> (scene, where): "head" sits beside the title; "margin" sits in the right page margin.
-SCENES = {"reference.html": ("temple", "head"), "verification.html": ("statue", "margin"), "results.html": ("statue", "margin")}
+# page -> (scene, where): "head" sits beside the title.
+SCENES = {"reference.html": ("temple", "head")}
 # Pages whose code listings and panels get the window chrome (no scene on the manuals).
 CHROME = {"results.html", *(f"{m}.html" for m in MANUALS)}
 ASSETS = [f"vapor/{name}.png" for name in SIZES] + ["vapor/buttons.svg"]
