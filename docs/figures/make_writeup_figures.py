@@ -1,0 +1,318 @@
+"""Figures for docs/writeup.md (the wu-*.svg files), in the dark palette of make_v5_figures.py.
+
+Run from anywhere: python3 docs/figures/make_writeup_figures.py
+The board charts read the XIAO RP2040 probe results in docs/figures/data/board-probe-2026-12-09/
+(copies of reflex.json and bridge.json from branch board-probe, docs/board-probe-2026-12-09/).
+"""
+import json
+import os
+
+from make_v5_figures import C, Svg
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data", "board-probe-2026-12-09")
+
+
+def poly(s, pts, cls="ln", extra=""):
+    s.o.append(f'<polyline class="{cls}" points="{" ".join(f"{x},{y}" for x, y in pts)}"{extra}/>')
+
+
+def rect(s, x, y, w, h, fill, stroke="none", sw=1.5, dash=None, rx=0):
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    s.o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
+
+
+# ------------------------------------------------------------ 1. how a protocol runs
+def how_it_runs():
+    s = Svg(250, "How a protocol runs on Chronium",
+            "A host computer or microcontroller loads programs over four SPI pins. Inside the chip, three engines "
+            "each run their own program from their own memory and drive the 20 protocol pins, which connect to the "
+            "device or wire under test. After loading, the engines keep time on their own.")
+    s.title(16, 30, "How a protocol runs")
+    s.box(16, 90, 150, 90, "g", 6)
+    s.label(16, 90, 150, 90, "Host", ("computer or", "microcontroller"))
+    s.arrow(168, 135, 238, 135)
+    s.text(203, 122, "SPI", 14, "m", "middle")
+    s.text(203, 156, "4 pins", 13, "m", "middle")
+    s.o.append(f'<rect class="fr" x="242" y="50" width="330" height="180" rx="8"/>')
+    s.title(256, 72, "Chronium", "t")
+    for i in range(3):
+        y = 86 + i * 46
+        s.box(262, y, 290, 38, "n", 5)
+        s.text(276, y + 25, f"Engine {i}", 15, "nt", bold=True)
+        s.text(372, y + 25, "runs its own program", 13, "t")
+    s.arrow(574, 135, 636, 135, both=True)
+    s.text(605, 122, "20 pins", 13, "m", "middle")
+    s.box(640, 90, 144, 90, "b", 6)
+    s.label(640, 90, 144, 90, "Device", ("or wire", "(UART, USB, ...)"))
+    s.save("wu-how-it-runs.svg")
+
+
+# ------------------------------------------------------------ 2. tick ruler
+def tick_ruler():
+    # uart_tx.pasm with CLKDIV 4: one tick = 5 clocks = 100 ns at 50 MHz. Byte 0x55, LSB first.
+    s = Svg(330, "Calculating an edge time with the tick rule",
+            "The shipped UART transmitter with CLKDIV 4, so one tick is 5 clocks, 100 ns at 50 MHz. pull takes "
+            "tick 0, the start bit falls at tick 1, data bit n starts at tick 9 + 8n and the stop bit at tick 73. "
+            "Every data bit is out (1 tick) plus jmp with delay 6 (7 ticks) = 8 ticks. So data bit 3 starts at "
+            "tick 33 = 165 clocks = 3.30 microseconds after the pull.")
+    s.title(16, 30, "Reading an edge time off the program")
+    x0, px = 44, 9.0          # tick 0 at x0, px pixels per tick
+    X = lambda t: x0 + t * px
+    # instruction blocks
+    blocks = [(0, 1, "", "g"), (1, 9, "set 0 [7]", "g")]
+    for n in range(8):
+        a = 9 + 8 * n
+        blocks += [(a, a + 1, "", "n"), (a + 1, a + 8, "jmp [6]" if n in (0, 3) else "", "g")]
+    blocks += [(73, 79, "set 1 [5]", "g"), (79, 80, "", "g")]
+    for a, b, lab, cls in blocks:
+        s.box(X(a), 60, (b - a) * px, 30, cls, 2)
+        if lab:
+            s.text((X(a) + X(b)) / 2, 80, lab, 12, "t", "middle")
+    s.text(X(0) + px / 2, 54, "pull", 12, "m", "middle")
+    s.text(X(9) + px / 2, 54, "out", 12, "nt", "middle")
+    s.text(X(33) + px / 2, 54, "out", 12, "nt", "middle")
+    # ruler
+    s.line(X(0), 110, X(80), 110, "ln")
+    for t in range(0, 81):
+        h = 8 if t % 8 == 1 else 4
+        s.line(X(t), 110, X(t), 110 + h, "ln")
+    for t in (1, 9, 17, 25, 33, 41, 49, 57, 65, 73):
+        s.text(X(t), 134, str(t), 12, "m", "middle")
+    s.text(X(80) + 8, 134, "ticks", 12, "m")
+    # waveform: idle 1, start 0, 0x55 LSB first = 1,0,1,0,1,0,1,0, stop 1
+    bits = [1, 0, 1, 0, 1, 0, 1, 0]
+    hi, lo = 160, 190
+    pts = [(X(0), hi), (X(1), hi), (X(1), lo)]
+    level = 0
+    for n, b in enumerate(bits):
+        t = 9 + 8 * n
+        y = hi if b else lo
+        pts += [(X(t), hi if level else lo), (X(t), y)]
+        level = b
+    pts += [(X(73), hi if level else lo), (X(73), hi), (X(80), hi)]
+    s.o.append(f'<polyline points="{" ".join(f"{x},{y}" for x, y in pts)}" fill="none" stroke="{C["B"]}" stroke-width="2.5"/>')
+    s.text(8, 180, "TX", 13, "bt", bold=True)
+    s.text(X(5), 210, "start", 12, "m", "middle")
+    s.text(X(13), 210, "bit 0", 12, "m", "middle")
+    s.text(X(37), 210, "bit 3", 12, "m", "middle")
+    s.text(X(76.5), 210, "stop", 12, "m", "middle")
+    # highlighted calculation
+    s.line(X(33), 98, X(33), 196, "ln", "4 3")
+    s.box(16, 232, 768, 82, "f", 6)
+    s.text(32, 258, "Every data bit = out (1 tick) + jmp [6] (1 + 6 ticks) = 8 ticks, whatever the bit's value.", 14)
+    s.text(32, 282, "Bit 3 starts at tick 9 + 8 × 3 = 33.  One tick = CLKDIV + 1 = 5 clocks.", 14)
+    s.text(32, 304, "So the edge is at 33 × 5 = 165 clocks = 3.30 µs at 50 MHz, before the chip is ever run.", 14, "nt", bold=True)
+    s.save("wu-tick-ruler.svg")
+
+
+# ------------------------------------------------------------ 3. the pin-timing proof as a picture
+def proof():
+    s = Svg(330, "Data cannot move an edge",
+            "Two copies of the whole chip run the same program with different data: copy A sends 0x55, copy B "
+            "sends 0x0F. Allowed edge times, set by the program alone, are marked as dashed lines. Copy A changes "
+            "its pin at most of them; copy B skips the ones where two neighbouring bits are equal. Neither copy "
+            "ever changes its pin between the lines. The proof shows this holds for every program that decides "
+            "the same way in both copies, for runs of any length, on all 15 protocol output pins.")
+    s.title(16, 30, "Same program, different data: edges can vanish, never move")
+    x0, w = 120, 640
+    slots = 11  # start, 8 data bits, stop, idle
+    X = lambda k: x0 + k * w / slots
+    for k in range(slots + 1):
+        s.line(X(k), 50, X(k), 230, "fr", "4 4")
+    s.text(X(0), 246, "edge times fixed by the program", 13, "m")
+
+    def wave(y, data, colour, name, sub):
+        bits = [0] + [(data >> i) & 1 for i in range(8)] + [1, 1]
+        hi, lo = y, y + 40
+        pts, level, kept = [(x0 - 30, hi)], 1, []
+        for k, b in enumerate(bits):
+            if b != level:
+                pts += [(X(k), hi if level else lo), (X(k), hi if b else lo)]
+                kept.append(k)
+            level = b
+        pts.append((X(slots), hi if level else lo))
+        s.o.append(f'<polyline points="{" ".join(f"{a},{c}" for a, c in pts)}" fill="none" stroke="{colour}" stroke-width="2.5"/>')
+        for k in kept:
+            s.o.append(f'<circle cx="{X(k)}" cy="{y + 20}" r="4" fill="{colour}"/>')
+        s.text(16, y + 18, name, 14, "t", bold=True)
+        s.text(16, y + 36, sub, 13, "m")
+    wave(66, 0x55, C["N"], "Copy A", "data 0x55")
+    wave(156, 0x0F, C["B"], "Copy B", "data 0x0F")
+    s.text(X(2), 140, "B: no edge here, bits equal", 13, "bt", "middle")
+    s.box(16, 262, 768, 56, "f", 6)
+    s.text(32, 286, "Proved by induction on two copies of the whole chip, for runs of any length,", 14)
+    s.text(32, 308, "on all 15 protocol output pins (SPI MISO excluded).", 14)
+    s.save("wu-proof.svg")
+
+
+# ------------------------------------------------------------ 4. verification ladder
+def ladder():
+    steps = [("Model", "from the manual", "the spec, in Python"),
+             ("RTL", "Verilog design", "matches the model every clock"),
+             ("Gates", "synthesised netlist", "2,813 of 2,813 points equal"),
+             ("Layout", "routed chip", "0 DRC, 0 LVS; timed tests pass"),
+             ("Board", "Basys 3 FPGA", "self-tests and timing pass"),
+             ("Silicon", "not made yet", "")]
+    s = Svg(200, "Verification ladder",
+            "Each step is checked against the one before it: the Python model from the manual, the RTL against "
+            "the model on every clock, the gate netlist against the RTL by equivalence checking (2,813 of 2,813 "
+            "comparison points), the routed layout by sign-off checks and timed gate-level tests, and the same "
+            "RTL on a Basys 3 FPGA board, where self-tests and the timing measurements pass. No silicon exists yet.")
+    s.title(16, 30, "Each step checked against the one before")
+    bw, gap, y = 116, 14, 60
+    for i, (head, sub, check) in enumerate(steps):
+        x = 16 + i * (bw + gap)
+        last = head == "Silicon"
+        if last:
+            rect(s, x, y, bw, 70, C["P"], C["R"], 1.5, "5 4", 6)
+        else:
+            s.box(x, y, bw, 70, "n" if head == "Board" else "b", 6)
+        s.title(x + bw / 2, y + 30, head, "m" if last else "t", "middle")
+        s.text(x + bw / 2, y + 52, sub, 12, "m" if last else "t", "middle")
+        for j, part in enumerate(_wrap(check, 18) if check else []):
+            s.text(x + bw / 2, y + 96 + j * 17, part, 13, "m", "middle")
+        if i < len(steps) - 1:
+            s.arrow(x + bw + 1, y + 35, x + bw + gap - 1, y + 35)
+    s.save("wu-ladder.svg")
+
+
+def _wrap(text, n):
+    out, line = [], ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > n:
+            out.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    return out + [line]
+
+
+# ------------------------------------------------------------ 5. 68 decoders
+ROUNDS = {
+    "R3": "am230x can dali graycode i2c i2s ir_nec jtag mdio onewire_link ps2 rgb_led_ws281x sdcard_sd spi swd "
+          "uart usb_signalling wiegand z80".split(),
+    "D1": "aud cec lfast microwire morse rc_encode sda2506 seven_segment usb_power_delivery".split(),
+    "D2": "dsi em4305 flexray ir_rc6 ir_sirc maple_bus sle44xx t55xx tdm_audio xy2-100".split(),
+    "SW": "ac97 avr_pdi caliper dcf77 em4100 lpc miller ook sae_j1850_vpw sdq spdif stepper_motor tlc5620 parallel "
+          "ieee488 mcs48 counter guess_bitrate numbers_and_state pwm signature timing".split(),
+    "RAW": "cjtag jitter pjdl qi st7735".split(),
+    "NONE": "swim ir_rc5 ir_irmp".split(),
+}
+
+
+def coverage():
+    assert sum(len(v) for v in ROUNDS.values()) == 68 and len(set(sum(ROUNDS.values(), []))) == 68
+    s = Svg(520, "60 of sigrok's 68 logic decoders passed blind",
+            "A grid of 68 squares, one per sigrok decoder that reads logic signals. 60 are filled: each was "
+            "written from the manual by a fresh AI agent and passed sigrok's decoder under the strict rules "
+            "(9 in draw 1, 10 in draw 2, 22 in the catalogue sweep, 19 in round 3). 5 are outlined: they passed, "
+            "but the agent broke the access rules, so they count only in the raw total of 65 (cjtag, jitter, pjdl, "
+            "qi, st7735). 3 are grey: swim and ir_rc5 failed and ir_irmp has not been attempted. These 8 are "
+            "round 4.")
+    s.title(16, 30, "60 of sigrok's 68 logic decoders passed blind")
+    cols, cw, ch, gx, gy = 7, 106, 34, 4, 4
+    x0, y0 = 16 + (768 - (cols * cw + (cols - 1) * gx)) / 2, 52
+    order = [(n, k) for k in ("D1", "D2", "SW", "R3", "RAW", "NONE") for n in ROUNDS[k]]
+    tag = {"D1": "draw 1", "D2": "draw 2", "SW": "sweep", "R3": "round 3"}
+    for i, (name, k) in enumerate(order):
+        x, y = x0 + (i % cols) * (cw + gx), y0 + (i // cols) * (ch + gy)
+        if k in tag:
+            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.2, rx=3)
+            cls = "t"
+        elif k == "RAW":
+            rect(s, x, y, cw, ch, C["P"], C["B"], 1.5, "4 3", 3)
+            cls = "t"
+        else:
+            rect(s, x, y, cw, ch, C["G"], C["R"], 1.2, rx=3)
+            cls = "m"
+        s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, cls, "middle")
+        s.text(x + cw / 2, y + 29, tag.get(k, "raw only" if k == "RAW" else "not yet"), 10, "m", "middle")
+    ly = y0 + 10 * (ch + gy) + 26
+    rect(s, 40, ly - 13, 18, 16, C["BB"], C["B"], 1.2, rx=2)
+    s.text(66, ly, "60 strict passes", 14)
+    rect(s, 240, ly - 13, 18, 16, C["P"], C["B"], 1.5, "4 3", 2)
+    s.text(266, ly, "5 passed with a rule breach (raw 65)", 14)
+    rect(s, 560, ly - 13, 18, 16, C["G"], C["R"], 1.2, rx=2)
+    s.text(586, ly, "3 with no blind pass", 14)
+    s.text(40, ly + 26, "Round 4, pre-registered, gives the last 8 (outlined and grey) to fresh agents.", 13, "m")
+    s.save("wu-coverage-68.svg")
+
+
+# ------------------------------------------------------------ 6. board charts
+def board_reflex():
+    r = json.load(open(os.path.join(DATA, "reflex.json")))
+    modes = [("none", "No host traffic", "5,000 edges", "20.0 ± 0.3 ns"),
+             ("hammer", "Host hammering the chip", "5,000 edges", "19.9 ± 0.3 ns"),
+             ("imem", "Host writing engine 0's program memory", "20,000 edges", "20.0 ± 0.1 ns")]
+    s = Svg(470, "Reflex delay measured on the board",
+            "Histograms of the delay from input falling to output rising, measured on the Basys 3 board with a "
+            "XIAO RP2040 sampling every 5 ns. With no traffic, with the host hammering the chip, and with the "
+            "host writing engine 0's program memory, the delay fills the same band one clock (20 ns) wide, "
+            "72.5 to 92.5 ns. During program-memory writes, 8 of 20,000 edges came exactly one clock later.")
+    s.title(16, 30, "Reflex delay on the board: one clock wide, whatever the host does")
+    x0, x1 = 230, 770
+    lo, hi = 70, 120
+    X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
+    for i, (key, name, n, fit) in enumerate(modes):
+        y = 60 + i * 115
+        hist = dict(r["results"][key]["hist"])
+        total = r["results"][key]["events"]
+        s.text(16, y + 30, name if len(name) < 26 else "Host writing engine 0's", 14, "t", bold=True)
+        if len(name) >= 26:
+            s.text(16, y + 48, "program memory", 14, "t", bold=True)
+        s.text(16, y + (68 if len(name) >= 26 else 50), n, 13, "m")
+        s.text(16, y + (86 if len(name) >= 26 else 68), "band width " + fit, 13, "m")
+        band = r["bands"][key]
+        rect(s, X(band["start_ns"]), y, X(band["end_ns"]) - X(band["start_ns"]), 82, "#2A2531", rx=2)
+        for b, c in hist.items():
+            share = c / total
+            h = max(share / 0.27 * 80, 3)
+            colour = C["N"] if b * 5 >= 100 else C["B"]
+            rect(s, X(b * 5 - 5) + 2, y + 82 - h, X(5) - X(0) - 4, h, colour)
+        s.line(x0, y + 82, x1, y + 82, "fr")
+        if key == "imem":
+            s.text(X(105), y + 50, "8 edges, exactly", 12, "nt", "middle")
+            s.text(X(105), y + 64, "one clock later", 12, "nt", "middle")
+    for ns in range(70, 121, 10):
+        s.text(X(ns), 418, f"{ns}", 12, "m", "middle")
+    s.text((x0 + x1) / 2, 438, "delay from input falling to output rising (ns, 5 ns samples)", 13, "m", "middle")
+    s.text(16, 460, "Shaded: the fitted band. It sits 12.4 ns after the chip's own 60-80 ns: the board's pad and wire delay.", 12, "m")
+    s.save("wu-board-reflex.svg")
+
+
+def board_bridge():
+    b = json.load(open(os.path.join(DATA, "bridge.json")))
+    hist = b["result"]["hist"]
+    band = b["band"]
+    s = Svg(360, "Bridge latency measured on the board",
+            "Histogram of 5,000 DMX frames: the delay from the last kept DMX slot's start bit to the LED strip's "
+            "first rising edge, sampled every 5 ns. Every frame falls between 39.655 and 39.775 microseconds, a "
+            "flat window 119.7 plus or minus 1.7 ns wide against 120 ns predicted. The predicted window, moved by "
+            "the board's 12.4 ns pad delay, is outlined; the measured window sits one clock (20 ns) earlier, "
+            "which is being checked.")
+    s.title(16, 30, "Bridge latency on the board: 5,000 of 5,000 frames in a 120 ns window")
+    x0, x1 = 70, 770
+    lo, hi = 39630, 39810
+    X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
+    base = 260
+    pad = 12.4
+    p0, p1 = 1983 * 20 + pad, 1989 * 20 + pad
+    rect(s, X(band["start_ns"]), 70, X(band["end_ns"]) - X(band["start_ns"]), base - 70, "#2A2531", rx=2)
+    for k, c in hist:
+        h = c / 240 * 160
+        rect(s, X(k * 5 - 5) + 1, base - h, X(5) - X(0) - 2, h, C["B"])
+    rect(s, X(p0), 62, X(p1) - X(p0), base - 62, "none", C["N"], 1.5, "6 4", 2)
+    s.text(X(p1) + 6, 80, "predicted", 13, "nt")
+    s.text(X(p1) + 6, 96, "+ pad delay", 13, "nt")
+    s.line(x0, base, x1, base, "fr")
+    for ns in range(39640, 39811, 20):
+        s.line(X(ns), base, X(ns), base + 5, "fr")
+        s.text(X(ns), base + 20, f"{ns / 1000:.2f}", 12, "m", "middle")
+    s.text((x0 + x1) / 2, base + 40, "latency (µs, 5 ns samples)", 13, "m", "middle")
+    s.text(16, 340, "Measured width 119.7 ± 1.7 ns (predicted 120). The window sits one clock earlier than predicted; being checked.", 13, "m")
+    s.save("wu-board-bridge.svg")
+
+
+if __name__ == "__main__":
+    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge()
