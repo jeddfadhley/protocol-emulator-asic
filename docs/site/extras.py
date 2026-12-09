@@ -5,6 +5,7 @@ from html import escape
 from components import DOCS
 
 ASSETS = [
+    "figures/vga-synthwave.png",
     "media/audio/smooth-grooves-band.mp3",
     "media/render/pemu-v5-hero-1200.webp", "media/render/pemu-v5-hero-2400.jpg",
     "media/render/pemu-v5-layout-top-1200.webp", "media/render/pemu-v5-layout-top-2400.jpg",
@@ -44,7 +45,9 @@ def more_firmware(render):
             layout = (f'<section class="chapter" id="layout-renders"><p class="label">Layout</p><h2>{escape(title)}</h2>'
                       f'<div class="body">{description}{renders()}{sources}</div></section>')
             continue
-        cards.append(f'<article class="ref-card" id="{key}"><h3>{escape(title)}</h3>{description}{sources}</article>')
+        image = ('<a href="figures/vga-synthwave.png"><img class="pixel" src="figures/vga-synthwave.png" width="640" height="480" '
+                 'alt="A frame of the VGA scene: a car on a road toward a striped sun"></a>') if key == "vga-video" else ""
+        cards.append(f'<article class="ref-card" id="{key}"><h3>{escape(title)}</h3>{image}{description}{sources}</article>')
     firmware = ('<section class="chapter" id="more-firmware"><p class="label">Firmware</p><h2>More firmware</h2>'
                 '<div class="body"><div class="ref-grid">' + "".join(cards) + '</div></div></section>')
     return firmware, layout

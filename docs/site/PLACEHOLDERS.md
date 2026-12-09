@@ -39,7 +39,7 @@ Change a value there and every page and the meta description follow. Free-text p
 - `REV = "6053262"` in `components.py` pins every evidence link to an old commit. Point it at the lock tag.
 - Logo atomic number "68" and mass "50.00" in `brand/lockup.png`, `brand/tile-64.png`, the favicons and
   `apple-touch-icon.png`. They come from the brand generator kept outside this repository (`NUMBER`, `MASS_OPTIONS`); rerun and copy.
-- `og.jpg` (social card) is still the old design.
+- `og.jpg` (social card): poster frame + name + one line, rendered 9 Dec; redo with the shipped scene.
 - Hero video: `docs/media/video/synthwave.mp4` and `synthwave-poster.png` are a placeholder made from the
   preview GIF (nearest-neighbour 2×, H.264). Replace with the shipped scene's recording.
 - The playground page title still says "PEMU Playground" (its own template, `docs/playground/template.html`).

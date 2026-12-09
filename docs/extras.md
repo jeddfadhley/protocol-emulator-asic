@@ -13,7 +13,7 @@ The firmware catalogue includes a CAN receiver that fits in 64 instructions. It 
 [Receiver tests](../sw/pemu/scenarios_ext.py#L413-L436) · [Receiver program](../sw/programs/can_rx.pasm)
 
 ## VGA video
-Three engines make a 640 × 480 VGA signal with 64 colours. Engine 0 makes the sync pulses, engine 1 draws the sky, sun and road from packet memory, and engine 2 draws the car. A simpler two-engine version in the playground draws a 64 × 32 picture whose lettering you can change.
+Three engines make a 640 × 480 VGA signal with 64 colours. Engine 0 makes the sync pulses, engine 1 draws the sky, sun and road from packet memory, and engine 2 draws the car. The playground has a two-engine version you can edit and run.
 
 [Video programs and tests](new-protocols.md#after-sign-off-video-music-and-midi) · [Frame checks](../sw/tests/test_vga.py)
 

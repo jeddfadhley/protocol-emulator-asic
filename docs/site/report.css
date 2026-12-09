@@ -298,3 +298,5 @@ noscript svg {width:100%;height:auto}
 .scoreline div {justify-content:flex-end}
 .report .next-page {max-width:none}
 .writeup-intro {margin-top:40px}
+#wave svg {max-width:720px;margin-inline:auto;display:block}
+.ref-card img.pixel {width:100%;height:auto;image-rendering:pixelated;max-height:260px;object-fit:contain;background:#000}
