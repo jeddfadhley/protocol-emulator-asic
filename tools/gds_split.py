@@ -388,7 +388,12 @@ def cmd_gl_plan(a):
     import xml.etree.ElementTree as ET
     sys.path[:0] = ["test", "sw"]
     mod = importlib.import_module("test")
-    tests = [v.name for v in vars(mod).values() if type(v).__name__ == "Test"]
+    discovered = [v for v in vars(mod).values() if type(v).__name__ == "Test"]
+    tests = [v.name for v in discovered if not (a.runnable_only and v.skip)]
+    if not tests or len(tests) != len(set(tests)):
+        sys.exit("expected a nonempty suite with unique cocotb test names")
+    if a.runnable_only:
+        print("Skipped by the testbench:", ", ".join(v.name for v in discovered if v.skip))
     ns = {}
     if a.rtl and os.path.exists(a.rtl):
         for c in ET.parse(a.rtl).getroot().iter("testcase"):
@@ -404,6 +409,9 @@ def cmd_gl_plan(a):
         b[1].append(t)
     inc = [{"shard": i, "n": len(b[1]), "filter": r"\.(" + "|".join(b[1]) + r")\Z"}
            for i, b in enumerate(bins)]
+    if a.runnable_only:
+        for entry, (_, names) in zip(inc, bins):
+            entry["tests"] = names
     print(f"{len(tests)} tests in {n} shards; loads (RTL us): {[round(b[0] / 1000) for b in bins]}")
     gh_out(matrix=json.dumps({"include": inc}), count=len(tests))
 
@@ -578,6 +586,7 @@ def main():
     s = sp.add_parser("gl-report"); s.add_argument("xml"); s.add_argument("--label", required=True); s.add_argument("--total", type=int)
     s.add_argument("--rc", type=int, default=0); s.add_argument("--job-secs", type=float); s.add_argument("--out")
     s = sp.add_parser("gl-plan"); s.add_argument("n", type=int); s.add_argument("--rtl")
+    s.add_argument("--runnable-only", action="store_true", help="plan only tests enabled in this environment")
     s = sp.add_parser("verdict"); s.add_argument("dir"); s.add_argument("--started", type=float)
     s.add_argument("--reused"); s.add_argument("--reused-id", default="")
     s.add_argument("--action-ref", default=""); s.add_argument("--librelane", default=""); s.add_argument("--tools-sha", default="")
