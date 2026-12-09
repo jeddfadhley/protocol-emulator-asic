@@ -1,6 +1,10 @@
 ; FlexRay static frame transmitter (engine 0), 10 Mbit/s: 5 ticks per bit
 ; at CLKDIV = 0 (50 MHz). NRZ on pin 0, idle (recessive) high.
 ;
+; v6 ISA §2.1: at CLKDIV 0 an uncached JMP costs two clocks, taken or
+; falling through. Each bit loop uses OUT [2] (three clocks) + JMP (two).
+; The BSS paths below use the same five-clock budget.
+;
 ; Frame: TSS (6 bits low), FSS (1), then every byte as BSS (1, 0) + 8 bits
 ; MSB first: 5 header bytes, 2*L payload bytes, 3 frame-CRC bytes; then
 ; FES (0, 1) and at least 12 bits of idle (channel idle delimiter).
@@ -41,22 +45,22 @@
     set pins, 1 [4]         ; FSS
     set pins, 1 [4]         ; BSS
     set pins, 0 [4]
-b0: out pins, 1 [3]         ; byte 0: reserved, PPI, NF, sync, startup, ID[10:8]
+b0: out pins, 1 [2]         ; byte 0: reserved, PPI, NF, sync, startup, ID[10:8]
     jmp !osre, b0
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, osr            ; restart the 8-bit count
-b1: out pins, 1 [3]         ; byte 1: ID[7:0]
+b1: out pins, 1 [2]         ; byte 1: ID[7:0]
     jmp !osre, b1
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, isr
-b2: out pins, 1 [3]         ; byte 2: length[6:0], HCRC[10]
+b2: out pins, 1 [2]         ; byte 2: length[6:0], HCRC[10]
     jmp !osre, b2
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, osr
-b3: out pins, 1 [3]         ; byte 3: HCRC[9:2]
+b3: out pins, 1 [2]         ; byte 3: HCRC[9:2]
     jmp !osre, b3
     set pins, 1 [4]
     set pins, 0 [3]
@@ -66,43 +70,43 @@ b3: out pins, 1 [3]         ; byte 3: HCRC[9:2]
     set flag, 1             ; pins no longer needed
     pull                    ; cycle << 8
     out null, 2             ; count 2: six bits left in this byte
-b4: out pins, 1 [3]         ; byte 4: cycle[5:0]
+b4: out pins, 1 [2]         ; byte 4: cycle[5:0]
     jmp !osre, b4
-    set pins, 1 [3]         ; BSS 1 of the next byte (payload or CRC)
+    set pins, 1 [2]         ; BSS 1 of the next byte (payload or CRC)
     jmp !x, crc
 pay:
     set pins, 0 [2]
     pull                    ; payload word
     jmp x--, pa             ; count it (falls through either way)
-pa: out pins, 1 [3]
+pa: out pins, 1 [2]
     jmp !osre, pa
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, osr
-pb: out pins, 1 [3]
+pb: out pins, 1 [2]
     jmp !osre, pb
-    set pins, 1 [2]
+    set pins, 1             ; 1 + 2 + 2 clocks on either path
     jmp !x, crc1
     jmp pay
 crc1:
-    nop                     ; evens the paths into the CRC
+    nop [1]                 ; evens the paths into the CRC
 crc:
     set pins, 0             ; BSS 0, and snapshot the CRC: 5 ticks
     mov crc, crc swap
     mov x, crc              ; X = H (CRC[7:0] in the top byte)
     mov crc, crc swap
     mov osr, crc            ; OSR = V (CRC[23:8])
-c0: out pins, 1 [3]
+c0: out pins, 1 [2]
     jmp !osre, c0
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, osr
-c1: out pins, 1 [3]
+c1: out pins, 1 [2]
     jmp !osre, c1
     set pins, 1 [4]
     set pins, 0 [3]
     mov osr, x
-c2: out pins, 1 [3]
+c2: out pins, 1 [2]
     jmp !osre, c2
     set pins, 0 [4]         ; FES: 0
     set pins, 1 [31]        ; FES: 1, then idle

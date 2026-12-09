@@ -109,7 +109,7 @@ async def eth_trigger(b):
 
 
 async def eth_trigger_phase(b):
-    """The sender's clock 100 ppm fast, at a different phase: the latency is
+    """With a 100 ppm longer bit period and a different phase, the latency is
     the same as with an ideal sender, to within one clock."""
     frames = [trigger_frame(b"one"), trigger_frame(bytes(100))]
     mon, src = await _run(b, frames, phase_ns=13.0, ppm=100.0)
@@ -117,6 +117,8 @@ async def eth_trigger_phase(b):
     lat = latencies(mon, src, [0, 1])
     assert max(lat) - min(lat) <= 1, lat
     assert all(abs(t - 485) <= 1 for t in lat), lat
+    expected = (485.0605, 484.5550)
+    assert all(abs(t - ref) <= 1 for t, ref in zip(lat, expected, strict=True)), lat
 
 
 SCENARIOS = [eth_trigger, eth_trigger_phase]

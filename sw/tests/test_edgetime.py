@@ -61,8 +61,8 @@ class PadTrace:
     ("stranger/flexray/flexray_tx.pasm",
      EngineConfig(out_base=0, set_base=0, set_count=1, in_base=3, pull_thresh=8,
                   crc_out=True, crc32=True, crc_poly=0x5D6D, crc_poly_x=0xCB00, y=0xE636),
-     # The archived binary has OUT [3], then an uncached zero-delay JMP: 4 + 2.
-     [0, 0x5500, 0], "b0", 1, 6, 6, {0: (0,)}, 1, 2),
+     # v6 bit cell: OUT [2] takes three clocks and the uncached JMP takes two.
+     [0, 0x5500, 0], "b0", 1, 6, 5, {0: (0,)}, 1, 2),
     ("stranger/ir_rc6/rc6_tx.pasm",
      EngineConfig(clkdiv=1388, out_base=12, set_base=12, set_count=1),
      [8, 0], "dat", 1, 4, 44448, {12: (1, 2)}, 0, 0),

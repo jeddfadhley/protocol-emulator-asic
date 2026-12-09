@@ -19,6 +19,7 @@ compile, or that the hardening flow's structural check rejects, has not been
 
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -156,8 +157,33 @@ def cocotb_run(work, core=False, test_filter=None, env_extra=None, timeout=3600)
 
 
 def cosim(work, seeds=12, cycles=1500, timeout=600):
-    return cocotb_run(work, core=True, env_extra={"COSIM_SEEDS": str(seeds), "COSIM_CYCLES": str(cycles)},
-                      timeout=timeout)
+    """Stop on the first failing core test. Each test has its own wall-clock limit."""
+    env = {"COSIM_SEEDS": str(seeds), "COSIM_CYCLES": str(cycles)}
+    first = "test_cosim.test_lockstep_random"
+
+    def run_test(name):
+        # The makefile expands the filter into a shell command.
+        pattern = shlex.quote(rf"\A{re.escape(name)}\Z")
+        verdict, failed, secs = cocotb_run(work, core=True, test_filter=pattern, env_extra=env, timeout=timeout)
+        return verdict, [name] if verdict == "hang" else failed, secs
+
+    verdict, failed, total = run_test(first)
+    if verdict != "survived":
+        return verdict, failed, total
+
+    # Cocotb includes every discovered test in xUnit, even those skipped by
+    # the filter. Read the list before the next run replaces results.xml.
+    report = ET.parse(os.path.join(work, "test", "results.xml"))
+    # Leave the long recogniser firmware replays until after the focused checks.
+    for case in sorted(report.iter("testcase"), key=lambda c: c.get("name").startswith("test_recogniser")):
+        name = f"{case.get('classname')}.{case.get('name')}"
+        if name == first:
+            continue
+        verdict, failed, secs = run_test(name)
+        total += secs
+        if verdict != "survived":
+            return verdict, failed, total
+    return "survived", [], total
 
 
 def protocol_tests():

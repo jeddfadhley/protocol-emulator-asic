@@ -90,8 +90,11 @@ MUTATIONS = [
      "v5: engine 2's flag clear loses to an earlier set"),
     ("pe_core.v", "restart <= {(ctrl_w && bus_wdata[10]) || (ctrl2_w && bus_wdata[4]),",
      "restart <= {(ctrl2_w && bus_wdata[4]),", "v5: CTRL[10] does not restart engine 2"),
-    ("pe_core.v", "  wire [2:0]  esel = {eng_blk && bank[0] && !bus_addr[4],",
-     "  wire [2:0]  esel = {eng_blk && bank[0],", "v5: engine 3's absent block reaches engine 2"),
+    # Was a change to esel, which Yosys shows has no functional fanout (an
+    # equivalent mutant no test can kill). This puts the same alias in the
+    # live write decoder: engine 2's write data also takes the high word.
+    ("pe_core.v", "  wire [15:0] hw2  = (bank == 2'b01) ? wlo : 16'h0000;",
+     "  wire [15:0] hw2  = (bank == 2'b01) ? (wlo | whi) : 16'h0000;", "v5: engine 3's absent block reaches engine 2"),
     ("pe_core.v", "  wire        dreg2 = bank[0];", "  wire        dreg2 = 1'b1;",
      "v5: DMA0_ADDR/COUNT also set channel 2"),
     ("pe_core.v", "  always @(posedge clk) freeze <= {iwe2, iwe1, iwe0};",
@@ -325,7 +328,7 @@ def main():
         bad = 0
         with ThreadPoolExecutor(a.jobs) as ex:
             for i, verdict, info in ex.map(check_ci, ids):
-                print(f"[{i:2}] {verdict:11} {MUTATIONS[i][3]}" + (f"  ({info})" if verdict != "KILLED" else ""),
+                print(f"[{i:2}] {verdict:11} {MUTATIONS[i][3]}" + (f"  ({info})" if info else ""),
                       flush=True)
                 bad += verdict != "KILLED"
         print(f"\n{len(ids) - bad}/{len(ids)} mutations killed"

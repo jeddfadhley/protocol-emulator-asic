@@ -199,7 +199,7 @@ same two clocks.
   `eth_trigger` sends five frames. Three match, one is from another
   sender, and one has another EtherType; exactly the three are answered,
   each with the reply staged for it, at the same latency. In
-  `eth_trigger_phase` the sender is 100 ppm fast at another phase. Both
+  `eth_trigger_phase` the sender's bit period is 100 ppm longer at another phase. Both
   pass on the model and the RTL.
 - Limits: the signature is 16 bits, so about 1 in 65,536 unrelated headers
   would match too. Add the source MAC to the header, or check the reply's
