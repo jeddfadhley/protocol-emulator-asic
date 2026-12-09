@@ -881,11 +881,43 @@ the submitted layout reaches about 49.5 MHz (45 MHz leaves a safe margin). All p
 runs at any clock by recomputing `CLKDIV`; USB low speed needs a clock that
 gives about 1.5 Mbit/s (50 MHz gives 1.515 Mbit/s, within USB's ±1.5%).
 
+### Pre-layout gate-level checks (`gl-synth.yaml`)
+
+On chip and test changes, LibreLane stops after Yosys technology mapping and
+its synthesis checks. Sixteen jobs run the stock `GATES=yes` suite, including
+the long BERT cases. The `synth-gl-inputs` artifact contains the netlist, PDK
+revision and Verilog cell models from that synthesis run. To replay A16, unpack
+it into `inputs/` in a fresh checkout of the tested commit and run the following command.
+
+```sh
+cd test
+cp ../inputs/gate_level_netlist.v .
+GATES=yes PDK_ROOT="$PWD/../inputs/pdk" make WAVES=0 COCOTB_TEST_FILTER=test_a16
+```
+
+The independent structural job checks both clock edges of every bidirectional
+pad. It reports a possible release if OE falls while any register or other
+source in the pad-data logic changes, even if the settled output hides the
+change. It also checks for latches, multiple drivers and output-driving flops
+whose value depends on prior state under reset or which lack a reset control.
+These are one-edge checks starting from arbitrary register and SRAM state.
+The reset strap may select the reset value.
+
+On `v5-final` at `65634bd2`, this check flags all eight pads on rising-edge
+release and the 15 falling-edge `pin_neg` flops feeding outputs. In a local
+replay of the LibreLane synthesis passes (native Yosys 0.69+post, Icarus 12,
+A16's PDK), A7, A11, A12 and A16 all passed before layout. With the same
+testbench and functional cells, the routed fallback-66 netlist failed A16 at
+912150.003 ns. The pre-layout GPIO0 OE path has one buffer after the flop.
+The routed fallback has three. The functional models can therefore expose a
+different ordering of data and OE events at the same timestamp. Both tests
+use a 20 ns clock. CI uses Icarus 13.
+
 ### Timed gate-level simulation (`test/sdf.mk`)
 
-CI's gate-level test runs the routed netlist with zero delays, so it cannot
-see a race: two signals that change "at the same time" are resolved by the
-simulator's event order. The latch memories close on one clock edge while
+CI's gate-level test runs the routed netlist with zero delays. Simulator event order
+can expose a transient such as A16 during pad release. Estimating its physical
+width requires timing data from the routed design. The latch memories close on one clock edge while
 their data changes on the other, so a race there is exactly what we wanted
 to rule out. So all 50 chip tests were also run on the routed v4 netlist
 with the layout's own delays (SDF) loaded into every cell:

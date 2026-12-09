@@ -1,0 +1,163 @@
+name: gl-synth
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v5-final, v6, 'v5-*', 'v6-*']
+    paths: ['src/**', 'test/**']
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash  # pipefail also propagates failures through tee
+
+jobs:
+  synth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PDK: ihp-sg13cmos5l
+      # ttihp27a on sg13cmos5l, also recorded in A16's tt_submission/pdk.json.
+      LIBRELANE_VERSION: 3.1.0.dev8
+      PDK_VERSION: e73adb4045731ddec21634146d536380057f6a26
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: main
+          path: tt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Generate the Tiny Tapeout design configuration
+        run: |
+          pip install -r tt/requirements.txt "librelane==$LIBRELANE_VERSION"
+          ./tt/tt_tool.py --create-user-config --pdk "$PDK"
+      - name: Run LibreLane through technology mapping and the Yosys checks
+        run: |
+          python -m librelane --docker-no-tty --dockerized --pdk "$PDK" \
+            --run-tag synth --force-run-dir runs/synth --hide-progress-bar \
+            --to Checker.YosysSynthChecks src/config_merged.json
+      - name: Package the synthesis netlist and the functional GL inputs
+        run: |
+          run=runs/synth
+          mkdir -p inputs/pdk
+          cp "$(jq -er .nl "$run"/*-yosys-synthesis/state_out.json)" inputs/gate_level_netlist.v
+          root=$(jq -er .PDK_ROOT "$run/resolved.json")
+          test "$(cat "$root/$PDK/SOURCES")" = "IHP-Open-PDK $PDK_VERSION"
+          # Use the very PDK installation that supplied Liberty to Yosys.
+          lib="$PDK/libs.ref/sg13cmos5l"
+          (cd "$root" && cp --parents "$PDK/SOURCES" \
+            "${lib}_stdcell/verilog/sg13cmos5l_stdcell.v" \
+            "${lib}_stdcell/verilog/sg13cmos5l_udp.v" \
+            "${lib}_io/verilog/sg13cmos5l_io.v" "$GITHUB_WORKSPACE/inputs/pdk/")
+          echo "LibreLane $LIBRELANE_VERSION, $PDK at $PDK_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          (cd inputs && sha256sum gate_level_netlist.v pdk/*/libs.ref/*/verilog/*.v) | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: synth-gl-inputs
+          path: inputs/
+          if-no-files-found: error
+          retention-days: 7
+
+  structural:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check drivers, latches, output resets and both edges of every pad
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y yosys
+          pip install pyyaml z3-solver
+          python tools/gl_pad_lint.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Get prior RTL timings if available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for branch in "$GITHUB_REF_NAME" v5-final; do
+            id=$(gh run list --workflow test.yaml --branch "$branch" --status success -L 1 \
+                 --json databaseId -q '.[0].databaseId' || true)
+            if [[ -n "$id" ]] && timeout 90s gh run download "$id" -n test-results -D "timings/$id"; then
+              cp "timings/$id/results.xml" rtl-times.xml && break
+            fi
+          done
+      - id: split
+        env:
+          GATES: 'yes'
+        run: python tools/gds_split.py gl-plan 16 --runnable-only --rtl rtl-times.xml
+
+  shard:
+    needs: [synth, plan]
+    name: GL shard ${{ matrix.shard }} (${{ matrix.n }} tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      GATES: 'yes'
+      PDK_ROOT: ${{ github.workspace }}/inputs/pdk
+      FILTER: ${{ matrix.filter }}
+      EXPECTED: ${{ toJSON(matrix.tests) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: synth-gl-inputs
+          path: inputs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: test/requirements.txt
+      - name: Install the A16 CI simulator and cocotb dependencies
+        run: |
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -qq && sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+          pip install -r test/requirements.txt
+      - name: Run the stock GL bench without waveform dumping
+        working-directory: test
+        run: |
+          cp ../inputs/gate_level_netlist.v .
+          make WAVES=0 COCOTB_TEST_FILTER="'$FILTER'" 2>&1 | tee ../gl.log
+      - name: Verify every assigned test reported exactly once
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'PY'
+          import json, os, xml.etree.ElementTree as ET
+          from collections import Counter
+          cases = [c for c in ET.parse("test/results.xml").iter("testcase") if c.find("skipped") is None]
+          expected = Counter(json.loads(os.environ["EXPECTED"]))
+          ran = Counter(c.get("name") for c in cases)
+          failed = [c.get("name") for c in cases if c.find("failure") is not None or c.find("error") is not None]
+          print(f"{len(cases)}/{sum(expected.values())} reported, failures {failed}")
+          if ran != expected or failed:
+              raise SystemExit(f"missing {list((expected-ran).elements())}, extra {list((ran-expected).elements())}, failed {failed}")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: synth-gl-results-${{ matrix.shard }}
+          retention-days: 7
+          path: |
+            test/results.xml
+            gl.log
