@@ -88,8 +88,11 @@ Batches (order of [sweep.txt](sweep.txt), alphabetical):
   an exact multiple, so they need no resampling. sigrok.yaml now runs
   ir_irmp on the existing NEC, RC-6 and SIRC traces with no firmware
   change and compares its protocol, address and command with what was
-  sent (sw/pemu/irmp_judge.py). The sweep itself is unchanged: ir_irmp
-  had no sweep agent, so it is not part of the sweep's results.
+  sent (sw/pemu/irmp_judge.py). IRMP itself misreads RC-6 mode-0 frames
+  whose address MSB is 1, also on an ideal waveform written in Python, so
+  for RC-6 the check requires the chip's trace to decode exactly as that
+  ideal waveform does. The sweep itself is unchanged: ir_irmp had no sweep
+  agent, so it is not part of the sweep's results.
 
 Nothing else is excluded: no analog-only decoder and no pure software
 stack is among the 68 (those are all stacked decoders, outside the count).

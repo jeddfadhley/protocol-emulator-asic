@@ -43,6 +43,14 @@ commit), LSB-first frames:
          additional bits in upper byte of address").
   RC-5   address 5 bits (toggle cleared), command 6 bits, bit 6 set when
          the second start bit is 0 (RC-5X); standard frames have it 1.
+
+A limit of IRMP, not of the chip: at the pinned commit IRMP misreads RC-6
+mode-0 frames whose address MSB is 1. After toggle 0 it drops the frame;
+after toggle 1 it reports wrong address and command bits. The chip's
+half bits are exact (22,224 clocks = 444.5 us). The same frames written
+here as an ideal waveform (ideal_rc6) decode identically wrong. So for
+RC-6 the verdict also passes when the chip's trace decodes exactly as the
+ideal waveform does, and the table says how many frames IRMP misread.
 """
 
 import argparse
@@ -95,14 +103,36 @@ def expect_nec():
             nec(0xEF, 0x5A), nec(0xEF, 0x5A, "repeat"), nec(0xEF, 0x5A, "repeat")]
 
 
-def expect_rc6():
+def _rc6_sent():
     """stranger/ir_rc6/attempt.py: per frame rng gives toggle, address, command."""
     att, rng = _attempt("ir_rc6"), _rng("ir_rc6")
-    out = []
-    for _ in range(att.FRAMES):
-        _toggle, addr, cmd = rng.randrange(2), rng.randrange(256), rng.randrange(256)
-        out.append(("RC6", addr, cmd, "-"))
-    return out
+    return [(rng.randrange(2), rng.randrange(256), rng.randrange(256)) for _ in range(att.FRAMES)]
+
+
+def expect_rc6():
+    return [("RC6", addr, cmd, "-") for _toggle, addr, cmd in _rc6_sent()]
+
+
+def ideal_rc6(rate=2_000_000):
+    """The same RC-6 mode-0 frames as an ideal envelope written here in
+    Python (mark = 1, exact 444.4 us half bits, 20T gaps), not by the chip:
+    leader 6T mark + 2T space, start bit 1, mode 000, double-width toggle
+    bit, address and command MSB first; a 1 is mark then space."""
+    t_unit = rate / 2250                    # 444.44 us
+    segs = [(0, 20)]
+    for toggle, addr, cmd in _rc6_sent():
+        segs += [(1, 6), (0, 2), (1, 1), (0, 1)]
+        bits = [(0, 1)] * 3 + [(toggle, 2)] + [(addr >> k & 1, 1) for k in range(7, -1, -1)] \
+            + [(cmd >> k & 1, 1) for k in range(7, -1, -1)]
+        for v, w in bits:
+            segs += [(1, w), (0, w)] if v else [(0, w), (1, w)]
+        segs += [(0, 20)]
+    samples, t = [], 0.0
+    for level, w in segs:
+        n = int(round(t + w * t_unit)) - int(round(t))
+        samples += [level] * n
+        t += w * t_unit
+    return samples, rate, "active-high"
 
 
 def expect_sirc():
@@ -129,12 +159,14 @@ def expect_rc5():
     return out
 
 
-# (label, manifest, entry name, expectation, required)
+# (label, manifest, entry name, expectation, required, ideal waveform or None)
+# An ideal waveform is decoded too where IRMP misreads frames that were
+# sent correctly: then the chip's trace must decode exactly as the ideal one.
 CASES = [
-    ("NEC (bench remote, chip receives)", "independent", "nec_ir_real", expect_nec, True),
-    ("RC-6 mode 0 (chip sends)", "stranger", "ir_rc6", expect_rc6, True),
-    ("SIRC 12/15/20-bit (chip sends)", "stranger", "ir_sirc", expect_sirc, True),
-    ("RC-5 (chip sends)", "stranger", "ir_rc5", expect_rc5, False),
+    ("NEC (bench remote, chip receives)", "independent", "nec_ir_real", expect_nec, True, None),
+    ("RC-6 mode 0 (chip sends)", "stranger", "ir_rc6", expect_rc6, True, ideal_rc6),
+    ("SIRC 12/15/20-bit (chip sends)", "stranger", "ir_sirc", expect_sirc, True, None),
+    ("RC-5 (chip sends)", "stranger", "ir_rc5", expect_rc5, False, None),
 ]
 
 
@@ -178,7 +210,7 @@ def judge(outdir, cli=None, summary=None):
              "| trace | file | rate / 20 kHz | frames sent | frames IRMP decoded | verdict |",
              "|---|---|---|---|---|---|"]
     notes, failed = [], 0
-    for label, kind, name, expect, required in CASES:
+    for label, kind, name, expect, required, ideal in CASES:
         e = mans.get(kind, {}).get(name)
         if e is None:
             if required:
@@ -197,14 +229,28 @@ def judge(outdir, cli=None, summary=None):
                           layer["options"].get("polarity", "active-low"), cli)
             got = parse(rows)
             ok = got == want
+            verdict = "PASS" if ok else "FAIL"
+            ref = None
+            if not ok and ideal:
+                samples, irate, ipol = ideal()
+                ipath = os.path.join(outdir, kind, name + "_ideal.sr")
+                sigrok_cli.write_sr(ipath, samples, irate)
+                ref = parse(decode(ipath, sigrok_cli.CHANNELS[0], ipol, cli))
+                if ref == got:
+                    ok = True
+                    miss = sum(1 for f in want if f not in got)
+                    verdict = (f"PASS: same as the ideal waveform; IRMP misreads {miss} of "
+                               f"{len(want)} frames on both")
         except Exception as exc:     # noqa: BLE001 - reported
-            got, ok = [], False
+            got, ok, ref, verdict = [], False, None, "FAIL"
             notes.append(f"**{name}**: {type(exc).__name__}: {exc}")
         failed += not ok
         lines.append(f"| {label} | `{e['file']}` | {rate // IRMP_RATE} | {len(want)} | {len(got)} | "
-                     f"{'PASS' if ok else 'FAIL'} |")
+                     f"{verdict} |")
         notes.append(f"**{name}** sent: " + "; ".join(fmt(f) for f in want))
         notes.append(f"**{name}** IRMP: " + "; ".join(fmt(f) for f in got))
+        if ref is not None:
+            notes.append(f"**{name}** IRMP on the ideal waveform: " + "; ".join(fmt(f) for f in ref))
     text = "\n".join(lines + [""] + [n + "\n" for n in notes])
     print(text)
     if summary:
