@@ -10,7 +10,7 @@ for every output pin, its edges in both copies. docs/data-microscope.md
 explains the experiment and its limits.
 
   gen     <netlist.v> <final.def> <outdir>
-          flops.json (every flip-flop: instance, Q net, block, placement) and
+          flops.json (every flip-flop: instance, Q net, placement) and
           pair_mon.vh (the per-flop comparison that tb_pair.v includes)
   render  <flops.json> <results dir> <out.svg> <out.json> [--md table.md]
           merge every pair's result, draw the die map, write the summary
@@ -30,28 +30,6 @@ FLOP_RE = re.compile(r"^\s*(sg13cmos5l_df\w+)\s+(\S+)\s*\((.*?)\);", re.S | re.M
 # TIME, the timeout counter, the stall flag, the side-set mask). If any of
 # these differs between the copies, data has moved when pins can be written.
 TIMING_RE = re.compile(r"^u_core\.(pc[0-2]|u_e[0-2]\.(delay|divcnt|div_hit|time_cnt|to_cnt|stalled|side_mask))$")
-
-
-def block_of(reg):
-    """Which part of the chip a register belongs to (for the figure)."""
-    m = re.match(r"u_core\.u_e(\d)\.", reg)
-    if m:
-        return f"engine {m.group(1)}"
-    m = re.match(r"u_core\.(pc|txl|rxl|len|dpush|dma)(\d)", reg)
-    if m and m.group(1) == "pc":
-        return f"engine {m.group(2)}"
-    if reg.startswith("u_core.u_l"):
-        return "line decoders"
-    if reg.startswith("u_core.u_mac") or reg.startswith("u_core.mac"):
-        return "MAC"
-    if reg.startswith("u_spi") or reg.startswith("bus_") or reg == "miso":
-        return "SPI host interface"
-    if reg.startswith("u_core.dma") or reg.startswith("u_core.ram_addr") or re.match(r"u_core\.(dreg|dpush|len)", reg):
-        return "DMA"
-    if reg.startswith("pin_") or reg.startswith("u_core.pin_") or reg.startswith("u_core.sync") \
-            or reg.startswith("u_core.pad_"):
-        return "pins"
-    return "other"
 
 
 def parse_netlist(path):
@@ -96,7 +74,6 @@ def gen(args):
     for i, f in enumerate(flops):
         f["i"] = i
         _, f["x"], f["y"] = pos[f["inst"]]
-        f["block"] = block_of(f["reg"])
         f["timing"] = bool(TIMING_RE.match(f["reg"]))
     macros = [dict(inst=k, cell=c, x=x, y=y) for k, (c, x, y) in pos.items() if c.startswith("RM_")]
     os.makedirs(args.outdir, exist_ok=True)
