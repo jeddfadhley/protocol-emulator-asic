@@ -46,8 +46,8 @@ def hero():
 <p class="hero-actions"><a class="btn" href="playground/index.html">Open the playground</a>
 <a href="#protocol-draw-results">Blind-protocol results</a><a href="#reproduce">Reproduce</a></p></div>
 <figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
-poster="media/video/synthwave-poster.png" aria-label="Chip video: a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
-<figcaption class="cap">{todo("hero-video", "The chip’s video output, recorded from the browser model (60 frames, engines 0 and 1). One frame takes about 1.2 s to simulate, so this is a recording, not a live render.")}
+poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
+<figcaption class="cap">{todo("hero-video", "The chip’s video output, recorded from the browser model (60 frames, engines 0, 1 and 2). One frame takes about 1.2 s to simulate, so this is a recording, not a live render.")}
 <a href="playground/index.html">Open the playground</a></figcaption></figure></div>'''
 
 
@@ -104,8 +104,8 @@ def demos():
     usb.append('<text x="22" y="34">Low-speed token packet</text></svg>')
     pending = '<span class="tag">Pending</span>'
     return f'''<div class="grid2">
-<article class="demo"><span class="thumb"><img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt="Still frame of the chip's video scene: a striped sun over a grid"></span>
-<h3>Video</h3><p>{todo("demo-video", "640 × 480 VGA with 64 colours. Engine 0 makes the sync; engine 1 draws the scene from 839 words of packet RAM.")}</p>
+<article class="demo"><span class="thumb"><img class="pixel" width="640" height="480" src="media/video/synthwave-poster.png" alt="Still frame of the chip's video scene: a car on a road toward a striped sun over a grid"></span>
+<h3>Video</h3><p>{todo("demo-video", "640 × 480 VGA with 64 colours. Engine 0 makes the sync, engine 1 draws the sky, sun and road from packet RAM, and engine 2 draws the car in black over them.")}</p>
 <p class="links"><a href="#content">Watch it at the top of the page</a> · <a href="playground/index.html#vga">VGA example in the playground</a></p></article>
 <article class="demo"><a class="thumb" href="listen.html"><img src="figures/v5-band.svg" width="800" height="300" alt="The three engines: chords on engine 0, melody, bass and counter-melody on engine 1, drums on engine 2, ten pins into one speaker"></a>{band}<h3>Audio</h3><p>The full eight bars of <i>Smooth Grooves</i>, rendered from the reference model’s output pins. Engine 2 makes the drums; its CRC unit generates the noise.</p>
 <p class="links"><a href="listen.html">Piano roll</a> · {source("docs/band.md", "Arrangement and measurements")}</p></article>

@@ -29,13 +29,13 @@ body.report {font:19px/1.6 var(--sans)}
 
 /* Mast and footer */
 .mast,.foot {font:500 16px/1.4 var(--sans);color:var(--text);background:var(--bg)}
-.mast {border-bottom:1px solid var(--rule)}
+.mast {border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 .mast .inner,.foot .inner {max-width:1104px;padding:14px 32px;margin:auto;display:flex;align-items:center;gap:24px}
-.mast .inner {flex-wrap:wrap}
+.mast .inner {flex-wrap:nowrap;padding-block:0;min-height:52px;gap:22px;font-size:15px;white-space:nowrap}
 .mast a {text-decoration:none;color:var(--text)}
 .mast a:hover {text-decoration:underline}
 .mast .wordmark {margin-right:auto;display:flex;align-items:center;line-height:0}
-.wordmark img {width:232px;height:64px;image-rendering:pixelated;display:block}
+.wordmark img {width:116px;height:32px;image-rendering:pixelated;display:block}
 .mast a[aria-current] {text-decoration:underline;text-decoration-color:var(--link);text-decoration-thickness:2px;text-underline-offset:.4em}
 .foot {border-top:1px solid var(--rule);margin-top:96px}
 .foot .inner {flex-wrap:wrap;padding-block:32px;gap:12px 26px}
@@ -71,7 +71,8 @@ body.report {font:19px/1.6 var(--sans)}
 .stats dt {font-size:17px;line-height:1.5;margin-top:10px}
 
 /* Sections */
-.report section.chapter {padding:88px 0 0;scroll-margin-top:12px}
+.report section.chapter {padding:88px 0 0;scroll-margin-top:52px}
+[id] {scroll-margin-top:68px}
 .report section.chapter::before {content:"";display:block;border-top:1px solid var(--rule);margin-bottom:56px}
 .report .label {font:400 20px/1 var(--pix);color:var(--label);letter-spacing:1px;text-transform:uppercase;-webkit-font-smoothing:none;margin:0 0 14px}
 .chapter .sub {color:var(--muted);margin-top:10px}
@@ -220,7 +221,10 @@ noscript svg {width:100%;height:auto}
  body.report {font-size:17px}
  .mast .inner,.foot .inner {padding-inline:18px;gap:6px 16px}
  .mast .inner {font-size:15px}
- .mast .wordmark {flex-basis:100%}
+ .mast .wordmark {flex:none;margin-right:6px}
+ .mast .inner {min-height:44px;overflow-x:auto;scrollbar-width:none;gap:16px;font-size:14px}
+ .mast .inner::-webkit-scrollbar {display:none}
+ [id] {scroll-margin-top:56px}
  .report main {padding-inline:18px}
  .hero {grid-template-columns:1fr;gap:32px;padding:32px 0 40px}
  .report .hero h1.pix {font-size:40px}
@@ -243,3 +247,7 @@ noscript svg {width:100%;height:auto}
 @media (prefers-reduced-motion: reduce) {
  * {scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+/* Compact tick-ruler figure: centred, at most 720 px of drawing */
+.bench {max-width:768px;margin-inline:auto}
+.bench #wave svg {max-width:720px;margin-inline:auto}
+.bench form:not([hidden]) {flex-wrap:nowrap}

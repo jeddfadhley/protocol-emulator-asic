@@ -47,7 +47,7 @@ def nav(up="", current=""):
     items = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else '') + f'>{label}</a>'
                     for url, label in links)
     return (f'<nav class="mast" aria-label="Site"><div class="inner"><a class="wordmark" href="{up}index.html">'
-            f'<img src="{up}brand/lockup.png" width="232" height="64" alt="Chronium home"></a>{items}'
+            f'<img src="{up}brand/lockup.png" width="116" height="32" alt="Chronium home"></a>{items}'
             f'<a href="{REPO}">GitHub</a></div></nav>')
 
 
