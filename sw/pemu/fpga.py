@@ -772,8 +772,16 @@ def cmd_dac(args, out):
           f"({dac.bytes_per_second(clkdiv, clk) / (baud / 10):.1%} of the link) to PEMU pin 7 "
           "(Pmod JA10): through 1 kOhm, with 10 nF to ground, to the amplifier", file=out,
           flush=True)
-    low = dac.play_bridge(link, words, clkdiv)
-    print("done" + ("" if low > 4 else f" (the ring ran low: {low:.0f} words)"), file=out)
+    log = {}
+    low = dac.play_bridge(link, words, clkdiv, log=log)
+    gaps = [g for _, g in log["gaps"]]
+    print("done" + ("" if low > 4 else f" (the ring ran low: {low:.0f} words)")
+          + f"; the host left the wire idle {len(gaps)} times"
+          + (f", longest {max(gaps) * 1e3:.1f} ms" if gaps else ""), file=out)
+    if args.log:
+        import json
+        with open(args.log, "w") as f:
+            json.dump(log, f)
     return 0
 
 
@@ -982,6 +990,8 @@ def build_parser():
                     help="dac.pasm's CLKDIV (default 63: 781 kbit/s, 97.7%% of the link)")
     da.add_argument("--no-drums", action="store_true",
                     help="leave out the drums (kick, snare, hat: pemu.band's pattern)")
+    da.add_argument("--log", default=None,
+                    help="write a JSON timeline: the host's wire gaps and the measured ring fills")
     da.set_defaults(func=cmd_dac)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")

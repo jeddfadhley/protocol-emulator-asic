@@ -572,10 +572,87 @@ class BridgeStream:
         return out, None
 
 
-def play_bridge(link, words, clkdiv=CLKDIV, out=None):
+class _Replies:
+    """The bridge's reply bytes, in order. On a real port (one that says how
+    much is waiting) a thread reads them as they come: the main loop sleeps
+    in write() whenever the driver's send queue is full, and on macOS the
+    receive side holds only a few kB, so replies left unread for long are
+    dropped, and a lost byte used to make play_bridge wait for ever."""
+
+    STALL_S = 3.0               # no reply byte for this long: they were lost
+
+    def __init__(self, ser):
+        import threading
+        self.ser, self.buf = ser, bytearray()
+        self.cv = threading.Condition()
+        self.threaded = hasattr(ser, "in_waiting")
+        self.stopped, self.error = False, None
+        if self.threaded:
+            self.th = threading.Thread(target=self._run, daemon=True)
+            self.th.start()
+
+    def _run(self):
+        try:
+            while not self.stopped:
+                chunk = self.ser.read(max(1, min(self.ser.in_waiting, 4096)))
+                if chunk:
+                    with self.cv:
+                        self.buf += chunk
+                        self.cv.notify_all()
+        except Exception as e:          # the port went away: wake the main loop
+            with self.cv:
+                self.error = e
+                self.cv.notify_all()
+
+    def take(self, n, wait=False):
+        """n reply bytes, or None if they are not all in yet. With `wait`,
+        wait for them; raise if the replies stop for STALL_S first."""
+        import time
+        if not self.threaded:           # a port without in_waiting answers at once
+            if len(self.buf) < n:
+                self.buf += self.ser.read(n - len(self.buf))
+            if len(self.buf) < n:
+                if wait:
+                    raise ReplyLost(n - len(self.buf))
+                return None
+        else:
+            with self.cv:
+                last, have = time.monotonic(), len(self.buf)
+                while len(self.buf) < n and wait and self.error is None:
+                    self.cv.wait(0.2)
+                    if len(self.buf) > have:
+                        last, have = time.monotonic(), len(self.buf)
+                    elif time.monotonic() - last > self.STALL_S:
+                        raise ReplyLost(n - len(self.buf))
+                if self.error is not None:
+                    raise self.error
+                if len(self.buf) < n:
+                    return None
+        out = bytes(self.buf[:n])
+        del self.buf[:n]
+        return out
+
+    def close(self):
+        if self.threaded:
+            self.stopped = True
+            self.th.join()
+
+
+class ReplyLost(RuntimeError):
+    def __init__(self, missing):
+        super().__init__(f"{missing} reply bytes from the FPGA bridge never arrived "
+                         "(lost on the way back): the fill estimates are not trustworthy")
+        self.missing = missing
+
+
+def play_bridge(link, words, clkdiv=CLKDIV, out=None, log=None):
     """Stream `words` to PEMU through an fpga.SerialLink (Basys 3).
-    -> the lowest fill the host estimated (words; 0 would be an underrun)."""
+    -> the lowest fill the host estimated (words; 0 would be an underrun).
+    `log` (a dict), if given, gets 'gaps': [(stream s, wire idle s)], the
+    times the host left the wire idle as far as its own clock can tell,
+    and 'fills': [(stream s, fill measured)] from the DMA0 reads."""
     import sys
+    import time
     sys.path.insert(0, __file__.rsplit("/", 2)[0] + "/board")
     import pemu_board
     chip = pemu_board.Pemu(link)
@@ -594,39 +671,56 @@ def play_bridge(link, words, clkdiv=CLKDIV, out=None):
     chip.write(A_DMA0_COUNT + 2 * ENGINE, DMA_FOREVER)
     link._drain()
     ser = link.ser
-    st = BridgeStream(words, PREFILL, clkdiv, clk_hz, getattr(ser, "baudrate", 1_000_000))
+    baud = getattr(ser, "baudrate", 1_000_000)
+    st = BridgeStream(words, PREFILL, clkdiv, clk_hz, baud)
     expect = []                       # (reply bytes, read tag or None), in order
-    got = bytearray()
+    replies = _Replies(ser)
+    gaps = []
+    wire_free = t0 = None             # host clock: when the wire runs out of bytes
 
-    def collect(block=False):
-        """Read the replies that have come back (one thread: write, then
-        take what is waiting; the wire paces both directions alike)."""
+    def collect(wait=False):
+        """Take the replies that have come back, in order."""
         while expect:
-            waiting = getattr(ser, "in_waiting", None)
-            want = expect[0][0] - len(got)
-            chunk = ser.read(min(want, waiting) if waiting is not None and not block else want)
-            got.extend(chunk)
-            if len(got) < expect[0][0]:
-                if not block or not chunk and waiting is None:
-                    return
-                continue
-            n, tag = expect.pop(0)
+            n, tag = expect[0]
+            data = replies.take(n, wait)
+            if data is None:
+                return
+            expect.pop(0)
             if tag is not None:
-                st.reply(tag, got[n - 2] << 8 | got[n - 1])
-            del got[:n]
+                st.reply(tag, data[-2] << 8 | data[-1])
 
-    first = st.start_bytes()
-    expect.append((reply_len(first), None))
-    ser.write(first)
-    while True:
-        nxt = st.next()
-        if nxt is None:
-            break
-        data, tag = nxt
+    def send(data, tag):
+        nonlocal wire_free, t0
+        now = time.perf_counter()
+        if wire_free is None:
+            t0 = wire_free = now
+        elif now > wire_free + 200e-6:
+            gaps.append((now - t0, now - wire_free))
+        wire_free = max(wire_free, now) + len(data) * 10 / baud
         expect.append((reply_len(data), tag))
         ser.write(data)
-        collect()
-    collect(block=True)
+
+    try:
+        send(st.start_bytes(), None)
+        while True:
+            nxt = st.next()
+            if nxt is None:
+                break
+            send(*nxt)
+            collect()
+        collect(wait=True)
+    except BaseException:
+        replies.close()
+        try:                          # don't leave the ring looping on the pin
+            link._sync()
+            chip.write(pemu_board.A_CTRL, 0)
+        except Exception:
+            pass
+        raise
+    replies.close()
+    if log is not None:
+        log["gaps"] = gaps
+        log["fills"] = [(b * 10 / baud, f) for b, f in st.fills]
     chip.write(pemu_board.A_CTRL, 0)
     chip.write(pemu_board.A_DMA0 + ENGINE, 0)
     return st.low

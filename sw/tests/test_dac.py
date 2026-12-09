@@ -265,3 +265,82 @@ def test_cli_dac(monkeypatch):
     core = ser.spi.core
     assert core.engines[0].clkdiv == 63 and core.ctrl & 1 == 0
     assert ser.transactions > 900 * 2 // 512
+
+
+class _PortBridge:
+    """FakeBridge as a real port looks to the host: it says how many reply
+    bytes are waiting, and (`drop`) loses one reply byte, as a full receive
+    queue does on macOS."""
+
+    def __new__(cls, drop=None):
+        from test_fpga_host import FakeBridge
+
+        class Port(FakeBridge):
+            baudrate = 1_000_000
+
+            def __init__(self):
+                super().__init__(clk_hz=50_000_000)
+                self.sent, self.drop = 0, drop
+
+            def write(self, data):
+                n = len(self.outbuf)
+                super().write(data)
+                if self.drop is not None and self.sent <= self.drop < self.sent + len(self.outbuf) - n:
+                    del self.outbuf[n + self.drop - self.sent]
+                    self.drop = None
+                self.sent += len(self.outbuf) - n
+                return len(data)
+
+            @property
+            def in_waiting(self):
+                return len(self.outbuf)
+
+            def read(self, n):
+                if not self.outbuf:
+                    import time
+                    time.sleep(0.001)
+                return super().read(n)
+        return Port()
+
+
+def _play_port(ser, words, seconds, log=None):
+    """play_bridge on `ser` in a thread: -> (finished, result or exception)."""
+    import threading
+    from pemu import fpga
+    res = []
+
+    def go():
+        try:
+            res.append(dac.play_bridge(fpga.SerialLink(ser=ser), words, 63, log=log))
+        except Exception as e:
+            res.append(e)
+    th = threading.Thread(target=go, daemon=True)
+    th.start()
+    th.join(seconds)
+    return not th.is_alive(), res[0] if res else None
+
+
+def test_bridge_lost_reply_byte_does_not_hang(monkeypatch):
+    """Regression (board, 9 Dec 2026): the v2 run of `pemu.fpga dac` never
+    ended. play_bridge read the replies only between writes, and its last
+    wait looped for ever on a port that has in_waiting once a reply byte had
+    been lost. Now a thread reads the replies, and a lost byte ends the
+    stream with ReplyLost (the engine stopped) within STALL_S."""
+    monkeypatch.setattr(dac._Replies, "STALL_S", 0.5)
+    random.seed(5)
+    words = [random.getrandbits(16) for _ in range(1500)]
+    done, res = _play_port(_PortBridge(drop=700), words, 20)
+    assert done, "play_bridge hung"
+    assert isinstance(res, dac.ReplyLost) and res.missing == 1, res
+
+
+def test_bridge_threaded_replies():
+    """A port with in_waiting: the reply thread takes every byte, every DMA0
+    read comes back as a fill fix, and the engine is stopped at the end."""
+    random.seed(6)
+    words = [random.getrandbits(16) for _ in range(1500)]
+    ser, log = _PortBridge(), {}
+    done, res = _play_port(ser, words, 20, log)
+    assert done and isinstance(res, float), res
+    assert ser.spi.core.ctrl & 1 == 0
+    assert len(log["fills"]) >= 2            # every DMA0 read came back

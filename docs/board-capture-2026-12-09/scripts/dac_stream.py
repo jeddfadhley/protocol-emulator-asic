@@ -30,7 +30,8 @@ for line in p.stdout:
         _, n, b = line.split(" ", 2)
         seqs.append(int(n)); chunks.append(base64.b64decode(b))
     elif line.startswith("ARMED"):
-        music = subprocess.Popen(["python3", "-m", "pemu.fpga", "dac", "--song", "smooth-grooves"],
+        music = subprocess.Popen(["python3", "-m", "pemu.fpga", "dac", "--song", "smooth-grooves",
+                                  "--log", SC + "/dac_host_log.json"],
                                  cwd="/Users/jedd/IdeaProjects/pemu-capture/sw",
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     elif line.startswith("RESULT "):
@@ -38,7 +39,11 @@ for line in p.stdout:
     elif line.strip():
         print("xiao:", line.strip()[:200])
 p.wait()
-mout = music.communicate()[0] if music else ""
+try:
+    mout = music.communicate(timeout=60)[0] if music else ""
+except subprocess.TimeoutExpired:            # never wait for ever on the stream
+    music.kill()
+    mout = music.communicate()[0] + "\n(killed: still streaming 60 s after the capture ended)"
 print("dac command:", mout.strip())
 print("xiao:", res)
 missing = [a for a, b in zip(seqs, seqs[1:]) if b != a + 1]
