@@ -106,7 +106,7 @@ def extras(render, viewer):
         "timing-instruments": (XRAY, '<a href="xray-explorer/index.html">Open the X-ray explorer</a>'),
         "bit-error-rate-tester": (bit_errors(), ''),
         "what-is-this-wire": (capture_results(), ''),
-        "can-bus-receiver": (image("figures/can-ack.svg", "The transmitter releases the bus while PEMU drives the acknowledgement bit", "CAN bus levels around the acknowledgement."), '<a href="new-protocols.html">Browse the firmware catalogue</a>'),
+        "can-bus-receiver": (image("figures/can-ack.svg", "The transmitter releases the bus while Chronium drives the acknowledgement bit", "CAN bus levels around the acknowledgement."), '<a href="new-protocols.html">Browse the firmware catalogue</a>'),
         "vga-video": (image("figures/vga-frame.png", "Emu and the words PEMU and HELLO on a simulated VGA display", "One frame from RTL simulation."), '<a href="playground/index.html#vga">Run the VGA example</a>'),
         "record-and-replay": (replay(), ''),
         "ethernet-and-a-timed-reply": (image("figures/ethernet.svg", "Manchester-coded preamble, frame delimiter and destination address on the transmit pair", "10BASE-T transmitter waveform."), ''),

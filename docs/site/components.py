@@ -7,7 +7,10 @@ DOCS = Path(__file__).resolve().parents[1]
 ROOT = DOCS.parent
 REPO = "https://github.com/jeddfadhley/protocol-emulator-asic"
 # The revision containing the published results used throughout this report.
+# TODO-LOCK: point at the lock tag (PLACEHOLDERS.md).
 REV = "6053262"
+# Figure palette, design 1b (readable dark). Kept in step with the tokens in report.css.
+FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFAA55", s2="#FF7AC8")
 
 
 def source(path, label):
@@ -30,41 +33,69 @@ def digital_path(changes, first, last, left, right, top, height):
 
 def svg(width, height, title, content):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-            f'role="img" aria-label="{escape(title)}" font-family="Menlo,monospace" font-size="13" fill="#39454b">'
-            f'<title>{escape(title)}</title><rect width="{width}" height="{height}" fill="white"/>{content}</svg>')
+            f'role="img" aria-label="{escape(title)}" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="{FIG["ink"]}">'
+            f'<title>{escape(title)}</title><rect width="{width}" height="{height}" fill="{FIG["bg"]}"/>{content}</svg>')
 
 
 def uart_figure():
+    """Tick ruler: both recorded bytes on one axis numbered in engine ticks from the start edge."""
     data = read_json(DOCS / "media/src/traces.json")
-    start, period = data["start"], data["cpb"]
-    # The axis is relative to the start bit. Include the recorded idle level before it.
-    first, last = start - period / 4, start + period * 10
-    left, right = 73, 531
-    plot = []
-    for i, label in enumerate(["S", *range(8), "P"]):
-        x = left + (right - left) * (start + period * i - first) / (last - first)
-        plot.append(f'<path d="M{x:.2f} 33V184" stroke="#d4dadd" stroke-dasharray="3 4"/>'
-                    f'<text x="{x + 15:.2f}" y="22">{label}</text>')
-    for index, trace in enumerate(data["traces"][:2]):
-        y = 53 + 77 * index
-        color = ["#a73159", "#255e86"][index]
-        edges = [(first, 1)] + [(t, j % 2) for j, t in enumerate(trace["edges"])]
-        path = digital_path(edges, first, last, left, right, y, 30)
-        plot.append(f'<text x="14" y="{y + 20}" font-weight="bold" fill="{color}">{trace["byte"]:#04x}</text>'
-                    f'<path d="{path}" fill="none" stroke="{color}" stroke-width="3"/>')
-    return svg(548, 192, "UART TX for bytes 50 and 45 hex, with eight data bits between start and stop",
-               "".join(plot))
+    tick = data["cpb"] // 8
+    traces = [(t["byte"], [1 + (c - data["start"]) / tick for c in t["edges"]]) for t in data["traces"][:2]]
+    union = sorted(set(traces[0][1]) | set(traces[1][1]))
+    bg, ink, dim, guide = FIG["bg"], FIG["ink"], FIG["dim"], FIG["guide"]
+    W, H, L, R, T0, T1 = 760, 310, 96, 736, -3, 81
+    def x(t):
+        return L + (R - L) * (t - T0) / (T1 - T0)
+    s = []
+    names = ["S", *map(str, range(8)), "P"]
+    for i in range(11):
+        t = 1 + 8 * i
+        s.append(f'<path d="M{x(t):.1f} 52V246" stroke="{guide}" stroke-dasharray="2 4"/>'
+                 f'<text x="{x(t):.1f}" y="270" text-anchor="middle">{t}</text>')
+        if i < 10:
+            s.append(f'<text x="{x(t + 4):.1f}" y="40" text-anchor="middle" fill="{dim}">{names[i]}</text>')
+    s.append(f'<text x="{L - 14}" y="270" text-anchor="end" fill="{dim}">tick</text>'
+             f'<text x="{L - 14}" y="40" text-anchor="end" fill="{dim}">bit</text>'
+             f'<path d="M{L} 250H{R}" stroke="{dim}"/>')
+    for t in range(0, T1 + 1):
+        s.append(f'<path d="M{x(t):.1f} 250v{6 if (t - 1) % 8 == 0 else 3}" stroke="{dim}"/>')
+    for k, (byte, edges) in enumerate(traces):
+        top = 66 + 96 * k
+        hi, lo, level, path = top, top + 54, 1, f"M{L} {top}"
+        for t in edges:
+            level ^= 1
+            path += f"H{x(t):.1f}V{lo if level == 0 else hi}"
+        color = (FIG["s1"], FIG["s2"])[k]
+        s.append(f'<path d="{path}H{R}" fill="none" stroke="{color}" stroke-width="3"/>'
+                 f'<text x="14" y="{top + 26}" font-weight="bold" font-size="18">0x{byte:02X}</text>'
+                 f'<rect x="14" y="{top + 36}" width="26" height="4" fill="{color}"/>')
+        level, own = 1, set(edges)
+        for t in union:
+            if t in own:
+                level ^= 1
+            else:
+                y = hi if level else lo
+                s.append(f'<rect x="{x(t) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="{bg}" stroke="{color}" stroke-width="2"/>')
+    s.append(f'<rect x="{L}" y="288" width="10" height="10" fill="{bg}" stroke="{ink}" stroke-width="2"/>'
+             f'<text x="{L + 18}" y="298" fill="{dim}">no edge in this trace; the other trace has one at the same tick</text>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" shape-rendering="crispEdges" '
+            f'aria-label="UART TX pin for bytes 0x50 and 0x45 on one tick ruler. Every edge of both traces is at tick 1 + 8k." '
+            f'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="{ink}">'
+            f'<title>UART TX for bytes 0x50 and 0x45 on one tick ruler</title><rect width="{W}" height="{H}" fill="{bg}"/>'
+            + "".join(s) + "</svg>")
 
 
 def playground():
-    return f"""<div class="bench scope"><header><span class="signal-key"></span>UART transmit pin <small>Browser model</small></header>
-<div class="bench-body"><form id="byte-form" hidden><label for="byte">Byte to send (hex)</label>
+    return f"""<figure class="bench card"><form id="byte-form" hidden><label for="byte">Byte B (hex)</label>
 <div class="entry"><input id="byte" name="byte" value="45" required pattern="[0-9a-fA-F]{{2}}" maxlength="2"
-title="Enter two hexadecimal digits, 00 to FF" spellcheck="false" autocomplete="off"><button>Run byte <span aria-hidden="true">→</span></button></div></form>
-<div id="wave"><a href="figures/uart-comparison.svg">{uart_figure()}</a></div><output aria-live="polite" id="received"></output>
-<noscript><p>Recorded UART traces at 432 clocks per bit. S is start and P is stop.
-{source('docs/media/src/traces.json', 'Trace data')} · <a href="media/clips/playground-uart.mp4">Playground recording</a></p></noscript></div>
-<footer><a href="playground/index.html#uart">Open the assembly editor →</a> {source('docs/playground/play.js', 'Example source')}</footer></div>"""
+title="Enter two hexadecimal digits, 00 to FF" spellcheck="false" autocomplete="off"><button>Run</button></div></form>
+<div id="wave" class="figscroll"><a href="figures/uart-comparison.svg">{uart_figure()}</a></div><output aria-live="polite" id="received"></output>
+<figcaption>Two bytes sent by the same UART program: 0x50 and byte B. Start bit at tick 1, data bit n at tick 9 + 8n, stop bit at tick 73.
+Changing the byte removes edges. It does not move them.
+<small>Recorded trace at <span class="todo-lock" data-todo="uart-cpb">432 clocks per bit</span> (54 clocks per engine tick). The browser model redraws byte B when you press Run.
+{source('docs/media/src/traces.json', 'Trace data')} · {source('sw/programs/uart_tx.pasm', 'uart_tx.pasm')} ·
+<a href="playground/index.html#uart">Open the assembly editor</a> · <a href="media/clips/playground-uart.mp4">Recording</a></small></figcaption></figure>"""
 
 
 def maple_figure():
@@ -73,7 +104,7 @@ def maple_figure():
     start, end = checksum["start"], checksum["end"]
     content = ""
     for i, (name, changes) in enumerate(frame["pins"].items()):
-        color = ["#a73159", "#255e86"][i]
+        color = [FIG["s1"], FIG["s2"]][i]
         top = 22 + 49 * i
         path = digital_path(changes, start, end, 70, 440, top, 20)
         content += (f'<text x="8" y="{top + 15}" fill="{color}">{name.upper()}</text>'

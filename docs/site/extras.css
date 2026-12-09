@@ -2,12 +2,12 @@
 .extras-intro {padding:clamp(36px,5vw,64px) 0 28px}
 .extras-intro p {max-width:41em;font-size:1.17em;line-height:1.4;margin-top:15px}
 .extras-intro nav {display:flex;flex-wrap:wrap;gap:7px 22px;margin-top:20px;font:600 14px/1.6 var(--sans)}
-.extra-section,#layout-renders {border-top:1px solid #a5b2b4;padding:32px 0;scroll-margin-top:12px}
+.extra-section,#layout-renders {border-top:1px solid var(--rule);padding:32px 0;scroll-margin-top:12px}
 .extra-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
 .extra-entry {min-width:0;scroll-margin-top:15px}
-.extra-grid .extra-entry {background:#fff;border:1px solid var(--rule);padding:clamp(16px,2.1vw,25px);display:flex;flex-direction:column}
+.extra-grid .extra-entry {background:var(--card);padding:clamp(16px,2.1vw,25px);display:flex;flex-direction:column}
 .extra-copy {max-width:48em}
-.extra-grid h3 {font:500 clamp(24px,2.3vw,32px)/1.12 var(--serif);letter-spacing:-.03em}
+.extra-grid h3 {font:700 22px/1.3 var(--sans)}
 .extra-copy p {margin:12px 0 17px;font-size:17px;line-height:1.49}
 .extra-entry figure {margin:0;min-width:0}
 .extra-entry figure svg,.extra-entry img,.extra-entry video {width:100%;height:auto;display:block}
@@ -18,12 +18,12 @@
 .extra-links > a {font-weight:700}
 .extra-links div {color:var(--muted)}
 .render-gallery {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.render-gallery a {background:#fff;border:1px solid var(--rule)}
+.render-gallery a {background:var(--card)}
 .render-gallery figure {height:100%;display:flex;flex-direction:column;justify-content:center}
 .render-gallery img {margin:auto 0;object-fit:contain}
 .render-gallery figcaption {border-top:1px solid var(--rule);padding:9px 12px;display:flex;align-items:center;justify-content:space-between}
 .render-gallery span {font:13px var(--mono)}
-.extra-entry .extra-image a {display:block;border:1px solid var(--rule);background:#fff}
+.extra-entry .extra-image a {display:block;background:var(--card)}
 #vga-video .extra-image img {max-height:260px;object-fit:contain}
 .extra-copy table {width:100%;border-collapse:collapse;font:15px/1.45 var(--sans)}
 .extra-copy th,.extra-copy td {padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
@@ -33,8 +33,8 @@
 #midi-playhead {flex:1;min-width:40px;accent-color:var(--ink)}
 .error-preview,.capture-preview,.recorder-listings {border:1px solid var(--rule);padding:14px}
 .error-bits {display:flex;margin:6px 0 13px}
-.error-bits span {flex:1 1 0;min-width:0;padding:8px 0;border:1px solid white;text-align:center;background:#e4ebec;font:13px/1.5 var(--mono)}
-.error-bits .flipped,.error-key::before {background:var(--accent);color:white}
+.error-bits span {flex:1 1 0;min-width:0;padding:8px 0;border:1px solid var(--bg);text-align:center;background:var(--card);font:13px/1.5 var(--mono)}
+.error-bits .flipped,.error-key::before {background:var(--link);color:var(--btntext)}
 .error-key {display:flex;align-items:center;gap:6px;font:13px var(--sans)}
 .error-key::before {content:"";width:12px;height:12px}
 .capture-preview dl {display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:8px 14px;margin:5px 0;font:14px var(--sans)}
