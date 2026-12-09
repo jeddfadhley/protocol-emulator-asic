@@ -1,0 +1,5 @@
+cd sw
+python3 -m pemu.xiao_uart --hw --direction reverse --rx-pin 9 --bytes 65536   # smoke-reverse (a55d876c), then smoke-reverse-2
+python3 -m pemu.xiao_uart --hw --direction both --rx-pin 9   # full-1MiB.log (a55d876c): reverse 115k and 231k
+python3 -m pemu.xiao_uart --hw --direction reverse --rx-pin 9   # reverse-1MiB-fixed (5de97808)
+# cold-reverse-1..3 (5de97808): XIAO machine.reset(), then --bytes 65536, three times

@@ -1,0 +1,5 @@
+cd sw
+PEMU_CAPTURE_ONE_PIN=1 python3 -m pemu.boardcapture run ws2812 --out <run1>
+PEMU_CAPTURE_ONE_PIN=1 python3 -m pemu.boardcapture run ws2812 --out <run2>
+# check, with sigrok-cli where it is installed (the check below does the same):
+sigrok-cli -i captures/ws2812_run1.sr -P rgb_led_ws281x:din=uio7:wireorder=grb:textorder=grb -A rgb_led_ws281x --protocol-decoder-samplenum -l 4

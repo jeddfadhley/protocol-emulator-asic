@@ -62,7 +62,7 @@ The quick run takes 30–45 minutes on four cores. Native tools, `--full`, `--pa
 
 ## Limits
 
-- No silicon. The same RTL runs on a Basys 3 FPGA board; no outside device has answered it yet.
+- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
 - The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits decide the same way.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.

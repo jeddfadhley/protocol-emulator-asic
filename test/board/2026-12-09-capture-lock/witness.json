@@ -1,0 +1,1380 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Ten protocols from the board on the lock bitstream, decoded by sigrok-cli, 2026-12-09",
+ "summary": "Chronium on a Basys 3, loaded with the lock-commit bitstream (lock-candidate 05ab6850), sends ten protocols on pin 7 (Pmod JA10); a XIAO RP2040 on GP3 records it at up to 200 MHz. Each capture is decoded by sigrok-cli (built from source) with the decoders at the pinned commit, the decoded payload must equal what was sent, every edge is compared with the Python model, and every timing limit is measured from the raw samples. WS2812 runs the retimed firmware (d41a6622).",
+ "folder": "test/board/2026-12-09-capture-lock",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)",
+   "chip_id": "0x5045, version 5 (read through the bridge)",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f",
+   "built_by": "GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850b6dcfddf8e9023e090f508e95d65de35): its pemu_basys3 artifact, loaded into the FPGA's SRAM with openFPGALoader before the runs"
+  },
+  "host_tool_commit": "595b8331 (branch board-witness)",
+  "probe": "Seeed XIAO RP2040, system clock 200 MHz, PIO sampling into RAM by DMA (sw/xiao/probe.py), levels after the RP2040's input synchroniser; no voltages or edge shapes; Chronium pin 7 (JA10) to XIAO GP3 (D10), one wire plus ground",
+  "decoders": {
+   "sigrok_cli": "sigrok-cli 0.8.0-git-f44dd91 with libsigrok 0.6.0-git-0bc2487, built from source on the bench computer (macOS arm64)",
+   "libsigrokdecode_commit": "71f451443029322d57376214c330b518efd84f88",
+   "libsigrokdecode_repo": "https://github.com/sigrokproject/libsigrokdecode.git"
+  }
+ },
+ "commands": [
+  "cd sw",
+  "PEMU_CAPTURE_ONE_PIN=1 python3 -m pemu.boardcapture run uart_slow uart_fast uart_mbd ws2812 can_1m can_500k dmx onewire nec dali --out <folder>",
+  "sigrok-cli -i captures/uart_slow_pin7.sr -P uart:tx=uio7:baudrate=115741 -A uart --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/uart_fast_pin7.sr -P uart:tx=uio7:baudrate=231481 -A uart --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/uart_mbd_pin7.sr -P uart:tx=uio7:baudrate=1562500 -A uart --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/ws2812.sr -P rgb_led_ws281x:din=uio7:wireorder=grb:textorder=grb -A rgb_led_ws281x --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/can_1m.sr -P can:can_rx=uio7:nominal_bitrate=1000000 -A can --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/can_500k.sr -P can:can_rx=uio7:nominal_bitrate=500000 -A can --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/dmx.sr -P uart:rx=uio7:baudrate=250000:stop_bits=2.0,dmx512 -A uart,dmx512 --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/onewire.sr -P onewire_link:owr=uio7,onewire_network -A onewire_link,onewire_network --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/nec.sr -P ir_nec:ir=uio7:polarity=active-low -A ir_nec --protocol-decoder-samplenum -l 4",
+  "sigrok-cli -i captures/dali.sr -P dali:dali=uio7:polarity=active-low -A dali --protocol-decoder-samplenum -l 4"
+ ],
+ "captures": [
+  {
+   "file": "captures/uart_slow_pin7.sr",
+   "P": "uart:tx=uio7:baudrate=115741",
+   "A": "uart",
+   "classes": [
+    "uart=tx-data"
+   ],
+   "want": [
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "20",
+    "55",
+    "41",
+    "52",
+    "54",
+    "20",
+    "61",
+    "74",
+    "20",
+    "31",
+    "31",
+    "35",
+    "32",
+    "30",
+    "30",
+    "20",
+    "62",
+    "61",
+    "75",
+    "64",
+    "2C",
+    "20",
+    "65",
+    "76",
+    "65",
+    "72",
+    "79",
+    "20",
+    "62",
+    "79",
+    "74",
+    "65",
+    "20",
+    "62",
+    "79",
+    "20",
+    "44",
+    "4D",
+    "41",
+    "2E",
+    "0D",
+    "0A"
+   ],
+   "warnings": 0,
+   "decode": "decode/uart_slow_pin7.txt",
+   "note": "pin 7 115,741 Bd (8N1, DMA)",
+   "verdict": "PASS",
+   "got": [
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "20",
+    "55",
+    "41",
+    "52",
+    "54",
+    "20",
+    "61",
+    "74",
+    "20",
+    "31",
+    "31",
+    "35",
+    "32",
+    "30",
+    "30",
+    "20",
+    "62",
+    "61",
+    "75",
+    "64",
+    "2C",
+    "20",
+    "65",
+    "76",
+    "65",
+    "72",
+    "79",
+    "20",
+    "62",
+    "79",
+    "74",
+    "65",
+    "20",
+    "62",
+    "79",
+    "20",
+    "44",
+    "4D",
+    "41",
+    "2E",
+    "0D",
+    "0A"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/uart_fast_pin7.sr",
+   "P": "uart:tx=uio7:baudrate=231481",
+   "A": "uart",
+   "classes": [
+    "uart=tx-data"
+   ],
+   "want": [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42",
+    "64",
+    "3A",
+    "20",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "20",
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "0D",
+    "0A"
+   ],
+   "warnings": 0,
+   "decode": "decode/uart_fast_pin7.txt",
+   "note": "pin 7 231,481 Bd (8N1, DMA)",
+   "verdict": "PASS",
+   "got": [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42",
+    "64",
+    "3A",
+    "20",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "20",
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "0D",
+    "0A"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/uart_mbd_pin7.sr",
+   "P": "uart:tx=uio7:baudrate=1562500",
+   "A": "uart",
+   "classes": [
+    "uart=tx-data"
+   ],
+   "want": [
+    "31",
+    "2E",
+    "35",
+    "36",
+    "32",
+    "35",
+    "20",
+    "4D",
+    "42",
+    "64",
+    "3A",
+    "20",
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "20",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "4A",
+    "4B",
+    "4C",
+    "4D",
+    "4E",
+    "4F",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "5A",
+    "20",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "0D",
+    "0A"
+   ],
+   "warnings": 0,
+   "decode": "decode/uart_mbd_pin7.txt",
+   "note": "pin 7 1,562,500 Bd (8N1, DMA)",
+   "verdict": "PASS",
+   "got": [
+    "31",
+    "2E",
+    "35",
+    "36",
+    "32",
+    "35",
+    "20",
+    "4D",
+    "42",
+    "64",
+    "3A",
+    "20",
+    "43",
+    "68",
+    "72",
+    "6F",
+    "6E",
+    "69",
+    "75",
+    "6D",
+    "20",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "4A",
+    "4B",
+    "4C",
+    "4D",
+    "4E",
+    "4F",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "5A",
+    "20",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "0D",
+    "0A"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/ws2812.sr",
+   "P": "rgb_led_ws281x:din=uio7:wireorder=grb:textorder=grb",
+   "A": "rgb_led_ws281x",
+   "classes": [
+    "rgb_led_ws281x=rgb"
+   ],
+   "want": [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ],
+   "warnings": 0,
+   "decode": "decode/ws2812.txt",
+   "note": "ws2812.pasm CLKDIV 5: 1.2 us bits, 6 LEDs, GRB, pin 7",
+   "verdict": "PASS",
+   "got": [
+    "#ff005a",
+    "#008000",
+    "#123456",
+    "#010203",
+    "#aa55f0",
+    "#0fc33c"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/can_1m.sr",
+   "P": "can:can_rx=uio7:nominal_bitrate=1000000",
+   "A": "can",
+   "classes": [
+    "can=id",
+    "can=dlc",
+    "can=data"
+   ],
+   "want": [
+    "Identifier: 291 (0x123)",
+    "Data length code: 8",
+    "Data byte 0: 0x43",
+    "Data byte 1: 0x68",
+    "Data byte 2: 0x72",
+    "Data byte 3: 0x6f",
+    "Data byte 4: 0x6e",
+    "Data byte 5: 0x69",
+    "Data byte 6: 0x75",
+    "Data byte 7: 0x6d"
+   ],
+   "warnings": 0,
+   "decode": "decode/can_1m.txt",
+   "note": "can_tx 1000 kbit/s on pin 7 (loopback; no other node: no ACK)",
+   "verdict": "PASS",
+   "got": [
+    "Identifier: 291 (0x123)",
+    "Data length code: 8",
+    "Data byte 0: 0x43",
+    "Data byte 1: 0x68",
+    "Data byte 2: 0x72",
+    "Data byte 3: 0x6f",
+    "Data byte 4: 0x6e",
+    "Data byte 5: 0x69",
+    "Data byte 6: 0x75",
+    "Data byte 7: 0x6d"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/can_500k.sr",
+   "P": "can:can_rx=uio7:nominal_bitrate=500000",
+   "A": "can",
+   "classes": [
+    "can=id",
+    "can=dlc",
+    "can=data"
+   ],
+   "want": [
+    "Identifier: 1445 (0x5a5)",
+    "Data length code: 3",
+    "Data byte 0: 0x00",
+    "Data byte 1: 0xff",
+    "Data byte 2: 0x55"
+   ],
+   "warnings": 0,
+   "decode": "decode/can_500k.txt",
+   "note": "can_tx 500 kbit/s on pin 7 (loopback; no other node: no ACK)",
+   "verdict": "PASS",
+   "got": [
+    "Identifier: 1445 (0x5a5)",
+    "Data length code: 3",
+    "Data byte 0: 0x00",
+    "Data byte 1: 0xff",
+    "Data byte 2: 0x55"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/dmx.sr",
+   "P": "uart:rx=uio7:baudrate=250000:stop_bits=2.0,dmx512",
+   "A": "uart,dmx512",
+   "classes": [
+    "dmx512=break",
+    "dmx512=startcode",
+    "dmx512=chan_data"
+   ],
+   "want": [
+    "BREAK",
+    "STARTCODE 0",
+    "CHANNEL 1: 17",
+    "CHANNEL 2: 128",
+    "CHANNEL 3: 255",
+    "CHANNEL 4: 1",
+    "CHANNEL 5: 85",
+    "CHANNEL 6: 126"
+   ],
+   "warnings": 2,
+   "decode": "decode/dmx.txt",
+   "note": "replay.pasm, 250 kbit/s DMX512 (break 100 us, MAB 12 us), 6 slots, pin 7",
+   "verdict": "PASS",
+   "got": [
+    "BREAK",
+    "STARTCODE 0",
+    "CHANNEL 1: 17",
+    "CHANNEL 2: 128",
+    "CHANNEL 3: 255",
+    "CHANNEL 4: 1",
+    "CHANNEL 5: 85",
+    "CHANNEL 6: 126"
+   ],
+   "warnings_seen": 2
+  },
+  {
+   "file": "captures/onewire.sr",
+   "P": "onewire_link:owr=uio7,onewire_network",
+   "A": "onewire_link,onewire_network",
+   "classes": [
+    "onewire_network=text"
+   ],
+   "want": [
+    "Reset/presence: false",
+    "ROM command: 0xcc 'Skip ROM'",
+    "Data: 0x44",
+    "Reset/presence: false",
+    "ROM command: 0x55 'Match ROM'",
+    "ROM: 0xacf6e5d4c3b2a128",
+    "Data: 0xbe"
+   ],
+   "warnings": 0,
+   "decode": "decode/onewire.txt",
+   "note": "onewire.pasm (push-pull) CLKDIV 49 (1 us ticks), pin 7; no device",
+   "verdict": "PASS",
+   "got": [
+    "Reset/presence: false",
+    "ROM command: 0xcc 'Skip ROM'",
+    "Data: 0x44",
+    "Reset/presence: false",
+    "ROM command: 0x55 'Match ROM'",
+    "ROM: 0xacf6e5d4c3b2a128",
+    "Data: 0xbe"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/nec.sr",
+   "P": "ir_nec:ir=uio7:polarity=active-low",
+   "A": "ir_nec",
+   "classes": [
+    "ir_nec=addr",
+    "ir_nec=addr-inv",
+    "ir_nec=cmd",
+    "ir_nec=cmd-inv",
+    "ir_nec=repeat-code"
+   ],
+   "want": [
+    "Address: 0x04",
+    "Address#: 0xFB",
+    "Command: 0x08",
+    "Command#: 0xF7",
+    "Repeat code"
+   ],
+   "warnings": 0,
+   "decode": "decode/nec.txt",
+   "note": "replay.pasm, NEC unit 562.5 us (4.5 us ticks), demodulated, pin 7",
+   "verdict": "PASS",
+   "got": [
+    "Address: 0x04",
+    "Address#: 0xFB",
+    "Command: 0x08",
+    "Command#: 0xF7",
+    "Repeat code"
+   ],
+   "warnings_seen": 0
+  },
+  {
+   "file": "captures/dali.sr",
+   "P": "dali:dali=uio7:polarity=active-low",
+   "A": "dali",
+   "classes": [
+    "dali=raw"
+   ],
+   "want": [
+    "Startbit: 1",
+    "Raw data: 06",
+    "Raw data: 8C",
+    "Startbit: 1",
+    "Raw data: 0B",
+    "Raw data: A0"
+   ],
+   "warnings": 0,
+   "decode": "decode/dali.txt",
+   "note": "dali.pasm (push-pull) Manchester, Te 416.6 us, pin 7; no gear",
+   "verdict": "PASS",
+   "got": [
+    "Startbit: 1",
+    "Raw data: 06",
+    "Raw data: 8C",
+    "Startbit: 1",
+    "Raw data: 0B",
+    "Raw data: A0"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [
+  {
+   "param": "uart_slow_pin7: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/uart_slow.json (informational; sample period 40 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/uart_slow.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "uart_fast_pin7: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/uart_fast.json (informational; sample period 5 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/uart_fast.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 4.307902193,
+    "max": 4.307902193
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "uart_mbd_pin7: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/uart_mbd.json (informational; sample period 5 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/uart_mbd.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 5.143568949,
+    "max": 5.143568949
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "ws2812: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/ws2812.json (informational; sample period 5 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/ws2812.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 6.766375968,
+    "max": 6.766375968
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "can_1m: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/can_1m.json (informational; sample period 10 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/can_1m.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 9.199610414,
+    "max": 9.199610414
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "can_500k: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/can_500k.json (informational; sample period 10 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/can_500k.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "dmx: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/dmx.json (informational; sample period 100 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/dmx.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 75.7702171,
+    "max": 75.7702171
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "onewire: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/onewire.json (informational; sample period 200 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/onewire.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 193.8358646,
+    "max": 193.8358646
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "nec: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/nec.json (informational; sample period 1000 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/nec.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 626.2742431,
+    "max": 626.2742431
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "dali: largest edge error against the model, after the ppm fit",
+   "lo": null,
+   "hi": null,
+   "unit": "ns",
+   "source": "analysis/dali.json (informational; sample period 1000 ns)",
+   "measure": {
+    "kind": "json_values",
+    "file": "analysis/dali.json",
+    "path": [
+     "timing",
+     "resid_max_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1045.722738,
+    "max": 1045.722738
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "UART bit rate (uart_slow_pin7) vs 115,200 Bd +-2.3 %",
+   "lo": 112550.4,
+   "hi": 117849.6,
+   "unit": "bit/s",
+   "source": "8N1 with 16x oversampling: the stop bit's middle is 9.5 bits after the start edge, so the total mismatch must stay under (0.5 - 1/16) / 9.5 = 4.6 %; half of it, 2.3 %, to the sender",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/uart_slow_pin7.sr",
+    "channel": "uio7",
+    "nominal": 115741,
+    "max_units": 10
+   },
+   "note": "",
+   "measured": {
+    "n": 305,
+    "min": 115740.7407,
+    "max": 115740.7407
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "UART bit rate (uart_fast_pin7) vs 230,400 Bd +-2.3 %",
+   "lo": 225100.8,
+   "hi": 235699.2,
+   "unit": "bit/s",
+   "source": "8N1 with 16x oversampling: the stop bit's middle is 9.5 bits after the start edge, so the total mismatch must stay under (0.5 - 1/16) / 9.5 = 4.6 %; half of it, 2.3 %, to the sender",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/uart_fast_pin7.sr",
+    "channel": "uio7",
+    "nominal": 231481,
+    "max_units": 10
+   },
+   "note": "",
+   "measured": {
+    "n": 183,
+    "min": 231480.6416,
+    "max": 231480.6416
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "UART bit rate (uart_mbd_pin7) vs 1,562,500 Bd +-2.3 %",
+   "lo": 1526562.5,
+   "hi": 1598437.5,
+   "unit": "bit/s",
+   "source": "8N1 with 16x oversampling: the stop bit's middle is 9.5 bits after the start edge, so the total mismatch must stay under (0.5 - 1/16) / 9.5 = 4.6 %; half of it, 2.3 %, to the sender",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/uart_mbd_pin7.sr",
+    "channel": "uio7",
+    "nominal": 1562500,
+    "max_units": 10
+   },
+   "note": "",
+   "measured": {
+    "n": 391,
+    "min": 1562500.0,
+    "max": 1562500.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T0H, 0-bit high",
+   "lo": 200,
+   "hi": 500,
+   "unit": "ns",
+   "source": "WS2812 datasheet (Worldsemi; the Adafruit copy cited in sigrok's rgb_led_ws281x/pd.py): 0 = 0.35 us high / 0.8 us low, 1 = 0.7 us high / 0.6 us low, each +-150 ns",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/ws2812.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 100,
+    "hi_ns": 500
+   },
+   "note": "",
+   "measured": {
+    "n": 94,
+    "min": 360.0,
+    "max": 365.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T1H, 1-bit high",
+   "lo": 550,
+   "hi": 850,
+   "unit": "ns",
+   "source": "WS2812 datasheet (Worldsemi; the Adafruit copy cited in sigrok's rgb_led_ws281x/pd.py): 0 = 0.35 us high / 0.8 us low, 1 = 0.7 us high / 0.6 us low, each +-150 ns",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/ws2812.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 600,
+    "hi_ns": 1000
+   },
+   "note": "",
+   "measured": {
+    "n": 50,
+    "min": 720.0,
+    "max": 730.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T0L, 0-bit low",
+   "lo": 650,
+   "hi": 950,
+   "unit": "ns",
+   "source": "WS2812 datasheet (Worldsemi; the Adafruit copy cited in sigrok's rgb_led_ws281x/pd.py): 0 = 0.35 us high / 0.8 us low, 1 = 0.7 us high / 0.6 us low, each +-150 ns",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/ws2812.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 700,
+    "hi_ns": 1200
+   },
+   "note": "",
+   "measured": {
+    "n": 93,
+    "min": 835.0,
+    "max": 840.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T1L, 1-bit low",
+   "lo": 450,
+   "hi": 750,
+   "unit": "ns",
+   "source": "WS2812 datasheet (Worldsemi; the Adafruit copy cited in sigrok's rgb_led_ws281x/pd.py): 0 = 0.35 us high / 0.8 us low, 1 = 0.7 us high / 0.6 us low, each +-150 ns",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/ws2812.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 100,
+    "hi_ns": 600
+   },
+   "note": "",
+   "measured": {
+    "n": 50,
+    "min": 470.0,
+    "max": 480.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "CAN bit rate (can_1m) vs 1,000,000 bit/s +-1.58 %",
+   "lo": 984200.0,
+   "hi": 1015800.0,
+   "unit": "bit/s",
+   "source": "largest oscillator tolerance any CAN bit timing allows, 1.58 % (Bosch, The Configuration of the CAN Bit Timing, 1999)",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/can_1m.sr",
+    "channel": "uio7",
+    "nominal": 1000000,
+    "max_units": 11
+   },
+   "note": "",
+   "measured": {
+    "n": 55,
+    "min": 1000102.051,
+    "max": 1000102.051
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "CAN bit rate (can_500k) vs 500,000 bit/s +-1.58 %",
+   "lo": 492100.0,
+   "hi": 507900.0,
+   "unit": "bit/s",
+   "source": "largest oscillator tolerance any CAN bit timing allows, 1.58 % (Bosch, The Configuration of the CAN Bit Timing, 1999)",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/can_500k.sr",
+    "channel": "uio7",
+    "nominal": 500000,
+    "max_units": 11
+   },
+   "note": "",
+   "measured": {
+    "n": 33,
+    "min": 500000.0,
+    "max": 500000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "DMX break",
+   "lo": 92000,
+   "hi": null,
+   "unit": "ns",
+   "source": "ANSI E1.11 (DMX512-A) transmitter timing: break >= 92 us",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/dmx.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 50000
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 99900.0,
+    "max": 99900.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "DMX mark after break",
+   "lo": 12000,
+   "hi": null,
+   "unit": "ns",
+   "source": "ANSI E1.11 (DMX512-A) transmitter timing: MAB >= 12 us",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/dmx.sr",
+    "channel": "uio7",
+    "level": 1,
+    "after": [
+     50000,
+     1000000000
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 12000.0,
+    "max": 12000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "DMX bit rate vs 250 kbit/s (bit 3.92-4.08 us)",
+   "lo": 245098.0,
+   "hi": 255102.0,
+   "unit": "bit/s",
+   "source": "ANSI E1.11 (DMX512-A) transmitter timing",
+   "measure": {
+    "kind": "sr_bitrate",
+    "file": "captures/dmx.sr",
+    "channel": "uio7",
+    "nominal": 250000,
+    "max_units": 11
+   },
+   "note": "",
+   "measured": {
+    "n": 30,
+    "min": 250000.0,
+    "max": 250000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1-Wire tLOW1, write-1/read low",
+   "lo": 1000,
+   "hi": 15000,
+   "unit": "ns",
+   "source": "Maxim DS18B20 datasheet, AC electrical characteristics (standard speed)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/onewire.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 0,
+    "hi_ns": 30000
+   },
+   "note": "",
+   "measured": {
+    "n": 48,
+    "min": 6000.0,
+    "max": 6000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1-Wire tLOW0, write-0 low",
+   "lo": 60000,
+   "hi": 120000,
+   "unit": "ns",
+   "source": "Maxim DS18B20 datasheet, AC electrical characteristics (standard speed)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/onewire.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 30000,
+    "hi_ns": 200000
+   },
+   "note": "",
+   "measured": {
+    "n": 48,
+    "min": 60000.0,
+    "max": 60000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1-Wire tRSTL, reset low",
+   "lo": 480000,
+   "hi": null,
+   "unit": "ns",
+   "source": "Maxim DS18B20 datasheet, AC electrical characteristics (standard speed)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/onewire.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 300000,
+    "hi_ns": 1000000000
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 481800.0,
+    "max": 482000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1-Wire tRSTH, high after reset",
+   "lo": 480000,
+   "hi": null,
+   "unit": "ns",
+   "source": "Maxim DS18B20 datasheet, AC electrical characteristics (standard speed)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/onewire.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 0,
+    "hi_ns": 1000000000,
+    "after": [
+     300000,
+     1000000000
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 482000.0,
+    "max": 482000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1-Wire tREC, recovery high",
+   "lo": 1000,
+   "hi": null,
+   "unit": "ns",
+   "source": "Maxim DS18B20 datasheet, AC electrical characteristics (standard speed)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/onewire.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 0,
+    "hi_ns": 300000
+   },
+   "note": "",
+   "measured": {
+    "n": 95,
+    "min": 10000.0,
+    "max": 69000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC leader burst",
+   "lo": 8280000,
+   "hi": 9720000,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 5000000.0,
+    "hi_ns": 20000000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 8999000.0,
+    "max": 9000000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC leader space",
+   "lo": 4140000,
+   "hi": 4860000,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 3500000.0,
+    "hi_ns": 6000000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 4501000.0,
+    "max": 4501000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC repeat space",
+   "lo": 2070000,
+   "hi": 2430000,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 2000000.0,
+    "hi_ns": 3000000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 2250000.0,
+    "max": 2250000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC bit burst",
+   "lo": 517500,
+   "hi": 607500,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 300000.0,
+    "hi_ns": 900000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 34,
+    "min": 562000.0,
+    "max": 562000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC 0-bit space",
+   "lo": 517500,
+   "hi": 607500,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 300000.0,
+    "hi_ns": 900000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 16,
+    "min": 563000.0,
+    "max": 563000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "NEC 1-bit space",
+   "lo": 1552500,
+   "hi": 1822500,
+   "unit": "ns",
+   "source": "NEC timing (9 ms + 4.5 ms leader, 562.5 us unit) with the 8 % tolerance of sigrok's ir_nec decoder (the decoder calls it arbitrary: no tolerance is published)",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/nec.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 1200000.0,
+    "hi_ns": 2000000.0
+   },
+   "note": "",
+   "measured": {
+    "n": 16,
+    "min": 1688000.0,
+    "max": 1688000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "DALI half bit, low",
+   "lo": 375000,
+   "hi": 458333,
+   "unit": "ns",
+   "source": "IEC 62386-101: 1200 bit/s +-10 %, so a half bit of 416.7 us +-10 %",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/dali.sr",
+    "channel": "uio7",
+    "level": 0,
+    "lo_ns": 300000,
+    "hi_ns": 600000
+   },
+   "note": "",
+   "measured": {
+    "n": 22,
+    "min": 416000.0,
+    "max": 417000.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "DALI half bit, high",
+   "lo": 375000,
+   "hi": 458333,
+   "unit": "ns",
+   "source": "IEC 62386-101: 1200 bit/s +-10 %, so a half bit of 416.7 us +-10 %",
+   "measure": {
+    "kind": "sr_pulses",
+    "file": "captures/dali.sr",
+    "channel": "uio7",
+    "level": 1,
+    "lo_ns": 300000,
+    "hi_ns": 600000
+   },
+   "note": "",
+   "measured": {
+    "n": 18,
+    "min": 416000.0,
+    "max": 417000.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Push-pull copies: 1-Wire and DALI normally drive the bus open-drain (PIN_OE); these runs use copies with pindirs turned into pins and the levels inverted. No device answered: no ACK, no presence pulse, CAN's ACK slot is recessive.",
+  "Replayed waveforms: NEC and DMX have no transmit program on the chip. replay.pasm plays a host-computed edge list: the chip places each edge, the waveform comes from the host.",
+  "64 idle samples are added in front of each trace (the capture starts at the trigger edge); they are the only samples not measured.",
+  "analysis/*.json: each edge against the Python model's edge (from the trigger, after a straight-line ppm fit).",
+  "Pins wired at the time: Chronium pin 7 to XIAO GP3, pin 12 to GP29, XIAO GP4 to pin 9; the shipped programs that need two or more probe pins (SPI, I2C) or a device were not run."
+ ],
+ "verdict": "PASS"
+}

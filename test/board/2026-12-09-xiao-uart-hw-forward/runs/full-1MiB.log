@@ -1,0 +1,93 @@
+forward: Chronium uart_tx on JB7 (pin 12) -> XIAO D3 (GP29), hardware UART0 RX + DMA
+reverse: XIAO D9 (GP4), hardware UART1 TX + DMA -> Chronium uart_rx on pin 9
+115,741 baud: 1,048,576 bytes, seed 1, XIAO says forward 0 115741 115732.4 ibrd=25 fbrd=59 clk_peri=48000000
+  65,536 bytes, 0 wrong so far
+  131,072 bytes, 0 wrong so far
+  196,608 bytes, 0 wrong so far
+  262,144 bytes, 0 wrong so far
+  327,680 bytes, 0 wrong so far
+  393,216 bytes, 0 wrong so far
+  458,752 bytes, 0 wrong so far
+  524,288 bytes, 0 wrong so far
+  589,824 bytes, 0 wrong so far
+  655,360 bytes, 0 wrong so far
+  720,896 bytes, 0 wrong so far
+  786,432 bytes, 0 wrong so far
+  851,968 bytes, 0 wrong so far
+  917,504 bytes, 0 wrong so far
+  983,040 bytes, 0 wrong so far
+  1,048,576 bytes, 0 wrong so far
+GO 115,741 baud: 1,048,576/1,048,576 bytes, 0 byte errors, 0 framing errors, 0 FIFO stalls, 0 parity, 0 break, 0 overrun, SHA-256 equal (08b2a8da54e3e185...), 165.1 s
+115,741 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 101, XIAO says reverse 1 115741 115732.4 ibrd=25 fbrd=59 clk_peri=48000000
+  65,536 bytes, 0 wrong so far
+  131,072 bytes, 0 wrong so far
+  196,608 bytes, 0 wrong so far
+  262,144 bytes, 0 wrong so far
+  327,680 bytes, 17338 wrong so far
+  393,216 bytes, 82609 wrong so far
+  458,752 bytes, 147858 wrong so far
+  524,288 bytes, 213137 wrong so far
+  589,824 bytes, 278425 wrong so far
+  655,360 bytes, 343697 wrong so far
+  720,896 bytes, 408962 wrong so far
+  786,432 bytes, 474239 wrong so far
+  851,968 bytes, 539490 wrong so far
+  917,504 bytes, 604769 wrong so far
+  983,040 bytes, 670025 wrong so far
+  1,048,576 bytes, 735298 wrong so far
+NO-GO 115,741 baud XIAO -> chip: 1,048,576/1,048,576 bytes, 735298 byte errors, 0 blocks with a framing error, 0 with an RX overflow, 0 short, SHA-256 DIFFERENT (9db80472281cafbb...), 409.6 s
+231,481 baud: 1,048,576 bytes, seed 2, XIAO says forward 0 231481 231604.3 ibrd=12 fbrd=61 clk_peri=48000000
+  65,536 bytes, 0 wrong so far
+  131,072 bytes, 0 wrong so far
+  196,608 bytes, 0 wrong so far
+  262,144 bytes, 0 wrong so far
+  327,680 bytes, 0 wrong so far
+  393,216 bytes, 0 wrong so far
+  458,752 bytes, 0 wrong so far
+  524,288 bytes, 0 wrong so far
+  589,824 bytes, 0 wrong so far
+  655,360 bytes, 0 wrong so far
+  720,896 bytes, 0 wrong so far
+  786,432 bytes, 0 wrong so far
+  851,968 bytes, 0 wrong so far
+  917,504 bytes, 0 wrong so far
+  983,040 bytes, 0 wrong so far
+  1,048,576 bytes, 0 wrong so far
+GO 231,481 baud: 1,048,576/1,048,576 bytes, 0 byte errors, 0 framing errors, 0 FIFO stalls, 0 parity, 0 break, 0 overrun, SHA-256 equal (d27fe3c012c8ef70...), 100.9 s
+231,481 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 102, XIAO says reverse 1 231481 231604.3 ibrd=12 fbrd=61 clk_peri=48000000
+  65,536 bytes, 65271 wrong so far
+  131,072 bytes, 130548 wrong so far
+  196,608 bytes, 195812 wrong so far
+  262,144 bytes, 261105 wrong so far
+  327,680 bytes, 326389 wrong so far
+  393,216 bytes, 391678 wrong so far
+  458,752 bytes, 456926 wrong so far
+  524,288 bytes, 522244 wrong so far
+  589,824 bytes, 587501 wrong so far
+  655,360 bytes, 652786 wrong so far
+  720,896 bytes, 718083 wrong so far
+  786,432 bytes, 783388 wrong so far
+  851,968 bytes, 848670 wrong so far
+  917,504 bytes, 913954 wrong so far
+  983,040 bytes, 979236 wrong so far
+  1,048,576 bytes, 1044520 wrong so far
+NO-GO 231,481 baud XIAO -> chip: 1,048,576/1,048,576 bytes, 1044520 byte errors, 0 blocks with a framing error, 0 with an RX overflow, 0 short, SHA-256 DIFFERENT (f9022996cb3746d0...), 360.4 s
+1,562,500 baud: 1,048,576 bytes, seed 3, XIAO says forward 0 1562500 1560975.6 ibrd=1 fbrd=59 clk_peri=48000000
+  65,536 bytes, 0 wrong so far
+  131,072 bytes, 0 wrong so far
+  196,608 bytes, 0 wrong so far
+  262,144 bytes, 0 wrong so far
+  327,680 bytes, 0 wrong so far
+  393,216 bytes, 0 wrong so far
+  458,752 bytes, 0 wrong so far
+  524,288 bytes, 0 wrong so far
+  589,824 bytes, 0 wrong so far
+  655,360 bytes, 0 wrong so far
+  720,896 bytes, 0 wrong so far
+  786,432 bytes, 0 wrong so far
+  851,968 bytes, 0 wrong so far
+  917,504 bytes, 0 wrong so far
+  983,040 bytes, 0 wrong so far
+  1,048,576 bytes, 0 wrong so far
+GO 1,562,500 baud: 1,048,576/1,048,576 bytes, 0 byte errors, 0 framing errors, 0 FIFO stalls, 0 parity, 0 break, 0 overrun, SHA-256 equal (30badd5b70d2ef6d...), 67.4 s
+1,562,500 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 103, XIAO says reverse 1 1562500 1560975.6 ibrd=1 fbrd=59 clk_peri=48000000
