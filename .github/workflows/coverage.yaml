@@ -6,6 +6,8 @@
 # the run prints the resolved commit.
 name: coverage
 on:
+  # create: registers the workflow when a branch is pushed; the job is skipped.
+  create:
   workflow_dispatch:
     inputs:
       ref:
@@ -21,6 +23,7 @@ env:
 
 jobs:
   coverage:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
