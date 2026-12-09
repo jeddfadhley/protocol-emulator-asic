@@ -296,6 +296,21 @@ def test_xiao_uart_hw_both_directions(link, tmp_path, baud, n):
     assert "XIAO -> chip" in out.getvalue() and "GO: 1 rates" in out.getvalue()
 
 
+def test_xiao_uart_hw_forward_alone_from_the_command_line(link, tmp_path):
+    """`--hw --direction forward` (the only wire at first: D3 -> JB7) never
+    starts the reverse sender."""
+    def no_sender(baud, total):
+        raise AssertionError("reverse started")
+    out = io.StringIO()
+    rc = xiao_uart.main(["--hw", "--direction", "forward", "--bytes", "300", "--rates", "1562500",
+                         "--out", str(tmp_path)], link=link, out=out,
+                        receiver=ModelHwReceiver(link), sender=no_sender)
+    assert rc == 0, out.getvalue()
+    (r,) = evidence(tmp_path)["rates"]
+    assert r["direction"] == "chip -> XIAO" and r["chip_pin"] == 12 and r["go"]
+    assert "reverse:" not in out.getvalue()
+
+
 def test_xiao_uart_hw_wrong_rate_is_no_go(link, tmp_path):
     out = io.StringIO()
     rc = xiao_uart.run(link, out, [], rates=[1_562_500], total=64, seed=9,

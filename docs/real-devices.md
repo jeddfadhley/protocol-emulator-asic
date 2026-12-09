@@ -46,7 +46,7 @@ The XIAO's own UART peripherals (ARM PL011) instead of a PIO program. `sw/xiao/u
 | Direction | Chronium | Basys 3 | XIAO | RP2040 function |
 |---|---|---|---|---|
 | forward | pin 12 (uo_out[4]), `uart_tx.pasm` | JB7 | D3 = GP29 | UART0 RX (F2) |
-| reverse | pin 8 (ui_in[0]), `uart_rx.pasm` | JC1 | D9 = GP4 | UART1 TX (F2) |
+| reverse | pin 8 (ui_in[0]), `uart_rx.pasm` | JC1 (wire not yet fitted) | D9 = GP4 | UART1 TX (F2) |
 
 Sources: Seeed's XIAO RP2040 pin map (D3 = GPIO29, D9 = GPIO4); RP2040 datasheet 1.4.3 GPIO function table and pico-sdk `hardware/regs/io_bank0.h` (GPIO29 FUNCSEL 2 = UART0_RX, GPIO4 FUNCSEL 2 = UART1_TX). A board check saw GP4 toggle PIN_IN bit 8, so GP4 reaches JC1, not JC2 as an older note said; `--rx-pin N` sets another input pin. MicroPython always routes a TX and an RX pin, so the unused one goes to a pin with nothing on it (UART0 TX on GP28 = D2, UART1 RX on GP5, not on a header) and is then handed back to SIO as an input.
 
@@ -59,7 +59,7 @@ Sources: Seeed's XIAO RP2040 pin map (D3 = GPIO29, D9 = GPIO4); RP2040 datasheet
 ```
 cd sw
 python3 -m pemu.xiao_uart --hw                          # both directions, 3 rates x 1 MiB each
-python3 -m pemu.xiao_uart --hw --direction forward --bytes 65536 --rates 1562500
+python3 -m pemu.xiao_uart --hw --direction forward          # only D3 -> JB7 wired: forward alone
 ```
 
 ## Evidence capture plan
