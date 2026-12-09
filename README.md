@@ -82,8 +82,9 @@ python3 stranger/judge.py maple_bus            # one stranger verdict on the mod
 
 Substitute another protocol name for `maple_bus` to rerun its verdict. Allow at least 30 minutes for the ten-protocol command in the [judge guide](docs/judges.md#verify-it-yourself). For direct cocotb `make` commands use a project path without spaces. The reproduce script handles spaces automatically.
 
-On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the
-RP2040 and run `import pemu_board; pemu_board.selftest()`. To run on an
+On the Tiny Tapeout demo board (RP2350), see
+[docs/tt-demoboard.md](docs/tt-demoboard.md): copy `sw/ttboard/chronium.py`
+and `chronium_programs.py` to the board and run `import chronium; chronium.hello()`. To run on an
 FPGA board from Windows, macOS or Linux (tested on a Basys 3; ULX3S and
 Tang Nano 20K ports are built in CI but untested), see
 [docs/fpga.md](docs/fpga.md).

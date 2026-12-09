@@ -103,6 +103,10 @@ The tolerance test (`sw/tests/test_eth.py`) sends frames from an independent
 The ±4 ns column is part of CI. The limit comes from sampling at 50 MHz
 (20 ns): over a short cable, jitter is a few nanoseconds.
 
+On the Tiny Tapeout demo board the clock is only as accurate as the
+board's crystal (one board measured +92 ppm); see
+[tt-demoboard.md](tt-demoboard.md#ethernet-on-the-demo-board).
+
 The first version of `eth_rx` failed 1 frame in 30 at ±2 ns jitter. This
 sweep found it: two hunting paths re-waited 4 clocks after an edge instead
 of 3, so the receiver could slip onto boundary transitions just as the SFD
