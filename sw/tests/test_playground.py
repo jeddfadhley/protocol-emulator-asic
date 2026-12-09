@@ -250,6 +250,23 @@ def test_examples_decode_what_they_send():
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_dare_verdicts():
+    """The dare (docs/playground/dare.js): the presets get the right verdict and line, and no
+    shipped program is ever reported as held with an edge off the other run's write ticks."""
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_dare.js")],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    p = out["presets"]
+    assert p["uart"]["kind"] == "held" and not p["uart"]["branched"]
+    assert p["led"]["kind"] == "held" and p["led"]["branched"] and p["led"]["text"].startswith("jmp !x")
+    assert p["count"]["kind"] == "moved" and p["count"]["text"] == "jmp x--, hold" and p["count"]["edge"]
+    assert p["wait"]["kind"] == "moved" and p["wait"]["text"].startswith("wait") and p["wait"]["edge"]
+    assert not [k for k, v in out["shipped"].items() if v["kind"] == "held" and v["edge"]]
+    assert sum(v["kind"] == "held" for v in out["shipped"].values()) >= 50
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_tour_steps():
     """The guided tour (docs/playground/tour.js), step by step, in node."""
     r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_tour.js")],

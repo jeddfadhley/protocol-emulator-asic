@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, landing, results_page, verification_page, writeup_page
+from front import demos_page, judges_page, landing, results_page, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS, more_firmware
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
 from sitenums import DESCRIPTION, run, t
@@ -26,10 +26,10 @@ HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
 DESC = DESCRIPTION
 TOOLS = ["playground"]
-# Cut from the site (owner, 9 Dec): judges page, recogniser, instruments, separate MIDI page.
-# Their old URLs redirect so outside links keep working.
+# Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
+# Their old URLs redirect so outside links keep working. The judges page is back as a one-screen page (plan item h).
 RETIRED = {
-    "judges.html": ("Verification", "verification.html"), "extras.html": ("Demos", "demos.html"),
+    "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
     "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
 }
@@ -42,7 +42,7 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html",
+SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "judges.html": "verification.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ethernet", "fpga", "ai-usage", "listen")}
 
@@ -304,6 +304,8 @@ def main(output, viewer_dir=None):
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
+    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(lambda md: render_md(md, LOCAL_PAGES)), "judges.html",
+        description="Ten minutes: the claim, five checks with one command each and their expected output, and the limits."))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))

@@ -8,6 +8,7 @@
 2. Every number README.md states for a sitenums key equals that key's value.
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
+5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 """
 import re
 import sys
@@ -23,7 +24,7 @@ PUBLIC = ["README.md", "docs/writeup.md", "docs/verification.md", "docs/judges.m
           "docs/ai-usage.md", "docs/verification-details.md", "stranger/README.md", "docs/board-probe.md", "docs/tt-demoboard.md", "docs/timing-table.md",
           "docs/board-suite-2026-12-09/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
           "docs/site/front.py", "docs/site/components.py", "docs/site/manuals.py", "docs/site/build_site.py",
-          "docs/site/sitenums.py"]
+          "docs/site/sitenums.py", "docs/judges.md"]
 
 BANNED = [r"\{\{[A-Z_ ]+\}\}", r"\bTODO\b", r"TODO-LOCK", r"<!--\s*LOCK:", r"^LOCK:", r"todo-lock", r"\bpending\b", r"still running",
           r"had not finished when", r"gate level running", r"given only the manual", r"cannot enumerate",
@@ -77,6 +78,13 @@ def main():
             for pat in BANNED + ([] if rel == "stranger/README.md" else SUPERSEDED):
                 if re.search(pat, line) and not (rel.endswith("sitenums.py") and pat == r"\bpending\b"):
                     bad.append(f"{rel}:{i}: '{pat}' in: {line.strip()[:120]}")
+    # No merge-conflict markers anywhere in the tracked tree.
+    import subprocess
+    out = subprocess.run(["git", "grep", "-nE", r"^(<<<<<<<|=======|>>>>>>>)( |$)"], cwd=ROOT,
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if not line.split(":", 1)[0].endswith((".rst", ".adoc")):
+            bad.append(f"conflict marker: {line[:120]}")
     readme = (ROOT / "README.md").read_text()
     for pat, key, norm in README_NUMS:
         hits = re.findall(pat, readme)

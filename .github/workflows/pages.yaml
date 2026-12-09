@@ -64,6 +64,10 @@ jobs:
 
       - run: python3 docs/site/build_site.py site viewer
 
+      # The write-up as a PDF (docs/writeup.md with the site's styles, printed by headless Chrome)
+      - name: Write-up PDF
+        run: python3 tools/writeup_pdf.py site --max-pages 20
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

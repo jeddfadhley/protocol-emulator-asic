@@ -77,3 +77,20 @@ Left:
 7. Playground canvases: check trace and grid colours on the dark tokens by eye at phone width; the timeline and register table were checked only at 1440 px.
 8. Re-record clips that show the old design (`docs/media/clips/*`), if any are linked.
 9. Checks not done: Safari, Firefox, screen reader, colour-blindness simulator; the live-site check after merge.
+
+## Judges page (`judges.html`, from `docs/judges.md`; branch `judges-kit`)
+
+`{{KEY}}` in `docs/judges.md` shows on the site as an amber `todo-lock` mark reading "pending". The list is also in the
+comment at the top of `docs/judges.md`.
+
+| Key | What goes there |
+|---|---|
+| `RUN_MAIN_PADS` | formal-pads run on the tagged main commit (lock candidate: 48342880770) |
+| `RUN_MAIN_LONG` | lockstep-long run on main (lock candidate: 48377560550) |
+| `RUN_MAIN_SIGROK` | sigrok run on main (draw 2: 47897966685) |
+| `RUN_MAIN_REPRO` | reproduce run on main |
+| `RUN_MAIN_DOCS` | docs run on main (write-up PDF artifact) |
+| `TAG` | lock tag |
+
+The expected outputs of the five checks were measured on release-prep 6eb4ebcf (Mac, 9 Dec); rerun on the tag.
+`writeup.pdf` is built by `tools/writeup_pdf.py` in the pages workflow (and as the `writeup-pdf` artifact of `docs`).

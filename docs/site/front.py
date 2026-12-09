@@ -73,7 +73,7 @@ def hero():
 <p class="lede">Data can decide whether a pin changes, but not when. Three engines run short programs on counted clock ticks; every protocol is firmware. A whole-chip proof shows that, while the program’s branches and waits decide the same way, changing the data never moves an edge on any of the {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}, signed off at {t("signoff-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a></p></div>
+<a href="playground/index.html">Open the playground</a> <a href="judges.html">For judges: ten minutes</a></p></div>
 <figure class="screen media"><video data-autoloop data-frames="60" muted loop playsinline controls preload="auto" width="640" height="480"
 poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a road toward a striped sun over a moving grid" src="media/video/synthwave.mp4"></video>
 <figcaption class="cap">{t("hero-video", "A 60-frame preview of the VGA demo scene. The VGA demo also runs on a real monitor from the FPGA board.")}
@@ -266,6 +266,7 @@ def verification_page(render):
     hook += ('<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Six steps left to right: model, RTL, '
              'gates, layout, board, and silicon (not made yet), each checked against the one before">'
              '</figure>' + phone_flow(LADDER, "ladder"))
+    hook += '<p class="judges-link"><a href="judges.html">For judges: five checks to run in ten minutes</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("timing-proof", "The pad-timing proof"),
                 ("on-the-board", "On the FPGA board"), ("limits", "Limits")],
@@ -417,5 +418,27 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
-    return doc("Write-up", subtitle or "How the chip works and how it was checked.", hook, contents,
+    lead = (subtitle or "How the chip works and how it was checked.") + ' <a href="writeup.pdf">PDF</a>'
+    return doc("Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
+
+
+# ---------------------------------------------------------------- judges
+
+def judges_page(render):
+    """docs/judges.md on one screen: the claim as the lead, the five checks as one table (cards on phones), the limits.
+    Template keys are not allowed in judges.md (tools/selfcheck.py)."""
+    text = re.sub(r"<!--.*?-->", "", (Path(__file__).parent.parent / "judges.md").read_text(), flags=re.S)
+    head, rest = text.split("\n## Five checks\n", 1)
+    checks, limits = rest.split("\n## Limits\n", 1)
+    claim = re.search(r"\*\*(.+?)\*\*", head, re.S).group(1)
+    body = (render(checks).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+            .replace(f"{REPO}/blob/{REV}/docs/verification.md", "verification.html"))
+    heads = re.findall(r"<th>(.*?)</th>", body)
+    def label(row):
+        cells = re.findall(r"<td>(.*?)</td>", row.group(0), re.S)
+        return "<tr>" + labelled(cells, heads) + "</tr>"
+    body = re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
+    return doc("For judges: ten minutes", escape(claim), "", [],
+               f'<section class="judges" id="checks"><h2>Five checks</h2>{body}</section>'
+               f'<section class="judges" id="limits"><h2>Limits</h2>{render(limits)}</section>')

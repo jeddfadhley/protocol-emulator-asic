@@ -200,6 +200,23 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 .pill.off { opacity: 0.6; }
 
 /* how it works */
+/* the dare: one panel, its own editor, two runs compared */
+.dare { margin-top: 25.5px; }
+.dare-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.dare-grid > * { padding: 17px; min-width: 0; }
+.dare-grid > * + * { border-left: 1px solid var(--rule); }
+.dare textarea { width: 100%; min-height: 15.5em; resize: vertical; background: var(--code-bg); color: var(--ink);
+  border: 1px solid var(--rule); padding: 8px 10px; font-family: var(--font-mono); font-size: 13px; line-height: 20px; tab-size: 4; }
+.dare .setup { font-family: var(--font-mono); font-size: 12px; margin: 8px 0 0; }
+.dare .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dare .presets .btn { padding: 3px 10px; font-size: 13px; }
+.dare p { margin: 0 0 10px; max-width: 60ch; }
+.dare .verdict { border-left: 3px solid var(--rule); padding-left: 10px; min-height: 3em; }
+.dare .verdict.held { border-color: var(--ok); }
+.dare .verdict.moved, .dare .verdict.error { border-color: var(--bad); }
+.dare .verdict b { display: block; }
+.dare svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+@media (max-width: 1080px) { .dare-grid { grid-template-columns: minmax(0, 1fr); } .dare-grid > * + * { border-left: 0; border-top: 1px solid var(--rule); } }
 .how { margin-top: 34px; padding-top: 25.5px; border-top: 1px solid var(--rule);
   display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 17px 34px; }
 .how h2 { font-family: var(--font-head); font-weight: 600; font-size: 18.0625px; margin-bottom: 6px; }
@@ -341,6 +358,23 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       </details>
     </section>
   </div>
+
+  <section class="panel dare" id="dare" aria-label="Dare: make data move an edge">
+    <header><h2>Dare: make data move an edge</h2></header>
+    <div class="dare-grid">
+      <div>
+        <div class="presets" id="dare-presets"></div>
+        <textarea id="dare-code" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Dare program source"></textarea>
+        <p class="setup" id="dare-setup"></p>
+      </div>
+      <div>
+        <p>The guarantee: data decides whether a pin changes, never when, for programs whose branches and waits decide the same way for every input. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
+        <div class="verdict" id="dare-verdict" aria-live="polite"></div>
+        <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
+      </div>
+    </div>
+  </section>
 
   <section class="how" id="how">
     <div>
@@ -1387,6 +1421,64 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   // ------------------------------------------------------------ start
+  // ------------------------------------------------------------ dare
+  function setupDare() {
+    const D = window.PEMU_DARE, code = $("dare-code"), out = $("dare-verdict"), svg = $("dare-wave");
+    let seed = 1;
+    $("dare-setup").textContent = D.SETUP;
+    D.PRESETS.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.className = "btn"; b.type = "button"; b.textContent = p.title;
+      b.onclick = () => { code.value = p.source; out.className = "verdict"; out.textContent = ""; svg.hidden = true; };
+      $("dare-presets").appendChild(b);
+      if (i === 0) code.value = p.source;
+    });
+    const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+    const lineRef = (r) => `line ${r.line} (<code>${esc(r.text)}</code>)`;
+    function draw(r) {
+      const pin = r.edge ? r.edge.pin : 8, mid = r.edge ? r.edge.tick : r.parted !== null ? r.parted : 0;
+      const t0 = Math.max(0, mid - 100), t1 = t0 + 300, W = 600, x = (t) => 40 + (t - t0) * (W - 50) / (t1 - t0);
+      const css = getComputedStyle(document.documentElement);
+      const col = [css.getPropertyValue("--model").trim(), css.getPropertyValue("--market").trim()];
+      let s = "";
+      r.traces.forEach((tr, k) => {
+        const y = (b) => 16 + k * 40 + (b ? 0 : 24);
+        let d = `M${x(t0)},${y(tr.bit(t0, pin))}`;
+        tr.edges(pin).forEach(([t, b]) => { if (t > t0 && t < t1) d += `H${x(t)}V${y(b)}`; });
+        d += `H${x(t1)}`;
+        s += `<text x="0" y="${34 + k * 40}" fill="${col[k]}" font-size="12" font-family="monospace">run ${k + 1}</text>`
+          + `<path d="${d}" fill="none" stroke="${col[k]}" stroke-width="2"/>`;
+      });
+      if (r.edge) s += `<line x1="${x(r.edge.tick)}" x2="${x(r.edge.tick)}" y1="4" y2="92" stroke="currentColor" stroke-dasharray="3 3"/>`
+        + `<text x="${Math.min(x(r.edge.tick) + 4, W - 120)}" y="12" fill="currentColor" font-size="12" font-family="monospace">tick ${r.edge.tick}</text>`;
+      svg.innerHTML = s;
+      svg.setAttribute("aria-label", `Pin ${pin}, ticks ${t0} to ${t1}, run 1 above run 2`);
+      svg.hidden = false;
+    }
+    $("dare-run").onclick = () => {
+      out.className = "verdict"; out.textContent = "Running…";
+      setTimeout(() => {
+        const r = D.dare(code.value, [seed, seed + 1]);
+        seed += 2;
+        out.className = "verdict " + r.kind;
+        if (r.kind === "error") { out.innerHTML = `<b>The program does not assemble.</b>${esc(r.text)}`; svg.hidden = true; return; }
+        if (r.kind === "held") {
+          out.innerHTML = `<b>No edge moved.</b>Both runs write pins on the same ${r.writes} ticks out of ${r.clocks}. `
+            + (r.differ ? `The data changed ${r.differ} edges, but only whether a pin changed: every edge in either run is on a tick where both runs write. ` : "")
+            + (r.branched ? `${lineRef(r)} branches on data at tick ${r.parted}, but both paths take the same number of ticks. ` : "")
+            + "Two random runs are a test, not a proof: press Run again for new data.";
+        } else {
+          out.innerHTML = `<b>Data moved an edge.</b>`
+            + (r.edge ? `Pin ${r.edge.pin} changes at tick ${r.edge.tick} in run ${r.edge.run}; the other run writes no pin on that tick. `
+              : `The runs write pins on different ticks from tick ${r.moved}. `)
+            + `Responsible: ${lineRef(r)}, which decided differently in the two runs at tick ${r.parted}. `
+            + "This program is outside the guarantee: it covers only programs whose branches and waits decide the same way for every input.";
+        }
+        draw(r);
+      }, 20);
+    };
+  }
+
   function init() {
     buildExampleStrip();
     const ta = $("code");
@@ -1419,10 +1511,12 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     $("step100").onclick = () => step(100);
     setupWave();
     setupTour();
+    setupDare();
     const route = () => {
       const h = (location.hash || "").slice(1);
       const m = /^tour(?:-(\d+))?$/.exec(h);
       if (m) showTour(m[1] ? parseInt(m[1], 10) : 1); else selectExample(h);
+      if (h === "dare") $("dare").scrollIntoView();
     };
     window.addEventListener("hashchange", route);
     route();
