@@ -727,3 +727,5 @@ from .scenarios_v5 import V5_SCENARIOS  # noqa: E402
 SCENARIOS += V5_SCENARIOS
 from .usbdev import USB_SCENARIOS  # noqa: E402
 SCENARIOS += USB_SCENARIOS
+from .usbhid import HID_SCENARIOS  # noqa: E402
+SCENARIOS += HID_SCENARIOS
