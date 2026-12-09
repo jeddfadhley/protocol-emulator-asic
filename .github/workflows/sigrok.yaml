@@ -22,7 +22,11 @@
 #           pinned commit: reported, does not fail the job), then with the
 #           decoders of the pinned commit (SIGROKDECODE_DIR): must match
 #   source  libsigrokdecode (C and decoders) built at the pinned commit,
-#           sigrok-cli 0.7.2 built against it (cached by commit): must match
+#           sigrok-cli 0.7.2 built against it (cached by commit): must match;
+#           then ir_irmp, which needs the IRMP C library (libirmp, built by
+#           the same configure; no other judge has it), on the NEC, RC-6
+#           and SIRC traces: its frames must equal what was sent
+#           (sw/pemu/irmp_judge.py)
 #
 # The stand-in runs on Python 3.12, the version libsigrokdecode embeds on
 # ubuntu-24.04: decoders are Python, and Python 3.12 changed float sum()
@@ -206,6 +210,21 @@ jobs:
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## Stacked device decoders: sigrok-cli 0.7.2 + libsigrokdecode at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stacked/manifest.json
+      - name: ir_irmp (the IRMP C library) on the IR traces
+        if: success() || failure()     # also when the comparison above fails
+        # ir_irmp loads libirmp.so through ctypes; the source build installs it
+        # next to libsigrokdecode, and LD_LIBRARY_PATH finds it. IRMP detects
+        # the protocol itself; its frames are compared with what was sent.
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          ls -l $HOME/srd/lib/libirmp*
+          # sigrok-cli embeds Ubuntu's Python 3.12; with setup-python's on PATH it
+          # loads that one's _ctypes (undefined symbol). So run this step with
+          # Ubuntu's python3 and setup-python's directories off PATH.
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          cd sw && /usr/bin/python3 -m pemu.irmp_judge --cli $HOME/srd/bin/sigrok-cli ../out
       - uses: actions/upload-artifact@v7
         if: always()
         with:
