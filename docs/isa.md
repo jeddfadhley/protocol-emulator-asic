@@ -70,7 +70,16 @@ clocks after releasing reset (reset takes longer than `ui_in[7]` to reach
 every flip-flop); afterwards `ui_in[7]` is an ordinary input (pin 15). Open-drain behaviour (I2C) is done by keeping
 `PIN_OUT` at 0 and toggling `PIN_OE`.
 
-When a GPIO releases, its pad data controls retain their previous value on
+The raw project input `rst_n` gates all eight GPIO output enables. A low
+level releases the drivers after propagation through the gate and pad mux,
+even with the clock stopped and the OE register still at its power-up value.
+Hold reset low across a rising clock edge to clear that register. Once it
+has settled to zero, releasing reset keeps the drivers off until a new OE
+write. A pulse that misses the clock temporarily releases enabled pins;
+a high glitch before the register clears can enable them again. Allow for
+reset setup and hold at the sampling edge and propagation skew across pins.
+
+When the registered OE clears, its pad data controls retain their previous value on
 that rising edge, including the rising edge that samples reset. A late
 write already issued can still land on a falling edge before reset is
 sampled. After release, a retained late selection can follow its usual

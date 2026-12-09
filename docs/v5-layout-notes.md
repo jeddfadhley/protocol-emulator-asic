@@ -139,10 +139,19 @@ edge. A computed jump still presents its target to the SRAM on the execution
 clock.
 
 On the GPIO release branch, `formal/speed_equiv.sh` compares against frozen
-`v5-final` (65634bd). The miter checks OE and all driven pad data on both
+`v5-final` (65634bd) with the new reset mask applied to its expected OE.
+The miter checks OE and all driven pad data on both
 halves of the clock, all four SRAM interfaces, and architectural register
 updates. The original speed comparison is in commit 703b602. The inputs and
 instruction words can change on every half clock.
+
+For the reset OE change, a local Yosys/ABC synthesis against the IHP
+`sg13cmos5l` typical Liberty (AREA 0) maps each OE to one
+`sg13cmos5l_and2_1` in place of one `sg13cmos5l_buf_1` on 4daffae8.
+Across the eight output cells this adds 14.5152 µm² (72.576 µm² for the
+ANDs). Flattening and remapping the whole chip gives 26,875 → 26,912
+standard cells and 347,453.8200 → 347,401.2024 µm², with 2,430 flops and
+four SRAMs in each. These pre-layout figures exclude routing and timing repair.
 
 | Path from engine 0 SRAM output | Original gate levels | Revised gate levels |
 | --- | ---: | ---: |

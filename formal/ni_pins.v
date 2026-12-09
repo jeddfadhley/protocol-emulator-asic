@@ -19,8 +19,9 @@
 // Claim, for ANY engine outputs and any host traffic: a continuously driven pad changes
 // after a rising edge only on a pin some engine wrote early (or the host
 // wrote, or reset), after a falling edge only on a pin some engine wrote
-// late in the clock before; an output enable changes only after a rising
-// edge, on a pin an engine or the host wrote. With ni_pad.v's NI_FOOT
+// late in the clock before. The registered OE changes only after a rising
+// edge, on a named pin or reset. The reset pad also gates OE directly.
+// With ni_pad.v's NI_FOOT
 // lemma (engine writes lie inside the footprint) this is "every pad
 // changes only at an opportunity".
 module ni_pins (
@@ -71,7 +72,7 @@ module ni_pins (
   reg [15:0] previous_low, previous_high;
   always @(posedge clk) begin
     reset_q <= !rst_n;
-    previous_oe <= uoe;
+    previous_oe <= pin_oe[7:0];
     previous_low <= pad_if_low;
     previous_high <= pad_if_high;
     early_q <= w_early;
@@ -87,14 +88,16 @@ module ni_pins (
     f_past   <= 1'b1;
     if (f_steps != 3'd7) f_steps <= f_steps + 3'd1;
     pad_prev <= pad;
-    oe_prev  <= uoe;
+    oe_prev  <= pin_oe[7:0];
   end
   wire [14:0] pad_chg = pad ^ pad_prev;
-  wire [7:0]  oe_chg  = uoe ^ oe_prev;
+  wire [7:0]  oe_chg  = pin_oe[7:0] ^ oe_prev;
 
-  wire [15:0] released = {8'b0, previous_oe & ~uoe};
-  wire [14:0] driven = {7'h7f, uoe & oe_prev};
+  wire [15:0] released = {8'b0, previous_oe & ~pin_oe[7:0]};
+  wire [14:0] driven = {7'h7f, pin_oe[7:0] & oe_prev};
   always @(*) begin
+    // Includes the arbitrary initial register state, before any reset edge.
+    assert (uoe == (rst_n ? pin_oe[7:0] : 8'h00));
     if (f_steps < 3'd4) assume (!rst_n);   // reset across two rising edges
     if (f_past && f_steps >= 3'd2) begin
       // Test the retained code on exactly the release cycle. Every
@@ -104,7 +107,7 @@ module ni_pins (
       assert (((pad_if_low ^ (pin_out & ~pin_late)) & ~released) == 0);
       assert (((pad_if_high ^ (pin_out | pin_late)) & ~released) == 0);
       assert (pad == (pad_if_low[14:0] | (pad_if_high[14:0] & pin_neg[14:0])));
-      if (reset_q) assert (uoe == 0);
+      if (reset_q) assert (pin_oe[7:0] == 0);
       if (clk) begin
         // the half clock after a rising edge
         assert ((pad_chg[7:0] & released[7:0]) == 0);

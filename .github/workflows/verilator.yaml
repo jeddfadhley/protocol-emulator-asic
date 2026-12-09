@@ -147,6 +147,11 @@ jobs:
           [ "$SIM" = icarus ] && iverilog -V 2>&1 | head -1 > ../out/version_$SIM.txt || verilator --version > ../out/version_$SIM.txt
           python -m cocotb_tools.check_results ../out/core_$SIM.xml
           python -m cocotb_tools.check_results ../out/chip_$SIM.xml
+          if [ "$SIM" = verilator ]; then
+            make SIM=verilator VERILATOR_RAND=2 VERILATOR_SEED=17 \
+              COCOTB_TEST_FILTER=test_oe_low_from_power_up COCOTB_RESULTS_FILE=../out/oe_random.xml
+            python -m cocotb_tools.check_results ../out/oe_random.xml
+          fi
 
       - uses: actions/upload-artifact@v7
         if: always()

@@ -85,7 +85,7 @@ module tt_um_jeddfadhley_protocol_emu (
 
   assign uo_out  = {miso, pin_pad[14:8]};
   assign uio_out = pin_pad[7:0];
-  assign uio_oe  = pin_oe[7:0];
+  assign uio_oe  = pin_oe[7:0] & {8{rst_n}};
 
   wire _unused = &{ena, pin_out, pin_pad[15], pin_oe[15:8], 1'b0};
 

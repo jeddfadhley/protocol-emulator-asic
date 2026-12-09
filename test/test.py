@@ -26,6 +26,28 @@ async def bench(dut):
 
 
 @cocotb.test()
+async def test_oe_low_from_power_up(dut):
+    """Keep all eight drivers off before the first clock and across reset clocks."""
+    # Run first in a fresh simulation so the OE flops still have their
+    # power-up values (X in Icarus, random with VERILATOR_RAND=2).
+    dut.rst_n.value = 0
+    await Timer(5, unit="ns")
+    assert int(dut.uio_oe.value) == 0
+    async def first_change():
+        await ValueChange(dut.uio_oe)
+
+    change = cocotb.start_soon(first_change())
+    for level in (0, 1, 0, 1, 0):
+        dut.clk.value = level
+        await Timer(10, unit="ns")
+    assert not change.done(), "OE changed while reset was held low"
+    change.cancel()
+    dut.rst_n.value = 1
+    await Timer(5, unit="ns")
+    assert int(dut.uio_oe.value) == 0
+
+
+@cocotb.test()
 async def test_ethernet_monitor_clock_origin(dut):
     """The reply monitor and the stimulus count the same clocks after reset."""
     from pemu.periph import EthMonitor
@@ -111,7 +133,17 @@ async def test_a16_reset_drive_to_release(dut):
     await Timer(2, unit="ns")
     dut.rst_n.value = 0
     await Timer(2, unit="ns")
+    assert gpio_outputs(dut) == (0xff, 0, 0)
+    # A pulse wholly between rising edges masks the live register. Releasing
+    # reset before it is sampled re-enables the same pins.
+    dut.rst_n.value = 1
+    await Timer(2, unit="ns")
     assert gpio_outputs(dut) == (0xff, 0xff, 0)
+    await FallingEdge(dut.clk)
+    await Timer(2, unit="ns")
+    dut.rst_n.value = 0
+    await Timer(2, unit="ns")
+    assert gpio_outputs(dut) == (0xff, 0, 0)
     await RisingEdge(dut.clk)
     await Timer(5, unit="ns")
     assert gpio_outputs(dut) == (0xff, 0, 0x7f)

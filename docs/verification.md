@@ -261,7 +261,8 @@ below close each of those gaps.
 
 The two runs have the same permitted edge times for each of the 15 protocol
 outputs under the program, host and control assumptions below. Output enables
-can change on permitted rising edges. SPI MISO is outside the theorem.
+can change on permitted rising edges and when the shared raw reset changes.
+SPI MISO is outside the theorem.
 [Pad assertions](../formal/ni_pad_chip.vh)
 
 **Theorem P (any program).** The proof compares two three-engine chip tops. Run them on the same program and configuration, with the host
@@ -278,7 +279,8 @@ are modelled, so `late` edges in the middle of a clock count. The set
 *may* write, by the ISA: their pin footprint (`set`/`out`/`mov` to pins or
 pindirs, side-set, the `DIFF` mirror; early writes after the rising edge,
 `late` writes after the falling edge), plus every pin on a host pin write
-or during reset. So the program and the decisions it makes fix **when** a
+or during reset. A raw reset transition also changes the mask applied to both
+chips' registered enables. So the program and the decisions it makes fix **when** a
 pad can change; data only decides **whether** it does. The assertions are
 on the chips' real output ports, and the RTL's internal `done`, `jump` and
 `annul` signals are **asserted** equal, never assumed.
@@ -377,9 +379,16 @@ rising edge of an arbitrary initial state, with reset unconstrained). The pin
 path (`PIN_OUT`, `PIN_OE`, `PIN_LATE`, priority, the registered pad controls
 and the falling-edge sample), driven by
 **any** engine writes, changes continuously driven data only on a pin some write names
-([`ni_pins.v`](../formal/ni_pins.v), both edges). Both raw GPIO pad controls must hold on every release and resume their
+([`ni_pins.v`](../formal/ni_pins.v), both edges). The pad OE equals zero whenever
+raw reset is low, including before the first edge from arbitrary register
+state, and otherwise equals the registered OE. Both raw GPIO pad controls must hold on every registered OE release and resume their
 architectural encoding on the next rising edge. Covers reach a normal
 release and a reset release with all eight GPIOs previously driving high.
+The chip regression also holds reset low before the first clock in Icarus
+and with random Verilator startup. For gate-level pad lint, constrain only
+`rst_n=0` in the mapped OE cone, leave every flop Q, macro output and other
+input free, and require `uio_oe != 0` to be unsatisfiable without stepping
+the clock. This branch has no `tools/gl_pad_lint.py`.
 The A7 Icarus regression also records every pad transition between samples.
 The theorems above do
 not rely on them. One subtlety the solver found while they were written:

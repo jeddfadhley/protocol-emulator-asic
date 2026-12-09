@@ -153,8 +153,11 @@
 // EITHER chip changes only on a pin in Opp of chip a (GPIO data is
 // compared while continuously driven, with OE checked on every edge): after a rising edge,
 // opp_pos/opp_oe of the clock that just ended; after a falling edge,
-// opp_neg (the late writes) and no output enable at all. The harness also
-// asserts a_opp_* == b_opp_*, so Opp is one set for both chips.
+// opp_neg (the late writes) and no clocked OE change. A raw reset transition
+// is a shared asynchronous OE opportunity, checked separately in ni_pins.v.
+// For data, reconstruct the previous pad enable using the previous reset.
+// For OE, apply today's reset to the previous register so chg_oe isolates
+// clocked changes. Both chips share Opp (a_opp_* == b_opp_*).
 `define NI_PAD_CLAIM \
   reg [15:0] opp_pos_q, opp_neg_q, opp_oe_q; \
   `NI_POSEDGE begin \
@@ -164,17 +167,19 @@
   end \
   reg [14:0] pad_a_q, pad_b_q; \
   reg [7:0]  oe_a_q, oe_b_q; \
+  reg rst_n_q; \
   reg [1:0]  f_half = 2'd0; \
   always @($global_clock) begin \
     pad_a_q <= a_pad; \
     pad_b_q <= b_pad; \
-    oe_a_q  <= a_uoe; \
-    oe_b_q  <= b_uoe; \
+    oe_a_q  <= a_pin_oe[7:0]; \
+    oe_b_q  <= b_pin_oe[7:0]; \
+    rst_n_q <= rst_n; \
     if (f_half != 2'd3) f_half <= f_half + 2'd1; \
   end \
-  wire [14:0] chg_a  = (a_pad ^ pad_a_q) & {7'h7f, a_uoe & oe_a_q}; \
-  wire [14:0] chg_b  = (b_pad ^ pad_b_q) & {7'h7f, b_uoe & oe_b_q}; \
-  wire [7:0]  chg_oe = (a_uoe ^ oe_a_q) | (b_uoe ^ oe_b_q); \
+  wire [14:0] chg_a  = (a_pad ^ pad_a_q) & {7'h7f, a_uoe & oe_a_q & {8{rst_n_q}}}; \
+  wire [14:0] chg_b  = (b_pad ^ pad_b_q) & {7'h7f, b_uoe & oe_b_q & {8{rst_n_q}}}; \
+  wire [7:0]  chg_oe = (a_uoe ^ (oe_a_q & {8{rst_n}})) | (b_uoe ^ (oe_b_q & {8{rst_n}})); \
   always @(*) begin \
     if (f_half >= 2'd2) begin \
       if (clk) begin \

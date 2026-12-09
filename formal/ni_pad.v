@@ -45,7 +45,8 @@
 //   real RTL) and THE CLAIM is on the pads themselves: in each half clock,
 //   every continuously driven pad (uo_out[6:0], enabled uio_out[7:0]) and every output enable
 //   (uio_oe[7:0]) of EITHER chip changes only on a pin in Opp, and Opp is
-//   the same for both chips. Opp for the half clock after a rising edge is
+//   the same for both chips. A transition of their shared raw reset also
+//   masks or unmasks OE in both chips. Opp for the half clock after a rising edge is
 //   the early footprint of the instructions evaluated in the clock before,
 //   plus every pin on a host pin write or reset; after a falling edge, the
 //   late footprint of the clock before. Without NI_HALF (one step per
@@ -87,7 +88,8 @@ module ni_pad (
   // edge to just after the next), as the RTL's own inputs are: the bus
   // comes from rising-edge flip-flops in pe_spi, the instruction from a
   // memory addressed by a rising-edge register. Input pins only reach the
-  // synchronizer's rising-edge flip-flops, so holding them loses nothing.
+  // synchronizer's rising-edge flip-flops. The one-chip pin proof also
+  // checks the raw reset gate with reset free on either half clock.
   reg clk = 1'b0;
   always @($global_clock) clk <= !clk;
 `define NI_IN(N, W) reg [W-1:0] N; always @($global_clock) if (!clk) N <= N``_i;

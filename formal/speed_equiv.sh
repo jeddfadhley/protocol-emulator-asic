@@ -22,23 +22,31 @@ cat > "$build/clock.v" <<VERILOG
 module speed_clock_top(input [7:0] ui_in, uio_in, input ena, rst_n,
                        output [7:0] uo_out, uio_out, uio_oe, output reg clk = 0);
   always @(\$global_clock) clk <= !clk;
-  wire [7:0] raw_data;
+  wire [7:0] raw_data, chip_oe;
+\`ifdef GOLD_RESET_OE
+  // The proposed interface adds this asynchronous mask to frozen v5-final.
+  assign uio_oe = chip_oe & {8{rst_n}};
+\`else
+  assign uio_oe = chip_oe;
+\`endif
   assign uio_out = raw_data & uio_oe;
   $top chip(.clk(clk), .rst_n(rst_n), .ena(ena), .ui_in(ui_in), .uio_in(uio_in),
-            .uo_out(uo_out), .uio_out(raw_data), .uio_oe(uio_oe));
+            .uo_out(uo_out), .uio_out(raw_data), .uio_oe(chip_oe));
 endmodule
 VERILOG
 
 for copy in gold gate; do
     dir=src
+    wrapper_flags=
     if [ "$copy" = gold ]; then
         dir=$build/gold
+        wrapper_flags=-DGOLD_RESET_OE
     fi
     sources=
     for f in $files; do sources="$sources $dir/$f.v"; done
     cat > "$build/$copy.ys" <<YOSYS
 read_verilog $sources
-read_verilog -formal $build/clock.v
+read_verilog -formal $wrapper_flags $build/clock.v
 hierarchy -check -top speed_clock_top
 proc
 flatten
