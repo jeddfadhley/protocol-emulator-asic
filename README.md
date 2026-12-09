@@ -105,6 +105,7 @@ Tang Nano 20K ports are built in CI but untested), see
 - Arithmetic is add, compare, CRC (up to 32 bits) and the shared multiply-accumulate unit; IP
   checksums run on the host.
 - Memories start undefined at power-up: the host writes before use.
+- Keep the clock running while reset is held: the output enables and pad data reach their reset values within 2 clocks (proved by the gl-synth reset check); before the first clock edge after power-on they are undefined.
 - Not yet tried with outside equipment (a real laptop, sensors), and the
   MicroPython board driver has run only against the model.
 

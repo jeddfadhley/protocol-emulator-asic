@@ -91,6 +91,7 @@ Reset clears `PIN_OE` and `PIN_OUT[7:0]` on the same clock edge. In RTL
 simulation a GPIO that was driven high, with an external pull-up, stays high
 through reset (`test/test.py:test_a16_reset_drive_to_release`). The order in
 which the two changes reach a pad on silicon is outside this spec.
+Keep the clock running while reset is held: the output enables and pad data reach their reset values within 2 clocks (proved by the gl-synth reset check, [`tools/gl_pad_lint.py`](../tools/gl_pad_lint.py)); before the first clock edge after power-on they are undefined.
 
 When a GPIO releases, its pad data controls retain their previous value on
 that rising edge, including the rising edge that samples reset. A late
