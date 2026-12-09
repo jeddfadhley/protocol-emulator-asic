@@ -22,6 +22,10 @@ N = {
     # Blind coverage of sigrok's 68 logic-level decoders (stranger/ROUND3-RESULTS.md on stranger-round3 86728abd).
     # Strict excludes breaches and harness follow-ups; raw 65 of 68 is shown only in the details.
     "blind-strict": "60 of 68",
+    # stranger/SWEEP.md pre-registers 7 measurement decoders that never count as protocols; 6 of them passed (jitter broke a rule).
+    "blind-split": "54 protocols and 6 measurement decoders",
+    "blind-new": "36 protocols and 6 measurement decoders",  # reconciliation: z80 was never shipped
+    "blind-shipped": "18",
     "blind-raw": "65 of 68",
     "round3": "19 of 19",
     "round3-breaches": "0",
@@ -51,6 +55,7 @@ N = {
     "outside-pass": "164",
     "outside-fail": "16",
     "gl-clocks": "41,221",
+    "gl-timed-count": "169 of 169",  # per corner, run gl-timed-run; lock run 48363499661 has 178 per corner, waiting on a rerun of shard slow 8
     "gl-timed-run": 48276273354,  # gl-timed on gltimed-fix a0f520c3, signed-off layout 48222617918; lock-layout rerun queued
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
@@ -64,6 +69,7 @@ N = {
     "bridge-board": "5,000 of 5,000",
     "board-probe-rev": "ca01aff5",
     "vga-fix-rev": "f9ef1c4b",
+    "board-capture-run": 48370602267,  # sigrok-cli on the board captures (branch board-capture 4777d9f1)
     "fpga-run": "48274166148",
     # Bridge (branch bridge, docs/bridge.md, commit 0d698c6b).
     "bridge-window": "1,982 to 1,988 clocks",
@@ -81,7 +87,9 @@ def run(key, label):
     return f'<a href="{RUNS}{N[key]}">{label}</a>'
 
 
+MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
+
 # The description repeats blind-strict in words; keep them in step.
 DESCRIPTION = (f"Chronium is a protocol chip for Tiny Tapeout whose pin timing you can calculate. A proof on the whole chip shows that data "
-               f"cannot move an output edge. 60 of sigrok's 68 logic-level decoders passed blind on the reference model. "
+               f"cannot move an output edge while the program's branches and waits decide the same way. 60 of sigrok's 68 logic-level decoders (54 protocols, 6 measurement decoders) passed blind on the reference model. "
                f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

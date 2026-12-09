@@ -191,7 +191,7 @@ def reference(viewer):
             f'<a class="go" href="{url}">Open</a></article>' for url, title, note in items) + '</div>'
     # One card grid first (manuals and browser tools together); details below. Same doc layout as the other inner pages.
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
-            '<p class="lead">Manuals, records and tools. Each page opens with a short summary; the full manual is on GitHub.</p></header>'
+            '<p class="lead">Manuals, records and tools.</p></header>'
             + grid(cards)  # playground and audio are in the header nav and on Demos
             + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 

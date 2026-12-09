@@ -14,13 +14,13 @@ LOCK: `build_site.py --update-summary` rewrites the draw-summary block below wit
 
 Chronium is a small chip that can speak almost any wire protocol, because every protocol is a program. You load the program, and you can work out from it, by hand, exactly when each pin will change. [Manual](isa.md) · [Pins](../info.yaml)
 
-![A host loads programs over four SPI pins; three engines inside Chronium each run their own program and drive 20 protocol pins to the device](figures/wu-how-it-runs.svg)
+![Angled view of the signed-off layout: power straps glowing pink to amber above cyan, pink and purple signal wiring, with four lavender SRAM blocks over a magenta grid floor](media/render/pemu-v5-hero-1200.jpg)
 
-*A host loads the programs once; after that the three engines keep time on their own.*
+*Chronium's signed-off layout: three engines, four memories, IHP 130 nm.*
 
 <!-- draw-summary -->
 
-**60 of sigrok's 68 logic-level decoders passed blind on the reference model.** Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 41 of the 60 are protocols the chip had no program for; 19 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
+**60 of sigrok's 68 logic-level decoders passed blind on the reference model** (54 protocols and 6 measurement decoders). Fresh AI agents, with no project history, wrote each transmitter from the manual alone, and sigrok's own decoder judged it. 36 protocols and the 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind. [Results](#protocol-draw-results) · [Round 3 record](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md)
 
 <!-- /draw-summary -->
 
@@ -83,7 +83,17 @@ Measured widths: 20.0 ± 0.3 ns with no traffic, 19.9 ± 0.3 ns with the host ha
 
 The window starts 1,982 clocks + 12.3 ns after the DMX edge, as predicted: the same pad delay as the reflex band.
 
-The VGA demo also runs on a real monitor from the board. The board found one bug, in the host tool, not the chip: it dropped its last writes on exit, so the engines never started. It now waits for every reply first. [Fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
+The rest of the board suite, run the same evening:
+
+| Test on the board | Result |
+|---|---|
+| Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s | 131 million bits, 0 errors |
+| Timing X-ray: the UART receiver hit with glitches, compared with the prediction from its program | 0 of 20,153 cells differ |
+| 10 protocols captured on the 5 ns probe and decoded by `sigrok-cli` (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies) | same decode as the stand-in; 1,615 of 1,616 edges within one sample of the model ([sigrok 48370602267](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48370602267)) |
+| Sound-card mode: a full song played from the board and recorded on the probe | 0.98 correlation with the stream sent |
+| VGA video on a real monitor | runs on its own after setup |
+
+The board found three bugs, all in the host tool and all fixed, and no chip faults. [Captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) · [X-ray fix 3da348f2](https://github.com/jeddfadhley/protocol-emulator-asic/commit/3da348f2) · [Exit fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
 
 ## Architecture
 
@@ -104,38 +114,34 @@ The instruction set follows the Raspberry Pi RP2040's PIO blocks. The additions 
 
 Every protocol the brief names is a short program, checked by code the project did not write.
 
-The catalogue has 27 protocols in 2 to 64 instructions, plus a USB device, video and audio. Below, "sigrok" means the open-source sigrok decoder, written by other people, reads the trace; "proof" means a formal check of the program against the protocol's rules. [Full catalogue](new-protocols.md#every-program-with-its-size) · [sigrok checks](../sw/pemu/independent.py#L752) · [Program proofs](../formal/prog/run.sh)
+The catalogue has 27 protocols in 2 to 64 instructions, plus a USB device, video and audio. "sigrok": the open-source decoder read the trace; "proof": a formal check against the protocol's rules. [Full catalogue](new-protocols.md#every-program-with-its-size) · [sigrok checks](../sw/pemu/independent.py#L752) · [Program proofs](../formal/prog/run.sh)
 
-| Protocol | Program (instructions) | Roles | Checked by |
-|---|---|---|---|
-| UART | `uart_tx` 6, `uart_rx` 11 | transmit, receive | sigrok; proof (both) |
-| SPI | `spi_master` 4, `spi_device` 19, `spi_fast` 2 | controller, device; 25 MHz clock from RAM | sigrok (both roles); proof (`spi_master`) |
-| I2C | `i2c_master` 27 | controller with clock stretching and timeout | sigrok; proof |
-| USB low speed | `usb_ls_tx` 8, `usb_ls_rx` 10, `usb_ls_dev` 346 | transmit, sniff, device with enumeration | sigrok (signalling, packet and request decoders) |
-| USB full speed | `usb_fs_rx` 36 | receive, with the line decoder | device model |
-| 10BASE-T Ethernet | `eth_tx` 16, `eth_rx` 15, checksum variants 31 and 28 | transmit, receive, CRC-32 on chip | proof (`eth_tx`); device model with clock drift and jitter |
-| JTAG | `jtag` 7 | probe | sigrok |
-| SWD | `swd` 13 | host | sigrok |
-| PS/2 | `ps2_host` 29 | host, both directions | sigrok |
-| CAN | `can_tx` 21, `can_rx` 64, `can_rx_line` 42 | transmit with arbitration, receive with ACK | sigrok |
+| Protocol | Program (instructions) | Checked by |
+|---|---|---|
+| UART | `uart_tx` 6, `uart_rx` 11 | sigrok; proof |
+| SPI controller and device | `spi_master` 4, `spi_device` 19 | sigrok; proof (controller) |
+| I2C controller | `i2c_master` 27 | sigrok; proof |
+| USB low speed | `usb_ls_tx` 8, `usb_ls_rx` 10, device 346 | sigrok |
+| USB full speed, receive | `usb_fs_rx` 36 | device model |
+| 10BASE-T Ethernet | `eth_tx` 16, `eth_rx` 15 | proof (transmit); device model |
+| JTAG, SWD, PS/2 | 7, 13, 29 | sigrok |
+| CAN | `can_tx` 21, `can_rx_line` 42 | sigrok |
 
 The USB device replies 117 clocks (3.51 bit times) after the host's packet, inside USB's 2 to 6.5 bit-time window. A simulated Linux-style host enumerates it; it has not met a real PC. [USB device](usb-device.md) · [Ethernet](ethernet.md)
 
 ## Protocol draw results
 
-sigrok has 68 decoders that read logic signals directly. For each, a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual, and sigrok's decoder judged it on the reference model. 60 passed: 41 are protocols the chip had no program for, and 19 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
+sigrok has 68 decoders that read logic signals directly. For 67 of them a fresh AI agent (Claude), with no project history or human help, wrote a transmitter from the manual (ir_irmp has no attempt yet), and sigrok's decoder judged it on the reference model. 60 passed: 54 protocols and 6 measurement decoders, which the pre-registered rules count apart from protocols. 36 of the protocols and all 6 measurement decoders were new to the chip; 18 are protocols it already ships, rewritten blind in Round 3. A pass counts only if the agent kept to the access rules; five more passed but broke them. [Rules](../stranger/README.md#the-rules) · [The 68](../stranger/SWEEP.md#the-catalogue-and-what-the-sweep-covers)
 
 Every decoder, its round and its outcome: [Protocol results](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round 3 results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3-RESULTS.md) · [The sweep](../stranger/SWEEP.md)
 
-Round 3 gave each agent its own locked-down sandbox and withheld the project's own code for that protocol. Its judging seed was drand round 34676212, published after the agents finished. [Round 3 rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3.md)
-
-**The agents could read the published decoder source and the judge, so this is not a hidden test.** It shows the manual is enough to write a working transmitter. Only transmitters were tested.
+**The agents could read the published decoder and judge source, so this is not a hidden test.** It shows the manual is enough to write a working transmitter; only transmitters were tested. [Round 3 rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/86728abd/stranger/ROUND3.md)
 
 ### Draws 1 and 2 on the chip RTL
 
-Every draw-1 and draw-2 attempt was rerun on the final RTL through the real SPI pins. The RTL matched the model on every clock (100.6 million), and 18 of 20 decode. Two draw-1 passes used host help (a CRC-32, a Morse table). [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774) <!-- LOCK: stranger-rtl 48221258774 ran on 65634bd (before the pad fix); rerun on the lock commit. -->
+Rerun on the RTL before the last pad fix (`65634bd`) through the real SPI pins, the 20 drawn attempts matched the model on every clock (100.6 million) and 18 of 20 decode. [RTL reruns](../stranger/README.md#rule-8-reruns-on-the-rtl) · [stranger-rtl 48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774) <!-- LOCK: stranger-rtl 48221258774 ran on 65634bd (before the pad fix); rerun on the lock commit. -->
 
-**Why LFAST and FlexRay fail over SPI.** Both need a new word from the host every 100 to 160 clocks, but an SPI write takes about 220. Staging the frame in the packet RAM makes both pass; that follow-up is not blind and does not change the counts. [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md) <!-- LOCK: the DMA retry (FlexRay 296/296, LFAST 192/192) is on branch gpt-recipes-final 4201c56; repoint once on the lock commit, or delete the last two sentences. -->
+LFAST and FlexRay fail there because they need a host word every 100 to 160 clocks and an SPI write takes about 220; staged in the packet RAM, both pass (not blind, not counted). [Host-rate experiment](../test/stranger_slowhost.py) · [DMA retry](https://github.com/jeddfadhley/protocol-emulator-asic/blob/4201c56/stranger/retries/README.md) <!-- LOCK: the DMA retry (FlexRay 296/296, LFAST 192/192) is on branch gpt-recipes-final 4201c56; repoint once on the lock commit, or delete the last two sentences. -->
 
 **Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed: each frame ends with the XOR of its bytes, the chip has no XOR instruction, so the agent set the CRC unit's polynomial to x⁸ + 1, which computes exactly that XOR. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) · [Agent's notes](../stranger/maple_bus/NOTES.md)
 
@@ -153,11 +159,11 @@ Every check, from whole-chip proofs to the board, with its CI run, is on the [Ve
 
 ### The pin-timing proof
 
-A proof can pass for the wrong reason, so 48 deliberately broken versions each drop one assumption and must fail; all 48 do. The two proofs take 23 and 33 minutes in CI. [Step-by-step argument](verification.md#2-the-timing-guarantee-step-by-step) · [Broken versions](../formal/ni_pad_sanity.sh)
+A proof can pass for the wrong reason, so 48 deliberately broken versions each drop one assumption and must fail; all 48 do. The two proofs take 28 and 19 minutes in CI. [Step-by-step argument](verification.md#2-the-timing-guarantee-step-by-step) · [Broken versions](../formal/ni_pad_sanity.sh)
 
 ### The clean-room model
 
-A second model written from the manual alone agrees with the first on every clock in 635 of 635 runs, after four same-clock cases the manual left open were written down. [Clean-room model](../sw/indep/model2.py)
+A second model written from the manual alone agrees with the first on every clock in 635 of 635 runs (a local run, not in CI), after four same-clock cases the manual left open were written down. [Clean-room model](../sw/indep/model2.py)
 
 ### AI-assisted
 
