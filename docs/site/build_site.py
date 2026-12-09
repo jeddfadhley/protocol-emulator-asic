@@ -53,6 +53,10 @@ SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "view
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
 
+# Paints the page-transition band (transition.css) with palette blocks in a random order on each navigation.
+VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return;let c=["#FF00FF","#FF00AA","#550055","#55FFFF","#000055"].sort(()=>Math.random()-.5),s="";for(let y=0;y<12;y++)for(let x=0;x<22;x++)s+=`<rect x=\'${x}\' y=\'${y}\' width=\'1\' height=\'1\' fill=\'${c[Math.min(4,Math.max(0,(x/4.4|0)+(Math.random()*3|0)-1))]}\'/>`;document.documentElement.style.setProperty("--vt-band",`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 22 12\' preserveAspectRatio=\'none\' shape-rendering=\'crispEdges\'>${s}</svg>`)}")`)})</script>'
+
+
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
     # Pages outside the top bar name themselves.
@@ -89,7 +93,7 @@ def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og.jpg">
 <meta name="twitter:description" content="{description}"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
+<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="transition.css">{VT_JS}{tags}</head>
 <body class="report"><a class="skiplink" href="#content">Skip to content</a>{nav(current=path)}
 <main id="content">{strip_comments(rename(body))}</main>{footer()}</body></html>"""
 
@@ -309,7 +313,7 @@ def publish_tools(out):
                   f'<link rel="canonical" href="{SITE}{tool}/index.html"><meta name="twitter:card" content="summary_large_image">'
                   '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml">'
                   '<link rel="apple-touch-icon" href="../apple-touch-icon.png">')
-        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"></head>', 1)
+        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="../transition.css">' + VT_JS + '</head>', 1)
         text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
@@ -337,7 +341,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
