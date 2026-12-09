@@ -38,6 +38,8 @@ A USB logic analyser is no longer needed: the scope's logic pod does that job.
   built-in signal). Proves the new features run on hardware.
 - [ ] **1b. Rehearse the lab signals:** `python3 -m pemu.fpga lab ...` for each
   signal used in sitting 2, so nothing is debugged in the lab.
+- [ ] Wire the MicroPython XIAO for SPI, load `pemu_basys3_pico.bit` and press the Basys centre reset. [Image, wiring and mpremote setup](https://github.com/jeddfadhley/protocol-emulator-asic/tree/7170cd3b6193c996a90acb7917f4bf81903505bf/pico)
+  From the repo root, run `python3 pico/morse_board.py --port XIAO_PORT "SOS TEST"`. LED 8 and JB1 key high for 40 ms per dot and 120 ms per dash.
 
 ## Sitting 2: the lab, with the RTB2004 (about 2.5 hours)
 
