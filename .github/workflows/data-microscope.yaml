@@ -12,6 +12,8 @@
 name: data-microscope
 
 on:
+  # create: registers the workflow when the branch is pushed; the jobs are skipped.
+  create:
   workflow_dispatch:
     inputs:
       gds_run_id:
@@ -33,6 +35,7 @@ permissions:
 
 jobs:
   plan:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
