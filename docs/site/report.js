@@ -125,6 +125,28 @@ document.querySelectorAll("video[data-autoloop]").forEach(video => {
   if (!still.matches) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
 });
+// Landing hero: the layout turntable. The poster stays for reduced motion and without JS; a click, Enter or Space pauses.
+document.querySelectorAll("[data-spin]").forEach(box => {
+  if (still.matches) return;
+  const base = box.dataset.spin;
+  const video = document.createElement("video");
+  Object.assign(video, {muted: true, loop: true, playsInline: true, preload: "auto", poster: base + "-poster.png"});
+  video.setAttribute("muted", ""); video.setAttribute("aria-hidden", "true");
+  for (const [ext, type] of [["webm", "video/webm"], ["mp4", "video/mp4"]]) {
+    const source = document.createElement("source"); source.src = base + "." + ext; source.type = type; video.append(source);
+  }
+  box.append(video);
+  box.setAttribute("role", "button"); box.tabIndex = 0;
+  const label = () => box.setAttribute("aria-label", (video.paused ? "Play" : "Pause") + " the turning layout");
+  const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+  video.addEventListener("playing", () => { box.classList.add("playing"); box.classList.remove("paused"); label(); });
+  video.addEventListener("pause", () => { box.classList.replace("playing", "paused"); label(); });
+  box.addEventListener("click", toggle);
+  box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  still.addEventListener("change", () => { if (still.matches) video.pause(); });
+  label();
+  video.play().catch(() => {});
+});
 function openLinkedSection() {
   const id = location.hash.slice(1);
   const section = document.getElementById(id);
