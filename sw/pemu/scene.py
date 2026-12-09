@@ -461,7 +461,10 @@ class Scene:
         words = []
         for y, rec in enumerate(self.records):
             if rec[0] == "sky":
-                words.append(0)
+                if y and self.records[y - 1][0] == "sky":
+                    words[-1] += 1          # one more line in this sky run
+                else:
+                    words.append(0)
             elif rec[0] == "sun":
                 _, L, W, c = rec
                 words += [1 << 14 | L << 8 | c, W << 8]
@@ -544,11 +547,11 @@ class Scene:
         return rows
 
     def budget(self):
-        used = sum(1 if r[0] == "sky" else 2 for r in self.records) + 2
+        used = len(self.stream())         # the records, with the 2 for the frame's end
         car = len(self.car_words()) + len(self.palm_words())
         prog = self.program()
         out = [f"packet RAM: {used + car} / {vga.RAM_WORDS} words: the scene's line records {used} "
-               f"(sky 1, sun and ground 2 a line, 2 for the frame's end)"
+               f"(1 a run of sky lines, sun and ground 2 a line, 2 for the frame's end)"
                + (f", the car {len(self.car_words())} (6 a row of 4 lines, 12 more)" if car else "")
             + (f", the palms {len(self.palm_words())} (the bitmap a word a row, 5 a palm)" if self.palms else "")]
         if self.car:

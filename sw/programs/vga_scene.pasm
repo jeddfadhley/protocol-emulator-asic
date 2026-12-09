@@ -14,7 +14,7 @@
 ; (vga.line_byte, both syncs idle).
 ;
 ; The stream, one record per visible line, the kind in the top 2 bits:
-;   sky:      [000 | 13 unused]
+;   sky:      [000 | n - 1]: a run of n sky lines (one colour)
 ;   sun:      [01 | L 6 | sun 8] [W 8 | 8 unused]: sky, the sun from pixel
 ;             4 + 8 (BASE + 1) + LEFT_DELAY / 2 + 2L for 2W + 3
 ;             pixels, then sky again
@@ -74,9 +74,16 @@ drop:
     out null, 16
     jmp x--, drop
     jmp next
-; ---- sky, and sun (the same start) ----
+; ---- a run of sky lines ----
 sky:
-    out null, 13                ; (the OSR is now empty: no sun)
+    out x, 13                   ; lines in the run - 1
+skyl:
+    wait 1 flag LINE    [31]
+    nop                 [14]
+    mov pins, y         [LEFT_DELAY]    ; the line's first pixel
+    jmp x--, skyl
+    jmp next
+; ---- sun ----
 sun:
     wait 1 flag LINE    [31]
     nop                 [14]
