@@ -1,0 +1,11 @@
+# can_tx, CLKDIV 1 (1 Mbit/s at 50 MHz): 1 bit = 25 ticks = 50 clocks.
+# Frame start, identifier 0x000: SOF, identifier, RTR, IDE, r0, DLC, all dominant (0).
+# bits: the level of each bit; S a stuff bit (after 5 equal bits)
+clock   -100      0         100       200       300       400       500       600       700       800       900    (1 column = 10 clocks)
+        |.........|.........|.........|.........|.........|.........|.........|.........|.........|.........|.........
+bits                0    0    0    0    0    S    0    0    0    0    0    S    0    0    0    0    0    S    0    0
+        __________                         _____                         _____                         _____
+TXD               |________________________|    |________________________|    |________________________|    |_________
+
+runs, in clocks, from clock -100:
+TXD     1x100 0x250 1x50 0x250 1x50 0x250 1x50 0x100
