@@ -5,6 +5,7 @@
 Runs the shipped uart_tx.pasm on the Python reference model (sw/pemu) with CLKDIV 4 (one tick = 5 clocks), once per
 byte, and records for every tick which instruction ran and the TX pin level after it. Also stores the assembler's
 timing pass for the same program, as printed by `python3 -m pemu.asm --timing programs/uart_tx.pasm`.
+It also runs scrolly_branchy.pasm, a transmitter that branches on each bit, as the baseline.
 The small checked-in file lets Pages build without the model. Ticks are counted as the timing pass counts them:
 tick 0 is the tick on which `pull` completes.
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sw"))
+from pemu.asm import assemble_file  # noqa: E402
 from pemu.model import Core, A_PIN_SET, A_CTRL, R_FIFO, engine_base  # noqa: E402
 from pemu.host import ModelHost, EngineConfig, setup_writes, ctrl  # noqa: E402
 from pemu.scenarios import program, UART_TX_PIN  # noqa: E402
@@ -28,8 +30,11 @@ TICKS = 81             # ticks 0..80: one whole frame, pull to pull
 BYTES = [0x55, 0x0F]   # the two bytes of docs/figures/wu-claim.svg
 
 
-def run(byte):
-    prog = program("uart_tx")
+BRANCHY = Path(__file__).with_name("scrolly_branchy.pasm")   # the baseline: branches on each bit; not shipped
+
+
+def run(byte, prog=None):
+    prog = prog or program("uart_tx")
     core = Core()
     host = ModelHost(core)
     cfg = EngineConfig(clkdiv=DIV, out_base=UART_TX_PIN, set_base=UART_TX_PIN, set_count=1, out_right=True, x=7)
@@ -59,10 +64,10 @@ def run(byte):
     return {"byte": byte, "owner": owner, "level": level, "edges": edges}
 
 
-def timing():
+def timing(path=ROOT / "sw/programs/uart_tx.pasm"):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        timing_main([str(ROOT / "sw/programs/uart_tx.pasm")])
+        timing_main([str(path)])
     lines = out.getvalue().splitlines()
     writes = {}
     for line in lines:
@@ -79,6 +84,15 @@ def main():
     grid = sorted({1 + 8 * k for k in range(10)})
     for r in runs:
         assert set(r["edges"]) <= set(grid), "an edge is off the ticks the timing pass lists"
+    # Baseline: the same bytes from a transmitter that branches on each bit. The timing pass must flag it,
+    # and its edges must leave the grid, or it is no baseline.
+    flagged, _ = timing(BRANCHY)
+    assert any("DATA CAN MOVE A PIN WRITE" in line for line in flagged), "the timing pass did not flag the baseline"
+    base = [run(b, assemble_file(str(BRANCHY))) for b in BYTES]
+    for r in base:
+        r.pop("owner")
+        r["late"] = [min(e - g for g in grid if g <= e) for e in r["edges"]]      # ticks after the grid line before it
+        assert max(r["late"]) > 0
     data = {
         "source": "sw/programs/uart_tx.pasm on the reference model, CLKDIV 4; python3 docs/site/scrolly_trace.py",
         "clkdiv": DIV, "clocks_per_tick": CPT, "clk_hz": 50_000_000, "ticks": TICKS,
@@ -87,9 +101,12 @@ def main():
         "timing_tool": lines,
         "write_ticks": grid,
         "runs": runs,
+        "baseline": {"source": "docs/site/scrolly_branchy.pasm (not shipped), same model, same configuration",
+                     "flag": [line for line in flagged if "DATA CAN MOVE" in line or "decides on" in line], "runs": base},
     }
     path = Path(__file__).with_name("scrolly-uart.json")
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print("baseline: " + "; ".join(f"0x{r['byte']:02X} edges at ticks {r['edges']}, late by {r['late']}" for r in base))
     print(f"wrote {path.name}: " + "; ".join(f"0x{r['byte']:02X} edges at ticks {r['edges']}" for r in runs))
 
 

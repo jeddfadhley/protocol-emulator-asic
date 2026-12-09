@@ -219,7 +219,6 @@ def reference(viewer):
     # Verification is in the header nav, so it gets no card.
     cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
     cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
-    cards.append(("tour.html", "Take the layout tour", "Scroll through the signed-off layout, block by block."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
@@ -338,7 +337,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)

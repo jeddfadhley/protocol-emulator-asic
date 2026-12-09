@@ -257,10 +257,11 @@ def rev_source(rev_key, path, label):
     return f'<a href="{REPO}/blob/{N[rev_key]}/{path}">{escape(label)}</a>'
 
 
-GRID_STEPS = [(("draw 1", "draw 2"), "Two random draws", "20 decoders drawn at random; {n} passed blind."),
+GRID_STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
+               "Usually a project tests its transmitter against its own receiver. Here sigrok’s decoder is the judge: {n} of 20 drawn at random passed."),
               (("sweep",), "The rest of the catalogue", "{n} more passed with no rule broken."),
               (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten blind: {n} of {n}."),
-              (("round 4",), "Round 4", "{n} of the last 8 passed. ir_irmp was not judged (a harness fault), so it is not counted.")]
+              (("round 4",), "Round 4", "{n} of the last 8 passed; ir_irmp was not judged (a harness fault). A pass here does not rest on the project’s own reading of a protocol.")]
 
 
 def coverage_scroll():
@@ -282,8 +283,10 @@ def coverage_scroll():
         at = order.get(k, len(GRID_STEPS) - 0.15)        # the one not judged appears last
         return m.group(0)[:-1] + K(o=[(at, 0.14), (at + 0.03, 1)]) + ">"
     stage = re.sub(r'<li class="[^"]*">', dim, stage.replace('class="tap-name"', 'class="tap-name" hidden'))
+    judge = ('<p class="sc-judge">Each square is one protocol: <b>a transmitter written blind</b> by a fresh AI agent, '
+             'judged by <b>the decoder sigrok’s authors wrote</b>.</p>')
     tally = f'<p class="sc-tally"><b><span{K(n=keys)}>{done}</span> of {len(rounds)}</b><span>passed blind</span></p>'
-    return section("grid", coverage_grid(), tally + stage, steps, track=40)
+    return section("grid", coverage_grid(), f'<div class="sc-head">{tally}{judge}</div>' + stage, steps, track=40)
 
 
 def coverage_grid():

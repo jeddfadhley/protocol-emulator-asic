@@ -65,69 +65,77 @@ def svg(w, h, label, body, narrow):
 
 # ---------------------------------------------------------------- a. the claim
 
+RED = "#FF8095"
+
+
 def scene_claim(d, narrow):
-    a, b = d["runs"]
+    a, b = d["runs"]                       # uart_tx.pasm, bytes A and B
+    base = d["baseline"]["runs"]           # the same bytes from the transmitter that branches on each bit
     grid = d["write_ticks"]
-    W, H = (380, 232) if narrow else (760, 232)
+    ns = d["clocks_per_tick"] * 1e9 / d["clk_hz"]
+    W, H = (380, 236) if narrow else (760, 236)
     L, R = (60, 372) if narrow else (128, 744)
     T0, T1 = -3, 81
     x = lambda tick: L + (R - L) * (tick - T0) / (T1 - T0)
-    rows = [(40, S1), (112, S2)]
+    rows = [(44, S1), (116, S2)]
     span = R - x(T0) + 6
-    passes = lambda tick: 1.05 + 0.7 * (x(tick) - x(T0)) / span      # f at which the cover uncovers this tick
+    passes = lambda tick: 1.1 + 0.7 * (x(tick) - x(T0)) / span       # f at which the cover uncovers this tick
+    leave, enter = [(1.93, 1), (2.02, 0)], [(2.02, 0), (2.25, 1)]      # baseline out, then Chronium in
     s = []
-    # waves: both copies send the first byte; copy B then changes to the second
-    s.append(wave(a["level"], x, rows[0][0], rows[0][0] + 40, x(T0), R, S1))
-    s.append(wave(a["level"], x, rows[1][0], rows[1][0] + 40, x(T0), R, S2, K(o=[(2.15, 1), (2.45, 0)])))
-    s.append(wave(b["level"], x, rows[1][0], rows[1][0] + 40, x(T0), R, S2, K(o=[(2.25, 0), (2.55, 1)])))
-    s.append(rect(x(T0) - 3, rows[0][0] - 8, span, 136, BG, extra=K(x=[(1.05, 0), (1.75, span)])))
-    # the grid: the ticks at which the timing pass says this program writes the pin
+    for (top, colour), slow, fixed in zip(rows, base, (a, b)):
+        s.append(wave(slow["level"], x, top, top + 40, x(T0), R, RED, K(o=leave)))
+        s.append(wave(fixed["level"], x, top, top + 40, x(T0), R, colour, K(o=enter)))
+    s.append(rect(x(T0) - 3, rows[0][0] - 8, span, 136, BG, extra=K(x=[(1.1, 0), (1.8, span)])))
+    # the grid: the ticks at which the timing pass says uart_tx writes the pin
     for i, tick in enumerate(grid):
         at = 0.12 + 0.06 * i
-        s.append(f'<path d="M{num(x(tick))} 26V176" stroke="{DIM}" stroke-dasharray="3 4"{K(o=[(at, 0.3), (at + 0.1, 1)])}/>')
+        s.append(f'<path d="M{num(x(tick))} 30V180" stroke="{DIM}" stroke-dasharray="3 4"{K(o=[(at, 0.3), (at + 0.1, 1)])}/>')
         if not narrow or i % 2 == 0:
-            s.append(text(x(tick), 200, tick, "mo", anchor="middle", extra=K(o=[(at, 0.35), (at + 0.1, 1)])))
-    s.append(f'<path d="M{num(x(T0))} 180H{R}" stroke="{DIM}"/>')
+            s.append(text(x(tick), 204, tick, "mo", anchor="middle", extra=K(o=[(at, 0.35), (at + 0.1, 1)])))
+    s.append(f'<path d="M{num(x(T0))} 184H{R}" stroke="{DIM}"/>')
     for tick in range(0, T1):
-        s.append(f'<path d="M{num(x(tick))} 180v{6 if tick in grid else 3}" stroke="{DIM}"/>')
-    s.append(text(L - (10 if narrow else 16), 200, "TICK", "px", DIM, "end", 11 if narrow else 12))
-    # edge markers
+        s.append(f'<path d="M{num(x(tick))} 184v{6 if tick in grid else 3}" stroke="{DIM}"/>')
+    s.append(text(L - (10 if narrow else 16), 204, "TICK", "px", DIM, "end", 11 if narrow else 12))
+    # baseline: a red square on every edge that left the grid
+    worst = 0
+    for (top, _), slow in zip(rows, base):
+        for tick, late in zip(slow["edges"], slow["late"]):
+            worst = max(worst, late)
+            if late:
+                at = passes(tick)
+                s.append(rect(x(tick) - 4, top + 16, 8, 8, RED, extra=K(o=[(at, 0), (at + 0.03, 1)] + leave)))
+    # Chronium: a hollow square where copy B has no edge and copy A has one, on the same line
     kept = set(b["edges"])
     for tick in a["edges"]:
-        at = passes(tick)
-        s.append(rect(x(tick) - 4, rows[0][0] + 16, 8, 8, S1, extra=K(o=fade(at, at + 0.04))))
-        gone = tick not in kept
-        s.append(rect(x(tick) - 4, rows[1][0] + 16, 8, 8, S2, extra=K(o=fade(at, at + 0.04, (2.15, 2.4)) if gone else fade(at, at + 0.04))))
-        if gone:
+        if tick not in kept:
             y = rows[1][0] + (0 if b["level"][tick] else 40)
-            s.append(rect(x(tick) - 5, y - 5, 10, 10, BG, S2, 2, extra=K(o=fade(2.45, 2.7))))
-    # labels
-    for k, (top, colour) in enumerate(rows):
-        name = "AB"[k] if narrow else "COPY " + "AB"[k]
-        s.append(text(6 if narrow else 16, top + 16, name, "px", colour, size=16 if narrow else 14))
-        first = text(6 if narrow else 16, top + 37, f'0x{a["byte"]:02X}', "mo", size=14)
-        if k == 0:
-            s.append(first)
-        else:
-            s.append(first.replace("<text", "<text" + K(o=[(2.15, 1), (2.4, 0)]), 1))
-            s.append(text(6 if narrow else 16, top + 37, f'0x{b["byte"]:02X}', "mo", size=14, extra=K(o=fade(2.3, 2.55))))
-    gone = len(set(a["edges"]) - kept)
-    moved = len(kept - set(grid))
-    s.append(text(R, 224, f"{gone} EDGES GONE, {moved} MOVED", "px", S1, "end", 13, K(o=fade(2.6, 2.8))))
-    label = (f'Two copies of the chip run the UART transmitter. Both send 0x{a["byte"]:02X}, then copy B sends 0x{b["byte"]:02X}: '
-             f'{gone} of its edges vanish and none moves off the ticks the program fixes.')
-    return svg(W, H, label, "".join(s), narrow), gone, len(a["edges"])
+            s.append(rect(x(tick) - 5, y - 5, 10, 10, BG, S2, 2, extra=K(o=fade(2.3, 2.45))))
+    for (top, colour), r in zip(rows, (a, b)):
+        s.append(text(6 if narrow else 16, top + 16, "BYTE" if not narrow else "", "px", DIM, size=12))
+        s.append(text(6 if narrow else 16, top + (26 if narrow else 37), f'0x{r["byte"]:02X}', "mo", size=14))
+    gone, moved = len(set(a["edges"]) - kept), len((kept | set(a["edges"])) - set(grid))
+    tag = lambda words, colour, k: text(R, 16, words, "px", colour, "end", 11 if narrow else 12, K(o=k))
+    s.append(tag("BRANCHES ON EACH BIT", RED, fade(1.02, 1.12, (1.93, 2.02))))
+    s.append(tag("CHRONIUM UART_TX", S1, enter))
+    s.append(text(R, 228, f"EDGES UP TO {worst * ns:.0f} NS LATE", "px", RED, "end", 13, K(o=fade(1.8, 1.88, (1.93, 2.02)))))
+    s.append(text(R, 228, f"{gone} EDGES GONE, {moved} MOVED", "px", S1, "end", 13, K(o=fade(2.48, 2.6))))
+    label = (f'Bytes 0x{a["byte"]:02X} and 0x{b["byte"]:02X} sent twice. From a transmitter that branches on each bit, edges land up to '
+             f'{worst * ns:.0f} ns after the ticks the program fixes. From the Chronium transmitter, {gone} edges vanish and none moves.')
+    return svg(W, H, label, "".join(s), narrow), gone, worst * ns
 
 
 def claim(d):
-    w, gone, total = scene_claim(d, False)
+    w, gone, late = scene_claim(d, False)
     n, _, _ = scene_claim(d, True)
     a, b = d["runs"]
     grid = d["write_ticks"]
     steps = [
-        ("The program sets the grid", f"This UART transmitter can change its pin only at ticks {grid[0]}, {grid[1]}, {grid[2]} … {grid[-1]}."),
-        ("Two copies, same byte", f"Both send 0x{a['byte']:02X}; all {total} edges of each land on a dashed line."),
-        ("Change copy B’s data", f"Sending 0x{b['byte']:02X}, {gone} of its edges vanish and none moves: data decides whether, never when."),
+        ("A program fixes when a pin may change", f"This UART transmitter writes its pin only at ticks {grid[0]}, {grid[1]}, {grid[2]} … {grid[-1]}."),
+        ("The usual way: the data moves the edges",
+         f"Two bytes from a program that tests each bit and branches: edges land up to {late:.0f} ns late. "
+         + '<a href="scrolly_branchy.pasm">That program</a>' + " is a Chronium program written that way, not a shipped one; the assembler flags it."),
+        ("Different data. Same edge times.",
+         f"The shipped transmitter: {gone} edges vanish, none moves. So the timing can be calculated in advance, and it tells an observer nothing about the data."),
     ]
     return w + n, steps
 
@@ -135,7 +143,7 @@ def claim(d):
 # ---------------------------------------------------------------- the evidence ladder (Verification)
 # One rung a screen: a big number, one drawing, one line of text.
 
-RUNGS = ["PROOF", "TOOL", "GATES", "BOARD", "SILICON"]
+RUNGS = ["PROOF", "TOOL", "GATES", "LAYOUT", "BOARD", "SILICON"]
 
 
 def vis_proof(d, pw, f0):
@@ -178,6 +186,19 @@ def vis_gates(d, pw, f0):
     return "".join(s), h
 
 
+def vis_layout(d, pw, f0):
+    """The tile outline and its four memory blocks, at their placed positions (docs/figures/v5-floorplan.json)."""
+    plan = read_json(DOCS / "figures/v5-floorplan.json")
+    die_w, die_h = plan["die_um"]
+    k = pw / die_w
+    h = die_h * k
+    s = [rect(0, 0, pw, h, "#26222B", BLUE, 2)]
+    for m in plan["macros"]:                # y runs up from the bottom edge of the die
+        s.append(rect(m["x_um"] * k, h - (m["y_um"] + m["h_um"]) * k, m["w_um"] * k, m["h_um"] * k, "#1F2A3D", BLUE, 1.5))
+    s.append(text(8, 20, "GDS", "px", BLUE, size=12))
+    return "".join(s), h
+
+
 def vis_board(d, pw, f0):
     data, band = load("reflex"), numbers()
     lo, hi, base, top = 65, 105, 132, 18
@@ -202,21 +223,21 @@ def scene_ladder(d, narrow):
     rungs = [(f"{N['pad-outputs']} OF {N['pad-outputs']}", "protocol outputs, proved", vis_proof),
              (f"{N['timing-mismatches']} OF {N['timing-edges']}", "edges off a listed tick", vis_tool),
              (f"{N['eq-points']} OF {N['eq-points']}", "comparison points equal", vis_gates),
+             (f"{N['layout-eq-nets']} NETS", "read back from the GDS, equal to the RTL", vis_layout),
              (N["reflex-band"].upper(), f"band on the board, {events} edges", vis_board)]
     W, H = (380, 330) if narrow else (760, 300)
     s = []
-    bw, gap, x0 = ((W - 16 - 4 * 6) / 5, 6, 8) if narrow else (104, 10, 16)
+    last = len(RUNGS) - 1
+    bw, gap, x0 = ((W - 16 - last * 5) / len(RUNGS), 5, 8) if narrow else (104, 10, 16)
     for i, name in enumerate(RUNGS):
         bx = x0 + i * (bw + gap)
-        if i == 4:
-            s.append(rect(bx, 10, bw, 34, "none", DIM, 1.5, "4 3") + text(bx + bw / 2, 31, name, "px", DIM, "middle", 10 if narrow else 12))
+        if i == last:
+            s.append(rect(bx, 10, bw, 34, "none", DIM, 1.5, "4 3") + text(bx + bw / 2, 31, name, "px", DIM, "middle", 9 if narrow else 12))
             continue
         s.append(rect(bx, 10, bw, 34, "#26222B", GUIDE))
         s.append(rect(bx, 10, bw, 34, HL, S2, 2, extra=K(o=fade(i + 0.02, i + 0.12))))
-        s.append(rect(bx, 48, bw, 4, S1, extra=K(w=[(i if i else -9, i + 1 if i < 3 else 99)])))
-        s.append(text(bx + bw / 2, 31, name, "px", INK, "middle", 10 if narrow else 12))
-    if not narrow:
-        s.append(text(W - 16, 31, "NOT MADE YET", "px", DIM, "end", 11))
+        s.append(rect(bx, 48, bw, 4, S1, extra=K(w=[(i if i else -9, i + 1 if i < last - 1 else 99)])))
+        s.append(text(bx + bw / 2, 31, name, "px", INK, "middle", 9 if narrow else 12))
     for i, (big, line, vis) in enumerate(rungs):
         window = [(i, 0), (i + 0.12, 1)] if i else [(-9, 1), (0, 1)]
         if i < len(rungs) - 1:
@@ -230,24 +251,37 @@ def scene_ladder(d, narrow):
             g = (text(16, 170, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 198, line, "", DIM, size=15)
                  + f'<g transform="translate(314 {num(76 + (210 - h) / 2)})">{body}</g>')
         s.append(f'<g{K(o=window)}>{g}</g>')
-    label = ("Four rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 72 program "
-             "configurations, the gate netlist equal to the RTL at 2,813 points, and the reflex delay measured on the FPGA "
-             "board in a 20 ns band. A fifth rung, silicon, is dashed: not made yet.")
+    label = ("Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 72 program "
+             "configurations, the gate netlist equal to the RTL at 2,813 points, the layout read back from the GDS, and the "
+             "reflex delay measured on the FPGA board in a 20 ns band. A sixth rung, silicon, is dashed: not made yet.")
     return svg(W, H, label, "".join(s), narrow)
 
 
+def versus(usual, here):
+    """A caption that sets the usual practice beside what was done here."""
+    return f'<span class="sc-usual"><i>Usually</i> {usual}</span><span class="sc-here"><i>Here</i> {here}</span>'
+
+
 def ladder(d):
+    events = f'{load("reflex")["results"]["none"]["events"]:,}'
     steps = [
-        ("Proved on the whole chip",
-         f"Two copies, different data: a pin can change only at the same instants in both, for runs of any length. {run('pad-run', 'Proof run')}"),
-        ("Checked for every shipped program",
-         f"The assembler lists each pin write’s tick for {t('timing-configs')} configurations; random data never left the list. A test, not a proof. "
-         + source("docs/timing-table.md", "Timing table")),
+        ("Proved, not sampled",
+         versus("timing is tested on the data someone chose.",
+                f"a solver proves it for all data and runs of any length, on all {t('pad-outputs')} protocol outputs. {run('pad-run', 'Proof run')}")),
+        ("Every edge checked against a list",
+         versus("a program’s timing is found by running it.",
+                f"the assembler lists the tick of every pin write, and {t('timing-edges')} edges with random data all landed on the list. "
+                + source("docs/timing-table.md", "Timing table"))),
         ("The gates equal the RTL",
-         f"The routed netlist matches the proved RTL at every comparison point. {run('eq-run', 'Equivalence run')}"),
+         versus("the netlist is trusted to the synthesis tool.",
+                f"it is proved equal to the RTL at all {t('eq-points')} comparison points. {run('eq-run', 'Equivalence run')}")),
+        ("The layout, read back",
+         versus("the layout is compared with the netlist it was drawn from.",
+                f"the submitted GDS is read back from its shapes and proved equal to the RTL. {run('layout-eq-run', 'Read-back run')}")),
         ("Measured on an FPGA board",
-         "The reflex delay fills one clock, as predicted, sampled every 5 ns. Silicon is the rung not taken. "
-         '<a href="#on-the-board">Board results</a>'),
+         versus("a few captures are looked at by eye.",
+                f"{events} edges were timed, and all fall in the one-clock band predicted. Silicon is the rung not taken. "
+                '<a href="#on-the-board">Board results</a>')),
     ]
     return scene_ladder(d, False) + scene_ladder(d, True), steps
 
