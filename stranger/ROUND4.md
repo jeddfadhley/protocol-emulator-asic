@@ -5,6 +5,11 @@ this file to branch `stranger-round4`; the time that commit is pushed is
 the pre-registration. Nothing below changes after that push; what happens
 goes in ROUND4-RESULTS.md.
 
+**Published:** commit `718e9b6cfa45b5ecc39cc2a3f47c2f44b50fddaa`, pushed to
+`origin/stranger-round4` at 2026-12-09 18:39 UTC, before any round-4 agent
+ran and before the seed round (21:00 UTC). This line is the only change
+after that push.
+
 **Question.** sigrok's libsigrokdecode at the pinned commit
 (`71f451443029322d57376214c330b518efd84f88`) has 68 decoders that read
 logic signals directly ([SWEEP.md](SWEEP.md), "The catalogue"). After
