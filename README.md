@@ -22,6 +22,18 @@ The Maple Bus transmitter uses 42 instructions. Setting its CRC polynomial to x�
 - An outside agent wrote 60 blind tests and 120 coverage-guided tests. In the local v5 rerun, RTL passed 164 and failed 16. The model passed 162, failed 16 and skipped two raw-SPI tests. [Results](docs/verification.md#outside-tests-written-from-the-spec-alone-sealed)
 - The shipped recogniser vote answered on 51.2% of 293 selection wires, with 98.7% correct among answers. The sealed evaluation is pending in the recorded results. [Selection results](sw/pemu/nn/ROUND7.md#part-b-listening-rules-r6_ft) · [Shipped vote](docs/verification.md#L1231-L1241)
 
+For submission results, open the **evidence** workflow in GitHub Actions
+and enter the submitted commit SHA as `ref`. Its `EVIDENCE` artifact contains
+the dated table. Missing results appear as `UNAVAILABLE`, including physical
+verification when the repository has no `gds.yaml` run for that SHA.
+To rebuild the table offline, download the same run’s `evidence-inputs`
+artifact into an empty directory and use the command below.
+[Workflow](.github/workflows/evidence.yaml) · [Table builder](tools/evidence_table.py)
+
+```bash
+python3 tools/evidence_table.py inputs --sha "$SUBMITTED_SHA" -o EVIDENCE.md
+```
+
 ## Quick start
 
 Install the native tools first, or open the repository in its dev container or a GitHub Codespace for a preinstalled environment.

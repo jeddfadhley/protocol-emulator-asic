@@ -1,0 +1,183 @@
+name: evidence
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Submitted branch, tag or full commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      speed_gold: ${{ steps.target.outputs.speed_gold }}
+      stranger_fixture: ${{ steps.target.outputs.stranger_fixture }}
+    steps:
+      # A rerun of a failed job must still use attempt one's target, even
+      # if the submitted branch has advanced since the initial dispatch.
+      - uses: actions/checkout@v6
+        if: github.run_attempt == '1'
+        with:
+          ref: ${{ inputs.ref }}
+      - if: github.run_attempt == '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/target"
+          jq -n --arg target "$(git rev-parse HEAD)" --arg id "$GITHUB_RUN_ID" \
+            --arg repo "$GITHUB_REPOSITORY" --arg head "$GITHUB_SHA" \
+            --arg gold 2cf4d4d044a9a4c3b351aa1dd250e974a0d56837 \
+            --arg fixture bd4189574d1d9ec3963b28ede1c012d1c45f692f \
+            '{sha: $target, run_id: ($id|tonumber), repository: $repo, head_sha: $head,
+              speed_gold: $gold, stranger_fixture: $fixture}' > "$RUNNER_TEMP/target/target.json"
+      - uses: actions/upload-artifact@v7
+        if: github.run_attempt == '1'
+        with:
+          name: evidence-target
+          path: ${{ runner.temp }}/target/
+      - uses: actions/download-artifact@v8
+        if: github.run_attempt != '1'
+        with:
+          name: evidence-target
+          path: ${{ runner.temp }}/target
+      - id: target
+        run: |
+          sha=$(jq -er .sha "$RUNNER_TEMP/target/target.json")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          jq -r '"sha=\(.sha)", "speed_gold=\(.speed_gold)", "stranger_fixture=\(.stranger_fixture)"' \
+            "$RUNNER_TEMP/target/target.json" >> "$GITHUB_OUTPUT"
+
+  suite:
+    needs: resolve
+    uses: ./.github/workflows/test.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+      meminit_seed: '20261205'
+
+  mutation:
+    needs: resolve
+    uses: ./.github/workflows/mutation.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  pads:
+    needs: resolve
+    uses: ./.github/workflows/formal-pads.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  proofs:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [mac_run.sh, manchester_spec.sh, speed_equiv.sh, prog/run.sh, prog/sanity.sh, superopt/run.sh]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          fetch-depth: 0
+      # The published equivalence miter reads this remote-tracking ref.
+      # Freeze its golden RTL to the v5-fixes baseline used by the proof.
+      - if: matrix.script == 'speed_equiv.sh'
+        env:
+          GOLD: ${{ needs.resolve.outputs.speed_gold }}
+        run: git update-ref refs/remotes/origin/v5-fixes "$GOLD"
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: formal/${{ matrix.script }}
+        env:
+          SCRIPT: formal/${{ matrix.script }}
+        run: '"$SCRIPT"'
+
+  lockstep:
+    needs: resolve
+    uses: ./.github/workflows/lockstep-long.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+      shards: 20
+      seed0: '1000000'
+
+  stranger:
+    needs: resolve
+    uses: ./.github/workflows/stranger-rtl.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+      rtl_only: true
+      attempts_ref: ${{ needs.resolve.outputs.stranger_fixture }}
+
+  reproduce:
+    needs: resolve
+    uses: ./.github/workflows/reproduce.yaml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  table:
+    if: always() && needs.resolve.result == 'success'
+    needs: [resolve, suite, mutation, pads, proofs, lockstep, stranger, reproduce]
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ needs.resolve.outputs.sha }}
+    steps:
+      # Render with the dispatch workflow's code, even when testing an older ref.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '{evidence-target,vl-icarus,vl-verilator,model-tests,meminit-*,mutation-results,ci-mutations-*,lockstep-*,stranger-verdicts,sigrok-*-judging,reproduce-logs}'
+          path: ${{ runner.temp }}/inputs
+      - name: Record run metadata and physical verification
+        if: always()
+        working-directory: ${{ runner.temp }}
+        env:
+          PRODUCERS: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p inputs
+          cd inputs
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/$GITHUB_RUN_ID" > run.json
+          gh api --paginate "$api/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[]' | jq -s . > jobs.json
+          jq 'map_values(.result)' <<< "$PRODUCERS" > producers.json
+          gh api --paginate "$api/workflows/gds.yaml/runs?head_sha=$TARGET&per_page=100" --jq '.workflow_runs[]' |
+            jq -s --arg sha "$TARGET" 'map(select(.head_sha == $sha)) | max_by([.status == "completed", .run_number])' > gds.json
+          id=$(jq -r '.id // empty' gds.json)
+          if [ -n "$id" ]; then
+            attempt=$(jq -er .run_attempt gds.json)
+            gh api --paginate "$api/runs/$id/attempts/$attempt/jobs?per_page=100" --jq '.jobs[]' | jq -s . > gds-jobs.json
+          fi
+        shell: bash
+      - name: Build table
+        if: always()
+        run: python3 tools/evidence_table.py "$RUNNER_TEMP/inputs" --sha "$TARGET" -o EVIDENCE.md
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: EVIDENCE
+          path: EVIDENCE.md
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidence-inputs
+          path: |
+            ${{ runner.temp }}/inputs/*.json
+            ${{ runner.temp }}/inputs/evidence-target/
+            ${{ runner.temp }}/inputs/vl-*/*.xml
+            ${{ runner.temp }}/inputs/model-tests/
+            ${{ runner.temp }}/inputs/meminit-*/
+            ${{ runner.temp }}/inputs/ci-mutations-*/
+            ${{ runner.temp }}/inputs/mutation-results/merged/*.json
+            ${{ runner.temp }}/inputs/lockstep-*/
+            ${{ runner.temp }}/inputs/stranger-verdicts/
+            ${{ runner.temp }}/inputs/sigrok-*-judging/
+            ${{ runner.temp }}/inputs/reproduce-logs/summary.txt
+          overwrite: true

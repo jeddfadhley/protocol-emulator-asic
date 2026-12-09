@@ -32,6 +32,10 @@ on:
         default: 20
   workflow_call:
     inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
       campaigns:
         type: string
         default: 'matrix,auto'
@@ -87,6 +91,8 @@ jobs:
     name: ${{ matrix.campaign }} ${{ matrix.shard }}/${{ matrix.of }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       # Ubuntu's iverilog .deb, cached: dpkg -i takes ~1 s, apt-get update +
       # install 8-26 s. Same package either way (falls back to apt on a miss).
@@ -154,6 +160,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - uses: actions/setup-python@v6
         with:
@@ -168,6 +176,7 @@ jobs:
       - name: Merge the shards
         run: |
           mkdir -p merged
+          PYTHONPATH=test python -c 'import json, mutate, mutate_auto; print(json.dumps({"matrix": len(mutate.MUTATIONS), "auto": mutate_auto.N}))' > merged/expected.json
           for c in matrix auto; do
             ls shards/mut-$c-*.json >/dev/null 2>&1 || continue
             if [ $c = matrix ]; then s=test/mutate.py; t="Hand-written mutants: kill matrix"

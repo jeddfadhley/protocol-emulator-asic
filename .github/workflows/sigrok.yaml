@@ -27,11 +27,18 @@ name: sigrok
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
 jobs:
   export:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -56,6 +63,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
         with:
           name: sigrok-traces
@@ -71,17 +80,36 @@ jobs:
       - name: Fetch the decoders at the pinned commit
         run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
       - name: Judge with Ubuntu's decoders (report only)
+        shell: bash
         run: |
           echo "## Ubuntu sigrok-cli, Ubuntu decoders (report only)" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare --no-fail ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare --no-fail ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare --no-fail "../out/$suite/manifest.json" | tee "../ubuntu-$suite.txt" || rc=1
+          done
+          exit "$rc"
       - name: Judge with the pinned decoders
+        shell: bash
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           git -C build/libsigrokdecode rev-parse HEAD
           echo "## Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-apt-judging
+          path: |
+            ubuntu-*.txt
+            independent.txt
+            stranger.txt
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -93,6 +121,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
         with:
           name: sigrok-traces
@@ -128,9 +158,21 @@ jobs:
       - name: Fetch the decoders at the pinned commit
         run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
       - name: Judge with sigrok-cli built at the pinned commit
+        shell: bash
         run: |
           export LD_LIBRARY_PATH=$HOME/srd/lib
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit" >> $GITHUB_STEP_SUMMARY
-          cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/independent/manifest.json
-          python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stranger/manifest.json
+          cd sw
+          rc=0
+          for suite in independent stranger; do
+            python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-source-judging
+          path: |
+            independent.txt
+            stranger.txt

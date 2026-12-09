@@ -6,9 +6,14 @@ name: formal-pads
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: formal-pads-${{ github.workflow == 'formal-pads' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -17,13 +22,15 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
         uses: YosysHQ/setup-oss-cad-suite@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Timing non-interference at the pads (P, UART, lemmas, model check)
+      - name: formal/ni_pad.sh (P, UART, lemmas)
         run: NI_PAD_ONLY="xh foot pins P uart" formal/ni_pad.sh
-      - name: Pad-level sanity (44 checks that must each find a counterexample)
+      - name: formal/ni_pad_sanity.sh
         run: NI_JOBS=4 formal/ni_pad_sanity.sh
 
   formal-pads-ct:
@@ -31,9 +38,11 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
         uses: YosysHQ/setup-oss-cad-suite@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Timing non-interference at the pads, constant-time programs (theorem C)
+      - name: formal/ni_pad.sh (C)
         run: NI_PAD_ONLY=C formal/ni_pad.sh
