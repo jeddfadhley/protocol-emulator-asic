@@ -119,6 +119,8 @@ class RtlBench(HostApi):
         self.ui_devs = []
         self.monitors = []
         self.dev_low = 0
+        self.dev_high = 0
+        self.pulldown = 0
         self.ui_drive = 0
         self.spi_bits = 1 << CS_BIT
         self.cycles = 0
@@ -152,6 +154,7 @@ class RtlBench(HostApi):
 
     def gpio(self, dev):
         self.gpio_devs.append(dev)
+        self.pulldown |= getattr(dev, "pulldown", 0)
         return dev
 
     def ui(self, dev, ui_bit):
@@ -180,11 +183,16 @@ class RtlBench(HostApi):
         while True:
             await FallingEdge(d.clk)
             pin_out, pin_oe, _ = self.outputs(miso=False)
-            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                     self.dev_high, self.pulldown)
             self.wires = wires
-            low = 0
+            low = high = 0
             for dev in self.gpio_devs:
-                low |= dev.step(wires)
+                r = dev.step(wires)
+                if isinstance(r, tuple):
+                    low, high = low | r[0], high | r[1]
+                else:
+                    low |= r
             drive = self.ui_drive
             for dev, b in self.ui_devs:
                 drive = (drive & ~(1 << b)) | (dev.step(wires) << b)
@@ -193,7 +201,7 @@ class RtlBench(HostApi):
                     dev.step(wires)
             d.uio_in.value = uio
             d.ui_in.value = (ui & ~HOST_MASK) | self.spi_bits
-            self.dev_low, self.ui_drive = low & 0xFF, drive & 0xFF
+            self.dev_low, self.dev_high, self.ui_drive = low & 0xFF, high & 0xFF, drive & 0xFF
             self.cycles += 1
 
     async def _half_clock(self):
@@ -206,11 +214,13 @@ class RtlBench(HostApi):
         while True:
             await Timer(5, unit="ns")
             pin_out, pin_oe, _ = self.outputs(miso=False)
-            first, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            first, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                  self.dev_high, self.pulldown)
             await FallingEdge(d.clk)
             await Timer(5, unit="ns")
             pin_out, pin_oe, _ = self.outputs(miso=False)
-            second, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            second, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                   self.dev_high, self.pulldown)
             for dev in self.monitors:
                 if getattr(dev, "half_clock", False):
                     dev.step2(first, second)

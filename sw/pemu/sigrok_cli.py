@@ -10,9 +10,9 @@ and the stand-in's annotations, and later runs the real, unmodified
 sigrok-cli + libsigrokdecode (C) on the same file and compares.
 
     cd sw
-    python3 -m pemu.sigrok_cli export-independent OUT   # the 26 checks of pemu.independent
+    python3 -m pemu.sigrok_cli export-independent OUT   # the 27 checks of pemu.independent
     python3 -m pemu.sigrok_cli export-independent --timing all OUT
-                                    # + the 5 real-speed variants (minutes; parallel)
+                                    # + the 6 real-speed variants (minutes; parallel)
     python3 -m pemu.sigrok_cli compare OUT/manifest.json # needs sigrok-cli on PATH
 
 stranger/judge.py --export OUT does the same for the stranger test.
@@ -184,7 +184,7 @@ def standin_version():
             "decoders_dir": d}
 
 
-# ----- export: the 26 independent checks (and their real-speed variants) -----
+# ----- export: the 27 independent checks (and their real-speed variants) -----
 
 def _export_one(outdir, timing, index):
     """Run check `index` of independent.checks(timing) with recording on and
@@ -360,10 +360,10 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    e = sub.add_parser("export-independent", help="write the 26 checks' traces + manifest")
+    e = sub.add_parser("export-independent", help="write the 27 checks' traces + manifest")
     e.add_argument("outdir")
     e.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
-                   help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
+                   help="fast: the 27 checks; real: the 6 real-speed variants; all: both")
     e.add_argument("--jobs", type=int, default=None, help="processes (default: CPUs)")
     c = sub.add_parser("compare", help="run sigrok-cli on a manifest and compare")
     c.add_argument("manifest")

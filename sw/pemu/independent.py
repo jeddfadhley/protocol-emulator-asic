@@ -30,8 +30,8 @@ Some ui_in pins read 0 until their device is attached (the bench drives
 ui_in from devices only). Where that would look like a bus event, the
 trace is cut to start where the line first sits at its idle level.
 
-    cd sw && python3 -m pemu.independent                # the 26 checks (CHECKS)
-    cd sw && python3 -m pemu.independent --timing real  # the 5 real-speed variants
+    cd sw && python3 -m pemu.independent                # the 27 checks (CHECKS)
+    cd sw && python3 -m pemu.independent --timing real  # the 6 real-speed variants
     cd sw && python3 -m pemu.independent --timing all   # both
 """
 
@@ -774,7 +774,7 @@ CHECKS = [
     ("Quadrature", "encoder", "graycode", check_encoder),
 ]
 
-# The real-speed variants of the five checks that CHECKS runs time-scaled
+# The real-speed variants of the six checks that CHECKS runs time-scaled
 # (each takes 10 s to a few minutes on the model). The other three
 # timing-sensitive checks (WS2812, DHT22, DMX512) are real-speed in CHECKS.
 REAL_TIMING = [
@@ -792,7 +792,7 @@ def checks(timing="fast"):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--timing", choices=["fast", "real", "all"], default="fast",
-                    help="fast: the 26 checks; real: the 5 real-speed variants; all: both")
+                    help="fast: the 27 checks; real: the 6 real-speed variants; all: both")
     todo = checks(ap.parse_args(argv).timing)
     failed = 0
     t0 = time.time()

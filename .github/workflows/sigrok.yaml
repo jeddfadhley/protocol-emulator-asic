@@ -4,9 +4,9 @@
 # Runs on every run of the test workflow (test.yaml calls it), and by hand:
 #     gh workflow run sigrok.yaml && gh run watch
 #
-# The export job regenerates the traces with the repo's Python: the 26
+# The export job regenerates the traces with the repo's Python: the 27
 # decoder checks of sw/pemu/independent.py plus the real-speed variants of
-# the five that the 26 run time-scaled (--timing all; together every
+# the six that the 27 run time-scaled (--timing all; together every
 # timing-sensitive decoder is judged on true 50 MHz samples of a
 # real-speed signal), and every stranger/*/attempt.py through
 # stranger/judge.py --export. It writes them as sigrok session files (.sr)
