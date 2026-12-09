@@ -86,6 +86,57 @@ jobs:
           name: model-tests
           path: model.xml
 
+  # The DMX512 -> WS2812 bridge (docs/bridge.md) on the model: 20 shards of
+  # 58 frames (1,160 in all), random timing, each frame read back by sigrok's
+  # own dmx512 and rgb_led_ws281x decoders (the stand-in, sw/pemu/sigrok.py)
+  # and its latency checked against the predicted window. Then the merge job
+  # prints the latency histogram and lets the real sigrok-cli judge the
+  # exported traces (the first case of each shard).
+  dmx-bridge:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    name: dmx-bridge ${{ matrix.shard }}/20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: 58 frames, judged by sigrok's decoders
+        run: cd sw && python -m pemu.dmx_bridge_judge run --shard ${{ matrix.shard }} --shards 20 --cases 3 --frames 26 ../out/bridge
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dmx-bridge-${{ matrix.shard }}
+          path: out/bridge/
+
+  dmx-bridge-merge:
+    needs: dmx-bridge
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: dmx-bridge-*
+          merge-multiple: true
+          path: out/bridge/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Latency histogram (at least 1,000 frames, all inside the window)
+        run: cd sw && python -m pemu.dmx_bridge_judge merge --min-frames 1000 ../out/bridge
+      - name: Install sigrok-cli (Ubuntu package)
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: The real sigrok-cli judges the exported traces
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## DMX bridge traces: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare ../out/bridge/sr/manifest.json
+
   # Real SRAM powers up with random contents; every other job starts the
   # memories at zero. This one runs the model tests, the lockstep and the
   # chip tests with seeded random contents (a new seed each run: the run

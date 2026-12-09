@@ -937,6 +937,7 @@ async def test_reflex_latency_band(dut):
             words = [rng.randrange(1 << 16) for _ in range(8)]
             await b.write(A_RAM_ADDR, 0)
             await b.write_burst(A_RAM_DATA, words)
+            await b.write(A_RAM_ADDR, 0)                  # read back words written (meminit X: others are X)
             await b.read_burst(A_RAM_DATA, 2)
             await b.write_burst(0x4F, words[:2])          # engine 0's TX FIFO port
             await b.write_burst(0x49, words[2:4])         # engine 0's X and Y
@@ -975,3 +976,16 @@ async def test_reflex_latency_band(dut):
                   f"histogram in tenths of a clock from {lo / 1000:.3f} ns: {bins}")
     assert lo > 3 * period and hi - lo <= period + 100, (lo, hi)
     assert hi - lo > 0.8 * period, (lo, hi)   # the asynchronous input really moved
+
+
+@cocotb.test()
+async def test_dmx_bridge(dut):
+    """DMX512 in (engine 0), WS2812 out (engine 1), the channels passed
+    through the packet RAM with no host after setup (docs/bridge.md): 2
+    frames, the strip's bytes and every latency inside the window, and on
+    the RTL the WS2812 line equal to the model's to the clock."""
+    from pemu import dmx_bridge as D
+    b = await bench(dut)
+    lat, matched = await D.case_on(b, 101, 2)
+    dut._log.info(f"latencies {lat}, window {D.latency_window()}, model match {matched}")
+    assert matched or os.environ.get("GATES") == "yes"
