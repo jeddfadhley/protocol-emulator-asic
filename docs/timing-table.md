@@ -44,7 +44,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 72 program configurations; 29 flagged; model check: 452103 pin writes, 210234 edges, 0 mismatches.
+**Summary:** 72 program configurations; 29 flagged; model check: 455654 pin writes, 210234 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -118,8 +118,8 @@ instructions are anchors (`--config`).
 | [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 5 more | 327 / 2 / 0 |
 | [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 1800 / 0 |
 | [wiegand](#wiegand) | autopush at 15 | 6 | 0 | no output pins | 0 / 0 / 0 |
-| [ws2812](#ws2812) | autopull at 8 | 1 | 5 | no | 7973 / 5313 / 0 |
-| [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 26 | no | 3299 / 1790 / 0 |
+| [ws2812](#ws2812) | autopull at 8 | 1 | 7 | no | 10629 / 5313 / 0 |
+| [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 28 | no | 4194 / 1790 / 0 |
 
 ## Per program
 
@@ -2621,16 +2621,18 @@ instructions are anchors (`--config`).
 <details id="ws2812"><summary><b>ws2812</b>: fixed ticks</summary>
 
 ```
-; timing: ws2812 (4 words; config: autopull at 8)
+; timing: ws2812 (6 words; config: autopull at 8)
 ; after restart (first tick = 0):
-;   line   10 out x, 1            side 0 [2]   side-set pins (value): tick 0
-;   line   10 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 0
-; after `out x, 1            side 0 [2]` (line 10) completes:
-;   line   10 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   11 jmp !x, zero        side 1 [1]   side-set pins (value): tick 3 + 10k (k = 0..7)
-;   line   12 jmp bitloop         side 1 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   14 nop                 side 0 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   10 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
+;   line   13 out x, 1            side 0 [2]   side-set pins (value): tick 0
+;   line   13 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 0
+; after `out x, 1            side 0 [2]` (line 13) completes:
+;   line   13 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   14 jmp !x, zero        side 1 [2]   side-set pins (value): tick 3 + 10k (k = 0..7)
+;   line   15 nop                 side 1 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   16 jmp bitloop         side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   18 nop                 side 0 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   19 nop                 side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   13 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
 ; no decision on data changes when a pin is written
 ```
 </details>
@@ -2638,53 +2640,55 @@ instructions are anchors (`--config`).
 <details id="ws2812_bridge"><summary><b>ws2812_bridge</b>: fixed ticks</summary>
 
 ```
-; timing: ws2812_bridge (18 words; config: autopull at 8)
+; timing: ws2812_bridge (20 words; config: autopull at 8)
 ; after restart (first tick = 0):
-;   line   11 mov x, isr          side 0       side-set pins (value): tick 0
-;   line   12 mov isr, ~isr       side 0       side-set pins (value): tick 1
-;   line   13 jmp !x, even        side 0       side-set pins (value): tick 2
-;   line   17 wait 1 flag 1       side 0       side-set pins (value): tick 3
-;   line   17 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 3
-; after `out null, 16        side 0` (line 23) completes:
-;   line   24 mov y, crc          side 0       side-set pins (value): tick 1
-;   line   26 out x, 1            side 0 [2]   side-set pins (value): tick 2
-;   line   26 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 2
-; after `out x, 1            side 0 [2]` (line 26) completes:
-;   line   11 mov x, isr          side 0       side-set pins (value): tick 11 + 10k (k = 0..7)
-;   line   12 mov isr, ~isr       side 0       side-set pins (value): tick 12 + 10k (k = 0..7)
-;   line   13 jmp !x, even        side 0       side-set pins (value): tick 13 + 10k (k = 0..7)
-;   line   14 wait 1 flag 2       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
-;   line   17 wait 1 flag 1       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
-;   line   26 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   27 jmp !x, zero        side 1 [1]   side-set pins (value): tick 3 + 10k (k = 0..7)
-;   line   28 jmp y--, bitloop    side 1 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   29 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   31 jmp y--, bitloop    side 0 [4]   side-set pins (value): tick 5 + 10k (k = 0..7)
-;   line   32 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
-;   line   14 wait 1 flag 2       side 0       waits for flag 2 = 1: from tick 14 + 10k (k = 0..7)
-;   line   17 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 14 + 10k (k = 0..7)
-;   line   26 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
-; after `wait 1 flag 2       side 0` (line 14) completes:
-;   line   15 jmp go              side 0       side-set pins (value): tick 1
-;   line   20 out null, 16        side 0       side-set pins (value): tick 2
-;   line   21 out null, 16        side 0       side-set pins (value): tick 3
-;   line   20 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
-; after `wait 1 flag 1       side 0` (line 17) completes:
-;   line   18 nop                 side 0       side-set pins (value): tick 1
-;   line   20 out null, 16        side 0       side-set pins (value): tick 2
-;   line   21 out null, 16        side 0       side-set pins (value): tick 3
-;   line   20 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
-; after `out null, 16        side 0` (line 20) completes:
-;   line   21 out null, 16        side 0       side-set pins (value): tick 1
-;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
+;   line   12 mov x, isr          side 0       side-set pins (value): tick 0
+;   line   13 mov isr, ~isr       side 0       side-set pins (value): tick 1
+;   line   14 jmp !x, even        side 0       side-set pins (value): tick 2
+;   line   18 wait 1 flag 1       side 0       side-set pins (value): tick 3
+;   line   18 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 3
+; after `out null, 16        side 0` (line 24) completes:
+;   line   25 mov y, crc          side 0       side-set pins (value): tick 1
+;   line   27 out x, 1            side 0 [2]   side-set pins (value): tick 2
+;   line   27 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 2
+; after `out x, 1            side 0 [2]` (line 27) completes:
+;   line   12 mov x, isr          side 0       side-set pins (value): tick 11 + 10k (k = 0..7)
+;   line   13 mov isr, ~isr       side 0       side-set pins (value): tick 12 + 10k (k = 0..7)
+;   line   14 jmp !x, even        side 0       side-set pins (value): tick 13 + 10k (k = 0..7)
+;   line   15 wait 1 flag 2       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
+;   line   18 wait 1 flag 1       side 0       side-set pins (value): tick 14 + 10k (k = 0..7)
+;   line   27 out x, 1            side 0 [2]   side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   28 jmp !x, zero        side 1 [2]   side-set pins (value): tick 3 + 10k (k = 0..7)
+;   line   29 nop                 side 1 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   30 jmp y--, bitloop    side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   31 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   33 nop                 side 0 [2]   side-set pins (value): tick 6 + 10k (k = 0..7)
+;   line   34 jmp y--, bitloop    side 0       side-set pins (value): tick 9 + 10k (k = 0..7)
+;   line   35 jmp next            side 0       side-set pins (value): tick 10 + 10k (k = 0..7)
+;   line   15 wait 1 flag 2       side 0       waits for flag 2 = 1: from tick 14 + 10k (k = 0..7)
+;   line   18 wait 1 flag 1       side 0       waits for flag 1 = 1: from tick 14 + 10k (k = 0..7)
+;   line   27 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80
+; after `wait 1 flag 2       side 0` (line 15) completes:
+;   line   16 jmp go              side 0       side-set pins (value): tick 1
+;   line   21 out null, 16        side 0       side-set pins (value): tick 2
+;   line   22 out null, 16        side 0       side-set pins (value): tick 3
+;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
+;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
+; after `wait 1 flag 1       side 0` (line 18) completes:
+;   line   19 nop                 side 0       side-set pins (value): tick 1
+;   line   21 out null, 16        side 0       side-set pins (value): tick 2
+;   line   22 out null, 16        side 0       side-set pins (value): tick 3
+;   line   21 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 2
+;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 3
 ; after `out null, 16        side 0` (line 21) completes:
 ;   line   22 out null, 16        side 0       side-set pins (value): tick 1
 ;   line   22 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
 ; after `out null, 16        side 0` (line 22) completes:
 ;   line   23 out null, 16        side 0       side-set pins (value): tick 1
 ;   line   23 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
+; after `out null, 16        side 0` (line 23) completes:
+;   line   24 out null, 16        side 0       side-set pins (value): tick 1
+;   line   24 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
 ; no decision on data changes when a pin is written
 ```
 </details>

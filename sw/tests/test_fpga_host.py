@@ -7,6 +7,7 @@ CLI command are checked without hardware or pyserial.
 """
 
 import io
+import json
 
 import pytest
 
@@ -296,7 +297,7 @@ def test_cli_usb_device_enumerates(link):
     usbdev.check_enumeration(host, None)
 
 
-def test_cli_usb_keyboard_types(link):
+def test_cli_usb_keyboard_types(link, tmp_path):
     """usb-keyboard over the slow UART bridge: the host enumerates the
     keyboard, sends the HID class requests, and reads the text from
     endpoint 1 (one SET_REPORT in the middle of the typing)."""
@@ -306,8 +307,13 @@ def test_cli_usb_keyboard_types(link):
     host.want, host.led_after = 2, 1
     link.ser.spi.gpio_devs.append(host)
     link.ser.spi.pulldown = host.pulldown
-    rc, out = run(["usb-keyboard", "Hi", "--delay", "0", "--polls", "3000"], link)
+    rc, out = run(["usb-keyboard", "Hi", "--delay", "0", "--polls", "3000", "--out", str(tmp_path / "w")],
+                  link)
     assert rc == 0, out
+    from pemu import witness
+    assert witness.check(str(tmp_path / "w"), decode=False) == ([], [])
+    with open(tmp_path / "w" / "witness.json") as f:
+        assert json.load(f)["verdict"] == "PASS"
     assert "SET_IDLE" in out and "GET_DESCRIPTOR report (63 bytes)" in out, out
     assert "typed 'Hi'" in out, out
     while not host.done:                     # the host's last polls (no more keys)

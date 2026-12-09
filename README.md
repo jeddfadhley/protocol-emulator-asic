@@ -89,7 +89,7 @@ On the Tiny Tapeout demo board (RP2350), see [docs/tt-demoboard.md](docs/tt-demo
 ## Limits
 
 - **No silicon.** Every result is simulation, formal proof or layout analysis. The chip is fabricated only if the entry places in the top 4.
-- **One FPGA board, not the chip, and no second device.** On a Basys 3 the reflex band and the bridge latency were measured with a 5 ns sampled probe (not a scope), and ten protocol captures, each one pin in loopback or replay with no device answering, decode in `sigrok-cli` ([board-probe.md](docs/board-probe.md), [captures](docs/board-capture-2026-12-09/)). The FPGA's pads and clock are not the chip's. The Tiny Tapeout demo-board driver has run only against the model.
+- **One FPGA board, not the chip, and no second device.** On a Basys 3 the reflex band and the bridge latency were measured with a 5 ns sampled probe (not a scope), and ten protocol captures, each one pin in loopback or replay with no device answering, decode in `sigrok-cli` ([board-probe.md](docs/board-probe.md), [captures](test/board/2026-12-09-capture/); each board run is a witness folder under [test/board/](test/board/) that `python3 tools/check_witness.py` re-checks). The FPGA's pads and clock are not the chip's. The Tiny Tapeout demo-board driver has run only against the model.
 - Timed gate level leaves out the three long bit-error-rate tests.
 - The blind-draw programs are transmitters, judged in simulation.
 - USB: enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware; the keyboard uses VID:PID 1209:0002, a pid.codes test PID for private testing, not an allocated product ID; full speed receives only. Ethernet is half duplex. IP checksums run on the host.

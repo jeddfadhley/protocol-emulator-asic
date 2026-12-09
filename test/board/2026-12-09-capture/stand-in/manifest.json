@@ -6,7 +6,7 @@
  "entries": [
   {
    "name": "uart_slow_pin7",
-   "file": "uart_slow_pin7.sr",
+   "file": "../captures/uart_slow_pin7.sr",
    "samples": 314294,
    "samplerate_given": 25000000.0,
    "samplerate": 25000000,
@@ -3936,7 +3936,7 @@
   },
   {
    "name": "uart_fast_pin7",
-   "file": "uart_fast_pin7.sr",
+   "file": "../captures/uart_fast_pin7.sr",
    "samples": 305684,
    "samplerate_given": 200000000.0,
    "samplerate": 200000000,
@@ -6462,7 +6462,7 @@
   },
   {
    "name": "uart_mbd_pin7",
-   "file": "uart_mbd_pin7.sr",
+   "file": "../captures/uart_mbd_pin7.sr",
    "samples": 222734,
    "samplerate_given": 200000000.0,
    "samplerate": 200000000,
@@ -11172,7 +11172,7 @@
   },
   {
    "name": "ws2812",
-   "file": "ws2812.sr",
+   "file": "../captures/ws2812.sr",
    "samples": 64434,
    "samplerate_given": 200000000.0,
    "samplerate": 200000000,
@@ -12392,7 +12392,7 @@
   },
   {
    "name": "can_1m",
-   "file": "can_1m.sr",
+   "file": "../captures/can_1m.sr",
    "samples": 24874,
    "samplerate_given": 100000000.0,
    "samplerate": 100000000,
@@ -13308,7 +13308,7 @@
   },
   {
    "name": "can_500k",
-   "file": "can_500k.sr",
+   "file": "../captures/can_500k.sr",
    "samples": 27274,
    "samplerate_given": 100000000.0,
    "samplerate": 100000000,
@@ -13937,7 +13937,7 @@
   },
   {
    "name": "dmx",
-   "file": "dmx.sr",
+   "file": "../captures/dmx.sr",
    "samples": 5694,
    "samplerate_given": 10000000.0,
    "samplerate": 10000000,
@@ -14777,7 +14777,7 @@
   },
   {
    "name": "onewire",
-   "file": "onewire.sr",
+   "file": "../captures/onewire.sr",
    "samples": 58264,
    "samplerate_given": 5000000.0,
    "samplerate": 5000000,
@@ -15556,7 +15556,7 @@
   },
   {
    "name": "nec",
-   "file": "nec.sr",
+   "file": "../captures/nec.sr",
    "samples": 123444,
    "samplerate_given": 1000000.0,
    "samplerate": 1000000,
@@ -15902,7 +15902,7 @@
   },
   {
    "name": "dali",
-   "file": "dali.sr",
+   "file": "../captures/dali.sr",
    "samples": 53484,
    "samplerate_given": 1000000.0,
    "samplerate": 1000000,

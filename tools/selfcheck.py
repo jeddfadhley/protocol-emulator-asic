@@ -24,7 +24,7 @@ from sitenums import N  # noqa: E402
 PUBLIC = ["README.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
           "docs/new-protocols.md", "docs/extras.md", "docs/programming.md", "docs/fpga.md",
           "docs/ai-usage.md", "docs/verification-details.md", "stranger/README.md", "docs/board-probe.md", "docs/tt-demoboard.md", "docs/timing-table.md",
-          "docs/board-suite-2026-12-09/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
+          "test/board/2026-12-09-suite/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
           "docs/site/front.py", "docs/site/components.py", "docs/site/manuals.py", "docs/site/build_site.py",
           "docs/site/sitenums.py", "docs/judges.md"]
 

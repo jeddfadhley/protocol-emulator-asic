@@ -61,7 +61,7 @@ parity. It then drops the 4 pads with `out null, 16` (autopull) and sends
 it reads only words the receiver has already written. The bit timing is
 `ws2812`'s own at CLKDIV 5:
 - a 1.2 µs bit;
-- high for 240 ns for a 0 and 840 ns for a 1.
+- a 0 high for 360 ns and low for 840 ns, a 1 high for 720 ns and low for 480 ns.
 
 **Why two flags.** One flag is one bit, so two frames finished while the
 transmitter is busy merge into one doorbell. The later frame then waits in
@@ -256,6 +256,7 @@ prediction:
   treated as dimmer data, as in `dmx_rx`. A frame with a framing error in a
   kept slot is cut short (see "Short frames").
 - **WS2812 bit timing.** At 50 MHz, `ws2812`'s 10 ticks give 1.2 µs bits.
-  This is 833 kbit/s against the nominal 800. The highs are 240 ns for a 0
-  and 840 ns for a 1, inside the WS2812B-V5 ranges (220-380 and
-  580-1000 ns).
+  This is 833 kbit/s against the nominal 800. A 0 is 360 ns high and 840 ns
+  low, a 1 720 ns high and 480 ns low: inside the +-150 ns windows of the
+  WS2812 datasheet (350/800, 700/600 ns) and the WS2812B (400/850,
+  800/450 ns).

@@ -1,0 +1,556 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Board suite on a Basys 3: self-tests, X-ray, lockstep, BERT, 2026-12-09",
+ "summary": "The no-wiring commands of `python3 -m pemu.fpga` on a Basys 3 running the Chronium bitstream. Nothing was connected to the Pmods except a XIAO RP2040 with every pin an input. Each log is the command's terminal output plus the shell's `time` line; the program prints the code name PEMU.",
+ "folder": "test/board/2026-12-09-suite",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)",
+   "chip_id": "0x5045, version 5 (read through the bridge)",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "93f0369f9c9b693206c9d6dc953bd33c731ea15575ff5220d87f74a61d0b03cd",
+   "built_by": "GitHub Actions run 48274166148 (workflow basys3, branch v5-final-rst, commit 269e657bf80fe26bb7d84f7ab5f8e4e1a6d9d4af): its pemu_basys3 artifact has this SHA-256",
+   "note": "hashed on the bench computer after the runs; the file there was last written 15:59 UTC, before the first run (17:16 UTC)"
+  },
+  "host_tool_commit": {
+   "d01c38e5": "branch vga-board-fix (check, selftest, bringup, replay-selftest, usb-selftest, eth-selftest)",
+   "3da348f2": "branch board-suite (X-ray, demo-all, wire, BERT): after the posted-write fix, see 2026-12-09-suite-hostbug"
+  },
+  "probe": "none (all checks run inside the chip; nothing wired)"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout d01c38e54d80d1f8ea8390c6ce6e63e9deb806",
+  "python3 -m pemu.fpga check > ../logs/check.log 2>&1",
+  "python3 -m pemu.fpga selftest > ../logs/selftest.log 2>&1",
+  "python3 -m pemu.fpga bringup > ../logs/bringup.log 2>&1",
+  "python3 -m pemu.fpga replay-selftest > ../logs/replay-selftest.log 2>&1",
+  "python3 -m pemu.fpga usb-selftest > ../logs/usb-selftest.log 2>&1",
+  "python3 -m pemu.fpga eth-selftest > ../logs/eth-selftest.log 2>&1",
+  "git checkout 3da348f26eef92d86ba6f2d739fee8b04bf0d1e5",
+  "python3 -m pemu.fpga xray self --quick > ../logs/xray_self_quick_fixed.log 2>&1",
+  "python3 -m pemu.fpga xray self > ../logs/xray_self_full_fixed.log 2>&1",
+  "python3 -m pemu.fpga xray self --clkdiv 15 > ../logs/xray_self_clkdiv15.log 2>&1",
+  "python3 -m pemu.fpga xray self --clkdiv 31 > ../logs/xray_self_clkdiv31.log 2>&1",
+  "python3 -m pemu.fpga demo-all > ../logs/demo-all_fixed.log 2>&1",
+  "python3 -m pemu.fpga wire --demo prbs > ../logs/wire_demo_prbs.log 2>&1",
+  "python3 -m pemu.fpga bert --bits 10000000 > ../logs/bert_prbs7_10M.log 2>&1",
+  "python3 -m pemu.fpga bert --bits 10000000 --prbs 15 > ../logs/bert_prbs15_10M.log 2>&1"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "chip version (check)",
+   "lo": 5,
+   "hi": 5,
+   "unit": "",
+   "source": "the v5 chip's ID 0x5045 and VERSION register",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/check.log",
+    "regex": "chip ID 0x5045, version (\\d+)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 5.0,
+    "max": 5.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "bridge clock (check)",
+   "lo": null,
+   "hi": null,
+   "unit": "MHz",
+   "source": "the bridge's C reply (informational)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/check.log",
+    "regex": "clocked at ([\\d.]+) MHz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 50.0,
+    "max": 50.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "PASSED lines (selftest)",
+   "lo": 1,
+   "hi": null,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/selftest.log",
+    "regex": "self-test PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "PASSED lines (replay-selftest)",
+   "lo": 1,
+   "hi": null,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/replay-selftest.log",
+    "regex": "self-test PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "PASSED lines (usb-selftest)",
+   "lo": 1,
+   "hi": null,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/usb-selftest.log",
+    "regex": "self-test PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "PASSED lines (eth-selftest)",
+   "lo": 1,
+   "hi": null,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/eth-selftest.log",
+    "regex": "self-test PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "bring-up: self-tests passed",
+   "lo": 4,
+   "hi": 4,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bringup.log",
+    "regex": "self-test PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 4,
+    "max": 4
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "replay intervals exact (edges)",
+   "lo": 1,
+   "hi": null,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/replay-selftest.log",
+    "regex": "PASSED \\((\\d+) edges, every interval exact\\)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 24.0,
+    "max": 24.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "X-ray shots that differ from the prediction (xray_self_quick_fixed)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "prediction from uart_rx's instruction timing (sw/pemu/xray.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_quick_fixed.log",
+    "regex": "(\\d+) shots differ"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "X-ray cells of the glitch map (xray_self_quick_fixed)",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "informational",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_quick_fixed.log",
+    "regex": "(\\d+) cells of the glitch map"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 95.0,
+    "max": 95.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "X-ray shots that differ from the prediction (xray_self_full_fixed)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "prediction from uart_rx's instruction timing (sw/pemu/xray.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_full_fixed.log",
+    "regex": "(\\d+) shots differ"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "X-ray cells of the glitch map (xray_self_full_fixed)",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "informational",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_full_fixed.log",
+    "regex": "(\\d+) cells of the glitch map"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1275.0,
+    "max": 1275.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "X-ray shots that differ from the prediction (xray_self_clkdiv15)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "prediction from uart_rx's instruction timing (sw/pemu/xray.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_clkdiv15.log",
+    "regex": "(\\d+) shots differ"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "X-ray cells of the glitch map (xray_self_clkdiv15)",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "informational",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_clkdiv15.log",
+    "regex": "(\\d+) cells of the glitch map"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 3567.0,
+    "max": 3567.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "X-ray shots that differ from the prediction (xray_self_clkdiv31)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "prediction from uart_rx's instruction timing (sw/pemu/xray.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_clkdiv31.log",
+    "regex": "(\\d+) shots differ"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "X-ray cells of the glitch map (xray_self_clkdiv31)",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "informational",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/xray_self_clkdiv31.log",
+    "regex": "(\\d+) cells of the glitch map"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 15311.0,
+    "max": 15311.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "demo-all checks PASS",
+   "lo": 7,
+   "hi": 7,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/demo-all_fixed.log",
+    "regex": "^  PASS ",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 7,
+    "max": 7
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "demo-all checks FAIL",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/demo-all_fixed.log",
+    "regex": "^  FAIL ",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "lockstep ticks, every register equal to the model",
+   "lo": 240,
+   "hi": null,
+   "unit": "",
+   "source": "demo-all: 4 programs x 60 ticks",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/demo-all_fixed.log",
+    "regex": "lockstep PASSED: ([\\d,]+) ticks"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 240.0,
+    "max": 240.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "wire demo PASSED",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/wire_demo_prbs.log",
+    "regex": "wire demo PASSED",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1,
+    "max": 1
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BERT PRBS-7 bits checked",
+   "lo": 10000000,
+   "hi": null,
+   "unit": "",
+   "source": "--bits 10000000 (a lower bound, see notes)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs7_10M.log",
+    "regex": "bits checked\\s+([\\d,]+)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 65300826.0,
+    "max": 65300826.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BERT PRBS-7 bit errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs7_10M.log",
+    "regex": "^\\s+errors\\s+(\\d+)$"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BERT PRBS-7 BER, 95 % upper bound",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "3 / bits checked, printed by the command (informational)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs7_10M.log",
+    "regex": "95 % upper bound: ([\\d.e+-]+)\\)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 4.6e-08,
+    "max": 4.6e-08
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "BERT PRBS-15 bits checked",
+   "lo": 10000000,
+   "hi": null,
+   "unit": "",
+   "source": "--bits 10000000 (a lower bound, see notes)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs15_10M.log",
+    "regex": "bits checked\\s+([\\d,]+)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 65857583.0,
+    "max": 65857583.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BERT PRBS-15 bit errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the command's own result line (sw/pemu/fpga.py)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs15_10M.log",
+    "regex": "^\\s+errors\\s+(\\d+)$"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BERT PRBS-15 BER, 95 % upper bound",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "3 / bits checked, printed by the command (informational)",
+   "measure": {
+    "kind": "log_regex",
+    "file": "logs/bert_prbs15_10M.log",
+    "regex": "95 % upper bound: ([\\d.e+-]+)\\)"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 4.5e-08,
+    "max": 4.5e-08
+   },
+   "verdict": "INFO"
+  }
+ ],
+ "notes": [
+  "BERT `--bits` is a lower bound: the loop counts the sleep time the host asks for, so 10M requested bits ran 7.8 min and checked 65M.",
+  "lockstep in demo-all compares engines 0 and 1 only (sw/pemu/hwcheck.py SNAPSHOT); its programs are labelled v4 in the output.",
+  "Not run (need wiring): xray calibrate/ws2812/uart, bert --external, wire on a real signal, music, dac, midi, ir-learn, usb-sniff, eth-send, eth-serve, lab."
+ ],
+ "verdict": "PASS"
+}

@@ -367,10 +367,10 @@ def check_nec_ir(real=False):
 # ----- WS2812 -----
 
 def check_ws2812():
-    # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip: 10 ticks of
-    # 120 ns a bit (1.2 us, 833 kbit/s; 800 kbit/s would need CLKDIV 5.25),
-    # high 240 ns for a 0 and 840 ns for a 1 (WS2812B-V5: 220-380 and
-    # 580-1000 ns). 3000 more clocks (60 us): the LEDs latch after >= 50 us low.
+    # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip (120 ns ticks):
+    # 1.2 us bits, a 0 is 360 ns high + 840 ns low, a 1 720 + 480 ns (WS2812
+    # datasheet 350/800 and 700/600 ns, WS2812B 400/850 and 800/450 ns, each
+    # +-150 ns). 3000 more clocks (60 us): the LEDs latch after >= 50 us low.
     tr = record(functools.partial(sc.ws2812, clkdiv=5), after=3000)
     r = sigrok.decode("rgb_led_ws281x", tr, {"din": sc.LED_PIN}, CLOCK,
                       {"wireorder": "grb", "textorder": "grb"})

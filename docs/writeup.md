@@ -90,7 +90,7 @@ The rest of the board suite, run the same evening:
 | Sound-card mode: a full song played from the board and recorded on the probe | 0.98 correlation with the stream sent |
 | VGA video on a real monitor | runs on its own after setup |
 
-Every board row has its log: [board suite](board-suite-2026-12-09/README.md) (bit errors, X-ray), [captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) (sigrok, sound card). The board found three bugs, all in the host tool and all fixed, and no chip faults. [Captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) · [X-ray fix 3da348f2](https://github.com/jeddfadhley/protocol-emulator-asic/commit/3da348f2) · [Exit fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
+Every board row has its log: [board suite](../test/board/2026-12-09-suite/README.md) (bit errors, X-ray), [captures](../test/board/2026-12-09-capture/README.md) (sigrok), [sound card](../test/board/2026-12-09-audio/README.md). The board found three bugs, all in the host tool and all fixed, and no chip faults. [Captures](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) · [X-ray fix 3da348f2](https://github.com/jeddfadhley/protocol-emulator-asic/commit/3da348f2) · [Exit fix f9ef1c4b](https://github.com/jeddfadhley/protocol-emulator-asic/commit/f9ef1c4b)
 
 ## Architecture
 
