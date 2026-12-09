@@ -4,7 +4,7 @@
 
 - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words.
 - Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source.
-- The host (a PC or the demo board's RP2040) loads the program over SPI and feeds data through FIFOs.
+- The host (a PC or the demo board's RP2350) loads the program over SPI and feeds data through FIFOs.
 - Start from a working example in [`sw/programs/`](../sw/programs).
 
 ![Screen recording of the playground: a message is typed, Run is pressed, engine 1 receives the text and the waveform zooms in to single bits](media/clips/playground-uart.gif)
@@ -127,8 +127,9 @@ writes += [(0x66, 1 << 12),                       # PIN_SET: TX idles high
            (0x60, ctrl(enable=1, restart=1))]     # start engine 0
 ```
 
-On the Tiny Tapeout demo board, `sw/board/pemu_board.py` does this over
-bit-banged SPI from MicroPython.
+On the Tiny Tapeout demo board, `sw/ttboard/mkprograms.py` turns these
+writes into a data file that `sw/ttboard/chronium.py` loads over
+bit-banged SPI from MicroPython ([tt-demoboard.md](tt-demoboard.md)).
 
 ### SPI timing requirements
 

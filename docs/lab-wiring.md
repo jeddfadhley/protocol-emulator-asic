@@ -10,7 +10,9 @@ with no signal name lists them.
 
 For the ASIC sitting, use the Tiny Tapeout MicroPython firmware in
 `ASIC_RP_CONTROL` mode with the input DIP switches off. Copy
-`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` to the board.
+`sw/ttboard/chronium.py`, `sw/ttboard/chronium_programs.py`,
+`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` to the board
+([tt-demoboard.md](tt-demoboard.md)).
 At the REPL, run one of these two clock settings:
 
 ```python

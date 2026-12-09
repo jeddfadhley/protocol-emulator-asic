@@ -85,7 +85,7 @@ For direct cocotb `make` commands, use a path without spaces; `reproduce.sh` han
 | `ui_in[3:0]`, `ui_in[7]` | engine inputs; `ui_in[7]` is also a reset strap for `uo_out[6:0]` |
 | `ui_in[4:6]`, `uo_out[7]` | host SPI: CS_N, SCK, MOSI, MISO |
 
-On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the RP2350 and run `import pemu_board; pemu_board.selftest()`. FPGA builds (Basys 3, ULX3S, Tang Nano 20K) are in [docs/fpga.md](docs/fpga.md). Datasheet: [docs/info.md](docs/info.md). Manual: [docs/isa.md](docs/isa.md). Tutorial: [docs/programming.md](docs/programming.md).
+On the Tiny Tapeout demo board (RP2350), see [docs/tt-demoboard.md](docs/tt-demoboard.md): copy `sw/ttboard/chronium.py` and `sw/ttboard/chronium_programs.py` to the board and run `import chronium; chronium.hello()`. FPGA builds (Basys 3, ULX3S, Tang Nano 20K) are in [docs/fpga.md](docs/fpga.md). Datasheet: [docs/info.md](docs/info.md). Manual: [docs/isa.md](docs/isa.md). Tutorial: [docs/programming.md](docs/programming.md).
 
 ## Limits
 
@@ -93,7 +93,7 @@ On the Tiny Tapeout demo board, copy `sw/board/pemu_board.py` to the RP2350 and 
 - **One FPGA board, not the chip.** On a Basys 3 the self-tests pass, VGA runs, the reflex band and the bridge latency were measured with a 5 ns sampled probe (not a scope), and ten protocol captures decode in `sigrok-cli` ([board-probe.md](docs/board-probe.md), [captures](docs/board-capture-2026-12-09/)). The FPGA's pads and clock are not the chip's. The Tiny Tapeout demo-board driver has run only against the model.
 - Timed (SDF) gate-level simulation on the lock commit, [run 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661): 35 of 36 shards pass (178 tests at each of the slow, typical and fast corners); slow shard 8 (15 tests) did not finish because its GitHub runner lost contact. The three long bit-error-rate tests are left out.
 - The blind-draw programs are transmitters, judged in simulation.
-- USB cannot enumerate. Ethernet is half duplex. IP checksums run on the host.
+- USB: a low-speed device (`usb_ls_dev`) enumerates in simulation, not yet on a real PC; full speed receives only. Ethernet is half duplex. IP checksums run on the host.
 - Arithmetic is add, compare, CRC and the shared multiply-accumulate; no divide.
 - Memories are undefined at power-up; the host writes before use. Keep the clock running while reset is held (outputs reach reset values within 2 clocks).
 
