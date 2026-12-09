@@ -374,16 +374,23 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
     for a, v in setup_writes(0, program("uart_rx"), 0, cfg):
         chip.write(a, v)
     chip.write(A_FLAG_CLR, 1)
-    chip.write(A_CTRL, ctrl(enable=1, restart=1))
+    status = engine_base(0) + R_STATUS
+    chip.write(A_CTRL, ctrl(enable=1, restart=1, flush=1))   # restart alone keeps the RX FIFO
+    chip.write(status, 1 << 13)                               # clear a sticky RX_OVERFLOW
     data = random.Random(seed).randbytes(total)
     tx = sender(actual, total)
     ev.log(f"{actual:,.0f} baud (XIAO -> Chronium pin {rx_pin}): {total:,} bytes, seed {seed}, "
            "XIAO says " + " ".join(getattr(tx, "hello", [])[2:]))
     got, bad, framing, ovf, short, t0 = bytearray(), 0, 0, 0, 0, time.monotonic()
-    status = engine_base(0) + R_STATUS
+    stray, stray_blocks = 0, 0
     wait = devbus.sleeper(link)
     for k, i in enumerate(range(0, total, block)):
         part = data[i:i + block]
+        lvl = chip.read(status) >> 8 & 7             # bytes in the RX FIFO before this block is sent
+        if lvl:                                      # counted, then dropped, so one stray byte
+            stray += lvl                             # cannot shift every later block
+            stray_blocks += 1
+            chip.write(A_CTRL, ctrl(enable=1, flush=1))
         chip.write(A_DMA0_ADDR, 0x8000)              # RX, from word 0
         chip.write(A_DMA0_COUNT, len(part))
         tx.send(k, part)
@@ -398,9 +405,9 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
         if chip.read(A_FLAGS) & 1:
             framing += 1
             chip.write(A_FLAG_CLR, 1)
-        if chip.read(status) >> 13 & 1:
+        if chip.read(status) >> 13 & 1:              # sticky: one count per event, then cleared
             ovf += 1
-            chip.write(A_CTRL, ctrl(enable=1, restart=1))
+            chip.write(status, 1 << 13)
         if left:
             short += 1
             chip.write(A_DMA0_COUNT, 0)
@@ -414,17 +421,17 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
     sent_sha, got_sha = hashlib.sha256(data).hexdigest(), hashlib.sha256(got).hexdigest()
     r = {"direction": "XIAO -> chip", "chip_pin": rx_pin, "baud": actual,
          "bytes_sent": total, "bytes_received": len(got), "byte_errors": bad,
-         "framing_blocks": framing, "rx_overflow_blocks": ovf, "short_blocks": short,
+         "framing_blocks": framing, "rx_overflow_blocks": ovf, "short_blocks": short, "stray_bytes": stray, "stray_blocks": stray_blocks,
          "sha256_sent": sent_sha, "sha256_received": got_sha, "sha256_xiao": done.get("sha256"),
          "xiao_bytes_sent": int(done.get("total", -1)), "seconds": round(dt, 2),
          "average_bytes_per_s": round(len(got) / dt) if dt else None,
          "xiao_script_sha256": getattr(tx, "script_sha256", None),
          "xiao_hello": getattr(tx, "hello", None), "seed": seed}
-    r["go"] = (bad == 0 and framing == 0 and ovf == 0 and short == 0 and len(got) == total
+    r["go"] = (bad == 0 and framing == 0 and ovf == 0 and short == 0 and stray == 0 and len(got) == total
                and sent_sha == got_sha and done.get("sha256") in (sent_sha, "none", None))
     ev.log(f"{'GO' if r['go'] else 'NO-GO'} {actual:,.0f} baud XIAO -> chip: {len(got):,}/{total:,} "
            f"bytes, {bad} byte errors, {framing} blocks with a framing error, {ovf} with an RX "
-           f"overflow, {short} short, SHA-256 {'equal' if sent_sha == got_sha else 'DIFFERENT'} "
+           f"overflow, {short} short, {stray} stray bytes before a block ({stray_blocks} blocks), SHA-256 {'equal' if sent_sha == got_sha else 'DIFFERENT'} "
            f"({got_sha[:16]}...), {dt:.1f} s")
     return r
 
