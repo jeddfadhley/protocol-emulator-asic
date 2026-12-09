@@ -1,0 +1,69 @@
+{
+ "name": "onewire",
+ "setting": "onewire.pasm (push-pull) CLKDIV 49 (1 us ticks), pin 7; no device",
+ "xdiv": 40,
+ "ts_ns": 200.0,
+ "trig": [
+  7,
+  0
+ ],
+ "model_edges": 196,
+ "model_s": 6.4,
+ "samples_needed": 58191,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 40,
+  "trig_pin": 3,
+  "samples": 58200,
+  "trig_level": 0,
+  "words": 5820,
+  "words_asked": 5820
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 196,
+  "edges_pin7": [
+   196,
+   196
+  ],
+  "ppm": -1.0171560934635338,
+  "offset_ns": -193.83586460960154,
+  "resid_max_ns": 193.83586460960154,
+  "resid_rms_ns": 14.06384366314662,
+  "raw_max_ns": 200.0,
+  "ts_ns": 200.0,
+  "within_1_sample": 196,
+  "span_us": 8638.0
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "onewire",
+   "ok": true,
+   "got": [
+    "Reset/presence: false",
+    "ROM command: 0xcc 'Skip ROM'",
+    "Data: 0x44",
+    "Reset/presence: false",
+    "ROM command: 0x55 'Match ROM'",
+    "ROM: 0xacf6e5d4c3b2a128",
+    "Data: 0xbe"
+   ],
+   "want": [
+    "Reset/presence: false",
+    "ROM command: 0xcc 'Skip ROM'",
+    "Data: 0x44",
+    "Reset/presence: false",
+    "ROM command: 0x55 'Match ROM'",
+    "ROM: 0xacf6e5d4c3b2a128",
+    "Data: 0xbe"
+   ],
+   "problems": [],
+   "n_problems": 0
+  }
+ ],
+ "samples": 58264
+}

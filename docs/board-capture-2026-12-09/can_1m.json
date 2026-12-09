@@ -1,0 +1,65 @@
+{
+ "name": "can_1m",
+ "setting": "can_tx 1000 kbit/s on pin 7 (loopback; no other node: no ACK)",
+ "xdiv": 2,
+ "ts_ns": 10.0,
+ "trig": [
+  7,
+  0
+ ],
+ "model_edges": 56,
+ "model_s": 0.1,
+ "samples_needed": 24801,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 2,
+  "trig_pin": 3,
+  "samples": 24810,
+  "trig_level": 0,
+  "words": 2481,
+  "words_asked": 2481
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 56,
+  "edges_pin7": [
+   56,
+   56
+  ],
+  "ppm": -11.7800462913209,
+  "offset_ns": -9.199610413625903,
+  "resid_max_ns": 9.199610413625903,
+  "resid_rms_ns": 1.2817127501357704,
+  "raw_max_ns": 10.0,
+  "ts_ns": 10.0,
+  "within_1_sample": 56,
+  "span_us": 98.0
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "can_1m",
+   "ok": true,
+   "got": [
+    [
+     291,
+     "4368726f6e69756d",
+     false
+    ]
+   ],
+   "want": [
+    [
+     291,
+     "4368726f6e69756d",
+     false
+    ]
+   ],
+   "problems": [],
+   "n_problems": 0
+  }
+ ],
+ "samples": 24874
+}

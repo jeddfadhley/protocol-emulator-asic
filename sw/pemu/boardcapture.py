@@ -61,6 +61,10 @@ PROBE = os.path.join(HERE, "..", "xiao", "probe.py")
 CLOCK = 50e6
 P9 = int(os.environ.get("PEMU_CAPTURE_PIN_A", 7))   # PEMU pin on XIAO GP3: 7 (JA10) or 9 (JB2)
 P13 = 13                            # PEMU pin 13 on JB8, XIAO GP1
+# PEMU_CAPTURE_ONE_PIN=1: only pin A is wired; one-pin protocols move to it,
+# pin 13 is not judged
+ONE_PIN = bool(os.environ.get("PEMU_CAPTURE_ONE_PIN"))
+S1 = P9 if ONE_PIN else P13         # the pin of the one-pin protocols
 GPIO = {P9: 3, P13: 1}              # XIAO GPIO of each
 XIAO_BIT = {P9: 2, P13: 0}          # bit in a capture sample (base GP1)
 XIAO_NS = 5.0                       # one system clock at 200 MHz
@@ -142,10 +146,13 @@ def uart_pair(b9, b13, d9, d13, xdiv, name, trig=P9):
             ["%02X" % x for x in d9], "uart"),
            (f"{name}_pin13", "uart", {"tx": P13}, {"baudrate": round(act(b13))}, [], "tx-data",
             ["%02X" % x for x in d13], "uart")]
+    if ONE_PIN:
+        dec = dec[:1]
     return dict(setup=w, start=[(A_CTRL, ctrl(enable=3, restart=3))], trig=(trig, 0), xdiv=xdiv,
                 idle={P9: 1, P13: 1},
                 clocks=int(longest * CLOCK * 1.05) + 2000, decode=dec,
-                setting=f"pin {P9} {act(b9):,.0f} Bd, pin 13 {act(b13):,.0f} Bd (8N1, DMA)")
+                setting=f"pin {P9} {act(b9):,.0f} Bd" + ("" if ONE_PIN else
+                                                         f", pin 13 {act(b13):,.0f} Bd") + " (8N1, DMA)")
 
 
 def p_uart_slow():
@@ -157,22 +164,27 @@ def p_uart_slow():
 def p_uart_fast():
     d9 = list(b"230400 Bd: 0123456789 Chronium\r\n")
     d13 = list(b"1.5625 MBd on JB8 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz\r\n")[:64]
-    return uart_pair(230400, 1_562_500, d9, d13, 1, "uart_fast", trig=P13)
+    return uart_pair(230400, 1_562_500, d9, d13, 1, "uart_fast", trig=P9 if ONE_PIN else P13)
+
+
+def p_uart_mbd():
+    d9 = list(b"1.5625 MBd: Chronium ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789\r\n")
+    return uart_pair(1_562_500, 9600, d9, list(b"x"), 1, "uart_mbd")
 
 
 def p_ws2812():
     grb = [0xFF, 0x00, 0x5A, 0x00, 0x80, 0x00, 0x12, 0x34, 0x56, 0x01, 0x02, 0x03,
            0xAA, 0x55, 0xF0, 0x0F, 0xC3, 0x3C]
-    cfg = EngineConfig(clkdiv=5, side_base=P13, autopull=True, pull_thresh=8)
-    w = setup_writes(0, program("ws2812"), 0, cfg) + [(A_PIN_CLR, 1 << P13)]
+    cfg = EngineConfig(clkdiv=5, side_base=S1, autopull=True, pull_thresh=8)
+    w = setup_writes(0, program("ws2812"), 0, cfg) + [(A_PIN_CLR, 1 << S1)]
     w += ram(0, [x << 8 for x in grb]) + [(A_DMA0, dma_word(0, len(grb), False))]
     want = ["#%02x%02x%02x" % tuple(grb[i:i + 3]) for i in range(0, len(grb), 3)]
-    return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1))], trig=(P13, 1), xdiv=1,
+    return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1))], trig=(S1, 1), xdiv=1,
                 clocks=len(grb) * 8 * 60 + 5000,
-                decode=[("ws2812", "rgb_led_ws281x", {"din": P13},
+                decode=[("ws2812", "rgb_led_ws281x", {"din": S1},
                          {"wireorder": "grb", "textorder": "grb"}, [], "rgb", want,
                          "rgb_led_ws281x")],
-                setting="ws2812.pasm CLKDIV 5: 1.2 us bits, 6 LEDs, GRB")
+                setting=f"ws2812.pasm CLKDIV 5: 1.2 us bits, 6 LEDs, GRB, pin {S1}")
 
 
 def p_spi(div, xdiv, name):
@@ -266,34 +278,34 @@ def p_onewire():
     rom = [0x28, 0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0xAC]
     seq = [ow_word_pp(0xCC, True), ow_word_pp(0x44), ow_word_pp(0x55, True)] + \
         [ow_word_pp(b) for b in rom] + [ow_word_pp(0xBE)]
-    cfg = EngineConfig(clkdiv=49, out_base=P13, set_base=P13, in_base=P13, set_count=1,
+    cfg = EngineConfig(clkdiv=49, out_base=S1, set_base=S1, in_base=S1, set_count=1,
                        out_right=True, in_right=True)
-    w = [(A_PIN_SET, 1 << P13)] + setup_writes(0, onewire_pushpull(), 0, cfg)
+    w = [(A_PIN_SET, 1 << S1)] + setup_writes(0, onewire_pushpull(), 0, cfg)
     w += ram(0, seq) + [(A_DMA0, dma_word(0, len(seq), False))]
     want = ["Reset/presence: false", "ROM command: 0xcc 'Skip ROM'", "Data: 0x44",
             "Reset/presence: false", "ROM command: 0x55 'Match ROM'", "ROM: 0xacf6e5d4c3b2a128",
             "Data: 0xbe"]
     return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1, loopback=True))],
-                trig=(P13, 0), xdiv=40, clocks=int(50 * (2 * 1000 + 12 * 8 * 70 + 500)),
-                decode=[("onewire", "onewire_link", {"owr": P13}, {}, [("onewire_network", {})],
+                trig=(S1, 0), xdiv=40, clocks=int(50 * (2 * 1000 + 12 * 8 * 70 + 500)),
+                decode=[("onewire", "onewire_link", {"owr": S1}, {}, [("onewire_network", {})],
                          None, want, "onewire_network")],
-                setting="onewire.pasm (push-pull) CLKDIV 49 (1 us ticks), pin 13; no device")
+                setting=f"onewire.pasm (push-pull) CLKDIV 49 (1 us ticks), pin {S1}; no device")
 
 
 def p_dali():
     from .more import dali as D
     frames = [D.forward(3, 0x8C, command=False), D.forward(5, D.QUERY_ACTUAL_LEVEL)]
-    cfg = EngineConfig(clkdiv=D.REAL_CLKDIV, out_base=P13, set_base=P13, in_base=P13,
-                       jmp_pin=P13, set_count=1, timeout=20)
-    w = [(A_PIN_SET, 1 << P13)] + setup_writes(0, dali_pushpull(), 0, cfg)
+    cfg = EngineConfig(clkdiv=D.REAL_CLKDIV, out_base=S1, set_base=S1, in_base=S1,
+                       jmp_pin=S1, set_count=1, timeout=20)
+    w = [(A_PIN_SET, 1 << S1)] + setup_writes(0, dali_pushpull(), 0, cfg)
     w += ram(0, frames) + [(A_DMA0, dma_word(0, len(frames), False))]
     te = 16 * (D.REAL_CLKDIV + 1)
     return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1, loopback=True))],
-                trig=(P13, 0), xdiv=200, clocks=te * (75 * len(frames) + 20),
-                decode=[("dali", "dali", {"dali": P13}, {"polarity": "active-low"}, [], "raw",
+                trig=(S1, 0), xdiv=200, clocks=te * (75 * len(frames) + 20),
+                decode=[("dali", "dali", {"dali": S1}, {"polarity": "active-low"}, [], "raw",
                          [t for f in frames for t in ("Startbit: 1", "Raw data: %02X" % (f >> 8),
                                                       "Raw data: %02X" % (f & 255))], "dali")],
-                setting="dali.pasm (push-pull) Manchester, Te 416.6 us, pin 13; no gear")
+                setting=f"dali.pasm (push-pull) Manchester, Te 416.6 us, pin {S1}; no gear")
 
 
 REPLAY_MIN = 6
@@ -326,14 +338,14 @@ def p_nec():
         iv += [u, 3 * u if b else u]
     iv += [u]                                   # stop burst
     iv += [9000, 16 * u, 4 * u, u]              # 40.5 ms later: a repeat code
-    w = replay_setup(P13, tick - 1, 1, iv)
-    return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1))], trig=(P13, 0), xdiv=200,
+    w = replay_setup(S1, tick - 1, 1, iv)
+    return dict(setup=w, start=[(A_CTRL, ctrl(enable=1, restart=1))], trig=(S1, 0), xdiv=200,
                 clocks=(sum(iv) + LEAD + 500) * tick,
-                decode=[("nec", "ir_nec", {"ir": P13}, {"polarity": "active-low"}, [],
+                decode=[("nec", "ir_nec", {"ir": S1}, {"polarity": "active-low"}, [],
                          {"addr", "addr-inv", "cmd", "cmd-inv", "repeat-code"},
                          ["Address: 0x04", "Address#: 0xFB", "Command: 0x08", "Command#: 0xF7",
                           "Repeat code"], "ir_nec")],
-                setting="replay.pasm, NEC unit 562.5 us (4.5 us ticks), demodulated, pin 13")
+                setting=f"replay.pasm, NEC unit 562.5 us (4.5 us ticks), demodulated, pin {S1}")
 
 
 def p_dmx():
@@ -367,7 +379,7 @@ def p_dmx():
 
 
 PROTOCOLS = {
-    "uart_slow": p_uart_slow, "uart_fast": p_uart_fast, "ws2812": p_ws2812,
+    "uart_slow": p_uart_slow, "uart_fast": p_uart_fast, "uart_mbd": p_uart_mbd, "ws2812": p_ws2812,
     "spi_1mhz": p_spi_1m, "spi_6mhz": p_spi_6m, "i2c_100k": p_i2c_100k, "i2c_400k": p_i2c_400k,
     "can_1m": p_can_1m, "can_500k": p_can_500k, "onewire": p_onewire, "dali": p_dali,
     "nec": p_nec, "dmx": p_dmx,
@@ -505,7 +517,7 @@ def compare_timing(model, captured, ts_ns, trig, idle=()):
     out = {"pairs": 0}
     pairs = []
     cap_end = None
-    for pin in (P9, P13):
+    for pin in ((P9,) if ONE_PIN else (P9, P13)):
         keep = [(t, lv) for t, p, lv in model if p == pin and (t > m0 or (t == m0 and (
             p == tp or p in idle)))]
         me = [(t - m0) * 1e9 / CLOCK for t, lv in keep]

@@ -419,6 +419,62 @@ def run_capture(trig_pin, trig_level, div, words, wait_s, base=CAP_BASE, emit=No
             "complete": left == 0}
 
 
+# ---------- stream: one pin, sampled at a fixed rate, to the Mac over USB ----------
+#
+# `in pins, 1` every `div` system clocks, autopush at 32; two DMA channels
+# write two buffers in turn, each chained to the other, so the state
+# machine never waits; the CPU sends each full buffer as base64 while the
+# other fills. A buffer that is overwritten before it is sent is counted
+# (`overruns`); the sequence numbers let the Mac check that none is missing.
+
+def make_stream():
+    asm_pio, PIO = _hw()[5], _hw()[3]
+
+    @asm_pio(in_shiftdir=PIO.SHIFT_LEFT, autopush=True, push_thresh=32,
+             fifo_join=PIO.JOIN_RX)
+    def stream():
+        wrap_target()
+        in_(pins, 1)
+        wrap()
+    return stream
+
+
+def run_stream(pin, div, seconds, words=4096):
+    machine, rp2, Pin, PIO, StateMachine, asm_pio = _hw()
+    import time
+    import binascii
+    sys_hz = machine.freq()
+    bufs = [bytearray(4 * words), bytearray(4 * words)]
+    sm = StateMachine(0, make_stream(), freq=sys_hz // div, in_base=Pin(pin))
+    ch = [rp2.DMA(), rp2.DMA()]
+    for k in (0, 1):
+        c = ch[k].pack_ctrl(size=2, inc_read=False, inc_write=True, treq_sel=DREQ_PIO0_RX0,
+                            chain_to=ch[1 - k].channel)
+        ch[k].config(read=PIO0_RXF0, write=bufs[k], count=words, ctrl=c, trigger=(k == 0))
+    sm.active(1)
+    print("ARMED")
+    t0 = time.ticks_ms()
+    n, k, over = 0, 0, 0
+    while time.ticks_diff(time.ticks_ms(), t0) < int(seconds * 1000):
+        while ch[k].active():
+            pass
+        # buffer k is full and channel 1-k now fills the other: re-arm k
+        c = ch[k].pack_ctrl(size=2, inc_read=False, inc_write=True, treq_sel=DREQ_PIO0_RX0,
+                            chain_to=ch[1 - k].channel)
+        ch[k].config(read=PIO0_RXF0, write=bufs[k], count=words, ctrl=c, trigger=False)
+        print("S %d " % n + binascii.b2a_base64(bufs[k]).decode().strip())
+        if not ch[1 - k].active():
+            over += 1                   # the other buffer filled while we were sending
+        n += 1
+        k = 1 - k
+    sm.active(0)
+    for c in ch:
+        c.active(0)
+        c.close()
+    return {"sys_hz": sys_hz, "div": div, "buffers": n, "words": words, "overruns": over,
+            "pin": pin}
+
+
 def make_emu_uart():
     asm_pio, PIO = _hw()[5], _hw()[3]
 
@@ -473,6 +529,9 @@ def main():
     elif MODE == "capture":
         r = run_capture(CFG["trig_pin"], CFG["trig_level"], CFG.get("div", 1),
                         CFG.get("words", 36000), CFG.get("wait_s", 20))
+    elif MODE == "stream":
+        r = run_stream(CFG.get("pin", 3), CFG.get("div", 256), CFG.get("seconds", 10),
+                       CFG.get("words", 4096))
     elif MODE == "selftest_capture":
         r = selftest_capture(CFG.get("baud", 1_000_000), CFG.get("data", list(b"Chronium")),
                              CFG.get("div", 1))
