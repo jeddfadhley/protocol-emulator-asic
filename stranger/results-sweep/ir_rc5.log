@@ -1,0 +1,12 @@
+ir_rc5: FAIL  (attempt.py does not load or lacks a required name)
+Traceback (most recent call last):
+  File "<home>/IdeaProjects/pemu-sweep/stranger/judge.py", line 91, in judge
+    spec.loader.exec_module(att)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<home>/IdeaProjects/pemu-sweep/stranger/ir_rc5/attempt.py", line 36, in <module>
+    _spec.loader.exec_module(_lists)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/IdeaProjects/pemu-sweep/stranger/ir_rc5/../../decoder/ir_rc5/lists.py'

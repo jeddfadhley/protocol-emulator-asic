@@ -1,0 +1,21 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at <home>/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796685063
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_stranger_rtl.test_stranger (1/1)
+     0.00ns WARNING  py.warnings                        <tmp>/s/708699344187/scratchpad/irrc5-followup/repo/test/../stranger/judge.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/s/708699344187/scratchpad/irrc5-followup/repo/stranger/sweep.txt' mode='r' encoding='UTF-8'>
+                                                          return [ln.split("#")[0].strip() for ln in open(SWEEP_FILE) if ln.split("#")[0].strip()]
+     0.00ns WARNING  py.warnings                        <tmp>/s/708699344187/scratchpad/irrc5-followup/repo/test/../stranger/judge.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='<tmp>/s/708699344187/scratchpad/irrc5-followup/repo/stranger/beacon-sweep.txt' mode='r' encoding='UTF-8'>
+                                                          return open(BEACON_SWEEP_FILE).read().split()[0]
+183195850.00ns INFO     cocotb.tb                          stranger {"protocol": "ir_rc5", "level": "rtl", "dir": "stranger", "seed": "ir_rc5:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921", "clocks": 9159783, "wall_s": 674.1, "sim": "verilator", "cap": null, "capped": false, "crashed": null, "expected": 6, "decoded": 6, "warnings": 0, "verdict": "PASS", "lockstep": {"clocks_compared": 9159783, "reads_compared": 15234, "match": true, "first_mismatch": null}, "vs_rtl": null}
+183195850.00ns INFO     cocotb.regression                  test_stranger_rtl.test_stranger passed
+183195850.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                           ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *****************************************************************************************
+                                                           ** test_stranger_rtl.test_stranger   PASS   183195850.00         677.18     270529.41  **
+                                                           *****************************************************************************************
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0             183195850.00         677.18     270528.72  **
+                                                           *****************************************************************************************
+- :0: Verilog $finish

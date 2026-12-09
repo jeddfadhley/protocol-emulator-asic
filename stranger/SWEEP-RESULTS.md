@@ -47,10 +47,10 @@ decoder to read.
   drand.cloudflare.com (same randomness and signature):
   [beacon-sweep.txt](beacon-sweep.txt), [beacon-sweep.json](beacon-sweep.json).
 - **Audit:** `sandbox.py check` on all 28
-  (the audit log is not published: it lists local paths); attempts brought
-  back with `sandbox.py back` (each `stranger/<name>/` equals its sandbox
-  copy, apart from Python's `__pycache__`). The transcripts are not
-  published yet (see below).
+  ([audit.txt](results-sweep/audit.txt)); attempts brought back with
+  `sandbox.py back` (each `stranger/<name>/` equals its sandbox copy, apart
+  from Python's `__pycache__`); transcripts in
+  [transcripts-sweep/](transcripts-sweep/).
 - **Stand-in judge:** `python3 stranger/collect.py --test 3`
   ([results-sweep/results.md](results-sweep/results.md), `.json`, one
   `.log` per attempt).
@@ -71,9 +71,7 @@ decoder to read.
 - **RTL (rule 8):** `test/stranger_rtl.py` / `test/test_stranger_rtl.py`
   as on `main` (commit `05a3e0c`; the chip, model and stand-in are
   unchanged since `86b2c06`), Verilator 5.052, full length, no cap
-  ([results-sweep/rtl/](results-sweep/rtl/): verdicts and traces; the
-  simulator logs are not published, they list local paths). Gate level was
-  not run.
+  ([results-sweep/rtl/](results-sweep/rtl/)). Gate level was not run.
 
 ## Results
 
@@ -232,8 +230,8 @@ Two things worth saying plainly:
 An automated scan of the transcripts for e-mail addresses and access
 tokens found only the authors' addresses in sigrok decoder file headers
 (public) and no tokens. They have not been read end to end for anything
-private (RUNBOOK section 3), and they contain local paths, so they are
-not published yet.
+private (RUNBOOK section 3). Local paths in the transcripts, logs and audit
+are replaced by `<home>` and `<tmp>`, as in the transcripts of tests 1 and 2.
 
 ## What the agents found unclear in the manual
 

@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796683779" />
+    <testcase name="test_stranger" classname="test_stranger_rtl" file="<home>/IdeaProjects/pemu-sweep/test/test_stranger_rtl.py" lineno="203" time="503.8005301952362" sim_time_ns="101688650.0" ratio_time="201843.07857038762" />
+  </testsuite>
+</testsuites>
