@@ -7,14 +7,10 @@ import json
 import re
 from html import escape
 
-from components import REPO, draw_results, maple, maple_figure, playground, source, sync_summary
+from components import REPO, draw_results, maple, maple_figure, playground, source
 from sitenums import run, t
 
-BRIDGE_REV = "0d698c6b"  # branch bridge; TODO-LOCK: the shipping commit once the bridge is merged.
-
-
-def bridge_source(path, label):
-    return f'<a href="{REPO}/blob/{BRIDGE_REV}/{path}">{escape(label)}</a>'
+bridge_source = source  # the bridge is on the lock commit
 
 
 def labelled(cells, headers):
@@ -122,12 +118,10 @@ def demo_cards():
 
 
 def short_limits():
-    return f'''<ul class="limits"><li>No silicon. Nothing here is a measurement on a manufactured chip. {t("fpga")}</li>
-<li>The blind draws tested transmitters in simulation. Receivers and real devices are not yet measured.</li>
-<li>The timing proof covers digital RTL edges. Clock-to-pad delay and glitches on the routed chip are outside it.</li>
-<li>Host traffic, other engines and RAM contention can change timing; the manual states the rules.</li>
-<li>AI tools wrote the code, tests and documents. <a href="ai-usage.html">How they were used and checked</a></li></ul>
-<p><a href="verification.html#limits">All limits</a></p>'''
+    return f'''<ul class="limits"><li>No silicon. {t("fpga")}</li>
+<li>The blind draws tested transmitters in simulation; receivers and real devices are not yet measured.</li>
+<li>The timing proof covers digital RTL edges, not clock-to-pad delay or glitches on the routed chip.</li></ul>
+<p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'''
 
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
@@ -243,7 +237,7 @@ def results_page():
     tally = f'''<dl class="scoreline"><div><dt>both draws, accepted through SPI on the simulated chip</dt><dd>{t("draw-total")}</dd></div>
 <div><dt>second draw, decoded on the reference model</dt><dd>{t("draw2-model")}</dd></div>
 <div><dt>second draw, accepted through SPI</dt><dd>{t("draw2-rtl")}</dd></div></dl>'''
-    fail = f'''<p>FlexRay and LFAST both pass on the reference model and fail on the simulated chip for the same reason. The FlexRay transmitter consumes one byte every {t("flexray-clocks")} clocks. The model bench can write in one clock; a write through the SPI port takes about {t("spi-write-clocks")} clocks. The FIFO empties mid-frame before the host can refill it. The limit is the host’s data rate through SPI, not the engine. {source("test/stranger_slowhost.py", "Host-rate experiment")}</p>'''
+    fail = f'''<p>FlexRay and LFAST both pass on the reference model and fail on the simulated chip for the same reason. Both refill the transmit FIFO from the host during the frame: FlexRay drains a 16-bit word every {t("flexray-clocks")} clocks and LFAST every 160. The model bench can write in one clock; a write through the SPI port takes about {t("spi-write-clocks")} clocks. The FIFO empties mid-frame before the host can refill it. The limit is the host’s data rate through SPI, not the engine. {source("test/stranger_slowhost.py", "Host-rate experiment")}</p>'''
     maple_text = '''<p>Maple uses two wires. Each takes a turn carrying a bit while the other signals when to read it. The frame ends with the exclusive-or (XOR) of its header and payload bytes. The chip has no XOR instruction. The programmer set the CRC polynomial to x⁸ + 1, so shifting the bytes through the checksum unit computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "Programmer’s notes")}</p>'''
     return (title("Blind protocol results", "Protocols the chip was not designed for, chosen at random after the hardware "
@@ -288,8 +282,9 @@ poster="media/video/synthwave-poster.png" aria-label="Chip video: a car on a roa
 def writeup_page(text, render, extra=None):
     """docs/writeup.md, whole, in document order. Its own '# ' heading becomes the subtitle under the page's one H1.
     Component markers (<!-- playground --> and so on) are filled in when present and ignored otherwise."""
-    if "<!-- draw-summary -->" in text and "<!-- /draw-summary -->" in text:
-        text = sync_summary(text)
+    # The write-up's own draw summary is kept as written. Internal comments (LOCK notes) never reach the page;
+    # only the component markers survive until they are replaced below.
+    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)
     subtitle = inline(m[1]) if m else ""

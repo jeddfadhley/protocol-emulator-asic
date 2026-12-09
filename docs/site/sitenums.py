@@ -39,8 +39,8 @@ N = {
     "outside-pass": "164",
     "outside-fail": "16",
     "gl-clocks": "41,221",
-    # FlexRay firmware: one byte every 50 clocks (stranger/flexray/flexray_tx.pasm; writeup.md:35 on lock-candidate).
-    "flexray-clocks": "50",
+    # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
+    "flexray-clocks": "100",
     "spi-write-clocks": "220",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).

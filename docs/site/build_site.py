@@ -1,6 +1,6 @@
 """Build the static Pages artifact: python3 docs/site/build_site.py OUTPUT [VIEWER].
 
-Use --update-summary to refresh the draw paragraph in README.md and writeup.md.
+--update-summary is disabled: the write-up keeps its own draw summary.
 Needs Python-Markdown. All pages and figures build offline. A GDS artifact from
 the Pages workflow optionally supplies the layout viewer and downloads.
 """
@@ -81,7 +81,7 @@ def page(title, body, path, scripts=(), description=DESC, styles=()):
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
 <body class="report"><a class="skiplink" href="#content">Skip to content</a>{nav(current=path)}
-<main id="content">{rename(body)}</main>{footer()}</body></html>"""
+<main id="content">{strip_comments(rename(body))}</main>{footer()}</body></html>"""
 
 
 NAME = [(re.compile(r"\bPEMU v5[’']s\b"), "Chronium’s"), (re.compile(r"\bPEMU v5\b"), "Chronium"),
@@ -115,16 +115,25 @@ def rename(markup):
 
 
 MISSING = []
+# Sections the short on-site manuals carry; other sections link to the full manual on GitHub.
+ON_SITE_ANCHORS = {"isa.md": {"overview", "2-engines", "3-instruction-encoding", "23-crc-unit", "4-host-interface"},
+                   "programming.md": {"assembler", "worked-example-uart-transmitter", "host-side"}}
+
+
+def strip_comments(markup):
+    """Internal notes in HTML comments (LOCK: ...) must not be published."""
+    return re.sub(r"<!--.*?-->", "", markup, flags=re.S)
 
 
 def render_md(text, local_links=None):
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
+    body = body.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
     def evidence(m):
         url = html.unescape(m[1])
         if urlsplit(url).scheme or url.startswith("#"):
             return m[0]
         path, separator, fragment = url.partition("#")
-        if local_links and path in local_links:
+        if local_links and path in local_links and (not fragment or fragment in ON_SITE_ANCHORS.get(path, {fragment})):
             return f'href="{html.escape(local_links[path] + separator + fragment)}"'
         rel = posixpath.normpath(posixpath.join("docs", url))
         if not (ROOT / rel.split("#")[0]).is_file():
@@ -312,7 +321,7 @@ def main(output, viewer_dir=None):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--update-summary"]:
-        for document in (ROOT / "README.md", DOCS / "writeup.md"):
-            document.write_text(sync_summary(document.read_text()))
+        # Disabled: the write-up and README keep their own draw summary (components.draw_summary is older wording).
+        sys.exit("--update-summary is disabled; edit the draw summary in docs/writeup.md and README.md by hand.")
     else:
         main(*sys.argv[1:3])

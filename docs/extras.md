@@ -30,4 +30,4 @@ The Ethernet transmitter makes a 10BASE-T signal on a pair of pins. A second pro
 ## USB low-speed device
 A USB 1.1 low-speed device on two general pins, with no USB hardware: one engine matches tokens, checks CRCs and answers ACK, NAK, STALL or data within the turnaround window. In simulation every reply starts 117 clocks after the host's end of packet, and sigrok's USB decoders check the traffic. It has not yet been tried with a real host.
 
-[Design and test results](https://github.com/jeddfadhley/protocol-emulator-asic/blob/2d098ce1/docs/usb-device.md) · [Device program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/2d098ce1/sw/programs/usb_ls_dev.pasm)
+[Design and test results](usb-device.md) · [Device program](../sw/programs/usb_ls_dev.pasm)
