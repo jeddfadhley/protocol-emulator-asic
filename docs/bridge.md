@@ -13,8 +13,8 @@ which is 39.64 to 39.76 µs at 50 MHz, plus the pads' fixed delay.**
 The model and RTL benches count 1,984 to 1,989 clocks for the same path.
 Their count includes two clocks of the bench itself (see "The latency,
 counted"). On the Basys 3 the window measured 39.652 to 39.772 µs over
-5,000 frames: 1,982 to 1,988 clocks plus 12.3 ns of pad delay (branch
-board-probe, `docs/board-probe.md`).
+5,000 frames: 1,982 to 1,988 clocks plus the board's fixed pad delay of about 12 ns
+(`docs/board-probe.md`).
 
 Files:
 - programs: `sw/programs/dmx_bridge_rx.pasm` and
@@ -116,8 +116,8 @@ on the model, the clock edges from the one that first loads the DMX edge
 into the synchronizer to the one that drives the WS2812 pin high were
 1,987, 1,982 and 1,985, each exactly 2 less than the bench's 1,989, 1,984
 and 1,987. The reflex band (`docs/reflex-bench.md`) is counted on the
-core in the same way, and on the board it sat 12.4 ns late, the same pad
-delay as the bridge's 12.3 ns.
+core in the same way, and on the board both sit about 12 ns late: one
+pad delay, measured twice (exact fits in `docs/board-probe.md`).
 
 ## Evidence
 
@@ -235,7 +235,7 @@ window.
 
 **What the board should show.** The window on a board is 1,982 to 1,988
 clocks (39.64 to 39.76 µs at 50 MHz; see "The latency, counted"), plus the
-pads' fixed delay (12.3 ns on the Basys 3) and ±1 analyser sample.
+pads' fixed delay (about 12 ns on the Basys 3) and ±1 analyser sample.
 `analyse` allows up to 15 ns of pad delay (`--pad-ns`). The Pico's clock is
 not locked to the board's, so over a few hundred frames the histogram should
 fill that window and never leave it. Two assumptions sit behind this

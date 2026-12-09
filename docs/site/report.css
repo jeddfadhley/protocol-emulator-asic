@@ -367,6 +367,7 @@ noscript svg {width:100%;height:auto}
 .report .demos-head .lead {color:var(--muted);font-size:18px}
 .quads {margin-top:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}
 .quad {background:var(--card);padding:12px 18px 14px;display:flex;flex-direction:column;min-width:0;height:calc((100vh - 56px - 36px - 14px) / 2);min-height:300px;max-height:470px}
+.quads.three .quad:first-child {grid-row:span 2;height:auto;max-height:none}
 .quad header {display:flex;align-items:baseline;gap:12px}
 .report .quad h2 {font-size:22px}
 .report .quad .more {margin-left:auto;font:600 14px var(--sans)}

@@ -106,7 +106,7 @@ REQUIRED = [
     ("Ethernet 10BASE-T", "<code>eth_tx_fcs</code> 31, <code>eth_rx_fcs</code> 28",
      "Frame check sequence (CRC-32) made and checked on the chip; <code>eth_tx</code> has a bounded proof",
      "Simulation; not yet tried on a real network",
-     [("sw/programs/eth_tx_fcs.pasm", "Program"), ("sw/tests/test_eth.py", "Tests"), ("@ethernet.html", "Notes")]),
+     [("sw/programs/eth_tx_fcs.pasm", "Program"), ("sw/tests/test_eth.py", "Tests"), ("docs/ethernet.md", "Notes")]),
     ("CAN 2.0A", "<code>can_tx</code> 21, <code>can_rx_line</code> 42", "sigrok decoder; the receiver acknowledges valid frames",
      "Done in simulation", [("sw/programs/can_rx_line.pasm", "Program"), SIGROK]),
 ]
@@ -305,15 +305,8 @@ def quadrant(anchor, name, line, visual, more, href):
             f'<p>{line}</p><div class="vis">{visual}</div></article>')
 
 
-def maple_packet():
-    """The decoded frame under the checksum trace: every byte, and the checksum as the XOR of the others."""
-    frame = json.loads((Path(__file__).parent / "maple-frame.json").read_text())
-    cells = "".join(f'<li class="{f["field"]}"><b>{f["byte"]}</b><span>{f["field"]}</span></li>' for f in frame["fields"])
-    return f'<ol class="packet" aria-label="Decoded Maple Bus frame">{cells}</ol><p class="packet-note">Checksum EF = XOR of the eight bytes before it, as sigrok decoded it.</p>'
-
-
 def demos_page():
-    """One screen: four live demos in a 2 x 2 grid. Details follow below the fold."""
+    """One screen: three live demos; Video takes the left column."""
     video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
@@ -321,21 +314,15 @@ def demos_page():
               'the FPGA board, in a band 120 ns wide">')
     audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
-    grid = ('<div class="quads">'
-            + quadrant("video", "Video", f"640 × 480 VGA from three engines; it also runs on the FPGA board.",
-                       video, "On the board", "#on-the-board")
+    grid = ('<div class="quads three">'
+            + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
+                       f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
+                       video, "On the board", "media/board/basys3-vga-clip.mp4")
             + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames inside the predicted window.", bridge, "How it works", f"{REPO}/blob/{REV}/docs/bridge.md")
             + quadrant("audio", "Audio", "Three engines play a band on ten pins. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
-            + quadrant("maple", "Maple Bus", "Written blind from the manual; checksum from the CRC unit.",
-                       maple_figure() + maple_packet(), "Worked example", "results.html#maple-bus")
             + '</div>')
-    board = f'''<section class="board-row num" id="on-the-board" data-num="board-photos"><h2>On the FPGA board</h2><div class="board-media">
-<div class="clip" style="flex:1.04"><video muted loop playsinline controls preload="metadata" width="720" height="694" poster="media/board/basys3-vga-clip-poster.jpg" aria-label="The chip's video on a Basys 3 FPGA board driving a monitor" src="media/board/basys3-vga-clip.mp4"></video></div>
-<a style="flex:1.06" href="media/board/basys3-vga-text.jpg"><img src="media/board/basys3-vga-text.jpg" width="1200" height="1132" loading="lazy" alt="A monitor showing CHRONIUM, IHP 130NM, BASYS 3 in large text from the board"></a></div>
-<p class="board-cap">The chip’s video on a Basys 3 FPGA. After setup the board runs the scene on its own; the chip has no video hardware. {source("sw/programs/vga_sync.pasm", "vga_sync.pasm")} · <a href="verification.html#on-the-board">Board timing results</a></p></section>'''
-    return ('<h1 class="sr-only">Demos: four programs on the same three engines</h1>'
-            + '<div class="demos-head"><p class="phone-title">Demos</p><p>Four programs on the same three engines.</p></div>'
-            + grid + board + next_page("reference.html", "reference"))
+    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Three programs on the same three engines.</p></div>'
+            + grid + '<span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 
 
 # ---------------------------------------------------------------- write-up

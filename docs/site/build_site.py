@@ -33,11 +33,14 @@ RETIRED = {
     "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
     "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
+    # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
+    "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
+    "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
 }
 REFERENCE = {
     "isa": "Instruction set and registers", "programming": "Assembly programming",
     "new-protocols": "Firmware protocol catalogue", "verification": "Verification",
-    "info": "Datasheet and pinout", "ethernet": "Ethernet firmware", "fpga": "FPGA setup",
+    "info": "Datasheet and pinout",
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
@@ -45,7 +48,7 @@ SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
 SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "tour.html": "reference.html", "judges.html": "verification.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
-LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ethernet", "fpga", "ai-usage", "listen")}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen")}
 
 
 def nav(up="", current=""):
@@ -173,14 +176,13 @@ REFERENCE_NOTES = {
     "new-protocols": "Every firmware program with its size in instruction words.",
     "verification": "Formal proofs, random tests, outside tests and their records.",
     "info": "Pin assignments for the Tiny Tapeout tile.",
-    "ethernet": "What the chip does and what the host does for 10BASE-T.",
-    "fpga": "Bitstream, board loading and bench checklist.",
     "ai-usage": "How AI tools were used and what checked their work.",
 }
 
 
 def reference(viewer):
-    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items()]
+    # Verification is in the header nav, so it gets no card.
+    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
     cards.append(("tour.html", "Layout tour", "Scroll through the signed-off layout, block by block."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
@@ -315,7 +317,7 @@ def main(output, viewer_dir=None):
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
-        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
+        description="Scroll through Chronium’s signed-off layout: the tile, the engines, the memories and the wiring.", styles=["tour.css"]))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
@@ -325,6 +327,8 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / "midi" / script, out / "midi" / script)
     for name, body in manuals(render_md).items():
         body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{name}.md"')
+        if name not in REFERENCE:
+            continue  # retired stub (redirects to GitHub)
         (out / f"{name}.html").write_text(page(REFERENCE[name] + " · Chronium", body, f"{name}.html", ["report.js"], REFERENCE[name] + " for Chronium."))
     (out / ".nojekyll").touch()
     for rel in sorted(set(MISSING)):
