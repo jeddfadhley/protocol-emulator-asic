@@ -90,8 +90,7 @@ comment at the top of `docs/judges.md`.
 | `RUN_MAIN_SIGROK` | sigrok run on main (draw 2: 47897966685) |
 | `RUN_MAIN_REPRO` | reproduce run on main |
 | `RUN_MAIN_DOCS` | docs run on main (write-up PDF artifact) |
-| `COSIM`, `COSIM_TIME` | expected output and time of `./reproduce.sh --only cosim -j4` |
 | `TAG` | lock tag |
 
-The expected outputs of checks 1, 2, 4 and 5 were measured on release-prep 6eb4ebcf (Mac, 9 Dec); rerun on the tag.
+The expected outputs of the five checks were measured on release-prep 6eb4ebcf (Mac, 9 Dec); rerun on the tag.
 `writeup.pdf` is built by `tools/writeup_pdf.py` in the pages workflow (and as the `writeup-pdf` artifact of `docs`).

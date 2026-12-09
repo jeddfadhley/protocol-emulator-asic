@@ -9,7 +9,7 @@ lock candidate 05ab6850, not on main. The same keys are listed in docs/site/PLAC
   {{RUN_MAIN_SIGROK}} sigrok.yaml on main (check 4); draw 2: 47897966685
   {{RUN_MAIN_DOCS}}   docs.yaml on main (write-up PDF artifact)
   {{TAG}}             lock tag on main
-Expected outputs were measured on release-prep 6eb4ebcf on a Mac (9 Dec 2026); rerun them on the tag.
+Expected outputs were measured on release-prep 6eb4ebcf on a Mac (9 Dec 2026; cosim took 13m45s on four cores); rerun them on the tag.
 -->
 
 **Chronium is a Tiny Tapeout chip that runs hardware protocols as firmware, and data cannot move its output edges: data decides whether a pin changes, never when, while the program's branches and waits decide the same way.**
@@ -22,7 +22,7 @@ Once, from the repository root (Python 3.12; checks 2 and 3 also need yosys, yic
 |---|---|---|---|
 | 1. A 6-instruction program sends text on a pin (1 s) | `cd sw && python3 hello_uart.py` | `Hi` | [Program](../sw/hello_uart.py) |
 | 2. Data cannot move an edge: proof for runs of any length; weakened versions must fail (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | Whole chip: [lock cand.](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) · main {{RUN_MAIN_PADS}} |
-| 3. The RTL equals the Python model on every clock ({{COSIM_TIME}}) | `./reproduce.sh --only cosim -j4` | `PASS  {{COSIM}}` | Long run: [lock cand.](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) · main {{RUN_MAIN_LONG}} |
+| 3. The RTL equals the Python model on every clock (15 min) | `./reproduce.sh --only cosim -j4` | `PASS  37/37 co-simulations equal, 40 random programs x 3,000 clocks (CI: 150)` | Long run: [lock cand.](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) · main {{RUN_MAIN_LONG}} |
 | 4. A protocol drawn by a public beacon and written blind from the manual passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [Draw 2](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47897966685) · main {{RUN_MAIN_SIGROK}} |
 | 5. Shipped firmware passes sigrok's protocol decoders (1 min) | `./reproduce.sh --only sigrok` | `PASS  27/27 checks pass, 22 protocols` | main {{RUN_MAIN_REPRO}} |
 
