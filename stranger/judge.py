@@ -181,13 +181,6 @@ class Export(list):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if not args or args[0] in ("-h", "--help"):
-        print(__doc__)
-        sys.exit(0)
-    # The verdicts below come from sigrok's decoders run in-process by the
-    # stand-in (sw/pemu/sigrok.py); the real sigrok-cli judges only --export output.
-    print("decoder backend: sigrok decoders in the in-process stand-in (real sigrok-cli: --export, see --help)",
-          file=sys.stderr)
     export = None
     if args[:1] == ["--export"]:
         export, args = Export(args[1]), args[2:]

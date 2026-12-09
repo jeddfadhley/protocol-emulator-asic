@@ -81,6 +81,8 @@ Single checks:
 python3 stranger/judge.py maple_bus            # one blind-draw verdict on the model
 ```
 
+`stranger/judge.py` judges with sigrok's decoders run in-process by the stand-in (`sw/pemu/sigrok.py`); the real `sigrok-cli` judges only the traces it exports with `--export OUT` (see the docstring at the top of `stranger/judge.py`). It takes protocol names only.
+
 For direct cocotb `make` commands, use a path without spaces; `reproduce.sh` handles spaces itself.
 
 ## Using the chip
