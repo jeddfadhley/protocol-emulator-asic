@@ -14,11 +14,12 @@
 // formal/ni_pad.sh plus two exposed pad registers). Engine 0 runs the
 // shipped program sw/programs/reflex.pasm, fed from a ROM indexed by the
 // instruction memory's real address register, set up by the real host
-// script (formal/prog/gen.py: set_base 9, set_count 1, in_base 8):
+// script (formal/prog/gen.py: set_base 9, set_count 1, in_base 11):
 //
 //     loop: set pins, 0 / wait 0 pin 0 / set pins, 1 / wait 1 pin 0 / jmp loop
 //
-// IN is pin 8 (ui_in[0]), OUT is pin 9 (uo_out[1]).
+// IN is pin 11 (ui_in[3]), OUT is pin 9 (uo_out[1]): on the Basys 3 build,
+// Pmod JC3 and JB2 (docs/reflex-bench.md).
 //
 // After the script has enabled and restarted engine 0, everything is free:
 //   - the host bus (the SPI slave's outputs): any write, read load, read
@@ -172,8 +173,10 @@ module lat_reflex (
   end
 
   // ---- the monitor
+  localparam IN = 11;
+  wire in_pin = ui[IN - 8];    // ui_in[3]
   reg u1 = 1'b0, u2 = 1'b0;    // the input in the last two clocks
-  always @(posedge clk) begin u1 <= ui[0]; u2 <= u1; end
+  always @(posedge clk) begin u1 <= in_pin; u2 <= u1; end
   // A trigger in clock s: engine 0 is at its WAIT, the input was high in
   // clocks s-2 and s-1 and is low in clock s, so edge k = the end of
   // clock s samples it low.
@@ -181,7 +184,7 @@ module lat_reflex (
   reg       nt  = 1'b0;  // ticks counted (the WAIT's)
   reg [5:0] age = 6'd0;  // clocks since the trigger
   reg       anyfz = 1'b0;
-  wire trig = post && mph == 2'd0 && a_e0_pc == 9'd1 && u2 && u1 && !ui[0];
+  wire trig = post && mph == 2'd0 && a_e0_pc == 9'd1 && u2 && u1 && !in_pin;
   always @(posedge clk) begin
     case (mph)
       2'd0: if (trig) begin mph <= 2'd1; age <= 6'd1; anyfz <= 1'b0; end
@@ -195,7 +198,7 @@ module lat_reflex (
 
 `ifdef LR_HOLD
   // (variants B and D) the input stays low until OUT rises
-  always @(*) if (mph != 2'd0) assume (!ui[0]);
+  always @(*) if (mph != 2'd0) assume (!in_pin);
 `endif
 
   // ---- THE CLAIM
@@ -222,7 +225,7 @@ module lat_reflex (
       assert (a_e0_pincfg == (c3[15:0] & 16'hF7FF) && a_e0_shiftcfg == c4[15:0]);
       assert (a_e0_timeout == c5[15:0] && a_e0_trap == c6[14:0]);
       // the input synchroniser: the engine sees the input of two clocks ago
-      assert (a_pin_in[8] == u2);
+      assert (a_pin_in[IN] == u2);
       assert (a_e0_pc <= 9'd4 && a_e0_delay == 5'd0 && !a_e0_annul);
       assert (a_e0_wake == 6'd0 && a_e0_page == 4'd0 && !a_e0_armed);
       assert (a_freeze[0] == hfz);

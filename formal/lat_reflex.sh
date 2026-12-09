@@ -71,7 +71,7 @@ prove() {
   echo "== $name: k-induction depth $depth: $(status $B/$name.ind.log) ($(( $(date +%s) - t0 )) s)"
 }
 
-python3 prog/gen.py ../sw/programs/reflex.pasm $B/reflex.vh set_base=9 set_count=1 in_base=8 > /dev/null
+python3 prog/gen.py ../sw/programs/reflex.pasm $B/reflex.vh set_base=9 set_count=1 in_base=11 > /dev/null
 build_chip ../src $PWD/$B/tt_r.v
 
 for m in $ONLY; do case $m in

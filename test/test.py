@@ -769,3 +769,78 @@ async def test_engine_corners(dut):
     want = await _engine_corner_cases(ModelBench())
     got = await _engine_corner_cases(await bench(dut))
     assert got == want, [(i, hex(g), hex(w)) for i, (g, w) in enumerate(zip(got, want)) if g != w]
+
+
+class _Level:
+    """A ui_in input the test sets at any time (the bench re-drives it at
+    every falling edge from `v`)."""
+
+    def __init__(self, v):
+        self.v = v
+
+    def step(self, wires):
+        return self.v
+
+
+@cocotb.test()
+async def test_reflex_latency_band(dut):
+    """The reflex program (sw/programs/reflex.pasm; formal/lat_reflex.v)
+    with IN falling at a random time inside the clock: OUT rises 3 clocks
+    after the edge that samples IN low, so 3 to 4 clocks after IN falls, a
+    band one clock wide, while the host keeps SPI busy with packet RAM,
+    engine 0's own FIFO and registers, and engine 1's program memory. On
+    the timed gate-level run (sdf.mk) the pads' and cells' delays shift
+    the band and do not widen it. REFLEX_TRIALS sets the number of edges."""
+    from cocotb.triggers import ClockCycles
+    from pemu import reflexbench as rb
+    b = await bench(dut)
+    period = round(float(os.environ.get("PEMU_CLK_NS", "20")) * 1000)   # ps
+    in_bit, out_bit = rb.IN_PIN - 8, rb.OUT_PIN - 8
+    inp = b.ui(_Level(1), in_bit)
+    for a, v in rb.setup_writes():
+        await b.write(a, v)
+
+    async def traffic():
+        rng = random.Random(5)
+        while True:
+            words = [rng.randrange(1 << 16) for _ in range(8)]
+            await b.write(A_RAM_ADDR, 0)
+            await b.write_burst(A_RAM_DATA, words)
+            await b.read_burst(A_RAM_DATA, 2)
+            await b.write_burst(0x4F, words[:2])          # engine 0's TX FIFO port
+            await b.write_burst(0x49, words[2:4])         # engine 0's X and Y
+            await b.read(0x4D)                            # engine 0's STATUS
+            await b.write_burst(rb.UNUSED, words[4:6])    # engine 1's program memory
+
+    def set_in(v):
+        # now at the pin, and in what the bench drives from the next falling
+        # edge on (it drives the level its devices gave at the edge before)
+        inp.v = v
+        b.ui_drive = (b.ui_drive & ~(1 << in_bit)) | v << in_bit
+        dut.ui_in.value = (int(dut.ui_in.value) & ~(1 << in_bit)) | v << in_bit
+
+    cocotb.start_soon(traffic())
+    rng = random.Random(11)
+    delays = []
+    for _ in range(int(os.environ.get("REFLEX_TRIALS", "200"))):
+        await RisingEdge(dut.clk)
+        await Timer(rng.randrange(1, period), unit="ps")
+        set_in(0)
+        t0 = get_sim_time("ps")
+        while not int(dut.uo_out.value[out_bit]):
+            await ValueChange(dut.uo_out)
+        delays.append(round(get_sim_time("ps") - t0))
+        await ClockCycles(dut.clk, 2)
+        set_in(1)
+        while int(dut.uo_out.value[out_bit]):
+            await ValueChange(dut.uo_out)
+        await ClockCycles(dut.clk, rng.randrange(1, 4))
+    lo, hi = min(delays), max(delays)
+    bins = [0] * 10
+    for d in delays:
+        bins[min(9, (d - lo) * 10 // period)] += 1
+    dut._log.info(f"reflex: {len(delays)} falling edges, IN to OUT {lo / 1000:.3f} to "
+                  f"{hi / 1000:.3f} ns (band {(hi - lo) / 1000:.3f} ns, clock {period / 1000} ns); "
+                  f"histogram in tenths of a clock from {lo / 1000:.3f} ns: {bins}")
+    assert lo > 3 * period and hi - lo <= period + 100, (lo, hi)
+    assert hi - lo > 0.8 * period, (lo, hi)   # the asynchronous input really moved
