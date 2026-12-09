@@ -131,7 +131,7 @@ def load_results(d):
 
 
 HOST_PINS = {"uo_out[7]"}   # the SPI host interface's MISO: what the host reads, not an engine pin
-ORDER = ["uart_tx", "spi_master", "ws2812", "vga", "hdlc_tx", "replay"]
+ORDER = ["uart_tx", "spi_master", "ws2812", "vga", "replay", "hdlc_tx"]
 
 
 def summarise(flops, results):
@@ -188,7 +188,7 @@ def render(args):
         return [any(p["ever"][i] for p in group) for i in range(n)]
 
     panels = [("Fixed-timing programs: " + ", ".join(p["program"] for p in fixed), fixed),
-              ("Flagged programs (controls): " + ", ".join(p["program"] for p in ctrl), ctrl)]
+              ("Controls (flagged programs): " + ", ".join(p["program"] for p in ctrl), ctrl)]
 
     W, m = 1000, 30
     s = (W - 2 * m) / dw

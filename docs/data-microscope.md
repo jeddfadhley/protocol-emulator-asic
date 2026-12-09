@@ -46,16 +46,13 @@ What the table shows:
   of both copies. This is the case the assembler's timing pass accepts and
   the two-copy proof's Theorem 1 premise does not cover (a data decision),
   shown here to keep its pin timing.
-- **hdlc_tx: flagged, yet no edge moved.** The timing table flags
-  `hdlc_tx` because a stuffed bit moves the end of the frame and the next
-  `pull` ([timing-table.md](timing-table.md#hdlc_tx)). Its PC and delay
-  counter do differ between the copies. But a stuffed bit takes exactly one
-  bit period, so every pin write stays on the 20-tick bit grid that both
-  copies share: data changes which bits are sent and how many, not where an
-  edge can fall.
-- **replay: the control moves edges.** Its data words are the intervals
-  between edges, so every one-copy edge is a moved edge. This shows that
-  the check sees a timing difference when there is one.
+- **replay, the control: edges move.** Its data words are the intervals
+  between edges, so every one-copy edge is a moved edge. The check sees a
+  timing difference when there is one.
+- **hdlc_tx, a second flagged program: no edge moved.** A stuffed bit takes
+  exactly one bit period, so data moves the end of the frame (why
+  [timing-table.md](timing-table.md#hdlc_tx) flags it) but every pin write
+  stays on the bit grid both copies share.
 
 ## Method
 
