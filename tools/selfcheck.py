@@ -67,7 +67,7 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"whose pin timing you can calculate", r"almost any wire protocol",
                   r"data cannot move (its|an) output edge", r"while the program's branches and waits"]
 STORY_FIRST = ["README.md", "docs/writeup.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
-LIMITS_PAGES = ["README.md"]                 # must list the four LIMITS verbatim
+LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the four LIMITS verbatim
 
 # docs/writeup.md phrase -> sitenums key, as for the README. The write-up also opens with STORY_SENTENCE.
 WRITEUP_NUMS = [

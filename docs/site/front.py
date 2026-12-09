@@ -131,16 +131,12 @@ def limits_list():
     return '<ul class="limits">' + "".join(f"<li>{escape(l)}</li>" for l in LIMITS) + '</ul>'
 
 
-def short_limits():
-    return limits_list() + '<p><a href="verification.html#limits">All limits</a> · <a href="ai-usage.html">How AI was used</a></p>'
-
-
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
     "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits-and-reproduction",
     "limits-and-reproduction": "writeup.html#limits-and-reproduction", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
-    "hardware-and-area": "writeup.html#hardware-and-area", "serial-playground": "#timing",
+    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits-and-reproduction", "serial-playground": "#timing",
 }
 
 
@@ -150,8 +146,7 @@ def landing():
     return (redirects + hero() + stats()
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
-            + protocol_row() + layout_render()
-            + '<section class="home-limits" id="limits"><h2>What is not shown</h2>' + short_limits() + '</section>')
+            + protocol_row() + layout_render())
 
 
 # ---------------------------------------------------------------- verification
@@ -212,7 +207,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 
 def verification_limits():
-    extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; memory timing comes from the SRAM macros\' own models. '
+    extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM macros run untimed (Icarus cannot read their SDF entries). '
              + run("gl-timed-run", "Timed run") + '</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
     return (limits_list() + extra + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
             + source("docs/verification.md", "Full verification records") + '</p>')

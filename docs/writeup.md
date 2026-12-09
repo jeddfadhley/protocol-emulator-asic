@@ -170,8 +170,12 @@ Built in CI with Tiny Tapeout's flow. [Sign-off run 48342849016](https://github.
 
 ## Limits and reproduction
 
-- **No outside device yet.** The same RTL runs on an FPGA board, and no outside device has answered it yet. The USB keyboard and three real-device tests have run in simulation only. [Bench plan](real-devices.md)
-- **Proof scope.** The proof covers digital edges, not pad delay, glitches, the SPI data-out pin or the memories, and only programs whose branches and waits do not depend on data.
+- No silicon. The same RTL runs on a Basys 3 FPGA board; no outside device has answered it yet.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits decide the same way.
+- The blind tests were transmitters judged in simulation; the agents could read the decoder source.
+- Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
+
+The USB keyboard and three real-device tests have run in simulation only. [Bench plan](real-devices.md) · [All limits](verification.md#4-known-limits)
 
 ## Check it yourself
 
