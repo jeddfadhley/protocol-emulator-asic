@@ -84,6 +84,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          set +e  # the expected non-zero exit is checked below
           gds=$(find le/clean-art -name 'planted-${{ matrix.fault }}.gds')
           [[ -s $gds ]] || { echo "no planted GDS"; exit 2; }
           find le/clean-art -name planted.txt -exec cat {} +
@@ -96,6 +97,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          set +e  # the expected non-zero exit is checked below
           GATES_EQ_BUILD=formal/build/planted formal/gates_eq.sh le/out/extracted.v 2>&1 | tee le/out/gates-eq.log
           rc=${PIPESTATUS[0]}
           [[ $rc == 1 ]] || { echo "expected exit 1 (not equivalent), got $rc"; exit 1; }
