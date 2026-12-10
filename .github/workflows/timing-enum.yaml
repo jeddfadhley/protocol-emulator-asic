@@ -2,27 +2,19 @@ name: Timing pass, bounded exhaustive check
 # Every program of N instructions over an alphabet (sw/tests/timing_enum.py):
 # for each one the timing pass does not flag, the model runs it over every
 # data value of a small domain and the per-tick record must not change.
-# A new workflow file cannot be dispatched off the default branch: until this
-# one is on main, run it through fuzz-programs.yaml with suite=timing-enum.
+# Run: gh workflow run fuzz-programs.yaml --ref <branch> -f suite=timing-enum -f alphabet=full -f n=3 -f shards=100
+# (a reusable workflow: a new workflow file cannot be dispatched until it is on
+# the default branch, so fuzz-programs.yaml calls this one)
 on:
   workflow_call:
     inputs:
-      alphabet: {type: string, default: full}
-      n: {type: number, default: 3}
-      shards: {type: number, default: 40}
-  workflow_dispatch:
-    inputs:
       alphabet:
-        description: full or reduced
-        type: choice
-        options: [full, reduced]
+        type: string
         default: full
       n:
-        description: Program length
         type: number
         default: 3
       shards:
-        description: Number of jobs
         type: number
         default: 40
 
