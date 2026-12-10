@@ -108,7 +108,8 @@ class LockstepBench(RtlBench):
     async def start_clock(self, strap=0):
         period = float(os.environ.get("PEMU_CLK_NS", "20"))
         d = self.dut
-        cocotb.start_soon(Clock(d.clk, round(period * 1000), unit="ps").start())
+        ps = round(period * 1000)
+        cocotb.start_soon(Clock(d.clk, ps, unit="ps", period_high=ps // 2).start())
         d.ena.value = 1
         d.ui_in.value = self.spi_bits
         d.uio_in.value = 0xFF
