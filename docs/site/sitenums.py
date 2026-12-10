@@ -97,6 +97,18 @@ N = {
     "round3-rev": "86728abd",
     # Draws 1 and 2 rerun on the RTL through the SPI pins (docs/verification.md:35): 18 of 20.
     "draw-rtl-total": "18 of 20",
+    # Blind-judge controls (docs/blind-controls.md; generated page docs/blind-controls-results.md).
+    # stranger-rtl.yaml set=controls run 48421981714 (blind-controls c3866cdc): wire faults and one-place firmware changes.
+    "controls-wire": "150 of 178",
+    "controls-program": "118 of 238",
+    "controls-clean": "60 of 60",
+    "controls-run": "48421981714",
+    # stranger-rtl.yaml set=blind60 run 48399534695: all 60 blind passes on the RTL of the lock commit 05ab6850
+    # (src/ and model identical, checked in the run); 60 of 60 equal the model every clock; dcf77, flexray, lfast do not decode.
+    "blind60-rtl": "57 of 60",
+    "blind60-rtl-lockstep": "60 of 60",
+    "blind60-rtl-clocks": "126.8 million",
+    "blind60-rtl-run": "48399534695",
     "draw2-model": "10 of 10",
     "draw2-rtl": "9 of 10",
     "draw-run": "48377566561",
