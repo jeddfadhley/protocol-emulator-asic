@@ -26,6 +26,7 @@ import pytest
 from pemu.asm import AsmError, assemble
 from pemu.host import EngineConfig
 from pemu.model import Effects, Engine
+from pemu.oblivious import data_decisions
 from pemu.timing import Cfg, analyse, own_groups
 
 ENV_PINS = 8     # pins 0-7: the environment (WAITs read only these); pins 8-15: data
@@ -615,3 +616,112 @@ def test_exhaustive_one_instruction_programs():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import timing_enum
     assert timing_enum.main(["--alphabet", "full", "--n", "1"]) == 0
+
+
+# ----- 5. every counterexample of Judge 3's rounds 4 to 6, as files, against the oracle -----
+# tests/timing_ce/: r4_ce1-6, r5_n1-4, r6_m1-5 as the judge wrote them. For each one the
+# brute-force oracle (timing_enum.oracle: model runs only, over the wide data domain and
+# several host settings) must see the data change the record, and the tool must flag it.
+
+def _enum():
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import timing_enum
+    return timing_enum
+
+
+def _ce_files():
+    import glob
+    import os
+    return sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "*.pasm")))
+
+
+def _ce_cfg(path):
+    from pemu.timing import parse_cfg
+    for line in open(path):
+        if line.startswith("; timing-config:"):
+            return parse_cfg(line.split(":", 1)[1])
+    return Cfg()
+
+
+@pytest.mark.parametrize("path", _ce_files(), ids=lambda p: p.rsplit("/", 1)[-1][:-5])
+def test_judge3_counterexample_files(path):
+    from pemu.asm import assemble_file
+    te = _enum()
+    prog, cfg = assemble_file(path), _ce_cfg(path)
+    assert te.oracle(prog, cfg, wide=True, hosts=(None,) + te.HOSTS, ticks=128) is not None, "the data no longer moves it"
+    assert analyse(prog, cfg).flagged
+    assert data_decisions(prog, cfg)          # the independent syntactic check rejects it too
+
+
+def test_m4_without_crc_fcs_is_not_a_hole():
+    # m4 moves an edge only under CRC_FCS. Told the configuration without it, the tool does
+    # not flag m4, and the oracle agrees: under that configuration the data moves nothing.
+    import os
+    from pemu.asm import assemble_file
+    te = _enum()
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "r6_m4.pasm")
+    prog = assemble_file(path)
+    assert not analyse(prog, Cfg()).flagged
+    assert te.oracle(prog, Cfg(), wide=True, hosts=(None,) + te.HOSTS) is None
+
+
+def test_shipped_unflagged_programs_pass_the_oracle():
+    # every shipped configuration the tool does not flag: run by the oracle (quick domain), and
+    # passed by the independent syntactic check (no decision reads data), so the count of 18
+    # does not rest on the tool alone
+    import glob
+    import os
+    from pemu import timing
+    te = _enum()
+    here = os.path.dirname(os.path.abspath(__file__))
+    n = 0
+    for path in sorted(glob.glob(os.path.join(here, "..", "programs", "*.pasm"))):
+        prog = timing.load_shipped(path)
+        for cfg in timing.shipped_cfgs(prog.name):
+            res = analyse(prog, cfg)
+            if res.writes_pins and not res.flagged:
+                n += 1
+                assert te.check(prog, cfg) is None, prog.name
+                assert data_decisions(prog, cfg) == [], prog.name
+    assert n == 18
+
+
+# ----- 6. the value-provenance table, checked against the model for every word -----
+
+def test_moves_table_matches_the_model():
+    """pemu.timing._moves says, for each instruction word, which of X, Y, CRC
+    and ISR it writes, and which writes are a plain copy or a decrement. Run
+    every one of the 65,536 words once on the model (random registers, several
+    configurations) and check: a register not listed keeps its value; a copy
+    gets the source's old value; a decrement gets its old value minus 1."""
+    from pemu.timing import _moves
+    rng = random.Random(6)
+    regs = ("x", "y", "crc", "isr")
+    for cfg in (Cfg(), Cfg(crc_in=True, crc_out=True, crc_fcs=True, autopush=True, autopull=True,
+                           pull_thresh=4, push_thresh=4)):
+        ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, in_base=0, jmp_pin=8,
+                          autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
+                          push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out,
+                          crc_fcs=cfg.crc_fcs)
+        for word in range(1 << 16):
+            e = Engine()
+            e.pinmap, e.shift, e.crcpoly = ec.pinmap(), ec.shift(), 0x1021
+            e.restart()
+            e.x, e.y, e.crc, e.isr, e.osr = (rng.randrange(1 << 16) for _ in range(5))
+            e.crc_x = rng.randrange(1 << 16)
+            e.isr_cnt, e.osr_cnt = rng.randrange(17), rng.randrange(17)
+            e.txf = [rng.randrange(1 << 16)] if rng.random() < 0.7 else []
+            old = {r: getattr(e, r) for r in regs}
+            imem = [word] + [0] * 511
+            e.execute(rng.randrange(1 << 16), rng.randrange(256), imem, Effects(), None)
+            m = _moves(word, cfg)
+            for i, r in enumerate(regs):
+                new = getattr(e, r)
+                eff = m.get(i)
+                if eff is None:
+                    assert new == old[r], (hex(word), r)
+                elif eff[0] == "copy":
+                    assert new == old[regs[eff[1]]], (hex(word), r, eff)
+                elif eff[0] == "dec":
+                    assert new == (old[r] - 1) & 0xFFFF, (hex(word), r)

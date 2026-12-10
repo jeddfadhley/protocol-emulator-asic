@@ -15,7 +15,8 @@ pins that no `wait` reads. The **environment** is the same in both runs:
   clocks, and the host does not react to the data;
 - the pins that `wait` and `wake pin` read are at the same levels;
 - other engines write the flags on the same clocks;
-- the host sets the same X, Y and CRC before the start.
+- the host sets the same X, Y and CRC before the start;
+- the configuration is the one the tool is told (below, "Configuration").
 
 If the tool does not flag the program, then on every tick both runs can
 write the same pin groups, and change flags, FIFO levels and the MAC in the
@@ -53,14 +54,29 @@ Every decision on an event (a wait, a blocking `pull`/`push`, autopull,
 autopush, `skip txdata`, `skip flag`) therefore goes the same way in both,
 and the tool takes it jointly. Decisions on data are followed both ways. A
 decision on a host-set value is taken jointly only while both copies hold the
-same value. From the tick the copies first differ, the tool keeps, for each
-of X, Y and CRC in each copy, which register's value at that tick it now
-holds and how many times it has been decremented since (`mov y, x` gives Y
-X's entry; `jmp x--` adds one). Equal entries mean equal values. A value
-derived by `~`, `::` or an add has no known relation between the copies: the
-copies are never merged while one is live, and decisions on it go both ways.
-Copies merge only when their states and entries are equal, so a merge never
-joins different values.
+same value. A host value can sit in four places: X, Y, CRC and ISR (OSR,
+TIME, pins and MAC results are always data to the tool; `pull noblock` on an
+empty FIFO copies X into OSR, which the tool also treats as data). From the
+tick the copies first differ, the tool keeps, for each of those four in each
+copy, which register's value at that tick it now holds and how many times it
+has been decremented since (`mov y, x` gives Y X's entry; `mov isr, x` gives
+ISR X's entry; `jmp x--` adds one). Equal entries mean equal values. Any
+other write (`~`, `::`, an add, a CRC feed, a CRC read under CRC_FCS, a
+value from the FIFO or the pins) leaves no known relation between the
+copies: they are never merged while such a value is live, and decisions on
+it go both ways. Copies merge only when their states and entries are equal,
+so a merge never joins different values.
+
+The entries are updated from one table, `_moves` in
+[`timing.py`](../sw/pemu/timing.py): for each instruction word, which of
+the four registers it writes, and whether the write is a plain copy or a
+decrement. Every register is handled by the same rule, so a hole cannot come
+from a register or a move being left out of a hand-kept list, which is what
+rounds 5 and 6 were. The table is checked against the model for all 65,536
+instruction words (`test_moves_table_matches_the_model`): a register the
+table does not list keeps its value, a copy gets its source's value, a
+decrement its value minus 1. Listing a write that does not happen only makes
+the tool more cautious; missing one would be a hole, and the test would fail.
 By induction on ticks, the copies write pins on the same ticks for as long
 as the tool raises no flag. Judge 3's counterexamples broke steps of this
 argument. In round 2, a data `skip` changed a flag (CE1) or the TX FIFO level
@@ -81,7 +97,36 @@ were equal. After `mov y, x; jmp x--` X and Y both carried the host's X with
 no decrements recorded, though X = Y - 1; a data `skip` over a second
 `mov y, x` then left the copies looking equal, they merged, and a `jmp x!=y`,
 `jmp !y`, `wake x==y` or side-set program moved an edge by 8 ticks unflagged
-(n1 to n4). The entries now carry the base register.
+(n1 to n4). The entries now carry the base register. In round 6 the same
+root came back through ISR: the round-5 entries covered X, Y and CRC but not
+ISR, so `mov isr, x; jmp x--; skip pin; mov isr, x; mov y, isr; jmp x!=y`
+merged the copies and moved an edge by 8 ticks (m1; m3 with side-set, m5
+through `wake`). A fourth program (m4) needs CRC_FCS, under which `mov y, crc`
+reads bitrev16(~V), not V; the tool had no such setting and assumed a plain
+copy. Now all four registers are tracked by one table checked against the
+model, CRC_FCS is a configuration field, and the verdict on the shipped
+programs is also backed by two checks that share no code with the tool
+(below).
+
+| Round | Holes found | Kind |
+|---|---|---|
+| 2 | 2 (CE1, CE2) | a data `skip` changed a flag or a FIFO level |
+| 3 | 3 (CE-A, CE-B, CE-C) | `wake` result, `jmp` under `page`, running past the end |
+| 4 | 4 programs (ce1-ce6) | merged `~x`/`::x`, word-63 jump, side-set data loop |
+| 5 | 4 (n1-n4) | two registers sharing one host symbol |
+| 6 | 4 (m1, m3, m4, m5) | the same through ISR; CRC_FCS not modelled |
+| 7 | 2 (t0, t2) | `pull_thresh=0` taken literally (the hardware reads 16); round 6's ISR root reaching an `mput` |
+
+All of these are closed on this branch: the ISR root by the shared table,
+CRC_FCS by a configuration field, and thresholds of 0 are read as 16. A
+configuration the tool does not model (an unknown field, a threshold outside
+0..16, an X, Y or CRC outside 16 bits, a flag value other than 0 or 1) is
+refused: the CLI prints `INCOMPLETE: no guarantee` and exits 2. The pass line
+itself says "Tested, not proved" and points here.
+
+All of them are files in [`sw/tests/timing_ce/`](../sw/tests/timing_ce/)
+(rounds 4 to 7) or programs in the test file (rounds 2 and 3), and each one
+is run by the oracle (below) and checked to be flagged.
 
 ## Every piece of engine state
 
@@ -91,8 +136,8 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 | State | Can data make the copies differ? | What reads it | How the tool handles it |
 |---|---|---|---|
 | PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps, side-set | tracked in each copy; a `jmp` counts as no decision only if its full 9-bit target, in its own page and in every page a `page` just before it can arm, is the next word (new); with side-set, different PCs on a tick both evaluate are flagged (new) |
-| X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways; once the copies differ, each host-set value carries its base register and decrement count, and only equal entries count as equal (new); copies with a host-derived value of no known relation are not merged (new) |
-| ISR, OSR contents | yes | `mov`, `out pc`, `mput` | OSR: always data. ISR: data after an `in`, constant 0 after `mov isr, null` or a `push`, and after `mov isr, x` it keeps X's host-set symbol **without** the base-and-decrement entry X, Y and CRC carry (a known hole, below) |
+| X, Y, CRC (V and H), ISR contents | yes (`out`, `in`, `mov`, CRC feed, `mov crc, crcswap`, `mget`) | `jmp`, `skip`, `wake`, `mov pc`, `mput`, and `mov` into a register one of those reads | constant, host-set symbol, or data; a decision on data goes both ways; once the copies differ, each host-set value carries its base register and decrement count, from one table checked against the model, and only equal entries count as equal (new: ISR, round 6); copies with a host-derived value of no known relation are not merged |
+| OSR contents | yes | `out`, `mov` | always data (`pull noblock` on an empty FIFO copies X; also treated as data) |
 | ISR and OSR bit counts | yes (a cancelled `in`, `out`, `pull`, `push`) | autopush, autopull, `ifempty`, `iffull`, `osre` | tracked in each copy wherever read (now also for non-blocking `ifempty`/`iffull`) |
 | WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy; a different condition, a different result in the two copies, or a data-valued `wake` at a wait is flagged (new: the result) |
 | TX, RX FIFO levels | yes (CE2) | blocking `pull`/`push`, autopull, autopush, `txdata`, `rxfull` | a FIFO access in one copy only is flagged (new) |
@@ -104,41 +149,76 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 | Divider, configuration | no | timing | fixed |
 | Instruction memory past the program | not part of the program | fetch, if the PC gets there | any path there is flagged (new) |
 
-## Known holes (10 December)
+## Configuration
 
-A review on 10 December found two kinds of program that the tool does not
-flag although data moves a pin write on the model. Neither is fixed in the
-tool yet, so for programs of these shapes its verdict cannot be relied on.
+The verdict is for one configuration, printed in the report's first line
+and in the "not flagged" line. The fields that can change timing are
+modelled: autopull, autopush, the two thresholds (0 means 16, as in the
+hardware), CRC_IN, CRC_OUT, CRC_FCS (new, round 6: the source CRC reads
+bitrev16(~V), so `mov y, crc` is not a copy), and the X, Y and CRC the host
+sets (or any value). The rest cannot change the verdict, and `NOT_MODELLED`
+in `timing.py` says why for each: the shift directions change only the bits
+of ISR and OSR, which the tool treats as data after `in` or `out`; CRC32 and
+the polynomials change only the CRC's value after a feed or a swap, also
+data; pin bases, counts, JMP_PIN and DIFF change which pins, not when; the
+timeout is part of the environment. Loopback and the line decoder (LINECFG)
+change what input pins read, which is the environment assumption below. The
+shipped table uses each program's configuration from the scenarios
+(eth_tx_fcs now with CRC_FCS).
 
-1. **A host-set value parked in ISR.** After the copies differ, X, Y and CRC
-   each carry which register's value they hold and how often it has been
-   decremented; ISR does not. A program that copies X into ISR, decrements X,
-   lets a data `skip` cancel a second `mov isr, x` in one copy only, and then
-   compares (`mov y, isr`, `jmp x!=y`) is taken as one joint decision, but the
-   two copies hold different values. In the 7-instruction example the pin
-   write lands on tick 6 with one data value and tick 14 with the other. The
-   timing table still lists both ticks; what fails is the claim above that
-   both runs can write on the same ticks.
-2. **`SHIFT.CRC_FCS` is not modelled.** With that bit set, reading CRC
-   returns the bit-reversed complement of the value written, so `mov y, crc`
-   then `mov crc, y` changes CRC while the tool's label for it stays the same.
-   The tool's configuration has no field for the bit.
+## An independent check
 
-The reviewer read the 18 shipped configurations that qualify and reported
-that none has a data decision before a host-valued ISR is read and none
-uses `CRC_FCS`, so the count of 18 should not rest on either hole. That was
-a reading of the programs, not a tool run. The enumerations below did not find these
-programs: their register alphabets have no ISR letter and their programs
-are shorter than six instructions. This is the fifth review round to find a
-program the tool wrongly passes, which is why the tool is described
-everywhere as tested, not proved.
+The shipped verdict does not rest on the tool alone.
+[`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py) shares no code with it and
+checks a stronger, syntactic condition that can be argued in a few lines:
+
+1. A register is tainted if some instruction anywhere in the program can
+   write it from data (OSR always; ISR after `in` from a tainted source; a
+   `mov`, `out`, `mget` or CRC feed from a tainted source), to a fixpoint,
+   ignoring order.
+2. No decision reads a tainted register or a data pin: no `jmp` on X or Y
+   or the pin, no `skip`/`wake` on X, Y or the pin, no `out pc`, no `mov pc`
+   from a tainted source, no MAC timing command with a tainted value.
+3. Then, by induction on ticks, two runs that differ only in data have the
+   same PC, delay, skip, wake, page, bit counts, untainted registers, FIFO
+   levels and flags on every tick (in the same environment), so they
+   evaluate the same instruction on every tick and write the same pin
+   groups.
+
+All 18 shipped configurations that write pins and that the tool does not
+flag pass this check (the count is in the summary of
+[timing-table.md](timing-table.md), and
+`test_shipped_unflagged_programs_pass_the_oracle` also runs each of them on
+the oracle). So for the shipped programs the tool's holes, past or future,
+cannot change the headline count; the tool is still needed for programs
+outside the shipped set and for the per-tick table.
+
+## The oracle
+
+`oracle` in [`sw/tests/timing_enum.py`](../sw/tests/timing_enum.py) is a
+brute-force check that only runs the model: for a program and
+configuration it runs every data value of a domain in fixed environments
+and compares the per-tick record (pin groups written, and with side-set the
+instruction evaluated; flags set and cleared; TX pops; RX pushes; MAC
+commands). The quick domain (used by the enumeration) has 16 values: the
+first two TX words each 0x0000, 0xFFFF, 0x0001 or 0x8000, with the data pins
+changing with them. The wide domain (used by the tests) has 1,024: the same
+TX words times the data pins at one of 4 levels in each of the first three
+4-tick segments. When the configuration leaves X, Y or CRC to the host, the
+oracle also tries three more host settings. Every counterexample of rounds
+4 to 7 is seen by the oracle (the data changes the record) and flagged by
+the tool; m4 under the configuration without CRC_FCS is neither (the data
+moves nothing there, and the tool agrees).
 
 ## How it is tested
 
 - [`sw/tests/test_timing_sound.py`](../sw/tests/test_timing_sound.py) runs
-  each of Judge 3's counterexamples (rounds 2 to 5: CE1, CE2, CE-A, CE-B,
-  CE-C, CE-T, the four round-4 programs and the four round-5 programs) on the model, shows that the
-  data moves an edge, and checks that the tool flags it. Seven small cases
+  each of Judge 3's counterexamples (rounds 2 to 7: CE1, CE2, CE-A, CE-B,
+  CE-C, CE-T, and the 17 files of rounds 4 to 7 in `sw/tests/timing_ce/`) on
+  the model, shows that the data moves an edge, and checks that the tool
+  flags it. It also checks the `_moves` table against the model for every
+  instruction word, and runs the 18 unflagged shipped configurations on the
+  oracle. Seven small cases
   cover the other rows marked new; two of them check that the tool does not
   flag a correct program.
 - **Bounded exhaustive check**

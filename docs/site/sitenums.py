@@ -143,7 +143,7 @@ N = {
     "test-run": "48342849103",
     # Assembler timing table: docs/timing-table.md summary, regenerated on release-prep (python3 -m pemu.timing --doc).
     "timing-configs": "73",
-    "timing-edges": "210,982",
+    "timing-edges": "210,980",
     "timing-mismatches": "0",
     "timing-nowrite": "25",
     "timing-fixed": "18",

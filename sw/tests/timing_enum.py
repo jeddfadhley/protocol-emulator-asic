@@ -28,6 +28,9 @@ Alphabets (each letter is one instruction word; operands in small domains):
   `jmp x--`, `~`, `::` ...), a data skip, another move, a decision on X or
   Y, then a pin write. Judge 3's round-5 shape (two registers carrying one
   host symbol with different values). `python3 tests/timing_enum.py --alphabet regs`
+* prov: the same idea for round 6 (10 words, 7 varied, 157,464 programs):
+  a host value carried through ISR or CRC, with CRC_FCS among the
+  configurations.
 
 Variants per program: side-set 0 or 1 (value 1 on even words), wrap at the
 last word or one before it (and, for the reduced alphabet, the letters
@@ -35,6 +38,10 @@ followed by TAIL, a wait and a pin write), and the timing configurations in
 CFGS.
 With a `page 1` letter, page 1 holds `set pins, 1`, `page 0`, `jmp 0` at
 words 64-66, so a jump under `page 1` lands on real code.
+
+The oracle (`oracle`, also used by tests/test_timing_sound.py) only runs
+the model; it shares nothing with the tool. When the configuration leaves
+X, Y or CRC to the host, it also tries each setting in HOSTS.
 
 Environments (fixed per run, the same for every data value): host TX words
 before the start and at fixed ticks, RX pops, flag 0-2 changes, input pins
@@ -121,9 +128,23 @@ def _positions_regs():
             ["nop [7]", "wait 1 flag 1"], ["set pins, 1"], ["set pins, 0"], ["jmp 8"]]
 
 
+def _positions_prov():
+    """Judge 3's round-6 shape: a host value carried through ISR or CRC (and
+    CRC_FCS, where the CRC reads back as bitrev16(~V)). Two moves, a data
+    decision, two more moves, a decision on X or Y, a filler, then a pin
+    write at word 7. Words 0-6 vary (157,464 programs). Long enough for m1,
+    m3 and m5 (and m4's shape with a skip in place of the branch)."""
+    def moves(w):
+        return ["mov isr, x", "mov y, isr", "mov x, isr", "mov y, x", f"jmp x--, {w + 1}",
+                "mov y, crc", "mov crc, y", "mov x, crc", "nop"]
+    return [moves(0), moves(1), ["skip pin", "skip !pin"], moves(3), moves(4),
+            ["jmp x!=y, 7", "jmp !x, 7", "jmp !y, 7", "skip x==y", "wake x==y", "jmp y--, 7"],
+            ["nop [7]", "wait 1 flag 1"], ["set pins, 1"], ["set pins, 0"], ["jmp 9"]]
+
+
 ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced, "micro": _letters_micro,
-             "regs": lambda n: _positions_regs()}
-POSITIONAL = {"regs"}   # one letter list per word: --n is ignored
+             "regs": lambda n: _positions_regs(), "prov": lambda n: _positions_prov()}
+POSITIONAL = {"regs", "prov"}   # one letter list per word: --n is ignored
 
 # timing configurations: host X, Y left to the environment, or set
 CFGS = (
@@ -217,22 +238,37 @@ def _data_words(d, i):
     return DATA_WORDS[(d + i) & 3]
 
 
-def run(prog, cfg, env, d, ticks=TICKS):
+# The wide data domain for the oracle: the first two TX words as before (4
+# bits of d), and the data pins at one of 4 levels in each of WIDE_SEGS
+# segments of WIDE_SEG ticks (2 bits each), the last level held after that.
+WIDE_SEG, WIDE_SEGS = 4, 3
+NDATA_WIDE = NDATA * 4 ** WIDE_SEGS
+DPIN_LEVELS = (0x00, 0xFF, 0x0F, 0xF0)
+# Host-set X, Y, CRC the oracle also tries (where the configuration leaves them to the host)
+HOSTS = ((5, 0, 0), (1, 0xFFFE, 3), (0xFFFF, 1, 0x8001))
+
+
+def run(prog, cfg, env, d, ticks=TICKS, wide=False, host=None):
+    """The model's per-tick record for data value d in environment env.
+    wide: d indexes the wide domain (NDATA_WIDE values). host: (X, Y, CRC)
+    in place of the environment's."""
     # the pin `wake pin` reads is the environment (JMP_PIN 3); otherwise JMP_PIN is a data pin
     wake_pin = any(w >> 13 == 7 and (w >> 5) & 7 == 5 and w & 15 == 6 for w in prog.code)
     ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
                       jmp_pin=3 if wake_pin else 8, in_right=env["ir"], out_right=env["orr"],
                       autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
-                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out)
+                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out,
+                      crc_fcs=cfg.crc_fcs)
     e = Engine()
     e.prog, e.trap = prog.prog_reg(0), prog.trap_reg()
     e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
     e.timeout = env["timeout"]
     e.crcpoly = 0x1021
     e.restart()
-    e.x = env["x"] if cfg.x is None else cfg.x
-    e.y = env["y"] if cfg.y is None else cfg.y
-    e.crc = env["crc"] if cfg.crc is None else cfg.crc
+    hx, hy, hc = host or (env["x"], env["y"], env["crc"])
+    e.x = hx if cfg.x is None else cfg.x
+    e.y = hy if cfg.y is None else cfg.y
+    e.crc = hc if cfg.crc is None else cfg.crc
     has_mac = any(w >> 13 == 4 and w & 16 for w in prog.code)
     mac, ram = Mac(), [0x0101 * (i & 7) for i in range(1024)]
     mac.en = int(has_mac)
@@ -256,7 +292,10 @@ def run(prog, cfg, env, d, ticks=TICKS):
             push()
         if rxp and t % rxp == 0 and e.rxf:
             e.rxf.pop(0)
-        dpins = (0x00, 0xFF, 0x0F, 0xF0)[(d + t // 7) & 3]
+        if wide:
+            dpins = DPIN_LEVELS[(d >> 4 >> 2 * min(t // WIDE_SEG, WIDE_SEGS - 1)) & 3]
+        else:
+            dpins = DPIN_LEVELS[(d + t // 7) & 3]
         evaluated, w, pc = not e.delay, imem[e.fetch_index()], e.pc
         fx = Effects()
         own = mac.en and mac.owner == 0
@@ -299,23 +338,44 @@ def reads_data(prog):
     return False
 
 
-def check(prog, cfg):
-    """None if no data value changes the record, else (env, data, tick)."""
-    for ei, env in enumerate(ENVS):
-        base = run(prog, cfg, env, 0)
-        for d in range(1, NDATA):
-            other = run(prog, cfg, env, d)
-            if other != base:
-                tick = next(i for i, (p, q) in enumerate(zip(base, other)) if p != q)
-                return ei, d, tick
+def oracle(prog, cfg, envs=ENVS, wide=False, hosts=(None,), ticks=TICKS):
+    """The brute-force oracle: run the model for every data value of the
+    domain (NDATA values, or NDATA_WIDE with wide) in each environment and
+    with each host setting, and compare the per-tick records (pin groups
+    written, and with side-set the instruction evaluated; flags; TX pops; RX
+    pushes; MAC commands). None if the data never changes the record, else
+    (env index, host, data value, first tick that differs). Independent of
+    the timing pass: it only runs the model."""
+    nd = NDATA_WIDE if wide else NDATA
+    for ei, env in enumerate(envs):
+        for host in hosts:
+            base = run(prog, cfg, env, 0, ticks, wide, host)
+            for d in range(1, nd):
+                other = run(prog, cfg, env, d, ticks, wide, host)
+                if other != base:
+                    tick = next(i for i, (p, q) in enumerate(zip(base, other)) if p != q)
+                    return ei, host, d, tick
     return None
 
 
+def check(prog, cfg):
+    """The enumeration's oracle: every data value of the quick domain, in
+    ENVS, and the extra host settings when the configuration leaves X, Y or
+    CRC to the host. None, or (env, data, tick)."""
+    hosts = (None,) + (HOSTS if None in (cfg.x, cfg.y, cfg.crc) else ())
+    r = oracle(prog, cfg, hosts=hosts)
+    return None if r is None else (r[0], r[2], r[3])
+
+
 LAYOUTS = {"full": ("plain", "boundary"), "reduced": ("plain", "tail", "boundary"),
-           "micro": ("plain", "tail", "boundary"), "regs": ("plain",)}
+           "micro": ("plain", "tail", "boundary"), "regs": ("plain",), "prov": ("plain",)}
 
 
-def variants(seq, layouts=("plain", "early")):
+# the prov alphabet also runs with CRC_FCS, and with X, Y and CRC all left to the host
+CFGS_BY_ALPHABET = {"prov": CFGS + (Cfg(crc_fcs=True), Cfg(crc_fcs=True, crc_in=True, autopush=True))}
+
+
+def variants(seq, layouts=("plain", "early"), cfgs=CFGS):
     has_page1 = any(t.startswith("page 1") for t, _ in seq)
     for sc in (0, 1):
         for layout in layouts:
@@ -324,7 +384,7 @@ def variants(seq, layouts=("plain", "early")):
             prog = build(seq, sc, layout, has_page1 and layout != "boundary")
             if prog is None:
                 continue
-            for ci, cfg in enumerate(CFGS):
+            for ci, cfg in enumerate(cfgs):
                 yield (sc, layout, ci), prog, cfg
 
 
@@ -375,7 +435,7 @@ def _enumerate(args, si, sk):
         if args.limit and st["programs"] >= args.limit:
             break
         st["programs"] += 1
-        for var, prog, cfg in variants(seq, LAYOUTS[args.alphabet]):
+        for var, prog, cfg in variants(seq, LAYOUTS[args.alphabet], CFGS_BY_ALPHABET.get(args.alphabet, CFGS)):
             st["cases"] += 1
             res = analyse(prog, cfg)
             if not res.writes_pins:
@@ -391,7 +451,7 @@ def _enumerate(args, si, sk):
             if not reads_data(prog):
                 st["no_data"] += 1
                 continue
-            st["checked_runs"] += len(ENVS) * NDATA
+            st["checked_runs"] += len(ENVS) * NDATA * (1 + (len(HOSTS) if None in (cfg.x, cfg.y, cfg.crc) else 0))
             bad = check(prog, cfg)
             if bad:
                 st["holes"] += 1
