@@ -1,0 +1,110 @@
+# Pad-level timing proofs, one job per program the timing tool does not flag
+# (formal/padproof/ni_prog.v, formal/padproof/run.py). The list comes from
+# sw/pemu/timing.py itself. Results: docs/pad-proofs-18.md.
+# By hand: gh workflow run pad-proof-18.yaml [-f only="uart_tx ws2812"]
+name: pad-proof-18
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Space-separated program names (empty = every unflagged program)
+        type: string
+        default: ''
+      budget:
+        description: Seconds per program before the bounded fallback stops
+        type: string
+        default: '18000'
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - id: list
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 formal/padproof/run.py list > list.json
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          only = os.environ.get("ONLY", "").split()
+          rows = [r for r in json.load(open("list.json")) if not only or r["program"] in only]
+          print("matrix=" + json.dumps({"include": rows}))
+          EOF
+          cat list.json
+
+  prove:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.list.outputs.matrix) }}
+    name: ${{ matrix.program }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (pinned)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: Prove ${{ matrix.program }} (${{ matrix.config }})
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          yosys -V
+          python3 formal/padproof/run.py prove ${{ matrix.program }} ${{ matrix.cfg }} --budget ${{ inputs.budget || '18000' }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: padproof-${{ matrix.program }}-${{ matrix.cfg }}
+          path: |
+            formal/build/padproof-*.json
+            formal/build/*.log
+            formal/build/*.vcd
+            formal/build/prog.vh
+            formal/build/pp.v
+          if-no-files-found: warn
+
+  summary:
+    needs: prove
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: padproof-*
+          merge-multiple: true
+          path: out
+      - run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          print("| Program | Config | Result | Method | Depth | Helpers | Cover |")
+          print("|---|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("out/padproof-*.json")):
+              r = json.load(open(f))
+              d = r["depth"]
+              depth = f"k = {d}" if r["result"] == "proved" else f"{d} half clocks ({r.get('bounded_clocks_after_start', 0)} clocks after start)"
+              cov = r.get("cover", {})
+              print(f"| {r['program']} | {r['config']} | {r['result']} | {r['method']} | {depth} | "
+                    f"{len(r.get('helpers', []))} | {cov.get('status')} step {cov.get('step')} |")
+          EOF
