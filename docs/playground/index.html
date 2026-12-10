@@ -104,6 +104,7 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 
 /* engine tabs: the current one underlined */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.engines-note { margin: 0; padding: 8px 14px 10px; font-size: 14px; line-height: 1.45; color: var(--muted, #ABA6B2); max-width: none; }
 .tab { border: 0; background: none; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .tab .pname { font-family: var(--font-mono); font-size: 12px; margin-left: 4px; text-transform: none;
@@ -343,6 +344,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <h2>Program</h2>
         <div class="tabs" role="tablist" id="tabs"></div>
       </header>
+      <p class="engines-note">Chronium has three engines. Each is a tiny independent processor that runs its own program on the pins that program is given. Pick a tab to see or edit one engine’s program. In the VGA example, engine 0 makes the sync pulses and engine 1 draws the pixels. Most protocols need just one engine.</p>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">

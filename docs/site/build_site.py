@@ -20,7 +20,7 @@ from front import demos_page, landing, results_page, stat, verification_page, wr
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION, N, TIMING_CLAIM, run, t
+from sitenums import DESCRIPTION, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
 import vapor
 
@@ -393,7 +393,8 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", scripts))
+    (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
+        description=f"{LANDING_WHAT} {STORY_SENTENCE} {STORY_CONDITION}"))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
@@ -403,7 +404,7 @@ def main(output, viewer_dir=None):
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
-        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css", "vapor.css"]))
+        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
     (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '

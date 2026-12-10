@@ -1,6 +1,6 @@
 // Scroll sections (scrolly.py): a pinned stage whose drawing follows the scroll position. No scroll hijacking, no library.
 // f runs from 0 to the number of steps while the section's track scrolls past. Every element with data-k lists keyframes
-// against f: "o" opacity, "x"/"y" shift, "sy" vertical scale, "w" windows where it is visible, "n" a number as text,
+// against f: "o" opacity, "x"/"y" shift, "sx"/"sy" horizontal and vertical scale, "w" windows where it is visible, "n" a number as text,
 // "c" the point from which it has the class "on". A section with data-pre="end" shows its final state until it pins.
 // data-min="f" keeps f at or above that value, so the stage opens with its first step drawn, never empty.
 // data-holds="at:len,..." adds stretches of scroll (len steps each) during which f stays at "at": pauses, not scroll-jacking.
@@ -61,15 +61,15 @@
       if (f === s.last) continue;
       s.last = f;
       for (const it of s.items) {
-        let x = 0, y = 0, sy = 1, moved = false;
+        let x = 0, y = 0, sx = 1, sy = 1, moved = false;
         for (const { p, k } of it.tr) {
           if (p === "o") it.el.style.opacity = at(k, f);
           else if (p === "w") it.el.style.opacity = k.some(([a, b]) => f >= a && f < b) ? 1 : 0;
           else if (p === "c") { const on = f >= k[0][0]; if (on !== it.on) it.el.classList.toggle("on", it.on = on); }
           else if (p === "n") { const v = at(k, f).toFixed(it.d); if (v !== it.text) it.el.textContent = it.text = v; }
-          else { moved = true; const v = at(k, f); if (p === "x") x = v; else if (p === "y") y = v; else sy = v; }
+          else { moved = true; const v = at(k, f); if (p === "x") x = v; else if (p === "y") y = v; else if (p === "sx") sx = v; else sy = v; }
         }
-        if (moved) it.el.style.transform = `translate(${Math.round(x * it.unit) / it.unit}px,${Math.round(y * it.unit) / it.unit}px)` + (sy !== 1 ? ` scale(1,${sy})` : "");
+        if (moved) it.el.style.transform = `translate(${Math.round(x * it.unit) / it.unit}px,${Math.round(y * it.unit) / it.unit}px)` + (sx !== 1 || sy !== 1 ? ` scale(${sx},${sy})` : "");
       }
       const step = Math.min(s.n - 1, Math.floor(f));
       s.caps.forEach((c, i) => c.classList.toggle("on", i === step));

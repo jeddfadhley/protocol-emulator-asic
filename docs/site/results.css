@@ -20,7 +20,6 @@
 .sigs.fam .sg-grid li {--c:var(--f)}
 .sg-grid li.none {border:1px dashed var(--muted)}
 .sg-grid li.sel,.sg-grid li:focus-visible {outline:2px solid #fff;z-index:1}
-@keyframes sg-sweep {from {transform:translateX(-3px)} to {transform:translateX(100%)}}
 
 /* The scope: one decoder at a time, drawn behind a scanline */
 .sg-scope {--c:var(--muted);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:baseline;background:var(--screen);border:1px solid var(--guide);padding:14px 18px 12px}
@@ -32,7 +31,10 @@
   background:radial-gradient(circle,var(--guide) 1px,transparent 1.2px) -12px -12px/24px 24px}
 .sigs .sg-big {display:block;width:720px;height:192px;max-width:none;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1;shape-rendering:crispEdges}
 .sg-sweep {position:absolute;inset:0 -3px 0 0;background:var(--screen);border-left:3px solid #fff;transform:translateX(100%)}
-.sg-scope.run .sg-sweep {animation:sg-sweep .7s steps(45,end) both}
+/* The sweep is one transform animation, started by results.js (Web Animations: no forced layout to restart it). */
+.sg-sweep {will-change:transform}
+.sg-screen {contain:layout paint}
+.sg-scope {contain:layout paint}
 .report .sg-scope .sg-s {grid-column:1/-1;font:13px/20px var(--mono);color:var(--text);min-height:20px}
 .sg-s:not(:empty)::before {content:"sigrok printed  ";color:var(--muted);font-family:var(--sans)}
 
@@ -67,7 +69,6 @@
   .sg-grid {grid-template-columns:repeat(17,minmax(0,1fr));gap:3px;margin-top:8px}
   .report .sg-scope .sg-how {text-align:left}
 }
-@media (prefers-reduced-motion: reduce) {.sg-scope.run .sg-sweep {animation:none}}
 @media print {.sg-sweep,.sg-hint {display:none}}
 /* Short laptop windows (owner's site review, 10 Dec: the scroll moment had fallen back to the static figure because the
    pinned stage no longer fitted the window). The scope shrinks so the stage still pins. */
@@ -79,3 +80,5 @@
   .sg-screen {height:96px;background-size:12px 12px;background-position:-6px -6px}
   .sigs .sg-big {width:360px;height:96px}
 }
+.report .sg-built li a {display:block;color:inherit;text-decoration:none;margin:0 -6px;padding:0 6px}
+.report .sg-built li a:hover,.report .sg-built li a:focus-visible {color:var(--text);background:var(--guide)}

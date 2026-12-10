@@ -17,7 +17,9 @@ from sitenums import MEASUREMENT
 HERE = Path(__file__).parent
 BIG = (180, 48, 32)                      # the scope: columns, rows, edges of the busiest pin; drawn four pixels to the unit
 LANES = {1: (24, 0), 2: (16, 8), 3: (12, 6)}   # pins shown -> (lane height, gap): the pins fill the screen
-BUILT_IN = ["UART", "SPI", "I²C", "CAN", "USB"]
+# (label, the sigrok decoder whose square it selects). Each chip is a link: with the script it puts that decoder's pins on
+# the scope; without it, it goes to the write-up's protocol table (owner's site review, round 2).
+BUILT_IN = [("UART", "uart"), ("SPI", "spi"), ("I²C", "i2c"), ("CAN", "can"), ("USB", "usb_signalling")]
 # Trace colours (vaporwave palette on the dark card; all AA against it).
 GRADIENT = ["#FF7AC8", "#D58CFF", "#9AA2FF", "#6FC6FF", "#5FE3F0"]
 FAMILY = ["#FF7AC8", "#5FE3F0", "#FFAA55", "#B58CFF", "#FFD86B", "#7FB2FF"]
@@ -130,7 +132,7 @@ def figure(live):
             if follow else "")
     dim = K(o=[(0.9, 1), (1.2, 0.5)]) if live else ""
     base = (f'<div class="stat sg-base"{dim}><p class="lab">A typical microcontroller</p>'
-            f'<ul class="sg-built" aria-label="Built-in serial peripherals">{"".join(f"<li>{p}</li>" for p in BUILT_IN)}</ul>'
+            f'<ul class="sg-built" aria-label="Built-in serial peripherals">{"".join(f'<li><a href="writeup.html#protocols" data-pick="{d}" title="Show {p} on the scope">{p}</a></li>' for p, d in BUILT_IN)}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')
     here = (f'<div class="stat sg-here"><p class="lab">Chronium</p><p class="big">{count} of {len(cells)}</p>{plus}'
             '<p class="say">sigrok decoders read its pins. Every one is a program, written blind. '

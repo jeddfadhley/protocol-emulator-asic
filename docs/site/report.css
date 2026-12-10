@@ -763,3 +763,6 @@ img.sized {height:auto}
 .quad .vis .shield-clip video {width:auto;height:auto;max-width:100%;aspect-ratio:3 / 4;height:clamp(240px,24vw,330px);object-fit:contain;background:#000}
 .quad .shield-clip .player {display:flex;flex:none;width:min(100%,420px);padding-top:0}
 @media(max-width:820px){.quad .vis .shield-clip video {height:auto;width:min(100%,360px)}}
+.report .how-measured {margin:-8px 0 28px;font-size:14px}
+.report .how-measured summary {cursor:pointer;font:600 14px var(--sans);color:var(--link)}
+.report .how-measured p {margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}

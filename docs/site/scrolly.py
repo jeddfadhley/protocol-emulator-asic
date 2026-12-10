@@ -169,7 +169,8 @@ def vis_proof(d, pw, f0):
     s = [wave(a["level"], x, 10, 44, 0, pw, S1), wave(b["level"], x, 76, 110, 0, pw, S2)]
     for tick in d["write_ticks"]:
         s.append(f'<path d="M{num(x(tick))} 0V122" stroke="{DIM}" stroke-dasharray="3 4"/>')
-    return "".join(s), 122
+    s.append(text(0, 142, "Two different bytes. Dashed: the only ticks where the pin may change.", "", DIM, size=12))
+    return "".join(s), 146
 
 
 def vis_tool(d, pw, f0):
@@ -198,9 +199,14 @@ def vis_gates(d, pw, f0):
     w, h = cols * c, rows * c
     s = [f'<pattern id="sc-pt{int(pw)}" width="{num(c)}" height="{num(c)}" patternUnits="userSpaceOnUse">'
          f'<rect width="{num(c - 1)}" height="{num(c - 1)}" fill="{BLUE}"/></pattern>',
-         rect(0, 0, w, h, f"url(#sc-pt{int(pw)})"),
-         rect(0, -2, w + 4, h + 4, BG, extra=K(x=[(f0 + 0.15, 0), (f0 + 0.7, w + 4)]))]
-    return "".join(s), h
+         rect(0, 0, w, h, f"url(#sc-pt{int(pw)})")]
+    # Each row is uncovered from the left, one row after another, so the block grows to the right in a wave. The covers
+    # shrink towards the right edge (scale only: the squares themselves never stretch).
+    for r in range(rows):
+        at = f0 + 0.15 + 0.4 * r / rows
+        s.append(rect(0, r * c - 0.5, w + 1, c + 1, BG, cls="sc-gr", extra=K(sx=[(at, 1), (at + 0.22, 0)])))
+    s.append(text(0, h + 18, "One square for each point compared. Blue: gates and design agree.", "", DIM, size=12))
+    return "".join(s), h + 22
 
 
 def vis_layout(d, pw, f0):
@@ -209,11 +215,16 @@ def vis_layout(d, pw, f0):
     die_w, die_h = plan["die_um"]
     k = pw / die_w
     h = die_h * k
-    s = [rect(0, 0, pw, h, "#26222B", BLUE, 2)]
-    for m in plan["macros"]:                # y runs up from the bottom edge of the die
-        s.append(rect(m["x_um"] * k, h - (m["y_um"] + m["h_um"]) * k, m["w_um"] * k, m["h_um"] * k, "#1F2A3D", BLUE, 1.5))
-    s.append(text(8, 20, "GDS", "px", BLUE, size=12))
-    return "".join(s), h
+    s = [rect(0, 0, pw, h, "#26222B", BLUE, 2), text(8, 18, "THE CHIP'S LAYOUT FILE (GDS)", "px", BLUE, size=11)]
+    macros = sorted(plan["macros"], key=lambda m: m["x_um"])
+    for i, m in enumerate(macros):          # y runs up from the bottom edge of the die
+        at = f0 + 0.15 + 0.12 * i
+        bx, by, bw, bh = m["x_um"] * k, h - (m["y_um"] + m["h_um"]) * k, m["w_um"] * k, m["h_um"] * k
+        s.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.2, 1)], o=[(at, 0), (at + 0.01, 1)])}>'
+                 + rect(bx, by, bw, bh, "#1F2A3D", BLUE, 1.5) + '</g>'
+                 + f'<g{K(o=fade(at + 0.18))}>' + text(bx + bw / 2, by + bh / 2 + 4, "MEMORY", "px", BLUE, "middle", 9) + '</g>')
+    s.append(text(0, h + 18, "Its outline and four memory blocks. Logic and wiring fill the rest.", "", DIM, size=12))
+    return "".join(s), h + 22
 
 
 def vis_board(d, pw, f0):
@@ -225,7 +236,7 @@ def vis_board(d, pw, f0):
     peak = max(max(n for _, n in hist), max(exp.values()))
     pa, pb = measured_band(start, 20)            # one clock + one 5 ns sample: what the sampler should show
     s = [rect(x(pa), top - 6, x(pb) - x(pa), base - top + 6, PINK_FILL, PINK, 1.5),
-         text(x(pa), top - 12, "PREDICTED: ONE CLOCK + ONE 5 NS SAMPLE", "px", PINK, size=11)]
+         text(x(pa), top - 12, "PREDICTED BAND: ONE 20 NS CLOCK + ONE 5 NS SAMPLE", "px", PINK, size=11)]
     for i, (b, n) in enumerate(hist):                   # one bar at a time
         assert pa <= b * NS - NS and b * NS <= pb, (b, n)
         h = (base - top - 8) * n / peak
@@ -237,18 +248,20 @@ def vis_board(d, pw, f0):
     s.append(f'<path d="M0 {base}H{pw}" stroke="{DIM}"/>')
     for ns in range(70, 101, 10):
         s.append(f'<path d="M{num(x(ns))} {base}v5" stroke="{DIM}"/>' + text(x(ns), base + 20, f"{ns} ns" if ns == 100 else ns, "mo", DIM, "middle"))
-    s.append(text(0, base + 40, "outline: expected bars; position: board wire delay, fitted", "", DIM, size=12))
-    return "".join(s), base + 44
+    s.append(text(0, base + 40, "Delay from the input edge to the chip's answer. One bar per 5 ns sample.", "", DIM, size=12))
+    s.append(text(0, base + 56, "Pink outline: the bar heights expected. The band's position is fitted.", "", DIM, size=12))
+    return "".join(s), base + 60
 
 
 def scene_ladder(d, narrow):
     events = f'{load("reflex")["results"]["none"]["events"]:,}'
-    rungs = [(f"{N['pad-outputs']} OF {N['pad-outputs']}", "protocol outputs, proved", vis_proof),
-             (f"{N['timing-mismatches']} OF {N['timing-edges']}", "edges off a listed tick", vis_tool),
-             (f"{N['eq-points']} OF {N['eq-points']}", "comparison points equal", vis_gates),
-             (f"{N['layout-eq-nets']} NETS", "read back from the GDS, equal to the RTL", vis_layout),
-             (N["reflex-band"].upper(), f"band on the board, {events} edges", vis_board)]
-    W, H = (380, 330) if narrow else (760, 300)
+    # (what was checked, by what, the number, what the number counts, drawing)
+    rungs = [("PIN TIMING", "proved by a solver", f"{N['pad-outputs']} OF {N['pad-outputs']}", "protocol outputs, proved", vis_proof),
+             ("EVERY SHIPPED PROGRAM", "checked by the assembler's timing tool", f"{N['timing-mismatches']} OF {N['timing-edges']}", "edges off a listed tick", vis_tool),
+             ("THE GATES", "compared with the design by a tool", f"{N['eq-points']} OF {N['eq-points']}", "comparison points equal", vis_gates),
+             ("THE LAYOUT", "read back and compared with the design", f"{N['layout-eq-nets']} NETS", "read back, all matching", vis_layout),
+             ("THE FPGA BOARD", "timed by a 5 ns probe", N["reflex-band"].upper(), f"wide: the band of {events} answers", vis_board)]
+    W, H = (380, 372) if narrow else (760, 316)
     s = []
     last = len(RUNGS) - 1
     bw, gap, x0 = ((W - 16 - last * 5) / len(RUNGS), 5, 8) if narrow else (104, 10, 16)
@@ -261,18 +274,20 @@ def scene_ladder(d, narrow):
         s.append(rect(bx, 10, bw, 34, HL, S2, 2, extra=K(o=fade(i + 0.02, i + 0.12))))
         s.append(rect(bx, 48, bw, 4, S1, extra=K(w=[(i if i else -9, i + 1 if i < last - 1 else 99)])))
         s.append(text(bx + bw / 2, 31, name, "px", INK, "middle", 9 if narrow else 12))
-    for i, (big, line, vis) in enumerate(rungs):
+    for i, (what, by, big, line, vis) in enumerate(rungs):
         window = [(i, 0), (i + 0.12, 1)] if i else [(-9, 1), (0, 1)]
         if i < len(rungs) - 1:
             window += [(i + 0.9, 1), (i + 1, 0)]
         pw = 364 if narrow else 430
         body, h = vis(d, pw, i)
         if narrow:
-            g = (text(8, 100, big, "px", S1, size=26 if len(big) < 14 else 21) + text(8, 122, line, "", DIM, size=14)
-                 + f'<g transform="translate(8 148)">{body}</g>')
+            g = (text(8, 74, what, "px", S2, size=11) + text(8, 90, by, "", DIM, size=13)
+                 + text(8, 122, big, "px", S1, size=26 if len(big) < 14 else 21) + text(8, 142, line, "", DIM, size=14)
+                 + f'<g transform="translate(8 164)">{body}</g>')
         else:
-            g = (text(16, 170, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 198, line, "", DIM, size=15)
-                 + f'<g transform="translate(314 {num(76 + (210 - h) / 2)})">{body}</g>')
+            g = (text(16, 122, what, "px", S2, size=12) + text(16, 141, by, "", DIM, size=14)
+                 + text(16, 190, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 216, line, "", DIM, size=15)
+                 + f'<g transform="translate(314 {num(78 + (228 - h) / 2)})">{body}</g>')
         s.append(f'<g{K(o=window)}>{g}</g>')
     label = ("Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 73 program "
              "configurations, the gate netlist equal to the RTL at 2,813 points, the layout read back from the GDS, and the "
@@ -288,22 +303,23 @@ def versus(usual, here):
 def ladder(d):
     events = f'{load("reflex")["results"]["none"]["events"]:,}'
     steps = [
-        ("Proved, not sampled",
+        ("Proved for all data",
          versus("timing is tested on the data someone chose.",
-                f"a solver proves it for all data and runs of any length, on all {t('pad-outputs')} protocol outputs, whenever branches and waits decide the same way. {run('pad-run', 'Proof run')}")),
-        ("Every edge checked against a list",
-         versus("a program’s timing is found by running it.",
-                f"the assembler lists the tick of every pin write, and {t('timing-edges')} edges with random data all landed on the list. "
+                f"a solver proves that no data can move a pin change, on all {t('pad-outputs')} protocol outputs. It holds for programs whose branches and waits ignore the data. {run('pad-run', 'Proof run')}")),
+        ("Every edge on the list",
+         versus("you find a program’s timing by running it.",
+                f"the assembler lists every tick where a pin may change. We then sent random data: of {t('timing-edges')} edges, none fell off the list. "
                 + source("docs/timing-table.md", "Timing table"))),
-        ("The gates equal the RTL",
-         versus("the netlist is trusted to the synthesis tool.",
-                f"it is proved equal to the RTL at all {t('eq-points')} comparison points. {run('eq-run', 'Equivalence run')}")),
-        ("The layout, read back",
+        ("The gates match the design",
+         versus("the gate netlist is trusted to the synthesis tool.",
+                f"a tool compares the routed gates with the design at {t('eq-points')} points. All are equal. {run('eq-run', 'Equivalence run')}")),
+        ("The layout matches too",
          versus("the layout is compared with the netlist it was drawn from.",
-                f"the submitted GDS is read back from its shapes and proved equal to the RTL. {run('layout-eq-run', 'Read-back run')}")),
-        ("Measured on an FPGA board",
+                f"the file sent to the foundry is read back from its shapes and proved equal to the design. {run('layout-eq-run', 'Read-back run')}")),
+        ("Measured: one clock wide",
          versus("a few captures are looked at by eye.",
-                f"With no host traffic {events} edges were timed, and all fall in the band predicted: one clock plus one 5 ns sample; with the host writing program memory, 8 of 20,000 land one clock later, the one case the proof allows. Silicon is the rung not taken. "
+                f"a probe timed {events} answers to an input edge. All landed in the predicted band: one 20 ns clock, plus one 5 ns probe sample. "
+                "While the host wrote program memory, 8 of 20,000 came one clock later, as the proof allows. Silicon is the rung not taken. "
                 '<a href="#on-the-board">Board results</a>')),
     ]
     return scene_ladder(d, False) + scene_ladder(d, True), steps

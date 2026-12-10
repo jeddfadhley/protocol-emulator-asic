@@ -72,18 +72,17 @@ def next_page(url, label):
 # ---------------------------------------------------------------- landing
 
 def hero():
-    """The tagline, why drift matters, the fix, three results (proved and measured, checked by outside tools, real
-    devices), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
+    """The tagline, why drift matters, the fix, three results (proved and measured, checked by independent tools, real
+    devices; round 2: two buttons, and the landing page does not mention AI, which the write-up and README disclose), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
     the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">A protocol is a timing agreement. The receiver reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so its edges drift with the data. A late edge makes the receiver read the wrong bit. That is a wrong LED colour, a corrupted packet or a missed motor step. Faster protocols tolerate less drift. Chronium keeps the firmware and removes the drift. The program fixes when a pin can change. The data only chooses whether it does.</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
-<a class="pix-btn" href="playground/index.html">Open the playground</a>
-<a class="pix-btn" href="writeup.html#check-it-yourself">Check it yourself</a></p>
+<a class="pix-btn" href="playground/index.html">Open the playground</a></p>
 <ul class="hero-points">
 <li><b>The timing was proved, then measured.</b> A formal proof shows that the data being sent cannot change when a pin is able to switch. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one clock cycle. A 115,200 baud UART bit lasts about 430 of them. <a href="verification.html#timing-proof">The proof</a></li>
-<li><b>Tools the AI did not write checked it.</b> AI wrote the code, so no claim counted until a check confirmed it. AI agents with no project history wrote transmitters for {t("blind-new-count")} sigrok decoders the chip had no program for. sigrok, an open-source toolkit, accepted {t("blind-new-pass").split(" of ")[0]}. <a href="results.html">Results</a></li>
+<li><b>Independent tools checked it.</b> An open-source decoder toolkit, the sign-off tools and an FPGA board each checked the chip. Transmitters written blind, with no project history, targeted {t("blind-new-count")} sigrok decoders the chip had no program for. sigrok accepted {t("blind-new-pass").split(" of ")[0]}. <a href="results.html">Results</a></li>
 <li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. A Mac took the board as a USB keyboard. <a href="writeup.html#a-scope-and-real-devices-10-december">Board results</a></li>
 </ul>
 <p class="lede hero-limits">The timing guarantee is opt-in. A program earns it by never branching or waiting on the data. {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins are written that way. Protocols such as CAN and USB must let the data change the timing, and the timing tool says so line by line. The blind tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p></div>
@@ -103,7 +102,7 @@ def layout_band():
             f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" poster="{LOOP}-poster.png" '
             'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
             f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
-            f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm, {t("tile")} of a Tiny Tapeout chip.</p>'
+            f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm.</p>'
             '<a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
@@ -111,7 +110,7 @@ TILES = [
     # Owner's site review (10 Dec): the "17 of 48" tile is gone from the headline (the count stays in the limits line, the
     # write-up and Verification). The first tile says what the 49 of 50 counts and gives the full-set count as its sub-line.
     # (key, big text or None, sub-line, words, link, link text)
-    ("blind-new-pass", None, "new protocols · {blind-counted} overall", "sigrok decoders the chip had no program for accept an AI-written transmitter, in simulation.", "results.html", "Results"),
+    ("blind-new-pass", None, "new protocols · {blind-counted} overall", "sigrok decoders the chip had no program for accept a transmitter written blind, in simulation.", "results.html", "Results"),
     ("pad-outputs", f"All {N['pad-outputs']} pins", "", "A solver proves the data cannot move a pin change on any protocol output, for programs whose branches and waits ignore the data.", "verification.html#timing-proof", "The proof"),
     ("reflex-band", None, "", "is all the variation measured on an FPGA board. That is one clock cycle. A 115,200 baud UART bit lasts about 430.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
@@ -197,9 +196,14 @@ SCOPE_ALT = {
     "zoom": "The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line",
     "reflex": "Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide",
 }
-# Captions cut to one line on the page (owner's site review, 10 Dec): the text before this marker is kept. How each trace
-# was drawn is in docs/verification.md, "Lab session, 10 December: every result".
-SCOPE_CUT = {"reflex": " Grey line:"}
+# Scope captions on the page: one plain sentence of what you see (owner's site review, rounds 1 and 2). The measurement
+# details (instrument, persistence, how each trace was drawn, what is inferred) are scope_figs.copy()'s caption, shown in a
+# "How measured" fold under it, and in docs/verification.md, "Lab session, 10 December: every result".
+SCOPE_SAY = {
+    "grid": "Top: a tone whose edges follow the note. Bottom: a UART transmitter whose every edge sits on its 8.64 µs grid.",
+    "zoom": "One grid line at 5 ns per division. Rising and falling edges cross as one thin line.",
+    "reflex": "Chronium’s answer rises inside the same one-clock band in all three traffic cases.",
+}
 FIGS = Path(__file__).resolve().parent.parent / "figures"
 
 
@@ -224,11 +228,11 @@ def scope_figure(name):
     """One scope figure with its headline, why-it-matters line and caption (docs/site/scope_figs.py copy())."""
     from scope_figs import DATA, copy
     head, why, caption, _ = copy(json.loads(DATA.read_text()))[name]
-    caption = caption.split(SCOPE_CUT[name])[0] if name in SCOPE_CUT else caption
     w, h = svg_size(FIGS / f"scope-{name}.svg")
     img = f'<img src="figures/scope-{name}.svg" width="{w}" height="{h}" decoding="async" alt="{escape(SCOPE_ALT[name])}">'
     return (f'<p class="scope-head"><b>{escape(head)}.</b> {escape(why)}</p>'
-            f'<figure class="scopefig">{phone_picture(img)}<figcaption>{escape(caption)}</figcaption></figure>')
+            f'<figure class="scopefig">{phone_picture(img)}<figcaption>{escape(SCOPE_SAY[name])}</figcaption></figure>'
+            f'<details class="how-measured"><summary>How measured</summary><p>{escape(caption)}</p></details>')
 
 
 # ---------------------------------------------------------------- verification
@@ -525,8 +529,7 @@ def writeup_page(text, render, extra=None):
         markup = markup.replace(usb.group(0),
             '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video muted playsinline preload="metadata" width="960" height="540" '
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
-            f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. The clip opens on the board, '
-            'then shows the typing. The still is the finished text. 10 Dec 2026.</figcaption></figure>', 1)
+            f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. Left: the clip. Right: the finished text.</figcaption></figure>', 1)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.

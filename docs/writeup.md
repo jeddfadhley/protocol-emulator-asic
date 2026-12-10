@@ -23,9 +23,9 @@ A protocol is a timing agreement. The receiver reads the wire at set moments. A 
 
 Chronium keeps the firmware and removes the drift. The program fixes when a pin can change. The data only chooses whether it does.
 
-![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
+![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
 
-*Clock-correct means edges land only on ticks the program names. The data can't move an edge. The top transmitter branches on each bit and is not a shipped program. Its edges drift by up to 400 ns. That is half of one bit time here, enough for a receiver to read the wrong bit. The bottom one is the shipped transmitter. Both traces come from the chip's Python model.*
+*Top: firmware that branches on each bit drifts by up to 400 ns, half a bit time. Bottom: Chronium's shipped transmitter, where no edge moves.*
 
 **The timing was proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one cycle of its 50 MHz clock. A 115,200 baud UART bit lasts about 430 cycles.
 
@@ -65,7 +65,7 @@ No line asks what the bit is. The loop counts bits in `x` and never tests one. T
 
 ![The UART transmitter's instructions laid on a tick ruler: each data bit is 8 ticks, so bit 3 starts at tick 33, which is 165 clocks or 3.30 microseconds at 50 MHz](figures/wu-tick-ruler.svg)
 
-*The same program on a tick ruler. Each data bit is 8 ticks whatever its value. So bit 3 starts at tick 33. That is 165 clocks, or 3.30 µs at 50 MHz.* [uart_tx.pasm](../sw/programs/uart_tx.pasm)
+*One tick ruler for the same program. Each data bit is 8 ticks, so bit 3 starts at tick 33, 3.30 µs in.* [uart_tx.pasm](../sw/programs/uart_tx.pasm)
 
 So every edge time is a sum, and the timing tool does the sum. It lists the tick of every pin write and names every line that decides on data. [Full output, and a flagged program](verification.md#records-behind-the-write-up)
 
@@ -128,7 +128,7 @@ The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 D
 
 ![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
 
-*Top: a tone program the timing tool flags, where the note sets the edges. Bottom: the UART transmitter, where every edge lands on the 8.64 µs grid. Both run on Chronium, on different time scales. Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope, infinite persistence.*
+*Top: a tone program, where the note sets the edges. Bottom: the UART transmitter, where every edge lands on its 8.64 µs grid.*
 
 ### A scope and real devices (10 December)
 
@@ -141,13 +141,13 @@ Zoom in 4,000 times, and one grid line is still one thin line. The edge repeats 
 
 ![The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line](figures/scope-zoom.svg)
 
-*The grid line at 86.4 µs, ten bit times after the trigger, at 5 ns per division. Traced from the scope's screenshot of 10 Dec 2026. Probe: 1:1 wire leads.*
+*One grid line, ten bit times after the trigger, at 5 ns per division. Rising and falling edges cross as one thin line.*
 
 A second test timed a **reflex**, a program that answers an input edge. A proof predicts that its delay varies by one clock. A XIAO RP2040 timed the pins, sampling every 5 ns. The measured band was one clock wide, and host traffic did not move it. The proof allows one exception, an edge one clock late while the host writes program memory. 8 of 20,000 edges were late in exactly that case. [Method and raw data](board-probe.md)
 
 ![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-*The reflex band is one clock (20.0 ns) wide, whatever the host is doing. The width is a fit over 5 ns samples. The raw band spans five of them.*
+*The reflex band is one clock (20.0 ns) wide, whatever the host is doing.*
 
 USB was the hardest device to fake. A USB host wants each answer within 6.5 bit times, so the chip must answer on its own. That evening we wired the board to a Mac's USB port. One engine ran the shipped keyboard program. The Mac recognised it as a keyboard at 1.5 Mbit/s, USB's low speed. Chronium then typed 530 characters into a text editor, and the Mac took every key report. Python on the same Mac supplied the descriptors and the key codes. [Records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)
 
@@ -205,9 +205,11 @@ Mutation testing plants bugs to see whether the tests notice. In the run declare
 
 Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. The guaranteed clock is 50 MHz, and the firmware assumes it. At that clock every setup check [passes under our own timing constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657). The worst setup slack is +1.399 ns. The [signed-off layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no DRC, LVS or antenna errors, and the precheck passes. Power is [about 13 mW](power.md), estimated from gate-level activity. [Timing, power and IR-drop records](verification.md#4-known-limits) · [details](signoff-extra.md)
 
+The picture below is a 96 × 54 µm sample, with heights and gaps exaggerated. The design draws nothing above Metal4. The upper metals belong to Tiny Tapeout's shared chip.
+
 ![A small block of standard cells with its layers pulled apart: indigo active areas at the bottom, coral polysilicon gates, white contacts, then lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top, with white vias between the metals](media/render/exploded/chronium-layers-cells-1600.webp)
 
-*A 96 × 54 µm sample of standard cells, rendered from the chip's real layout (GDS) with the layers pulled apart. Bottom to top: active areas, polysilicon gates, contacts, then Metal1 to Metal4 joined by vias. Heights and gaps are exaggerated. The design draws nothing above Metal4. The upper metals belong to Tiny Tapeout's shared chip.*
+*Standard cells from the chip's real layout (GDS), layers pulled apart. Bottom to top: active areas, polysilicon, contacts, then Metal1 to Metal4 with vias.*
 
 The area comes from the flow's final cell report. The core is 1,208,173 µm², and each share is of the core.
 
