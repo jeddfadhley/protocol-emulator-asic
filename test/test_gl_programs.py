@@ -46,7 +46,7 @@ import time
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from pemu import sigrok
 from pemu.model import Core
@@ -165,6 +165,15 @@ class LockstepBench(RtlBench):
                     self.mismatch = (self.cycles,
                                      f"pins: chip out {pin_out:#06x} oe {pin_oe:#04x}, "
                                      f"model out {want & PIN_MASK:#06x} oe {m.pin_oe & 0xFF:#04x}")
+            # The SPI slave's SCK samples (pe_spi.v sck_s) are falling-edge
+            # flops, and bus_pre/bus_re decode them: read at the falling edge
+            # itself, they still show the previous clock's strobe, which the
+            # rising edge just gone has already acted on. Let the falling
+            # edge settle first, so the bus operation read (and recorded) is
+            # the one the next rising edge acts on, and bus_rdata is the
+            # word the SPI slave loads at that edge. Pins are sampled above,
+            # before the settle (late pins switch at the falling edge).
+            await Timer(1, "ps")
             we, re, pre, rc, addr, wdata = self._bus()
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                      self.dev_high, self.pulldown)

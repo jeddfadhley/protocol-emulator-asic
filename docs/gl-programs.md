@@ -2,14 +2,14 @@
 
 Every shipped firmware program in `sw/programs` runs on the signed-off gate-level netlist through the chip's pins, and the netlist's output pins are compared with the Python model on every clock.
 
-Run: [gl-programs.yaml](../.github/workflows/gl-programs.yaml) run [48440733149](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48440733149), branch `gl-programs`. The netlist and SDF come from the lock gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) (commit `05ab685`). Delays are at the typical corner (`nom_typ_1p20V_25C`) with a 20 ns clock.
+Run: [gl-programs.yaml](../.github/workflows/gl-programs.yaml) run [48440733149](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48440733149), branch `gl-programs` (commit `4456f26`, the firmware of that branch: 66 shipped programs, 154 jobs). The netlist and SDF come from the lock gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) (commit `05ab685`). Delays are at the typical corner (`nom_typ_1p20V_25C`) with a 20 ns clock.
 
 ## Result
 
 - 154 jobs ran on the gates. All 154 match the model on every clock: 11,286,034 clocks and 134,879 output-pin edges compared, with 0 mismatches. Each gate-level trace also equals its RTL trace clock for clock.
 - 27 of 27 sigrok decoder checks (`sw/pemu/independent.py`) pass on the gate-level traces.
 - Self-test: with one model pin flipped at clock 3000 (`GLP_SELFTEST`), the `uart_tx` job fails at clock 3000.
-- One open item, in the RTL step and not on the gates: in `usb_device_enum` (`usb_ls_dev.pasm`), at clock 106,690, a host read of `RAM_DATA` (0x69) returns 0x0201 from the RTL and 0x0001 from the model. The pins still match: the gate-level run of the same job compared 567,328 clocks with no mismatch, and the scenario's own checks pass. This difference in the read data is not explained yet. It is the run's only failure.
+- The run's only failure was in the RTL step, not on the gates, and it was a harness error. In `usb_device_enum` (`usb_ls_dev.pasm`), at clock 106,690, the RTL lockstep reported a host read of `RAM_DATA` (0x69) as 0x0201 from the RTL and 0x0001 from the model. The host gets 0x0001 from both: the SPI slave loads 0x0001 (`shift_out`), the word its pre-read fetched from RAM[10]. In the same load clock a TX DMA read of RAM[37] (0x0201) used the RAM port, which docs/isa.md section 3a allows ("The clock in which the SPI shifter loads the word is free for the DMA"). The harness read `bus_rdata` in the falling-edge callback before `pe_spi.v`'s falling-edge SCK flops (`sck_s`) updated. So it saw `bus_re` one clock late, and by then the DMA's word had replaced the SRAM output. The same delay meant the model received `bus_pre`/`bus_re` one clock after the RTL acted on them. The pins still matched on every clock. The fix: `test_gl_programs.py` lets the falling edge settle (1 ps) after sampling the pins and before it reads or replays the bus. With the fix, `usb_device_enum` passes the RTL lockstep on all 567,328 clocks (2,480 host reads compared). Neither the chip nor the model changed.
 - Runtime: 30 shards. Gate-level simulation took 22,523 s in total, 3,367 s for the longest shard. The RTL steps took 3,995 s in total. The run took 6 h from start to finish because it queued behind other runs.
 
 ## How it works
@@ -28,9 +28,10 @@ Each job runs twice:
 ## Limits
 
 - The three long BERT runs are left out, as in `gl-timed.yaml`; `bert_rx` still runs in 11 shorter jobs.
-- The superoptimiser variants (`uart_tx_min`, `irda_tx_min`, `edge_stamp_min`, `edge_stamp_any_min`) are not shipped programs and are not run. 66 of the 70 `.pasm` files are shipped.
+- The superoptimiser variants (`uart_tx_min`, `irda_tx_min`, `edge_stamp_min`, `edge_stamp_any_min`) are not shipped programs and are not run. At run 48440733149, 66 of the 70 `.pasm` files were shipped.
 - Receive-only programs (0 pin edges in the table) drive no output pins. Their gate-level evidence is the data the scenario reads back over SPI and checks. A decoder verdict on them judges the stimulus, not the chip.
 - MISO (`uo_out[7]`) is not one of the compared pins. On the gates, host reads are checked only by each scenario's own assertions.
+- The run used `gl-programs`' firmware and the harness before the fix above. Since then, main has changed `ws2812.pasm` and `ws2812_bridge.pasm` (bit timing), changed only a comment in `prbs_tx.pasm`, and added `usb_ls_hid.pasm` (job `usb_hid_keyboard`). Main has 67 shipped programs and 155 jobs. The run covers 64 of them as they are on main. On main, with the fix, a local run (Icarus, typ SDF from the same gds run, 20 ns) passed the RTL lockstep for `ws2812`, `dec_ws2812`, `x_dmx_bridge` (`ws2812_bridge`), `bert_loopback` (`prbs_tx`), `usb_device_enum` and `usb_hid_keyboard` (`usb_ls_hid`, 1,604,840 clocks, 8,226 host reads). It also passed the gate-level check, every clock and equal to RTL, for `ws2812`, `dec_ws2812`, `bert_loopback` and `usb_device_enum` (567,328 clocks). `usb_hid_keyboard` and `x_dmx_bridge` have not been run on the gates. A rerun of gl-programs.yaml on main covers all of them with the fixed harness.
 - Only one corner was run (typical), at 20 ns. `gl-timed.yaml` covers all three corners at 15.15 ns for the chip tests.
 
 ## Per program

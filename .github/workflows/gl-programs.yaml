@@ -19,18 +19,10 @@
 #   merge  - one row per program in the run summary; fails on any mismatch,
 #            decoder FAIL, job with no result, or program not run.
 #
-# Run: push to branch gl-programs (workflow_dispatch needs the file on the
-#      default branch first), or
-#      gh workflow run gl-programs.yaml --ref gl-programs [-f gds_run_id=<id>] [-f corner=typ] [-f shards=30]
+# Run: gh workflow run gl-programs.yaml --ref main [-f gds_run_id=<id>] [-f corner=typ] [-f shards=30]
 name: gl-programs
 
 on:
-  push:
-    branches: [gl-programs]
-    paths:
-      - '.github/workflows/gl-programs.yaml'
-      - 'test/gl_programs.py'
-      - 'test/test_gl_programs.py'
   workflow_dispatch:
     inputs:
       gds_run_id:
