@@ -90,7 +90,6 @@ WRITEUP_NUMS = [
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
     (r"(\d+) deliberately weakened versions", "pad-neg", None),
     (r"and all (\d+) do", "pad-neg", None),
-    (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
     (r"Of the (\d+) shipped program configurations", "timing-configs", None),
     (r"\| (\d+) \| write pins on fixed ticks", "timing-fixed", None),
     (r"\| (\d+) \| are flagged", "timing-flagged", None),
@@ -98,7 +97,6 @@ WRITEUP_NUMS = [
     (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
     (r"with (\d+) mismatches", "timing-mismatches", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"put (5,000 of 5,000) frames", "bridge-board", None),
     (r"ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
     (r"ns and ([\d,]+ to [\d,]+ ns)\.", "ws2812-t1l", None),
     (r"commit/([0-9a-f]{8})\)\); the new widths", "ws2812-fix-rev", None),
@@ -110,39 +108,45 @@ WRITEUP_NUMS = [
     (r"`eth_tx_fcs` (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
     (r"`can_rx_line` (\d+)", "can-rx-line", None),
-    (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
     (r"\*\*(\d+ of \d+)\*\*: sigrok logic-level decoders accept", "blind-total", None),
     (r"(\d+) by the end of Round 3", "blind-first", None),
     (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
-    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
-    (r"Round 4, (\d+ of \d+) \(", "round4", None),
-    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
     (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
-    (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
-    (r"; (\d+) it already ships", "blind-shipped", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
     (r"(\d+ of \d+) counted attempts decode", "blind60-rtl", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"SPI write takes about (\d+)", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
-    (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
     (r"([\d,]+) comparison points", "eq-points", None),
     (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
     (r"(\d+ of \d+) killed on the lock commit", "mutate-yosys", None),
     (r"(\d+ of \d+) killed in the pre-declared run", "mutate-blind", None),
-    (r"The (\d+) surviving mutants", "mutate-survivors", None),
-    (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
-    (r"and (\d+) were real test gaps", "mutate-gaps", None),
-    (r"leaving (\d+) open", "mutate-open", None),
     (r"slow corner \| (\+[\d.]+ ns)", "signoff-slack", None),
     (r"The core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
     (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
-    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
     (r"Utilisation is ([\d.]+%) with the macros", "area-util", None),
+]
+
+# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
+VERIFICATION_NUMS = [
+    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
+    (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
+    (r"put (5,000 of 5,000) frames", "bridge-board", None),
+    (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
+    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
+    (r"Round 4, (\d+ of \d+) \(", "round4", None),
+    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
+    (r"; (\d+) it already ships", "blind-shipped", None),
+    (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
+    (r"The (\d+) surviving mutants", "mutate-survivors", None),
+    (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
+    (r"and (\d+) were real test gaps", "mutate-gaps", None),
+    (r"leaving (\d+) open", "mutate-open", None),
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
 ]
 
@@ -180,6 +184,16 @@ def check_writeup(bad):
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", text))):
         if run not in values:
             bad.append(f"writeup cites run {run}, which is not a sitenums value")
+    records = (ROOT / "docs" / "verification.md").read_text().split("## Records behind the write-up", 1)[-1].split("\n## ", 1)[0]
+    for pat, key, norm in VERIFICATION_NUMS:
+        hits = re.findall(pat, records)
+        if not hits:
+            bad.append(f"verification records: no match for {key} ({pat})")
+            continue
+        want = str(N[key]) if norm is None else norm(str(N[key]))
+        for got in hits:
+            if got != want:
+                bad.append(f"verification records: {key} says {got!r}, sitenums has {N[key]!r}")
 
 
 def main():

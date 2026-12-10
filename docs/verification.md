@@ -377,6 +377,79 @@ Yosys: all three fail them; the 15 equivalent mutants pass them. In CI, the
 mutation workflow rerun on the three gap mutants alone, with the new tests in
 the suite, kills all three ([mutation 48396643735](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48396643735)).
 
+## Records behind the write-up
+
+The [write-up](writeup.md) keeps to the story. These are the records it
+leaves out and that no section above already holds.
+
+**Blind tests.** The tallies as published: 60 strict and 65 raw after Round 3
+([results](../stranger/ROUND3-RESULTS.md)); Round 4, 7 of 8 ([run 48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48389448499)).
+The 68 are 61 protocols and 7 measurement decoders. 43 protocols and the 7 measurement decoders were new
+to the chip; 18 it already ships, rewritten blind. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.
+([rules](../stranger/README.md#the-rules)).
+
+**Timing tool.** For the shipped UART transmitter it prints:
+
+```
+$ python3 -m pemu.asm --timing programs/uart_tx.pasm
+; after `pull` (line 8) completes:
+;   line  9 set pins, 0   [7]    SET pins (value): tick 1
+;   line 11 out pins, 1          OUT pins (value): tick 9 + 8k (k = 0..7)
+;   line 13 set pins, 1   [5]    SET pins (value): tick 73
+; no decision on data changes when a pin is written
+```
+
+**Proofs.** In the whole-chip proof the memories, the SPI front end and
+the MAC are free inputs, and the 15 outputs are every driven pad except
+SPI MISO. A `skip` can cancel one listed write and leave a later one, so
+the data chooses which listed instants carry an edge. In the manual
+proof, all 15 planted errors are caught.
+
+**Model.** A second model written from the manual agrees in 650 of 650 runs
+with the reference model ([sw/indep/diff.py](../sw/indep/diff.py), a step
+of every CI test run).
+
+**Tool-chosen mutants.** The 18 surviving mutants were examined
+one by one: 15 cannot change any pin or bus read, and 3 were real test gaps,
+now covered by new tests, leaving 0 open; the score stays 282 (section 4a).
+
+**Two faults in the flow.** A pin driven high fell briefly when reset
+released it (section 3). The first timed gate-level runs failed at every
+corner: test faults, and one undocumented requirement, that the reset
+strap must be held 2 clocks after reset, now in the pin contract.
+
+**USB device.** The USB device is also a boot keyboard: a simulated host
+enumerates it, polls it and reads the key reports for "Chronium". It has
+not been plugged into a real computer. In simulation every reply starts 117 clocks after the
+host's packet ([usb-device.md](usb-device.md#hid-keyboard)).
+
+**Board.** Ten one-pin protocol captures decode in `sigrok-cli` and VGA
+runs on a monitor. A DMX-to-LED bridge put 5,000 of 5,000 frames inside a 120 ns
+window (width as predicted; its position was corrected by one clock
+after the run). 131 million bits through the on-chip loopback (no wire)
+had 0 errors.
+
+**Area.** The full table, from the flow's final cell report (gds run
+48342849016); the core is 1,208,173 µm² and percentages are of the core:
+
+| Kind | Cells | Area (µm²) | Share of core |
+|---|---|---|---|
+| SRAM macros (three 512 × 16, one 1,024 × 16) | 4 | 215,602 | 17.8% |
+| Logic (combinational cells and inverters, tie cells included) | 24,309 | 232,009 | 19.2% |
+| Flip-flops and latches | 2,430 | 119,097 | 9.9% |
+| Timing-repair buffers (all repair steps) | 13,079 | 159,898 | 13.2% |
+| Other buffers and clock tree | 616 | 14,537 | 1.2% |
+| Antenna diodes | 111 | 604 | 0.1% |
+| **Placed total** | **40,549** | **741,747** | **61.4%** |
+| Fill | 54,280 | 422,525 | 35.0% |
+
+Utilisation is 61.4% with the macros and 53.0% of the area the macros leave.
+Placement density is capped at 55% because
+60% and 65% failed to route (`src/config.json`). Two trials of a fourth
+engine did not route. DRC ran in KLayout. LVS ran on the routed DEF with cells
+and SRAMs as black boxes; the [GDS read-back](layout-eq.md) checks the
+GDS wiring and cell shapes, and SRAM internals stay unchecked.
+
 ## 5. Running the checks
 
 ```
