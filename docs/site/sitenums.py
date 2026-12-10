@@ -203,6 +203,14 @@ N = {
     "power-uart": "13.13",
     "power-vga": "13.62",
     "power-eth": "14.18",
+    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48440733149, typ corner, 20 ns.
+    "glp-programs": "66",
+    "glp-jobs": "154",
+    "glp-clocks": "11,286,034",
+    "glp-edges": "134,879",
+    "glp-mismatches": "0",
+    "glp-decoders": "27 of 27",
+    "glp-run": 48440733149,
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",
