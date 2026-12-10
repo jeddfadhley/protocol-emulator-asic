@@ -40,7 +40,7 @@ jobs:
         if: github.ref_name != 'repro-check-mac' || runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set +e +o pipefail   # a terminal has no pipefail: `yes | apt` must not fail on yes's broken pipe
           W="${RUNNER_TEMP:-/tmp}/stranger"; mkdir -p "$W/log"; LOG="$W/log"
           now() { python3 -c 'import time; print(time.time())'; }
           disk() { df -k "$W" | awk 'NR==2{print $3}'; }
@@ -66,13 +66,18 @@ jobs:
           native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); once=[l for l in t.splitlines() if l.startswith("Once")][0]; print(re.search(sys.argv[1]+r" `([^`]+)`", once).group(1))' "$1"; }
           if [ "$(uname)" = Darwin ]; then
             step native "$(native_cmd macOS)"
+            # Icarus 12, built as test/README.md "Icarus Verilog 12 on macOS" says (the write-up links there).
+            python3 -c 'import re; t=open("test/README.md").read(); s=t[t.index("### Icarus Verilog 12 on macOS"):]; print(re.search(r"```bash\n(.*?)```", s, re.S).group(1))' > "$LOG/icarus12.sh"
+            cat "$LOG/icarus12.sh"
+            step icarus12 ". $LOG/icarus12.sh"
+            cd "$W/repo"
           else
             # A new desktop has fresh package lists; docker images do not.
             step aptupdate "sudo apt-get update -qq"
             step native "yes | $(native_cmd 'Ubuntu 24.04')"
           fi
 
-          # OSS CAD Suite on PATH (Ubuntu): the latest linux-x64 release from the linked releases page.
+          # OSS CAD Suite at the end of PATH (Ubuntu): the latest linux-x64 release from the linked releases page.
           if [ "$(uname)" != Darwin ]; then
             osscad() {
               local url
@@ -81,7 +86,7 @@ jobs:
               echo "$url" && curl -sSL "$url" | tar -xz -C "$W"
             }
             step osscad osscad
-            export PATH="$W/oss-cad-suite/bin:$PATH"
+            export PATH="$PATH:$W/oss-cad-suite/bin"   # at the end, as the docs say
           fi
 
           # 3. The write-up's "Once" line and the five checks, extracted verbatim from docs/writeup.md.
@@ -101,6 +106,7 @@ jobs:
               print(f"check{n}\t{run[0]}\t{exp[0] if exp else c[2]}")
           EOF
           cat "$LOG/plan.tsv"
+          { which iverilog; iverilog -V 2>&1 | head -1; which yosys yices-smt2; } | tee "$LOG/tools.txt"
           while IFS="$(printf '\t')" read -r name cmd exp <&3; do
             cd "$W/repo"
             step "$name" "$cmd"
