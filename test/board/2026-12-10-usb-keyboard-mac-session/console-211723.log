@@ -1,0 +1,59 @@
+
+1/6  The Mac side
+  ok   macOS 14.5, Python 3.12.9, pyserial present
+
+2/6  The board: serial link, chip ID, clock
+       FPGA bridge: Chronium clocked at 50.000 MHz
+       Chronium found: chip ID 0x5045, version 5
+  ok   board answers, clock 50.000 MHz
+
+3/6  Nothing called Chronium on the Mac's USB yet
+  ok   USB bus clear
+
+4/6  Recording the macOS USB log
+  ok   log stream running (pid 85488) -> test/board/2026-12-10-usb-keyboard-mac-211723-macos/usb-log.txt
+
+5/6  Chronium becomes a keyboard
+  A new TextEdit window is open in the background.
+
+  When the next lines say "Plug the cable into the PC now":
+    -> plug the USB-C adapter into the Mac.
+  If macOS asks "Allow accessory to connect?": click Allow.
+  If the Keyboard Setup Assistant opens: ignore it; this script closes it.
+  About 9 s after "configured", TextEdit comes to the front by
+  itself and the text "hello from chronium" is typed into it. Do not touch the keyboard
+  or mouse until the line "typed ..." appears.
+  Ctrl-C stops (nothing breaks; unplug the adapter afterwards).
+
+Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; Ctrl-C stops.
+  SET_ADDRESS 1
+  GET_DESCRIPTOR device 0 (18 bytes)
+  GET_DESCRIPTOR string 2 (2 bytes)
+  GET_DESCRIPTOR string 2 (44 bytes)
+  GET_DESCRIPTOR string 1 (2 bytes)
+  GET_DESCRIPTOR string 1 (34 bytes)
+  GET_DESCRIPTOR string 3 (2 bytes)
+  GET_DESCRIPTOR string 3 (10 bytes)
+  GET_DESCRIPTOR configuration 0 (9 bytes)
+  GET_DESCRIPTOR configuration 0 (34 bytes)
+  SET_CONFIGURATION 1
+configured; typing in 12 s: click into the window that should receive the text
+  GET_DESCRIPTOR report (63 bytes)
+  SET_IDLE 0x0600
+  SET_PROTOCOL 0x0001
+  GET_DESCRIPTOR string 0 (255 bytes)
+  GET_DESCRIPTOR string 0 (255 bytes)
+  GET_DESCRIPTOR string 0 (255 bytes)
+typed 'hello from chronium': 38 reports taken by the PC, 0 taken back for a SETUP; LEDs None
+17 requests; device address 1
+witness: test/board/2026-12-10-usb-keyboard-mac-211723 (PASS); re-check: python3 tools/check_witness.py test/board/2026-12-10-usb-keyboard-mac-211723
+
+6/6  Result
+  macOS lists 'Chronium USB keyboard' on USB:  yes
+  macOS lists it as a HID device (hidutil):    yes
+  usb-keyboard exit code:                      0 (0 = every key report taken)
+  witness folder:  test/board/2026-12-10-usb-keyboard-mac-211723
+  macOS records:   test/board/2026-12-10-usb-keyboard-mac-211723-macos
+
+PASS  Now check by eye that TextEdit shows exactly: hello from chronium
+      Screenshot TextEdit, and System Information > USB with the device selected.

@@ -3,7 +3,7 @@
 Each folder is one run of Chronium on a board: the raw captures and logs, sigrok-cli's decodes, the exact commands (`run.txt`), the commit, bitstream SHA-256, board and probe (`ledger.txt`), each datasheet or protocol limit next to the value measured from the raw files (`witness.json`, `README.md`), and `SHA256SUMS`. Format: `sw/pemu/witness.py`.
 
 ```
-python3 tools/check_witness.py             # the ten folders of 9 Dec (the lab witness: give its path)
+python3 tools/check_witness.py             # the ten folders of 9 Dec and the two USB keyboard runs (the lab witness: give its path)
 python3 tools/check_witness.py --control   # and copies broken on purpose, which must fail
 ```
 
@@ -21,6 +21,8 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 | [2026-12-09-controls-broken](2026-12-09-controls-broken/) | broken on purpose (one instruction bit, CLKDIV + 1, an unwired pin) on ws2812, uart_fast and can_1m: every fault that changes the waveform is caught by some check, but the edge-vs-model comparison misses CLKDIV + 1 (its ppm fit absorbs a uniform rate error); only the protocol windows catch it | FAIL |
 | [2026-12-09-xiao-uart-hw-forward](2026-12-09-xiao-uart-hw-forward/) | Chronium uart_tx (pin 12) into the XIAO's hardware UART: 1 MiB at 115,741 / 231,481 / 1,562,500 Bd, byte-exact, SHA-256 equal, 0 UART errors | PASS |
 | [2026-12-10-lab/i2c/witness](2026-12-10-lab/i2c/witness/) | lab session of 10 Dec: Chronium i2c_master against a XIAO RP2040 as an I²C target with clock holding; the one witness folder of that session (its other results are logs and scope files: [lab README](2026-12-10-lab/README.md)). Check it with `python3 tools/check_witness.py test/board/2026-12-10-lab/i2c/witness` | PASS |
+| [2026-12-10-usb-keyboard-mac-211723](2026-12-10-usb-keyboard-mac-211723/) | Chronium as a USB low-speed keyboard on a Mac: enumerated (17 requests, address 1), typed `hello from chronium`, 38 key reports all taken. Session, wiring, who did what and limits: [session README](2026-12-10-usb-keyboard-mac-session/README.md) | PASS |
+| [2026-12-10-usb-keyboard-mac-212332](2026-12-10-usb-keyboard-mac-212332/) | the same, typing 530 characters of ASCII art: 1,060 key reports all taken. A run between the two was stopped and left no witness (session README) | PASS |
 | [2026-12-09-xiao-uart-hw-reverse](2026-12-09-xiao-uart-hw-reverse/) | XIAO hardware UART into Chronium uart_rx (pin 9): first runs failed on a harness bug (fixed in 5de97808); fixed runs byte-exact at all 3 rates, but 4 stray bytes between blocks once at 1,562,500 Bd; cold-start 9/9 GO | FAIL |
 
 The device commands (`pemu.bme280`, `pemu.w25q`, `pemu.xiao_uart`, `pemu.fpga usb-keyboard`) write new folders here in the same format.

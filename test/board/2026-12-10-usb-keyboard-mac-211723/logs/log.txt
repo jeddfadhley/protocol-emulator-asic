@@ -1,0 +1,21 @@
+2026-12-10T21:17:27.610Z  Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; Ctrl-C stops.
+2026-12-10T21:18:08.335Z    SET_ADDRESS 1
+2026-12-10T21:18:08.412Z    GET_DESCRIPTOR device 0 (18 bytes)
+2026-12-10T21:18:08.523Z    GET_DESCRIPTOR string 2 (2 bytes)
+2026-12-10T21:18:08.603Z    GET_DESCRIPTOR string 2 (44 bytes)
+2026-12-10T21:18:08.764Z    GET_DESCRIPTOR string 1 (2 bytes)
+2026-12-10T21:18:08.844Z    GET_DESCRIPTOR string 1 (34 bytes)
+2026-12-10T21:18:08.988Z    GET_DESCRIPTOR string 3 (2 bytes)
+2026-12-10T21:18:09.069Z    GET_DESCRIPTOR string 3 (10 bytes)
+2026-12-10T21:18:09.165Z    GET_DESCRIPTOR configuration 0 (9 bytes)
+2026-12-10T21:18:09.259Z    GET_DESCRIPTOR configuration 0 (34 bytes)
+2026-12-10T21:18:17.147Z    SET_CONFIGURATION 1
+2026-12-10T21:18:17.179Z  configured; typing in 12 s: click into the window that should receive the text
+2026-12-10T21:18:17.243Z    GET_DESCRIPTOR report (63 bytes)
+2026-12-10T21:18:17.468Z    SET_IDLE 0x0600
+2026-12-10T21:18:17.531Z    SET_PROTOCOL 0x0001
+2026-12-10T21:18:17.627Z    GET_DESCRIPTOR string 0 (255 bytes)
+2026-12-10T21:18:17.707Z    GET_DESCRIPTOR string 0 (255 bytes)
+2026-12-10T21:18:17.787Z    GET_DESCRIPTOR string 0 (255 bytes)
+2026-12-10T21:18:30.362Z  typed 'hello from chronium': 38 reports taken by the PC, 0 taken back for a SETUP; LEDs None
+2026-12-10T21:18:30.362Z  17 requests; device address 1

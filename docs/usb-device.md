@@ -6,7 +6,7 @@
 - One engine (`sw/programs/usb_ls_dev.pasm`, 346 words) makes every real-time decision. It matches each token's address and endpoint, checks the CRC-16 of received data, and chooses ACK, NAK, STALL or DATA0/1. It encodes its own packets: NRZI, bit stuffing, CRC-16 and the end of packet.
 - The host (the RP2350, or a PC through the FPGA bridge) only reads each 8-byte request and stages the descriptor bytes. Until it has done so, the chip answers NAK.
 - Every reply starts **117 clocks (3.51 bit times)** after the host's end of packet. The allowed window is 2 to 6.5 bit times. The 117 is the same in every run on the model and on the RTL.
-- Tested in simulation with a reference host that follows Linux's enumeration order. sigrok's USB decoders check the result independently. It has **not yet been plugged into a real PC**: the bench procedure below is the next step.
+- Tested in simulation with a reference host that follows Linux's enumeration order. sigrok's USB decoders check the result independently. As a keyboard it has typed to a Mac from the FPGA board: two runs on one Mac, 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)). The vendor device has not been plugged into a real PC.
 
 ## Overview
 
@@ -286,8 +286,8 @@ before the keyboard is shown in public.
 
 ## Bench procedure: keyboard on a Mac
 
-Not yet done; this is the procedure. Do the enumeration of the vendor
-device (above) first if possible. It needs the same wiring.
+Done on 10 Dec 2026: the Mac enumerated the keyboard and took the text it typed, in two runs
+([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)). The enumeration of the vendor device (above) was skipped. It needs the same wiring.
 
 **Wiring.** Use the wiring shown above, with three differences for the
 Basys 3:
@@ -297,7 +297,7 @@ Basys 3:
   driven low against the 1.5 kΩ pull-up sits at about 0.38 V
   (3.3 × 200 / 1700). Adding 33 Ω would raise it further.
 - **The D+ pull-up.** Build the bitstream without `PULLTYPE PULLUP` on
-  `JA[7]` (G3, `fpga/basys3/basys3.xdc`).
+  `JA[7]` (G3): `make XDC=basys3_usb.xdc` in `fpga/basys3` uses a copy of the constraints with no pull-up on JA8 to JA10.
 - **Use a hub.** Put a cheap USB 2.0 hub between the Mac and the cut
   cable, so that a wiring mistake damages the hub and not the Mac. VBUS
   (red) stays unconnected.

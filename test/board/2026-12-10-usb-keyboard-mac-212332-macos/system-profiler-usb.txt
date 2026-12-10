@@ -1,0 +1,14 @@
+USB:
+
+        Chronium USB keyboard:
+
+          Product ID: 0x0002
+          Vendor ID: 0x1209
+          Version: 1.00
+          Serial Number: 0001
+          Speed: Up to 1.5 Mb/s
+          Manufacturer: Chronium project
+          Location ID: 0x02100000 / 1
+          Current Available (mA): 500
+          Current Required (mA): 100
+          Extra Operating Current (mA): 0

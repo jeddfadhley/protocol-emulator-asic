@@ -167,7 +167,7 @@ result in these documents comes from a tool, not from the AI's say-so.
   on 10 December: an audio codec, an RP2040's I²C block and an lwIP network
   stack each answered the FPGA board
   ([every result, each with its weak point](verification.md#lab-session-10-december-every-result)).
-  No SPI or USB device, and no PC Ethernet port, has been connected.
+  That evening a Mac took the board as a USB keyboard. No SPI device, and no PC Ethernet port, has been connected.
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
 - **Tests of the tests.** Mutation testing plants 81 hand-written bugs in
@@ -184,7 +184,7 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** The design runs on a Basys 3 FPGA board, with 11 witness folders, 10 recorded on 9 Dec 2026 and one in the lab on 10 Dec ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). Edge timing was measured with a XIAO RP2040.
+- **Real hardware.** The design runs on a Basys 3 FPGA board, with 13 witness folders, 10 recorded on 9 Dec 2026 and three on 10 Dec ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). Edge timing was measured with a XIAO RP2040.
 
 ## Where the AI was wrong, and what caught it
 

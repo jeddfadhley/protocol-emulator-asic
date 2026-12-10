@@ -1,0 +1,276 @@
+Filtering the log data using "senderImagePath CONTAINS[c] "IOUSBHost" OR senderImagePath CONTAINS[c] "AppleUSB" OR subsystem == "com.apple.iokit.usb" OR composedMessage CONTAINS[c] "Chronium" OR process == "KeyboardSetupAssistant""
+Timestamp               Ty Process[PID:TID]
+2026-12-10 21:18:07.752 Df kernel[0:736] (AppleSynopsysUSB40XHCI) usb-drd2-port-ss@02200000: AppleUSB40XHCITypeCPort::cableChangeOccurred: USB3 mode change, powering off
+2026-12-10 21:18:07.752 Df kernel[0:736] (AppleSynopsysUSB40XHCI) usb-drd2-port-ss@02200000: AppleUSB40XHCITypeCPort::cableChangeOccurred: cable connected, powering on
+2026-12-10 21:18:07.754 Df kernel[0:733] (AppleUSBXHCI) usb-drd2-port-hs@02100000: AppleUSB20XHCITypeCPort::cableChangeOccurred: cable connected, powering on
+2026-12-10 21:18:08.332 E  kernel[0:733] (AppleUSBXHCI) AppleT6000USBXHCICommandRing: AppleUSBXHCICommandRing::executeCommand: command[2] 0x0000000000074000 00000000 01002c01 got result 0x000000000004c020 01000000 01008401 after 92ms (enqueued 0ms)
+2026-12-10 21:18:09.325 Df kernel[0:5c55a36] (IOUSBHostFamily) usb-drd2-port-hs@02100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x1209/0002/0100 (Chronium USB keyboard / 1) at 1.5 Mbps
+2026-12-10 21:18:09.325 Df kernel[0:5c55a36] (AppleUSBXHCI) usb-drd2-port-hs@02100000: AppleUSB20XHCITypeCPort::enumerateDeviceComplete_block_invoke: device functionality blocked by transport restrictions
+2026-12-10 21:18:09.325 Df kernel[0:5c55a36] (IOUSBHostFamily) Chronium USB keyboard@02100000: IOUSBHostDevice::start_block_invoke: device will not be registered for matching
+2026-12-10 21:18:17.073 Df kernel[0:5c5698e] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Client <private> is requesting 150mA wake and 0mA sleep for port 3
+2026-12-10 21:18:17.073 Df kernel[0:5c5698e] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Client <private> port 3 has EDT current overrides of 3000mA wake and 3000mA sleep
+2026-12-10 21:18:17.073 Df kernel[0:5c5698e] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Granting 150mA wake and 0mA sleep based on override for port 3
+2026-12-10 21:18:17.073 Df kernel[0:5c5698e] (IOUSBHostFamily) Chronium USB keyboard@02100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-12-10 21:18:17.551 Df kernel[0:5c545ed] () [AppleUserHIDEventDriver.cpp:116][0x1000cd63f] Chronium USB keyboard usagePage: 1 usage: 6 vid: 4617 pid: 2
+2026-12-10 21:18:17.558 E  kernel[0:47aa292] (IOUSBHostFamily) Google Chrome@(null): AppleUSBHostUserClient::openGated: failed to open Chronium USB keyboard@02100000: provider is already opened for exclusive access by pid 19358, cef_server
+2026-12-10 21:18:17.583 Df icdd[1415:2ac8] [com.apple.imagecapture:icdd]                Added | 0x10004848 - [USB][ Chronium USB keyboa ] ( 0, 0, 0) @ 0x2100000 |
+2026-12-10 21:18:17.583 Df icdd[1415:2ac8] [com.apple.imagecapture:icdd]             Inferior | 0x10004849 - [USB][ Chronium USB keyboa ] ( 3, 1, 1) @ 0x2100000 |
+2026-12-10 21:18:17.597 Df loginwindow[192:9e9] [com.apple.loginwindow.logging:KeyboardSetupAssistant] KeyboardServiceAddedCallback | Keyboard Service added: +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+SenderID:            0x00000001000cd63f
+Manufacturer:        Chronium project
+Product:             Chronium USB keyboard
+Transport:           USB
+LocationID:          34603008
+VendorID:            4617
+ProductID:           2
+CountryCode:         0
+PrimaryUsagePage:    1
+PrimaryUsage:        6
+DeviceUsagePairs:   
+    DeviceUsagePage:     1
+    DeviceUsage:         6
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-10 21:18:17.602 E  kernel[0:5789d23] (IOUSBHostFamily) zoom.us@(null): AppleUSBHostUserClient::openGated: failed to open Chronium USB keyboard@02100000: provider is already opened for exclusive access by pid 19358, cef_server
+2026-12-10 21:18:17.605 Df UniversalControl[2089:416f] [com.apple.universalcontrol:VHID] Matched Local Keyboard, ID 1000cd63f, Mf 'Chronium project', Nm 'Chronium USB keyboard'
+2026-12-10 21:18:17.650 A  KeyboardSetupAssistant[85577:5c569c5] (libsystem_info.dylib) Retrieve User by ID
+2026-12-10 21:18:17.651 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af0000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-10 21:18:17.652 Df KeyboardSetupAssistant[85577:5c569ce] [com.apple.xpc:connection] [0x600002af4000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.agent
+2026-12-10 21:18:17.655 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af40f0] activating connection: mach=true listener=false peer=false name=com.apple.coreservices.launchservicesd
+2026-12-10 21:18:17.655 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] Registering for notification <private> on default queue, to re-boostrap client connection.
+2026-12-10 21:18:17.656 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af41e0] activating connection: mach=true listener=false peer=false name=com.apple.pasteboard.1
+2026-12-10 21:18:17.656 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002afc000] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-10 21:18:17.658 A  KeyboardSetupAssistant[85577:5c569c5] (TCC) TCCAccessRequest() IPC
+2026-12-10 21:18:17.658 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af8000] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-10 21:18:17.658 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.TCC:access] SEND: 0/7 synchronous to com.apple.tccd.system: request: msgID=85577.1, function=TCCAccessRequest, service=kTCCServiceListenEvent,
+2026-12-10 21:18:17.665 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.TCC:access] RECV: synchronous reply <dictionary: 0x600002af80f0> { count = 5, transaction: 0, voucher = 0x0, contents =
+	"prompt_type" => <uint64: 0x98d243b3da67bdd7>: 1
+	"auth_value" => <uint64: 0x98d243b3da67bdd7>: 1
+	"preflight_unknown" => <bool: 0x1fd515c70>: true
+	"auth_version" => <uint64: 0x98d243b3da67bdd7>: 1
+	"auth_reason" => <uint64: 0x98d243b3da67bdf7>: 5
+}
+2026-12-10 21:18:17.665 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af8000] invalidated after the last release of the connection object
+2026-12-10 21:18:17.666 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.SkyLight:default] server port 0x00003007, session port 0x00003007
+2026-12-10 21:18:17.676 I  KeyboardSetupAssistant[85577:5c569ce] [com.apple.SkyLight:processes] 0[outside of RPC]: First connection id 1858383 mapped to ctx = 0x600003bf0b00
+2026-12-10 21:18:17.676 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.SkyLight:default] New connection 0x1c5b4f main
+2026-12-10 21:18:17.678 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:coreservicesdaemon] SCSession():SCSession( id=100, this=0x0x11f705110 option=65538) created, forUID=504 mach_port_t=0x5303.
+2026-12-10 21:18:17.678 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:coreservicesdaemon] SCSession():SCSession( id=101, this=0x0x11f705530 option=65538) created, forUID=504 mach_port_t=0x4103.
+2026-12-10 21:18:17.678 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:coreservicesdaemon] connectToCoreServicesD():Instantiating server (coreservicesd based) SCSession, port=0x5303 serverOptions=0x10002.
+2026-12-10 21:18:17.679 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.hiservices:processmgr] Checking in with CAS, pid=85577
+2026-12-10 21:18:17.679 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] LSApplicationCheckIn(), app being registered is:"/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant"
+2026-12-10 21:18:17.679 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas]  { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "DTCompiler"="com.apple.compilers.llvm.clang.1_0", , "DTPlatformBuild"="", , "DTPlatformName"="macosx", , "DTPlatformVersion"="14.5", , "DTSDKBuild"="23F63", , "DTSDKName"="macosx14.5.internal", , "DTXcode"="1500", , "DTXcodeBuild"="15E6079e", , "Flavor"=3, , "LSArchitecture"="arm64", , "LSBundlePath"="/System/Libra<…>
+2026-12-10 21:18:17.679 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] CHECKIN: pid=85577
+2026-12-10 21:18:17.684 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] CHECKEDIN: pid=85577 asn=0x0-0x126055f3 foreground=0
+2026-12-10 21:18:17.684 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] Not setting processControlState because current application is not a foreground application.
+2026-12-10 21:18:17.684 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-10 21:18:17.684 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] Channel could not return listener port.
+2026-12-10 21:18:17.685 Df KeyboardSetupAssistant[85577:5c569cf] [com.apple.xpc:connection] [0x11f7058f0] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x10f704680.peer[161].0x11f7058f0
+2026-12-10 21:18:17.685 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] FRONTLOGGING: version 1
+2026-12-10 21:18:17.685 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] Registered, pid=85577 ASN=0x0,0x126055f3
+2026-12-10 21:18:17.686 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002afc1e0] activating connection: mach=true listener=false peer=false name=com.apple.analyticsd
+2026-12-10 21:18:17.686 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Daemon status changed from 0 to 1
+2026-12-10 21:18:17.694 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.hiservices:processmgr] _RegisterApplication( pid 85577 => 0x0,0x126055f3) type=ui-element
+2026-12-10 21:18:17.694 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] Channel could not return listener port.
+2026-12-10 21:18:17.686 Df KeyboardSetupAssistant[85577:5c569cf] [com.apple.xpc:connection] [0x129004600] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-10 21:18:17.696 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] CFArrayRef _LSCopyLaunchModifiers(LSSessionID, LSASNRef _Nonnull), result for psn [ kLSCurrentApp ASN, 0x0,0x2]  is 1 items.
+2026-12-10 21:18:17.696 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] BringForward: pid=85577 asn=0x0-0x126055f3 bringForward=0 foreground=0 uiElement=1 launchedByLS=1 modifiersCount=1 allDisabled=0
+2026-12-10 21:18:17.696 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] BringFrontModifier: pid=85577 asn=0x0-0x126055f3 Modifier 0 hideAfter=0 hideOthers=0 dontMakeFrontmost=0 mouseDown=0/0 seed=0/0
+2026-12-10 21:18:17.697 I  KeyboardSetupAssistant[85577:5c569d2] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.699 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Appearance] Current system appearance, (HLTB: 2), (SLS: 1)
+2026-12-10 21:18:17.699 I  KeyboardSetupAssistant[85577:5c569cf] [com.apple.launchservices:default] Unable to load Info.plist exceptions (eGPUOverrides)
+2026-12-10 21:18:17.700 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Appearance] Current system appearance, (HLTB: 2), (SLS: 1)
+2026-12-10 21:18:17.699 I  KeyboardSetupAssistant[85577:5c569cf] [com.apple.launchservices:default] Unable to load Info.plist exceptions (gameModeOverrides)
+2026-12-10 21:18:17.700 I  KeyboardSetupAssistant[85577:5c569cf] [com.apple.launchservices:default] Unable to load Info.plist exceptions (identifiedGameOverrides)
+2026-12-10 21:18:17.701 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Appearance] Post-registration system appearance: (HLTB: 2)
+2026-12-10 21:18:17.702 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] Channel could not return listener port.
+2026-12-10 21:18:17.702 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.708 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] Channel could not return listener port.
+2026-12-10 21:18:17.717 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.717 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-10 21:18:17.717 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-10 21:18:17.717 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-10 21:18:17.717 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-10 21:18:17.718 Df KeyboardSetupAssistant[85577:5c569ce] [com.apple.CoreAnalytics:client] Received configuration update from daemon (initial)
+2026-12-10 21:18:17.719 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.719 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "com.apple.appkit.app_config" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:17.719 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.719 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af8000] activating connection: mach=true listener=false peer=false name=com.apple.coreservices.appleevents
+2026-12-10 21:18:17.720 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.appleevents:main] _AEGetRegisteredMachPort() created default port (port:25603/0x6403 rcv:1 send:1 limit:5) and registered it with server
+2026-12-10 21:18:17.720 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x10f704680] Channel could not return listener port.
+2026-12-10 21:18:17.720 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 529 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=529, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.720 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] SignalReady: pid=85577 asn=0x0-0x126055f3
+2026-12-10 21:18:17.720 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] SIGNAL: pid=85577 asn=0x0x-0x126055f3
+2026-12-10 21:18:17.720 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.appleevents:main] aeGenerateFakeFirstOAPPEventIfNecessary()
+2026-12-10 21:18:17.720 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.appleevents:main] aeGenerateFakeFirstOAPPEventIfNecessary(), needToCreateFakeOAPPEventIfFirstEvent == true
+2026-12-10 21:18:17.720 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] Removing cached information for app [ 0x0-0x126055f3]  "Keyboard Setup Assistant", as its seed is different from that in shared memory ( 529 vs 531)
+2026-12-10 21:18:17.721 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('DefaultAsciiKeyboardLayoutPasteboard' (<CFUUID 0x6000015fa080> EBFAAD83-6A0B-4100-8DDA-7CE245E4A082) gen: -1 item: 1264739405 flavor: 'DefaultAsciiKeyboardLayoutFlavor')
+2026-12-10 21:18:17.721 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:cache] Rebuilding cache for 'DefaultAsciiKeyboardLayoutPasteboard' (<CFUUID 0x6000015fa080> EBFAAD83-6A0B-4100-8DDA-7CE245E4A082)
+2026-12-10 21:18:17.721 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: -8 generation: 0 null data flags: 0
+2026-12-10 21:18:17.722 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-10 21:18:17.722 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-12-10 21:18:17.722 A  KeyboardSetupAssistant[85577:5c569c5] (libsystem_info.dylib) Membership API: translate identifier
+2026-12-10 21:18:17.723 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32766 1768845414')
+2026-12-10 21:18:17.723 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:cache] Rebuilding cache for 'AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759)
+2026-12-10 21:18:17.723 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (310 bytes) flags: 0
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32765 1802264953')
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (306 bytes) flags: 0
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32764 1802264953')
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (281 bytes) flags: 0
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32763 1802264953')
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (317 bytes) flags: 0
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32765 1768845414')
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (303 bytes) flags: 0
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('AppleIntlFileCacheModificationDatePasteboard' (<CFUUID 0x6000015fa840> 9BB19E0F-F8FB-4E5E-A8D2-9E6D4AEF6759) gen: -1 item: 1 flavor: '-32763 1768845414')
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:17.724 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 0 data (314 bytes) flags: 0
+2026-12-10 21:18:17.727 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.processmanager:front-35286506] SetFrontProcessWithWindowIDAndCPSOptions: asn=0x0-0x126055f3 windowID=0 options=0
+2026-12-10 21:18:17.730 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:coreservicesdaemon] findOrCreateCacheable():findOrCreateCacheable(), factoryName=3 cacheableName=<private> fCacheables.size()=0
+2026-12-10 21:18:17.730 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:coreservicesdaemon] findOrCreateCacheable():findOrCreateCacheable(), result = 0x6000000cc940 (should be non-NULL)
+2026-12-10 21:18:17.730 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002ae0000] activating connection: mach=true listener=false peer=false name=com.apple.window_proxies
+2026-12-10 21:18:17.730 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002ae0000] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-10 21:18:17.733 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "com.apple.appkit.app_config" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:17.736 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.KeyboardSetupAssistant:IOKit] Checking unknown keyboard with information: <private>
+2026-12-10 21:18:17.739 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x6000029fc200] activating connection: mach=true listener=false peer=false name=com.apple.fonts
+2026-12-10 21:18:17.741 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Appearance] NSApp cache appearance:
+-NSRequiresAquaSystemAppearance: 0
+-appearance: (null)
+-effectiveAppearance: <NSCompositeAppearance: 0x600003bfd400
+ (
+    "<NSDarkAquaAppearance: 0x600003bfd500>",
+    "<NSSystemAppearance: 0x600003bfcc80>"
+)>
+2026-12-10 21:18:17.749 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x118a15b60] activating connection: mach=true listener=false peer=false name=com.apple.windowmanager.server
+2026-12-10 21:18:17.758 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "com.apple.appkit.app_config" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:17.765 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-10 21:18:17.765 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-10 21:18:17.768 Df KeyboardSetupAssistant[85577:5c569c5] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-10 21:18:17.771 Df KeyboardSetupAssistant[85577:5c569ce] [com.apple.xpc:connection] [0x600002af84b0] activating connection: mach=true listener=false peer=false name=com.apple.dock.fullscreen
+2026-12-10 21:18:17.773 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] Window KeyboardSetupAssistant.MainWindow 0x118904080 ordered front from a non-active application and may order beneath the active application's windows.
+2026-12-10 21:18:17.773 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] order window front conditionally: 2cf05 related: 0
+2026-12-10 21:18:17.773 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] Removing cached information for app [ 0x0-0x126055f3]  "Keyboard Setup Assistant", as its seed is different from that in shared memory ( 531 vs 535)
+2026-12-10 21:18:17.773 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 535 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=535, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.792 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] order window front conditionally: 2cf05 related: 0
+2026-12-10 21:18:17.792 I  KeyboardSetupAssistant[85577:5c56a46] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 535 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=535, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.801 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:datasep] application record search init. Node: <FSNode 0x6000015a1820> { isDir = y, path = <private> } bundleID: (null) itemID: 0
+2026-12-10 21:18:17.801 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:extensions] Bundle record not found for current process 85577
+2026-12-10 21:18:17.814 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.launchservices:cas] information in shared memory for 0x0-0x126055f3 with seed 535 was still valid, so using cached info { "ApplicationType"="UIElement", , "BuildMachineOSBuild"="22A380019", , "BundleIdentifierLowerCase"="com.apple.keyboardsetupassistant", , "CFBundleDevelopmentRegion"="en", , "CFBundleExecutable"="KeyboardSetupAssistant", , "CFBundleExecutablePath"="/System/Library/CoreServices/KeyboardSetupAssistant.app/Contents/MacOS/KeyboardSetupAssistant", , "CFBundleExecutablePathDeviceID"=16777232, , "CFBundleExecutablePathINode"=1152921500312121315, , "CFBundleIconFile"="AppIcon", , "CFBundleIconName"="AppIcon", , "CFBundleIdentifier"="com.apple.KeyboardSetupAssistant", , "CFBundleInfoDictionaryVersion"="6.0", , "CFBundleName"="Keyboard Setup Assistant", , "CFBundleNameLowerCase"="keyboard setup assistant", , "CFBundleNumericVersion"=33587200, , "CFBundlePackageType"="APPL", , "CFBundleShortVersionString"="1.0", , "CFBundleSignature"="????", , "CFBundleSupportedPlatforms"=( "MacOSX"), , "CFBundleVersion"="2.0", , "CanBecomeFrontmost"=true, , "ChangeCount"=535, , "DTCompiler"="com.apple.compile<…>
+2026-12-10 21:18:17.814 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002ae03c0] activating connection: mach=false listener=false peer=false name=com.apple.ViewBridgeAuxiliary
+2026-12-10 21:18:17.816 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x1290175c0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-10 21:18:17.816 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x1290176e0] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-10 21:18:17.816 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x1290176e0] Channel could not return listener port.
+2026-12-10 21:18:17.817 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002ae03c0] invalidated after the last release of the connection object
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValuesBulk SetGestaltValuesBulk( count=22 tuples=0x194053ca8
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(alis 1C9) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(os   FE) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(addr 7) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(fs   3D332) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(fold 11) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(lram 7FFFF000) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(mmap 1) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(cfrg 1) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(thds 7) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(tmgr E) => 0
+2026-12-10 21:18:18.036 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(vers 7) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(cbon 160) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(cltn 1108000) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(cpnt 8) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(rsrc 3) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(rmbg 11F) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(vm   11) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(srad 4170706C) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(sysa 14) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(copl 9) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(xlat 0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(stdf 0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(ram  0x4b1a000193fdaeb0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(ramm 0x4b1a000193fdaeb0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(cput 0xcb1c000193fdafa0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(cpuf 0x3e36000193fdafd0) => 0
+2026-12-10 21:18:18.037 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(bclk 0x7a01800193fdb000) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(bclm 0x7a01800193fdb000) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(pclk 0x8c04800193fdb0a0) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(mclk 0x8c04800193fdb0a0) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(a/ux 0x1468000193fdb1b8) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(pgsz 0xcf5f000193fdb1c0) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(csiz 0xab0a800193fdb200) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(sysv 0x6c57000193f78720) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(sys1 0x6c57000193f78720) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(sys2 0x6c57000193f78720) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(sys3 0x6c57000193f78720) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(cdfl 0x7048800193fdb240) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(cdrm 0x776a800193fdb49c) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] _NewGestalt _NewGestalt(cpus 0xc431800193fdb4e4) => 0
+2026-12-10 21:18:18.038 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CarbonCore:gestalt] SetGestaltValue SetGestaltValue(swex 1) => 0
+2026-12-10 21:18:18.039 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002af42d0] activating connection: mach=false listener=false peer=false name=com.apple.hiservices-xpcservice
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('ApplePerContextInputPasteboard' (<CFUUID 0x6000015acba0> 2CDAC348-E600-4BBF-B6C7-C2B4F62046A2) gen: -1 item: 1264739405 flavor: 'ApplePerContextInputFlavor')
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:cache] Rebuilding cache for 'ApplePerContextInputPasteboard' (<CFUUID 0x6000015acba0> 2CDAC348-E600-4BBF-B6C7-C2B4F62046A2)
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:general] Will request data from daemon
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: 0 generation: 1 data (182 bytes) flags: 0
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] CopyData('DefaultAsciiKeyboardLayoutPasteboard' (<CFUUID 0x6000015fa080> EBFAAD83-6A0B-4100-8DDA-7CE245E4A082) gen: -1 item: 1264739405 flavor: 'DefaultAsciiKeyboardLayoutFlavor')
+2026-12-10 21:18:18.043 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:exit] (not-in-cache) - result: -8 generation: 0 null data flags: 0
+2026-12-10 21:18:18.047 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x129018d50] activating connection: mach=true listener=false peer=false name=com.apple.inputmethodkit.getxpcendpoint
+2026-12-10 21:18:18.048 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x129019070] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-10 21:18:22.216 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-10 21:18:22.300 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) trackMouse send action on mouseUp
+2026-12-10 21:18:22.300 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendActionFrom:
+2026-12-10 21:18:22.300 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendAction:
+2026-12-10 21:18:22.308 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "com.apple.appkit.app_config" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.312 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x600002ae0c30] activating connection: mach=true listener=false peer=false name=com.apple.colorsync.useragent
+2026-12-10 21:18:22.317 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] order window front conditionally: 2cf05 related: 0
+2026-12-10 21:18:22.327 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.327 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.327 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.327 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.327 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.328 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Dropping "<private>" as it isn't used in any transform (not in the config or budgeted?)
+2026-12-10 21:18:22.738 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:AutomaticTermination] void _updateToReflectAutomaticTerminationState(void) Setting _kLSApplicationWouldBeTerminatedByTALKey=0
+2026-12-10 21:18:24.143 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) trackMouse send action on mouseUp
+2026-12-10 21:18:24.143 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendActionFrom:
+2026-12-10 21:18:24.143 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendAction:
+2026-12-10 21:18:24.153 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] order window front conditionally: 2cf05 related: 0
+2026-12-10 21:18:25.250 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) trackMouse send action on mouseUp
+2026-12-10 21:18:25.250 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendActionFrom:
+2026-12-10 21:18:25.250 A  KeyboardSetupAssistant[85577:5c569c5] (AppKit) sendAction:
+2026-12-10 21:18:25.250 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] window KeyboardSetupAssistant.MainWindow 2cf05 finishing close
+2026-12-10 21:18:25.265 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Window] order window: 2cf05 op: 0 relative: 0 related: 0
+2026-12-10 21:18:25.268 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] terminate:
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Attempting sudden termination (1st attempt)
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Checking whether app should terminate
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Asking app delegate whether applicationShouldTerminate:
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] replyToApplicationShouldTerminate:YES
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] App termination approved
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Termination commencing
+2026-12-10 21:18:25.269 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Attempting sudden termination (2nd attempt)
+2026-12-10 21:18:25.269 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.CFPasteboard:entry] ResolveAllPromisedData called, has active connection? true
+2026-12-10 21:18:25.273 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.KeyboardSetupAssistant:IOKit] Checking unknown keyboard with information: <private>
+2026-12-10 21:18:25.273 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.KeyboardSetupAssistant:IOKit] No keyboard layout chosen, forcing ANSI.
+2026-12-10 21:18:25.274 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-12-10 21:18:25.274 A  KeyboardSetupAssistant[85577:5c569c5] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-10 21:18:25.275 I  KeyboardSetupAssistant[85577:5c569c5] [com.apple.KeyboardSetupAssistant:IOKit] Set keyboard interface ID: <private>
+2026-12-10 21:18:25.278 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.login:SA_General] LFSMCopySessionAgentEndpoint: enter
+2026-12-10 21:18:25.278 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x11f741390] activating connection: mach=true listener=false peer=false name=com.apple.logind
+2026-12-10 21:18:25.280 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.login:SA_General] LFSMCopySessionAgentEndpoint: exit: result = 0
+2026-12-10 21:18:25.280 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.xpc:connection] [0x129010250] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-10 21:18:25.282 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.login:SA_General] SACWriteKeyboardType:591: exit: result = 0
+2026-12-10 21:18:25.284 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.AppKit:Application] Termination complete. Exiting without sudden termination.
+2026-12-10 21:18:25.284 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Entering exit handler.
+2026-12-10 21:18:25.284 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Queueing exit procedure onto XPC queue. Any further messages sent will be discarded. activeSendTransactions=0
+2026-12-10 21:18:25.284 Df KeyboardSetupAssistant[85577:5c569ce] [com.apple.CoreAnalytics:client] Cancelling XPC connection. Any further reply handler invocations will not retry messages
+2026-12-10 21:18:25.284 Df KeyboardSetupAssistant[85577:5c569ce] [com.apple.xpc:connection] [0x600002afc1e0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-10 21:18:25.285 Df KeyboardSetupAssistant[85577:5c569c5] [com.apple.CoreAnalytics:client] Exiting exit handler.
+2026-12-10 21:18:25.293 Df UniversalControl[2089:416f] [com.apple.universalcontrol:VHID] Matched Local Keyboard, ID 1000cd63f, Mf 'Chronium project', Nm 'Chronium USB keyboard'
+2026-12-10 21:18:30.379 E  kernel[0:5c5654c] (IOUSBHostFamily) AppleUSBXHCIPipe: IOUSBHostPipe::abortGated: device 2 (Digilent USB Device@00110000) endpoint 0x83: aborting 1 requests

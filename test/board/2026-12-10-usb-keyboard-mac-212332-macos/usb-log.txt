@@ -1,0 +1,33 @@
+Filtering the log data using "senderImagePath CONTAINS[c] "IOUSBHost" OR senderImagePath CONTAINS[c] "AppleUSB" OR subsystem == "com.apple.iokit.usb" OR composedMessage CONTAINS[c] "Chronium" OR process == "KeyboardSetupAssistant""
+Timestamp               Ty Process[PID:TID]
+2026-12-10 21:23:34.194 Df kernel[0:733] (AppleUSBXHCI) usb-drd2-port-hs@02100000: AppleUSB20XHCITypeCPort::cableChangeOccurred: cable connected, powering on
+2026-12-10 21:23:34.194 Df kernel[0:736] (AppleSynopsysUSB40XHCI) usb-drd2-port-ss@02200000: AppleUSB40XHCITypeCPort::cableChangeOccurred: USB3 mode change, powering off
+2026-12-10 21:23:34.194 Df kernel[0:736] (AppleSynopsysUSB40XHCI) usb-drd2-port-ss@02200000: AppleUSB40XHCITypeCPort::cableChangeOccurred: cable connected, powering on
+2026-12-10 21:23:34.767 E  kernel[0:733] (AppleUSBXHCI) AppleT6000USBXHCICommandRing: AppleUSBXHCICommandRing::executeCommand: command[2] 0x0000000000074000 00000000 01002c01 got result 0x000000000004c020 01000000 01008401 after 87ms (enqueued 0ms)
+2026-12-10 21:23:35.824 Df kernel[0:5c5960e] (IOUSBHostFamily) usb-drd2-port-hs@02100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x1209/0002/0100 (Chronium USB keyboard / 1) at 1.5 Mbps
+2026-12-10 21:23:35.829 Df kernel[0:5c59bae] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Client <private> is requesting 150mA wake and 0mA sleep for port 3
+2026-12-10 21:23:35.829 Df kernel[0:5c59bae] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Client <private> port 3 has EDT current overrides of 3000mA wake and 3000mA sleep
+2026-12-10 21:23:35.829 Df kernel[0:5c59bae] (IOUSBHostFamily) AppleUSBHostResourcesTypeC@(null): AppleUSBHostResourcesTypeC::allocateDownstreamBusCurrentGated: Granting 150mA wake and 0mA sleep based on override for port 3
+2026-12-10 21:23:35.829 Df kernel[0:5c59bae] (IOUSBHostFamily) Chronium USB keyboard@02100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-12-10 21:23:36.299 Df kernel[0:5c5875e] () [AppleUserHIDEventDriver.cpp:116][0x1000cd6ac] Chronium USB keyboard usagePage: 1 usage: 6 vid: 4617 pid: 2
+2026-12-10 21:23:36.303 E  kernel[0:5789d23] (IOUSBHostFamily) zoom.us@(null): AppleUSBHostUserClient::openGated: failed to open Chronium USB keyboard@02100000: provider is already opened for exclusive access by pid 19358, cef_server
+2026-12-10 21:23:36.303 E  kernel[0:47aa292] (IOUSBHostFamily) Google Chrome@(null): AppleUSBHostUserClient::openGated: failed to open Chronium USB keyboard@02100000: provider is already opened for exclusive access by pid 19358, cef_server
+2026-12-10 21:23:36.315 Df icdd[1415:2ac8] [com.apple.imagecapture:icdd]                Added | 0x1000484e - [USB][ Chronium USB keyboa ] ( 0, 0, 0) @ 0x2100000 |
+2026-12-10 21:23:36.316 Df icdd[1415:2ac8] [com.apple.imagecapture:icdd]             Inferior | 0x1000484f - [USB][ Chronium USB keyboa ] ( 3, 1, 1) @ 0x2100000 |
+2026-12-10 21:23:36.325 Df loginwindow[192:9e9] [com.apple.loginwindow.logging:KeyboardSetupAssistant] KeyboardServiceAddedCallback | Keyboard Service added: +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+SenderID:            0x00000001000cd6ac
+Manufacturer:        Chronium project
+Product:             Chronium USB keyboard
+Transport:           USB
+LocationID:          34603008
+VendorID:            4617
+ProductID:           2
+CountryCode:         0
+PrimaryUsagePage:    1
+PrimaryUsage:        6
+DeviceUsagePairs:   
+    DeviceUsagePage:     1
+    DeviceUsage:         6
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-10 21:23:36.329 Df UniversalControl[2089:416f] [com.apple.universalcontrol:VHID] Matched Local Keyboard, ID 1000cd6ac, Mf 'Chronium project', Nm 'Chronium USB keyboard'
+2026-12-10 21:24:33.903 E  kernel[0:5c583db] (IOUSBHostFamily) AppleUSBXHCIPipe: IOUSBHostPipe::abortGated: device 2 (Digilent USB Device@00110000) endpoint 0x83: aborting 1 requests

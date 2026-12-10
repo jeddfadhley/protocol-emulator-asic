@@ -1,0 +1,19 @@
+Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; Ctrl-C stops.
+  SET_ADDRESS 1
+  GET_DESCRIPTOR device 0 (18 bytes)
+  GET_DESCRIPTOR string 2 (2 bytes)
+  GET_DESCRIPTOR string 2 (44 bytes)
+  GET_DESCRIPTOR string 1 (2 bytes)
+  GET_DESCRIPTOR string 1 (34 bytes)
+  GET_DESCRIPTOR string 3 (2 bytes)
+  GET_DESCRIPTOR string 3 (10 bytes)
+  GET_DESCRIPTOR configuration 0 (9 bytes)
+  GET_DESCRIPTOR configuration 0 (34 bytes)
+  SET_CONFIGURATION 1
+configured; typing in 12 s: click into the window that should receive the text
+  GET_DESCRIPTOR report (63 bytes)
+  SET_IDLE 0x0600
+  SET_PROTOCOL 0x0001
+  GET_DESCRIPTOR string 0 (255 bytes)
+  GET_DESCRIPTOR string 0 (255 bytes)
+  GET_DESCRIPTOR string 0 (255 bytes)

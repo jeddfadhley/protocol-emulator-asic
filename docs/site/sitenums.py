@@ -61,7 +61,7 @@ BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access 
 # the long list is on Verification (docs/verification.md section 4). The write-up words its own Limits section
 # (a table: limit, what it means, record); selfcheck checks its numbers.
 LIMITS = [
-    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
+    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
@@ -261,7 +261,7 @@ N = {
     "spi-write-clocks": "220",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
-    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe and, on 10 Dec, a lab scope; ten one-pin protocol captures decode in sigrok-cli; an audio codec, an I²C target and an lwIP network stack have answered it.",
+    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe and, on 10 Dec, a lab scope; ten one-pin protocol captures decode in sigrok-cli; an audio codec, an I²C target and an lwIP network stack have answered it, and a Mac took it as a USB keyboard.",
     # Board probe, 9 Dec (board-probe ca01aff5, docs/board-probe.md; docs/media/board/*.json).
     "reflex-band": "20.0 ns",
     "board-pad": "12.4 ns",
@@ -282,7 +282,8 @@ N = {
     "usb-dev": "346",
     "usb-hid": "363",  # sw/programs/usb_ls_hid.pasm; VID:PID 1209:0002 is a pid.codes test PID
     "sigrok-checks": "28",  # python3 -m pemu.independent: 28/28 (usb_hid_keyboard added)
-    "usb-status": "enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware",
+    # 10 Dec 2026: a Mac enumerated the keyboard from the Basys 3 and took typed text (test/board/2026-12-10-usb-keyboard-mac-session).
+    "usb-status": "enumerates as a vendor device and as a keyboard in simulation (model and RTL); from the FPGA board, the keyboard has typed text to a Mac",
     "repro-full": "about 2 hours",
     "repro-run": "48274160339",  # reproduce --full on 269e657b
     "pad-minutes": "28 and 19 minutes",  # formal-pads 48342880770 jobs formal-pads and formal-pads-ct
@@ -301,7 +302,7 @@ N = {
     "mutate-gaps": "3",
     "mutate-open": "0",
     # Board-run witness folders (test/board/README.md, branch board-witness 0cbeaf73): python3 tools/check_witness.py.
-    "witness-folders": "11",       # 10 of 9 Dec plus the lab I2C witness of 10 Dec (test/board/2026-12-10-lab/i2c/witness): 7 PASS, 4 FAIL
+    "witness-folders": "13",       # 10 of 9 Dec, the lab I2C witness of 10 Dec (test/board/2026-12-10-lab/i2c/witness) and the two USB keyboard runs of 10 Dec: 9 PASS, 4 FAIL
     "witness-recorded-fail": "4",
     # WS2812 on the board (test/board/2026-12-09-capture/README.md): low times outside the datasheet's +-150 ns; fixed in d41a6622,
     # recaptured PASS in test/board/2026-12-09-capture-ws2812 (T0L 835 to 840 ns, T1L 470/475 to 480 ns).

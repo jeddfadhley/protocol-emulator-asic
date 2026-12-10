@@ -31,7 +31,7 @@ Chronium keeps the firmware and removes the drift. The program fixes when a pin 
 
 **The timing is proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one cycle of its 50 MHz clock. A 115,200 baud UART bit lasts about 430 cycles.
 
-**Real devices answered.** On the same board, an audio codec, an I²C target and a network stack answered Chronium.
+**Real devices answered.** On the same board, an audio codec, an I²C target and a network stack answered Chronium. A Mac took the board as a USB keyboard.
 
 **Three limits up front.** The guarantee is opt-in. A program earns it by never branching or waiting on the data. 17 of the 48 shipped programs that drive pins are written that way. The rest, such as CAN and USB, must let the data change the timing. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
@@ -149,7 +149,13 @@ A second test timed a **reflex**, a program that answers an input edge. A proof 
 
 *The reflex band is one clock (20.0 ns) wide, whatever the host is doing. The width is a fit over 5 ns samples. The raw band spans five of them.*
 
-Every board run keeps its raw captures, its commands and its verdict. [4 of the 11 runs](../test/board/README.md) record a FAIL. One FAIL found a real fault in the WS2812 LED program's timing, and we retimed the firmware. [The fault, the fix and the other board results](verification.md#records-behind-the-write-up) · [Clip: the board drawing a VGA picture](media/board/basys3-vga-clip.mp4)
+USB was the hardest device to fake. A USB host wants each answer within 6.5 bit times, so the chip must answer on its own. That evening we wired the board to a Mac's USB port. One engine ran the shipped keyboard program. The Mac recognised it as a keyboard at 1.5 Mbit/s, USB's low speed. Chronium then typed 530 characters into a text editor, and the Mac took every key report. Python on the same Mac supplied the descriptors and the key codes. [Records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)
+
+![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
+
+*Chronium typed this into a Mac's text editor as a USB keyboard. Screenshot of 10 Dec 2026, FPGA board. [Clip of it typing](media/board/usb-keyboard-mac.mp4)*
+
+Every board run keeps its raw captures, its commands and its verdict. [4 of the 13 runs](../test/board/README.md) record a FAIL. One FAIL found a real fault in the WS2812 LED program's timing, and we retimed the firmware. [The fault, the fix and the other board results](verification.md#records-behind-the-write-up) · [Clip: the board drawing a VGA picture](media/board/basys3-vga-clip.mp4)
 
 ## Built by AI, checked by tools the AI did not write
 
@@ -211,11 +217,12 @@ Routing sets the limit, not area. Repair buffers take about 30% of the standard-
 
 ## Limits
 
-Eight limits bear directly on the claims above. The smaller ones are in [All limits](verification.md#4-known-limits).
+Nine limits bear directly on the claims above. The smaller ones are in [All limits](verification.md#4-known-limits).
 
 | Limit | What it means | Record |
 |---|---|---|
-| No silicon yet | Results come from simulation, proofs, layout analysis and an FPGA board. No SPI or USB device has answered the board. The network stack answered over two 3.3 V logic wires, not through an Ethernet transformer, and the host built the frames and their checks | [board runs](../test/board/README.md) |
+| No silicon yet | Results come from simulation, proofs, layout analysis and an FPGA board. No SPI device has answered the board. The network stack answered over two 3.3 V logic wires, not through an Ethernet transformer, and the host built the frames and their checks | [board runs](../test/board/README.md) |
+| The USB keyboard result is two runs on one Mac | It is low speed only, on the FPGA board. The engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. No analyser watched the wires, and the pins' fast edges are outside the USB electrical rules | [records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md) |
 | The scope captures are thin | The command that drove the UART for the scope figures was not logged, and the lab tool's own verdict for that step is FAIL. The 0.8 ns figure comes from one capture of 12 edges | [lab results](verification.md#lab-session-10-december-every-result) |
 | The guarantee needs branches and waits that ignore the data | The timing tool decides which programs qualify. It passes 17 of the 48 programs that drive pins. It is tested, not proved, and only `uart_tx` is proved end to end | [tool bounds](timing-soundness.md) |
 | The proof stops at the digital pad edge | It leaves out pad delay, glitches, the SPI MISO pin and the memories | [statement](verification.md#2-the-timing-guarantee-step-by-step) |

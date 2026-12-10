@@ -1,0 +1,19 @@
+cd sw
+git checkout 70b4b149cc0f9d84f360762643e26dd3989c5905
+python3 -m pemu.fpga usb-keyboard '  ____ _                     _
+ / ___| |__  _ __ ___  _ __ (_)_   _ _ __ ___
+| |   | '"'"'_ \| '"'"'__/ _ \| '"'"'_ \| | | | | '"'"'_ ` _ \
+| |___| | | | | | (_) | | | | | |_| | | | | | |
+ \____|_| |_|_|  \___/|_| |_|_|\__,_|_| |_| |_|
+
+        |  |  |  |  |  |
+     +==================+
+   ==|                  |==
+   ==|   CHRONIUM v5    |==
+   ==|   IHP 130 nm     |==
+   ==|   0x5045         |==
+     +==================+
+        |  |  |  |  |  |
+
+Typed by Chronium, acting as a USB keyboard.
+Low speed USB, bit by bit, at 50 MHz. Hello, Mac!' --delay 25

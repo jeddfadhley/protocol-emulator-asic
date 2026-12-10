@@ -55,7 +55,7 @@ def phone_flow(steps, cls=""):
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
           ("Gates", "routed netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
-          ("Board", "Basys 3 FPGA; self-tests pass; 7 of 11 witness runs pass, 4 FAIL kept")]
+          ("Board", "Basys 3 FPGA; self-tests pass; 9 of 13 witness runs pass, 4 FAIL kept")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
@@ -83,7 +83,7 @@ def hero():
 <ul class="hero-points">
 <li><b>It runs protocols we never wrote.</b> AI agents with no project history wrote transmitters for {t("blind-new-count")} sigrok decoders the chip had no program for. The decoders accepted {t("blind-new-pass").split(" of ")[0]}. <a href="results.html">Results</a></li>
 <li><b>The timing is proved, then measured.</b> A formal proof shows that the data being sent cannot change when a pin is able to switch. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one clock cycle. A 115,200 baud UART bit lasts about 430 of them. <a href="verification.html#timing-proof">The proof</a></li>
-<li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></li>
+<li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. A Mac took the board as a USB keyboard. <a href="writeup.html#a-scope-and-real-devices-10-december">Board results</a></li>
 </ul>
 <p class="lede hero-limits">The timing guarantee is opt-in. A program earns it by never branching or waiting on the data. {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins are written that way. Protocols such as CAN and USB must let the data change the timing, and the timing tool says so line by line. The blind tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p></div>
 <div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
@@ -307,6 +307,7 @@ def on_the_board():
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
 <p><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">The session in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
+<p><b>A Mac as the USB host, 10 December.</b> That evening the board ran the shipped keyboard program on a Mac’s USB port. The Mac enumerated it at low speed, listed it as a keyboard and took every key report of the 530 characters it typed. One engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. Two runs, one Mac. <a href="writeup.html#a-scope-and-real-devices-10-december">Picture and clip</a> · <a href="{REPO}/blob/main/test/board/2026-12-10-usb-keyboard-mac-session/README.md">Records</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
@@ -466,6 +467,16 @@ def writeup_page(text, render, extra=None):
     # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
     markup = phone_picture(markup)
+    # The USB keyboard run of 10 Dec: the markdown shows the screenshot and links the clip; the site plays the clip next to
+    # it in the site's own player (report.js, mediaPlayer). The clip's poster is its first frame, the board.
+    usb = re.search(r'<figure class="wu-fig">\s*(<img [^>]*usb-keyboard-mac-textedit\.png[^>]*>)\s*<figcaption>.*?</figcaption></figure>', markup, flags=re.S)
+    if usb:
+        clip = "media/board/usb-keyboard-mac"
+        markup = markup.replace(usb.group(0),
+            '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video muted playsinline preload="metadata" width="960" height="540" '
+            f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
+            f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. The clip opens on the board, '
+            'then shows the typing. The still is the finished text. 10 Dec 2026, FPGA board, not silicon.</figcaption></figure>', 1)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.

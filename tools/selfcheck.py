@@ -62,7 +62,7 @@ README_NUMS = [
     (r"`eth_tx_fcs`\]\([^)]*\) (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line`\]\([^)]*\) (\d+)", "eth-rx-line", None),
     (r"USB low-speed device \((\d+) instructions\)", "usb-dev", None),
-    (r"USB device: (enumerates as .*?hardware) \(", "usb-status", None),
+    (r"USB device: (enumerates as .*?) \(\[", "usb-status", None),
     (r"USB HID keyboard \((\d+)\)", "usb-hid", None),
     (r"(\d+) protocols in all", "protocols", None),
     (r"Lockstep co-simulation every clock: (.*?) in every CI run", "lockstep-ci", None),
