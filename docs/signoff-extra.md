@@ -67,8 +67,10 @@ artifact.
 
 ### 60 MHz (local run)
 
-Tiny Tapeout confirmed 60 MHz for the demo board, so the same constraints were
-also run at 16.667 ns. This run was local, not in CI: the same LibreLane
+The competition FAQ says Tiny Tapeout has confirmed 60 MHz is OK. The demo
+board's clock is set by the user, up to about 66 MHz
+([clock spec](https://tinytapeout.com/specs/clock/)); Chronium asks for 50 MHz.
+The same constraints were also run at 16.667 ns. This run was local, not in CI: the same LibreLane
 3.1.0rc1 container (arm64), the `signoff-inputs` artifact of run 48443093657
 and `signoff/sta_periods.tcl`. Its 66 MHz rows equal the CI run's digit for
 digit. All rows are in `signoff/sta-60mhz-local.txt`.
