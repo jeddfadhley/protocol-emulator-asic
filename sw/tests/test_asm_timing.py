@@ -73,7 +73,25 @@ def test_data_loop_before_a_write_is_flagged():
 
 
 def test_equal_length_branches_are_not_flagged():
-    # ws2812-style: data picks the value written at fixed ticks
+    # data picks the value written at fixed ticks
+    res = analyse(assemble("""
+    .wrap_target
+    bit:
+        pull
+        out x, 1
+        jmp !x, zero
+        set pins, 1  [1]
+        jmp bit
+    zero:
+        set pins, 0  [2]
+    .wrap
+    """), Cfg())
+    assert not res.flags
+
+
+def test_equal_length_branches_with_side_set_are_flagged():
+    # ws2812-style: with side-set every tick is a write, so the copies must run the same
+    # instruction; here the data bit chooses where the high pulse ends (Judge 3 round 4, CE-C)
     res = analyse(assemble("""
     .side_set 1
         pull        side 0
@@ -86,7 +104,7 @@ def test_equal_length_branches_are_not_flagged():
         nop         side 0 [4]
     .wrap
     """), Cfg())
-    assert not res.flags
+    assert [f["line"] for f in res.flags] == [7] and "side-set" in res.flags[0]["detail"]
 
 
 def test_unequal_branches_are_flagged():

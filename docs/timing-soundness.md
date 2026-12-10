@@ -20,7 +20,9 @@ pins that no `wait` reads. The **environment** is the same in both runs:
 If the tool does not flag the program, then on every tick both runs can
 write the same pin groups, and change flags, FIFO levels and the MAC in the
 same way. Data chooses only the values written and, through a `skip`,
-whether a listed write happens.
+whether a listed write happens. A program that can run past its last word
+is always flagged, because the engine would then run whatever instruction
+memory holds.
 
 ## The argument
 
@@ -33,7 +35,12 @@ these:
   or a wait's auto-clear), a FIFO word taken or pushed, or an `mput` whose
   value sets the MAC's busy time or owner;
 - whether they reach a wait;
-- the `wake` condition armed at a wait they both reach.
+- the `wake` condition armed at a wait they both reach, and its result in
+  each copy: a condition on constants or on the OSR count must give the same
+  result in both, one on host-set X and Y must read equal values, and one on
+  data is flagged.
+
+A program is also flagged when any path can run past its last word.
 
 On any tick where the path has not stopped, the engine's own changes to
 flags, FIFOs and the MAC have been identical so far, and so have the
@@ -42,9 +49,15 @@ Every decision on an event (a wait, a blocking `pull`/`push`, autopull,
 autopush, `skip txdata`, `skip flag`) therefore goes the same way in both,
 and the tool takes it jointly. Decisions on data are followed both ways.
 By induction on ticks, the copies write pins on the same ticks for as long
-as the tool raises no flag. Judge 3's two counterexamples broke exactly this
-step: the old tool let a data `skip` change a flag (CE1) or the TX FIFO
-level (CE2) in one copy only, and then took the event decision jointly.
+as the tool raises no flag. Judge 3's counterexamples broke steps of this
+argument. In round 2, a data `skip` changed a flag (CE1) or the TX FIFO level
+(CE2) in one copy only, and the tool then took the event decision jointly.
+In round 3: the tool compared only the `wake` condition's code, not its
+result in each copy, so `wake osre` or `wake x==y` after a data `skip` could
+end the wait in one copy only (CE-A); it treated a `jmp` whose low target
+bits name the next word as no decision, even under an armed `page` that sends
+it to another page (CE-B); and running past the last word was only a warning
+(CE-C).
 
 ## Every piece of engine state
 
@@ -53,11 +66,11 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 
 | State | Can data make the copies differ? | What reads it | How the tool handles it |
 |---|---|---|---|
-| PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps | tracked in each copy |
+| PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps | tracked in each copy; a `jmp` counts as no decision only if its target, in its own page and in every page a `page` just before it can arm, is the next word (new) |
 | X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways |
 | ISR, OSR contents | yes | `mov`, `out pc`, `mput` | always data |
 | ISR and OSR bit counts | yes (a cancelled `in`, `out`, `pull`, `push`) | autopush, autopull, `ifempty`, `iffull`, `osre` | tracked in each copy wherever read (now also for non-blocking `ifempty`/`iffull`) |
-| WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy (new); a different or data-valued `wake` at a wait is flagged |
+| WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy; a different condition, a different result in the two copies, or a data-valued `wake` at a wait is flagged (new: the result) |
 | TX, RX FIFO levels | yes (CE2) | blocking `pull`/`push`, autopull, autopush, `txdata`, `rxfull` | a FIFO access in one copy only is flagged (new) |
 | Flags 0-7 | yes (CE1) | `wait flag`, `skip`/`wake flag`, other engines | a flag change in one copy only is flagged (new) |
 | MAC busy time and owner | yes (`mput` CFG, BIAS, RUN or GIVE with a data value) | `mput`, `mget` stalls | flagged (new) |
@@ -65,6 +78,7 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 | Wait timeout counter, edge state | no: both clear on every completion, and both copies reach a wait on the same tick or are flagged | the wait | needs no tracking |
 | TIMED_OUT, RX/TX_OVERFLOW, STALLED | yes | the host only; no instruction reads them | not compared (the host does not react) |
 | Divider, configuration | no | timing | fixed |
+| Instruction memory past the program | not part of the program | fetch, if the PC gets there | any path there is flagged (new) |
 
 ## How it is tested
 

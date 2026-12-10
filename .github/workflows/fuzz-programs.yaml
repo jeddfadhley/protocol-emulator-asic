@@ -12,7 +12,7 @@ on:
         options: [lockstep, timing-enum]
         default: lockstep
       alphabet:
-        description: timing-enum only, full or reduced
+        description: timing-enum only, full, reduced or micro
         type: string
         default: full
       n:

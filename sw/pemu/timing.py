@@ -40,7 +40,8 @@ Terms
   ticks. A flag means: some data can make the two copies write pins, or
   change flags, FIFO levels or the MAC, on different ticks; reach their
   next anchor on different ticks; or reach a wait with different `wake`
-  conditions. The argument, its assumptions and how it is tested are in
+  conditions, or with a `wake` condition that holds in one copy only. A
+  program that can run past its last word is always flagged. The argument, its assumptions and how it is tested are in
   docs/timing-soundness.md.
 
 This is a host tool. It does not change the assembler's output.
@@ -953,7 +954,7 @@ def _flags(prog, cfg, res, info):
             res.warnings.append(f"two-copy search stopped at {PAIR_LIMIT} states")
             return
         nxt = []
-        if a == b:
+        if why0 is None:   # one copy: the two are known to be equal
             kind, wr, nexts, inf = tick(a)
             if kind == "off":   # flagged in phase 1
                 continue
@@ -987,6 +988,14 @@ def _flags(prog, cfg, res, info):
                 continue
             if ka == "off" or kb == "off":
                 _flag(res, prog, flagged_at, pc0, why0txt, "a copy runs past the last word")
+                continue
+            if prog.side_count and not a[1] and not b[1] and a[0][0] != b[0][0]:
+                # side-set writes on every evaluated tick, so "the same write ticks" says
+                # nothing; require the copies to run the same instruction instead
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"with side-set, the copies run different instructions on the same tick "
+                      f"(`{prog.lines[a[0][0]][1]}` and `{prog.lines[b[0][0]][1]}`), so data chooses "
+                      f"the side-set value written or when a pulse ends")
                 continue
             xa = ia.acts if ia and ka == "run" else ()
             xb = ib.acts if ib and kb == "run" else ()
@@ -1027,12 +1036,16 @@ def _flags(prog, cfg, res, info):
                     joint = keya == keyb and ra == rb and ra and _same_regs(a, b, ra)
                 nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
         for (t, u), w in nxt:
-            if t == u:
+            # Merge equal copies. Copies that differed and hold a host-derived value with
+            # no known relation (k None: `~x`, `::x`, an add) are not known to be equal,
+            # even with equal symbols, so they stay two copies.
+            merge = t == u and (w is None or None not in t[2])
+            if merge:
                 t = u = (t[0], t[1], zero)
             p = (t, u)
             if p not in seen:
                 seen.add(p)
-                todo.append((p, w if t != u else None))
+                todo.append((p, None if merge else w))
 
 
 def _flag(res, prog, flagged_at, pc, why, detail):
@@ -1219,13 +1232,18 @@ data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
 differently. The program is flagged if some data makes the copies write
 pins, or change a flag, a FIFO level or the MAC's busy time, on different
 ticks, reach their next anchor on different ticks, or reach a wait with
-different `wake` conditions. While none of that happens the copies see the
-same flags and FIFO levels, so their waits and event decisions agree, which
-is the premise of Theorem P in [verification.md](verification.md). For an
+different `wake` conditions or a `wake` condition that holds in one only.
+A program that can run past its last word is always flagged: the engine
+would then run whatever instruction memory holds. While none of that happens
+the copies see the same flags and FIFO levels, so their waits and event
+decisions agree, which gives Theorem P's premise in
+[verification.md](verification.md) for waits and FIFO accesses; a data `jmp`
+with equal-length arms is outside Theorem P. For an
 unflagged program, in that environment, the instants at which it can write
 pins are the listed ticks whatever the data is, and data only chooses the
 values written and, through a `skip`, whether a listed write happens. This
-is argued, and tested against brute-force model runs, in
+is argued, and tested against brute-force model runs and a bounded
+exhaustive check of every short program, in
 [timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets

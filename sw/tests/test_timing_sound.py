@@ -161,18 +161,18 @@ def test_ce2_data_through_a_fifo_level_is_flagged():
 
 # ----- 1b. Judge 3's round-3 counterexamples (CE-A, CE-B, CE-C, CE-T) -----
 
-def _edges(src, cfg, first_word, pre=2, pins=lambda t: 0, flags_at=lambda t: 0, ticks=60):
+def _edges(src, cfg, first_word, pre=2, pins=lambda t: 0, flags_at=lambda t: 0, ticks=60, jmp_pin=8):
     """The judge's setup: `pre` words before the start (the first one is the
     data), GPIO levels pins(t), host flag sets flags_at(t); pin edge ticks."""
     prog = assemble(src)
     ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
-                      autopull=cfg.autopull, pull_thresh=cfg.pull_thresh)
+                      jmp_pin=jmp_pin, autopull=cfg.autopull, pull_thresh=cfg.pull_thresh)
     e = Engine()
     e.prog, e.trap = prog.prog_reg(0), prog.trap_reg()
     e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
     e.restart()
     e.x, e.y = cfg.x or 0, cfg.y or 0
-    e.txf = [first_word] + [0] * (pre - 1)
+    e.txf = ([first_word] + [0] * (pre - 1)) if pre else []
     imem = list(prog.code) + [0] * (512 - len(prog.code))
     out, flags, edges = 0, 0, []
     for t in range(ticks):
@@ -274,6 +274,61 @@ def test_cet_skip_through_a_flag_into_a_wait_is_flagged():
     assert _edges(CET, Cfg(), 0x8000, flags_at=host) != _edges(CET, Cfg(), 0x0000, flags_at=host)
     res = analyse(assemble(CET))
     assert [f["line"] for f in res.flags] == [3] and "flag 0" in res.flags[0]["detail"]
+
+
+# ----- 1c. Judge 3's round-4 counterexamples -----
+
+R4_CE4 = """    wait 1 flag 0
+    jmp pin, a
+    mov x, ~x
+    jmp b
+a:  mov x, ::x
+    nop
+b:  jmp x!=y, c
+    nop [7]
+c:  set pins, 1
+    set pins, 0
+h:  jmp h
+"""
+
+R4_CE5 = "top:\n    pull block\n    out x, 16\n" + "    nop\n" * 61 + \
+    "    jmp !x, top\n    set pins, 1\n    set pins, 0\nh:  jmp h\n"
+
+R4_CE6 = ("    pull block\n    out x, 16\n    page 1\n    jmp !x, 4\n    set pins, 1\n    set pins, 0\n"
+          "h:  jmp h\n" + "    nop\n" * 64 + "    set pins, 1\n    set pins, 0\nh2: jmp h2\n")
+
+R4_CE2 = """.side_set 1
+.wrap_target
+    mov x, pins   side 0
+hi: jmp x--, hi   side 1
+.wrap
+"""
+
+
+def test_r4_ce4_host_derived_values_do_not_merge():
+    # ~X and ::X are both "a value derived from the host's X"; equal symbols are not equal values
+    run = lambda pin: _edges(R4_CE4, Cfg(x=1, y=0xFFFE), 0, 0, pins=lambda t: pin << 8,
+                             flags_at=lambda t: 1 if t == 3 else 0)
+    assert run(0) != run(1)
+    res = analyse(assemble(R4_CE4), Cfg(x=1, y=0xFFFE))
+    assert [f["line"] for f in res.flags] == [2]                  # `jmp pin, a`
+    res = analyse(assemble(R4_CE4))                                # host X, Y unknown: the same
+    assert [f["line"] for f in res.flags] == [2]
+
+
+def test_r4_ce5_ce6_next_word_shortcut_uses_the_full_address():
+    for src, line in ((R4_CE5, 65), (R4_CE6, 4)):
+        assert len(assemble(src)) > 64
+        assert _edges(src, Cfg(), 0x0000, 1, ticks=90) != _edges(src, Cfg(), 0x0001, 1, ticks=90)
+        res = analyse(assemble(src))
+        assert [f["line"] for f in res.flags] == [line]           # the `jmp !x`
+
+
+def test_r4_ce2_data_loop_with_side_set_is_flagged():
+    # side-set writes every tick; the data (a pin read) sets the pulse width
+    assert _edges(R4_CE2, Cfg(), 0, 0, pins=lambda t: 3) != _edges(R4_CE2, Cfg(), 0, 0, pins=lambda t: 9)
+    res = analyse(assemble(R4_CE2))
+    assert [f["line"] for f in res.flags] == [4] and "side-set" in res.flags[0]["detail"]
 
 
 # ----- 2. other ways data reaches event state or a wait -----
@@ -488,3 +543,12 @@ if __name__ == "__main__":
         print(h["cfg"], "env", h["env"], "data", h["data"], "tick", h["tick"])
         print(h["src"])
     sys.exit(1 if hs else 0)
+
+
+# ----- 4. bounded exhaustive check (tests/timing_enum.py; the full runs are on GitHub) -----
+
+def test_exhaustive_one_instruction_programs():
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import timing_enum
+    assert timing_enum.main(["--alphabet", "full", "--n", "1"]) == 0

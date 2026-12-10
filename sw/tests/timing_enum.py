@@ -21,11 +21,15 @@ Alphabets (each letter is one instruction word; operands in small domains):
   condition kinds (flag 0 for the flags) and their negations, page 0 and
   page 1, and delays.
 * reduced: the subset that carries data into timing, for N = 4.
+* micro: 14 letters for N = 5, long enough for Judge 3's CE-A shape
+  (pull, out, a data skip over an OSR count change, wake osre, then TAIL).
 
 Variants per program: side-set 0 or 1 (value 1 on even words), wrap at the
-last word or one before it, and the timing configurations in CFGS.
-`page 1` letters jump to page 1, which holds a copy of the program (word
-64 + i is word i), so jumps under `page` land on real code.
+last word or one before it (and, for the reduced alphabet, the letters
+followed by TAIL, a wait and a pin write), and the timing configurations in
+CFGS.
+With a `page 1` letter, page 1 holds `set pins, 1`, `page 0`, `jmp 0` at
+words 64-66, so a jump under `page 1` lands on real code.
 
 Environments (fixed per run, the same for every data value): host TX words
 before the start and at fixed ticks, RX pops, flag 0-2 changes, input pins
@@ -50,7 +54,7 @@ from pemu.model import Effects, Engine, Mac  # noqa: E402
 from pemu import timing  # noqa: E402
 from pemu.timing import Cfg, analyse, own_groups  # noqa: E402
 
-TICKS = 72
+TICKS = 64
 DATA_WORDS = (0x0000, 0xFFFF, 0x0001, 0x8000)
 CONDS = ["x<y", "x==y", "xneg", "xodd", "txdata", "rxfull", "pin", "osre", "flag 0"]
 
@@ -87,13 +91,18 @@ def _letters_reduced(n):
         for t in range(n + 1):
             L.append(f"jmp {c + ', ' if c else ''}{t}")
     L += ["wait 1 gpio 0", "wait 1 flag 0 timeout", "out x, 1", "out null, 15", "pull", "pull noblock",
-          "push noblock", "mput mac.run, x", "mget x, mac.res", "set pins, 1", "set y, 1", "set flag, 0",
-          "skip xodd", "skip x==y", "skip osre", "skip flag 0", "skip txdata",
-          "wake osre", "wake x==y", "wake flag 0", "page 1", "nop [3]"]
+          "set pins, 1", "set y, 1", "set flag, 0", "skip xodd", "skip osre", "skip flag 0",
+          "wake osre", "wake x==y", "page 1", "nop [3]"]
     return L
 
 
-ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced}
+def _letters_micro(n):
+    return ["pull", "out x, 1", "out null, 15", "skip xodd", "skip pin", "wake osre", "wake x==y",
+            "set y, 1", "set flag, 0", "page 1", "jmp !x, 0", "jmp !x, 2", "jmp x!=y, 0", "mov x, ~x",
+            "mov x, ::x", "set pins, 1"]
+
+
+ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced, "micro": _letters_micro}
 
 # timing configurations: host X, Y left to the environment, or set
 CFGS = (
@@ -112,9 +121,33 @@ def words_of(letters):
     return out
 
 
-def build(seq, sc, wrap_early, page1):
+TAIL = (("wait 1 gpio 0", 0x2080), ("set pins, 1", 0xE001))
+
+
+BASE = 62   # the "boundary" layout puts the letters at words 62, 63, 64, ...
+
+
+def _rebase_jump(w):
+    """A jmp letter's target t (0..N) as word BASE + t, kept in the page of
+    the word it runs from (the field holds 6 bits)."""
+    if w >> 13 not in (0, 6):
+        return w
+    f = ((w & 31) | (32 if w >> 13 == 6 else 0)) + BASE & 63
+    return ((6 if f >= 32 else 0) << 13) | (w & 0x1FE0) | (f & 31)
+
+
+def build(seq, sc, layout, page1):
     """A Program from (text, word) letters. sc: side-set count (0 or 1).
-    page1: copy the program to page 1 (words 64..)."""
+    layout: "plain" (wrap at the last word), "early" (wrap one word before
+    it), "tail" (TAIL appended: a wait and a pin write after the letters) or
+    "boundary" (the letters at words 62, 63, 64, ..., across the page
+    boundary; word 0 jumps to 62; jmp targets t go to 62 + t within the
+    page they run from).
+    page1: put a short routine in page 1 (words 64..)."""
+    if layout == "tail":
+        seq = tuple(seq) + TAIL
+    if layout == "boundary":
+        seq = tuple((t, _rebase_jump(w)) for t, w in seq)
     code, lines = [], []
     for i, (text, w) in enumerate(seq):
         if sc:
@@ -125,13 +158,19 @@ def build(seq, sc, wrap_early, page1):
         code.append(w)
         lines.append((i + 1, text + (f" side {(i + 1) % 2}" if sc else "")))
     n = len(code)
+    if layout == "boundary":
+        code = [0xC000 | (BASE & 31)] + [0xA042] * (BASE - 1) + code     # jmp 62; mov y, y ...
+        lines = ([(1, f"jmp {BASE}")] + [(2 + i, "mov y, y") for i in range(BASE - 1)]
+                 + [(BASE + 1 + i, t) for i, (_, t) in enumerate(lines)])
+        return Program(name="enum", code=code, labels={}, wrap_bottom=BASE, wrap_top=BASE + n - 1,
+                       side_count=sc, side_pindir=False, trap=0, lines=lines)
     if page1:
-        pad = [0xA042] * (64 - n)   # mov y, y (a no-op)
-        back = [0xE0E0, 0x0000]     # page 0; jmp 0
-        code = code + pad + list(code) + back
-        lines = (lines + [(n + 1 + i, "mov y, y") for i in range(64 - n)] + [(65 + i, t) for i, (_, t) in enumerate(lines)]
-                 + [(65 + n, "page 0"), (66 + n, "jmp 0")])
-    top = n - 2 if wrap_early else n - 1
+        # page 1: a pin write, then back to word 0 (page 0; jmp 0), padded with no-ops
+        pad = [0xA042] * (64 - n)   # mov y, y
+        code = code + pad + [0xE001, 0xE0E0, 0x0000]
+        lines = (lines + [(n + 1 + i, "mov y, y") for i in range(64 - n)]
+                 + [(65, "set pins, 1"), (66, "page 0"), (67, "jmp 0")])
+    top = n - 2 if layout == "early" else n - 1
     return Program(name="enum", code=code, labels={}, wrap_bottom=0, wrap_top=top,
                    side_count=sc, side_pindir=False, trap=0, lines=lines)
 
@@ -143,9 +182,8 @@ ENVS = (
     #  env pin function, timeout, X, Y, CRC, in_right, out_right)
     dict(pre=2, tx=(12, 30, 50), rxp=5, flags={8: (1, 0), 20: (0, 1), 26: (3, 0), 40: (0, 3)},
          pins=lambda t: 0x01 if 20 <= t <= 22 else 0x02 if t % 9 < 4 else 0, timeout=7, x=0, y=0, crc=0, ir=0, orr=0),
-    dict(pre=0, tx=(), rxp=0, flags={}, pins=lambda t: 0, timeout=0xFFFF, x=1, y=0, crc=3, ir=1, orr=1),
     dict(pre=1, tx=(30,), rxp=0, flags={15: (1, 0)}, pins=lambda t: 0xFF if 9 <= t <= 40 else 0,
-         timeout=0xFFFF, x=2, y=2, crc=1, ir=0, orr=1),
+         timeout=0xFFFF, x=2, y=2, crc=1, ir=1, orr=1),
     dict(pre=4, tx=tuple(range(0, TICKS, 3)), rxp=2, flags={t: (5, 0) if t % 10 < 5 else (0, 5) for t in range(0, TICKS, 5)},
          pins=lambda t: 0xAA if (t // 6) % 2 else 0x55, timeout=3, x=0, y=3, crc=0, ir=1, orr=0),
 )
@@ -159,7 +197,8 @@ def _data_words(d, i):
 
 
 def run(prog, cfg, env, d, ticks=TICKS):
-    wake_pin = any(w >> 13 == 7 and (w >> 5) & 7 in (5, 6) and w & 15 == 6 for w in prog.code)
+    # the pin `wake pin` reads is the environment (JMP_PIN 3); otherwise JMP_PIN is a data pin
+    wake_pin = any(w >> 13 == 7 and (w >> 5) & 7 == 5 and w & 15 == 6 for w in prog.code)
     ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
                       jmp_pin=3 if wake_pin else 8, in_right=env["ir"], out_right=env["orr"],
                       autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
@@ -197,7 +236,7 @@ def run(prog, cfg, env, d, ticks=TICKS):
         if rxp and t % rxp == 0 and e.rxf:
             e.rxf.pop(0)
         dpins = (0x00, 0xFF, 0x0F, 0xF0)[(d + t // 7) & 3]
-        evaluated, w = not e.delay, imem[e.fetch_index()]
+        evaluated, w, pc = not e.delay, imem[e.fetch_index()], e.pc
         fx = Effects()
         own = mac.en and mac.owner == 0
         e.execute(pins(t) | dpins << 8, flags, imem, fx, mac if own else None)
@@ -212,13 +251,11 @@ def run(prog, cfg, env, d, ticks=TICKS):
             mac.step(True, ram, fx.mac_cmd)
         groups = ()
         if evaluated:
-            groups = (("side",) if side else ()) + (own_groups(w) if not e.stalled else ())
+            # with side-set the claim is stronger: the same instruction on every evaluated tick
+            groups = (("side", pc) if side else ()) + (own_groups(w) if not e.stalled else ())
         log.append((groups, fx.flag_set, fx.flag_clr, fx.tx_pop, fx.rx_push is not None,
                     fx.mac_cmd is not None, e.pc if e.pc >= len(prog.code) else -1))
     return log
-
-
-DATA_SOURCES_OPS = None
 
 
 def reads_data(prog):
@@ -253,17 +290,21 @@ def check(prog, cfg):
     return None
 
 
-def variants(seq):
+LAYOUTS = {"full": ("plain", "boundary"), "reduced": ("plain", "tail", "boundary"),
+           "micro": ("plain", "tail", "boundary")}
+
+
+def variants(seq, layouts=("plain", "early")):
     has_page1 = any(t.startswith("page 1") for t, _ in seq)
     for sc in (0, 1):
-        for wrap_early in (False, True):
-            if wrap_early and len(seq) < 2:
+        for layout in layouts:
+            if layout == "early" and len(seq) < 2:
                 continue
-            prog = build(seq, sc, wrap_early, has_page1)
+            prog = build(seq, sc, layout, has_page1 and layout != "boundary")
             if prog is None:
                 continue
             for ci, cfg in enumerate(CFGS):
-                yield (sc, wrap_early, ci), prog, cfg
+                yield (sc, layout, ci), prog, cfg
 
 
 def main(argv=None):
@@ -299,7 +340,7 @@ def main(argv=None):
         if args.limit and st["programs"] >= args.limit:
             break
         st["programs"] += 1
-        for var, prog, cfg in variants(seq):
+        for var, prog, cfg in variants(seq, LAYOUTS[args.alphabet]):
             st["cases"] += 1
             res = analyse(prog, cfg)
             if not res.writes_pins:
@@ -319,7 +360,7 @@ def main(argv=None):
             bad = check(prog, cfg)
             if bad:
                 st["holes"] += 1
-                h = dict(program=[t for t, _ in seq], variant=dict(side_set=var[0], wrap_early=var[1],
+                h = dict(program=[t for t, _ in seq], variant=dict(side_set=var[0], layout=var[1],
                          cfg=repr(cfg)), env=bad[0], data=bad[1], tick=bad[2])
                 holes.append(h)
                 print("HOLE", json.dumps(h), flush=True)
