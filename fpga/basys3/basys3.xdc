@@ -39,9 +39,12 @@ set_property -dict { PACKAGE_PIN L2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PUL
 set_property -dict { PACKAGE_PIN J2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[2]}]
 set_property -dict { PACKAGE_PIN G2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[3]}]
 set_property -dict { PACKAGE_PIN H1   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[4]}]
-set_property -dict { PACKAGE_PIN K2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[5]}]
-set_property -dict { PACKAGE_PIN H2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[6]}]
-set_property -dict { PACKAGE_PIN G3   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[7]}]
+## USB variant (branch usb-bitstream): no pull-up on JA8, JA9, JA10 (PEMU pins 5-7),
+## for USB host (D+ JA8, D- JA9) and USB device (D- JA9, D+ JA10). Wrapper constraint only;
+## the chip is unchanged. The XIAO I2C demo on JA9 needs the standard bitstream.
+set_property -dict { PACKAGE_PIN K2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[5]}]
+set_property -dict { PACKAGE_PIN H2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[6]}]
+set_property -dict { PACKAGE_PIN G3   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[7]}]
 
 ## Pmod JB: PEMU pins 8-14 (uo_out[0..6]); JB10 unused
 set_property -dict { PACKAGE_PIN A14  IOSTANDARD LVCMOS33 } [get_ports {JB[0]}]
