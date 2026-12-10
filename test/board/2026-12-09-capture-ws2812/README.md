@@ -1,6 +1,6 @@
 # WS2812 from the board after the timing fix, 2026-12-09
 
-Chronium on a Basys 3 runs ws2812.pasm at CLKDIV 5 (1.2 us bits, 6 LEDs, GRB) on pin 7 (Pmod JA10); a XIAO RP2040 on GP3 records it at 200 MHz (5 ns samples). Two runs, one after the other. The decoded colours must equal what was sent, and every high and low time is measured from the raw samples against the WS2812 and WS2812B datasheet windows. This rechecks test/board/2026-12-09-capture, whose T0L and T1L were outside the windows before the firmware fix.
+Chronium on a Basys 3 runs ws2812.pasm at CLKDIV 5 (1.2 us bits, 6 LEDs, GRB) on pin 7 (Pmod JA10); a XIAO RP2040 on GP3 records it at 200 MHz (5 ns samples). Two runs, one after the other. The decoded colours must equal what was sent, and every high and low time is measured from the raw samples against the WS2812 and WS2812B datasheet windows. This rechecks test/board/2026-12-09-capture, whose T0L and T1L were outside the windows before the firmware fix. Correction (spec audit, docs/spec-audit.md): this run measured the program as it was then (a 1 = 6 ticks high + 4 low). Its PASS holds against the two tables it used, but not against the current WS2812B V5 datasheet, whose T1L minimum is 580 ns; the measured T1L of 475 to 480 ns is under it. The program was changed after this run (a 1 = 6 high + 5 low, 600 ns at 50 MHz); a recapture with the changed program is pending (next lab session).
 
 Verdict: **PASS**. Re-check: `python3 tools/check_witness.py test/board/2026-12-09-capture-ws2812` (add `--control` to also break copies on purpose).
 
@@ -36,6 +36,7 @@ Verdict: **PASS**. Re-check: `python3 tools/check_witness.py test/board/2026-12-
 
 ## Notes
 
+- Correction (spec audit): the rows labelled 'WS2812B datasheet (Worldsemi V5)' use the earlier WS2812B table (0.4/0.85 and 0.8/0.45 us, each +-150 ns), not the V5 one. The WS2812B V5 datasheet ('Data transfer time') gives T0H 220-380 ns, T1H 580-1000 ns, T0L and T1L 580-1000 ns, RES > 280 us. Against it, T0H (360-365 ns), T1H (720-725 ns) and T0L (835-840 ns) pass and T1L (475-480 ns) fails. The captures, measured values and verdicts recorded below are unchanged.
 - Decodes: sigrok-cli was not installed on the bench computer, so decode/*.txt hold the stand-in decoder's annotations (sw/pemu/sigrok.py, the format sigrok-cli prints). On the earlier run the stand-in's ws2812 annotations were identical to sigrok-cli's (run 48370602267). A check with sigrok-cli installed re-decodes the captures and compares.
 - 64 idle samples are added in front of each trace (the capture starts at the trigger edge); they are the only samples not measured.
 - analysis/*.json: each edge against the Python model's edge (from the trigger, after a straight-line ppm fit): 288 of 288 edges within one sample in both runs.

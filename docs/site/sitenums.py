@@ -138,11 +138,11 @@ N = {
     "test-run": "48342849103",
     # Assembler timing table: docs/timing-table.md summary, regenerated on release-prep (python3 -m pemu.timing --doc).
     "timing-configs": "72",
-    "timing-edges": "210,234",
+    "timing-edges": "210,146",
     "timing-mismatches": "0",
     "timing-nowrite": "25",
-    "timing-fixed": "18",
-    "timing-flagged": "29",
+    "timing-fixed": "16",
+    "timing-flagged": "31",
     "timing-writers": "47",  # 72 configurations less the 25 that write no pin
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
