@@ -32,7 +32,7 @@ jobs:
     if: ${{ inputs.padproof != '' && inputs.padproof != null }}
     uses: ./.github/workflows/pad-proof-18.yaml
     with:
-      only: ${{ inputs.padproof == 'all' && '' || inputs.padproof }}
+      only: ${{ inputs.padproof != 'all' && inputs.padproof || '' }}
 
   reflex:
     if: ${{ !inputs.padproof }}
