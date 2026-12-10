@@ -124,7 +124,7 @@ Each board run is kept as a **witness folder**: raw captures, logs, commands, an
 
 ### A scope and real devices (10 December)
 
-The same board, with the lock commit's bitstream, went to a university lab: a Rohde & Schwarz RTB2004 oscilloscope (2.5 GSa/s, 1.25 GSa/s on two channels; plain 1:1 wire leads) and four real devices. This is an FPGA, not silicon. Every result below has its weak point next to it. [Data and logs](../test/board/2026-12-10-lab/README.md)
+On 10 December we tested the same board, running the lock commit's bitstream, in a university lab, with a Rohde & Schwarz RTB2004 oscilloscope (2.5 GSa/s; 1.25 GSa/s with two channels; plain 1:1 wire leads) and four real devices. This is an FPGA, not silicon. Every result below has its weak point next to it. [Data and logs](../test/board/2026-12-10-lab/README.md)
 
 **At a glance**
 
