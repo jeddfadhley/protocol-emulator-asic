@@ -16,7 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # README names "macOS or Ubuntu 24.04" and python3.12 (24.04's system Python).
+          # Pinned: ubuntu-latest moved to 26.04 (no python3.12), a platform the README does not claim.
+          - os: ubuntu-24.04
             shell: bash      # Ubuntu's default terminal shell
           - os: macos-latest
             shell: zsh       # macOS's default terminal shell
