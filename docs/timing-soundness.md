@@ -20,8 +20,11 @@ pins that no `wait` reads. The **environment** is the same in both runs:
 If the tool does not flag the program, then on every tick both runs can
 write the same pin groups, and change flags, FIFO levels and the MAC in the
 same way. Data chooses only the values written and, through a `skip`,
-whether a listed write happens. A program that can run past its last word
-is always flagged, because the engine would then run whatever instruction
+whether a listed write happens. With side-set, every evaluated tick writes
+pins, so this says little; for those programs the claim is stronger: on
+every tick both runs evaluate the same instruction, so the side-set values
+written are the same too. A program that can run past its last word is
+always flagged, because the engine would then run whatever instruction
 memory holds.
 
 ## The argument
@@ -35,6 +38,7 @@ these:
   or a wait's auto-clear), a FIFO word taken or pushed, or an `mput` whose
   value sets the MAC's busy time or owner;
 - whether they reach a wait;
+- with side-set, the instruction they evaluate;
 - the `wake` condition armed at a wait they both reach, and its result in
   each copy: a condition on constants or on the OSR count must give the same
   result in both, one on host-set X and Y must read equal values, and one on
@@ -47,7 +51,12 @@ flags, FIFOs and the MAC have been identical so far, and so have the
 environment's. So both copies see the same flags, FIFO levels and MAC state.
 Every decision on an event (a wait, a blocking `pull`/`push`, autopull,
 autopush, `skip txdata`, `skip flag`) therefore goes the same way in both,
-and the tool takes it jointly. Decisions on data are followed both ways.
+and the tool takes it jointly. Decisions on data are followed both ways. A
+decision on a host-set value (X, Y or CRC as the host set it, less a known
+number of decrements) is taken jointly only while both copies hold the same
+value; after the copies have differed, a value derived from the host's by
+`~`, `::` or an add has no known relation between the copies, so the copies
+are never merged while one is live and decisions on it go both ways.
 By induction on ticks, the copies write pins on the same ticks for as long
 as the tool raises no flag. Judge 3's counterexamples broke steps of this
 argument. In round 2, a data `skip` changed a flag (CE1) or the TX FIFO level
@@ -57,7 +66,12 @@ result in each copy, so `wake osre` or `wake x==y` after a data `skip` could
 end the wait in one copy only (CE-A); it treated a `jmp` whose low target
 bits name the next word as no decision, even under an armed `page` that sends
 it to another page (CE-B); and running past the last word was only a warning
-(CE-C).
+(CE-C). In round 4: two different values derived from the host's X (`~x` and
+`::x`) had the same symbol, so the copies merged and a later `jmp x!=y` was
+taken jointly; the next-word test still compared 6 bits at word 63, where the
+next word is 64 but the jump stays in page 0; and a side-set program whose
+pulse width is a data loop count was not flagged, because every tick is a
+write.
 
 ## Every piece of engine state
 
@@ -66,8 +80,8 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 
 | State | Can data make the copies differ? | What reads it | How the tool handles it |
 |---|---|---|---|
-| PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps | tracked in each copy; a `jmp` counts as no decision only if its target, in its own page and in every page a `page` just before it can arm, is the next word (new) |
-| X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways |
+| PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps, side-set | tracked in each copy; a `jmp` counts as no decision only if its full 9-bit target, in its own page and in every page a `page` just before it can arm, is the next word (new); with side-set, different PCs on a tick both evaluate are flagged (new) |
+| X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways; copies with a host-derived value of no known relation are not merged (new) |
 | ISR, OSR contents | yes | `mov`, `out pc`, `mput` | always data |
 | ISR and OSR bit counts | yes (a cancelled `in`, `out`, `pull`, `push`) | autopush, autopull, `ifempty`, `iffull`, `osre` | tracked in each copy wherever read (now also for non-blocking `ifempty`/`iffull`) |
 | WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy; a different condition, a different result in the two copies, or a data-valued `wake` at a wait is flagged (new: the result) |
@@ -83,10 +97,49 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 ## How it is tested
 
 - [`sw/tests/test_timing_sound.py`](../sw/tests/test_timing_sound.py) runs
-  Judge 3's two programs on the model, shows that the data moves an edge,
-  and checks that the tool flags both. Seven small cases cover the other
-  rows marked new; two of them check that the tool does not flag a correct
-  program.
+  each of Judge 3's counterexamples (rounds 2, 3 and 4: CE1, CE2, CE-A, CE-B,
+  CE-C, CE-T and the four round-4 programs) on the model, shows that the
+  data moves an edge, and checks that the tool flags it. Seven small cases
+  cover the other rows marked new; two of them check that the tool does not
+  flag a correct program.
+- **Bounded exhaustive check**
+  ([`sw/tests/timing_enum.py`](../sw/tests/timing_enum.py), run on GitHub by
+  `fuzz-programs.yaml` with `suite=timing-enum`). It takes every program of
+  exactly N instructions over an alphabet, in every variant: side-set 0 or 1;
+  three layouts (the letters from word 0; the letters at words 62, 63, 64,
+  ... across the page boundary, with jump targets moved with them; the
+  letters followed by a wait and a pin write); and three timing
+  configurations (autopull, autopush, thresholds, CRC feeds, host X and Y
+  set or left to the host). With a `page 1` letter, page 1 holds code to
+  land on. For each variant the tool does not flag, it runs the model in 3
+  fixed environments (TX words before the start and later, RX pops, flag
+  changes, wait-pin pulses, timeouts of 3, 7 and none, host X, Y and CRC)
+  with all 16 data values (the first two TX words each 0x0000, 0xFFFF,
+  0x0001 or 0x8000; the data pins change with them) for 64 ticks, with the
+  MAC attached, and the per-tick record (pin groups written, and with
+  side-set the instruction evaluated; flags set and cleared; TX pops; RX
+  pushes; MAC commands) must not change with the data. The alphabets:
+  **full**, 142 letters, every opcode with small operands (all 8 `jmp`
+  conditions to every word including one past the end, the wait kinds with
+  and without timeout, `in`/`out`/`mov` to and from every register class,
+  `mov x, ~x`, `::`, adds, every `push`/`pull` form, `mput` with timing and
+  other commands, `mget`, every `skip` and `wake` condition and its
+  negation, `page 0`/`page 1`, delays); **reduced**, the letters that carry
+  data into timing; **micro**, 16 letters chosen for the round-3 `wake osre`
+  program and the round-4 `~x`/`::x` program. The workflow is set for
+  full N = 3, reduced N = 4 and micro N = 5 (100 jobs each); those runs have
+  not run yet. Run on a Mac at 2 processes on 10 Dec (commit 0dae4733 and
+  later, same check): full N = 2 (134 letters, 17,956 programs), reduced
+  N = 3 (32 letters, 32,768 programs) and micro N = 4 (65,536 programs), in
+  all 1,984,944 program variants. The tool did not flag 1,154,068 of them
+  that write pins; 590,078 of those were run (28.3 million model runs; the
+  others read no data), and the data changed the record in none. Of the
+  rest, 530,499 write no pins, 247,385 are flagged, and 52,992 stopped at
+  the check's state limit (below).
+  Run on the tool before these fixes, the same check (random samples of
+  the alphabets, and programs from them in each counterexample's shape)
+  finds holes of every round-3 and round-4 kind (running past the end, `wake osre`, `jmp` under
+  `page`, the word-63 jump, merged `~x`/`::x`, a side-set data loop).
 - The same file holds a differential fuzz. It generates random small
   programs and configurations. For each pin-writing program the tool does
   not flag, it runs the model with 3 environments and 6 data values each and
@@ -108,12 +161,20 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 - **Each instruction's rules.** `step_info` is written by hand from
   [isa.md](isa.md). It is tested against the model (cross-check, fuzz), and the
   model is tested against the RTL by lockstep. It is not proved against the RTL.
-- **The MAC.** The fuzz runs one engine without a MAC, so the MAC row is argued
-  from isa.md section 8.3 ("BUSY depends only on the commands, n, CFG and the
-  grants"), not tested.
+- **The MAC.** The random fuzz runs without a MAC; the exhaustive check runs
+  the model's MAC with this engine as owner and the RAM port always granted.
+  Other engines' MAC use and RAM contention are argued from isa.md section
+  8.3 ("BUSY depends only on the commands, n, CFG and the grants"), not
+  tested.
 - **The state list.** It comes from reading the ISA reference and the model.
   Nothing checks by machine that it is complete.
 - **Programs that write no pins** are not checked. Their flag and FIFO changes
   are part of the environment of the engines that read them.
+- **The bounds.** The exhaustive check so far covers programs of 2, 3 or 4
+  instructions over its alphabets, 16 data values, 3 environments and 64
+  ticks. Longer programs, other operands, other data values and longer runs
+  are covered only by the argument above and the random fuzz. In the check
+  the tool's state limit is 4,000 (its own is 200,000), so programs with long
+  constant loops stop as INCOMPLETE and are counted, not checked.
 - **The tool is cautious.** It can flag a program that is in fact fine, for
   example equal-length branches that touch different FIFOs on the same tick.
