@@ -20,7 +20,8 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
-STORY_LINE = "Every edge lands on an instant the program fixes, as long as no branch or wait depends on the data."
+STORY_LINE = "The data can't move an edge."
+STORY_SMALL = "For programs that don't branch or wait on data. A checker tells you which ones."
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
@@ -262,7 +263,7 @@ def run(key, label):
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
 # The description repeats blind-total in words; keep them in step.
-DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
+DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SMALL} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules, judged on the reference model; the 68th in one labelled follow-up. "
                f"Runs on a Basys 3 FPGA board; static timing passes at {N['signoff-clock']} under the template I/O constraints; "
