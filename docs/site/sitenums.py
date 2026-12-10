@@ -66,6 +66,14 @@ N = {
     "gl-clocks": "41,221",
     "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
     "gl-timed-run": 48363499661,  # gl-timed on the lock commit 05ab6850 (attempt 2: shard slow 8 rerun after a lost runner)
+    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48440733149, typ corner, 20 ns.
+    "glp-programs": "66",
+    "glp-jobs": "154",
+    "glp-clocks": "11,286,034",
+    "glp-edges": "134,879",
+    "glp-mismatches": "0",
+    "glp-decoders": "27 of 27",
+    "glp-run": 48440733149,
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",
