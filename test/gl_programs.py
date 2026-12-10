@@ -69,7 +69,15 @@ async def x_dmx_bridge(b):
     through the packet RAM, random case 101 (3 frames), checked by
     dmx_bridge.check (test_bridge_rtl.py's case a)."""
     from pemu import dmx_bridge as D
-    await D.case_on(b, 101, 3)
+    # dmx_bridge.RestartWatch starts the DMX source a fixed number of clocks
+    # after the engines' restart pulse, which it reads from the RTL or the
+    # model; the netlist has no such net. The lockstep model's pulse is the
+    # same clock (compared every clock), so both levels get the same stimulus.
+    b.core = b.model
+    try:
+        await D.case_on(b, 101, 3)
+    finally:
+        del b.core
 
 
 class _Toggle:
