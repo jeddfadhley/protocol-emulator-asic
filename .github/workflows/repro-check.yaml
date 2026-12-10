@@ -66,11 +66,6 @@ jobs:
           native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); once=[l for l in t.splitlines() if l.startswith("Once")][0]; print(re.search(sys.argv[1]+r" `([^`]+)`", once).group(1))' "$1"; }
           if [ "$(uname)" = Darwin ]; then
             step native "$(native_cmd macOS)"
-            # Icarus 12, built as test/README.md "Icarus Verilog 12 on macOS" says (the write-up links there).
-            python3 -c 'import re; t=open("test/README.md").read(); s=t[t.index("### Icarus Verilog 12 on macOS"):]; print(re.search(r"```bash\n(.*?)```", s, re.S).group(1))' > "$LOG/icarus12.sh"
-            cat "$LOG/icarus12.sh"
-            step icarus12 ". $LOG/icarus12.sh"
-            cd "$W/repo"
           else
             # A new desktop has fresh package lists; docker images do not.
             step aptupdate "sudo apt-get update -qq"

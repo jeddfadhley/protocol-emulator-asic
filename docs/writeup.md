@@ -178,7 +178,7 @@ The USB keyboard and three real-device tests have run in simulation only. [Bench
 
 ## Check it yourself
 
-Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, and check 3 run locally needs Icarus Verilog; all are in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), or install them: macOS `brew install python@3.12 yosys yices2` plus Icarus Verilog 12 built as in [test/README.md](../test/README.md#icarus-verilog-12-on-macos) (Homebrew's Icarus 13 rejects the RTL); Ubuntu 24.04 `sudo apt install python3-venv iverilog make` plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH`, so that its newer Icarus does not replace Ubuntu's Icarus 12): `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
+Once, from the repository root (Python 3.12; check 2 also needs yosys and yices, and check 3 run locally needs Icarus Verilog; all are in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), or install them: macOS `brew install python@3.12 yosys yices2` (check 3 needs Icarus 12, which Homebrew no longer ships, so on a Mac run check 3 in the Codespace); Ubuntu 24.04 `sudo apt install python3-venv python3-dev iverilog make` plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH`, so that its newer Icarus does not replace Ubuntu's Icarus 12): `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
 
 | Check | Run | You should see | Record |
 |---|---|---|---|

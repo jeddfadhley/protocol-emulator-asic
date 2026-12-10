@@ -79,18 +79,7 @@ python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirem
 export PYTHONPATH=$PWD/sw          # so `from pemu import ...` works from any folder
 ```
 
-Native tools first: macOS `brew install python@3.12 yosys yices2 node` plus Icarus Verilog 12 (below); Ubuntu `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH` for the proofs. The simulations need Icarus Verilog 12: Icarus 13 (Homebrew's current `icarus-verilog`, and the one inside OSS CAD Suite) rejects the RTL with "Unable to bind wire/reg/memory" errors, so OSS CAD Suite must not come first on `PATH`. `sigrok-cli` is optional (`brew install sigrok-cli` pulls about 50 Homebrew formulae; `apt install sigrok-cli` is quick): without it the `sigrok-cli` stage reports SKIP, and every verdict comes from sigrok's decoders run in-process by the stand-in. CI runs the real `sigrok-cli` on every push.
-
-### Icarus Verilog 12 on macOS
-
-Homebrew ships only Icarus 13. Build 12 once (about 3 minutes):
-
-```bash
-brew install autoconf bison
-cd ~ && curl -sSL https://github.com/steveicarus/iverilog/archive/refs/tags/v12_0.tar.gz | tar -xz
-(cd ~/iverilog-12_0 && export PATH="$(brew --prefix bison)/bin:$PATH" && sh autoconf.sh && ./configure --prefix="$HOME/iverilog-12" && make -j4 && make install)
-export PATH="$HOME/iverilog-12/bin:$PATH"    # add this line to ~/.zshrc to keep it
-```
+Native tools first: macOS `brew install python@3.12 yosys yices2 node` (proofs and model checks only); Ubuntu `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH` for the proofs. The simulations need Icarus Verilog 12: Icarus 13 (Homebrew's current `icarus-verilog`) rejects the RTL with "Unable to bind wire/reg/memory" errors. OSS CAD Suite carries its own `iverilog`, so it must not come first on `PATH`. Homebrew no longer ships Icarus 12, and Icarus 12 does not build from source with the current macOS SDK, so on a Mac run the simulations in the Codespace or the dev container (`.devcontainer/`). `sigrok-cli` is optional (`brew install sigrok-cli` pulls about 50 Homebrew formulae; `apt install sigrok-cli` is quick): without it the `sigrok-cli` stage reports SKIP, and every verdict comes from sigrok's decoders run in-process by the stand-in. CI runs the real `sigrok-cli` on every push.
 
 The quick run takes 30–45 minutes on four cores (40 co-simulation seeds, 12 sampled mutations). `--full` adds 150 seeds, every mutation and the program proofs (about 2 hours in CI, [48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339)). `--pads` adds the whole-chip pad proof (28 and 19 minutes for its two jobs in CI, [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)).
 
