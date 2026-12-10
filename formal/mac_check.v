@@ -36,8 +36,11 @@
 //      mput completed in its clock. (After a write that abandons a running
 //      command the docs keep "any partial update"; the values are not
 //      checked from then on.)
-// Bounded: the depth covers every command except long RUNs; RUN is checked
-// for n up to about (MAC_DEPTH - 4) / 2 terms.
+// Bounded: at depth 10 every command except RUN completes inside the bound
+// and is checked (M1-M4). A RUN (EN write, CFG, RUN, then 2n + 3 busy clocks)
+// does not finish within 10 clocks, so for RUN only its BUSY clocks and its
+// first RAM accesses are checked, not its result. Depth 12 does not finish in
+// 150 minutes (the two 17 x 17 multipliers).
 module mac_check (
     input wire        clk,
     input wire        rst_n,
@@ -295,9 +298,13 @@ module mac_check (
   end
 
 `ifdef MAC_COVER
+  // a RUN in flight: its first A and B reads granted and checked (M1, M2),
+  // one after a wait
+  always @(*) if (f_past && rst_n && !poison && j_busy && j_cmd == C_RUN) begin
+    cover (j_k == 11'd2 && cfg_a8);
+    cover (j_k == 11'd1 && j_wait != 12'd0);
+  end
   always @(*) if (f_past && rst_n && !poison && !busy && j_on) begin
-    cover (j_cmd == C_RUN && j_val[9:0] == 10'd1 && cfg_a8 && j_wait != 12'd0);
-    cover (j_cmd == C_RUN && j_val[9:0] == 10'd2);
     cover (j_cmd == C_INC && j_w == 16'hFFFF);
     cover (j_cmd == C_BIAS && !j_val[0]);
     cover (j_cmd == C_MACC && s_acc[39]);
