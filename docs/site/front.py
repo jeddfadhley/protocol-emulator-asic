@@ -312,7 +312,7 @@ def results_page():
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee: of the {t("timing-writers")} shipped pin-writing configurations, {t("timing-fixed")} qualify for it and {t("timing-flagged")} are flagged by the timing tool ({source("docs/timing-table.md", "table")}). <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    return doc("Protocol results", f"{t('blind-total')} of sigrok’s logic-level decoders accept a transmitter written blind by a fresh AI agent, counted under the pre-registered rules; sigrok judged its pins on the reference model, transmit only. 68 with one labelled follow-up (<a href=\"#how-it-works\">how it counts</a>).", signatures() + under,
+    return doc("Protocol results", f"{t('blind-total')} sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent, counted under the pre-registered rules; sigrok judged its pins on the reference model, transmit only. 68 with one labelled follow-up (<a href=\"#how-it-works\">how it counts</a>).", signatures() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "Draws 1 and 2 on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)

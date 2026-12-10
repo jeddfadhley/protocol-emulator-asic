@@ -352,7 +352,7 @@ def main(output, viewer_dir=None):
     if not viewer:
         (out / "viewer.html").write_text(redirect("Layout tour", "tour.html"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
-              "figures/v5-block-diagram.svg", "figures/v5-band.svg",
+              "figures/v5-block-diagram.svg", "figures/v5-band.svg", "figures/wu-ladder.svg",
               "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS,
               "media/render/pemu-v5-pixel-exploded-hero-1280.png", "media/render/pemu-v5-pixel-exploded-hero-1920.png",
               "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4",

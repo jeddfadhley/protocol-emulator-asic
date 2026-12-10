@@ -56,6 +56,7 @@
         queued = true;
         requestAnimationFrame(() => { queued = false; follow(); });
       }).observe(grid, { attributes: true, attributeFilter: ["class"], subtree: true });
+      follow();   // squares lit before this script ran (the final state shown before the scroll moment starts)
     }
   });
 })();
