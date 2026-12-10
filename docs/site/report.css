@@ -75,7 +75,7 @@ body.report {font:19px/1.6 var(--sans)}
 .hero {display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:36px 0 32px}
 .report .hero h1.pix {font:400 60px/1 var(--pix);color:var(--title);letter-spacing:2px}
 .hero .desc {font:700 28px/1.25 var(--sans);margin-top:18px;max-width:22em}
-.hero .desc .cond,.report .doc-head .lead .cond {display:block;font:400 17px/1.45 var(--sans);opacity:.75;margin-top:10px}
+.hero .desc .cond {display:block;font:400 17px/1.45 var(--sans);opacity:.75;margin-top:10px}
 .hero .lede {margin-top:16px;max-width:34em}
 .hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px;font:600 17px var(--sans)}
 .report .btn,.report button {display:inline-block;font:700 17px/1 var(--sans);padding:15px 22px;text-decoration:none;background:var(--btn);color:var(--btntext);border:0;border-radius:0;cursor:pointer}

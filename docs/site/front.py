@@ -363,7 +363,7 @@ def writeup_page(text, render, extra=None):
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     contents, sections = [], []
     # Everything in the intro except the opening figure and its caption goes under the title, above the scroll moment:
-    # the first paragraph is the lead (the promise and its condition), the rest is the one-paragraph story (judge 4).
+    # the first paragraph is the lead (the tagline alone; owner), the rest is the one-paragraph story (judge 4).
     paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
     figure = [x for x in paras if x.startswith("![") or re.match(r"\*(?!\*)", x)]
     statement = [x for x in paras if x not in figure]
@@ -429,8 +429,6 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
-    for small in (STORY_SMALL, escape(STORY_SMALL), escape(STORY_SMALL, quote=False)):
-        lead = lead.replace(" " + small, f'<span class="cond">{small}</span>', 1)   # the condition, small, as on the landing page
     lead += '<br><span class="wu-meta">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")

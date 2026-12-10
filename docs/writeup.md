@@ -1,7 +1,7 @@
 <!--
 Write-up for the Jane Street x Tiny Tapeout protocol emulator competition. About 2,000 words: the story, with the
 records behind links. Run numbers, exclusion lists and long tables live in docs/verification.md.
-Numbers are sitenums values and STORY_LINE, STORY_SMALL (the lead), STORY_SENTENCE, STORY_CONDITION (in Limits), the blind headline and sub-line and the four canonical
+Numbers are sitenums values and STORY_LINE (the lead), STORY_SENTENCE and STORY_CONDITION (opening the story paragraph), the blind headline and sub-line and the four canonical
 limits are verbatim from docs/site/sitenums.py (tools/selfcheck.py checks all of it).
 The site (docs/site/front.py) puts the paragraphs before the first figure under the title, above the scroll moment, and
 links these "## " headings: Measured on an FPGA board, Protocols, Hardware and area, Limits, Check it yourself. Keep
@@ -11,9 +11,9 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 # Clock-correct.
 
-The data can't move an edge. For programs that don't branch or wait on data. A checker tells you which ones.
+The data can't move an edge.
 
-One chip speaks UART, USB, CAN, Ethernet and more by loading a short program. **Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does.** Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges. Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (in simulation, transmit only), and a one-clock spread measured on an FPGA board. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. One chip speaks UART, USB, CAN, Ethernet and more by loading a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges. Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (in simulation, transmit only), and a one-clock spread measured on an FPGA board. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
@@ -146,8 +146,6 @@ Area, from the flow's final cell report. The core is 1,208,173 µm² (8 × 4 til
 Utilisation is 61.4% with the macros. Routing sets the limit, not area: with this flow configuration the layout does not route above 55% placement density, about 30% of the standard-cell area is repair buffers, and two trials of a fourth engine did not route. [Area and timing records](verification.md#records-behind-the-write-up)
 
 ## Limits
-
-This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Beyond that:
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
 - The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 47 pin-writing configurations); two of those 18 (ws2812, ws2812_bridge) branch on data with equal-length arms, outside the proof, and only uart_tx is proved end to end.
