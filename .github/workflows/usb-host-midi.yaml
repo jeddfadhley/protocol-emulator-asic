@@ -15,9 +15,12 @@
 # The keyboard is our own model. Nothing here ran on a board.
 name: usb-host-midi
 on:
+  # create: registers the workflow when a branch is pushed; the jobs are skipped.
+  create:
   workflow_dispatch:
 jobs:
   model:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -41,6 +44,7 @@ jobs:
           path: usbmidi-model.xml
 
   rtl:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -76,6 +80,7 @@ jobs:
             test/output/usbmidi/*
 
   sigrok:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
