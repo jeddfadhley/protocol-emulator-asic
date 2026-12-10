@@ -429,6 +429,8 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
+    for small in (STORY_SMALL, escape(STORY_SMALL), escape(STORY_SMALL, quote=False)):
+        lead = lead.replace(" " + small, f'<span class="cond">{small}</span>', 1)   # the condition, small, as on the landing page
     lead += '<br><span class="wu-meta">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")

@@ -169,6 +169,9 @@ def check_power(bad):
 def check_writeup(bad):
     """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
+    from sitenums import STORY_LINE, STORY_SMALL
+    if f"\n{STORY_LINE} {STORY_SMALL}\n" not in text:
+        bad.append("writeup: the lead is not STORY_LINE followed by STORY_SMALL (sitenums.py) verbatim")
     if f"**{STORY_SENTENCE}**" not in text:
         bad.append("writeup: STORY_SENTENCE (sitenums.py) is not in docs/writeup.md verbatim")
     for pat, key, norm in WRITEUP_NUMS:
