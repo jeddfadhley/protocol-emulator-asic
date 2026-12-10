@@ -13,7 +13,9 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 The data can't move an edge.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. One chip speaks UART, USB, CAN, Ethernet and more by loading a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges. Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (in simulation, transmit only), and a one-clock spread measured on an FPGA board. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. One chip speaks UART, USB, CAN, Ethernet and more by loading a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges.
+
+Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (in simulation, transmit only), and a one-clock spread measured on an FPGA board. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
@@ -41,11 +43,11 @@ The assembler does the sum. Its timing pass lists the tick of every pin write an
 
 | Of the 72 shipped program configurations | |
 |---|---|
-| 18 | write pins on fixed ticks for all data |
-| 29 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
+| 16 | write pins on fixed ticks for all data |
+| 31 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
 | 25 | write no output pin |
 
-Of the 47 shipped pin-writing configurations, 18 qualify by this tested, unproved tool, UART transmit and the SPI controller among them. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged: those protocols themselves make timing depend on the data. [Reasons, program by program](timing-table.md)
+Of the 47 shipped pin-writing configurations, 16 qualify by this tested, unproved tool, UART transmit and the SPI controller among them. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged: those protocols themselves make timing depend on the data. [Reasons, program by program](timing-table.md)
 
 The instruction set follows the RP2040's PIO, a small programmable I/O block, and adds waits with timeouts, a CRC unit, a line decoder for USB, CAN and Ethernet receivers, and pin writes half a clock late. [Manual](isa.md#overview) · [Pins](../info.yaml)
 
@@ -87,7 +89,7 @@ Two smaller proofs support it:
 - **Reflex.** A shipped program raises an output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it, except that each host write into that engine's program memory adds exactly one clock. [Theorem](../formal/lat_reflex.v)
 - **The manual matches the engine.** One engine's RTL matches a spec written from the manual, tick by tick, for any instruction word. [formal/isa.sh](../formal/isa.sh) · [run 48385506852](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) · [What it leaves out](verification.md#1-verification-matrix)
 
-The timing tool checks the first proof's condition, program by program. In a test of the tool on the reference model with random data, 210,234 edges all fell on a listed tick, with 0 mismatches.
+The timing tool checks the first proof's condition, program by program. In a test of the tool on the reference model with random data, 210,146 edges all fell on a listed tick, with 0 mismatches.
 
 ## From model to layout
 
@@ -114,7 +116,7 @@ Each board run is kept as a **witness folder**: raw captures, logs, commands, an
 
 ![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
 
-*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; the board was then recaptured with the fix and the low times measured 835 to 840 ns and 470 to 480 ns, inside the windows.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md)
+*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; the board was then recaptured with the fix and the low times measured 835 to 840 ns and 470 to 480 ns, inside the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks for a 1-bit low time of at least 580 ns, so the [spec audit](spec-audit.md) lengthened it to 600 ns. That program has not been captured on the board yet.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md)
 
 [All board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)
 
@@ -148,7 +150,7 @@ Utilisation is 61.4% with the macros. Routing sets the limit, not area: with thi
 ## Limits
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 47 pin-writing configurations); two of those 18 (ws2812, ws2812_bridge) branch on data with equal-length arms, outside the proof, and only uart_tx is proved end to end.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 - How the 67 were counted. Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). Judged by sigrok on the reference model, transmitters only. The sweep's attempts were committed after its seed was published. dcf77 and ir_nec declare slower chip clocks (10 kHz and 1 MHz).
