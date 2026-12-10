@@ -51,7 +51,7 @@ README_NUMS = [
     (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
     (r"pin-writing configurations, (\d+) qualify", "timing-fixed", None),
     (r"qualify for the all-data guarantee and (\d+) are flagged", "timing-flagged", None),
-    (r"(\d+ of \d+) decode \(\[", "blind60-rtl", None),
+    (r"(\d+ of \d+) decode and the RTL equals", "rtl-all68", None),
     (r"`eth_tx_fcs`\]\([^)]*\) (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line`\]\([^)]*\) (\d+)", "eth-rx-line", None),
     (r"USB low-speed device \((\d+) instructions\)", "usb-dev", None),

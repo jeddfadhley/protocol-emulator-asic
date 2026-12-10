@@ -89,7 +89,7 @@ Two smaller proofs support it:
 - **Reflex.** A shipped program raises an output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it; only a host write into that engine's program memory can, by exactly one clock. [Theorem](../formal/lat_reflex.v)
 - **The manual matches the engine.** One engine's RTL matches a spec written from the manual, tick by tick, for any instruction word. [formal/isa.sh](../formal/isa.sh) · [run 48385506852](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) · [What it leaves out](verification.md#1-verification-matrix)
 
-The timing tool checks the first proof's condition, program by program. Run against the reference model with random data, 210,602 edges all fell on a listed tick, with 0 mismatches. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
+The timing tool checks the first proof's condition, program by program. Run against the reference model with random data, 210,982 edges all fell on a listed tick, with 0 mismatches. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
 
 ## From model to layout
 
