@@ -39,8 +39,14 @@ set_property -dict { PACKAGE_PIN L2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PUL
 set_property -dict { PACKAGE_PIN J2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[2]}]
 set_property -dict { PACKAGE_PIN G2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[3]}]
 set_property -dict { PACKAGE_PIN H1   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[4]}]
-set_property -dict { PACKAGE_PIN K2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[5]}]
-set_property -dict { PACKAGE_PIN H2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[6]}]
+## USB host variant (branch usb-host-midi): no pull-up on JA8 (PEMU pin 5, USB D+)
+## and JA9 (PEMU pin 6, USB D-). The host side of a USB link has 15 kOhm
+## pull-downs; an FPGA weak pull-up (tens of kOhm) against one would hold an
+## idle line near the input threshold. Wrapper constraint only: the chip is
+## unchanged. Other demos that use pins 5 and 6 as open-drain lines (I2C on
+## JA9) need the standard bitstream or external pull-ups.
+set_property -dict { PACKAGE_PIN K2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[5]}]
+set_property -dict { PACKAGE_PIN H2   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST } [get_ports {JA[6]}]
 set_property -dict { PACKAGE_PIN G3   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLTYPE PULLUP } [get_ports {JA[7]}]
 
 ## Pmod JB: PEMU pins 8-14 (uo_out[0..6]); JB10 unused

@@ -1,0 +1,102 @@
+# Chronium as a USB full-speed host for a simulated USB-MIDI keyboard
+# (sw/pemu/usbmidi.py; firmware only, simulation only). By hand:
+#     gh workflow run usb-host-midi.yaml --ref <branch>
+#
+#   model   sw/tests/test_usbmidi.py on the Python model: enumeration, 10
+#           notes, the fussy device, another endpoint, two broken-firmware
+#           checks, and sigrok's decoders through the stand-in
+#   rtl     the three scenarios on the RTL (Icarus + cocotb, through the SPI
+#           host port), one job each; the timing summary goes to the job
+#           summary and the artifact
+#   sigrok  the real sigrok-cli (Ubuntu's, with the decoders of the pinned
+#           libsigrokdecode commit) decodes a 100 MHz trace of D+ and D-:
+#           its packets must be the ones the device model logged
+#
+# The keyboard is our own model. Nothing here ran on a board.
+name: usb-host-midi
+on:
+  workflow_dispatch:
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - name: Model tests
+        run: cd sw && python -m pytest -q -n 4 tests/test_usbmidi.py --junitxml=../usbmidi-model.xml
+      - name: Summary (the plain scenario again, for its numbers)
+        run: |
+          cd sw
+          echo '## usb_host_midi on the model' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          python -m pemu.usbmidi sim | tee -a $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: usbmidi-model
+          path: usbmidi-model.xml
+
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [usb_host_midi, usb_host_midi_fussy, usb_host_midi_other_endpoint]
+    name: rtl ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - name: The scenario on the RTL
+        run: |
+          cd test
+          # no waveform (tb.v NO_DUMP): millions of clocks
+          COMPILE_ARGS=-DNO_DUMP make COCOTB_TEST_MODULES=test_usbmidi_rtl COCOTB_TEST_FILTER='test_${{ matrix.scenario }}$' \
+               COCOTB_RESULTS_FILE=results_usbmidi.xml USBMIDI_OUT=$PWD/output/usbmidi
+          test -f results_usbmidi.xml && ! grep -E 'failure|error' results_usbmidi.xml
+          test -f output/usbmidi/${{ matrix.scenario }}.json
+          echo '## ${{ matrix.scenario }} on the RTL (Icarus)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat output/usbmidi/${{ matrix.scenario }}.json >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: usbmidi-rtl-${{ matrix.scenario }}
+          path: |
+            test/results_usbmidi.xml
+            test/output/usbmidi/*
+
+  sigrok:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          sigrok-cli --version | head -3
+      - name: Export the trace (and decode it with the stand-in)
+        run: cd sw && python -m pemu.usbmidi sigrok --export ../out/usbmidi-sigrok
+      - name: The real sigrok-cli, decoders at the pinned commit
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          cd sw
+          echo '## sigrok-cli on the USB host trace (usb_signalling + usb_packet, full speed, 100 MHz)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          python -m pemu.usbmidi sigrok --judge ../out/usbmidi-sigrok | tee -a $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: usbmidi-sigrok
+          path: out/usbmidi-sigrok
