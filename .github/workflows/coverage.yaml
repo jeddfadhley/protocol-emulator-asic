@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  OSS_CAD_DATE: '2026-11-01'
+  VERILATOR_TAG: v5.052
 
 jobs:
   coverage:
@@ -41,22 +41,25 @@ jobs:
           cache-dependency-path: test/requirements.txt
       - name: Install Python packages
         run: pip install -r test/requirements.txt
-      - name: Cache OSS CAD Suite
-        id: oss
+      # Verilator 5.052, the release test/coverage/README.md was measured with:
+      # counter kinds differ between releases, so the numbers compare only on it.
+      - name: Cache Verilator ${{ env.VERILATOR_TAG }}
+        id: vl
         uses: actions/cache@v6
         with:
-          path: ~/oss-cad-suite
-          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
-      - name: Install OSS CAD Suite (Verilator)
-        if: steps.oss.outputs.cache-hit != 'true'
+          path: ~/verilator
+          key: verilator-${{ env.VERILATOR_TAG }}-ubuntu-24.04
+      - name: Build Verilator ${{ env.VERILATOR_TAG }}
+        if: steps.vl.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
-            | tar -xz -C ~
+          sudo apt-get install -y git help2man perl make autoconf g++ flex bison ccache libfl2 libfl-dev zlib1g zlib1g-dev
+          git clone --depth 1 --branch "$VERILATOR_TAG" https://github.com/verilator/verilator.git "$RUNNER_TEMP/vsrc"
+          cd "$RUNNER_TEMP/vsrc" && autoconf && ./configure --prefix="$HOME/verilator" && make -j4 && make install
       - name: Coverage (test/coverage/run.sh)
         run: |
           set -euo pipefail
-          export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          verilator --version
+          export PATH="$HOME/verilator/bin:$PATH"
+          verilator --version | tee /dev/stderr | grep -q "Verilator 5.052 " || { echo "not Verilator 5.052"; exit 1; }
           export TMPDIR="$RUNNER_TEMP"
           test/coverage/run.sh | tee "$RUNNER_TEMP/coverage-summary.txt"
           d=$(ls -d "$RUNNER_TEMP"/pemu-cover.* | head -n 1)
