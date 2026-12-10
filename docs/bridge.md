@@ -23,8 +23,7 @@ Files:
 - sigrok judge: `sw/pemu/dmx_bridge_judge.py`;
 - board tools: `sw/pemu/bridge_measure.py`.
 
-The pipe and its first feasibility test are described in
-`docs/bridge-feasibility.md`.
+The pipe's checks on the model are in `sw/tests/test_bridge.py`.
 
 ## How it works
 

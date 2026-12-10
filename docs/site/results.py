@@ -171,4 +171,5 @@ def signatures():
     """The scroll section, and the sprite both of its copies draw from."""
     stage, steps = figure(True)
     static, _ = figure(False)
-    return sprite() + section("grid", static, stage, steps, track=36, pre=True)
+    return sprite() + section("grid", static, stage, steps, track=84, pre=True, first=36,
+                                     holds=[(1.92, 0.3), (2.92, 0.3), (3.92, 0.3), (4.95, 0.8)])   # after each round; the final count

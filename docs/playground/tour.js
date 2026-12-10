@@ -225,7 +225,7 @@
         [SITE + "writeup.html", "The write-up", "How Chronium works and how it was checked."],
         [SITE + "verification.html#timing-proof", "Timing proof", "Assumptions and pad assertions."],
         [SITE + "results.html", "Blind protocols", "Programs written from the manual alone."],
-        [SITE + "listen.html", "The band", "A recording from the simulated pins."],
+        [SITE + "demos.html", "Demos", "Video and a DMX-to-WS2812 bridge on the same engines."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },
   ];

@@ -1,15 +1,14 @@
 # Media for the video and write-up
 
-Ready-made visuals for the shot list in `docs/drafts/video-script.md`. Everything
+Ready-made visuals for the video. Everything
 here is **SIMULATION / BROWSER** material or a graphic. None of it is real-hardware
 footage. All video is 1920x1080 H.264 MP4. Each GIF is a smaller copy for the web
 (under 8 MB).
 
 ## audio/ (music, SIMULATION)
 
-`smooth-grooves-band.wav` (and an `.mp3` copy for the website's listen
-page): *Smooth Grooves*, an original composition of mine, played by the
-PEMU band (docs/band.md). It is rendered from the reference model's pin
+`smooth-grooves-band.wav` (and an `.mp3` copy): *Smooth Grooves*, an original composition of mine, played by the
+PEMU band (`sw/pemu/band.py`). It is rendered from the reference model's pin
 output by `sw/board/midi2pemu.py`, which also checks that every pin played
 exactly what it was given. The drums were transcribed from a drum loop
 recording by `sw/board/drums2midi.py`.
@@ -61,7 +60,7 @@ Mono fonts. Green = real hardware, blue = simulation, rose = v5.
   `lt-shot1-grid`, `lt-shot1-promise`, `lt-shot3-decoders`, `lt-shot5-xray-sim`,
   `lt-shot6-remote`, `lt-shot7-vga`, `lt-shot7-music`.
 
-The headline numbers come only from `docs/engineering-log.md` (2026-12-05):
+The headline numbers come only from the engineering log of 2026-12-05 (kept off `main`):
 - 180/180 outside AI tests pass on the RTL (round 1: 60/60, round 1b: 120/120).
 - Those tests catch 56/59 planted bugs (95%).
 - The real sigrok-cli and the stand-in agree on 33/33 decoder runs.
@@ -87,12 +86,10 @@ python3 -m http.server 8765 -d $D/site &          # the scripts expect this port
 cd docs/media/src
 python3 rec_xray.py $D/out                       # X-ray clips
 python3 rec_play.py $D/out vga uart judges       # playground + judges clips
-python3 -c "import cdp; cdp.render_animation('http://localhost:8765/mediasrc/promise.html', 13.5, '$D/f1', 'promise.mp4', 'promise.gif')"
 python3 -c "import cdp; cdp.render_animation('http://localhost:8765/mediasrc/pipeline.html', 15, '$D/f2', 'pipeline.mp4', 'pipeline.gif')"
 ```
 
-Cards: open `cards.html?c=<name>` (the names are in `CARDS` in the file) and take a
-screenshot at 1920x1080 with a transparent default background (see `cdp.still`). The
+The cards and the promise animation were made from pages now kept off `main`. The
 checklist is `lab-checklist.html` printed to PDF at A4. Everything needs Google
 Chrome, Python's `websocket-client`, and ffmpeg. The judges' page was captured on
 2026-12-05; run `rec_play.py … judges` again after that page changes.

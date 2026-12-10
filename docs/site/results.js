@@ -1,5 +1,5 @@
 // Results figure (results.py). The scope shows one decoder: its name, the judged run, its pins and what sigrok's decoder
-// printed. In the scroll stage it follows the square that passed last. Hovering, focusing or tapping a square shows that one
+// printed. In the scroll stage it follows the square that passed last, one full sweep at a time. Hovering, focusing or tapping a square shows that one
 // at once (the latest wins; nothing queues), and leaving the squares returns to the scroll's. Each change redraws the trace
 // behind one scanline sweep (a CSS animation, restarted). The fully lit fallback figure answers the same way.
 // ?traces=family colours by the decoder's first sigrok tag instead of the pink-to-cyan run across the squares.
@@ -39,11 +39,22 @@
     grid.addEventListener("focusout", e => { if (!grid.contains(e.relatedTarget)) resume(); });
     if (live) {
       // the stage: scrolly.js gives each square the class "on" as it passes; the scope follows the last one
-      let queued = false;
+      // Each sweep (0.7 s, results.css) finishes before the next decoder is drawn; squares lit meanwhile are skipped to
+      // the latest one.
+      const SWEEP = 700;
+      let queued = false, until = 0, timer = 0;
+      const follow = () => {
+        timer = 0;
+        const now = latest();
+        if (now === last) return;
+        const wait = until - performance.now();
+        if (wait > 0) { timer = setTimeout(follow, wait); return; }
+        last = now; held = null; show(now); until = performance.now() + SWEEP;
+      };
       new MutationObserver(() => {
-        if (queued) return;
+        if (queued || timer) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; const now = latest(); if (now !== last) { last = now; held = null; show(now); } });
+        requestAnimationFrame(() => { queued = false; follow(); });
       }).observe(grid, { attributes: true, attributeFilter: ["class"], subtree: true });
     }
   });

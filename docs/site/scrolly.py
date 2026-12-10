@@ -297,8 +297,20 @@ def ladder(d):
 SCENES = {"claim": claim, "ladder": ladder}
 
 
-def section(name, static, stage, steps, track=46, pre=False):
-    """One scroll section. static is what it replaces (shown whenever the stage is not); track is svh of scroll a step.
+# Pacing (owner, 10 Dec: the scroll moments were too easy to scroll past). TRACK is svh of scroll per step on wide
+# screens, about 2.3 times the first pacing; phones get PHONE times the first pacing (scrolly.css). HOLDS are stretches of
+# scroll with no change, (at f, length in steps), after each key stage: the reader sees the payoff before the next stage.
+TRACK, PHONE = 105, 1.5
+HOLDS = {
+    "claim": [(0.8, 0.3), (1.9, 0.8), (2.65, 0.6)],   # grid drawn; the usual edges drifted; Chronium's did not
+    "ladder": [(0.85, 0.35), (1.85, 0.35), (2.85, 0.35), (3.85, 0.35), (4.6, 0.5)],
+}
+
+
+def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=46):
+    """One scroll section. static is what it replaces (shown whenever the stage is not); track is svh of scroll a step;
+    first is the original per-step track, from which the phone track is PHONE times (plus the old 6 svh phone margin).
+    holds: [(at, length)] stretches of scroll that leave the stage at f = at (scrolly.js).
     pre: until the scroll moment starts (the stage is not yet pinned), the stage shows its final state, so a page whose
     stage is on the first screen never opens on an empty frame."""
     caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3><p>{body}</p></div>'
@@ -306,13 +318,16 @@ def section(name, static, stage, steps, track=46, pre=False):
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
     hint = ('<p class="sc-hint" data-k="o 0.05:1 0.3:0" aria-hidden="true"><span class="lab">Scroll</span>'
             '<svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path d="M3 0h1v5h1v1h-1v1h-1v-1h-1v-1h1zM1 4h1v1h-1zM5 4h1v1h-1z" fill="currentColor"/></svg></p>')
-    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''} style="--n:{len(steps)};--track:{track}svh">'
+    total = len(steps) + sum(h for _, h in holds)          # the track is longer by the holds
+    hold = (' data-holds="' + ",".join(f"{num(a)}:{num(h)}" for a, h in holds) + '"') if holds else ""
+    style = f"--n:{num(total)};--track:{track}svh;--track-m:{num(PHONE * (first + 6))}svh"
+    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''}{hold} style="{style}">'
             f'<div class="sc-static">{static}</div>'
             f'<div class="sc-pin"><div class="sc-stage">{stage}</div>'
             f'<div class="sc-foot"><ol class="sc-pips" aria-hidden="true">{pips}</ol>{hint}<div class="sc-caps">{caps}</div></div></div>'
             f'<div class="sc-track"></div></div>')
 
 
-def scrolly(name, static, track=46):
+def scrolly(name, static, track=TRACK):
     stage, steps = SCENES[name](read_json(DOCS / "site/scrolly-uart.json"))
-    return section(name, static, stage, steps, track)
+    return section(name, static, stage, steps, track, holds=HOLDS.get(name, ()))

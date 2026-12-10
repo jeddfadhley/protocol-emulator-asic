@@ -32,8 +32,10 @@ TOOLS = ["playground"]
 # Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
 RETIRED = {
     "extras.html": ("Demos", "demos.html"),
-    "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
-    "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
+    "band.html": ("Demos", "demos.html"), "instruments.html": ("Reference", "reference.html"),
+    "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Demos", "../demos.html"),
+    # The music pages moved off main (owner, 10 Dec); the music firmware stays in sw/.
+    "listen.html": ("Demos", "demos.html"),
     # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
     "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
     "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
@@ -49,9 +51,9 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("tour.html", "Tour"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
+SECTION_OF = {"power.html": "reference.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
-LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "power")}
 
 
 # Paints the page-transition band (transition.css): each navigation picks one family of adjacent
@@ -230,8 +232,7 @@ def reference(viewer):
     cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
-    tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
-             ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
+    tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model.")]
     def grid(items):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
@@ -391,9 +392,7 @@ def main(output, viewer_dir=None):
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js"], styles=["scrolly.css", "results.css"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
-        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
-    (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
-        description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
+        ["report.js"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
         description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
@@ -415,9 +414,6 @@ def main(output, viewer_dir=None):
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
-    (out / "demos.js").write_text("PemuBand.attachAll();\n")
-    for script in ["band-smooth-grooves.js", "band-viz.js"]:
-        shutil.copyfile(DOCS / "midi" / script, out / "midi" / script)
     for name, body in manuals(render_md).items():
         body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{name}.md"')
         if name not in REFERENCE:

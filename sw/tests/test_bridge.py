@@ -1,7 +1,7 @@
 """The engine-to-engine pipe through the packet RAM (pemu/scenarios_bridge.py)
 on the Python model: B sends exactly A's data, in order, with no host action
 after setup, and the latency of every frame is inside the predicted window.
-docs/bridge-feasibility.md has the results."""
+docs/bridge.md describes the bridge."""
 
 import asyncio
 import random

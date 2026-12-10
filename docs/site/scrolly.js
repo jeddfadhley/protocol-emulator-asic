@@ -2,6 +2,7 @@
 // f runs from 0 to the number of steps while the section's track scrolls past. Every element with data-k lists keyframes
 // against f: "o" opacity, "x"/"y" shift, "sy" vertical scale, "w" windows where it is visible, "n" a number as text,
 // "c" the point from which it has the class "on". A section with data-pre="end" shows its final state until it pins.
+// data-holds="at:len,..." adds stretches of scroll (len steps each) during which f stays at "at": pauses, not scroll-jacking.
 // Only opacity and transform change per frame. Without this script, under reduced motion, in print, or when the window is
 // too short to hold the pinned block, the section's static figure shows instead (scrolly.css).
 (function () {
@@ -22,7 +23,8 @@
     return k[k.length - 1][1];
   }
   const S = secs.map(sec => ({
-    sec, pre: sec.dataset.pre === "end", pin: sec.querySelector(".sc-pin"), track: sec.querySelector(".sc-track"), n: +sec.dataset.steps, top: 0, last: -1,
+    sec, pre: sec.dataset.pre === "end",
+    holds: (sec.dataset.holds || "").split(",").filter(Boolean).map(h => h.split(":").map(Number)), pin: sec.querySelector(".sc-pin"), track: sec.querySelector(".sc-track"), n: +sec.dataset.steps, top: 0, last: -1,
     caps: [...sec.querySelectorAll(".sc-cap")], pips: [...sec.querySelectorAll(".sc-pips li")],
     items: [...sec.querySelectorAll("[data-k]")].map(el => ({ el, tr: parse(el), svg: el.ownerSVGElement, d: +(el.dataset.d || 0), unit: 1, text: null })),
   }));
@@ -50,7 +52,9 @@
       if (!s.live) continue;
       const r = s.sec.getBoundingClientRect();
       if (r.bottom < -200 || r.top > innerHeight + 200) continue;
-      let f = s.n * clamp((s.top - r.top) / s.track.offsetHeight, 0, 1);
+      // u runs over the steps plus the holds; a hold is a stretch of scroll that leaves f where it is
+      let f = (s.n + s.holds.reduce((a, h) => a + h[1], 0)) * clamp((s.top - r.top) / s.track.offsetHeight, 0, 1);
+      for (const [a, len] of s.holds) { if (f <= a) break; if (f <= a + len) { f = a; break; } f -= len; }
       if (s.pre && f <= 0) f = s.n;   // data-pre="end": the final state until the scroll moment starts
       if (f === s.last) continue;
       s.last = f;

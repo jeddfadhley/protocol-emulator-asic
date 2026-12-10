@@ -330,22 +330,19 @@ def quadrant(anchor, name, line, visual, more, href):
 
 
 def demos_page():
-    """One screen: three live demos; Audio takes the full second row."""
+    """One screen: two live demos side by side."""
     video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
     bridge = ('<img src="figures/board-bridge-quad.svg" width="760" height="430" alt="Histogram of 5,000 bridge latencies measured on '
               'the FPGA board, in a band 120 ns wide">')
-    audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
-             'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
-    grid = ('<div class="quads three">'
+    grid = ('<div class="quads">'
             + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
                        f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
             + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames inside the predicted window.", bridge, "How it works", f"{REPO}/blob/{REV}/docs/bridge.md")
-            + quadrant("audio", "Audio", "Three engines play a band on ten pins. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
-    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Three programs on the same three engines.</p></div>'
+    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Two programs on the same three engines.</p></div>'
             + grid + '<span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 
 

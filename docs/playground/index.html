@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data; the timing tool says which programs qualify. Run its firmware in your browser.">
+<meta name="description" content="Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent. Run its firmware in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -380,7 +380,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data; the timing tool says which programs qualify. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -3375,7 +3375,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         [SITE + "writeup.html", "The write-up", "How Chronium works and how it was checked."],
         [SITE + "verification.html#timing-proof", "Timing proof", "Assumptions and pad assertions."],
         [SITE + "results.html", "Blind protocols", "Programs written from the manual alone."],
-        [SITE + "listen.html", "The band", "A recording from the simulated pins."],
+        [SITE + "demos.html", "Demos", "Video and a DMX-to-WS2812 bridge on the same engines."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },
   ];
@@ -3868,7 +3868,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       } else box.appendChild(notes);
       const more = document.createElement("p");
       more.className = "caption";
-      more.innerHTML = '<a href="../listen.html">Band recording with the piano roll</a>.';
+      more.innerHTML = '<a href="../demos.html">More demos</a>.';
       box.appendChild(more);
     }
     box.hidden = false;

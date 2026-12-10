@@ -633,8 +633,7 @@ the programs to run, for example `formal/prog/run.sh yices spi_master`.
 On v5 the same eight proofs run on v5's engine (`formal/prog/*_spec.v`
 adapted: the 9-bit fetch address, the instruction SRAM's address register
 modelled, so each word arrives a clock after its address as on the chip,
-no host IMEM writes, the extension bank off and the MAC idle). Results on
-v5 are in the stage merge log (`docs/v5-plan.md`).
+no host IMEM writes, the extension bank off and the MAC idle).
 
 ### Gates equal RTL: sequential equivalence (`formal/gates_eq.sh`)
 

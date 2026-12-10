@@ -254,7 +254,7 @@ def timing():
 
 # ---------------------------------------------------------------- 6. band
 def band():
-    # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm; pins and resistors as in docs/band.md
+    # roles: sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm
     s = Svg(300, "The Chronium band: what each engine plays",
             "Engine 0 plays the chord, up to four notes at once, on pins 0 to 3. Engine 1 plays the melody, the "
             "bass and a counter-melody on pins 4 to 7. For both, the host computes every note edge and the chip times them. Engine 2 "

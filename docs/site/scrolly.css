@@ -41,7 +41,7 @@
   .sc-stage .sc-w {display:none}
   .sc-stage .sc-n {display:block}
   .sc-js .scrolly:not(.sc-off) > .sc-pin {padding:12px 12px 14px;margin-inline:-6px}
-  .sc-js .scrolly:not(.sc-off) > .sc-track {height:calc(var(--n) * (var(--track,46svh) + 6svh))}
+  .sc-js .scrolly:not(.sc-off) > .sc-track {height:calc(var(--n) * var(--track-m,calc(var(--track,46svh) + 6svh)))}
   .sc-foot {grid-template-columns:1fr auto;gap:8px 12px}
   .sc-head {display:block}
   .report .sc-head .sc-judge {margin-top:6px}

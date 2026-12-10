@@ -1,5 +1,5 @@
-"""The 128-run-window check (docs/v5-stage-designs.md 3.4, owner decision 2 in
-docs/v5-plan.md): the round-3 model evaluated on the windows the on-chip
+"""The 128-run-window check (docs/v5-stage-designs.md 3.4, an owner
+decision): the round-3 model evaluated on the windows the on-chip
 recogniser stores, before firmware is written. VAL / TRAIN only (ROUND3.md
 honesty rules: FRESH-TEST and FRESH-IR stay locked).
 
