@@ -201,7 +201,7 @@ def layers():
             "model on every clock, with coverage gates and random memory start-up. AI-assisted "
             "verification: tests written by another company's AI, the public-draw protocol test judged by sigrok, and "
             "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test, "
-            "passing the template static timing at 66 MHz (generic I/O constraints, one RC corner).")
+            "timed gate-level simulation at 66 MHz on three corners, and our own timing constraints met at 50 MHz.")
     s.title(16, 30, "Three kinds of verification, one chip")
     cols = (("Formal methods", "proof for every input",
              ("Timing proof at the pads", "Engine, FIFO, DMA proofs", "Programs vs their specs")),
@@ -218,7 +218,7 @@ def layers():
             s.box(x + 14, 112 + j * 44, 220, 34, "b", 4)
             s.text(x + 124, 134 + j * 44, it, 14, "t", "middle")
     s.box(16, 262, 768, 52, "g", 6)
-    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, template static timing at 66 MHz")
+    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, timed gate level at 66 MHz, own timing constraints at 50 MHz")
     s.save("v5-verification-layers.svg")
 
 

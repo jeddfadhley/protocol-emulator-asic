@@ -148,10 +148,22 @@ SDK sets the RP2350 system clock to 100 MHz for this: the 12 MHz crystal
 through the PLL, divided by 2. The loader checks that the system clock
 divides exactly into a 50% duty clock, and stops the clock if it does not.
 For a 66 MHz test, use `chronium.Board(clock_hz=66_000_000)`, which gives
-a 132 MHz system clock. 66 MHz is static timing only (+0.617 ns slow
-corner, template I/O constraints, 50% duty cycle assumed); timed
-simulation ran at 50 MHz, and nothing was simulated above it
-([docs/info.md](info.md)).
+a 132 MHz system clock. Timed gate-level simulation passes at 66 MHz on
+all three corners. Our own timing constraints, with Tiny Tapeout's 5 ns pad
+delay estimate, pass at 50 MHz, and at 60 MHz with a 50% duty cycle
+(+0.733 ns, slow corner). At 66 MHz they miss by up to 0.8 ns
+(falling-edge-to-pad paths), so treat 66 MHz as a test. The PWM clock is 50%
+duty at the RP2350 pin; the duty at the tile, after the pad and clock mux, is
+not known ([docs/signoff-extra.md](signoff-extra.md)).
+
+The RP2350 drives `ui_in` and `uio_in` with no timing relation to the
+project clock. Every one of those pins enters a two-flop synchroniser, so the
+negative input hold slack in the sign-off checks (-1.37 ns, slow corner,
+for an input that changes right at the clock edge) can only move a change by
+one clock. `rst_n` is not synchronised. A release near a clock edge can let
+some flip-flops leave reset one clock before others. After reset the engines
+are stopped and the SPI slave is idle, so the RTL suggests this is harmless.
+No simulation has tested it.
 
 The frequency is only as accurate as the board's crystal. The competition
 FAQ reports one demo board measured at +92 ppm, and says other boards will

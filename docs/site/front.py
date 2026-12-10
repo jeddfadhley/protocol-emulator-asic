@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, run, t
+from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -73,7 +73,7 @@ def hero():
 <p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
 <p class="lede">{escape(STORY_SENTENCE)} One chip speaks UART, SPI, I²C, USB, CAN and Ethernet by loading a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Scope: programs whose branches and waits do not depend on the data. A timing tool qualifies {t("timing-fixed")} of the {t("timing-writers")} shipped pin-writing program configurations. Blind tests ran in simulation. <a href="verification.html#limits">Limits</a></p>
-<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner); simulated with cell delays at {t("gl-timed-clock")}.</p>
+<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; simulated with cell delays at {t("signoff-clock")} on three corners; our own timing constraints pass at {t("run-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
 {hero_spin()}</div>'''
@@ -200,8 +200,8 @@ def evidence_rows():
         ("Gates equal RTL; gate-level simulation",
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With cell delays from the sign-off SDF at "
          f"{t('gl-timed-clock')} (20 ns clock), the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')} (the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test)."
-         + (f" At the sign-off clock (15.15 ns): {run('gl-timed-66-run', 'run')}." if N["gl-timed-66-run"] else ""),
-         "Wire delays, setup/hold checks and SRAM timing (those rest on static timing analysis); three long bit-error-rate tests.", run("gl-timed-run", "Timed run") + " · " + run("eq-run", "Equivalence run")),
+         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners.",
+         "Wire delays, setup/hold checks and SRAM timing (those rest on static timing analysis); three long bit-error-rate tests.", run("gl-timed-run", "Timed run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + (f" All 68 through SPI on the RTL: {t('rtl-all68')} ({run('rtl-all68-run', 'run')})." if N["rtl-all68"] else ""),
@@ -210,11 +210,11 @@ def evidence_rows():
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
          "A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
-        ("Layout sign-off", f"Static timing only: passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
-         f"{t('signoff-slack')}, under the Tiny Tapeout template's I/O constraints (4 ns I/O delay, 6 fF load; no project SDC). "
-         f"Paths launched on the falling edge get half a period: worst pad slack {t('pad-slack')}, worst internal +0.759 ns (SPI clock synchroniser to packet-RAM write enable), "
-         f"slow corner, assuming a 50% duty cycle. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. Vectorless power at 66 MHz: 17.9 mW typical, 22.3 mW fast corner. The IR-drop step had no voltage sources and shows nothing. The chip is run at {t('run-clock')}; the competition FAQ says "
-         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', "Simulation above 50 MHz; real pad loads and delays; static timing analysis is a model.", run("signoff-run", "gds run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
+        ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
+         f"{t('signoff-slack')}. {TIMING_SUMMARY} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
+         f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
+         f"Vectorless power at 66 MHz: 17.9 mW typical, 22.3 mW fast corner. {IR_SUMMARY} The chip is run at {t('run-clock')}; the competition FAQ says "
+         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', "Real pad loads and delays; the 60 MHz figures are from a local run of the same script; static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
     ]
 
 
@@ -267,8 +267,7 @@ def the_chip():
     """The chip at a glance (moved here from the write-up's opening, judge panel round 2)."""
     rows = [("Process and size", f"IHP 130 nm (SG13CMOS5L), Tiny Tapeout {t('tile')}"),
             ("Inside", "3 programmable engines, 16-bit instructions, 512 words of program memory each"),
-            ("Clock", f"firmware assumes {t('run-clock')}; passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner; static timing only) under the Tiny Tapeout template's "
-                      f"I/O constraints (4 ns I/O delay, 6 fF load; no project SDC); timed gate-level simulation ran at {t('gl-timed-clock')}"),
+            ("Clock", f"firmware assumes {t('run-clock')}. {TIMING_SUMMARY}"),
             ("Status", "layout passes Tiny Tapeout's flow checks; the same RTL runs on a Basys 3 FPGA board")]
     return ('<div class="tw"><table class="stack"><tbody>' + "".join(f'<tr><th scope="row">{a}</th><td data-label="{a}">{b}</td></tr>' for a, b in rows)
             + '</tbody></table></div>')
@@ -455,10 +454,10 @@ def stat_tables(markup):
                     configs, markup, count=1, flags=re.S)
     def hardware(m):
         r = dict(c for c in rows(m.group(0)) if len(c) == 2)
-        slack, checks, mem = r.get("Setup slack at 66 MHz, slow corner", ""), r.get("DRC, LVS, antenna", ""), r.get("Memories", "")
+        slack, checks, mem = r.get("Setup slack at 66 MHz, slow corner, template I/O constraints", ""), r.get("DRC, LVS, antenna", ""), r.get("Memories", "")
         if not (re.fullmatch(r"\+[\d.]+ ns", slack) and checks.startswith("0, 0, 0; ") and mem.startswith("three 512 × 16 SRAM blocks (programs), one ")):
             return m.group(0)
-        return ('<div class="stats">' + stat(slack, "setup slack at 66 MHz, slow corner")
+        return ('<div class="stats">' + stat(slack, "setup slack at 66 MHz, slow corner, template I/O constraints")
                 + stat("0, 0, 0", "DRC, LVS and antenna errors; " + checks.split("; ", 1)[1])
                 + stat("4 SRAM blocks", mem) + '</div>')
     return re.sub(r'<div class="tw"><table>\s*<thead>\s*<tr>\s*<th></th>\s*<th></th>\s*</tr>\s*</thead>\s*<tbody>\s*<tr>\s*<td>Memories</td>.*?</table></div>',

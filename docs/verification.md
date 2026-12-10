@@ -284,7 +284,7 @@ More bugs found by the checks are listed in
   "Tiny Tapeout has confirmed 60 MHz is OK"
   ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)).
   The layout passes the template STA at 66 MHz (generic I/O constraints,
-  one RC corner; 15.15 ns); this is static timing only, and no simulation ran above 50 MHz. The constraints are
+  one RC corner; 15.15 ns). The constraints are
   the template's: 4 ns input and output delay (the template's value at
   50 MHz, kept at 66 MHz by `IO_DELAY_CONSTRAINT` in
   [src/config.json:35](../src/config.json)) and a 6 fF output load; there
@@ -302,16 +302,35 @@ More bugs found by the checks are listed in
   worst at +0.759 ns from the SCK synchroniser (`u_spi.sck_s[0]`,
   [src/pe_spi.v:52](../src/pe_spi.v)) to the packet RAM's write enable
   `A_WEN`. Both assume a 50% duty cycle; at 66 MHz the clock's low phase
-  must be at least about 6.8 ns. At 50 MHz, scaled from the 66 MHz run
-  and not re-analysed, the slow-corner margin is about +5.5 ns on
-  full-cycle and about +3.2 ns on half-cycle register paths. Timed
-  gate-level simulation ran at 50 MHz only (20 ns clock, run
-  48388480514); a run at 15.15 ns is queued and not yet recorded.
+  must be at least about 6.8 ns.
+  **Timed gate level at 66 MHz.** With cell delays from the sign-off SDF
+  and a 15.15 ns clock, 181 of 181 chip tests pass at the typical, slow and
+  fast corners (run 48442610619; the 3 long BERT tests left out). At 50 MHz
+  (20 ns), 178 of 178 (run 48388480514).
+  **Our own constraints** (`signoff/chronium_signoff.sdc`: 4 or 5 ns pad
+  delays, 45/50/55% duty cycle, input hold with 0 ns minimum delay; run
+  48443093657). At 50 MHz every case passes; the worst setup is +1.399 ns.
+  At 66 MHz, slow corner, setup passes with 4 ns pads (+0.616 ns, 0.000 at
+  55% high) and fails with 5 ns pads: -0.026 ns at 50% duty and -0.783 ns at
+  55%, on pad outputs launched on the falling edge. At 60 MHz (local run of
+  the same script and inputs, `signoff/sta-60mhz-local.txt`) it passes with
+  5 ns pads at 45% and 50% duty (+0.733 ns at 50%) and misses by 0.101 ns at
+  55% high. Output hold is positive. Input hold is negative at every corner
+  (-1.372 / -0.998 / -0.784 ns, slow/typ/fast): the clock reaches the first
+  flip-flop about 1.35 ns after the pin, so an input that changes within that
+  time after an edge may be captured one clock early. Every `ui_in` and
+  `uio_in` bit enters a two-flop synchroniser
+  ([src/pe_core.v:487](../src/pe_core.v), [src/pe_spi.v:106](../src/pe_spi.v));
+  the only other use is the `ui_in[7]` strap, read while reset is held,
+  so this moves a change by at most one clock. `rst_n` is not synchronised;
+  see [signoff-extra.md](signoff-extra.md#what-the-negative-input-hold-means).
 - **Power and IR drop.** Power is an estimate: 13 mW typical at 50 MHz
   from gate-level activity ([power.md](power.md)); the flow's vectorless
   figure at 66 MHz is 17.9 mW typical and 22.3 mW at the fast corner (gds
-  run 48342849016). The IR-drop step ran with no voltage sources
-  (`VSRC_LOC_FILES` unset), so it shows nothing; no IR result is claimed.
+  run 48342849016). Static IR drop at 1.08 V with 26 voltage sources per
+  net at the Metal4 strap tops (run 48443093657): worst 10.9 mV (1.01%)
+  with the `power_eth_loopback` activity, 9.6 mV with default activity.
+  The source placement is a model of the Tiny Tapeout grid.
 - **Repair buffers.** About 30% of the standard-cell area is
   timing-repair buffers (13,079 cells, 159,898 µm²), 3,818 of them hold
   buffers: with 0.5 to 0.7 ns of clock skew, 2,316 of the 2,430

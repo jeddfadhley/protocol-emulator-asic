@@ -128,7 +128,7 @@ WRITEUP_NUMS = [
     (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
     (r"and (\d+) were real test gaps", "mutate-gaps", None),
     (r"leaving (\d+) open", "mutate-open", None),
-    (r"slow corner \| (\+[\d.]+ ns)", "signoff-slack", None),
+    (r"slow corner, template I/O constraints \| (\+[\d.]+ ns)", "signoff-slack", None),
     (r"The core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),

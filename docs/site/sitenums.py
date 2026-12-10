@@ -162,8 +162,24 @@ N = {
     "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
     "gl-timed-run": 48388480514,
     "gl-timed-clock": "50 MHz",   # run 48388480514 logs CLK_NS: 20 in every shard
-    # Timed gate level at the sign-off clock (CLK_NS 15.15): being rerun separately. Placeholder; no page shows it while None.
-    "gl-timed-66-run": None,  # pending
+    # Timed gate level at the sign-off clock (CLK_NS 15.15): gl-timed run 48442610619 (docs/signoff-extra.md section 1),
+    # 181/181 at typ, slow and fast; the 3 long BERT tests left out.
+    "gl-timed-66-run": 48442610619,
+    "gl-timed-66-count": "181 of 181",
+    # Our own constraints (signoff/chronium_signoff.sdc): signoff-extra run 48443093657, docs/signoff-extra.md section 2.
+    # 50 MHz: worst setup over all corners, pad scenarios and duty cycles +1.399 ns (slow, 5 ns pads, 55% high).
+    # 66 MHz slow: +0.616 ns with 4 ns pads (0.000 at 55% high); with 5 ns pads -0.026 ns (50%) and -0.783 ns (55%).
+    # 60 MHz: local run, signoff/sta-60mhz-local.txt (same container and inputs; its 66 MHz rows equal the CI run's).
+    "sdc-run": 48443093657,
+    "sdc-50-worst": "+1.399 ns",
+    "sdc-66-miss": "0.8 ns",
+    "sdc-60-tt10": "+0.733 ns",   # slow, 5 ns pads, 50% duty
+    "sdc-60-miss": "0.10 ns",     # slow, 5 ns pads, 55% high: -0.101 ns
+    "input-hold": "-1.37 ns",     # worst input hold, slow corner (ui_in[6]); -1.00 typ, -0.78 fast
+    # IR drop, signoff-extra run 48443093657 job irdrop: 1.08 V, slow liberty, 26 sources per net at the strap tops.
+    "ir-sources": "26",
+    "ir-worst": "10.9 mV (1.01%)",   # VCD of power_eth_loopback
+    "ir-vectorless": "9.6 mV",
     # Pad outputs launch on the falling edge (half-cycle paths): worst pad slack at the slow corner, gds run 48342849016
     # (_45913_, pin_neg[11] -> uo_out[3]); assumes a 50% duty cycle.
     "pad-slack": "+0.975 ns",  # gl-timed on the lock RTL with the SDF fix (branch gl-timed-sdffix ab4d648d): 178/178 at typ/slow/fast, 0 SDF errors
@@ -260,11 +276,19 @@ def run(key, label):
     return f'<a href="{RUNS}{N[key]}">{label}</a>'
 
 
+# The clock and timing summary, pasted on the README, write-up, info.md and site (one wording everywhere).
+TIMING_SUMMARY = (f"Timed gate-level simulation passes at {N['signoff-clock']} on all three corners. Our own timing constraints pass at {N['run-clock']}; "
+                  f"at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths). "
+                  f"At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle "
+                  f"({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} only if the clock is high for 55% of the period.")
+IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the strap tops: worst {N['ir-worst']} at 1.08 V with the "
+              f"Ethernet loopback workload, {N['ir-vectorless']} without it.")
+
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
 # The description repeats blind-total in words; keep them in step.
 DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules ({N['blind-first']} of 68 at the first attempt), judged on the reference model; the 68th in one "
-               f"labelled follow-up. Runs on a Basys 3 FPGA board; passes the template STA at {N['signoff-clock']} (generic I/O constraints, "
-               f"one RC corner); simulated with cell delays at {N['run-clock']}.")
+               f"labelled follow-up. Runs on a Basys 3 FPGA board; simulated with cell delays at {N['signoff-clock']} on three corners; "
+               f"our own timing constraints pass at {N['run-clock']}.")
