@@ -1,5 +1,6 @@
 .program i2c_stream
-; PROPOSED (not shipped): an I2C master whose pin timing no data can move.
+; I2C master whose pin timing no data can move (the main I2C program is
+; i2c_master; this one takes a different host format).
 ; The host turns each transfer into a stream of bus symbols and the engine
 ; plays them at a fixed cadence: it never branches, so the timing tool does
 ; not flag it. Only clock stretching (a wait on SCL) and the host's FIFO
@@ -21,9 +22,12 @@
 ; leaves SCL as A1 set it: low inside a transfer, released after a STOP.
 ; RX words: the 5 SDA samples of one TX word, the newest at bit 0. A full
 ; RX FIFO drops samples (non-blocking push); it never stops the bus.
+; SCL period: 11 * (CLKDIV + 1) clocks plus any stretch; for a bus maximum
+; f_SCL, CLKDIV = ceil(f_clk / (11 * f_SCL)) - 1 (50 MHz: 45 for 100 kHz,
+; 11 for 400 kHz).
 ; If SCL is held low for longer than TIMEOUT, both lines are released,
 ; flag 1 is set, the rest of the TX word is dropped and the stream goes on.
-; Encoder and decoder: scratch adapter in the even-timing branch report.
+; Encoder and decoder: sw/pemu/i2c_stream.py.
 .define BUS_ERR 1
 .trap bus_error
 .wrap_target
