@@ -98,6 +98,7 @@
       const banked = (e, f) => { if (e >> 1) host.write(P.A_BANK, e >> 1); const r = f(); if (e >> 1) host.write(P.A_BANK, 0); return r; };
       this.ui = 0xff;
       const host = this.host = {
+        banked,
         write: (a, v) => this.clock({ we: true, addr: a, wdata: v }),
         read: (a) => { this.clock({ pre: true, addr: a }); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
         push: (e, w) => banked(e, () => host.write(P.engineBase(e) + P.R_FIFO, w)),
@@ -132,32 +133,12 @@
       const c = this.core;
       const w = wires(c);
       const r = c.clock(this.ui, w & 0xff, bus);
-      if (this.extra) this.extra.clock(0xff, 0xff, null);
       if (this.recording) {
-        const x = this.extra ? (wires(c) & ~this.extraMask) | (wires(this.extra) & this.extraMask) : wires(c);
-        this.trace.push(x);
+        this.trace.push(wires(c));
       }
       return r;
     }
 
-    // A second chip standing in for v5's third engine (the v4 model has
-    // two): its engine 0 runs `prog` on the pins in `mask`, which the trace
-    // takes from it. -> a host for it.
-    addCore(prog, cfg, mask) {
-      const x = new P.Core();
-      const host = {
-        write: (a, v) => { x.clock(0xff, 0xff, { we: true, addr: a, wdata: v }); },
-        read: (a) => { const r = x.clock(0xff, 0xff, { re: true, addr: a }); x.clock(0xff, 0xff, { rc: true, addr: a }); return r; },
-      };
-      host.write(P.A_CTRL, 0);
-      host.write(P.A_PIN_OE, mask);
-      host.write(P.A_IMEM_SEL, 1);
-      prog.code.forEach((w, i) => host.write(i, w));
-      configWrites(0, prog, cfgOf(cfg)).forEach(([a, v]) => host.write(a, v));
-      host.write(P.A_CTRL, 1 | 1 << 4);
-      this.extra = x; this.extraMask = mask; this.extraHost = host;
-      return host;
-    }
 
     // The host's background work every 32 clocks: keep the TX FIFOs fed from
     // the queues and empty the RX FIFOs, like the RP2040 on the demo board.
@@ -505,12 +486,13 @@
     {
       id: "songs",
       title: "Three voices",
-      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and every engine runs `tone` on its own pin. This browser example uses a second simulated core for the third voice on pin 5. Press Run, then Play.",
+      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and each of the three engines runs `tone` on its own pin. Press Run, then Play.",
       engines: [
         { source: toneOn(0), cfg: { clkdiv: 0, side_base: 7 } },
         { source: toneOn(1), cfg: { clkdiv: 0, side_base: 6 } },
+        { source: toneOn(2), cfg: { clkdiv: 0, side_base: 5 } },
       ],
-      pinOE: 1 << 7 | 1 << 6,
+      pinOE: 1 << 7 | 1 << 6 | 1 << 5,
       timeScale: (inp) => 50 * songOf(inp).tick_us,
       inputs: [{ id: "song", label: "Song", value: "smooth-grooves",
                  options: [["smooth-grooves", "Smooth Grooves (mine)"], ["gut-genug", "Gut Genug (mine)"],
@@ -518,18 +500,16 @@
                { id: "bars", label: "Bars to simulate (or all)", value: "4" }],
       setup: (h, inp, s) => {
         const song = songOf(inp);
-        h.write(P.engineBase(0) + P.R_CRC, song.gaps[0]);
-        h.write(P.engineBase(1) + P.R_CRC, song.gaps[1]);
-        s.addCore(P.assemble(toneOn(2), "voice 2"), { clkdiv: 0, side_base: 5, crc_init: song.gaps[2] }, 1 << 5);
+        [0, 1, 2].forEach((e) => h.banked(e, () => h.write(P.engineBase(e) + P.R_CRC, song.gaps[e])));
         s.song = song; s.next = 0;
       },
       service(s) {             // the host's writes, each when it is due (and its voice is ready)
         const ev = s.song.events, tk = s.song.tick_us;
         while (s.next < ev.length && ev[s.next][0] / tk <= s.length) {
           const [, v, w] = ev[s.next];
-          const h = v < 2 ? s.host : s.extraHost, e = v < 2 ? v : 0;
+          const h = s.host;
           if ((h.read(P.A_FLAGS) >> v) & 1) break;          // its last note not taken yet
-          h.write(P.engineBase(e) + P.R_FIFO, w);
+          h.push(v, w);
           h.write(P.A_FLAG_SET, 1 << v);
           s.next++;
         }

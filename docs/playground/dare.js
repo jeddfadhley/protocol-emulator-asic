@@ -30,8 +30,6 @@
       source: ".program bits\n; A WS2812-style bit: the branch on X decides the level, not the time.\n.side_set 1\n.wrap_target\n    pull               side 0\n    set y, 7           side 0\nbit:\n    out x, 1           side 0 [2]\n    jmp !x, zero       side 1 [1]\n    jmp next           side 1 [4]  ; a 1: 5 ticks\nzero:\n    nop                side 0 [4]  ; a 0: also 5 ticks\nnext:\n    jmp y--, bit       side 0\n.wrap\n" },
     { id: "count", title: "Loop counted by data",
       source: ".program late\n; The loop runs (data & 15) + 1 times, so the falling edge moves.\n.wrap_target\n    pull\n    out x, 4                ; X = low 4 bits of the word\n    set pins, 1\nhold:\n    jmp x--, hold\n    set pins, 0      [7]\n.wrap\n" },
-    { id: "wait", title: "Wait on an input",
-      source: ".program follow\n; Copy input pin 15 to pin 8: the edge follows the input.\n.wrap_target\n    wait 1 pin 0\n    set pins, 1\n    wait 0 pin 0\n    set pins, 0\n.wrap\n" },
   ];
 
   function rng(seed) {                      // mulberry32
