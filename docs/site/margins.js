@@ -56,6 +56,46 @@
     return { segs, end: end || 1, x0 };
   }
 
+  // Easter egg (owner, round 7): rarely, and at most once a page view, the wires spell the chip's name, in the same
+  // right-angle runs with a via at each corner. Down the margin, or across it when it is wide enough. More likely near
+  // the references or sources heading (the footer on pages without one). Each letter is polylines on a 2 by 4 grid.
+  const LETTERS = { C: [[2, 0, 0, 0, 0, 4, 2, 4]], H: [[0, 0, 0, 4], [0, 2, 2, 2], [2, 0, 2, 4]],
+    R: [[0, 4, 0, 0, 2, 0, 2, 2, 0, 2], [1, 2, 1, 3, 2, 3, 2, 4]], O: [[0, 0, 2, 0, 2, 4, 0, 4, 0, 0]],
+    N: [[0, 4, 0, 0], [0, 1, 1, 1, 1, 3, 2, 3], [2, 4, 2, 0]], I: [[0, 0, 2, 0], [1, 0, 1, 4], [0, 4, 2, 4]],
+    U: [[0, 0, 0, 4, 2, 4, 2, 0]], M: [[0, 4, 0, 0, 2, 0, 2, 4], [1, 0, 1, 2]] };
+  const WORD = "CHRONIUM", U = 9;
+  let spelled = false;
+  const target = [...document.querySelectorAll("main h2, main h3")].find(h => /references|sources/i.test(h.textContent))
+              || document.querySelector("footer, .foot");
+  function nearTarget() {
+    if (!target) return false;
+    const t = target.getBoundingClientRect();
+    return t.top < innerHeight * 1.5 && t.bottom > -innerHeight * 0.5;
+  }
+  function spell(s, now) {
+    const across = s.w >= WORD.length * 3 * U + 12, tall = (WORD.length * 6 - 2) * U;
+    if (!across && tall > innerHeight * 0.8) return false;
+    const segs = [];
+    let end = 0;
+    [...WORD].forEach((ch, i) => {
+      const ox = across ? i * 3 : 0, oy = across ? 0 : i * 6;
+      let t = i * 3;                                   // the letters start one after another and grow together
+      for (const line of LETTERS[ch]) {
+        for (let k = 0; k + 3 < line.length; k += 2) {
+          const dx = Math.sign(line[k + 2] - line[k]), dy = Math.sign(line[k + 3] - line[k + 1]);
+          const len = Math.abs(line[k + 2] - line[k]) + Math.abs(line[k + 3] - line[k + 1]);
+          segs.push({ x: ox + line[k], y: oy + line[k + 1], dx, dy, len, t });
+          t += len; end = Math.max(end, t);
+        }
+      }
+    });
+    const pad = across ? (s.w - (WORD.length * 3 - 1) * U) / 2 : (s.w - 2 * U) / 2;
+    s.traces.push({ segs, end, g: U, pad, x0: segs[0].x, dot: segs[0].y, tall: across ? 4 * U : tall,
+      y: scrollY + (across ? innerHeight * (0.3 + r() * 0.4) : (innerHeight - tall) / 2), colour: COLOURS[0],
+      born: now, growMs: 1900, holdMs: 1500, fadeMs: 900 });
+    return true;
+  }
+
   function layout() {
     const m = main.getBoundingClientRect();
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -90,12 +130,12 @@
       for (const t of s.traces) {
         alive = true;
         const age = now - t.born, y0 = Math.round(t.y - top);
-        if (y0 < -200 || y0 > H + 200) continue;
+        if (y0 < -200 - (t.tall || 0) || y0 > H + 200) continue;
         const reach = t.end * Math.min(1, age / t.growMs), gone = age - t.growMs - t.holdMs;
         g.globalAlpha = 0.36 * Math.min(1, age / 90) * (gone > 0 ? 1 - gone / t.fadeMs : 1);
         g.strokeStyle = g.fillStyle = t.colour; g.lineWidth = 1.5;
         g.shadowColor = t.colour; g.shadowBlur = 6;
-        const X = x => 6 + x * G, Y = y => y0 + y * G;
+        const step = t.g || G, left = t.pad || 6, X = x => left + x * step, Y = y => y0 + y * step;
         g.beginPath();
         for (const q of t.segs) {
           const n = Math.min(q.len, reach - q.t);
@@ -104,7 +144,7 @@
         }
         g.stroke();
         g.shadowBlur = 0;
-        g.fillRect(X(t.x0) - 2.5, Y(0) - 2.5, 5, 5);                 // the point it popped in at
+        g.fillRect(X(t.x0) - 2.5, Y(t.dot || 0) - 2.5, 5, 5);                 // the point it popped in at
         for (const q of t.segs) {                                    // a via at each bend reached
           if (reach < q.t + q.len) continue;
           const x = X(q.x + q.dx * q.len), y = Y(q.y + q.dy * q.len);
@@ -127,7 +167,10 @@
       s.due -= moved;
       if (s.due > 0) continue;
       s.due = EVERY * (0.35 + r() * 1.5);
-      if (s.traces.length < LIVE) { spawn(s, performance.now()); start(); }
+      if (s.traces.length >= LIVE) continue;
+      if (!spelled && r() < (nearTarget() ? 1 / 3 : 1 / 16) && spell(s, performance.now())) spelled = true;
+      else spawn(s, performance.now());
+      start();
     }
   }, { passive: true });
   addEventListener("resize", layout);

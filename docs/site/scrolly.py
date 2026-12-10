@@ -280,9 +280,9 @@ def vis_board(d, pw, f0):
     for i, (b, n) in enumerate(hist):                   # one bar at a time
         assert pa <= b * NS - NS and b * NS <= pb, (b, n)
         h = (base - top - 8) * n / peak
-        at = f0 + 0.15 + 0.11 * i
+        at = f0 + 0.15 + 0.1 * i                        # all five drawn by f0 + 0.75, before the rung's pause at f0 + 0.85
         s.append(rect(x(b * NS - NS) + 3, base - h, x(b * NS) - x(b * NS - NS) - 6, h, S1, cls="sc-g",
-                      extra=K(sy=[(at, 0), (at + 0.11, 1)], o=[(at, 0), (at + 0.005, 1)])))
+                      extra=K(sy=[(at, 0), (at + 0.2, 1)], o=[(at, 0), (at + 0.005, 1)])))
     path = f"M{num(x(pa))} {base}" + "".join(f"V{num(base - (base - top - 8) * e / peak)}H{num(x(v))}" for v, e in sorted(exp.items()))
     s.append(f'<path d="{path}V{base}" fill="none" stroke="{PINK}" stroke-width="2"/>')
     s.append(f'<path d="M0 {base}H{pw}" stroke="{DIM}"/>')
@@ -380,7 +380,7 @@ TRACK, PHONE = 105, 1.5
 TRACKS, FIRSTS = {"claim": 52}, {"claim": 30}
 HOLDS = {
     "claim": [(0.935, 0.1), (1.65, 0.4)],   # the usual edges drifted; Chronium's did not (times after claim_time)
-    "ladder": [(0.85, 0.35), (1.85, 0.35), (2.85, 0.35), (3.85, 0.35), (4.6, 0.5)],
+    "ladder": [(0.85, 0.35), (1.85, 0.35), (2.85, 0.35), (3.85, 0.35), (4.85, 0.35)],   # every rung: drawn by .85, then the same pause
 }
 
 
