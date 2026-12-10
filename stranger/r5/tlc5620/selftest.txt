@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 4006 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 12 expected texts, payload bits [11, 11, 11, 11, 11, 11]...
+ok   selftest-2 messages: 12 messages, 12 expected texts, payload bits [11, 11, 11, 11, 11, 11]...
+ok   selftest-3 messages: 12 messages, 12 expected texts, payload bits [11, 11, 11, 11, 11, 11]...
+ok   selftest-1 good length: 18600 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 12 texts match, limits met
+ok   selftest-1 broken clock_5mhz (must FAIL): limits: tv(DATA-CLK): DATA changed 40 ns after CLK fall at 220 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 240 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 250 (min 50 ns)
+ok   selftest-1 broken data_hold_20ns (must FAIL): limits: tv(DATA-CLK): DATA changed 20 ns after CLK fall at 300 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 400 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 450 (min 50 ns)
+ok   selftest-1 broken load_pulse_100ns (must FAIL): limits: tw(LOAD): LOAD low 100 ns at 775 (min 250 ns); tw(LOAD): LOAD low 100 ns at 1455 (min 250 ns); tw(LOAD): LOAD low 100 ns at 2135 (min 250 ns)
+ok   selftest-1 broken rng_bit_missing (must FAIL): texts differ at #0: got [], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (0 vs 12 texts)
+ok   selftest-1 broken value_lsb_first (must FAIL): texts differ at #0: got ['Setting DACA voltage to 2.19V', 'Setting DACD voltage to 4.38V'], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (12 vs 12 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (0 vs 12 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'], want ['Setting DACB voltage to 6.57V', 'Setting DACA voltage to 3.29V'] (12 vs 12 texts)
+ok   selftest-2 good length: 18600 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 12 texts match, limits met
+ok   selftest-2 broken clock_5mhz (must FAIL): limits: tv(DATA-CLK): DATA changed 40 ns after CLK fall at 210 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 490 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 740 (min 50 ns)
+ok   selftest-2 broken data_hold_20ns (must FAIL): limits: tv(DATA-CLK): DATA changed 20 ns after CLK fall at 250 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 1050 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 1700 (min 50 ns)
+ok   selftest-2 broken load_pulse_100ns (must FAIL): limits: tw(LOAD): LOAD low 100 ns at 775 (min 250 ns); tw(LOAD): LOAD low 100 ns at 1455 (min 250 ns); tw(LOAD): LOAD low 100 ns at 2135 (min 250 ns)
+ok   selftest-2 broken rng_bit_missing (must FAIL): texts differ at #0: got [], want ['Setting DACB voltage to 6.57V', 'Setting DACA voltage to 3.29V'] (0 vs 12 texts)
+ok   selftest-2 broken value_lsb_first (must FAIL): texts differ at #2: got ['Setting DACA voltage to 2.19V', 'Setting DACD voltage to 4.38V'], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (12 vs 12 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Setting DACB voltage to 6.57V', 'Setting DACA voltage to 3.29V'] (0 vs 12 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Setting DACB voltage to 6.57V', 'Setting DACA voltage to 3.29V'], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (12 vs 12 texts)
+ok   selftest-3 good length: 18600 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 12 texts match, limits met
+ok   selftest-3 broken clock_5mhz (must FAIL): limits: tv(DATA-CLK): DATA changed 40 ns after CLK fall at 230 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 470 (min 50 ns); tv(DATA-CLK): DATA changed 40 ns after CLK fall at 740 (min 50 ns)
+ok   selftest-3 broken data_hold_20ns (must FAIL): limits: tv(DATA-CLK): DATA changed 20 ns after CLK fall at 350 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 950 (min 50 ns); tv(DATA-CLK): DATA changed 20 ns after CLK fall at 1700 (min 50 ns)
+ok   selftest-3 broken load_pulse_100ns (must FAIL): limits: tw(LOAD): LOAD low 100 ns at 775 (min 250 ns); tw(LOAD): LOAD low 100 ns at 1455 (min 250 ns); tw(LOAD): LOAD low 100 ns at 2135 (min 250 ns)
+ok   selftest-3 broken rng_bit_missing (must FAIL): texts differ at #0: got [], want ['Setting DACA voltage to 3.29V', 'Setting DACB voltage to 6.57V'] (0 vs 12 texts)
+ok   selftest-3 broken value_lsb_first (must FAIL): texts differ at #2: got ['Setting DACD voltage to 0.01V', 'Setting DACB voltage to 3.27V'], want ['Setting DACD voltage to 1.65V', 'Setting DACB voltage to 1.64V'] (12 vs 12 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Setting DACA voltage to 3.29V', 'Setting DACB voltage to 6.57V'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Setting DACA voltage to 3.29V', 'Setting DACB voltage to 6.57V'], want ['Setting DACA voltage to 4.38V', 'Setting DACD voltage to 2.19V'] (12 vs 12 texts)
+SELFTEST OK

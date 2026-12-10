@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 3999 characters (at most 70, 5200)
+ok   selftest-1 messages: 10 messages, 20 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-2 messages: 14 messages, 28 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-3 messages: 12 messages, 24 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-1 good length: 10800000 clocks (MAX_CLOCKS 40000000)
+ok   selftest-1 good (must PASS): 20 texts match, limits met
+ok   selftest-1 broken bit_time_12pct_slow (must FAIL): limits: frame 1: run of 1.120 half-bits at clock 546667 (half-bit 833.3 us +-10 %); frame 2: run of 1.120 half-bits at clock 1666667 (half-bit 833.3 us +-10 %); frame 3: run of 2.240 half-bits at clock 2786667 (half-bit 833.3 us +-10 %)
+ok   selftest-1 broken double_bit_rate (must FAIL): texts differ at #1: got ['Data: 00'], want ['Data: 55', 'Startbit: 0'] (2 vs 20 texts)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['Data: AA', 'Startbit: 0'], want ['Data: 55', 'Startbit: 0'] (20 vs 20 texts)
+ok   selftest-1 broken one_stop_bit (must FAIL): limits: frame 2 at clock 1375000: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 3 at clock 2208333: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 4 at clock 3041667: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 55'] (0 vs 20 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Data: 55', 'Startbit: 0'], want ['Data: 01', 'Startbit: 0'] (20 vs 28 texts)
+ok   selftest-2 good length: 14800000 clocks (MAX_CLOCKS 40000000)
+ok   selftest-2 good (must PASS): 28 texts match, limits met
+ok   selftest-2 broken bit_time_12pct_slow (must FAIL): limits: frame 1: run of 1.120 half-bits at clock 546667 (half-bit 833.3 us +-10 %); frame 2: run of 2.240 half-bits at clock 1666667 (half-bit 833.3 us +-10 %); frame 3: run of 2.240 half-bits at clock 2786667 (half-bit 833.3 us +-10 %)
+ok   selftest-2 broken double_bit_rate (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 01'] (0 vs 28 texts)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #1: got ['Data: 80', 'Startbit: 0'], want ['Data: 01', 'Startbit: 0'] (28 vs 28 texts)
+ok   selftest-2 broken one_stop_bit (must FAIL): limits: frame 2 at clock 1375000: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 3 at clock 2208333: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 4 at clock 3041667: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 01'] (0 vs 28 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Data: 01', 'Startbit: 0'], want ['Data: 55', 'Startbit: 0'] (28 vs 20 texts)
+ok   selftest-3 good length: 12800000 clocks (MAX_CLOCKS 40000000)
+ok   selftest-3 good (must PASS): 24 texts match, limits met
+ok   selftest-3 broken bit_time_12pct_slow (must FAIL): limits: frame 1: run of 1.120 half-bits at clock 546667 (half-bit 833.3 us +-10 %); frame 2: run of 2.240 half-bits at clock 1666667 (half-bit 833.3 us +-10 %); frame 3: run of 1.120 half-bits at clock 2786667 (half-bit 833.3 us +-10 %)
+ok   selftest-3 broken double_bit_rate (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 06'] (0 vs 24 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['Data: 60', 'Startbit: 0'], want ['Data: 06', 'Startbit: 0'] (24 vs 24 texts)
+ok   selftest-3 broken one_stop_bit (must FAIL): limits: frame 2 at clock 1375000: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 3 at clock 2208333: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits); frame 4 at clock 3041667: idle before the start bit 2.00 half-bits, need >= 4 (2 stop bits)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 06'] (0 vs 24 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Data: 06', 'Startbit: 0'], want ['Data: 55', 'Startbit: 0'] (24 vs 20 texts)
+SELFTEST OK

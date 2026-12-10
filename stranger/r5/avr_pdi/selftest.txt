@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 64 lines, 5116 characters (at most 70, 5200)
+ok   selftest-1 messages: 16 messages, 16 expected texts, payload bits [8, 8, 72, 64, 16, 16]...
+ok   selftest-2 messages: 16 messages, 16 expected texts, payload bits [8, 48, 72, 16, 8, 72]...
+ok   selftest-3 messages: 16 messages, 16 expected texts, payload bits [8, 16, 16, 8, 16, 8]...
+ok   selftest-1 good length: 117400 clocks (MAX_CLOCKS 3000000)
+ok   selftest-1 good (must PASS): 16 texts match, limits met
+ok   selftest-1 broken clock_paused (must FAIL): limits: PDI_CLK period of 121.0 us at clock 62075: below 10 kHz, the PDI disables itself (Disabling)
+ok   selftest-1 broken data_after_rising (must FAIL): limits: PDI_DATA changes at clock 1180 while PDI_CLK is high (must change on the falling edge, stay stable while high)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['LDS 0x44 0x798a', 'LDS 0x11ff 0xd5a2b31b'], want ['LDCS status 0x00', 'LD *(ptr) 0xdeef00'] (21 vs 16 texts)
+ok   selftest-1 broken no_enable_idle (must FAIL): limits: only 2 PDI_CLK cycles with PDI_DATA high before the first start bit, spec needs 16 (Enabling)
+ok   selftest-1 broken one_stop_bit (must FAIL): limits: frame 6 at clock 17825: stop bits 10, spec needs two high stop bits (Frame format)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['LDCS status 0x00', 'LD *(ptr) 0xdeef00'] (0 vs 16 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['LDCS status 0x00', 'LD *(ptr) 0xdeef00'], want ['LDCS ctrl 0x00', 'STS 0x6defcb 0xffff'] (16 vs 16 texts)
+ok   selftest-2 good length: 170600 clocks (MAX_CLOCKS 3000000)
+ok   selftest-2 good (must PASS): 16 texts match, limits met
+ok   selftest-2 broken clock_paused (must FAIL): limits: PDI_CLK period of 121.0 us at clock 35675: below 10 kHz, the PDI disables itself (Disabling)
+ok   selftest-2 broken data_after_rising (must FAIL): limits: PDI_DATA changes at clock 1180 while PDI_CLK is high (must change on the falling edge, stay stable while high)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['STS 0x92 0xf7d3', 'REPEAT 0x07ffff'], want ['LDCS ctrl 0x00', 'STS 0x6defcb 0xffff'] (7 vs 16 texts)
+ok   selftest-2 broken no_enable_idle (must FAIL): limits: only 2 PDI_CLK cycles with PDI_DATA high before the first start bit, spec needs 16 (Enabling)
+ok   selftest-2 broken one_stop_bit (must FAIL): limits: frame 2 at clock 8925: stop bits 10, spec needs two high stop bits (Frame format)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['LDCS ctrl 0x00', 'STS 0x6defcb 0xffff'] (0 vs 16 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['LDCS ctrl 0x00', 'STS 0x6defcb 0xffff'], want ['LDCS status 0x00', 'LD *(ptr) 0xdeef00'] (16 vs 16 texts)
+ok   selftest-3 good length: 76600 clocks (MAX_CLOCKS 3000000)
+ok   selftest-3 good (must PASS): 16 texts match, limits met
+ok   selftest-3 broken clock_paused (must FAIL): limits: PDI_CLK period of 121.0 us at clock 44875: below 10 kHz, the PDI disables itself (Disabling)
+ok   selftest-3 broken data_after_rising (must FAIL): limits: PDI_DATA changes at clock 1180 while PDI_CLK is high (must change on the falling edge, stay stable while high)
+ok   selftest-3 broken msb_first (must FAIL): decoder raised TypeError("'<' not supported between instances of 'NoneType' and 'int'")
+ok   selftest-3 broken no_enable_idle (must FAIL): limits: only 2 PDI_CLK cycles with PDI_DATA high before the first start bit, spec needs 16 (Enabling)
+ok   selftest-3 broken one_stop_bit (must FAIL): limits: last frame incomplete: only 9 of 12 bits clocked (spec: Frame format); frame 2 at clock 8925: stop bits 10, spec needs two high stop bits (Frame format)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['LDCS ctrl 0x00', 'STCS reset 0x59'] (0 vs 16 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['LDCS ctrl 0x00', 'STCS reset 0x59'], want ['LDCS status 0x00', 'LD *(ptr) 0xdeef00'] (16 vs 16 texts)
+SELFTEST OK

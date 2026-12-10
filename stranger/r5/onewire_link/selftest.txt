@@ -1,0 +1,36 @@
+ok   broken controls: 6 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4269 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 992 expected texts, payload bits [48, 80, 96, 16, 104, 8]...
+ok   selftest-2 messages: 12 messages, 1016 expected texts, payload bits [96, 64, 144, 96, 40, 288]...
+ok   selftest-3 messages: 12 messages, 1080 expected texts, payload bits [8, 40, 288, 96, 160, 104]...
+ok   selftest-1 good length: 4180000 clocks (MAX_CLOCKS 27344000)
+ok   selftest-1 good (must PASS): 992 texts match, limits met
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['Bit: 1', 'Bit: 1'], want ['Bit: 0', 'Bit: 0'] (992 vs 992 texts)
+ok   selftest-1 broken no_rsth_wait (must FAIL): 12 warning/error annotations (warning)
+ok   selftest-1 broken push_pull_no_presence (must FAIL): limits: no presence pulse after reset ending at 34000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 256000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 590000: master does not release the line (open drain) [DS18B20 Initialization]
+ok   selftest-1 broken short_slot_50us (must FAIL): texts differ at #2: got ['Bit: 0', 'Bit: 0'], want ['Bit: 1', 'Bit: 1'] (455 vs 992 texts)
+ok   selftest-1 broken single_reset (must FAIL): limits: each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [992]..., want [48, 80, 96, 16, 104, 8]... (1 resets, want 12)
+ok   selftest-1 broken write0_low_30us (must FAIL): limits: low 30.00 us at 59000: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 62500: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 73000: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Bit: 0', 'Bit: 0'] (0 vs 992 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Bit: 0', 'Bit: 0'], want ['Bit: 1', 'Bit: 0'] (992 vs 1016 texts)
+ok   selftest-2 good length: 4264000 clocks (MAX_CLOCKS 27344000)
+ok   selftest-2 good (must PASS): 1016 texts match, limits met
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['Bit: 0', 'Bit: 1'], want ['Bit: 1', 'Bit: 0'] (1016 vs 1016 texts)
+ok   selftest-2 broken no_rsth_wait (must FAIL): 12 warning/error annotations (warning)
+ok   selftest-2 broken push_pull_no_presence (must FAIL): limits: no presence pulse after reset ending at 34000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 424000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 702000: master does not release the line (open drain) [DS18B20 Initialization]
+ok   selftest-2 broken short_slot_50us (must FAIL): texts differ at #0: got ['Bit: 0', 'Bit: 0'], want ['Bit: 1', 'Bit: 0'] (494 vs 1016 texts)
+ok   selftest-2 broken single_reset (must FAIL): limits: each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [1016]..., want [96, 64, 144, 96, 40, 288]... (1 resets, want 12)
+ok   selftest-2 broken write0_low_30us (must FAIL): limits: low 30.00 us at 62500: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 69500: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 76500: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Bit: 1', 'Bit: 0'] (0 vs 1016 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Bit: 1', 'Bit: 0'], want ['Bit: 0', 'Bit: 0'] (1016 vs 992 texts)
+ok   selftest-3 good length: 4488000 clocks (MAX_CLOCKS 27344000)
+ok   selftest-3 good (must PASS): 1080 texts match, limits met
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Bit: 1', 'Bit: 1'], want ['Bit: 0', 'Bit: 0'] (1080 vs 1080 texts)
+ok   selftest-3 broken no_rsth_wait (must FAIL): 12 warning/error annotations (warning)
+ok   selftest-3 broken push_pull_no_presence (must FAIL): limits: no presence pulse after reset ending at 34000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 116000: master does not release the line (open drain) [DS18B20 Initialization]; no presence pulse after reset ending at 310000: master does not release the line (open drain) [DS18B20 Initialization]
+ok   selftest-3 broken short_slot_50us (must FAIL): texts differ at #2: got ['Bit: 0', 'Bit: 0'], want ['Bit: 1', 'Bit: 1'] (528 vs 1080 texts)
+ok   selftest-3 broken single_reset (must FAIL): limits: each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [1080]..., want [8, 40, 288, 96, 160, 104]... (1 resets, want 12)
+ok   selftest-3 broken write0_low_30us (must FAIL): limits: low 30.00 us at 59000: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 62500: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]; low 30.00 us at 73000: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Bit: 0', 'Bit: 0'] (0 vs 1080 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #8: got ['Bit: 1', 'Bit: 0'], want ['Bit: 0', 'Bit: 0'] (1080 vs 992 texts)
+SELFTEST OK

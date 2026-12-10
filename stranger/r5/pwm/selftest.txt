@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 65 lines, 3660 characters (at most 70, 5200)
+ok   selftest-1 messages: 16 messages, 659 expected texts, payload bits [14, 14, 14, 14, 14, 14]...
+ok   selftest-2 messages: 13 messages, 587 expected texts, payload bits [14, 14, 14, 14, 14, 14]...
+ok   selftest-3 messages: 11 messages, 445 expected texts, payload bits [14, 14, 14, 14, 14, 14]...
+ok   selftest-1 good length: 1331000 clocks (MAX_CLOCKS 10000000)
+ok   selftest-1 good (must PASS): 659 texts match, limits met
+ok   selftest-1 broken cycles_off_by_one (must FAIL): texts differ at #86: got ['8.000000%', '46.000000%'], want ['46.000000%', '46.000000%'] (675 vs 659 texts)
+ok   selftest-1 broken double_rate_50k (must FAIL): limits: period at clock 3000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 4000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 5000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-1 broken gap_between_messages (must FAIL): texts differ at #85: got ['4.000000%', '46.000000%'], want ['8.000000%', '46.000000%'] (659 vs 659 texts)
+ok   selftest-1 broken half_rate_12k5 (must FAIL): limits: period at clock 3000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 7000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 11000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-1 broken inverted_polarity (must FAIL): texts differ at #85: got ['12.903226%', '46.000000%'], want ['8.000000%', '46.000000%'] (658 vs 659 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['8.000000%', '8.000000%'] (0 vs 659 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['8.000000%', '8.000000%'], want ['99.000000%', '99.000000%'] (659 vs 587 texts)
+ok   selftest-2 good length: 1187000 clocks (MAX_CLOCKS 10000000)
+ok   selftest-2 good (must PASS): 587 texts match, limits met
+ok   selftest-2 broken cycles_off_by_one (must FAIL): texts differ at #100: got ['99.000000%', '1.000000%'], want ['1.000000%', '98.000000%'] (600 vs 587 texts)
+ok   selftest-2 broken double_rate_50k (must FAIL): limits: period at clock 3000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 4000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 5000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-2 broken gap_between_messages (must FAIL): texts differ at #99: got ['49.500000%', '0.500000%'], want ['99.000000%', '1.000000%'] (587 vs 587 texts)
+ok   selftest-2 broken half_rate_12k5 (must FAIL): limits: period at clock 3000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 7000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 11000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-2 broken inverted_polarity (must FAIL): texts differ at #99: got ['50.000000%', '33.333333%'], want ['99.000000%', '1.000000%'] (586 vs 587 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['99.000000%', '99.000000%'] (0 vs 587 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['99.000000%', '99.000000%'], want ['8.000000%', '8.000000%'] (587 vs 659 texts)
+ok   selftest-3 good length: 903000 clocks (MAX_CLOCKS 10000000)
+ok   selftest-3 good (must PASS): 445 texts match, limits met
+ok   selftest-3 broken cycles_off_by_one (must FAIL): texts differ at #65: got ['50.000000%', '50.000000%'], want ['59.000000%', '59.000000%'] (456 vs 445 texts)
+ok   selftest-3 broken double_rate_50k (must FAIL): limits: period at clock 3000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 4000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 5000 is 1000 clocks = 50.000 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-3 broken gap_between_messages (must FAIL): texts differ at #61: got ['25.000000%', '50.000000%'], want ['50.000000%', '50.000000%'] (445 vs 445 texts)
+ok   selftest-3 broken half_rate_12k5 (must FAIL): limits: period at clock 3000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 7000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks); period at clock 11000 is 4000 clocks = 12.500 kHz, outside 21..28 kHz (1786..2380 clocks)
+ok   selftest-3 broken inverted_polarity (must FAIL): texts differ at #64: got ['54.945055%', '59.000000%'], want ['50.000000%', '59.000000%'] (444 vs 445 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['50.000000%', '50.000000%'] (0 vs 445 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['50.000000%', '50.000000%'], want ['8.000000%', '8.000000%'] (445 vs 659 texts)
+SELFTEST OK

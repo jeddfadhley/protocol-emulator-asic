@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 65 lines, 5197 characters (at most 70, 5200)
+ok   selftest-1 messages: 16 messages, 16 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-2 messages: 13 messages, 13 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-3 messages: 11 messages, 11 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-1 good length: 3924500 clocks (MAX_CLOCKS 100000000)
+ok   selftest-1 good (must PASS): 16 texts match, limits met
+ok   selftest-1 broken clock_100khz (must FAIL): limits: CLK high 5.00 us at 25.0 us (spec >= 9 us); CLK period 15.00 us at 25.0 us (spec f_CLK <= 50 kHz, period >= 20 us); CLK high 5.00 us at 40.0 us (spec >= 9 us)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['unknown, ctrl 8c, addr 70, data ff'], want ['read security memory', 'read protection memory, addr 00'] (1 vs 16 texts)
+ok   selftest-1 broken no_reset_atr (must FAIL): limits: command start at 55.0 us before any reset; command start at 1275.0 us before any reset; command start at 2495.0 us before any reset
+ok   selftest-1 broken processing_break (must FAIL): limits: RST raised during processing at 3715.0 us (write aborted); RST raised during processing at 45890.0 us (write aborted); RST raised during processing at 47085.0 us (write aborted)
+ok   selftest-1 broken setup_0u4 (must FAIL): limits: I/O edge 0.40 us before CLK fall at 749.6 us (start/stop needs >= 1 us); I/O changes 0.40 us before CLK rise at 759.6 us (setup >= 1 us); I/O changes 0.40 us before CLK rise at 779.6 us (setup >= 1 us)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['read security memory', 'read protection memory, addr 00'] (0 vs 16 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['read security memory', 'read protection memory, addr 00'], want ['update security memory, addr 00, data ff', 'compare verification data, addr 03, data ff'] (16 vs 13 texts)
+ok   selftest-2 good length: 3682500 clocks (MAX_CLOCKS 100000000)
+ok   selftest-2 good (must PASS): 13 texts match, limits met
+ok   selftest-2 broken clock_100khz (must FAIL): limits: CLK high 5.00 us at 25.0 us (spec >= 9 us); CLK period 15.00 us at 25.0 us (spec f_CLK <= 50 kHz, period >= 20 us); CLK high 5.00 us at 40.0 us (spec >= 9 us)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['unknown, ctrl 9c, addr 00, data ff'], want ['update security memory, addr 00, data ff', 'compare verification data, addr 03, data ff'] (1 vs 13 texts)
+ok   selftest-2 broken no_reset_atr (must FAIL): limits: command start at 55.0 us before any reset; command start at 5715.0 us before any reset; command start at 6315.0 us before any reset
+ok   selftest-2 broken processing_break (must FAIL): limits: RST raised during processing at 1275.0 us (write aborted); RST raised during processing at 2470.0 us (write aborted); RST raised during processing at 6725.0 us (write aborted)
+ok   selftest-2 broken setup_0u4 (must FAIL): limits: I/O edge 0.40 us before CLK fall at 749.6 us (start/stop needs >= 1 us); I/O changes 0.40 us before CLK rise at 759.6 us (setup >= 1 us); I/O changes 0.40 us before CLK rise at 779.6 us (setup >= 1 us)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['update security memory, addr 00, data ff', 'compare verification data, addr 03, data ff'] (0 vs 13 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['update security memory, addr 00, data ff', 'compare verification data, addr 03, data ff'], want ['read security memory', 'read protection memory, addr 00'] (13 vs 16 texts)
+ok   selftest-3 good length: 3666500 clocks (MAX_CLOCKS 100000000)
+ok   selftest-3 good (must PASS): 11 texts match, limits met
+ok   selftest-3 broken clock_100khz (must FAIL): limits: CLK high 5.00 us at 25.0 us (spec >= 9 us); CLK period 15.00 us at 25.0 us (spec f_CLK <= 50 kHz, period >= 20 us); CLK high 5.00 us at 40.0 us (spec >= 9 us)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['write protection memory, addr f0, data a7', 'unknown, ctrl 9c, addr c0, data ff'], want ['write protection memory, addr 0f, data e5', 'update security memory, addr 03, data ff'] (2 vs 11 texts)
+ok   selftest-3 broken no_reset_atr (must FAIL): limits: command start at 55.0 us before any reset; command start at 3095.0 us before any reset; command start at 8755.0 us before any reset
+ok   selftest-3 broken processing_break (must FAIL): limits: RST raised during processing at 1275.0 us (write aborted); RST raised during processing at 1870.0 us (write aborted); RST raised during processing at 3685.0 us (write aborted)
+ok   selftest-3 broken setup_0u4 (must FAIL): limits: I/O edge 0.40 us before CLK fall at 749.6 us (start/stop needs >= 1 us); I/O changes 0.40 us before CLK rise at 799.6 us (setup >= 1 us); I/O changes 0.40 us before CLK rise at 879.6 us (setup >= 1 us)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['write protection memory, addr 0f, data e5', 'update security memory, addr 03, data ff'] (0 vs 11 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['write protection memory, addr 0f, data e5', 'update security memory, addr 03, data ff'], want ['read security memory', 'read protection memory, addr 00'] (11 vs 16 texts)
+SELFTEST OK

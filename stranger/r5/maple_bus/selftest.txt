@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 65 lines, 4244 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 2624 expected texts, payload bits [1024, 928, 8192, 1728, 32, 224]...
+ok   selftest-2 messages: 12 messages, 3112 expected texts, payload bits [1280, 1600, 640, 8192, 2080, 64]...
+ok   selftest-3 messages: 12 messages, 2860 expected texts, payload bits [64, 1248, 32, 1152, 1824, 736]...
+ok   selftest-1 good length: 542284 clocks (MAX_CLOCKS 5000000)
+ok   selftest-1 good (must PASS): 2624 texts match, limits met
+ok   selftest-1 broken data_late (must FAIL): limits: SDCKA edge 20 ns from SDCKB fall at clock 231 (min 100 ns); SDCKB edge 20 ns from SDCKA fall at clock 232 (min 100 ns); SDCKA edge 20 ns from SDCKB fall at clock 307 (min 100 ns)
+ok   selftest-1 broken little_endian_words (must FAIL): texts differ at #0: got ['Data: 72', 'Data: D1'], want ['Data: 5A', 'Data: E6'] (2630 vs 2624 texts)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['Data: 67', 'Data: 8B'], want ['Data: E6', 'Data: D1'] (2631 vs 2624 texts)
+ok   selftest-1 broken no_checksum (must FAIL): 12 warning/error annotations (size-error)
+ok   selftest-1 broken rate_4mbps (must FAIL): limits: frame 0: bit cell 1 is 240 ns (400..600 ns) at clock 178; frame 1: bit cell 1 is 240 ns (400..600 ns) at clock 12752; frame 2: bit cell 1 is 240 ns (400..600 ns) at clock 24174
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Data: 5A', 'Data: E6'] (0 vs 2624 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Data: 5A', 'Data: E6'], want ['Data: C4', 'Data: 57'] (2624 vs 3112 texts)
+ok   selftest-2 good length: 639884 clocks (MAX_CLOCKS 5000000)
+ok   selftest-2 good (must PASS): 3112 texts match, limits met
+ok   selftest-2 broken data_late (must FAIL): limits: SDCKA edge 20 ns from SDCKB fall at clock 231 (min 100 ns); SDCKB edge 20 ns from SDCKA fall at clock 232 (min 100 ns); SDCKB edge 20 ns from SDCKA fall at clock 282 (min 100 ns)
+ok   selftest-2 broken little_endian_words (must FAIL): texts differ at #0: got ['Data: 1C', 'Data: E7'], want ['Data: C4', 'Data: 57'] (3116 vs 3112 texts)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['Data: 23', 'Data: EA'], want ['Data: C4', 'Data: 57'] (3120 vs 3112 texts)
+ok   selftest-2 broken no_checksum (must FAIL): 12 warning/error annotations (size-error)
+ok   selftest-2 broken rate_4mbps (must FAIL): limits: frame 0: bit cell 1 is 240 ns (400..600 ns) at clock 178; frame 1: bit cell 1 is 240 ns (400..600 ns) at clock 15824; frame 2: bit cell 1 is 240 ns (400..600 ns) at clock 35310
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Data: C4', 'Data: 57'] (0 vs 3112 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Data: C4', 'Data: 57'], want ['Data: 5A', 'Data: E6'] (3112 vs 2624 texts)
+ok   selftest-3 good length: 589484 clocks (MAX_CLOCKS 5000000)
+ok   selftest-3 good (must PASS): 2860 texts match, limits met
+ok   selftest-3 broken data_late (must FAIL): limits: SDCKA edge 20 ns from SDCKB fall at clock 231 (min 100 ns); SDCKB edge 20 ns from SDCKA fall at clock 232 (min 100 ns); SDCKA edge 20 ns from SDCKB fall at clock 407 (min 100 ns)
+ok   selftest-3 broken little_endian_words (must FAIL): texts differ at #0: got ['Data: CB', 'Data: D8'], want ['Data: 8D', 'Data: EB'] (2865 vs 2860 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['Data: B1', 'Data: D7'], want ['Data: 8D', 'Data: EB'] (2867 vs 2860 texts)
+ok   selftest-3 broken no_checksum (must FAIL): 12 warning/error annotations (size-error)
+ok   selftest-3 broken rate_4mbps (must FAIL): limits: frame 0: bit cell 1 is 240 ns (400..600 ns) at clock 178; frame 1: bit cell 1 is 240 ns (400..600 ns) at clock 1232; frame 2: bit cell 1 is 240 ns (400..600 ns) at clock 16494
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Data: 8D', 'Data: EB'] (0 vs 2860 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Data: 8D', 'Data: EB'], want ['Data: 5A', 'Data: E6'] (2860 vs 2624 texts)
+SELFTEST OK

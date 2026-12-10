@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 66 lines, 4605 characters (at most 70, 5200)
+ok   selftest-1 messages: 14 messages, 14 expected texts, payload bits [33, 33, 17, 17, 17, 17]...
+ok   selftest-2 messages: 13 messages, 13 expected texts, payload bits [33, 17, 17, 33, 33, 17]...
+ok   selftest-3 messages: 15 messages, 15 expected texts, payload bits [17, 33, 33, 33, 33, 33]...
+ok   selftest-1 good length: 940 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 14 texts match, limits met
+ok   selftest-1 broken addr_lsn_first (must FAIL): texts differ at #0: got ['Address: 0x0fffffff', 'Address: 0xffffffff'], want ['Address: 0xfffffff0', 'Address: 0xffffffff'] (14 vs 14 texts)
+ok   selftest-1 broken lad_on_rising_edge (must FAIL): limits: LAD changes while LCLK is high at sample 16; LAD changes while LCLK is high at sample 20; LAD changes while LCLK is high at sample 24
+ok   selftest-1 broken last_cycle_cut (must FAIL): limits: cycle 14 incomplete: 7 of 12 LCLK clocks after START
+ok   selftest-1 broken lclk_25mhz (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-1 broken lframe_with_lad (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Address: 0xfffffff0', 'Address: 0xffffffff'] (0 vs 14 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Address: 0xfffffff0', 'Address: 0xffffffff'], want ['Address: 0xfc536755', 'Address: 0x0000'] (14 vs 13 texts)
+ok   selftest-2 good length: 896 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 13 texts match, limits met
+ok   selftest-2 broken addr_lsn_first (must FAIL): texts differ at #0: got ['Address: 0x557635cf', 'Address: 0x0000'], want ['Address: 0xfc536755', 'Address: 0x0000'] (13 vs 13 texts)
+ok   selftest-2 broken lad_on_rising_edge (must FAIL): limits: LAD changes while LCLK is high at sample 16; LAD changes while LCLK is high at sample 20; LAD changes while LCLK is high at sample 24
+ok   selftest-2 broken last_cycle_cut (must FAIL): limits: cycle 13 incomplete: 7 of 12 LCLK clocks after START
+ok   selftest-2 broken lclk_25mhz (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-2 broken lframe_with_lad (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Address: 0xfc536755', 'Address: 0x0000'] (0 vs 13 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Address: 0xfc536755', 'Address: 0x0000'], want ['Address: 0xfffffff0', 'Address: 0xffffffff'] (13 vs 14 texts)
+ok   selftest-3 good length: 1080 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 15 texts match, limits met
+ok   selftest-3 broken addr_lsn_first (must FAIL): texts differ at #0: got ['Address: 0xe400', 'Address: 0xbc8dbed8'], want ['Address: 0x004e', 'Address: 0x8debd8cb'] (15 vs 15 texts)
+ok   selftest-3 broken lad_on_rising_edge (must FAIL): limits: LAD changes while LCLK is high at sample 16; LAD changes while LCLK is high at sample 32; LAD changes while LCLK is high at sample 36
+ok   selftest-3 broken last_cycle_cut (must FAIL): limits: cycle 15 incomplete: 11 of 16 LCLK clocks after START
+ok   selftest-3 broken lclk_25mhz (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-3 broken lframe_with_lad (must FAIL): decoder raised ValueError('negative shift count')
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Address: 0x004e', 'Address: 0x8debd8cb'] (0 vs 15 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Address: 0x004e', 'Address: 0x8debd8cb'], want ['Address: 0xfffffff0', 'Address: 0xffffffff'] (15 vs 14 texts)
+SELFTEST OK

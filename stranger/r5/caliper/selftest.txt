@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 3984 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 12 expected texts, payload bits [22, 22, 22, 22, 22, 22]...
+ok   selftest-2 messages: 12 messages, 12 expected texts, payload bits [22, 22, 22, 22, 22, 22]...
+ok   selftest-3 messages: 12 messages, 12 expected texts, payload bits [22, 22, 22, 22, 22, 22]...
+ok   selftest-1 good length: 12110000 clocks (MAX_CLOCKS 30000000)
+ok   selftest-1 good (must PASS): 12 texts match, limits met
+ok   selftest-1 broken fast_clock (must FAIL): limits: packet #0: clock period 4.00 us at sample 10100 (allowed 10-16 us); packet #0: CLK high 2.00 us at sample 10100 (allowed 3-13 us); packet #1: clock period 4.00 us at sample 1010100 (allowed 10-16 us)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #1: got ['0.004in', '-32.64in'], want ['-0.01mm', '655.35mm'] (12 vs 12 texts)
+ok   selftest-1 broken no_setup (must FAIL): limits: packet #0: DATA changes at sample 10325, inside [rising edge 10325 - 2 us, falling edge 10650); packet #1: DATA changes at sample 1010325, inside [rising edge 1010325 - 2 us, falling edge 1010650); packet #2: DATA changes at sample 2010325, inside [rising edge 2010325 - 2 us, falling edge 2010650)
+ok   selftest-1 broken short_gap (must FAIL): limits: packets #0 and #1 start 2.000 ms apart (at least 18 ms); packets #1 and #2 start 2.000 ms apart (at least 18 ms); packets #2 and #3 start 2.000 ms apart (at least 18 ms)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0.0005in', '-0.01mm'] (0 vs 12 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['0.0005in', '-0.01mm'], want ['0.0mm', '0.0005in'] (12 vs 12 texts)
+ok   selftest-2 good length: 12110000 clocks (MAX_CLOCKS 30000000)
+ok   selftest-2 good (must PASS): 12 texts match, limits met
+ok   selftest-2 broken fast_clock (must FAIL): limits: packet #0: clock period 4.00 us at sample 10100 (allowed 10-16 us); packet #0: CLK high 2.00 us at sample 10100 (allowed 3-13 us); packet #1: clock period 4.00 us at sample 1010100 (allowed 10-16 us)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #2: got ['21.764in', '450.65mm'], want ['-218.45mm', '-1.672in'] (12 vs 12 texts)
+ok   selftest-2 broken no_setup (must FAIL): limits: packet #1: DATA changes at sample 1010325, inside [rising edge 1010325 - 2 us, falling edge 1010650); packet #2: DATA changes at sample 2010325, inside [rising edge 2010325 - 2 us, falling edge 2010650); packet #3: DATA changes at sample 3012925, inside [rising edge 3012925 - 2 us, falling edge 3013250)
+ok   selftest-2 broken short_gap (must FAIL): limits: packets #0 and #1 start 2.000 ms apart (at least 18 ms); packets #1 and #2 start 2.000 ms apart (at least 18 ms); packets #2 and #3 start 2.000 ms apart (at least 18 ms)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0.0mm', '0.0005in'] (0 vs 12 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['0.0mm', '0.0005in'], want ['0.0005in', '-0.01mm'] (12 vs 12 texts)
+ok   selftest-3 good length: 12110000 clocks (MAX_CLOCKS 30000000)
+ok   selftest-3 good (must PASS): 12 texts match, limits met
+ok   selftest-3 broken fast_clock (must FAIL): limits: packet #0: clock period 4.00 us at sample 10100 (allowed 10-16 us); packet #0: CLK high 2.00 us at sample 10100 (allowed 3-13 us); packet #1: clock period 4.00 us at sample 1010100 (allowed 10-16 us)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #1: got ['0.004in', '-28.16mm'], want ['-0.01mm', '533.9mm'] (12 vs 12 texts)
+ok   selftest-3 broken no_setup (must FAIL): limits: packet #0: DATA changes at sample 10325, inside [rising edge 10325 - 2 us, falling edge 10650); packet #1: DATA changes at sample 1010325, inside [rising edge 1010325 - 2 us, falling edge 1010650); packet #2: DATA changes at sample 2010975, inside [rising edge 2010975 - 2 us, falling edge 2011300)
+ok   selftest-3 broken short_gap (must FAIL): limits: packets #0 and #1 start 2.000 ms apart (at least 18 ms); packets #1 and #2 start 2.000 ms apart (at least 18 ms); packets #2 and #3 start 2.000 ms apart (at least 18 ms)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0.0005in', '-0.01mm'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #2: got ['533.9mm', '-218.45mm'], want ['655.35mm', '-0.09in'] (12 vs 12 texts)
+SELFTEST OK

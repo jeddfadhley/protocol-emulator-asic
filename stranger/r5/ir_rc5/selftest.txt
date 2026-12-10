@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 4075 characters (at most 70, 5200)
+ok   selftest-1 messages: 8 messages, 16 expected texts, payload bits [13, 13, 13, 13, 13, 13]...
+ok   selftest-2 messages: 8 messages, 16 expected texts, payload bits [13, 13, 13, 13, 13, 13]...
+ok   selftest-3 messages: 8 messages, 16 expected texts, payload bits [13, 13, 13, 13, 13, 13]...
+ok   selftest-1 good length: 45762111 clocks (MAX_CLOCKS 120000000)
+ok   selftest-1 good (must PASS): 16 texts match, limits met
+ok   selftest-1 broken bit_time_2ms (must FAIL): limits: frame 0: edge interval 1000.0 us at clock 4589889, want 888.9 us +-5 %; frame 1: edge interval 1000.0 us at clock 10278778, want 888.9 us +-5 %; frame 2: edge interval 1000.0 us at clock 15967667, want 888.9 us +-5 %
+ok   selftest-1 broken frames_30ms_apart (must FAIL): limits: frames 0 and 1 start 30.00 ms apart, want >= 108.09 ms; frames 1 and 2 start 30.00 ms apart, want >= 108.09 ms; frames 2 and 3 start 30.00 ms apart, want >= 108.09 ms
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['Command: 15 (Display)', 'CMD[6]#: 1'], want ['Command: 60 (Unknown)', 'CMD[6]#: 1'] (16 vs 16 texts)
+ok   selftest-1 broken no_idle_before_first (must FAIL): limits: only 3.00 ms idle before the first frame, want >= 84.44 ms
+ok   selftest-1 broken standard_s2_always_1 (must FAIL): texts differ at #6: got ['CMD[6]#: 1', 'Command: 39 (Unknown)'], want ['CMD[6]#: 0', 'Command: 103 (Unknown)'] (16 vs 16 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['CMD[6]#: 1', 'Command: 60 (Unknown)'] (0 vs 16 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['CMD[6]#: 1', 'Command: 60 (Unknown)'], want ['CMD[6]#: 0', 'Command: 127 (Unknown)'] (16 vs 16 texts)
+ok   selftest-2 good length: 45762111 clocks (MAX_CLOCKS 120000000)
+ok   selftest-2 good (must PASS): 16 texts match, limits met
+ok   selftest-2 broken bit_time_2ms (must FAIL): limits: frame 0: edge interval 2000.0 us at clock 4639889, want 1777.8 us +-5 %; frame 1: edge interval 1000.0 us at clock 10278778, want 888.9 us +-5 %; frame 2: edge interval 1000.0 us at clock 15967667, want 888.9 us +-5 %
+ok   selftest-2 broken frames_30ms_apart (must FAIL): limits: frames 0 and 1 start 30.00 ms apart, want >= 108.09 ms; frames 1 and 2 start 30.00 ms apart, want >= 108.09 ms; frames 2 and 3 start 30.00 ms apart, want >= 108.09 ms
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #3: got ['Command: 22 (Unknown)', 'CMD[6]#: 1'], want ['Command: 26 (Unknown)', 'CMD[6]#: 1'] (16 vs 16 texts)
+ok   selftest-2 broken no_idle_before_first (must FAIL): limits: only 3.00 ms idle before the first frame, want >= 84.44 ms
+ok   selftest-2 broken standard_s2_always_1 (must FAIL): texts differ at #0: got ['CMD[6]#: 1', 'Command: 63 (Unknown)'], want ['CMD[6]#: 0', 'Command: 127 (Unknown)'] (16 vs 16 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['CMD[6]#: 0', 'Command: 127 (Unknown)'] (0 vs 16 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['CMD[6]#: 0', 'Command: 127 (Unknown)'], want ['CMD[6]#: 1', 'Command: 60 (Unknown)'] (16 vs 16 texts)
+ok   selftest-3 good length: 45762111 clocks (MAX_CLOCKS 120000000)
+ok   selftest-3 good (must PASS): 16 texts match, limits met
+ok   selftest-3 broken bit_time_2ms (must FAIL): limits: frame 0: edge interval 2000.0 us at clock 4639889, want 1777.8 us +-5 %; frame 1: edge interval 1000.0 us at clock 10278778, want 888.9 us +-5 %; frame 2: edge interval 1000.0 us at clock 15967667, want 888.9 us +-5 %
+ok   selftest-3 broken frames_30ms_apart (must FAIL): limits: frames 0 and 1 start 30.00 ms apart, want >= 108.09 ms; frames 1 and 2 start 30.00 ms apart, want >= 108.09 ms; frames 2 and 3 start 30.00 ms apart, want >= 108.09 ms
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['Command: 110 (Unknown)', 'CMD[6]#: 1'], want ['Command: 93 (Unknown)', 'CMD[6]#: 1'] (16 vs 16 texts)
+ok   selftest-3 broken no_idle_before_first (must FAIL): limits: only 3.00 ms idle before the first frame, want >= 84.44 ms
+ok   selftest-3 broken standard_s2_always_1 (must FAIL): texts differ at #0: got ['CMD[6]#: 1', 'Command: 29 (Unknown)'], want ['CMD[6]#: 0', 'Command: 93 (Unknown)'] (16 vs 16 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['CMD[6]#: 0', 'Command: 93 (Unknown)'] (0 vs 16 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['CMD[6]#: 0', 'Command: 93 (Unknown)'], want ['CMD[6]#: 1', 'Command: 60 (Unknown)'] (16 vs 16 texts)
+SELFTEST OK

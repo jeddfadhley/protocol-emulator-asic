@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 61 lines, 3724 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 2 expected texts, payload bits [56, 48, 64, 16, 64, 8]...
+ok   selftest-2 messages: 13 messages, 3 expected texts, payload bits [56, 16, 64, 40, 16, 24]...
+ok   selftest-3 messages: 11 messages, 2 expected texts, payload bits [40, 64, 56, 8, 64, 48]...
+ok   selftest-1 good length: 1498772 clocks (MAX_CLOCKS 4000000)
+ok   selftest-1 good (must PASS): 2 texts match, limits met
+ok   selftest-1 broken baud_2pct_fast (must FAIL): texts differ at #0: got ['15943', '31887'], want ['15625', '31250'] (2 vs 2 texts)
+ok   selftest-1 broken half_stop_bit (must FAIL): texts differ at #1: got ['20833', '31250'], want ['31250'] (4 vs 2 texts)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['31250'], want ['15625', '31250'] (1 vs 2 texts)
+ok   selftest-1 broken setup_glitch (must FAIL): texts differ at #0: got ['16666666'], want ['15625', '31250'] (1 vs 2 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['15625', '31250'] (0 vs 2 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['15625', '31250'], want ['10416', '15625'] (2 vs 3 texts)
+ok   selftest-2 good length: 1477431 clocks (MAX_CLOCKS 4000000)
+ok   selftest-2 good (must PASS): 3 texts match, limits met
+ok   selftest-2 broken baud_2pct_fast (must FAIL): texts differ at #0: got ['10629', '15943'], want ['10416', '15625'] (3 vs 3 texts)
+ok   selftest-2 broken half_stop_bit (must FAIL): texts differ at #1: got ['12500', '15625'], want ['15625', '31250'] (6 vs 3 texts)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['31250'], want ['10416', '15625'] (1 vs 3 texts)
+ok   selftest-2 broken setup_glitch (must FAIL): texts differ at #0: got ['16666666'], want ['10416', '15625'] (1 vs 3 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['10416', '15625'] (0 vs 3 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['10416', '15625'], want ['15625', '31250'] (3 vs 2 texts)
+ok   selftest-3 good length: 1092381 clocks (MAX_CLOCKS 4000000)
+ok   selftest-3 good (must PASS): 2 texts match, limits met
+ok   selftest-3 broken baud_2pct_fast (must FAIL): texts differ at #0: got ['10629', '31887'], want ['10416', '31250'] (2 vs 2 texts)
+ok   selftest-3 broken half_stop_bit (must FAIL): texts differ at #1: got ['12500', '31250'], want ['31250'] (4 vs 2 texts)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['31250'], want ['10416', '31250'] (1 vs 2 texts)
+ok   selftest-3 broken setup_glitch (must FAIL): texts differ at #0: got ['16666666'], want ['10416', '31250'] (1 vs 2 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['10416', '31250'] (0 vs 2 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['10416', '31250'], want ['15625', '31250'] (2 vs 2 texts)
+SELFTEST OK

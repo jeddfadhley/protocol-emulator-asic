@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 5071 characters (at most 70, 5200)
+ok   selftest-1 messages: 17 messages, 15 expected texts, payload bits [1, 4, 36, 36, 36, 36]...
+ok   selftest-2 messages: 17 messages, 15 expected texts, payload bits [1, 4, 36, 36, 36, 36]...
+ok   selftest-3 messages: 17 messages, 15 expected texts, payload bits [1, 4, 36, 36, 36, 36]...
+ok   selftest-1 good length: 46700 clocks (MAX_CLOCKS 4000000)
+ok   selftest-1 good (must PASS): 15 texts match, limits met
+ok   selftest-1 broken data_msb_first (must FAIL): texts differ at #1: got ['0x10632c0a', '0x0e0000ff'], want ['0x5034c608', '0xff000070'] (15 vs 15 texts)
+ok   selftest-1 broken line_reset_too_short (must FAIL): texts differ at #0: got ['0xfffffffd', '0x070fd880'], want ['0x2ba01477', '0x5034c608'] (3 vs 15 texts)
+ok   selftest-1 broken no_idle_cycles (must FAIL): limits: 15 transfers followed by fewer than 8 idle cycles (first ends at clock 5375: 0)
+ok   selftest-1 broken request_parity_wrong (must FAIL): texts differ at #0: got ['0x070fc880'], want ['0x2ba01477', '0x5034c608'] (1 vs 15 texts)
+ok   selftest-1 broken swclk_2mhz (must FAIL): limits: 1851 SWCLK phases shorter than 500 ns (first at clock 212: 12 clocks)
+ok   selftest-1 broken swdio_changes_on_rising_edge (must FAIL): limits: 149 host bits where SWDIO changes while SWCLK is high or on the rising edge (first at clock 3025)
+ok   selftest-1 broken write_without_turnaround (must FAIL): texts differ at #1: got ['0x281a6304', '0xff800038'], want ['0x5034c608', '0xff000070'] (5 vs 15 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0x2ba01477', '0x5034c608'] (0 vs 15 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['0x5034c608', '0xff000070'], want ['0x540e1704', '0xff0000c0'] (15 vs 15 texts)
+ok   selftest-2 good length: 46700 clocks (MAX_CLOCKS 4000000)
+ok   selftest-2 good (must PASS): 15 texts match, limits met
+ok   selftest-2 broken data_msb_first (must FAIL): texts differ at #1: got ['0x20e8702a', '0x030000ff'], want ['0x540e1704', '0xff0000c0'] (15 vs 15 texts)
+ok   selftest-2 broken line_reset_too_short (must FAIL): texts differ at #0: got ['0xfffffffd', '0xfd880550'], want ['0x2ba01477', '0x540e1704'] (3 vs 15 texts)
+ok   selftest-2 broken no_idle_cycles (must FAIL): limits: 15 transfers followed by fewer than 8 idle cycles (first ends at clock 5375: 0)
+ok   selftest-2 broken request_parity_wrong (must FAIL): texts differ at #0: got ['0xfc880550'], want ['0x2ba01477', '0x540e1704'] (1 vs 15 texts)
+ok   selftest-2 broken swclk_2mhz (must FAIL): limits: 1851 SWCLK phases shorter than 500 ns (first at clock 212: 12 clocks)
+ok   selftest-2 broken swdio_changes_on_rising_edge (must FAIL): limits: 151 host bits where SWDIO changes while SWCLK is high or on the rising edge (first at clock 3025)
+ok   selftest-2 broken write_without_turnaround (must FAIL): texts differ at #1: got ['0xaa070b82', '0x7f800060'], want ['0x540e1704', '0xff0000c0'] (5 vs 15 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0x2ba01477', '0x540e1704'] (0 vs 15 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['0x540e1704', '0xff0000c0'], want ['0x5034c608', '0xff000070'] (15 vs 15 texts)
+ok   selftest-3 good length: 46700 clocks (MAX_CLOCKS 4000000)
+ok   selftest-3 good (must PASS): 15 texts match, limits met
+ok   selftest-3 broken data_msb_first (must FAIL): texts differ at #1: got ['0x1032ef2a', '0x05000094'], want ['0x54f74c08', '0x290000a0'] (15 vs 15 texts)
+ok   selftest-3 broken line_reset_too_short (must FAIL): texts differ at #0: got ['0xfffffffd', '0x141fb100'], want ['0x2ba01477', '0x54f74c08'] (3 vs 15 texts)
+ok   selftest-3 broken no_idle_cycles (must FAIL): limits: 15 transfers followed by fewer than 8 idle cycles (first ends at clock 5375: 0)
+ok   selftest-3 broken request_parity_wrong (must FAIL): texts differ at #0: got ['0x141f9100'], want ['0x2ba01477', '0x54f74c08'] (1 vs 15 texts)
+ok   selftest-3 broken swclk_2mhz (must FAIL): limits: 1851 SWCLK phases shorter than 500 ns (first at clock 212: 12 clocks)
+ok   selftest-3 broken swdio_changes_on_rising_edge (must FAIL): limits: 153 host bits where SWDIO changes while SWCLK is high or on the rising edge (first at clock 3025)
+ok   selftest-3 broken write_without_turnaround (must FAIL): texts differ at #1: got ['0x2a7ba604', '0x94800050'], want ['0x54f74c08', '0x290000a0'] (7 vs 15 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0x2ba01477', '0x54f74c08'] (0 vs 15 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['0x54f74c08', '0x290000a0'], want ['0x5034c608', '0xff000070'] (15 vs 15 texts)
+SELFTEST OK

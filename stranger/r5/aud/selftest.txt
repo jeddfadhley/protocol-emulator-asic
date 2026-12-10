@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 4199 characters (at most 70, 5200)
+ok   selftest-1 messages: 15 messages, 15 expected texts, payload bits [32, 32, 32, 32, 32, 32]...
+ok   selftest-2 messages: 15 messages, 15 expected texts, payload bits [32, 32, 32, 32, 32, 32]...
+ok   selftest-3 messages: 13 messages, 13 expected texts, payload bits [32, 32, 32, 32, 32, 32]...
+ok   selftest-1 good length: 10539 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 15 texts match, limits met
+ok   selftest-1 broken data_on_rising_edge (must FAIL): limits: AUDATA/AUDSYNC change at clock 49 while AUDCK is high
+ok   selftest-1 broken idle_not_0011 (must FAIL): limits: AUDATA 0000 with AUDSYNC high at clock 85 (must be 0011 or a command); 1 address outputs for 15 messages
+ok   selftest-1 broken msb_nibble_first (must FAIL): texts differ at #0: got ['0x6DCEFFFF', '0x6DCEFFD5'], want ['0xFFFFECD6', '0xFFFFEC5D'] (15 vs 15 texts)
+ok   selftest-1 broken no_compression (must FAIL): limits: message #1 0xFFFFEC5D sent as 32 bits; the spec's format is 8 bits (previous 0xFFFFECD6)
+ok   selftest-1 broken slow_audck (must FAIL): limits: AUDCK period 100 ns at clock 10 (must be 80 ns)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0xFFFFECD6', '0xFFFFEC5D'] (0 vs 15 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['0xFFFFECD6', '0xFFFFEC5D'], want ['0xFFFFFB18', '0xFFFF7CD2'] (15 vs 15 texts)
+ok   selftest-2 good length: 10559 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 15 texts match, limits met
+ok   selftest-2 broken data_on_rising_edge (must FAIL): limits: AUDATA/AUDSYNC change at clock 49 while AUDCK is high
+ok   selftest-2 broken idle_not_0011 (must FAIL): limits: AUDATA 0000 with AUDSYNC high at clock 85 (must be 0011 or a command); 1 address outputs for 15 messages
+ok   selftest-2 broken msb_nibble_first (must FAIL): texts differ at #0: got ['0x81BFFFFF', '0x81BF2DC7'], want ['0xFFFFFB18', '0xFFFF7CD2'] (15 vs 15 texts)
+ok   selftest-2 broken no_compression (must FAIL): limits: message #1 0xFFFF7CD2 sent as 32 bits; the spec's format is 16 bits (previous 0xFFFFFB18)
+ok   selftest-2 broken slow_audck (must FAIL): limits: AUDCK period 100 ns at clock 10 (must be 80 ns)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0xFFFFFB18', '0xFFFF7CD2'] (0 vs 15 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['0xFFFFFB18', '0xFFFF7CD2'], want ['0xFFFFECD6', '0xFFFFEC5D'] (15 vs 15 texts)
+ok   selftest-3 good length: 10459 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 13 texts match, limits met
+ok   selftest-3 broken data_on_rising_edge (must FAIL): limits: AUDATA/AUDSYNC change at clock 49 while AUDCK is high
+ok   selftest-3 broken idle_not_0011 (must FAIL): limits: AUDATA 0000 with AUDSYNC high at clock 85 (must be 0011 or a command); 1 address outputs for 13 messages
+ok   selftest-3 broken msb_nibble_first (must FAIL): texts differ at #0: got ['0xE44C0801', '0xE44C08F2'], want ['0x1080C44E', '0x1080C42F'] (13 vs 13 texts)
+ok   selftest-3 broken no_compression (must FAIL): limits: message #1 0x1080C42F sent as 32 bits; the spec's format is 8 bits (previous 0x1080C44E)
+ok   selftest-3 broken slow_audck (must FAIL): limits: AUDCK period 100 ns at clock 10 (must be 80 ns)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0x1080C44E', '0x1080C42F'] (0 vs 13 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['0x1080C44E', '0x1080C42F'], want ['0xFFFFECD6', '0xFFFFEC5D'] (13 vs 15 texts)
+SELFTEST OK

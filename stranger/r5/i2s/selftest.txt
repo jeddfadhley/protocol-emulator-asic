@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 3980 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 66 expected texts, payload bits [448, 448, 64, 448, 512, 256]...
+ok   selftest-2 messages: 12 messages, 63 expected texts, payload bits [512, 320, 448, 320, 64, 256]...
+ok   selftest-3 messages: 12 messages, 58 expected texts, payload bits [192, 512, 384, 64, 320, 512]...
+ok   selftest-1 good length: 81358 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 66 texts match, limits met
+ok   selftest-1 broken late_data (must FAIL): limits: WS/SD change 260 ns after SCK rising at clock 208 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 224 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 704 > tdtr max 234.4 ns
+ok   selftest-1 broken left_justified (must FAIL): decoder raised error("'I' format requires 0 <= number <= 4294967295")
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['Left channel: 5663e575', 'Left channel: ffffffff'], want ['Left channel: aea7c66a', 'Left channel: ffffffff'] (66 vs 66 texts)
+ok   selftest-1 broken no_start_lead (must FAIL): texts differ at #0: got ['Left channel: 00000001', 'Left channel: aea7c66a'], want ['Left channel: 80000001', 'Left channel: aea7c66a'] (66 vs 66 texts)
+ok   selftest-1 broken right_silent (must FAIL): limits: right-channel word #0: got 00000000, want db5a6666 (66 vs 66 words)
+ok   selftest-1 broken sck_18_clocks (must FAIL): limits: SCK period 360 ns at clock 209 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 227 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 245 outside 293.0..358.1 ns (3.072 MHz +-10 %)
+ok   selftest-1 broken short_sck_high (must FAIL): limits: SCK high 80 ns at clock 212 < tHC min 102.5 ns; SCK high 80 ns at clock 228 < tHC min 102.5 ns; SCK high 80 ns at clock 244 < tHC min 102.5 ns
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Left channel: 80000001', 'Left channel: aea7c66a'] (0 vs 66 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Left channel: 80000001', 'Left channel: aea7c66a'], want ['Left channel: d7741cdc', 'Left channel: 5163aa1c'] (66 vs 63 texts)
+ok   selftest-2 good length: 78233 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 63 texts match, limits met
+ok   selftest-2 broken late_data (must FAIL): limits: WS/SD change 260 ns after SCK rising at clock 208 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 240 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 256 > tdtr max 234.4 ns
+ok   selftest-2 broken left_justified (must FAIL): decoder raised error("'I' format requires 0 <= number <= 4294967295")
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['Left channel: 3b382eeb', 'Left channel: 3855c68a'], want ['Left channel: d7741cdc', 'Left channel: 5163aa1c'] (63 vs 63 texts)
+ok   selftest-2 broken no_start_lead (must FAIL): texts differ at #0: got ['Left channel: 57741cdc', 'Left channel: 5163aa1c'], want ['Left channel: d7741cdc', 'Left channel: 5163aa1c'] (63 vs 63 texts)
+ok   selftest-2 broken right_silent (must FAIL): limits: right-channel word #0: got 00000000, want 1a3fac57 (63 vs 63 words)
+ok   selftest-2 broken sck_18_clocks (must FAIL): limits: SCK period 360 ns at clock 209 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 227 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 245 outside 293.0..358.1 ns (3.072 MHz +-10 %)
+ok   selftest-2 broken short_sck_high (must FAIL): limits: SCK high 80 ns at clock 212 < tHC min 102.5 ns; SCK high 80 ns at clock 228 < tHC min 102.5 ns; SCK high 80 ns at clock 244 < tHC min 102.5 ns
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Left channel: d7741cdc', 'Left channel: 5163aa1c'] (0 vs 63 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Left channel: d7741cdc', 'Left channel: 5163aa1c'], want ['Left channel: 80000001', 'Left channel: aea7c66a'] (63 vs 66 texts)
+ok   selftest-3 good length: 73024 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 58 texts match, limits met
+ok   selftest-3 broken late_data (must FAIL): limits: WS/SD change 260 ns after SCK rising at clock 704 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 720 > tdtr max 234.4 ns; WS/SD change 260 ns after SCK rising at clock 736 > tdtr max 234.4 ns
+ok   selftest-3 broken left_justified (must FAIL): texts differ at #0: got ['Left channel: 00000001', 'Left channel: 55555554'], want ['Left channel: 00000000', 'Left channel: aaaaaaaa'] (58 vs 58 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['Left channel: 55555555', 'Left channel: 80000000'], want ['Left channel: aaaaaaaa', 'Left channel: 00000001'] (58 vs 58 texts)
+ok   selftest-3 broken no_start_lead (must FAIL): 1 warning/error annotations (warnings)
+ok   selftest-3 broken right_silent (must FAIL): limits: right-channel word #0: got 00000000, want aaaaaaaa (58 vs 58 words)
+ok   selftest-3 broken sck_18_clocks (must FAIL): limits: SCK period 360 ns at clock 209 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 227 outside 293.0..358.1 ns (3.072 MHz +-10 %); SCK period 360 ns at clock 245 outside 293.0..358.1 ns (3.072 MHz +-10 %)
+ok   selftest-3 broken short_sck_high (must FAIL): limits: SCK high 80 ns at clock 212 < tHC min 102.5 ns; SCK high 80 ns at clock 228 < tHC min 102.5 ns; SCK high 80 ns at clock 244 < tHC min 102.5 ns
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Left channel: 00000000', 'Left channel: aaaaaaaa'] (0 vs 58 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Left channel: 00000000', 'Left channel: aaaaaaaa'], want ['Left channel: 80000001', 'Left channel: aea7c66a'] (58 vs 66 texts)
+SELFTEST OK

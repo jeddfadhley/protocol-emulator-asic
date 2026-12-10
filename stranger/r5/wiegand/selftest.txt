@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4071 characters (at most 70, 5200)
+ok   selftest-1 messages: 10 messages, 10 expected texts, payload bits [32, 32, 32, 24, 24, 32]...
+ok   selftest-2 messages: 10 messages, 10 expected texts, payload bits [24, 24, 24, 32, 32, 24]...
+ok   selftest-3 messages: 10 messages, 10 expected texts, payload bits [32, 24, 24, 32, 32, 32]...
+ok   selftest-1 good length: 63975000 clocks (MAX_CLOCKS 150000000)
+ok   selftest-1 good (must PASS): 10 texts match, limits met
+ok   selftest-1 broken fast_bits (must FAIL): limits: pulse interval 150.00 us at clock 57500 (Tpi must be 200 us..20 ms)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #0: got ['34 bits 0101010101010101001010101010101011', '34 bits 0111111111111111100000000000000001'], want ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'] (10 vs 10 texts)
+ok   selftest-1 broken parity_swapped (must FAIL): texts differ at #0: got ['34 bits 1010101010101010110101010101010100', '34 bits 1111111111111111100000000000000000'], want ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'] (10 vs 10 texts)
+ok   selftest-1 broken short_pulse (must FAIL): limits: pulse width 10.00 us at clock 50000 (Tpw must be 20..100 us)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'] (0 vs 10 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'], want ['26 bits 01101101100110100001111101', '26 bits 11111011011011000110011110'] (10 vs 10 texts)
+ok   selftest-2 good length: 61575000 clocks (MAX_CLOCKS 150000000)
+ok   selftest-2 good (must PASS): 10 texts match, limits met
+ok   selftest-2 broken fast_bits (must FAIL): limits: pulse interval 150.00 us at clock 57500 (Tpi must be 200 us..20 ms)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['26 bits 11101101101111100001011000', '26 bits 00110111111110011000110111'], want ['26 bits 01101101100110100001111101', '26 bits 11111011011011000110011110'] (10 vs 10 texts)
+ok   selftest-2 broken parity_swapped (must FAIL): texts differ at #0: got ['26 bits 11101101100110100001111100', '26 bits 01111011011011000110011111'], want ['26 bits 01101101100110100001111101', '26 bits 11111011011011000110011110'] (10 vs 10 texts)
+ok   selftest-2 broken short_pulse (must FAIL): limits: pulse width 10.00 us at clock 50000 (Tpw must be 20..100 us)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['26 bits 01101101100110100001111101', '26 bits 11111011011011000110011110'] (0 vs 10 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['26 bits 01101101100110100001111101', '26 bits 11111011011011000110011110'], want ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'] (10 vs 10 texts)
+ok   selftest-3 good length: 61575000 clocks (MAX_CLOCKS 150000000)
+ok   selftest-3 good (must PASS): 10 texts match, limits met
+ok   selftest-3 broken fast_bits (must FAIL): limits: pulse interval 150.00 us at clock 57500 (Tpi must be 200 us..20 ms)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['34 bits 0111011101101010001000101001001101', '26 bits 00000000011111111111111111'], want ['34 bits 0001010110111011101100100101000101', '26 bits 00000000011111111111111111'] (10 vs 10 texts)
+ok   selftest-3 broken parity_swapped (must FAIL): texts differ at #0: got ['34 bits 1001010110111011101100100101000100', '26 bits 10000000011111111111111110'], want ['34 bits 0001010110111011101100100101000101', '26 bits 00000000011111111111111111'] (10 vs 10 texts)
+ok   selftest-3 broken short_pulse (must FAIL): limits: pulse width 10.00 us at clock 50000 (Tpw must be 20..100 us)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['34 bits 0001010110111011101100100101000101', '26 bits 00000000011111111111111111'] (0 vs 10 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['34 bits 0001010110111011101100100101000101', '26 bits 00000000011111111111111111'], want ['34 bits 0010101010101010110101010101010101', '34 bits 0111111111111111100000000000000001'] (10 vs 10 texts)
+SELFTEST OK

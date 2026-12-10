@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4472 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 312 expected texts, payload bits [8, 8, 10, 24, 24, 24]...
+ok   selftest-2 messages: 12 messages, 288 expected texts, payload bits [8, 10, 24, 8, 10, 24]...
+ok   selftest-3 messages: 10 messages, 208 expected texts, payload bits [8, 24, 8, 8, 8, 8]...
+ok   selftest-1 good length: 2559731 clocks (MAX_CLOCKS 10000000)
+ok   selftest-1 good (must PASS): 312 texts match, limits met
+ok   selftest-1 broken di_on_rising (must FAIL): limits: DI hold 40 ns at 112 (TDIH >= 100 ns); DI hold 40 ns at 162 (TDIH >= 100 ns); DI hold 40 ns at 212 (TDIH >= 100 ns)
+ok   selftest-1 broken fast_clock (must FAIL): limits: SK high 180 ns at 108 (TCKH >= 250 ns); SK period 340 ns at 125 (FCLK <= 2 MHz); SK high 180 ns at 125 (TCKH >= 250 ns)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #2: got ['SI bit: 0', 'SI bit: 0'], want ['SI bit: 1', 'SI bit: 1'] (312 vs 312 texts)
+ok   selftest-1 broken no_program_wait (must FAIL): limits: frame 2 (READ) starts 5.999 ms before the ERASE cycle ends; frame 4 (WRITE) starts 5.999 ms before the WRITE cycle ends; frame 5 (WRITE) starts 5.999 ms before the WRITE cycle ends
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['SI bit: 0', 'SI bit: 0'] (0 vs 312 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #9: got ['SI bit: 1', 'SI bit: 1'], want ['SI bit: 0', 'SI bit: 1'] (312 vs 288 texts)
+ok   selftest-2 good length: 1958844 clocks (MAX_CLOCKS 10000000)
+ok   selftest-2 good (must PASS): 288 texts match, limits met
+ok   selftest-2 broken di_on_rising (must FAIL): limits: DI hold 40 ns at 112 (TDIH >= 100 ns); DI hold 40 ns at 162 (TDIH >= 100 ns); DI hold 40 ns at 212 (TDIH >= 100 ns)
+ok   selftest-2 broken fast_clock (must FAIL): limits: SK high 180 ns at 108 (TCKH >= 250 ns); SK period 340 ns at 125 (FCLK <= 2 MHz); SK high 180 ns at 125 (TCKH >= 250 ns)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #2: got ['SI bit: 0', 'SI bit: 0'], want ['SI bit: 1', 'SI bit: 1'] (288 vs 288 texts)
+ok   selftest-2 broken no_program_wait (must FAIL): limits: frame 3 (ERASE) starts 5.999 ms before the WRITE cycle ends; frame 4 (READ) starts 5.999 ms before the ERASE cycle ends; frame 6 (EWDS) starts 5.999 ms before the WRITE cycle ends
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['SI bit: 0', 'SI bit: 0'] (0 vs 288 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #9: got ['SI bit: 0', 'SI bit: 1'], want ['SI bit: 1', 'SI bit: 1'] (288 vs 312 texts)
+ok   selftest-3 good length: 1656570 clocks (MAX_CLOCKS 10000000)
+ok   selftest-3 good (must PASS): 208 texts match, limits met
+ok   selftest-3 broken di_on_rising (must FAIL): limits: DI hold 40 ns at 112 (TDIH >= 100 ns); DI hold 40 ns at 162 (TDIH >= 100 ns); DI hold 40 ns at 212 (TDIH >= 100 ns)
+ok   selftest-3 broken fast_clock (must FAIL): limits: SK high 180 ns at 108 (TCKH >= 250 ns); SK period 340 ns at 125 (FCLK <= 2 MHz); SK high 180 ns at 125 (TCKH >= 250 ns)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #2: got ['SI bit: 0', 'SI bit: 0'], want ['SI bit: 1', 'SI bit: 1'] (208 vs 208 texts)
+ok   selftest-3 broken no_program_wait (must FAIL): limits: frame 2 (EWDS) starts 14.999 ms before the WRAL cycle ends; frame 6 (WRITE) starts 5.999 ms before the ERAL cycle ends; frame 7 (WRITE) starts 5.999 ms before the WRITE cycle ends
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['SI bit: 0', 'SI bit: 0'] (0 vs 208 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #8: got ['SI bit: 0', 'SI bit: 0'], want ['SI bit: 1', 'SI bit: 1'] (208 vs 312 texts)
+SELFTEST OK

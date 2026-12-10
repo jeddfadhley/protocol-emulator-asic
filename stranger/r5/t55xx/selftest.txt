@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4876 characters (at most 70, 5200)
+ok   selftest-1 messages: 10 messages, 372 expected texts, payload bits [2, 6, 70, 38, 38, 38]...
+ok   selftest-2 messages: 10 messages, 340 expected texts, payload bits [70, 38, 38, 70, 38, 6]...
+ok   selftest-3 messages: 10 messages, 372 expected texts, payload bits [6, 70, 38, 70, 2, 34]...
+ok   selftest-1 good length: 10837400 clocks (MAX_CLOCKS 40000000)
+ok   selftest-1 good (must PASS): 372 texts match, limits met
+ok   selftest-1 broken bit_period_includes_gap (must FAIL): texts differ at #0: got [], want ['0', '0'] (0 vs 372 texts)
+ok   selftest-1 broken long_write_gap (must FAIL): limits: command #0: write gap 35.00 FC, spec 8..30; command #1: write gap 35.00 FC, spec 8..30; command #2: write gap 35.00 FC, spec 8..30
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #81: got ['0', '0'], want ['1', '0'] (372 vs 372 texts)
+ok   selftest-1 broken no_lock_bit (must FAIL): texts differ at #42: got ['1', '1'], want ['0', '1'] (368 vs 372 texts)
+ok   selftest-1 broken no_programming_time (must FAIL): limits: command #1: field on 79.5 FC before the start gap, need >= 256; command #3: field on 79.5 FC before the start gap, need >= 764; command #6: field on 79.5 FC before the start gap, need >= 764
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0', '0'] (0 vs 372 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['0', '0'], want ['1', '0'] (372 vs 340 texts)
+ok   selftest-2 good length: 10127000 clocks (MAX_CLOCKS 40000000)
+ok   selftest-2 good (must PASS): 340 texts match, limits met
+ok   selftest-2 broken bit_period_includes_gap (must FAIL): texts differ at #0: got [], want ['1', '0'] (0 vs 340 texts)
+ok   selftest-2 broken long_write_gap (must FAIL): limits: command #0: write gap 35.00 FC, spec 8..30; command #1: write gap 35.00 FC, spec 8..30; command #2: write gap 35.00 FC, spec 8..30
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #72: got ['0', '1'], want ['1', '1'] (340 vs 340 texts)
+ok   selftest-2 broken no_lock_bit (must FAIL): texts differ at #34: got ['1', '1'], want ['0', '1'] (336 vs 340 texts)
+ok   selftest-2 broken no_programming_time (must FAIL): limits: command #1: field on 79.5 FC before the start gap, need >= 764; command #3: field on 79.5 FC before the start gap, need >= 764; command #4: field on 79.5 FC before the start gap, need >= 764
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['1', '0'] (0 vs 340 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['1', '0'], want ['0', '0'] (340 vs 372 texts)
+ok   selftest-3 good length: 10888600 clocks (MAX_CLOCKS 40000000)
+ok   selftest-3 good (must PASS): 372 texts match, limits met
+ok   selftest-3 broken bit_period_includes_gap (must FAIL): texts differ at #0: got [], want ['1', '1'] (0 vs 372 texts)
+ok   selftest-3 broken long_write_gap (must FAIL): limits: command #0: write gap 35.00 FC, spec 8..30; command #1: write gap 35.00 FC, spec 8..30; command #2: write gap 35.00 FC, spec 8..30
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #3: got ['1', '0'], want ['0', '0'] (372 vs 372 texts)
+ok   selftest-3 broken no_lock_bit (must FAIL): texts differ at #40: got ['1', '1'], want ['0', '1'] (367 vs 372 texts)
+ok   selftest-3 broken no_programming_time (must FAIL): limits: command #2: field on 79.5 FC before the start gap, need >= 764; command #3: field on 79.5 FC before the start gap, need >= 764; command #4: field on 79.5 FC before the start gap, need >= 764
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['1', '1'] (0 vs 372 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['1', '1'], want ['0', '0'] (372 vs 372 texts)
+SELFTEST OK

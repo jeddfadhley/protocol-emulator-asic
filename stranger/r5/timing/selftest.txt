@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 3856 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 191 expected texts, payload bits [256, 1024, 32, 64, 160, 64]...
+ok   selftest-2 messages: 12 messages, 201 expected texts, payload bits [416, 256, 384, 64, 1120, 480]...
+ok   selftest-3 messages: 12 messages, 177 expected texts, payload bits [128, 1024, 64, 160, 416, 192]...
+ok   selftest-1 good length: 13120050 clocks (MAX_CLOCKS 35000000)
+ok   selftest-1 good (must PASS): 191 texts match, limits met
+ok   selftest-1 broken gap_ignored (must FAIL): texts differ at #15: got ['2.000 μs (500.000 kHz)', '129.000 μs (7.752 kHz)'], want ['57.000 μs (17.544 kHz)', '129.000 μs (7.752 kHz)'] (191 vs 191 texts)
+ok   selftest-1 broken inverted_polarity (must FAIL): limits: line does not idle low (off) before the first pulse
+ok   selftest-1 broken one_tick_long_over_1ms (must FAIL): texts differ at #0: got ['1.035 ms (966.165 Hz)', '118.000 μs (8.475 kHz)'], want ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'] (191 vs 191 texts)
+ok   selftest-1 broken rounded_to_10us (must FAIL): texts differ at #0: got ['1.030 ms (970.874 Hz)', '110.000 μs (9.091 kHz)'], want ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'] (191 vs 191 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'] (0 vs 191 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'], want ['2.400 ms (416.667 Hz)', '600.000 μs (1.667 kHz)'] (191 vs 201 texts)
+ok   selftest-2 good length: 13307800 clocks (MAX_CLOCKS 35000000)
+ok   selftest-2 good (must PASS): 201 texts match, limits met
+ok   selftest-2 broken gap_ignored (must FAIL): texts differ at #25: got ['2.000 μs (500.000 kHz)', '68.000 μs (14.706 kHz)'], want ['9.546 ms (104.756 Hz)', '68.000 μs (14.706 kHz)'] (201 vs 201 texts)
+ok   selftest-2 broken inverted_polarity (must FAIL): limits: line does not idle low (off) before the first pulse
+ok   selftest-2 broken one_tick_long_over_1ms (must FAIL): texts differ at #0: got ['2.400 ms (416.663 Hz)', '600.000 μs (1.667 kHz)'], want ['2.400 ms (416.667 Hz)', '600.000 μs (1.667 kHz)'] (201 vs 201 texts)
+ok   selftest-2 broken rounded_to_10us (must FAIL): texts differ at #25: got ['9.540 ms (104.822 Hz)', '60.000 μs (16.667 kHz)'], want ['9.546 ms (104.756 Hz)', '68.000 μs (14.706 kHz)'] (201 vs 201 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['2.400 ms (416.667 Hz)', '600.000 μs (1.667 kHz)'] (0 vs 201 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['2.400 ms (416.667 Hz)', '600.000 μs (1.667 kHz)'], want ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'] (201 vs 191 texts)
+ok   selftest-3 good length: 12451000 clocks (MAX_CLOCKS 35000000)
+ok   selftest-3 good (must PASS): 177 texts match, limits met
+ok   selftest-3 broken gap_ignored (must FAIL): texts differ at #7: got ['2.000 μs (500.000 kHz)', '95.000 μs (10.526 kHz)'], want ['930.000 μs (1.075 kHz)', '95.000 μs (10.526 kHz)'] (177 vs 177 texts)
+ok   selftest-3 broken inverted_polarity (must FAIL): limits: line does not idle low (off) before the first pulse
+ok   selftest-3 broken one_tick_long_over_1ms (must FAIL): texts differ at #4: got ['1.334 ms (749.614 Hz)', '345.000 μs (2.899 kHz)'], want ['1.334 ms (749.625 Hz)', '345.000 μs (2.899 kHz)'] (177 vs 177 texts)
+ok   selftest-3 broken rounded_to_10us (must FAIL): texts differ at #0: got ['130.000 μs (7.692 kHz)', '60.000 μs (16.667 kHz)'], want ['133.000 μs (7.519 kHz)', '66.000 μs (15.152 kHz)'] (177 vs 177 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['133.000 μs (7.519 kHz)', '66.000 μs (15.152 kHz)'] (0 vs 177 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['133.000 μs (7.519 kHz)', '66.000 μs (15.152 kHz)'], want ['1.035 ms (966.184 Hz)', '118.000 μs (8.475 kHz)'] (177 vs 191 texts)
+SELFTEST OK

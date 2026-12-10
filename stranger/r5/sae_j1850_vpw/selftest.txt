@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4127 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 111 expected texts, payload bits [88, 80, 32, 80, 88, 40]...
+ok   selftest-2 messages: 12 messages, 109 expected texts, payload bits [80, 32, 56, 80, 64, 88]...
+ok   selftest-3 messages: 12 messages, 103 expected texts, payload bits [88, 32, 32, 48, 72, 32]...
+ok   selftest-1 good length: 4579600 clocks (MAX_CLOCKS 20000000)
+ok   selftest-1 good (must PASS): 111 texts match, limits met
+ok   selftest-1 broken clock_5pct_slow (must FAIL): limits: at 420.0 µs: SOF 210.00 µs outside 198..202 µs; at 630.0 µs: passive symbol 134.40 µs is neither 62..66 nor 126..130 µs; at 764.4 µs: active symbol 134.40 µs is neither 62..66 nor 126..130 µs
+ok   selftest-1 broken crc_not_inverted (must FAIL): texts differ at #11: got ['09', '00'], want ['f6', '00'] (111 vs 111 texts)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['ba', '08'], want ['5d', '10'] (111 vs 111 texts)
+ok   selftest-1 broken short_ifs (must FAIL): limits: at 10008.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 18522.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 23004.0 µs: inter-frame gap 250.00 µs < IFS 298 µs
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['a5', '5d'] (0 vs 111 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['a5', '5d'], want ['e6', '7c'] (111 vs 109 texts)
+ok   selftest-2 good length: 4493200 clocks (MAX_CLOCKS 20000000)
+ok   selftest-2 good (must PASS): 109 texts match, limits met
+ok   selftest-2 broken clock_5pct_slow (must FAIL): limits: at 420.0 µs: SOF 210.00 µs outside 198..202 µs; at 630.0 µs: passive symbol 134.40 µs is neither 62..66 nor 126..130 µs; at 764.4 µs: active symbol 67.20 µs is neither 62..66 nor 126..130 µs
+ok   selftest-2 broken crc_not_inverted (must FAIL): texts differ at #10: got ['e8', '00'], want ['17', '00'] (109 vs 109 texts)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['67', '3e'], want ['e6', '7c'] (109 vs 109 texts)
+ok   selftest-2 broken short_ifs (must FAIL): limits: at 8984.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 13146.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 19804.0 µs: inter-frame gap 250.00 µs < IFS 298 µs
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['e6', '7c'] (0 vs 109 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['e6', '7c'], want ['a5', '5d'] (109 vs 111 texts)
+ok   selftest-3 good length: 4346000 clocks (MAX_CLOCKS 20000000)
+ok   selftest-3 good (must PASS): 103 texts match, limits met
+ok   selftest-3 broken clock_5pct_slow (must FAIL): limits: at 420.0 µs: SOF 210.00 µs outside 198..202 µs; at 630.0 µs: passive symbol 67.20 µs is neither 62..66 nor 126..130 µs; at 697.2 µs: active symbol 134.40 µs is neither 62..66 nor 126..130 µs
+ok   selftest-3 broken crc_not_inverted (must FAIL): texts differ at #11: got ['a5', 'e1'], want ['5a', 'e1'] (103 vs 103 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['35', 'ff'], want ['ac', 'ff'] (103 vs 103 texts)
+ok   selftest-3 broken short_ifs (must FAIL): limits: at 9752.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 14106.0 µs: inter-frame gap 250.00 µs < IFS 298 µs; at 18396.0 µs: inter-frame gap 250.00 µs < IFS 298 µs
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['00', 'ac'] (0 vs 103 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['00', 'ac'], want ['a5', '5d'] (103 vs 111 texts)
+SELFTEST OK

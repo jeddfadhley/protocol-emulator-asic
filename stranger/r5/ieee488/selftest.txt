@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4545 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 255 expected texts, payload bits [65, 9, 41, 769, 41, 41]...
+ok   selftest-2 messages: 12 messages, 238 expected texts, payload bits [65, 121, 41, 57, 145, 17]...
+ok   selftest-3 messages: 12 messages, 187 expected texts, payload bits [153, 9, 65, 17, 57, 713]...
+ok   selftest-1 good length: 200985 clocks (MAX_CLOCKS 12000000)
+ok   selftest-1 good (must PASS): 255 texts match, limits met
+ok   selftest-1 broken dio_reversed (must FAIL): texts differ at #0: got ['/fc', '/3c'], want ['/3f', '/3c'] (255 vs 255 texts)
+ok   selftest-1 broken no_eoi (must FAIL): limits: byte #109: EOI false, END says true; byte #114: EOI false, END says true; byte #142: EOI false, END says true
+ok   selftest-1 broken no_handshake (must FAIL): limits: byte #1: DAV false at clock 2311 while NDAC true (data not accepted); byte #2: DAV false at clock 2467 while NDAC true (data not accepted); byte #3: DAV true at clock 2573 while NRFD true (listener not ready)
+ok   selftest-1 broken positive_logic (must FAIL): texts differ at #0: got ['/c0', '/c3'], want ['/3f', '/3c'] (255 vs 255 texts)
+ok   selftest-1 broken settle_1us (must FAIL): limits: byte #0: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #1: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #2: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['/3f', '/3c'] (0 vs 255 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['/3c', '/32'], want ['/27', '/32'] (255 vs 238 texts)
+ok   selftest-2 good length: 190141 clocks (MAX_CLOCKS 12000000)
+ok   selftest-2 good (must PASS): 238 texts match, limits met
+ok   selftest-2 broken dio_reversed (must FAIL): texts differ at #0: got ['/fc', '/e4'], want ['/3f', '/27'] (238 vs 238 texts)
+ok   selftest-2 broken no_eoi (must FAIL): limits: byte #22: EOI false, END says true; byte #78: EOI false, END says true; byte #145: EOI false, END says true
+ok   selftest-2 broken no_handshake (must FAIL): limits: byte #1: DAV false at clock 2311 while NDAC true (data not accepted); byte #2: DAV false at clock 2467 while NDAC true (data not accepted); byte #3: DAV true at clock 2573 while NRFD true (listener not ready)
+ok   selftest-2 broken positive_logic (must FAIL): texts differ at #0: got ['/c0', '/d8'], want ['/3f', '/27'] (238 vs 238 texts)
+ok   selftest-2 broken settle_1us (must FAIL): limits: byte #0: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #1: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #2: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['/3f', '/27'] (0 vs 238 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['/27', '/32'], want ['/3c', '/32'] (238 vs 255 texts)
+ok   selftest-3 good length: 153292 clocks (MAX_CLOCKS 12000000)
+ok   selftest-3 good (must PASS): 187 texts match, limits met
+ok   selftest-3 broken dio_reversed (must FAIL): texts differ at #0: got ['/fc', '/3a'], want ['/3f', '/5c'] (187 vs 187 texts)
+ok   selftest-3 broken no_eoi (must FAIL): limits: byte #125: EOI false, END says true; byte #161: EOI false, END says true; byte #171: EOI false, END says true
+ok   selftest-3 broken no_handshake (must FAIL): limits: byte #1: DAV false at clock 2311 while NDAC true (data not accepted); byte #2: DAV false at clock 2467 while NDAC true (data not accepted); byte #3: DAV true at clock 2573 while NRFD true (listener not ready)
+ok   selftest-3 broken positive_logic (must FAIL): texts differ at #0: got ['/c0', '/a3'], want ['/3f', '/5c'] (187 vs 187 texts)
+ok   selftest-3 broken settle_1us (must FAIL): limits: byte #0: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #1: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #2: DIO/ATN/EOI changed 51 clocks before DAV true (T1 >= 100 clocks, 488.1 SH)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['/3f', '/5c'] (0 vs 187 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['/5c', '/38'], want ['/3c', '/32'] (187 vs 255 texts)
+SELFTEST OK
