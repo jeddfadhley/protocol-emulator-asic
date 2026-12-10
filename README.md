@@ -2,7 +2,7 @@
 
 **Clock-correct.** The data can't move an edge.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved.
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 16 of the 47 shipped pin-writing configurations, among them the UART, SPI, I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as I²C and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead.
 
 A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet block (the receivers share a line decoder for NRZI, Manchester and bit unstuffing): three small engines switch and sample pins on counted ticks, each from its own 512-word program SRAM, and a host loads programs and data over SPI. The RTL is that of lock commit `05ab685`.
 
