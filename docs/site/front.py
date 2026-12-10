@@ -72,23 +72,24 @@ def next_page(url, label):
 # ---------------------------------------------------------------- landing
 
 def hero():
-    """What the chip is, the problem, the fix, three results, three limits: the write-up's opening, shorter (judge panel
-    round 7, judge 4). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
+    """The tagline, why drift matters, the fix, three results (proved and measured, checked by outside tools, real
+    devices), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
     the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
-<p class="lede">A protocol is mostly timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. Chronium keeps the firmware and removes the drift. The program fixes when a pin can change. The data only chooses whether it does.</p>
-<p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
-<a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p>
+<p class="lede">A protocol is a timing agreement. The receiver reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so its edges drift with the data. A late edge makes the receiver read the wrong bit. That is a wrong LED colour, a corrupted packet or a missed motor step. Faster protocols tolerate less drift. Chronium keeps the firmware and removes the drift. The program fixes when a pin can change. The data only chooses whether it does.</p>
+<p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
+<a class="pix-btn" href="playground/index.html">Open the playground</a>
+<a class="pix-btn" href="writeup.html#check-it-yourself">Check it yourself</a></p>
 <ul class="hero-points">
-<li><b>It runs protocols we never wrote.</b> AI agents with no project history wrote transmitters for {t("blind-new-count")} sigrok decoders the chip had no program for. The decoders accepted {t("blind-new-pass").split(" of ")[0]}. <a href="results.html">Results</a></li>
-<li><b>The timing is proved, then measured.</b> A formal proof shows that the data being sent cannot change when a pin is able to switch. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one clock cycle. A 115,200 baud UART bit lasts about 430 of them. <a href="verification.html#timing-proof">The proof</a></li>
+<li><b>The timing was proved, then measured.</b> A formal proof shows that the data being sent cannot change when a pin is able to switch. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one clock cycle. A 115,200 baud UART bit lasts about 430 of them. <a href="verification.html#timing-proof">The proof</a></li>
+<li><b>Tools the AI did not write checked it.</b> AI wrote the code, so no claim counted until a check confirmed it. AI agents with no project history wrote transmitters for {t("blind-new-count")} sigrok decoders the chip had no program for. sigrok, an open-source toolkit, accepted {t("blind-new-pass").split(" of ")[0]}. <a href="results.html">Results</a></li>
 <li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. A Mac took the board as a USB keyboard. <a href="writeup.html#a-scope-and-real-devices-10-december">Board results</a></li>
 </ul>
 <p class="lede hero-limits">The timing guarantee is opt-in. A program earns it by never branching or waiting on the data. {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins are written that way. Protocols such as CAN and USB must let the data change the timing, and the timing tool says so line by line. The blind tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p></div>
 <div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves"></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> Edges land only on ticks the program names. {escape(STORY_LINE)} Top: firmware that branches on each bit, not a shipped program. Bottom: the shipped transmitter. Both traces come from the chip's Python model.</figcaption></figure>
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)} Top: firmware that branches on each bit. Bottom: Chronium's shipped transmitter.</figcaption></figure>
 {layout_band()}</div></div>'''
 
 
@@ -107,22 +108,25 @@ def layout_band():
 
 
 TILES = [
-    # Fix round 5 after judge round 10 (judge 4): the first tile counts the targets the chip had no program for; the second
-    # says the guarantee is opt-in (programs written to qualify) and what the proof's 15 pins are; the third has a yardstick.
-    ("blind-new-pass", None, "sigrok decoders the chip had no program for accept an AI-written transmitter, in simulation. {blind-counted} over the full set.", "results.html", "Results"),
-    ("timing-fixed-of", f"{N['timing-fixed']} of {N['timing-writers']}", "shipped programs are written to earn the timing guarantee. It is opt-in. The proof behind it covers all {pad-outputs} output pins.", "verification.html#timing-proof", "The proof"),
-    ("reflex-band", None, "is all the variation measured on an FPGA board. That is one clock cycle. A 115,200 baud UART bit lasts about 430.", "writeup.html#measured-on-an-fpga-board", "Board results"),
+    # Owner's site review (10 Dec): the "17 of 48" tile is gone from the headline (the count stays in the limits line, the
+    # write-up and Verification). The first tile says what the 49 of 50 counts and gives the full-set count as its sub-line.
+    # (key, big text or None, sub-line, words, link, link text)
+    ("blind-new-pass", None, "new protocols · {blind-counted} overall", "sigrok decoders the chip had no program for accept an AI-written transmitter, in simulation.", "results.html", "Results"),
+    ("pad-outputs", f"All {N['pad-outputs']} pins", "", "A solver proves the data cannot move a pin change on any protocol output, for programs whose branches and waits ignore the data.", "verification.html#timing-proof", "The proof"),
+    ("reflex-band", None, "", "is all the variation measured on an FPGA board. That is one clock cycle. A 115,200 baud UART bit lasts about 430.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
 
 
 def stats():
-    """The landing tiles: a number and at most 25 words, link included (judge panel, round 2)."""
+    """The landing tiles: a number, an optional sub-line and at most 25 words, link included (judge panel, round 2)."""
     out = []
-    for key, big, say, href, link in TILES:
-        words = re.sub(r"\{([a-z-]+)\}", lambda m: t(m[1]), say)
-        say = re.sub(r"\{([a-z-]+)\}", lambda m: str(N[m[1]]), say)
-        assert len(re.sub(r"<[^>]+>", "", say + " " + link).split()) <= 25, say
-        out.append(stat(t(key, big), f'{words} <a href="{href}">{link}</a>'))
+    fill = lambda text, f: re.sub(r"\{([a-z-]+)\}", lambda m: f(m[1]), text)
+    for key, big, sub, say, href, link in TILES:
+        assert len(re.sub(r"<[^>]+>", "", fill(say, lambda k: str(N[k])) + " " + link).split()) <= 25, say
+        block = stat(t(key, big), f'{fill(say, t)} <a href="{href}">{link}</a>')
+        if sub:
+            block = block.replace('</p><p class="say">', f'</p><p class="stat-sub">{fill(sub, t)}</p><p class="say">', 1)
+        out.append(block)
     return '<div class="stats">' + "".join(out) + '</div>'
 
 
@@ -173,17 +177,16 @@ OLD_ANCHORS = {
     "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits",
     "limits-and-reproduction": "writeup.html#limits", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
-    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits", "serial-playground": "#timing",
+    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits", "serial-playground": "playground/index.html", "timing": "playground/index.html",
 }
 
 
 def landing():
     redirects = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS) + ',h=location.hash.slice(1);'
                  'if(m[h])location.replace(m[h]);})();</script>')
-    return (redirects + hero() + stats()
-            + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
-              '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
-            + protocol_row())
+    # Owner's site review (10 Dec): the interactive timing figure repeated the hero figure and is gone from this page.
+    # It lives in the playground, one button away.
+    return redirects + hero() + stats() + protocol_row()
 
 
 # ---------------------------------------------------------------- scope figures (lab session, 10 Dec)
@@ -194,6 +197,9 @@ SCOPE_ALT = {
     "zoom": "The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line",
     "reflex": "Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide",
 }
+# Captions cut to one line on the page (owner's site review, 10 Dec): the text before this marker is kept. How each trace
+# was drawn is in docs/verification.md, "Lab session, 10 December: every result".
+SCOPE_CUT = {"reflex": " Grey line:"}
 FIGS = Path(__file__).resolve().parent.parent / "figures"
 
 
@@ -218,6 +224,7 @@ def scope_figure(name):
     """One scope figure with its headline, why-it-matters line and caption (docs/site/scope_figs.py copy())."""
     from scope_figs import DATA, copy
     head, why, caption, _ = copy(json.loads(DATA.read_text()))[name]
+    caption = caption.split(SCOPE_CUT[name])[0] if name in SCOPE_CUT else caption
     w, h = svg_size(FIGS / f"scope-{name}.svg")
     img = f'<img src="figures/scope-{name}.svg" width="{w}" height="{h}" decoding="async" alt="{escape(SCOPE_ALT[name])}">'
     return (f'<p class="scope-head"><b>{escape(head)}.</b> {escape(why)}</p>'
@@ -226,7 +233,9 @@ def scope_figure(name):
 
 # ---------------------------------------------------------------- verification
 
-def evidence_rows():
+def evidence_detail():
+    """Every row in full: what the check shows and what it leaves out, with all the numbers. On the page this sits in each
+    cell's "More" fold, under the one plain sentence from EVIDENCE_PLAIN."""
     return [
         ("Pad-timing proof (induction)",
          f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
@@ -273,8 +282,45 @@ def evidence_rows():
     ]
 
 
+# One plain sentence a cell, the headline number first (owner's site review, 10 Dec: "make it actually human readable").
+# (what the check shows, what it does not cover). The full text of each cell is evidence_detail(), in a "More" fold.
+def evidence_plain():
+    return [
+        (f"All {t('pad-outputs')} protocol outputs: the data cannot change when a pin may switch, in runs of any length.",
+         "Pad delay, glitches, the SPI MISO pin and the memories."),
+        (f"{t('firmware-proofs')} shipped programs produce exactly the line their protocol requires, for any data.",
+         "Runs longer than two frames, and the other programs."),
+        (f"{t('long-clocks')} random clocks, and the RTL equals the Python model on every one.",
+         "A mistake shared by the model and the RTL."),
+        (f"{t('chip-tests-pass')} tests pass, running real firmware on the whole chip through its SPI pins.",
+         "The device models are the project’s own."),
+        (f"{t('mutate-yosys')} bugs planted by a tool were caught by the tests.",
+         "Hand-written bugs come from the same authors as the tests."),
+        (f"{t('layout-eq-nets')} nets, read back from the layout file sent to the foundry, match the sign-off netlist.",
+         "The SRAM blocks are black boxes."),
+        (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
+         "Speed. This step has no wire delays, so speed rests on static timing."),
+        (f"{t('blind-total')} sigrok decoders accept a transmitter written blind by a fresh AI agent.",
+         "Receivers and real devices."),
+        (f"{t('reflex-band')} is the whole width of the chip’s response band on the board, whatever the host does.",
+         "Statistics. The probe samples every 5 ns, and the scope pictures are single captures."),
+        (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
+         "Faster clocks, where our own constraints can miss, and real pad loads."),
+    ]
+
+
+def evidence_rows():
+    """(method, shows, does not cover, record): a plain sentence, then the full text in a fold when it says more."""
+    def cell(plain, full):
+        if len(re.sub(r"<[^>]+>", "", full)) < 100:      # already one short sentence: no fold
+            return f'<p>{full}</p>'
+        return f'<p>{plain}</p><details><summary>More</summary><p>{full}</p></details>'
+    return [(m, cell(p, shows), cell(q, gap), link)
+            for (m, shows, gap, link), (p, q) in zip(evidence_detail(), evidence_plain(), strict=True)]
+
+
 def evidence_table():
-    body = "".join(f'<tr><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
+    body = "".join(f'<tr{' id="blind-rules"' if m.startswith("Blind") else ''}><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
                    for m, shows, gap, link in evidence_rows())
     return ('<div class="card tw"><table class="evidence stack"><thead><tr><th scope="col">Method</th><th scope="col">Shows</th>'
             '<th scope="col">Does not cover</th><th scope="col">Record</th></tr></thead><tbody>' + body + '</tbody></table></div>')
@@ -369,7 +415,7 @@ def results_page():
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee: of the {t("timing-writers")} shipped pin-writing configurations, {t("timing-fixed")} qualify for it and {t("timing-flagged")} are flagged by the timing tool ({source("docs/timing-table.md", "table")}). <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    return doc("Protocol results", f"{t('blind-total')} sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent ({t('blind-first')} at the first attempt, 67 with retries), counted under the pre-registered rules; sigrok judged its pins on the reference model, transmit only. The 68th passed in one labelled follow-up (<a href=\"#how-it-works\">how it counts</a>).", signatures() + under,
+    return doc("Protocol results", f"sigrok’s logic-level decoders accept {t('blind-total')} transmitters written blind by fresh AI agents. sigrok judged the pins on the reference model, transmit only. <a href=\"#how-it-works\">How it counts</a>", signatures() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "The blind passes on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)
@@ -387,23 +433,27 @@ def quadrant(anchor, name, line, visual, more, href):
 
 
 def demos_page():
-    """One screen: three live demos; Audio takes the full second row."""
+    """One screen: the chip's video, the audio recording from the board, and the band's piano roll on the full second row.
+    Owner's site review (10 Dec): the bridge chart is gone from this page (it read as two unrelated boxes; the result is
+    on Verification), and the audio demo shows the real recording."""
     video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
-    bridge = ('<img src="figures/board-bridge-quad.svg" width="760" height="430" alt="Histogram of 5,000 bridge latencies measured on '
-              'the FPGA board, in a band 120 ns wide">')
+    clip = "media/board/audio-shield-speaker"
+    shield = (f'<div class="media shield-clip"><video playsinline preload="none" width="540" height="720" poster="{clip}-poster.jpg" '
+              f'aria-label="recording of the FPGA board playing a melody through a codec and a small speaker" src="{clip}.mp4"></video></div>')
     audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
     grid = ('<div class="quads three">'
             + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
                        f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
-            + quadrant("bridge", "Bridge", f"DMX512 in, WS2812 out. On the board: {t('bridge-board')} frames inside the predicted window.", bridge, "How it works", f"{REPO}/blob/{REV}/docs/bridge.md")
-            + quadrant("audio", "Audio", "Three engines play a band on ten pins. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
+            + quadrant("audio-board", "Audio on the board", "A Teensy audio shield’s SGTL5000 codec, configured by Chronium over I²C, plays through a small speaker. FPGA board, 10 Dec.",
+                       shield, "Board results", "writeup.html#a-scope-and-real-devices-10-december")
+            + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
     return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Three programs on the same three engines.</p></div>'
-            + grid + '<span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
+            + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 
 
 # ---------------------------------------------------------------- write-up
@@ -476,7 +526,7 @@ def writeup_page(text, render, extra=None):
             '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video muted playsinline preload="metadata" width="960" height="540" '
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
             f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. The clip opens on the board, '
-            'then shows the typing. The still is the finished text. 10 Dec 2026, FPGA board, not silicon.</figcaption></figure>', 1)
+            'then shows the typing. The still is the finished text. 10 Dec 2026.</figcaption></figure>', 1)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
@@ -513,13 +563,15 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
-    lead += ('<br><span class="wu-meta"><span class="screen-only"><a href="writeup.pdf">PDF version</a></span>'
+    # The PDF link is at the end of the page (owner's site review, 10 Dec); the print line stays under the lead.
+    lead += ('<br><span class="wu-meta">'
              '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
         hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
     return doc(subtitle or "Write-up", lead, hook, contents,
-               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
+               f'<article class="writeup">{markup}</article>',
+               next_page("verification.html", "verification") + '<p class="wu-pdf"><a href="writeup.pdf">This write-up as a PDF</a></p>')
 
 
 def stack_table(body):

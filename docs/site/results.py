@@ -12,7 +12,7 @@ from pathlib import Path
 
 from components import read_json
 from scrolly import K, section
-from sitenums import BLIND_SUBLINE, MEASUREMENT
+from sitenums import MEASUREMENT
 
 HERE = Path(__file__).parent
 BIG = (180, 48, 32)                      # the scope: columns, rows, edges of the busiest pin; drawn four pixels to the unit
@@ -133,7 +133,8 @@ def figure(live):
             f'<ul class="sg-built" aria-label="Built-in serial peripherals">{"".join(f"<li>{p}</li>" for p in BUILT_IN)}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')
     here = (f'<div class="stat sg-here"><p class="lab">Chronium</p><p class="big">{count} of {len(cells)}</p>{plus}'
-            f'<p class="say">sigrok decoders read its pins. Every one is a program, written blind. {escape(BLIND_SUBLINE)}</p></div>')
+            '<p class="say">sigrok decoders read its pins. Every one is a program, written blind. '
+            '<a href="verification.html#blind-rules">How they were counted</a></p></div>')
     fams = "".join(f'<li><i class="sq" style="background:{colour[g]}"></i>{escape(g)} <b class="lab">{tags[g]}</b></li>'
                    for g in ranked[:len(FAMILY) - 1])
     rest = sum(tags[g] for g in ranked[len(FAMILY) - 1:])

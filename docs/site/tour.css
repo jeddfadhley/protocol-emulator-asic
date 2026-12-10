@@ -39,3 +39,7 @@
   .tour .card p {font-size:16px}
 }
 @media (prefers-reduced-motion: reduce) {.tour .card {transition:none}}
+/* The opening figure, in the window frame (vapor.css .w95). */
+.report .tour-layers {margin:28px 0 0;max-width:1040px}
+.tour-layers img {display:block;width:100%;height:auto}
+.report .tour-layers figcaption {background:var(--card);color:var(--muted);font-size:15px;line-height:1.45;padding:10px 14px;margin:0;max-width:none}

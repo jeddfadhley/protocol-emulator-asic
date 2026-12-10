@@ -69,3 +69,13 @@
 }
 @media (prefers-reduced-motion: reduce) {.sg-scope.run .sg-sweep {animation:none}}
 @media print {.sg-sweep,.sg-hint {display:none}}
+/* Short laptop windows (owner's site review, 10 Dec: the scroll moment had fallen back to the static figure because the
+   pinned stage no longer fitted the window). The scope shrinks so the stage still pins. */
+@media (min-width:821px) and (max-height:800px) {
+  .sg-screen {height:144px}
+  .sigs .sg-big {width:540px;height:144px}
+}
+@media (min-width:821px) and (max-height:715px) {
+  .sg-screen {height:96px;background-size:12px 12px;background-position:-6px -6px}
+  .sigs .sg-big {width:360px;height:96px}
+}

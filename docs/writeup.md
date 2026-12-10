@@ -15,11 +15,11 @@ workflow run the "Check it yourself" install lines, the "Once" line and the tabl
 The first figure becomes the page's opening picture. docs/figures/make_writeup_figures.py draws every wu-*.svg.
 -->
 
-# Chronium: one chip, many protocols, edge times you can calculate
+# Chronium: a programmable protocol chip with timing you can trust
 
 Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
-Most protocols are defined by their timing. The other end reads the wire at set moments. A fixed circuit gets the timing right but cannot learn a new protocol. A small processor can learn one, but its firmware takes a different number of steps for a 1 than for a 0. The edges then drift with the data.
+A protocol is a timing agreement. The receiver reads the wire at set moments. A fixed circuit gets the timing right but cannot learn a new protocol. A small processor can learn one, but its firmware takes a different number of steps for a 1 than for a 0. The edges then drift with the data. A late edge makes the receiver read the wrong bit. That is a wrong LED colour, a corrupted packet or a missed motor step. Faster protocols tolerate less drift.
 
 Chronium keeps the firmware and removes the drift. The program fixes when a pin can change. The data only chooses whether it does.
 
@@ -27,9 +27,9 @@ Chronium keeps the firmware and removes the drift. The program fixes when a pin 
 
 *Clock-correct means edges land only on ticks the program names. The data can't move an edge. The top transmitter branches on each bit and is not a shipped program. Its edges drift by up to 400 ns. That is half of one bit time here, enough for a receiver to read the wrong bit. The bottom one is the shipped transmitter. Both traces come from the chip's Python model.*
 
-**It runs protocols we never wrote.** sigrok is an open-source logic-analyser toolkit. The chip had no program for 50 of its decoders. AI agents with no project history wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68.
+**The timing was proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one cycle of its 50 MHz clock. A 115,200 baud UART bit lasts about 430 cycles.
 
-**The timing is proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one cycle of its 50 MHz clock. A 115,200 baud UART bit lasts about 430 cycles.
+**Tools the AI did not write checked it.** AI wrote the code, so no claim counted until a check confirmed it. sigrok is an open-source logic-analyser toolkit. The chip had no program for 50 of its decoders. AI agents with no project history wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68.
 
 **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack answered Chronium. A Mac took the board as a USB keyboard.
 
@@ -153,23 +153,27 @@ USB was the hardest device to fake. A USB host wants each answer within 6.5 bit 
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
 
-*Chronium typed this into a Mac's text editor as a USB keyboard. Screenshot of 10 Dec 2026, FPGA board. [Clip of it typing](media/board/usb-keyboard-mac.mp4)*
+*Chronium typed this into a Mac's text editor as a USB keyboard. Screenshot of 10 Dec 2026. [Clip of it typing](media/board/usb-keyboard-mac.mp4)*
 
 Every board run keeps its raw captures, its commands and its verdict. [4 of the 13 runs](../test/board/README.md) record a FAIL. One FAIL found a real fault in the WS2812 LED program's timing, and we retimed the firmware. [The fault, the fix and the other board results](verification.md#records-behind-the-write-up) · [Clip: the board drawing a VGA picture](media/board/basys3-vga-clip.mp4)
 
 ## Built by AI, checked by tools the AI did not write
 
-AI tools wrote all of it. Claude wrote nearly all the RTL, the model, the assembler, the firmware, the tests, the proofs and these documents. OpenAI's GPT wrote five RTL fixes, a timing restructure of the core and the engine, one layout settings change and part of the proof work.
+AI tools wrote nearly all of it. Claude wrote nearly all the RTL, the model, the assembler, the firmware, the tests, the proofs and these documents. OpenAI's GPT wrote five RTL fixes, a timing restructure of the core and the engine, one layout settings change and part of the proof work.
 
-Other AI agents reviewed the claims, and AI mock judges scored the entry.
+Other AI agents reviewed the claims.
 
-The owner wrote no code. The owner set the goal, made the decisions, ran the board and the lab session, and reviewed the results. Because AI wrote everything, no claim counted until a check confirmed it. We preferred checks that the AI did not design, such as sigrok's decoders, the sign-off tools and the board. [How AI was used, and where it was wrong](ai-usage.md)
+The owner led the project; the AI wrote the code. The owner decided what Chronium should do and which protocols mattered, read the research the agents gathered, and made the design calls: what the chip guarantees, what to build and what to cut, and when a result was strong enough to claim. The owner ran the hardware: wiring the FPGA board, the logic analyser and the USB and audio tests, and the oscilloscope measurements in the university lab. The owner wrote no code. Because AI wrote it, no claim counted until a check confirmed it, preferably a check the AI did not design: sigrok's decoders, the sign-off tools and the board. [How AI was used, and where it was wrong](ai-usage.md)
 
 ## Proved
 
 A solver compares two copies of the whole chip. Both run the same program with different data. [The solver proves](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) that both copies can change a pin at the same instants only. The proof holds for runs of any length, on all 15 protocol output pins. Its condition is that branches and waits decide the same way in both copies. Deliberately weakened versions of the proof, built in a reduced harness, all fail. [Statement and assumptions](verification.md#2-the-timing-guarantee-step-by-step)
 
 Two proofs support it.
+
+![Three boxes. Top, the main proof: two copies of the whole chip, same program, different data, change their pins at the same instants only. Below it, two supporting proofs, each with an arrow up to the main one. Left, the manual matches the engine: one engine's RTL follows the manual's timing rule tick by tick. Right, reflex: a program answers an input edge exactly 3 clocks later, whatever the host does](figures/wu-proofs.svg)
+
+*What each proof shows, and how the two support the main one.*
 
 - **Reflex.** [A proof](../formal/lat_reflex.v) shows that the reflex program raises its output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it.
 - **The manual matches the engine.** One engine's RTL [matches a spec](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) written from the manual, tick by tick, for any instruction word. [What it leaves out](verification.md#1-verification-matrix)
@@ -200,6 +204,10 @@ Mutation testing plants bugs to see whether the tests notice. In the run declare
 *The signed-off layout: three engines, four memories.*
 
 Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. The guaranteed clock is 50 MHz, and the firmware assumes it. At that clock every setup check [passes under our own timing constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657). The worst setup slack is +1.399 ns. The [signed-off layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no DRC, LVS or antenna errors, and the precheck passes. Power is [about 13 mW](power.md), estimated from gate-level activity. [Timing, power and IR-drop records](verification.md#4-known-limits) · [details](signoff-extra.md)
+
+![A small block of standard cells with its layers pulled apart: indigo active areas at the bottom, coral polysilicon gates, white contacts, then lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top, with white vias between the metals](media/render/exploded/chronium-layers-cells-1600.webp)
+
+*A 96 × 54 µm sample of standard cells, rendered from the chip's real layout (GDS) with the layers pulled apart. Bottom to top: active areas, polysilicon gates, contacts, then Metal1 to Metal4 joined by vias. Heights and gaps are exaggerated. The design draws nothing above Metal4. The upper metals belong to Tiny Tapeout's shared chip.*
 
 The area comes from the flow's final cell report. The core is 1,208,173 µm², and each share is of the core.
 

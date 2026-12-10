@@ -150,6 +150,43 @@ def proof():
     s.save("wu-proof.svg")
 
 
+# ------------------------------------------------------------ 3b. the three proofs and how they connect
+def proofs():
+    """The main timing proof and the two proofs that support it (write-up, "Proved"; owner's site review, 10 Dec)."""
+    s = Svg(366, "The timing proof and the two proofs that support it",
+            "Top: the main proof. Two copies of the whole chip run the same program with different data, and a solver "
+            "proves that both can change a pin at the same instants only, for runs of any length, on all 15 protocol "
+            "output pins. Below, two supporting proofs, each with an arrow up to the main one. Left: the manual matches "
+            "the engine, so the tick rule the main proof and the timing tool rely on is the rule the hardware follows. "
+            "Right: reflex, one program proved end to end, answering an input edge exactly 3 clocks later whatever the "
+            "host and the other engines do.")
+    s.title(16, 30, "One main proof, two that support it")
+    # main proof
+    s.box(150, 48, 500, 112, "n", 6)
+    s.text(400, 72, "MAIN PROOF  ·  WHOLE CHIP", 12, "nt", "middle", True)
+    s.title(400, 98, "The data cannot move a pin change", "t", "middle", 18)
+    s.text(400, 122, "Two copies of the chip, same program, different data:", 14, "t", "middle")
+    s.text(400, 142, "both can change a pin at the same instants only.", 14, "t", "middle")
+    # supporting proofs
+    for x, tag, head, lines, why in (
+            (16, "SUPPORT  ·  ONE ENGINE", "The manual matches the engine",
+             ("The engine's RTL follows a spec written", "from the manual, tick by tick, for any instruction."),
+             "the tick rule is real"),
+            (416, "SUPPORT  ·  ONE PROGRAM", "Reflex: an answer in exactly 3 clocks",
+             ("The reflex program raises its output 3 clocks", "after its input falls. Host traffic cannot move it."),
+             "one program, end to end")):
+        s.box(x, 236, 368, 112, "b", 6)
+        s.text(x + 184, 260, tag, 12, "bt", "middle", True)
+        s.title(x + 184, 286, head, "t", "middle")
+        for k, l in enumerate(lines):
+            s.text(x + 184, 310 + 20 * k, l, 14, "t", "middle")
+        cx = x + 184
+        s.line(cx, 236, cx, 198)
+        s.arrow(cx, 198, 290 if x < 400 else 510, 162)
+        s.text(cx + (12 if x < 400 else -12), 222, why, 13, "m", "start" if x < 400 else "end")
+    s.save("wu-proofs.svg")
+
+
 # ------------------------------------------------------------ 4. verification ladder
 def ladder():
     steps = [("Model", "from the manual", "the spec, in Python"),
@@ -487,4 +524,4 @@ def ws2812_windows():
 
 
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
+    how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()

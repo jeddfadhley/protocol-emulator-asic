@@ -1,7 +1,7 @@
 """Vaporwave decoration for the plainer pages (Reference, Results, manuals).
 
 One pixel scene beside the Reference title, in existing whitespace, and Win95-style window chrome on code
-listings and the Results panels. Nothing goes behind text, nothing changes page height. The write-up, the landing page and the tour are never decorated.
+listings and the Results panels. Nothing goes behind text, nothing changes page height. The write-up and the landing page are never decorated; the tour uses the window frame for its opening figure (tour.py).
 Art: docs/site/vapor/*, drawn by make_vapor_art.py. Styles: vapor.css. Close-button easter egg: vapor.js.
 """
 import re

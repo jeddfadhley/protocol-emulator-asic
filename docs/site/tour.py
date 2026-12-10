@@ -9,7 +9,12 @@ from html import escape
 from components import DOCS, read_json
 
 RUN = "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016"
-ASSETS = [f"media/render/tour/pemu-v5-tour{i}.webp" for i in range(7)] + [
+# The opening figure: the whole die with its layers lifted apart, a still of the exploded render (pemu-builds
+# render-exploded, run 48658479969, from the signed-off GDS). When the animation is ready, put it at
+# docs/media/render/exploded/chronium-layers-exploded.mp4, add it to ASSETS and swap the <img> in layers_figure() for a
+# muted looping <video data-autoloop> with this still as its poster. Until then only the still ships.
+LAYERS = "media/render/exploded/chronium-layers-exploded-2000.webp"
+ASSETS = [f"media/render/tour/pemu-v5-tour{i}.webp" for i in range(7)] + [LAYERS] + [
     "figures/v5-floorplan.json", "figures/floorplan_v5.py"]
 # Overlay colours: the chip's VGA palette (RGB222), picked to stand apart from the render's cyan, pink and orange.
 COL = {"engine0": "#ffff55", "engine1": "#55ff55", "engine2": "#ff5555", "dma": "#ffff55",
@@ -99,6 +104,15 @@ def overlays(cam, plan):
     return "".join(out)
 
 
+def layers_figure():
+    """"Chronium, layer by layer" in the site's window frame with the gradient title bar (vapor.css, .w95)."""
+    return ('<figure class="w95 tour-layers" data-title="Chronium, layer by layer">'
+            f'<img src="{LAYERS}" width="2000" height="1125" decoding="async" alt="The whole layout with its layers lifted apart: '
+            'indigo active areas at the bottom, then polysilicon, lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top">'
+            '<figcaption>Chronium, layer by layer, rendered from the chip’s real layout (GDS). Bottom to top: active areas, '
+            'polysilicon, then Metal1 to Metal4. Each layer is drawn as a flat sheet, and the gaps are added.</figcaption></figure>')
+
+
 def tour_page(viewer):
     cam = read_json(DOCS / "media/render/tour/pemu-v5-tour.json")
     plan = read_json(DOCS / "figures/v5-floorplan.json")
@@ -119,7 +133,8 @@ def tour_page(viewer):
     config = json.dumps({"w": w, "h": h, "stills": stills}, separators=(",", ":"))
     return (
         '<div class="doc"><div class="doc-main"><header class="doc-head"><h1>Layout tour</h1>'
-        '<p class="lead">Scroll through Chronium’s signed-off layout, from the whole block down to the wiring.</p></header></div></div>'
+        '<p class="lead">Scroll through Chronium’s signed-off layout, from the whole block down to the wiring.</p></header>'
+        f'{layers_figure()}</div></div>'
         '<script>document.documentElement.classList.add("tour-js")</script>'
         f'<div class="tour" id="tour"><div class="stage" aria-hidden="true"><div class="world" style="width:{w}px;height:{h}px">{imgs}'
         f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect class="dim" x="-2000" y="-2000" width="4400" height="4200"/>'

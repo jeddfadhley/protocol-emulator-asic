@@ -149,10 +149,8 @@ def claim(d):
     a, b = d["runs"]
     grid = d["write_ticks"]
     steps = [
-        ("The usual way: the data moves the edges",
-         f"The dashed lines are the ticks at which this UART transmitter may write its pin ({grid[0]}, {grid[1]}, {grid[2]} … {grid[-1]}). "
-         f"Send two different bytes the usual way, testing each bit, and the edges drift up to {late:.0f} ns. "
-         + '<a href="scrolly_branchy.pasm">That program</a>' + "."),
+        # Owner's site review (10 Dec): this step has a heading and no paragraph. The drawing says the rest.
+        ("The usual way: the data moves the edges", ""),
         ("Different data. Same edge times.",
          f"The shipped transmitter: {gone} edges vanish, none moves. So you can work out every edge time before the chip runs. The data only decides which of those edges appear."),
     ]
@@ -338,7 +336,7 @@ def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=
     stage is on the first screen never opens on an empty frame.
     floor: f never goes below this, so the stage opens with its first step already drawn instead of an empty frame
     (coordinator, 10 Dec: a reader or a screenshot saw a blank figure). Under reduced motion the static figure shows."""
-    caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3><p>{body}</p></div>'
+    caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3>{f"<p>{body}</p>" if body else ""}</div>'
                    for i, (head, body) in enumerate(steps))
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
     hint = (f'<p class="sc-hint" data-k="o {num(floor + 0.05)}:1 {num(floor + 0.3 * (1 - floor))}:0" aria-hidden="true"><span class="lab">Scroll</span>'

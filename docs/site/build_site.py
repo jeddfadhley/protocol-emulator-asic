@@ -381,6 +381,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
                  "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg",
+                 "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
                  "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
@@ -392,7 +393,7 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: one chip, many protocols, edge times you can calculate", landing(), "index.html", scripts))
+    (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", scripts))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
@@ -402,7 +403,7 @@ def main(output, viewer_dir=None):
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
-        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
+        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css", "vapor.css"]))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
     (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '

@@ -744,3 +744,22 @@ img.sized {height:auto}
  .writeup pre {font-size:11.5px;padding:10px;margin:10px 0}
  .writeup p,.writeup li {orphans:3;widows:3}
 }
+
+/* Owner's site review (10 Dec). The hero's three links are pixel buttons like the layout-tour button, all the same.
+   A stat's sub-line (.stat-sub) sits between its number and its words. The landing tiles are two-line stats.
+   The Verification table gives one plain sentence a cell; the rest is in a "More" fold. The write-up's PDF link is at its end. */
+.report a.pix-btn {display:inline-block;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;padding:12px 14px;text-decoration:none;-webkit-font-smoothing:none}
+.report a.pix-btn:hover {background:var(--btn-hover);color:var(--btntext)}
+.hero .hero-actions {gap:12px}
+.report .stat > .stat-sub {margin:-4px 0 0;font:400 var(--pix-small)/1.2 var(--pix);text-transform:uppercase;letter-spacing:1px;color:var(--text);-webkit-font-smoothing:none}
+.report table.evidence td > p {margin:0;max-width:none}
+.report table.evidence details {margin-top:8px}
+.report table.evidence summary {cursor:pointer;font:600 14px var(--sans);color:var(--link)}
+.report table.evidence details > p {margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);max-width:none}
+.report .wu-pdf {margin-top:40px;font:600 16px var(--sans)}
+@media print {.wu-pdf {display:none!important}}
+/* Demos: the recording from the board, a portrait clip in a tile the size of the Video tile, with the site's player under it. */
+.quad .vis .shield-clip {display:flex;flex-direction:column;align-items:center;gap:6px}
+.quad .vis .shield-clip video {width:auto;height:auto;max-width:100%;aspect-ratio:3 / 4;height:clamp(240px,24vw,330px);object-fit:contain;background:#000}
+.quad .shield-clip .player {display:flex;flex:none;width:min(100%,420px);padding-top:0}
+@media(max-width:820px){.quad .vis .shield-clip video {height:auto;width:min(100%,360px)}}

@@ -26,7 +26,8 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # Fix round 1 after judge round 6 (judge 4, owner approved via the coordinator, 10 Dec): the landing page's first line says
 # plainly what the chip is. Since judge round 7 the problem, the fix, three results and three limits follow it, and STORY_SHORT
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
-LANDING_WHAT = "One chip that speaks many hardware protocols. A new protocol costs a new program, not a new chip."
+# Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
+LANDING_WHAT = "A programmable protocol chip with timing you can trust."
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
