@@ -137,16 +137,74 @@ def test_um10204(clock, mode):
         assert lim.hi is None or max(v) <= lim.hi, (lim.param, max(v), lim.hi)
 
 
-def test_timing_tool_qualifies():
+def test_timing_tool_flags_scl_feedback():
+    # Judge 3, round 9: `out pindirs, 2` writes SCL's direction from the TX word and
+    # `wait 1 pin 1` then reads SCL, so the data reaches the wait through the bus. Both
+    # the tool and the independent check flag that wait.
+    from pemu.oblivious import data_decisions
     for cfg in shipped_cfgs("i2c_stream"):
         res = analyse(PROG, cfg)
-        assert res.complete and res.writes_pins and not res.flags, res.flags
+        assert res.complete and res.writes_pins
+        assert [f["src"] for f in res.flags] == ["wait 1 pin 1 timeout [1]"], res.flags
+        assert [pc for pc, _ in data_decisions(PROG, cfg)] == [2]
+
+
+def _symbol_starts(words, div, rise, clocks):
+    """Clocks on which a symbol starts (`out pindirs, 1` at word 0 begins), with
+    SCL held low `rise` clocks after the chip releases it (an RC rise)."""
+    class Rise:
+        def __init__(self, b):
+            self.b, self.n = b, 0
+
+        def step(self, wires):
+            c = self.b.core
+            if c.pin_oe & ~c.pin_out & (1 << sc.SCL):
+                self.n = rise
+                return 0
+            if self.n:
+                self.n -= 1
+                return 1 << sc.SCL
+            return 0
+
+    async def go():
+        b = ModelBench()
+        b.gpio(Rise(b))
+        await b.setup(0, PROG, 0, a.i2c_stream_cfg(div))
+        await b.start(1)
+        for w in words:
+            await b.write(0x40 + 15, w)      # the same host writes on the same clocks in both runs
+        e, starts = b.core.engines[0], []
+        for k in range(clocks):
+            pc0, d0 = e.pc, e.delay
+            b._cycle()
+            if pc0 == 0 and d0 == 0 and (e.pc != 0 or e.delay):
+                starts.append(k)
+        return starts
+    return asyncio.run(go())
+
+
+@pytest.mark.parametrize("div,rise", [(1, 0), (11, 15)])
+def test_tx_data_moves_symbols_through_scl(div, rise):
+    """Why the flag is right (Judge 3, round 9, CE-R9-1): on the model, with the
+    host's writes on the same clocks, only the TX word values differ (one 2-byte
+    write against two short transfers). At CLKDIV 1 (no rise time) and at 400 kHz
+    with a 300 ns rise (Fast-mode maximum), later symbols start on other clocks."""
+    e1 = Encoder()
+    e1.transaction(0x50, write=b"\x10\x22")
+    e2 = Encoder()
+    e2.transaction(0x50)
+    e2.transaction(0x50, write=b"\x10")
+    n = 240 * (div + 1)
+    s1, s2 = _symbol_starts(e1.words()[:4], div, rise, n), _symbol_starts(e2.words()[:4], div, rise, n)
+    m = min(len(s1), len(s2))
+    assert m > 12 and s1[:m] != s2[:m]
 
 
 def test_timing_soundness_brute_force():
-    """The soundness check of tests/test_timing_sound.py on this program: runs
-    that differ only in the TX words write pins, set flags and move FIFO
-    levels on the same ticks (the environment, SCL included, held equal)."""
+    """The fixed-environment check of tests/test_timing_sound.py on this program:
+    with SCL driven by the environment alone (held equal in both runs, no bus
+    feedback), runs that differ only in the TX words write pins, set flags and
+    move FIFO levels on the same ticks. With feedback they do not (above)."""
     from test_timing_sound import trace
     for cfg in shipped_cfgs("i2c_stream"):
         for env in range(12):

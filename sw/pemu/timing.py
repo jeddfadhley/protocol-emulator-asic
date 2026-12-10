@@ -28,7 +28,10 @@ Terms
 * **Flag.** Two copies of the engine run the program from the same state,
   in the same environment: the host's FIFO traffic and flag writes on the
   same ticks, the same levels on the pins that WAITs (and `wake pin`) read,
-  the same host-set X, Y and CRC. Wherever a decision reads data (an input
+  the same host-set X, Y and CRC. A wait on a pin the program itself writes
+  with data breaks the second of these (the pad, an open-drain bus and
+  LOOPBACK read the output back), so such a wait is flagged (`_feedback`;
+  without a pin map in the configuration, every pin may be that pin). Wherever a decision reads data (an input
   pin, a TX FIFO word through OSR, TIME, a MAC result, or X, Y, CRC or ISR
   holding a value derived from one of those) the copies may go different
   ways. A host value can travel through X, Y, CRC and ISR; while the copies
@@ -65,16 +68,20 @@ PAIR_LIMIT = 400_000
 # Printed (and the CLI exits 2) when either search hits its limit: the analysis gives no guarantee.
 INCOMPLETE = "INCOMPLETE: no guarantee (the state search stopped at its limit; treat the program as flagged)"
 
-# Configuration that changes timing (the SHIFTCTRL fields). Pin bases and
-# counts do not change when pins are written, only which pins.
+# Configuration that changes timing (the SHIFTCTRL fields).
 TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "crc_fcs", "x", "y", "crc")
+# The pin map fields that decide whether a wait can read a pin the program
+# itself writes with data (pin feedback, `_feedback`). Left unset, the pass
+# assumes the worst: any pin a wait reads may be any pin the program writes.
+PIN_FIELDS = ("in_base", "out_base", "out_count", "jmp_pin", "diff")
 # The other SHIFTCTRL and engine fields, and why the verdict does not depend
 # on them: each changes only values the pass already treats as data, or
 # which pins are used (docs/timing-soundness.md, "Configuration").
 NOT_MODELLED = {
     "in_right, out_right": "shift direction: changes only the bits of ISR and OSR, which are data here",
     "crc32, crc_poly, crc_poly_x": "change only the CRC's value after a feed or a swap, which is data here",
-    "pin bases and counts, jmp_pin, diff": "change which pins are written or read, not when",
+    "set_base, set_count, side_base": "SET and side-set write constants, so they change which pins are written, not when "
+                                       "(a constant written on the same tick in both runs reads back the same)",
     "timeout": "part of the environment, the same in both runs",
 }
 
@@ -118,7 +125,8 @@ SHIPPED_CONFIG = {
     "hdlc_rx": [dict(autopush=True)],
     "hdlc_tx": [dict(crc_out=True)],
     "i2c_master": [dict()],
-    "i2c_stream": [dict(autopull=True, pull_thresh=15, push_thresh=5)],
+    "i2c_stream": [dict(autopull=True, pull_thresh=15, push_thresh=5,
+                        in_base=4, out_base=4, out_count=2, diff=False)],   # pemu/spec_audit.py:375 (SDA = 4)
     "i2s": [dict(autopull=True)],
     "irda_rx": [dict()],
     "irda_tx": [dict(y=0)],
@@ -171,6 +179,12 @@ class Cfg:
     x: int = None      # X, Y, CRC as the host sets them before the start (None: any value)
     y: int = None
     crc: int = None
+    # the pin map (None: unknown, the pass assumes every pin may overlap)
+    in_base: int = None
+    out_base: int = None
+    out_count: int = None   # 1..16 (0 means 16, as the hardware reads it)
+    jmp_pin: int = None
+    diff: bool = None
 
     def __post_init__(self):
         # the register field holds 0 for 16 (as the hardware reads it)
@@ -184,6 +198,15 @@ class Cfg:
             v = getattr(self, f)
             if v is not None and not 0 <= v <= M16:
                 raise ValueError(f"{f} must be 0..0xFFFF, not {v}")
+        for f in ("in_base", "out_base", "jmp_pin"):
+            v = getattr(self, f)
+            if v is not None and not 0 <= v <= 15:
+                raise ValueError(f"{f} must be 0..15, not {v}")
+        if self.out_count is not None:
+            if not 0 <= self.out_count <= 16:
+                raise ValueError(f"out_count must be 0..16 (0 means 16), not {self.out_count}")
+            if self.out_count == 0:
+                object.__setattr__(self, "out_count", 16)
 
     def text(self):
         parts = []
@@ -204,6 +227,9 @@ class Cfg:
         for r in ("x", "y", "crc"):
             if getattr(self, r) is not None:
                 parts.append(f"{r.upper()} = {getattr(self, r)}")
+        pm = [f"{f.upper()} {int(getattr(self, f))}" for f in PIN_FIELDS if getattr(self, f) is not None]
+        if pm:
+            parts.append("pins: " + " ".join(pm))
         return ", ".join(parts) or "defaults"
 
 
@@ -213,9 +239,11 @@ def parse_cfg(text):
     for item in filter(None, (t.strip() for t in (text or "").split(","))):
         k, _, v = item.partition("=")
         k = k.strip().lower()
-        if k not in TIMING_FIELDS:
-            raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS)})")
-        if k.endswith("thresh") or k in ("x", "y", "crc"):
+        if k not in TIMING_FIELDS + PIN_FIELDS:
+            raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS + PIN_FIELDS)})")
+        if k in kw:
+            raise ValueError(f"'{k}' given twice")
+        if k.endswith("thresh") or k in ("x", "y", "crc", "in_base", "out_base", "out_count", "jmp_pin"):
             kw[k] = int(v, 0)
         else:
             b = v.strip().lower() if v else "1"
@@ -740,6 +768,8 @@ def analyse(prog, cfg=None):
         _flag(res, prog, set(), pc, f"nothing (it can go to word {off}, past the last word)",
               "the engine then runs whatever instruction memory holds there, so no timing is guaranteed")
 
+    _feedback(prog, cfg, res, seen)
+
     # Phase 2: one graph per anchor, from all the states it completes into.
     for aid, (starts, first, own0) in roots.items():
         res.anchors[aid] = anchor_text(prog, aid)
@@ -773,6 +803,110 @@ def analyse(prog, cfg=None):
     if res.writes_pins:
         _flags(prog, cfg, res, info)
     return res
+
+
+# ----- pin feedback -----
+# The two-copy pass assumes that a wait (and an armed `wake pin`) reads the
+# same level in both copies. That holds for a pin the outside world drives,
+# and for a pin the program writes only with constants (SET, side-set,
+# `mov pins, null`): both copies write it on the same ticks with the same
+# value. It fails for a pin the program writes with data: a bidirectional pad
+# reads back its own output (through the 2-flop synchroniser), an open-drain
+# bus reads back the direction written (and the bus's rise time), and
+# CTRL.LOOPBACK feeds every output back. So such a wait is flagged.
+
+ALL_PINS = frozenset(range(16))
+_REG_SRC = ("pins", "x", "y", None, "crc", "time", "isr", "osr")
+
+
+def _data_regs(prog, cfg):
+    """Registers that some instruction can load with data (a fixpoint over the
+    whole program, ignoring order). OSR, the input pins and TIME are data."""
+    d = {"osr", "pins", "time"}
+    while True:
+        n = len(d)
+        for w in prog.code:
+            op, dst, src = w >> 13, (w >> 5) & 7, w & 7
+            cnt = (w & 15) or 16
+            if op == OP_IN and _REG_SRC[src] in d:
+                d.add("isr")
+                if cfg.crc_in and cnt == 1:
+                    d.add("crc")
+            elif op == OP_OUT:
+                d.update({1: ("x",), 2: ("y",), 6: ("isr",)}.get(dst, ()))
+                if cfg.crc_out and cnt == 1:
+                    d.add("crc")
+            elif op == OP_PUSHPULL and w & 16 and w & 128:      # mget
+                d.add(("x", "y", "isr", "osr")[dst & 3])
+            elif op == OP_MOV and dst in (1, 2, 3, 6, 7):
+                reg = {1: "x", 2: "y", 3: "crc", 6: "isr", 7: "osr"}[dst]
+                if _REG_SRC[src] in d or ((w >> 3) & 3 == 3 and reg in d):   # add, crc swap
+                    d.add(reg)
+        if len(d) == n:
+            return d
+
+
+def data_pins(prog, cfg):
+    """{pin: pc of an instruction that can write it with data}: OUT to pins or
+    pindirs (always OSR data), MOV to pins or pindirs from a data register."""
+    regs, out = _data_regs(prog, cfg), {}
+    for pc, w in enumerate(prog.code):
+        op, dst = w >> 13, (w >> 5) & 7
+        if op == OP_OUT and dst in (0, 4):
+            n = (w & 15) or 16
+        elif op == OP_MOV and dst in (0, 4) and _REG_SRC[w & 7] in regs:
+            n = cfg.out_count or 16
+        else:
+            continue
+        if cfg.out_base is None:
+            pins = set(ALL_PINS)
+        else:
+            pins = {(cfg.out_base + i) & 15 for i in range(n)}
+            if cfg.diff is not False:      # the differential pair mirrors OUT_BASE on OUT_BASE + 1
+                pins.add((cfg.out_base + 1) & 15)
+        for q in pins:
+            out.setdefault(q, pc)
+    return out
+
+
+def wait_pins(w, wake, cfg):
+    """The pins a wait word reads (with the `wake` condition armed on it)."""
+    pins = set()
+    src, idx = (w >> 5) & 3, w & 15
+    if src == 0:
+        pins.add(idx)
+    elif src in (1, 3):
+        i = idx if src == 1 else idx & 7
+        pins |= ALL_PINS if cfg.in_base is None else {(cfg.in_base + i) & 15}
+    if wake and wake & 15 == 6:
+        pins |= ALL_PINS if cfg.jmp_pin is None else {cfg.jmp_pin}
+    return pins
+
+
+def _feedback(prog, cfg, res, states):
+    """Flag every reachable wait that reads a pin the program writes with data."""
+    dp = data_pins(prog, cfg)
+    if not dp:
+        return
+    flagged_at = {f["pc"] for f in res.flags}
+    for s in sorted(states, key=str):
+        pc = s[0]
+        if pc >= len(prog.code) or s[6] or prog.code[pc] >> 13 != OP_WAIT:
+            continue
+        hit = sorted(wait_pins(prog.code[pc], s[9], cfg) & dp.keys())
+        if not hit:
+            continue
+        q = hit[0]
+        wpc = dp[q]
+        w, wk = prog.code[pc], s[9]
+        unknown = cfg.out_base is None or (cfg.in_base is None and (w >> 5) & 3 in (1, 3)) or (
+            cfg.jmp_pin is None and wk and wk & 15 == 6)
+        unknown = " (the pin map is not given, so the pass assumes they can be the same pin)" if unknown else ""
+        _flag(res, prog, flagged_at, pc,
+              f"pin {q}, which the program also writes with data (line {_line(prog, wpc)}, `{prog.lines[wpc][1]}`)"
+              + unknown,
+              "the level the wait reads can follow that write (the pad reads its own output back; an open-drain "
+              "bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks")
 
 
 def _segment_offsets(order, edges, nroots, first):
@@ -1322,7 +1456,11 @@ or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 **Data moves a write** (column "Data can move a write") means: two copies
 of the engine start from the same state and see the same environment (host
 FIFO traffic and flag writes on the same ticks, the same levels on the pins
-that waits read, the same host-set X, Y and CRC). Wherever a decision reads
+that waits read, the same host-set X, Y and CRC). A wait on a pin that the
+program itself writes with data (`out` to pins or pindirs, or `mov` from a
+data register) is flagged, because the pad, an open-drain bus or LOOPBACK
+reads that output back; the pin map comes from the program's configuration,
+and without one every pin counts as overlapping. Wherever a decision reads
 data (an input pin read by `jmp`, `skip`, `in` or `mov`, a TX FIFO word
 through OSR, TIME, a MAC result, or X, Y, CRC or ISR holding a value derived
 from one of those) the copies may decide differently. The program is flagged if some data makes the copies write
@@ -1421,7 +1559,7 @@ def doc(paths, seeds=3, ticks=20_000):
                f"Independent check: of the {totals['qualifying']} configurations that write pins and are not "
                f"flagged, {totals['oblivious']} also pass [`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py), "
                f"a syntactic check that shares no code with the tool: no jump, skip, wake, `mov pc`, "
-               f"`out pc` or MAC timing value reads data at all.\n\n")
+               f"`out pc` or MAC timing value reads data, and no wait reads a pin the program writes with data.\n\n")
     table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
              "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n")
     return head + "\n" + summary + table + "## Per program\n\n" + "\n".join(details), totals

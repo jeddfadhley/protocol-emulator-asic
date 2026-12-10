@@ -136,7 +136,7 @@ REQUIRED = [
     ("SPI device", "<code>spi_device</code> 19", "sigrok decoder; chip tests", "Done in simulation",
      [("sw/programs/spi_device.pasm", "Program"), SIGROK]),
     ("I2C controller", "<code>i2c_master</code> 27, <code>i2c_stream</code> 10", "Bounded proof (<code>i2c_master</code>); sigrok decoder. Clock stretching and timeout. "
-     "<code>i2c_stream</code> takes host-planned fixed-rate bus symbols and is not flagged by the timing tool. No I2C target program.",
+     "<code>i2c_stream</code> takes host-planned fixed-rate bus symbols. The timing tool flags it, because it waits on the clock line it drives from the data. No I2C target program.",
      "Done in simulation", [("sw/programs/i2c_master.pasm", "Program"), ("sw/programs/i2c_stream.pasm", "Stream mode"),
                             ("formal/prog/i2c_master_spec.v", "Proof"), SIGROK]),
     ("USB low speed", "<code>usb_ls_tx</code> 8, <code>usb_ls_rx</code> 10", "sigrok USB decoders (transmit and sniffer)",

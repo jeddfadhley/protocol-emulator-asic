@@ -240,7 +240,7 @@ for how the core samples these signals and the tests that check them.
 | `uart_tx.pasm`, `uart_rx.pasm` | basic timing, framing-error flag |
 | `spi_master.pasm` | side-set clock, autopush/autopull, 4 instructions; MISO sampled on the falling edge (the input synchronizer's 2-clock delay), SCK held high while the RX FIFO is full |
 | `i2c_master.pasm` | open drain, clock stretching, repeated START, bus-timeout trap |
-| `i2c_stream.pasm` | the same bus as fixed-rate symbols planned by the host (`sw/pemu/i2c_stream.py`): no data-dependent branch, so the timing tool qualifies it |
+| `i2c_stream.pasm` | the same bus as fixed-rate symbols planned by the host (`sw/pemu/i2c_stream.py`): no data-dependent branch, but the timing tool flags it: it waits on SCL, which it drives from the data |
 | `ws2812.pasm` | sub-microsecond pulse timing |
 | `sd_cmd.pasm` | CRC unit generating SD-card CRC7 on the fly |
 | `edge_stamp.pasm` | edge waits plus TIME capture (logic analyser) |

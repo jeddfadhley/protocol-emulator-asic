@@ -1,10 +1,14 @@
 .program i2c_stream
-; I2C master whose pin timing no data can move (the main I2C program is
-; i2c_master; this one takes a different host format).
+; I2C master that plays bus symbols at a fixed cadence (the main I2C program
+; is i2c_master; this one takes a different host format).
 ; The host turns each transfer into a stream of bus symbols and the engine
-; plays them at a fixed cadence: it never branches, so the timing tool does
-; not flag it. Only clock stretching (a wait on SCL) and the host's FIFO
-; timing can move an edge.
+; plays them without branching. Clock stretching (a wait on SCL), the host's
+; FIFO timing and the data can move an edge: the data writes SCL's
+; direction, and the wait reads SCL back through the synchroniser and the
+; bus's rise time. A clock symbol releases SCL one tick before the wait; a
+; START or STOP symbol leaves it high. So the wait ends later for a clock
+; symbol when the rise plus 2 clocks is longer than a tick (at CLKDIV 0 or
+; 1, or at the bus's maximum rise time). The timing tool flags this wait.
 ;
 ; Pins: SDA = out_base = in_base, SCL = out_base + 1 = in_base + 1 =
 ; set_base. Open drain: PIN_OUT stays 0, the program drives the direction
@@ -22,7 +26,8 @@
 ; leaves SCL as A1 set it: low inside a transfer, released after a STOP.
 ; RX words: the 5 SDA samples of one TX word, the newest at bit 0. A full
 ; RX FIFO drops samples (non-blocking push); it never stops the bus.
-; SCL period: 11 * (CLKDIV + 1) clocks plus any stretch; for a bus maximum
+; SCL period: 11 * (CLKDIV + 1) clocks plus any stretch and plus the wait
+; for SCL to read high (13 ticks at CLKDIV 0, 12 at CLKDIV 1); for a bus maximum
 ; f_SCL, CLKDIV = ceil(f_clk / (11 * f_SCL)) - 1 (50 MHz: 45 for 100 kHz,
 ; 11 for 400 kHz).
 ; If SCL is held low for longer than TIMEOUT, both lines are released,

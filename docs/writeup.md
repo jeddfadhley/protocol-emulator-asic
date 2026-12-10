@@ -5,7 +5,7 @@ prose, and no sentence in the opening (everything above "How Chronium works") lo
 Records, run tables and caveats live in docs/verification.md ("Records behind the write-up" and "Lab session,
 10 December: every result"). Caveats have one home here: the Limits table.
 Numbers are sitenums values; tools/selfcheck.py checks the numbers, not the wording.
-The story uses four counts: 67 of 68 decoders, 18 of the 48 programs that drive pins, one clock, 50 MHz.
+The story uses four counts: 67 of 68 decoders, 17 of the 48 programs that drive pins, one clock, 50 MHz.
 The site (docs/site/front.py) puts the paragraphs before the first figure under the title, above the scroll moment, and
 the paragraphs after it (the three results and the limits line) right below the scroll moment. It
 links these "## " headings: Measured on an FPGA board, Protocols, Hardware and area, Limits, Check it yourself, and the
@@ -32,7 +32,7 @@ Chronium keeps the firmware and removes the drift. The program fixes when a pin 
 
 **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium.
 
-**Three limits up front.** The guarantee depends on how a program is written. 18 of the 48 shipped programs that drive pins meet its condition. The rest, such as CAN and USB, follow rules that make the data change the timing. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+**Three limits up front.** The guarantee depends on how a program is written. 17 of the 48 shipped programs that drive pins meet its condition. The rest, such as CAN and USB, follow rules that make the data change the timing. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ## How Chronium works
 
@@ -68,11 +68,11 @@ No line asks what the bit is. The loop counts bits in `x` and never tests one. T
 
 So every edge time is a sum, and the timing tool does the sum. It lists the tick of every pin write and names every line that decides on data. [Full output, and a flagged program](verification.md#records-behind-the-write-up)
 
-CAN and USB stuff extra bits, and an Ethernet frame can be any length. The tool flags programs like these, 30 in all. The other 18 carry the guarantee. UART transmit, the SPI controller and the WS2812 LED driver are among them. For the best-known protocols, the reason for a flag is one of three.
+CAN and USB stuff extra bits, and an Ethernet frame can be any length. The tool flags programs like these, 31 in all. The other 17 carry the guarantee. UART transmit, the SPI controller and the WS2812 LED driver are among them. For the best-known protocols, the reason for a flag is one of three.
 
 | Why data can move an edge | Protocols | What stays fixed |
 |---|---|---|
-| The protocol requires it: bit stuffing, arbitration, START and STOP | CAN, USB, the main I²C program | I²C sent as fixed-rate symbols qualifies (`i2c_stream`) |
+| The protocol requires it: bit stuffing, arbitration, START and STOP | CAN, USB, both I²C programs | `i2c_stream` plays fixed-rate symbols, but it drives the clock line from the data and then waits for it |
 | The frame length varies | Ethernet | Timing within a frame |
 | The host's command chooses read or write and the cycle count | JTAG, SWD, MDIO | Gaps between commands are whole bits |
 
@@ -151,7 +151,7 @@ Two smaller proofs support it.
 - **Reflex.** [A proof](../formal/lat_reflex.v) shows that the reflex program raises its output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it.
 - **The manual matches the engine.** One engine's RTL [matches a spec](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) written from the manual, tick by tick, for any instruction word. [What it leaves out](verification.md#1-verification-matrix)
 
-The timing tool checks a stricter, line-by-line form of the first proof's condition. To test the tool, we ran the shipped programs on the Python model with random data. All 210,980 edges fell on a tick the tool had listed. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
+The timing tool and the proof check different conditions. The tool allows a data branch whose two paths take equal time, and the proof does not. The 17 programs the tool passes also meet the proof's condition. A separate check finds no branch or wait in them that reads data. To test the tool, we ran the shipped programs on the Python model with random data. All 210,980 edges fell on a tick the tool had listed. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
 
 ## From model to layout
 
@@ -199,7 +199,7 @@ Seven limits bear directly on the claims above. The smaller ones are in [All lim
 | Limit | What it means | Record |
 |---|---|---|
 | No silicon yet | Results come from simulation, proofs, layout analysis and an FPGA board. No SPI or USB device has answered the board | [board runs](../test/board/README.md) |
-| The guarantee needs branches and waits that ignore the data | The timing tool decides which programs qualify. It passes 18 of the 48 programs that drive pins. It is tested, not proved, and only `uart_tx` is proved end to end | [tool bounds](timing-soundness.md) |
+| The guarantee needs branches and waits that ignore the data | The timing tool decides which programs qualify. It passes 17 of the 48 programs that drive pins. It is tested, not proved, and only `uart_tx` is proved end to end | [tool bounds](timing-soundness.md) |
 | The proof stops at the digital pad edge | It leaves out pad delay, glitches, the SPI MISO pin and the memories | [statement](verification.md#2-the-timing-guarantee-step-by-step) |
 | Blind tests were transmit only, in simulation | They say nothing about receiving or real wires. The agents could read each decoder's source, so a pass does not show that the manual alone suffices | [rules](../stranger/README.md#the-rules) |
 | 50 of the 68 blind targets were new to the chip | The chip already shipped a program for each of the others, and the agent could read it. Two passes use host help. Two declare a slower chip clock. Nine were written for an earlier manual | [round by round](verification.md#blind-tests-rounds-and-counts) |

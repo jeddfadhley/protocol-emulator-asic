@@ -47,7 +47,12 @@ Environments (fixed per run, the same for every data value): host TX words
 before the start and at fixed ticks, RX pops, flag 0-2 changes, input pins
 0-7 (the only pins waits read), the timeout, X, Y and CRC where the host
 does not set them, and the MAC's RAM. Data: TX word values (all of
-DATA_WORDS for the first two words) and input pins 8-15.
+DATA_WORDS for the first two words) and input pins 8-15. In the last two
+environments (added for Judge 3's round 9) pins 0-7 are not set by the
+environment but read the engine's own outputs back, 2 ticks late: push-pull
+(PIN_OE all on) and open drain (PIN_OE off until the program writes
+directions; a released pin reads 1 after a 3-tick rise). There a program
+that writes a waited pin with data shows the change.
 """
 
 import argparse
@@ -228,6 +233,14 @@ ENVS = (
          timeout=0xFFFF, x=2, y=2, crc=1, ir=1, orr=1),
     dict(pre=4, tx=tuple(range(0, TICKS, 3)), rxp=2, flags={t: (5, 0) if t % 10 < 5 else (0, 5) for t in range(0, TICKS, 5)},
          pins=lambda t: 0xAA if (t // 6) % 2 else 0x55, timeout=3, x=0, y=3, crc=0, ir=1, orr=0),
+    # pin feedback (judge 3, round 9): pins 0-7 read the engine's own outputs back, 2 ticks
+    # late (the synchroniser). Push-pull (PIN_OE all on, so a pin reads PIN_OUT), and open
+    # drain (PIN_OE starts off, the program drives the directions, a released pin reads 1
+    # after a 3-tick rise).
+    dict(pre=2, tx=(12, 30, 50), rxp=5, flags={8: (1, 0), 20: (0, 1)}, pins=None,
+         loop=dict(lag=2, rise=0, oe=0xFF), timeout=7, x=0, y=0, crc=0, ir=0, orr=0),
+    dict(pre=2, tx=(12, 30, 50), rxp=5, flags={8: (1, 0), 20: (0, 1)}, pins=None,
+         loop=dict(lag=2, rise=3, oe=0x00), timeout=12, x=0, y=0, crc=0, ir=0, orr=0),
 )
 NDATA = len(DATA_WORDS) ** 2
 
@@ -284,6 +297,10 @@ def run(prog, cfg, env, d, ticks=TICKS, wide=False, host=None):
     tx, rxp, fl_ev, pins = set(env["tx"]), env["rxp"], env["flags"], env["pins"]
     side = prog.side_count
     flags, log = 0, []
+    loop = env.get("loop")
+    if loop:   # pin feedback: the wire levels of pins 0-7, oldest first
+        po, poe, high = 0, loop["oe"], [loop["rise"] + 1] * 8
+        wires = [((po & poe) | ~poe) & 0xFF] * loop["lag"]
     for t in range(ticks):
         if t in fl_ev:
             s, c = fl_ev[t]
@@ -299,7 +316,14 @@ def run(prog, cfg, env, d, ticks=TICKS, wide=False, host=None):
         evaluated, w, pc = not e.delay, imem[e.fetch_index()], e.pc
         fx = Effects()
         own = mac.en and mac.owner == 0
-        e.execute(pins(t) | dpins << 8, flags, imem, fx, mac if own else None)
+        low = wires[-loop["lag"]] if loop else pins(t)
+        e.execute(low | dpins << 8, flags, imem, fx, mac if own else None)
+        if loop:
+            po = (po & ~fx.out_mask) | (fx.out_val & fx.out_mask)
+            poe = (poe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
+            driven = ((po & poe) | ~poe) & 0xFF
+            high = [high[i] + 1 if driven >> i & 1 else 0 for i in range(8)]
+            wires.append(sum(1 << i for i in range(8) if high[i] > loop["rise"]))
         if not own:
             fx.mac_cmd = None
         flags = (flags | fx.flag_set) & ~fx.flag_clr
