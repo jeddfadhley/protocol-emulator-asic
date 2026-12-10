@@ -6,16 +6,42 @@ on:
         description: First program seed
         type: number
         default: 100000
+      suite:
+        description: lockstep (random programs) or timing-enum (the timing pass's bounded exhaustive check)
+        type: choice
+        options: [lockstep, timing-enum]
+        default: lockstep
+      alphabet:
+        description: timing-enum only, full, reduced or micro
+        type: string
+        default: full
+      n:
+        description: timing-enum only, program length
+        type: number
+        default: 3
+      shards:
+        description: timing-enum only, number of jobs
+        type: number
+        default: 40
 
 permissions:
   contents: read
 
 concurrency:
-  group: fuzz-programs-${{ github.ref }}
+  group: fuzz-programs-${{ github.ref }}-${{ inputs.suite }}-${{ inputs.alphabet }}-${{ inputs.n }}
   cancel-in-progress: false
 
 jobs:
+  timing-enum:
+    if: inputs.suite == 'timing-enum'
+    uses: ./.github/workflows/timing-enum.yaml
+    with:
+      alphabet: ${{ inputs.alphabet }}
+      n: ${{ inputs.n }}
+      shards: ${{ inputs.shards }}
+
   fuzz:
+    if: inputs.suite != 'timing-enum'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

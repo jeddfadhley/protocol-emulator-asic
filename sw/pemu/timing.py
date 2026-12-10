@@ -40,7 +40,9 @@ Terms
   ticks. A flag means: some data can make the two copies write pins, or
   change flags, FIFO levels or the MAC, on different ticks; reach their
   next anchor on different ticks; or reach a wait with different `wake`
-  conditions. The argument, its assumptions and how it is tested are in
+  conditions, or with a `wake` condition that holds in one copy only; with
+  side-set, also when they run different instructions on the same tick. A
+  program that can run past its last word is always flagged. The argument, its assumptions and how it is tested are in
   docs/timing-soundness.md.
 
 This is a host tool. It does not change the assembler's output.
@@ -306,6 +308,11 @@ def _needs(prog, cfg):
     live = set()
     flows = []   # (dst, srcs): dst's value comes from srcs
     srcname = {1: "x", 2: "y", 4: "crc", 6: "isr"}
+    # the pages a jump at pc can go to: its own, and the page armed by a `page` just before it
+    pages = {}
+    for q, w in enumerate(prog.code):
+        if w >> 13 == OP_SET and (w >> 5) & 7 == 7:
+            pages.setdefault(next_pc(prog, q), set()).add(w & 7)
     for pc, w in enumerate(prog.code):
         op = w >> 13
         if op == OP_PUSHPULL and not w & 16 and w & 0x40:   # ifempty / iffull
@@ -316,7 +323,8 @@ def _needs(prog, cfg):
         elif op in (OP_JMP, OP_JMP_HI):
             cond = (w >> 5) & 7
             tgt = (w & 31) | (32 if op == OP_JMP_HI else 0)
-            same = tgt == (next_pc(prog, pc) & 63) and pc + 1 < len(prog.code)
+            npc = next_pc(prog, pc)
+            same = npc < len(prog.code) and all(p << 6 | tgt == npc for p in pages.get(pc, set()) | {pc >> 6})
             if cond == 7:
                 oc = True
             elif not same:
@@ -426,8 +434,9 @@ def step_info(prog, cfg, s):
         if wake:
             # an armed condition on X or Y can end the wait; on a flag, a FIFO
             # level or the pin (JMP_PIN), it is an event like the wait's own
-            _, k, why = _cond(wake & 31, x, y, oc, cfg)
-            wk = (None, "") if k == "event" or (wake & 15) == 6 else (k, why)
+            r, k, why = _cond(wake & 31, x, y, oc, cfg)
+            # (fork kind or None, what it reads, the result when each copy knows it)
+            wk = (None, "", None) if k == "event" or (wake & 15) == 6 else (k, why, r)
         return anchor([st()], what, trap, acts, wk)
 
     if op == OP_IN:
@@ -663,6 +672,7 @@ def analyse(prog, cfg=None):
     s0 = initial_state(cfg)
     roots = {"start": ({s0}, 0, ())}
     seen, todo = {s0}, [s0]
+    off_from = {}   # pc past the program -> a pc that goes there
     while todo:
         s = todo.pop()
         inf = info(s)
@@ -679,6 +689,8 @@ def analyse(prog, cfg=None):
                 roots.setdefault(("trap", s[0]), (set(), 1, ()))[0].add(inf.trap)
                 nxt.append(inf.trap)
         for t in nxt:
+            if t[0] >= len(prog.code):
+                off_from.setdefault(t[0], s[0])
             if t not in seen:
                 seen.add(t)
                 todo.append(t)
@@ -687,6 +699,10 @@ def analyse(prog, cfg=None):
                     res.warnings.append(f"over {NODE_LIMIT} reachable states; stopped")
                     return res
     res.states = len(seen)
+    for off, pc in sorted(off_from.items()):
+        # what runs there is whatever instruction memory holds: no guarantee for any data
+        _flag(res, prog, set(), pc, f"nothing (it can go to word {off}, past the last word)",
+              "the engine then runs whatever instruction memory holds there, so no timing is guaranteed")
 
     # Phase 2: one graph per anchor, from all the states it completes into.
     for aid, (starts, first, own0) in roots.items():
@@ -709,8 +725,7 @@ def analyse(prog, cfg=None):
         offs = _segment_offsets(order, edges, len(starts), first)
         for s, o in offs.items():
             inf = info(s)
-            if inf.kind == "off":
-                res.warnings.append(f"can run past the last word (pc {s[0]}) after {res.anchors[aid]}")
+            if inf.kind == "off":   # flagged in phase 1
                 continue
             groups = inf.side + inf.own if inf.kind == "normal" else inf.side
             if groups:
@@ -932,7 +947,7 @@ def _flags(prog, cfg, res, info):
     start = (c0, c0)
     seen = {start}
     todo = [(start, None)]
-    flagged_at = set()
+    flagged_at = {f["pc"] for f in res.flags}
     while todo:
         (a, b), why0 = todo.pop()
         if len(seen) > PAIR_LIMIT:
@@ -940,9 +955,9 @@ def _flags(prog, cfg, res, info):
             res.warnings.append(f"two-copy search stopped at {PAIR_LIMIT} states")
             return
         nxt = []
-        if a == b:
+        if why0 is None:   # one copy: the two are known to be equal
             kind, wr, nexts, inf = tick(a)
-            if kind == "off":
+            if kind == "off":   # flagged in phase 1
                 continue
             pc = a[0][0]
             if inf and _mac_data(inf.acts, True):
@@ -975,6 +990,14 @@ def _flags(prog, cfg, res, info):
             if ka == "off" or kb == "off":
                 _flag(res, prog, flagged_at, pc0, why0txt, "a copy runs past the last word")
                 continue
+            if prog.side_count and not a[1] and not b[1] and a[0][0] != b[0][0]:
+                # side-set writes on every evaluated tick, so "the same write ticks" says
+                # nothing; require the copies to run the same instruction instead
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"with side-set, the copies run different instructions on the same tick "
+                      f"(`{prog.lines[a[0][0]][1]}` and `{prog.lines[b[0][0]][1]}`), so data chooses "
+                      f"the side-set value written or when a pulse ends")
+                continue
             xa = ia.acts if ia and ka == "run" else ()
             xb = ib.acts if ib and kb == "run" else ()
             if ka == kb == "anchor" and a[0][0] == b[0][0]:
@@ -986,9 +1009,13 @@ def _flags(prog, cfg, res, info):
                 continue
             if ka == "anchor" or kb == "anchor":
                 if ka == kb == "anchor" and a[0][0] == b[0][0]:
-                    pc, wk = a[0][0], ia.wake
-                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or (
-                            wk[0] == "host" and not _same_regs(a, b, _cond_regs(a[0][9]))))):
+                    pc, wk, wkb = a[0][0], ia.wake, ib.wake
+                    # the same condition code, and the same result in both copies: a known result
+                    # (a constant X or Y, the OSR count) must agree, a host-set one must read
+                    # equal registers, and one on data can differ
+                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or wkb[0] == "data" or wk[2] != wkb[2] or (
+                            (wk[0] == "host" or wkb[0] == "host")
+                            and not (wk[0] == wkb[0] and _same_regs(a, b, _cond_regs(a[0][9])))))):
                         _flag(res, prog, flagged_at, pc0, why0txt,
                               f"the copies reach {_src(prog, pc)} with different `wake` conditions, "
                               f"so the wait can end on different ticks")
@@ -1010,12 +1037,16 @@ def _flags(prog, cfg, res, info):
                     joint = keya == keyb and ra == rb and ra and _same_regs(a, b, ra)
                 nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
         for (t, u), w in nxt:
-            if t == u:
+            # Merge equal copies. Copies that differed and hold a host-derived value with
+            # no known relation (k None: `~x`, `::x`, an add) are not known to be equal,
+            # even with equal symbols, so they stay two copies.
+            merge = t == u and (w is None or None not in t[2])
+            if merge:
                 t = u = (t[0], t[1], zero)
             p = (t, u)
             if p not in seen:
                 seen.add(p)
-                todo.append((p, w if t != u else None))
+                todo.append((p, None if merge else w))
 
 
 def _flag(res, prog, flagged_at, pc, why, detail):
@@ -1202,13 +1233,20 @@ data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
 differently. The program is flagged if some data makes the copies write
 pins, or change a flag, a FIFO level or the MAC's busy time, on different
 ticks, reach their next anchor on different ticks, or reach a wait with
-different `wake` conditions. While none of that happens the copies see the
-same flags and FIFO levels, so their waits and event decisions agree, which
-is the premise of Theorem P in [verification.md](verification.md). For an
+different `wake` conditions or a `wake` condition that holds in one only.
+With side-set, every evaluated tick writes pins, so the copies must also run
+the same instruction on every tick they both evaluate. A program that can
+run past its last word is always flagged: the engine
+would then run whatever instruction memory holds. While none of that happens
+the copies see the same flags and FIFO levels, so their waits and event
+decisions agree, which gives Theorem P's premise in
+[verification.md](verification.md) for waits and FIFO accesses; a data `jmp`
+with equal-length arms is outside Theorem P. For an
 unflagged program, in that environment, the instants at which it can write
 pins are the listed ticks whatever the data is, and data only chooses the
 values written and, through a `skip`, whether a listed write happens. This
-is argued, and tested against brute-force model runs, in
+is argued, and tested against brute-force model runs and a bounded
+exhaustive check of every short program, in
 [timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets
