@@ -61,6 +61,8 @@ the model in all 200.
 - The pads (the Tiny Tapeout I/O ring) are outside this netlist.
 - 1,128 clocks over the 200 cases had a pad bit that differs from the model's
   on a pin whose output enable was off, the same on the RTL and both corners.
-  That value reaches no pin. `test/fuzz_programs.py` (Verilator) counts it as
-  a mismatch: for example its seed 4 reports `pad_rise` on pin 1 while pin 1
-  is not driven.
+  That value reaches no pin. `test/fuzz_programs.py` (Verilator) counted it as
+  a mismatch (for example, seed 4 reported `pad_rise` on pin 1 while pin 1 was
+  not driven: 41 of seeds 1-200 at 2,080 clocks). It now compares only driven
+  pads, as this bench does, and seeds 1-200 pass. A pad bit flipped on purpose
+  on a driven pin is still reported.
