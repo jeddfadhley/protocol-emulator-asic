@@ -104,3 +104,76 @@ def test_board_amp_path_through_the_driver():
     got = dac.frames()
     k = want.index(got[0])
     assert len(got) >= 60 and got == want[k:k + len(got)]
+
+
+# ----- MIDI synth -----
+
+def test_synth_programs_fit_and_differ():
+    from pemu import i2s_synth as S
+    progs = {k: S.program(k) for k in S.KINDS}
+    assert all(len(p) <= 32 for p in progs.values())
+    assert len({tuple(p.words) if hasattr(p, "words") else S.source(k) for k, p in progs.items()}) == 5
+
+
+def test_sim_midi_every_instrument():
+    """Fake keyboard on the model: pitch of every instrument, exact samples
+    for square/pulse/triangle, arp notes, drum burst length, latency."""
+    r = asyncio.run(A.sim_midi(ModelBench()))
+    assert r["key_to_sample_us_chip"] <= 41
+    for k in ("square", "pulse", "triangle"):
+        assert r[k]["exact_samples"]
+
+
+class _Msg:
+    def __init__(self, type, **kw):
+        self.type = type
+        self.__dict__.update(kw)
+
+
+class _FakePort:
+    def __init__(self, msgs):
+        self.msgs = msgs
+
+    def __enter__(self):
+        return iter(self.msgs)
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_board_midi_with_fake_keyboard():
+    """`board midi` code path (pemu_board driver over the model, a fake MIDI
+    port): a key plays its pitch, a program change swaps the instrument."""
+    import pemu_board
+    from pemu import i2s_synth as S
+    link = _Link()
+    b = A.chip_bench(pemu_board.Pemu(link))
+    run = A.Run(b)
+
+    class Args:
+        shield, instrument, midi_port = False, "square", None
+
+    def play(msgs, frames):
+        A.board_midi(b, run, Args, lambda s: None, port_factory=lambda: _FakePort(msgs))
+        dac = Dac(A.BCLK, A.WS, A.DIN)
+        core = link.core
+        for _ in range(frames * A.FRAME_CLOCKS):
+            out = core.pin_out & core.pin_oe & 0xFF | (~core.pin_oe & 0xFF)
+            dac.step(out)
+            core.clock(ui_in=0xFF, uio_in=out)
+        return [v for c, v, _ in dac.words if c == "L"]
+
+    # board_midi stops engine 0 when the port ends: restart it by hand for the check
+    orig = A.Run.stop
+
+    async def keep(self, mask):
+        return None
+    A.Run.stop = keep
+    try:
+        lefts = play([_Msg("note_on", note=69, velocity=100)], 250)
+        assert abs(S.tone_freq(lefts[20:]) - 440) < 3
+        lefts = play([_Msg("program_change", program=2), _Msg("note_on", note=72, velocity=100)], 300)
+        assert abs(S.tone_freq(lefts[20:]) - 523.25) < 3
+        assert S.find_phase("triangle", S.note_hz(72), 0, lefts[30:130]) is not None
+    finally:
+        A.Run.stop = orig

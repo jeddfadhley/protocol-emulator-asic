@@ -492,10 +492,187 @@ async def sim_shield(b, capture=True):
     return res
 
 
+# ----- MIDI synth: the Mac reads the keys and loads programs; Chronium makes every sample -----
+
+class Synth:
+    """Plays MIDI notes on engine 0 with the i2s_synth programs. Mono with
+    last-note priority; `arp` plays the last 3 held notes as a fast
+    arpeggio. Every instrument switch reloads engine 0 (`select`)."""
+
+    def __init__(self, b, run, kind="square"):
+        from . import i2s_synth as S
+        self.S, self.b, self.run = S, b, run
+        self.kind, self.held, self.vel = None, [], 100
+        self.writes = 0
+        self.first = kind
+
+    def amp(self):
+        return max(1000, self.S.AMP * self.vel // 127)
+
+    async def w(self, addr, value):
+        self.writes += 1
+        await self.b.write(addr, value)
+
+    async def select(self, kind):
+        """Hot reload: stop engine 0, load the instrument, start it. -> host writes used."""
+        from .host import load_writes, config_writes
+        from .model import A_DMA0_ADDR, A_DMA0_COUNT
+        S = self.S
+        n0 = self.writes
+        await self.run.stop(1 << E_I2S)
+        await self.w(A_DMA0_COUNT, 0)                       # no DMA unless arp
+        await self.w(A_CTRL, ctrl(enable=self.run.on, flush=1 << E_I2S))   # drop old FIFO words
+        for a, v in load_writes(E_I2S, S.program(kind), 0) + config_writes(
+                E_I2S, S.program(kind), 0, S.config(kind, self.amp() if self.held else 0)):
+            await self.w(a, v)
+        if kind == "arp":
+            await self.b.ram_write(0, S.ring_for(self.held[-3:]))
+            await self.w(A_DMA0_ADDR, 0)
+            await self.w(A_DMA0_COUNT, 0x7FF)
+        self.kind = kind
+        self.on = self.run.on | 1 << E_I2S
+        await self.w(A_CTRL, ctrl(enable=self.on, restart=1 << E_I2S))
+        self.run.on = self.on
+        await self._apply(new=False)
+        return self.writes - n0
+
+    async def start(self):
+        await self.b.write(A_PIN_OE, OE_MASK)
+        return await self.select(self.first)
+
+    async def note_on(self, note, vel=100):
+        if note in self.held:
+            self.held.remove(note)
+        self.held.append(note)
+        self.vel = vel
+        await self._apply(new=True)
+
+    async def note_off(self, note):
+        if note in self.held:
+            self.held.remove(note)
+            if self.kind != "drum":
+                await self._apply(new=False)
+
+    async def _apply(self, new):
+        from .model import engine_base, R_CRC, R_Y
+        S, base = self.S, engine_base(E_I2S)
+        if self.kind == "drum":
+            if new and self.held:
+                await self.b.push(E_I2S, 1200 + 30 * self.vel)      # frames: 25-100 ms
+            return
+        if self.kind == "arp":
+            await self.b.ram_write(0, S.ring_for(self.held[-3:]))
+            await self.w(base + R_CRC, self.amp() if self.held else 0)
+            return
+        if self.held:
+            await self.b.push(E_I2S, S.increment(S.note_hz(self.held[-1])))
+            if self.kind != "triangle":
+                await self.w(base + R_CRC, self.amp())
+        elif self.kind == "triangle":                     # park the phase where the wave is 0
+            await self.b.push(E_I2S, 0)
+            await self.b.run(3 * FRAME_CLOCKS)
+            for _ in range(5):
+                await self.w(base + R_Y, 0x4000)
+                if await self.b.read(base + R_Y, pop=False) == 0x4000:
+                    break
+        else:
+            await self.w(base + R_CRC, 0)
+
+
+# Keys that switch instrument (top of a 61-key keyboard; pads usually send these too).
+SWITCH_KEYS = {96: "square", 95: "pulse", 94: "triangle", 93: "drum", 92: "arp"}
+
+
+async def midi_events(b, synth, events, log=lambda s: None, clock=None):
+    """Feed (kind, note, velocity) events ('on'/'off'/'pc'). Program
+    change 0-4 or a SWITCH_KEYS note switches instrument."""
+    from . import i2s_synth as S
+    for kind, note, vel in events:
+        if kind == "pc" or (kind == "on" and note in SWITCH_KEYS):
+            name = S.KINDS[note % 5] if kind == "pc" else SWITCH_KEYS[note]
+            t0 = clock() if clock else None
+            n = await synth.select(name)
+            dt = (clock() - t0) if clock else None
+            log(f"instrument {name}: {n} host writes" + (f", {dt * 1e3:.1f} ms" if dt else ""))
+        elif kind == "on" and vel:
+            await synth.note_on(note, vel)
+        elif kind in ("on", "off"):
+            await synth.note_off(note)
+
+
+async def sim_midi(b, out=None):
+    """A fake keyboard: each instrument, a note, check the I2S output's
+    pitch (and the exact samples for the periodic waves); measure the key
+    -> first sample latency and the swap gap on the pins."""
+    from . import i2s_synth as S
+    dac = b.monitor(Dac(BCLK, WS, DIN))
+    run = Run(b)
+    syn = Synth(b, run, "square")
+    await syn.start()
+    await b.run(8 * FRAME_CLOCKS)
+    res = {}
+    # latency: silence -> key; first non-silent sample after the push
+    n0, t0 = len(dac.words), b.cycles
+    await syn.note_on(69, 127)
+    await b.run(6 * FRAME_CLOCKS)
+    loud = [t for _, v, t in dac.words[n0:] if v not in (0, 0xFFFF)]
+    res["key_to_sample_us_chip"] = (loud[0] - t0) / 50
+    for kind, note in (("square", 69), ("pulse", 72), ("triangle", 60), ("arp", 64), ("drum", 40)):
+        sw_t, nw = b.cycles, len(dac.words)
+        writes = await syn.select(kind)
+        if kind == "arp":
+            await syn.note_on(64, 127)
+            await syn.note_on(67, 127)
+            await syn.note_on(71, 127)
+        else:
+            await syn.note_on(note, 1 if kind == "drum" else 127)   # drum: 1,230 frames, 25 ms
+        start = len(dac.words)
+        await b.run({"drum": 1300, "arp": 1100}.get(kind, 300) * FRAME_CLOCKS)
+        gap = [t for _, _, t in dac.words[nw:]]
+        lefts = [v for c, v, _ in dac.words[start:] if c == "L"]
+        f = S.tone_freq(lefts)
+        r = {"writes": writes, "board_est_ms": round(writes * 6 * 10e-3, 2),
+             "pins_gap_us_sim": None}
+        if len(gap) > 1:
+            d = [b2 - a for a, b2 in zip(gap, gap[1:])]
+            r["pins_gap_us_sim"] = round(max(d) / 50, 1)
+        if kind == "arp":
+            r["rms"] = round(S.rms(lefts))
+            per = [S.tone_freq(lefts[i:i + 250]) for i in range(0, len(lefts) - 250, 50)]
+            want = [S.note_hz(n) for n in (64, 67, 71)]
+            r["notes_heard_hz"] = [round(min(per, key=lambda f: abs(f - w)), 1) for w in want]
+            assert all(abs(h - w) < 0.02 * w for h, w in zip(r["notes_heard_hz"], want)), r
+        elif kind == "drum":
+            r["burst_frames"] = max(i for i, v in enumerate(lefts) if v) + 1
+            r["rms_first_20ms"] = round(S.rms(lefts[:900]))
+            r["rms_after_burst"] = round(S.rms(lefts[-50:]))
+        else:
+            want = S.note_hz(note)
+            r["hz"], r["want_hz"] = round(f, 2), round(want, 2)
+            assert abs(f - want) < 0.01 * want, (kind, f, want)
+            seq = lefts[20:260]                    # well after the switch
+            amp = S.AMP if kind != "triangle" else 0
+            y0 = S.find_phase(kind, want, amp, seq)
+            r["exact_samples"] = y0 is not None
+            assert y0 is not None, f"{kind}: samples are not the ideal wave at any phase"
+            assert len(set(lefts[50:])) >= 2
+        res[kind] = r
+        await syn.note_off(note)
+        for n in (64, 67, 71):
+            await syn.note_off(n)
+    assert res["drum"]["rms_first_20ms"] > 5000 and res["drum"]["rms_after_burst"] == 0, res["drum"]
+    assert abs(res["drum"]["burst_frames"] - 1230) <= 2, res["drum"]
+    assert res["arp"]["rms"] > 5000
+    return res
+
+
 def cmd_sim(args, out):
     from .bench import ModelBench
     ok = True
-    for name, coro in (("amp", sim_amp), ("shield", sim_shield)):
+    runs = [("amp", sim_amp), ("shield", sim_shield)]
+    if args.midi:
+        runs = [("midi", sim_midi)]
+    for name, coro in runs:
         b = ModelBench()
         t = time.time()
         try:
@@ -546,6 +723,16 @@ def cmd_board(args, out):
             f"fs {FS:.1f} Hz; left 762.9 Hz, right 1525.9 Hz (the amp plays (L+R)/2). "
             "Runs from the packet RAM with no host; reset or `stop` to end.")
         return 0
+    if args.what == "mclk":
+        async def go():
+            await b.setup(E_MCLK, program("mclk"), 0, mclk_config())
+            await run.start(1 << E_MCLK)
+        asyncio.run(go())
+        log(f"MCLK running alone: {CLK_HZ / MCLK_PERIOD / 1e6:.1f} MHz square wave on pin {MCLK} "
+            "(JB4). Stop: `board stop` or the centre button.")
+        return 0
+    if args.what == "midi":
+        return board_midi(b, run, args, log)
     if args.what == "stop":
         asyncio.run(run.stop(7))
         log("engines stopped")
@@ -569,12 +756,73 @@ def cmd_board(args, out):
     return 0
 
 
+def midi_to_event(msg):
+    """A mido message -> ('on'|'off'|'pc', note, velocity) or None."""
+    if msg.type == "note_on":
+        return ("on" if msg.velocity else "off", msg.note, msg.velocity)
+    if msg.type == "note_off":
+        return ("off", msg.note, 0)
+    if msg.type == "program_change":
+        return ("pc", msg.program, 0)
+    return None
+
+
+def board_midi(b, run, args, log, port_factory=None):
+    """Play Chronium from a USB-MIDI keyboard. Needs mido 1.3.3 and
+    python-rtmidi 1.5.8 (both MIT licence, PyPI):
+    pip install mido==1.3.3 python-rtmidi==1.5.8"""
+    if args.shield:
+        chip_id = asyncio.run(shield_start(b, run, i2c_clkdiv=49, wait_s=time.sleep, log=log))
+        if chip_id >> 8 != 0xA0:
+            return 1
+    else:
+        asyncio.run(b.write(A_PIN_OE, OE_MASK))
+    syn = Synth(b, run, args.instrument)
+    t = time.perf_counter()
+    n = asyncio.run(syn.start())
+    log(f"instrument {args.instrument} loaded: {n} host writes, {(time.perf_counter() - t) * 1e3:.1f} ms")
+    if port_factory is None:
+        import mido
+        names = mido.get_input_names()
+        if not names:
+            log("no MIDI input found: plug the keyboard in")
+            return 1
+        name = args.midi_port or names[0]
+        port_factory = lambda: mido.open_input(name)
+        log(f"MIDI in: {name}. Keys 92-96 (top C down) or program change 0-4 switch "
+            "square/pulse/triangle/drum/arp. The Mac reads the keys and loads programs; "
+            "Chronium makes every sample. Ctrl-C to stop.")
+    lat = []
+    try:
+        with port_factory() as port:
+            for msg in port:
+                ev = midi_to_event(msg)
+                if not ev:
+                    continue
+                t0 = time.perf_counter()
+                asyncio.run(midi_events(b, syn, [ev], log=log, clock=time.perf_counter))
+                if ev[0] == "on" and ev[1] not in SWITCH_KEYS:
+                    lat.append(time.perf_counter() - t0)
+                    if len(lat) % 10 == 0:
+                        s = sorted(lat)
+                        log(f"key -> writes done: median {s[len(s) // 2] * 1e3:.2f} ms, "
+                            f"max {s[-1] * 1e3:.2f} ms over {len(s)} notes (+ <= 41 us on chip)")
+    except KeyboardInterrupt:
+        pass
+    asyncio.run(run.stop(1 << E_I2S))
+    return 0
+
+
 def main(argv=None, out=sys.stdout):
     p = argparse.ArgumentParser(prog="python3 -m pemu.audio_shield")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("sim")
+    sp = sub.add_parser("sim")
+    sp.add_argument("--midi", action="store_true", help="the MIDI synth checks instead (60 s)")
     bp = sub.add_parser("board")
-    bp.add_argument("what", choices=["amp", "shield", "capture", "stop"])
+    bp.add_argument("what", choices=["amp", "shield", "capture", "mclk", "midi", "stop"])
+    bp.add_argument("--shield", action="store_true", help="midi: set up the SGTL5000 first")
+    bp.add_argument("--midi-port", help="midi: input port name (default: the first one)")
+    bp.add_argument("--instrument", default="square")
     bp.add_argument("--port")
     bp.add_argument("--mic", action="store_true", help="ADC from the mic pads, not LINE IN")
     bp.add_argument("--save", help="capture: write the samples to this JSON file")

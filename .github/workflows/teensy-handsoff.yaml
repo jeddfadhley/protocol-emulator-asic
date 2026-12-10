@@ -1,0 +1,54 @@
+# Teensy 4.0 hands-off sketch (teensy/handsoff) for the audio-shield bench,
+# built from pinned sources, plus teensy_loader_cli for macOS.
+# workflow_dispatch needs the file on the default branch; until then a run is
+# started by creating a branch teensy-handsoff-build-* from a [skip ci] commit.
+name: teensy-handsoff
+on:
+  create:
+  workflow_dispatch:
+env:
+  ARDUINO_CLI: "1.1.1"                     # arduino/arduino-cli release (GPL-3.0)
+  TEENSY_CORE: "1.62.0"                    # PJRC Teensyduino core via package_teensy_index.json
+  TEENSY_INDEX: https://www.pjrc.com/teensy/package_teensy_index.json
+  LOADER_SHA: 03fca4156c244c7ad36bd368cf6e24531dbd566a   # PaulStoffregen/teensy_loader_cli, 2024-02-27 (GPL-3.0, gpl3.txt)
+jobs:
+  sketch:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'teensy-handsoff-build')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: arduino-cli
+        run: |
+          curl -fsSL -o cli.tgz "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI}/arduino-cli_${ARDUINO_CLI}_Linux_64bit.tar.gz"
+          sha256sum cli.tgz
+          mkdir -p bin && tar -xzf cli.tgz -C bin arduino-cli
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - name: Teensy core (the index pins the package's SHA-256)
+        run: |
+          arduino-cli core update-index --additional-urls "$TEENSY_INDEX"
+          arduino-cli core install "teensy:avr@${TEENSY_CORE}" --additional-urls "$TEENSY_INDEX"
+      - name: Compile for Teensy 4.0
+        run: |
+          arduino-cli compile --fqbn teensy:avr:teensy40 --output-dir out teensy/handsoff
+          ls -l out
+          (cd out && sha256sum handsoff.ino.hex | tee SHA256SUMS)
+          arduino-cli version >> out/VERSIONS && arduino-cli core list >> out/VERSIONS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teensy-handsoff-hex
+          path: out/
+  loader:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'teensy-handsoff-build')
+    runs-on: macos-14
+    steps:
+      - name: teensy_loader_cli from source
+        run: |
+          git clone https://github.com/PaulStoffregen/teensy_loader_cli.git src
+          cd src && git checkout "$LOADER_SHA"
+          make OS=MACOSX SDK="$(xcrun --show-sdk-path)" || clang -O2 -DUSE_APPLE_IOKIT -o teensy_loader_cli teensy_loader_cli.c -framework IOKit -framework CoreFoundation
+          ./teensy_loader_cli --list-mcus | head -5
+          mkdir ../out && cp teensy_loader_cli gpl3.txt ../out/ && cd ../out && shasum -a 256 teensy_loader_cli | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teensy-loader-cli-macos
+          path: out/
