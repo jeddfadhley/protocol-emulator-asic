@@ -73,10 +73,10 @@ jobs:
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py
-          export RX_OUT=$PWD/out
+          export RX_OUT=$PWD/out/rx     # apart from out/*.json, which --table reads
           python test/stranger_rtl.py --sim verilator --out out example_uart_rx-rx || rc=$?
           tail -5 out/example_uart_rx-rx.rtl.log
-          cat out/uart.rx.json | head -20
+          head -20 out/rx/uart.rx.json
           python test/stranger_rtl.py --table out >> $GITHUB_STEP_SUMMARY
           exit ${rc:-0}
       - uses: actions/upload-artifact@v7
@@ -85,6 +85,7 @@ jobs:
           name: receive-kit
           path: |
             out/*.json
+            out/rx/*.json
             out/*.log
             example-model.txt
 
@@ -149,7 +150,7 @@ jobs:
           PROTO: ${{ matrix.decoder }}
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          export RX_OUT=$PWD/out
+          export RX_OUT=$PWD/out/rx     # apart from out/*.json, which --table reads
           python test/stranger_rtl.py --sim verilator --out out "$PROTO-rx" || true
           tail -3 "out/$PROTO-rx.rtl.log"
           python test/stranger_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
@@ -159,6 +160,7 @@ jobs:
           name: receive-rtl-${{ matrix.decoder }}
           path: |
             out/*.json
+            out/rx/*.json
             out/*.log
             out/lock.txt
 
