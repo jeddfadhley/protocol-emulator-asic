@@ -28,9 +28,11 @@ Terms
 * **Flag.** Two copies of the engine run the program from the same state,
   in the same environment: the host's FIFO traffic and flag writes on the
   same ticks, the same levels on the pins that WAITs (and `wake pin`) read,
-  the same host-set X, Y and CRC. Wherever a decision reads data (X, Y or
-  CRC loaded from data, an input pin read by `jmp pin`, `skip pin`, `in` or
-  `mov`, ISR, OSR, TIME, a MAC result) the copies may go different ways.
+  the same host-set X, Y and CRC. Wherever a decision reads data (an input
+  pin, a TX FIFO word through OSR, TIME, a MAC result, or X, Y, CRC or ISR
+  holding a value derived from one of those) the copies may go different
+  ways. A host value can travel through X, Y, CRC and ISR; while the copies
+  differ, each one carries where its value came from (see VREGS).
   Decisions on constants, on host-set values and on the OSR and ISR bit
   counts are worked out in each copy. A decision on an event (a flag, a
   FIFO level, a wait, the MAC) is taken the same way in both, which holds
@@ -65,7 +67,16 @@ INCOMPLETE = "INCOMPLETE: no guarantee (the state search stopped at its limit; t
 
 # Configuration that changes timing (the SHIFTCTRL fields). Pin bases and
 # counts do not change when pins are written, only which pins.
-TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "x", "y", "crc")
+TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "crc_fcs", "x", "y", "crc")
+# The other SHIFTCTRL and engine fields, and why the verdict does not depend
+# on them: each changes only values the pass already treats as data, or
+# which pins are used (docs/timing-soundness.md, "Configuration").
+NOT_MODELLED = {
+    "in_right, out_right": "shift direction: changes only the bits of ISR and OSR, which are data here",
+    "crc32, crc_poly, crc_poly_x": "change only the CRC's value after a feed or a swap, which is data here",
+    "pin bases and counts, jmp_pin, diff": "change which pins are written or read, not when",
+    "timeout": "part of the environment, the same in both runs",
+}
 
 # Per shipped program, the timing configuration the scenarios use (captured
 # from every EngineConfig the model scenarios pass to setup; the rest from
@@ -103,7 +114,7 @@ SHIPPED_CONFIG = {
     "eth_rx_line": [dict(autopush=True, crc_in=True)],
     "eth_trigger": [dict(crc_in=True)],
     "eth_tx": [dict(autopull=True)],
-    "eth_tx_fcs": [dict(autopull=True, crc_out=True)],
+    "eth_tx_fcs": [dict(autopull=True, crc_out=True, crc_fcs=True)],
     "hdlc_rx": [dict(autopush=True)],
     "hdlc_tx": [dict(crc_out=True)],
     "i2c_master": [dict()],
@@ -156,9 +167,19 @@ class Cfg:
     push_thresh: int = 16
     crc_in: bool = False
     crc_out: bool = False
+    crc_fcs: bool = False   # SHIFT.CRC_FCS: the source CRC reads bitrev16(~V)
     x: int = None      # X, Y, CRC as the host sets them before the start (None: any value)
     y: int = None
     crc: int = None
+
+    def __post_init__(self):
+        # the register field holds 0 for 16 (as the hardware reads it)
+        for f in ("pull_thresh", "push_thresh"):
+            v = getattr(self, f)
+            if not 0 <= v <= 16:
+                raise ValueError(f"{f} must be 0..16 (0 means 16), not {v}")
+            if v == 0:
+                object.__setattr__(self, f, 16)
 
     def text(self):
         parts = []
@@ -174,6 +195,8 @@ class Cfg:
             parts.append("CRC_IN")
         if self.crc_out:
             parts.append("CRC_OUT")
+        if self.crc_fcs:
+            parts.append("CRC_FCS")
         for r in ("x", "y", "crc"):
             if getattr(self, r) is not None:
                 parts.append(f"{r.upper()} = {getattr(self, r)}")
@@ -497,6 +520,8 @@ def step_info(prog, cfg, s):
     if op == OP_MOV:
         dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
         v = [D, x, y, 0, crc, D, isr, D][src]
+        if src == 4 and cfg.crc_fcs:   # the source CRC reads bitrev16(~V)
+            v = int(f"{~v & M16:016b}"[::-1], 2) if isinstance(v, int) else _h(v)
         if mop == 1:
             v = (~v & M16) if isinstance(v, int) else _h(v)
         elif mop == 2:
@@ -858,48 +883,92 @@ def _reads(word):
         sel = word & 15
         return {0: (0, 1), 1: (0, 1), 2: (0,), 3: (0,)}.get(sel, ()), ("skip", word & 31)
     if op == OP_MOV and (word >> 5) & 7 == 5:
-        return {1: (0,), 2: (1,), 4: (2,)}.get(word & 7, ()), ("movpc", word & 31)
+        r = _MOV_SRC.get(word & 7)
+        return ((r,) if r is not None else ()), ("movpc", word & 31)
     return (), None
 
 
-# k: for each host-set register (X, Y, CRC), its value relative to the
-# moment the copies were last equal: (b, n) = "register b's value at that
-# moment, minus n", or None = no known relation. The base b matters: after
-# `mov y, x; jmp x--` X and Y carry the same host symbol but different
-# values, and only the base tells `mov y, x` (Y becomes X's value) from no
-# move (Y keeps its own). Judge 3 round 5, CE-1 to CE-4.
-KZERO = ((0, 0), (1, 0), (2, 0))
+# Value provenance. A value the host set (or one derived from it) can sit in
+# X, Y, CRC or ISR; these are the only places the pass keeps a host value
+# (OSR, TIME, pins and MAC results are always data). VREGS gives each one's
+# index in the state. k: for each of them, its value relative to the moment
+# the copies were last equal: (b, n) = "register b's value at that moment,
+# minus n", or None = no known relation. All four are treated alike, by one
+# table of what each instruction writes (_moves); a test checks that table
+# against the model for every instruction word. Judge 3 round 5 (two
+# registers carrying one host symbol, n1-n4) and round 6 (the same through
+# ISR, m1-m5) were registers or moves missing from a hand-kept list.
+VREGS = (1, 2, 3, 8)                       # X, Y, CRC, ISR in the state tuple
+VREG_NAMES = ("X", "Y", "CRC", "ISR")
+KZERO = ((0, 0), (1, 0), (2, 0), (3, 0))
+_MOV_SRC = {1: 0, 2: 1, 4: 2, 6: 3}       # mov source field -> value register
 
 
-def _kstep(word, s0, s1, k, live):
-    """k after one instruction (see KZERO)."""
+def _moves(word, cfg):
+    """What one (not cancelled) instruction does to the value registers
+    (0 X, 1 Y, 2 CRC, 3 ISR): {register: ("copy", r)} gets register r's value
+    unchanged, ("dec",) its own value minus 1, ("other",) anything else.
+    Registers not listed keep their value. Listing a write that does not
+    happen is safe (it only loses a relation); missing one is not, which is
+    what tests/test_timing_sound.py checks against the model."""
+    op = word >> 13
+    if op in (OP_JMP, OP_JMP_HI):
+        return {2: {0: ("dec",)}, 4: {1: ("dec",)}}.get((word >> 5) & 7, {})   # jmp x--, jmp y--
+    if op == OP_WAIT:
+        return {}
+    if op == OP_IN:
+        n = (word & 15) or 16
+        return {3: ("other",), **({2: ("other",)} if cfg.crc_in and n == 1 else {})}
+    if op == OP_OUT:
+        dst, n = (word >> 5) & 7, (word & 15) or 16
+        m = {r: ("other",) for d, r in ((1, 0), (2, 1), (6, 3)) if dst == d}
+        if cfg.crc_out and n == 1:
+            m[2] = ("other",)
+        return m
+    if op == OP_PUSHPULL:
+        if word & 16:                     # mput writes nothing; mget writes X, Y, ISR or OSR
+            return {[0, 1, 3, None][(word >> 5) & 3]: ("other",)} if word & 128 and (word >> 5) & 3 != 3 else {}
+        return {} if word & 128 else {3: ("other",)}   # pull: OSR only; push: ISR = 0
+    if op == OP_MOV:
+        dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
+        r = {1: 0, 2: 1, 3: 2, 6: 3}.get(dst)
+        if r is None:
+            return {}
+        sr = _MOV_SRC.get(src)
+        if mop == 0 and sr is not None and not (sr == 2 and cfg.crc_fcs):
+            return {r: ("copy", sr)}
+        return {r: ("other",)}
+    if op == OP_SET:
+        return {r: ("other",) for d, r in ((1, 0), (2, 1)) if (word >> 5) & 7 == d}
+    return {r: ("other",) for r in range(4)}
+
+
+def _kstep(word, s0, s1, k, live, cfg):
+    """k after one instruction (see VREGS)."""
     if s0[6]:  # cancelled: nothing changes
         return k
     nk = list(k)
-    op = word >> 13
-    if op in (OP_JMP, OP_JMP_HI):
-        cond = (word >> 5) & 7
-        for r, c in ((0, 2), (1, 4)):
-            if cond == c and _is_h(s0[1 + r]) and nk[r] is not None:
-                b, n = nk[r]
-                nk[r] = (b, n + 1) if n < 4096 else None
-    elif op == OP_MOV:
-        dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
-        r = {1: 0, 2: 1, 3: 2}.get(dst)
-        if r is not None:
-            sr = {1: 0, 2: 1, 4: 2}.get(src)
-            nk[r] = k[sr] if mop == 0 and sr is not None else None
-    for r in range(3):
-        if not live[r] or not _is_h(s1[1 + r]):
+    for r, eff in _moves(word, cfg).items():
+        if eff[0] == "copy":
+            nk[r] = k[eff[1]]
+        elif eff[0] == "dec" and k[r] is not None and k[r][1] < 4096:
+            nk[r] = (k[r][0], k[r][1] + 1)
+        else:
+            nk[r] = None
+    for r in range(4):
+        # constants are compared as values and data needs no relation: only a
+        # host-derived value carries an entry
+        if not live[r] or not _is_h(s1[VREGS[r]]):
             nk[r] = KZERO[r]
     return tuple(nk)
 
 
 def _same_regs(a, b, regs):
-    """Host-set registers regs hold the same value in both copies: the same
-    base register and the same count of decrements since the copies were
-    last equal (a different base may hold an equal value; it is not assumed)."""
-    return all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r] for r in regs)
+    """Value registers regs hold the same value in both copies: the same
+    symbol, and the same base register and count of decrements since the
+    copies were last equal (a different base may hold an equal value; it is
+    not assumed)."""
+    return all(a[0][VREGS[r]] == b[0][VREGS[r]] and a[2][r] is not None and a[2][r] == b[2][r] for r in regs)
 
 
 def _cond_regs(code):
@@ -931,8 +1000,8 @@ def _flags(prog, cfg, res, info):
     differ, on one tick, in the pins they write, in the event state they
     change (a flag, a FIFO level, a MAC command), or in whether they reach a
     wait; or reach the same wait with different `wake` conditions."""
-    _, _, need_crc, need_x, need_y, _ = _needs(prog, cfg)
-    live = (need_x, need_y, need_crc)
+    _, _, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
+    live = (need_x, need_y, need_crc, need_isr)
     zero = KZERO
 
     def tick(c):
@@ -946,13 +1015,13 @@ def _flags(prog, cfg, res, info):
         if inf.kind == "anchor":
             return "anchor", inf.side, [], inf
         return ("run", inf.side + inf.own,
-                [((t, inf.delay, _kstep(inf.word, s, t, k, live)), i) for i, t in enumerate(inf.succs)], inf)
+                [((t, inf.delay, _kstep(inf.word, s, t, k, live, cfg)), i) for i, t in enumerate(inf.succs)], inf)
 
     def completions(c):
         """The copies after the wait completes (several for `out pc` with autopull), then the trap."""
         s, _, k = c
         inf = info(s)
-        done = [(t, inf.delay, _kstep(inf.word, s, t, k, live)) for t in inf.succs]
+        done = [(t, inf.delay, _kstep(inf.word, s, t, k, live, cfg)) for t in inf.succs]
         return done, ([(inf.trap, 0, k)] if inf.trap else [])
 
     c0 = (initial_state(cfg), 0, zero)
@@ -1049,10 +1118,11 @@ def _flags(prog, cfg, res, info):
                     joint = keya == keyb and ra == rb and ra and _same_regs(a, b, ra)
                 nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
         for (t, u), w in nxt:
-            # Merge equal copies. Copies that differed and hold a host-derived value with
-            # no known relation (k None: `~x`, `::x`, an add) are not known to be equal,
-            # even with equal symbols, so they stay two copies. Equal k means equal
-            # values (same base, same decrements), so a merge is exact.
+            # Merge equal copies. Copies that differed and hold a host-derived value (in
+            # X, Y, CRC or ISR) with no known relation (k None: `~x`, `::x`, an add,
+            # a CRC_FCS read) are not known to be equal, even with equal symbols, so
+            # they stay two copies. Equal k means equal values (same base, same
+            # decrements), so a merge is exact.
             merge = t == u and (w is None or None not in t[2])
             if merge:
                 t = u = (t[0], t[1], zero)
@@ -1081,7 +1151,7 @@ def cross_check(prog, cfg, res, seed=1, ticks=20_000, x=None, y=None, crc=None):
     rnd = random.Random(seed)
     ec = EngineConfig(out_base=0, out_count=4, set_base=5, set_count=3, side_base=9,
                       autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
-                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out)
+                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out, crc_fcs=cfg.crc_fcs)
     e = Engine()
     e.prog = prog.prog_reg(0)
     e.trap = prog.trap_reg()
@@ -1215,7 +1285,8 @@ def report(res, title=None):
         # does not qualify (it counts as flagged in the table and the CLI exits non-zero).
         out.append(f"; {INCOMPLETE}")
     elif res.writes_pins and not res.flags:
-        out.append("; no decision on data changes when a pin is written")
+        out.append(f"; not flagged ({res.cfg.text()}): data cannot move a pin write to another tick; "
+                   "it chooses only the values written and, through a `skip`, whether a listed write happens")
     for w in dict.fromkeys(res.warnings):
         out.append(f"; warning: {w}")
     return "\n".join(out)
@@ -1241,9 +1312,9 @@ or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 of the engine start from the same state and see the same environment (host
 FIFO traffic and flag writes on the same ticks, the same levels on the pins
 that waits read, the same host-set X, Y and CRC). Wherever a decision reads
-data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
-`in` or `mov`, ISR, OSR, TIME, a MAC result) the copies may decide
-differently. The program is flagged if some data makes the copies write
+data (an input pin read by `jmp`, `skip`, `in` or `mov`, a TX FIFO word
+through OSR, TIME, a MAC result, or X, Y, CRC or ISR holding a value derived
+from one of those) the copies may decide differently. The program is flagged if some data makes the copies write
 pins, or change a flag, a FIFO level or the MAC's busy time, on different
 ticks, reach their next anchor on different ticks, or reach a wait with
 different `wake` conditions or a `wake` condition that holds in one only.
@@ -1299,7 +1370,9 @@ def load_shipped(path):
 
 def doc(paths, seeds=3, ticks=20_000):
     rows, details = [], []
-    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0, incomplete=0)
+    from .oblivious import data_decisions
+    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0, incomplete=0,
+                  qualifying=0, oblivious=0)
     for path in paths:
         prog = load_shipped(path)
         for cfg in shipped_cfgs(prog.name):
@@ -1314,6 +1387,9 @@ def doc(paths, seeds=3, ticks=20_000):
                 totals[k] += st[k]
             totals["flagged"] += res.flagged
             totals["incomplete"] += not res.complete
+            if res.writes_pins and not res.flagged:
+                totals["qualifying"] += 1
+                totals["oblivious"] += not data_decisions(prog, cfg)
             nsites = sum(len(v) for v in res.sites.values())
             waits = sorted(set(res.waits.values()))
             lines = sorted(f["line"] for f in res.flags)
@@ -1330,7 +1406,11 @@ def doc(paths, seeds=3, ticks=20_000):
     summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged "
                f"({totals['incomplete']} of them because the analysis did not complete); "
                f"model check: {totals['writes']} pin writes, {totals['edges']} edges, "
-               f"{totals['mismatches']} mismatches.\n\n")
+               f"{totals['mismatches']} mismatches. "
+               f"Independent check: of the {totals['qualifying']} configurations that write pins and are not "
+               f"flagged, {totals['oblivious']} also pass [`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py), "
+               f"a syntactic check that shares no code with the tool: no jump, skip, wake, `mov pc`, "
+               f"`out pc` or MAC timing value reads data at all.\n\n")
     table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
              "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n")
     return head + "\n" + summary + table + "## Per program\n\n" + "\n".join(details), totals
