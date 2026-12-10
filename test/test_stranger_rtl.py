@@ -260,6 +260,27 @@ async def test_stranger(dut):
     else:
         decoded_ok = got == want and not bad and crashed is None
 
+    # STRANGER_EXPORT=<dir>: also write this trace as a sigrok session file
+    # with a one-entry manifest, as judge.py --export does for the model
+    # trace, so `python -m pemu.sigrok_cli compare <dir>/manifest.json` can
+    # judge the RTL trace with the real sigrok-cli (stranger/RTL-SPI-ALL.md).
+    export = os.environ.get("STRANGER_EXPORT")
+    if export:
+        from pemu import sigrok_cli
+        os.makedirs(export, exist_ok=True)
+        call = {"pd": att.DECODER, "trace": tr.samples, "channels": att.CHANNELS,
+                "samplerate": att.SAMPLERATE, "options": getattr(att, "OPTIONS", {}),
+                "stack": list(getattr(att, "STACK", ())), "_results": res,
+                "used": [f"*={att.ANNOTATION}"]}
+        # a scenario that raised gets an expected text no decoder emits (judge.py)
+        exp_want = want if crashed is None and not capped else [f"<{proto}: {crashed or 'capped'}>"]
+        entry = sigrok_cli.save_call(export, proto, call, {
+            "check": proto, "want": exp_want, "annotation": att.ANNOTATION,
+            "standin_verdict": "PASS" if decoded_ok else "FAIL"})
+        with open(os.path.join(export, "manifest.json"), "w") as f:
+            json.dump({"kind": "stranger", "level": level, **sigrok_cli.standin_version(),
+                       "entries": [entry]}, f, indent=1)
+
     # the trace: written for RTL, compared for gate level
     trace_file = os.path.join(outdir, f"{proto}.{level}.trace.gz")
     _write_trace(trace_file, tr.samples)
