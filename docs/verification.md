@@ -46,6 +46,12 @@ and edits `ni_run.sh`, `ni_timing.v`, `deep/README.md` and
 One command runs the main checks: `./reproduce.sh`. Its quick mode uses 40
 random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 
+## Gate level: corners, power-on and every program
+
+- **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Icarus does not check setup or hold, so these runs are functional; the margins come from static timing analysis.
+- **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
+- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)).
+
 ## Blind tests: rounds and counts
 
 The headline is **67 of 68** sigrok logic-level decoders (60 of 68 at the first
