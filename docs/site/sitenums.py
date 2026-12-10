@@ -57,16 +57,18 @@ BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access over SPI: 65 decode, and the RTL "
              "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
-# The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
+# The canonical limits, pasted verbatim on the Verification page and the README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4). The write-up words its own Limits section
-# (six short bullets); selfcheck checks its numbers.
+# (a table: limit, what it means, record); selfcheck checks its numbers.
 LIMITS = [
-    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet.",
+    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
+    # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
+    "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
 ]
 
 N = {
@@ -180,7 +182,7 @@ N = {
     "sdc-50-worst": "+1.399 ns",
     "sdc-66-miss": "0.8 ns",
     "sdc-60-tt10": "+0.733 ns",   # slow, 5 ns pads, 50% duty
-    "sdc-60-miss": "0.10 ns",     # slow, 5 ns pads, 55% high: -0.101 ns
+    "sdc-60-miss": "0.101 ns",    # slow, 5 ns pads, 55% high: -0.101 ns
     "input-hold": "-1.37 ns",     # worst input hold, slow corner (ui_in[6]); -1.00 typ, -0.78 fast
     # IR drop, signoff-extra run 48443093657 job irdrop: 1.08 V, slow liberty, 26 sources per net at the strap tops.
     "ir-sources": "26",
@@ -347,8 +349,8 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 
 # The write-up's opening is NOT pinned word for word (owner, 10 Dec, after judge round 6: pinned sentences made every
 # review round add a clause and none remove one). tools/selfcheck.py checks numbers and length instead:
-#   - the paragraphs above the first figure state WRITEUP_LEAD_NUMS (each key's digits must appear there);
-#   - no sentence above the first figure is longer than WRITEUP_LEAD_SENTENCE_MAX words, and none has a
+#   - the opening (everything above the first "## " heading) states WRITEUP_LEAD_NUMS (each key's digits must appear there);
+#   - no sentence of the opening is longer than WRITEUP_LEAD_SENTENCE_MAX words, and none has a
 #     parenthesis or a semicolon;
 #   - the write-up's prose (tables, captions, code, headings and pictures not counted) is at most WRITEUP_PROSE_MAX words.
 # The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
@@ -358,15 +360,17 @@ README_LEAD_NUMS = ["blind-counted", "timing-fixed", "timing-writers"]
 WRITEUP_PROSE_MAX = 2700
 WRITEUP_LEAD_SENTENCE_MAX = 25
 
-# The clock and timing summary, pasted on the README, write-up, info.md and site (one wording everywhere).
+# The clock and timing summary on the site's Verification and Reference pages (docs/info.md words the same facts).
 # Fix round 1 after judge round 6 (judge 2): say exactly what the gate-level runs simulate, and lead with the run clock.
+# Fix round 3 after judge round 8 (judge 2): 50 MHz is stated as the guaranteed clock. TIMING_CLAIM is what holds;
+# TIMING_ABOVE is what misses above 50 MHz and goes in a limit column or the Limits list, never beside the claim.
 GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks"
-TIMING_SUMMARY = (f"Our own timing constraints pass at {N['run-clock']} (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle); "
-                  f"at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths). "
-                  f"At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle "
-                  f"({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} only if the clock is high for 55% of the period. "
-                  f"Gate-level simulation passes at {N['run-clock']} and at {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
-                  f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing above.")
+TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: our own timing constraints pass there (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
+                f"Gate-level simulation passes at {N['run-clock']} and at {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
+                f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing.")
+TIMING_ABOVE = (f"Above {N['run-clock']} our own constraints can miss: at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths); "
+                f"at 60 MHz they pass with 5 ns pads at a 50% duty cycle ({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} at the slow corner if the clock is high for 55% of the period.")
+TIMING_SUMMARY = TIMING_CLAIM + " " + TIMING_ABOVE
 IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the strap tops: worst {N['ir-worst']} at 1.08 V with the "
               f"Ethernet loopback workload, {N['ir-vectorless']} without it.")
 

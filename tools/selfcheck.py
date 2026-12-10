@@ -14,8 +14,8 @@
 7. Commit links on public pages point at commits in this branch's history.
 8. docs/board-soak.md's counts equal the sitenums soak-* keys, and docs/verification.md links it.
 9. The write-up stays short: at most WRITEUP_PROSE_MAX words of prose (tables, captions, code, headings and pictures
-   are not counted), and above the first figure no sentence over WRITEUP_LEAD_SENTENCE_MAX words, no parenthesis and
-   no semicolon.
+   are not counted), and in its opening (everything above the first "## " heading, the first figure's caption
+   included) no sentence over WRITEUP_LEAD_SENTENCE_MAX words, no parenthesis and no semicolon.
 """
 import re
 import sys
@@ -86,13 +86,12 @@ LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write
 # which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
-    (r"firmware assumes (\d+ MHz)", "run-clock", None),
+    (r"guaranteed clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
-    (r"The tool passes (\d+) of the \d+ programs", "timing-fixed", None),
-    (r"The tool passes \d+ of the (\d+) programs", "timing-writers", None),
+    (r"The other (\d+) carry the guarantee", "timing-fixed", None),
     (r"It passes (\d+) of the \d+ programs", "timing-fixed", None),
     (r"It passes \d+ of the (\d+) programs", "timing-writers", None),
-    (r"It flags the other (\d+)\.", "timing-flagged", None),
+    (r"flags programs like these, (\d+) in all", "timing-flagged", None),
     (r"All ([\d,]+) edges fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
     (r"\[\d+ of the (\d+) runs\]", "witness-folders", None),
@@ -265,7 +264,9 @@ def check_writeup(bad):
     """The write-up's opening states its headline numbers and stays short; the page states sitenums numbers; every run
     it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
-    lead = text.split("-->", 1)[-1].split("\n![", 1)[0]
+    # The opening is everything above the first section: the problem and the fix, the first figure, then the three
+    # results and the limits line (fix round 3 after judge round 8: the figure comes before the results).
+    lead = text.split("-->", 1)[-1].split("\n## ", 1)[0]
     check_lead(bad, "writeup", lead, WRITEUP_LEAD_NUMS)
     words = len(prose_words(text))
     if words > WRITEUP_PROSE_MAX:
@@ -273,10 +274,10 @@ def check_writeup(bad):
     for sentence in sentences(lead):
         n = len(sentence.split())
         if n > WRITEUP_LEAD_SENTENCE_MAX:
-            bad.append(f"writeup: a {n}-word sentence above the first figure (limit {WRITEUP_LEAD_SENTENCE_MAX}): {sentence[:80]}")
+            bad.append(f"writeup: a {n}-word sentence in the opening (limit {WRITEUP_LEAD_SENTENCE_MAX}): {sentence[:80]}")
     for mark, name in (("(", "parenthesis"), (";", "semicolon")):
         if mark in plain(lead):
-            bad.append(f"writeup: a {name} above the first figure; put the aside in its own sentence or in Limits")
+            bad.append(f"writeup: a {name} in the opening; put the aside in its own sentence or in Limits")
     for pat, key, norm in WRITEUP_NUMS:
         hits = re.findall(pat, text)
         if not hits:

@@ -29,7 +29,7 @@ scope's save times; nothing in the files records it directly.
 
 | File | Test | Notes |
 |---|---|---|
-| `SCR12.PNG`, `40_01.CSV.gz` | UART transmit, 20 µs/div, infinite persistence; CSV is one sweep | The command that drove the UART during this shot was not logged (`grid/result.json` records an earlier attempt that timed out before the bitstream loaded). CSV gzipped (3 MB raw) |
+| `SCR12.PNG`, `40_01.CSV.gz` | UART transmit, 20 µs/div, infinite persistence; CSV is one sweep | The command that drove the UART during this shot was not logged. `grid/result.json` records FAIL for this step: that is the tool's first attempt, which timed out on the board link before the bitstream loaded (`grid/log.txt`). The UART was then driven by a hold script that is not in the repository, and the PASS in `grid/readings.txt` was typed from the scope. Settings as typed: 20 µs/div, Auto trigger, infinite persistence. The number of sweeps the persistence collected is not recorded. CSV gzipped (3 MB raw) |
 | `SCR13.PNG`, `40_02.CSV` | Zoom on the edge at 86.4 µs, 5 ns/div | The CSV holds one sweep with no edge in it |
 | `SCR14.PNG` | Tone program the timing tool flags, 1 ms/div | Its CSV (`40_03`, 3.5 MB, one note) is not published |
 | `SCR15.PNG` | An extra save of the no-traffic reflex case | |

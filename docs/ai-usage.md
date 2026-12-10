@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote some RTL fixes, the 66 MHz restructure and some proof and evidence work, listed with their commits below.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below.
 - **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Every AI mistake found, and the check that caught it, is in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
@@ -163,9 +163,11 @@ result in these documents comes from a tool, not from the AI's say-so.
   AI, though, so a misreading of the spec could be shared. The device
   models are also the AI's, but they are written from each protocol's own
   published timing rules rather than from Chronium's spec, so they check the
-  chip against a different source. Real external equipment (a PC's Ethernet
-  port, a sensor) has not been connected yet; that would be the fully
-  independent check.
+  chip against a different source. Real external devices were first connected
+  on 10 December: an audio codec, an RP2040's I²C block and an lwIP network
+  stack each answered the FPGA board
+  ([every result, each with its weak point](verification.md#lab-session-10-december-every-result)).
+  No SPI or USB device, and no PC Ethernet port, has been connected.
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
 - **Tests of the tests.** Mutation testing plants 81 hand-written bugs in

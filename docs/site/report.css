@@ -499,6 +499,17 @@ noscript svg {width:100%;height:auto}
 .report .doc .writeup h3 {margin-top:24px}
 .report .writeup table {font-size:15px}
 .writeup .wu-fig img {max-height:330px;width:auto;max-width:100%}
+/* Judge panel round 8 (judge 4): the reflex chart at the full column, so its labels stay at 12 px or more. */
+.writeup .wu-fig img[src*="wu-board-reflex"] {max-height:none;width:100%;max-width:100%}
+@media print {.writeup .wu-fig img[src*="wu-board-reflex"] {max-height:420px;width:auto}}
+/* The write-up's listings wrap (the timing tool's verdict is one long line). */
+.writeup pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+.report table.limits-table {font-size:15px;line-height:1.4}
+.report table.limits-table td:first-child {font-weight:600}
+@media(min-width:821px){.report table.limits-table td:first-child {width:30%}.report table.limits-table td:nth-child(3) {width:14%}}
+/* Phones: one compact card per limit. The limit is the bold line, so the column labels are not repeated. */
+@media(max-width:820px){.report table.limits-table tr {padding:10px 0}.report table.limits-table td::before {display:none}
+ .report table.limits-table td {padding:1px 0}}
 .report .area-notes summary {cursor:pointer;font-weight:600}
 /* Results: the 68 decoders by name */
 .coverage.named {display:block}
@@ -633,11 +644,13 @@ img.sized {height:auto}
 /* Phones (panel round 4): the write-up's dense drawings keep a legible size and scroll sideways inside their card
    instead of shrinking to 5 px text. The page itself never scrolls sideways. */
 @media(max-width:700px){
- .writeup .wu-fig:has(img[src*="v5-block-diagram"]),.writeup .wu-fig:has(img[src*="wu-tick-ruler"]),.writeup .wu-fig:has(img[src*="wu-ws2812"]),
+ .writeup .wu-fig:has(img[src*="wu-tick-ruler"]),.writeup .wu-fig:has(img[src*="wu-ws2812"]),
  .writeup .wu-fig:has(img[src$="/board-reflex.svg"]),.writeup .wu-fig:has(img[src*="board-bridge"]) {overflow-x:auto}
- .writeup .wu-fig img[src*="v5-block-diagram"],.writeup .wu-fig img[src*="wu-tick-ruler"],.writeup .wu-fig img[src*="wu-ws2812"],
+ .writeup .wu-fig img[src*="wu-tick-ruler"],.writeup .wu-fig img[src*="wu-ws2812"],
  .writeup .wu-fig img[src$="/board-reflex.svg"],.writeup .wu-fig img[src*="board-bridge"] {min-width:640px;max-width:none;max-height:none;width:640px}
- .writeup .wu-fig:has(img[src*="v5-block-diagram"])::before,.writeup .wu-fig:has(img[src*="wu-tick-ruler"])::before,
+ /* The block diagram has a stacked phone drawing (figures/v5-block-diagram-phone.svg): whole, never clipped. */
+ .writeup .wu-fig img[src*="v5-block-diagram"] {max-height:none;width:100%;max-width:100%}
+ .writeup .wu-fig:has(img[src*="wu-tick-ruler"])::before,
  .writeup .wu-fig:has(img[src*="wu-ws2812"])::before {content:"Scroll sideways →";display:block;font-size:13px;color:var(--muted);margin-bottom:6px;position:sticky;left:0}
 }
 /* Scope figures from the lab session of 10 Dec (docs/site/scope_figs.py): dark drawings at full column width. */

@@ -20,7 +20,7 @@ from front import demos_page, landing, results_page, stat, verification_page, wr
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION, N, TIMING_SUMMARY, run, t
+from sitenums import DESCRIPTION, N, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
 import vapor
 
@@ -250,7 +250,7 @@ def hardware_and_area(viewer):
             "The engines drive seven output pins and eight bidirectional pins. "
             "[Architecture](isa.md) · [Pin assignments](../info.yaml)")
     signoff = (f'<p>The routed layout ({t("tile")}) passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner) with '
-               f'{t("signoff-slack")} setup margin at the slow corner. {TIMING_SUMMARY} Firmware and documents assume {t("run-clock")}. '
+               f'{t("signoff-slack")} setup margin at the slow corner. {TIMING_CLAIM} Firmware and documents assume {t("run-clock")}. <a href="verification.html#limits">Limits above {t("run-clock")}</a> '
                f'{run("signoff-run", "Sign-off run")} · {run("sdc-run", "Constraints run")}</p>')
     return render_md(text, LOCAL_PAGES) + signoff + area(viewer)
 
@@ -364,7 +364,8 @@ def main(output, viewer_dir=None):
         if pic not in assets:
             assets.append(pic)
     # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
-    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg"]):
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg",
+                                                                 DOCS / "figures/v5-block-diagram-phone.svg"]):
         if pic not in assets:
             assets.append(pic)
     for asset in assets:

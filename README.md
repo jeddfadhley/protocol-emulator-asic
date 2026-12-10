@@ -2,7 +2,7 @@
 
 Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
-Most protocols are defined by their timing. Ordinary firmware tests each bit and branches, so the data moves the edges. In Chronium the program fixes the instants at which a pin can change. The data only chooses whether it does.
+Most protocols are defined by their timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. In Chronium the program fixes when a pin can change. The data only chooses whether it does.
 
 *Clock-correct. The data can't move an edge.*
 
@@ -10,7 +10,7 @@ Most protocols are defined by their timing. Ordinary firmware tests each bit and
 - **The timing is proved, then measured.** A proof on the whole chip's design backs the timing claim. On an FPGA board, the measured spread was one clock wide.
 - **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium.
 
-The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 18 of the 48 shipped programs that drive pins. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits)
+The timing guarantee has a condition. The program's branches and waits must not depend on the data. Some protocols need the data to change the timing, so a tool in the assembler checks each program. It passes 18 of the 48 shipped programs that drive pins. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits)
 
 Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no UART, SPI or Ethernet block. Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. The receivers share one line decoder for NRZI, Manchester and bit unstuffing. The RTL is that of lock commit `05ab685`.
 
@@ -75,13 +75,9 @@ A program is one `.pasm` file. There are 68, plus four shorter variants found by
 
 ## Clock
 
-Run Chronium at **50 MHz**. Firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](docs/signoff-extra.md), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
+Run Chronium at **50 MHz**. That is the guaranteed clock, and firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](docs/signoff-extra.md), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
 
-| Clock | Result under our own timing constraints |
-|---|---|
-| 50 MHz | Every setup check passes. The worst slack is +1.399 ns over every corner, pad delay and duty cycle |
-| 60 MHz | Passes with 5 ns pads at a 50% duty cycle (+0.733 ns). Misses by 0.10 ns if the clock is high for 55% of the period |
-| 66 MHz | Passes with 4 ns pad delays. Misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths |
+At 50 MHz every setup check passes under our own timing constraints. The worst slack is +1.399 ns over every corner, pad delay and duty cycle. [What misses above 50 MHz](#limits)
 
 The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)). The layout passes the template STA at 66 MHz (generic I/O constraints, one RC corner), setup +0.617 ns slow.
 
@@ -109,9 +105,10 @@ The quick run takes 30–45 minutes on four cores. Native tools, `--full`, `--pa
 
 ## Limits
 
-- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet.
+- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.
 - The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
+- The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.
 
 [All limits](docs/verification.md#4-known-limits) · [AI usage](docs/ai-usage.md) · License: Apache 2.0.

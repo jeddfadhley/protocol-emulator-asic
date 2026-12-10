@@ -453,6 +453,14 @@ $ python3 -m pemu.asm --timing programs/uart_tx.pasm
 ; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 
+For the main I²C program its verdict names the lines that decide on data. The first of three:
+
+```
+$ python3 -m pemu.asm --timing programs/i2c_master.pasm
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
+```
+
 A bounded exhaustive check ran all 1,984,944 programs of two to four instructions over fixed instruction sets: in none that the tool passes did the data change when a pin is written ([timing-soundness.md](timing-soundness.md)).
 
 **Proofs.** In the whole-chip proof the memories, the SPI front end and
@@ -512,7 +520,7 @@ one 1,024 × 16 (packet RAM). The layout passes the template STA at 66 MHz
 (generic I/O constraints, one RC corner) with +0.617 ns of setup slack at
 the slow corner. Our own constraints, stricter than the template's, pass
 at 50 MHz in every case. At 66 MHz they miss by up to 0.8 ns with 5 ns pad
-delays, and at 60 MHz by 0.10 ns if the clock is high for 55% of the
+delays, and at 60 MHz by 0.101 ns if the clock is high for 55% of the
 period (section 4). DRC, LVS and antenna report 0, 0 and 0 errors, and the precheck
 passes ([sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016),
 [our constraints and IR drop, run 48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
@@ -560,7 +568,7 @@ The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab se
 |---|---|---|---|---|
 | 1 | The board ran the lock commit's bitstream | Chip ID 0x5045, version 5, clock 50 MHz | None | [check](../test/board/2026-12-10-lab/check/results.txt) |
 | 2 | Scope settings | RTB2004, 2.5 GSa/s (1.25 GSa/s on two channels), Sample mode, read from the screenshots | Bandwidth option and lead details not recorded; 1:1 wire leads, not probes | [screenshots](../test/board/2026-12-10-lab/README.md#scope-files) |
-| 3 | UART transmit on the scope, infinite persistence | 27 lines 8.64 µs (432 clocks) apart across 225 µs, nothing between them | The command that drove it was not logged; 20 µs/div and Auto trigger, not the planned 10 µs/div and Normal; number of sweeps unknown | [SCR12](../test/board/2026-12-10-lab/scope/SCR12.PNG) |
+| 3 | UART transmit on the scope, infinite persistence | 27 lines 8.64 µs (432 clocks) apart across 225 µs, nothing between them | The command that drove it was not logged. The lab tool's own verdict for this step is FAIL: its first attempt timed out on the board link before the bitstream was loaded ([log](../test/board/2026-12-10-lab/grid/log.txt)). The UART was then driven by a hold script that is not in the repository, and the owner typed PASS from the scope ([readings](../test/board/2026-12-10-lab/grid/readings.txt)). Settings as typed: 20 µs/div, Auto trigger, infinite persistence, not the planned 10 µs/div and Normal. Number of sweeps unknown: nothing recorded it | [SCR12](../test/board/2026-12-10-lab/scope/SCR12.PNG) |
 | 4 | The same, one capture | 12 edges, each within 0.8 ns of the grid | One capture; 2 ns samples, interpolated | [40_01](../test/board/2026-12-10-lab/scope/40_01.CSV.gz) |
 | 5 | Zoom on the tenth bit boundary, 86.4 µs after the trigger | Rising and falling edges cross within about 0.7 ns | Traced from a screenshot at 5 ns/div; no count of sweeps; includes the scope's trigger jitter | [SCR13](../test/board/2026-12-10-lab/scope/SCR13.PNG) |
 | 6 | Contrast: a tone program the timing tool flags | No grid: edges at irregular positions that follow the notes | Qualitative | [SCR14](../test/board/2026-12-10-lab/scope/SCR14.PNG) · [log](../test/board/2026-12-10-lab/grid/log.txt) |

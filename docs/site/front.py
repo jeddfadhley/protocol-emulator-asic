@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
+from sitenums import STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -76,13 +76,13 @@ def hero():
     round 7, judge 4). The brand line follows them. tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
-<p class="lede">Ordinary firmware tests each bit and branches, so the data moves the signal's edges. In Chronium the program fixes when a pin can change. The data only chooses whether it does.</p>
+<p class="lede">A protocol is mostly timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. In Chronium the program fixes when a pin can change. The data only chooses whether it does.</p>
 <ul class="hero-points">
 <li><b>It runs protocols nobody planned for.</b> AI agents wrote 68 transmitters blind. sigrok's open-source decoders accepted {t("blind-total").replace(" of 68", "")}. <a href="results.html">Results</a></li>
 <li><b>The timing is proved, then measured.</b> The measured spread on an FPGA board was one clock wide. <a href="verification.html#timing-proof">The proof</a></li>
 <li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></li>
 </ul>
-<p class="lede hero-limits">The blind tests were transmit only, in simulation. The timing guarantee covers {t("timing-fixed")} of the {t("timing-writers")} programs that drive pins. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
+<p class="lede hero-limits">The blind tests were transmit only, in simulation. Some protocols need the data to change the timing, so the guarantee covers {t("timing-fixed")} of the {t("timing-writers")} programs that drive pins. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
 <p class="tagline"><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)}</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
@@ -154,8 +154,8 @@ REQUIRED = [
 
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
-    return ('<section class="proto" id="protocols"><p>UART, SPI, I2C, USB, Ethernet and CAN are programs of 2 to 64 instructions, '
-            'like most of the 72 shipped programs, which cover 27 protocols (the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+    return ('<section class="proto" id="protocols"><p>72 programs ship, covering 27 protocols. Most are 2 to 64 instructions long, including UART, SPI, I²C, CAN and Ethernet. '
+            'All run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
 def limits_list():
@@ -198,14 +198,15 @@ def svg_size(path):
 
 
 def phone_picture(markup):
-    """Every figures/scope-NAME.svg picture, and the reflex chart, gets its figures/NAME-phone.svg twin below 820 px."""
+    """Every figures/scope-NAME.svg picture, the reflex chart and the block diagram get their figures/NAME-phone.svg twin
+    below 820 px."""
     def one(m):
         phone = FIGS / (m[1] + "-phone.svg")
         if not phone.is_file():
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex)\.svg"[^>]*>', one, markup)
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|v5-block-diagram)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -260,10 +261,10 @@ def evidence_rows():
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
          "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts.", '<a href="#on-the-board">Below</a>'),
         ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
-         f"{t('signoff-slack')}. {TIMING_SUMMARY} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
+         f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
          f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
          f"Vectorless power at 66 MHz: 17.9 mW typical, 22.3 mW fast corner. {IR_SUMMARY} The chip is run at {t('run-clock')}; the competition FAQ says "
-         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', "Real pad loads and delays; the 60 MHz figures are from a local run of the same script; static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
+         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', TIMING_ABOVE + " Not covered: real pad loads and delays. The 60 MHz figures are from a local run of the same script. Static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
     ]
 
 
@@ -320,7 +321,7 @@ def the_chip():
     """The chip at a glance (moved here from the write-up's opening, judge panel round 2)."""
     rows = [("Process and size", f"IHP 130 nm (SG13CMOS5L), Tiny Tapeout {t('tile')}"),
             ("Inside", "3 programmable engines, 16-bit instructions, 512 words of program memory each"),
-            ("Clock", f"firmware assumes {t('run-clock')}. {TIMING_SUMMARY}"),
+            ("Clock", f"firmware assumes {t('run-clock')}. {TIMING_CLAIM}"),
             ("Status", "layout passes Tiny Tapeout's flow checks; the same RTL runs on a Basys 3 FPGA board")]
     return ('<div class="tw"><table class="stack"><tbody>' + "".join(f'<tr><th scope="row">{a}</th><td data-label="{a}">{b}</td></tr>' for a, b in rows)
             + '</tbody></table></div>')
@@ -414,12 +415,14 @@ def writeup_page(text, render, extra=None):
         text = text[m.end():]
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     contents, sections = [], []
-    # Everything in the intro except the opening figure and its caption goes under the title, above the scroll moment:
-    # the first paragraph is the lead (what the chip is), the rest is the story: problem, fix, results, three limits.
+    # The intro's paragraphs before the opening figure go under the title, above the scroll moment: the first is the
+    # lead (what the chip is), the rest the problem and the fix. The figure becomes the scroll moment. The paragraphs
+    # after it (three results, three limits) follow the scroll moment (fix round 3 after judge round 8, judge 4).
     paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
-    figure = [x for x in paras if x.startswith("![") or re.match(r"\*(?!\*)", x)]
-    statement = [x for x in paras if x not in figure]
-    parts[0] = "\n\n".join(figure)
+    is_figure = lambda x: x.startswith("![") or bool(re.match(r"\*(?!\*)", x))
+    first_fig = next((i for i, x in enumerate(paras) if is_figure(x)), len(paras))
+    statement = paras[:first_fig]
+    parts[0] = "\n\n".join(paras[first_fig:])
     if parts[0].strip():
         sections.append(f'<div class="writeup-intro body">{render(parts[0])}</div>')
     for heading, md in zip(parts[1::2], parts[2::2]):
@@ -429,6 +432,8 @@ def writeup_page(text, render, extra=None):
     markup = "".join(sections)
     # The five checks (formerly judges.html) stack as cards on phones.
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
+    # So does the Limits table: one card per limit.
+    markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
     for name, make in components.items():
         marker = f"<!-- {name} -->"
@@ -439,7 +444,7 @@ def writeup_page(text, render, extra=None):
         rows = m.group(0).count("<tr>") - 1
         what = (f"Every result of the session ({rows}), each with its weak point" if "Weak point" in m.group(0)
                 else f"All {rows} checks, with their records")
-        return m.group(0) if rows <= 10 else (f'<details class="table-fold"><summary>{what}</summary>'
+        return m.group(0) if rows <= 10 or "<th>Limit</th>" in m.group(0) else (f'<details class="table-fold"><summary>{what}</summary>'
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
     markup = stat_tables(markup)
