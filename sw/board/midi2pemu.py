@@ -19,7 +19,7 @@ the older way: the rest of each chord as a fast arpeggio on the last voice.
     # stream (sw/programs/dac.pasm, sw/pemu/dac.py):
     python3 sw/board/midi2pemu.py song.mid --dac --wav out.wav
     # the band (v5, three engines): chords on engine 0, bass and melody on
-    # engine 1, drums on engine 2 (sw/pemu/band.py). A
+    # engine 1, drums on engine 2 (sw/pemu/band.py, docs/band.md). A
     # multi-track file maps channel 10 (GM drums) to the drums, the lowest
     # track to the bass, the highest to the melody and the rest to the chord;
     # a one-track file is split by pitch. Chords are always true simultaneous
@@ -554,7 +554,7 @@ def band_run(a, plan, how, what):
         for line in report:
             print(line)
         write_wav(a.wav, band.signal(log, plan["end_us"]), 1)
-        print(f"{a.wav}: {plan['end_us'] / 1e6:.1f} s from the model's pins (10 pins through the band's mixer, sw/pemu/band.py), as planned: {ok}")
+        print(f"{a.wav}: {plan['end_us'] / 1e6:.1f} s from the model's pins (10 pins through the band's mixer, docs/band.md), as planned: {ok}")
         return 0 if ok else 1
     return 0
 

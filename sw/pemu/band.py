@@ -10,7 +10,7 @@ levels. The host merges every voice's square-wave edges into such words
 arpeggio: the pins are mixed by resistors, as in docs/fpga.md. The per-voice
 pulse width gives the volume envelope (attack and decay); the melody gets a
 vibrato. `drums` runs by itself from one word per hit. All data comes from
-the packet RAM by DMA (`play`). 
+the packet RAM by DMA (`play`). See docs/band.md.
 """
 
 import math
@@ -257,7 +257,7 @@ def build_parts(p, hits):
 # in between: it has about 512 words of play time (110 ms or more for Smooth
 # Grooves) to do it, instead of the 4-word FIFO's 0.3 ms. The drums need no
 # RAM: their words go straight into engine 2's TX FIFO (4 words of at least
-# 35 ms each). 
+# 35 ms each). See docs/band.md.
 
 RING, HALF_RING = 1024, 512
 LOCK_SLACK = 32              # the streams' word counts never differ by more than this (+ a few)
@@ -455,7 +455,7 @@ async def play(plan, end_us, clkdiv=0, period=HOST_PERIOD, jitter=HOST_JITTER, s
     return log, t0
 
 
-# The mixer: one resistor per pin, all joined; the join
+# The mixer (docs/band.md, wiring): one resistor per pin, all joined; the join
 # goes to a high-impedance amplifier input and through MIX_C to ground. The
 # resistors set the balance: the melody loudest, the bass a little under it,
 # the four chord notes together about 6 dB under the melody (so a full chord

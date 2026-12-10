@@ -52,10 +52,10 @@ Change a value there and every page and the meta description follow. Free-text p
 | `judges.html` | Redirects to `index.html#evidence` |
 | `extras.html`, `instruments.html` | Redirect to `reference.html` |
 | Neural recogniser, "What is this wire?", X-ray explorer, bit-error-rate tester, shortest edge recorder | Removed from the site; `xray-explorer/index.html` redirects to `reference.html` |
-| Band, MIDI, listen | Moved off `main` (owner, 10 Dec): `listen.md`, `band.md` and the MIDI page are in the owner's private folder; the Audio card on Demos is gone. `band.html`, `midi/index.html` and `listen.html` redirect to `demos.html`. The music firmware (`sw/`) and the piano-roll data that tests check (`docs/midi/*.js`) stay |
+| Band, MIDI, listen | One audio page `listen.html` (band recording, custom player, dark piano roll and pin scope) and the Audio card on the front page; `band.html` and `midi/index.html` redirect to it |
 | CAN, VGA, record/replay, Ethernet | Short entries under "More firmware" on `reference.html` (from `docs/extras.md`, now trimmed to these and the layout renders) |
 
-Redirects are listed in `RETIRED` in `build_site.py`. The Markdown files `judges.md` and `instruments.md` stay in the repo unchanged.
+Redirects are listed in `RETIRED` in `build_site.py`. The Markdown files `judges.md`, `instruments.md`, `band.md` stay in the repo unchanged.
 
 ## STAGE2-TODO
 

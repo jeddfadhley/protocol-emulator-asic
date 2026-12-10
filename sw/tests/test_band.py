@@ -1,5 +1,5 @@
 """The PEMU band (sw/pemu/band.py, sw/programs/edges.pasm, drums.pasm,
-sw/board/midi2pemu.py): the firmware assembles and fits, the pins play exactly the
+docs/band.md): the firmware assembles and fits, the pins play exactly the
 planned notes, chords are true simultaneous notes (no arpeggio), the MIDI
 converter maps tracks and channel 10 onto the band, and the preview is
 deterministic."""
@@ -206,7 +206,7 @@ def test_slow_host_plays_exactly(period, jitter, seed):
 
 
 def test_listen_page_data_is_up_to_date():
-    """docs/midi/band-smooth-grooves.js (the piano roll data) is
+    """docs/midi/band-smooth-grooves.js (the listen page's piano roll) is
     what sw/board/band2viz.py makes from the plan today."""
     import band2viz
     assert band2viz.main(["--check"]) == 0
