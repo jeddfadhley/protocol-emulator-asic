@@ -23,13 +23,20 @@ data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
 differently. The program is flagged if some data makes the copies write
 pins, or change a flag, a FIFO level or the MAC's busy time, on different
 ticks, reach their next anchor on different ticks, or reach a wait with
-different `wake` conditions. While none of that happens the copies see the
-same flags and FIFO levels, so their waits and event decisions agree, which
-is the premise of Theorem P in [verification.md](verification.md). For an
+different `wake` conditions or a `wake` condition that holds in one only.
+With side-set, every evaluated tick writes pins, so the copies must also run
+the same instruction on every tick they both evaluate. A program that can
+run past its last word is always flagged: the engine
+would then run whatever instruction memory holds. While none of that happens
+the copies see the same flags and FIFO levels, so their waits and event
+decisions agree, which gives Theorem P's premise in
+[verification.md](verification.md) for waits and FIFO accesses; a data `jmp`
+with equal-length arms is outside Theorem P. For an
 unflagged program, in that environment, the instants at which it can write
 pins are the listed ticks whatever the data is, and data only chooses the
 values written and, through a `skip`, whether a listed write happens. This
-is argued, and tested against brute-force model runs, in
+is argued, and tested against brute-force model runs and a bounded
+exhaustive check of every short program, in
 [timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets
@@ -836,7 +843,7 @@ instructions are anchors (`--config`).
 ;   line   38 out x, 1                side 0   side-set pins (direction): tick 2
 ;   line   38 out x, 1                side 0   waits for TX FIFO word (autopull): from tick 2
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 41 `jmp y--, more           side 1` decides on Y: one copy writes nothing, the other side-set pins (direction) on the same tick
+;   line 41 `jmp y--, more           side 1` decides on Y: with side-set, the copies run different instructions on the same tick (`mov pins, x late        side 1` and `mov pins, x late        side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -966,7 +973,7 @@ instructions are anchors (`--config`).
 ;   line   41 pull                side 1       waits for TX FIFO word (pull): from tick 480 + 20k
 ;   line   63 pull                side 1       waits for TX FIFO word (pull): from tick 160 + 20k
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 52 `skip xodd           side 0` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
+;   line 52 `skip xodd           side 0` decides on X: with side-set, the copies run different instructions on the same tick (`set y, 5            side 1 [9]` and `jmp !osre, bmore    side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1048,7 +1055,7 @@ instructions are anchors (`--config`).
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
 ;   line 37 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
-;   line 45 `jmp !x, byte         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction), OUT pins (direction) on the same tick
+;   line 45 `jmp !x, byte         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp rstart           side 1` and `set y, 8             side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1247,7 +1254,7 @@ instructions are anchors (`--config`).
 ;   line   30 pull                side 0       side-set pins (value): tick 1
 ;   line   30 pull                side 0       waits for TX FIFO word (pull): from tick 1
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 38 `skip x<y            side 0 [1]` decides on X and Y: one copy writes side-set pins (value), OUT pins (value), the other side-set pins (value), SET pins (direction) on the same tick
+;   line 38 `skip x<y            side 0 [1]` decides on X and Y: with side-set, the copies run different instructions on the same tick (`set x, 31           side 0` and `set x, 13           side 0`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1498,9 +1505,9 @@ instructions are anchors (`--config`).
 ;   line   37 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 8
 ;   line   38 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 33 `jmp x--, dummy      side 0` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
+;   line 33 `jmp x--, dummy      side 0` decides on X: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 1` and `nop                 side 1`), so data chooses the side-set value written or when a pulse ends
 ;   line 27 `jmp x--, single     side 1` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
-;   line 36 `jmp y--, quad       side 0` decides on Y: the copies reach their next wait on different ticks (one at `in pins, 4          side 0 [1]`, line 37)
+;   line 36 `jmp y--, quad       side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 0 [1]` and `in pins, 4          side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1612,8 +1619,8 @@ instructions are anchors (`--config`).
 ;   line   32 jmp x--, burst          side 0   side-set pins (value): tick 7 + 2k
 ;   line   19 pull                    side 0   waits for TX FIFO word (pull): from tick 8 + 2k
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 32 `jmp x--, burst          side 0` decides on X: the copies reach their next wait on different ticks (one at `pull                    side 0`, line 19)
-;   line 23 `jmp x--, space          side 0` decides on X: the copies reach their next wait on different ticks (one at `pull                    side 1`, line 24)
+;   line 32 `jmp x--, burst          side 0` decides on X: with side-set, the copies run different instructions on the same tick (`pull                    side 0` and `nop                     side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 23 `jmp x--, space          side 0` decides on X: with side-set, the copies run different instructions on the same tick (`pull                    side 1` and `jmp x--, space          side 0`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1769,9 +1776,9 @@ instructions are anchors (`--config`).
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  side-set pins (direction): tick 13
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  waits for pin IN_BASE+1 = 1, timeout: from tick 13
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 26 `jmp x--, fresh       side 0` decides on X: one copy writes side-set pins (direction), OUT pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
+;   line 26 `jmp x--, fresh       side 0` decides on X: with side-set, the copies run different instructions on the same tick (`jmp byte             side 0` and `mov crc, null        side 0`), so data chooses the side-set value written or when a pulse ends
 ;   line 48 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
-;   line 56 `jmp !x, byte         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction), OUT pins (direction) on the same tick
+;   line 56 `jmp !x, byte         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp rstart           side 1` and `set y, 7             side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1879,8 +1886,8 @@ instructions are anchors (`--config`).
 ;   line   36 jmp cmd             side 0       side-set pins (value): tick 1
 ;   line   26 pull                side 0       waits for TX FIFO word (pull): from tick 2
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 34 `jmp x--, read_bit   side 0 [1]` decides on X: the copies reach their next wait on different ticks (one at `push                side 0`, line 35)
-;   line 30 `jmp !y, write       side 0` decides on Y: the copies reach their next wait on different ticks (one at `out pins, 1         side 0 [1]`, line 40)
+;   line 34 `jmp x--, read_bit   side 0 [1]` decides on X: with side-set, the copies run different instructions on the same tick (`push                side 0` and `in pins, 1          side 1 [1]`), so data chooses the side-set value written or when a pulse ends
+;   line 30 `jmp !y, write       side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`set pindirs, 0      side 0` and `set pindirs, 1      side 0`), so data chooses the side-set value written or when a pulse ends
 ;   line 41 `jmp x--, write_bit  side 1 [1]` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
 ```
 </details>
@@ -1913,11 +1920,11 @@ instructions are anchors (`--config`).
 ;   line   36 jmp next            side 1       side-set pins (value): tick 16 + 1k
 ;   line   16 wait 1 flag NEXT    side 0       waits for flag 0 = 1: from tick 4, 17 + 1k
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 20 `jmp !x, next        side 0` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag NEXT    side 0`, line 16)
-;   line 34 `jmp y--, hi_rep     side 1` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
-;   line 33 `jmp x--, hi         side 1` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
-;   line 28 `jmp y--, lo_rep     side 0` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
-;   line 27 `jmp x--, lo         side 0` decides on X: one copy writes side-set pins (value), the other nothing on the same tick
+;   line 20 `jmp !x, next        side 0` decides on X: with side-set, the copies run different instructions on the same tick (`mov crc, x          side 0` and `wait 1 flag NEXT    side 0`), so data chooses the side-set value written or when a pulse ends
+;   line 34 `jmp y--, hi_rep     side 1` decides on Y: with side-set, the copies run different instructions on the same tick (`skip !flag NEXT     side 1` and `mov x, crc          side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 33 `jmp x--, hi         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp y--, hi_rep     side 1` and `jmp x--, hi         side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 28 `jmp y--, lo_rep     side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`mov y, isr          side 1` and `mov x, crc          side 0`), so data chooses the side-set value written or when a pulse ends
+;   line 27 `jmp x--, lo         side 0` decides on X: with side-set, the copies run different instructions on the same tick (`jmp y--, lo_rep     side 0` and `jmp x--, lo         side 0`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1946,9 +1953,9 @@ instructions are anchors (`--config`).
 ;   line   32 jmp next            side 1       side-set pins (value): tick 28 + 1k
 ;   line   16 wait 1 flag NEXT    side 0       waits for flag 0 = 1: from tick 29 + 1k, 21 + 16k
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 30 `jmp y--, high       side 1` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
-;   line 27 `jmp y--, low        side 0` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
-;   line 23 `jmp !x, next        side 0` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag NEXT    side 0`, line 16)
+;   line 30 `jmp y--, high       side 1` decides on Y: with side-set, the copies run different instructions on the same tick (`skip !flag NEXT     side 1` and `jmp y--, high       side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 27 `jmp y--, low        side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`mov y, x            side 1` and `jmp y--, low        side 0`), so data chooses the side-set value written or when a pulse ends
+;   line 23 `jmp !x, next        side 0` decides on X: with side-set, the copies run different instructions on the same tick (`mov y, x            side 0 [2]` and `wait 1 flag NEXT    side 0`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -2644,7 +2651,7 @@ instructions are anchors (`--config`).
 ;   line   21 nop                 side 0       side-set pins (value): tick 9, 19, 20, 29 + 1k (k = 0..2), 39 + 1k (k = 0..3), 49 + 1k (k = 0..4), ... (3 more)
 ;   line   15 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80 + 1k (k = 0..8)
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 16 `jmp !x, zero        side 1 [2]` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
+;   line 16 `jmp !x, zero        side 1 [2]` decides on X: with side-set, the copies run different instructions on the same tick (`nop                 side 1 [2]` and `nop                 side 0 [2]`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -2701,6 +2708,6 @@ instructions are anchors (`--config`).
 ;   line   25 out null, 16        side 0       side-set pins (value): tick 1
 ;   line   25 out null, 16        side 0       waits for TX FIFO word (autopull): from tick 1
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 29 `jmp !x, zero        side 1 [2]` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
+;   line 29 `jmp !x, zero        side 1 [2]` decides on X: with side-set, the copies run different instructions on the same tick (`nop                 side 1 [2]` and `nop                 side 0 [2]`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>

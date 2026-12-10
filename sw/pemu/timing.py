@@ -40,7 +40,8 @@ Terms
   ticks. A flag means: some data can make the two copies write pins, or
   change flags, FIFO levels or the MAC, on different ticks; reach their
   next anchor on different ticks; or reach a wait with different `wake`
-  conditions, or with a `wake` condition that holds in one copy only. A
+  conditions, or with a `wake` condition that holds in one copy only; with
+  side-set, also when they run different instructions on the same tick. A
   program that can run past its last word is always flagged. The argument, its assumptions and how it is tested are in
   docs/timing-soundness.md.
 
@@ -1233,7 +1234,9 @@ differently. The program is flagged if some data makes the copies write
 pins, or change a flag, a FIFO level or the MAC's busy time, on different
 ticks, reach their next anchor on different ticks, or reach a wait with
 different `wake` conditions or a `wake` condition that holds in one only.
-A program that can run past its last word is always flagged: the engine
+With side-set, every evaluated tick writes pins, so the copies must also run
+the same instruction on every tick they both evaluate. A program that can
+run past its last word is always flagged: the engine
 would then run whatever instruction memory holds. While none of that happens
 the copies see the same flags and FIFO levels, so their waits and event
 decisions agree, which gives Theorem P's premise in
