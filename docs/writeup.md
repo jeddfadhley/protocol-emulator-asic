@@ -133,11 +133,7 @@ The same board, with the lock commit's bitstream, went to a university lab: a Ro
 - **A network stack answered over 10 Mb/s Ethernet.** Chronium sent one ARP request and 10 pings as Manchester-coded frames to the lwIP stack on the XIAO and received the replies: ARP answered, 10 of 10 pings answered, every one of the 22 frames with a good frame check, and the XIAO counted 0 bad.
 - **The scope shows the timing grid.** A UART transmitter's edges land only on its 8.64 µs bit grid, and zoomed 4,000 times one edge is still one thin line.
 
-**Every edge lands on the grid.** Why it matters: for a program the timing tool passes, timing checked once holds for every byte: the data chooses whether an edge happens, never when.
-
-![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
-
-*Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope, infinite persistence. Both programs run on Chronium; the tone is the one its timing tool flags. Bright trace: one sweep from the scope's data file, lowest and highest sample per column (UART: 12 edges, each within 0.8 ns of a grid line). Glow behind it: every sweep the persistence collected, traced from the scope's screenshot (UART: 27 stacks of edges, all within one 0.2 µs pixel of the grid).*
+**Every edge lands on the grid** is the scope picture at the top of this page: the flagged tone's edges fall anywhere, the UART's only on its 8.64 µs bit grid (one sweep from the scope's data file, 12 edges each within 0.8 ns of a grid line; the persistence traced from its screenshot).
 
 **Zoom in 4,000 times. Still one line.** Why it matters: the edge repeats to about 0.7 ns, a small fraction of the 20 ns clock that places it.
 

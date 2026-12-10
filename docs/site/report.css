@@ -655,4 +655,4 @@ img.sized {height:auto}
 .wu-hero + .doc {padding-top:40px}
 @media(max-width:820px){.wu-hero {padding-top:28px}.report .wu-hero h1 .big {font-size:34px}.wu-hero-fig {padding:12px;margin-top:20px}
  .wu-hero-fig figcaption b {font-size:17px}.wu-hero + .doc {padding-top:24px}}
-@media print {.wu-hero {padding-top:0}.wu-hero-fig {display:none}}
+@media print {.wu-hero {padding-top:0}}
