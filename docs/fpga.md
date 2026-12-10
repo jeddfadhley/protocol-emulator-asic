@@ -333,19 +333,19 @@ cd path/to/repository/sw
 python3 -m pemu.fpga check
 ```
 
-You should see `PEMU found: chip ID 0x5045, version 5` (an older bitstream
+You should see `Chronium found: chip ID 0x5045, version 5` (an older bitstream
 shows a lower version). Then run the self-test:
 
 ```bash
 python3 -m pemu.fpga selftest
 ```
 
-It prints `PEMU self-test PASSED`: engine 0 sends serial (UART) data,
+It prints `Chronium self-test PASSED`: engine 0 sends serial (UART) data,
 engine 1 receives it through an internal loopback, and the bytes
 come back intact. No wiring is needed.
 
 On a board whose Chronium clock is not 50 MHz, `check` also prints the clock
-(`FPGA bridge: PEMU clocked at 25.000 MHz`) and every command starts with a
+(`FPGA bridge: Chronium clocked at 25.000 MHz`) and every command starts with a
 warning saying which protocols are off speed.
 
 The pin names in the rest of this section (JA, JB, JC) are the Basys 3's.
@@ -369,15 +369,15 @@ You should see something like this (from the Python model of the chip:
 the board has not run it yet, so the times and bit counts will differ):
 
 ```
-PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)
-  PASS  chip ID                       0.0 s  PEMU found: chip ID 0x5045, version 5
-  PASS  UART self-test                0.2 s  PEMU self-test PASSED
-  PASS  lockstep with the model       4.5 s  PEMU lockstep PASSED: 240 ticks, every register equal to the model
-  PASS  record/replay self-test       0.5 s  PEMU record/replay self-test PASSED (24 edges, every interval exact)
-  PASS  timing X-ray of uart_rx       1.6 s  PEMU uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
+Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)
+  PASS  chip ID                       0.0 s  Chronium found: chip ID 0x5045, version 5
+  PASS  UART self-test                0.2 s  Chronium self-test PASSED
+  PASS  lockstep with the model       4.5 s  Chronium lockstep PASSED: 240 ticks, every register equal to the model
+  PASS  record/replay self-test       0.5 s  Chronium record/replay self-test PASSED (24 edges, every interval exact)
+  PASS  timing X-ray of uart_rx       1.6 s  Chronium uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
   PASS  BERT, on-chip loopback        4.0 s  BERT PASSED: 100,032 bits, 0 errors, BER < 3e-05
   PASS  What is this wire? (demo)     3.7 s  wire demo PASSED: sent uart, found UART, decoded live by uart_rx
-ALL 7 PASSED: the board and PEMU work.
+ALL 7 PASSED: the board and Chronium work.
 ```
 
 | Check | What it shows |

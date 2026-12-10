@@ -358,16 +358,16 @@ def _int(s):
 
 
 def clock_warning(hz):
-    """A warning (or None) for PEMU clocked at hz instead of 50 MHz."""
+    """A warning (or None) for Chronium clocked at hz instead of 50 MHz."""
     if hz is None or abs(hz - NOMINAL_HZ) <= NOMINAL_HZ * 1e-4:
         return None
     ratio = hz / NOMINAL_HZ
     if abs(ratio - 1) <= 0.003:
-        return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board "
+        return (f"Chronium is clocked at {hz / 1e6:.3f} MHz on this board "
                 f"({(ratio - 1) * 100:+.2f} %): "
                 "every protocol is that much off speed. Fine for UART, I2C, SPI, USB, VGA and "
                 "music; Ethernet asks for 0.01 %, so some receivers may reject it.")
-    return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
+    return (f"Chronium is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
             f"runs at {ratio:.2f} times its normal speed (UART 115200 baud becomes "
             f"{115200 * ratio:,.0f}). Ethernet, USB, VGA and the music pitch will not work; the "
             "on-chip self-tests still pass.")
@@ -392,8 +392,8 @@ def cmd_check(args, out):
     chip.check()
     clock = getattr(link, "clock_hz", lambda: None)()
     if clock is not None:
-        print(f"FPGA bridge: PEMU clocked at {clock / 1e6:.3f} MHz", file=out)
-    print(f"PEMU found: chip ID {chip.read(pemu_board.A_ID):#06x}, "
+        print(f"FPGA bridge: Chronium clocked at {clock / 1e6:.3f} MHz", file=out)
+    print(f"Chronium found: chip ID {chip.read(pemu_board.A_ID):#06x}, "
           f"version {chip.read(pemu_board.A_VERSION)}", file=out)
     return 0
 
@@ -501,7 +501,7 @@ def cmd_eth_serve(args, out):
     chip = pemu_board.Pemu(args.open_link())
     chip.check()
     chip.eth_start()
-    print(f"PEMU is {args.ip} (MAC 02:50:45:4d:55:01). On the laptop: give the "
+    print(f"Chronium is {args.ip} (MAC 02:50:45:4d:55:01). On the laptop: give the "
           f"Ethernet port a 192.168.7.x address, then  ping {args.ip}   (Ctrl-C to stop)",
           file=out)
     try:
@@ -655,10 +655,10 @@ def cmd_lockstep(args, out):
                                  link_errors=(LinkError,),
                                  log=lambda s: print(s, file=out, flush=True))
     except AssertionError as e:
-        print(f"PEMU lockstep FAILED: {e}", file=out)
+        print(f"Chronium lockstep FAILED: {e}", file=out)
         return 1
     note = f" ({retries} program(s) rerun after a lost USB reply)" if retries else ""
-    print(f"PEMU lockstep PASSED: {n} ticks, every register equal to the model{note}",
+    print(f"Chronium lockstep PASSED: {n} ticks, every register equal to the model{note}",
           file=out)
     return 0
 
@@ -962,7 +962,7 @@ def cmd_demo_all(args, out):
     """Every check that needs no wiring, one line each, then a summary."""
     import io
     import traceback
-    print("PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)",
+    print("Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)",
           file=out, flush=True)
     results = []
     for name, argv in demo_all_steps(args.bits, args.clkdiv):
@@ -989,7 +989,7 @@ def cmd_demo_all(args, out):
     if bad:
         print(f"{len(bad)} of {len(results)} FAILED: {', '.join(bad)}", file=out)
         return 1
-    print(f"ALL {len(results)} PASSED: the board and PEMU work.", file=out)
+    print(f"ALL {len(results)} PASSED: the board and Chronium work.", file=out)
     return 0
 
 

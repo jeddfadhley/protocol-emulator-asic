@@ -113,7 +113,7 @@ def cmd_self(args, out):
     step = 4 if args.quick else 1
     cells = st.glitch_cells(bit, 1, list(range(0, bit, step)), list(range(6, bit // 2, 2 * step)))
     res, bad, shots = asyncio.run(st.self_map(b, div, cells))
-    print(f"PEMU uart_rx at CLKDIV {div} ({CLK_HZ / bit:,.0f} baud): {shots} shots, "
+    print(f"Chronium uart_rx at CLKDIV {div} ({CLK_HZ / bit:,.0f} baud): {shots} shots, "
           f"{sum(v is not None for v in res.values())} cells of the glitch map; "
           f"{len(bad)} shots differ from the prediction from uart_rx's instruction timing",
           file=out)

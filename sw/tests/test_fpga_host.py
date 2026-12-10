@@ -489,8 +489,8 @@ def test_clock_query_and_warning(capsys):
     assert link.clock_hz() == 25_000_000
     rc, out = run(["check"], link)
     assert rc == 0
-    assert "PEMU clocked at 25.000 MHz" in out
-    assert out.strip().splitlines()[-1].startswith("PEMU found: chip ID 0x5045")
+    assert "Chronium clocked at 25.000 MHz" in out
+    assert out.strip().splitlines()[-1].startswith("Chronium found: chip ID 0x5045")
     err = capsys.readouterr().err
     assert "warning" in err and "0.50 times" in err and "57,600" in err
 
