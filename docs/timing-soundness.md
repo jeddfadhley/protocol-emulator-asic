@@ -215,8 +215,10 @@ Run with the round-6 tool on a Mac on 10 Dec: the regs family again (all
 flagged, 21.6 million model runs) and 2,000 random programs of the new prov
 family (20,000 variants, 14,336 not flagged, 2.75 million model runs). The
 data changed the record in none. The round-5 tool, given the m1 program in
-the prov layout, passes it and the oracle shows the change. The exhaustive
-prov run (157,464 programs) is queued on GitHub and has not run yet.
+the prov layout, passes it and the oracle shows the change. On GitHub the
+exhaustive prov run (run 48600418144, 100 jobs: all 157,464 programs in
+1,574,640 variants, 1,130,160 not flagged, 217 million model runs) and regs
+again (run 48600410857, same totals as the Mac) found 0 holes.
 
 ## How it is tested
 
