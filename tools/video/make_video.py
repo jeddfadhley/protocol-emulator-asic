@@ -136,7 +136,7 @@ def placeholder_png(path, shot):
     for y in range(80, H - 80, 24):
         d.rectangle([80, y, 83, y + 11], fill=PINK)
         d.rectangle([W - 84, y, W - 81, y + 11], fill=PINK)
-    draw_text(d, (W // 2, 300), ("OWNER SHOT " if shot["owner"].startswith("O") else "SCREEN RECORDING ") + shot["owner"],
+    draw_text(d, (W // 2, 300), ("SCREEN RECORDING " if shot["owner"].startswith("S") else "OWNER SHOT ") + shot["owner"],
               12, ORANGE, "c")
     y = 470
     for l in wrap(shot["what"].upper(), 6, W - 400):
@@ -149,54 +149,57 @@ def placeholder_png(path, shot):
 # ---------------------------------------------------------------- the cut
 # Captions: every claim as docs/site/sitenums.py on origin/main words it (keys in brackets).
 CAPTIONS = {
-    "hook": ["TWO BYTES. ONE BEAT."],
-    "story1": "THE PROGRAM FIXES THE INSTANTS",
-    "story2": "AT WHICH A PIN CAN CHANGE.",
-    "story3": "THE DATA ONLY CHOOSES WHETHER IT DOES.",
+    "hook": ["EDGES ON THE BIT GRID, WHATEVER THE DATA"],
+    "big": "CLOCK-CORRECT.",
+    "big_sub": ["EVERY EDGE LANDS ON AN INSTANT FIXED BY THE PROGRAM,", "WHATEVER THE DATA."],
     "usual": ["THE USUAL WAY: THE DATA MOVES THE EDGES", "EDGES LAND UP TO 400 NS LATE"],
     "chronium": ["CHRONIUM: DIFFERENT DATA. SAME EDGE TIMES.", "6 EDGES VANISH. NONE MOVES."],
     "byteb": ["ANY BYTE. EVERY EDGE ON TICK 1 + 8K."],
     "board": ["THE SAME RTL ON A BASYS 3 FPGA BOARD", "NO SILICON YET"],
     "board2": ["A DATA LED CHANGES ONLY ON A BEAT", "THE BYTE DECIDES WHETHER IT DOES"],
     "board3": ["SIGROK READS THE BOARD'S PINS"],
-    "breadth1": ["67 OF 68 SIGROK LOGIC DECODERS"],          # blind-strict
-    "breadth2": ["60 PROTOCOLS AND 7 MEASUREMENT DECODERS"],  # blind-split
+    "breadth1": ["67 OF 68 SIGROK LOGIC DECODERS", "68 WITH ONE LABELLED FOLLOW-UP"],      # blind-counted, blind-total
+    "breadth2": ["61 PROTOCOLS AND 7 MEASUREMENT DECODERS"],                            # blind-split
     "breadth3": ["EACH TRANSMITTER WRITTEN BLIND BY A FRESH AI AGENT", "JUDGED BY SIGROK ON THE REFERENCE MODEL"],
     "dare1": ["DARE: MAKE DATA MOVE AN EDGE", "THE UART: SAME TICKS ON BOTH RUNS"],
     "dare2": ["A LOOP COUNTED BY DATA MOVES ONE"],
     "layout": ["IHP 130 NM. 8 X 4 TILES.", "LAYOUT SIGNED OFF AT 66 MHZ"],           # tile, signoff-clock
+    "synth": ["KEYS PLAY CHRONIUM THROUGH AN AMP", "EACH INSTRUMENT KEY LOADS A NEW PROGRAM"],
 }
 
 # Each shot: id, source (capture file, owner shot id, or card), in-point and length in seconds, captions as
-# (key, start, end) relative to the shot. "rate" speeds a capture up (2 = twice as fast).
+# (key, start, end) relative to the shot. "rate" speeds a capture up (2 = twice as fast). "band" is the caption strip.
 DRAFT = [
-    dict(id="hook", owner="O1", what="Basys 3 close-up, four LEDs: two beats flash together, two data LEDs change only on a beat",
-         dur=3.0, caps=[("hook", 0.3, 3.0)]),
-    dict(id="story", card="story", dur=6.0),
+    dict(id="hook", owner="G1", what="Lab bench scope, persistence on: Chronium's edges stack on the bit grid; the branching transmitter's edges smear",
+         dur=4.0, caps=[("hook", 0.4, 4.0)]),
+    dict(id="big", card="big", dur=5.0),
     dict(id="usual", capture="claim-zoom", start=3.3, dur=5.9, band=372, caps=[("usual", 0.3, 5.9)]),
     dict(id="chronium", capture="claim-zoom", start=9.2, dur=5.6, band=372, caps=[("chronium", 0.5, 5.6)]),
-    dict(id="byteb", capture="byte-b", start=0.6, dur=7.0, rate=1.6, band=240, caps=[("byteb", 0.3, 7.0)]),
+    dict(id="byteb", capture="byte-b", start=0.6, dur=6.0, rate=1.8, band=240, caps=[("byteb", 0.3, 6.0)]),
     dict(id="board-wide", owner="O2", what="Desk wide: Basys 3 and XIAO RP2040 on the USB cables, Mac screen behind", dur=4.0,
          caps=[("board", 0.3, 4.0)]),
-    dict(id="board-leds", owner="O1", what="Basys 3 LEDs LD8 to LD11: the grid demo running (led_grid.py)", dur=6.0,
-         caps=[("board2", 0.3, 6.0)]),
+    dict(id="board-leds", owner="O1", what="Basys 3 LEDs LD8 to LD11: the grid demo running (led_grid.py)", dur=5.0,
+         caps=[("board2", 0.3, 5.0)]),
     dict(id="board-scope", owner="S1", what="Mac screen: sigrok-cli decoding the board's UART pin, captured by the XIAO at 5 MHz",
          dur=4.0, caps=[("board3", 0.3, 4.0)]),
-    dict(id="breadth", capture="results-zoom", start=0.4, dur=15.0, rate=1.0, band=124,
-         caps=[("breadth1", 0.4, 5.0), ("breadth2", 5.0, 9.5), ("breadth3", 9.5, 15.0)]),
-    dict(id="dare", capture="playground-dare", start=0.5, dur=10.5, rate=1.5, band=330,
-         caps=[("dare1", 0.3, 5.2), ("dare2", 5.4, 10.5)]),
-    dict(id="layout", spin=True, dur=7.0, caps=[("layout", 0.5, 7.0)]),
-    dict(id="end", card="end", dur=5.0),
+    dict(id="breadth", capture="results-zoom", start=0.4, dur=14.0, rate=1.07, band=124,
+         caps=[("breadth1", 0.4, 5.5), ("breadth2", 5.5, 9.3), ("breadth3", 9.3, 14.0)]),
+    dict(id="dare", capture="playground-dare", start=0.5, dur=8.0, rate=1.95, band=330,
+         caps=[("dare1", 0.3, 4.0), ("dare2", 4.2, 8.0)]),
+    dict(id="layout", spin=True, dur=6.0, caps=[("layout", 0.5, 6.0)]),
+    dict(id="synth", owner="K1", what="Keyboard synth: keys play Chronium through an amp, an instrument key hot-loads a new program",
+         dur=9.0, caps=[("synth", 0.5, 9.0)]),
+    dict(id="end", card="end", dur=4.0),
 ]
 
 SOCIAL = [
-    dict(id="hook", owner="O1", what="Basys 3 close-up, four LEDs on a shared beat", dur=2.0, caps=[("hook", 0.1, 2.0)]),
-    dict(id="story", card="story", dur=4.0),
-    dict(id="usual", capture="claim-zoom", start=5.6, dur=3.0, rate=1.0, band=372, caps=[("usual", 0.0, 3.0)]),
+    dict(id="hook", owner="G1", what="Lab scope persistence: edges on the bit grid vs smearing", dur=2.5, caps=[("hook", 0.1, 2.5)]),
+    dict(id="big", card="big", dur=3.0),
+    dict(id="usual", capture="claim-zoom", start=5.6, dur=2.5, rate=1.0, band=372, caps=[("usual", 0.0, 2.5)]),
     dict(id="chronium", capture="claim-zoom", start=11.5, dur=2.5, band=372, caps=[("chronium", 0.0, 2.5)]),
-    dict(id="breadth", capture="results-zoom", start=3.0, dur=2.0, rate=3.0, band=124, caps=[("breadth1", 0.0, 2.0)]),
-    dict(id="end", card="end", dur=1.5),
+    dict(id="breadth", capture="results-zoom", start=3.0, dur=1.5, rate=4.0, band=124, caps=[("breadth1", 0.0, 1.5)]),
+    dict(id="synth", owner="K1", what="Keyboard synth: keys play Chronium through an amp", dur=2.0, caps=[("synth", 0.1, 2.0)]),
+    dict(id="end", card="end", dur=1.0),
 ]
 
 
@@ -223,13 +226,7 @@ def spin_clip():
 
 
 def render_cards(tmp):
-    card_png(os.path.join(tmp, "story-1.png"), [CAPTIONS["story1"], CAPTIONS["story2"]], big_px=7, top=390, big_colour=TEXT)
-    card_png(os.path.join(tmp, "story-2.png"), [CAPTIONS["story1"], CAPTIONS["story2"]], big_px=7, top=390, big_colour=TEXT)
-    # second card adds the data line in orange
-    img = Image.open(os.path.join(tmp, "story-2.png"))
-    d = ImageDraw.Draw(img)
-    draw_text(d, (W // 2, 390 + 2 * 84 + 40), CAPTIONS["story3"], 7, ORANGE, "c")
-    img.save(os.path.join(tmp, "story-2.png"))
+    card_png(os.path.join(tmp, "big.png"), CAPTIONS["big"], CAPTIONS["big_sub"], big_px=18, small_px=5)
     card_png(os.path.join(tmp, "end.png"), "CHRONIUM", ["A PROTOCOL CHIP FOR TINY TAPEOUT, IHP 130 NM",
              "", "JEDDFADHLEY.GITHUB.IO/PROTOCOL-EMULATOR-ASIC"], big_px=20)
 
@@ -261,10 +258,9 @@ def segment(root, tmp, shot, i):
         # the turntable is 960x720 pixel art at 12 fps: nearest-neighbour to 1440x1080, centred on the page colour
         inputs += ["-stream_loop", "2", "-t", str(dur + 0.2), "-i", spin_clip()]
         chain = (f"[0:v]scale=1440:1080:flags=neighbor,pad={W}:{H}:240:0:color=0x{BG[0]:02X}{BG[1]:02X}{BG[2]:02X},fps={FPS}")
-    elif shot.get("card") == "story":
-        inputs += ["-loop", "1", "-t", "2.4", "-i", os.path.join(tmp, "story-1.png"),
-                   "-loop", "1", "-t", str(dur - 2.4 + 0.2), "-i", os.path.join(tmp, "story-2.png")]
-        chain = f"[0:v]fps={FPS},format=yuv420p[a];[1:v]fps={FPS},format=yuv420p[b];[a][b]concat=n=2:v=1"
+    elif shot.get("card") == "big":
+        inputs += ["-loop", "1", "-t", str(dur + 0.2), "-i", os.path.join(tmp, "big.png")]
+        chain = f"[0:v]fps={FPS}"
     elif shot.get("card") == "end":
         inputs += ["-loop", "1", "-t", str(dur + 0.2), "-i", os.path.join(tmp, "end.png")]
         chain = f"[0:v]fps={FPS}"
@@ -328,7 +324,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default="/Users/jedd/IdeaProjects/tiny tapeout/private/video")
     ap.add_argument("--cut", choices=["draft", "social", "both"], default="both")
-    ap.add_argument("--name", default="draft-v1")
+    ap.add_argument("--name", default="draft-v2")
     args = ap.parse_args(argv)
     if args.cut in ("draft", "both"):
         print(f"draft: {sum(s['dur'] for s in DRAFT):.1f} s planned")
