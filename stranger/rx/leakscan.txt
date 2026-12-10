@@ -1,0 +1,8 @@
+ir_rc5: 5 decoder strings, 0 code-like lines; strings: ['address', 'bits', 'command', 'extended', 'fields']
+maple_bus: 10 decoder strings, 0 code-like lines; strings: ['Bits', 'Checksum', 'bits', 'checksum', 'command', 'data', 'fields', 'occupancy', 'reset', 'start']
+microwire: 1 decoder strings, 0 code-like lines; strings: ['status']
+sae_j1850_vpw: 7 decoder strings, 0 code-like lines; strings: ['Data', 'bits', 'byte', 'bytes', 'data', 'fields', 'values']
+sda2506: 3 decoder strings, 0 code-like lines; strings: ['bits', 'commands', 'data']
+st7735: 5 decoder strings, 0 code-like lines; strings: ['Command', 'bits', 'command', 'data', 'fields']
+tlc5620: 6 decoder strings, 0 code-like lines; strings: ['bits', 'data', 'fields', 'load', 'registers', 'value']
+usb_power_delivery: 8 decoder strings, 0 code-like lines; strings: ['4b5b', 'Header', 'Payload', 'Preamble', 'data', 'header', 'payload', 'preamble']
