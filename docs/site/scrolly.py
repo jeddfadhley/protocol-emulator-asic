@@ -210,16 +210,34 @@ def vis_gates(d, pw, f0):
 
 
 def vis_layout(d, pw, f0):
-    """A real window of the routed layout (docs/figures/v5-layout-crop.json, cut from the submission GDS by
-    docs/figures/make_layout_crop.py): placed cells as blocks, then two wiring layers drawing in, then the check."""
-    crop = read_json(DOCS / "figures/v5-layout-crop.json")
+    """The tile outline with its four RAM blocks at their placed positions (docs/figures/v5-floorplan.json), then a
+    zoom into a real window of the routed layout (docs/figures/v5-layout-crop.json, cut from the submission GDS by
+    docs/figures/make_layout_crop.py): placed cells, two wiring layers drawing in, then the check."""
+    plan, crop = read_json(DOCS / "figures/v5-floorplan.json"), read_json(DOCS / "figures/v5-layout-crop.json")
+    die_w, die_h = plan["die_um"]
+    kd = pw / die_w
+    h = die_h * kd
+    s = [rect(0, 0, pw, h, "#26222B", BLUE, 2), text(8, h - 8, "THE CHIP", "px", BLUE, size=9)]
+    macros = sorted(plan["macros"], key=lambda m: m["x_um"])
+    for i, m in enumerate(macros):          # y runs up from the bottom edge of the die
+        at = f0 + 0.1 + 0.05 * i
+        bx, by, bw, bh = m["x_um"] * kd, h - (m["y_um"] + m["h_um"]) * kd, m["w_um"] * kd, m["h_um"] * kd
+        s.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.12, 1)], o=[(at, 0), (at + 0.01, 1)])}>'
+                 + rect(bx, by, bw, bh, "#1F2A3D", BLUE, 1.5) + '</g>'
+                 + f'<g{K(o=fade(at + 0.1, at + 0.16))}>' + text(bx + bw / 2, by + bh / 2 + 4, "RAM", "px", BLUE, "middle", 10) + '</g>')
+    # the window the zoom shows, at its true place on the chip, and the zoom panel beside it
+    x0, y0, x1, y1 = crop["window_um"]
     cw, ch = crop["size_um"]
-    k = pw / cw
-    h = ch * k
+    wx, wy, ww, wh = x0 * kd, h - y1 * kd, cw * kd, ch * kd
+    zx, zy, zw = wx + ww + 14, 8, 0.55 * pw
+    k = zw / cw
+    zh = ch * k
+    for m in macros:                        # the panel covers no RAM block
+        assert zx + zw < m["x_um"] * kd - 3 or zy + zh < h - (m["y_um"] + m["h_um"]) * kd - 3, m
     box = lambda r, fill, stroke=None, sw=1: rect(r[0] * k, r[1] * k, r[2] * k, r[3] * k, fill, stroke, sw)
-    s = [f'<clipPath id="lay{num(pw)}"><rect width="{num(pw)}" height="{num(h)}"/></clipPath><g clip-path="url(#lay{num(pw)})">',
-         rect(0, 0, pw, h, "#17141B")]
-    s += [box(r, "#26222B", GUIDE) for r in crop["cells"]]
+    z = [f'<clipPath id="lay{num(pw)}"><rect width="{num(zw)}" height="{num(zh)}"/></clipPath><g clip-path="url(#lay{num(pw)})">',
+         rect(0, 0, zw, zh, "#17141B")]
+    z += [box(r, "#26222B", GUIDE) for r in crop["cells"]]
     # Each band of wires is one group, so the scroll moves a few dozen elements, not every shape.
     rows, cols, bands = {}, {}, (8, 14)
     for r in crop["metal3"]:        # mostly horizontal runs: bands from top to bottom, each growing left to right
@@ -227,20 +245,25 @@ def vis_layout(d, pw, f0):
     for r in crop["metal2"]:        # mostly vertical runs: bands from left to right, each growing upward
         cols.setdefault(min(bands[1] - 1, int((r[0] + r[2] / 2) / cw * bands[1])), []).append(r)
     for n, group in sorted(rows.items()):
-        at = f0 + 0.14 + 0.03 * n
-        s.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.2, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S1) for r in group) + '</g>')
+        at = f0 + 0.44 + 0.02 * n
+        z.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.16, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S1) for r in group) + '</g>')
     for n, group in sorted(cols.items()):
-        at = f0 + 0.3 + 0.02 * n
-        s.append(f'<g class="sc-g"{K(sy=[(at, 0), (at + 0.18, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S2) for r in group) + '</g>')
+        at = f0 + 0.5 + 0.008 * n
+        z.append(f'<g class="sc-g"{K(sy=[(at, 0), (at + 0.16, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S2) for r in group) + '</g>')
     via = 0.5 * k                    # drawn a little larger than life so the vias read as dots
-    s.append(f'<g{K(o=fade(f0 + 0.6, f0 + 0.7))}>' + "".join(rect(x * k - via / 2, y * k - via / 2, via, via, INK) for x, y in crop["via2"]) + '</g>')
-    s.append('</g>' + rect(0, 0, pw, h, "none", GUIDE, 1.5))
+    z.append(f'<g{K(o=fade(f0 + 0.72, f0 + 0.78))}>' + "".join(rect(x * k - via / 2, y * k - via / 2, via, via, INK) for x, y in crop["via2"]) + '</g>')
+    z.append('</g>' + rect(0, 0, zw, zh, "none", INK, 1.5))
     # the check lands: read back, equal to the design
-    bw, bh = 176, 30
-    s.append(f'<g{K(o=fade(f0 + 0.72, f0 + 0.8), y=[(f0 + 0.72, -8), (f0 + 0.8, 0)])}>' + rect(pw - bw - 8, h - bh - 8, bw, bh, BG, S1, 2)
-             + f'<path d="M{num(pw - bw + 2)} {num(h - bh / 2 - 8)}l5 5l9 -11" fill="none" stroke="{S1}" stroke-width="2.5"/>'
-             + text(pw - bw + 24, h - bh / 2 - 4, "EQUAL TO THE DESIGN", "px", S1, size=11) + '</g>')
-    s.append(text(0, h + 18, f"Real shapes from the layout file: cells and two wiring layers.", "", DIM, size=12))
+    small = zw < 220
+    bw, bh = (146, 24) if small else (176, 28)
+    z.append(f'<g{K(o=fade(f0 + 0.78, f0 + 0.84), y=[(f0 + 0.78, -8), (f0 + 0.84, 0)])}>' + rect(zw - bw - 6, zh - bh - 6, bw, bh, BG, S1, 2)
+             + f'<path d="M{num(zw - bw + 4)} {num(zh - bh / 2 - 6)}l5 5l9 -11" fill="none" stroke="{S1}" stroke-width="2.5"/>'
+             + text(zw - bw + 26, zh - bh / 2 - (3 if small else 2), "EQUAL TO THE DESIGN", "px", S1, size=9 if small else 11) + '</g>')
+    s.append(f'<g{K(o=fade(f0 + 0.32, f0 + 0.38))}>' + rect(wx - 1, wy - 1, ww + 2, wh + 2, "none", INK, 1.5) + '</g>')
+    s.append(f'<g{K(o=fade(f0 + 0.36, f0 + 0.44))}>'
+             + f'<path d="M{num(wx + ww + 1)} {num(wy - 1)}L{num(zx)} {num(zy)}M{num(wx + ww + 1)} {num(wy + wh + 1)}L{num(zx)} {num(zy + zh)}" stroke="{INK}" stroke-width="1" stroke-dasharray="3 3"/>'
+             + f'<g transform="translate({num(zx)} {num(zy)})">' + "".join(z) + '</g></g>')
+    s.append(text(0, h + 18, "The chip and its four RAM blocks. Zoom: real routed wires.", "", DIM, size=12))
     return "".join(s), h + 22
 
 
