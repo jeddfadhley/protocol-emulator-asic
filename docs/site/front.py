@@ -89,7 +89,18 @@ def hero():
 <div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves"></a>
 <figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)} Top: firmware that branches on each bit. Bottom: Chronium's shipped transmitter.</figcaption></figure>
+{usb_point()}
 {layout_band()}</div></div>'''
+
+
+def usb_point():
+    """The USB keyboard result on the first screen (rival scan, 10 Dec): the screenshot of what the board typed, small, and
+    one sentence that links to the result. The details and limits are in the write-up."""
+    return ('<a class="hero-usb" href="writeup.html#a-scope-and-real-devices-10-december">'
+            '<img src="media/board/usb-keyboard-mac-textedit.png" width="908" height="666" loading="lazy" decoding="async" '
+            'alt="A text-editor window holding the word Chronium in ASCII art and the line: Typed by Chronium, acting as a USB keyboard">'
+            '<span><b>On an FPGA board, it became a USB keyboard and typed this.</b> A Mac took every key. '
+            '<u>Board results</u></span></a>')
 
 
 LOOP = "media/render/pemu-v5-pixel-loop-1280"
@@ -460,6 +471,53 @@ def demos_page():
             + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 
 
+# ---------------------------------------------------------------- for judges
+
+POST = "https://blog.janestreet.com/protocol-emulator-asic-competition/"
+
+
+def judges_page():
+    """What the competition asks for, each with one or two lines of evidence and where to find it (rival scan, 10 Dec).
+    At most 300 words; every claim is one the site already makes. Status: proved, tested, sign-off or board."""
+    rows = [
+        ("Reprogrammable to protocols it was not designed for. This is the main criterion.", "Tested",
+         f"sigrok accepted {t('blind-new-pass')} transmitters for decoders the chip had no program for. Each was written blind. Over the full set it accepted {t('blind-counted')}.",
+         '<a href="results.html">Results</a>'),
+        ("Protocols demonstrated", "Tested",
+         "Each of the nine named protocols has a program. The catalogue covers 27 protocols.",
+         '<a href="writeup.html#protocols">Protocols</a>'),
+        ("Verification approach", "Proved",
+         f"A solver proves that data cannot move a pin change, on all {t('pad-outputs')} protocol outputs. The RTL equals the model over {t('long-clocks')} random clocks.",
+         '<a href="verification.html#timing-proof">Verification</a>'),
+        ("Gate-level simulation", "Tested",
+         f"{t('gl-timed-count')} chip tests pass on the gates with cell delays, at three corners and {t('gl-timed-clock')}. The gates equal the RTL at {t('eq-points')} points.",
+         '<a href="writeup.html#from-model-to-layout">From model to layout</a>'),
+        ("A passing layout, and good use of the area", "Sign-off",
+         f"The layout fills {t('tile')} with no DRC, LVS or antenna errors, and the precheck passes.",
+         '<a href="writeup.html#hardware-and-area">Hardware and area</a> · <a href="tour.html">Tour</a>'),
+        ("Does it work on hardware?", "Board",
+         "On an FPGA board, a codec, an I²C target and a network stack answered. A Mac took the board as a USB keyboard. A scope showed every UART edge on its bit grid.",
+         '<a href="writeup.html#measured-on-an-fpga-board">Board results</a>'),
+        ("Architecture and instruction set documents, an assembler, examples", "",
+         "The manual, the assembly guide and a playground that runs in the browser.",
+         '<a href="isa.html">Manual</a> · <a href="programming.html">Assembly</a> · <a href="playground/index.html">Playground</a>'),
+        ("A readable write-up, and how AI was used", "",
+         "One write-up, with its limits in one table. The AI disclosure names what each tool wrote and where it was wrong.",
+         '<a href="writeup.html">Write-up</a> · <a href="writeup.html#limits">Limits</a> · <a href="ai-usage.html">How AI was used</a>'),
+        ("Can I check it myself?", "",
+         "Five commands, each with the output to expect.",
+         '<a href="writeup.html#check-it-yourself">Check it yourself</a>'),
+    ]
+    heads = ["Asked for", "Status", "Evidence", "Where"]
+    body = "".join("<tr>" + labelled([a, f'<span class="lab">{b}</span>' if b else "", c, d], heads) + "</tr>" for a, b, c, d in rows)
+    table = ('<div class="card tw"><table class="stack judges"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in heads)
+             + f'</tr></thead><tbody>{body}</tbody></table></div>')
+    words = len(re.sub(r"<[^>]+>", " ", table).split())
+    assert words <= 300, words
+    return doc("For judges", f'What <a href="{POST}">the competition</a> asks for, and where Chronium’s evidence is.', "", [], table,
+               next_page("writeup.html", "the write-up"))
+
+
 # ---------------------------------------------------------------- write-up
 
 def writeup_page(text, render, extra=None):
@@ -567,7 +625,7 @@ def writeup_page(text, render, extra=None):
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
     # The PDF link is at the end of the page (owner's site review, 10 Dec); the print line stays under the lead.
-    lead += ('<br><span class="wu-meta">'
+    lead += ('<br><span class="wu-meta"><span class="screen-only"><a href="judges.html">For judges: what was asked, and where the evidence is</a></span>'
              '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")

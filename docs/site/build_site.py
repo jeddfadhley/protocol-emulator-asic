@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, landing, results_page, stat, verification_page, writeup_page
+from front import demos_page, judges_page, landing, results_page, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
@@ -37,8 +37,6 @@ RETIRED = {
     # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
     "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
     "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
-    # The judges page is folded into the write-up (owner, 9 Dec): "the write-up should be for judges".
-    "judges.html": ("Check it yourself", "writeup.html#check-it-yourself"),
 }
 REFERENCE = {
     "isa": "Instruction set and registers", "programming": "Assembly programming",
@@ -76,7 +74,7 @@ def nav(up="", current=""):
 def footer(up=""):
     links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
-            f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
+            f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}<a href="{up}judges.html">For judges</a>'
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 
@@ -421,6 +419,9 @@ def main(output, viewer_dir=None):
     (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
+    # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
+    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js"],
+        description="What the competition asks for, and where Chronium's evidence for each point is."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))

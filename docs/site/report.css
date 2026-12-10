@@ -766,3 +766,13 @@ img.sized {height:auto}
 .report .how-measured {margin:-8px 0 28px;font-size:14px}
 .report .how-measured summary {cursor:pointer;font:600 14px var(--sans);color:var(--link)}
 .report .how-measured p {margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+/* The USB keyboard result under the hero figure: a small framed still and one sentence, all one link. */
+.report a.hero-usb {display:flex;align-items:center;gap:14px;background:var(--card);padding:10px 14px;text-decoration:none;color:var(--muted);font-size:15px;line-height:1.4}
+.hero-usb img {flex:none;width:112px;height:auto;border:1px solid var(--rule);display:block}
+.hero-usb b {color:var(--text)}
+.hero-usb u {color:var(--link)}
+.report a.hero-usb:hover u {text-decoration-thickness:2px}
+.report table.judges .lab {color:var(--stat)}
+.report table.judges td:first-child {font-weight:600}
+.report table.judges .lab {white-space:nowrap}
+.report .doc-main > .card:has(table.judges) {margin-top:28px}
