@@ -119,6 +119,13 @@ class Playback:
         bench.gpio(self)               # stepped first, once per clock: advances
         for k in self.ui_bits:
             bench.ui(_UiBit(self, k), k)
+        # bench.ui() starts every line high and uio pins start released; put
+        # the signal's first value on the pins from the very first clock, so
+        # a line that idles low shows no pulse at clock 0
+        first = self.samples[0]
+        bench.ui_drive = (bench.ui_drive & ~(self.mask >> 16)) | (first >> 16 & self.mask >> 16)
+        bench.dev_low |= ~first & self.uio_mask
+        self._prev = first
         return self
 
     def start(self, lead=LEAD_CLOCKS):

@@ -53,6 +53,18 @@ def test_playback_drives_ui_and_uio_one_sample_per_clock():
     assert seen[-1] == sig[-1]             # holds the last value
 
 
+def test_playback_idle_low_lines_show_no_pulse_at_clock_0():
+    b = ModelBench()
+    sig = [0] * 20 + [1 << 16 | 0x01] * 5 + [0] * 5
+    pb = rx.Playback(sig, 1 << 16 | 0x01).attach(b)
+    seen = []
+    b.monitor(types.SimpleNamespace(step=lambda w: seen.append((w & 1) | (b.ui_drive & 1) << 16)))
+    asyncio.run(b.run(10))
+    pb.start(lead=0)
+    asyncio.run(b.run(40))
+    assert seen[:25] == [0] * 25 and seen.count(1 << 16 | 1) == 5 and pb.disturbed == 0
+
+
 def test_playback_refuses_host_pins_and_outputs():
     for bit in (20, 21, 22, 8, 14):        # ui_in[4..6] are the host's SPI pins; 8-14 are outputs
         with pytest.raises(ValueError):
