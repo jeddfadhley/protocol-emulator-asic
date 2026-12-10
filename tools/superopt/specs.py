@@ -178,8 +178,11 @@ class IrdaTx(SerialTx):
 class Ws2812(Spec):
     """WS2812 (sw/programs/ws2812.pasm): one GRB byte per TX word in bits
     [15:8] (bits [7:0] garbage), MSB first, 10 ticks per bit: a 1 is high
-    6 / low 4, a 0 is high 3 / low 7 (the waveform since 2026-12-09; the
-    4-word minimality result in RESULTS.txt is for the earlier 7/3, 2/8). Bits of available words follow each
+    6 / low 4, a 0 is high 3 / low 7 (the waveform from 2026-12-09 until the
+    spec audit, docs/spec-audit.md, which made a 1 high 6 / low 5 to meet
+    the WS2812B V5 T1L minimum: this spec and --hand describe that earlier
+    waveform; the 4-word minimality result in RESULTS.txt is for the
+    7/3, 2/8 one before it). Bits of available words follow each
     other with no gap; when the FIFO is empty the line is low (that latches
     the LEDs). A word's first bit goes high within L = 3 ticks of the word
     being visible, or exactly 10 ticks after the previous bit if it was

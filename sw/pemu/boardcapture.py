@@ -184,7 +184,7 @@ def p_ws2812():
                 decode=[("ws2812", "rgb_led_ws281x", {"din": S1},
                          {"wireorder": "grb", "textorder": "grb"}, [], "rgb", want,
                          "rgb_led_ws281x")],
-                setting=f"ws2812.pasm CLKDIV 5: 1.2 us bits, 6 LEDs, GRB, pin {S1}")
+                setting=f"ws2812.pasm CLKDIV 5: 1.2/1.32 us bits, 6 LEDs, GRB, pin {S1}")
 
 
 def p_spi(div, xdiv, name):

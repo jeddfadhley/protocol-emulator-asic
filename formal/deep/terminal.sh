@@ -30,8 +30,8 @@ check() {
 if [ "$selection" = all ] || [ "$selection" = ws2812 ]; then
     python3 prog/gen.py ws2812 build/ws2812.vh side_base=13 autopull=1 pull_thresh=8
     model ws2812 ws2812_spec
-    check ws2812_tail ws2812_spec 280 <<'SMTC'
-assert (bvuge [cyc] (_ bv280 9))
+    check ws2812_tail ws2812_spec 310 <<'SMTC'
+assert (bvuge [cyc] (_ bv310 9))
 assert (and [on] (= [k] (_ bv24 5)) (not [line]))
 assert (and (= [fetch_q] (_ bv0 9)) (= [u_eng.pc_out] (_ bv0 9)) (not [u_eng.annul]))
 assert (and (= [u_eng.tx_level] #b000) (bvuge [u_eng.osr_cnt] (_ bv8 5)))

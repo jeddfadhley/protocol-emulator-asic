@@ -1,0 +1,37 @@
+name: spec-audit
+# Every shipped program measured on the model against cited spec limits
+# (sw/pemu/spec_audit.py). Fails on a violation not listed in KNOWN, on a
+# listed one that no longer appears, or on a proposed fix that is out of spec.
+# Uploads the regenerated docs/spec-audit.md; the job also fails if it differs
+# from the committed one.
+on:
+  push:
+    paths:
+      - 'sw/programs/**'
+      - 'sw/pemu/**'
+      - 'sw/tests/test_spec_audit.py'
+      - 'docs/spec-audit.md'
+      - '.github/workflows/spec-audit.yaml'
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+      - name: Spec audit tests
+        run: cd sw && python -m pytest -q -n 4 tests/test_spec_audit.py
+      - name: Full audit (50 and 66 MHz, proposed fixes)
+        run: mkdir -p build && cd sw && python -m pemu.spec_audit --proposed --doc ../build/spec-audit.md --json ../build/spec-audit.json
+      - name: The committed report is current
+        run: diff -u docs/spec-audit.md build/spec-audit.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spec-audit
+          path: build/spec-audit.*
