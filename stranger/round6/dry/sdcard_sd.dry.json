@@ -1,0 +1,48 @@
+{
+ "name": "sdcard_sd",
+ "round": "round3",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "sdcard_sd",
+ "channels": {
+  "cmd": 0,
+  "clk": 8
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "field-arg",
+ "seed": "sdcard_sd:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "read_latency_s": 0.001,
+ "model_clocks": 399964736,
+ "host_writes": 53,
+ "host_reads": 7543,
+ "devices_ignored": 1,
+ "run_until_calls": 0,
+ "crashed": "scenario raised TimeoutError('dry run: over 400000000 clocks')",
+ "wire_bytes": 45584,
+ "scenario_s": 7.998215,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 260119,
+ "last_edge": 267173,
+ "min_pulse_clocks": 6,
+ "span_s": 0.000141,
+ "sync_to_last_s": 0.004263,
+ "full_rate_verdict": null,
+ "cls": "STIMULUS",
+ "reasons": [
+  [
+   "STIMULUS",
+   "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised TimeoutError('dry run: over 400000000 clocks')"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 18968.8
+}

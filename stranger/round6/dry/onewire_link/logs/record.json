@@ -1,0 +1,61 @@
+{
+ "name": "onewire_link",
+ "round": "round3",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "onewire_link",
+ "channels": {
+  "owr": 0
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "bit",
+ "seed": "onewire_link:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "read_latency_s": 0.001,
+ "model_clocks": 1072116,
+ "host_writes": 88,
+ "host_reads": 8,
+ "devices_ignored": 1,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 584,
+ "scenario_s": 0.020362,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 337254,
+ "last_edge": 850479,
+ "min_pulse_clocks": 375,
+ "span_s": 0.010264,
+ "sync_to_last_s": 0.015929,
+ "pulse_rule_min_rate": 533333.3333333334,
+ "full_rate_verdict": true,
+ "cls": "CAPTURE",
+ "reasons": [],
+ "tried": [
+  {
+   "kind": "stream",
+   "rate": 5000000.0,
+   "pass": true,
+   "in_order": 88,
+   "pass_at_half_rate": true
+  }
+ ],
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 335047,
+ "margin_2x": true,
+ "usb_max_half_bytes": 656,
+ "usb_budget_half_bytes": 8799,
+ "window_s": 0.0670094,
+ "pins_by_channel": [
+  0,
+  null,
+  null,
+  null
+ ]
+}

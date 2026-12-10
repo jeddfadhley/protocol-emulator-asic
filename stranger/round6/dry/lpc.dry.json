@@ -1,0 +1,56 @@
+{
+ "name": "lpc",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "lpc",
+ "channels": {
+  "lframe": 4,
+  "lclk": 5,
+  "lad0": 0,
+  "lad1": 1,
+  "lad2": 2,
+  "lad3": 3
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "addr",
+ "seed": "lpc:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "read_latency_s": 0.001,
+ "model_clocks": 2832290,
+ "host_writes": 78,
+ "host_reads": 48,
+ "devices_ignored": 1,
+ "run_until_calls": 0,
+ "crashed": "scenario raised AssertionError(([], [(4, 1815147041), (0, 60134), (4, 1744788465), (0, 7546), (4, 3771470005), (0, 34764), (0, 38900), (4, 2442619460), (0, 53131), (4, 1543749385), (4, 1135142719), (4, 4135747766), (0, 15177), (0, 45740), (0, 20644), (0, 28548)]))",
+ "wire_bytes": 764,
+ "scenario_s": 0.055566,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 168042,
+ "last_edge": 2726313,
+ "min_pulse_clocks": 4,
+ "span_s": 0.051165,
+ "sync_to_last_s": 0.053446,
+ "full_rate_verdict": null,
+ "cls": "CHANNELS",
+ "reasons": [
+  [
+   "CHANNELS",
+   "decoder reads 6 pins [0, 1, 2, 3, 4, 5]; the bench has 4 channels"
+  ],
+  [
+   "STIMULUS",
+   "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised AssertionError(([], [(4, 1815147041), (0, 60134), (4, 1744788465), (0, 7546), (4, 3771470005), (0, 34764), (0, 38900), (4, 2442619460), (0, 5313"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 61.1
+}

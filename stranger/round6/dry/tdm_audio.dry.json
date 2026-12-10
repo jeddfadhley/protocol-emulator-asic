@@ -1,0 +1,50 @@
+{
+ "name": "tdm_audio",
+ "round": "test2",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "tdm_audio",
+ "channels": {
+  "clock": 9,
+  "frame": 10,
+  "data": 8
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "ch1",
+ "seed": "tdm_audio:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "read_latency_s": 0.001,
+ "model_clocks": 758932,
+ "host_writes": 58,
+ "host_reads": 10,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 416,
+ "scenario_s": 0.014099,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 164031,
+ "last_edge": 758235,
+ "min_pulse_clocks": 4,
+ "span_s": 0.011884,
+ "sync_to_last_s": 0.014085,
+ "pulse_rule_min_rate": 50000000.0,
+ "full_rate_verdict": null,
+ "cls": "RATE",
+ "reasons": [
+  [
+   "RATE",
+   "shortest pulse 4 clocks (80 ns) needs >= 50.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 14.1 ms"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 11.5
+}

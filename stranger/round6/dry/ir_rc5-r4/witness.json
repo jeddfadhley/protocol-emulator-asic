@@ -1,0 +1,72 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: ir_rc5-r4",
+ "summary": "stranger/ir_rc5-r4/attempt.py unchanged (0c807580), seed ir_rc5-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/ir_rc5-r4",
+ "ledger": {
+  "attempt": "stranger/ir_rc5-r4",
+  "attempt_ref": "0c807580",
+  "seed": "ir_rc5-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "ir_rc5",
+  "capture": "stream 5 MHz, 1407277 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 12",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry ir_rc5-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/ir_rc5-r4.sr",
+   "P": "ir_rc5:ir=uo4:polarity=active-low:protocol=extended",
+   "A": "ir_rc5",
+   "classes": [
+    "*=command"
+   ],
+   "want": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "warnings": 0,
+   "decode": "decode/ir_rc5-r4.txt",
+   "note": "judged trace: raw captures/raw/ir_rc5-r4.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

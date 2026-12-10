@@ -1,0 +1,1 @@
+python3 sw/board/round6.py dry ir_rc6

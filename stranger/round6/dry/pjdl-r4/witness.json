@@ -1,0 +1,50 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: pjdl-r4",
+ "summary": "stranger/pjdl-r4/attempt.py unchanged (0c807580), seed pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/pjdl-r4",
+ "ledger": {
+  "attempt": "stranger/pjdl-r4",
+  "attempt_ref": "0c807580",
+  "seed": "pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "pjdl",
+  "capture": "stream 5 MHz, 431023 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 12",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry pjdl-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/pjdl-r4.sr",
+   "P": "pjdl:data=uo4:mode=1",
+   "A": "pjdl",
+   "classes": [
+    "*=frame_bytes"
+   ],
+   "want": [
+    "INIT f4 68 34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "warnings": 0,
+   "decode": "decode/pjdl-r4.txt",
+   "note": "judged trace: raw captures/raw/pjdl-r4.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "INIT f4 68 34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

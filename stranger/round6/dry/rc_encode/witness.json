@@ -1,0 +1,60 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: rc_encode",
+ "summary": "stranger/rc_encode/attempt.py unchanged (05cb9175), seed rc_encode:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/rc_encode",
+ "ledger": {
+  "attempt": "stranger/rc_encode",
+  "attempt_ref": "05cb9175",
+  "seed": "rc_encode:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+  "decoder": "rc_encode",
+  "capture": "stream 5 MHz, 296813 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry rc_encode"
+ ],
+ "captures": [
+  {
+   "file": "captures/rc_encode.sr",
+   "P": "rc_encode:data=uo0:linecoding=xx1527",
+   "A": "rc_encode",
+   "classes": [
+    "*=code-word-addr"
+   ],
+   "want": [
+    "Address 0x52 8D 3",
+    "Address 0x1F 60 0",
+    "Address 0xE4 A9 0",
+    "Address 0x9B C5 D",
+    "Address 0x4A 35 4",
+    "Address 0x2 34 2",
+    "Address 0x1F 67 4",
+    "Address 0xB1 E2 4",
+    "Address 0xFF E7 4",
+    "Address 0x8D 99 7"
+   ],
+   "warnings": 0,
+   "decode": "decode/rc_encode.txt",
+   "note": "judged trace: raw captures/raw/rc_encode.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "FAIL",
+   "got": [
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1",
+    "Invalid address as not all bits are 0 or 1"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "FAIL"
+}

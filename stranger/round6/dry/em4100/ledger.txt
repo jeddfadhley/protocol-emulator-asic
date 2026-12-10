@@ -1,0 +1,7 @@
+attempt: stranger/em4100
+attempt_ref: 05cb9175
+capture: stream 5 MHz, 779307 samples, XIAO GP0-GP3 = D2-D5
+decoder: em4100
+seed: em4100:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921
+source: dry run: reference model behind ModelSerial, sampled as the XIAO samples
+wiring: D2<-pin 8

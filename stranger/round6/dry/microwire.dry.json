@@ -1,0 +1,78 @@
+{
+ "name": "microwire",
+ "round": "test1",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "microwire",
+ "channels": {
+  "cs": 8,
+  "sk": 9,
+  "si": 10,
+  "so": 11
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "si-bit",
+ "seed": "microwire:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "read_latency_s": 0.001,
+ "model_clocks": 764235,
+ "host_writes": 57,
+ "host_reads": 10,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 410,
+ "scenario_s": 0.014205,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 164058,
+ "last_edge": 755355,
+ "min_pulse_clocks": 14,
+ "span_s": 0.011826,
+ "sync_to_last_s": 0.014027,
+ "pulse_rule_min_rate": 14285714.285714285,
+ "full_rate_verdict": null,
+ "cls": "CAPTURE",
+ "reasons": [],
+ "tried": [
+  {
+   "kind": "burst",
+   "rate": 15000000.0,
+   "pass": true,
+   "in_order": 288,
+   "pass_at_half_rate": true
+  }
+ ],
+ "capture_kind": "burst",
+ "rate": 15000000.0,
+ "samples": 400000,
+ "margin_2x": true,
+ "usb_max_half_bytes": null,
+ "usb_budget_half_bytes": null,
+ "window_s": 0.02666666666666667,
+ "pins_by_channel": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "judge": {
+  "raw_samples": 400000,
+  "raw_changes": 641,
+  "first_sample_kept": 0,
+  "judged_samples": 400000,
+  "decoder_samplerate": 15000000.0,
+  "verdict": "PASS",
+  "expected": 288,
+  "decoded": 288,
+  "in_order": 288,
+  "problems": []
+ },
+ "predicted": "PASS",
+ "wall_s": 12.2
+}

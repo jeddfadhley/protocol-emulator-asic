@@ -1,0 +1,61 @@
+{
+ "name": "numbers_and_state",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "numbers_and_state",
+ "channels": {
+  "clk": 14,
+  "bit0": 0,
+  "bit1": 1,
+  "bit2": 2,
+  "bit3": 3,
+  "bit4": 4,
+  "bit5": 5,
+  "bit6": 6,
+  "bit7": 7,
+  "bit8": 8,
+  "bit9": 9,
+  "bit10": 10,
+  "bit11": 11,
+  "bit12": 12,
+  "bit13": 13
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "number",
+ "seed": "numbers_and_state:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "read_latency_s": 0.001,
+ "model_clocks": 941309,
+ "host_writes": 66,
+ "host_reads": 13,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 482,
+ "scenario_s": 0.017746,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 102020,
+ "last_edge": 941116,
+ "min_pulse_clocks": 2,
+ "span_s": 0.016782,
+ "sync_to_last_s": 0.017742,
+ "full_rate_verdict": null,
+ "cls": "CHANNELS",
+ "reasons": [
+  [
+   "CHANNELS",
+   "decoder reads 15 pins [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; the bench has 4 channels"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 18.6
+}

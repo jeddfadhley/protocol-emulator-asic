@@ -1,0 +1,56 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: t55xx",
+ "summary": "stranger/t55xx/attempt.py unchanged (05cb9175), seed t55xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/t55xx",
+ "ledger": {
+  "attempt": "stranger/t55xx",
+  "attempt_ref": "05cb9175",
+  "seed": "t55xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+  "decoder": "t55xx",
+  "capture": "stream 1 MHz, 332652 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry t55xx"
+ ],
+ "captures": [
+  {
+   "file": "captures/t55xx.sr",
+   "P": "t55xx:data=uo0",
+   "A": "t55xx",
+   "classes": [
+    "*=data"
+   ],
+   "want": [
+    "Data: 1B213F14",
+    "Data: 1B7AD01E",
+    "Data: A0213CE4",
+    "Data: 523FB44E",
+    "Data: C5CF7017",
+    "Data: 7B900350",
+    "Data: 70E4BC7",
+    "Data: 32BB9AC3"
+   ],
+   "warnings": 0,
+   "decode": "decode/t55xx.txt",
+   "note": "judged trace: raw captures/raw/t55xx.sr cut and mapped by sw/board/round6.py; decoder samplerate 1e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Data: 1B213F14",
+    "Data: 1B7AD01E",
+    "Data: A0213CE4",
+    "Data: 523FB44E",
+    "Data: C5CF7017",
+    "Data: 7B900350",
+    "Data: 70E4BC7",
+    "Data: 32BB9AC3"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

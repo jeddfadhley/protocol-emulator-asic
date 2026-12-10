@@ -1,0 +1,54 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: ir_sirc",
+ "summary": "stranger/ir_sirc/attempt.py unchanged (05cb9175), seed ir_sirc:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/ir_sirc",
+ "ledger": {
+  "attempt": "stranger/ir_sirc",
+  "attempt_ref": "05cb9175",
+  "seed": "ir_sirc:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+  "decoder": "ir_sirc",
+  "capture": "stream 5 MHz, 1527603 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry ir_sirc"
+ ],
+ "captures": [
+  {
+   "file": "captures/ir_sirc.sr",
+   "P": "ir_sirc:ir=uo0:polarity=active-low",
+   "A": "ir_sirc",
+   "classes": [
+    "*=command"
+   ],
+   "want": [
+    "Command: 0x13",
+    "Command: 0x6B",
+    "Command: 0x7D",
+    "Command: 0x10",
+    "Command: 0x60",
+    "Command: 0x58",
+    "Command: 0x23"
+   ],
+   "warnings": 0,
+   "decode": "decode/ir_sirc.txt",
+   "note": "judged trace: raw captures/raw/ir_sirc.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Command: 0x13",
+    "Command: 0x6B",
+    "Command: 0x7D",
+    "Command: 0x10",
+    "Command: 0x60",
+    "Command: 0x58",
+    "Command: 0x23"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

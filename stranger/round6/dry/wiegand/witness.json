@@ -1,0 +1,56 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: wiegand",
+ "summary": "stranger/wiegand/attempt.py unchanged (05cb9175), seed wiegand:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/wiegand",
+ "ledger": {
+  "attempt": "stranger/wiegand",
+  "attempt_ref": "05cb9175",
+  "seed": "wiegand:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+  "decoder": "wiegand",
+  "capture": "stream 5 MHz, 630981 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0, D3<-pin 1",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry wiegand"
+ ],
+ "captures": [
+  {
+   "file": "captures/wiegand.sr",
+   "P": "wiegand:d0=uio0:d1=uio1:active=low:bitwidth_ms=1",
+   "A": "wiegand",
+   "classes": [
+    "*=state"
+   ],
+   "want": [
+    "34 bits 0011001001011111110100101101001000",
+    "26 bits 10111110100010110101010101",
+    "26 bits 00101101101111010010001111",
+    "26 bits 00000011011110110010010010",
+    "26 bits 10110001011110111011010111",
+    "26 bits 10010101100101001011000100",
+    "34 bits 1110001111111100101001010110110110",
+    "34 bits 1110001100101010011010010000110010"
+   ],
+   "warnings": 0,
+   "decode": "decode/wiegand.txt",
+   "note": "judged trace: raw captures/raw/wiegand.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "34 bits 0011001001011111110100101101001000",
+    "26 bits 10111110100010110101010101",
+    "26 bits 00101101101111010010001111",
+    "26 bits 00000011011110110010010010",
+    "26 bits 10110001011110111011010111",
+    "26 bits 10010101100101001011000100",
+    "34 bits 1110001111111100101001010110110110",
+    "34 bits 1110001100101010011010010000110010"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

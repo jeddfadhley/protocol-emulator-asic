@@ -1,0 +1,52 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: qi-r4",
+ "summary": "stranger/qi-r4/attempt.py unchanged (0c807580), seed qi-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/qi-r4",
+ "ledger": {
+  "attempt": "stranger/qi-r4",
+  "attempt_ref": "0c807580",
+  "seed": "qi-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "qi",
+  "capture": "stream 5 MHz, 1396507 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry qi-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/qi-r4.sr",
+   "P": "qi:qi=uo0",
+   "A": "qi",
+   "classes": [
+    "*=packet-data"
+   ],
+   "want": [
+    "Charge Status: 3",
+    "Unknown",
+    "Signal Strength: 89",
+    "Control Error: -118",
+    "Received Power: 125",
+    "Received Power: 19"
+   ],
+   "warnings": 0,
+   "decode": "decode/qi-r4.txt",
+   "note": "judged trace: raw captures/raw/qi-r4.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Charge Status: 3",
+    "Unknown",
+    "Signal Strength: 89",
+    "Control Error: -118",
+    "Received Power: 125",
+    "Received Power: 19"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

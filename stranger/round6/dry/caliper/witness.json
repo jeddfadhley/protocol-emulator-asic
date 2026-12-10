@@ -1,0 +1,72 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: caliper",
+ "summary": "stranger/caliper/attempt.py unchanged (05cb9175), seed caliper:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/caliper",
+ "ledger": {
+  "attempt": "stranger/caliper",
+  "attempt_ref": "05cb9175",
+  "seed": "caliper:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+  "decoder": "caliper",
+  "capture": "stream 5 MHz, 319262 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8, D3<-pin 9",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry caliper"
+ ],
+ "captures": [
+  {
+   "file": "captures/caliper.sr",
+   "P": "caliper:clk=uo0:data=uo1",
+   "A": "caliper",
+   "classes": [
+    "*=measurement"
+   ],
+   "want": [
+    "21.1515in",
+    "486.05mm",
+    "-31.652in",
+    "23.61mm",
+    "18.317in",
+    "12.274in",
+    "-2.1865in",
+    "609.82mm",
+    "495.35mm",
+    "-484.25mm",
+    "17.1565in",
+    "-604.67mm",
+    "27.628in",
+    "-1.689in",
+    "-24.612in",
+    "478.01mm"
+   ],
+   "warnings": 0,
+   "decode": "decode/caliper.txt",
+   "note": "judged trace: raw captures/raw/caliper.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "21.1515in",
+    "486.05mm",
+    "-31.652in",
+    "23.61mm",
+    "18.317in",
+    "12.274in",
+    "-2.1865in",
+    "609.82mm",
+    "495.35mm",
+    "-484.25mm",
+    "17.1565in",
+    "-604.67mm",
+    "27.628in",
+    "-1.689in",
+    "-24.612in",
+    "478.01mm"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

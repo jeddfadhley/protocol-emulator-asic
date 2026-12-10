@@ -1,0 +1,122 @@
+{
+ "name": "usb_power_delivery",
+ "round": "test1",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "usb_power_delivery",
+ "channels": {
+  "cc1": 8
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "header",
+ "seed": "usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "read_latency_s": 0.001,
+ "model_clocks": 2366299,
+ "host_writes": 202,
+ "host_reads": 31,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 1406,
+ "scenario_s": 0.046246,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 442139,
+ "last_edge": 2151271,
+ "min_pulse_clocks": 80,
+ "span_s": 0.034183,
+ "sync_to_last_s": 0.041945,
+ "pulse_rule_min_rate": 2500000.0,
+ "predicted_cause": "the model's own pins fail judge.py's rule under the board's host timing (one sample per clock, no capture)",
+ "full_rate_verdict": false,
+ "cls": "CAPTURE",
+ "reasons": [],
+ "tried": [
+  {
+   "kind": "stream",
+   "rate": 5000000.0,
+   "pass": false,
+   "in_order": 5,
+   "pass_at_half_rate": null
+  }
+ ],
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 465127,
+ "margin_2x": null,
+ "usb_max_half_bytes": 7831,
+ "usb_budget_half_bytes": 8799,
+ "window_s": 0.0930254,
+ "pins_by_channel": [
+  8,
+  null,
+  null,
+  null
+ ],
+ "judge": {
+  "raw_samples": 465127,
+  "raw_changes": 3774,
+  "first_sample_kept": 0,
+  "judged_samples": 315127,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "FAIL",
+  "expected": 8,
+  "decoded": 8,
+  "in_order": 5,
+  "problems": [
+   [
+    44214,
+    "warning",
+    "Truncated"
+   ],
+   [
+    44214,
+    "warning",
+    "Truncated"
+   ],
+   [
+    44214,
+    "warning",
+    "Truncated"
+   ],
+   [
+    44214,
+    "warning",
+    "Truncated"
+   ],
+   [
+    44214,
+    "warning",
+    "Truncated"
+   ]
+  ],
+  "want_head": [
+   "H:7a81",
+   "H:1b6f",
+   "H:3126",
+   "H:1967",
+   "H:092a",
+   "H:5d47",
+   "H:6e62",
+   "H:768f"
+  ],
+  "got_head": [
+   "H:7a81",
+   "H:1b6f",
+   "H:3126",
+   "H:1967",
+   "H:092a",
+   "H:0bad",
+   "H:6e62",
+   "H:768f"
+  ]
+ },
+ "predicted": "FAIL",
+ "wall_s": 39.1
+}

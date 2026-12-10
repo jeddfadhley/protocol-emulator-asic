@@ -1,0 +1,76 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: dali",
+ "summary": "stranger/dali/attempt.py unchanged (05cb9175), seed dali:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/dali",
+ "ledger": {
+  "attempt": "stranger/dali",
+  "attempt_ref": "05cb9175",
+  "seed": "dali:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+  "decoder": "dali",
+  "capture": "stream 5 MHz, 959317 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 12",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry dali"
+ ],
+ "captures": [
+  {
+   "file": "captures/dali.sr",
+   "P": "dali:dali=uo4:polarity=active-low",
+   "A": "dali",
+   "classes": [
+    "*=raw"
+   ],
+   "want": [
+    "Startbit: 1",
+    "Raw data: 77",
+    "Raw data: 85",
+    "Startbit: 1",
+    "Raw data: 45",
+    "Raw data: DF",
+    "Startbit: 1",
+    "Raw data: D7",
+    "Raw data: DD",
+    "Startbit: 1",
+    "Raw data: 25",
+    "Raw data: FE",
+    "Startbit: 1",
+    "Raw data: FF",
+    "Raw data: F3",
+    "Startbit: 1",
+    "Raw data: 83",
+    "Raw data: 84"
+   ],
+   "warnings": 0,
+   "decode": "decode/dali.txt",
+   "note": "judged trace: raw captures/raw/dali.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Startbit: 1",
+    "Raw data: 77",
+    "Raw data: 85",
+    "Startbit: 1",
+    "Raw data: 45",
+    "Raw data: DF",
+    "Startbit: 1",
+    "Raw data: D7",
+    "Raw data: DD",
+    "Startbit: 1",
+    "Raw data: 25",
+    "Raw data: FE",
+    "Startbit: 1",
+    "Raw data: FF",
+    "Raw data: F3",
+    "Startbit: 1",
+    "Raw data: 83",
+    "Raw data: 84"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

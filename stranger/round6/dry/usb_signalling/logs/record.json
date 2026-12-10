@@ -1,0 +1,62 @@
+{
+ "name": "usb_signalling",
+ "round": "round3",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "usb_signalling",
+ "channels": {
+  "dp": 8,
+  "dm": 9
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "bit",
+ "seed": "usb_signalling:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "read_latency_s": 0.001,
+ "model_clocks": 551249,
+ "host_writes": 158,
+ "host_reads": 0,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 956,
+ "scenario_s": 0.009945,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 426128,
+ "last_edge": 545283,
+ "min_pulse_clocks": 33,
+ "span_s": 0.002383,
+ "sync_to_last_s": 0.009826,
+ "pulse_rule_min_rate": 6060606.060606061,
+ "full_rate_verdict": null,
+ "cls": "CAPTURE",
+ "reasons": [],
+ "tried": [
+  {
+   "kind": "burst",
+   "rate": 10000000.0,
+   "pass": true,
+   "in_order": 488,
+   "pass_at_half_rate": true
+  }
+ ],
+ "capture_kind": "burst",
+ "rate": 10000000.0,
+ "samples": 400000,
+ "margin_2x": true,
+ "usb_max_half_bytes": null,
+ "usb_budget_half_bytes": null,
+ "window_s": 0.04,
+ "pins_by_channel": [
+  8,
+  9,
+  null,
+  null
+ ]
+}

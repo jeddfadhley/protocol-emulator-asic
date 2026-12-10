@@ -1,0 +1,88 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: sda2506",
+ "summary": "stranger/sda2506/attempt.py unchanged (05cb9175), seed sda2506:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/sda2506",
+ "ledger": {
+  "attempt": "stranger/sda2506",
+  "attempt_ref": "05cb9175",
+  "seed": "sda2506:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+  "decoder": "sda2506",
+  "capture": "stream 5 MHz, 340335 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8, D3<-pin 9, D4<-pin 10",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry sda2506"
+ ],
+ "captures": [
+  {
+   "file": "captures/sda2506.sr",
+   "P": "sda2506:clk=uo0:d=uo2:ce=uo1",
+   "A": "sda2506",
+   "classes": [
+    "*=cmd"
+   ],
+   "want": [
+    "Write to 58: F3",
+    "Erase: 0E",
+    "Write to 34: 06",
+    "read",
+    "Erase: 76",
+    "Write to 51: AF",
+    "Write to 5E: 90",
+    "Write to 6A: 49",
+    "Erase: 38",
+    "Write to 29: 70",
+    "Write to 1C: FB",
+    "Write to 66: 68",
+    "Erase: 75",
+    "Write to 40: 7C",
+    "Erase: 75",
+    "Erase: 1C",
+    "Erase: 4A",
+    "Erase: 74",
+    "Erase: 4F",
+    "Write to 6C: 20",
+    "Erase: 3B",
+    "read",
+    "Write to 25: A2",
+    "Write to 5E: 18"
+   ],
+   "warnings": 0,
+   "decode": "decode/sda2506.txt",
+   "note": "judged trace: raw captures/raw/sda2506.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Write to 58: F3",
+    "Erase: 0E",
+    "Write to 34: 06",
+    "read",
+    "Erase: 76",
+    "Write to 51: AF",
+    "Write to 5E: 90",
+    "Write to 6A: 49",
+    "Erase: 38",
+    "Write to 29: 70",
+    "Write to 1C: FB",
+    "Write to 66: 68",
+    "Erase: 75",
+    "Write to 40: 7C",
+    "Erase: 75",
+    "Erase: 1C",
+    "Erase: 4A",
+    "Erase: 74",
+    "Erase: 4F",
+    "Write to 6C: 20",
+    "Erase: 3B",
+    "read",
+    "Write to 25: A2",
+    "Write to 5E: 18"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

@@ -1,0 +1,46 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: em4100",
+ "summary": "stranger/em4100/attempt.py unchanged (05cb9175), seed em4100:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/em4100",
+ "ledger": {
+  "attempt": "stranger/em4100",
+  "attempt_ref": "05cb9175",
+  "seed": "em4100:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+  "decoder": "em4100",
+  "capture": "stream 5 MHz, 779307 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry em4100"
+ ],
+ "captures": [
+  {
+   "file": "captures/em4100.sr",
+   "P": "em4100:data=uo0:polarity=active-high:datarate=64:coilfreq=125000",
+   "A": "em4100",
+   "classes": [
+    "*=tag"
+   ],
+   "want": [
+    "Tag: B29BB438A6",
+    "Tag: BD682DA982",
+    "Tag: 4EA336FE53"
+   ],
+   "warnings": 0,
+   "decode": "decode/em4100.txt",
+   "note": "judged trace: raw captures/raw/em4100.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Tag: B29BB438A6",
+    "Tag: BD682DA982",
+    "Tag: 4EA336FE53"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

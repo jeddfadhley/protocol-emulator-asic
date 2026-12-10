@@ -1,0 +1,7 @@
+attempt: stranger/pjdl-r4
+attempt_ref: 0c807580
+capture: stream 5 MHz, 431023 samples, XIAO GP0-GP3 = D2-D5
+decoder: pjdl
+seed: pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e
+source: dry run: reference model behind ModelSerial, sampled as the XIAO samples
+wiring: D2<-pin 12

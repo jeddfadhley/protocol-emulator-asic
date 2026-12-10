@@ -1,0 +1,90 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: uart",
+ "summary": "stranger/uart/attempt.py unchanged (05cb9175), seed uart:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/uart",
+ "ledger": {
+  "attempt": "stranger/uart",
+  "attempt_ref": "05cb9175",
+  "seed": "uart:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+  "decoder": "uart",
+  "capture": "stream 5 MHz, 307273 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry uart"
+ ],
+ "captures": [
+  {
+   "file": "captures/uart.sr",
+   "P": "uart:tx=uio0:baudrate=115200:data_bits=8:parity=none:stop_bits=1.0:bit_order=lsb-first:format=hex",
+   "A": "uart",
+   "classes": [
+    "*=tx-data"
+   ],
+   "want": [
+    "D0",
+    "23",
+    "35",
+    "55",
+    "34",
+    "6C",
+    "06",
+    "8E",
+    "0D",
+    "FA",
+    "7E",
+    "89",
+    "81",
+    "43",
+    "4D",
+    "11",
+    "E9",
+    "37",
+    "EC",
+    "05",
+    "80",
+    "39",
+    "3C",
+    "2C",
+    "5B"
+   ],
+   "warnings": 0,
+   "decode": "decode/uart.txt",
+   "note": "judged trace: raw captures/raw/uart.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "D0",
+    "23",
+    "35",
+    "55",
+    "34",
+    "6C",
+    "06",
+    "8E",
+    "0D",
+    "FA",
+    "7E",
+    "89",
+    "81",
+    "43",
+    "4D",
+    "11",
+    "E9",
+    "37",
+    "EC",
+    "05",
+    "80",
+    "39",
+    "3C",
+    "2C",
+    "5B"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

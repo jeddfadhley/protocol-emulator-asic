@@ -1,0 +1,72 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: ps2",
+ "summary": "stranger/ps2/attempt.py unchanged (05cb9175), seed ps2:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/ps2",
+ "ledger": {
+  "attempt": "stranger/ps2",
+  "attempt_ref": "05cb9175",
+  "seed": "ps2:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+  "decoder": "ps2",
+  "capture": "stream 5 MHz, 341403 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8, D3<-pin 9",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry ps2"
+ ],
+ "captures": [
+  {
+   "file": "captures/ps2.sr",
+   "P": "ps2:clk=uo0:data=uo1",
+   "A": "ps2",
+   "classes": [
+    "*=word"
+   ],
+   "want": [
+    "Data: 72",
+    "Data: f8",
+    "Data: 07",
+    "Data: f8",
+    "Data: 8b",
+    "Data: a5",
+    "Data: f7",
+    "Data: 74",
+    "Data: a1",
+    "Data: 40",
+    "Data: 10",
+    "Data: f9",
+    "Data: ef",
+    "Data: 79",
+    "Data: 4a",
+    "Data: 4f"
+   ],
+   "warnings": 0,
+   "decode": "decode/ps2.txt",
+   "note": "judged trace: raw captures/raw/ps2.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Data: 72",
+    "Data: f8",
+    "Data: 07",
+    "Data: f8",
+    "Data: 8b",
+    "Data: a5",
+    "Data: f7",
+    "Data: 74",
+    "Data: a1",
+    "Data: 40",
+    "Data: 10",
+    "Data: f9",
+    "Data: ef",
+    "Data: 79",
+    "Data: 4a",
+    "Data: 4f"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

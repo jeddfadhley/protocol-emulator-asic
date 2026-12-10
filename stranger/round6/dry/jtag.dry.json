@@ -1,0 +1,54 @@
+{
+ "name": "jtag",
+ "round": "round3",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "jtag",
+ "channels": {
+  "tdi": 9,
+  "tdo": 16,
+  "tck": 11,
+  "tms": 10
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "bitstring-tdi",
+ "seed": "jtag:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "read_latency_s": 0.001,
+ "model_clocks": 392058,
+ "host_writes": 42,
+ "host_reads": 4,
+ "devices_ignored": 1,
+ "run_until_calls": 0,
+ "crashed": "scenario raised IndexError('list index out of range')",
+ "wire_bytes": 284,
+ "scenario_s": 0.006761,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 174047,
+ "last_edge": 286109,
+ "min_pulse_clocks": 4,
+ "span_s": 0.002241,
+ "sync_to_last_s": 0.004642,
+ "full_rate_verdict": null,
+ "cls": "STIMULUS",
+ "reasons": [
+  [
+   "STIMULUS",
+   "decoder reads ui_in bits [16], driven by a device model"
+  ],
+  [
+   "STIMULUS",
+   "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised IndexError('list index out of range')"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 7.2
+}

@@ -1,0 +1,56 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: ir_rc6",
+ "summary": "stranger/ir_rc6/attempt.py unchanged (05cb9175), seed ir_rc6:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/ir_rc6",
+ "ledger": {
+  "attempt": "stranger/ir_rc6",
+  "attempt_ref": "05cb9175",
+  "seed": "ir_rc6:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+  "decoder": "ir_rc6",
+  "capture": "stream 5 MHz, 1510309 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 12",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry ir_rc6"
+ ],
+ "captures": [
+  {
+   "file": "captures/ir_rc6.sr",
+   "P": "ir_rc6:ir=uo4:polarity=active-high",
+   "A": "ir_rc6",
+   "classes": [
+    "*=command"
+   ],
+   "want": [
+    "Data: 17",
+    "Data: A2",
+    "Data: E3",
+    "Data: 4F",
+    "Data: 80",
+    "Data: 8F",
+    "Data: 73",
+    "Data: 4F"
+   ],
+   "warnings": 0,
+   "decode": "decode/ir_rc6.txt",
+   "note": "judged trace: raw captures/raw/ir_rc6.sr cut and mapped by sw/board/round6.py; decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Data: 17",
+    "Data: A2",
+    "Data: E3",
+    "Data: 4F",
+    "Data: 80",
+    "Data: 8F",
+    "Data: 73",
+    "Data: 4F"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

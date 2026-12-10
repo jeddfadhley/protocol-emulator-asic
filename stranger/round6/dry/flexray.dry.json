@@ -1,0 +1,48 @@
+{
+ "name": "flexray",
+ "round": "test2",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "flexray",
+ "channels": {
+  "channel": 0
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "data-byte",
+ "seed": "flexray:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "read_latency_s": 0.001,
+ "model_clocks": 3922486,
+ "host_writes": 317,
+ "host_reads": 55,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 2240,
+ "scenario_s": 0.07737,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 559145,
+ "last_edge": 3920734,
+ "min_pulse_clocks": 5,
+ "span_s": 0.067232,
+ "sync_to_last_s": 0.077335,
+ "pulse_rule_min_rate": 40000000.0,
+ "full_rate_verdict": null,
+ "cls": "RATE",
+ "reasons": [
+  [
+   "RATE",
+   "shortest pulse 5 clocks (100 ns) needs >= 40.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 77.3 ms"
+  ]
+ ],
+ "tried": [],
+ "capture_kind": null,
+ "predicted": null,
+ "wall_s": 91.3
+}

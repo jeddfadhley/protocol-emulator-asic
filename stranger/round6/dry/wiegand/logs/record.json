@@ -1,0 +1,62 @@
+{
+ "name": "wiegand",
+ "round": "round3",
+ "ref": "05cb9175",
+ "unchanged": true,
+ "decoder": "wiegand",
+ "channels": {
+  "d0": 0,
+  "d1": 1
+ },
+ "declared_samplerate": 50000000.0,
+ "annotation": "state",
+ "seed": "wiegand:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "read_latency_s": 0.001,
+ "model_clocks": 4231283,
+ "host_writes": 99,
+ "host_reads": 60,
+ "devices_ignored": 0,
+ "run_until_calls": 0,
+ "crashed": null,
+ "wire_bytes": 962,
+ "scenario_s": 0.083546,
+ "link_model": {
+  "baud": 1000000,
+  "byte_clocks": 500,
+  "write_bytes_on_wire": 6,
+  "writes_per_s": 16667,
+  "data_bytes_per_s": 33333,
+  "spi_limit_data_bytes_per_s": 490196
+ },
+ "first_edge": 299564,
+ "last_edge": 3809814,
+ "min_pulse_clocks": 2750,
+ "span_s": 0.070205,
+ "sync_to_last_s": 0.075116,
+ "pulse_rule_min_rate": 72727.27272727272,
+ "full_rate_verdict": null,
+ "cls": "CAPTURE",
+ "reasons": [],
+ "tried": [
+  {
+   "kind": "stream",
+   "rate": 5000000.0,
+   "pass": true,
+   "in_order": 8,
+   "pass_at_half_rate": true
+  }
+ ],
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 630981,
+ "margin_2x": true,
+ "usb_max_half_bytes": 753,
+ "usb_budget_half_bytes": 8799,
+ "window_s": 0.1261962,
+ "pins_by_channel": [
+  0,
+  1,
+  null,
+  null
+ ]
+}

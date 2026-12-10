@@ -1,0 +1,1569 @@
+{
+ "pre_registration": "stranger/ROUND6-BOARD.md",
+ "clock_hz": 50000000.0,
+ "groups": [
+  {
+   "group": 1,
+   "pins": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "wires": [
+    {
+     "xiao_gpio": 0,
+     "xiao_pin": "D6",
+     "sigrok": "D2",
+     "chronium_pin": 0,
+     "basys3": "JA1"
+    },
+    {
+     "xiao_gpio": 1,
+     "xiao_pin": "D7",
+     "sigrok": "D3",
+     "chronium_pin": 8,
+     "basys3": "JB1"
+    },
+    {
+     "xiao_gpio": 2,
+     "xiao_pin": "D8",
+     "sigrok": "D4",
+     "chronium_pin": 9,
+     "basys3": "JB2"
+    },
+    {
+     "xiao_gpio": 3,
+     "xiao_pin": "D10",
+     "sigrok": "D5",
+     "chronium_pin": 12,
+     "basys3": "JB7"
+    }
+   ],
+   "attempts": [
+    "usb_power_delivery",
+    "morse",
+    "rc_encode",
+    "em4305",
+    "ir_sirc",
+    "ir_rc6",
+    "t55xx",
+    "dsi",
+    "caliper",
+    "counter",
+    "dcf77",
+    "em4100",
+    "miller",
+    "ook",
+    "sae_j1850_vpw",
+    "sdq",
+    "spdif",
+    "stepper_motor",
+    "am230x",
+    "dali",
+    "ir_nec",
+    "onewire_link",
+    "ps2",
+    "rgb_led_ws281x",
+    "uart",
+    "usb_signalling",
+    "pjdl-r4",
+    "qi-r4",
+    "ir_rc5-r4",
+    "ir_irmp-r4"
+   ]
+  },
+  {
+   "group": 2,
+   "pins": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "wires": [
+    {
+     "xiao_gpio": 0,
+     "xiao_pin": "D6",
+     "sigrok": "D2",
+     "chronium_pin": 8,
+     "basys3": "JB1"
+    },
+    {
+     "xiao_gpio": 1,
+     "xiao_pin": "D7",
+     "sigrok": "D3",
+     "chronium_pin": 9,
+     "basys3": "JB2"
+    },
+    {
+     "xiao_gpio": 2,
+     "xiao_pin": "D8",
+     "sigrok": "D4",
+     "chronium_pin": 10,
+     "basys3": "JB3"
+    },
+    {
+     "xiao_gpio": 3,
+     "xiao_pin": "D10",
+     "sigrok": "D5",
+     "chronium_pin": 11,
+     "basys3": "JB4"
+    }
+   ],
+   "attempts": [
+    "sda2506",
+    "microwire",
+    "sle44xx",
+    "xy2-100",
+    "graycode"
+   ]
+  },
+  {
+   "group": 3,
+   "pins": [
+    0,
+    1
+   ],
+   "wires": [
+    {
+     "xiao_gpio": 0,
+     "xiao_pin": "D6",
+     "sigrok": "D2",
+     "chronium_pin": 0,
+     "basys3": "JA1"
+    },
+    {
+     "xiao_gpio": 1,
+     "xiao_pin": "D7",
+     "sigrok": "D3",
+     "chronium_pin": 1,
+     "basys3": "JA2"
+    }
+   ],
+   "attempts": [
+    "i2c",
+    "wiegand"
+   ]
+  }
+ ],
+ "attempts": {
+  "usb_power_delivery": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "usb_power_delivery",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.046246,
+   "min_pulse_clocks": 80,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25231230,
+   "scenario_timeout_s": 60.0
+  },
+  "morse": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "morse",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.030257,
+   "min_pulse_clocks": 128,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25151285,
+   "scenario_timeout_s": 60.0
+  },
+  "rc_encode": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "rc_encode",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.008553,
+   "min_pulse_clocks": 40,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25042765,
+   "scenario_timeout_s": 60.0
+  },
+  "em4305": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "em4305",
+   "capture_kind": "stream",
+   "rate": 1000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.123937,
+   "min_pulse_clocks": 200,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 5123937,
+   "scenario_timeout_s": 60.0
+  },
+  "ir_sirc": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ir_sirc",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.289051,
+   "min_pulse_clocks": 30000,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.3,
+   "samples": 26445255,
+   "scenario_timeout_s": 60.0
+  },
+  "ir_rc6": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ir_rc6",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.277385,
+   "min_pulse_clocks": 22224,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.3,
+   "samples": 26386925,
+   "scenario_timeout_s": 60.0
+  },
+  "t55xx": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "t55xx",
+   "capture_kind": "stream",
+   "rate": 1000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.281574,
+   "min_pulse_clocks": 200,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.3,
+   "samples": 5281574,
+   "scenario_timeout_s": 60.0
+  },
+  "dsi": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "dsi",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.219458,
+   "min_pulse_clocks": 41664,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.2,
+   "samples": 26097290,
+   "scenario_timeout_s": 60.0
+  },
+  "caliper": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "caliper",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.01319,
+   "min_pulse_clocks": 150,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25065950,
+   "scenario_timeout_s": 60.0
+  },
+  "counter": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "counter",
+   "capture_kind": "burst",
+   "rate": 30000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.005161,
+   "min_pulse_clocks": 8,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "dcf77": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "dcf77",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.0362,
+   "min_pulse_clocks": 1000,
+   "host_bandwidth_limited": true,
+   "capture_s": 5.0,
+   "samples": 25181000,
+   "scenario_timeout_s": 60.0
+  },
+  "em4100": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "em4100",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.107999,
+   "min_pulse_clocks": 12800,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 25539995,
+   "scenario_timeout_s": 60.0
+  },
+  "miller": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "miller",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.024922,
+   "min_pulse_clocks": 116,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25124610,
+   "scenario_timeout_s": 60.0
+  },
+  "ook": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ook",
+   "capture_kind": "burst",
+   "rate": 15000000.0,
+   "predicted": "FAIL",
+   "dry_scenario_s": 0.012987,
+   "min_pulse_clocks": 14,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "sae_j1850_vpw": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "sae_j1850_vpw",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.050024,
+   "min_pulse_clocks": 3200,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 25250119,
+   "scenario_timeout_s": 60.0
+  },
+  "sdq": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "sdq",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.018666,
+   "min_pulse_clocks": 100,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25093329,
+   "scenario_timeout_s": 60.0
+  },
+  "spdif": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "spdif",
+   "capture_kind": "burst",
+   "rate": 15000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.007419,
+   "min_pulse_clocks": 16,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "stepper_motor": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "stepper_motor",
+   "capture_kind": "burst",
+   "rate": 30000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.004768,
+   "min_pulse_clocks": 9,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "am230x": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "am230x",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.054224,
+   "min_pulse_clocks": 400,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 25271119,
+   "scenario_timeout_s": 60.0
+  },
+  "dali": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "dali",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.156937,
+   "min_pulse_clocks": 20832,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.2,
+   "samples": 25784685,
+   "scenario_timeout_s": 60.0
+  },
+  "ir_nec": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ir_nec",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.035093,
+   "min_pulse_clocks": 560,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25175465,
+   "scenario_timeout_s": 60.0
+  },
+  "onewire_link": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "onewire_link",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.020362,
+   "min_pulse_clocks": 375,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25101810,
+   "scenario_timeout_s": 60.0
+  },
+  "ps2": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ps2",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.019082,
+   "min_pulse_clocks": 2000,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25095410,
+   "scenario_timeout_s": 60.0
+  },
+  "rgb_led_ws281x": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "rgb_led_ws281x",
+   "capture_kind": "burst",
+   "rate": 10000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.007716,
+   "min_pulse_clocks": 20,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "uart": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "uart",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.012362,
+   "min_pulse_clocks": 432,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25061810,
+   "scenario_timeout_s": 60.0
+  },
+  "usb_signalling": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "usb_signalling",
+   "capture_kind": "burst",
+   "rate": 10000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.009945,
+   "min_pulse_clocks": 33,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "pjdl-r4": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "pjdl",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.037203,
+   "min_pulse_clocks": 2200,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25186015,
+   "scenario_timeout_s": 60.0
+  },
+  "qi-r4": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "qi",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.243143,
+   "min_pulse_clocks": 12500,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.2,
+   "samples": 26215715,
+   "scenario_timeout_s": 60.0
+  },
+  "ir_rc5-r4": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ir_rc5",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.234406,
+   "min_pulse_clocks": 43059,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.2,
+   "samples": 26172030,
+   "scenario_timeout_s": 60.0
+  },
+  "ir_irmp-r4": {
+   "group": 1,
+   "pins_by_channel": [
+    0,
+    8,
+    9,
+    12
+   ],
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "ir_irmp",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.065684,
+   "min_pulse_clocks": 1120,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 25328420,
+   "scenario_timeout_s": 60.0
+  },
+  "sda2506": {
+   "group": 2,
+   "pins_by_channel": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "sda2506",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.017077,
+   "min_pulse_clocks": 40,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25085384,
+   "scenario_timeout_s": 60.0
+  },
+  "microwire": {
+   "group": 2,
+   "pins_by_channel": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "microwire",
+   "capture_kind": "burst",
+   "rate": 15000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.014205,
+   "min_pulse_clocks": 14,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "sle44xx": {
+   "group": 2,
+   "pins_by_channel": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "sle44xx",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.017466,
+   "min_pulse_clocks": 500,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25087330,
+   "scenario_timeout_s": 60.0
+  },
+  "xy2-100": {
+   "group": 2,
+   "pins_by_channel": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "xy2-100",
+   "capture_kind": "burst",
+   "rate": 20000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.009474,
+   "min_pulse_clocks": 12,
+   "host_bandwidth_limited": false,
+   "samples": 400000,
+   "scenario_timeout_s": 30.0
+  },
+  "graycode": {
+   "group": 2,
+   "pins_by_channel": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "graycode",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.023835,
+   "min_pulse_clocks": 3000,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.0,
+   "samples": 25119175,
+   "scenario_timeout_s": 60.0
+  },
+  "i2c": {
+   "group": 3,
+   "pins_by_channel": [
+    0,
+    1,
+    null,
+    null
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "i2c",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.270157,
+   "min_pulse_clocks": 75,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.3,
+   "samples": 26350785,
+   "scenario_timeout_s": 60.0
+  },
+  "wiegand": {
+   "group": 3,
+   "pins_by_channel": [
+    0,
+    1,
+    null,
+    null
+   ],
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CAPTURE",
+   "reasons": [],
+   "decoder": "wiegand",
+   "capture_kind": "stream",
+   "rate": 5000000.0,
+   "predicted": "PASS",
+   "dry_scenario_s": 0.083546,
+   "min_pulse_clocks": 2750,
+   "host_bandwidth_limited": false,
+   "capture_s": 5.1,
+   "samples": 25417730,
+   "scenario_timeout_s": 60.0
+  },
+  "cec": {
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised RuntimeError('ACK bits 0x3, expected 0x0')"
+    ]
+   ],
+   "decoder": "cec",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.074425,
+   "min_pulse_clocks": 30000,
+   "host_bandwidth_limited": false
+  },
+  "aud": {
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 6 pins [8, 9, 10, 11, 12, 13]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "aud",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.021163,
+   "min_pulse_clocks": 2,
+   "host_bandwidth_limited": false
+  },
+  "lfast": {
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 10 clocks (200 ns) needs >= 20.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 41.4 ms"
+    ]
+   ],
+   "decoder": "lfast",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.042453,
+   "min_pulse_clocks": 10,
+   "host_bandwidth_limited": true
+  },
+  "seven_segment": {
+   "round": "test1",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 7 pins [7, 8, 9, 10, 11, 12, 13]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "seven_segment",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.016148,
+   "min_pulse_clocks": 33,
+   "host_bandwidth_limited": false
+  },
+  "tdm_audio": {
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 4 clocks (80 ns) needs >= 50.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 14.1 ms"
+    ]
+   ],
+   "decoder": "tdm_audio",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.014099,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "maple_bus": {
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 10 clocks (200 ns) needs >= 20.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 13.3 ms"
+    ]
+   ],
+   "decoder": "maple_bus",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.013686,
+   "min_pulse_clocks": 10,
+   "host_bandwidth_limited": false
+  },
+  "flexray": {
+   "round": "test2",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 5 clocks (100 ns) needs >= 40.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 77.3 ms"
+    ]
+   ],
+   "decoder": "flexray",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.07737,
+   "min_pulse_clocks": 5,
+   "host_bandwidth_limited": true
+  },
+  "ac97": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 2 clocks (40 ns) needs >= 100.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 7.8 ms"
+    ]
+   ],
+   "decoder": "ac97",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.007809,
+   "min_pulse_clocks": 2,
+   "host_bandwidth_limited": false
+  },
+  "avr_pdi": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "without its device models the model's own pins do not decode (judge.py's rule, one sample per clock): the bench cannot produce the replies"
+    ]
+   ],
+   "decoder": "avr_pdi",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.025579,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "guess_bitrate": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "the model's own pins decode at one sample per clock, but no capture the XIAO can make does (tried: stream 5 MHz; burst 10 MHz; burst 15 MHz; burst 20 MHz)"
+    ]
+   ],
+   "decoder": "guess_bitrate",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.009442,
+   "min_pulse_clocks": 448,
+   "host_bandwidth_limited": false
+  },
+  "ieee488": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "decoder reads ui_in bits [16, 17], driven by a device model"
+    ],
+    [
+     "CHANNELS",
+     "decoder reads 11 pins [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14]; the bench has 4 channels"
+    ],
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 2, run_until 0); without it: scenario raised TimeoutError('dry run: over 400000000 clocks')"
+    ]
+   ],
+   "decoder": "ieee488",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 7.997953,
+   "min_pulse_clocks": null,
+   "host_bandwidth_limited": false
+  },
+  "lpc": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 6 pins [0, 1, 2, 3, 4, 5]; the bench has 4 channels"
+    ],
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised AssertionError(([], [(4, 1815147041), (0, 60134), (4, 1744788465), (0, 7546), (4, 3771470005), (0, 34764), (0, 38900), (4, 2442619460), (0, 5313"
+    ]
+   ],
+   "decoder": "lpc",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.055566,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "mcs48": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 14 pins [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "mcs48",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.016746,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "numbers_and_state": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 15 pins [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "numbers_and_state",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.017746,
+   "min_pulse_clocks": 2,
+   "host_bandwidth_limited": false
+  },
+  "parallel": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 10 pins [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "parallel",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.018941,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "pwm": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "the model's own pins decode at one sample per clock, but no capture the XIAO can make does (tried: burst 20 MHz)"
+    ]
+   ],
+   "decoder": "pwm",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.008102,
+   "min_pulse_clocks": 10,
+   "host_bandwidth_limited": false
+  },
+  "signature": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 4 clocks (80 ns) needs >= 50.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 26.5 ms"
+    ]
+   ],
+   "decoder": "signature",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.026523,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "timing": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 5 clocks (100 ns) needs >= 40.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 39.9 ms"
+    ]
+   ],
+   "decoder": "timing",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.039874,
+   "min_pulse_clocks": 5,
+   "host_bandwidth_limited": false
+  },
+  "tlc5620": {
+   "round": "sweep",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 8 clocks (160 ns) needs >= 25.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 6.5 ms"
+    ]
+   ],
+   "decoder": "tlc5620",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.006485,
+   "min_pulse_clocks": 8,
+   "host_bandwidth_limited": false
+  },
+  "can": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised AssertionError('ACKed 0 of 12 frames')"
+    ]
+   ],
+   "decoder": "can",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.025928,
+   "min_pulse_clocks": 100,
+   "host_bandwidth_limited": false
+  },
+  "i2s": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 4 clocks (80 ns) needs >= 50.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 12.0 ms"
+    ]
+   ],
+   "decoder": "i2s",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.012124,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "jtag": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "decoder reads ui_in bits [16], driven by a device model"
+    ],
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised IndexError('list index out of range')"
+    ]
+   ],
+   "decoder": "jtag",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.006761,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "mdio": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised AssertionError('frame 6C6F FFFF: read back 6C6F FFFF, expected data 9656')"
+    ]
+   ],
+   "decoder": "mdio",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.006161,
+   "min_pulse_clocks": 12,
+   "host_bandwidth_limited": false
+  },
+  "sdcard_sd": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised TimeoutError('dry run: over 400000000 clocks')"
+    ]
+   ],
+   "decoder": "sdcard_sd",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 7.998215,
+   "min_pulse_clocks": 6,
+   "host_bandwidth_limited": false
+  },
+  "spi": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 3 clocks (60 ns) needs >= 66.67 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 21.0 ms"
+    ]
+   ],
+   "decoder": "spi",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.021062,
+   "min_pulse_clocks": 3,
+   "host_bandwidth_limited": false
+  },
+  "swd": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 0); without it: scenario raised AssertionError([7])"
+    ]
+   ],
+   "decoder": "swd",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.007982,
+   "min_pulse_clocks": 8,
+   "host_bandwidth_limited": false
+  },
+  "z80": {
+   "round": "round3",
+   "ref": "05cb9175",
+   "cls": "CHANNELS",
+   "reasons": [
+    [
+     "CHANNELS",
+     "decoder reads 13 pins [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14]; the bench has 4 channels"
+    ]
+   ],
+   "decoder": "z80",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.050626,
+   "min_pulse_clocks": 6,
+   "host_bandwidth_limited": false
+  },
+  "jitter-r4": {
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 1 clocks (20 ns) needs >= 200.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 9.9 ms"
+    ]
+   ],
+   "decoder": "jitter",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.011552,
+   "min_pulse_clocks": 1,
+   "host_bandwidth_limited": false
+  },
+  "st7735-r4": {
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 2 clocks (40 ns) needs >= 100.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 58.4 ms"
+    ]
+   ],
+   "decoder": "st7735",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.058417,
+   "min_pulse_clocks": 2,
+   "host_bandwidth_limited": false
+  },
+  "cjtag-r4": {
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "RATE",
+   "reasons": [
+    [
+     "RATE",
+     "shortest pulse 4 clocks (80 ns) needs >= 50.00 MHz: above the 5 MHz stream limit, and no burst window (400,000 samples) holds 1.5 x the predicted span of 15.6 ms"
+    ]
+   ],
+   "decoder": "cjtag",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.016203,
+   "min_pulse_clocks": 4,
+   "host_bandwidth_limited": false
+  },
+  "swim-r4": {
+   "round": "round4",
+   "ref": "0c807580",
+   "cls": "STIMULUS",
+   "reasons": [
+    [
+     "STIMULUS",
+     "the scenario needs its device model (attached 1, run_until 1); without it: scenario raised NotImplementedError('run_until needs a device model; the board has none')"
+    ]
+   ],
+   "decoder": "swim",
+   "capture_kind": null,
+   "rate": null,
+   "predicted": null,
+   "dry_scenario_s": 0.003361,
+   "min_pulse_clocks": null,
+   "host_bandwidth_limited": false
+  }
+ }
+}

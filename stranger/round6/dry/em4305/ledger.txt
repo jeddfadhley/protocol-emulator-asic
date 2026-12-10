@@ -1,0 +1,7 @@
+attempt: stranger/em4305
+attempt_ref: 05cb9175
+capture: stream 1 MHz, 175014 samples, XIAO GP0-GP3 = D2-D5
+decoder: em4305
+seed: em4305:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f
+source: dry run: reference model behind ModelSerial, sampled as the XIAO samples
+wiring: D2<-pin 8
