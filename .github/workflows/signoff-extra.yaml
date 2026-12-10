@@ -1,0 +1,240 @@
+# Extra sign-off analysis of the EXISTING lock layout (docs/signoff-extra.md).
+# Nothing here re-runs the layout or changes the netlist: every job reads the
+# final netlist, SPEF, SDF and ODB of one gds.yaml run.
+#
+#   inputs - netlist, SPEF (nom), slow SDF, ODB from GDS_logs; the PDK's
+#            stdcell liberty (slow/typ/fast) and Verilog models at the commit
+#            that run used (tt_submission/pdk.json).
+#   sta    - one job per PVT corner: OpenSTA (LibreLane container) with
+#            signoff/chronium_signoff.sdc via signoff/sta.tcl: 66 and 50 MHz,
+#            duty 45/50/55 %, template (4 ns) and TT-estimate (5 ns) pad
+#            delays; worst pad slack split by launching clock edge; per-pin
+#            clock-to-pad table.
+#   irdrop - timed gate-level simulation (slow SDF) of a running workload to
+#            a VCD, then OpenROAD analyze_power_grid on the final ODB at
+#            1.08 V with sources at the strap tops (signoff/irdrop.tcl), with
+#            the VCD and vectorless.
+#   table  - the run summary.
+#
+# A workflow dispatches by name only once it is on the default branch; until
+# then a stand-in gl-timed.yaml on a helper branch calls this one.
+name: signoff-extra
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id: {type: string, default: '48342849016'}
+      clk_ns: {type: string, default: '15.15'}
+      librelane: {type: string, default: '3.1.0rc1'}
+      workload: {type: string, default: 'power_eth_loopback'}
+  workflow_call:
+    inputs:
+      gds_run_id: {type: string, default: '48342849016'}
+      clk_ns: {type: string, default: '15.15'}
+      librelane: {type: string, default: '3.1.0rc1'}
+      workload: {type: string, default: 'power_eth_loopback'}
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Netlist, SPEF, SDF, ODB, liberty and cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$REPO" -n tt_submission -D sub
+          gh run download "$ID" -R "$REPO" -n GDS_logs -D logs
+          F=logs/runs/wokwi/final
+          mkdir -p in
+          cp $F/nl/*.nl.v in/netlist.v
+          cp $F/spef/nom/*.spef in/nom.spef
+          cp $F/odb/*.odb in/final.odb
+          cp $(ls $F/sdf/*/*.sdf | grep nom_slow | head -1) in/slow.sdf
+          cp $(ls -d logs/runs/wokwi/*-openroad-stapostpnr | sort -t- -k1,1n | tail -1)/resolved.sdc in/flow_resolved.sdc || true
+          cp logs/runs/wokwi/*-openroad-irdropreport/irdrop.rpt in/flow_irdrop.rpt || true
+          cp sub/tt_submission/pdk.json gds.txt in/
+          sha256sum in/netlist.v in/nom.spef in/final.odb in/slow.sdf | tee -a in/gds.txt
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json); P=${PDK#ihp-}
+          BASE="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${P}_stdcell"
+          for c in slow_1p08V_125C typ_1p20V_25C fast_1p32V_m40C; do
+            curl -fsSL "$BASE/lib/${P}_stdcell_$c.lib" -o in/stdcell_${c%%_*}.lib
+          done
+          curl -fsSL "$BASE/verilog/${P}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$BASE/verilog/${P}_udp.v" -o in/udp.v
+          echo "PDK $PDK $VER" >> in/gds.txt
+          ls -la in; cat in/gds.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signoff-inputs
+          path: in/
+          retention-days: 30
+
+  sta:
+    needs: inputs
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        corner: [slow, typ, fast]
+    name: sta ${{ matrix.corner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: signoff-inputs
+          path: in
+      - name: OpenSTA with signoff/chronium_signoff.sdc
+        env:
+          CORNER: ${{ matrix.corner }}
+          IMG: ghcr.io/librelane/librelane:${{ inputs.librelane }}
+        run: |
+          case $CORNER in
+            slow) M=slow_1p08V_125C ;;
+            typ)  M=typ_1p20V_25C ;;
+            fast) M=fast_1p32V_m55C ;;
+          esac
+          LIBS="in/stdcell_$CORNER.lib"
+          for m in 512x16 1024x16; do
+            LIBS="$LIBS macro/RM_IHPSG13_1P_${m}_c2_bm_bist/RM_IHPSG13_1P_${m}_c2_bm_bist_$M.lib"
+          done
+          mkdir -p out
+          docker pull -q $IMG
+          docker run --rm -v "$PWD":/w -w /w \
+            -e CORNER -e LIBS="$LIBS" -e NETLIST=in/netlist.v -e SPEF=in/nom.spef \
+            -e SDC=signoff/chronium_signoff.sdc -e OUT=out/sta_$CORNER $IMG bash -lc \
+            'if command -v sta >/dev/null; then sta -no_init -exit signoff/sta.tcl; else openroad -no_init -exit signoff/sta.tcl; fi' \
+            2>&1 | tee out/sta_$CORNER.log
+          column -t -s $'\t' out/sta_$CORNER.tsv
+          column -t -s $'\t' out/sta_${CORNER}_pins.tsv
+          test $(wc -l < out/sta_$CORNER.tsv) -eq 13
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: signoff-sta-${{ matrix.corner }}
+          path: out/
+          retention-days: 90
+
+  irdrop:
+    needs: inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pull the LibreLane container (in the background)
+        run: (docker pull -q ghcr.io/librelane/librelane:${{ inputs.librelane }} > pull.log 2>&1 &)
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          name: signoff-inputs
+          path: in
+      - name: Timed gate-level simulation (slow SDF) of the workload to a VCD
+        env:
+          W: ${{ inputs.workload }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          IN=$PWD/in; mkdir -p out
+          # Drop the SRAM macro entries (Icarus cannot parse them; the macro
+          # models are untimed), as power.yaml does.
+          python3 - "$IN/slow.sdf" "$IN/slow_cells.sdf" <<'PY'
+          import sys
+          sep = "\n (CELL\n"
+          head, *cells = open(sys.argv[1]).read().split(sep)
+          keep = [c for c in cells if "RM_IHPSG13" not in c.split("(INSTANCE", 1)[0]]
+          print(f"SDF: {len(cells)} cells, {len(cells) - len(keep)} macro entries dropped")
+          assert len(cells) - len(keep) == 4 and cells[-1] is keep[-1]
+          open(sys.argv[2], "w").write(sep.join([head] + keep))
+          PY
+          cd test
+          set +e
+          make -f power.mk NETLIST=$IN/netlist.v SDF=$IN/slow_cells.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS VCD=$PWD/../out/$W.vcd COCOTB_TEST_FILTER="'$W'" > ../out/sim_$W.log 2>&1
+          set -e
+          grep -E "power window|PASS|FAIL|Error|TESTS=|SDF" ../out/sim_$W.log | tail -20 || true
+          if grep -q "SDF ERROR" ../out/sim_$W.log; then echo "::error::SDF not fully annotated"; exit 1; fi
+          ls -la ../out
+          test -s ../out/$W.vcd
+      - name: analyze_power_grid (OpenROAD PSM) on the final ODB
+        env:
+          W: ${{ inputs.workload }}
+          IMG: ghcr.io/librelane/librelane:${{ inputs.librelane }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          docker pull -q $IMG
+          LIBS="in/stdcell_slow.lib"
+          for m in 512x16 1024x16; do
+            LIBS="$LIBS macro/RM_IHPSG13_1P_${m}_c2_bm_bist/RM_IHPSG13_1P_${m}_c2_bm_bist_slow_1p08V_125C.lib"
+          done
+          for mode in vcd vectorless; do
+            mkdir -p out/ir_$mode
+            V=""; [ $mode = vcd ] && V=out/$W.vcd
+            docker run --rm -v "$PWD":/w -w /w -e LIBS="$LIBS" -e ODB=in/final.odb -e SPEF=in/nom.spef \
+              -e PERIOD=$CLK_NS -e VDD=1.08 -e VCD="$V" -e SCOPE=tb/user_project -e OUT=out/ir_$mode $IMG \
+              bash -lc 'openroad -no_init -exit signoff/irdrop.tcl' 2>&1 | tee out/ir_$mode.log
+          done
+          rm -f out/$W.vcd
+          for f in out/ir_*/*.csv; do gzip -9 $f; done
+          grep -h -E "^===|ACTIVITY|^VSRC|^Total|Worstcase|Average IR|Percentage|PSM-0" out/ir_*.log
+          grep -q "Worstcase IR drop" out/ir_vcd.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: signoff-irdrop
+          path: out/
+          retention-days: 90
+
+  table:
+    needs: [inputs, sta, irdrop]
+    if: always() && needs.inputs.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: signoff-*
+          path: res
+          merge-multiple: true
+      - name: Summary
+        run: |
+          python3 - <<'EOF' | tee signoff.md >> "$GITHUB_STEP_SUMMARY"
+          import csv, glob, re
+          print("## Sign-off-only analysis of the lock layout\n")
+          print("Inputs: " + open("res/gds.txt").read().replace("\n", "; ") + "\n")
+          rows = []
+          for f in sorted(glob.glob("res/sta_*.tsv")):
+              if f.endswith("_pins.tsv"): continue
+              rows += list(csv.DictReader(open(f), delimiter="\t"))
+          if rows:
+              cols = list(rows[0])
+              print("| " + " | ".join(cols) + " |"); print("|" + "---|" * len(cols))
+              for r in rows: print("| " + " | ".join(r[c] for c in cols) + " |")
+          for f in sorted(glob.glob("res/sta_*_pins.tsv")):
+              print(f"\n### {f[4:]}\n")
+              rs = list(csv.reader(open(f), delimiter="\t"))
+              print("| " + " | ".join(rs[0]) + " |"); print("|" + "---|" * len(rs[0]))
+              for r in rs[1:]: print("| " + " | ".join(r) + " |")
+          for f in sorted(glob.glob("res/ir_*.log")):
+              print(f"\n### {f[4:]}\n\n```")
+              for l in open(f):
+                  if re.search(r"^===|ACTIVITY|^VSRC|^Total |Worstcase|Average IR|Percentage|PSM-0|Supply|Net  ", l):
+                      print(l.rstrip())
+              print("```")
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signoff-table
+          path: signoff.md
+          retention-days: 90
