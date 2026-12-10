@@ -8,7 +8,7 @@ name: repro-check
 on:
   workflow_dispatch:
   push:
-    branches: [repro-check-run]   # temporary trigger branch; deleted after the run
+    branches: [repro-check-run, repro-check-mac]   # temporary trigger branches (-mac: macOS only); deleted after the run
 jobs:
   stranger:
     strategy:
@@ -28,7 +28,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Baseline of a desktop install (container only)
-        if: matrix.container != ''
+        if: matrix.container != '' && github.ref_name != 'repro-check-mac'
         shell: bash
         run: |
           # A fresh Ubuntu 24.04 desktop already has these; the bare docker image does not.
@@ -37,6 +37,7 @@ jobs:
           apt-get install -y -qq sudo curl ca-certificates python3 tzdata git > /dev/null
           echo "baseline: sudo curl ca-certificates python3 tzdata git"
       - name: Stranger session
+        if: github.ref_name != 'repro-check-mac' || runner.os == 'macOS'
         shell: bash
         run: |
           set +e
@@ -52,6 +53,7 @@ jobs:
             local rc=$?
             local t1=$(now)
             tail -n 25 "$LOG/$1.out"
+            [ -d build/reproduce ] && cp -R build/reproduce "$LOG/reproduce-$1" && [ -f build/reproduce/cosim.log ] && { echo '--- cosim.log (tail)'; tail -n 60 build/reproduce/cosim.log; }
             printf '%s\t%s\t%s\t%s\n' "$1" "$rc" "$(python3 -c "print(round($t1-$t0,1))")" "$2" >> "$LOG/steps.tsv"
           }
           T_ALL=$(now)
@@ -103,13 +105,12 @@ jobs:
             cd "$W/repo"
             step "$name" "$cmd"
           done 3< "$LOG/plan.tsv"
-          [ -f build/reproduce/cosim.log ] && { echo '--- cosim.log (tail)'; tail -n 60 build/reproduce/cosim.log; }
-          cp -R build/reproduce "$LOG/reproduce" 2>/dev/null
           python3 -c "print(round($(now)-$T_ALL,1))" > "$LOG/total_s"
           echo "$(disk)" > "$LOG/disk_after_kb"
           du -sk "$W/repo" "$W/repo/.venv" "$W/repo/build" "$W/oss-cad-suite" 2>/dev/null | tee "$LOG/du.txt"
           uname -a > "$LOG/uname"; nproc 2>/dev/null >> "$LOG/uname" || sysctl -n hw.ncpu >> "$LOG/uname"
       - name: Compare with the docs and sitenums.py
+        if: github.ref_name != 'repro-check-mac' || runner.os == 'macOS'
         shell: bash
         run: |
           W="${RUNNER_TEMP:-/tmp}/stranger"; cd "$W/repo"
@@ -154,7 +155,7 @@ jobs:
           EOF
           exit "$(cat "$W/log/bad")"
       - name: Logs
-        if: always()
+        if: always() && (github.ref_name != 'repro-check-mac' || runner.os == 'macOS')
         uses: actions/upload-artifact@v4
         with:
           name: repro-check-${{ matrix.name }}
