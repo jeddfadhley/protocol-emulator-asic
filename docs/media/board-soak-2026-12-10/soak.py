@@ -2,7 +2,7 @@
 Started with nohup; logs next to this file. Stops after HOURS or 2 consecutive board timeouts."""
 import os, re, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__))
-SW = "/Users/jedd/IdeaProjects/pemu-counterparty/sw"
+SW = "<checkout>/sw"  # local path redacted before publishing; otherwise as run
 HOURS = float(os.environ.get("SOAK_HOURS", 8))
 end = time.time() + HOURS * 3600
 LOG = os.path.join(D, "soak.log"); STATUS = os.path.join(D, "status.md"); RAW = os.path.join(D, "raw")

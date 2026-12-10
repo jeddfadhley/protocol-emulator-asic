@@ -88,4 +88,4 @@ happened before 03:10, and one at 06:36. No timeout came twice in a row
 [docs/media/board-soak-2026-12-10/](media/board-soak-2026-12-10/):
 `status.md` (the harness's table, every 10 minutes), `soak.log` (timeouts and
 the final counts), `chain.log`, `soak.py`, and `raw.tar.gz` (all 577 command
-logs). Each file's SHA-256 is in `SHA256SUMS`.
+logs). Each file's SHA-256 is in `SHA256SUMS`. Before publishing, one local path in `soak.py` was replaced by `<checkout>` and the archive was repacked with a neutral owner name; the log contents are unchanged.
