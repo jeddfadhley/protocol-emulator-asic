@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, STORY_SMALL, run, t
+from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -70,7 +70,7 @@ def next_page(url, label):
 
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
-<p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}<span class="cond">{escape(STORY_SMALL)}</span></p>
+<p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
 <p class="lede">{escape(STORY_SENTENCE)} One chip speaks UART, SPI, I²C, USB, CAN and Ethernet by loading a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
 <p class="lede">Scope: programs whose branches and waits do not depend on the data (a tested tool qualifies {t("timing-fixed")} of {t("timing-writers")} shipped); blind tests in simulation; no silicon yet. <a href="verification.html#limits">Limits</a></p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; static timing passes at {t("signoff-clock")}; simulated with timing at {t("gl-timed-clock")}.</p>

@@ -263,7 +263,7 @@ def run(key, label):
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
 # The description repeats blind-total in words; keep them in step.
-DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SMALL} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
+DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules, judged on the reference model; the 68th in one labelled follow-up. "
                f"Runs on a Basys 3 FPGA board; static timing passes at {N['signoff-clock']} under the template I/O constraints; "
