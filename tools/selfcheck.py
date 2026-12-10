@@ -11,6 +11,7 @@
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
 7. Commit links on public pages point at commits in this branch's history.
+8. Warning only: cited CI runs whose input files differ at HEAD (tools/fingerprint.py check).
 """
 import re
 import sys
@@ -182,6 +183,24 @@ def check_writeup(bad):
             bad.append(f"writeup cites run {run}, which is not a sitenums value")
 
 
+def check_fingerprints():
+    """Warn (not fail) for each cited evidence run whose input files differ at HEAD (tools/fingerprint.py)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import fingerprint
+        rows = fingerprint.check_rows()
+    except Exception as e:  # no git, or a shallow clone without the run commits
+        print(f"selfcheck: warning: evidence fingerprints not checked ({e})")
+        return
+    ev = [r for r in rows if r["role"] == "evidence"]
+    for r in ev:
+        if r["status"] != "IDENTICAL":
+            print(f"selfcheck: warning: cited run {r['id']} ({r['workflow']}, {r['commit']}) inputs {r['status']}: "
+                  f"{fingerprint.changed_text(r)}")
+    print(f"selfcheck: evidence fingerprints: {sum(r['status'] == 'IDENTICAL' for r in ev)} of {len(ev)} cited runs "
+          "have identical inputs at HEAD (docs/evidence-fingerprints.md)")
+
+
 def main():
     bad = []
     for rel in PUBLIC:
@@ -259,6 +278,7 @@ def main():
             bad.append(f"README cites run {run}, which is not a sitenums value")
     check_writeup(bad)
     check_power(bad)
+    check_fingerprints()
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")

@@ -396,3 +396,7 @@ python3 test/stranger_rtl.py test1 test2        # stranger attempts on RTL
 cocotb's Makefile cannot handle a space in the project path. Run from a
 path without spaces, for example through a symlink. More commands are in
 [verification-details.md, section 11](verification-details.md#11-running-everything-locally).
+
+### Which cited runs still match the current files
+
+A commit that changes only wording starts no CI runs. `python3 tools/fingerprint.py check` compares, offline, the input files of every cited run with the current commit and prints IDENTICAL or CHANGED with the changed files. The result is in [evidence-fingerprints.md](evidence-fingerprints.md).
