@@ -80,7 +80,7 @@ LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the 
 WRITEUP_NUMS = [
     (r"Tiny Tapeout (8 × 4 tiles)", "tile", None),
     (r"firmware assumes (\d+ MHz)", "run-clock", None),
-    (r"static timing at (\d+ MHz)", "signoff-clock", None),
+    (r"template STA at (\d+ MHz)", "signoff-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
     (r"(\d+) deliberately weakened versions", "pad-neg", None),
     (r"and all (\d+) do", "pad-neg", None),

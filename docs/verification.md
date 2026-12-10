@@ -411,7 +411,7 @@ $ python3 -m pemu.asm --timing programs/uart_tx.pasm
 the MAC are free inputs, and the 15 outputs are every driven pad except
 SPI MISO. A `skip` can cancel one listed write and leave a later one, so
 the data chooses which listed instants carry an edge. In the manual
-proof, all 15 planted errors are caught.
+proof, all 15 planted errors are caught (9 in the spec, 6 in a copy of the RTL).
 
 **Model.** A second model written from the manual agrees in 650 of 650 runs
 with the reference model ([sw/indep/diff.py](../sw/indep/diff.py), a step
@@ -452,8 +452,9 @@ had 0 errors.
 | Fill | 54,280 | 422,525 | 35.0% |
 
 Utilisation is 61.4% with the macros and 53.0% of the area the macros leave.
-Placement density is capped at 55% because
-60% and 65% failed to route (`src/config.json`). Two trials of a fourth
+The placement density setting is 55% because settings of
+60% and 65% failed to route (`src/config.json`); timing-driven placement
+then raised its own target to 60.5% (`GPL-0110` in the run log). Two trials of a fourth
 engine did not route. DRC ran in KLayout. LVS ran on the routed DEF with cells
 and SRAMs as black boxes; the [GDS read-back](layout-eq.md) checks the
 GDS wiring and cell shapes, and SRAM internals stay unchecked.

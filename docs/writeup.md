@@ -15,7 +15,7 @@ The data can't move an edge.
 
 Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. One chip speaks UART, USB, CAN, Ethernet and more by loading a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges.
 
-Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (in simulation, transmit only), and a one-clock spread measured on an FPGA board. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (60 at the first attempt; in simulation, transmit only), and a one-clock spread measured on an FPGA board. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
@@ -47,7 +47,7 @@ The assembler does the sum. Its timing pass lists the tick of every pin write an
 | 31 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
 | 25 | write no output pin |
 
-Of the 47 shipped pin-writing configurations, 16 qualify by this tested, unproved tool, UART transmit and the SPI controller among them. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged: those protocols themselves make timing depend on the data. [Reasons, program by program](timing-table.md)
+Of the 47 shipped pin-writing configurations, 16 qualify by this tool, UART transmit and the SPI controller among them. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged. For I²C, USB, Ethernet and CAN the protocol makes timing depend on the data; for JTAG and SWD it is the firmware's design (the host's command word sets the cycle count), and for WS2812 a firmware choice (a 1 bit is one tick longer than a 0). [Reasons, program by program](timing-table.md)
 
 The instruction set follows the RP2040's PIO, a small programmable I/O block, and adds waits with timeouts, a CRC unit, a line decoder for USB, CAN and Ethernet receivers, and pin writes half a clock late. [Manual](isa.md#overview) · [Pins](../info.yaml)
 
@@ -74,7 +74,7 @@ AI wrote all of it: AI tools (Claude, and for some RTL and proof work OpenAI's G
 
 sigrok has 68 decoders that read raw logic signals. A fresh AI agent wrote a transmitter for each, and sigrok judged it.
 
-**67 of 68**: sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent; the 68th passed in a labelled follow-up (ir_irmp, after a rig fix). The 67 is the strict count, under rules written down beforehand ("pre-registered"), on the reference model, transmitters only. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. [How the 67 were counted](#limits) · [Every decoder](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round by round](verification.md#blind-tests-rounds-and-counts)
+**67 of 68**: sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent: 60 of 68 at the first attempt, 67 with retries; the 68th passed in a labelled follow-up (ir_irmp, after a rig fix). The 67 is the strict count, under rules written down beforehand ("pre-registered"), on the reference model, transmitters only. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. [How the 67 were counted](#limits) · [Every decoder](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round by round](verification.md#blind-tests-rounds-and-counts)
 
 Rerun on the RTL through the real SPI pins, 57 of 60 counted attempts decode (the 60 counted through Round 3). [run 48399534695](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48399534695)
 
@@ -132,7 +132,7 @@ Each board run is kept as a **witness folder**: raw captures, logs, commands, an
 | Setup slack at 66 MHz, slow corner | +0.617 ns |
 | DRC, LVS, antenna | 0, 0, 0; precheck passes; LVS treats cells and SRAMs as black boxes |
 
-The firmware assumes 50 MHz. The layout passes static timing at 66 MHz under the template I/O constraints; that is static timing only, and timed simulation ran at 50 MHz. [Sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
+The firmware assumes 50 MHz. The layout passes the template STA at 66 MHz (generic I/O constraints, one RC corner); that is static timing only, and timed simulation ran at 50 MHz. The flow's vectorless power estimate at 66 MHz is 17.9 mW typical and 22.3 mW at the fast corner; about 13 mW at 50 MHz from gate-level activity ([power](power.md)). The flow's IR-drop step had no voltage sources, so it shows nothing about IR drop. [Sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
 
 Area, from the flow's final cell report. The core is 1,208,173 µm² (8 × 4 tiles); percentages are of the core. Two rows under 1.5% are left to the full table.
 
@@ -145,7 +145,7 @@ Area, from the flow's final cell report. The core is 1,208,173 µm² (8 × 4 til
 | **Placed total** | **40,549** | **741,747** | **61.4%** |
 | Fill | 54,280 | 422,525 | 35.0% |
 
-Utilisation is 61.4% with the macros. Routing sets the limit, not area: with this flow configuration the layout does not route above 55% placement density, about 30% of the standard-cell area is repair buffers, and two trials of a fourth engine did not route. [Area and timing records](verification.md#records-behind-the-write-up)
+Utilisation is 61.4% with the macros. Routing sets the limit, not area: with this flow configuration a placement density setting above 55% did not route (timing-driven placement then raised its own target to 60.5%), about 30% of the standard-cell area is repair buffers, and two trials of a fourth engine did not route. [Area and timing records](verification.md#records-behind-the-write-up)
 
 ## Limits
 
@@ -155,7 +155,7 @@ Utilisation is 61.4% with the macros. Routing sets the limit, not area: with thi
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 - How the 67 were counted. Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). Judged by sigrok on the reference model, transmitters only. The sweep's attempts were committed after its seed was published. dcf77 and ir_nec declare slower chip clocks (10 kHz and 1 MHz).
 - On the RTL, 3 of the 60 rerun attempts do not decode: LFAST and FlexRay need a host word every 100 to 160 clocks, and an SPI write takes about 220; dcf77 misses its first minute marker. Round 4's seven have not been rerun on the RTL, and no attempt has been rerun on the board.
-- The 66 MHz figure is static timing only. Paths launched on the falling clock edge get half a period: +0.975 ns of slack at the pads and +0.759 ns inside, slow corner, 50% duty cycle assumed.
+- The 66 MHz figure is the template STA only (generic I/O constraints, one RC corner). Paths launched on the falling clock edge get half a period: +0.975 ns of slack at the pads and +0.759 ns inside, slow corner, 50% duty cycle assumed.
 - The 48 weakened proofs run in a reduced harness. The reflex proof covers one program. The manual proof covers one engine, not clocks where the host or DMA touches it, nor the shared packet RAM, DMA and multiplier.
 - The same AI model family wrote the chip, the blind attempts and the audits of those attempts.
 
@@ -171,6 +171,6 @@ Once, from the repository root (Python 3.12; check 2 also needs yosys and yices,
 | 2. Data cannot add a pin-change instant in one engine (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | Whole chip, 47 min: [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) |
 | 3. The RTL equals the Python model on every clock (in CI; 15 min locally with `./reproduce.sh --only cosim -j4`) | open the run | lockstep, 150 random programs x 3,000 clocks per CI run | [Long run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
 | 4. A blind-written protocol passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
-| 5. Shipped firmware passes sigrok's decoders (1 min) | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` | [sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
+| 5. Shipped firmware passes sigrok's decoders, run in-process by the project's Python harness; `sigrok-cli` itself runs in CI (1 min) | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` | [sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
 
 All checks at once: `./reproduce.sh -j4` (30 to 45 minutes on four cores).
