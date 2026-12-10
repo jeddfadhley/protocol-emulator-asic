@@ -113,9 +113,6 @@ def test_receive_cli_options(tmp_path):
 def test_receive_round_number():
     # RECEIVE-PREREG.md names the draw round with its time; the formula must hold
     import re
-    if not os.path.exists(os.path.join(STRANGER, "RECEIVE-PREREG.md")):
-        import pytest
-        pytest.skip("harness commit, before the pre-registration text")
     text = open(os.path.join(STRANGER, "RECEIVE-PREREG.md")).read()
     m = re.search(r"draw: drand quicknet round \*\*(\d+)\*\*, published at \*\*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC\*\*", text)
     assert m, "RECEIVE-PREREG.md must name the draw round and its time"

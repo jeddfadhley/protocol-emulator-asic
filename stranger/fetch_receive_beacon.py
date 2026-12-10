@@ -1,6 +1,8 @@
 """The receive round's seed (RECEIVE-PREREG.md): drand quicknet round 34731412 (2026-12-11 14:00:00 UTC).
 
     python3 stranger/fetch_receive_beacon.py [--late] [OUTDIR]
+    python3 stranger/fetch_receive_beacon.py --draw [OUTDIR]   # the draw's round 34706812
+                                    # (2026-12-10 17:30:00 UTC) -> beacon-receive-draw.txt
 
 --late: round 34757812 (2026-12-12 12:00:00 UTC) instead, the fallback that
 RECEIVE-PREREG.md fixes for the case that a programmer session is still
@@ -21,12 +23,13 @@ import sys
 import time
 import urllib.request
 
-ROUND = 34757812 if "--late" in sys.argv else 34731412
+DRAW = "--draw" in sys.argv         # the draw's round (2026-12-10 17:30:00 UTC), not the seed
+ROUND = 34706812 if DRAW else 34757812 if "--late" in sys.argv else 34731412
 CHAIN = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"
 RELAYS = ["https://api.drand.sh", "https://drand.cloudflare.com", "https://api2.drand.sh",
           "https://api3.drand.sh"]
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "beacon-receive.txt")
+OUT = os.path.join(HERE, "beacon-receive-draw.txt" if DRAW else "beacon-receive.txt")
 
 
 def get(relay):
@@ -38,7 +41,7 @@ def get(relay):
 
 def main(outdir):
     if os.path.exists(OUT):
-        print("beacon-receive.txt exists:", open(OUT).read().strip())
+        print(os.path.basename(OUT), "exists:", open(OUT).read().strip())
         return 0
     deadline = time.time() + 5.5 * 3600
     while True:
@@ -68,12 +71,12 @@ def main(outdir):
     os.makedirs(outdir, exist_ok=True)
     for relay, t in zip(used, texts):
         name = relay.split("//")[1].replace(".", "_")
-        with open(os.path.join(outdir, f"beacon-receive-{name}.json"), "w") as f:
+        with open(os.path.join(outdir, f"{os.path.basename(OUT)[:-4]}-{name}.json"), "w") as f:
             f.write(t)
     print(f"drand round {ROUND}: {keys[0][1]} (same on {', '.join(used)})")
     return 0
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--late"]
+    args = [a for a in sys.argv[1:] if a not in ("--late", "--draw")]
     sys.exit(main(args[0] if args else os.path.join(HERE, "results-receive")))
