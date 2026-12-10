@@ -219,6 +219,15 @@ N = {
     "gl-slow66-random-run": "48445320927",
     "gl-xprop-sims": "212",
     "gl-xprop-run": "48445324960",
+    # Overnight board soak, 9-10 Dec (docs/board-soak.md; docs/media/board-soak-2026-12-10/status.md line 50): Basys 3,
+    # three-engine lockstep and on-chip-loopback BERT, 23:56:59 to 08:01:52 GMT; host tool board-counterparty 38eb562b.
+    "soak-lockstep-runs": "196",
+    "soak-ticks": "294,000",
+    "soak-mismatches": "0",
+    "soak-bert-runs": "185",
+    "soak-bert-bits": "1,204,253,046",
+    "soak-bert-errors": "0",
+    "soak-reruns": "11",
     # The five "Check it yourself" commands on clean machines (docs/repro-check.md): run 48473470266, all five pass on
     # Ubuntu 24.04 (container and runner); on macOS four pass and check 3 runs in the Codespace (needs Icarus 12).
     "repro-check-run": "48473470266",

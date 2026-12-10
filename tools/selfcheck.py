@@ -11,6 +11,7 @@
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
 7. Commit links on public pages point at commits in this branch's history.
+8. docs/board-soak.md's counts equal the sitenums soak-* keys, and docs/verification.md links it.
 """
 import re
 import sys
@@ -27,7 +28,7 @@ PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md
           "test/board/2026-12-09-suite/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
           "tools/reproduce.py", "docs/site/scrolly.py", "docs/site/results.py", "docs/layout-eq.md", "docs/v5-layout-notes.md",
           "docs/site/front.py", "docs/site/components.py", "docs/site/manuals.py", "docs/site/build_site.py",
-          "docs/site/sitenums.py", "docs/judges.md"]
+          "docs/site/sitenums.py", "docs/judges.md", "docs/board-soak.md"]
 
 BANNED = [r"\{\{[A-Z_ ]+\}\}", r"\bTODO\b", r"TODO-LOCK", r"<!--\s*LOCK:", r"^LOCK:", r"todo-lock", r"\bpending\b", r"still running",
           r"had not finished when", r"gate level running", r"given only the manual", r"cannot enumerate",
@@ -149,6 +150,36 @@ VERIFICATION_NUMS = [
     (r"leaving (\d+) open", "mutate-open", None),
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
 ]
+
+
+# docs/board-soak.md phrase -> sitenums key: the soak's counts (its result table) equal sitenums.
+SOAK_NUMS = [
+    (r"\| (\d+) runs, [\d,]+ ticks, \d+ mismatches \|", "soak-lockstep-runs"),
+    (r"\| \d+ runs, ([\d,]+) ticks, \d+ mismatches \|", "soak-ticks"),
+    (r"\| \d+ runs, [\d,]+ ticks, (\d+) mismatches \|", "soak-mismatches"),
+    (r"\| (\d+) runs, [\d,]+ bits, \d+ errors \|", "soak-bert-runs"),
+    (r"\| \d+ runs, ([\d,]+) bits, \d+ errors \|", "soak-bert-bits"),
+    (r"\| \d+ runs, [\d,]+ bits, (\d+) errors \|", "soak-bert-errors"),
+    (r"\| Programs rerun after a lost USB reply \| (\d+),", "soak-reruns"),
+]
+
+
+def check_soak(bad):
+    """docs/board-soak.md's result table equals sitenums, its rerun table has soak-reruns rows,
+    and docs/verification.md links it."""
+    text = (ROOT / "docs" / "board-soak.md").read_text()
+    for pat, key in SOAK_NUMS:
+        hits = re.findall(pat, text)
+        if not hits:
+            bad.append(f"board-soak: no match for {key} ({pat})")
+        for got in hits:
+            if got != str(N[key]):
+                bad.append(f"board-soak: {key} says {got!r}, sitenums has {N[key]!r}")
+    rows = re.findall(r"^\| \d\d:\d\d:\d\d \| \d+ \| \d+ \| `raw/", text, flags=re.M)
+    if str(len(rows)) != str(N["soak-reruns"]):
+        bad.append(f"board-soak: {len(rows)} rerun rows, sitenums soak-reruns is {N['soak-reruns']}")
+    if "(board-soak.md)" not in (ROOT / "docs" / "verification.md").read_text():
+        bad.append("verification: docs/verification.md does not link board-soak.md")
 
 
 POWER_ROWS = [("idle after reset", "power-idle"), ("UART TX 115200", "power-uart"), ("VGA on engines", "power-vga"),
@@ -286,6 +317,7 @@ def main():
             bad.append(f"README cites run {run}, which is not a sitenums value")
     check_writeup(bad)
     check_power(bad)
+    check_soak(bad)
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")

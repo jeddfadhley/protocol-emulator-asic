@@ -1,0 +1,4 @@
+23:50:09 seed 3: PEMU lockstep PASSED: 6000 ticks, 3 engines, every register equal to the model exit=0 
+23:56:59 seed 4: PEMU lockstep PASSED: 6000 ticks, 3 engines, every register equal to the model exit=0 
+23:56:59 soak start, 8.050057929754256 h (ends 08:00)
+08:01:52 soak finished
