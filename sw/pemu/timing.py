@@ -180,6 +180,10 @@ class Cfg:
                 raise ValueError(f"{f} must be 0..16 (0 means 16), not {v}")
             if v == 0:
                 object.__setattr__(self, f, 16)
+        for f in ("x", "y", "crc"):
+            v = getattr(self, f)
+            if v is not None and not 0 <= v <= M16:
+                raise ValueError(f"{f} must be 0..0xFFFF, not {v}")
 
     def text(self):
         parts = []
@@ -211,7 +215,13 @@ def parse_cfg(text):
         k = k.strip().lower()
         if k not in TIMING_FIELDS:
             raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS)})")
-        kw[k] = int(v, 0) if k.endswith("thresh") or k in ("x", "y", "crc") else (v.strip().lower() not in ("0", "false", "no") if v else True)
+        if k.endswith("thresh") or k in ("x", "y", "crc"):
+            kw[k] = int(v, 0)
+        else:
+            b = v.strip().lower() if v else "1"
+            if b not in ("0", "1", "false", "true", "no", "yes"):
+                raise ValueError(f"'{k}' takes 0 or 1, not '{v}'")
+            kw[k] = b in ("1", "true", "yes")
     return Cfg(**kw)
 
 
@@ -1286,7 +1296,8 @@ def report(res, title=None):
         out.append(f"; {INCOMPLETE}")
     elif res.writes_pins and not res.flags:
         out.append(f"; not flagged ({res.cfg.text()}): data cannot move a pin write to another tick; "
-                   "it chooses only the values written and, through a `skip`, whether a listed write happens")
+                   "it chooses only the values written and, through a `skip`, whether a listed write happens. "
+                   "Tested, not proved: docs/timing-soundness.md")
     for w in dict.fromkeys(res.warnings):
         out.append(f"; warning: {w}")
     return "\n".join(out)
@@ -1444,7 +1455,13 @@ def main(argv=None):
     except AsmError as exc:
         print(f"{args.source}: {exc}", file=sys.stderr)
         return 1
-    cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+    try:
+        cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+    except ValueError as exc:
+        # a configuration the tool does not model: no verdict at all
+        print(f"; INCOMPLETE: no guarantee (configuration not modelled: {exc})")
+        print(f"{args.source}: INCOMPLETE: no guarantee ({exc})", file=sys.stderr)
+        return 2
     rc = 0
     for cfg in cfgs:
         res = analyse(prog, cfg)

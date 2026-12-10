@@ -725,3 +725,17 @@ def test_moves_table_matches_the_model():
                     assert new == old[regs[eff[1]]], (hex(word), r, eff)
                 elif eff[0] == "dec":
                     assert new == (old[r] - 1) & 0xFFFF, (hex(word), r)
+
+
+# ----- 7. configuration the tool does not model is refused (Judge 3 round 7, t0) -----
+
+def test_threshold_zero_means_sixteen_and_bad_config_is_refused():
+    from pemu.timing import main, parse_cfg
+    assert parse_cfg("pull_thresh=0") == Cfg() and parse_cfg("push_thresh=0") == Cfg()
+    for bad in ("pull_thresh=17", "push_thresh=-1", "x=0x10000", "crc32", "autopull=maybe", "loopback"):
+        with pytest.raises(ValueError):
+            parse_cfg(bad)
+    import os
+    t0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "r7_t0.pasm")
+    assert main([t0, "--config", "pull_thresh=17"]) == 2          # INCOMPLETE: no guarantee
+    assert main([t0, "--config", "pull_thresh=0"]) == 0           # read as 16: flagged, as the hardware
