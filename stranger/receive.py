@@ -154,7 +154,7 @@ def sources(role, decoder):
     elif role == "taskreview":          # decoder is "all": every task sheet and decoder
         base = RX
         for d in sorted(os.listdir(base)):
-            if os.path.isfile(os.path.join(base, d, "TASK.md")):
+            if os.path.isfile(os.path.join(base, d, "TASK.md")) and not d.startswith("example_"):
                 out[f"tasks/{d}/TASK.md"] = os.path.join(base, d, "TASK.md")
                 out.update(_walk(os.path.join(decoders_root(d), d), f"decoders/{d}"))
         out["tasks/leakscan.txt"] = os.path.join(base, "leakscan.txt")
@@ -163,7 +163,8 @@ def sources(role, decoder):
         del out["docs/isa.md"], out["docs/programming.md"]
     elif role == "reviewer":            # decoder is "all": every hand-in, task sheet and audit
         for d in sorted(os.listdir(HERE)):
-            if d.endswith(SUFFIX) and os.path.isdir(os.path.join(HERE, d)):
+            if d.endswith(SUFFIX) and os.path.isdir(os.path.join(HERE, d)) \
+                    and not d.startswith("example_"):
                 name = d[:-len(SUFFIX)]
                 for k, v in _walk(os.path.join(HERE, d), f"handins/{name}").items():
                     if not k.endswith("/attempt.py"):
@@ -357,7 +358,7 @@ def leakscan():
     out = []
     for d in sorted(os.listdir(base)):
         task = os.path.join(base, d, "TASK.md")
-        if not os.path.isfile(task):
+        if not os.path.isfile(task) or d.startswith("example_"):
             continue
         text = open(task).read()
         pd = os.path.join(decoders_root(d), d, "pd.py")
