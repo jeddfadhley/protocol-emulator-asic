@@ -1,0 +1,66 @@
+# Timed gate level at the signed-off clock (66 MHz)
+
+The layout is constrained and signed off at a 15.151515 ns clock (66 MHz,
+`src/config.json` `CLOCK_PERIOD`). This page reports simulations of the
+signed-off routed netlist at that clock with the layout's own cell delays,
+at the slow corner (1.08 V, 125 C) and the fast corner (1.32 V, -40 C).
+Firmware and the rest of the docs are written for 50 MHz; nothing here
+changes that.
+
+All numbers come from GitHub Actions run
+[48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)
+(random programs) and run
+[48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349)
+(chip tests), workflow `.github/workflows/gl-slow66.yaml` on branch
+`gl-slow66`.
+
+## What was simulated
+
+- **Netlist and delays:** the final netlist and SDF files of gds run
+  48342849016 (`lock-candidate`, commit `05ab6850b`). Icarus applies every
+  cell's path delays. The SRAM macros' SDF entries are removed before Icarus
+  reads the file (their bus-bit paths stopped annotation; `test/sdf.mk`).
+  A job fails on any `SDF ERROR` or `SDF WARNING` line; there were none.
+- **Clock:** 15.151515 ns (rounded to 15.152 ns, the simulator's 1 ps
+  resolution).
+- **Chip tests:** the 178 tests of every timed gate-level run (`test/test.py`
+  without the three long BERT runs), through the SPI pins.
+- **Random programs:** 200 cases from `test/fuzz_programs.py` (seeds 1-200):
+  three random engine programs, random configuration, DMA, MAC, random host
+  reads and writes, and random levels on every input pin, 2,080 clocks after
+  setup. Everything, setup included, goes through the pins as SPI frames
+  (`test/test_gl_fuzz.py`). The Python model (`sw/pemu/model.py`) is clocked
+  with the same pin levels and the bus events those frames produce. Just
+  before every clock edge the bench samples the pads and output enables, and
+  MISO on each clock where a host samples it. Each output enable, each driven
+  pin (pins 8-14 always, pins 0-7 while enabled) and each MISO sample must
+  equal the model's. The same 200 cases also run on the RTL, and each corner's
+  sampled pins are compared with the RTL's after each case's reset.
+
+## Results
+
+| Run | Slow corner | Fast corner |
+|---|---|---|
+| Chip tests (178) | 178 / 178 pass | 178 / 178 pass |
+| Random programs (200 cases, 10,534,496 clocks each corner) | 200 / 200 match the model | 200 / 200 match the model |
+| Driven pins equal to the RTL's, clock for clock | 200 / 200 | 200 / 200 |
+| X on a pad or enable after reset | 0 samples | 0 samples |
+
+Per corner the random programs checked 16,000 MISO samples and 82,401 pad
+changes predicted by the model. The RTL run of the same cases also matched
+the model in all 200.
+
+## Limits
+
+- Icarus does not run setup or hold checks: the PDK cells' timing checks are
+  removed (`test/sdf.mk`) and wire delays (INTERCONNECT) are not applied. A
+  pass shows the logic gives the right pins with the cell delays of each
+  corner. Setup and hold margins come from the layout flow's static timing
+  analysis.
+- The SRAM macros run as their behavioural model, without timing.
+- The pads (the Tiny Tapeout I/O ring) are outside this netlist.
+- 1,128 clocks over the 200 cases had a pad bit that differs from the model's
+  on a pin whose output enable was off, the same on the RTL and both corners.
+  That value reaches no pin. `test/fuzz_programs.py` (Verilator) counts it as
+  a mismatch: for example its seed 4 reports `pad_rise` on pin 1 while pin 1
+  is not driven.
