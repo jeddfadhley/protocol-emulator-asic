@@ -1,7 +1,7 @@
 # Receive round: results
 
 Pre-registration: [RECEIVE-PREREG.md](RECEIVE-PREREG.md). This file records
-what happened. **Status: in progress (programmer phase); no verdict exists yet.**
+what happened. **Status: every hand-in and review is committed; waiting for the seed; no verdict exists yet.**
 
 ## Record
 
@@ -15,6 +15,8 @@ what happened. **Status: in progress (programmer phase); no verdict exists yet.*
 | 2026-12-10 18:02 | programmer phase started (after the seal was on origin) | driver.log |
 | 2026-12-10 18:25 | the example on the RTL (receive.yaml job `kit`, run 48596507922 on `4ae28f7d`, queued on GitHub from 16:44): kit tests 30 passed; the example hand-in over SPI on Verilator: **PASS**, 12/12 messages, 72 host reads (limit 304), cocotb test PASS (lockstep with the model and the decoder's verdict on the RTL trace). The job itself ended red for the reason in deviation 3 | run 48596507922 |
 | 2026-12-10 18:58:00 to 19:11:53 | everything paused by the owner (deviation 4) | `~/stranger-rx-driver/pause.log` |
+| 2026-12-10 18:02 to 19:57 | programmer phase: 8 sessions, all ended normally (no `Continue.`; st7735 ended 19:16:24 and ir_rc5 19:57:42, both including the pause); all 8 hand-ins claim "pass" (st7735 with a stated limit); hand-ins pushed | `0b16d534` |
+| 2026-12-10 19:57 to 20:01 | hand-in reviewer session: 8 decoders, 0 host help, 0 breaches; pushed 17 h 58 min before the seed | `4073eaa4` |
 
 ## Deviations from the pre-registration
 
