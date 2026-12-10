@@ -250,8 +250,9 @@ More bugs found by the checks are listed in
   ten one-pin protocol captures
   ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)),
   and an XIAO hardware UART in both directions (forward PASS, reverse FAIL;
-  [test/board](../test/board/README.md)). No I²C, SPI or USB device has
-  answered. The FPGA is not the chip: its pads and clock are not the chip's.
+  [test/board](../test/board/README.md)). On 10 Dec two I²C devices answered
+  (an SGTL5000 codec and a XIAO I²C target; [lab record](../test/board/2026-12-10-lab/)); no SPI or USB
+  device has answered yet. The FPGA is not the chip: its pads and clock are not the chip's.
 - **Timed gate level leaves out three tests.** The timed run
   ([48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)) passes 178 tests at three corners but leaves out
   the three long bit-error-rate tests. The four SRAM macros run untimed:

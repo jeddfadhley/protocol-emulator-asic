@@ -48,7 +48,7 @@ PASS IF:
   - ID 0x5045, version 5, 50.000 MHz (+-0.01 %). Missing tools are listed, not failed.
 
 --- 2026-12-10 15:08:48  BOARD  lab-kit d95bbdb6aeda
-board: /dev/cu.usbserial-210183BFCE3D1: chip ID 0x5045, version 5, clock 50.000 MHz
+board: /dev/cu.usbserial-XXXXXXXXXXXXX: chip ID 0x5045, version 5, clock 50.000 MHz
   result chip_id = 20549
   result version = 5
   result clock_hz = 50000000
