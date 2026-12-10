@@ -159,6 +159,123 @@ def test_ce2_data_through_a_fifo_level_is_flagged():
     assert "TX FIFO" in res.flags[0]["detail"]
 
 
+# ----- 1b. Judge 3's round-3 counterexamples (CE-A, CE-B, CE-C, CE-T) -----
+
+def _edges(src, cfg, first_word, pre=2, pins=lambda t: 0, flags_at=lambda t: 0, ticks=60):
+    """The judge's setup: `pre` words before the start (the first one is the
+    data), GPIO levels pins(t), host flag sets flags_at(t); pin edge ticks."""
+    prog = assemble(src)
+    ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
+                      autopull=cfg.autopull, pull_thresh=cfg.pull_thresh)
+    e = Engine()
+    e.prog, e.trap = prog.prog_reg(0), prog.trap_reg()
+    e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
+    e.restart()
+    e.x, e.y = cfg.x or 0, cfg.y or 0
+    e.txf = [first_word] + [0] * (pre - 1)
+    imem = list(prog.code) + [0] * (512 - len(prog.code))
+    out, flags, edges = 0, 0, []
+    for t in range(ticks):
+        flags |= flags_at(t)
+        fx = Effects()
+        e.execute(pins(t), flags, imem, fx, None)
+        flags = (flags | fx.flag_set) & ~fx.flag_clr
+        if fx.tx_pop:
+            e.txf.pop(0)
+        new = (out & ~fx.out_mask) | (fx.out_val & fx.out_mask)
+        if new != out:
+            edges.append(t)
+        out = new
+    return edges
+
+
+CEA = """.wrap_target
+    pull
+    out x, 1
+    skip xodd
+    out null, 15        ; data decides whether the OSR count reaches 16
+    wake osre
+    wait 1 gpio 0
+    set pins, 1
+    set pins, 0
+.wrap
+"""
+
+CEA2 = """.wrap_target
+    pull
+    out x, 1
+    set y, 0
+    skip xodd
+    set y, 1
+    set x, 1
+    wake x==y
+    wait 1 gpio 0
+    set pins, 1
+    set pins, 0
+.wrap
+"""
+
+CEB = ("    pull\n    out x, 16\n    page 1\n    .word 0x0024\n    nop [6]\n    set pins, 1\n"
+       "    set pins, 0\n    .word 0x0000\n" + "    nop\n" * 60 +
+       "    set pins, 1\n    set pins, 0\n    page 0\n    .word 0x0000\n")
+
+CEC = """    jmp !x, fast
+    nop [6]
+fast:
+    set pins, 1
+    set pins, 0
+    pull
+    out x, 16
+    jmp tail
+.wrap
+tail:
+    nop
+"""
+
+CET = """    pull
+    out x, 1
+    skip !xodd
+    set flag, 0
+    wait 1 flag 0
+    set pins, 1
+    set pins, 0
+"""
+
+
+def test_cea_wake_constant_in_each_copy_is_flagged():
+    gpio = lambda t: 1 if 20 <= t <= 22 else 0
+    for src, line in ((CEA, 4), (CEA2, 5)):
+        assert _edges(src, Cfg(), 0x0000, 1, gpio) != _edges(src, Cfg(), 0xFFFF, 1, gpio)
+        res = analyse(assemble(src))
+        assert res.flagged and res.complete
+        assert [f["line"] for f in res.flags] == [line]          # the data `skip`
+        assert "wake" in res.flags[0]["detail"]
+
+
+def test_ceb_jump_under_page_is_a_decision():
+    assert _edges(CEB, Cfg(), 0x0000) != _edges(CEB, Cfg(), 0xFFFF)
+    res = analyse(assemble(CEB))
+    assert res.flagged and res.complete
+    assert [f["line"] for f in res.flags] == [4]                  # the `jmp !x` under `page 1`
+
+
+def test_cec_running_past_the_end_is_flagged():
+    assert _edges(CEC, Cfg(x=0), 0x0000) != _edges(CEC, Cfg(x=0), 0xFFFF)
+    res = analyse(assemble(CEC), Cfg(x=0))
+    assert res.flagged
+    assert any("past the last word" in f["why"] for f in res.flags)
+    # without any data at all: running off the end never qualifies
+    res = analyse(assemble("set pins, 1\n jmp 2\n.wrap\n nop\n"))
+    assert res.flagged and "past the last word" in res.flags[0]["why"]
+
+
+def test_cet_skip_through_a_flag_into_a_wait_is_flagged():
+    host = lambda t: 1 if t == 20 else 0
+    assert _edges(CET, Cfg(), 0x8000, flags_at=host) != _edges(CET, Cfg(), 0x0000, flags_at=host)
+    res = analyse(assemble(CET))
+    assert [f["line"] for f in res.flags] == [3] and "flag 0" in res.flags[0]["detail"]
+
+
 # ----- 2. other ways data reaches event state or a wait -----
 
 def test_cancelled_wake_is_flagged():

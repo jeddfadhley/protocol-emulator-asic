@@ -1,0 +1,89 @@
+name: Timing pass, bounded exhaustive check
+# Every program of N instructions over an alphabet (sw/tests/timing_enum.py):
+# for each one the timing pass does not flag, the model runs it over every
+# data value of a small domain and the per-tick record must not change.
+on:
+  workflow_dispatch:
+    inputs:
+      alphabet:
+        description: full or reduced
+        type: choice
+        options: [full, reduced]
+        default: full
+      n:
+        description: Program length
+        type: number
+        default: 3
+      shards:
+        description: Number of jobs
+        type: number
+        default: 40
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - id: p
+        run: python3 -c "print('shards=' + str(list(range(${{ inputs.shards }}))))" >> "$GITHUB_OUTPUT"
+
+  enum:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Enumerate shard ${{ matrix.shard }}
+        working-directory: sw
+        run: |
+          python tests/timing_enum.py --alphabet ${{ inputs.alphabet }} --n ${{ inputs.n }} \
+            --shard ${{ matrix.shard }}/${{ inputs.shards }} --out ../enum-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: enum-${{ matrix.shard }}
+          path: enum-${{ matrix.shard }}.json
+
+  summary:
+    needs: enum
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Totals
+        run: |
+          python3 - <<'EOF'
+          import glob, json
+          parts = [json.load(open(p)) for p in sorted(glob.glob("parts/enum-*.json"))]
+          keys = ["programs", "cases", "no_pins", "flagged", "incomplete", "qualified", "no_data", "checked_runs", "holes"]
+          tot = {k: sum(p[k] for p in parts) for k in keys}
+          tot.update(shards_reported=len(parts), alphabet=parts[0]["alphabet"], n=parts[0]["n"],
+                     letters=parts[0]["letters"], cap=parts[0]["cap"])
+          holes = [h for p in parts for h in p["hole_list"]]
+          print(json.dumps(tot, indent=1))
+          for h in holes[:50]:
+              print("HOLE", json.dumps(h))
+          json.dump(dict(totals=tot, holes=holes), open("enum-summary.json", "w"), indent=1)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("```\n" + json.dumps(tot, indent=1) + "\n```\n")
+          raise SystemExit(1 if holes or tot["shards_reported"] == 0 else 0)
+          EOF
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: enum-summary
+          path: enum-summary.json

@@ -306,6 +306,11 @@ def _needs(prog, cfg):
     live = set()
     flows = []   # (dst, srcs): dst's value comes from srcs
     srcname = {1: "x", 2: "y", 4: "crc", 6: "isr"}
+    # the pages a jump at pc can go to: its own, and the page armed by a `page` just before it
+    pages = {}
+    for q, w in enumerate(prog.code):
+        if w >> 13 == OP_SET and (w >> 5) & 7 == 7:
+            pages.setdefault(next_pc(prog, q), set()).add(w & 7)
     for pc, w in enumerate(prog.code):
         op = w >> 13
         if op == OP_PUSHPULL and not w & 16 and w & 0x40:   # ifempty / iffull
@@ -316,7 +321,8 @@ def _needs(prog, cfg):
         elif op in (OP_JMP, OP_JMP_HI):
             cond = (w >> 5) & 7
             tgt = (w & 31) | (32 if op == OP_JMP_HI else 0)
-            same = tgt == (next_pc(prog, pc) & 63) and pc + 1 < len(prog.code)
+            npc = next_pc(prog, pc)
+            same = npc < len(prog.code) and all(p << 6 | tgt == npc for p in pages.get(pc, set()) | {pc >> 6})
             if cond == 7:
                 oc = True
             elif not same:
@@ -426,8 +432,9 @@ def step_info(prog, cfg, s):
         if wake:
             # an armed condition on X or Y can end the wait; on a flag, a FIFO
             # level or the pin (JMP_PIN), it is an event like the wait's own
-            _, k, why = _cond(wake & 31, x, y, oc, cfg)
-            wk = (None, "") if k == "event" or (wake & 15) == 6 else (k, why)
+            r, k, why = _cond(wake & 31, x, y, oc, cfg)
+            # (fork kind or None, what it reads, the result when each copy knows it)
+            wk = (None, "", None) if k == "event" or (wake & 15) == 6 else (k, why, r)
         return anchor([st()], what, trap, acts, wk)
 
     if op == OP_IN:
@@ -663,6 +670,7 @@ def analyse(prog, cfg=None):
     s0 = initial_state(cfg)
     roots = {"start": ({s0}, 0, ())}
     seen, todo = {s0}, [s0]
+    off_from = {}   # pc past the program -> a pc that goes there
     while todo:
         s = todo.pop()
         inf = info(s)
@@ -679,6 +687,8 @@ def analyse(prog, cfg=None):
                 roots.setdefault(("trap", s[0]), (set(), 1, ()))[0].add(inf.trap)
                 nxt.append(inf.trap)
         for t in nxt:
+            if t[0] >= len(prog.code):
+                off_from.setdefault(t[0], s[0])
             if t not in seen:
                 seen.add(t)
                 todo.append(t)
@@ -687,6 +697,10 @@ def analyse(prog, cfg=None):
                     res.warnings.append(f"over {NODE_LIMIT} reachable states; stopped")
                     return res
     res.states = len(seen)
+    for off, pc in sorted(off_from.items()):
+        # what runs there is whatever instruction memory holds: no guarantee for any data
+        _flag(res, prog, set(), pc, f"nothing (it can go to word {off}, past the last word)",
+              "the engine then runs whatever instruction memory holds there, so no timing is guaranteed")
 
     # Phase 2: one graph per anchor, from all the states it completes into.
     for aid, (starts, first, own0) in roots.items():
@@ -709,8 +723,7 @@ def analyse(prog, cfg=None):
         offs = _segment_offsets(order, edges, len(starts), first)
         for s, o in offs.items():
             inf = info(s)
-            if inf.kind == "off":
-                res.warnings.append(f"can run past the last word (pc {s[0]}) after {res.anchors[aid]}")
+            if inf.kind == "off":   # flagged in phase 1
                 continue
             groups = inf.side + inf.own if inf.kind == "normal" else inf.side
             if groups:
@@ -932,7 +945,7 @@ def _flags(prog, cfg, res, info):
     start = (c0, c0)
     seen = {start}
     todo = [(start, None)]
-    flagged_at = set()
+    flagged_at = {f["pc"] for f in res.flags}
     while todo:
         (a, b), why0 = todo.pop()
         if len(seen) > PAIR_LIMIT:
@@ -942,7 +955,7 @@ def _flags(prog, cfg, res, info):
         nxt = []
         if a == b:
             kind, wr, nexts, inf = tick(a)
-            if kind == "off":
+            if kind == "off":   # flagged in phase 1
                 continue
             pc = a[0][0]
             if inf and _mac_data(inf.acts, True):
@@ -986,9 +999,13 @@ def _flags(prog, cfg, res, info):
                 continue
             if ka == "anchor" or kb == "anchor":
                 if ka == kb == "anchor" and a[0][0] == b[0][0]:
-                    pc, wk = a[0][0], ia.wake
-                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or (
-                            wk[0] == "host" and not _same_regs(a, b, _cond_regs(a[0][9]))))):
+                    pc, wk, wkb = a[0][0], ia.wake, ib.wake
+                    # the same condition code, and the same result in both copies: a known result
+                    # (a constant X or Y, the OSR count) must agree, a host-set one must read
+                    # equal registers, and one on data can differ
+                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or wkb[0] == "data" or wk[2] != wkb[2] or (
+                            (wk[0] == "host" or wkb[0] == "host")
+                            and not (wk[0] == wkb[0] and _same_regs(a, b, _cond_regs(a[0][9])))))):
                         _flag(res, prog, flagged_at, pc0, why0txt,
                               f"the copies reach {_src(prog, pc)} with different `wake` conditions, "
                               f"so the wait can end on different ticks")
