@@ -1,0 +1,258 @@
+# Power-on with every flip-flop and SRAM word X: each shipped program's
+# start-up and each protocol scenario on the signed-off routed netlist, with
+# its typical-corner delays at the documented 50 MHz clock, one fresh
+# simulation per test (test/test_gl_xprop.py). Fails if any X reaches a pad,
+# an output enable or engine timing state after reset. See docs/gl-xprop.md.
+#
+# Run: gh workflow run gl-xprop.yaml --ref gl-xprop [-f gds_run_id=48342849016]
+name: gl-xprop
+on:
+  # create: registers the workflow when the branch is pushed; the jobs are skipped.
+  create:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        type: string
+        default: '48342849016'
+      corner:
+        type: string
+        default: 'typ'
+      clk_ns:
+        type: string
+        default: '20'
+      shards:
+        type: string
+        default: '24'
+      filter:
+        description: 'only tests whose name matches this regex (empty: all)'
+        type: string
+        default: ''
+      slow:
+        description: 'scenarios left out (the timed gate-level runs leave out the same long BERT runs)'
+        type: string
+        default: 'test_x_scn_bert_long_run,test_x_scn_bert_jitter,test_x_scn_bert_frequency_offset'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Netlist, SDFs and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in/sdf
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          cp logs/runs/wokwi/final/sdf/*/*.sdf in/sdf/
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $LIB" >> in/gds.txt
+          sha256sum in/netlist.v | tee -a in/gds.txt
+          # no flip-flop has an asynchronous reset: count the flip-flops and
+          # what their RESET_B pins connect to (tie cells)
+          python3 - <<'EOF' | tee -a in/gds.txt
+          import re, collections
+          t = open("in/netlist.v").read()
+          ff = re.findall(r"(sg13cmos5l_df\w+)\s+\S+\s*\((.*?)\);", t, re.S)
+          ties = {n for n in re.findall(r"sg13cmos5l_tiehi\s+\S+\s*\(.*?\.L_HI\(([^)]*)\)", t, re.S)}
+          rb = [dict(re.findall(r"\.(\w+)\(([^)]*)\)", b)).get("RESET_B", "").strip() for _, b in ff]
+          print(f"flip-flops: {len(ff)} ({dict(collections.Counter(c for c, _ in ff))}); "
+                f"RESET_B on a tie-high cell: {sum(r in ties for r in rb)}; other: {sum(r not in ties for r in rb)}")
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xprop-inputs
+          path: in/
+          retention-days: 7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Split the tests into shards
+        id: split
+        env:
+          SHARDS: ${{ inputs.shards }}
+          FILTER: ${{ inputs.filter }}
+          SLOW: ${{ inputs.slow }}
+        run: |
+          python3 - <<'EOF'
+          import importlib, json, os, re, sys
+          sys.path[:0] = ["test", "sw"]
+          m = importlib.import_module("test_gl_xprop")
+          tests = [v.name for v in vars(m).values() if type(v).__name__ == "Test"]
+          slow = {s.strip() for s in os.environ["SLOW"].split(",") if s.strip()}
+          flt = os.environ["FILTER"].strip()
+          sel = [t for t in tests if t not in slow and (not flt or re.search(flt, t))]
+          n = min(int(os.environ["SHARDS"]), len(sel))
+          # programs are short, scenarios longer: deal them round-robin
+          shards = [sel[i::n] for i in range(n)]
+          inc = [{"shard": i, "n": len(s), "tests": " ".join(s)} for i, s in enumerate(shards)]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": inc}) + "\n")
+          json.dump({"selected": sel, "left_out": sorted(slow & set(tests))}, open("plan.json", "w"), indent=1)
+          print(len(sel), "tests in", n, "shards; left out:", sorted(slow & set(tests)))
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xprop-plan
+          path: plan.json
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: xprop ${{ matrix.shard }} (${{ matrix.n }} tests)
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: xprop-inputs
+          path: in
+
+      - name: One fresh simulation per test, everything X at power-on
+        env:
+          TESTS: ${{ matrix.tests }}
+          SHARD: ${{ matrix.shard }}
+          CORNER: ${{ inputs.corner }}
+          CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          IN=$PWD/in
+          OUT=$PWD/out; mkdir -p $OUT
+          SDF=$(ls $IN/sdf/*nom_${CORNER}_*.sdf | head -1)
+          export NETLIST=$IN/netlist.v PEMU_MEMINIT=x GLX_OUT=$OUT/glx_${SHARD}.jsonl
+          cd test
+          for t in $TESTS; do
+            s=$(date +%s)
+            set +e
+            COCOTB_RESULTS_FILE=$OUT/res_$t.xml \
+            make -f sdf.mk NETLIST=$NETLIST SDF=$SDF CELLS=$IN/stdcell.v UDP=$IN/udp.v CLK_NS=$CLK_NS \
+                 COCOTB_TEST_MODULES=test_gl_xprop COCOTB_TEST_FILTER="'\.$t\Z'" > $OUT/log_$t.txt 2>&1
+            set -e
+            echo "$t $(( $(date +%s) - s )) s: $(grep -oE 'TESTS=[0-9]+ PASS=[0-9]+ FAIL=[0-9]+' $OUT/log_$t.txt)"
+            grep -E "GLX_(RESET|SOURCE)|first_x\": \[" $OUT/log_$t.txt | cut -c1-800 || true
+            if grep -E "SDF (ERROR|WARNING)" $OUT/log_$t.txt; then echo "::error::SDF not fully read"; exit 1; fi
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: xprop-${{ matrix.shard }}
+          path: out/
+          retention-days: 30
+
+  merge:
+    needs: [plan, shard]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: xprop-*
+          path: res
+          merge-multiple: true
+
+      - name: Table
+        env:
+          CLK_NS: ${{ inputs.clk_ns }}
+          CORNER: ${{ inputs.corner }}
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import collections, glob, json, os
+          import xml.etree.ElementTree as ET
+          plan = json.load(open("res/plan.json"))
+          sel = plan["selected"]
+          rows = {}
+          resets = collections.Counter()
+          sources = []
+          for f in glob.glob("res/glx_*.jsonl"):
+              for line in open(f):
+                  tag, _, js = line.partition(" ")
+                  d = json.loads(js)
+                  if tag == "GLX_END":
+                      rows["test_x_" + d["test"].replace(":", "_", 1)] = d
+                  elif tag == "GLX_RESET":
+                      resets[d["rising_edges"]] += 1
+                  elif tag == "GLX_SOURCE":
+                      sources.append(d)
+          status = {}
+          for f in glob.glob("res/res_*.xml"):
+              for tc in ET.parse(f).getroot().iter("testcase"):
+                  if tc.find("skipped") is None:
+                      status[tc.get("name")] = "pass" if tc.find("failure") is None and tc.find("error") is None else "FAIL"
+          print(f"## Power-on X: {os.environ['CORNER']} corner, {os.environ['CLK_NS']} ns clock\n")
+          print(open("res/gds.txt").read().replace("\n", "; ") + "\n")
+          xs = [t for t in sel if rows.get(t, {}).get("first_x")]
+          errs = [t for t in sel if rows.get(t, {}).get("scenario_error")]
+          miss = [t for t in sel if t not in rows]
+          print(f"| tests | X after reset | scenario check failed | no result | MISO X clocks | rising edges of reset before pads and enables are defined: tests |")
+          print("|---:|---:|---:|---:|---:|---|")
+          print(f"| {len(sel)} | {len(xs)} | {len(errs)} | {len(miss)} | "
+                f"{sum(r.get('miso_x_clocks', 0) for r in rows.values())} | {dict(sorted(resets.items(), key=str))} |\n")
+          for t in xs:
+              print(f"- X: {t}: {rows[t]['first_x']}")
+          for t in errs:
+              print(f"- check failed: {t}: {rows[t]['scenario_error']}")
+          for t in miss:
+              print(f"- no result: {t} ({status.get(t, 'no xml')})")
+          for s in sources[:20]:
+              print(f"- source ({s['test']}, {s['net']}): {json.dumps(s['sources'][:6])}")
+          ends = collections.Counter()
+          for r in rows.values():
+              for k in r.get("x_named_nets_at_end", {}):
+                  ends[k] += 1
+          print("\nNamed nets still X at the end of a test (tests): " +
+                (", ".join(f"{k} ({v})" for k, v in ends.most_common(40)) or "none"))
+          open("verdict", "w").write("fail" if xs or miss or errs else "ok")
+          EOF
+          test "$(cat verdict)" = ok
