@@ -181,8 +181,7 @@ async def xprop(dut, body, name):
 
     cocotb.start_soon(reset_watch())
     await b.start_clock()   # rst_n low 10 clocks, then high (rtl_bench.py)
-    await RisingEdge(dut.clk)
-    released = get_sim_time("ns")
+    released = get_sim_time("ns")   # the program starts here, as in test.py
 
     async def out_watch(o):
         sig = getattr(dut, o)
