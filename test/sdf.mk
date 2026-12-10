@@ -17,6 +17,14 @@ export GATES ?= yes
 # (INTERCONNECT), and it does not run setup/hold checks: those come from the
 # layout flow's timing analysis. The cells' timing checks are removed here
 # because Icarus 12 leaves their delayed_* nets undriven (see Makefile).
+#
+# WIRES=yes (opt-in; needs an Icarus built from git master, which has SDF
+# INTERCONNECT and timing-check support that 12.0 lacks): also applies the
+# SDF's wire delays (INTERCONNECT, -ginterconnect) and keeps the cells'
+# $setuphold/$recrem/$width checks with the SDF's SETUP/HOLD/RECOVERY/REMOVAL/
+# WIDTH limits. A violation prints "Timing violation: ..." in the log and
+# drives the flop's notifier, so the flop goes to X as on a real violation.
+# The default (WIRES=no) is unchanged.
 
 SIM ?= icarus
 TOPLEVEL_LANG ?= verilog
@@ -29,6 +37,13 @@ export PYTHONPATH := $(PWD)/../sw:$(PYTHONPATH)
 export PEMU_CLK_NS := $(CLK_NS)
 
 TIMED_CELLS = $(PWD)/sim_build/sg13cmos5l_stdcell_timed.v
+WIRES ?= no
+ifeq ($(WIRES),yes)
+SIM_CELLS = $(CELLS)
+COMPILE_ARGS += -ginterconnect
+else
+SIM_CELLS = $(TIMED_CELLS)
+endif
 # The SDF without the SRAM macros' entries. Icarus cannot parse their bus-bit
 # IOPATHs (A_CLK A_DOUT[0]): it stops reading the file there, which left the
 # 1,551 cells after them (long-wire buffers) with no delays. The macro models
@@ -36,7 +51,7 @@ TIMED_CELLS = $(PWD)/sim_build/sg13cmos5l_stdcell_timed.v
 CELL_SDF = $(PWD)/sim_build/cells.sdf
 # v5: the SRAM macros run as their behavioural model (no timing)
 MACRO = $(PWD)/../macro
-VERILOG_SOURCES = $(TIMED_CELLS) $(UDP) $(NETLIST) $(PWD)/tb.v $(PWD)/sdf_annotate.v \
+VERILOG_SOURCES = $(SIM_CELLS) $(UDP) $(NETLIST) $(PWD)/tb.v $(PWD)/sdf_annotate.v \
     $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v \
     $(MACRO)/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v \
     $(MACRO)/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v
@@ -45,7 +60,7 @@ export COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
-$(SIM_BUILD)/sim.vvp: $(TIMED_CELLS) $(CELL_SDF)
+$(SIM_BUILD)/sim.vvp: $(SIM_CELLS) $(CELL_SDF)
 
 $(TIMED_CELLS): $(CELLS)
 	mkdir -p $(dir $@)
