@@ -6,11 +6,16 @@
 firmware the decoder accepts. **On private judging, 22 of 28 pass under the strictest rule** (withholding
 all five agents seen touching shared files); 26 if only the one agent that ran another agent's script is
 withheld; 27 on the raw judge verdicts. The one hard fail, ir_rc5, loaded a file that existed only in its
-sandbox. The public replay on GitHub ([sigrok 48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842), sigrok-cli built from source) gave the same decoder output as the stand-in on all 68 stranger attempts, the sweep's included. (Ubuntu's packaged libsigrokdecode 0.5.3, judged in the same run for reference, lacks one decoder and names some annotations differently, and differs on 20.)
+sandbox (graded fail here; [ROUND4.md](ROUND4.md) calls it a harness fault, because the firmware
+itself was never judged; either way it does not count, and ir_rc5 passed in Round 4). The public replay on GitHub ([sigrok 48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842), sigrok-cli built from source) gave the same decoder output as the stand-in on all 68 stranger attempts, the sweep's included. (Ubuntu's packaged libsigrokdecode 0.5.3, judged in the same run for reference, lacks one decoder and names some annotations differently, and differs on 20.)
 Both deductions are retrospective: the preregistration gives no scoring rule for an access breach.
+**Committed after the seed.** The sweep's attempts were first committed in `1cd26440` (2026-12-07
+23:22 UTC), after the judging seed, drand round 34625212, was published (21:30 UTC). That they
+existed before the seed rests on local session logs and the sandbox audit, not on a public commit
+(unlike Rounds 3 and 4, whose attempts were pushed before their seeds).
 [Preregistration at `86b2c06`](SWEEP.md) · [Interference evidence](results-sweep/interference.md)
 
-| Provisional count (private judging) | Sweep passes | Of 68 catalogue decoders |
+| Count (private judging; the public sigrok-cli replay agrees) | Sweep passes | Of 68 catalogue decoders |
 |---|---:|---:|
 | Withhold all five observed breaches | **22/28** | 59 |
 | Withhold the one agent that ran foreign code | **26/28** | 63 |
@@ -40,7 +45,9 @@ passes were graded as requiring no host help.
   reads** also matched. The stand-in decoder passed 26 of the 27 traces.
   At its declared 10 kHz chip
   clock, `dcf77` missed the first minute marker with SPI host timing.
-  The public sigrok-cli replay and FPGA-board run are outstanding.
+  The public sigrok-cli replay has since run (above); the FPGA-board run has not.
+  Rerun later with every host access over SPI on the lock RTL, the sweep's 22 counted passes
+  decode except dcf77 ([blind-controls.md](../docs/blind-controls.md)).
 
 ## How it ran
 
@@ -168,7 +175,7 @@ failed 12. Six decoders were absent from Ubuntu's older package.
 | A · Ubuntu decoders (report only) | 15 | – | 12 | 1 (ir_rc5) |
 | rule 8 · stand-in decoder on frozen RTL | 26 | – | 1 (dcf77) | 1 (ir_rc5) |
 
-| Provisional count | Sweep passes | Of 21 protocols | Of 7 measurements | Distinct protocols across all tests | Of 68 catalogue decoders |
+| Count (attempts committed after the seed; see top) | Sweep passes | Of 21 protocols | Of 7 measurements | Distinct protocols across all tests | Of 68 catalogue decoders |
 |---|---:|---:|---:|---:|---:|
 | Withhold all five observed breaches | 22/28 | 16 | 6 | 53 | 59 |
 | Withhold the one agent that ran foreign code | 26/28 | 20 | 6 | 57 | 63 |

@@ -13,11 +13,14 @@ RUNS = f"{REPO}/actions/runs/"
 # of the landing page, README, write-up, datasheet, info.yaml, the playground and the meta description, always followed by
 # STORY_CONDITION; tools/selfcheck.py flags any other wording.
 STORY_SENTENCE = "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does."
+# Panel round 3 (judge 3): the tool now checks flags and FIFO levels (docs/timing-soundness.md), so the old
+# "assumes flags and FIFO levels are data-independent" was stale.
 STORY_CONDITION = ("This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs "
-                   "that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent.")
+                   "that fail this; it is tested, not proved.")
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
-STORY_LINE = "Every edge lands on an instant fixed by the program, whatever the data."
+# Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
+STORY_LINE = "If no branch or wait depends on the data, every edge lands on an instant the program fixes."
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
@@ -25,11 +28,16 @@ STORY_LINE = "Every edge lands on an instant fixed by the program, whatever the 
 # host help in the follow-up run 48418378555 after a fix to our own CI step (ca510af1), not counted.
 HEADLINE_MODE = "strict"
 _HEADLINES = {
+    # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
+    # draw 1's nine were written for the earlier v4 manual, and two counted passes use host help.
     "strict": ("67 of 68",
-               "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent; 68 with one labelled "
-               "follow-up (ir_irmp, after a rig fix).",
-               "Counted under the pre-registered rules: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at "
-               "its first attempt) and 7 in Round 4. Judged by sigrok on the reference model, transmitters only."),
+               "sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent; the 68th passed in a "
+               "labelled follow-up (ir_irmp, after a rig fix).",
+               "Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, "
+               "each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this "
+               "chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a "
+               "harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). "
+               "Judged by sigrok on the reference model, transmitters only."),
     "68": ("68 of 68",
            "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent that sigrok accepts.",
            "60 counted by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt); 7 in Round 4; "
@@ -38,13 +46,19 @@ _HEADLINES = {
 }
 BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 # What was run on the RTL, said next to the headline on the Results page and in the README.
-BLIND_RTL = ("20 of the 68 (draws 1 and 2) were rerun on the RTL with every host access over SPI: 18 decode; LFAST and FlexRay "
-             "fail because SPI cannot feed them fast enough. In the sweep's RTL rerun dcf77 fails.")
+# Panel round 3: the 60 counted through Round 3 were rerun on the RTL in stranger-rtl set=blind60 (run 48399534695,
+# docs/blind-controls.md); Round 4's seven and the follow-up were not.
+BLIND_RTL = ("The 60 counted through Round 3 were rerun on the RTL with every host access over SPI: 57 decode, and the RTL "
+             "equals the model on every clock in all 60. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
+             "dcf77, at its declared 10 kHz clock, misses its first minute marker. Round 4's seven and the follow-up have "
+             "not been rerun on the RTL.")
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4).
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.",
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data (18 of the 47 shipped pin-writing configurations).",
+    # Panel round 3 (judge 3): the 18 comes from the tested tool, not the proof; ws2812 and ws2812_bridge branch on data
+    # with equal-length arms, outside Theorems P and C; only uart_tx is proved end to end (formal/ni_uart.v).
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 47 pin-writing configurations); two of those 18 (ws2812, ws2812_bridge) branch on data with equal-length arms, outside the proof, and only uart_tx is proved end to end.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
 ]
@@ -204,6 +218,8 @@ N = {
     "repro-run": "48274160339",  # reproduce --full on 269e657b
     "pad-minutes": "28 and 19 minutes",  # formal-pads 48342880770 jobs formal-pads and formal-pads-ct
     "mutate-yosys": "282 of 300",
+    "mutate-blind": "271 of 300",
+    "mutate-blind-run": "47550608043",  # pre-declared score, run 47550608043 (test/MUTATION_AUTO_RESULTS.md); 282 after 5 tests written against survivors
     "mutate-run": "48342886656",
     "cleanroom": "650 of 650",
     # ISA conformance proof (formal/isa.sh, branch formal-isa 5ccaf573): run 48385506852, BMC + k-induction, 4/4 covers, 15/15 mutations
@@ -248,5 +264,6 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 # The description repeats blind-total in words; keep them in step.
 DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
-               f"under the pre-registered rules, judged on the reference model; 68 with one labelled follow-up. "
-               f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']} under the template I/O constraints.")
+               f"under the pre-registered rules, judged on the reference model; the 68th in one labelled follow-up. "
+               f"Runs on a Basys 3 FPGA board; static timing passes at {N['signoff-clock']} under the template I/O constraints; "
+               f"simulated with timing at {N['run-clock']}.")

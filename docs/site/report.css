@@ -623,3 +623,6 @@ img.sized {height:auto}
 .report a.tour-btn:hover {background:var(--btn-hover)}
 @media(max-width:700px){.report a.tour-band {flex-wrap:wrap;gap:12px;padding:12px}.tour-band img {width:96px}.tour-band b {width:100%;text-align:center}}
 .report .extra-title > .stat {max-width:62ch;margin:28px 0}
+
+/* Panel round 3 (judge 4): the write-up's --timing listing scrolled sideways on phones; wrap it there instead. */
+@media (max-width:600px){.writeup pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:16px}}

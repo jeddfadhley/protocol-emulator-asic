@@ -148,8 +148,10 @@ SDK sets the RP2350 system clock to 100 MHz for this: the 12 MHz crystal
 through the PLL, divided by 2. The loader checks that the system clock
 divides exactly into a 50% duty clock, and stops the clock if it does not.
 For a 66 MHz test, use `chronium.Board(clock_hz=66_000_000)`, which gives
-a 132 MHz system clock. The layout is signed off at 66 MHz (`info.yaml`,
-`docs/info.md`).
+a 132 MHz system clock. 66 MHz is static timing only (+0.617 ns slow
+corner, template I/O constraints, 50% duty cycle assumed); timed
+simulation ran at 50 MHz, and nothing was simulated above it
+([docs/info.md](info.md)).
 
 The frequency is only as accurate as the board's crystal. The competition
 FAQ reports one demo board measured at +92 ppm, and says other boards will

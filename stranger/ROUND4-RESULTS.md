@@ -163,7 +163,10 @@ as a denial; the agent never listed or read `/opt/homebrew` itself.
 Transcripts and logs: local home paths replaced with `~`, the temp folder
 with `<tmp>`, the account name with `user` ([scrub_round3.py](scrub_round3.py)).
 One truncated home path in audit.txt was replaced by hand. The attempts
-(`stranger/<decoder>-r4/`) are byte-identical to the sandbox copies.
+(`stranger/<decoder>-r4/`) were not scrubbed: each folder has one commit, `aaf311b7`, pushed at
+19:44 UTC on 9 Dec, before the drand round 34682212 that seeded the judge (21:00 UTC), and none has
+changed since. The sandboxes themselves are not published, so that the commit equals the sandbox
+copy cannot be checked from the repository.
 
 ## Still to do
 

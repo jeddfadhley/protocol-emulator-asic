@@ -230,7 +230,7 @@ happened. Each was caught by a check, not by luck.
 | A timed gate-level run reported a pass with 1,551 cells carrying no delays | reading the SDF annotation log; the SDF step was fixed (`test/sdf.mk`) before run 48388480514 |
 | The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside them |
 | The DMX-to-LED bridge's predicted 120 ns window was one clock off | the board capture; the width was right, the position was corrected after the run, and the write-up says so |
-| Headline wording claimed more than the runs showed (simulated cell delays called real delays, a rerun mutation score called pre-declared, a 67-of-68 count against the pre-registered rule) | a five-judge review (10 Dec); each is reworded to what the run shows |
+| Headline wording claimed more than the runs showed (simulated cell delays called real delays, a rerun mutation score called pre-declared, a 68-of-68 headline where the pre-registered count was 67) | a five-judge review (10 Dec); each is reworded to what the run shows |
 
 One limit of simulation came up and is stated rather than hidden: earlier
 latch-based memories raised a hazard that zero-delay simulation cannot see.

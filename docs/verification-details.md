@@ -328,7 +328,13 @@ outcomes. In place of 4-5:
   autopush or autopull reads, under the same "only when read" rule as 4.
 
 Such a program's pad timing is a function only of when its inputs and
-FIFOs answer, never of its data, its registers or its `skip` outcomes.
+FIFOs answer, never of its data, its registers or its `skip` outcomes,
+provided no flag it waits on is written under a `skip` (by this or any
+engine). C2 assumes this; C1, being about the program text, does not check
+it. A C1 program can break C2 itself: `pull` / `out x, 1` /
+`skip !xodd` / `set flag, 0` / `wait 1 flag 0` / `set pins, 1` /
+`set pins, 0` moves its edges with the data bit (a review counterexample,
+10 Dec), so it is outside Theorem C, and the timing tool flags it.
 
 **The shipped UART TX (`formal/ni_uart.v`).** Two chips run the real
 `uart_tx` words after the real host setup (generated from `sw/` by
@@ -1509,7 +1515,7 @@ the timed runs found real problems. The v5 timed gate-level run is
 Like the runs below it applies cell delays from the sign-off SDF only: wire
 delays, setup/hold checks and SRAM timing are not included, so it cannot
 show a setup shortfall such as the -0.18 ns below; timing rests on static
-timing analysis. v5 layout figures are in [v5-layout-notes.md](v5-layout-notes.md).
+timing analysis. The lock layout's sign-off table is in [v5-layout-notes.md](v5-layout-notes.md#lock-layout-sign-off).
 
 ### Physical implementation
 
