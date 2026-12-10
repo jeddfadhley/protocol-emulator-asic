@@ -54,7 +54,7 @@ import time
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from pemu import sigrok
 from pemu.model import Core
@@ -129,6 +129,16 @@ class StrangerBench(RtlBench):
                 if ((pin_out ^ m.pin_out) & 0x7FFF & ~released) or ((pin_oe ^ m.pin_oe) & 0xFF):
                     self.mismatch = (self.cycles, f"pins: RTL out {pin_out:#06x} oe {pin_oe:#04x}, "
                                                   f"model out {m.pin_out & 0x7FFF:#06x} oe {m.pin_oe & 0xFF:#04x}")
+            if m is not None and self.mismatch is None:
+                # The SPI slave's SCK samples (pe_spi.v sck_s) are falling-edge
+                # flops, and bus_pre/bus_re decode them: read at the falling
+                # edge itself, they still show the previous clock's strobe,
+                # which the rising edge just gone has already acted on. Let
+                # the falling edge settle first (as test_gl_programs.py does),
+                # so the bus operation given to the model is the one the next
+                # rising edge acts on, and bus_rdata is the word the SPI slave
+                # loads at that edge. Pins are sampled above, before the settle.
+                await Timer(1, "ps")
                 we, re, pre, rc, addr, wdata, rdata = (int(s.value) for s in self.sig)
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
             self.wires = wires
