@@ -486,6 +486,49 @@ had 0 errors. After the WS2812 retiming, the recapture measured low times of 835
 the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks for a 1-bit low time of at least
 580 ns, so the [spec audit](spec-audit.md) lengthened it to 600 ns; that program has not been captured on the board.
 
+**Board run records.** Each board run is kept as a witness folder: raw
+captures, logs, commands, and every datasheet limit next to the value
+measured. Of the 11 witness folders, 4 record a FAIL
+([test/board](../test/board/README.md)). One FAIL found a real fault. The
+WS2812 LED capture decodes correctly, but both low times were outside the
+datasheet's ±150 ns: 955 to 960 ns and 355 to 360 ns
+([the run](../test/board/2026-12-09-capture/README.md)). The firmware was
+retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622));
+the new widths are calculated from the tick rule. That run's verdict stays
+FAIL; [the recapture](../test/board/2026-12-09-capture-ws2812/README.md)
+with the fix is inside the window.
+
+![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
+
+**What Chronium adds to a PIO-style instruction set.** Waits with timeouts
+and traps, a CRC unit, a line decoder for USB, CAN and Ethernet receivers,
+a packet RAM that feeds the engines by DMA, pin writes half a clock late,
+and 512 words of program memory per engine, which is what lets a
+346-instruction USB device fit ([manual](isa.md#overview)).
+
+**Sign-off summary.** Memories: three 512 × 16 SRAM blocks (programs) and
+one 1,024 × 16 (packet RAM). The layout passes the template STA at 66 MHz
+(generic I/O constraints, one RC corner) with +0.617 ns of setup slack at
+the slow corner. Our own constraints, stricter than the template's, pass
+at 50 MHz in every case. At 66 MHz they miss by up to 0.8 ns with 5 ns pad
+delays, and at 60 MHz by 0.10 ns if the clock is high for 55% of the
+period (section 4). DRC, LVS and antenna report 0, 0 and 0 errors, and the precheck
+passes ([sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016),
+[our constraints and IR drop, run 48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
+
+**Check it yourself: tool notes.** The five checks of the
+[write-up](writeup.md#check-it-yourself) need Python 3.12. Check 2 also
+needs yosys and yices, and check 3 run locally needs Icarus Verilog 12.
+All are in the Codespace. On Ubuntu 24.04, OSS CAD Suite goes at the end
+of `PATH` so that Ubuntu's Icarus 12 stays first. Homebrew no longer ships
+Icarus 12, so on macOS check 3 runs in the Codespace. On clean machines
+all five checks pass on Ubuntu 24.04, and on macOS four pass. The
+clean-machine run shows red for that reason: its two Ubuntu jobs are
+green, and its macOS job counts the skipped check as a failure
+([repro-check.md](repro-check.md), [run 48473470266](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48473470266)).
+Check 5 runs sigrok's decoders in-process through the project's Python
+harness; `sigrok-cli` itself runs in CI.
+
 **Area.** The full table, from the flow's final cell report (gds run
 48342849016); the core is 1,208,173 µm² and percentages are of the core:
 
@@ -510,7 +553,7 @@ GDS wiring and cell shapes, and SRAM internals stay unchecked.
 
 ## Lab session, 10 December: every result
 
-The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in four results and two scope figures. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
+The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in four results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
 
 | # | Result | Measured | Weak point | Data |
 |---|---|---|---|---|
@@ -530,6 +573,26 @@ The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab se
 | 14 | Before the codec test, the shield's Teensy was reset to its factory program so it would not drive the shared lines | Scope at 1 MΩ: the I²C lines at 3.3 V (the shield's pull-ups), the five audio lines low | Scope only; the pull-up check was skipped | [readings](../test/board/2026-12-10-lab/teensy-wipe/readings.txt) |
 
 The synthesizer's worst case of 57 ms is from the second take (560 notes); the first take's worst was 42.5 ms. No scope statistics over counted edges were taken in this session.
+
+**Details the write-up leaves out.** Chronium supplied the SGTL5000's
+12.5 MHz clock; the codec sits on a Teensy audio shield. The zoom figure
+(row 5) is traced from the scope's screenshot because the saved data file
+holds a sweep with no edge. In the reflex shots (row 7) the answer crosses
+1 V between 81.6 and 102.4 ns in all three cases; the generator edge is
+from the scope's data, and the answer bands are traced from the
+screenshots because that channel was not exported. The scope agrees with
+one clock but does not tighten it: the counted measurement is still the
+probe's ([board-probe.md](board-probe.md), 5,000 to 20,000 edges per case).
+
+![Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide](figures/scope-reflex.svg)
+
+**What the session does not show.**
+
+- The audio results come from a phone microphone. The I²S clocks, the codec's clock and its outputs were not put on the scope, and audio into the chip was not tried.
+- During program-memory writes the proof allows rare edges one clock late. None was seen on the scope, but the run was too short to expect one.
+- The reflex input rang to about -1.2 V on its lead.
+- The SGTL5000 codec stopped answering once when its clock stopped mid-run, until it was power-cycled.
+- No SPI or USB device has answered.
 
 ## 5. Running the checks
 

@@ -5,14 +5,17 @@
 
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
-2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value; the write-up opens with
-   WRITEUP_WHAT, WRITEUP_PROBLEM and WRITEUP_NEW, then STORY_CLAIM, STORY_CONDITION and COVERED_SHORT, then WRITEUP_BLIND.
+2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value. The openings of both are
+   checked for their numbers, not their wording (sitenums WRITEUP_LEAD_NUMS, README_LEAD_NUMS).
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
 7. Commit links on public pages point at commits in this branch's history.
 8. docs/board-soak.md's counts equal the sitenums soak-* keys, and docs/verification.md links it.
+9. The write-up stays short: at most WRITEUP_PROSE_MAX words of prose (tables, captions, code, headings and pictures
+   are not counted), and above the first figure no sentence over WRITEUP_LEAD_SENTENCE_MAX words, no parenthesis and
+   no semicolon.
 """
 import re
 import sys
@@ -20,8 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, COVERED_SENTENCE, COVERED_SHORT, LIMITS, N, QUALIFYING, STORY_CLAIM,  # noqa: E402
-                      STORY_CONDITION, STORY_SENTENCE, WRITEUP_BLIND, WRITEUP_NEW, WRITEUP_PROBLEM, WRITEUP_WHAT)
+from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
+                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_PROSE_MAX)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -68,7 +71,7 @@ README_NUMS = [
     (r"passes the template STA at (\d+ MHz) \(", "signoff-clock", None),
 ]
 
-# Other wordings of the claim. The claim is sitenums.STORY_SENTENCE / STORY_SHORT, verbatim.
+# Wordings of the claim that earlier review rounds found wrong or too strong; none may come back on a public page.
 # docs/writeup.md is checked by check_writeup below.
 STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", r"except through a branch",
                   r"decide the same way for every input", r"decide the same way for any data",
@@ -76,66 +79,50 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"data cannot move (its|an) output edge", r"while the program's branches and waits",
                   r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
                   r"real gate delays"]
-STORY_FIRST = ["README.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim (the write-up: check_writeup)
-LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the four LIMITS verbatim
+STORY_FIRST = ["docs/info.md"]   # must contain STORY_SENTENCE verbatim (README and write-up: numbers only, check_lead)
+LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets)
 
-# docs/writeup.md phrase -> sitenums key, as for the README. The write-up's opening is checked verbatim in check_writeup.
+# docs/writeup.md phrase -> sitenums key, as for the README. Each pattern holds a number and the few words that say
+# which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
-    (r"Tiny Tapeout (8 × 4 tiles)", "tile", None),
+    (r"fills (8 × 4 tiles)", "tile", None),
     (r"firmware assumes (\d+ MHz)", "run-clock", None),
-    (r"template STA at (\d+ MHz)", "signoff-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
-    (r"(\d+) deliberately weakened versions", "pad-neg", None),
-    (r"and all (\d+) do", "pad-neg", None),
-    (r"Of the (\d+) shipped program configurations", "timing-configs", None),
-    (r"\| (\d+) \| write pins on fixed ticks", "timing-fixed", None),
-    (r"\| (\d+) \| are flagged", "timing-flagged", None),
-    (r"\| (\d+) \| write no output pin", "timing-nowrite", None),
-    (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
-    (r"with (\d+) mismatches", "timing-mismatches", None),
+    (r"The tool passes (\d+) of the \d+ programs", "timing-fixed", None),
+    (r"The tool passes \d+ of the (\d+) programs", "timing-writers", None),
+    (r"It passes (\d+) of the \d+ programs", "timing-fixed", None),
+    (r"It passes \d+ of the (\d+) programs", "timing-writers", None),
+    (r"It flags the other (\d+)\.", "timing-flagged", None),
+    (r"All ([\d,]+) edges fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
-    (r"ns and ([\d,]+ to [\d,]+ ns)\.", "ws2812-t1l", None),
-    (r"commit/([0-9a-f]{8})\)\); the new widths", "ws2812-fix-rev", None),
-    (r"Of the (\d+) witness folders", "witness-folders", None),
-    (r"folders, (\d+) record a FAIL", "witness-recorded-fail", None),
+    (r"\[\d+ of the (\d+) runs\]", "witness-folders", None),
+    (r"\[(\d+) of the \d+ runs\]", "witness-recorded-fail", None),
     (r"Catalogue of (\d+) protocols", "protocols", None),
     (r"device (\d+); keyboard", "usb-dev", None),
     (r"keyboard (\d+) \|", "usb-hid", None),
     (r"`eth_tx_fcs` (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
     (r"`can_rx_line` (\d+)", "can-rx-line", None),
-    (r"\*\*(\d+ of \d+)\*\*: sigrok logic-level decoders accept", "blind-total", None),
-    (r"(\d+) by the end of Round 3", "blind-first", None),
-    (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
-    (r"flagged ones, of the (\d+) that write pins", "timing-writers", None),
-    (r"Chronium ships (\d+) programs for", "programs", None),
-    (r"for (\d+) protocols\. With the engine settings", "protocols", None),
-    (r"they make (\d+) \*\*configurations\*\*", "timing-configs", None),
-    (r"The (\d+) include UART transmit", "timing-fixed", None),
-    (r"The (\d+) flagged ones", "timing-flagged", None),
-    (r"\*\*Programs on the gates\.\*\* (\d+) programs ran", "glp-programs", None),
-    (r"of the (\d+) as they stand", "programs", None),
-    (r"with at least (\+[\d.]+ ns) of setup slack", "sdc-50-worst", None),
-    (r"(\d+ of \d+) at the same corners at 66 MHz", "gl-timed-66-count", None),
+    (r"accepted (\d+) of the (\d+) transmitters", "blind-total", lambda v: tuple(v.split(" of "))),
+    (r"(\d+) passed at the first attempt", "blind-first", None),
+    (r"(\d+) passed at a second attempt", "blind-second", None),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"register write takes about (\d+) clocks", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
-    (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
-    (r"(\d+ of \d+) killed on the lock commit", "mutate-yosys", None),
-    (r"(\d+ of \d+) killed in the pre-declared run", "mutate-blind", None),
-    (r"slow corner, template I/O constraints \| (\+[\d.]+ ns)", "signoff-slack", None),
+    (r"(\d+ of \d+) chip tests pass at three corners", "gl-timed-count", None),
+    (r"in (\d+) simulations", "gl-xprop-sims", None),
+    (r"caught (\d+ of \d+)\]", "mutate-blind", None),
+    (r"worst setup slack is (\+[\d.]+ ns)", "sdc-50-worst", None),
+    (r"about (\d+ mW)", "power-typ", None),
     (r"The core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
     (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
-    (r"Utilisation is ([\d.]+%) with the macros", "area-util", None),
-    (r"([\d,]+) clocks, every output pin equal", "glp-clocks", None),
-    (r"in (\d+) fresh simulations", "gl-xprop-sims", None),
+    (r"\*\*Placed total\*\* \| \*\*[\d,]+\*\* \| \*\*[\d,]+\*\* \| \*\*([\d.]+%)\*\*", "area-util", None),
 ]
 
 # Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
@@ -157,6 +144,17 @@ VERIFICATION_NUMS = [
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
     (r"ran all ([\d,]+) programs of two to four", "timing-enum-variants", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
+    # Moved out of the write-up by the rewrite of 10 Dec (the write-up links this section).
+    (r"Of the (\d+) witness folders", "witness-folders", None),
+    (r"folders, (\d+) record a FAIL", "witness-recorded-fail", None),
+    (r"±150 ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
+    (r"ns and ([\d,]+ to [\d,]+ ns)\s", "ws2812-t1l", None),
+    (r"commit/([0-9a-f]{8})\)\);\s+the new widths", "ws2812-fix-rev", None),
+    (r"template STA at (\d+ MHz)", "signoff-clock", None),
+    (r"with (\+[\d.]+ ns) of setup slack", "signoff-slack", None),
+    (r"miss by up to ([\d.]+ ns) with 5 ns pad", "sdc-66-miss", None),
+    (r"at 60 MHz by ([\d.]+ ns) if", "sdc-60-miss", None),
+    (r"a\s+(\d+)-instruction USB device fit", "usb-dev", None),
 ]
 
 # Records the write-up leaves to other sections of docs/verification.md: same check, whole file.
@@ -166,6 +164,15 @@ VERIFICATION_PAGE_NUMS = [
     (r"timed netlist\*\* \([^)]*\)\): (\d+) jobs", "glp-jobs", None),
     (r"jobs, ([\d,]+) clocks, every output pin equal", "glp-clocks", None),
     (r"ran on 10 Dec: (\d+ agree, \d+ differ)", "judge-replays", None),
+    # Moved out of the write-up by the rewrite of 10 Dec.
+    (r"for all (\d+) shipped program configurations", "timing-configs", None),
+    (r"(\d+) negative checks \(\[formal/ni_pad_sanity", "pad-neg", None),
+    (r"Of the \d+, (\d+) write no output pin", "timing-nowrite", None),
+    (r"listed tick \((\d+) mismatches\)", "timing-mismatches", None),
+    (r"\): (\d+) programs, every one then shipped", "glp-programs", None),
+    (r"covers \d+ of the (\d+) as they stand", "programs", None),
+    (r"(\d+ of \d+) at all three corners, with a later test list", "gl-timed-66-count", None),
+    (r"and (\d+ of \d+) on the lock commit, after 5 tests", "mutate-yosys", None),
 ]
 
 
@@ -214,21 +221,62 @@ def check_power(bad):
         bad.append("power: docs/power.md does not cite sitenums power-run")
 
 
+def plain(md):
+    """Markdown as a reader sees it: no comments, link targets, emphasis marks or code ticks."""
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    return re.sub(r"[*`]", "", md)
+
+
+def prose_words(md):
+    """The words of a markdown page's prose: paragraphs and list items. Not counted: comments, headings, tables,
+    pictures, captions (an italic paragraph right after a picture) and code blocks."""
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    md = re.sub(r"^```.*?^```", "", md, flags=re.S | re.M)
+    words, after_picture = [], False
+    for para in re.split(r"\n\s*\n", md):
+        para = para.strip()
+        picture, caption = para.startswith("!["), after_picture and re.match(r"\*(?!\*)", para)
+        after_picture = picture
+        if picture or caption:
+            continue
+        lines = [l for l in para.splitlines() if not l.startswith(("|", "#"))]
+        words += [w for w in plain("\n".join(lines)).split() if re.search(r"\w", w)]
+    return words
+
+
+def sentences(md):
+    """The prose sentences of a markdown passage (headings, tables and pictures left out)."""
+    lines = [l for l in re.sub(r"<!--.*?-->", "", md, flags=re.S).splitlines() if not l.startswith(("|", "#", "!["))]
+    return [x.strip() for x in re.split(r"(?<=[.!?])\s+", plain("\n".join(lines))) if re.search(r"\w", x)]
+
+
+def check_lead(bad, name, lead, keys):
+    """An opening states its headline numbers: every number of each sitenums key appears in it. Wording is free."""
+    have = set(re.findall(r"\d[\d,.]*\d|\d", plain(lead)))
+    for key in keys:
+        for number in re.findall(r"\d[\d,.]*\d|\d", str(N[key])):
+            if number not in have:
+                bad.append(f"{name}: the opening does not state {number} (sitenums {key} is {N[key]!r})")
+
+
 def check_writeup(bad):
-    """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
+    """The write-up's opening states its headline numbers and stays short; the page states sitenums numbers; every run
+    it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
-    from sitenums import STORY_LINE
-    # The lead is the tagline alone (owner: no condition directly under the headline). The next paragraph says what the
-    # chip is and gives the blind result with its scope; the one after it carries the precise claim, its condition in the
-    # next sentence, and the short count (judge round 5).
-    # Fix round 1 after judge round 6: the first paragraph says what it is, the problem and what is new; the blind result
-    # is the third paragraph, still above the first figure.
-    if f"\n{STORY_LINE}\n\n{WRITEUP_WHAT} {WRITEUP_PROBLEM} {WRITEUP_NEW}\n\n" not in text:
-        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph of WRITEUP_WHAT, WRITEUP_PROBLEM and WRITEUP_NEW (sitenums.py)")
-    if f"\n\n{STORY_CLAIM} {STORY_CONDITION} {COVERED_SHORT}\n\n{WRITEUP_BLIND}\n" not in text:
-        bad.append("writeup: the second paragraph is not STORY_CLAIM, STORY_CONDITION and COVERED_SHORT, followed by WRITEUP_BLIND (sitenums.py)")
-    if not text.index(WRITEUP_WHAT) < text.find(STORY_CLAIM) < text.index("\n![", text.index(WRITEUP_WHAT)):
-        bad.append("writeup: the timing claim is not between the opening and the first figure")
+    lead = text.split("-->", 1)[-1].split("\n![", 1)[0]
+    check_lead(bad, "writeup", lead, WRITEUP_LEAD_NUMS)
+    words = len(prose_words(text))
+    if words > WRITEUP_PROSE_MAX:
+        bad.append(f"writeup: {words} words of prose, the limit is {WRITEUP_PROSE_MAX} (sitenums.WRITEUP_PROSE_MAX): cut before adding")
+    for sentence in sentences(lead):
+        n = len(sentence.split())
+        if n > WRITEUP_LEAD_SENTENCE_MAX:
+            bad.append(f"writeup: a {n}-word sentence above the first figure (limit {WRITEUP_LEAD_SENTENCE_MAX}): {sentence[:80]}")
+    for mark, name in (("(", "parenthesis"), (";", "semicolon")):
+        if mark in plain(lead):
+            bad.append(f"writeup: a {name} above the first figure; put the aside in its own sentence or in Limits")
     for pat, key, norm in WRITEUP_NUMS:
         hits = re.findall(pat, text)
         if not hits:
@@ -311,12 +359,11 @@ def main():
     # right after the claim's condition on the README and write-up (the landing page builds it from sitenums).
     if str(len(QUALIFYING)) != str(N["timing-fixed"]):
         bad.append(f"docs/timing-table.md qualifies {len(QUALIFYING)} configurations, sitenums timing-fixed is {N['timing-fixed']}")
-    for rel in ("README.md",):   # the write-up carries COVERED_SHORT (check_writeup)
-        if f"{STORY_CONDITION} {COVERED_SENTENCE}" not in (ROOT / rel).read_text():
-            bad.append(f"{rel}: STORY_CONDITION is not followed by sitenums.COVERED_SENTENCE verbatim")
-    # The README and the write-up carry the headline; the full sub-line is in docs/verification.md ("Blind tests:
-    # rounds and counts"), which the write-up's Limits link (write-up trimmed to about 1,800 words, panel round 4).
-    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/writeup.md", ("BLIND_HEADLINE",)), ("docs/verification.md", ("BLIND_SUBLINE",))):
+    # The README's opening (everything above its first picture) states the headline numbers; its wording is free.
+    check_lead(bad, "README", (ROOT / "README.md").read_text().split("\n![", 1)[0], README_LEAD_NUMS)
+    # The README carries the headline; the full sub-line is in docs/verification.md ("Blind tests: rounds and
+    # counts"), which the write-up links. The write-up states the same counts in its own words (WRITEUP_NUMS).
+    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/verification.md", ("BLIND_SUBLINE",))):
         text = (ROOT / rel).read_text()
         for name, value in (("BLIND_HEADLINE", BLIND_HEADLINE), ("BLIND_SUBLINE", BLIND_SUBLINE)):
             if name not in names:

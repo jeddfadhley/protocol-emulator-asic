@@ -10,8 +10,8 @@ RUNS = f"{REPO}/actions/runs/"
 
 # The one statement of the claim (panel fix, 10 Dec: judge 3's 7-instruction SKIP program shows the data can choose which
 # of the listed edges occur, so the claim is about the instants, not about each edge). Used verbatim as the first sentence
-# of the landing page, README, write-up, datasheet, info.yaml, the playground and the meta description, always followed by
-# STORY_CONDITION; tools/selfcheck.py flags any other wording.
+# of the landing page, datasheet, info.yaml, the playground and the meta description, followed there by STORY_CONDITION.
+# The write-up and the README are free to word their openings (see WRITEUP_LEAD_NUMS below).
 STORY_CLAIM = "The program fixes the instants at which a pin can change; the data only chooses whether it does."
 STORY_SENTENCE = "Chronium runs hardware protocols as firmware. " + STORY_CLAIM
 # Panel round 3 (judge 3): the tool now checks flags and FIFO levels (docs/timing-soundness.md), so the old
@@ -57,7 +57,8 @@ BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access 
              "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
-# the long list is on Verification (docs/verification.md section 4).
+# the long list is on Verification (docs/verification.md section 4). The write-up words its own Limits section
+# (six short bullets); selfcheck checks its numbers.
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
@@ -320,8 +321,7 @@ def run(key, label):
 
 
 # What the guarantee covers today, driven by docs/timing-table.md (rows whose "Data can move a write" is "no").
-# Pasted verbatim after STORY_CONDITION on the landing page, README and write-up (tools/selfcheck.py checks). When a
-# program moves into the qualifying set, regenerate the table and paste the new sentence.
+# Shown after STORY_CONDITION on the landing page. When a program moves into the qualifying set, regenerate the table.
 _PROTOCOL_NAMES = [("uart_tx", "UART"), ("spi_", "SPI"), ("i2c_stream", "I²C (stream mode)"), ("i2s", "I²S"), ("mdio", "MDIO"),
                    ("irda_tx", "IrDA"), ("hdlc_tx", "HDLC"), ("dshot", "DShot"), ("pdm_", "PDM"), ("prbs_", "PRBS"),
                    ("vga_", "VGA"), ("sd_", "SD command")]
@@ -344,24 +344,18 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
                     f"tests instead.")
 
 
-# The write-up's opening (judge round 5, judges 1 and 4): what it is, then the blind result with its scope, then the
-# timing claim (STORY_CLAIM), its condition (STORY_CONDITION) and the short count. tools/selfcheck.py checks the
-# write-up carries these verbatim, in this order. The README and landing page keep STORY_SENTENCE and COVERED_SENTENCE.
-WRITEUP_WHAT = "Chronium is one chip that speaks many hardware protocols, each loaded as a short program."
-# Fix round 1 after judge round 6 (judges 1 and 4): the problem is in the first paragraph, and the first 100 words say what
-# is new next to a generic programmable-I/O block: the proof, the per-program timing tool and the added hardware.
-WRITEUP_PROBLEM = ("A fixed circuit cannot learn a new protocol. A small processor can, but its firmware usually tests each bit "
-                   "and branches, the two paths take different times, and the data moves the edges.")
-WRITEUP_NEW = ("Programmable I/O blocks avoid that for straight-line programs, informally. Chronium proves it on the whole "
-               "chip, at the pads; its assembler checks each program and names the line that breaks it; and its engines add "
-               "waits with timeouts, a CRC unit, a line decoder, a packet memory and room for a whole USB device.")
-WRITEUP_BLIND = (f"To test whether it can run protocols nobody planned for, fresh AI agents with no project history each wrote "
-                 f"a transmitter from the manual, blind, for one of the 68 logic-level decoders in sigrok, an open-source "
-                 f"logic-analyser toolkit. The decoders accepted {BLIND_TOTAL}, {N['blind-first']} at the first attempt "
-                 f"(transmit only, judged in simulation; the agents could read the decoder's source).")
-COVERED_SHORT = (f"Today {N['timing-fixed']} of the {N['timing-writers']} shipped programs that drive pins qualify, "
-                 f"{_covered[0]} and {_covered[1]} among them; the other {N['timing-flagged']}, such as "
-                 f"{' and '.join(_others)}, are flagged and checked by tests instead.")
+# The write-up's opening is NOT pinned word for word (owner, 10 Dec, after judge round 6: pinned sentences made every
+# review round add a clause and none remove one). tools/selfcheck.py checks numbers and length instead:
+#   - the paragraphs above the first figure state WRITEUP_LEAD_NUMS (each key's digits must appear there);
+#   - no sentence above the first figure is longer than WRITEUP_LEAD_SENTENCE_MAX words, and none has a
+#     parenthesis or a semicolon;
+#   - the write-up's prose (tables, captions, code, headings and pictures not counted) is at most WRITEUP_PROSE_MAX words.
+# The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
+# playground still carry STORY_SENTENCE and STORY_CONDITION.
+WRITEUP_LEAD_NUMS = ["blind-counted", "timing-fixed", "timing-writers"]
+README_LEAD_NUMS = ["blind-counted", "timing-fixed", "timing-writers"]
+WRITEUP_PROSE_MAX = 2700
+WRITEUP_LEAD_SENTENCE_MAX = 25
 
 # The clock and timing summary, pasted on the README, write-up, info.md and site (one wording everywhere).
 # Fix round 1 after judge round 6 (judge 2): say exactly what the gate-level runs simulate, and lead with the run clock.

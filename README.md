@@ -1,8 +1,16 @@
 # Chronium
 
-**Clock-correct.** The data can't move an edge.
+Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 18 of the 48 shipped pin-writing configurations, among them the UART, SPI, I²C (stream mode), I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as the main I²C program and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead.
+Most protocols are defined by their timing. Ordinary firmware tests each bit and branches, so the data moves the edges. In Chronium the program fixes the instants at which a pin can change. The data only chooses whether it does.
+
+*Clock-correct. The data can't move an edge.*
+
+- **It runs protocols nobody planned for.** Fresh AI agents each wrote a transmitter blind, one for each of sigrok's 68 logic-level decoders. The decoders accepted 67.
+- **The timing is proved, then measured.** A proof on the whole chip's design backs the timing claim. On an FPGA board, the measured spread was one clock wide.
+- **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium.
+
+The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 18 of the 48 shipped programs that drive pins. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits)
 
 A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet block (the receivers share a line decoder for NRZI, Manchester and bit unstuffing): three small engines switch and sample pins on counted ticks, each from its own 512-word program SRAM, and a host loads programs and data over SPI. The RTL is that of lock commit `05ab685`.
 

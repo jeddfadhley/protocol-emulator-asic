@@ -62,8 +62,8 @@ jobs:
           step clone "git clone --depth 1 --branch $CLONE_BRANCH $REPO_URL $W/repo"
           cd "$W/repo"; git log -1 --format='%H %s' | tee "$LOG/commit"
 
-          # 2. Native tools, as the write-up's "Once" line gives them.
-          native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); once=[l for l in t.splitlines() if l.startswith("Once")][0]; print(re.search(sys.argv[1]+r" `([^`]+)`", once).group(1))' "$1"; }
+          # 2. Native tools, as the write-up's "Check it yourself" install lines give them (the first command on the system's line).
+          native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); sec=t[t.index("## Check it yourself"):]; print(re.search(sys.argv[1]+r"[^`\n]*`([^`]+)`", sec).group(1))' "$1"; }
           if [ "$(uname)" = Darwin ]; then
             step native "$(native_cmd macOS)"
           else

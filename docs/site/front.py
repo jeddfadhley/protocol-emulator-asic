@@ -209,12 +209,16 @@ def writeup_hero():
     from scope_figs import DATA, copy
     _, why, caption, _ = copy(json.loads(DATA.read_text()))["grid"]
     measured = ". ".join(caption.split(". ")[:3]) + "."   # where it was measured, the two time scales, what the tone is
+    # The brand line is the caption's headline (owner, 10 Dec: the write-up's title says what the chip is). The figure's own
+    # "why" line follows it as a plain sentence, without its typed label.
+    why = re.sub(r"^Why it matters: ", "", why).split(". ")[0].rstrip(".") + "."
+    why = why[0].upper() + why[1:]
     w, h = svg_size(FIGS / "scope-hero.svg")
     pw, ph = svg_size(FIGS / "scope-grid-phone.svg")
     alt = escape(SCOPE_ALT["grid"])
     return (f'<figure class="wu-hero-fig"><picture><source media="(max-width:820px)" srcset="figures/scope-grid-phone.svg" width="{pw}" height="{ph}">'
             f'<img src="figures/scope-hero.svg" width="{w}" height="{h}" alt="{alt}"></picture>'
-            f'<figcaption><b>{escape(why)}</b> <span>{escape(measured)} This is an FPGA, not silicon. '
+            f'<figcaption><b>{escape(STORY_SHORT)} {escape(STORY_LINE)}</b> <span>{escape(why)} {escape(measured)} This is an FPGA, not silicon. '
             f'<a href="#a-scope-and-real-devices-10-december">The measurement</a></span></figcaption></figure>')
 
 
@@ -425,7 +429,7 @@ def writeup_page(text, render, extra=None):
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     contents, sections = [], []
     # Everything in the intro except the opening figure and its caption goes under the title, above the scroll moment:
-    # the first paragraph is the lead (the tagline alone; owner), the rest is the one-paragraph story (judge 4).
+    # the first paragraph is the lead (what the chip is), the rest is the story: problem, fix, results, three limits.
     paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
     figure = [x for x in paras if x.startswith("![") or re.match(r"\*(?!\*)", x)]
     statement = [x for x in paras if x not in figure]
@@ -502,8 +506,6 @@ def writeup_page(text, render, extra=None):
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
         hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
-    if subtitle == STORY_SHORT:
-        subtitle = f'<span class="big">{subtitle}</span>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"), hero=writeup_hero())
 
