@@ -96,6 +96,12 @@ def main():
     L += [f"| {c} | {r} | {res} |" for c, r, res in rows]
     if lock:
         L += ["", f"RTL run: {lock}."]
+    bc = S.get("program_passed_by_class") or {}
+    if bc:
+        L += ["", "Accepted firmware changes, by what they did to the decoder's wires "
+              "(computed in the run from the two traces):", "",
+              "| effect on the decoder's wires | changes |", "|---|---:|"]
+        L += [f"| {k} | {v} |" for k, v in sorted(bc.items(), key=lambda kv: -kv[1])]
     for key, title in (("wire_passed", "Wire faults the judge accepted"),
                        ("program_passed", "Firmware changes the judge accepted"),
                        ("clean_not_pass", "Clean replays that did not pass"),
@@ -117,7 +123,8 @@ def main():
     open(a.out, "w").write("\n".join(L) + "\n")
     print("\n".join(L))
     if a.json:
-        json.dump({"controls_run": a.controls_run, "rtl_run": a.rtl_run, "wire": S["wire"],
+        json.dump({"program_passed_by_class": S.get("program_passed_by_class"),
+                   "wire_passed": len(S["wire_passed"]), "controls_run": a.controls_run, "rtl_run": a.rtl_run, "wire": S["wire"],
                    "wire_failed": S["wire_failed"], "program": S["program"],
                    "program_failed": S["program_failed"], "rtl_pass": len(rtl_pass),
                    "rtl_fail": rtl_fail, "rtl_none": rtl_none, "lockstep_match": len(lock_ok),
