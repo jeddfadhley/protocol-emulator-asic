@@ -31,6 +31,9 @@ Alphabets (each letter is one instruction word; operands in small domains):
 * prov: the same idea for round 6 (10 words, 7 varied, 157,464 programs):
   a host value carried through ISR or CRC, with CRC_FCS among the
   configurations.
+* fb: round 10 (8 words, 5 varied, 3,500 programs): a constant pin or
+  register write under a data decision, then a wait on the pin it drives.
+  Only the two feedback environments can show these.
 
 Variants per program: side-set 0 or 1 (value 1 on even words), wrap at the
 last word or one before it (and, for the reduced alphabet, the letters
@@ -147,9 +150,25 @@ def _positions_prov():
             ["nop [7]", "wait 1 flag 1"], ["set pins, 1"], ["set pins, 0"], ["jmp 9"]]
 
 
+def _positions_fb():
+    """Judge 3's round-10 shape (class A): a constant pin or register write whose
+    occurrence or value data decides, then a wait on a pin it drives. A setup word, a
+    data decision (or none), a write, a second write, a wait, then a pin write.
+    Words 0-4 vary (3,500 programs). In the oracle's pin map OUT is pins 0-3 and SET
+    pins 4-6, so `wait 1 gpio 4` reads the SET pin back in the feedback environments."""
+    return [["set x, 0", "set pins, 0", "set pindirs, 1", "pull", "nop"],
+            ["skip pin", "skip !pin", "jmp pin, 3", "out y, 1", "nop"],
+            ["set pins, 1", "set pindirs, 0", "set x, 1", "mov pins, ~null", "mov pindirs, ~null", "nop",
+             "jmp !y, 4"],
+            ["mov pins, x", "set pins, 0", "nop", "mov pindirs, x"],
+            ["wait 1 gpio 0", "wait 1 gpio 4", "wait any edge 4", "wait 0 pin 0", "wait 1 gpio 4 timeout"],
+            ["set pins, 1"], ["set pins, 0"], ["jmp 7"]]
+
+
 ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced, "micro": _letters_micro,
-             "regs": lambda n: _positions_regs(), "prov": lambda n: _positions_prov()}
-POSITIONAL = {"regs", "prov"}   # one letter list per word: --n is ignored
+             "regs": lambda n: _positions_regs(), "prov": lambda n: _positions_prov(),
+             "fb": lambda n: _positions_fb()}
+POSITIONAL = {"regs", "prov", "fb"}   # one letter list per word: --n is ignored
 
 # timing configurations: host X, Y left to the environment, or set
 CFGS = (
@@ -392,7 +411,7 @@ def check(prog, cfg):
 
 
 LAYOUTS = {"full": ("plain", "boundary"), "reduced": ("plain", "tail", "boundary"),
-           "micro": ("plain", "tail", "boundary"), "regs": ("plain",), "prov": ("plain",)}
+           "micro": ("plain", "tail", "boundary"), "regs": ("plain",), "prov": ("plain",), "fb": ("plain",)}
 
 
 # the prov alphabet also runs with CRC_FCS, and with X, Y and CRC all left to the host
