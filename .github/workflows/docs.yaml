@@ -2,7 +2,7 @@ name: docs
 
 on:
   push:
-    paths: ['docs/**', 'info.yaml', 'tools/writeup_pdf.py', '.github/workflows/docs.yaml']
+    paths: ['docs/**', 'info.yaml', 'tools/writeup_pdf.py', 'tools/tt_sdk_check.py', 'sw/ttboard/**', 'sw/board/**', '.github/workflows/docs.yaml']
   workflow_dispatch:
 
 concurrency:
@@ -20,6 +20,37 @@ jobs:
 
       - name: Build docs
         uses: TinyTapeout/tt-gds-action/docs@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l   # as the template sets it; the action's default is sky130A
+
+  # The demo-board loader on Tiny Tapeout's own MicroPython SDK (desktop
+  # mode, reference model behind the pins): tools/tt_sdk_check.py,
+  # docs/tt-harness.md. Main's loader and the tt-demoboard branch's.
+  tt-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - name: Tiny Tapeout MicroPython SDK v3.1.2 and a real shuttle index
+        run: |
+          git clone -q --depth 1 -b v3.1.2 --recurse-submodules --shallow-submodules \
+            https://github.com/TinyTapeout/tt-micropython-firmware.git ../ttfw
+          curl -fsS -o ../ttihp26a.json \
+            "https://index.tinytapeout.com/ttihp26a.json?fields=type,address,subtile_addr,subtile_addr_bits,subtile_group,clock_hz,title,danger_level"
+      - name: Loader on this commit (sw/ttboard, sw/board)
+        run: |
+          python3 tools/tt_sdk_check.py --sdk ../ttfw --loader sw/ttboard \
+            --model-tests sw/tests --index ../ttihp26a.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Loader on tt-demoboard 46ae9120
+        run: |
+          mkdir -p ../db && git archive 46ae9120 sw | tar -x -C ../db
+          python3 tools/tt_sdk_check.py --sdk ../ttfw --loader ../db/sw/ttboard \
+            --model-tests ../db/sw/tests --index ../ttihp26a.json | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The write-up PDF on every push, as an artifact (Pages publishes it from main as writeup.pdf)
   writeup-pdf:
