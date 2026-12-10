@@ -60,3 +60,66 @@ def test_unknown_exclusion_refused():
     except ValueError:
         return
     raise AssertionError("an excluded name outside the pool must be refused")
+
+
+# ----- receive round (stranger/RECEIVE-PREREG.md): --count and --pool -----
+
+def test_count_default_is_test1():
+    assert draw.draw(TEST1_RANDOMNESS, draw.pool(), draw.COUNT) == TEST1_DRAW
+
+
+def test_count_is_a_prefix_of_the_same_draw():
+    # pick i depends only on the randomness, i and the names left, so a
+    # shorter draw is the start of a longer one
+    for n in (1, 5, 8, 10, 38):
+        got = draw.draw(TEST1_RANDOMNESS, draw.pool(), n)
+        assert len(got) == len(set(got)) == n
+        assert got[:min(n, 10)] == TEST1_DRAW[:min(n, 10)]
+    assert sorted(draw.draw(TEST1_RANDOMNESS, draw.pool(), 38)) == draw.pool()
+
+
+def test_count_out_of_range():
+    import pytest
+    for n in (0, -1, 39):
+        with pytest.raises(ValueError):
+            draw.draw(TEST1_RANDOMNESS, draw.pool(), n)
+
+
+def test_pool_file(tmp_path):
+    f = tmp_path / "p.txt"
+    f.write_text("# a pool\nzeta\nalpha  # first\n\nmid\n")
+    assert draw.pool(path=f) == ["alpha", "mid", "zeta"]
+    assert draw.pool(path=os.path.join(STRANGER, "pool.txt")) == draw.pool()
+    f.write_text("a\nb\na\n")
+    import pytest
+    with pytest.raises(ValueError):
+        draw.pool(path=f)
+
+
+def test_receive_cli_options(tmp_path):
+    base = [sys.executable, os.path.join(STRANGER, "draw.py"), "--round", "34700000"]
+    out = subprocess.run(base + ["--pool", os.path.join(STRANGER, "pool.txt"), "--count", "8", "cd" * 32],
+                         capture_output=True, text=True, check=True).stdout.splitlines()
+    assert out[0] == "drand round 34700000: " + "cd" * 32
+    names = [ln.split(". ")[1] for ln in out[1:]]
+    assert names == draw.draw("cd" * 32, draw.pool(), 8) and len(names) == 8
+    f = tmp_path / "p.txt"
+    f.write_text("x\ny\nz\n")
+    out = subprocess.run(base + ["--pool", str(f), "--count", "2", "cd" * 32],
+                         capture_output=True, text=True, check=True).stdout.splitlines()
+    assert len(out) == 3 and {ln.split(". ")[1] for ln in out[1:]} < {"x", "y", "z"}
+
+
+def test_receive_round_number():
+    # RECEIVE-PREREG.md names the draw round with its time; the formula must hold
+    import re
+    if not os.path.exists(os.path.join(STRANGER, "RECEIVE-PREREG.md")):
+        import pytest
+        pytest.skip("harness commit, before the pre-registration text")
+    text = open(os.path.join(STRANGER, "RECEIVE-PREREG.md")).read()
+    m = re.search(r"draw: drand quicknet round \*\*(\d+)\*\*, published at \*\*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC\*\*", text)
+    assert m, "RECEIVE-PREREG.md must name the draw round and its time"
+    import calendar
+    import time
+    t = calendar.timegm(time.strptime(m.group(2), "%Y-%m-%d %H:%M:%S"))
+    assert int(m.group(1)) == (t - 1692803367) // 3 + 1

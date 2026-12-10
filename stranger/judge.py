@@ -78,6 +78,15 @@ BEACON_ROUND4_FILE = os.path.join(HERE, "beacon-round4.txt")
 ROUND4_SUFFIX = "-r4"
 
 
+# Receive round (pre-registered in RECEIVE-PREREG.md): hand-ins are
+# stranger/<decoder>-rx/ for the decoders in receive.txt (the draw), seeded
+# with beacon-receive.txt. The example (example_uart_rx-rx, not in the pool)
+# is seeded with "practice".
+RECEIVE_FILE = os.path.join(HERE, "receive.txt")
+BEACON_RECEIVE_FILE = os.path.join(HERE, "beacon-receive.txt")
+RECEIVE_SUFFIX = "-rx"
+
+
 def _names(path):
     """Decoder ids in a list file (one per line, '#' starts a comment)."""
     if not os.path.exists(path):
@@ -102,6 +111,12 @@ def round4_names():
 
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
+    if proto == "example_uart_rx" + RECEIVE_SUFFIX:
+        return "practice"
+    if proto.endswith(RECEIVE_SUFFIX) and proto[:-len(RECEIVE_SUFFIX)] in _names(RECEIVE_FILE):
+        # no fallback to another round's beacon: before the seed, a dry run
+        return (open(BEACON_RECEIVE_FILE).read().split()[0]
+                if os.path.exists(BEACON_RECEIVE_FILE) else "dry-run")
     if os.path.exists(BEACON_ROUND4_FILE) and proto.endswith(ROUND4_SUFFIX) \
             and proto[:-len(ROUND4_SUFFIX)] in round4_names():
         return open(BEACON_ROUND4_FILE).read().split()[0]
