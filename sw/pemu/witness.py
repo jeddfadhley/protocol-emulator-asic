@@ -44,6 +44,8 @@ Measurements (the "measure" of a limit), all recomputed from files:
     log_regex   every match of a regex in a text file (group 1, commas
                 dropped); stat "count" gives the number of matches
     wav_seconds length of a WAV file
+    csv_scope   an oscilloscope CSV (one acquisition): frequency, period,
+                duty, edge grid residual, delay, ringing, ... (sw/pemu/scopecsv.py)
 
 A limit passes when every measured value lies in [lo, hi] (either may be
 open) and at least one value was measured. A limit with neither bound is
@@ -263,9 +265,14 @@ def _wav_seconds(folder, m):
     return {"n": 1, "min": s, "max": s}
 
 
+def _csv_scope(folder, m):
+    from . import scopecsv
+    return scopecsv.measure(os.path.join(folder, m["file"]), m)
+
+
 MEASURES = {"sr_pulses": _sr_pulses, "sr_bitrate": _sr_bitrate, "sr_tones": _sr_tones,
             "json_values": _json_values, "json_hist": _json_hist, "log_regex": _log_regex,
-            "wav_seconds": _wav_seconds}
+            "wav_seconds": _wav_seconds, "csv_scope": _csv_scope}
 
 
 def measure(folder, m):

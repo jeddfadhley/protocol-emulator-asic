@@ -582,3 +582,12 @@ def list_signals(out):
         print(f"  {name:12s} {what}", file=out)
     print("Options: --baud N (UART signals), --khz N (SPI, I2C clock), --address 0xNN (I2C).",
           file=out)
+
+
+if __name__ == "__main__":
+    # `python3 -m pemu.lab ...` is the lab session runner (sw/pemu/labsession.py);
+    # the scope signals above stay under `python3 -m pemu.fpga lab <signal>`.
+    import sys
+
+    from .labsession import main
+    sys.exit(main())
