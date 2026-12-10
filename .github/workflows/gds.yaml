@@ -1,8 +1,14 @@
 name: gds
 
+# Runs only when the chip or its tests change (the RTL is frozen); start by hand for the final tag.
 on:
   push:
+    paths: ['src/**', 'info.yaml', 'test/**', '!test/board/**', '.github/workflows/gds.yaml']
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   gds:

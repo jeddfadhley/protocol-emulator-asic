@@ -2,7 +2,12 @@ name: docs
 
 on:
   push:
+    paths: ['docs/**', 'info.yaml', 'tools/writeup_pdf.py', '.github/workflows/docs.yaml']
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   docs:

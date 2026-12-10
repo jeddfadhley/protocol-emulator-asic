@@ -1,5 +1,12 @@
 name: basys3
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: ['src/**', 'fpga/**', '.github/workflows/basys3.yaml']
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # The FPGA wrapper (UART bridge + PEMU) in simulation, plus the host tool.
   fpga-sim:
