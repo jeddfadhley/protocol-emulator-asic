@@ -611,7 +611,7 @@ def run_model(case, rows, events, tools):
             addr = (addr + 1) & 127
         if strobe == 8 and addr != m.A_RAM_DATA:
             strobe = 0
-        out0, oe0 = core.pin_out, core.pin_oe
+        out0, oe0, late0 = core.pin_out, core.pin_oe, core.pin_late
         pending.clear()
         core.clock(pins >> 8, pins & 255, we=strobe & 1, re=strobe & 2, rc=strobe & 4, pre=strobe & 8,
                    addr=addr, wdata=wd)
@@ -643,7 +643,17 @@ def run_model(case, rows, events, tools):
         for i, (pre, fx) in pending.items():
             if i in trackers:
                 trackers[i].step(t, pre, core.engines[i], fx, owned.get(i, 0), foreign[i])
-        samples.append((t, core.pad_early() & 0x7FFF, core.pin_out & 0x7FFF, core.pin_oe & 0xFF))
+        # docs/isa.md (pad release): on the rising edge where a GPIO's OE
+        # goes 1 -> 0 the chip's two pad data controls keep their old code
+        # (pe_core.v hold_pad); they resume on the next rising edge. The
+        # driver is off, so this raw uio_out value is not seen at the pad,
+        # and the model keeps only the architectural PIN_OUT. Rebuild the
+        # raw value as test/test_cosim.py does: first half the old PIN_OUT,
+        # second half the old code with this clock's falling-edge sample.
+        rel = oe0 & ~core.pin_oe & 0xFF
+        early = (out0 & rel) | (core.pad_early() & ~rel)
+        late = (((out0 & ~late0) | (core.pin_out & late0)) & rel) | (core.pin_out & ~rel)
+        samples.append((t, early & 0x7FFF, late & 0x7FFF, core.pin_oe & 0xFF))
         estate.append((core.flags, tuple((len(e.txf), len(e.rxf)) for e in core.engines), core.mac.busy,
                        core.mac.owner, core.pin_in() & keep))
     return samples, trackers, estate
