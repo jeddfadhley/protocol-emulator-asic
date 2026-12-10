@@ -50,7 +50,9 @@ and the resizer logs of the same run).
   measures Metal1 rail drop to the nearest stripe; the SRAMs are abstracts, so drop inside the
   macro columns is not analysed. Its output is therefore not published as a result. A meaningful
   figure needs sources at the strap tops where Tiny Tapeout's straps land, 1.08 V and
-  activity-based current.
+  activity-based current. That analysis has since run (run 48443093657, 26 sources per net at
+  the strap tops, 1.08 V): worst drop 10.9 mV (1.01%) with real activity, 9.6 mV without
+  ([signoff-extra.md](signoff-extra.md#3-static-ir-drop)).
 
 ## Tier 0: global routing only, no overflow allowed (gds-sweep, to_step GlobalRouting)
 | content | floorplan | density | cells | util | Metal3 | overflow |

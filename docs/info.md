@@ -60,13 +60,7 @@ The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhle
 ## How to test
 
 Clock the design at 50 MHz. The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK"
-([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/), "What clock frequency should I target?"). The layout passes static timing at
-66 MHz (static timing only; no simulation ran above 50 MHz) under the Tiny Tapeout template's I/O constraints (4 ns input and output delay, 6 fF output load; no project SDC), so pad
-paths have no margin beyond those assumed numbers. Some paths launch on the falling clock edge and get half a period: the worst
-pad path has +0.975 ns and the worst internal one (SPI clock synchroniser to the packet RAM's write enable) +0.759 ns at the slow
-corner, both assuming a 50% duty cycle (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
-setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast (register to register), with slow = 1.08 V, 125 °C ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)).
-At 50 MHz the slow-corner slack is about +5.5 ns on full-cycle and about +3.2 ns on half-cycle register paths (scaled from the 66 MHz run, not re-analysed).
+([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/), "What clock frequency should I target?"). Timed gate-level simulation passes at 66 MHz on all three corners. Our own timing constraints pass at 50 MHz; at 66 MHz they pass with 4 ns pad delays and miss by up to 0.8 ns with 5 ns pads (falling-edge-to-pad paths). At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle (+0.733 ns) and miss by 0.10 ns only if the clock is high for 55% of the period. The failing paths are pad outputs launched on the falling clock edge, which get only the low phase of the clock ([timed gate level](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619), [our constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657), [details](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/signoff-extra.md)). Under the Tiny Tapeout template's own constraints (4 ns pad delays, 50% duty) the layout passes at 66 MHz with setup slack +0.617 ns at the slow corner ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)). Every `ui_in` and `uio_in` pin enters a two-flop synchroniser, so the inputs need no timing relation to the clock; `rst_n` is not synchronised.
 The host SPI clock must be at most clk / 8.
 
 Memories start undefined at power-up: the host writes every memory before use (the demo functions do).

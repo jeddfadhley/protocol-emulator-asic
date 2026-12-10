@@ -65,6 +65,55 @@ What this shows:
 The tables of clock-to-pad delay per pin are in the run's `signoff-table`
 artifact.
 
+### 60 MHz (local run)
+
+Tiny Tapeout confirmed 60 MHz for the demo board, so the same constraints were
+also run at 16.667 ns. This run was local, not in CI: the same LibreLane
+3.1.0rc1 container (arm64), the `signoff-inputs` artifact of run 48443093657
+and `signoff/sta_periods.tcl`. Its 66 MHz rows equal the CI run's digit for
+digit. All rows are in `signoff/sta-60mhz-local.txt`.
+
+| corner | clock | setup, template 45/50/55 % | setup, tt10 45/50/55 % |
+|---|---|---|---|
+| slow | 60 MHz | 2.133 / 1.516 / 0.683 | 1.566 / 0.733 / **-0.101** |
+| typ | 60 MHz | 3.387 / 2.554 / 1.720 | 2.387 / 1.554 / 0.720 |
+| fast | 60 MHz | 3.860 / 3.026 / 2.193 | 2.860 / 2.026 / 1.193 |
+
+At 60 MHz every case passes except one: 5 ns pads with the clock high for
+55 % of the period, at the slow corner. That case misses by 0.101 ns, again on a
+falling-edge-to-pad path. With a 50 % duty cycle the worst case is +0.733 ns.
+
+### What the negative input hold means
+
+Hold does not depend on the clock period. The worst input hold slack is the same
+at 50, 60 and 66 MHz. Per port, at the slow corner, every `ui_in` and `uio_in`
+pin is between -1.10 and -1.37 ns, and `rst_n` is -0.92 ns
+(`signoff/sta-60mhz-local.txt`). The cause is clock insertion delay. The clock
+reaches the flip-flops about 1.35 ns after the `clk` pin, but an input reaches
+its first flip-flop in about 0.2 ns. If an input changes within about 1.4 ns
+after a rising clock edge at the tile, that flip-flop may capture the new value
+on this edge instead of the next one.
+
+From the RTL, this is harmless for every data input. Each `ui_in` and `uio_in`
+bit goes first into a two-flop synchroniser and nowhere else (`sync1`/`sync2`,
+src/pe_core.v:487-488; the host SPI pins `cs_s`, `sck_meta`, `mosi_s`,
+src/pe_spi.v:106-109). The only other use is the `ui_in[7]` strap, which is
+read only while reset is held (src/pe_core.v:460). An input that is asynchronous to the
+clock already has one clock of uncertainty, and the second flop absorbs
+metastability. A hold miss on the first flop moves the change one clock
+earlier, inside that same uncertainty. On the demo board the RP2350 drives
+these pins from software or PIO, not in step with the project clock, so the
+firmware already treats them as asynchronous.
+
+`rst_n` is not synchronised: it is a synchronous reset into every flip-flop.
+If it is released within about 1 ns of a clock edge, some flip-flops can leave
+reset one clock before others. The same holds for any release that is not
+aligned to the clock, whatever the hold slack. After reset the engines are
+stopped (`ctrl` and `ctrl2` reset to 0, src/pe_core.v:472-473; the engines
+run on `ctrl[0]`, `ctrl[1]` and `ctrl2`, src/pe_core.v:288,332,376). The SPI slave stays idle while CS_N is high,
+and the outputs hold their reset values. So a one-clock split release should
+not change any state. This comes from reading the RTL; no simulation tested it.
+
 ## 3. Static IR drop
 
 Source: the same run 48443093657, job `irdrop`. The tool is OpenROAD

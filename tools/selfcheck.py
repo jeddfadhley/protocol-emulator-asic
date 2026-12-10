@@ -115,7 +115,7 @@ WRITEUP_NUMS = [
     (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
     (r"(\d+ of \d+) killed on the lock commit", "mutate-yosys", None),
     (r"(\d+ of \d+) killed in the pre-declared run", "mutate-blind", None),
-    (r"slow corner \| (\+[\d.]+ ns)", "signoff-slack", None),
+    (r"slow corner, template I/O constraints \| (\+[\d.]+ ns)", "signoff-slack", None),
     (r"The core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
