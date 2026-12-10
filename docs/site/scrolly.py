@@ -135,7 +135,7 @@ def claim(d):
          f"Two bytes from a program that tests each bit and branches: edges land up to {late:.0f} ns late. "
          + '<a href="scrolly_branchy.pasm">That program</a>' + " is a Chronium program written that way, not a shipped one; the assembler flags it."),
         ("Different data. Same edge times.",
-         f"The shipped transmitter: {gone} edges vanish, none moves. So the timing can be calculated in advance, and it tells an observer nothing about the data."),
+         f"The shipped transmitter: {gone} edges vanish, none moves. So the possible edge times can be calculated in advance, and timing reveals nothing beyond which of the listed edges happened."),
     ]
     return w + n, steps
 
@@ -273,7 +273,7 @@ def ladder(d):
     steps = [
         ("Proved, not sampled",
          versus("timing is tested on the data someone chose.",
-                f"a solver proves it for all data and runs of any length, on all {t('pad-outputs')} protocol outputs. {run('pad-run', 'Proof run')}")),
+                f"a solver proves it for all data and runs of any length, on all {t('pad-outputs')} protocol outputs, whenever branches and waits decide the same way. {run('pad-run', 'Proof run')}")),
         ("Every edge checked against a list",
          versus("a program’s timing is found by running it.",
                 f"the assembler lists the tick of every pin write, and {t('timing-edges')} edges with random data all landed on the list. "

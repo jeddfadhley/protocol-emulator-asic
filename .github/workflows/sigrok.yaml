@@ -31,6 +31,13 @@
 # PATH: VCDs written by pemu.export_pulseview, read by libsigrok's own VCD
 # input, must decode to the same bytes as the checks assert.
 #
+# Round 4's ir_irmp attempt (stranger/ROUND4.md) is exported apart, to
+# out/stranger-irmp/: ir_irmp calls the IRMP C library (libirmp) through
+# ctypes. The export job builds libirmp from the pinned source for the
+# stand-in; the source job's libsigrokdecode build installs it (configure
+# enables it by default) for sigrok-cli 0.7.2. Ubuntu's package does not
+# ship libirmp, so the apt job does not judge ir_irmp.
+#
 # The stand-in runs on Python 3.12, the version libsigrokdecode embeds on
 # ubuntu-24.04: decoders are Python, and Python 3.12 changed float sum()
 # (compensated summation), which moves one graycode 'average' text by
@@ -77,6 +84,11 @@ jobs:
         # has round3.txt but no beacon-round3.txt; does nothing otherwise.
         if: hashFiles('stranger/round3.txt') != ''
         run: python stranger/fetch_round3_beacon.py out/beacon
+      - name: Round 4's seed (stranger/ROUND4.md), if not committed yet
+        # Waits for drand round 34682212 (2026-12-09 21:00 UTC) when the branch
+        # has round4.txt but no beacon-round4.txt; does nothing otherwise.
+        if: hashFiles('stranger/round4.txt') != ''
+        run: python stranger/fetch_round4_beacon.py out/beacon
       - name: Export traces (the stand-in judges them too; real-speed variants take minutes)
         # Every attempt is exported. (On 2026-12-07, after test 1's draw, swim was left out
         # for a while: the stand-in called start() before metadata(), and the swim decoder,
@@ -85,10 +97,25 @@ jobs:
         run: |
           cd sw && python -m pemu.sigrok_cli export-independent --timing all ../out/independent
           cd .. && python stranger/judge.py --export out/stranger \
-            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done) \
+            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done | grep -vx 'ir_irmp-r4') \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
       - name: Export the stacked device decoders (a separate count)
         run: cd sw && python -m pemu.sigrok_cli export-independent --timing stacked ../out/stacked
+      - name: Round 4's ir_irmp attempt, with libirmp built from the pinned source
+        if: hashFiles('stranger/ir_irmp-r4/attempt.py') != ''
+        # as libsigrokdecode's Makefile.am builds libirmp: irmp-main-sharedlib.c
+        # (which includes irmp.c), glib and the Python headers
+        run: |
+          sudo apt-get update && sudo apt-get install -y libglib2.0-dev
+          mkdir -p $HOME/irmp
+          # (follow-up fix, ROUND4-RESULTS.md: the libraries go after the source;
+          # Ubuntu links with --as-needed, so glib listed first was dropped)
+          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
+            $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
+            build/libsigrokdecode/irmp/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+          ldd -r $HOME/irmp/libirmp.so | grep -i undefined | grep -v -i py || true
+          LD_LIBRARY_PATH=$HOME/irmp python stranger/judge.py --export out/stranger-irmp ir_irmp-r4 \
+            || echo "::warning::the ir_irmp attempt could not be exported; it is FAIL"
       - uses: actions/upload-artifact@v7
         with:
           name: sigrok-traces
@@ -238,6 +265,19 @@ jobs:
           export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
           unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
           cd sw && /usr/bin/python3 -m pemu.irmp_judge --cli $HOME/srd/bin/sigrok-cli ../out
+      - name: Round 4's ir_irmp attempt (sigrok-cli 0.7.2 with libirmp)
+        if: (success() || failure()) && hashFiles('out/stranger-irmp/manifest.json') != ''
+        # sigrok-cli embeds Ubuntu's Python 3.12; with setup-python's on PATH its
+        # ctypes loads the wrong _ctypes (undefined symbol), so run compare with
+        # Ubuntu's python3 and setup-python's directories off PATH.
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          ls -l $HOME/srd/lib/libirmp*
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          echo "## Round 4 ir_irmp: sigrok-cli 0.7.2 + libirmp built at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && /usr/bin/python3 -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stranger-irmp/manifest.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:

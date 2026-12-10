@@ -13,6 +13,8 @@ Local machine paths in recorded transcripts were replaced with placeholders on 9
 
 Round 3 (2026-12-09) gave the 19 decoders never written blind to fresh agents: 19 of 19 pass, 0 breaches; blind coverage of sigrok's 68 logic decoders is 60 strict, 65 raw. Rules in [ROUND3.md](ROUND3.md), results in [ROUND3-RESULTS.md](ROUND3-RESULTS.md).
 
+Round 4 (2026-12-09) gave the last 8 decoders to fresh agents: 7 of 8 pass every judge, 0 breaches (sigrok run 48389448499); ir_irmp was not judged by sigrok-cli because of a harness fault, and passed with host help in a follow-up judged after the fix (run 48418378555), not counted in Round 4. Rules in [ROUND4.md](ROUND4.md), results in [ROUND4-RESULTS.md](ROUND4-RESULTS.md). Every one of sigrok's 68 logic decoders now has a blind transmitter that sigrok accepts: 60 at the first attempt (Round 3, strict rules) and 8 in Round 4; the pre-registered counts stay 60 strict and 65 raw after Round 3 and 7 of 8 in Round 4.
+
 ## The draw
 
 - **Pool** ([pool.txt](pool.txt)): every protocol decoder in sigrok, the

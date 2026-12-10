@@ -12,13 +12,18 @@
   GRT_ALLOW_CONGESTION 0.
   Run 47579846022: detailed routing took 43 min and finished with 0 violations. The run then stopped
   in OpenROAD.IRDropReport on PSM-0069.
-- PSM-0069 is a false short. Since the flow moved to LibreLane dev8, PSM flags each POWER stripe
-  that crosses the LEF Metal4 OBS band between the VDD! and VDDARRAY! columns. gdstk shows no
-  Metal4 there in either macro's GDS. So: `RUN_IRDROP_REPORT false` and
-  `ERROR_ON_PDN_VIOLATIONS false`, and the pdn_cfg.tcl wrapper only reports. LVS and precheck
-  still check connectivity. The stripes run through the macro power columns (loom's method); the
-  LEF is not edited. Full GDS run 47584410527 on 50696fa was still running when this was written.
-  The int-ac nosignoff failure "PSM-0069 after routing" is the same IR-drop step (its route DRC is 0).
+- PSM-0069 was a false short. Under LibreLane dev8, PSM flagged each POWER stripe that crossed
+  the LEF Metal4 OBS band between the VDD! and VDDARRAY! columns; gdstk shows no Metal4 there in
+  either macro's GDS. For a while `RUN_IRDROP_REPORT` and `ERROR_ON_PDN_VIOLATIONS` were off. The
+  lock layout uses notched macro LEFs (OBS removed only where the GDS has no metal), and both are
+  back on (`src/config.json`, "ERROR_ON_PDN_VIOLATIONS" and "RUN_IRDROP_REPORT"): the PDN check and
+  the IR-drop step run in the sign-off run 48342849016.
+- IR drop is **not claimed**. The step that runs is vectorless, at 1.20 V, with no voltage-source
+  file, so OpenROAD treats the block's Metal4 power stripes as ideal sources and the number only
+  measures Metal1 rail drop to the nearest stripe; the SRAMs are abstracts, so drop inside the
+  macro columns is not analysed. Its output is therefore not published as a result. A meaningful
+  figure needs sources at the strap tops where Tiny Tapeout's straps land, 1.08 V and
+  activity-based current.
 
 ## Tier 0: global routing only, no overflow allowed (gds-sweep, to_step GlobalRouting)
 | content | floorplan | density | cells | util | Metal3 | overflow |

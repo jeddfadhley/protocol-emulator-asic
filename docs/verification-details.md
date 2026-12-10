@@ -199,7 +199,7 @@ FIFO:
 Inside the engine the FIFO's "never overflow" contract is **proven**, not
 assumed. It is assumed only when the FIFO is checked on its own.
 
-### Timing non-interference: data cannot move an edge (`formal/ni_run.sh`)
+### Timing non-interference: data cannot add a pin-write instant (`formal/ni_run.sh`)
 
 The properties above are about one engine. This proof compares **two
 copies** of the engine, running the same program with the same
@@ -460,8 +460,8 @@ counterexample found there is still a counterexample.
 ### Latency: what host traffic and other engines cannot move (`formal/lat_reflex.sh`)
 
 The proofs above compare two runs with the same host access pattern and
-the same programs on all three engines. They show that data never moves
-an edge. They say nothing about whether host traffic or another engine can.
+the same programs on all three engines. They show that data cannot add
+a pin-change instant. They say nothing about whether host traffic or another engine can.
 This proof answers that for one program, with an exact clock count.
 [`formal/lat_reflex.v`](../formal/lat_reflex.v) is the whole statement.
 
@@ -1504,8 +1504,13 @@ path without spaces, for example through a symlink.
 
 These sections describe the previous chip revision's layout and its timed
 gate-level runs. They are kept because the methods carry over and because
-the timed runs found real problems. No timed gate-level run of v5 is
-recorded yet. v5 layout figures are in [v5-layout-notes.md](v5-layout-notes.md).
+the timed runs found real problems. The v5 timed gate-level run is
+[48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)
+(178 of 178 at three corners, section 1 of [verification.md](verification.md)).
+Like the runs below it applies cell delays from the sign-off SDF only: wire
+delays, setup/hold checks and SRAM timing are not included, so it cannot
+show a setup shortfall such as the -0.18 ns below; timing rests on static
+timing analysis. v5 layout figures are in [v5-layout-notes.md](v5-layout-notes.md).
 
 ### Physical implementation
 
@@ -1561,7 +1566,7 @@ with the layout's own delays (SDF) loaded into every cell:
 The three scenarios written after sign-off (`vga`, `music_box`,
 `midi_synth`) were then run the same way on the same netlist, and pass at
 all three corners at 50 MHz, so the chip's real gates produce the VGA
-signal and the music exactly as the model does. (That run used the first,
+signal and the music exactly as the model does (cell delays only, as below). (That run used the first,
 two-colour VGA programs; the 64-colour ones have not yet been run on the
 netlist.)
 

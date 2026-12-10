@@ -185,7 +185,7 @@ def describe(signal, hz=NOMINAL_HZ, baud=115200, khz=None, address=0x50):
         say(f"  Many bytes drawn on top of each other. Every edge (up or down) lands on one of "
             f"a set of fixed vertical lines {fmt_time(bit)} apart: the trace is a 'ladder' of "
             "sharp vertical edges with high/low levels between them, never a smear between "
-            "the lines. The data only decides WHETHER an edge happens, never WHEN.")
+            "the lines. The program sets WHEN an edge can happen; the data only sets WHETHER it does.")
         say("Measure and save:")
         say(f"  Bit time: cursors on the trigger edge and an edge 10 bits later: "
             f"{fmt_time(10 * bit)}, i.e. {fmt_time(bit)} a bit.")

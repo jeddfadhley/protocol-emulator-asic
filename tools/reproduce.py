@@ -3,7 +3,7 @@
 """Rerun Chronium verification stages and report their results.
 
     ./reproduce.sh            # --quick: about 30-45 minutes on four cores
-    ./reproduce.sh --full     # CI scale with program proofs, about 4.6 hours on four cores
+    ./reproduce.sh --full     # CI scale with program proofs, about 2 hours on four cores
     ./reproduce.sh --pads     # also run the whole-chip pad proof and sanity checks
     ./reproduce.sh --only chip,sigrok      # some stages only
     ./reproduce.sh --list                  # the stages
@@ -401,10 +401,10 @@ STAGES = [
 
 NOT_HERE = [
     ("Sign-off: DRC, LVS, antenna, precheck; zero-delay gate-level tests",
-     "needs the IHP PDK and LibreLane: gds run 46779093346"),
-    ("Timed gate-level: 126/126 at three corners",
-     "needs the PDK cell models and the layout's netlist and SDF: docs/verification-details.md, test/sdf.mk"),
-    ("FPGA lockstep, 18,000 ticks", "needs a Basys 3 board: docs/fpga.md section 10"),
+     "needs the IHP PDK and LibreLane: gds run 48342849016 on the lock commit"),
+    ("Timed gate-level: 178 of 178 at three corners (cell delays from the sign-off SDF; no wire delays, setup/hold checks or SRAM timing)",
+     "needs the PDK cell models and the layout's netlist and SDF: gl-timed run 48388480514, test/sdf.mk"),
+    ("FPGA lockstep (no v5 board result recorded yet)", "needs a Basys 3 board: docs/fpga.md section 10"),
     ("Superoptimiser results", "needs z3; tools/superopt/RESULTS.txt"),
 ]
 

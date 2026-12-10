@@ -269,7 +269,8 @@ and every program on the other two engines outside the exclusions below
 `formal/lat_reflex.sh`; [verification.md](verification.md)).
 
 **What can move an output edge, and by how much.** The timing proofs
-([verification.md](verification.md)) show that data never moves an edge. This table is
+([verification.md](verification.md)) show that data cannot add a pin-change instant (for programs whose
+branches and waits do not depend on the data). This table is
 about the other question: what the host and the other engines can do to
 **when** an engine's edge happens.
 

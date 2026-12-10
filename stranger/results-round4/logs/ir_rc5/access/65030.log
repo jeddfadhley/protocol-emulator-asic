@@ -1,0 +1,2 @@
+1796845008.604 start ['.tmp/dbg.py', '2']
+1796845061.710 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/ir_rc5/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

@@ -8,16 +8,24 @@ from components import REPO
 
 RUNS = f"{REPO}/actions/runs/"
 
-# The one statement of the claim (owner's wording, 9 Dec). Used verbatim as the first sentence of the landing page,
-# README, judges page, datasheet, info.yaml, the playground dare and the meta description; tools/selfcheck.py
-# flags any other wording.
-STORY_SENTENCE = "Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way."
-STORY_SHORT = "Data decides whether, never when."
+# The one statement of the claim (panel fix, 10 Dec: judge 3's 7-instruction SKIP program shows the data can choose which
+# of the listed edges occur, so the claim is about the instants, not about each edge). Used verbatim as the first sentence
+# of the landing page, README, write-up, datasheet, info.yaml, the playground and the meta description, always followed by
+# STORY_CONDITION; tools/selfcheck.py flags any other wording.
+STORY_SENTENCE = "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does."
+STORY_CONDITION = "This holds for programs whose branches and waits do not depend on the data; the timing tool says which programs qualify."
+STORY_SHORT = "The program sets when. The data sets whether."
+# The blind headline and the sub-line that always stands next to it (owner-approved, 10 Dec; ir_irmp's grade words are
+# stranger/ROUND4-RESULTS.md's). ir_irmp had never been attempted before Round 4, and swim had two earlier attempts, so the
+# 8 are "retakes" plus one first attempt, not all second attempts.
+BLIND_HEADLINE = "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent that sigrok accepts."
+BLIND_SUBLINE = ("60 at the first attempt (Round 3, strict rules); 8 in Round 4 (seven retakes and ir_irmp's first attempt); "
+                 "one of those, ir_irmp, passed with host help in a follow-up judged after a harness fix, not counted in Round 4.")
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4).
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.",
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits decide the same way.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data (18 of the 47 shipped pin-writing configurations).",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
 ]
@@ -34,15 +42,23 @@ N = {
     "pad-outputs": "15",
     "pad-neg": "48",
     "pad-run": "48342880770",
-    # Blind coverage of sigrok's 68 logic-level decoders: 60 after round 3 (stranger/ROUND3-RESULTS.md, 86728abd) plus 7 in round 4
-    # (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5; sigrok run 48389448499 on stranger-round4 aaf311b7, drand 34682212; owner
-    # approved the count 9 Dec). ir_irmp was not judged by sigrok-cli (harness fault, fixed in ca510af1); its follow-up is not counted.
-    "blind-strict": "67 of 68",
+    # Blind coverage of sigrok's 68 logic-level decoders (owner-approved headline, 10 Dec). Every decoder has a transmitter written
+    # blind by a fresh AI agent that sigrok accepts: 60 at the first attempt (Round 3's strict count, stranger/ROUND3-RESULTS.md,
+    # 86728abd) and 8 at the second (Round 4, stranger/ROUND4-RESULTS.md). Round 4's pre-registered count is 7 of 8 (sigrok run
+    # 48389448499, drand 34682212); ir_irmp was not judged there (harness fault, fixed in ca510af1) and passed with host help in the
+    # follow-up run 48418378555, which is not counted in Round 4. So "blind-counted" (67) is the pre-registered tally.
+    "blind-total": "68 of 68",
+    "blind-first": "60",
+    "blind-second": "8",
+    "blind-counted": "67 of 68",
+    "round3-strict": "60",
+    "round3-raw": "65",
+    "irmp-run": "48418378555",
+    "irmp-fix-rev": "ca510af1",
     # stranger/SWEEP.md pre-registers 7 measurement decoders that never count as protocols; 6 of them passed (jitter broke a rule).
-    "blind-split": "60 protocols and 7 measurement decoders",
-    "blind-new": "42 protocols and 7 measurement decoders",  # reconciliation: z80 was never shipped
+    "blind-split": "61 protocols and 7 measurement decoders",
+    "blind-new": "43 protocols and 7 measurement decoders",  # reconciliation: z80 was never shipped; ir_irmp is new
     "blind-shipped": "18",
-    "blind-raw": "67 of 68",
     "round4": "7 of 8",
     "round4-run": "48389448499",
     "round4-drand": "34682212",
@@ -78,6 +94,7 @@ N = {
     "timing-nowrite": "25",
     "timing-fixed": "18",
     "timing-flagged": "29",
+    "timing-writers": "47",  # 72 configurations less the 25 that write no pin
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
@@ -95,6 +112,18 @@ N = {
     "gl-clocks": "41,221",
     "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
     "gl-timed-run": 48388480514,  # gl-timed on the lock RTL with the SDF fix (branch gl-timed-sdffix ab4d648d): 178/178 at typ/slow/fast, 0 SDF errors
+    # Area of the signed-off layout: final "Cell type report" and STA summary in the gds job log of run 48342849016 (lock commit).
+    # Core area 1,208,172.67 um^2 (DPL-0006); die 1,724.16 x 710.64 um. Percentages are of the core area.
+    "area-util": "61.4%",          # util 0.613941 with the SRAM macros
+    "area-util-std": "53.0%",      # stdcell 0.530083: standard cells in the area the macros leave
+    "area-core": "1,208,173",
+    "area-cells": "40,549",        # placed instances without fill: 4 macros + 40,545 standard cells
+    "area-macros": "215,602",      # 4 SRAM macros, 17.8%
+    "area-logic": "24,309",        # multi-input combinational cells and inverters (tie cells included), 232,009 um^2, 19.2%
+    "area-flops": "2,430",         # sequential cells, 119,097 um^2, 9.9%
+    "area-repair": "13,079",       # timing-repair buffers, 159,898 um^2, 13.2%
+    "area-otherbuf": "616",        # buffers 173, clock buffers 413, clock inverters 30: 14,537 um^2, 1.2%
+    "area-fill": "35.0%",          # 54,280 fill cells, 422,525 um^2
     # Power estimate (docs/power.md): power run 48387097837, OpenSTA report_power on gate-level VCDs of the lock layout
     # (gds run 48342849016), typ corner 1.20 V 25 C, 50 MHz. An estimate, not a measurement; pads excluded.
     "power-run": 48387097837,
@@ -175,7 +204,7 @@ def run(key, label):
 
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
-# The description repeats blind-strict in words; keep them in step.
-DESCRIPTION = (f"{STORY_SENTENCE} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
-               f"67 of sigrok's 68 logic-level decoders passed blind on the reference model. "
-               f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")
+# The description repeats blind-total in words; keep them in step.
+DESCRIPTION = (f"{STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
+               f"Every one of sigrok's 68 logic-level decoders has a transmitter written blind by a fresh AI agent that sigrok accepts "
+               f"(60 at the first attempt, 8 in Round 4). Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")

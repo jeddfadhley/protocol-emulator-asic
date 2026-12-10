@@ -112,13 +112,13 @@ def tick_ruler():
 
 # ------------------------------------------------------------ 3. the pin-timing proof as a picture
 def proof():
-    s = Svg(330, "Data cannot move an edge",
+    s = Svg(330, "Data cannot add an edge instant",
             "Two copies of the whole chip run the same program with different data: copy A sends 0x55, copy B "
             "sends 0x0F. Allowed edge times, set by the program alone, are marked as dashed lines. Copy A changes "
             "its pin at most of them; copy B skips the ones where two neighbouring bits are equal. Neither copy "
             "ever changes its pin between the lines. The proof shows this holds for every program that decides "
             "the same way in both copies, for runs of any length, on all 15 protocol output pins.")
-    s.title(16, 30, "Same program, different data: edges can vanish, never move")
+    s.title(16, 30, "Same program, different data: edges only on the program's lines")
     x0, w = 120, 640
     slots = 11  # start, 8 data bits, stop, idle
     X = lambda k: x0 + k * w / slots
@@ -405,7 +405,7 @@ def claim():
     T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
     o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="#fff" stroke="{PINK}" stroke-width="2"/>')
     T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
-    T(16, 496, "Why it matters: the timing can be calculated in advance, and it tells an observer nothing about the data.", 14, INK, bold=True)
+    T(16, 496, "Why it matters: edge times are calculable in advance; timing shows only which listed edges occurred.", 14, INK, bold=True)
     title = STORY_SHORT
     desc = (f"Two bytes, 0x{a['byte']:02X} and 0x{b['byte']:02X}, sent by two programs on the reference model. Top: a transmitter that tests "
             f"each bit and branches (not a shipped program; the assembler flags it); its edges land up to {worst * ns:.0f} ns after the "

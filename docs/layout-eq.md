@@ -1,4 +1,4 @@
-# Layout read-back: the submitted GDS equals the RTL
+# Layout read-back: the submitted GDS equals the RTL (cells by shape, functions from Liberty, SRAMs as black boxes)
 
 This check reads the submitted GDS back into a netlist using only its shapes. It
 then shows that this netlist equals the sign-off netlist, and proves that it
