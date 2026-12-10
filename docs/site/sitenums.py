@@ -211,6 +211,30 @@ N = {
     "glp-mismatches": "0",
     "glp-decoders": "27 of 27",
     "glp-run": 48440733149,
+    # 66 MHz timed gate level at the slow and fast corners (docs/gl-slow66.md): chip tests run 48419321349, random programs
+    # against the model run 48445320927. Power-on with every flop and SRAM word X (docs/gl-xprop.md): run 48445324960.
+    "gl-slow66-count": "178 of 178",
+    "gl-slow66-run": "48419321349",
+    "gl-slow66-random": "200 of 200",
+    "gl-slow66-random-run": "48445320927",
+    "gl-xprop-sims": "212",
+    "gl-xprop-run": "48445324960",
+    # Overnight board soak, 9-10 Dec (docs/board-soak.md; docs/media/board-soak-2026-12-10/status.md line 50): Basys 3,
+    # three-engine lockstep and on-chip-loopback BERT, 23:56:59 to 08:01:52 GMT; host tool board-counterparty 38eb562b.
+    "soak-lockstep-runs": "196",
+    "soak-ticks": "294,000",
+    "soak-mismatches": "0",
+    "soak-bert-runs": "185",
+    "soak-bert-bits": "1,204,253,046",
+    "soak-bert-errors": "0",
+    "soak-reruns": "11",
+    # The five "Check it yourself" commands on clean machines (docs/repro-check.md): run 48473470266, all five pass on
+    # Ubuntu 24.04 (container and runner); on macOS four pass and check 3 runs in the Codespace (needs Icarus 12).
+    "repro-check-run": "48473470266",
+    # Private container replays of the sigrok-cli judges (stranger/REPLAYS-RESULTS.md, private run 48444487290).
+    "judge-replays": "28 agree, 0 differ",
+    # Bounded exhaustive check of the timing tool (docs/timing-soundness.md): full N = 2, reduced N = 3, micro N = 4.
+    "timing-enum-variants": "1,984,944",
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
     "spi-write-clocks": "220",
@@ -282,6 +306,31 @@ def t(key, text=None):
 
 def run(key, label):
     return f'<a href="{RUNS}{N[key]}">{label}</a>'
+
+
+# What the guarantee covers today, driven by docs/timing-table.md (rows whose "Data can move a write" is "no").
+# Pasted verbatim after STORY_CONDITION on the landing page, README and write-up (tools/selfcheck.py checks). When a
+# program moves into the qualifying set, regenerate the table and paste the new sentence.
+_PROTOCOL_NAMES = [("uart_tx", "UART"), ("spi_", "SPI"), ("i2c_", "I²C"), ("i2s", "I²S"), ("mdio", "MDIO"),
+                   ("irda_tx", "IrDA"), ("hdlc_tx", "HDLC"), ("dshot", "DShot"), ("pdm_", "PDM"), ("prbs_", "PRBS"),
+                   ("vga_", "VGA"), ("sd_", "SD command")]
+_FLAGGED_EXAMPLES = ["I²C", "USB", "Ethernet", "CAN"]
+
+
+def _qualifying_programs():
+    import pathlib
+    import re as _re
+    table = (pathlib.Path(__file__).resolve().parents[1] / "timing-table.md").read_text()
+    return [m.group(1) for m in _re.finditer(r"^\| \[([\w]+)\]\([^)]*\) \|[^|]*\|[^|]*\|[^|]*\| no \|", table, flags=_re.M)]
+
+
+QUALIFYING = _qualifying_programs()
+_covered = [name for prefix, name in _PROTOCOL_NAMES if any(p.startswith(prefix) for p in QUALIFYING)]
+_others = [x for x in _FLAGGED_EXAMPLES if x not in _covered][:2]
+COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {N['timing-writers']} shipped pin-writing "
+                    f"configurations, among them the {', '.join(_covered[:-1])} and {_covered[-1]} programs; others, such as "
+                    f"{' and '.join(_others)}, are flagged because the data or the bus can move an edge, and are checked by "
+                    f"tests instead.")
 
 
 # The clock and timing summary, pasted on the README, write-up, info.md and site (one wording everywhere).

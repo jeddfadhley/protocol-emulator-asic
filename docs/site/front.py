@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
+from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -71,8 +71,8 @@ def next_page(url, label):
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
-<p class="lede">{escape(STORY_SENTENCE)} One chip speaks UART, SPI, I²C, USB, CAN and Ethernet by loading a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
-<p class="lede">Scope: programs whose branches and waits do not depend on the data. A timing tool qualifies {t("timing-fixed")} of the {t("timing-writers")} shipped pin-writing program configurations. Blind tests ran in simulation. <a href="verification.html#limits">Limits</a></p>
+<p class="lede">{escape(STORY_SENTENCE)} One chip speaks many protocols, each loaded as a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
+<p class="lede">Scope: programs whose branches and waits do not depend on the data. {escape(COVERED_SENTENCE)} Blind tests ran in simulation. <a href="verification.html#limits">Limits</a></p>
 <p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; simulated with cell delays at {t("signoff-clock")} on three corners; our own timing constraints pass at {t("run-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
@@ -153,10 +153,10 @@ def limits_list():
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
-    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits-and-reproduction",
-    "limits-and-reproduction": "writeup.html#limits-and-reproduction", "the-timing-guarantee": "verification.html#timing-proof",
+    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits",
+    "limits-and-reproduction": "writeup.html#limits", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
-    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits-and-reproduction", "serial-playground": "#timing",
+    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits", "serial-playground": "#timing",
 }
 
 
@@ -361,11 +361,12 @@ def writeup_page(text, render, extra=None):
         text = text[m.end():]
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     contents, sections = [], []
-    # The one-line statement (the bold paragraphs of the intro) goes under the title, above the scroll moment
-    # (panel round 3, judge 4).
-    statement = re.findall(r"^\*\*.+$", parts[0], flags=re.M)
-    for line in statement:
-        parts[0] = parts[0].replace(line, "", 1)
+    # Everything in the intro except the opening figure and its caption goes under the title, above the scroll moment:
+    # the first paragraph is the lead (the tagline alone; owner), the rest is the one-paragraph story (judge 4).
+    paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
+    figure = [x for x in paras if x.startswith("![") or re.match(r"\*(?!\*)", x)]
+    statement = [x for x in paras if x not in figure]
+    parts[0] = "\n\n".join(figure)
     if parts[0].strip():
         sections.append(f'<div class="writeup-intro body">{render(parts[0])}</div>')
     for heading, md in zip(parts[1::2], parts[2::2]):
@@ -424,8 +425,15 @@ def writeup_page(text, render, extra=None):
             f'poster="{stem}-poster.png" aria-description="{still.group(1)}"><source src="{stem}.webm" type="video/webm">'
             f'<source src="{stem}.mp4" type="video/mp4"></video><figcaption>{still.group(2)} '
             '<a class="tour-cta" href="tour.html">Take the layout tour</a></figcaption>', 1)
-    # The claim is the page's H1 (panel round 3); the statement follows it, then the scroll moment.
-    lead = "<br>".join(inline(x) for x in statement) + '<br><span class="wu-meta">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
+    # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
+    # then the scroll moment.
+    lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
+    lead += '<br><span class="wu-meta">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
+    if len(statement) > 1:
+        story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+        hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
+    if subtitle == STORY_SHORT:
+        subtitle = f'<span class="big">{subtitle}</span>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
 

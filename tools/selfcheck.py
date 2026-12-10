@@ -11,6 +11,7 @@
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
 7. Commit links on public pages point at commits in this branch's history.
+8. docs/board-soak.md's counts equal the sitenums soak-* keys, and docs/verification.md links it.
 """
 import re
 import sys
@@ -18,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import BLIND_HEADLINE, BLIND_SUBLINE, LIMITS, N, STORY_CONDITION, STORY_SENTENCE  # noqa: E402
+from sitenums import BLIND_HEADLINE, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, N, QUALIFYING, STORY_CONDITION, STORY_SENTENCE  # noqa: E402
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -27,7 +28,7 @@ PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md
           "test/board/2026-12-09-suite/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
           "tools/reproduce.py", "docs/site/scrolly.py", "docs/site/results.py", "docs/layout-eq.md", "docs/v5-layout-notes.md",
           "docs/site/front.py", "docs/site/components.py", "docs/site/manuals.py", "docs/site/build_site.py",
-          "docs/site/sitenums.py", "docs/judges.md"]
+          "docs/site/sitenums.py", "docs/judges.md", "docs/board-soak.md"]
 
 BANNED = [r"\{\{[A-Z_ ]+\}\}", r"\bTODO\b", r"TODO-LOCK", r"<!--\s*LOCK:", r"^LOCK:", r"todo-lock", r"\bpending\b", r"still running",
           r"had not finished when", r"gate level running", r"given only the manual", r"cannot enumerate",
@@ -80,11 +81,10 @@ LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the 
 WRITEUP_NUMS = [
     (r"Tiny Tapeout (8 × 4 tiles)", "tile", None),
     (r"firmware assumes (\d+ MHz)", "run-clock", None),
-    (r"static timing at (\d+ MHz)", "signoff-clock", None),
+    (r"template STA at (\d+ MHz)", "signoff-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
     (r"(\d+) deliberately weakened versions", "pad-neg", None),
     (r"and all (\d+) do", "pad-neg", None),
-    (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
     (r"Of the (\d+) shipped program configurations", "timing-configs", None),
     (r"\| (\d+) \| write pins on fixed ticks", "timing-fixed", None),
     (r"\| (\d+) \| are flagged", "timing-flagged", None),
@@ -92,7 +92,6 @@ WRITEUP_NUMS = [
     (r"([\d,]+) edges all fell on a listed tick", "timing-edges", None),
     (r"with (\d+) mismatches", "timing-mismatches", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"put (5,000 of 5,000) frames", "bridge-board", None),
     (r"ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
     (r"ns and ([\d,]+ to [\d,]+ ns)\.", "ws2812-t1l", None),
     (r"commit/([0-9a-f]{8})\)\); the new widths", "ws2812-fix-rev", None),
@@ -104,41 +103,83 @@ WRITEUP_NUMS = [
     (r"`eth_tx_fcs` (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
     (r"`can_rx_line` (\d+)", "can-rx-line", None),
-    (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
     (r"\*\*(\d+ of \d+)\*\*: sigrok logic-level decoders accept", "blind-total", None),
     (r"(\d+) by the end of Round 3", "blind-first", None),
     (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
-    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
-    (r"Round 4, (\d+ of \d+) \(", "round4", None),
-    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
     (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
-    (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
-    (r"; (\d+) it already ships", "blind-shipped", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"SPI write takes about (\d+)", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
-    (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
     (r"([\d,]+) comparison points", "eq-points", None),
     (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
     (r"(\d+ of \d+) killed on the lock commit", "mutate-yosys", None),
     (r"(\d+ of \d+) killed in the pre-declared run", "mutate-blind", None),
-    (r"The (\d+) surviving mutants", "mutate-survivors", None),
-    (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
-    (r"and (\d+) were real test gaps", "mutate-gaps", None),
-    (r"leaving (\d+) open", "mutate-open", None),
     (r"slow corner, template I/O constraints \| (\+[\d.]+ ns)", "signoff-slack", None),
     (r"The core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
     (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
-    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
     (r"Utilisation is ([\d.]+%) with the macros", "area-util", None),
+    (r"slow and fast corners each pass (\d+ of \d+) chip tests", "gl-slow66-count", None),
+    (r"and (\d+ of \d+) random programs equal the model", "gl-slow66-random", None),
+    (r"([\d,]+) clocks, every output pin equal", "glp-clocks", None),
+    (r"in (\d+) fresh simulations", "gl-xprop-sims", None),
+    (r"ran all ([\d,]+) programs of two to four", "timing-enum-variants", None),
+    (r"give the same verdicts: (\d+ agree, \d+ differ)", "judge-replays", None),
+]
+
+# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
+VERIFICATION_NUMS = [
+    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
+    (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
+    (r"put (5,000 of 5,000) frames", "bridge-board", None),
+    (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
+    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
+    (r"Round 4, (\d+ of \d+) \(", "round4", None),
+    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
+    (r"; (\d+) it already ships", "blind-shipped", None),
+    (r"agrees in (\d+ of \d+) runs", "cleanroom", None),
+    (r"The (\d+) surviving mutants", "mutate-survivors", None),
+    (r"one by one: (\d+) cannot change", "mutate-equivalent", None),
+    (r"and (\d+) were real test gaps", "mutate-gaps", None),
+    (r"leaving (\d+) open", "mutate-open", None),
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
 ]
+
+
+# docs/board-soak.md phrase -> sitenums key: the soak's counts (its result table) equal sitenums.
+SOAK_NUMS = [
+    (r"\| (\d+) runs, [\d,]+ ticks, \d+ mismatches \|", "soak-lockstep-runs"),
+    (r"\| \d+ runs, ([\d,]+) ticks, \d+ mismatches \|", "soak-ticks"),
+    (r"\| \d+ runs, [\d,]+ ticks, (\d+) mismatches \|", "soak-mismatches"),
+    (r"\| (\d+) runs, [\d,]+ bits, \d+ errors \|", "soak-bert-runs"),
+    (r"\| \d+ runs, ([\d,]+) bits, \d+ errors \|", "soak-bert-bits"),
+    (r"\| \d+ runs, [\d,]+ bits, (\d+) errors \|", "soak-bert-errors"),
+    (r"\| Programs rerun after a lost USB reply \| (\d+),", "soak-reruns"),
+]
+
+
+def check_soak(bad):
+    """docs/board-soak.md's result table equals sitenums, its rerun table has soak-reruns rows,
+    and docs/verification.md links it."""
+    text = (ROOT / "docs" / "board-soak.md").read_text()
+    for pat, key in SOAK_NUMS:
+        hits = re.findall(pat, text)
+        if not hits:
+            bad.append(f"board-soak: no match for {key} ({pat})")
+        for got in hits:
+            if got != str(N[key]):
+                bad.append(f"board-soak: {key} says {got!r}, sitenums has {N[key]!r}")
+    rows = re.findall(r"^\| \d\d:\d\d:\d\d \| \d+ \| \d+ \| `raw/", text, flags=re.M)
+    if str(len(rows)) != str(N["soak-reruns"]):
+        bad.append(f"board-soak: {len(rows)} rerun rows, sitenums soak-reruns is {N['soak-reruns']}")
+    if "(board-soak.md)" not in (ROOT / "docs" / "verification.md").read_text():
+        bad.append("verification: docs/verification.md does not link board-soak.md")
 
 
 POWER_ROWS = [("idle after reset", "power-idle"), ("UART TX 115200", "power-uart"), ("VGA on engines", "power-vga"),
@@ -159,8 +200,11 @@ def check_power(bad):
 def check_writeup(bad):
     """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
-    if f"**{STORY_SENTENCE}**" not in text:
-        bad.append("writeup: STORY_SENTENCE (sitenums.py) is not in docs/writeup.md verbatim")
+    from sitenums import STORY_LINE
+    # The lead is the tagline alone (owner: no condition directly under the headline); the next paragraph opens with
+    # the precise claim and its condition.
+    if f"\n{STORY_LINE}\n\n{STORY_SENTENCE} {STORY_CONDITION} " not in text:
+        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph opening with STORY_SENTENCE and STORY_CONDITION (sitenums.py)")
     for pat, key, norm in WRITEUP_NUMS:
         hits = re.findall(pat, text)
         if not hits:
@@ -174,6 +218,16 @@ def check_writeup(bad):
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", text))):
         if run not in values:
             bad.append(f"writeup cites run {run}, which is not a sitenums value")
+    records = (ROOT / "docs" / "verification.md").read_text().split("## Records behind the write-up", 1)[-1].split("\n## ", 1)[0]
+    for pat, key, norm in VERIFICATION_NUMS:
+        hits = re.findall(pat, records)
+        if not hits:
+            bad.append(f"verification records: no match for {key} ({pat})")
+            continue
+        want = str(N[key]) if norm is None else norm(str(N[key]))
+        for got in hits:
+            if got != want:
+                bad.append(f"verification records: {key} says {got!r}, sitenums has {N[key]!r}")
 
 
 def main():
@@ -227,6 +281,13 @@ def main():
             bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
         if STORY_CONDITION not in text:
             bad.append(f"{rel}: does not contain sitenums.STORY_CONDITION (the claim's condition) verbatim")
+    # What the guarantee covers today (owner, 10 Dec, headline option A): one sentence, driven by docs/timing-table.md,
+    # right after the claim's condition on the README and write-up (the landing page builds it from sitenums).
+    if str(len(QUALIFYING)) != str(N["timing-fixed"]):
+        bad.append(f"docs/timing-table.md qualifies {len(QUALIFYING)} configurations, sitenums timing-fixed is {N['timing-fixed']}")
+    for rel in ("README.md", "docs/writeup.md"):
+        if f"{STORY_CONDITION} {COVERED_SENTENCE}" not in (ROOT / rel).read_text():
+            bad.append(f"{rel}: STORY_CONDITION is not followed by sitenums.COVERED_SENTENCE verbatim")
     # The README keeps short evidence cells (panel round 4): the headline there, the full sub-line in the write-up.
     for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/writeup.md", ("BLIND_HEADLINE", "BLIND_SUBLINE"))):
         text = (ROOT / rel).read_text()
@@ -256,6 +317,7 @@ def main():
             bad.append(f"README cites run {run}, which is not a sitenums value")
     check_writeup(bad)
     check_power(bad)
+    check_soak(bad)
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")

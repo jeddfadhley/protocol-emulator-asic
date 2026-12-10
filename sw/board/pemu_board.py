@@ -348,11 +348,11 @@ def eth_selftest(link=None):
     chip = Pemu(link or TTBoardSpi())
     chip.check()
     chip.eth_start(loopback=True)
-    frame = eth.udp_frame(b"PEMU Ethernet self-test")
+    frame = eth.udp_frame(b"Chronium Ethernet self-test")
     chip.eth_send(frame)
     got = chip.eth_recv(polls=2000)
     ok = got == eth.with_fcs(frame) and eth.fcs_ok(got)
-    print("PEMU Ethernet self-test", "PASSED" if ok else "FAILED: got %r" % (got,))
+    print("Chronium Ethernet self-test", "PASSED" if ok else "FAILED: got %r" % (got,))
     return ok
 
 
@@ -384,7 +384,7 @@ def usb_selftest(link=None):
         end = now
     got = usb.split_capture(usb.capture_states(chip.ram_read(64, (end - 64) % 128)))
     ok = [p for p, err in got if not err] == packets
-    print("PEMU USB self-test", "PASSED" if ok else "FAILED: %r" % (got,))
+    print("Chronium USB self-test", "PASSED" if ok else "FAILED: %r" % (got,))
     return ok
 
 
@@ -422,7 +422,7 @@ def replay_selftest(link=None):
     second = chip.ram_read(64, m - 64)
     # word 0 is a level and word 1 the time from the start: compare edges
     ok = n > 20 and first[2:] == second[2:] and (first[0] ^ second[0]) & 1 == 0
-    print("PEMU record/replay self-test", "PASSED (%d edges, every interval exact)" % (n - 1)
+    print("Chronium record/replay self-test", "PASSED (%d edges, every interval exact)" % (n - 1)
           if ok else "FAILED: %r vs %r" % (first, second))
     return ok
 
@@ -437,7 +437,7 @@ def selftest(link=None):
         chip.push(0, b)
     got = [chip.pop(1) for _ in sent]
     ok = got == sent
-    print("PEMU self-test", "PASSED" if ok else "FAILED: sent %r got %r" % (sent, got))
+    print("Chronium self-test", "PASSED" if ok else "FAILED: sent %r got %r" % (sent, got))
     return ok
 
 
@@ -464,7 +464,7 @@ def bringup(link=None, clocks_hz=None):
                 print(name, "raised", repr(e))
                 row[name] = False
         results[hz] = row
-        print("PEMU bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
+        print("Chronium bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
               "ALL PASSED" if all(row.values()) else "FAILED: %r" % row)
     if clocks_hz:
         good = [hz for hz, row in results.items() if all(row.values())]

@@ -235,7 +235,12 @@ def simulate(exe, case):
             raise RuntimeError(f"RAM oracle disagrees with model at clock {t}")
         levels = sum((len(e.txf) | len(e.rxf) << 3) << (6 * i) for i, e in enumerate(core.engines))
         engine_status = sum((e.status() >> 11 & 15) << (4 * i) for i, e in enumerate(core.engines))
-        checks.update(status=(engine_status, status), pad_rise=(core.pad_early(), early), pad_fall=(core.pin_out, late),
+        # A pad whose output enable is off reaches no pin (uio_oe; pins 8-15 are
+        # always driven): compare only driven pads. The enables themselves are
+        # compared in full ("oe"), and so is the PIN_OUT register ("pin_out").
+        driven = 0xFF00 | (core.pin_oe & 0xFF)
+        checks.update(status=(engine_status, status), pad_rise=(core.pad_early() & driven, early & driven),
+                      pad_fall=(core.pin_out & driven, late & driven),
                       pin_out=(core.pin_out, pin_out), oe=(core.pin_oe, oe), flags=(core.flags, flags),
                       fifo_levels=(levels, lvl | lvl_hi << 16), pc=([e.pc for e in core.engines], pcs))
         coverage["clocks"] += 1

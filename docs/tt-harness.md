@@ -146,10 +146,10 @@ yet. All the text renders and no section is missing.
 
 1. `docs.yaml` on main calls the docs action without `pdk`, so `--check-docs`
    runs for sky130A. Fixed on this branch.
-2. The self-tests in `sw/board/pemu_board.py` print "PEMU self-test PASSED"
-   and similar lines on the board. The datasheet tells users to run them, so a
-   user sees "PEMU" where the public name is Chronium. This is a text change in
-   `sw/board/pemu_board.py` (not RTL, not `model.py`).
+2. The self-tests in `sw/board/pemu_board.py` printed "PEMU self-test PASSED"
+   and similar lines, where the public name is Chronium. They now print
+   "Chronium" (`sw/board/pemu_board.py`, `sw/pemu/fpga.py`; not RTL, not
+   `model.py`).
 3. Neither the demo board loader nor the datasheet commands have run on a
    real demo board. Everything in section 3 runs on the SDK's desktop mode.
 4. No program's fastest output edge rate was checked against the 33 MHz
