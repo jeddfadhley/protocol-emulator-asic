@@ -9,6 +9,8 @@ what happened. **Status: in progress; no verdict exists yet.**
 |---|---|---|
 | 2026-12-10 16:30 | harness pushed (not the pre-registration) | `9220b874` |
 | 2026-12-10 16:32:31 | **pre-registration pushed**, 57 minutes before the draw's round | `71baeea0` |
+| 2026-12-10 17:30:22 | the draw (drand quicknet 34706812, four relays agree): microwire, usb_power_delivery, tlc5620, sae_j1850_vpw, st7735, ir_rc5, maple_bus, sda2506; the unattended driver started | `7ee8dae3` |
+| 2026-12-10 17:31 | the example on the RTL (receive.yaml job `kit`, run 48596507922 on `4ae28f7d`) had been queued on GitHub since 16:44 and had not started; its result is to be added here | - |
 
 ## Deviations from the pre-registration
 
