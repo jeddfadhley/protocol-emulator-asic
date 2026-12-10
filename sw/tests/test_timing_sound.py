@@ -1,0 +1,373 @@
+"""Soundness of the timing pass's verdict (docs/timing-soundness.md).
+
+The claim checked: when `pemu.timing.analyse` does not flag a program, two
+runs that differ only in data (TX FIFO word values, input pins that no WAIT
+reads) and see the same environment (host FIFO traffic and flag writes on
+the same ticks, the same pins under every WAIT, the same host-set X, Y and
+CRC) write pins on the same ticks and change flags and FIFO levels on the
+same ticks, for ever. Each tick records which pin groups the engine can
+write (side-set when evaluated, the instruction's own pins when it
+completes or is cancelled) and which events it changes.
+
+1. Judge 3's two counterexamples: the model shows data moving an edge, and
+   the pass must flag both.
+2. Small cases for the other ways data reaches event state or a wait.
+3. A differential fuzz: random small programs and configurations; for each
+   one the pass does not flag, brute-force model runs over many data values
+   must give the same trace. `python3 tests/test_timing_sound.py N` runs N
+   programs (the test runs a few hundred).
+"""
+
+import random
+import sys
+
+from pemu.asm import AsmError, assemble
+from pemu.host import EngineConfig
+from pemu.model import Effects, Engine
+from pemu.timing import Cfg, analyse, own_groups
+
+ENV_PINS = 8     # pins 0-7: the environment (WAITs read only these); pins 8-15: data
+
+
+def trace(prog, cfg, env_seed, data_seed, ticks=300, tx_at=None, flag_p=0.03, words=None):
+    """Run the model's engine. Returns per tick (pin groups it can write,
+    flags set, flags cleared, TX pop, RX push), and the pin edges.
+
+    env_seed fixes everything the environment does; data_seed only the TX
+    word values and the data pins. tx_at: ticks of host TX pushes (default:
+    random from env_seed). words: TX word values in order (overrides data_seed)."""
+    env, dat = random.Random(f"env-{env_seed}"), random.Random(f"data-{data_seed}")
+    wake_pin = any(w >> 13 == 7 and (w >> 5) & 7 == 5 and w & 15 == 6 for w in prog.code)
+    ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
+                      jmp_pin=3 if wake_pin else 8,   # a pin `wake pin` reads is the environment
+                      in_right=env.random() < 0.5, out_right=env.random() < 0.5,
+                      autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
+                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out)
+    e = Engine()
+    e.prog, e.trap = prog.prog_reg(0), prog.trap_reg()
+    e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
+    e.timeout = env.choice([0xFFFF, env.randrange(1, 40)])
+    e.crcpoly = env.randrange(1 << 16)
+    e.restart()
+    e.x, e.y, e.crc = (v if v is not None else env.randrange(12) for v in (cfg.x, cfg.y, cfg.crc))
+    if tx_at is None:
+        tx_at = {t for t in range(-2, ticks) if env.random() < env.choice([0.02, 0.1, 0.4])}
+    rx_at = {t for t in range(ticks) if env.random() < 0.1}
+    words = list(words) if words is not None else None
+    imem = list(prog.code) + [0] * (512 - len(prog.code))
+    side = prog.side_count
+    env_pins, data_pins, flags, out, oe = env.randrange(256), dat.randrange(256), 0, 0, 0
+    log, edges = [], []
+
+    def push():
+        if len(e.txf) < 4:
+            e.txf.append(words.pop(0) if words else dat.randrange(1 << 16) if words is None else 0)
+
+    for t in sorted(x for x in tx_at if x < 0):   # words there before the start
+        push()
+    for t in range(ticks):
+        for p in range(ENV_PINS):
+            if env.random() < 0.03:
+                env_pins ^= 1 << p
+        for p in range(8):
+            if dat.random() < 0.2:
+                data_pins ^= 1 << p
+        if env.random() < flag_p:
+            flags |= 1 << env.randrange(3)
+        if env.random() < flag_p:
+            flags &= ~(1 << env.randrange(3))
+        if t in tx_at:
+            push()
+        if t in rx_at and e.rxf:
+            e.rxf.pop(0)
+        evaluated, w = not e.delay, imem[e.fetch_index()]
+        fx = Effects()
+        e.execute(env_pins | data_pins << 8, flags, imem, fx, None)
+        flags = (flags | fx.flag_set) & ~fx.flag_clr
+        if fx.tx_pop:
+            e.txf.pop(0)
+        if fx.rx_push is not None:
+            e.rxf.append(fx.rx_push)
+        groups = ()
+        if evaluated:
+            groups = (("side",) if side else ()) + (own_groups(w) if not e.stalled else ())
+        log.append((groups, fx.flag_set, fx.flag_clr, fx.tx_pop, fx.rx_push is not None))
+        new_out = (out & ~fx.out_mask) | (fx.out_val & fx.out_mask)
+        new_oe = (oe & ~fx.oe_mask) | (fx.oe_val & fx.oe_mask)
+        if new_out != out or new_oe != oe:
+            edges.append(t)
+        out, oe = new_out, new_oe
+    return log, edges
+
+
+# ----- 1. Judge 3's counterexamples -----
+
+CE1 = """.program launder
+.wrap_target
+    pull
+    out x, 1
+    clr flag, 0
+    skip !xodd
+    set flag, 0             ; flag 0 = the data bit
+    skip !flag 0            ; tool: "event", same in both copies
+    jmp late
+    set pins, 1
+    jmp done
+late:
+    nop              [6]
+    set pins, 1
+done:
+    set pins, 0
+.wrap
+"""
+
+CE2 = """.program fifo
+.wrap_target
+    pull
+    out x, 1
+    skip xodd
+    pull noblock            ; data decides whether word 2 is consumed
+    set pins, 1
+    pull
+    set pins, 0
+.wrap
+"""
+
+
+def _judge_run(src, first_word):
+    """Judge 3's setup: two words before the start, a third at tick 30, no
+    other traffic; only the first word's value differs."""
+    prog = assemble(src)
+    _, edges = trace(prog, Cfg(), 0, 0, ticks=60, tx_at={-2, -1, 30}, flag_p=0,
+                     words=[first_word, 0, 0])
+    return edges
+
+
+def test_ce1_data_through_a_flag_is_flagged():
+    assert _judge_run(CE1, 0) != _judge_run(CE1, 1)     # data moves an edge on the model
+    res = analyse(assemble(CE1))
+    assert res.flagged and res.complete
+    assert [f["line"] for f in res.flags] == [6]          # `skip !xodd`
+    assert "flag 0" in res.flags[0]["detail"]
+
+
+def test_ce2_data_through_a_fifo_level_is_flagged():
+    assert _judge_run(CE2, 0) != _judge_run(CE2, 1)
+    res = analyse(assemble(CE2))
+    assert res.flagged and res.complete
+    assert [f["line"] for f in res.flags] == [5]          # `skip xodd`
+    assert "TX FIFO" in res.flags[0]["detail"]
+
+
+# ----- 2. other ways data reaches event state or a wait -----
+
+def test_cancelled_wake_is_flagged():
+    # data decides whether `wake txdata` is armed, so whether the wait ends early
+    res = analyse(assemble("pull\n out x, 1\n skip xodd\n wake txdata\n wait 1 gpio 0\n set pins, 1"))
+    assert [f["line"] for f in res.flags] == [3]
+
+
+def test_wake_on_data_is_flagged():
+    res = analyse(assemble("pull\n out x, 1\n wake xodd\n wait 1 gpio 0\n set pins, 1"))
+    assert [f["line"] for f in res.flags] == [4] and "wake" in res.flags[0]["why"]
+
+
+def test_wake_on_an_event_is_not_flagged():
+    res = analyse(assemble("pull\n out x, 1\n wake txdata\n wait 1 gpio 0\n set pins, 1"))
+    assert not res.flagged
+
+
+def test_data_skip_over_a_nonblocking_push_is_flagged():
+    res = analyse(assemble("pull\n out x, 1\n skip xodd\n push noblock\n push\n set pins, 1"))
+    assert [f["line"] for f in res.flags] == [3]
+
+
+def test_cancelled_out_changes_a_nonblocking_ifempty_pull():
+    # the OSR count after a cancelled `out` decides whether `pull ifempty noblock` takes a word
+    res = analyse(assemble("pull\n out x, 1\n skip xodd\n out null, 15\n pull ifempty noblock\n set pins, 1"),
+                  Cfg(pull_thresh=16))
+    assert [f["line"] for f in res.flags] == [3]
+
+
+def test_data_value_to_the_mac_busy_time_is_flagged():
+    res = analyse(assemble("pull\n out x, 4\n mput mac.run, x\n mget y, mac.res\n set pins, 1"))
+    assert [f["line"] for f in res.flags] == [3]
+    res = analyse(assemble("set x, 3\n mput mac.run, x\n mget y, mac.res\n set pins, 1"))
+    assert not res.flagged
+
+
+def test_same_flag_write_on_both_sides_is_not_flagged():
+    # equal-length branches that both set flag 0 on the same tick
+    res = analyse(assemble("""
+        pull
+        out x, 1
+        jmp !x, zero
+        set flag, 0
+        jmp done
+    zero:
+        set flag, 0
+        nop
+    done:
+        set pins, 1
+    """))
+    assert not res.flagged
+
+
+# ----- 3. differential fuzz -----
+
+CONDS = ["x<y", "x==y", "xneg", "xodd", "txdata", "rxfull", "pin", "osre", "flag 0", "flag 1", "flag 2"]
+
+
+def gen_program(rng):
+    """A random program: single instructions of every kind (no MAC, no
+    computed jumps), and blocks in the shapes that carry data into timing:
+    a data skip over an event change, a read of that event, a branch around
+    a delay, a pin write."""
+    sc = rng.choice([0, 0, 0, 1, 2])
+    body, nlab = [], [0]
+
+    def lab():
+        nlab[0] += 1
+        return f"L{nlab[0]}"
+
+    def ins():
+        k = rng.choice(["pull", "pull", "push", "out", "out", "in", "mov", "set", "set", "flag", "flag",
+                        "skip", "skip", "skip", "wake", "wait", "wait", "nop"])
+        if k == "pull":
+            return "pull" + rng.choice(["", " noblock", " ifempty", " ifempty noblock"])
+        if k == "push":
+            return "push" + rng.choice(["", " noblock", " iffull", " iffull noblock"])
+        if k == "out":
+            return f"out {rng.choice(['x', 'y', 'pins', 'null', 'isr', 'pindirs'])}, {rng.randrange(1, 17)}"
+        if k == "in":
+            return f"in {rng.choice(['pins', 'x', 'y', 'null', 'isr', 'osr'])}, {rng.randrange(1, 17)}"
+        if k == "mov":
+            d = rng.choice(["x", "y", "isr", "osr", "pins", "crc"])
+            s = rng.choice(["pins", "x", "y", "null", "crc", "time", "isr", "osr"])
+            if d in ("x", "y") and rng.random() < 0.3:
+                return f"mov {d}, {d} + {s}"
+            return f"mov {d}, {rng.choice(['', '~'])}{s}"
+        if k == "set":
+            return f"set {rng.choice(['pins', 'pins', 'x', 'y', 'pindirs'])}, {rng.randrange(4)}"
+        if k == "flag":
+            return f"{rng.choice(['set', 'clr'])} flag, {rng.randrange(3)}"
+        if k in ("skip", "wake"):
+            return f"{k} {rng.choice(['', '!'])}{rng.choice(CONDS)}"
+        if k == "wait":
+            src = rng.choice(["gpio", "pin", "flag"])
+            idx = rng.randrange(3 if src == "flag" else ENV_PINS)
+            return f"wait {rng.randrange(2)} {src} {idx}" + (" timeout" if rng.random() < 0.3 else "")
+        return "nop"
+
+    def block():
+        r = rng.random()
+        if r < 0.15:   # data into X
+            return [rng.choice(["pull", "pull ifempty"]), f"out x, {rng.randrange(1, 4)}"] if rng.random() < 0.6 \
+                else [rng.choice(["mov x, pins", "mov x, ~pins"])]
+        if r < 0.32:   # a data skip over an event change
+            return [f"skip {rng.choice(['', '!'])}{rng.choice(['xodd', 'pin', 'x<y', 'x==y'])}",
+                    rng.choice([f"set flag, {rng.randrange(3)}", f"clr flag, {rng.randrange(3)}", "pull noblock",
+                                "push noblock", "pull ifempty noblock", "push iffull noblock",
+                                f"out null, {rng.randrange(1, 17)}", f"in null, {rng.randrange(1, 17)}",
+                                f"wake {rng.choice(['txdata', 'flag 0', 'pin', 'xodd'])}"])]
+        if r < 0.47:   # an event read: a skip over a jump, or a wait
+            L = lab()
+            return [[f"skip {rng.choice(['', '!'])}{rng.choice(['flag 0', 'flag 1', 'txdata', 'rxfull', 'osre'])}",
+                     f"jmp {L}", f"nop [{rng.randrange(1, 4)}]" if sc < 2 else "nop", (L, "set pins, 1")],
+                    [rng.choice(["wait 1 flag 0", "wait 0 flag 1", "pull", "push", "wait 1 gpio 2 timeout"])],
+                    [f"jmp !osre, {L}", "nop", (L, "set pins, 2")]][rng.randrange(3)]
+        if r < 0.57:   # a data branch around a delay, or of equal length
+            L = lab()
+            c = rng.choice(["!x", "x--", "pin", "x!=y"])
+            pad = rng.choice(["nop", "nop [1]", "nop [2]"]) if sc < 2 else "nop"
+            return [f"jmp {c}, {L}", pad, (L, "set pins, 3")]
+        if r < 0.7:
+            return [rng.choice(["set pins, 0", "set pins, 1", "out pins, 2", "mov pins, x", "set pindirs, 1"])]
+        return [ins()]
+
+    for _ in range(rng.randrange(2, 7)):
+        body += block()
+    labels = [b[0] for b in body if isinstance(b, tuple)]
+    for _ in range(rng.randrange(0, 2)):   # a back edge
+        c = rng.choice(["", "x--", "y--", "!osre", "!x"])
+        t = labels.append(lab()) or labels[-1]
+        k = rng.randrange(len(body))
+        body[k] = (t, body[k] if isinstance(body[k], str) else body[k][1])
+        if isinstance(body[k][1], tuple):
+            body[k] = (t, body[k][1][1])
+        body.insert(rng.randrange(k + 1, len(body) + 1), f"jmp {c + ', ' if c else ''}{t}")
+    lines = [".program fuzz", f".side_set {sc}" if sc else "",
+             f".trap {rng.choice(labels)}" if labels else "", ".wrap_target"]
+    for b in body:
+        label, text = b if isinstance(b, tuple) else (None, b)
+        if sc < 2 and "[" not in text and rng.random() < 0.25:
+            text += f" [{rng.randrange(1, 4)}]"
+        if sc:
+            text += f" side {rng.randrange(1 << sc)}"
+        lines.append((f"{label}: " if label else "") + text)
+    lines.append(".wrap")
+    return "\n".join(lines) + "\n"
+
+
+def gen_cfg(rng):
+    return Cfg(autopull=rng.random() < 0.3, autopush=rng.random() < 0.3,
+               pull_thresh=rng.choice([16, rng.randrange(1, 17)]), push_thresh=rng.choice([16, rng.randrange(1, 17)]),
+               crc_in=rng.random() < 0.2, crc_out=rng.random() < 0.2,
+               x=rng.choice([None, rng.randrange(6)]), y=rng.choice([None, rng.randrange(6)]))
+
+
+def fuzz(count, seed=0, envs=3, datas=6, ticks=300):
+    """Returns (stats, holes): holes are programs the pass does not flag
+    whose trace changes with the data."""
+    stats = dict(programs=0, no_pins=0, unflagged=0, flagged=0, incomplete=0, runs=0, flagged_moved=0)
+    holes = []
+    rng = random.Random(f"timing-sound-{seed}")
+    while stats["programs"] < count:
+        src = gen_program(rng)
+        cfg = gen_cfg(rng)
+        try:
+            prog = assemble(src)
+        except AsmError:
+            continue
+        res = analyse(prog, cfg)
+        stats["programs"] += 1
+        if not res.writes_pins:   # no claim to check
+            stats["no_pins"] += 1
+            continue
+        if not res.complete:
+            stats["incomplete"] += 1
+            continue
+        stats["unflagged" if not res.flagged else "flagged"] += 1
+        moved = False
+        for env in range(envs):
+            base = trace(prog, cfg, (seed, stats["programs"], env), 0, ticks)[0]
+            for d in range(1, datas):
+                stats["runs"] += 1
+                other = trace(prog, cfg, (seed, stats["programs"], env), d, ticks)[0]
+                if other != base:
+                    moved = True
+                    if not res.flagged:
+                        tick = next(i for i, (p, q) in enumerate(zip(base, other)) if p != q)
+                        holes.append(dict(src=src, cfg=cfg, env=env, data=d, tick=tick))
+                    break
+            if moved:
+                break
+        stats["flagged_moved"] += moved and res.flagged
+    return stats, holes
+
+
+def test_differential_fuzz():
+    stats, holes = fuzz(250, seed=1)
+    assert stats["unflagged"] > 50 and stats["flagged_moved"] > 20, stats
+    assert not holes, holes[:3]
+
+
+if __name__ == "__main__":
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    seed = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    st, hs = fuzz(n, seed)
+    print(st)
+    for h in hs[:10]:
+        print(h["cfg"], "env", h["env"], "data", h["data"], "tick", h["tick"])
+        print(h["src"])
+    sys.exit(1 if hs else 0)

@@ -25,14 +25,23 @@ Terms
 * **Write opportunity.** A tick on which an instruction writes a pin group
   (side-set pins, `set` pins, `out` pins, `mov` pins, or their directions).
   The value written may depend on data; the tick may not, unless flagged.
-* **Flag.** Two copies of the engine run the program from the same state.
-  Wherever a decision reads data (X, Y or CRC loaded from data, an input
-  pin, ISR, OSR, TIME, a MAC result) the copies may go different ways.
-  Decisions on constants, on values the host set before the start, on OSR
-  and ISR bit counts, and on events (flags, FIFO levels, waits) are taken
-  the same way in both, as in Theorem P (docs/verification.md). A flag
-  means: some data can make the two copies write pins on different ticks,
-  or reach their next anchor on different ticks.
+* **Flag.** Two copies of the engine run the program from the same state,
+  in the same environment: the host's FIFO traffic and flag writes on the
+  same ticks, the same levels on the pins that WAITs (and `wake pin`) read,
+  the same host-set X, Y and CRC. Wherever a decision reads data (X, Y or
+  CRC loaded from data, an input pin read by `jmp pin`, `skip pin`, `in` or
+  `mov`, ISR, OSR, TIME, a MAC result) the copies may go different ways.
+  Decisions on constants, on host-set values and on the OSR and ISR bit
+  counts are worked out in each copy. A decision on an event (a flag, a
+  FIFO level, a wait, the MAC) is taken the same way in both, which holds
+  because the copies are flagged as soon as they change the event state
+  differently: a flag set or cleared, a FIFO word taken or pushed, or a MAC
+  command whose value sets its busy time, in one copy only or on different
+  ticks. A flag means: some data can make the two copies write pins, or
+  change flags, FIFO levels or the MAC, on different ticks; reach their
+  next anchor on different ticks; or reach a wait with different `wake`
+  conditions. The argument, its assumptions and how it is tested are in
+  docs/timing-soundness.md.
 
 This is a host tool. It does not change the assembler's output.
 """
@@ -185,9 +194,17 @@ def shipped_cfgs(name):
 
 
 # ----- one instruction, abstractly -----
-# State: (pc, x, y, crc, osr_cnt, isr_cnt, annul, page). x, y, crc: an int,
-# D (data), or a host symbol ("X0", "Y0", "C0", "H"). OSR and ISR bit counts
-# never depend on data, so they are tracked exactly.
+# State: (pc, x, y, crc, osr_cnt, isr_cnt, annul, page, isr, wake). x, y,
+# crc: an int, D (data), or a host symbol ("X0", "Y0", "C0", "H"). The OSR
+# and ISR bit counts are tracked exactly wherever they can change timing or
+# a FIFO access (`_needs`); a data `skip` that cancels an `out` gives the two
+# copies different counts, and the two-copy pass follows both. wake: the
+# condition armed by `wake` (0 = none, else 32 | code).
+
+# mput commands whose value changes how long the MAC is busy, or who owns it
+# (docs/isa.md section 8.3: CFG, BIAS value[0], RUN n, GIVE)
+MAC_TIMING_CMDS = (3, 4, 5, 13)
+
 
 @dataclass
 class Info:
@@ -201,6 +218,8 @@ class Info:
     why: str = ""                  # what the decision reads
     waits: str = ""                # anchor: what it waits for
     trap: tuple = None             # anchor with timeout: the state after the trap
+    acts: tuple = ()               # event changes when it executes (an anchor: when it completes)
+    wake: tuple = None             # anchor WAIT with an armed wake: (fork kind or None, what it reads)
 
 
 def _kind(*vals):
@@ -275,9 +294,9 @@ _NEEDS = {}
 
 
 def _needs(prog, cfg):
-    """Which parts of the state can change timing: the OSR count (autopull,
-    `pull ifempty` that blocks, `jmp !osre`, `skip osre`), the ISR count
-    (autopush, `push iffull` that blocks), and X, Y and CRC when a decision
+    """Which parts of the state can change timing or a FIFO access: the OSR
+    count (autopull, `pull ifempty`, `jmp !osre`, `skip osre`, `wake osre`),
+    the ISR count (autopush, `push iffull`), and X, Y and CRC when a decision
     reads them, directly or through a `mov`. The others are held constant,
     which keeps the state space small (a position counter, for example)."""
     key = (id(prog), tuple(prog.code), cfg)
@@ -289,7 +308,7 @@ def _needs(prog, cfg):
     srcname = {1: "x", 2: "y", 4: "crc", 6: "isr"}
     for pc, w in enumerate(prog.code):
         op = w >> 13
-        if op == OP_PUSHPULL and not w & 16 and w & 0x60 == 0x60:
+        if op == OP_PUSHPULL and not w & 16 and w & 0x40:   # ifempty / iffull
             if w & 128:
                 oc = True
             else:
@@ -302,11 +321,14 @@ def _needs(prog, cfg):
                 oc = True
             elif not same:
                 live |= {1: {"x"}, 2: {"x"}, 3: {"y"}, 4: {"y"}, 5: {"x", "y"}}.get(cond, set())
-        elif op == OP_SET and (w >> 5) & 7 == 6:
+        elif op == OP_SET and (w >> 5) & 7 in (5, 6):   # skip, wake
             sel = w & 15
             if sel == 7:
                 oc = True
             live |= {0: {"x", "y"}, 1: {"x", "y"}, 2: {"x"}, 3: {"x"}}.get(sel, set())
+        elif op == OP_PUSHPULL and w & 16 and not w & 128:   # mput: its value can set the MAC's busy time
+            if w & 15 in MAC_TIMING_CMDS:
+                live |= {["x", "y", None, "isr"][(w >> 5) & 3]} - {None}
         elif op == OP_MOV:
             dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
             d = {1: "x", 2: "y", 3: "crc", 5: "pc", 6: "isr"}.get(dst)
@@ -334,7 +356,7 @@ def next_pc(prog, pc):
 
 def step_info(prog, cfg, s):
     """What the instruction at state s does (one evaluation)."""
-    pc, x, y, crc, oc, ic, annul, page, isr = s
+    pc, x, y, crc, oc, ic, annul, page, isr, wake = s
     if pc >= len(prog.code):
         return Info("off")
     w = prog.code[pc]
@@ -346,15 +368,15 @@ def step_info(prog, cfg, s):
 
     need_oc, need_ic, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
 
-    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr):
+    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr, wake=0):
         return (pc, x if need_x else "X0", y if need_y else "Y0", crc if need_crc else "C0",
-                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0)
+                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0, wake)
 
-    def normal(succs, fork=None, why=""):
-        return Info("normal", w, dly, side, own, succs, fork, why)
+    def normal(succs, fork=None, why="", acts=()):
+        return Info("normal", w, dly, side, own, succs, fork, why, acts=tuple(acts))
 
-    def anchor(succs, waits, trap=None):
-        return Info("anchor", w, dly, side, own, succs, None, "", waits, trap)
+    def anchor(succs, waits, trap=None, acts=(), wake=None):
+        return Info("anchor", w, dly, side, own, succs, None, "", waits, trap, tuple(acts), wake)
 
     if annul:  # cancelled: no effect, same ticks, side-set still written
         return normal([st()])
@@ -399,14 +421,21 @@ def step_info(prog, cfg, s):
         trap = st(pc=prog.trap) if tmo else None
         if tmo:
             what += ", timeout"
-        return anchor([st()], what, trap)
+        acts = [("flag", idx & 7, 0)] if src == 2 and pol else []   # auto-clear
+        wk = None
+        if wake:
+            # an armed condition on X or Y can end the wait; on a flag, a FIFO
+            # level or the pin (JMP_PIN), it is an event like the wait's own
+            _, k, why = _cond(wake & 31, x, y, oc, cfg)
+            wk = (None, "") if k == "event" or (wake & 15) == 6 else (k, why)
+        return anchor([st()], what, trap, acts, wk)
 
     if op == OP_IN:
         src, n = (w >> 5) & 7, (w & 15) or 16
         ncrc = D if cfg.crc_in and n == 1 else crc
         ncnt = min(ic + n, 16)
         if cfg.autopush and ncnt >= cfg.push_thresh:
-            return anchor([st(crc=ncrc, ic=0, isr=0)], "RX FIFO space (autopush)")
+            return anchor([st(crc=ncrc, ic=0, isr=0)], "RX FIFO space (autopush)", acts=[("rx",)])
         return normal([st(crc=ncrc, ic=ncnt, isr=D)])
 
     if op == OP_OUT:
@@ -427,7 +456,7 @@ def step_info(prog, cfg, s):
         else:
             succs = [st(**kw)]
         if pulls:
-            return anchor(succs, "TX FIFO word (autopull)")
+            return anchor(succs, "TX FIFO word (autopull)", acts=[("tx",)])
         if len(succs) > 1:
             return normal(succs, "data", "OSR (out pc)")
         return normal(succs)
@@ -437,7 +466,9 @@ def step_info(prog, cfg, s):
             dst = (w >> 5) & 3
             kw = [dict(x=D), dict(y=D), dict(ic=16, isr=D), dict(oc=0)][dst]
             return anchor([st(**kw)], "the MAC (mget)")
-        return anchor([st()], "the MAC (mput)")
+        cmd = w & 15
+        val = [x, y, "TIME", isr][(w >> 5) & 3] if cmd in MAC_TIMING_CMDS else 0
+        return anchor([st()], "the MAC (mput)", acts=[("mac", cmd, val)])
 
     if op == OP_PUSHPULL:
         is_pull, ifc, block = (w >> 7) & 1, (w >> 6) & 1, (w >> 5) & 1
@@ -445,13 +476,13 @@ def step_info(prog, cfg, s):
             if ifc and oc < cfg.pull_thresh:
                 return normal([st()])
             if block:
-                return anchor([st(oc=0)], "TX FIFO word (pull)")
-            return normal([st(oc=0)])
+                return anchor([st(oc=0)], "TX FIFO word (pull)", acts=[("tx",)])
+            return normal([st(oc=0)], acts=[("tx",)])
         if ifc and ic < cfg.push_thresh:
             return normal([st()])
         if block:
-            return anchor([st(ic=0, isr=0)], "RX FIFO space (push)")
-        return normal([st(ic=0, isr=0)])
+            return anchor([st(ic=0, isr=0)], "RX FIFO space (push)", acts=[("rx",)])
+        return normal([st(ic=0, isr=0)], acts=[("rx",)])
 
     if op == OP_MOV:
         dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
@@ -486,6 +517,10 @@ def step_info(prog, cfg, s):
         return normal([st(x=imm)])
     if dst == 2:
         return normal([st(y=imm)])
+    if dst == 3:
+        return normal([st()], acts=[("flag", imm & 7, 0 if imm & 16 else 1)])
+    if dst == 5:
+        return normal([st(wake=32 | imm)])
     if dst == 6:
         r, k, why = _cond(imm, x, y, oc, cfg)
         if r is not None:
@@ -610,7 +645,7 @@ def anchor_text(prog, aid):
 def initial_state(cfg=None):
     cfg = cfg or Cfg()
     host = lambda v, sym: sym if v is None else v
-    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0)
+    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0, 0)
 
 
 def analyse(prog, cfg=None):
@@ -835,38 +870,63 @@ def _kstep(word, s0, s1, k, live):
     return tuple(nk)
 
 
+def _same_regs(a, b, regs):
+    """Host-set registers regs hold the same value in both copies."""
+    return all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r] for r in regs)
+
+
+def _cond_regs(code):
+    return {0: (0, 1), 1: (0, 1), 2: (0,), 3: (0,)}.get(code & 15, ())
+
+
+def _src(prog, pc):
+    return f"`{prog.lines[pc][1]}` (line {_line(prog, pc)})"
+
+
+def act_text(x):
+    if x[0] == "flag":
+        return f"{'sets' if x[2] else 'clears'} flag {x[1]}"
+    if x[0] == "mac":
+        return f"sends the MAC command {x[1]}"
+    return {"tx": "takes a TX FIFO word", "rx": "pushes to the RX FIFO"}[x[0]]
+
+
+def _mac_data(acts, same):
+    """An mput whose value sets the MAC's busy time or owner, and may differ
+    between the copies (same: the copies are equal, so host-set values agree)."""
+    return any(x[0] == "mac" and not (isinstance(x[2], int) or x[2] == "TIME" or (same and _is_h(x[2])))
+               for x in acts)
+
+
 def _flags(prog, cfg, res, info):
-    """Two copies, tick by tick, from restart (see the module docstring)."""
+    """Two copies, tick by tick, from restart (see the module docstring and
+    docs/timing-soundness.md). Flag a data decision as soon as the copies
+    differ, on one tick, in the pins they write, in the event state they
+    change (a flag, a FIFO level, a MAC command), or in whether they reach a
+    wait; or reach the same wait with different `wake` conditions."""
     _, _, need_crc, need_x, need_y, _ = _needs(prog, cfg)
     live = (need_x, need_y, need_crc)
     zero = (0, 0, 0)
 
     def tick(c):
-        """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], fork, word)."""
+        """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], info)."""
         s, d, k = c
         if d:
-            return "run", (), [((s, d - 1, k), 0)], None, None
+            return "run", (), [((s, d - 1, k), 0)], None
         inf = info(s)
         if inf.kind == "off":
-            return "off", (), [], None, None
+            return "off", (), [], inf
         if inf.kind == "anchor":
-            return "anchor", inf.side, [], None, inf.word
+            return "anchor", inf.side, [], inf
         return ("run", inf.side + inf.own,
-                [((t, inf.delay, _kstep(inf.word, s, t, k, live)), i) for i, t in enumerate(inf.succs)],
-                inf.fork, inf.word)
+                [((t, inf.delay, _kstep(inf.word, s, t, k, live)), i) for i, t in enumerate(inf.succs)], inf)
 
     def completions(c):
+        """The copies after the wait completes (several for `out pc` with autopull), then the trap."""
         s, _, k = c
         inf = info(s)
-        out = [(t, inf.delay, _kstep(inf.word, s, t, k, live)) for t in inf.succs]
-        if inf.trap:
-            out.append((inf.trap, 0, k))
-        return out
-
-    def norm(a, b):
-        if a == b:
-            a = b = (a[0], a[1], zero)
-        return a, b
+        done = [(t, inf.delay, _kstep(inf.word, s, t, k, live)) for t in inf.succs]
+        return done, ([(inf.trap, 0, k)] if inf.trap else [])
 
     c0 = (initial_state(cfg), 0, zero)
     start = (c0, c0)
@@ -881,48 +941,77 @@ def _flags(prog, cfg, res, info):
             return
         nxt = []
         if a == b:
-            kind, wr, nexts, fork, word = tick(a)
+            kind, wr, nexts, inf = tick(a)
+            if kind == "off":
+                continue
+            pc = a[0][0]
+            if inf and _mac_data(inf.acts, True):
+                _flag(res, prog, flagged_at, pc, "the value it gives the MAC (data)",
+                      "that value sets how long the MAC is busy, or who owns it")
+                continue
             if kind == "anchor":
-                nxt = [((t, t), None) for t in completions(a)]
-            elif fork == "data":
-                pc = a[0][0]
-                nxt = [((t, u), None if t == u else (pc, info(a[0]).why)) for t, _ in nexts for u, _ in nexts]
+                if inf.wake and inf.wake[0] == "data":
+                    _flag(res, prog, flagged_at, pc, f"{inf.wake[1]} (the armed `wake` condition)",
+                          "the wait can end on different ticks")
+                    continue
+                done, trap = completions(a)
+                why = (pc, "OSR (out pc)") if len(done) > 1 else None
+                nxt = [((t, u), why) for t in done for u in done] + [((t, t), None) for t in trap]
+            elif inf and inf.fork == "data":
+                nxt = [((t, u), (pc, inf.why)) for t, _ in nexts for u, _ in nexts]
             else:
                 nxt = [((t, t), None) for t, _ in nexts]
         else:
             pc0, why0txt = why0
             if pc0 in flagged_at:
                 continue  # this decision is already flagged
-            ka, wa, na, fa, worda = tick(a)
-            kb, wb, nb, fb, wordb = tick(b)
+            ka, wa, na, ia = tick(a)
+            kb, wb, nb, ib = tick(b)
             if set(wa) != set(wb):
                 _flag(res, prog, flagged_at, pc0, why0txt,
                       f"one copy writes {', '.join(map(group_text, wa)) or 'nothing'}, "
                       f"the other {', '.join(map(group_text, wb)) or 'nothing'} on the same tick")
                 continue
+            if ka == "off" or kb == "off":
+                _flag(res, prog, flagged_at, pc0, why0txt, "a copy runs past the last word")
+                continue
+            xa = ia.acts if ia and ka == "run" else ()
+            xb = ib.acts if ib and kb == "run" else ()
+            if ka == kb == "anchor" and a[0][0] == b[0][0]:
+                xa, xb = ia.acts, ib.acts   # completes on this tick in both, or in neither
+            if set(xa) != set(xb) or _mac_data(xa + xb, False):
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"one copy {', '.join(map(act_text, xa)) or 'changes no flag, FIFO or MAC'}, "
+                      f"the other {', '.join(map(act_text, xb)) or 'changes none'} on the same tick")
+                continue
             if ka == "anchor" or kb == "anchor":
                 if ka == kb == "anchor" and a[0][0] == b[0][0]:
-                    ca, cb = completions(a), completions(b)
-                    nxt = [((t, u), why0) for t, u in zip(ca, cb)]
+                    pc, wk = a[0][0], ia.wake
+                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or (
+                            wk[0] == "host" and not _same_regs(a, b, _cond_regs(a[0][9]))))):
+                        _flag(res, prog, flagged_at, pc0, why0txt,
+                              f"the copies reach {_src(prog, pc)} with different `wake` conditions, "
+                              f"so the wait can end on different ticks")
+                        continue
+                    (da, ta), (db, tb) = completions(a), completions(b)
+                    pairs = [(t, u) for t in da for u in db] if len(da) > 1 else list(zip(da, db))
+                    nxt = [(p, why0) for p in pairs + list(zip(ta, tb))]
                 else:
                     which = a if ka == "anchor" else b
                     _flag(res, prog, flagged_at, pc0, why0txt,
                           f"the copies reach their next wait on different ticks "
                           f"(one at `{prog.lines[which[0][0]][1]}`, line {_line(prog, which[0][0])})")
                     continue
-            elif ka == "off" or kb == "off":
-                continue
             else:
                 joint = False
-                if fa == fb == "host":
-                    ra, keya = _reads(worda)
-                    rb, keyb = _reads(wordb)
-                    joint = (keya == keyb and ra == rb and ra and
-                             all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r]
-                                 for r in ra))
+                if ia and ib and ia.fork == ib.fork == "host":
+                    ra, keya = _reads(ia.word)
+                    rb, keyb = _reads(ib.word)
+                    joint = keya == keyb and ra == rb and ra and _same_regs(a, b, ra)
                 nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
         for (t, u), w in nxt:
-            t, u = norm(t, u)
+            if t == u:
+                t = u = (t[0], t[1], zero)
             p = (t, u)
             if p not in seen:
                 seen.add(p)
@@ -1011,7 +1100,7 @@ def cross_check(prog, cfg, res, seed=1, ticks=20_000, x=None, y=None, crc=None):
                 miss(f"tick {t}: write from pc {pc}, past the program")
             stall_pc = None
             continue
-        inf = step_info(prog, cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0))
+        inf = step_info(prog, cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0, 0))
         is_anchor = inf.kind == "anchor"
         stalled = e.stalled and not fx.ev_timed_out
         first = stall_pc != pc
@@ -1074,7 +1163,7 @@ def report(res, title=None):
             out.append(f";   line {_line(prog, pc):4} {prog.lines[pc][1]:32} waits for {res.waits[pc]}: "
                        f"from tick {o.text()}")
     if res.flags:
-        out.append("; DATA CAN MOVE A PIN WRITE:")
+        out.append("; DATA CAN MOVE A PIN WRITE OR AN EVENT:")
         for f in res.flags:
             out.append(f";   line {f['line']} `{f['src']}` decides on {f['why']}: {f['detail']}")
     if not res.complete:
@@ -1105,18 +1194,22 @@ constant count is unrolled (`9 + 8k (k = 0..7)`); a loop that runs forever,
 or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 
 **Data moves a write** (column "Data can move a write") means: two copies
-of the engine start from the same state, and wherever a decision reads data
-(X, Y or CRC loaded from data, an input pin, ISR, OSR, TIME, a MAC result)
-the copies may decide differently. Decisions on constants, on values the
-host set before the start, on OSR/ISR bit counts and on events (flags, FIFO
-levels, waits) are taken the same way in both, which is the premise of
-Theorem P in [verification.md](verification.md). The program is flagged
-if some data makes the copies write pins on different ticks or reach their
-next anchor on different ticks. An unflagged program had no data decision the pass tracks;
-flags and FIFO levels are assumed data-independent (the tool is tested,
-not proved). For such a program the instants at which it can write pins are the listed
-ticks whatever the data is, and data only chooses the values written and,
-through a `skip`, whether a listed write happens. If either search stops
+of the engine start from the same state and see the same environment (host
+FIFO traffic and flag writes on the same ticks, the same levels on the pins
+that waits read, the same host-set X, Y and CRC). Wherever a decision reads
+data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
+`in` or `mov`, ISR, OSR, TIME, a MAC result) the copies may decide
+differently. The program is flagged if some data makes the copies write
+pins, or change a flag, a FIFO level or the MAC's busy time, on different
+ticks, reach their next anchor on different ticks, or reach a wait with
+different `wake` conditions. While none of that happens the copies see the
+same flags and FIFO levels, so their waits and event decisions agree, which
+is the premise of Theorem P in [verification.md](verification.md). For an
+unflagged program, in that environment, the instants at which it can write
+pins are the listed ticks whatever the data is, and data only chooses the
+values written and, through a `skip`, whether a listed write happens. This
+is argued, and tested against brute-force model runs, in
+[timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets
 it only for the decisions listed; in most of them the data is a duration

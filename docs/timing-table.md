@@ -15,18 +15,22 @@ constant count is unrolled (`9 + 8k (k = 0..7)`); a loop that runs forever,
 or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 
 **Data moves a write** (column "Data can move a write") means: two copies
-of the engine start from the same state, and wherever a decision reads data
-(X, Y or CRC loaded from data, an input pin, ISR, OSR, TIME, a MAC result)
-the copies may decide differently. Decisions on constants, on values the
-host set before the start, on OSR/ISR bit counts and on events (flags, FIFO
-levels, waits) are taken the same way in both, which is the premise of
-Theorem P in [verification.md](verification.md). The program is flagged
-if some data makes the copies write pins on different ticks or reach their
-next anchor on different ticks. An unflagged program had no data decision the pass tracks;
-flags and FIFO levels are assumed data-independent (the tool is tested,
-not proved). For such a program the instants at which it can write pins are the listed
-ticks whatever the data is, and data only chooses the values written and,
-through a `skip`, whether a listed write happens. If either search stops
+of the engine start from the same state and see the same environment (host
+FIFO traffic and flag writes on the same ticks, the same levels on the pins
+that waits read, the same host-set X, Y and CRC). Wherever a decision reads
+data (X, Y or CRC loaded from data, an input pin read by `jmp`, `skip`,
+`in` or `mov`, ISR, OSR, TIME, a MAC result) the copies may decide
+differently. The program is flagged if some data makes the copies write
+pins, or change a flag, a FIFO level or the MAC's busy time, on different
+ticks, reach their next anchor on different ticks, or reach a wait with
+different `wake` conditions. While none of that happens the copies see the
+same flags and FIFO levels, so their waits and event decisions agree, which
+is the premise of Theorem P in [verification.md](verification.md). For an
+unflagged program, in that environment, the instants at which it can write
+pins are the listed ticks whatever the data is, and data only chooses the
+values written and, through a `skip`, whether a listed write happens. This
+is argued, and tested against brute-force model runs, in
+[timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets
 it only for the decisions listed; in most of them the data is a duration
@@ -119,7 +123,7 @@ instructions are anchors (`--config`).
 | [vga_car](#vga_car) | defaults | 4 | 20 | yes: line 56, 72, 81, 92 and 2 more | 0 / 0 / 0 |
 | [vga_pixels](#vga_pixels) | PULL_THRESH 15 | 3 | 9 | no | 3196 / 861 / 0 |
 | [vga_plasma](#vga_plasma) | defaults | 1 | 5 | no | 3693 / 20 / 0 |
-| [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 5 more | 327 / 2 / 0 |
+| [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 7 more | 327 / 2 / 0 |
 | [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 1800 / 0 |
 | [wiegand](#wiegand) | autopush at 15 | 6 | 0 | no output pins | 0 / 0 / 0 |
 | [ws2812](#ws2812) | autopull at 8 | 1 | 7 | no | 10629 / 5313 / 0 |
@@ -202,17 +206,17 @@ instructions are anchors (`--config`).
 ; after `push` (line 130) completes:
 ;   line   41 set pins, 1                      SET pins (value): tick 2 + 4k
 ;   line   49 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 508 + 4k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 44 `jmp pin, idle_ok` decides on input pin JMP_PIN: one copy writes SET pins (value), the other nothing on the same tick
 ;   line 59 `jmp pin, p0_1   [1]` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 0 pin 0 timeout [10]`, line 97)
 ;   line 125 `jmp !y, ack     [7]` decides on Y: one copy writes nothing, the other SET pins (value) on the same tick
 ;   line 123 `skip pin` decides on input pin JMP_PIN: one copy writes SET pins (value), the other nothing on the same tick
-;   line 63 `jmp x--, p0_s   [22]` decides on X: the copies reach their next wait on different ticks (one at `push`, line 121)
-;   line 62 `jmp !x, pe0` decides on X: the copies reach their next wait on different ticks (one at `push`, line 121)
-;   line 86 `jmp pin, p0_1` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 0 pin 0 timeout [10]`, line 97)
+;   line 63 `jmp x--, p0_s   [22]` decides on X: one copy sets flag 3, the other changes none on the same tick
+;   line 62 `jmp !x, pe0` decides on X: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
+;   line 86 `jmp pin, p0_1` decides on input pin JMP_PIN: one copy pushes to the RX FIFO, the other changes none on the same tick
 ;   line 110 `jmp pin, p1_1` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 0 pin 0 timeout [10]`, line 97)
 ;   line 103 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `push`, line 130)
-;   line 106 `jmp !x, pe1` decides on X: the copies reach their next wait on different ticks (one at `push`, line 121)
+;   line 106 `jmp !x, pe1` decides on X: one copy changes no flag, FIFO or MAC, the other sets flag 3 on the same tick
 ;   line 74 `skip x<y` decides on X and Y: one copy writes SET pins (value), the other nothing on the same tick
 ```
 </details>
@@ -260,11 +264,11 @@ instructions are anchors (`--config`).
 ; after `in pins, 1` (line 26) completes:
 ;   line   24 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
 ;   line   31 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 49 `jmp !x, good` decides on X: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 56)
 ;   line 32 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in x, 16`, line 53)
 ;   line 25 `jmp pin, idle` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 pin 2`, line 64)
-;   line 46 `jmp x--, body` decides on X: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 43)
+;   line 46 `jmp x--, body` decides on X: one copy pushes to the RX FIFO, the other changes none on the same tick
 ;   line 44 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in pins, 1`, line 45)
 ```
 </details>
@@ -295,7 +299,7 @@ instructions are anchors (`--config`).
 ;   line   36 out pins, 1                      waits for TX FIFO word (autopull): from tick 200
 ;   line   51 push                             waits for RX FIFO space (push): from tick 25, 26, 50, 51, 75, 76, ... (10 more)
 ;   line   54 out null, 2     [18]             waits for TX FIFO word (autopull): from tick 200
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 44 `jmp x--, listen` decides on X: the copies reach their next wait on different ticks (one at `push`, line 51)
 ;   line 56 `jmp x--, listen [4]` decides on X: the copies reach their next wait on different ticks (one at `push`, line 51)
 ;   line 40 `jmp !y, next` decides on Y: one copy writes SET pins (value), the other nothing on the same tick
@@ -354,7 +358,7 @@ instructions are anchors (`--config`).
 ;   line   68 push                             waits for RX FIFO space (push): from tick 25, 27
 ; after `push` (line 68) completes:
 ;   line   38 pull                             waits for TX FIFO word (pull): from tick 386
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 63 `jmp !x, quiet` decides on X: the copies reach their next wait on different ticks (one at `wait 0 pin 0 timeout`, line 50)
 ;   line 57 `jmp pin, report` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `push`, line 68)
 ```
@@ -396,7 +400,7 @@ instructions are anchors (`--config`).
 ;   line   27 wait 0 pin 0 timeout             waits for pin IN_BASE+0 = 0, timeout: from tick 1
 ; after `wait 0 pin 0 timeout` (line 27) completes:
 ;   line   29 wait 1 pin 0 timeout             waits for pin IN_BASE+0 = 1, timeout: from tick 1
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 35 `skip x<y` decides on X and Y: the copies reach their next wait on different ticks (one at `in osr, 1`, line 36)
 ;   line 33 `skip x>=y` decides on X and Y: the copies reach their next wait on different ticks (one at `in null, 1`, line 34)
 ```
@@ -480,7 +484,7 @@ instructions are anchors (`--config`).
 ;   line  226 mov pins, ::crc                  OUT pins (value): tick 35 + 1k, 20 + 1027k
 ;   line  229 mov pins, null                   OUT pins (value): tick 23 + 1k
 ;   line   16 pull                             waits for TX FIFO word (pull): from tick 42 + 1k, 6 + 1027k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 237 `skip !xneg` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
 ;   line 228 `jmp x--, hw` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
 ;   line 246 `skip !xneg` decides on X: the copies reach their next wait on different ticks (one at `pull`, line 16)
@@ -572,7 +576,7 @@ instructions are anchors (`--config`).
 ; after `out pins, 4` (line 12) completes:
 ;   line   12 out pins, 4                      OUT pins (value) (as it completes): tick 0
 ;   line   12 out pins, 4                      waits for TX FIFO word (autopull): from tick 3 + 1k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 15 `jmp x--, wait` decides on X: the copies reach their next wait on different ticks (one at `out pins, 4`, line 12)
 ```
 </details>
@@ -755,7 +759,7 @@ instructions are anchors (`--config`).
 ;   line   30 jmp idle                side 0   side-set pins (direction): tick 18 + 5k (k = 0..15)
 ;   line   19 wait 1 flag 0 timeout   side 0   waits for flag 0 = 1, timeout: from tick 19 + 5k (k = 0..15)
 ;   line   26 out x, 1                side 1   waits for TX FIFO word (autopull): from tick 80
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 27 `jmp y--, bit            side 1` decides on Y: one copy writes side-set pins (direction), SET pins (value), the other side-set pins (direction), OUT pins (value) on the same tick
 ```
 </details>
@@ -831,7 +835,7 @@ instructions are anchors (`--config`).
 ;   line   37 out y, 16               side 0   side-set pins (direction): tick 1
 ;   line   38 out x, 1                side 0   side-set pins (direction): tick 2
 ;   line   38 out x, 1                side 0   waits for TX FIFO word (autopull): from tick 2
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 41 `jmp y--, more           side 1` decides on Y: one copy writes nothing, the other side-set pins (direction) on the same tick
 ```
 </details>
@@ -961,7 +965,7 @@ instructions are anchors (`--config`).
 ;   line   82 jmp check           side 0       side-set pins (value): tick 114 + 20k
 ;   line   41 pull                side 1       waits for TX FIFO word (pull): from tick 480 + 20k
 ;   line   63 pull                side 1       waits for TX FIFO word (pull): from tick 160 + 20k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 52 `skip xodd           side 0` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
 ```
 </details>
@@ -1041,7 +1045,7 @@ instructions are anchors (`--config`).
 ;   line   35 push                 side 1      side-set pins (direction): tick 5
 ;   line   32 wait 1 pin 1 timeout side 0 [1]  waits for pin IN_BASE+1 = 1, timeout: from tick 9
 ;   line   35 push                 side 1      waits for RX FIFO space (push): from tick 5
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
 ;   line 37 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
 ;   line 45 `jmp !x, byte         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction), OUT pins (direction) on the same tick
@@ -1157,7 +1161,7 @@ instructions are anchors (`--config`).
 ; after `push                side 0` (line 39) completes:
 ;   line   32 pull                side 0       side-set pins (value): tick 1
 ;   line   32 pull                side 0       waits for TX FIFO word (pull): from tick 1
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 38 `jmp x--, cycle      side 0` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
 ```
 </details>
@@ -1189,9 +1193,9 @@ instructions are anchors (`--config`).
 ; after `wait 0 pin 0` (line 49) completes:
 ;   line   47 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 155
 ;   line   57 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 154
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 54 `jmp pin, pid` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 0 pin 0`, line 57)
-;   line 62 `jmp pin, header` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 pin 0`, line 47)
+;   line 62 `jmp pin, header` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other pushes to the RX FIFO on the same tick
 ;   line 79 `jmp !x, send` decides on X: the copies reach their next wait on different ticks (one at `wait 0 pin 0`, line 43)
 ;   line 67 `jmp x!=y, idle` decides on X and Y: the copies reach their next wait on different ticks (one at `wait 0 pin 0`, line 43)
 ```
@@ -1242,7 +1246,7 @@ instructions are anchors (`--config`).
 ; after `push                side 0` (line 59) completes:
 ;   line   30 pull                side 0       side-set pins (value): tick 1
 ;   line   30 pull                side 0       waits for TX FIFO word (pull): from tick 1
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 38 `skip x<y            side 0 [1]` decides on X and Y: one copy writes side-set pins (value), OUT pins (value), the other side-set pins (value), SET pins (direction) on the same tick
 ```
 </details>
@@ -1303,7 +1307,7 @@ instructions are anchors (`--config`).
 ;   line   39 push                             waits for RX FIFO space (push): from tick 564, 1527
 ; after `push` (line 39) completes:
 ;   line   18 pull                             waits for TX FIFO word (pull): from tick 1
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 20 `jmp !x, byte` decides on X: one copy writes SET pins (direction), the other nothing on the same tick
 ```
 </details>
@@ -1393,7 +1397,7 @@ instructions are anchors (`--config`).
 ; after `wait 0 pin 1 timeout` (line 34) completes:
 ;   line   33 wait 1 pin 1 timeout             waits for pin IN_BASE+1 = 1, timeout: from tick 3
 ;   line   37 wait 1 pin 1 timeout             waits for pin IN_BASE+1 = 1, timeout: from tick 3
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 29 `jmp pin, send` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `pull`, line 41)
 ```
 </details>
@@ -1493,7 +1497,7 @@ instructions are anchors (`--config`).
 ;   line   35 in pins, 4          side 1       waits for RX FIFO space (autopush): from tick 8
 ;   line   37 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 8
 ;   line   38 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 33 `jmp x--, dummy      side 0` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
 ;   line 27 `jmp x--, single     side 1` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
 ;   line 36 `jmp y--, quad       side 0` decides on Y: the copies reach their next wait on different ticks (one at `in pins, 4          side 0 [1]`, line 37)
@@ -1574,7 +1578,7 @@ instructions are anchors (`--config`).
 ; after `pull` (line 18) completes:
 ;   line   24 mov pins, isr                    OUT pins (value): tick 5 + 1k
 ;   line   18 pull                             waits for TX FIFO word (pull): from tick 6 + 1k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 22 `jmp x--, count` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
 ```
 </details>
@@ -1607,7 +1611,7 @@ instructions are anchors (`--config`).
 ;   line   31 nop                     side 1   side-set pins (value): tick 6 + 2k
 ;   line   32 jmp x--, burst          side 0   side-set pins (value): tick 7 + 2k
 ;   line   19 pull                    side 0   waits for TX FIFO word (pull): from tick 8 + 2k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 32 `jmp x--, burst          side 0` decides on X: the copies reach their next wait on different ticks (one at `pull                    side 0`, line 19)
 ;   line 23 `jmp x--, space          side 0` decides on X: the copies reach their next wait on different ticks (one at `pull                    side 1`, line 24)
 ```
@@ -1764,7 +1768,7 @@ instructions are anchors (`--config`).
 ;   line   39 out pindirs, 1       side 1 [3]  side-set pins (direction), OUT pins (direction): tick 9
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  side-set pins (direction): tick 13
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  waits for pin IN_BASE+1 = 1, timeout: from tick 13
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 26 `jmp x--, fresh       side 0` decides on X: one copy writes side-set pins (direction), OUT pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
 ;   line 48 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
 ;   line 56 `jmp !x, byte         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction), OUT pins (direction) on the same tick
@@ -1793,7 +1797,7 @@ instructions are anchors (`--config`).
 ;   line   34 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5
 ; after `in pins, 1` (line 28) completes:
 ;   line   34 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 35 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes OUT pins (value), the other SET pins (direction) on the same tick
 ;   line 27 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes nothing, the other SET pins (direction) on the same tick
 ```
@@ -1874,7 +1878,7 @@ instructions are anchors (`--config`).
 ;   line   26 pull                side 0       side-set pins (value): tick 2
 ;   line   36 jmp cmd             side 0       side-set pins (value): tick 1
 ;   line   26 pull                side 0       waits for TX FIFO word (pull): from tick 2
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 34 `jmp x--, read_bit   side 0 [1]` decides on X: the copies reach their next wait on different ticks (one at `push                side 0`, line 35)
 ;   line 30 `jmp !y, write       side 0` decides on Y: the copies reach their next wait on different ticks (one at `out pins, 1         side 0 [1]`, line 40)
 ;   line 41 `jmp x--, write_bit  side 1 [1]` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
@@ -1908,7 +1912,7 @@ instructions are anchors (`--config`).
 ;   line   35 skip !flag NEXT     side 1       side-set pins (value): tick 15 + 1k
 ;   line   36 jmp next            side 1       side-set pins (value): tick 16 + 1k
 ;   line   16 wait 1 flag NEXT    side 0       waits for flag 0 = 1: from tick 4, 17 + 1k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 20 `jmp !x, next        side 0` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag NEXT    side 0`, line 16)
 ;   line 34 `jmp y--, hi_rep     side 1` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
 ;   line 33 `jmp x--, hi         side 1` decides on X: one copy writes nothing, the other side-set pins (value) on the same tick
@@ -1941,7 +1945,7 @@ instructions are anchors (`--config`).
 ;   line   31 skip !flag NEXT     side 1       side-set pins (value): tick 27 + 1k
 ;   line   32 jmp next            side 1       side-set pins (value): tick 28 + 1k
 ;   line   16 wait 1 flag NEXT    side 0       waits for flag 0 = 1: from tick 29 + 1k, 21 + 16k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 30 `jmp y--, high       side 1` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
 ;   line 27 `jmp y--, low        side 0` decides on Y: one copy writes nothing, the other side-set pins (value) on the same tick
 ;   line 23 `jmp !x, next        side 0` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag NEXT    side 0`, line 16)
@@ -2169,22 +2173,22 @@ instructions are anchors (`--config`).
 ;   line  106 mput mac.rd, x                   waits for the MAC (mput): from tick 14 + 2k (k = 0..2)
 ;   line  153 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
 ;   line  171 mput mac.pw, x                   waits for the MAC (mput): from tick 8, 9
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 60 `mov pc, x` decides on a register (mov pc): the copies reach their next wait on different ticks (one at `wait any edge 1`, line 246)
-;   line 247 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 246)
+;   line 247 `jmp pin, d_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 55 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
 ;   line 51 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
 ;   line 48 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
 ;   line 231 `jmp pin, a_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 230)
 ;   line 209 `jmp pin, d_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 208)
-;   line 216 `jmp x!=y, d_bad` decides on X and Y: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
+;   line 216 `jmp x!=y, d_bad` decides on X and Y: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 428 `out pc, 1` decides on OSR (out pc): the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
 ;   line 351 `jmp y--, d_pad` decides on Y: one copy writes SET pins (value), the other OUT pins (value) on the same tick
 ;   line 359 `out pc, 1` decides on OSR (out pc): one copy writes OUT pins (value), the other SET pins (value) on the same tick
 ;   line 285 `jmp !y, h_zlp` decides on Y: the copies reach their next wait on different ticks (one at `out pc, 1`, line 359)
 ;   line 299 `out pc, 1` decides on OSR (out pc): one copy writes OUT pins (value), the other SET pins (value) on the same tick
-;   line 197 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
-;   line 147 `jmp pin, tk_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `mget x, acc0`, line 150)
+;   line 197 `jmp pin, d_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
+;   line 147 `jmp pin, tk_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ```
 </details>
 
@@ -2311,7 +2315,7 @@ instructions are anchors (`--config`).
 ;   line  174 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
 ;   line  192 mput mac.pw, x                   waits for the MAC (mput): from tick 8, 9
 ;   line  470 mget y, rdq                      waits for the MAC (mget): from tick 6
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 77 `mov pc, x` decides on a register (mov pc): the copies reach their next wait on different ticks (one at `mput mac.rd, x`, line 163)
 ;   line 68 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
 ;   line 65 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
@@ -2321,14 +2325,14 @@ instructions are anchors (`--config`).
 ;   line 375 `out pc, 1` decides on OSR (out pc): one copy writes OUT pins (value), the other SET pins (value) on the same tick
 ;   line 301 `jmp !y, h_zlp` decides on Y: one copy writes OUT pins (value), the other SET pins (value) on the same tick
 ;   line 471 `jmp x!=y, e1_no` decides on X and Y: the copies reach their next wait on different ticks (one at `mget y, acc1`, line 484)
-;   line 263 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 262)
+;   line 263 `jmp pin, d_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 247 `jmp pin, a_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 246)
 ;   line 225 `jmp pin, d_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `mput mac.wr, isr`, line 228)
-;   line 232 `jmp x!=y, d_bad` decides on X and Y: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
-;   line 213 `jmp pin, d_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
+;   line 232 `jmp x!=y, d_bad` decides on X and Y: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
+;   line 213 `jmp pin, d_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 180 `jmp x!=y, tk_e1` decides on X and Y: the copies reach their next wait on different ticks (one at `mget y, rdq`, line 470)
 ;   line 175 `jmp pin, tk_eop` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 174)
-;   line 168 `jmp pin, tk_bad` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `mget x, acc0`, line 171)
+;   line 168 `jmp pin, tk_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 72 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
 ```
 </details>
@@ -2376,7 +2380,7 @@ instructions are anchors (`--config`).
 ;   line   21 mov pins, x                      OUT pins (value): tick 2 + 3k (k = 0..2), 9, 11, 12, 14 + 1k (k = 0..12)
 ;   line   11 out x, 2                         waits for TX FIFO word (autopull): from tick 25 + 1k (k = 0..3)
 ;   line   16 out x, 2                         waits for TX FIFO word (autopull): from tick 24 + 1k (k = 0..4)
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 17 `jmp x!=y, drive` decides on X and Y: one copy writes SET pins (direction), the other OUT pins (value) on the same tick
 ```
 </details>
@@ -2464,7 +2468,7 @@ instructions are anchors (`--config`).
 ;   line  144 mput mac.pa, x                   waits for the MAC (mput): from tick 1
 ; after `mput mac.pa, x` (line 144) completes:
 ;   line  149 mput mac.mula, x                 waits for the MAC (mput): from tick 5
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 81 `jmp !x, cw3       [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc1`, line 85)
 ;   line 92 `jmp x--, iw3      [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc1`, line 96)
 ;   line 56 `jmp !x, cw2       [2]` decides on X: the copies reach their next wait on different ticks (one at `mget osr, mac.acc0`, line 60)
@@ -2553,7 +2557,7 @@ instructions are anchors (`--config`).
 ;   line   80 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 97 + 1k
 ;   line   87 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 95 + 1k
 ;   line  136 wait 1 flag LINE    [31]         waits for flag 0 = 1: from tick 96 + 1k
-; DATA CAN MOVE A PIN WRITE:
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
 ;   line 64 `jmp !x, se` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
 ;   line 74 `jmp x--, drop` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
 ;   line 68 `jmp !x, sky` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 80)
@@ -2562,6 +2566,8 @@ instructions are anchors (`--config`).
 ;   line 169 `jmp x--, gr2_0        [3]` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
 ;   line 163 `jmp x--, gr_0         [3]` decides on X: one copy writes SET pins (value), the other nothing on the same tick
 ;   line 157 `jmp x--, gl_0         [3]` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
+;   line 141 `jmp !x, low_0` decides on X: one copy clears flag 5, the other sets flag 5 on the same tick
+;   line 150 `jmp !x, gline_0       [5]` decides on X: one copy clears flag 6, the other sets flag 6 on the same tick
 ;   line 59 `jmp !x, notg` decides on X: the copies reach their next wait on different ticks (one at `wait 1 flag LINE    [31]`, line 87)
 ```
 </details>
