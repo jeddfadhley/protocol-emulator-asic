@@ -1,0 +1,25 @@
+[receive round reviewer]
+all: 0 read-only files changed, 1 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: audits/audit-reviewer.txt
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  transcript: 26 tool calls, 2 to review (outside paths, network, git, other tools):
+    jzt8ZVRx Read: {"file_path": "/Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/b573narha.txt"}
+    M9PxEYNf Write: {"file_path": "<sandbox>/stranger/all/review.md", "content": "# Receive round: hand-in review (before the seed)\n\nReviewer: one session, from the code alone (handins/<decoder>/handin.py and\nits .pasm, NOTES.md, tasks/<decoder>/TASK.md, audits/audit-*.txt,\nRECEIVE-PREREG.md). Nothing was run and n
+  tool results showing paths outside the sandbox: 7
+    RNCJMmJW: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/btadbaun1.txt
+    hU13p645: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/br1ct78qf.txt
+    KTvxvUx7: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/bk8e9iv4g.txt
+    WanACwxf: /Users/jedd/radioconda/bin/python3
+    eZhzVNwo: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/b573narha.txt
+    jzt8ZVRx: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxt-all/d1f42407-1235-40bb-bc6b-8fd8f954069d/tool-results/b65fchasd.txt /private/tmp/claude-504/-Users-jedd-stranger-rxe-ir-rc5/d63c8f22-75bf-49db-816d-2b43545908fb/tasks/bi29a5tny.output. /private/tmp/claude-504/-Users-jedd-stranger-rxp-ir-rc5/6fa7c962-c4a8-4c2c-a108-007b4b84945b/tasks/b2ewvn3ay.output /private/tmp/claude-504/-Users-jedd-stranger-
+    SxCQWwtV: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxt-all/d1f42407-1235-40bb-bc6b-8fd8f954069d/tool-results/b65fchasd.txt /private/tmp/claude-504/-Users-jedd-stranger-rxe-ir-rc5/d63c8f22-75bf-49db-816d-2b43545908fb/tasks/bi29a5tny.output. /private/tmp/claude-504/-Users-jedd-stranger-rxp-ir-rc5/6fa7c962-c4a8-4c2c-a108-007b4b84945b/tasks/b2ewvn3ay.output /private/tmp/claude-504/-Users-jedd-stranger-
+  tool results mentioning a denial or the sandbox: 9
+    zp6mAJuR: 1 # Receive round: 8 drawn protocols, received by the chip, kit-only, hidden generators 2 3 **Status: pre-registration.** The commit that adds this file is pushed to 4 `origin/stranger-receive` before the draw's randomness exists and before any 5 session of this round runs; the push is the timestamp
+    RNCJMmJW: <persisted-output> Output too large (245.9KB). Full output saved to: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/btadbaun1.txt Preview (first 2KB): [receive round examiner] microwire: 0 read-only files changed, 0 removed, 0 files added 
+    hU13p645: <persisted-output> Output too large (32.9KB). Full output saved to: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/br1ct78qf.txt Preview (first 2KB): 1135 audits/audit-examiner.txt 782 audits/audit-programmer.txt 10 audits/audit-taskreview
+    KTvxvUx7: <persisted-output> Output too large (38.8KB). Full output saved to: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/bk8e9iv4g.txt Preview (first 2KB): audits/audit-examiner.txt:1:[receive round examiner] audits/audit-examiner.txt:2:microwir
+    WanACwxf:  979 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None) 9 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '<sandbox>/stranger/stN/../../stranger/kit/run_receive.py', 'stN', '<sandbox>/stranger/stN
+    eZhzVNwo: <persisted-output> Output too large (92.9KB). Full output saved to: /Users/jedd/.claude/projects/-Users-jedd-stranger-rxr-all/6c9572c5-593e-441e-98ba-bae780ccc4c3/tool-results/b573narha.txt Preview (first 2KB): audits/audit-examiner.txt:1:[receive round examiner] audits/audit-examiner.txt:2:microwir
+    jzt8ZVRx: 1 audits/audit-examiner.txt:1:[receive round examiner] 2 audits/audit-examiner.txt:2:microwire: 0 read-only files changed, 0 removed, 0 files added outside stranger/microwire/; 0 files in its $TMPDIR 3 audits/audit-examiner.txt:3: python access log: 7 processes, 90 entries outside the sandbox and Py
+    SxCQWwtV:  6Ztgxufd Bash: {"command": "cat /private/tmp/claude-504/-Users-jedd-stranger-rxp-ir-rc5/6fa7c962-c4a8-4c2c-a108-007b4b84945b/tasks/b2ewvn3ay.output", "description": "Read full-length test output"} 6Ztgxufd: /private/tmp/claude-504/-Users-jedd-stranger-rxp-ir-rc5/6fa7c962-c4a8-4c2c-a108-007b4b84945b
+    M9PxEYNf: File created successfully at: <sandbox>/stranger/all/review.md (file state is current in your context — no need to Read it back)
