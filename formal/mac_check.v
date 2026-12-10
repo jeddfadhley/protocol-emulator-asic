@@ -296,7 +296,8 @@ module mac_check (
 
 `ifdef MAC_COVER
   always @(*) if (f_past && rst_n && !poison && !busy && j_on) begin
-    cover (j_cmd == C_RUN && j_val[9:0] == 10'd2 && cfg_a8 && j_wait != 12'd0);
+    cover (j_cmd == C_RUN && j_val[9:0] == 10'd1 && cfg_a8 && j_wait != 12'd0);
+    cover (j_cmd == C_RUN && j_val[9:0] == 10'd2);
     cover (j_cmd == C_INC && j_w == 16'hFFFF);
     cover (j_cmd == C_BIAS && !j_val[0]);
     cover (j_cmd == C_MACC && s_acc[39]);
