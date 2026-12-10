@@ -1,7 +1,7 @@
 <!--
 Write-up for the Jane Street x Tiny Tapeout protocol emulator competition. About 1,800 words of prose: the story, with the
 records behind links. Run numbers, exclusion lists and long tables live in docs/verification.md.
-Numbers are sitenums values and STORY_LINE (the lead), STORY_SENTENCE and STORY_CONDITION (opening the story paragraph), the blind headline and sub-line and the four canonical
+Numbers are sitenums values and STORY_LINE (the lead), WRITEUP_WHAT and WRITEUP_BLIND (the first paragraph), STORY_CLAIM, STORY_CONDITION and COVERED_SHORT (closing the second), the blind headline and the four canonical
 limits are verbatim from docs/site/sitenums.py (tools/selfcheck.py checks all of it).
 The site (docs/site/front.py) puts the paragraphs before the first figure under the title, above the scroll moment, and
 links these "## " headings: Measured on an FPGA board, Protocols, Hardware and area, Limits, Check it yourself. Keep
@@ -13,9 +13,11 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 The data can't move an edge.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 18 of the 48 shipped pin-writing configurations, among them the UART, SPI, I²C (stream mode), I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as the main I²C program and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead. One chip speaks many protocols, each loaded as a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges.
+Chronium is one chip that speaks many hardware protocols, each loaded as a short program. To test whether it can run protocols nobody planned for, fresh AI agents with no project history each wrote a transmitter from the manual, blind, for one of the 68 logic-level decoders in sigrok, an open-source logic-analyser toolkit. The decoders accepted 67 of 68, 60 at the first attempt. That is transmit only, judged in simulation, and the agents could read the decoder's source.
 
-Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (60 at the first attempt; in simulation, transmit only), and a one-clock spread measured on an FPGA board. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+The second result is timing. Most protocols are defined by their timing, and firmware written the usual way lets the data shift the edges. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Today 18 of the 48 shipped programs that drive pins qualify, UART and SPI among them; the other 30, such as the main I²C program and USB, are flagged and checked by tests instead.
+
+Two things back the timing claim: proofs on the chip's design, and a one-clock spread measured on an FPGA board. [New protocols](#protocols-nobody-on-the-project-wrote) · [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
@@ -66,10 +68,6 @@ Every protocol the brief names has at least one direction as a short program. Mo
 | JTAG, SWD, PS/2 | 7, 13, 29 | sigrok |
 | CAN | `can_tx` 21, `can_rx_line` 42 | sigrok |
 
-## The evidence
-
-AI tools (Claude, and for some RTL and proof work OpenAI's GPT) wrote all of it: the RTL (the chip's design, in Verilog), model, assembler, firmware, tests, proofs and documents. The owner directed the work and ran the hardware. So no claim counted until a check confirmed it, preferably one the AI did not design. [How AI was used](ai-usage.md)
-
 ## Protocols nobody on the project wrote
 
 sigrok has 68 decoders that read raw logic signals.
@@ -79,6 +77,10 @@ sigrok has 68 decoders that read raw logic signals.
 Rerun on the RTL through the real SPI pins, 65 of 68 attempts decode, and the RTL equals the model on every clock ([run 48439202059](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), [pre-registered](../stranger/RTL-SPI-ALL.md)).
 
 **Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed. Each frame ends with the XOR of its bytes. The chip has no XOR instruction, so the agent set the CRC polynomial to x⁸ + 1, which computes it. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus)
+
+## The evidence
+
+AI tools (Claude, and for some RTL and proof work OpenAI's GPT) wrote all of it: the RTL (the chip's design, in Verilog), model, assembler, firmware, tests, proofs and documents. The owner directed the work and ran the hardware. So no claim counted until a check confirmed it, preferably one the AI did not design. [How AI was used](ai-usage.md)
 
 ## Proved
 

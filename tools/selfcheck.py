@@ -5,7 +5,8 @@
 
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
-2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value; the write-up opens with STORY_SENTENCE.
+2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value; the write-up opens with
+   WRITEUP_WHAT and WRITEUP_BLIND, then STORY_CLAIM, STORY_CONDITION and COVERED_SHORT.
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
@@ -19,7 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import BLIND_HEADLINE, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, N, QUALIFYING, STORY_CONDITION, STORY_SENTENCE  # noqa: E402
+from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, COVERED_SENTENCE, COVERED_SHORT, LIMITS, N, QUALIFYING, STORY_CLAIM,  # noqa: E402
+                      STORY_CONDITION, STORY_SENTENCE, WRITEUP_BLIND, WRITEUP_WHAT)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -74,10 +76,10 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"data cannot move (its|an) output edge", r"while the program's branches and waits",
                   r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
                   r"real gate delays"]
-STORY_FIRST = ["README.md", "docs/writeup.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
+STORY_FIRST = ["README.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim (the write-up: check_writeup)
 LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the four LIMITS verbatim
 
-# docs/writeup.md phrase -> sitenums key, as for the README. The write-up also opens with STORY_SENTENCE.
+# docs/writeup.md phrase -> sitenums key, as for the README. The write-up's opening is checked verbatim in check_writeup.
 WRITEUP_NUMS = [
     (r"Tiny Tapeout (8 × 4 tiles)", "tile", None),
     (r"firmware assumes (\d+ MHz)", "run-clock", None),
@@ -207,10 +209,15 @@ def check_writeup(bad):
     """The write-up opens with the story sentence and states sitenums numbers; every run it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
     from sitenums import STORY_LINE
-    # The lead is the tagline alone (owner: no condition directly under the headline); the next paragraph opens with
-    # the precise claim and its condition.
-    if f"\n{STORY_LINE}\n\n{STORY_SENTENCE} {STORY_CONDITION} " not in text:
-        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph opening with STORY_SENTENCE and STORY_CONDITION (sitenums.py)")
+    # The lead is the tagline alone (owner: no condition directly under the headline). The next paragraph says what the
+    # chip is and gives the blind result with its scope; the one after it carries the precise claim, its condition in the
+    # next sentence, and the short count (judge round 5).
+    if f"\n{STORY_LINE}\n\n{WRITEUP_WHAT} {WRITEUP_BLIND}\n\n" not in text:
+        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph of WRITEUP_WHAT and WRITEUP_BLIND (sitenums.py)")
+    if f"{STORY_CLAIM} {STORY_CONDITION} {COVERED_SHORT}\n" not in text:
+        bad.append("writeup: STORY_CLAIM, STORY_CONDITION and COVERED_SHORT do not close the second paragraph verbatim (sitenums.py)")
+    if not text.index(WRITEUP_WHAT) < text.find(STORY_CLAIM) < text.index("\n![", text.index(WRITEUP_WHAT)):
+        bad.append("writeup: the timing claim is not between the opening and the first figure")
     for pat, key, norm in WRITEUP_NUMS:
         hits = re.findall(pat, text)
         if not hits:
@@ -293,7 +300,7 @@ def main():
     # right after the claim's condition on the README and write-up (the landing page builds it from sitenums).
     if str(len(QUALIFYING)) != str(N["timing-fixed"]):
         bad.append(f"docs/timing-table.md qualifies {len(QUALIFYING)} configurations, sitenums timing-fixed is {N['timing-fixed']}")
-    for rel in ("README.md", "docs/writeup.md"):
+    for rel in ("README.md",):   # the write-up carries COVERED_SHORT (check_writeup)
         if f"{STORY_CONDITION} {COVERED_SENTENCE}" not in (ROOT / rel).read_text():
             bad.append(f"{rel}: STORY_CONDITION is not followed by sitenums.COVERED_SENTENCE verbatim")
     # The README and the write-up carry the headline; the full sub-line is in docs/verification.md ("Blind tests:
