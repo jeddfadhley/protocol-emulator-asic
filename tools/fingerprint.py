@@ -34,6 +34,28 @@ CITING = ["README.md", "info.yaml", "docs/*.md", "docs/site/*.py"]
 HISTORY_DOCS = {"docs/verification-details.md", "docs/v5-layout-notes.md"}
 SELF = {"docs/evidence-fingerprints.md", "docs/evidence-fingerprints.json"}
 
+# Hand-checked notes (10 Dec), rendered into the doc: runs cited for the lock commit 05ab6850 whose chip files differ.
+# Remove an entry once a rerun on the lock commit replaces the citation.
+LOCK_NOTES = """## Cited for the lock but ran on other chip files
+
+Compared with `git diff <run commit> 05ab6850 -- src macro macros librelane_plugin_pemu_sram.py`.
+
+Different RTL logic (src/*.v):
+- 47550608043 (mutation, `751f6e9b`, 33 chip files differ; the 271 of 300 pre-declared score): README.md:53, docs/verification.md:35, docs/writeup.md:133, docs/site/sitenums.py:223.
+- 48221255573 (mutation, `65634bd2`, src/pe_core.v pad-reset logic differs): docs/mutation-survivors.md:1 and :3, docs/ai-usage.md:229.
+- 48057762085 (basys3, `93ae4445`, src/pe_core.v pad-reset logic differs): docs/verification.md:44.
+- 47826431138 (basys3, `19534390`, 7 chip files differ): docs/site/manuals.py:61.
+
+Same Verilog apart from one comment in src/project.v; src/config.json differs (at `269e657b` the layout clock and timing corners, which no simulation or FPGA build reads; at `f9978367` comments only); macro/README.md differs:
+- 48274166148 (basys3, `269e657b`, the FPGA bitstream): docs/site/sitenums.py:195 and :246, docs/site/manuals.py:60, docs/reflex-bench.md:44 and :48.
+- 48274160339 (reproduce, `269e657b`): docs/site/sitenums.py:219.
+- 48222617918 (gds, `f9978367`, the first sign-off; its GDS equals the lock run's apart from timestamps): docs/site/sitenums.py:68, docs/verification.md:291, docs/bridge.md:179, docs/reflex-bench.md:137.
+- 48279906796 (gl-timed, `dc6238aa`, netlist of 48222617918): docs/bridge.md:185.
+- 48370602267 (board-capture, `d887a2c8`; this workflow reads no chip files, only committed captures): docs/site/sitenums.py:245, docs/verification.md:44.
+
+Not claims about the lock RTL: the sigrok runs 48287347261, 48389448499 and 48418378555 judge the blind attempts on the reference model (sw/), and 48286645773 is cited as the first real-receive run (docs/realrx.md:281).
+"""
+
 # ------------------------------------------------------------------------------------------------- input sets
 # Patterns: "dir/**" is everything under dir; otherwise fnmatch on the whole path. "!pattern" removes.
 CORE = ["src/**", "macro/**", "macros/**", "info.yaml", "librelane_plugin_pemu_sram.py", ".gitmodules"]
@@ -347,7 +369,7 @@ def render_doc(rows):
         link = f"[{r['id']}]({REPO_URL}/actions/runs/{r['id']})"
         commit = f"`{r['commit']}`" if r["commit"] else ""
         lines.append(f"| {link} | {r['role']} | {r['workflow']} | {commit} | {r['rtl']} | {r['status']} | {changed_text(r)} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n\n" + LOCK_NOTES
 
 
 def main(argv):

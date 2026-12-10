@@ -6,7 +6,7 @@ Most commits after a CI run change only wording and start no runs. This page sho
 
 To check a commit, with no network: `python3 tools/fingerprint.py check`. By hand, for the chip files of one run: `diff <(git ls-tree -r <run commit> -- src macro macros) <(git ls-tree -r HEAD -- src macro macros)` prints nothing when they are identical. "Chip files" below compares src/, macro/, macros/, info.yaml and the LibreLane plugin; "Status" compares the run's whole input set.
 
-Checked against commit `ed0ed49b`. This page and docs/evidence-fingerprints.json are in no input set, so the results also hold for a later commit that changes only them.
+Checked against commit `8af9b003`. This page and docs/evidence-fingerprints.json are in no input set, so the results also hold for a later commit that changes only them.
 
 **30 evidence runs: 2 IDENTICAL, 28 CHANGED.** Evidence runs back a current claim. History runs are cited only in docs/verification-details.md or docs/v5-layout-notes.md, failed or were cancelled, or ran outside this repository (NOT FOUND); they are expected to differ.
 
@@ -65,3 +65,22 @@ Checked against commit `ed0ed49b`. This page and docs/evidence-fingerprints.json
 | [48095596324](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48095596324) | history | test | `3c950a61` | differs | CHANGED | chip tests (cocotb): 157 files: sw/pemu/ (44), sw/tests/ (26), test/ (24), sw/programs/ (12), sw/tests/expect/ (8), sw/designs/ (6), ...; formal: 186 files: sw/pemu/ (44), formal/deep/ (31), sw/tests/ (26), formal/ (22), sw/programs/ (12), formal/prog/ (10), ...; model pytest, sigrok, verilator, mutation: 1560 files: stranger/results-sweep/rtl/ (110), docs/media/render/spin/ (96), docs/figures/ (44), sw/pemu/ (44), docs/ (43), docs/site/ (37), ... |
 | [48275250401](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48275250401) | history | gates-eq | `f195b1fc` | differs | CHANGED | .github/workflows/gates-eq.yaml, info.yaml, macro/README.md, src/config.json, src/project.v |
 | [48279900800](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48279900800) | history | test | `dc6238aa` | differs | CHANGED | chip tests (cocotb): 149 files: sw/pemu/ (43), sw/tests/ (25), test/ (21), sw/programs/ (11), sw/tests/expect/ (8), sw/designs/ (6), ...; formal: 179 files: sw/pemu/ (43), formal/deep/ (31), sw/tests/ (25), formal/ (20), sw/programs/ (11), formal/prog/ (10), ...; model pytest, sigrok, verilator, mutation: 1551 files: stranger/results-sweep/rtl/ (110), docs/media/render/spin/ (96), docs/ (44), docs/figures/ (44), sw/pemu/ (43), docs/site/ (37), ... |
+
+## Cited for the lock but ran on other chip files
+
+Compared with `git diff <run commit> 05ab6850 -- src macro macros librelane_plugin_pemu_sram.py`.
+
+Different RTL logic (src/*.v):
+- 47550608043 (mutation, `751f6e9b`, 33 chip files differ; the 271 of 300 pre-declared score): README.md:53, docs/verification.md:35, docs/writeup.md:133, docs/site/sitenums.py:223.
+- 48221255573 (mutation, `65634bd2`, src/pe_core.v pad-reset logic differs): docs/mutation-survivors.md:1 and :3, docs/ai-usage.md:229.
+- 48057762085 (basys3, `93ae4445`, src/pe_core.v pad-reset logic differs): docs/verification.md:44.
+- 47826431138 (basys3, `19534390`, 7 chip files differ): docs/site/manuals.py:61.
+
+Same Verilog apart from one comment in src/project.v; src/config.json differs (at `269e657b` the layout clock and timing corners, which no simulation or FPGA build reads; at `f9978367` comments only); macro/README.md differs:
+- 48274166148 (basys3, `269e657b`, the FPGA bitstream): docs/site/sitenums.py:195 and :246, docs/site/manuals.py:60, docs/reflex-bench.md:44 and :48.
+- 48274160339 (reproduce, `269e657b`): docs/site/sitenums.py:219.
+- 48222617918 (gds, `f9978367`, the first sign-off; its GDS equals the lock run's apart from timestamps): docs/site/sitenums.py:68, docs/verification.md:291, docs/bridge.md:179, docs/reflex-bench.md:137.
+- 48279906796 (gl-timed, `dc6238aa`, netlist of 48222617918): docs/bridge.md:185.
+- 48370602267 (board-capture, `d887a2c8`; this workflow reads no chip files, only committed captures): docs/site/sitenums.py:245, docs/verification.md:44.
+
+Not claims about the lock RTL: the sigrok runs 48287347261, 48389448499 and 48418378555 judge the blind attempts on the reference model (sw/), and 48286645773 is cited as the first real-receive run (docs/realrx.md:281).
