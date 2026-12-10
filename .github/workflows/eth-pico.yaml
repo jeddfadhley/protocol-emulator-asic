@@ -1,0 +1,89 @@
+# XIAO RP2040 firmware for the Chronium <-> pico_eth/lwIP Ethernet test, built
+# from pinned third-party source, plus the end-to-end simulation (tshark-decoded).
+# workflow_dispatch needs the file on the default branch; until then a run is
+# started by creating a branch eth-pico-build-* from a [skip ci] commit.
+name: eth-pico
+on:
+  create:
+  workflow_dispatch:
+env:
+  PICO_SDK_SHA: 6a7db34ff63345a7badec79ebea3aaef1712f374      # raspberrypi/pico-sdk tag 1.5.1
+  PICO_ETH_SHA: fc432acffc88285181822560a48782c5d59f10dc      # holysnippet/pico_eth main, 2023-11-19
+  MICROPYTHON_SHA: 0fd6c573ea815774668bbb16b8e197c8822368b2   # micropython/micropython tag v1.29.0
+jobs:
+  firmware:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eth-pico-build')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Fetch pinned sources
+        run: |
+          fetch() { mkdir -p "$1" && git -C "$1" init -q && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch ext/pico-sdk https://github.com/raspberrypi/pico-sdk "$PICO_SDK_SHA"
+          git -C ext/pico-sdk submodule update --init lib/lwip lib/tinyusb
+          fetch ext/pico_eth https://github.com/holysnippet/pico_eth "$PICO_ETH_SHA"
+          git -C ext/pico-sdk rev-parse HEAD; git -C ext/pico-sdk submodule status
+          git -C ext/pico_eth rev-parse HEAD
+      - name: Check the simulated PIO program is upstream's, then patch
+        run: |
+          cmp ext/pico_eth/ethserdes.pio pico/eth_pico/ethserdes.pio
+          # eth_check_params rejects rx_pin 29 (it tests rx_pin < 29); GPIO 29 is valid on RP2040.
+          sed -i 's/(rx_pin < 29)/(rx_pin < 30)/' ext/pico_eth/picopioeth.c
+          grep -n 'rx_pin < 30' ext/pico_eth/picopioeth.c
+          cp pico/eth_pico/lwipopts.h ext/pico_eth/lwipopts.h
+          (cd ext/pico_eth && git diff) | tee eth_pico.patch
+      - name: Build
+        run: |
+          export PICO_SDK_PATH=$PWD/ext/pico-sdk
+          cmake -S pico/eth_pico -B build -DPICO_BOARD=seeed_xiao_rp2040 -DPICO_ETH_PATH=$PWD/ext/pico_eth -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4
+          mkdir -p out && cp build/eth_pico.uf2 build/eth_pico.elf eth_pico.patch out/
+          arm-none-eabi-gcc --version | head -1 > out/toolchain.txt
+          printf 'pico-sdk %s\npico_eth %s\n' "$PICO_SDK_SHA" "$PICO_ETH_SHA" > out/sources.txt
+          git -C ext/pico-sdk submodule status >> out/sources.txt
+          (cd out && sha256sum eth_pico.uf2 eth_pico.elf | tee SHA256SUMS) | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eth-pico-firmware
+          path: out
+  micropython:
+    # To put the XIAO back as it was for the other benches.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eth-pico-build')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Build MicroPython for SEEED_XIAO_RP2040
+        run: |
+          mkdir mp && cd mp && git init -q && git fetch -q --depth 1 https://github.com/micropython/micropython "$MICROPYTHON_SHA" && git checkout -q FETCH_HEAD
+          make -C mpy-cross -j4
+          make -C ports/rp2 BOARD=SEEED_XIAO_RP2040 submodules
+          make -C ports/rp2 BOARD=SEEED_XIAO_RP2040 -j4
+          mkdir -p ../out && cp ports/rp2/build-SEEED_XIAO_RP2040/firmware.uf2 ../out/micropython-v1.29.0-SEEED_XIAO_RP2040.uf2
+          echo "micropython $MICROPYTHON_SHA" > ../out/sources.txt
+          (cd ../out && sha256sum *.uf2 | tee SHA256SUMS) | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: micropython-xiao
+          path: out
+  sim:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eth-pico-build')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - {name: nominal, args: "--ppm 10 --phase 3.7 --jitter 2"}
+          - {name: fast100, args: "--ppm 100 --phase 5.3 --jitter 3 --seed 3"}
+          - {name: slow100, args: "--ppm -100 --phase 0 --jitter 3 --seed 4"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+      - name: Simulate
+        working-directory: sw
+        run: python3 -m pemu.eth_pico sim ../out/${{ matrix.variant.name }} ${{ matrix.variant.args }} --count 4 | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eth-pico-sim-${{ matrix.variant.name }}
+          path: out/${{ matrix.variant.name }}

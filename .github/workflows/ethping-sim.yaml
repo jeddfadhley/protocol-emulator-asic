@@ -1,0 +1,31 @@
+# A laptop model pings Chronium over simulated 10BASE-T (sw/pemu/ethping_sim.py),
+# then the real tshark decodes both directions from the pcap. Manual only.
+name: ethping-sim
+on:
+  workflow_dispatch:
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - {name: base,  args: "--count 3"}
+          - {name: split, args: "--count 3 --split"}
+          - {name: ring,  args: "--count 3 --split --ring 30 --ppm -100 --seed 7"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+      - name: Simulate
+        working-directory: sw
+        run: python3 -m pemu.ethping_sim ../out/${{ matrix.variant.name }} ${{ matrix.variant.args }} | tee -a $GITHUB_STEP_SUMMARY
+      - name: tshark
+        run: |
+          tshark -r out/${{ matrix.variant.name }}/ping.pcap -o eth.check_fcs:TRUE -o ip.check_checksum:TRUE \
+            -T fields -E header=y -e frame.time_relative -e eth.src -e eth.dst -e eth.fcs.status \
+            -e ip.checksum.status -e icmp.checksum.status -e _ws.col.Protocol -e _ws.col.Info \
+            | tee out/${{ matrix.variant.name }}/tshark.txt | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ethping-${{ matrix.variant.name }}
+          path: out/${{ matrix.variant.name }}
