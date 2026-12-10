@@ -18,8 +18,12 @@ test, a proof or a CI run has not checked.
 
 **Claude (Anthropic)** worked through Claude Code, a command-line tool
 that lets it read and edit files, run simulations and drive git and
-GitHub. On 10 December, 530 of the 557 non-merge commits on `main` carried
-a `Co-Authored-By: Claude` trailer. Two models had separate roles:
+GitHub. At commit `39b45782` (10 December), 537 of the 568 non-merge
+commits carried a `Co-Authored-By: Claude` trailer (two of them Claude
+Sonnet 5.5; the rest Claude Opus). The trailer is not a reliable record of
+authorship: GPT's 66 MHz restructure `51b1bf56` carries a Claude Opus
+trailer, and GPT's layout commit `11231f79` carries none (table below).
+Two models had the main roles:
 
 - **Claude Fable** did design and review: it proposed features and what
   would count as evidence for them, reviewed the entry against the
@@ -31,7 +35,7 @@ a `Co-Authored-By: Claude` trailer. Two models had separate roles:
   device models and scenarios (`sw/pemu/`) and all firmware
   (`sw/programs/`); the test benches, co-simulation, formal checks and
   mutation testing (`test/`, `formal/`); the FPGA port, the CI
-  configuration, the layout settings and the documentation, including
+  configuration, most of the layout settings (GPT's `11231f79` is listed below) and the documentation, including
   this page. A coordinating Opus session started the other agents.
 
 **OpenAI's GPT models wrote part of the chip and its evidence.** From 7 to
@@ -46,9 +50,10 @@ and how each piece was checked:
 | Fix round 2, pins | `gpt-fix-pins` (`0ef61ac0`), merged in `3bab1012` | `src/pe_core.v` | Claude review; chip tests; pad proofs |
 | Fix round 2, model | `gpt-fix-model` (`d938933d`), merged in `13b5564b` | `src/pe_core.v`, model | Claude review; lockstep |
 | The 66 MHz restructure: a cycle-identical pin-path and fetch restructure | `gpt-speed66` (`51b1bf56`), merged in `73ebc684` | `src/pe_core.v`, `src/pe_engine.v` | lockstep (every clock unchanged), chip tests, pad proofs, gates-equal-RTL and the layout sign-off at 66 MHz |
+| Layout settings: H3 placement and global-route hold margins | `11231f79` (no Claude trailer) | `src/config.json` | the layout sign-off (gds, precheck, DRC, LVS) at 66 MHz on the lock commit |
 | Pads keep their data through every output-enable release | `4daffae8` (marked GPT in its message, reviewed by Claude after) | `src/pe_core.v`, pad proofs | Claude review; a new proof of the pad-retention contract (`5b47499d`, `formal/ni_release`), gate-level tests |
 | Gates equal RTL (the `gates_eq` proof) | `gpt-eqy` (`1fe63b82`), merged in `94e13d8f` | `formal/` | its planted netlist fault must be caught; rerun on the lock netlist (run 48392034294) |
-| Deep formal campaign, coverage, evidence gaps, evidence workflow | `gpt-formaldeep` (`21aed170`), `gpt-cov2` (`3d8119d4`), `gpt-gaps` (`36ed11ad`), `gpt-evidence-b` (`ec199700`), merged in `eeeb6219`, `3935406f`, `1e6577d8`, `086c9616`; `gpt-fuzz` merged in `d1914091` | `formal/`, `test/`, CI | Claude review; mutation controls in each campaign; one formaldeep check encoded the old pad behaviour and was corrected (`5b47499d`) |
+| Deep formal campaign, coverage, evidence gaps, evidence workflow | `gpt-formaldeep` (`21aed170`; also `703b602a` and `3c6c261e`, no Claude trailer), `gpt-cov2` (`3d8119d4`), `gpt-gaps` (`36ed11ad`), `gpt-evidence-b` (`ec199700`), merged in `eeeb6219`, `3935406f`, `1e6577d8`, `086c9616`; `gpt-fuzz` merged in `d1914091` | `formal/`, `test/`, CI | Claude review; mutation controls in each campaign; one formaldeep check encoded the old pad behaviour and was corrected (`5b47499d`) |
 
 Because OpenAI's models also wrote some RTL and proofs, the outside test
 below (also by an OpenAI model) is independent of Claude, but not of every
@@ -177,11 +182,7 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** The design has had one board run on a Basys 3 FPGA:
-  edge timing of the reflex and the DMX-to-WS2812 bridge, measured with a
-  XIAO RP2040, and ten protocol captures decoded by `sigrok-cli`
-  ([board-probe.md](board-probe.md)). No lockstep result of this revision
-  on the board is recorded.
+- **Real hardware.** The design runs on a Basys 3 FPGA board, with 10 witness folders recorded on 9 Dec 2026 ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). Edge timing was measured with a XIAO RP2040.
 
 ## Where the AI was wrong, and what caught it
 

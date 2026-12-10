@@ -1112,8 +1112,9 @@ host set before the start, on OSR/ISR bit counts and on events (flags, FIFO
 levels, waits) are taken the same way in both, which is the premise of
 Theorem P in [verification.md](verification.md). The program is flagged
 if some data makes the copies write pins on different ticks or reach their
-next anchor on different ticks. An unflagged program meets that premise for
-every data value: the instants at which it can write pins are the listed
+next anchor on different ticks. An unflagged program had no data decision the pass tracks;
+flags and FIFO levels are assumed data-independent (the tool is tested,
+not proved). For such a program the instants at which it can write pins are the listed
 ticks whatever the data is, and data only chooses the values written and,
 through a `skip`, whether a listed write happens. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command

@@ -286,7 +286,7 @@ def ladder(d):
                 f"the submitted GDS is read back from its shapes and proved equal to the RTL. {run('layout-eq-run', 'Read-back run')}")),
         ("Measured on an FPGA board",
          versus("a few captures are looked at by eye.",
-                f"{events} edges were timed, and all fall in the band predicted: one clock plus one 5 ns sample. Silicon is the rung not taken. "
+                f"With no host traffic {events} edges were timed, and all fall in the band predicted: one clock plus one 5 ns sample; with the host writing program memory, 8 of 20,000 land one clock later, the one case the proof allows. Silicon is the rung not taken. "
                 '<a href="#on-the-board">Board results</a>')),
     ]
     return scene_ladder(d, False) + scene_ladder(d, True), steps
@@ -297,14 +297,16 @@ def ladder(d):
 SCENES = {"claim": claim, "ladder": ladder}
 
 
-def section(name, static, stage, steps, track=46):
-    """One scroll section. static is what it replaces (shown whenever the stage is not); track is svh of scroll a step."""
+def section(name, static, stage, steps, track=46, pre=False):
+    """One scroll section. static is what it replaces (shown whenever the stage is not); track is svh of scroll a step.
+    pre: until the scroll moment starts (the stage is not yet pinned), the stage shows its final state, so a page whose
+    stage is on the first screen never opens on an empty frame."""
     caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3><p>{body}</p></div>'
                    for i, (head, body) in enumerate(steps))
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
     hint = ('<p class="sc-hint" data-k="o 0.05:1 0.3:0" aria-hidden="true"><span class="lab">Scroll</span>'
             '<svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path d="M3 0h1v5h1v1h-1v1h-1v-1h-1v-1h1zM1 4h1v1h-1zM5 4h1v1h-1z" fill="currentColor"/></svg></p>')
-    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}" style="--n:{len(steps)};--track:{track}svh">'
+    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''} style="--n:{len(steps)};--track:{track}svh">'
             f'<div class="sc-static">{static}</div>'
             f'<div class="sc-pin"><div class="sc-stage">{stage}</div>'
             f'<div class="sc-foot"><ol class="sc-pips" aria-hidden="true">{pips}</ol>{hint}<div class="sc-caps">{caps}</div></div></div>'

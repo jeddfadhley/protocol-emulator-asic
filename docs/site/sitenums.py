@@ -13,14 +13,33 @@ RUNS = f"{REPO}/actions/runs/"
 # of the landing page, README, write-up, datasheet, info.yaml, the playground and the meta description, always followed by
 # STORY_CONDITION; tools/selfcheck.py flags any other wording.
 STORY_SENTENCE = "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does."
-STORY_CONDITION = "This holds for programs whose branches and waits do not depend on the data; the timing tool says which programs qualify."
-STORY_SHORT = "The program sets when. The data sets whether."
-# The blind headline and the sub-line that always stands next to it (owner-approved, 10 Dec; ir_irmp's grade words are
-# stranger/ROUND4-RESULTS.md's). ir_irmp had never been attempted before Round 4, and swim had two earlier attempts, so the
-# 8 are "retakes" plus one first attempt, not all second attempts.
-BLIND_HEADLINE = "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent that sigrok accepts."
-BLIND_SUBLINE = ("60 at the first attempt (Round 3, strict rules); 8 in Round 4 (seven retakes and ir_irmp's first attempt); "
-                 "one of those, ir_irmp, passed with host help in a follow-up judged after a harness fix, not counted in Round 4.")
+STORY_CONDITION = ("This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs "
+                   "that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent.")
+# The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
+STORY_SHORT = "Clock-correct."
+STORY_LINE = "Every edge lands on an instant fixed by the program, whatever the data."
+# The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
+# (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
+# Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
+# attempt (stranger/ROUND3-RESULTS.md:85-87). Round 4 counted 7 (stranger/ROUND4-RESULTS.md, "Counts"); ir_irmp passed with
+# host help in the follow-up run 48418378555 after a fix to our own CI step (ca510af1), not counted.
+HEADLINE_MODE = "strict"
+_HEADLINES = {
+    "strict": ("67 of 68",
+               "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent; 68 with one labelled "
+               "follow-up (ir_irmp, after a rig fix).",
+               "Counted under the pre-registered rules: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at "
+               "its first attempt) and 7 in Round 4. Judged by sigrok on the reference model, transmitters only."),
+    "68": ("68 of 68",
+           "every sigrok logic-level decoder has a transmitter written blind by a fresh AI agent that sigrok accepts.",
+           "60 counted by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt); 7 in Round 4; "
+           "ir_irmp passed with host help in a labelled follow-up after a rig fix, not counted. Judged by sigrok on the "
+           "reference model, transmitters only."),
+}
+BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
+# What was run on the RTL, said next to the headline on the Results page and in the README.
+BLIND_RTL = ("20 of the 68 (draws 1 and 2) were rerun on the RTL with every host access over SPI: 18 decode; LFAST and FlexRay "
+             "fail because SPI cannot feed them fast enough. In the sweep's RTL rerun dcf77 fails.")
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4).
 LIMITS = [
@@ -42,14 +61,18 @@ N = {
     "pad-outputs": "15",
     "pad-neg": "48",
     "pad-run": "48342880770",
-    # Blind coverage of sigrok's 68 logic-level decoders (owner-approved headline, 10 Dec). Every decoder has a transmitter written
-    # blind by a fresh AI agent that sigrok accepts: 60 at the first attempt (Round 3's strict count, stranger/ROUND3-RESULTS.md,
-    # 86728abd) and 8 at the second (Round 4, stranger/ROUND4-RESULTS.md). Round 4's pre-registered count is 7 of 8 (sigrok run
-    # 48389448499, drand 34682212); ir_irmp was not judged there (harness fault, fixed in ca510af1) and passed with host help in the
-    # follow-up run 48418378555, which is not counted in Round 4. So "blind-counted" (67) is the pre-registered tally.
-    "blind-total": "68 of 68",
+    # Blind coverage of sigrok's 68 logic-level decoders: blind-total follows HEADLINE_MODE (above). 60 counted by the end of
+    # Round 3 (cumulative over tests 1 and 2, the sweep and Round 3; stranger/ROUND3-RESULTS.md, 86728abd) and 7 in Round 4
+    # (sigrok run 48389448499, drand 34682212); ir_irmp was not judged there (harness fault, fixed in ca510af1) and passed with
+    # host help in the follow-up run 48418378555, not counted. "blind-counted" (67) is the pre-registered tally.
+    "blind-total": BLIND_TOTAL,
     "blind-first": "60",
-    "blind-second": "8",
+    "blind-second": "7",
+    "blind-followup": "1",
+    # All 68 attempts through SPI on the RTL: another agent is running it. Placeholder until that run is in; no page shows it
+    # while it is None.
+    "rtl-all68": None,  # pending
+    "rtl-all68-run": None,  # pending
     "blind-counted": "67 of 68",
     "round3-strict": "60",
     "round3-raw": "65",
@@ -111,7 +134,13 @@ N = {
     "outside-fail": "16",
     "gl-clocks": "41,221",
     "gl-timed-count": "178 of 178",  # per corner (typ, slow, fast), 3 BERT tests left out
-    "gl-timed-run": 48388480514,  # gl-timed on the lock RTL with the SDF fix (branch gl-timed-sdffix ab4d648d): 178/178 at typ/slow/fast, 0 SDF errors
+    "gl-timed-run": 48388480514,
+    "gl-timed-clock": "50 MHz",   # run 48388480514 logs CLK_NS: 20 in every shard
+    # Timed gate level at the sign-off clock (CLK_NS 15.15): being rerun separately. Placeholder; no page shows it while None.
+    "gl-timed-66-run": None,  # pending
+    # Pad outputs launch on the falling edge (half-cycle paths): worst pad slack at the slow corner, gds run 48342849016
+    # (_45913_, pin_neg[11] -> uo_out[3]); assumes a 50% duty cycle.
+    "pad-slack": "+0.975 ns",  # gl-timed on the lock RTL with the SDF fix (branch gl-timed-sdffix ab4d648d): 178/178 at typ/slow/fast, 0 SDF errors
     # Area of the signed-off layout: final "Cell type report" and STA summary in the gds job log of run 48342849016 (lock commit).
     # Core area 1,208,172.67 um^2 (DPL-0006); die 1,724.16 x 710.64 um. Percentages are of the core area.
     "area-util": "61.4%",          # util 0.613941 with the SRAM macros
@@ -205,6 +234,7 @@ def run(key, label):
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 
 # The description repeats blind-total in words; keep them in step.
-DESCRIPTION = (f"{STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
-               f"Every one of sigrok's 68 logic-level decoders has a transmitter written blind by a fresh AI agent that sigrok accepts "
-               f"(60 at the first attempt, 8 in Round 4). Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']}.")
+DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
+               f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
+               f"under the pre-registered rules, judged on the reference model; 68 with one labelled follow-up. "
+               f"Runs on a Basys 3 FPGA board; layout signed off at {N['signoff-clock']} under the template I/O constraints.")

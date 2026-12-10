@@ -257,6 +257,16 @@ vvp formal/build/eth_idle +assert_idle
 
 ### Full-chip pad timing
 
+**Status: stale, fails locally on the frozen tree.** The split proof below
+(`NI_PAD_ONLY=P_induct formal/ni_pad.sh`, [pad_induct.py](pad_induct.py))
+predates the pad-retention fix: its helper invariant at `pad_induct.py:23-24`
+equates `pad_if_high` with `pin_out | pin_late`, but `src/pe_core.v:463-464`
+now holds the pad flops on a release. On the frozen tree its base case
+fails (`Assert reset.smtc:10 failed`; reproduced by a reviewer with Yosys
+0.69). The timings below are from the RTL before that fix. The direct k=8
+proof of Theorems P and C in CI (`formal-pads` run 48342880770) is not
+affected; it does not use these invariants.
+
 The two original physical-pad miters run with their original input contracts
 and memory, MAC, line-decoder and host-interface cuts. The split proof checks
 the original assertions and 27 local register invariants for the first five

@@ -109,7 +109,7 @@ The same check is then rerun on each file.
   antenna are covered by the gds run's KLayout DRC and the precheck.
 - Only the routing layers carry connectivity here. The power grid is compared as two
   nets (VPWR, VGND). A missing power via that still leaves the grid connected is not
-  caught; IR drop is a separate report.
+  caught; IR drop is not analysed (see v5-layout-notes.md).
 
 ## Evidence
 

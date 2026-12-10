@@ -5,7 +5,7 @@
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
 - The host tool, the bitstream and the source use the code name PEMU, so their output reads "PEMU".
-- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)) and ten protocol captures decoded by `sigrok-cli` ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)); no lockstep result on the board is recorded yet. ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 10 witness folders on 9 Dec 2026 ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)
 
@@ -24,8 +24,8 @@ with Python 3.
 ```
 
 The reference board is the **Digilent Basys 3**, the one board the design
-has run on (one timing run and ten protocol captures, 9 Dec 2026:
-[board-probe.md](board-probe.md)). Two more boards are built automatically with open-source
+has run on (10 witness folders, 9 Dec 2026:
+[test/board](../test/board/README.md)). Two more boards are built automatically with open-source
 tools but have not been tried on real hardware yet (see
 [section 2](#2-supported-boards)), and section 1 shows how to put Chronium on
 any other board.
@@ -170,7 +170,7 @@ Then:
 
 | Board | FPGA | Clock for Chronium | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; timed on a board once and ten protocol captures decoded ([board-probe.md](board-probe.md)); no lockstep result on the board recorded yet | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; 10 witness folders on a board, 4 record a FAIL ([test/board](../test/board/README.md)): timing, ten protocol captures decoded, a 240-tick lockstep check of engines 0 and 1 | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): the design is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7); nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
