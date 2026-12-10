@@ -1,6 +1,6 @@
 # Chronium and real devices (Basys 3)
 
-Three bench tests with real parts. Each runs as one command from `sw/` on the Mac, over the Basys 3's USB serial link, with the normal Chronium bitstream. **None has been run on hardware yet.** Each command has run end to end on the Python model with a model of the device on the pins (`sw/tests/test_real_devices.py`, models in `sw/pemu/devmodels.py`).
+Three bench tests with real parts. Each runs as one command from `sw/` on the Mac, over the Basys 3's USB serial link, with the normal Chronium bitstream. The XIAO UART test has run on the board (witness folders `test/board/2026-12-09-xiao-uart-hw-*`); the BME280 and W25Q tests have not. On 10 Dec three other real devices answered Chronium on the board, with host tools from unmerged branches: an SGTL5000 audio codec over I²C and I²S, a XIAO RP2040 I²C target with clock holding, and lwIP on the XIAO over 10 Mb/s Ethernet frames ([test/board/2026-12-10-lab](../test/board/2026-12-10-lab/README.md)). Each command has run end to end on the Python model with a model of the device on the pins (`sw/tests/test_real_devices.py`, models in `sw/pemu/devmodels.py`).
 
 | Device | Command (from `sw/`) | Firmware | Takes |
 |---|---|---|---|

@@ -637,3 +637,9 @@ img.sized {height:auto}
  .writeup .wu-fig:has(img[src*="v5-block-diagram"])::before,.writeup .wu-fig:has(img[src*="wu-tick-ruler"])::before,
  .writeup .wu-fig:has(img[src*="wu-ws2812"])::before {content:"Scroll sideways →";display:block;font-size:13px;color:var(--muted);margin-bottom:6px;position:sticky;left:0}
 }
+/* Scope figures from the lab session of 10 Dec (docs/site/scope_figs.py): dark drawings at full column width. */
+.scopefig {margin:16px 0 32px;background:var(--card);padding:20px}
+.scopefig img,.writeup .wu-fig.scopefig img {width:100%;height:auto;max-height:none;max-width:100%;display:block;margin:0}
+.scopefig figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:12px}
+.scope-head {margin-top:32px}
+@media(max-width:820px){.scopefig {padding:12px}}

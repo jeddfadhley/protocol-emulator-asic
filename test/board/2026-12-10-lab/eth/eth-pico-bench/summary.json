@@ -1,0 +1,225 @@
+{
+ "arp_tries": 1,
+ "xiao_mac": "02:58:49:41:4f:01",
+ "pings": [
+  {
+   "seq": 1,
+   "answered": true,
+   "host_seen_after_ms": 96.481
+  },
+  {
+   "seq": 2,
+   "answered": true,
+   "host_seen_after_ms": 96.605
+  },
+  {
+   "seq": 3,
+   "answered": true,
+   "host_seen_after_ms": 95.436
+  },
+  {
+   "seq": 4,
+   "answered": true,
+   "host_seen_after_ms": 96.586
+  },
+  {
+   "seq": 5,
+   "answered": true,
+   "host_seen_after_ms": 96.118
+  },
+  {
+   "seq": 6,
+   "answered": true,
+   "host_seen_after_ms": 95.351
+  },
+  {
+   "seq": 7,
+   "answered": true,
+   "host_seen_after_ms": 96.608
+  },
+  {
+   "seq": 8,
+   "answered": true,
+   "host_seen_after_ms": 95.241
+  },
+  {
+   "seq": 9,
+   "answered": true,
+   "host_seen_after_ms": 95.657
+  },
+  {
+   "seq": 10,
+   "answered": true,
+   "host_seen_after_ms": 96.265
+  }
+ ],
+ "rx_bad_fcs": 0,
+ "rx_other": [],
+ "answered_arp_for_chip": 0,
+ "mode": "board",
+ "settings": {
+  "mode": "board",
+  "out": "eth/eth-pico-bench",
+  "port": null,
+  "count": 10,
+  "timeout_us": 1000000
+ },
+ "frames": [
+  {
+   "t_ms": 30.1765,
+   "dir": "chronium->xiao",
+   "label": "ARP who-has 192.168.7.3",
+   "bytes": 64,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 94.3852,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 64,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 126.4896,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 1",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 190.8577,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 222.4105,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 2",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 287.4788,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 319.0798,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 3",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 382.9752,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 415.0163,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 4",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 479.5593,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 510.716,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 5",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 575.6956,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 607.429,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 6",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 671.1195,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 702.3573,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 7",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 767.7454,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 798.6617,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 8",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 863.0385,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 894.9041,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 9",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 958.7576,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 991.0058,
+   "dir": "chronium->xiao",
+   "label": "ICMP echo request seq 10",
+   "bytes": 102,
+   "fcs_ok": true
+  },
+  {
+   "t_ms": 1055.0472,
+   "dir": "xiao->chronium",
+   "label": "",
+   "bytes": 102,
+   "fcs_ok": true
+  }
+ ],
+ "tshark": "tshark.txt",
+ "go": true
+}

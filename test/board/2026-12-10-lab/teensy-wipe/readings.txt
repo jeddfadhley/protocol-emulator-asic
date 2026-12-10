@@ -1,0 +1,5 @@
+wipe = 15 s PJRC restore; orange LED blinks (factory Blink)  # typed 13:46:11
+cable = borrowed micro-USB is charge-only: Teensy not on USB (power only)  # typed 13:46:11
+float_scope_1Mohm = 18:3.3V 19:3.3V (shield I2C pull-ups) 23:low 21:low 20:low 7:low 8:low  # typed 13:46:11
+pullup_half = skipped by owner (factory Blink drives only pin 13)  # typed 13:46:59
+verdict = PASS  # typed 13:46:59

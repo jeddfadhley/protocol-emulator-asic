@@ -1,0 +1,60 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "i2c_xiao on the Basys 3",
+ "summary": "`python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out ../test/board/2026-12-10-lab/i2c/witness --bit pemu_basys3.bit` from `sw/`, 2026-12-10T15:06:10.786Z to 2026-12-10T15:06:25.211Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-10-lab/i2c/witness",
+ "ledger": {
+  "date": "2026-12-10",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "556f800ea5b32c3f3bb775c571aa2164a935f584",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "none"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 556f800ea5b32c3f3bb775c571aa2164a935f584",
+  "python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out ../test/board/2026-12-10-lab/i2c/witness --bit pemu_basys3.bit"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Published 10 Dec 2026: the --out and --bit paths in the command (here, in run.json and in README.md) were rewritten from private absolute paths to relative ones, the folder name was set to its place in the repository, and SHA256SUMS was regenerated after those edits. No measured value changed. pemu_basys3.bit is the bitstream of CI run 48342849115; its SHA-256 is in ledger.txt."
+ ],
+ "verdict": "PASS"
+}

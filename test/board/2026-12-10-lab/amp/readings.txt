@@ -1,0 +1,7 @@
+sound = steady tone heard  # typed 13:16:45
+note = board resets Chronium when the host serial port closes; amp held running by a script that keeps the link open (amp_hold.py)  # typed 13:16:45
+video = IMG_8842.mov  # typed 13:17:50
+audio_fft_from_phone_video_hz = 763.0, 1525.8 (predicted 762.9, 1525.9)  # typed 13:17:50
+amplitude = 800 of 32767 (lowered from 8000: too loud)  # typed 13:17:50
+scope = not taken (amp on jumpers, no breadboard; one scope channel)  # typed 13:17:50
+verdict = PASS  # typed 13:17:50

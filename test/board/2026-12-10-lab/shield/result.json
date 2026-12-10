@@ -1,0 +1,22 @@
+{
+ "step": "shield",
+ "parts": {
+  "id": {
+   "verdict": "PASS",
+   "started": "2026-12-10 13:59:33",
+   "ended": "2026-12-10 13:59:37",
+   "mode": "board",
+   "commands": [
+    {
+     "cmd": "cd sw && python3 -m pemu.audio_shield board shield",
+     "commit": "c0b6baaf9c19b7d89d08df9b71fb0ec3952deaa9",
+     "time": "13:59:33"
+    }
+   ],
+   "results": {
+    "id_chip_id": 40977,
+    "id_partid": 160
+   }
+  }
+ }
+}

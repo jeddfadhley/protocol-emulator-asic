@@ -1,0 +1,3 @@
+cd sw
+git checkout 556f800ea5b32c3f3bb775c571aa2164a935f584
+python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out ../test/board/2026-12-10-lab/i2c/witness --bit pemu_basys3.bit

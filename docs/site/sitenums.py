@@ -56,7 +56,7 @@ BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access 
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4).
 LIMITS = [
-    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.",
+    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
@@ -241,7 +241,7 @@ N = {
     "spi-write-clocks": "220",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
-    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe (not a scope), ten one-pin protocol captures decode in sigrok-cli; no outside device has answered it yet.",
+    "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe and, on 10 Dec, a lab scope; ten one-pin protocol captures decode in sigrok-cli; an audio codec, an I²C target and an lwIP network stack have answered it.",
     # Board probe, 9 Dec (board-probe ca01aff5, docs/board-probe.md; docs/media/board/*.json).
     "reflex-band": "20.0 ns",
     "board-pad": "12.4 ns",

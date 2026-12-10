@@ -1,0 +1,23 @@
+{
+ "step": "eth",
+ "parts": {
+  "ping": {
+   "verdict": "PASS",
+   "started": "2026-12-10 15:08:50",
+   "ended": "2026-12-10 15:09:01",
+   "mode": "board",
+   "commands": [
+    {
+     "cmd": "cd sw && python3 -m pemu.eth_pico board eth/eth-pico-bench --count 10",
+     "commit": "d95bbdb6aeda5072cea33bb08131e2d8050915a9",
+     "time": "15:08:55"
+    }
+   ],
+   "results": {
+    "ping_xiao_rx_delta": 11,
+    "ping_xiao_bad_fcs_delta": 0,
+    "ping_go": 1
+   }
+  }
+ }
+}

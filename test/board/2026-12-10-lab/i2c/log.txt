@@ -1,0 +1,37 @@
+== lab i2c: The XIAO as an I2C target, with clock stretching  (plan: 8. XIAO I2C target)
+OWNER DOES:
+  - If the XIAO still runs sigrok-pico: BOOT press 1 (hold B, tap R), then Claude copies the MicroPython UF2.
+PROBE:
+  - SCL on JA10 (and SDA on JA9) with infinite persistence during the stretch steps.
+SCOPE:
+  - 20 us/div, trigger on SCL falling, persistence Infinite.
+EXPECT:
+  - GO: scan finds only 0x50 (0x51 NACKs); 16 random bytes each way, byte-exact, at stretch 0, 200 and 1000 us; XIAO counts 16 written, 32 read, 32 stretched; TIMED_OUT 0; trap pair (no trap at 2000 us, trap at 500 us); recovery works.
+  - SCL edges move with the target's stretching: the protocol contrast for A.
+PASS IF:
+  - The tool prints GO (exit 0). Partial: GO at stretch 0 only (claim bytes and NACK, not stretching).
+SAVE (USB stick), exact names:
+  - lab-20261210-H1-i2c-stretch-persist.png  and  lab-20261210-H1-i2c-stretch-persist.csv   (SCL with persistence during stretching; CSV = one single acquisition)
+
+--- 2026-12-10 15:06:09  BOARD  lab-kit d95bbdb6aeda
+$ (in sw @ 556f800ea5b3) python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out i2c/evidence --bit lab-artifacts/bit-48342849115/pemu_basys3.bit
+Chronium I2C controller (i2c_master.pasm): SDA pin 6 (JA9), SCL pin 7 (JA10), SCL 100.00 kHz, 1 tick = 1.000 us, TIMEOUT 3000 ticks
+XIAO: I2CT HELLO addr=80 id=1 sda=6 scl=3 I2CTarget(1, addr=80, scl=3, sda=6)
+scan 0x08-0x77: ACK from 0x50; 0x51 alone: NACK
+stretch     0 us: write 4420823cfde6f1c26b30f90ec7dd01e4 -> XIAO has 4420823cfde6f1c26b30f90ec7dd01e4; read back 4420823cfde6f1c26b30f90ec7dd01e4; XIAO bytes 887534a20f0b0d04c36ed80e71e0fd77 -> read 887534a20f0b0d04c36ed80e71e0fd77; XIAO counted 16 written, 32 read, 0 stretched (max 0 us), 2 READ_REQ after a NACK; PASS
+stretch   200 us: write b07670eb940bd5335f973daad8619b91 -> XIAO has b07670eb940bd5335f973daad8619b91; read back b07670eb940bd5335f973daad8619b91; XIAO bytes ffc911f57cced458bbbf2ce03753c9bd -> read ffc911f57cced458bbbf2ce03753c9bd; XIAO counted 16 written, 32 read, 32 stretched (max 227 us), 2 READ_REQ after a NACK; PASS
+stretch  1000 us: write fa0ff0169dc9575674066676cfb0b4eb -> XIAO has fa0ff0169dc9575674066676cfb0b4eb; read back fa0ff0169dc9575674066676cfb0b4eb; XIAO bytes 8902c44269da1cf6ba66d3f8b6d4b100 -> read 8902c44269da1cf6ba66d3f8b6d4b100; XIAO counted 16 written, 32 read, 32 stretched (max 1025 us), 2 READ_REQ after a NACK; PASS
+one byte stretched 1000 us: TIMEOUT 2000 us -> read 0xa5; TIMEOUT 500 us -> trap; after recovery read a5
+Chronium's WAIT on SCL: traps at TIMEOUT 1352 ticks, passes at 1353 (1353 us); the XIAO slept 1000 us per byte (measured max 1025 us) (informational)
+GO: scan_only_0x50 ok, wrong_address_nack ok, stretch_0us ok, stretch_200us ok, stretch_1000us ok, stretch_within_timeout ok, trap_past_timeout ok, recovered ok
+witness: i2c/evidence (PASS); re-check: python3 tools/check_witness.py i2c/evidence
+(exit 0)
+  result go = 1
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-H1-i2c-stretch-persist.png
+>>>   lab-20261210-H1-i2c-stretch-persist.csv      (SCL with persistence during stretching)
+>>> Then Claude runs:  python3 -m pemu.lab import i2c /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record i2c key=value ... verdict=PASS|FAIL
+=== lab i2c: PASS
+    files: i2c

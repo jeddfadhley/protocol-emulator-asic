@@ -1,0 +1,81 @@
+# Last 80 of 18983 lines of check/log.txt (the preflight printed its instructions on every retry; the full log is not published)
+load program
+
+Load SRAM: [================                                  ] 32.00%
+
+Load SRAM: [=================================                 ] 66.00%
+
+Load SRAM: [==================================================] 100.00%
+
+Done
+Shift IR 35
+ir: 1 isc_done 1 isc_ena 0 init 1 done 1
+(exit 0)
+python: python3 3.12.9
+pyserial 3.5
+openFPGALoader     /opt/homebrew/bin/openFPGALoader   (loads the bitstream)
+mpremote           mpremote   (XIAO MicroPython)
+sigrok-cli         MISSING   (witness decodes (optional: the stand-in decodes locally); brew install sigrok-cli)
+tshark             /opt/homebrew/bin/tshark   (eth step: FCS and checksums)
+teensy_loader_cli  MISSING   (loads hands_off.hex (else the 15 s restore); brew install teensy_loader_cli)
+gh                 /opt/homebrew/bin/gh   (lab fetch)
+disk free: 14.1 GiB
+  result disk_free_gib = 14.1
+pemu.audio_shield  sw @ c0b6baaf9c19b7d89d08   still missing: board mclk --clkdiv (step C)
+pemu.i2c_xiao      sw @ 556f800ea5b32c3f3bb7
+pemu.eth_pico      sw @ d95bbdb6aeda5072cea3
+pemu.boardcapture  sw @ d95bbdb6aeda5072cea3
+eth_pico.uf2                               lab-artifacts/fw-48425063917/eth-pico-firmware/eth_pico.uf2
+micropython-v1.29.0-SEEED_XIAO_RP2040.uf2  lab-artifacts/fw-48425063917/micropython-xiao/micropython-v1.29.0-SEEED_XIAO_RP2040.uf2
+hands_off.hex                              not downloaded
+=== lab check: FAIL
+    files: check
+== lab check: Preflight: board, XIAO, Teensy, bitstream, tools  (plan: Set-up)
+OWNER DOES:
+  - Plug the Basys 3 (USB), the XIAO (USB-C) and, later, the Teensy (micro-USB) into the Mac. Switch the Basys 3 on.
+  - Wiring kept all session: XIAO D4 -> JA9 (SDA), D10 -> JA10 (SCL), D3 -> JB7, D9 -> JC1, GND -> JA11.
+PROBE:
+  - No probes yet.
+SCOPE:
+  - Note the scope model and serial number, its options (serial decode, histogram, jitter), probe model, bandwidth limit and sample rate: `lab record check scope_model=... probe=... bw_limit=... sample_rate=...`.
+  - 10:1 probes, compensated on the CAL tab first; ground clip to a Pmod GND of the same header.
+  - 1 V/div, offset -1.65 V; trigger level 1.65 V, mode Normal.
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - Chronium chip ID 0x5045, version 5, clocked at 50.000 MHz.
+  - The XIAO (USB VID 0x2E8A) and, once plugged, the Teensy (VID 0x16C0) are found.
+PASS IF:
+  - ID 0x5045, version 5, 50.000 MHz (+-0.01 %). Missing tools are listed, not failed.
+
+--- 2026-12-10 15:08:48  BOARD  lab-kit d95bbdb6aeda
+board: /dev/cu.usbserial-210183BFCE3D1: chip ID 0x5045, version 5, clock 50.000 MHz
+  result chip_id = 20549
+  result version = 5
+  result clock_hz = 50000000
+OK: expect ID 0x5045, version 5, 50.000 MHz
+XIAO:   /dev/cu.usbmodem1101  Raspberry Pi Pico
+        (MicroPython shows 'MicroPython'; a pico-sdk firmware such as sigrok-pico or eth_pico shows 'Raspberry Pi Pico'.)
+Teensy: not found (fine until step 5)
+>>>   Teensy (needed from step 5): its micro-USB cable must carry data; try another port. Its orange LED blinks once wiped.
+        every XIAO step gets --xiao /dev/cu.usbmodem1101 (never the Teensy's usbmodem port)
+bitstream file: lab-artifacts/bit-48342849115/pemu_basys3.bit  sha256 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+  matches the SHA-256 recorded at download (run 48342849115)
+python: python3 3.12.9
+pyserial 3.5
+openFPGALoader     /opt/homebrew/bin/openFPGALoader   (loads the bitstream)
+mpremote           mpremote   (XIAO MicroPython)
+sigrok-cli         MISSING   (witness decodes (optional: the stand-in decodes locally); brew install sigrok-cli)
+tshark             /opt/homebrew/bin/tshark   (eth step: FCS and checksums)
+teensy_loader_cli  MISSING   (loads hands_off.hex (else the 15 s restore); brew install teensy_loader_cli)
+gh                 /opt/homebrew/bin/gh   (lab fetch)
+disk free: 14.1 GiB
+  result disk_free_gib = 14.1
+pemu.audio_shield  sw @ c0b6baaf9c19b7d89d08   still missing: board mclk --clkdiv (step C)
+pemu.i2c_xiao      sw @ 556f800ea5b32c3f3bb7
+pemu.eth_pico      sw @ d95bbdb6aeda5072cea3
+pemu.boardcapture  sw @ d95bbdb6aeda5072cea3
+eth_pico.uf2                               lab-artifacts/fw-48425063917/eth-pico-firmware/eth_pico.uf2
+micropython-v1.29.0-SEEED_XIAO_RP2040.uf2  lab-artifacts/fw-48425063917/micropython-xiao/micropython-v1.29.0-SEEED_XIAO_RP2040.uf2
+hands_off.hex                              not downloaded
+=== lab check: PASS
+    files: check

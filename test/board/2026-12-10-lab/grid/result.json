@@ -1,0 +1,32 @@
+{
+ "step": "grid",
+ "parts": {
+  "uart": {
+   "verdict": "FAIL",
+   "started": "2026-12-10 12:27:44",
+   "ended": "2026-12-10 12:29:26",
+   "mode": "board",
+   "commands": [],
+   "results": {
+    "uart_uart_tx_flagged": 0,
+    "uart_bit_clocks": 432,
+    "uart_baud": 115741
+   }
+  },
+  "contrast": {
+   "verdict": "RAN",
+   "started": "2026-12-10 12:52:09",
+   "ended": "2026-12-10 12:52:09",
+   "mode": "board",
+   "commands": [
+    {
+     "cmd": "python3 -m pemu.fpga music",
+     "time": "12:52:09"
+    }
+   ],
+   "results": {
+    "contrast_tone_flagged": 1
+   }
+  }
+ }
+}

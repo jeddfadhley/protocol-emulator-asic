@@ -1,0 +1,8 @@
+lineout_listen = tone heard via headphone jack into speaker (3-pin cable, white+GND); HP level raised from -51.5 to -8 dB (CHIP_ANA_HP_CTRL 0x2828) because the default was inaudible  # typed 14:03:13
+lineout_pins = empty holes (no header); scope not taken  # typed 14:03:13
+mishap = JB4 (MCLK, 12.5 MHz, 16 mA drive) was on Teensy 3.3V instead of pin 23 for a few minutes; it back-powered the shield (codec ACKed with the Teensy LED off). After moving it to 23, CHIP_ID 0xa011 answers: JB4 still makes a clock the codec accepts.  # typed 14:14:15
+song = Ode to Joy via Chronium i2s_synth -> SGTL5000 -> headphone jack, HP -8 dB, heard  # typed 14:14:15
+video_song = IMG_8853.mov  # typed 14:18:29
+song_audio_fft = Smooth Grooves melody notes heard at 698, 622, 587, 466, 880, 1112, 832 Hz (F5, D#5, D5, A#4, A5, C#6, G#5) plus a steady ~168 Hz hum throughout  # typed 14:18:29
+hp_level = -14 dB  # typed 14:18:29
+verdict = PASS  # typed 14:18:29

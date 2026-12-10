@@ -331,12 +331,12 @@ def grid_figure(d, phone=False):
     y += 26
     bits = int(grid["persistence"]["window"][1] // BIT_US)
     every = 10 if phone else 5
-    y = row(y, "Program sets the timing: UART", "random bytes, edges only on the grid" if phone else "random bytes, edges only on the 8.64 µs bit grid", HOT, HOT_SOFT,
+    y = row(y, "Program sets the timing: UART", "UART transmit, edges only on the grid" if phone else "UART transmit, edges only on the 8.64 µs bit grid", HOT, HOT_SOFT,
             grid["persistence"], grid["sweep"],
             [(n * BIT_US, (f"{n * BIT_US:.1f} µs" if n else "0") if n % every == 0 else "") for n in range(bits + 1)],
             "ticks: bit times (8.64 µs) after the trigger" if phone else "ticks: whole bit times after the trigger")
     title = ("Scope, infinite persistence, two programs on Chronium. A tone program whose period depends on the note: edges at "
-             "irregular positions across 11 ms. The UART sending random bytes: every edge on a line a whole number of 8.64 "
+             "irregular positions across 11 ms. The UART transmitting: every edge on a line a whole number of 8.64 "
              "microsecond bit times from the trigger, nothing between the lines.")
     s.insert(0, '<defs><filter id="glow" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>')
     return svg(W, y + 8, title, s, font)
@@ -452,7 +452,7 @@ def copy(d):
                  "Why it matters: for a program the timing tool passes, timing checked once holds for every byte: the data chooses whether an edge happens, never when.",
                  f"{source}, infinite persistence. Both programs run on Chronium; the tone is the one its timing tool flags. "
                  f"Bright trace: one sweep from the scope's data file, lowest and highest sample per column (UART: {len(g['edges_us'])} edges, "
-                 f"each within {g['worst_edge_ns']:.0f} ns of a grid line). Glow behind it: every sweep the persistence collected, traced "
+                 f"each within {g['worst_edge_ns']:.1f} ns of a grid line). Glow behind it: every sweep the persistence collected, traced "
                  f"from the scope's screenshot (UART: {len(g['persisted_us'])} stacks of edges, all within one {g['persisted_px_us']} µs pixel of the grid).",
                  "Home, section “Edge times follow from the program” (#timing), under the tick-ruler widget; or first in Verification → On the FPGA board."),
         "zoom": ("Zoom in 4,000 times. Still one line",

@@ -363,6 +363,10 @@ def main(output, viewer_dir=None):
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
         if pic not in assets:
             assets.append(pic)
+    # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing.
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in (DOCS / "figures").glob("scope-*.svg")):
+        if pic not in assets:
+            assets.append(pic)
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)

@@ -1,0 +1,75 @@
+instrument square loaded: 41 host writes, 1.0 ms
+MIDI in: Keystation Mini 32 MK3 USB Audio Device. Keys 92-96 (top C down) or program change 0-4 switch square/pulse/triangle/drum/arp. The Mac reads the keys and loads programs; Chronium makes every sample. Ctrl-C to stop.
+key -> writes done: median 1.88 ms, max 3.91 ms over 10 notes (+ <= 41 us on chip)
+instrument pulse: 41 host writes, 5.5 ms
+key -> writes done: median 1.88 ms, max 3.91 ms over 20 notes (+ <= 41 us on chip)
+instrument triangle: 41 host writes, 11.6 ms
+key -> writes done: median 1.71 ms, max 3.91 ms over 30 notes (+ <= 41 us on chip)
+key -> writes done: median 1.61 ms, max 3.91 ms over 40 notes (+ <= 41 us on chip)
+instrument arp: 43 host writes, 62.4 ms
+instrument square: 41 host writes, 2.5 ms
+key -> writes done: median 1.81 ms, max 45.61 ms over 50 notes (+ <= 41 us on chip)
+instrument pulse: 41 host writes, 2.8 ms
+instrument triangle: 41 host writes, 9.9 ms
+instrument arp: 43 host writes, 58.5 ms
+key -> writes done: median 1.88 ms, max 45.61 ms over 60 notes (+ <= 41 us on chip)
+key -> writes done: median 2.23 ms, max 53.41 ms over 70 notes (+ <= 41 us on chip)
+key -> writes done: median 2.47 ms, max 53.41 ms over 80 notes (+ <= 41 us on chip)
+key -> writes done: median 2.94 ms, max 53.41 ms over 90 notes (+ <= 41 us on chip)
+key -> writes done: median 3.15 ms, max 53.41 ms over 100 notes (+ <= 41 us on chip)
+key -> writes done: median 3.24 ms, max 53.41 ms over 110 notes (+ <= 41 us on chip)
+key -> writes done: median 3.35 ms, max 53.41 ms over 120 notes (+ <= 41 us on chip)
+key -> writes done: median 3.41 ms, max 53.41 ms over 130 notes (+ <= 41 us on chip)
+key -> writes done: median 3.54 ms, max 56.22 ms over 140 notes (+ <= 41 us on chip)
+instrument square: 41 host writes, 1.4 ms
+key -> writes done: median 3.69 ms, max 56.22 ms over 150 notes (+ <= 41 us on chip)
+key -> writes done: median 3.39 ms, max 56.22 ms over 160 notes (+ <= 41 us on chip)
+key -> writes done: median 3.33 ms, max 56.22 ms over 170 notes (+ <= 41 us on chip)
+instrument pulse: 41 host writes, 3.2 ms
+key -> writes done: median 3.26 ms, max 56.22 ms over 180 notes (+ <= 41 us on chip)
+key -> writes done: median 3.02 ms, max 56.22 ms over 190 notes (+ <= 41 us on chip)
+key -> writes done: median 2.75 ms, max 56.22 ms over 200 notes (+ <= 41 us on chip)
+key -> writes done: median 2.53 ms, max 56.22 ms over 210 notes (+ <= 41 us on chip)
+key -> writes done: median 2.46 ms, max 56.22 ms over 220 notes (+ <= 41 us on chip)
+key -> writes done: median 2.42 ms, max 56.22 ms over 230 notes (+ <= 41 us on chip)
+key -> writes done: median 2.34 ms, max 56.22 ms over 240 notes (+ <= 41 us on chip)
+key -> writes done: median 2.34 ms, max 56.22 ms over 250 notes (+ <= 41 us on chip)
+key -> writes done: median 2.33 ms, max 56.22 ms over 260 notes (+ <= 41 us on chip)
+key -> writes done: median 2.23 ms, max 56.22 ms over 270 notes (+ <= 41 us on chip)
+key -> writes done: median 2.19 ms, max 56.22 ms over 280 notes (+ <= 41 us on chip)
+instrument triangle: 41 host writes, 14.8 ms
+key -> writes done: median 2.13 ms, max 56.22 ms over 290 notes (+ <= 41 us on chip)
+key -> writes done: median 2.06 ms, max 56.22 ms over 300 notes (+ <= 41 us on chip)
+key -> writes done: median 2.04 ms, max 56.22 ms over 310 notes (+ <= 41 us on chip)
+instrument arp: 43 host writes, 63.0 ms
+key -> writes done: median 2.04 ms, max 56.22 ms over 320 notes (+ <= 41 us on chip)
+key -> writes done: median 2.07 ms, max 56.22 ms over 330 notes (+ <= 41 us on chip)
+key -> writes done: median 2.10 ms, max 56.22 ms over 340 notes (+ <= 41 us on chip)
+key -> writes done: median 2.16 ms, max 56.22 ms over 350 notes (+ <= 41 us on chip)
+key -> writes done: median 2.27 ms, max 56.22 ms over 360 notes (+ <= 41 us on chip)
+key -> writes done: median 2.36 ms, max 56.22 ms over 370 notes (+ <= 41 us on chip)
+key -> writes done: median 2.46 ms, max 56.22 ms over 380 notes (+ <= 41 us on chip)
+key -> writes done: median 2.50 ms, max 56.22 ms over 390 notes (+ <= 41 us on chip)
+key -> writes done: median 2.74 ms, max 56.22 ms over 400 notes (+ <= 41 us on chip)
+instrument square: 41 host writes, 2.8 ms
+key -> writes done: median 2.85 ms, max 56.22 ms over 410 notes (+ <= 41 us on chip)
+instrument pulse: 41 host writes, 4.3 ms
+key -> writes done: median 2.74 ms, max 56.22 ms over 420 notes (+ <= 41 us on chip)
+key -> writes done: median 2.61 ms, max 56.22 ms over 430 notes (+ <= 41 us on chip)
+instrument triangle: 41 host writes, 12.1 ms
+key -> writes done: median 2.50 ms, max 56.22 ms over 440 notes (+ <= 41 us on chip)
+key -> writes done: median 2.46 ms, max 56.22 ms over 450 notes (+ <= 41 us on chip)
+key -> writes done: median 2.36 ms, max 56.22 ms over 460 notes (+ <= 41 us on chip)
+key -> writes done: median 2.34 ms, max 56.22 ms over 470 notes (+ <= 41 us on chip)
+key -> writes done: median 2.29 ms, max 56.22 ms over 480 notes (+ <= 41 us on chip)
+key -> writes done: median 2.23 ms, max 56.22 ms over 490 notes (+ <= 41 us on chip)
+key -> writes done: median 2.17 ms, max 56.22 ms over 500 notes (+ <= 41 us on chip)
+key -> writes done: median 2.14 ms, max 56.22 ms over 510 notes (+ <= 41 us on chip)
+key -> writes done: median 2.11 ms, max 56.22 ms over 520 notes (+ <= 41 us on chip)
+instrument arp: 43 host writes, 64.1 ms
+key -> writes done: median 2.11 ms, max 56.22 ms over 530 notes (+ <= 41 us on chip)
+key -> writes done: median 2.14 ms, max 57.01 ms over 540 notes (+ <= 41 us on chip)
+key -> writes done: median 2.18 ms, max 57.01 ms over 550 notes (+ <= 41 us on chip)
+instrument square: 41 host writes, 3.4 ms
+instrument pulse: 41 host writes, 3.9 ms
+key -> writes done: median 2.18 ms, max 57.01 ms over 560 notes (+ <= 41 us on chip)

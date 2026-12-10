@@ -1,0 +1,4 @@
+chip_id = 20549
+clock_hz = 50000000
+disk_free_gib = 14.1
+version = 5

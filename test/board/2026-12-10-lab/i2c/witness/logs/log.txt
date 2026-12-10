@@ -1,0 +1,9 @@
+2026-12-10T15:06:10.940Z  Chronium I2C controller (i2c_master.pasm): SDA pin 6 (JA9), SCL pin 7 (JA10), SCL 100.00 kHz, 1 tick = 1.000 us, TIMEOUT 3000 ticks
+2026-12-10T15:06:10.940Z  XIAO: I2CT HELLO addr=80 id=1 sda=6 scl=3 I2CTarget(1, addr=80, scl=3, sda=6)
+2026-12-10T15:06:20.218Z  scan 0x08-0x77: ACK from 0x50; 0x51 alone: NACK
+2026-12-10T15:06:21.098Z  stretch     0 us: write 4420823cfde6f1c26b30f90ec7dd01e4 -> XIAO has 4420823cfde6f1c26b30f90ec7dd01e4; read back 4420823cfde6f1c26b30f90ec7dd01e4; XIAO bytes 887534a20f0b0d04c36ed80e71e0fd77 -> read 887534a20f0b0d04c36ed80e71e0fd77; XIAO counted 16 written, 32 read, 0 stretched (max 0 us), 2 READ_REQ after a NACK; PASS
+2026-12-10T15:06:22.074Z  stretch   200 us: write b07670eb940bd5335f973daad8619b91 -> XIAO has b07670eb940bd5335f973daad8619b91; read back b07670eb940bd5335f973daad8619b91; XIAO bytes ffc911f57cced458bbbf2ce03753c9bd -> read ffc911f57cced458bbbf2ce03753c9bd; XIAO counted 16 written, 32 read, 32 stretched (max 227 us), 2 READ_REQ after a NACK; PASS
+2026-12-10T15:06:23.018Z  stretch  1000 us: write fa0ff0169dc9575674066676cfb0b4eb -> XIAO has fa0ff0169dc9575674066676cfb0b4eb; read back fa0ff0169dc9575674066676cfb0b4eb; XIAO bytes 8902c44269da1cf6ba66d3f8b6d4b100 -> read 8902c44269da1cf6ba66d3f8b6d4b100; XIAO counted 16 written, 32 read, 32 stretched (max 1025 us), 2 READ_REQ after a NACK; PASS
+2026-12-10T15:06:23.450Z  one byte stretched 1000 us: TIMEOUT 2000 us -> read 0xa5; TIMEOUT 500 us -> trap; after recovery read a5
+2026-12-10T15:06:25.200Z  Chronium's WAIT on SCL: traps at TIMEOUT 1352 ticks, passes at 1353 (1353 us); the XIAO slept 1000 us per byte (measured max 1025 us) (informational)
+2026-12-10T15:06:25.206Z  GO: scan_only_0x50 ok, wrong_address_nack ok, stretch_0us ok, stretch_200us ok, stretch_1000us ok, stretch_within_timeout ok, trap_past_timeout ok, recovered ok

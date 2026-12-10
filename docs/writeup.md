@@ -1,5 +1,5 @@
 <!--
-Write-up for the Jane Street x Tiny Tapeout protocol emulator competition. About 1,800 words of prose: the story, with the
+Write-up for the Jane Street x Tiny Tapeout protocol emulator competition. About 1,800 words of prose, plus the lab section of 10 Dec (about 600 words and a results table): the story, with the
 records behind links. Run numbers, exclusion lists and long tables live in docs/verification.md.
 Numbers are sitenums values and STORY_LINE (the lead), WRITEUP_WHAT and WRITEUP_BLIND (the first paragraph), STORY_CLAIM, STORY_CONDITION and COVERED_SHORT (closing the second), the blind headline and the four canonical
 limits are verbatim from docs/site/sitenums.py (tools/selfcheck.py checks all of it).
@@ -122,6 +122,63 @@ Each board run is kept as a **witness folder**: raw captures, logs, commands, an
 
 *The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; a recapture with the fix is inside the window. A later [spec audit](spec-audit.md) lengthened the 1-bit low time to 600 ns, not yet captured on the board.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md) · [Measured values](verification.md#records-behind-the-write-up)
 
+### A scope and real devices (10 December)
+
+The same board, with the lock commit's bitstream, went to a university lab: a Rohde & Schwarz RTB2004 oscilloscope (2.5 GSa/s, 1.25 GSa/s on two channels; plain 1:1 wire leads) and four real devices. This is an FPGA, not silicon. Every result below has its weak point next to it. [Data and logs](../test/board/2026-12-10-lab/README.md)
+
+**At a glance**
+
+- **An audio codec answered.** Chronium supplied the 12.5 MHz clock of an SGTL5000 codec (on a Teensy audio shield), configured it over I²C and sent it audio over I²S. The codec returned its chip ID, 0xA011, 5 configuration registers read back as written, and a melody played through its headphone output.
+- **An I²C target answered, holding the clock.** With a XIAO RP2040 as an I²C target at 100 kHz, only its address, 0x50, answered a bus scan. 16 random bytes written and 16 read matched with the target holding the clock for 0, 200 and 1,000 µs per byte. With the wait limit set below the hold time, the program trapped, recovered and read correctly again.
+- **A network stack answered over 10 Mb/s Ethernet.** Chronium sent one ARP request and 10 pings as Manchester-coded frames to the lwIP stack on the XIAO and received the replies: ARP answered, 10 of 10 pings answered, every one of the 22 frames with a good frame check, and the XIAO counted 0 bad.
+- **The scope shows the timing grid.** A UART transmitter's edges land only on its 8.64 µs bit grid, and zoomed 4,000 times one edge is still one thin line.
+
+**Every edge lands on the grid.** Why it matters: for a program the timing tool passes, timing checked once holds for every byte: the data chooses whether an edge happens, never when.
+
+![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
+
+*Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope, infinite persistence. Both programs run on Chronium; the tone is the one its timing tool flags. Bright trace: one sweep from the scope's data file, lowest and highest sample per column (UART: 12 edges, each within 0.8 ns of a grid line). Glow behind it: every sweep the persistence collected, traced from the scope's screenshot (UART: 27 stacks of edges, all within one 0.2 µs pixel of the grid).*
+
+**Zoom in 4,000 times. Still one line.** Why it matters: the edge repeats to about 0.7 ns, a small fraction of the 20 ns clock that places it.
+
+![The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line](figures/scope-zoom.svg)
+
+*Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope: the grid line at 86.4 µs, ten bit times after the trigger, at 5 ns per division. Traced from the scope's screenshot (the saved data file holds a sweep with no edge). Probe: 1:1 wire leads.*
+
+The UART program was transmitting during this shot, but the command that drove it was not logged, so the bytes it sent are not on record.
+
+**One clock wide, whatever the host does.** Why it matters: in these captures, host traffic did not move or widen the response band; the response time belonged to the program.
+
+![Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide](figures/scope-reflex.svg)
+
+*Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope, infinite persistence. The answer crosses 1 V between 81.6 and 102.4 ns in all three cases. Grey line: the generator edge, from the scope's data. Bands: Chronium's answer, traced from the scope's screenshots (that channel was not exported); trace thickness makes the width good to about ±2 ns, and no event count was taken. Which screenshot is which traffic case is inferred from the scope's save times.*
+
+The scope agrees with one clock but does not tighten it: the counted measurement is still the probe's above (5,000 to 20,000 edges per case). Scope statistics over 1,000 or more edges per case are planned for the next lab visit.
+
+| # | Result | Measured | Weak point | Data |
+|---|---|---|---|---|
+| 1 | The board ran the lock commit's bitstream | Chip ID 0x5045, version 5, clock 50 MHz | None | [check](../test/board/2026-12-10-lab/check/results.txt) |
+| 2 | Scope settings | RTB2004, 2.5 GSa/s (1.25 GSa/s on two channels), Sample mode, read from the screenshots | Bandwidth option and lead details not recorded; 1:1 wire leads, not probes | [screenshots](../test/board/2026-12-10-lab/README.md#scope-files) |
+| 3 | UART transmit on the scope, infinite persistence | 27 lines 8.64 µs (432 clocks) apart across 225 µs, nothing between them | The command that drove it was not logged; 20 µs/div and Auto trigger, not the planned 10 µs/div and Normal; number of sweeps unknown | [SCR12](../test/board/2026-12-10-lab/scope/SCR12.PNG) |
+| 4 | The same, one capture | 12 edges, each within 0.8 ns of the grid | One capture; 2 ns samples, interpolated | [40_01](../test/board/2026-12-10-lab/scope/40_01.CSV.gz) |
+| 5 | Zoom on the tenth bit boundary, 86.4 µs after the trigger | Rising and falling edges cross within about 0.7 ns | Traced from a screenshot at 5 ns/div; no count of sweeps; includes the scope's trigger jitter | [SCR13](../test/board/2026-12-10-lab/scope/SCR13.PNG) |
+| 6 | Contrast: a tone program the timing tool flags | No grid: edges at irregular positions that follow the notes | Qualitative | [SCR14](../test/board/2026-12-10-lab/scope/SCR14.PNG) · [log](../test/board/2026-12-10-lab/grid/log.txt) |
+| 7 | Reflex delay with no traffic, the host hammering, program memory rewritten | A band 20.8 ns wide in each case, in the same place | Read from screenshots, about ±2 ns, no event count; which screenshot is which case is inferred from save times; the hammer case ran about 80 s | [SCR16 to 18](../test/board/2026-12-10-lab/README.md#scope-files) · [readings](../test/board/2026-12-10-lab/reflex/readings.txt) |
+| 8 | Two tones over I²S from packet RAM to a MAX98357A amplifier, no host | 763.0 and 1525.8 Hz; predicted 762.9 and 1525.9 Hz | Measured from a phone recording of the speaker; no scope shot of the I²S lines | [readings](../test/board/2026-12-10-lab/amp/readings.txt) |
+| 9 | A MIDI keyboard played the chip as a synthesizer | The Mac reads the keyboard over USB and writes Chronium's registers; Chronium makes every audio sample. Key event to last register write: median 1.7 ms over 480 notes, 2.2 ms over 560, worst 57 ms | Host time, not key-to-sound delay | [logs](../test/board/2026-12-10-lab/synth/readings.txt) |
+| 10 | SGTL5000 codec over I²C | CHIP_ID 0xA011; CLK_CTRL, I2S_CTRL, SSS_CTRL, ANA_POWER and DIG_POWER read back as written | No I²C decode on the scope | [log](../test/board/2026-12-10-lab/shield/log.txt) |
+| 11 | The codec played a melody through its headphone output | Notes near 700, 624, 588, 468, 880, 1112 and 832 Hz in the recording | Song commands not in the log; headphone jack, not line out; pitches not compared with prediction; a hum near 168 Hz, cause not found | [readings](../test/board/2026-12-10-lab/shield/readings.txt) |
+| 12 | XIAO RP2040 as an I²C target, 100 kHz | Only 0x50 answered; 16 random bytes each way matched at 0, 200 and 1,000 µs clock holding (longest measured 227 and 1,025 µs); trap below the hold time, then recovery | The I²C block is the RP2040's, its register file and clock holding are our script; hold times counted by the XIAO; no scope shot | [witness](../test/board/2026-12-10-lab/i2c/witness/README.md) · [log](../test/board/2026-12-10-lab/i2c/log.txt) |
+| 13 | 10 Mb/s Ethernet to lwIP on the XIAO | ARP answered; 10 of 10 pings; 22 frames, all with a good frame check; XIAO counted 0 bad | Two 3.3 V logic wires, no transformer or link pulses, so not 10BASE-T electrically; the Mac built the frames and their checks, Chronium did the line coding and timing; no scope shot | [capture](../test/board/2026-12-10-lab/eth/eth-pico-bench/tshark.txt) · [log](../test/board/2026-12-10-lab/eth/log.txt) |
+| 14 | Before the codec test, the shield's Teensy was reset to its factory program so it would not drive the shared lines | Scope at 1 MΩ: the I²C lines at 3.3 V (the shield's pull-ups), the five audio lines low | Scope only; the pull-up check was skipped | [readings](../test/board/2026-12-10-lab/teensy-wipe/readings.txt) |
+
+**What this does not show**
+
+- The audio results come from a phone microphone. The I²S clocks, the codec's clock and its outputs were not put on the scope, and audio into the chip was not tried.
+- During program-memory writes the proof allows rare edges one clock late. None was seen on the scope, but the run was too short to expect one.
+- The reflex input rang to about -1.2 V on its lead.
+- No SPI or USB device has answered yet.
+
 [All board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)
 
 ## Hardware and area
@@ -153,7 +210,7 @@ Utilisation is 61.4% with the macros. Routing sets the limit, not area: a placem
 
 ## Limits
 
-- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
+- No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet.
 - The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
@@ -162,6 +219,7 @@ Utilisation is 61.4% with the macros. Routing sets the limit, not area: a placem
 - Our own timing constraints miss at 66 MHz by up to 0.8 ns with 5 ns pads, and at 60 MHz by 0.10 ns if the clock is high for 55% of the period. Input hold is negative (-1.37 ns slow); every `ui_in`/`uio_in` pin enters a two-flop synchroniser, so a change at the clock edge moves by at most one clock. `rst_n` is not synchronised ([details](signoff-extra.md#what-the-negative-input-hold-means)).
 - The 48 weakened proofs run in a reduced harness. The reflex proof covers one program. The manual proof covers one engine, not clocks where the host or DMA touches it, nor the shared packet RAM, DMA and multiplier.
 - The same AI model family wrote the chip, the blind attempts and the audits of those attempts.
+- In the lab, the SGTL5000 codec stopped answering once when its clock stopped mid-run, until it was power-cycled.
 
 [Bench plan](real-devices.md) · [All limits](verification.md#4-known-limits)
 

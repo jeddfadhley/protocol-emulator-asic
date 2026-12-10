@@ -1,0 +1,59 @@
+== lab eth ping: The XIAO's lwIP stack answers 10 Mb/s frames  (plan: 9. XIAO Ethernet)
+   this part: ARP + 10 echo requests
+OWNER DOES:
+  - Leave the XIAO on eth_pico after this step (restore MicroPython at home).
+PROBE:
+  - Scope JB7 (Chronium pin 12, the XIAO's D3) with persistence.
+SCOPE:
+  - 50 ns/div, trigger CH1 rising, persistence Infinite.
+EXPECT:
+  - GO: ARP plus 10/10 echo replies, FCS good at both ends (XIAO bad_fcs unchanged, rx up by at least 11).
+  - JB7: the Manchester pattern at a 100 ns bit time.
+PASS IF:
+  - The tool prints GO; XIAO counters as above.
+SAVE (USB stick), exact names:
+  - lab-20261210-K1-eth-manchester.png  and  lab-20261210-K1-eth-manchester.csv   (JB7 with persistence; CSV = one single acquisition)
+
+--- 2026-12-10 15:08:50  BOARD  lab-kit d95bbdb6aeda
+XIAO: eth_pico up ip=192.168.7.3 rx=1 bad_fcs=0 framing=1 tx_bytes=72
+$ (in sw @ d95bbdb6aeda) python3 -m pemu.eth_pico board eth/eth-pico-bench --count 10
+ARP: reply from 02:58:49:41:4f:01 after 1 request(s)
+ping: 10/10 answered; frames with a bad FCS: 0
+frame.number	eth.src	eth.dst	eth.fcs.status	ip.checksum.status	icmp.checksum.status	_ws.col.protocol	_ws.col.info
+1	02:50:45:4d:55:01	ff:ff:ff:ff:ff:ff	1			ARP	Who has 192.168.7.3? Tell 192.168.7.2
+2	02:58:49:41:4f:01	02:50:45:4d:55:01	1			ARP	192.168.7.3 is at 02:58:49:41:4f:01
+3	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=1/256, ttl=64
+4	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=1/256, ttl=255 (request in 3)
+5	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=2/512, ttl=64
+6	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=2/512, ttl=255 (request in 5)
+7	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=3/768, ttl=64
+8	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=3/768, ttl=255 (request in 7)
+9	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=4/1024, ttl=64
+10	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=4/1024, ttl=255 (request in 9)
+11	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=5/1280, ttl=64
+12	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=5/1280, ttl=255 (request in 11)
+13	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=6/1536, ttl=64
+14	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=6/1536, ttl=255 (request in 13)
+15	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=7/1792, ttl=64
+16	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=7/1792, ttl=255 (request in 15)
+17	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=8/2048, ttl=64
+18	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=8/2048, ttl=255 (request in 17)
+19	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=9/2304, ttl=64
+20	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=9/2304, ttl=255 (request in 19)
+21	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=10/2560, ttl=64
+22	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=10/2560, ttl=255 (request in 21)
+
+GO
+(exit 0)
+XIAO: eth_pico up ip=192.168.7.3 rx=12 bad_fcs=0 framing=1 tx_bytes=1244
+  result ping_xiao_rx_delta = 11
+  result ping_xiao_bad_fcs_delta = 0
+  result ping_go = 1
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-K1-eth-manchester.png
+>>>   lab-20261210-K1-eth-manchester.csv      (JB7 with persistence)
+>>> Then Claude runs:  python3 -m pemu.lab import eth /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record eth key=value ... verdict=PASS|FAIL
+=== lab eth ping: PASS
+    files: eth

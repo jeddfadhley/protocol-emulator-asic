@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
+from sitenums import STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -71,9 +71,9 @@ def next_page(url, label):
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
-<p class="lede">{escape(STORY_SENTENCE)} One chip speaks many protocols, each loaded as a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
-<p class="lede">Scope: programs whose branches and waits do not depend on the data. {escape(COVERED_SENTENCE)} Blind tests ran in simulation. <a href="verification.html#limits">Limits</a></p>
-<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; simulated with cell delays at {t("signoff-clock")} on three corners; our own timing constraints pass at {t("run-clock")}.</p>
+<p class="lede">One chip speaks many hardware protocols, each loaded as a short program. sigrok’s decoders accept {t("blind-total")} transmitters that fresh AI agents wrote blind from the manual ({t("blind-first")} at the first attempt; transmit only, in simulation).</p>
+<p class="lede">{escape(STORY_CLAIM)}</p>
+<p class="lede">Scope: {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins, UART and SPI among them; the rest are flagged and checked by tests. <a href="verification.html#limits">Limits</a></p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
 {hero_spin()}</div>'''
@@ -90,13 +90,13 @@ def hero_spin():
             f'<img src="{SPIN}-poster.png" width="960" height="720" fetchpriority="high" decoding="async" '
             'alt="Pixel-art view of the signed-off layout, layers slightly pulled apart: orange power straps over pink, '
             'blue and purple wiring, four pale SRAM blocks, on a magenta grid"></picture></div>'
-            f'<figcaption>The signed-off layout ({t("tile")}, IHP 130 nm), drawn from its GDS. '
+            f'<figcaption>The signed-off layout (Tiny Tapeout, IHP 130 nm, {t("tile")}), drawn from its GDS; simulated with cell delays at {t("signoff-clock")} on three corners, our own timing constraints pass at {t("run-clock")}. '
             '<br><a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
 TILES = [
-    ("pad-outputs-all", "15 of 15", "output pins: proved that data cannot add a pin-change instant.", "verification.html#timing-proof", "The proof"),
     ("blind-total", None, "sigrok decoders (61 protocols + 7 measurement decoders) accept a blind-written transmitter in simulation: 60 at the first attempt, 67 with retries.", "results.html", "Results"),
+    ("pad-outputs-all", "15 of 15", "output pins: proved that data cannot add a pin-change instant.", "verification.html#timing-proof", "The proof"),
     ("reflex-band", None, "spread on an FPGA board, fitted from 5 ns samples: one clock, as predicted.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
 
@@ -171,6 +171,43 @@ def landing():
             + protocol_row())
 
 
+# ---------------------------------------------------------------- scope figures (lab session, 10 Dec)
+
+SCOPE_ALT = {
+    "grid": "Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. "
+            "Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between",
+    "zoom": "The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line",
+    "reflex": "Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide",
+}
+FIGS = Path(__file__).resolve().parent.parent / "figures"
+
+
+def svg_size(path):
+    found = re.search(r'<svg[^>]*?\sviewBox="0 0 ([\d.]+) ([\d.]+)"', path.read_text()[:2000])
+    return found.groups()
+
+
+def phone_picture(markup):
+    """Every figures/scope-NAME.svg picture gets its figures/scope-NAME-phone.svg twin below 820 px."""
+    def one(m):
+        phone = FIGS / (m[1] + "-phone.svg")
+        if not phone.is_file():
+            return m[0]
+        w, h = svg_size(phone)
+        return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+)\.svg"[^>]*>', one, markup)
+
+
+def scope_figure(name):
+    """One scope figure with its headline, why-it-matters line and caption (docs/site/scope_figs.py copy())."""
+    from scope_figs import DATA, copy
+    head, why, caption, _ = copy(json.loads(DATA.read_text()))[name]
+    w, h = svg_size(FIGS / f"scope-{name}.svg")
+    img = f'<img src="figures/scope-{name}.svg" width="{w}" height="{h}" decoding="async" alt="{escape(SCOPE_ALT[name])}">'
+    return (f'<p class="scope-head"><b>{escape(head)}.</b> {escape(why)}</p>'
+            f'<figure class="scopefig">{phone_picture(img)}<figcaption>{escape(caption)}</figcaption></figure>')
+
+
 # ---------------------------------------------------------------- verification
 
 def evidence_rows():
@@ -211,7 +248,7 @@ def evidence_rows():
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
-         "A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
+         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, widths not yet counted.", '<a href="#on-the-board">Below</a>'),
         ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
          f"{t('signoff-slack')}. {TIMING_SUMMARY} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
          f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
@@ -252,8 +289,12 @@ def on_the_board():
     probe = rev_source("board-probe-rev", "docs/board-probe.md", "Probe method and wiring")
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
-<p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer, not a scope: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip. <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
+<p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
+<p><b>A lab scope, 10 December.</b> The board went to a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope (2.5 GSa/s, 1.25 GSa/s on two channels; 1:1 wire leads) and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
+{scope_figure("grid")}
+{scope_figure("zoom")}
+<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
+{scope_figure("reflex")}
 <p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output inside a 120 ns window, its width as predicted and its position corrected by one clock after the run (spread {t("bridge-width", w(b["bridge"]))}). <a href="writeup.html#measured-on-an-fpga-board">Bridge chart</a></p>
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
@@ -386,7 +427,9 @@ def writeup_page(text, render, extra=None):
     # Long record tables (more than 10 rows) fold on the site; the full table is one click away and on GitHub.
     def fold(m):
         rows = m.group(0).count("<tr>") - 1
-        return m.group(0) if rows <= 10 else (f'<details class="table-fold"><summary>All {rows} checks, with their records</summary>'
+        what = (f"Every result of the session ({rows}), each with its weak point" if "Weak point" in m.group(0)
+                else f"All {rows} checks, with their records")
+        return m.group(0) if rows <= 10 else (f'<details class="table-fold"><summary>{what}</summary>'
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
     markup = stat_tables(markup)
@@ -397,6 +440,10 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>\s*<p>\s*<em>((?:(?!</p>).)*?)</em>((?:(?!</p>).)*)</p>',
                     r'<figure class="wu-fig">\1<figcaption>\2\3</figcaption></figure>', markup, flags=re.S)
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="wu-fig">\1</figure>', markup)
+    # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
+    markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
+    markup = phone_picture(markup)
+    markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
     first = re.search(r'<figure class="wu-fig">.*?</figure>', markup, flags=re.S)

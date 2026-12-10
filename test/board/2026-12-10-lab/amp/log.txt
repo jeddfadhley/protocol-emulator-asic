@@ -1,0 +1,32 @@
+== lab amp: E: I2S into the MAX98357A amp  (plan: 3. Amp and speaker)
+OWNER DOES:
+  - Film the amp playing, with the I2S decode on screen.
+PROBE:
+  - Amp wiring (Basys off): LRC -> JA4, BCLK -> JA3, DIN -> JA7, GND -> JA5, Vin -> JA6 (3.3 V). GAIN and SD open. Lab speaker (4-8 ohm) on + / -.
+  - NEVER put a probe on the amp's + / - outputs (bridge-tied).
+  - CH1 on JA3 (BCLK), CH2 on JA4 (LRCLK), CH3 on JA7 (DIN); grounds on JA5.
+SCOPE:
+  - 5 us/div (one 20.48 us frame shows). Trigger on CH2 (LRCLK).
+  - I2S decode if the scope has it. Then persistence on: i2s is a second qualifying program.
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - BCLK 1.5625 MHz, LRCLK 48.828 kHz, 32 BCLK per frame.
+  - DIN changes only on BCLK falling edges. Decode: left 762.9 Hz, right 1525.9 Hz.
+  - A steady two-tone sound.
+PASS IF:
+  - BCLK 1.5625 MHz, LRCLK 48.828 kHz, 32 BCLK per frame, DIN on falling edges, steady sound.
+SAVE (USB stick), exact names:
+  - lab-20261210-E1-i2s-decode.png  and  lab-20261210-E1-i2s-decode.csv   (BCLK/LRCLK/DIN with the decode, 5 us/div; CSV = one single acquisition)
+
+--- 2026-12-10 13:12:52  BOARD  lab-kit d95bbdb6aeda
+$ (in sw @ c0b6baaf9c19) python3 -m pemu.audio_shield board amp
+I2S out: BCLK pin 2 (JA3), LRCLK pin 3 (JA4), DIN pin 4 (JA7); fs 48828.1 Hz; left 762.9 Hz, right 1525.9 Hz (the amp plays (L+R)/2). Runs from the packet RAM with no host; reset or `stop` to end.
+(exit 0)
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-E1-i2s-decode.png
+>>>   lab-20261210-E1-i2s-decode.csv      (BCLK/LRCLK/DIN with the decode, 5 us/div)
+>>> Then Claude runs:  python3 -m pemu.lab import amp /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record amp key=value ... verdict=PASS|FAIL
+=== lab amp: RAN   (host side ran; the scope reading decides: `lab record`)
+    files: amp

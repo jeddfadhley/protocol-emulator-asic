@@ -1,0 +1,11 @@
+{
+ "none": {
+  "generator": "pemu.reflexbench.traffic_round",
+  "mode": "none",
+  "seed": 1,
+  "rounds": 0,
+  "seconds": 900.0,
+  "per_round": "256-word packet RAM write burst, 64-word read burst, 64 words into engine 0's TX FIFO, X/Y, STATUS, TIME, flags, pin 14, PIN_IN, 16 words of engine 1's program memory",
+  "never_writes": "engine 0's configuration, CTRL, PIN_OUT or OUT's bit"
+ }
+}
