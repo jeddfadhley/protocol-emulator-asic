@@ -66,9 +66,9 @@ button, input, select { font: inherit; color: inherit; }
 .intro p { margin: 0; max-width: 70ch; }
 .intro .note { font-size: 15.9375px; margin-top: 6px; font-style: italic; }
 /* Room for what play.js fills in on load (the first example), so the bench below does not jump */
-.examples:empty { min-height: 47px; } #summary:empty { min-height: 79px; } #note:empty { min-height: 49px; }
+.examples:empty { min-height: 47px; } #summary:empty { min-height: 26px; }
 #inputs:empty { min-height: 52px; }
-@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 132px; } #note:empty { min-height: 74px; } }
+@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 52px; } }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px 17px; margin-top: 12px; }
 .inputs label { display: grid; gap: 3px; }
 .inputs input { border: 1px solid var(--rule); background: transparent; padding: 6px 9px; min-width: 0;
@@ -285,6 +285,38 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   .tour { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; margin: 0; overflow-y: auto;
     border-width: 0 0 0 1px; z-index: 2; }
 }
+
+/* Site style (owner, 10 Dec): a pixel sun and gradient strip in the header, window-style panel title bars in the
+   site's pink-to-cyan run, two columns that fill, and the longer text folded. Decoration only: no simulator change. */
+.top { position: relative; align-items: center; border-bottom: 0; padding-block: 20px 16px; margin-bottom: 14px; overflow: hidden; }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); }
+.top::before { content: ""; position: absolute; right: 24px; bottom: -34px; width: 96px; height: 96px; border-radius: 50% !important;
+  background: linear-gradient(#FFAA55, #FF7AC8 62%);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 9px);
+          mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 9px); opacity: .9; pointer-events: none; }
+.brand h1 { font-family: var(--pix, var(--font-mono)); font-weight: 400; font-size: 30px; letter-spacing: 1px; text-transform: uppercase;
+  color: #FFAA55; -webkit-font-smoothing: none; }
+.top nav { position: relative; z-index: 1; margin-right: 140px; }
+@media (max-width: 900px) { .top::before { display: none; } .top nav { margin-right: 0; } }
+.ex[aria-selected="true"] { background: #FF7AC8; border-color: #FF7AC8; color: #1A0A12; }
+.ex:hover { border-color: #FF7AC8; }
+.panel { border: 2px solid var(--rule); background: #17141B; }
+.panel > header { background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); border-bottom: 0; padding: 4px 12px; }
+.panel > header h2, .panel > header .tab, .panel > header .readout { color: #1A0A12; }
+.panel > header .tab[aria-selected="true"] { background: #1A0A12; color: #E9E7EC; text-decoration: none; }
+.bench { align-items: stretch; gap: 20px; }
+.bench > .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.bench > .col > .panel:last-child { flex: 1; }
+.col .timing { padding: 14px 17px; }
+.intro { padding-bottom: 12px; }
+details.more { margin-top: 6px; font-size: 14px; }
+details.more > summary, details.how-fold > summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; font-size: 11.6875px;
+  text-transform: uppercase; letter-spacing: .04em; color: #C9A0FF; }
+details.more .note { margin-top: 6px; font-style: normal; font-size: 14.5px; max-width: 80ch; }
+details.how-fold { margin-top: 24px; border: 2px solid var(--rule); padding: 10px 14px; }
+details.how-fold .how { margin-top: 12px; padding-top: 14px; }
+.dare { margin-top: 20px; }
 </style>
 
 <div class="wrap">
@@ -319,7 +351,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   <section class="intro">
     <div>
       <p id="summary"></p>
-      <p class="note" id="note"></p>
+      <details class="more"><summary>How this example works</summary><p class="note" id="note"></p></details>
       <div class="inputs" id="inputs"></div>
     </div>
     <div class="runbar">
@@ -337,7 +369,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <h2>Program</h2>
         <div class="tabs" role="tablist" id="tabs"></div>
       </header>
-      <p class="engines-note">Chronium has three engines. Each is a tiny independent processor that runs its own program on the pins that program is given. Pick a tab to see or edit one engine’s program. In the VGA example, engine 0 makes the sync pulses and engine 1 draws the pixels. Most protocols need just one engine.</p>
+      <p class="engines-note">Three engines, each a tiny processor running its own program on its own pins. Pick a tab to edit one.</p>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">
@@ -346,13 +378,13 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         </div>
       </div>
       <div class="asm" id="asm"></div>
-      <div class="timing" id="timing" aria-live="polite"></div>
       <details class="settings" id="settings">
         <summary>Engine settings</summary>
         <div class="cfg" id="cfg"></div>
       </details>
     </section>
 
+    <div class="col">
     <section class="panel" aria-label="Output">
       <header><h2>Output</h2><span class="readout" id="runinfo"></span></header>
       <div class="section" id="out"></div>
@@ -373,6 +405,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <div id="regs"></div>
       </details>
     </section>
+    <section class="panel" aria-label="Timing check">
+      <header><h2>Timing check</h2></header>
+      <div class="timing" id="timing" aria-live="polite"></div>
+    </section>
+    </div>
   </div>
 
   <section class="panel dare" id="dare" aria-label="Dare: make data move an edge">
@@ -384,7 +421,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>The program fixes when a pin can change; the data only chooses whether it does. That holds while branches and waits ignore the data. Edit the program, then run it on two random data sets.</p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -392,7 +429,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
   </section>
 
-  <section class="how" id="how">
+  <details class="how-fold" id="how"><summary>How it works</summary>
+  <section class="how">
     <div>
       <h2>What you are running</h2>
       <p>Chronium has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
@@ -407,6 +445,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       <p><code>.side_set n</code> lets every instruction also drive n pins. <code>[d]</code> adds d ticks of delay. <code>.wrap_target</code> and <code>.wrap</code> loop at no cost. <code>wait</code> stalls until a pin, an edge or a flag; <code>skip</code> cancels the next instruction but keeps its timing. The full instruction set is in <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noopener">docs/isa.md</a>.</p>
     </div>
   </section>
+  </details>
 </div>
 
 <!-- SCRIPTS -->

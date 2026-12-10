@@ -168,11 +168,24 @@
       if (s.due > 0) continue;
       s.due = EVERY * (0.35 + r() * 1.5);
       if (s.traces.length >= LIVE) continue;
-      if (!spelled && r() < (nearTarget() ? 1 / 3 : 1 / 16) && spell(s, performance.now())) spelled = true;
-      else spawn(s, performance.now());
-      start();
+      launch(s, nearTarget() ? 1 / 3 : 1 / 16);
     }
   }, { passive: true });
+  function launch(s, chance) {
+    if (!spelled && r() < chance && spell(s, performance.now())) spelled = true;
+    else spawn(s, performance.now());
+    start();
+  }
+  // A page too short to scroll (Reference) has no scrolling to spawn from: there each margin spawns on its own gentle
+  // timer, about as often as a reader scrolling slowly would, and only while the tab is visible.
+  for (const s of sides) {
+    const tick = () => {
+      const still = document.documentElement.scrollHeight <= innerHeight + 40;
+      if (still && s.w && !document.hidden && s.traces.length < LIVE) launch(s, 1 / 16);
+      setTimeout(tick, 2200 + r() * 3800);
+    };
+    setTimeout(tick, 900 + r() * 2500);
+  }
   addEventListener("resize", layout);
   layout();
 })();

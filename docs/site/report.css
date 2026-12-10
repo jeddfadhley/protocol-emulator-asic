@@ -782,3 +782,41 @@ img.sized {height:auto}
 @media (max-width:1199px), print, (prefers-reduced-motion: reduce) {.margin-wires {display:none !important}}
 /* Nine nav items: between the phone menu and a wide window the page crumb gives its room to the links. */
 @media(min-width:821px) and (max-width:1100px){.mast .here {display:none}}
+
+/* Write-up: the layer render sits in a pixel frame in the site's pink-to-cyan run, not in a grey card. */
+.writeup .wu-fig:has(img[src*="exploded/"]) {background:none;padding:0 6px 6px 0}
+.writeup .wu-fig img[src*="exploded/"] {border:4px solid;border-image:linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0) 1;box-shadow:6px 6px 0 #3A2232;max-height:none}
+/* Results: how a blind attempt runs, as four step cards */
+.blind-steps {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.blind-steps li {position:relative;background:var(--card);border:2px solid var(--guide);padding:14px 14px 16px;box-shadow:4px 4px 0 #3A2232;transition:transform .15s,border-color .15s,box-shadow .15s}
+.blind-steps li:hover {transform:translate(-2px,-2px);border-color:var(--link);box-shadow:6px 6px 0 #3A2232}
+.blind-steps li:not(:last-child)::after {content:"";position:absolute;right:-13px;top:34px;width:8px;height:8px;background:var(--stat);clip-path:polygon(0 0,100% 50%,0 100%)}
+.blind-steps .pix-icon {display:block;color:var(--link)}
+.blind-steps li:nth-child(even) .pix-icon {color:var(--stat)}
+.report .blind-steps .lab {margin:10px 0 2px;color:var(--muted);display:block}
+.report .blind-steps h3 {font:700 17px/1.25 var(--sans);margin:0}
+.report .blind-steps p {font-size:15px;line-height:1.4;margin:6px 0 0;color:var(--muted);max-width:none}
+.blind-rules {margin-top:22px;background:var(--card);padding:12px 16px}
+.blind-rules > summary {cursor:pointer;font-weight:600}
+.blind-rules > p:last-child {margin-bottom:4px}
+@media(max-width:900px){.blind-steps {grid-template-columns:1fr 1fr}.blind-steps li:nth-child(2)::after {display:none}}
+@media(max-width:480px){.blind-steps {grid-template-columns:1fr}.blind-steps li::after {display:none}}
+@media (prefers-reduced-motion: reduce) {.blind-steps li {transition:none}.blind-steps li:hover {transform:none}}
+/* Demos: more from the lab, as small cards */
+.lab-cards {margin:36px 0 0}
+.report .lab-cards h2 {font-size:24px;margin:0}
+.report .lab-lead {color:var(--muted);font-size:15px;margin:4px 0 14px;max-width:none}
+.lab-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.lab-card {background:var(--card);padding:10px 12px 12px;min-width:0;display:flex;flex-direction:column}
+.lab-vis {aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lab-vis video {width:100%;height:100%;object-fit:cover;display:block}
+.lab-vis .media {width:100%;height:100%;position:relative;margin:0}
+.lab-vis .media .player {position:absolute;left:0;right:0;bottom:0;background:rgba(16,13,18,.8);padding:2px 6px}
+.lab-num {text-align:center;background:#17141B;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.lab-num b {font:400 26px/1 var(--pix);color:var(--stat);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.lab-num span {font:400 var(--pix-small)/1 var(--pix);color:var(--muted);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.report .lab-card h3 {font:700 16px/1.3 var(--sans);margin:10px 0 0}
+.report .lab-card p {font-size:14px;line-height:1.4;color:var(--muted);margin:4px 0 0;max-width:none}
+@media(max-width:1100px){.lab-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.lab-grid {grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.lab-grid {grid-template-columns:1fr}}

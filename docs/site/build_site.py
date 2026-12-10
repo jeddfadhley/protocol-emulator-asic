@@ -379,7 +379,8 @@ def main(output, viewer_dir=None):
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
-                 "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg",
+                 "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg", "media/board/midi-synth.mp4", "media/board/midi-synth-poster.jpg",
+                 "media/board/scope-grid-clip.mp4", "media/board/scope-grid-clip-poster.jpg",
                  "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
                  "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp"]:
@@ -419,7 +420,7 @@ def main(output, viewer_dir=None):
     power = power[:at] + watts + power[at:]
     (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
-    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
+    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"]))
     # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
     (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js", "margins.js"],
         description="What the competition asks for, and where Chronium's evidence for each point is."))

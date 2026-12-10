@@ -414,10 +414,31 @@ def rev_source(rev_key, path, label):
     return f'<a href="{REPO}/blob/{N[rev_key]}/{path}">{escape(label)}</a>'
 
 
+PIX = '<svg class="pix-icon" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="{}"/></svg>'
+# 16 by 16 pixel icons: a sealed box, lines of a program, a square wave under a lens, a tick.
+BLIND_ICONS = ["M2 5h12v9h-12zM3 6v7h10v-7zM1 2h14v3h-14zM2 3v1h12v-1zM6 8h4v1h-4z",
+               "M2 2h12v12h-12zM3 3v10h10v-10zM4 5h4v1h-4zM6 7h5v1h-5zM6 9h3v1h-3zM4 11h5v1h-5z",
+               "M1 10h3v-6h4v6h3v-6h4v1h-3v6h-5v-6h-2v6h-5zM1 13h14v1h-14z",
+               "M2 7h2v4h-2zM4 9h2v4h-2zM6 9h2v4h-2zM8 7h2v4h-2zM10 5h2v4h-2zM12 3h2v4h-2z"]
+
+
+def blind_steps():
+    """How a blind attempt runs, as four cards: very short text; the rules are in the fold under them."""
+    cards = [("A sealed brief", "A fresh agent gets the manual, the examples, the tools and the decoder’s source. No project history."),
+             ("It writes a program", "One transmitter, for one sigrok decoder, in Chronium’s assembly."),
+             ("sigrok judges", "sigrok’s own decoder reads the pins of the reference model."),
+             (f"{t('blind-total')} pass", "A pass counts only if every judge passed and no rule was broken.")]
+    for _, say in cards:
+        assert len(say.split()) <= 18, say
+    return ('<ol class="blind-steps">' + "".join(
+        f'<li>{PIX.format(icon)}<span class="lab">Step {i + 1}</span><h3>{head}</h3><p>{say}</p></li>'
+        for i, ((head, say), icon) in enumerate(zip(cards, BLIND_ICONS))) + '</ol>')
+
+
 def results_page():
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to one agent. {escape(N["blind-access"])} The host could load firmware and supply data; the firmware had to do the protocol work (two counted passes used host help: for morse the host looks up the dot-dash table, for usb_power_delivery it computes the CRC-32, because draw 1 was written for the earlier v4 chip and its 16-bit CRC unit). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>Under the pre-registered rules a decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted. The tallies stay as published: {t("round3-strict")} strict and {t("round3-raw")} raw after Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt), and {t("round4")} in Round 4 (second attempts by fresh agents), so the official count is {t("blind-counted")}. Draw 1's nine counted passes were written for the earlier v4 manual and pass unchanged on this chip's model. The sweep's attempts were committed after its seed was published; Rounds 3 and 4 committed theirs before. {source("stranger/SWEEP-RESULTS.md", "Sweep results")} The private container replays of two judges, pre-registered for Rounds 3 and 4, have not run; the counts stand on the stand-in and the public sigrok-cli runs.</p>
-<div class="collapsibles"><details><summary>ir_irmp: the follow-up that makes 68</summary><p>In Round 4 <code>ir_irmp</code> was not judged by sigrok-cli because of a fault in our own workflow step (fixed in <a href="{REPO}/commit/{N["irmp-fix-rev"]}">{N["irmp-fix-rev"]}</a>), so under its pre-registration it is not counted. The follow-up {run("irmp-run", "run")} judged the same attempt with the same seed: sigrok-cli 0.7.2 with libirmp gave 8 of 8 frames identical to the stand-in. It is graded pass with host help (the host forms NEC’s inverted command byte) and declares a 2 MHz chip clock. {source("stranger/ROUND4-RESULTS.md", "Round 4 results")}</p></details></div>'''
+<p><b>ir_irmp, the follow-up that makes 68.</b> In Round 4 <code>ir_irmp</code> was not judged by sigrok-cli because of a fault in our own workflow step (fixed in <a href="{REPO}/commit/{N["irmp-fix-rev"]}">{N["irmp-fix-rev"]}</a>), so under its pre-registration it is not counted. The follow-up {run("irmp-run", "run")} judged the same attempt with the same seed: sigrok-cli 0.7.2 with libirmp gave 8 of 8 frames identical to the stand-in. It is graded pass with host help (the host forms NEC’s inverted command byte) and declares a 2 MHz chip clock. {source("stranger/ROUND4-RESULTS.md", "Round 4 results")}</p>'''
     round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh programmers in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
 '''
     round4 = f'''<p>Round 4 gave the 8 decoders still without a strict pass (five whose earlier pass broke an access rule, SWIM and RC-5 after harness faults, and ir_irmp, never attempted) to fresh agents under Round 3’s isolation. The rules were published before any agent ran and a public drand beacon (round {t("round4-drand")}) seeded the judge. Result: {t("round4")} pass sigrok-cli (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5), with no rule broken; the eighth is ir_irmp, <a href="#how-it-works">the follow-up</a>. {source("stranger/ROUND4.md", "Round 4 rules")} · {source("stranger/ROUND4-RESULTS.md", "Round 4 results")} · {run("round4-run", "sigrok run")}</p>
@@ -432,7 +453,8 @@ def results_page():
     return doc("Protocol results", f"sigrok’s logic-level decoders accept {t('blind-total')} transmitters written blind by fresh AI agents. sigrok judged the pins on the reference model, transmit only. <a href=\"#how-it-works\">How it counts</a>", signatures() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "The blind passes on the chip"), ("maple-bus", "Worked example: Maple Bus")],
-            chapter("how-it-works", "How the blind tests work", rules)
+            chapter("how-it-works", "How the blind tests work", blind_steps()
+                    + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
             + chapter("round-3", "Round 3", round3)
             + chapter("round-4", "Round 4", round4)
             + chapter("draws-on-the-chip", "The blind passes on the chip", fail)
@@ -466,6 +488,38 @@ def demos_page():
                        shield, "Board results", "writeup.html#a-scope-and-real-devices-10-december")
             + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
+    lab = "test/board/2026-12-10-lab"
+    def clip(name, w, h, label, sound):
+        """A lab clip: nothing loads until it is played (sound) or scrolled into view (silent loop)."""
+        if sound:
+            return (f'<div class="media"><video playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
+                    f'aria-label="{label}" src="media/board/{name}.mp4"></video></div>')
+        return (f'<video data-autoloop muted loop playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
+                f'aria-label="{label}" src="media/board/{name}.mp4"></video>')
+    big = lambda words, unit: f'<div class="lab-num"><b>{words}</b><span>{unit}</span></div>'
+    # (title, visual, caption of at most 20 words, evidence link). Every claim is a row of Verification's lab table.
+    cards = [("MIDI keyboard", clip("midi-synth", 640, 360, "recording of a MIDI keyboard playing notes that the FPGA board sounds", True),
+              "A Mac reads the keys and writes Chronium’s registers. Chronium makes every audio sample.",
+              source(f"{lab}/synth/readings.txt", "Logs")),
+             ("USB keyboard", clip("usb-keyboard-mac", 960, 540, "recording of the FPGA board typing into a Mac text editor as a USB keyboard", False),
+              "Chronium types into a Mac’s text editor as a low-speed USB keyboard. Python on the Mac supplied the key codes.",
+              source("test/board/2026-12-10-usb-keyboard-mac-session/README.md", "Records")),
+             ("UART on the scope", clip("scope-grid-clip", 640, 360, "recording of an oscilloscope screen: a UART’s edges pile up on evenly spaced lines", False),
+              "Infinite persistence: the edges land on lines 8.64 µs apart, with nothing between them.",
+              source("docs/verification.md#lab-session-10-december-every-result", "Lab table, row 3")),
+             ("Ethernet ping", big("10 of 10", "pings answered"),
+              "lwIP on a XIAO RP2040 answered. Two 3.3 V logic wires, so not 10BASE-T electrically.",
+              source(f"{lab}/eth/eth-pico-bench/tshark.txt", "Capture")),
+             ("I²C, clock held", big("16 + 16", "bytes matched"),
+              "A XIAO RP2040 target held the clock up to 1,000 µs. Random bytes matched in both directions.",
+              source(f"{lab}/i2c/witness/README.md", "Witness"))]
+    for _, _, say, _ in cards:
+        assert len(say.split()) <= 20, say
+    more = ('<section class="lab-cards" id="lab"><h2>From the lab, 10 December</h2>'
+            '<p class="lab-lead">The FPGA board with real devices and a scope. An FPGA, not silicon.</p><div class="lab-grid">'
+            + "".join(f'<article class="lab-card"><div class="lab-vis">{vis}</div><h3>{name}</h3><p>{say} {link}</p></article>'
+                      for name, vis, say, link in cards) + '</div></section>')
+    grid += more
     return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Programs on the same three engines, in simulation and on the FPGA board.</p></div>'
             + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 

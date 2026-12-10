@@ -71,9 +71,9 @@ button, input, select { font: inherit; color: inherit; }
 .intro p { margin: 0; max-width: 70ch; }
 .intro .note { font-size: 15.9375px; margin-top: 6px; font-style: italic; }
 /* Room for what play.js fills in on load (the first example), so the bench below does not jump */
-.examples:empty { min-height: 47px; } #summary:empty { min-height: 79px; } #note:empty { min-height: 49px; }
+.examples:empty { min-height: 47px; } #summary:empty { min-height: 26px; }
 #inputs:empty { min-height: 52px; }
-@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 132px; } #note:empty { min-height: 74px; } }
+@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 52px; } }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px 17px; margin-top: 12px; }
 .inputs label { display: grid; gap: 3px; }
 .inputs input { border: 1px solid var(--rule); background: transparent; padding: 6px 9px; min-width: 0;
@@ -290,6 +290,38 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   .tour { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; margin: 0; overflow-y: auto;
     border-width: 0 0 0 1px; z-index: 2; }
 }
+
+/* Site style (owner, 10 Dec): a pixel sun and gradient strip in the header, window-style panel title bars in the
+   site's pink-to-cyan run, two columns that fill, and the longer text folded. Decoration only: no simulator change. */
+.top { position: relative; align-items: center; border-bottom: 0; padding-block: 20px 16px; margin-bottom: 14px; overflow: hidden; }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); }
+.top::before { content: ""; position: absolute; right: 24px; bottom: -34px; width: 96px; height: 96px; border-radius: 50% !important;
+  background: linear-gradient(#FFAA55, #FF7AC8 62%);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 9px);
+          mask: linear-gradient(#000 0 0) top / 100% 30px no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 9px); opacity: .9; pointer-events: none; }
+.brand h1 { font-family: var(--pix, var(--font-mono)); font-weight: 400; font-size: 30px; letter-spacing: 1px; text-transform: uppercase;
+  color: #FFAA55; -webkit-font-smoothing: none; }
+.top nav { position: relative; z-index: 1; margin-right: 140px; }
+@media (max-width: 900px) { .top::before { display: none; } .top nav { margin-right: 0; } }
+.ex[aria-selected="true"] { background: #FF7AC8; border-color: #FF7AC8; color: #1A0A12; }
+.ex:hover { border-color: #FF7AC8; }
+.panel { border: 2px solid var(--rule); background: #17141B; }
+.panel > header { background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); border-bottom: 0; padding: 4px 12px; }
+.panel > header h2, .panel > header .tab, .panel > header .readout { color: #1A0A12; }
+.panel > header .tab[aria-selected="true"] { background: #1A0A12; color: #E9E7EC; text-decoration: none; }
+.bench { align-items: stretch; gap: 20px; }
+.bench > .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.bench > .col > .panel:last-child { flex: 1; }
+.col .timing { padding: 14px 17px; }
+.intro { padding-bottom: 12px; }
+details.more { margin-top: 6px; font-size: 14px; }
+details.more > summary, details.how-fold > summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; font-size: 11.6875px;
+  text-transform: uppercase; letter-spacing: .04em; color: #C9A0FF; }
+details.more .note { margin-top: 6px; font-style: normal; font-size: 14.5px; max-width: 80ch; }
+details.how-fold { margin-top: 24px; border: 2px solid var(--rule); padding: 10px 14px; }
+details.how-fold .how { margin-top: 12px; padding-top: 14px; }
+.dare { margin-top: 20px; }
 </style>
 </head>
 <body>
@@ -326,7 +358,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   <section class="intro">
     <div>
       <p id="summary"></p>
-      <p class="note" id="note"></p>
+      <details class="more"><summary>How this example works</summary><p class="note" id="note"></p></details>
       <div class="inputs" id="inputs"></div>
     </div>
     <div class="runbar">
@@ -344,7 +376,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <h2>Program</h2>
         <div class="tabs" role="tablist" id="tabs"></div>
       </header>
-      <p class="engines-note">Chronium has three engines. Each is a tiny independent processor that runs its own program on the pins that program is given. Pick a tab to see or edit one engine’s program. In the VGA example, engine 0 makes the sync pulses and engine 1 draws the pixels. Most protocols need just one engine.</p>
+      <p class="engines-note">Three engines, each a tiny processor running its own program on its own pins. Pick a tab to edit one.</p>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">
@@ -353,13 +385,13 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         </div>
       </div>
       <div class="asm" id="asm"></div>
-      <div class="timing" id="timing" aria-live="polite"></div>
       <details class="settings" id="settings">
         <summary>Engine settings</summary>
         <div class="cfg" id="cfg"></div>
       </details>
     </section>
 
+    <div class="col">
     <section class="panel" aria-label="Output">
       <header><h2>Output</h2><span class="readout" id="runinfo"></span></header>
       <div class="section" id="out"></div>
@@ -380,6 +412,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <div id="regs"></div>
       </details>
     </section>
+    <section class="panel" aria-label="Timing check">
+      <header><h2>Timing check</h2></header>
+      <div class="timing" id="timing" aria-live="polite"></div>
+    </section>
+    </div>
   </div>
 
   <section class="panel dare" id="dare" aria-label="Dare: make data move an edge">
@@ -391,7 +428,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>The program fixes when a pin can change; the data only chooses whether it does. That holds while branches and waits ignore the data. Edit the program, then run it on two random data sets.</p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -399,7 +436,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
   </section>
 
-  <section class="how" id="how">
+  <details class="how-fold" id="how"><summary>How it works</summary>
+  <section class="how">
     <div>
       <h2>What you are running</h2>
       <p>Chronium has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
@@ -414,6 +452,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       <p><code>.side_set n</code> lets every instruction also drive n pins. <code>[d]</code> adds d ticks of delay. <code>.wrap_target</code> and <code>.wrap</code> loop at no cost. <code>wait</code> stalls until a pin, an edge or a flag; <code>skip</code> cancels the next instruction but keeps its timing. The full instruction set is in <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noopener">docs/isa.md</a>.</p>
     </div>
   </section>
+  </details>
 </div>
 
 <script>
@@ -2948,7 +2987,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     {
       id: "uart",
       title: "Serial text",
-      summary: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires.",
+      summary: "Engine 0 sends text as a UART; engine 1 reads it back through the on-chip loopback.",
       engines: [
         { prog: "uart_tx", cfg: { clkdiv: UART_DIV, out_base: 12, set_base: 12, set_count: 1, out_right: true, x: 7 } },
         { prog: "uart_rx", cfg: { clkdiv: UART_DIV, in_base: 12, jmp_pin: 12, in_right: true } },
@@ -2958,7 +2997,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       setup: (h, inp) => h.send(0, bytesOf(inp.text)),
       clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
       pins: [[12, "TX (pin 12)"]],
-      note: "32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
+      note: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires. 32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
       decode(s) {
         const frames = decodeUart(s.trace, 12, UART_CPB);
         return {
@@ -2970,7 +3009,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     {
       id: "leds",
       title: "RGB LEDs",
-      summary: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour.",
+      summary: "One wire carries colours to WS2812 LEDs: a long high pulse is a 1, a short one a 0.",
       engines: [{ prog: "ws2812", cfg: { clkdiv: 5, out_base: 13, autopull: true, pull_thresh: 8 } }, null],
       inputs: [{ id: "colors", label: "Colours (hex RGB)", value: "ff0000 ffa000 30d030 0060ff b040ff" }],
       setup: (h, inp) => {
@@ -2983,7 +3022,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       },
       clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 66 + 600,
       pins: [[13, "DIN (pin 13)"]],
-      note: "CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
+      note: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour. CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
       decode(s) {
         const leds = decodeWs2812(s.trace, 13, 4.5 * 6);
         return {
@@ -2995,7 +3034,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     {
       id: "vga",
       title: "VGA picture",
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
+      summary: "Two engines draw a 640×480 picture: one makes the sync pulses and line colours, the other adds a small image.",
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, out_base: 0, out_count: 8, set_base: 3, set_count: 5, autopull: true, pull_thresh: 16, crc_init: 478, x: 14, y: 0x88 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
@@ -3019,13 +3058,13 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       clocks: () => 2 * 525 * 1600,
       view: [0, 3400],
       pins: [[7, "HSYNC"], [3, "VSYNC"], [1, "Green (ink)"], [0, "Red"], [2, "Blue"]],
-      note: "TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
+      note: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware. TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
       decode(s) { return { vga: decodeVga(s.trace) }; },
     },
     {
       id: "music",
       title: "Music box",
-      summary: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host.",
+      summary: "The packet RAM holds a tune. Two engines play it on a speaker with no help from the host.",
       engines: [
         { prog: "conductor", cfg: { clkdiv: 9, crc_init: DATA.music.step } },
         { prog: "tone", cfg: { clkdiv: 0, side_base: 7, crc_init: DATA.music.gap } },
@@ -3047,7 +3086,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
       view: [0, 1200000],
       pins: [[7, "Speaker (pin 7)"]],
-      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
+      note: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host. The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
       decode(s) {
         const clockS = 50 / CLK_HZ;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -3066,7 +3105,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     {
       id: "songs",
       title: "Three voices",
-      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and each of the three engines runs `tone` on its own pin. Press Run, then Play.",
+      summary: "Three engines each hold one note of a song. Press Run, then Play.",
       engines: [
         { source: toneOn(0), cfg: { clkdiv: 0, side_base: 7 } },
         { source: toneOn(1), cfg: { clkdiv: 0, side_base: 6 } },
@@ -3101,7 +3140,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       },
       view: [0, 1200000],
       pins: [[7, "Melody (pin 7)"], [6, "Bass (pin 6)"], [5, "Inner (pin 5)"]],
-      note: "Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
+      note: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and each of the three engines runs `tone` on its own pin. Press Run, then Play. Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
       decode(s) {
         const song = songOf(s.inputs), clockS = song.tick_us * 1e-6;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -3119,7 +3158,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     {
       id: "blink",
       title: "Your own program",
-      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls.",
+      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11.",
       engines: [
         { source: ".program square\n; A square wave on pin 8 (side-set) and a counter on pins 9-11.\n.side_set 1\n.wrap_target\ntop:\n    nop           side 1 [3]   ; high for 4 ticks\n    mov pins, x   side 0       ; X on pins 9-11\n    jmp x--, top  side 0 [2]   ; count down: low for 4 ticks in all\n.wrap\n",
           cfg: { side_base: 8, out_base: 9, out_count: 3, x: 7 } },
@@ -3127,7 +3166,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       ],
       clocks: () => 400,
       pins: [[8, "Pin 8"], [9, "Pin 9"], [10, "Pin 10"], [11, "Pin 11"]],
-      note: "Engines start at their first instruction. Pins 8 to 14 are the chip's dedicated outputs.",
+      note: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls. Engines start at their first instruction. Pins 8 to 14 are the chip's dedicated outputs.",
       decode() { return {}; },
     },
   ];
