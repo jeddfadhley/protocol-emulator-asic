@@ -13,7 +13,7 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 The data can't move an edge.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 16 of the 47 shipped pin-writing configurations, among them the UART, SPI, I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as I²C and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead. One chip speaks many protocols, each loaded as a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges.
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 18 of the 48 shipped pin-writing configurations, among them the UART, SPI, I²C (stream mode), I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as the main I²C program and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead. One chip speaks many protocols, each loaded as a short program. Most protocols are defined by timing, and firmware written the usual way lets the data shift the edges.
 
 Three things back the claim: proofs on the chip's design, 67 of 68 outside decoders accepting transmitters that fresh AI agents wrote blind (60 at the first attempt; in simulation, transmit only), and a one-clock spread measured on an FPGA board. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
@@ -41,13 +41,13 @@ An engine counts **ticks**: one tick is `CLKDIV + 1` chip clocks. Every instruct
 
 The assembler does the sum: its timing pass lists the tick of every pin write and flags every data decision it can see. [Example output](verification.md#records-behind-the-write-up)
 
-| Of the 72 shipped program configurations | |
+| Of the 73 shipped program configurations | |
 |---|---|
-| 16 | write pins on fixed ticks for all data |
-| 31 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
+| 18 | write pins on fixed ticks for all data |
+| 30 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
 | 25 | write no output pin |
 
-Of the 47 shipped pin-writing configurations, 16 qualify by this tool, UART transmit and the SPI controller among them. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged. For I²C, USB, Ethernet and CAN the protocol makes timing depend on the data; for JTAG and SWD it is the firmware's design (the host's command word sets the cycle count), and for WS2812 a firmware choice (a 1 bit is one tick longer than a 0). [Reasons, program by program](timing-table.md)
+Of the 48 shipped pin-writing configurations, 18 qualify by this tool, UART transmit, the SPI controller and the WS2812 LED driver among them. The main I²C program, USB, Ethernet, CAN, JTAG, SWD and MDIO are flagged, for three kinds of reason. In CAN, USB and I²C the protocol itself lets the data move an edge: bit stuffing in CAN and USB, arbitration in CAN, and in I²C the START and STOP conditions, which change the number of clock pulses; a host that plans an I²C transfer as fixed-rate bus symbols gets the guarantee (`i2c_stream`). In Ethernet only the frame length moves, which is variable by design; timing within a frame is fixed. In JTAG, SWD and MDIO the host's command chooses read or write and the cycle count, so they are flagged, but the gaps between commands are whole bits, on the bit grid. [Reasons, program by program](timing-table.md)
 
 The instruction set follows the RP2040's PIO, a small programmable I/O block, and adds waits with timeouts, a CRC unit, a line decoder for USB, CAN and Ethernet receivers, and pin writes half a clock late. [Manual](isa.md#overview) · [Pins](../info.yaml)
 
@@ -89,7 +89,7 @@ Two smaller proofs support it:
 - **Reflex.** A shipped program raises an output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it; only a host write into that engine's program memory can, by exactly one clock. [Theorem](../formal/lat_reflex.v)
 - **The manual matches the engine.** One engine's RTL matches a spec written from the manual, tick by tick, for any instruction word. [formal/isa.sh](../formal/isa.sh) · [run 48385506852](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) · [What it leaves out](verification.md#1-verification-matrix)
 
-The timing tool checks the first proof's condition, program by program. Run against the reference model with random data, 210,146 edges all fell on a listed tick, with 0 mismatches. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
+The timing tool checks the first proof's condition, program by program. Run against the reference model with random data, 210,602 edges all fell on a listed tick, with 0 mismatches. [Exhaustive check of short programs](verification.md#records-behind-the-write-up) · [Bounds and what stays assumed](timing-soundness.md)
 
 ## From model to layout
 
@@ -152,7 +152,7 @@ Utilisation is 61.4% with the macros. Routing sets the limit, not area: a placem
 ## Limits
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 - How the 67 were counted: 60 by the end of Round 3 and 7 in Round 4 (second attempts by fresh agents, five of them after an access breach). Two counted passes use host help. [Round by round](verification.md#blind-tests-rounds-and-counts)

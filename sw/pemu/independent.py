@@ -368,7 +368,7 @@ def check_nec_ir(real=False):
 
 def check_ws2812():
     # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip (120 ns ticks):
-    # a 0 is 360 ns high + 840 ns low, a 1 720 + 600 ns (inside the WS2812B V5
+    # a 0 is 360 ns high + 960 ns low, a 1 720 + 600 ns (inside the WS2812B V5
     # table: docs/spec-audit.md). 3000 more clocks (60 us): sigrok's decoder
     # reports the reset after >= 50 us low (V5 parts need > 280 us).
     tr = record(functools.partial(sc.ws2812, clkdiv=5), after=3000)

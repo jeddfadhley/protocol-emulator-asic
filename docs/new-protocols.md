@@ -28,6 +28,7 @@ only, after the layout was signed off).
 | [`spi_master`](../sw/programs/spi_master.pasm) | 4 | SPI controller (2 until the read fix after sign-off; `spi_fast` below is the 2-instruction 25 MHz version) | with the hardware |
 | [`spi_device`](../sw/programs/spi_device.pasm) | 19 | SPI device | with the hardware |
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
+| [`i2c_stream`](../sw/programs/i2c_stream.pasm) | 10 | I2C controller in stream mode: the host plans each transfer as fixed-rate bus symbols ([`pemu/i2c_stream.py`](../sw/pemu/i2c_stream.py)), so the timing tool does not flag it; clock stretching and timeout | after sign-off |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
 | [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
 | [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |

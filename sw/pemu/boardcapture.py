@@ -175,7 +175,7 @@ def p_uart_mbd():
 def p_ws2812():
     grb = [0xFF, 0x00, 0x5A, 0x00, 0x80, 0x00, 0x12, 0x34, 0x56, 0x01, 0x02, 0x03,
            0xAA, 0x55, 0xF0, 0x0F, 0xC3, 0x3C]
-    cfg = EngineConfig(clkdiv=5, side_base=S1, autopull=True, pull_thresh=8)
+    cfg = EngineConfig(clkdiv=5, out_base=S1, autopull=True, pull_thresh=8)
     w = setup_writes(0, program("ws2812"), 0, cfg) + [(A_PIN_CLR, 1 << S1)]
     w += ram(0, [x << 8 for x in grb]) + [(A_DMA0, dma_word(0, len(grb), False))]
     want = ["#%02x%02x%02x" % tuple(grb[i:i + 3]) for i in range(0, len(grb), 3)]
@@ -184,7 +184,7 @@ def p_ws2812():
                 decode=[("ws2812", "rgb_led_ws281x", {"din": S1},
                          {"wireorder": "grb", "textorder": "grb"}, [], "rgb", want,
                          "rgb_led_ws281x")],
-                setting=f"ws2812.pasm CLKDIV 5: 1.2/1.32 us bits, 6 LEDs, GRB, pin {S1}")
+                setting=f"ws2812.pasm CLKDIV 5: 1.32 us bits, 6 LEDs, GRB, pin {S1}")
 
 
 def p_spi(div, xdiv, name):

@@ -23,6 +23,8 @@
 ; The RX FIFO gets floor(n / 16) + 1 words of TDO, one bit per cycle, LSB
 ; first; the last word holds the final n mod 16 bits in its top bits (it is
 ; 0 when n is a multiple of 16).
+; Between commands there is one idle 4-tick cycle with TCK low (push,
+; pull, count), so commands sent back to back stay on one 4-tick grid.
 ; If the host is slow to supply data, the engine waits with TCK low, which
 ; JTAG allows (TCK may stop in either phase; the TAP is fully static).
 ; The host builds TAP state moves and IR/DR scans from these commands: see
@@ -30,7 +32,7 @@
 .side_set 1
 .wrap_target
     pull                side 0
-    out x, 16           side 0      ; x = n - 1; the next OUT autopulls data
+    out x, 16           side 0 [1]  ; x = n - 1; the next OUT autopulls data
 cycle:
     out pins, 2         side 0      ; TMS, TDI change while TCK is low
     nop                 side 1      ; TCK rises: the TAP samples TMS and TDI

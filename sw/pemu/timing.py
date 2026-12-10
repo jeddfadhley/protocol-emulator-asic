@@ -107,6 +107,7 @@ SHIPPED_CONFIG = {
     "hdlc_rx": [dict(autopush=True)],
     "hdlc_tx": [dict(crc_out=True)],
     "i2c_master": [dict()],
+    "i2c_stream": [dict(autopull=True, pull_thresh=15, push_thresh=5)],
     "i2s": [dict(autopull=True)],
     "irda_rx": [dict()],
     "irda_tx": [dict(y=0)],

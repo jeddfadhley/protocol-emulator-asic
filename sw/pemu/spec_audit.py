@@ -372,6 +372,48 @@ for _mode in ("Sm", "Fm"):
          _i2c_limits(_mode))(lambda clock, m=_mode: i2c_run(clock, m))
 
 
+def i2c_stream_cfg(div=0):
+    from . import scenarios as sc
+    return EngineConfig(clkdiv=div, out_base=sc.SDA, out_count=2, set_base=sc.SCL, set_count=1,
+                        in_base=sc.SDA, autopull=True, pull_thresh=15, push_thresh=5, timeout=400)
+
+
+async def i2c_stream_xfer(b, words, polls=1_000_000, engine=0):
+    """Play i2c_master-format words on i2c_stream (pemu.i2c_stream); returns
+    per byte data << 1 | ACK bit."""
+    from .i2c_stream import Encoder, decode
+    enc = Encoder()
+    marks = [enc.from_i2c_master_word(w) for w in words]
+    tx, rx = enc.words(), []
+    for i in range(0, len(tx), 4):
+        await b.send(engine, tx[i:i + 4], polls=polls)
+        rx += await b.drain(engine, len(tx[i:i + 4]), polls)
+    return decode(rx, marks)
+
+
+def i2c_stream_run(clock, mode, stretch=0, trace=None):
+    from . import scenarios as sc
+    from .periph import I2cTarget
+    div = div_max(clock, 11, 100e3 if mode == "Sm" else 400e3)
+
+    async def scen(b):
+        b.gpio(I2cTarget(sc.SDA, sc.SCL, address=0x50, stretch=stretch))
+        await b.setup(0, program("i2c_stream"), 0, i2c_stream_cfg(div))
+        await b.start(1)
+        for words in i2c_traffic(b, sc.i2c_word):
+            await i2c_stream_xfer(b, words, polls=10_000_000)
+            await b.run(30 * (div + 1))
+    s = record(scen, clock)
+    if trace is not None:
+        trace.append(s)
+    return f"CLKDIV {div} (one SCL period = 11 ticks: header formula)", i2c_measure(s, sc.SDA, sc.SCL, clock)
+
+
+for _mode in ("Sm", "Fm"):
+    case("i2c", "i2c_stream", f"{'Standard-mode 100 kHz' if _mode == 'Sm' else 'Fast-mode 400 kHz'}",
+         _i2c_limits(_mode))(lambda clock, m=_mode: i2c_stream_run(clock, m))
+
+
 # =====================================================================================
 # UART (uart_tx, uart_tx_min) and Modbus RTU on uart_tx
 # =====================================================================================
@@ -591,7 +633,8 @@ def ws2812_trace(clock, prog="ws2812", proposed=False):
     data = [0x00, 0xFF, 0x55, 0xAA, 0x0F, 0xF0, 0x01, 0x80, 0x5A]
 
     async def scen(b):
-        cfg = EngineConfig(clkdiv=div, side_base=LED_PIN, autopull=True, pull_thresh=8)
+        cfg = EngineConfig(clkdiv=div, side_base=LED_PIN, autopull=True, pull_thresh=8,
+                           out_base=LED_PIN if prog == "ws2812" else 0)
         await b.setup(0, program(prog, proposed), 0, cfg)
         await b.ram_write(0, [x << 8 for x in data])
         await b.start(1)

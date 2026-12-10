@@ -390,8 +390,8 @@
     {
       id: "leds",
       title: "RGB LEDs",
-      summary: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Side-set drives the pin while the program decides each bit, so every pulse lands on the exact tick.",
-      engines: [{ prog: "ws2812", cfg: { clkdiv: 5, side_base: 13, autopull: true, pull_thresh: 8 } }, null],
+      summary: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour.",
+      engines: [{ prog: "ws2812", cfg: { clkdiv: 5, out_base: 13, autopull: true, pull_thresh: 8 } }, null],
       inputs: [{ id: "colors", label: "Colours (hex RGB)", value: "ff0000 ffa000 30d030 0060ff b040ff" }],
       setup: (h, inp) => {
         const words = [];
@@ -401,7 +401,7 @@
         });
         h.send(0, words);
       },
-      clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 60 + 600,
+      clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 66 + 600,
       pins: [[13, "DIN (pin 13)"]],
       note: "CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
       decode(s) {

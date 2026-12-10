@@ -2,7 +2,7 @@
 
 **Clock-correct.** The data can't move an edge.
 
-Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 16 of the 47 shipped pin-writing configurations, among them the UART, SPI, I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as I²C and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead.
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. The guarantee holds today for 18 of the 48 shipped pin-writing configurations, among them the UART, SPI, I²C (stream mode), I²S, IrDA, DShot, PDM, PRBS, VGA and SD command programs; others, such as the main I²C program and USB, are flagged because the data or the bus can move an edge, and are checked by tests instead.
 
 A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet block (the receivers share a line decoder for NRZI, Manchester and bit unstuffing): three small engines switch and sample pins on counted ticks, each from its own 512-word program SRAM, and a host loads programs and data over SPI. The RTL is that of lock commit `05ab685`.
 
@@ -14,11 +14,11 @@ A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet blo
 
 Every instruction takes exactly 1 + delay ticks, plus any ticks spent waiting (a host write into an engine's program memory adds one clock); a proof checks one engine's RTL against a spec written from the manual, tick by tick ([ISA conformance](formal/isa.sh)). A separate proof by induction on the chip's top level (SPI slave, memories, MAC and line decoders cut to free inputs), at the pads and to the half clock (10 ns at 50 MHz), shows that data cannot add a pin-change instant, for runs of any length, under Theorem P's assumption that every value a branch or wait reads is equal in both copies; 48 deliberately broken versions must each fail (in a reduced harness: one step per clock, engines 1 and 2 off, no host reads). So, for programs that meet the condition above, the instants at which a program can change a pin can be worked out from its listing before it runs; the data only chooses which of those changes happen. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 
-Of the 47 shipped pin-writing configurations, 16 qualify for the all-data guarantee and 31 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof, and only `uart_tx` is proved end to end. UART transmit and the SPI controller qualify. `ws2812` and `ws2812_bridge` are flagged because a 1 bit is one tick longer than a 0, a firmware choice made to meet the WS2812B V5 low-time minimum ([spec audit](docs/spec-audit.md)). The flagged required protocols, and why; for JTAG and SWD the reason is the firmware's command-word design, not the protocol:
+Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guarantee and 30 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof, and only `uart_tx` is proved end to end. UART transmit, the SPI controller and `ws2812` qualify; `ws2812` sends every bit in 11 ticks and meets the WS2812B V5 limits ([spec audit](docs/spec-audit.md)). `ws2812_bridge` is flagged: its 1 bit is one tick longer than its 0. The flagged required protocols, and why; for JTAG and SWD the host's command chooses read or write and the cycle count, and the gaps between commands are whole bits:
 
 | Protocol | Why the tool flags it |
 |---|---|
-| I²C (`i2c_master`) | START and STOP flags in each host word decide which bus condition is written next |
+| I²C (`i2c_master`) | START and STOP flags in each host word decide which bus condition is written next; `i2c_stream`, which takes the transfer as fixed-rate bus symbols planned by the host, qualifies |
 | USB (`usb_ls_tx`) | packet length is data: bit stuffing makes it depend on the bytes, and the end-of-packet marker ends the loop |
 | Ethernet (`eth_tx_fcs`) | the frame length comes in the host's word, so where the frame ends is data |
 | CAN (`can_tx`) | the transmitter reads the bus back for arbitration and ACK and stops driving when it loses, as CAN requires |
@@ -31,11 +31,11 @@ Of the 47 shipped pin-writing configurations, 16 qualify for the all-data guaran
 |---|---|---|---|
 | UART | [`uart_tx`](sw/programs/uart_tx.pasm) 6, [`uart_rx`](sw/programs/uart_rx.pasm) 11 | transmit, receive (also MIDI) | |
 | SPI | [`spi_master`](sw/programs/spi_master.pasm) 4, [`spi_device`](sw/programs/spi_device.pasm) 19, [`spi_fast`](sw/programs/spi_fast.pasm) 2 | controller and device; 25 MHz SCK from the RAM by DMA | |
-| I2C | [`i2c_master`](sw/programs/i2c_master.pasm) 27, [`smbus_pec`](sw/programs/smbus_pec.pasm) 32 | controller with clock stretching and timeout; SMBus PEC on chip | |
+| I2C | [`i2c_master`](sw/programs/i2c_master.pasm) 27, [`i2c_stream`](sw/programs/i2c_stream.pasm) 10, [`smbus_pec`](sw/programs/smbus_pec.pasm) 32 | controller with clock stretching and timeout; a fixed-rate stream mode whose timing no data can move; SMBus PEC on chip | |
 | USB | [`usb_ls_tx`](sw/programs/usb_ls_tx.pasm) 8, [`usb_ls_rx`](sw/programs/usb_ls_rx.pasm) 10, [`usb_fs_rx`](sw/programs/usb_fs_rx.pasm) 36 | low speed transmit and sniff; full speed receive | USB device: enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware ([`usb_ls_dev`](sw/programs/usb_ls_dev.pasm) 346, [`usb_ls_hid`](sw/programs/usb_ls_hid.pasm) 363) |
 | Ethernet 10BASE-T | [`eth_tx_fcs`](sw/programs/eth_tx_fcs.pasm) 31, [`eth_rx_line`](sw/programs/eth_rx_line.pasm) 31 | transmit and receive, CRC-32 frame check made and checked on chip | half duplex; frames limited by RAM and host link |
 
-27 protocols in all (71 programs; 47 of their 72 configurations write pins), from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812, plus a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](docs/new-protocols.md)
+27 protocols in all (72 programs; 48 of their 73 configurations write pins), from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812, plus a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](docs/new-protocols.md)
 
 ## Claims, evidence, rerun
 
@@ -74,7 +74,7 @@ The quick run takes 30–45 minutes on four cores. Native tools, `--full`, `--pa
 ## Limits
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 
