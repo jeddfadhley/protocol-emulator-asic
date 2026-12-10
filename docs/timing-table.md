@@ -17,7 +17,11 @@ or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 **Data moves a write** (column "Data can move a write") means: two copies
 of the engine start from the same state and see the same environment (host
 FIFO traffic and flag writes on the same ticks, the same levels on the pins
-that waits read, the same host-set X, Y and CRC). Wherever a decision reads
+that waits read, the same host-set X, Y and CRC). A wait on a pin that the
+program itself writes with data (`out` to pins or pindirs, or `mov` from a
+data register) is flagged, because the pad, an open-drain bus or LOOPBACK
+reads that output back; the pin map comes from the program's configuration,
+and without one every pin counts as overlapping. Wherever a decision reads
 data (an input pin read by `jmp`, `skip`, `in` or `mov`, a TX FIFO word
 through OSR, TIME, a MAC result, or X, Y, CRC or ISR holding a value derived
 from one of those) the copies may decide differently. The program is flagged if some data makes the copies write
@@ -59,7 +63,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 73 program configurations; 30 flagged (0 of them because the analysis did not complete); model check: 455571 pin writes, 210980 edges, 0 mismatches. Independent check: of the 18 configurations that write pins and are not flagged, 18 also pass [`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py), a syntactic check that shares no code with the tool: no jump, skip, wake, `mov pc`, `out pc` or MAC timing value reads data at all.
+**Summary:** 73 program configurations; 31 flagged (0 of them because the analysis did not complete); model check: 455571 pin writes, 210980 edges, 0 mismatches. Independent check: of the 17 configurations that write pins and are not flagged, 17 also pass [`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py), a syntactic check that shares no code with the tool: no jump, skip, wake, `mov pc`, `out pc` or MAC timing value reads data, and no wait reads a pin the program writes with data.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -67,10 +71,10 @@ instructions are anchors (`--config`).
 | [bert_rx](#bert_rx) | CRC_IN | 1 | 0 | no output pins | 0 / 0 / 0 |
 | [can_rx](#can_rx) | PULL_THRESH 4, PUSH_THRESH 14, CRC_IN | 3 | 3 | yes: line 44, 59, 62, 63 and 7 more | 5095 / 3 / 0 |
 | [can_rx_line](#can_rx_line) | autopush at 16, CRC_IN | 5 | 4 | yes: line 25, 32, 44, 46 and 1 more | 785 / 3 / 0 |
-| [can_tx](#can_tx) | autopull at 16 | 5 | 3 | yes: line 39, 40, 44, 49 and 1 more | 3 / 3 / 0 |
+| [can_tx](#can_tx) | autopull at 16 | 5 | 3 | yes: line 32, 33, 39, 40 and 3 more | 3 / 3 / 0 |
 | [conductor](#conductor) | defaults | 1 | 0 | no output pins | 0 / 0 / 0 |
 | [dac](#dac) | autopull at 16 | 1 | 2 | no | 7313 / 2110 / 0 |
-| [dali](#dali) | defaults | 4 | 3 | yes: line 57, 63 | 1636 / 1590 / 0 |
+| [dali](#dali) | defaults | 4 | 3 | yes: line 50, 53, 57, 63 | 1636 / 1590 / 0 |
 | [dht22](#dht22) | autopush at 8, Y = 48 | 4 | 2 | yes: line 33, 35 | 41 / 41 / 0 |
 | [dmx_bridge_rx](#dmx_bridge_rx) | defaults | 5 | 0 | no output pins | 0 / 0 / 0 |
 | [dmx_rx](#dmx_rx) | defaults | 4 | 0 | no output pins | 0 / 0 / 0 |
@@ -88,20 +92,20 @@ instructions are anchors (`--config`).
 | [eth_tx_fcs](#eth_tx_fcs) | autopull at 16, CRC_OUT, CRC_FCS | 3 | 49 | yes: line 41 | 25527 / 10186 / 0 |
 | [hdlc_rx](#hdlc_rx) | autopush at 16 | 2 | 0 | no output pins | 0 / 0 / 0 |
 | [hdlc_tx](#hdlc_tx) | CRC_OUT | 1 | 89 | yes: line 52 | 20120 / 6770 / 0 |
-| [i2c_master](#i2c_master) | defaults | 3 | 48 | yes: line 21, 37, 45 | 8894 / 4229 / 0 |
-| [i2c_stream](#i2c_stream) | autopull at 15, PUSH_THRESH 5 | 2 | 6 | no | 4368 / 1144 / 0 |
+| [i2c_master](#i2c_master) | defaults | 3 | 48 | yes: line 21, 25, 32, 37 and 2 more | 8894 / 4229 / 0 |
+| [i2c_stream](#i2c_stream) | autopull at 15, PUSH_THRESH 5, pins: IN_BASE 4 OUT_BASE 4 OUT_COUNT 2 DIFF 0 | 2 | 6 | yes: line 42 | 4368 / 1144 / 0 |
 | [i2s](#i2s) | autopull at 16 | 1 | 17 | no | 14667 / 14333 / 0 |
 | [irda_rx](#irda_rx) | defaults | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [irda_tx](#irda_tx) | Y = 0 | 1 | 2 | no | 5180 / 775 / 0 |
 | [irda_tx_min](#irda_tx_min) | PULL_THRESH 9 | 1 | 2 | no | 3760 / 514 / 0 |
 | [jtag](#jtag) | autopull at 16, autopush at 16 | 4 | 13 | yes: line 40 | 15799 / 9528 / 0 |
-| [lin](#lin) | defaults | 4 | 3 | yes: line 54, 62, 67, 79 | 0 / 0 / 0 |
+| [lin](#lin) | defaults | 4 | 3 | yes: line 43, 44, 47, 49 and 5 more | 0 / 0 / 0 |
 | [mdio](#mdio) | autopull at 16 | 3 | 30 | yes: line 41 | 18043 / 17109 / 0 |
 | [nec_ir](#nec_ir) | autopush at 16 | 5 | 0 | no output pins | 0 / 0 / 0 |
 | [onewire](#onewire) | defaults | 2 | 8 | yes: line 27 | 1488 / 1117 / 0 |
 | [pdm_mic](#pdm_mic) | autopush at 16 | 1 | 5 | no | 5418 / 5418 / 0 |
 | [prbs_tx](#prbs_tx) | CRC_IN | 0 | 1 | no | 5457 / 2718 / 0 |
-| [ps2_host](#ps2_host) | defaults | 5 | 13 | yes: line 29 | 824 / 477 / 0 |
+| [ps2_host](#ps2_host) | defaults | 5 | 13 | yes: line 28, 29, 33, 34 and 5 more | 824 / 477 / 0 |
 | [pulse_bits (autopush at 16)](#pulse_bits) | autopush at 16 | 4 | 0 | no output pins | 0 / 0 / 0 |
 | [pulse_bits (autopush at 8)](#pulse_bits) | autopush at 8 | 4 | 0 | no output pins | 0 / 0 / 0 |
 | [qspi_read](#qspi_read) | autopull at 16, autopush at 16 | 2 | 25 | yes: line 27, 33, 36 | 13737 / 13417 / 0 |
@@ -113,8 +117,8 @@ instructions are anchors (`--config`).
 | [sbus_rx](#sbus_rx) | CRC_IN | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [sd_cmd](#sd_cmd) | CRC_OUT | 1 | 23 | no | 13604 / 9666 / 0 |
 | [sent_rx](#sent_rx) | autopush at 16 | 2 | 0 | no output pins | 0 / 0 / 0 |
-| [smbus_pec](#smbus_pec) | CRC_IN | 3 | 58 | yes: line 26, 48, 56 | 9248 / 4487 / 0 |
-| [spi_device](#spi_device) | autopush at 8 | 4 | 5 | yes: line 27, 35 | 7610 / 5061 / 0 |
+| [smbus_pec](#smbus_pec) | CRC_IN | 3 | 58 | yes: line 26, 33, 40, 44 and 3 more | 9248 / 4487 / 0 |
+| [spi_device](#spi_device) | autopush at 8 | 4 | 5 | yes: line 19, 26, 27, 34 and 1 more | 7610 / 5061 / 0 |
 | [spi_fast](#spi_fast) | autopull at 16 | 1 | 4 | no | 14655 / 14318 / 0 |
 | [spi_master](#spi_master) | autopull at 8, autopush at 8 | 2 | 7 | no | 15846 / 8583 / 0 |
 | [swd](#swd) | autopull at 16, autopush at 16 | 4 | 20 | yes: line 33, 37, 44 | 9025 / 7812 / 0 |
@@ -124,8 +128,8 @@ instructions are anchors (`--config`).
 | [uart_tx](#uart_tx) | X = 7 | 1 | 3 | no | 5352 / 2249 / 0 |
 | [uart_tx_min](#uart_tx_min) | PULL_THRESH 8 | 1 | 3 | no | 3321 / 1443 / 0 |
 | [usb_fs_rx](#usb_fs_rx) | autopush at 8, CRC_IN | 5 | 0 | no output pins | 0 / 0 / 0 |
-| [usb_ls_dev](#usb_ls_dev) | autopull at 16, CRC_IN, CRC_OUT | 9 | 24 | yes: line 48, 51, 55, 60 and 11 more | 0 / 0 / 0 |
-| [usb_ls_hid](#usb_ls_hid) | defaults | 8 | 14 | yes: line 65, 68, 72, 77 and 14 more | 0 / 0 / 0 |
+| [usb_ls_dev](#usb_ls_dev) | autopull at 16, CRC_IN, CRC_OUT | 9 | 24 | yes: line 45, 47, 48, 50 and 24 more | 0 / 0 / 0 |
+| [usb_ls_hid](#usb_ls_hid) | defaults | 8 | 14 | yes: line 62, 64, 65, 67 and 27 more | 0 / 0 / 0 |
 | [usb_ls_rx](#usb_ls_rx) | autopush at 16 | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [usb_ls_tx](#usb_ls_tx) | autopull at 16 | 1 | 8 | yes: line 17 | 3657 / 1806 / 0 |
 | [vga_car](#vga_car) | defaults | 4 | 20 | yes: line 56, 72, 81, 92 and 2 more | 0 / 0 / 0 |
@@ -308,6 +312,8 @@ instructions are anchors (`--config`).
 ;   line   51 push                             waits for RX FIFO space (push): from tick 25, 26, 50, 51, 75, 76, ... (10 more)
 ;   line   54 out null, 2     [18]             waits for TX FIFO word (autopull): from tick 200
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 32 `wait 0 pin 0 timeout` decides on pin 0, which the program also writes with data (line 36, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 33 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 36, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 44 `jmp x--, listen` decides on X: the copies reach their next wait on different ticks (one at `push`, line 51)
 ;   line 56 `jmp x--, listen [4]` decides on X: the copies reach their next wait on different ticks (one at `push`, line 51)
 ;   line 40 `jmp !y, next` decides on Y: one copy writes SET pins (value), the other nothing on the same tick
@@ -367,6 +373,8 @@ instructions are anchors (`--config`).
 ; after `push` (line 68) completes:
 ;   line   38 pull                             waits for TX FIFO word (pull): from tick 386
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 50 `wait 0 pin 0 timeout` decides on pin 0, which the program also writes with data (line 42, `mov pindirs, x  [15]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 53 `wait any edge 0 timeout` decides on pin 0, which the program also writes with data (line 42, `mov pindirs, x  [15]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 63 `jmp !x, quiet` decides on X: the copies reach their next wait on different ticks (one at `wait 0 pin 0 timeout`, line 50)
 ;   line 57 `jmp pin, report` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `push`, line 68)
 ```
@@ -1054,32 +1062,36 @@ instructions are anchors (`--config`).
 ;   line   32 wait 1 pin 1 timeout side 0 [1]  waits for pin IN_BASE+1 = 1, timeout: from tick 9
 ;   line   35 push                 side 1      waits for RX FIFO space (push): from tick 5
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 39 `wait 1 pin 1 timeout side 0 [3]` decides on pin 0, which the program also writes with data (line 31, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 25 `wait 1 pin 1 timeout side 0 [3]` decides on pin 0, which the program also writes with data (line 31, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 32 `wait 1 pin 1 timeout side 0 [1]` decides on pin 0, which the program also writes with data (line 31, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
 ;   line 37 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
 ;   line 45 `jmp !x, byte         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp rstart           side 1` and `set y, 8             side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
-<details id="i2c_stream"><summary><b>i2c_stream</b>: fixed ticks</summary>
+<details id="i2c_stream"><summary><b>i2c_stream</b>: data can move a write</summary>
 
 ```
-; timing: i2c_stream (10 words; config: autopull at 15, PUSH_THRESH 5)
+; timing: i2c_stream (10 words; config: autopull at 15, PUSH_THRESH 5, pins: IN_BASE 4 OUT_BASE 4 OUT_COUNT 2 DIFF 0)
 ; after restart (first tick = 0):
-;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 0
-; after timeout trap of `wait 1 pin 1 timeout [1]` (line 37):
-;   line   43 mov pindirs, null                OUT pins (direction): tick 1
-;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
-; after `out pindirs, 1      [4]` (line 35) completes:
-;   line   35 out pindirs, 1      [4]          OUT pins (direction) (as it completes): tick 0
-;   line   36 set pindirs, 0                   SET pins (direction): tick 5
-;   line   37 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 6
-; after `wait 1 pin 1 timeout [1]` (line 37) completes:
-;   line   35 out pindirs, 1      [4]          OUT pins (direction): tick 5
-;   line   36 set pindirs, 0                   SET pins (direction): tick 10
-;   line   40 out pindirs, 2                   OUT pins (direction): tick 4
-;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
-;   line   37 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 11
-; not flagged (autopull at 15, PUSH_THRESH 5): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
+;   line   40 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 0
+; after timeout trap of `wait 1 pin 1 timeout [1]` (line 42):
+;   line   48 mov pindirs, null                OUT pins (direction): tick 1
+;   line   40 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
+; after `out pindirs, 1      [4]` (line 40) completes:
+;   line   40 out pindirs, 1      [4]          OUT pins (direction) (as it completes): tick 0
+;   line   41 set pindirs, 0                   SET pins (direction): tick 5
+;   line   42 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 6
+; after `wait 1 pin 1 timeout [1]` (line 42) completes:
+;   line   40 out pindirs, 1      [4]          OUT pins (direction): tick 5
+;   line   41 set pindirs, 0                   SET pins (direction): tick 10
+;   line   45 out pindirs, 2                   OUT pins (direction): tick 4
+;   line   40 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
+;   line   42 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 11
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 42 `wait 1 pin 1 timeout [1]` decides on pin 5, which the program also writes with data (line 45, `out pindirs, 2`): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ```
 </details>
 
@@ -1225,6 +1237,11 @@ instructions are anchors (`--config`).
 ;   line   47 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 155
 ;   line   57 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 154
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 43 `wait 0 pin 0` decides on pin 0, which the program also writes with data (line 75, `out pindirs, 1  [14]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 44 `wait 1 pin 0 timeout` decides on pin 0, which the program also writes with data (line 75, `out pindirs, 1  [14]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 57 `wait 0 pin 0` decides on pin 0, which the program also writes with data (line 75, `out pindirs, 1  [14]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 47 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 75, `out pindirs, 1  [14]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 49 `wait 0 pin 0` decides on pin 0, which the program also writes with data (line 75, `out pindirs, 1  [14]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 54 `jmp pin, pid` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 0 pin 0`, line 57)
 ;   line 62 `jmp pin, header` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other pushes to the RX FIFO on the same tick
 ;   line 79 `jmp !x, send` decides on X: the copies reach their next wait on different ticks (one at `wait 0 pin 0`, line 43)
@@ -1432,6 +1449,14 @@ instructions are anchors (`--config`).
 ;   line   33 wait 1 pin 1 timeout             waits for pin IN_BASE+1 = 1, timeout: from tick 3
 ;   line   37 wait 1 pin 1 timeout             waits for pin IN_BASE+1 = 1, timeout: from tick 3
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 37 `wait 1 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 50 `wait 0 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 52 `wait 1 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 54 `wait 0 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 56 `wait 1 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 28 `wait 0 pin 1` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 33 `wait 1 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 34 `wait 0 pin 1 timeout` decides on pin 0, which the program also writes with data (line 51, `out pindirs, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 29 `jmp pin, send` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `pull`, line 41)
 ```
 </details>
@@ -1808,6 +1833,10 @@ instructions are anchors (`--config`).
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  side-set pins (direction): tick 13
 ;   line   40 wait 1 pin 1 timeout side 0 [1]  waits for pin IN_BASE+1 = 1, timeout: from tick 13
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 40 `wait 1 pin 1 timeout side 0 [1]` decides on pin 0, which the program also writes with data (line 39, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 44 `wait 1 pin 1 timeout side 0 [1]` decides on pin 0, which the program also writes with data (line 39, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 50 `wait 1 pin 1 timeout side 0 [3]` decides on pin 0, which the program also writes with data (line 39, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 33 `wait 1 pin 1 timeout side 0 [3]` decides on pin 0, which the program also writes with data (line 39, `out pindirs, 1       side 1 [3]`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 26 `jmp x--, fresh       side 0` decides on X: with side-set, the copies run different instructions on the same tick (`jmp byte             side 0` and `mov crc, null        side 0`), so data chooses the side-set value written or when a pulse ends
 ;   line 48 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
 ;   line 56 `jmp !x, byte         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp rstart           side 1` and `set y, 7             side 1`), so data chooses the side-set value written or when a pulse ends
@@ -1837,6 +1866,9 @@ instructions are anchors (`--config`).
 ; after `in pins, 1` (line 28) completes:
 ;   line   34 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 19 `wait 0 pin 2` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 34 `wait 0 pin 1` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 26 `wait 1 pin 1` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 35 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes OUT pins (value), the other SET pins (direction) on the same tick
 ;   line 27 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes nothing, the other SET pins (direction) on the same tick
 ```
@@ -2213,6 +2245,19 @@ instructions are anchors (`--config`).
 ;   line  153 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
 ;   line  171 mput mac.pw, x                   waits for the MAC (mput): from tick 8, 9
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 50 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 196 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 208 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 54 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 230 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 246 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 62 `wait 1 gpio 6 timeout` decides on pin 6, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 65 `wait 1 gpio 6` decides on pin 6, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 76 `wait 1 gpio 6 timeout` decides on pin 6, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 45 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 47 `wait 0 pin 0` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 146 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 153 `wait any edge 1` decides on pin 0, which the program also writes with data (line 277, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 60 `mov pc, x` decides on a register (mov pc): the copies reach their next wait on different ticks (one at `wait any edge 1`, line 246)
 ;   line 247 `jmp pin, d_bad` decides on input pin JMP_PIN: one copy changes no flag, FIFO or MAC, the other clears flag 3 on the same tick
 ;   line 55 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 62)
@@ -2355,6 +2400,19 @@ instructions are anchors (`--config`).
 ;   line  192 mput mac.pw, x                   waits for the MAC (mput): from tick 8, 9
 ;   line  470 mget y, rdq                      waits for the MAC (mget): from tick 6
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 67 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 212 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 224 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 71 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 246 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 262 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 79 `wait 1 gpio 6 timeout` decides on pin 6, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 82 `wait 1 gpio 6` decides on pin 6, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 93 `wait 1 gpio 6 timeout` decides on pin 6, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 62 `wait 1 pin 0` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 64 `wait 0 pin 0` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 167 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 174 `wait any edge 1` decides on pin 0, which the program also writes with data (line 293, `mov pins, isr`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
 ;   line 77 `mov pc, x` decides on a register (mov pc): the copies reach their next wait on different ticks (one at `mput mac.rd, x`, line 163)
 ;   line 68 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)
 ;   line 65 `jmp pin, se0` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 gpio 6 timeout`, line 79)

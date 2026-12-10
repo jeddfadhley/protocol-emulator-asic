@@ -64,7 +64,7 @@ LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI or USB device has answered yet. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
@@ -149,8 +149,8 @@ N = {
     "timing-edges": "210,980",
     "timing-mismatches": "0",
     "timing-nowrite": "25",
-    "timing-fixed": "18",
-    "timing-flagged": "30",
+    "timing-fixed": "17",
+    "timing-flagged": "31",
     "timing-writers": "48",  # 73 configurations less the 25 that write no pin
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",

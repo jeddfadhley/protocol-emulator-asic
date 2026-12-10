@@ -13,7 +13,8 @@ pins that no `wait` reads. The **environment** is the same in both runs:
 
 - the host's FIFO pushes and pops, flag writes and DMA happen on the same
   clocks, and the host does not react to the data;
-- the pins that `wait` and `wake pin` read are at the same levels;
+- the pins that `wait` and `wake pin` read are at the same levels. The
+  tool checks this for the pins the program writes itself, below;
 - other engines write the flags on the same clocks;
 - the host sets the same X, Y and CRC before the start;
 - the configuration is the one the tool is told (below, "Configuration").
@@ -46,6 +47,21 @@ these:
   data is flagged.
 
 A program is also flagged when any path can run past its last word.
+
+A program is also flagged when a wait (or an armed `wake pin`) reads a pin
+that the program itself writes with data. Such a pin is written by an `out`
+to pins or pindirs, which always carries TX data, or by a `mov` to pins or
+pindirs from a register that can hold data. The level of that pin is not
+the environment's alone. A bidirectional pad reads its own output back
+through the 2-flop synchroniser. An open-drain bus reads back the direction
+written, after the bus's rise time. LOOPBACK feeds every output back. So the
+data can decide when the wait ends. The tool takes the pin map from the
+configuration (IN_BASE, OUT_BASE, OUT_COUNT, JMP_PIN, DIFF). Without it,
+every pin may be every other pin, and any such pair is flagged. A pin that
+the program writes only with constants (`set`, side-set, `mov pins, null`)
+is not flagged. Both copies write it on the same ticks with the same value,
+so it reads back the same. A `jmp pin`, `skip pin` or `in pins` on such a
+pin needs no new rule, because the tool already treats those reads as data.
 
 On any tick where the path has not stopped, the engine's own changes to
 flags, FIFOs and the MAC have been identical so far, and so have the
@@ -116,16 +132,26 @@ programs is also backed by two checks that share no code with the tool
 | 5 | 4 (n1-n4) | two registers sharing one host symbol |
 | 6 | 4 (m1, m3, m4, m5) | the same through ISR; CRC_FCS not modelled |
 | 7 | 2 (t0, t2) | `pull_thresh=0` taken literally (the hardware reads 16); round 6's ISR root reaching an `mput` |
+| 8 | 2 (a7, t1b) | found on the frozen commit, already closed on this branch: round 6's ISR root again; a threshold of 0 moving an RX push |
+| 9 | 2 (ov, i2c_stream) | a wait on a pin the program writes with data; the shipped `i2c_stream`, counted as qualifying until then, is one |
 
 All of these are closed on this branch: the ISR root by the shared table,
-CRC_FCS by a configuration field, and thresholds of 0 are read as 16. A
+CRC_FCS by a configuration field, thresholds of 0 are read as 16, and a
+wait on a data-written pin is flagged. Round 9 dropped the count of
+qualifying programs from 18 to 17. In `i2c_stream`, `out pindirs, 2` writes
+SCL's direction from the TX word and `wait 1 pin 1` then waits for SCL. A
+clock symbol releases SCL one tick before the wait, and a START or STOP
+symbol leaves it high. So the wait ends later for a clock symbol whenever
+the rise plus 2 clocks is longer than a tick. On the model this moves later
+symbols by up to 2 ticks at CLKDIV 1, and at 400 kHz with a 300 ns rise
+(`test_tx_data_moves_symbols_through_scl`). A
 configuration the tool does not model (an unknown field, a threshold outside
 0..16, an X, Y or CRC outside 16 bits, a flag value other than 0 or 1) is
 refused: the CLI prints `INCOMPLETE: no guarantee` and exits 2. The pass line
 itself says "Tested, not proved" and points here.
 
 All of them are files in [`sw/tests/timing_ce/`](../sw/tests/timing_ce/)
-(rounds 4 to 7) or programs in the test file (rounds 2 and 3), and each one
+(rounds 4 to 9) or programs in the test file (rounds 2 and 3), and each one
 is run by the oracle (below) and checked to be flagged.
 
 ## Every piece of engine state
@@ -160,8 +186,13 @@ sets (or any value). The rest cannot change the verdict, and `NOT_MODELLED`
 in `timing.py` says why for each: the shift directions change only the bits
 of ISR and OSR, which the tool treats as data after `in` or `out`; CRC32 and
 the polynomials change only the CRC's value after a feed or a swap, also
-data; pin bases, counts, JMP_PIN and DIFF change which pins, not when; the
-timeout is part of the environment. Loopback and the line decoder (LINECFG)
+data; SET and side-set bases change which pins, not when, because those
+writes are constants; the timeout is part of the environment. IN_BASE,
+OUT_BASE, OUT_COUNT, JMP_PIN and DIFF are modelled (new, round 9): they
+decide whether a wait reads a pin the program writes with data. Left out,
+they are taken as unknown, and every overlap counts. The shipped table gives
+`i2c_stream` its pin map, the only qualifying program until round 9 with a
+pin wait and a data pin write. Loopback and the line decoder (LINECFG)
 change what input pins read, which is the environment assumption below. The
 shipped table uses each program's configuration from the scenarios
 (eth_tx_fcs now with CRC_FCS).
@@ -178,20 +209,44 @@ checks a stronger, syntactic condition that can be argued in a few lines:
    ignoring order.
 2. No decision reads a tainted register or a data pin: no `jmp` on X or Y
    or the pin, no `skip`/`wake` on X, Y or the pin, no `out pc`, no `mov pc`
-   from a tainted source, no MAC timing command with a tainted value.
+   from a tainted source, no MAC timing command with a tainted value, and
+   (new, round 9) no `wait` on a pin, GPIO or edge that the program writes
+   with data (an `out` to pins or pindirs, or a `mov` there from a tainted
+   source). Its own pin-overlap code reads the same configuration fields.
 3. Then, by induction on ticks, two runs that differ only in data have the
    same PC, delay, skip, wake, page, bit counts, untainted registers, FIFO
    levels and flags on every tick (in the same environment), so they
    evaluate the same instruction on every tick and write the same pin
    groups.
 
-All 18 shipped configurations that write pins and that the tool does not
+All 17 shipped configurations that write pins and that the tool does not
 flag pass this check (the count is in the summary of
 [timing-table.md](timing-table.md), and
 `test_shipped_unflagged_programs_pass_the_oracle` also runs each of them on
 the oracle). So for the shipped programs the tool's holes, past or future,
 cannot change the headline count; the tool is still needed for programs
 outside the shipped set and for the per-tick table.
+
+## The tool and Theorem P
+
+Theorem P ([verification.md](verification.md), section 2) assumes that every
+value a branch or wait reads is equal in both chips. The tool checks a
+different condition, and neither one contains the other.
+
+| | The tool | Theorem P's premise |
+|---|---|---|
+| A data `jmp` whose two paths take equal time | passes, argued by hand | excluded |
+| A data `skip` that cancels a write | passes, the data chooses whether the write happens | excluded |
+| A wait on a pin the environment drives | assumed equal in both runs | assumed equal in both chips |
+| A wait on a pin the program writes with data | flagged (new, round 9) | excluded |
+| A `jmp pin` on an environment pin | treated as data, so it can be flagged | allowed |
+
+So an unflagged program is not, by that alone, covered by Theorem P. The
+17 qualifying configurations meet a narrower condition: the independent
+check finds no branch, skip, wake, computed jump or pin wait that reads
+data. In the same environment, every decision in them then reads equal
+values in both runs, which is Theorem P's premise for their own decisions.
+Only `uart_tx` is tied to the proof end to end.
 
 ## The oracle
 
@@ -205,8 +260,10 @@ first two TX words each 0x0000, 0xFFFF, 0x0001 or 0x8000, with the data pins
 changing with them. The wide domain (used by the tests) has 1,024: the same
 TX words times the data pins at one of 4 levels in each of the first three
 4-tick segments. When the configuration leaves X, Y or CRC to the host, the
-oracle also tries three more host settings. Every counterexample of rounds
-4 to 7 is seen by the oracle (the data changes the record) and flagged by
+oracle also tries three more host settings. Since round 9 there are five
+environments. In the last two, pins 0-7 read the engine's own outputs back
+two ticks late: push-pull, and open drain with a 3-tick rise. Every
+counterexample of rounds 4 to 9 is seen by the oracle (the data changes the record) and flagged by
 the tool; m4 under the configuration without CRC_FCS is neither (the data
 moves nothing there, and the tool agrees).
 
@@ -222,11 +279,12 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
 
 - [`sw/tests/test_timing_sound.py`](../sw/tests/test_timing_sound.py) runs
   each of Judge 3's counterexamples (rounds 2 to 7: CE1, CE2, CE-A, CE-B,
-  CE-C, CE-T, and the 17 files of rounds 4 to 7 in `sw/tests/timing_ce/`) on
+  CE-C, CE-T, and the 21 files of rounds 4 to 9 in `sw/tests/timing_ce/`) on
   the model, shows that the data moves an edge, and checks that the tool
   flags it. It also checks the `_moves` table against the model for every
-  instruction word, and runs the 18 unflagged shipped configurations on the
-  oracle. Seven small cases
+  instruction word, and runs the 17 unflagged shipped configurations on the
+  oracle. `test_pin_feedback` checks 14 small pin-feedback cases, 5 of them
+  correct programs the tool must not flag. Seven small cases
   cover the other rows marked new; two of them check that the tool does not
   flag a correct program.
 - **Bounded exhaustive check**
@@ -238,8 +296,8 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
   letters followed by a wait and a pin write); and three timing
   configurations (autopull, autopush, thresholds, CRC feeds, host X and Y
   set or left to the host). With a `page 1` letter, page 1 holds code to
-  land on. For each variant the tool does not flag, it runs the model in 3
-  fixed environments (TX words before the start and later, RX pops, flag
+  land on. For each variant the tool does not flag, it runs the model in
+  fixed environments (3 in the runs below, 5 since round 9) (TX words before the start and later, RX pops, flag
   changes, wait-pin pulses, timeouts of 3, 7 and none, host X, Y and CRC)
   with all 16 data values (the first two TX words each 0x0000, 0xFFFF,
   0x0001 or 0x8000; the data pins change with them) for 64 ticks, with the
@@ -293,9 +351,13 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
 ## What is assumed, not shown
 
 - **The environment.** The claim holds only if the environment is the same in
-  both runs. If a program waits on a pin that it also drives, through open
-  drain or loopback, the data can change what the wait sees. The tool does not
-  model the outside world.
+  both runs. The tool flags a wait on a pin the program itself writes with
+  data. It cannot see three other feedback paths. A board wire from an
+  output pin to a different input pin is one. Another engine that drives a
+  pin from its data, which this engine waits on, is another. A device that
+  answers the data, such as an I²C target that stretches the clock only for
+  some bytes, is the third. Each one makes the environment depend on the
+  data. The tool does not model the outside world.
 - **Each instruction's rules.** `step_info` is written by hand from
   [isa.md](isa.md). It is tested against the model (cross-check, fuzz), and the
   model is tested against the RTL by lockstep. It is not proved against the RTL.

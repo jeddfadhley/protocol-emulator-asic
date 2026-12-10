@@ -668,7 +668,7 @@ def test_m4_without_crc_fcs_is_not_a_hole():
 
 def test_shipped_unflagged_programs_pass_the_oracle():
     # every shipped configuration the tool does not flag: run by the oracle (quick domain), and
-    # passed by the independent syntactic check (no decision reads data), so the count of 18
+    # passed by the independent syntactic check (no decision reads data), so the count of 17
     # does not rest on the tool alone
     import glob
     import os
@@ -684,7 +684,7 @@ def test_shipped_unflagged_programs_pass_the_oracle():
                 n += 1
                 assert te.check(prog, cfg) is None, prog.name
                 assert data_decisions(prog, cfg) == [], prog.name
-    assert n == 18
+    assert n == 17
 
 
 # ----- 6. the value-provenance table, checked against the model for every word -----
@@ -739,3 +739,53 @@ def test_threshold_zero_means_sixteen_and_bad_config_is_refused():
     t0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "r7_t0.pasm")
     assert main([t0, "--config", "pull_thresh=17"]) == 2          # INCOMPLETE: no guarantee
     assert main([t0, "--config", "pull_thresh=0"]) == 0           # read as 16: flagged, as the hardware
+
+
+# ----- 8. pin feedback (Judge 3 round 9): a wait on a pin the program writes with data -----
+
+FEED = """
+.wrap_target
+    pull
+    {write}
+    {wait}
+    set pins, 1
+    set pins, 0
+.wrap
+"""
+
+
+@pytest.mark.parametrize("write,wait,cfgtxt,flag", [
+    # the round-9 shape: flagged with the pin map unknown, and with IN_BASE = OUT_BASE
+    ("out pins, 1 [3]", "wait 1 pin 0 timeout", "", True),
+    ("out pins, 1 [3]", "wait 1 pin 0 timeout", "in_base=0,out_base=0,out_count=1,diff=0", True),
+    ("out pindirs, 2", "wait 1 pin 1", "in_base=4,out_base=4,out_count=2,diff=0", True),
+    ("out pins, 1", "wait 1 gpio 3", "out_base=3,out_count=1,diff=0", True),
+    ("out pins, 1", "wait any edge 2", "in_base=0,out_base=2,out_count=1,diff=0", True),
+    ("mov pins, osr", "wait 1 pin 0", "in_base=4,out_base=0,out_count=8,diff=0", True),
+    ("out pins, 1", "wait 1 pin 0", "in_base=1,out_base=0,out_count=1", True),       # DIFF unknown: pin 1 mirrors
+    ("out pins, 1", "set y, 0\n    wake pin\n    wait 1 flag 0", "out_base=0,out_count=1,diff=0,jmp_pin=0", True),
+    ("out pins, 1", "wait 1 pin 2", "in_base=0,out_base=1,out_count=1,diff=1", True),        # DIFF: OUT_BASE + 1 mirrors
+    # no overlap, or only constants on the pin: not flagged
+    ("out pins, 1 [3]", "wait 1 pin 0 timeout", "in_base=1,out_base=0,out_count=1,diff=0", False),
+    ("set pins, 1", "wait 1 pin 0", "", False),
+    ("set x, 3\n    mov pins, x", "wait 1 pin 0", "", False),
+    ("out pins, 1", "wait 1 flag 0", "", False),
+    ("out pins, 1", "set y, 0\n    wake pin\n    wait 1 flag 0", "out_base=0,out_count=1,diff=0,jmp_pin=5", False),
+])
+def test_pin_feedback(write, wait, cfgtxt, flag):
+    from pemu.timing import parse_cfg
+    prog, cfg = assemble(FEED.format(write=write, wait=wait)), parse_cfg(cfgtxt)
+    res = analyse(prog, cfg)
+    fb = [f for f in res.flags if "which the program also writes" in f["why"]]
+    assert bool(fb) == flag, res.flags
+    if "wake" not in wait:   # `wake pin` is a data decision to the independent check already
+        assert any("writes with data" in t for _, t in data_decisions(prog, cfg)) == flag
+
+
+def test_pin_fields_parse_and_refuse():
+    from pemu.timing import parse_cfg
+    c = parse_cfg("in_base=4,out_base=4,out_count=0,jmp_pin=15,diff=0")
+    assert (c.in_base, c.out_base, c.out_count, c.jmp_pin, c.diff) == (4, 4, 16, 15, False)
+    for bad in ("in_base=16", "out_count=17", "jmp_pin=-1", "diff=2", "x=1,x=2"):
+        with pytest.raises(ValueError):
+            parse_cfg(bad)

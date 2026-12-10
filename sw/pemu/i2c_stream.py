@@ -1,9 +1,10 @@
 """Host side of the `i2c_stream` firmware (sw/programs/i2c_stream.pasm).
 
-The engine plays bus symbols at a fixed rate and never branches on data, so
-the timing tool does not flag it; this module plans each I2C transfer as
-those symbols. One symbol is one SCL period of 11 ticks (plus any clock
-stretching):
+The engine plays bus symbols at a fixed rate and never branches on data;
+this module plans each I2C transfer as those symbols. The timing tool still
+flags the program: it waits for SCL, which it drives from the data, so the
+bus's rise time can move later symbols. One symbol is one SCL period of 11
+ticks (plus any clock stretching, and the wait for SCL to read high):
 
     clock(d)  SCL low 6 ticks, high 5; SDA set to d one tick after SCL falls
     high(d)   SCL stays high; SDA set to d (falls: START, rises: STOP)

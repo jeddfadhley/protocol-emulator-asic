@@ -16,14 +16,25 @@ argument short enough to check by hand (docs/timing-soundness.md,
    pin, `out pc`, `mov pc` and an `mput` whose value sets the MAC's busy
    time are decisions on their operands. Waits, FIFO accesses, flags and the
    OSR/ISR bit counts are not data (the counts move by fixed amounts).
-3. Claim. If no decision reads a tainted register, then by induction on
-   ticks two runs that differ only in data have the same PC, delay, skip,
-   wake, page, bit counts, untainted registers, FIFO levels and flags on
-   every tick (in the same environment). So they evaluate the same
+3. Pin feedback. A `wait` on a pin (`pin`, `gpio`, `edge`) is a decision
+   on that pin's level. The level is the environment's, the same in both
+   runs, unless the program itself writes that pin with data: an `out` to
+   pins or pindirs (always OSR data), or a `mov` to pins or pindirs from a
+   tainted source. Then the pad reads its own output back (an open-drain
+   bus reads back the direction, after its rise time; LOOPBACK feeds every
+   output back), so the wait is a decision on data. Without the pin map
+   (cfg.in_base, cfg.out_base, cfg.out_count, cfg.diff left None) every
+   pin may be every other pin. `jmp pin`, `skip pin` and `wake pin` are
+   decisions on data already (rule 2).
+4. Claim. If no decision reads a tainted register or a data-written pin,
+   then by induction on ticks two runs that differ only in data have the
+   same PC, delay, skip, wake, page, bit counts, untainted registers, FIFO
+   levels, flags and levels on the pins the program writes with constants
+   on every tick (in the same environment). So they evaluate the same
    instruction on every tick and write the same pin groups.
 """
 
-from .asm import OP_IN, OP_JMP, OP_JMP_HI, OP_MOV, OP_OUT, OP_PUSHPULL, OP_SET
+from .asm import OP_IN, OP_JMP, OP_JMP_HI, OP_MOV, OP_OUT, OP_PUSHPULL, OP_SET, OP_WAIT
 
 X, Y, CRC, ISR, OSR = "x", "y", "crc", "isr", "osr"
 DATA = "data"                                    # pins, TIME, MAC results
@@ -68,10 +79,35 @@ def taint(prog, cfg):
     return t
 
 
+def fed_back(prog, cfg, t):
+    """{pin: word index} for the pins some instruction writes with data."""
+    ob = getattr(cfg, "out_base", None)
+    out = {}
+    for pc, w in enumerate(prog.code):
+        op, f = w >> 13, (w >> 5) & 7
+        if op == OP_OUT and f in (0, 4):
+            n = (w & 15) or 16
+        elif op == OP_MOV and f in (0, 4) and MOV_SRC[w & 7] in t:
+            n = getattr(cfg, "out_count", None) or 16
+        else:
+            continue
+        if ob is None:
+            pins = range(16)
+        else:
+            pins = [(ob + i) % 16 for i in range(n)]
+            if getattr(cfg, "diff", None) is not False:
+                pins.append((ob + 1) % 16)
+        for p in pins:
+            out.setdefault(p, pc)
+    return out
+
+
 def data_decisions(prog, cfg):
     """[(word index, text)] for every decision that can read data."""
     t = taint(prog, cfg)
     out = []
+    fed = fed_back(prog, cfg, t)
+    ib = getattr(cfg, "in_base", None)
 
     def bad(pc, why):
         out.append((pc, f"`{prog.lines[pc][1]}` (line {prog.lines[pc][0]}): {why}"))
@@ -87,6 +123,18 @@ def data_decisions(prog, cfg):
             reads = {0: {X, Y}, 1: {X, Y}, 2: {X}, 3: {X}, 6: {DATA}}.get(sel, set())
             if reads & t:
                 bad(pc, f"a {'skip' if f == 6 else 'wake'} on data")
+        elif op == OP_WAIT and f & 3 != 2 and fed:      # pin, gpio or edge, not flag
+            src, idx = f & 3, w & 15
+            if src == 0:
+                reads = [idx]
+            elif ib is None:
+                reads = range(16)
+            else:
+                reads = [(ib + (idx if src == 1 else idx & 7)) % 16]
+            hit = [p for p in reads if p in fed]
+            if hit:
+                bad(pc, f"a wait on pin {hit[0]}, which line {prog.lines[fed[hit[0]]][0]} writes with data "
+                        f"(the pad reads it back)")
         elif op == OP_OUT and f == 5:
             bad(pc, "`out pc` jumps on data")
         elif op == OP_MOV and f == 5 and MOV_SRC[w & 7] in t:
