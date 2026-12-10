@@ -17,9 +17,20 @@
 #            where the job has one. The shard holding uart_tx also reruns it
 #            with one model pin flipped (GLP_SELFTEST): that run must fail.
 #   merge  - one row per program in the run summary; fails on any mismatch,
-#            decoder FAIL, job with no result, or program not run.
+#            decoder FAIL, job with no result, or program not run. The
+#            shipped list is read from sw/programs (every *.pasm except the
+#            *_min superoptimiser variants), never hand-listed, and every
+#            one must appear in summary.json with a passing job.
+#   reset-release - (test/test_reset_release.py) rst_n released at every
+#            instant of one clock period in rr_step_ps steps, on the RTL and
+#            on the same timed netlist; after each release the chip ID must
+#            read 0x5045 and engine 0 must send a UART message. On by
+#            default; -f reset_sweep=false leaves it out.
+#   Every run step uses bash with pipefail, so a failing command piped into
+#   tee fails its step.
 #
 # Run: gh workflow run gl-programs.yaml --ref main [-f gds_run_id=<id>] [-f corner=typ] [-f shards=30]
+#      [-f only="x_i2c_stream uart_tx"]   (a quick partial run: those jobs only; not a sign-off)
 name: gl-programs
 
 on:
@@ -41,6 +52,18 @@ on:
         description: 'clock period (ns)'
         type: string
         default: '20'
+      reset_sweep:
+        description: 'also sweep the reset-release instant (test/test_reset_release.py)'
+        type: boolean
+        default: true
+      rr_step_ps:
+        description: 'reset sweep step (ps)'
+        type: string
+        default: '500'
+      only:
+        description: 'space-separated jobs to run (empty: all; a partial run is not a sign-off)'
+        type: string
+        default: ''
 
 concurrency:
   group: gl-programs-${{ github.ref }}
@@ -55,6 +78,11 @@ env:
   CORNER: ${{ inputs.corner || 'typ' }}
   SHARDS: ${{ inputs.shards || 30 }}
   CLK_NS: ${{ inputs.clk_ns || '20' }}
+  ONLY: ${{ inputs.only || '' }}
+
+defaults:
+  run:
+    shell: bash   # GitHub then runs: bash --noprofile --norc -eo pipefail
 
 jobs:
   plan:
@@ -112,7 +140,8 @@ jobs:
         id: split
         run: |
           python3 test/gl_programs.py --list | tail -1
-          echo "matrix=$(python3 test/gl_programs.py --plan $SHARDS --rtl rtl/results.xml)" >> "$GITHUB_OUTPUT"
+          M=$(python3 test/gl_programs.py --plan $SHARDS --rtl rtl/results.xml --only "$ONLY")
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
 
   shard:
     needs: plan
@@ -206,6 +235,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
+          set -o pipefail
           python3 test/gl_programs.py --decode out | tee out/decode_log_${SHARD}.txt
 
       - name: Verdict (every job passed on the RTL and on the gates)
@@ -224,6 +254,91 @@ jobs:
             out/*.txt
             out/*.xml
           retention-days: 30
+
+  reset-release:
+    needs: plan
+    if: inputs.reset_sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache the iverilog package
+        id: ivdeb
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog-deb
+          key: iverilog-deb-ubuntu-24.04-v1
+
+      - name: Install iverilog
+        env:
+          HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
+          sudo apt-get update && sudo apt-get install -y -f iverilog
+          mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: glp-inputs
+          path: in
+
+      - name: Sweep on the RTL
+        env:
+          RR_STEP_PS: ${{ inputs.rr_step_ps || '500' }}
+        run: |
+          mkdir -p rr && cd test
+          make COCOTB_TEST_MODULES=test_reset_release RR_OUT=$PWD/../rr/rtl.json \
+               COCOTB_RESULTS_FILE=$PWD/../rr/rtl.xml > ../rr/rtl_log.txt 2>&1 || true
+          grep -E "release \+|instants|TESTS=" ../rr/rtl_log.txt | tail -60 || true
+
+      - name: Sweep on the timed gate-level netlist
+        env:
+          RR_STEP_PS: ${{ inputs.rr_step_ps || '500' }}
+        run: |
+          export RR_SDF=$(sed -n 2p in/gds.txt)
+          IN=$PWD/in
+          cd test
+          make -f sdf.mk NETLIST=$IN/netlist.v SDF=$IN/corner.sdf CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS COCOTB_TEST_MODULES=test_reset_release RR_OUT=$PWD/../rr/gl.json \
+               COCOTB_RESULTS_FILE=$PWD/../rr/gl.xml > ../rr/gl_log.txt 2>&1 || true
+          grep -E "release \+|instants|TESTS=|SDF" ../rr/gl_log.txt | tail -60 || true
+          if grep -q "SDF ERROR" ../rr/gl_log.txt; then echo "::error::SDF not fully read"; exit 1; fi
+
+      - name: Verdict
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          print("## Reset release swept across one clock period")
+          for lv in ("rtl", "gl"):
+              try:
+                  r = json.load(open(f"rr/{lv}.json"))
+              except OSError:
+                  print(f"- {lv}: no result"); continue
+              s = r["steps"]; bad = [x for x in s if not x["ok"]]
+              print(f"- {lv} ({r.get('sdf') or 'zero delay'}, {r['clk_ps']} ps clock, {r['step_ps']} ps steps): "
+                    f"{len(s) - len(bad)}/{len(s)} release instants OK"
+                    + ("" if not bad else "; failing at " + ", ".join(str(x['release_ps_after_edge']) for x in bad)
+                       + f" ps; first: {bad[0]['error']}"))
+          EOF
+          python -m cocotb_tools.check_results rr/rtl.xml
+          python -m cocotb_tools.check_results rr/gl.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reset-release
+          path: rr/
+          retention-days: 90
 
   merge:
     needs: [plan, shard]
@@ -244,15 +359,17 @@ jobs:
 
       - name: One row per program
         run: |
+          set -o pipefail
           {
             echo "## Shipped programs on the gate-level netlist (run $GITHUB_RUN_ID)"
             echo
             echo "GDS run $GDS_RUN, corner $CORNER, ${CLK_NS} ns clock. $(cat res/selftest.txt 2>/dev/null || echo 'self-test: no result')"
+            [ -z "$ONLY" ] || echo "**Partial run (jobs: $ONLY): not a sign-off of all shipped programs.**"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
           set +e
-          python3 test/gl_programs.py --table res --md | tee -a "$GITHUB_STEP_SUMMARY"
-          rc=$?
+          python3 test/gl_programs.py --table res --md ${ONLY:+--partial} | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=$?        # the table's own status (pipefail), not tee's
           python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob
           secs = {k: [int(open(f).read()) for f in glob.glob(f"res/{k}_secs_*.txt")] for k in ("rtl", "gl")}
@@ -260,8 +377,37 @@ jobs:
           print("Wall time per shard: RTL max %d s, gates max %d s, gates sum %d s" % (
               max(secs["rtl"], default=0), max(secs["gl"], default=0), sum(secs["gl"])))
           EOF
-          grep -q "caught" res/selftest.txt || { echo "::error::self-test missing or not caught"; rc=1; }
+          if [ -z "$ONLY" ] || [[ " $ONLY " == *" uart_tx "* ]]; then
+            grep -q "caught" res/selftest.txt || { echo "::error::self-test missing or not caught"; rc=1; }
+          fi
           exit $rc
+
+      - name: Every shipped program in summary.json (list read from sw/programs)
+        if: env.ONLY == ''
+        run: |
+          set -o pipefail
+          ls sw/programs/*.pasm | sed 's|.*/||; s|\.pasm$||' | grep -v '_min$' | sort > shipped.txt
+          echo "$(wc -l < shipped.txt) shipped programs in sw/programs"
+          python3 - <<'EOF'
+          import json, sys
+          s = json.load(open("res/summary.json"))
+          want = open("shipped.txt").read().split()
+          bad = []
+          if s.get("partial"):
+              bad.append("summary is from a partial run")
+          if s["programs"] != len(want) or s["shipped"] != len(want):
+              bad.append(f"summary has {s['programs']} programs, sw/programs ships {len(want)}")
+          if s["missing"]:
+              bad.append("no gate-level job: " + ", ".join(s["missing"]))
+          if s["bad"]:
+              bad.append("failed: " + ", ".join(s["bad"]))
+          if s["programs_ok"] != len(want):
+              bad.append(f"{s['programs_ok']} of {len(want)} programs passed")
+          for b in bad:
+              print(f"::error::{b}")
+          print("all %d shipped programs passed on the gates" % len(want) if not bad else "")
+          sys.exit(1 if bad else 0)
+          EOF
 
       - uses: actions/upload-artifact@v7
         if: always()

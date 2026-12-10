@@ -5,9 +5,10 @@ the jobs, the plan, the decoder verdicts and the table (docs/gl-programs.md;
 the simulation is test/test_gl_programs.py, the workflow gl-programs.yaml).
 
     python3 test/gl_programs.py --list                  # jobs and their programs
-    python3 test/gl_programs.py --plan N [--rtl results.xml]   # N shards (JSON)
+    python3 test/gl_programs.py --plan N [--rtl results.xml] [--only "job ..."]   # N shards (JSON)
     python3 test/gl_programs.py --decode OUT            # decoder verdicts on OUT/*.gl.trace.gz
-    python3 test/gl_programs.py --table OUT [--md]      # one row per program
+    python3 test/gl_programs.py --table OUT [--md] [--partial]   # one row per program
+      (--partial: a run of some jobs only; rows for the programs they load)
 
 Jobs:
   * every protocol scenario in sw/pemu/scenarios.py (SCENARIOS) that loads
@@ -18,7 +19,8 @@ Jobs:
     the check itself then judges the gate-level trace (--decode);
   * EXTRA: the programs no scenario loads, each driven by the repo's own
     bench code for it (autobaud, the DMX512 -> WS2812 bridge, the reflex
-    program, the 1-bit DAC, the band, the synthwave VGA scene with its car).
+    program, the 1-bit DAC, the band, the synthwave VGA scene with its car,
+    the stream-format I2C master).
 Not run: the superoptimiser variants (*_min.pasm), which are firmware
 experiments next to the shipped programs they shrink, not shipped
 programs themselves (their headers say so).
@@ -41,12 +43,13 @@ sys.path[:0] = [os.path.join(ROOT, "sw")]
 
 PROGRAMS = os.path.join(ROOT, "sw", "programs")
 SLOW = {"bert_long_run", "bert_jitter", "bert_frequency_offset"}   # as gl-timed.yaml
-NOT_SHIPPED = {"uart_tx_min", "irda_tx_min", "edge_stamp_min", "edge_stamp_any_min"}
 
 
 def shipped():
+    """Every sw/programs/*.pasm except the superoptimiser variants
+    (*_min.pasm), read from the directory, not a hand list."""
     return sorted(f[:-5] for f in os.listdir(PROGRAMS)
-                  if f.endswith(".pasm") and f[:-5] not in NOT_SHIPPED)
+                  if f.endswith(".pasm") and not f.endswith("_min.pasm"))
 
 
 # ----- programs no scenario loads -----
@@ -157,6 +160,43 @@ async def x_vga_scene(b):
     assert frames and frames[0] == d.expected(0), "frame 0 differs from the design"
 
 
+async def x_i2c_stream(b):
+    """i2c_stream.pasm with its host encoder (sw/pemu/i2c_stream.py), the
+    scenario of sw/tests/test_i2c_stream.py: a 4-byte write, a pointer write
+    + repeated START + 3-byte read (ACK, ACK, NACK), a NAKed address; the
+    target stretches SCL by 7 clocks."""
+    from pemu import scenarios as sc
+    from pemu.i2c_stream import Encoder, decode
+    from pemu.model import A_FLAGS
+    from pemu.periph import I2cTarget
+    from pemu.scenarios import program
+    from pemu.spec_audit import i2c_stream_cfg
+
+    async def play(enc, marks):
+        tx, rx = enc.words(), []
+        for i in range(0, len(tx), 4):
+            await b.send(0, tx[i:i + 4], polls=1_000_000)
+            rx += await b.drain(0, len(tx[i:i + 4]), 1_000_000)
+        return decode(rx, marks)
+
+    dev = b.gpio(I2cTarget(sc.SDA, sc.SCL, address=0x50, stretch=7))
+    await b.setup(0, program("i2c_stream"), 0, i2c_stream_cfg(1))
+    await b.start(1)
+    enc = Encoder()
+    res = await play(enc, enc.transaction(0x50, write=bytes([0x10, 0xDE, 0xAD, 0xBE])))
+    assert [r >> 1 for r in res] == [0xA0, 0x10, 0xDE, 0xAD, 0xBE], res
+    assert [r & 1 for r in res] == [0] * 5, res
+    assert dev.mem[0x10:0x13] == [0xDE, 0xAD, 0xBE]
+    res = await play(enc, enc.transaction(0x50, write=b"\x10", read=3))
+    assert [r >> 1 for r in res] == [0xA0, 0x10, 0xA1, 0xDE, 0xAD, 0xBE], res
+    assert [r & 1 for r in res] == [0, 0, 0, 0, 0, 1], res
+    res = await play(enc, enc.transaction(0x42))
+    assert res == [0x42 << 2 | 1], res
+    await b.run(200)
+    assert dev.log.count("start") == 4 and dev.log.count("stop") == 3, dev.log
+    assert (await b.read(A_FLAGS)) & 2 == 0
+
+
 EXTRA = {   # job -> (call, clocks estimate)
     "x_autobaud": (x_autobaud, 30_000),
     "x_dmx_bridge": (x_dmx_bridge, 120_000),
@@ -164,6 +204,7 @@ EXTRA = {   # job -> (call, clocks estimate)
     "x_dac": (x_dac, 200_000),
     "x_band": (x_band, 45_000),
     "x_vga_scene": (x_vga_scene, 850_000),
+    "x_i2c_stream": (x_i2c_stream, 40_000),
 }
 
 
@@ -232,7 +273,7 @@ def jobs():
 
 # ----- plan -----
 
-def plan(n, rtl_xml=None):
+def plan(n, rtl_xml=None, only=None):
     ns = {}
     if rtl_xml and os.path.exists(rtl_xml):
         for c in ET.parse(rtl_xml).getroot().iter("testcase"):
@@ -240,6 +281,10 @@ def plan(n, rtl_xml=None):
                 ns[c.get("name").removeprefix("test_")] = float(c.get("sim_time_ns")) / 20
     med = statistics.median(ns.values()) if ns else 20_000
     js = jobs()
+    if only:
+        unknown = set(only) - set(js)
+        assert not unknown, f"no such job: {sorted(unknown)}"
+        js = {j: js[j] for j in only}
     w = {j: (js[j]["clocks"] or ns.get(j, med)) + 2_500 for j in js}   # + overhead
     n = min(n, len(js))
     bins = [[0, []] for _ in range(n)]
@@ -312,7 +357,7 @@ def decode(outdir, level="gl"):
 
 # ----- table -----
 
-def table(outdir, md=False):
+def table(outdir, md=False, partial=False):
     """One row per shipped program: the jobs that ran it, clocks and pin
     edges compared on the gate level, mismatches, decoder verdicts."""
     res = {}
@@ -321,10 +366,14 @@ def table(outdir, md=False):
         if "level" in r and "job" in r:
             kind = "decode" if f.endswith(".decode.json") else r["level"]
             res.setdefault(r["job"], {})[kind] = r
-    rows, bad = [], []
+    rows, bad, missing = [], [], []
     for p in shipped():
         js = sorted(j for j, r in res.items()
                     if p in (r.get("gl") or r.get("rtl") or {}).get("programs", []))
+        if not js:
+            missing.append(p)
+            if partial:
+                continue
         gl = [res[j].get("gl") for j in js]
         clocks = sum(g["clocks_compared"] for g in gl if g)
         edges = sum(g["edges_compared"] for g in gl if g)
@@ -351,16 +400,21 @@ def table(outdir, md=False):
     n_bad = sum(1 for g in gl_all if not g["match"] or g["crashed"] or not (g["vs_rtl"] or {}).get("match"))
     decs = [r["decode"] for r in res.values() if "decode" in r]
     n_dec = sum(d["verdict"] == "PASS" for d in decs)
-    summary = {"programs": len(rows), "programs_ok": len(rows) - len(bad), "bad": bad,
-               "jobs": len(jobs()), "jobs_gl": len(gl_all), "jobs_gl_mismatch": n_bad,
+    want = len(res) if partial else len(jobs())
+    summary = {"partial": partial, "shipped": len(shipped()),
+               "programs": len(rows), "programs_ok": len(rows) - len(bad), "bad": bad,
+               "missing": [] if partial else missing,
+               "jobs": want, "jobs_gl": len(gl_all), "jobs_gl_mismatch": n_bad,
                "clocks_compared": tot_c, "edges_compared": tot_e,
                "decoder_checks": len(decs), "decoder_pass": n_dec}
     print(("\n**" if md else "\n") + f"{summary['programs_ok']}/{summary['programs']} programs; "
-          f"{len(gl_all)}/{len(jobs())} jobs on gates, {n_bad} with a mismatch; "
+          f"{len(gl_all)}/{want} jobs on gates, {n_bad} with a mismatch; "
           f"{tot_c:,} clocks and {tot_e:,} pin edges compared with the model; "
           f"decoders {n_dec}/{len(decs)} PASS" + ("**" if md else ""))
     json.dump(summary, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
-    return 0 if not bad and len(gl_all) == len(jobs()) else 1
+    if summary["missing"]:
+        print("not run on the gates (no job loads them): " + ", ".join(missing))
+    return 0 if not bad and rows and len(gl_all) == want else 1
 
 
 def main(argv=None):
@@ -368,6 +422,8 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--plan", type=int)
     ap.add_argument("--rtl")
+    ap.add_argument("--only", default="", help="space-separated jobs (--plan)")
+    ap.add_argument("--partial", action="store_true", help="--table of a --only run")
     ap.add_argument("--decode")
     ap.add_argument("--level", default="gl")
     ap.add_argument("--table")
@@ -378,12 +434,12 @@ def main(argv=None):
             print(f"{j:28} after={d['after']:<6} check={d['check']}")
         print(len(jobs()), "jobs")
     if a.plan:
-        print(json.dumps({"include": plan(a.plan, a.rtl)}))
+        print(json.dumps({"include": plan(a.plan, a.rtl, a.only.split() or None)}))
     if a.decode:
         r = decode(a.decode, a.level)
         return 0 if all(v["verdict"] == "PASS" for v in r.values()) else 1
     if a.table:
-        return table(a.table, a.md)
+        return table(a.table, a.md, a.partial)
     return 0
 
 
