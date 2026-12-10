@@ -348,6 +348,187 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
 - The existing model cross-check (`--check`) and the shipped-program tests in
   [`sw/tests/test_asm_timing.py`](../sw/tests/test_asm_timing.py) still pass.
 
+## A second class: balanced (draft)
+
+*Draft for owner review. The headline count and the public pages do not use
+this class yet.*
+
+**The gap.** The first class holds side-set to a stronger rule than other
+pin writes. With `out pins` or `set pins`, data may choose the value
+written but not the tick. With side-set, the copies must also run the same
+instruction on every tick, so the side-set value is fixed too. A Manchester
+encoder whose two arms take the same ticks but drive opposite side-set
+levels is therefore flagged, although no data can move any of its writes.
+
+**The claim.** [`sw/pemu/balanced.py`](../sw/pemu/balanced.py) calls a
+program **balanced** when this holds. Run one engine twice in the same
+environment, with only the data different, as in "The claim" above. Then on
+every tick both runs
+
+- write the same pin groups, which with side-set means both evaluate an
+  instruction or both sit in a delay;
+- make the same change to flags, FIFO levels and the MAC;
+- reach each wait on the same tick, at the same instruction, with the same
+  `wake` condition and result.
+
+And after a decision on data, the two runs are at the same instruction
+again within N ticks. The tool prints N.
+
+Data chooses the values written, side-set included, and through a `skip`
+whether a listed own write happens. So the set of ticks on which a pin
+*can* change does not depend on data. Whether it does change on one of
+those ticks is the encoding: a Manchester line has an edge at a bit
+boundary only when two equal bits meet. The claim is the one the first
+class already makes for `out pins`; it is weaker than the first class only
+for side-set values. The first class is unchanged, and a program in it is
+not re-examined here.
+
+**The check.** It is the first class's two-copy search
+(`timing._flags`, same code) with one rule removed: "with side-set, the
+copies run the same instruction". Every other rule stays. The copies are
+flagged when they differ on a tick in the pin groups written, in an event
+change, in reaching a wait, in the instruction they wait at, or in the
+armed `wake`; when a path runs past the last word; or when the search hits
+its limit. A branch on data therefore passes only if, on every pair of
+paths, each tick is an evaluation in both or a delay tick in both, with the
+same own pin groups and the same event changes. Equal arm length alone is
+not enough: a delay field that differs, with the sum the same, puts an
+evaluation and so a side-set write on a different tick.
+
+Two rules are added. The first is the rejoin rule, which gives the class
+its name. From every decision that is not a constant or an event, a second
+small search (`rejoin_bound`) sends two copies different ways and follows
+every way either can go until both are in the same state with the same
+delay left. If a pair can come round to itself first, the runs can stay
+apart for ever and the program is flagged. Otherwise the longest path is N.
+Ticks stalled at a wait both copies share are not counted. Without this
+rule a pulse whose width is a data loop count, followed by nothing, would
+pass: with side-set and no delays every tick is a write in both runs, so
+the first search has nothing to compare. It also rejects an encoder that
+keeps a level in the PC with no frame to bring the runs together; that is
+cautious.
+
+The second: a balanced program must not read a pin: no `wait` on a
+pin or an edge, no `wake pin`, `skip pin`, `jmp pin`, `in pins` or `mov`
+from the pins. Its own pin levels now depend on data, the tool does not
+model the pin map, and a pin it reads may be one it drives. For a wait
+that would break "the same environment". For `jmp pin`, `skip pin` and
+`in` the search already treats the pin as data, so the rule is stricter
+than the argument needs. The first class's pin-feedback rule (`_feedback`)
+uses the pin map when the configuration gives one. This rule does not: the
+map has no side-set base, so every pin read is barred.
+
+**Why it holds.** The argument of "The argument" above is an induction on
+ticks: while no flag is raised, both copies have made the same event
+changes on the same ticks, so every decision on an event goes the same way
+in both. The same-instruction rule is not used in that induction. It
+only made the conclusion stronger for side-set (equal values). Each step
+needs three things of the instruction a copy evaluates, and all three are
+still compared: its pin groups, its event changes, and whether it can
+stall. The side-set *value* of an instruction is read by nothing inside
+the engine: no register, count, flag, FIFO level or decision depends on it
+(isa.md section 2.1; the model's `Engine.execute` writes it to the pin
+outputs and reads it nowhere). It can return only through a pin, and the
+added rule excludes every pin read. So removing the rule cannot change
+what either copy does next, and the induction goes through as before, with
+"same instruction, same side-set value" replaced by "same groups written".
+
+The rejoin rule only removes programs, so it cannot break that argument.
+Its own claim holds because the second search follows more than real runs
+can do. Take two real runs and the last tick on which their abstract states
+were equal. They left it by a decision that went two ways: not a constant
+(one way only), and not an event (in step and in the same environment, an
+event reads the same in both). So the pair is one the search starts from.
+Every later step of the two runs is a step the search follows, since it
+takes every successor of each copy, and at a shared wait both complete or
+both trap. All its paths end within N ticks.
+
+The cases, one by one:
+
+| Case | What the check does |
+|---|---|
+| Arms of different length | A tick is an evaluation in one copy and a delay tick in the other: the groups differ, flagged |
+| Same length, different delay fields | The same |
+| A loop whose count is data | The copies leave the loop on different ticks. If a FIFO access, flag change, wait or own pin write follows on different ticks, the first search flags it. If none ever does, the rejoin rule does: the copy in the loop and the copy past it form a pair that repeats |
+| A wait, a blocking `pull`/`push`, `mput`/`mget` inside one arm | One copy reaches a wait the other does not: flagged |
+| The same wait in both arms, at different words | Flagged (the copies must wait at the same instruction) |
+| Autopull or autopush inside an arm | It is a wait: as above |
+| A stalled tick | Both copies stall at the same instruction, so the side-set written while stalled is even the same value |
+| A cancelled instruction (`skip`) | Takes its ticks and writes side-set in both; its own pin groups count as written, as in the first class |
+| A wait's timeout trap | Both copies trap together, from the same instruction |
+| A flag set or cleared in one arm, or on different ticks | Flagged. So other engines see the same flags on the same ticks |
+| Host-set X, Y, CRC | Unchanged from the first class (the provenance table) |
+| Several engines | Each engine's flag and FIFO changes are on the same ticks, so it is the same environment for the others. Its pin *values* are data to them: an engine that waits on a pin another engine drives from data is outside the claim, as it already is for `out pins` |
+| Pin feedback | Excluded by the pin rule. The oracle's loopback environments show the rule is needed: a wait on the side-set pin, placed before the branch, passes the first search and the data moves its writes |
+
+**The oracle.** `oracle` in
+[`sw/tests/test_timing_balanced.py`](../sw/tests/test_timing_balanced.py)
+is the model-only oracle above with one change to the record: for side-set
+it keeps that side-set was written on a tick, not which instruction wrote
+it. Everything else is compared as before (own pin groups, flags set and
+cleared, TX pops, RX pushes, MAC commands). `apart` in the same file
+measures, on the model, the longest stretch on which two data values are at
+different instructions; it must not exceed N.
+
+**Tests.** The same file holds:
+
+- a Manchester transmitter (start bit and 16 bits, 4 ticks per half bit,
+  the level carried in which of two tails runs). The first class flags it
+  and its oracle sees the data; the balanced check passes it and the
+  write-tick oracle sees nothing move. On the model the pin carries the
+  Manchester code of five words, is written on the same ticks for all of
+  them, and changes only on those ticks. N is 135, a whole word;
+- a pulse-width code with equal arms (the WS2812 shape);
+- negatives, each flagged and, where data moves a write, seen by the
+  oracle: an arm one tick longer, a delay field that differs, a wait
+  inside one arm, an own pin write in one arm, a flag set in one arm,
+  autopull at different words, running past the end, a data loop count
+  before a `pull`;
+- the rejoin rule: a data pulse width followed by a halt, and a level kept
+  in the PC for ever, pass the first search and are flagged;
+- the pin rule: each kind of pin read disqualifies an otherwise balanced
+  program, and with loopback the model shows why;
+- Judge 3's 21 counterexample files: every one is still flagged;
+- programs without side-set: the two classes always agree, and
+  `timing._flags` is checked to use the side-set width for the removed
+  rule only;
+- a family of 20,736 side-set programs built around one decision with two
+  arms (three data decisions and one constant one, 12 arm words with
+  delays, pin writes, a flag, FIFO accesses and a wait, two joins, three
+  tails), each in 3 configurations. Every member called balanced is run by
+  the oracle and by `apart`. Run in full on a Mac on 10 Dec: of 62,208 variants, 1,092 were balanced, 17,424 fixed and 43,692 flagged, and the data moved none of the balanced ones. The test runs 500 members. The free alphabets of the
+  exhaustive check are not used: in 1,080 random side-set variants none had
+  a data `jmp` with equal arms.
+
+**The shipped programs.** Of the 48 configurations that write pins, 17 are
+in the first class and none of the other 31 is balanced
+(`python3 -m pemu.balanced --shipped`; `test_shipped_recount`). The 31 are
+flagged for what they do, not for the side-set rule: a count, length or
+duration taken from the data (eth_tx, jtag, qspi_read, swd, tone, synth,
+replay, edges, the VGA scenes), a choice of frame shape (mdio read or
+write, i2c and SMBus start, stop and ACK handling, onewire reset), a reply
+to received bits (CAN, LIN, PS/2, DALI, DHT22, the USB device, the SPI
+device), bit stuffing (hdlc_tx), a wait on a pin it drives from data
+(i2c_stream), or arms that differ on purpose (ws2812_bridge: a 0 is 10
+ticks, a 1 is 11). So the class does not change
+the count. It lets a user write a branching encoder with side-set and have
+the tool confirm it.
+
+**Limits of this class.**
+
+- The claim is about when pins are written, not their levels. A side-set
+  program with no delays writes on every tick, so inside the N ticks the
+  claim says little about its side-set pins. Its event and wait ticks are
+  still fixed.
+- N is an upper bound. For the pulse code the tool prints 8 and the model
+  shows 3.
+- A balanced program reads no pins, so a transceiver cannot be balanced.
+- Two arms that wait at different instructions for the same thing are
+  flagged, though they could be fine.
+- It rests on the first class's search and inherits its assumptions (next
+  section) and any hole in it. The independent syntactic check does not
+  cover it: a balanced program has a decision on data by definition.
+
 ## What is assumed, not shown
 
 - **The environment.** The claim holds only if the environment is the same in
