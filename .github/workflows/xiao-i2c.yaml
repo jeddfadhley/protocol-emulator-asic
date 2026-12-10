@@ -1,0 +1,84 @@
+# XIAO RP2040 as an I2C target for Chronium (sw/pemu/i2c_xiao.py,
+# sw/xiao/i2c_target.py): MicroPython built from pinned source, the device
+# script compiled by its mpy-cross and run under its unix port with the heap
+# locked during every bus event, and the host test on the reference model.
+# workflow_dispatch needs the file on the default branch; until then a run is
+# started by creating a branch whose name starts with xiao-i2c.
+name: xiao-i2c
+on:
+  create:
+  workflow_dispatch:
+env:
+  MICROPYTHON_SHA: 0fd6c573ea815774668bbb16b8e197c8822368b2   # micropython/micropython tag v1.29.0
+jobs:
+  micropython:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'xiao-i2c')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib libffi-dev pkg-config
+      - name: Fetch MicroPython (pinned)
+        run: |
+          mkdir mp && cd mp && git init -q && git fetch -q --depth 1 https://github.com/micropython/micropython "$MICROPYTHON_SHA" && git checkout -q FETCH_HEAD
+          git rev-parse HEAD
+      - name: Build mpy-cross, the unix port and the SEEED_XIAO_RP2040 firmware
+        run: |
+          make -C mp/mpy-cross -j4
+          make -C mp/ports/unix submodules
+          make -C mp/ports/unix -j4
+          make -C mp/ports/rp2 BOARD=SEEED_XIAO_RP2040 submodules
+          make -C mp/ports/rp2 BOARD=SEEED_XIAO_RP2040 -j4
+      - name: The firmware has machine.I2CTarget with hard IRQs
+        run: |
+          python3 - mp/ports/rp2/build-SEEED_XIAO_RP2040/firmware.uf2 <<'EOF'
+          import struct, sys
+          d = open(sys.argv[1], "rb").read()
+          img = b"".join(d[i + 32:i + 32 + struct.unpack("<I", d[i + 16:i + 20])[0]]
+                         for i in range(0, len(d), 512))
+          for name in (b"I2CTarget", b"IRQ_READ_REQ", b"IRQ_WRITE_REQ", b"IRQ_ADDR_MATCH_WRITE",
+                       b"readinto", b"deinit"):
+              assert name in img, name
+              print("found", name.decode())
+          EOF
+          grep -n "MICROPY_PY_MACHINE_I2C_TARGET_HARD_IRQ" mp/ports/rp2/mpconfigport.h
+      - name: Device script compiles for MicroPython and passes with the heap locked
+        run: |
+          mp/mpy-cross/build/mpy-cross -o i2c_target.mpy sw/xiao/i2c_target.py
+          mp/ports/unix/build-standard/micropython sw/xiao/check_i2c_target.py sw/xiao/i2c_target.py | tee -a $GITHUB_STEP_SUMMARY
+          # Control: one allocation in the handler must fail the check
+          sed 's/        BUF\[0\] = MEM\[S\[PTR\]\]/        junk = [1, 2]\n        BUF[0] = MEM[S[PTR]]/' sw/xiao/i2c_target.py > broken.py
+          ! grep -q "junk" sw/xiao/i2c_target.py && grep -q "junk" broken.py
+          if mp/ports/unix/build-standard/micropython sw/xiao/check_i2c_target.py broken.py; then echo "control not caught"; exit 1; fi
+          echo "control (allocation in the handler) caught" | tee -a $GITHUB_STEP_SUMMARY
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp mp/ports/rp2/build-SEEED_XIAO_RP2040/firmware.uf2 out/micropython-v1.29.0-SEEED_XIAO_RP2040.uf2
+          cp i2c_target.mpy sw/xiao/i2c_target.py out/
+          echo "micropython $MICROPYTHON_SHA" > out/sources.txt
+          arm-none-eabi-gcc --version | head -1 > out/toolchain.txt
+          (cd out && sha256sum *.uf2 i2c_target.py i2c_target.mpy | tee SHA256SUMS) | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xiao-i2c-firmware
+          path: out
+  sim:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'xiao-i2c')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/requirements.txt
+      - name: Tests (model, controls, device script under CPython)
+        working-directory: sw
+        run: python -m pytest -q -n 4 tests/test_i2c_xiao.py tests/test_fpga_host.py
+      - name: The board command on the model, default settings (full scan, 100 kHz)
+        working-directory: sw
+        run: python -m pemu.i2c_xiao sim --out ../out/sim | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xiao-i2c-sim
+          path: out
