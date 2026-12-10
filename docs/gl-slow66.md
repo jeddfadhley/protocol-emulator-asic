@@ -1,11 +1,20 @@
-# Timed gate level at the signed-off clock (66 MHz)
+# Gate level with cell delays at a 66 MHz clock
 
-The layout is constrained and signed off at a 15.151515 ns clock (66 MHz,
-`src/config.json` `CLOCK_PERIOD`). This page reports simulations of the
-signed-off routed netlist at that clock with the layout's own cell delays,
-at the slow corner (1.08 V, 125 C) and the fast corner (1.32 V, -40 C).
-Firmware and the rest of the docs are written for 50 MHz; nothing here
-changes that.
+The layout was built with a 15.151515 ns clock (66 MHz, `src/config.json`
+`CLOCK_PERIOD`) and passes the Tiny Tapeout template's static timing there.
+Our own, stricter constraints pass at 50 MHz and miss at 66 MHz
+([signoff-extra.md](signoff-extra.md)), and 50 MHz is the run clock. This
+page reports simulations of the routed netlist with a 15.15 ns clock and
+the layout's own cell delays, at the slow corner (1.08 V, 125 C) and the
+fast corner (1.32 V, -40 C).
+
+**What these runs do and do not show.** They apply cell delays from the
+sign-off SDF. The SRAM macros are untimed, wire (interconnect) delays are
+not applied, and there are no setup/hold checks. A path that starts at a
+memory therefore runs without the macro's clock-to-output delay, which
+static timing does count. So a pass shows that the
+logic gives the right pins with cell delays at each corner. It does not
+show that the layout meets 66 MHz; that question belongs to static timing.
 
 All numbers come from GitHub Actions run
 [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)
@@ -13,6 +22,18 @@ All numbers come from GitHub Actions run
 [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349)
 (chip tests), workflow `.github/workflows/gl-slow66.yaml` on branch
 `gl-slow66`.
+
+Run 48419321349 shows red. Its 24 chip-test shards and their merge job
+passed (178 of 178 at both corners). The job that failed is `fuzz-merge`,
+the random-program comparison: it compared each corner's pins with the
+RTL's from the first sampled row, before reset, where the gates' pins are
+not yet defined. The comparison now starts after each case's reset, and
+the random programs were rerun green as 48445320927. The chip tests were
+not rerun in that workflow; their green record at 66 MHz is `gl-timed`
+run [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619)
+(181 of 181 at the slow, typical and fast corners, with a later test list
+that has three more tests, `test_engine_corners_2` and
+`test_pin_input_isolation` among them).
 
 ## What was simulated
 

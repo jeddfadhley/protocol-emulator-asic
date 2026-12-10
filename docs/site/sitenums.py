@@ -23,6 +23,9 @@ STORY_SHORT = "Clock-correct."
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
 STORY_LINE = "The data can't move an edge."
 STORY_SMALL = "For programs that don't branch or wait on data. A checker tells you which ones."
+# Fix round 1 after judge round 6 (judge 4, owner approved via the coordinator, 10 Dec): the landing page's first line says
+# plainly what the chip is; STORY_SHORT and STORY_LINE follow it as the short brand line. tools/selfcheck.py checks the order.
+LANDING_WHAT = "One chip that speaks many hardware protocols, each loaded as a short program."
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
@@ -205,15 +208,21 @@ N = {
     "power-vga": "13.62",
     "power-eth": "14.18",
     # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48495657715 (main f2512eed, green; earlier 48440733149 was red on an RTL-harness check, fixed in 737a6b9d), typ corner, 20 ns.
-    "glp-programs": "67",
+    "glp-programs": "67",          # of the 68 programs that are not superoptimiser variants; i2c_stream is newer than the run
+    # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
+    # plus four shorter variants found by the superoptimiser); a configuration is a program with the engine settings the
+    # timing table lists (73: pulse_bits is listed twice). The timing counts (18, 30, 25, 48) are configurations.
+    "programs": "72",
+    "programs-gl": "68",
     "glp-jobs": "155",
     "glp-clocks": "12,892,597",
     "glp-edges": "145,022",
     "glp-mismatches": "0",
     "glp-decoders": "27 of 27",
     "glp-run": 48495657715,
-    # 66 MHz timed gate level at the slow and fast corners (docs/gl-slow66.md): chip tests run 48419321349, random programs
-    # against the model run 48445320927. Power-on with every flop and SRAM word X (docs/gl-xprop.md): run 48445324960.
+    # 66 MHz cell-delay gate level at the slow and fast corners (docs/gl-slow66.md): chip tests run 48419321349 (its 24 test
+    # shards and their merge are green; the run is red because its fuzz-merge job compared pins sampled before reset, fixed
+    # and rerun green as 48445320927, the random programs). The green record of the chip tests at 66 MHz is gl-timed-66-run. Power-on with every flop and SRAM word X (docs/gl-xprop.md): run 48445324960.
     "gl-slow66-count": "178 of 178",
     "gl-slow66-run": "48419321349",
     "gl-slow66-random": "200 of 200",
@@ -230,7 +239,8 @@ N = {
     "soak-bert-errors": "0",
     "soak-reruns": "11",
     # The five "Check it yourself" commands on clean machines (docs/repro-check.md): run 48473470266, all five pass on
-    # Ubuntu 24.04 (container and runner); on macOS four pass and check 3 runs in the Codespace (needs Icarus 12).
+    # Ubuntu 24.04 (container and runner, both jobs green); on macOS four pass and check 3 is skipped (needs Icarus 12),
+    # and the macOS job's compare step counts that skip as a failure, so the run as a whole shows red. No green rerun yet.
     "repro-check-run": "48473470266",
     # Private container replays of the sigrok-cli judges (stranger/REPLAYS-RESULTS.md, private run 48444487290).
     "judge-replays": "28 agree, 0 differ",
@@ -281,7 +291,7 @@ N = {
     "mutate-gaps": "3",
     "mutate-open": "0",
     # Board-run witness folders (test/board/README.md, branch board-witness 0cbeaf73): python3 tools/check_witness.py.
-    "witness-folders": "10",
+    "witness-folders": "11",       # 10 of 9 Dec plus the lab I2C witness of 10 Dec (test/board/2026-12-10-lab/i2c/witness): 7 PASS, 4 FAIL
     "witness-recorded-fail": "4",
     # WS2812 on the board (test/board/2026-12-09-capture/README.md): low times outside the datasheet's +-150 ns; fixed in d41a6622,
     # recaptured PASS in test/board/2026-12-09-capture-ws2812 (T0L 835 to 840 ns, T1L 470/475 to 480 ns).
@@ -338,19 +348,30 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 # timing claim (STORY_CLAIM), its condition (STORY_CONDITION) and the short count. tools/selfcheck.py checks the
 # write-up carries these verbatim, in this order. The README and landing page keep STORY_SENTENCE and COVERED_SENTENCE.
 WRITEUP_WHAT = "Chronium is one chip that speaks many hardware protocols, each loaded as a short program."
+# Fix round 1 after judge round 6 (judges 1 and 4): the problem is in the first paragraph, and the first 100 words say what
+# is new next to a generic programmable-I/O block: the proof, the per-program timing tool and the added hardware.
+WRITEUP_PROBLEM = ("A fixed circuit cannot learn a new protocol. A small processor can, but its firmware usually tests each bit "
+                   "and branches, the two paths take different times, and the data moves the edges.")
+WRITEUP_NEW = ("Programmable I/O blocks avoid that for straight-line programs, informally. Chronium proves it on the whole "
+               "chip, at the pads; its assembler checks each program and names the line that breaks it; and its engines add "
+               "waits with timeouts, a CRC unit, a line decoder, a packet memory and room for a whole USB device.")
 WRITEUP_BLIND = (f"To test whether it can run protocols nobody planned for, fresh AI agents with no project history each wrote "
                  f"a transmitter from the manual, blind, for one of the 68 logic-level decoders in sigrok, an open-source "
-                 f"logic-analyser toolkit. The decoders accepted {BLIND_TOTAL}, {N['blind-first']} at the first attempt. "
-                 f"That is transmit only, judged in simulation, and the agents could read the decoder's source.")
+                 f"logic-analyser toolkit. The decoders accepted {BLIND_TOTAL}, {N['blind-first']} at the first attempt "
+                 f"(transmit only, judged in simulation; the agents could read the decoder's source).")
 COVERED_SHORT = (f"Today {N['timing-fixed']} of the {N['timing-writers']} shipped programs that drive pins qualify, "
                  f"{_covered[0]} and {_covered[1]} among them; the other {N['timing-flagged']}, such as "
                  f"{' and '.join(_others)}, are flagged and checked by tests instead.")
 
 # The clock and timing summary, pasted on the README, write-up, info.md and site (one wording everywhere).
-TIMING_SUMMARY = (f"Timed gate-level simulation passes at {N['signoff-clock']} on all three corners. Our own timing constraints pass at {N['run-clock']}; "
+# Fix round 1 after judge round 6 (judge 2): say exactly what the gate-level runs simulate, and lead with the run clock.
+GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks"
+TIMING_SUMMARY = (f"Our own timing constraints pass at {N['run-clock']} (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle); "
                   f"at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths). "
                   f"At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle "
-                  f"({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} only if the clock is high for 55% of the period.")
+                  f"({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} only if the clock is high for 55% of the period. "
+                  f"Gate-level simulation passes at {N['run-clock']} and at {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
+                  f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing above.")
 IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the strap tops: worst {N['ir-worst']} at 1.08 V with the "
               f"Ethernet loopback workload, {N['ir-vectorless']} without it.")
 
@@ -360,5 +381,5 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules ({N['blind-first']} of 68 at the first attempt), judged on the reference model; the 68th in one "
-               f"labelled follow-up. Runs on a Basys 3 FPGA board; simulated with cell delays at {N['signoff-clock']} on three corners; "
-               f"our own timing constraints pass at {N['run-clock']}.")
+               f"labelled follow-up. Runs on a Basys 3 FPGA board; our own timing constraints pass at {N['run-clock']}; "
+               f"gate-level simulation with cell delays only passes at {N['run-clock']} and {N['signoff-clock']} on three corners.")

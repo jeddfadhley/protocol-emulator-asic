@@ -92,7 +92,7 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 |---|---|---|---|
 | PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps, side-set | tracked in each copy; a `jmp` counts as no decision only if its full 9-bit target, in its own page and in every page a `page` just before it can arm, is the next word (new); with side-set, different PCs on a tick both evaluate are flagged (new) |
 | X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways; once the copies differ, each host-set value carries its base register and decrement count, and only equal entries count as equal (new); copies with a host-derived value of no known relation are not merged (new) |
-| ISR, OSR contents | yes | `mov`, `out pc`, `mput` | always data |
+| ISR, OSR contents | yes | `mov`, `out pc`, `mput` | OSR: always data. ISR: data after an `in`, constant 0 after `mov isr, null` or a `push`, and after `mov isr, x` it keeps X's host-set symbol **without** the base-and-decrement entry X, Y and CRC carry (a known hole, below) |
 | ISR and OSR bit counts | yes (a cancelled `in`, `out`, `pull`, `push`) | autopush, autopull, `ifempty`, `iffull`, `osre` | tracked in each copy wherever read (now also for non-blocking `ifempty`/`iffull`) |
 | WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy; a different condition, a different result in the two copies, or a data-valued `wake` at a wait is flagged (new: the result) |
 | TX, RX FIFO levels | yes (CE2) | blocking `pull`/`push`, autopull, autopush, `txdata`, `rxfull` | a FIFO access in one copy only is flagged (new) |
@@ -103,6 +103,35 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 | TIMED_OUT, RX/TX_OVERFLOW, STALLED | yes | the host only; no instruction reads them | not compared (the host does not react) |
 | Divider, configuration | no | timing | fixed |
 | Instruction memory past the program | not part of the program | fetch, if the PC gets there | any path there is flagged (new) |
+
+## Known holes (10 December)
+
+A review on 10 December found two kinds of program that the tool does not
+flag although data moves a pin write on the model. Neither is fixed in the
+tool yet, so for programs of these shapes its verdict cannot be relied on.
+
+1. **A host-set value parked in ISR.** After the copies differ, X, Y and CRC
+   each carry which register's value they hold and how often it has been
+   decremented; ISR does not. A program that copies X into ISR, decrements X,
+   lets a data `skip` cancel a second `mov isr, x` in one copy only, and then
+   compares (`mov y, isr`, `jmp x!=y`) is taken as one joint decision, but the
+   two copies hold different values. In the 7-instruction example the pin
+   write lands on tick 6 with one data value and tick 14 with the other. The
+   timing table still lists both ticks; what fails is the claim above that
+   both runs can write on the same ticks.
+2. **`SHIFT.CRC_FCS` is not modelled.** With that bit set, reading CRC
+   returns the bit-reversed complement of the value written, so `mov y, crc`
+   then `mov crc, y` changes CRC while the tool's label for it stays the same.
+   The tool's configuration has no field for the bit.
+
+The reviewer read the 18 shipped configurations that qualify and reported
+that none has a data decision before a host-valued ISR is read and none
+uses `CRC_FCS`, so the count of 18 should not rest on either hole. That was
+a reading of the programs, not a tool run. The enumerations below did not find these
+programs: their register alphabets have no ISR letter and their programs
+are shorter than six instructions. This is the fifth review round to find a
+program the tool wrongly passes, which is why the tool is described
+everywhere as tested, not proved.
 
 ## How it is tested
 

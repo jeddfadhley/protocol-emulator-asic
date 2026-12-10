@@ -5,7 +5,7 @@ project:
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000      # Run clock. Timed gate level passes at 66 MHz; own SDC passes at 50 MHz (docs/signoff-extra.md).
+  clock_hz:     50000000      # Run clock. Own SDC passes at 50 MHz. Gate-level sim (cell delays only: SRAMs untimed, no wire delays, no setup/hold checks) passes at 50 and 66 MHz (docs/signoff-extra.md).
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"          # Jane Street competition allocation (confirmed for the March 2027 CMOS5L shuttle)

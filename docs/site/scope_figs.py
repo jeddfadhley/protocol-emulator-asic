@@ -451,8 +451,9 @@ def copy(d):
     source = f'Measured {d["date"][8:]} Dec 2026 on the {d["board"].split(",")[0]} board with a {d["instrument"]} scope'
     return {
         "grid": ("Every edge lands on the grid",
-                 "Why it matters: for a program the timing tool passes, timing checked once holds for every byte: the data chooses whether an edge happens, never when.",
-                 f"{source}, infinite persistence. Both programs run on Chronium; the tone is the one its timing tool flags. "
+                 "Why it matters: check this program's timing once and it holds for every byte. Data decides whether an edge happens, never when.",
+                 f"{source}, infinite persistence. Both programs run on Chronium, and the two traces are on different time scales: about 10 ms across for the tone, about 200 µs for the UART. "
+                 "The tone is a deliberately data-timed program, which the timing tool flags; it is not a transmitter written the usual way. "
                  f"Bright trace: one sweep from the scope's data file, lowest and highest sample per column (UART: {len(g['edges_us'])} edges, "
                  f"each within {g['worst_edge_ns']:.1f} ns of a grid line). Glow behind it: every sweep the persistence collected, traced "
                  f"from the scope's screenshot (UART: {len(g['persisted_us'])} stacks of edges, all within one {g['persisted_px_us']} µs pixel of the grid).",

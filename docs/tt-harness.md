@@ -110,7 +110,7 @@ RP2350 would.
 | Another design selected, then `ensure()` reselects, resets and reloads | Pass | check 4 |
 | The datasheet's commands: `pemu_board.bringup()` (UART, record/replay, USB, Ethernet self-tests) | Pass | check 5 |
 | Same on tt-demoboard 46ae9120 | Pass | run 48418138263, second step |
-| Clock within the board range 1 Hz to 66.5 MHz and the 66 MHz input rating [TT-CLK, TT-GPIO] | Pass | 50 MHz run clock; the layout is signed off at 66 MHz (`docs/info.md`) |
+| Clock within the board range 1 Hz to 66.5 MHz and the 66 MHz input rating [TT-CLK, TT-GPIO] | Pass | 50 MHz run clock; the layout passes the template STA at 66 MHz, and our own constraints pass at 50 MHz (`docs/info.md`) |
 | Host SPI pins `ui_in[4:6]` are driven by the RP2350, so the input DIP switches must be off [TT-DB: switches left on also break shuttle detection on old firmware] | Documented | `docs/tt-demoboard.md`, "What you need" |
 | Outputs: 33 MHz maximum toggle rate [TT-GPIO, SkyWater figure] | Not checked here | no program on the demo board was audited for its fastest output edge rate |
 

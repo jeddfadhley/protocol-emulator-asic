@@ -12,6 +12,8 @@ Check 3's table entry is "open the run". So the job runs the local command named
 
 The jobs ran in three environments: a bare `ubuntu:24.04` container, GitHub's `ubuntu-24.04` runner and GitHub's `macos-latest` runner (arm64, Homebrew). The container got only `sudo curl ca-certificates python3 tzdata git` first, which a desktop install already has. Every step's output is in the run's artifacts.
 
+**The run shows red, and why.** Run 48473470266 concluded `failure`. Its two Ubuntu jobs are green: all five checks pass in the bare container and on the runner. Its macOS job ran checks 1, 2, 4 and 5, which pass, and skipped check 3, because Homebrew no longer ships Icarus Verilog 12 (item 2 below). The job's last step, "Compare with the docs and sitenums.py", counts that skip as a failure, so the job and the run end red. No rerun has ended green yet. The table below is this run's.
+
 ## Result: run [48473470266](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48473470266) (`repro-check` at 91782585)
 
 | Check | Command | Expected | ubuntu:24.04 container | Ubuntu 24.04 runner | macOS runner |

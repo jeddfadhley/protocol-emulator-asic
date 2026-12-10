@@ -2,7 +2,8 @@
 
 The Basys 3 board with the lock commit's Chronium bitstream (chip ID 0x5045, version 5, 50 MHz), a Rohde & Schwarz
 RTB2004 oscilloscope in a university lab, and four real devices. Results and their weak points:
-[write-up, "A scope and real devices"](../../../docs/writeup.md#a-scope-and-real-devices-10-december).
+[write-up, "A scope and real devices"](../../../docs/writeup.md#a-scope-and-real-devices-10-december) and
+[every result, each with its weak point](../../../docs/verification.md#lab-session-10-december-every-result).
 
 This is an FPGA, not silicon. Data and logs only; no videos or photos are published.
 

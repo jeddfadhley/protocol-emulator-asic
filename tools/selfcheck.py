@@ -6,7 +6,7 @@
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
 2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value; the write-up opens with
-   WRITEUP_WHAT and WRITEUP_BLIND, then STORY_CLAIM, STORY_CONDITION and COVERED_SHORT.
+   WRITEUP_WHAT, WRITEUP_PROBLEM and WRITEUP_NEW, then STORY_CLAIM, STORY_CONDITION and COVERED_SHORT, then WRITEUP_BLIND.
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
 from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, COVERED_SENTENCE, COVERED_SHORT, LIMITS, N, QUALIFYING, STORY_CLAIM,  # noqa: E402
-                      STORY_CONDITION, STORY_SENTENCE, WRITEUP_BLIND, WRITEUP_WHAT)
+                      STORY_CONDITION, STORY_SENTENCE, WRITEUP_BLIND, WRITEUP_NEW, WRITEUP_PROBLEM, WRITEUP_WHAT)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -108,7 +108,16 @@ WRITEUP_NUMS = [
     (r"\*\*(\d+ of \d+)\*\*: sigrok logic-level decoders accept", "blind-total", None),
     (r"(\d+) by the end of Round 3", "blind-first", None),
     (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
-    (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
+    (r"flagged ones, of the (\d+) that write pins", "timing-writers", None),
+    (r"Chronium ships (\d+) programs for", "programs", None),
+    (r"for (\d+) protocols\. With the engine settings", "protocols", None),
+    (r"they make (\d+) \*\*configurations\*\*", "timing-configs", None),
+    (r"The (\d+) include UART transmit", "timing-fixed", None),
+    (r"The (\d+) flagged ones", "timing-flagged", None),
+    (r"\*\*Programs on the gates\.\*\* (\d+) programs ran", "glp-programs", None),
+    (r"of the (\d+) as they stand", "programs", None),
+    (r"with at least (\+[\d.]+ ns) of setup slack", "sdc-50-worst", None),
+    (r"(\d+ of \d+) at the same corners at 66 MHz", "gl-timed-66-count", None),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"register write takes about (\d+) clocks", "spi-write-clocks", None),
@@ -212,10 +221,12 @@ def check_writeup(bad):
     # The lead is the tagline alone (owner: no condition directly under the headline). The next paragraph says what the
     # chip is and gives the blind result with its scope; the one after it carries the precise claim, its condition in the
     # next sentence, and the short count (judge round 5).
-    if f"\n{STORY_LINE}\n\n{WRITEUP_WHAT} {WRITEUP_BLIND}\n\n" not in text:
-        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph of WRITEUP_WHAT and WRITEUP_BLIND (sitenums.py)")
-    if f"{STORY_CLAIM} {STORY_CONDITION} {COVERED_SHORT}\n" not in text:
-        bad.append("writeup: STORY_CLAIM, STORY_CONDITION and COVERED_SHORT do not close the second paragraph verbatim (sitenums.py)")
+    # Fix round 1 after judge round 6: the first paragraph says what it is, the problem and what is new; the blind result
+    # is the third paragraph, still above the first figure.
+    if f"\n{STORY_LINE}\n\n{WRITEUP_WHAT} {WRITEUP_PROBLEM} {WRITEUP_NEW}\n\n" not in text:
+        bad.append("writeup: the lead is not STORY_LINE alone, followed by a paragraph of WRITEUP_WHAT, WRITEUP_PROBLEM and WRITEUP_NEW (sitenums.py)")
+    if f"\n\n{STORY_CLAIM} {STORY_CONDITION} {COVERED_SHORT}\n\n{WRITEUP_BLIND}\n" not in text:
+        bad.append("writeup: the second paragraph is not STORY_CLAIM, STORY_CONDITION and COVERED_SHORT, followed by WRITEUP_BLIND (sitenums.py)")
     if not text.index(WRITEUP_WHAT) < text.find(STORY_CLAIM) < text.index("\n![", text.index(WRITEUP_WHAT)):
         bad.append("writeup: the timing claim is not between the opening and the first figure")
     for pat, key, norm in WRITEUP_NUMS:
@@ -331,6 +342,12 @@ def main():
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", readme))):
         if run not in values:
             bad.append(f"README cites run {run}, which is not a sitenums value")
+    # The landing page says plainly what the chip is before the short brand line (fix round 1 after judge round 6).
+    from sitenums import LANDING_WHAT
+    front = (ROOT / "docs" / "site" / "front.py").read_text()
+    hero = front.split("def hero():", 1)[-1].split("\ndef ", 1)[0]
+    if not 0 <= hero.find("escape(LANDING_WHAT)") < hero.find("escape(STORY_SHORT)") < hero.find("escape(STORY_CLAIM)"):
+        bad.append("front.py hero(): LANDING_WHAT, then STORY_SHORT, then STORY_CLAIM, in that order")
     check_writeup(bad)
     check_power(bad)
     check_soak(bad)

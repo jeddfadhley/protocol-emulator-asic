@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
+from sitenums import STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_SUMMARY, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -55,7 +55,7 @@ def phone_flow(steps, cls=""):
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
           ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
-          ("Board", "Basys 3 FPGA; self-tests pass; 6 of 10 witness runs pass, 4 FAIL kept")]
+          ("Board", "Basys 3 FPGA; self-tests pass; 7 of 11 witness runs pass, 4 FAIL kept")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
@@ -73,10 +73,11 @@ def next_page(url, label):
 
 def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
-<p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
-<p class="lede">One chip speaks many hardware protocols, each loaded as a short program. sigrok’s decoders accept {t("blind-total")} transmitters that fresh AI agents wrote blind from the manual ({t("blind-first")} at the first attempt; transmit only, in simulation).</p>
-<p class="lede">{escape(STORY_CLAIM)}</p>
-<p class="lede">Scope: {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins, UART and SPI among them; the rest are flagged and checked by tests. <a href="verification.html#limits">Limits</a></p>
+<p class="desc">{escape(LANDING_WHAT)}</p>
+<p class="tagline"><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)}</p>
+<p class="lede">To test protocols nobody planned for, fresh AI agents wrote 68 transmitters blind. sigrok, an open-source logic-analyser toolkit, accepted {t("blind-total").replace(" of 68", "")} (transmit only, in simulation).</p>
+<p class="lede">{escape(STORY_CLAIM)} That is proved for the design, and holds today for {t("timing-fixed")} of the {t("timing-writers")} shipped configurations that drive pins; a tool flags the rest. <a href="verification.html#limits">Limits</a></p>
+<p class="lede">On an FPGA board on 10 December, an audio codec and an I²C target answered it, a network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames, and a lab scope showed its timing grid. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
 {hero_spin()}</div>'''
@@ -93,7 +94,7 @@ def hero_spin():
             f'<img src="{SPIN}-poster.png" width="960" height="720" fetchpriority="high" decoding="async" '
             'alt="Pixel-art view of the signed-off layout, layers slightly pulled apart: orange power straps over pink, '
             'blue and purple wiring, four pale SRAM blocks, on a magenta grid"></picture></div>'
-            f'<figcaption>The signed-off layout (Tiny Tapeout, IHP 130 nm, {t("tile")}), drawn from its GDS; simulated with cell delays at {t("signoff-clock")} on three corners, our own timing constraints pass at {t("run-clock")}. '
+            f'<figcaption>The signed-off layout (Tiny Tapeout, IHP 130 nm, {t("tile")}), drawn from its GDS. '
             '<br><a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
@@ -148,7 +149,7 @@ REQUIRED = [
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
     return ('<section class="proto" id="protocols"><p>UART, SPI, I2C, USB, Ethernet and CAN are programs of 2 to 64 instructions, '
-            'like all 27 shipped protocols (72 programs in 73 configurations, 48 of which write pins; the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+            'like most of the 72 shipped programs, which cover 27 protocols (the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
 def limits_list():
@@ -207,7 +208,7 @@ def writeup_hero():
     The words are that figure's own headline line and the start of its caption."""
     from scope_figs import DATA, copy
     _, why, caption, _ = copy(json.loads(DATA.read_text()))["grid"]
-    measured = ". ".join(caption.split(". ")[:2]) + "."
+    measured = ". ".join(caption.split(". ")[:3]) + "."   # where it was measured, the two time scales, what the tone is
     w, h = svg_size(FIGS / "scope-hero.svg")
     pw, ph = svg_size(FIGS / "scope-grid-phone.svg")
     alt = escape(SCOPE_ALT["grid"])
@@ -258,8 +259,8 @@ def evidence_rows():
         ("Gates equal RTL; gate-level simulation",
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With cell delays from the sign-off SDF at "
          f"{t('gl-timed-clock')} (20 ns clock), the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')} (the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test)."
-         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners.",
-         "Wire delays, setup/hold checks and SRAM timing (those rest on static timing analysis); three long bit-error-rate tests.", run("gl-timed-run", "Timed run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
+         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners (a later test list, with three more tests).",
+         "Whether the layout meets a clock speed: the SRAM macros are untimed, there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, and speed rests on static timing analysis. Three long bit-error-rate tests.", run("gl-timed-run", "Timed run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + (f" All 68 through SPI on the RTL: {t('rtl-all68')} ({run('rtl-all68-run', 'run')})." if N["rtl-all68"] else ""),
@@ -267,7 +268,7 @@ def evidence_rows():
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
-         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, widths not yet counted.", '<a href="#on-the-board">Below</a>'),
+         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts.", '<a href="#on-the-board">Below</a>'),
         ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
          f"{t('signoff-slack')}. {TIMING_SUMMARY} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
          f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
@@ -309,7 +310,7 @@ def on_the_board():
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<p><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
+<p><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">The session in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} with the host hammering the chip. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>

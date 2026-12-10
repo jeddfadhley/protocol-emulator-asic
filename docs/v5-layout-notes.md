@@ -23,7 +23,7 @@ and the resizer logs of the same run).
 | Fan-out | two max-fan-out violations at each corner against the project's own limit of 8 (no slew or capacitance violation) |
 | Density | placement density setting 55% (60% and 65% did not route); timing-driven placement raised its own target to 60.5% (`GPL-0110`); utilisation 61.4% with macros, 53.0% of the area the macros leave |
 | DRC, LVS, antenna | 0, 0, 0 (KLayout full deck; Netgen with cells and SRAMs as black boxes; [GDS read-back](layout-eq.md) checks the cell shapes and wiring) |
-| Simulation | timed gate level at 50 MHz only (cell delays from the SDF, run 48388480514); nothing simulated at 66 MHz |
+| Simulation | gate level with cell delays from the SDF: 178 of 178 chip tests at three corners at 50 MHz (run 48388480514) and 181 of 181 at 66 MHz (run 48442610619, a later test list). SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks: these runs show the logic is right with cell delays, not that the layout meets a clock speed |
 
 ## Working log (historical)
 
