@@ -488,7 +488,7 @@ class Tracker:
                 self.miss("edge" if edge else "write", f"clock {clock}: write from pc {pc}, past the program")
             self.stall_pc = None
             return
-        inf = timing.step_info(prog, self.cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0))
+        inf = timing.step_info(prog, self.cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0, 0))
         is_anchor = inf.kind == "anchor"
         stalled = e.stalled and not fx.ev_timed_out
         first = self.stall_pc != pc
