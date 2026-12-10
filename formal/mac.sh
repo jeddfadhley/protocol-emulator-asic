@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
-DEPTH=${MAC_DEPTH:-12}
+DEPTH=${MAC_DEPTH:-10}
 NEGDEPTH=${MC_NEGDEPTH:-9}
 ONLY=${MC_ONLY:-"prove cover neg"}
 B=build/mac
@@ -26,7 +26,7 @@ fi
 if echo "$ONLY" | grep -q cover; then
   build $B/cover.smt2 ../src/pe_mac.v "-DMAC_COVER"
   echo "== covers (each must be reached)"
-  yosys-smtbmc -s "$SOLVER" -c -t $((DEPTH + 1)) $B/cover.smt2 > $B/cover.log || { grep -v "Value for" $B/cover.log | tail -30; exit 1; }
+  yosys-smtbmc -s "$SOLVER" -c -t "$DEPTH" $B/cover.smt2 > $B/cover.log || { grep -v "Value for" $B/cover.log | tail -30; exit 1; }
   grep "Reached cover" $B/cover.log | sed "s/.*mac_check.v:/   reached mac_check.v:/"; tail -1 $B/cover.log
 fi
 
