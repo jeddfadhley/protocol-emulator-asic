@@ -301,8 +301,25 @@ Basys 3:
 - **Use a hub.** Put a cheap USB 2.0 hub between the Mac and the cut
   cable, so that a wiring mistake damages the hub and not the Mac. VBUS
   (red) stays unconnected.
+- **A USB-C port needs a CC resistor.** A Mac's USB-C port turns on 5 V
+  and its USB data lines only after it sees a 5.1 kΩ pull-down (Rd) from
+  CC to GND in the plug (USB Type-C specification, "Rd"). A USB-C
+  plug to bare-wire adapter made for powering things usually has one: with
+  only the adapter plugged in, red to black should read about 5 V. If it
+  reads 0 V, the Mac will never see the device; use a USB-C hub or a USB-C
+  to USB-A adapter and a cut USB-A cable instead.
+- **The pull-up from parts to hand.** 1 kΩ + 1 kΩ in series, in parallel
+  with 10 kΩ ∥ 10 kΩ, is 1.43 kΩ, inside the 1.425-1.575 kΩ of USB 2.0
+  section 7.1.5.
 
 Unplug the cable before the Mac sleeps.
+
+**One command.** `tools/usb_keyboard_mac.sh --bit FILE.bit "text"` does
+steps 1 to 7 below: it checks the board, the chip ID and the clock, records
+the macOS USB log, runs `usb-keyboard`, closes the Keyboard Setup
+Assistant and brings a TextEdit window to the front once the Mac has
+configured the keyboard, then saves `ioreg`, `system_profiler` and
+`hidutil` output next to the witness folder (as `<folder>-macos`).
 
 **Run.**
 
@@ -312,7 +329,10 @@ Unplug the cable before the Mac sleeps.
 3. Run `python3 -m pemu.fpga usb-keyboard "Chronium typed this" --delay 10`,
    then plug the cable into the hub. The window lists each request as
    macOS sends it. After SET_CONFIGURATION it waits 10 s before typing.
-4. macOS may open the Keyboard Setup Assistant for an unknown keyboard.
+4. On a Mac laptop with Apple silicon, macOS first asks "Allow accessory
+   to connect?" for a new USB device (System Settings, Privacy & Security).
+   Nothing enumerates until you click Allow.
+   macOS may then open the Keyboard Setup Assistant for an unknown keyboard.
    Close it (or film it: it shows that macOS saw a keyboard). Then click
    into the TextEdit window before the 10 s are over.
 5. The line should appear in TextEdit. The command then prints
@@ -331,7 +351,9 @@ Unplug the cable before the Mac sleeps.
    - `hidutil list | grep -i 0x1209` lists it as a HID device (keyboard
      usage page 1, usage 6).
 7. For the record, capture the system log while plugging in:
-   `log stream --info --predicate 'senderImagePath CONTAINS "IOUSBHost"'`.
+   `log stream --style compact --info --predicate 'senderImagePath CONTAINS[c] "IOUSBHost" OR senderImagePath CONTAINS[c] "AppleUSB"'`
+   (no `sudo` needed). Afterwards, `log show --last 5m` with the same
+   predicate recovers it.
    Save it with the `usb-keyboard` window, the date, the commit and the
    bitstream hash.
 
