@@ -141,3 +141,15 @@ def test_timing_tool_qualifies():
     for cfg in shipped_cfgs("i2c_stream"):
         res = analyse(PROG, cfg)
         assert res.complete and res.writes_pins and not res.flags, res.flags
+
+
+def test_timing_soundness_brute_force():
+    """The soundness check of tests/test_timing_sound.py on this program: runs
+    that differ only in the TX words write pins, set flags and move FIFO
+    levels on the same ticks (the environment, SCL included, held equal)."""
+    from test_timing_sound import trace
+    for cfg in shipped_cfgs("i2c_stream"):
+        for env in range(12):
+            base = trace(PROG, cfg, ("i2c_stream", env), 0, ticks=600)[0]
+            for d in range(1, 8):
+                assert trace(PROG, cfg, ("i2c_stream", env), d, ticks=600)[0] == base, (env, d)

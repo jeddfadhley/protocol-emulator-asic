@@ -75,7 +75,7 @@ def out(rows):
 def test_i2c_audit():
     rows = audit("i2c")
     assert out(rows) == {("i2c_master", "Fast-mode 400 kHz", 66, "tLOW")}
-    sm = {r.limit.param: r for r in rows if r.clock == 50e6 and r.setting.startswith("Standard")}
+    sm = {r.limit.param: r for r in rows if r.program == "i2c_master" and r.clock == 50e6 and r.setting.startswith("Standard")}
     assert sm["tLOW"].worst == pytest.approx(5.0) and sm["tHD;STA"].worst == pytest.approx(4.0)
 
 

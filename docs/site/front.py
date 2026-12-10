@@ -124,8 +124,10 @@ REQUIRED = [
      [("sw/programs/spi_master.pasm", "Program"), ("formal/prog/spi_master_spec.v", "Proof"), SIGROK]),
     ("SPI device", "<code>spi_device</code> 19", "sigrok decoder; chip tests", "Done in simulation",
      [("sw/programs/spi_device.pasm", "Program"), SIGROK]),
-    ("I2C controller", "<code>i2c_master</code> 27", "Bounded proof; sigrok decoder. Clock stretching and timeout. No I2C target program.",
-     "Done in simulation", [("sw/programs/i2c_master.pasm", "Program"), ("formal/prog/i2c_master_spec.v", "Proof"), SIGROK]),
+    ("I2C controller", "<code>i2c_master</code> 27, <code>i2c_stream</code> 10", "Bounded proof (<code>i2c_master</code>); sigrok decoder. Clock stretching and timeout. "
+     "<code>i2c_stream</code> takes host-planned fixed-rate bus symbols and is not flagged by the timing tool. No I2C target program.",
+     "Done in simulation", [("sw/programs/i2c_master.pasm", "Program"), ("sw/programs/i2c_stream.pasm", "Stream mode"),
+                            ("formal/prog/i2c_master_spec.v", "Proof"), SIGROK]),
     ("USB low speed", "<code>usb_ls_tx</code> 8, <code>usb_ls_rx</code> 10", "sigrok USB decoders (transmit and sniffer)",
      "Simulation; not yet tried with a real host",
      [("sw/programs/usb_ls_tx.pasm", "Program"), ("sw/tests/test_usb.py", "Tests"), ("@reference.html#usb-low-speed-device", "Device firmware")]),
@@ -143,7 +145,7 @@ REQUIRED = [
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
     return ('<section class="proto" id="protocols"><p>UART, SPI, I2C, USB, Ethernet and CAN are programs of 2 to 64 instructions, '
-            'like all 27 shipped protocols (71 programs in 72 configurations, 47 of which write pins; the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+            'like all 27 shipped protocols (72 programs in 73 configurations, 48 of which write pins; the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
 def limits_list():

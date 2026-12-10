@@ -59,7 +59,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 72 program configurations; 31 flagged (0 of them because the analysis did not complete); model check: 454194 pin writes, 209458 edges, 0 mismatches.
+**Summary:** 73 program configurations; 31 flagged (0 of them because the analysis did not complete); model check: 458562 pin writes, 210602 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -89,6 +89,7 @@ instructions are anchors (`--config`).
 | [hdlc_rx](#hdlc_rx) | autopush at 16 | 2 | 0 | no output pins | 0 / 0 / 0 |
 | [hdlc_tx](#hdlc_tx) | CRC_OUT | 1 | 89 | yes: line 52 | 20120 / 6770 / 0 |
 | [i2c_master](#i2c_master) | defaults | 3 | 48 | yes: line 21, 37, 45 | 8894 / 4229 / 0 |
+| [i2c_stream](#i2c_stream) | autopull at 15, PUSH_THRESH 5 | 2 | 6 | no | 4368 / 1144 / 0 |
 | [i2s](#i2s) | autopull at 16 | 1 | 17 | no | 14667 / 14333 / 0 |
 | [irda_rx](#irda_rx) | defaults | 3 | 0 | no output pins | 0 / 0 / 0 |
 | [irda_tx](#irda_tx) | Y = 0 | 1 | 2 | no | 5180 / 775 / 0 |
@@ -1056,6 +1057,29 @@ instructions are anchors (`--config`).
 ;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
 ;   line 37 `jmp !x, next         side 1` decides on X: one copy writes side-set pins (direction), SET pins (direction), the other side-set pins (direction) on the same tick
 ;   line 45 `jmp !x, byte         side 1` decides on X: with side-set, the copies run different instructions on the same tick (`jmp rstart           side 1` and `set y, 8             side 1`), so data chooses the side-set value written or when a pulse ends
+```
+</details>
+
+<details id="i2c_stream"><summary><b>i2c_stream</b>: fixed ticks</summary>
+
+```
+; timing: i2c_stream (10 words; config: autopull at 15, PUSH_THRESH 5)
+; after restart (first tick = 0):
+;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 0
+; after timeout trap of `wait 1 pin 1 timeout [1]` (line 37):
+;   line   43 mov pindirs, null                OUT pins (direction): tick 1
+;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
+; after `out pindirs, 1      [4]` (line 35) completes:
+;   line   35 out pindirs, 1      [4]          OUT pins (direction) (as it completes): tick 0
+;   line   36 set pindirs, 0                   SET pins (direction): tick 5
+;   line   37 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 6
+; after `wait 1 pin 1 timeout [1]` (line 37) completes:
+;   line   35 out pindirs, 1      [4]          OUT pins (direction): tick 5
+;   line   36 set pindirs, 0                   SET pins (direction): tick 10
+;   line   40 out pindirs, 2                   OUT pins (direction): tick 4
+;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
+;   line   37 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 11
+; no decision on data changes when a pin is written
 ```
 </details>
 

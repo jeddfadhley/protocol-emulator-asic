@@ -276,7 +276,7 @@ def scene_ladder(d, narrow):
             g = (text(16, 170, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 198, line, "", DIM, size=15)
                  + f'<g transform="translate(314 {num(76 + (210 - h) / 2)})">{body}</g>')
         s.append(f'<g{K(o=window)}>{g}</g>')
-    label = ("Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 72 program "
+    label = ("Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 73 program "
              "configurations, the gate netlist equal to the RTL at 2,813 points, the layout read back from the GDS, and the "
              "reflex delay measured on the FPGA board in a 20 ns band. A sixth rung, silicon, is dashed: not made yet.")
     return svg(W, H, label, "".join(s), narrow)

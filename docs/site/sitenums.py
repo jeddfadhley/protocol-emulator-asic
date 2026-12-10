@@ -58,7 +58,7 @@ LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 and ws2812_bridge (equal-length data arms) are flagged since the spec audit (a 1 is 11 ticks).
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
 ]
@@ -137,13 +137,13 @@ N = {
     "chip-tests-pass": "183 of 184",
     "test-run": "48342849103",
     # Assembler timing table: docs/timing-table.md summary, regenerated on release-prep (python3 -m pemu.timing --doc).
-    "timing-configs": "72",
-    "timing-edges": "209,458",
+    "timing-configs": "73",
+    "timing-edges": "210,602",
     "timing-mismatches": "0",
     "timing-nowrite": "25",
-    "timing-fixed": "16",
+    "timing-fixed": "17",
     "timing-flagged": "31",
-    "timing-writers": "47",  # 72 configurations less the 25 that write no pin
+    "timing-writers": "48",  # 73 configurations less the 25 that write no pin
     "firmware-proofs": "Eight",
     "mutants": "81 of 81",
     "eq-points": "2,813",
@@ -311,10 +311,10 @@ def run(key, label):
 # What the guarantee covers today, driven by docs/timing-table.md (rows whose "Data can move a write" is "no").
 # Pasted verbatim after STORY_CONDITION on the landing page, README and write-up (tools/selfcheck.py checks). When a
 # program moves into the qualifying set, regenerate the table and paste the new sentence.
-_PROTOCOL_NAMES = [("uart_tx", "UART"), ("spi_", "SPI"), ("i2c_", "I²C"), ("i2s", "I²S"), ("mdio", "MDIO"),
+_PROTOCOL_NAMES = [("uart_tx", "UART"), ("spi_", "SPI"), ("i2c_stream", "I²C (stream mode)"), ("i2s", "I²S"), ("mdio", "MDIO"),
                    ("irda_tx", "IrDA"), ("hdlc_tx", "HDLC"), ("dshot", "DShot"), ("pdm_", "PDM"), ("prbs_", "PRBS"),
                    ("vga_", "VGA"), ("sd_", "SD command")]
-_FLAGGED_EXAMPLES = ["I²C", "USB", "Ethernet", "CAN"]
+_FLAGGED_EXAMPLES = ["the main I²C program", "USB", "Ethernet", "CAN"]
 
 
 def _qualifying_programs():
