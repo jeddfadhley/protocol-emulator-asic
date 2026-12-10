@@ -246,44 +246,54 @@ def outline(s, X, base, scale, start, width, total):
     s.o.append(f'<path d="{d}V{base}" fill="none" stroke="{C["N"]}" stroke-width="2"/>')
 
 
-def board_reflex():
-    """The reflex histograms against what the prediction looks like through a 5 ns sampler.
+def board_reflex(phone=False):
+    """The reflex histograms against what the prediction looks like through a 5 ns sampler (wu-board-reflex.svg, and
+    wu-board-reflex-phone.svg: the same chart 390 wide with each label above its row, for phones).
 
     Bin j holds delays in ((j-1)*5, j*5] ns (sw/pemu/boardprobe.py, band()). A delay spread evenly over one clock (20 ns)
     therefore fills a band one clock + one sample = 25 ns wide on the sample grid (board.measured_band), with the bar
     heights board.expected gives (pink outline). During program-memory writes the proof allows an edge one clock later:
-    the same rule gives the blue-grey band. The position is the board's pad and wire delay, fitted on the no-traffic run.
-    Every bar is checked to lie inside a drawn band."""
+    the same rule gives the blue-grey band. The position is the board's pad and wire delay, fitted on the no-traffic run
+    (docs/board-probe.md says so; the drawing does not). Every bar is checked to lie inside a drawn band."""
     r = json.load(open(os.path.join(DATA, "reflex.json")))
     TS, CLK = 5, 20
     start = r["bands"]["none"]["start_ns"]                     # 60 ns + the fitted pad delay, one position for all rows
-    modes = [("none", "No host traffic", "5,000 edges", "20.0 ± 0.3 ns"),
-             ("hammer", "Host hammering the chip", "5,000 edges", "19.9 ± 0.3 ns"),
-             ("imem", "Host writing engine 0's program memory", "20,000 edges", "20.0 ± 0.1 ns")]
-    s = Svg(530, "Reflex delay measured on the board",
-            "Histograms of the delay from input falling to output rising, measured on the Basys 3 board with a "
+    modes = [("none", "No host traffic", "5,000 edges"),
+             ("hammer", "Host busy talking to the chip", "5,000 edges"),
+             ("imem", "Host rewriting a program", "20,000 edges")]
+    width = 390 if phone else 800
+    step, top = (140, 78) if phone else (115, 60)
+    base = top + 3 * step                                      # y of the axis ticks
+    s = Svg(base + (150 if phone else 108), "Reflex delay measured on the board",
+            "Histograms of the delay from the input falling to the answer rising, measured on the Basys 3 board with a "
             "XIAO RP2040 sampling every 5 ns, so each bar is one 5 ns sample. A delay spread over one clock (20 ns) shows "
             "through that sampler as a band one clock plus one sample wide, 25 ns, drawn in pink with the expected bar "
-            "heights outlined. With no traffic, with the host hammering the chip, and with the host writing engine 0's "
-            "program memory, every edge lies in that band and the bars match the outline. During program-memory writes, "
+            "heights outlined. With no traffic, with the host busy talking to the chip, and with the host rewriting a "
+            "program, every edge lies in that band and the bars match the outline. During the program rewrite, "
             "8 of 20,000 edges came exactly one clock later; they lie in a second band by the same rule, the one case the "
-            "proof allows. The band's position is the board's pad and wire delay, fitted.")
-    s.title(16, 30, "Reflex delay on the board: one clock wide, whatever the host does")
-    x0, x1 = 230, 770
+            "proof allows.")
+    s.head = s.head.replace(f'viewBox="0 0 {800} ', f'viewBox="0 0 {width} ').replace('width="800"', f'width="{width}"')
+    if phone:
+        s.title(16, 28, "The answer arrives inside one clock,")
+        s.title(16, 48, "whatever the host does")
+    else:
+        s.title(16, 30, "The answer arrives inside one clock, whatever the host does")
+    x0, x1 = (16, 374) if phone else (250, 770)
     lo, hi = 65, 120
     X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
     PINK_FILL, ALLOW = "#4A2A40", "#2E3A4C"
     pa, pb = measured_band(start, CLK)
     la, lb = measured_band(start + CLK, CLK)
-    for i, (key, name, n, fit) in enumerate(modes):
-        y = 60 + i * 115
+    for i, (key, name, n) in enumerate(modes):
+        y = top + i * step + (30 if phone else 0)
         hist = dict(r["results"][key]["hist"])
         total = r["results"][key]["events"]
-        s.text(16, y + 30, name if len(name) < 26 else "Host writing engine 0's", 14, "t", bold=True)
-        if len(name) >= 26:
-            s.text(16, y + 48, "program memory", 14, "t", bold=True)
-        s.text(16, y + (68 if len(name) >= 26 else 50), n, 13, "m")
-        s.text(16, y + (86 if len(name) >= 26 else 68), "band width " + fit, 13, "m")
+        if phone:
+            s.text(16, y - 10, name, 15, "t", bold=True)
+            s.text(374, y - 10, n, 13, "m", "end")
+        else:
+            s.text(16, y + 40, name, 15, "t", bold=True)
+            s.text(16, y + 60, n, 13, "m")
         bands = [(pa, pb)] + ([(la, lb)] if key == "imem" else [])
         if key == "imem":
             rect(s, X(la), y, X(lb) - X(la), 82, ALLOW)
@@ -296,18 +306,24 @@ def board_reflex():
         outline(s, X, y + 82, scale, start, CLK, total)
         s.line(x0, y + 82, x1, y + 82, "fr")
         if key == "imem":
-            s.text((X(pb) + X(lb)) / 2, y + 40, "8 edges, exactly", 12, "t", "middle")
-            s.text((X(pb) + X(lb)) / 2, y + 54, "one clock later", 12, "t", "middle")
+            s.text((X(pb) + X(lb)) / 2, y + 36, "8 edges,", 13, "t", "middle")
+            s.text((X(pb) + X(lb)) / 2, y + 53, "one clock later", 13, "t", "middle")
+    ay = base + (30 if phone else 0) - 3
     for ns in range(70, 121, 10):
-        s.line(X(ns), 402, X(ns), 407, "fr")
-        s.text(X(ns), 422, f"{ns}", 12, "m", "middle")
-    s.text((x0 + x1) / 2, 442, "delay from input falling to output rising (ns); each bar is one 5 ns sample", 13, "m", "middle")
-    rect(s, 16, 459, 22, 13, PINK_FILL, C["N"], 1.5)
-    s.text(46, 470, "predicted: one clock + one 5 ns sample; pink outline: the expected bars", 13, "t")
-    rect(s, 16, 481, 22, 13, ALLOW, C["R"], 1)
-    s.text(46, 492, "allowed: one clock later while the host writes program memory (the case the proof allows)", 13, "t")
-    s.text(16, 518, "Position: the board's pad and wire delay, fitted (12.4 ns after the chip's own 60-80 ns).", 12, "m")
-    s.save("wu-board-reflex.svg")
+        s.line(X(ns), ay, X(ns), ay + 5, "fr")
+        s.text(X(ns), ay + 21, f"{ns}", 13, "m", "middle")
+    s.text((x0 + x1) / 2, ay + 42, "delay from input to answer, in nanoseconds", 13, "m", "middle")
+    ly = ay + 70
+    rect(s, 16, ly - 11, 22, 13, PINK_FILL, C["N"], 1.5)
+    s.text(46, ly, "one clock, as predicted" + ("" if phone else " (drawn one 5 ns sample wider, for the timer's step)"), 13, "t")
+    if phone:
+        s.text(46, ly + 18, "(drawn 5 ns wider, for the timer's step)", 13, "m")
+    ly += 40 if phone else 22
+    rect(s, 16, ly - 11, 22, 13, ALLOW, C["R"], 1)
+    s.text(46, ly, "one clock later: allowed by the proof" + ("" if phone else " while the host rewrites a program"), 13, "t")
+    if phone:
+        s.text(46, ly + 18, "while the host rewrites a program", 13, "m")
+    s.save("wu-board-reflex-phone.svg" if phone else "wu-board-reflex.svg")
 
 
 def board_bridge():
@@ -407,7 +423,7 @@ def claim(dark=False):
     T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
     o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
     T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
-    T(16, 496, "Why it matters: edge times are calculable in advance; timing shows only which listed edges occurred.", 14, INK, bold=True)
+    T(16, 496, "You can work out every edge time before the chip runs. The data only decides which edges appear.", 14, INK, bold=True)
     title = STORY_SHORT
     desc = (f"Two bytes, 0x{a['byte']:02X} and 0x{b['byte']:02X}, sent by two programs on the reference model. Top: a transmitter that tests "
             f"each bit and branches (not a shipped program; the assembler flags it); its edges land up to {worst * ns:.0f} ns after the "
@@ -465,4 +481,4 @@ def ws2812_windows():
 
 
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge(); claim(); claim(dark=True); ws2812_windows()
+    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); ws2812_windows()

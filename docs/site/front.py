@@ -72,12 +72,18 @@ def next_page(url, label):
 # ---------------------------------------------------------------- landing
 
 def hero():
+    """What the chip is, the problem, the fix, three results, three limits: the write-up's opening, shorter (judge panel
+    round 7, judge 4). The brand line follows them. tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
+<p class="lede">Ordinary firmware tests each bit and branches, so the data moves the signal's edges. In Chronium the program fixes when a pin can change. The data only chooses whether it does.</p>
+<ul class="hero-points">
+<li><b>It runs protocols nobody planned for.</b> AI agents wrote 68 transmitters blind. sigrok's open-source decoders accepted {t("blind-total").replace(" of 68", "")}. <a href="results.html">Results</a></li>
+<li><b>The timing is proved, then measured.</b> The measured spread on an FPGA board was one clock wide. <a href="verification.html#timing-proof">The proof</a></li>
+<li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></li>
+</ul>
+<p class="lede hero-limits">The blind tests were transmit only, in simulation. The timing guarantee covers {t("timing-fixed")} of the {t("timing-writers")} programs that drive pins. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
 <p class="tagline"><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)}</p>
-<p class="lede">To test protocols nobody planned for, fresh AI agents wrote 68 transmitters blind. sigrok, an open-source logic-analyser toolkit, accepted {t("blind-total").replace(" of 68", "")} (transmit only, in simulation).</p>
-<p class="lede">{escape(STORY_CLAIM)} That is proved for the design, and holds today for {t("timing-fixed")} of the {t("timing-writers")} shipped configurations that drive pins; a tool flags the rest. <a href="verification.html#limits">Limits</a></p>
-<p class="lede">On an FPGA board on 10 December, an audio codec and an I²C target answered it, a network stack answered 10 of 10 pings over 10 Mb/s Ethernet frames, and a lab scope showed its timing grid. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
 {hero_spin()}</div>'''
@@ -99,9 +105,9 @@ def hero_spin():
 
 
 TILES = [
-    ("blind-total", None, "sigrok decoders (61 protocols + 7 measurement decoders) accept a blind-written transmitter in simulation: 60 at the first attempt, 67 with retries.", "results.html", "Results"),
-    ("pad-outputs-all", "15 of 15", "output pins: proved that data cannot add a pin-change instant.", "verification.html#timing-proof", "The proof"),
-    ("reflex-band", None, "spread on an FPGA board, fitted from 5 ns samples: one clock, as predicted.", "writeup.html#measured-on-an-fpga-board", "Board results"),
+    ("blind-total", None, "sigrok decoders accept a blind-written transmitter, in simulation.", "results.html", "Results"),
+    ("pad-outputs-all", "15 of 15", "output pins covered by the timing proof.", "verification.html#timing-proof", "The proof"),
+    ("reflex-band", None, "measured spread on an FPGA board: one clock.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
 
 
@@ -192,34 +198,14 @@ def svg_size(path):
 
 
 def phone_picture(markup):
-    """Every figures/scope-NAME.svg picture gets its figures/scope-NAME-phone.svg twin below 820 px."""
+    """Every figures/scope-NAME.svg picture, and the reflex chart, gets its figures/NAME-phone.svg twin below 820 px."""
     def one(m):
         phone = FIGS / (m[1] + "-phone.svg")
         if not phone.is_file():
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+)\.svg"[^>]*>', one, markup)
-
-
-def writeup_hero():
-    """The write-up's first picture: the lab scope's two persistence shots, a program whose data sets the timing above
-    one whose program does (scope_figs.py; the same data as the grid figure in the lab section, drawn 1040 wide).
-    The words are that figure's own headline line and the start of its caption."""
-    from scope_figs import DATA, copy
-    _, why, caption, _ = copy(json.loads(DATA.read_text()))["grid"]
-    measured = ". ".join(caption.split(". ")[:3]) + "."   # where it was measured, the two time scales, what the tone is
-    # The brand line is the caption's headline (owner, 10 Dec: the write-up's title says what the chip is). The figure's own
-    # "why" line follows it as a plain sentence, without its typed label.
-    why = re.sub(r"^Why it matters: ", "", why).split(". ")[0].rstrip(".") + "."
-    why = why[0].upper() + why[1:]
-    w, h = svg_size(FIGS / "scope-hero.svg")
-    pw, ph = svg_size(FIGS / "scope-grid-phone.svg")
-    alt = escape(SCOPE_ALT["grid"])
-    return (f'<figure class="wu-hero-fig"><picture><source media="(max-width:820px)" srcset="figures/scope-grid-phone.svg" width="{pw}" height="{ph}">'
-            f'<img src="figures/scope-hero.svg" width="{w}" height="{h}" alt="{alt}"></picture>'
-            f'<figcaption><b>{escape(STORY_SHORT)} {escape(STORY_LINE)}</b> <span>{escape(why)} {escape(measured)} This is an FPGA, not silicon. '
-            f'<a href="#a-scope-and-real-devices-10-december">The measurement</a></span></figcaption></figure>')
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -460,7 +446,7 @@ def writeup_page(text, render, extra=None):
     # On the site, links to the site are relative, and the board charts are the same files as on Verification and Demos.
     markup = markup.replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
     markup = markup.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")   # the same drawing in the site's dark colours
-    markup = markup.replace("figures/wu-board-reflex.svg", "figures/board-reflex.svg").replace("figures/wu-board-bridge.svg", "figures/board-bridge.svg")
+    markup = markup.replace("figures/wu-board-bridge.svg", "figures/board-bridge.svg")
     # Image paragraphs become figures; an italic paragraph right after an image is its caption.
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>\s*<p>\s*<em>((?:(?!</p>).)*?)</em>((?:(?!</p>).)*)</p>',
                     r'<figure class="wu-fig">\1<figcaption>\2\3</figcaption></figure>', markup, flags=re.S)
@@ -480,6 +466,8 @@ def writeup_page(text, render, extra=None):
         markup = markup[:first.start()] + markup[first.end():]
         if "wu-claim" in hook:
             # The opening figure becomes a scroll section; the figure itself is its fallback (scrolly.py).
+            # It is the page's one copy of the same-protocol contrast (judge panel round 7): the lab scope's picture
+            # is evidence, not explanation, and opens the lab section instead.
             hook = scrolly("claim", hook)
         # The layout loop: the markdown shows its poster; the site plays the loop (paused under reduced motion).
         loop = re.search(r'<img alt="([^"]*)" src="(media/render/pemu-v5-pixel-loop-(\d+))-poster\.png"\s*/?>', hook)
@@ -502,12 +490,13 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
-    lead += '<br><span class="wu-meta">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
+    lead += ('<br><span class="wu-meta"><span class="screen-only">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
+             '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
         hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
     return doc(subtitle or "Write-up", lead, hook, contents,
-               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"), hero=writeup_hero())
+               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
 
 
 def stack_table(body):

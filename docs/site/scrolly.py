@@ -154,7 +154,7 @@ def claim(d):
          f"Send two different bytes the usual way, testing each bit, and the edges drift up to {late:.0f} ns. "
          + '<a href="scrolly_branchy.pasm">That program</a>' + "."),
         ("Different data. Same edge times.",
-         f"The shipped transmitter: {gone} edges vanish, none moves. So the possible edge times can be calculated in advance, and timing reveals nothing beyond which of the listed edges happened."),
+         f"The shipped transmitter: {gone} edges vanish, none moves. So you can work out every edge time before the chip runs. The data only decides which of those edges appear."),
     ]
     return w + n, steps
 

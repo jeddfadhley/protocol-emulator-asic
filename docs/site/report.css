@@ -457,7 +457,7 @@ noscript svg {width:100%;height:auto}
  .hero {display:flex;flex-direction:column}
  .hero > .hero-text {display:contents}
  .hero-text > * {order:3}
- .hero-text > h1,.hero-text > .desc,.hero-text > .tagline {order:1}
+ .hero-text > h1,.hero-text > .desc,.hero-text > .desc + .lede {order:1}
  .hero > .hero-spin {order:2;align-self:center;width:min(100%,calc(45vh * 4 / 3 - 40px))}
  .hero .desc {margin-top:0}
 }
@@ -607,7 +607,8 @@ noscript svg {width:100%;height:auto}
  h2,h3 {break-after:avoid}
  .scroller {overflow:visible}
  a {text-decoration:none}
- .doc-head .lead a[href="writeup.pdf"] {display:none}
+ .screen-only {display:none!important}
+ .print-only {display:inline!important}
 }
 img.sized {height:auto}
 /* Eight nav items (Tour added): tighter gaps just above the menu breakpoint so the bar stays on one line */
@@ -633,9 +634,9 @@ img.sized {height:auto}
    instead of shrinking to 5 px text. The page itself never scrolls sideways. */
 @media(max-width:700px){
  .writeup .wu-fig:has(img[src*="v5-block-diagram"]),.writeup .wu-fig:has(img[src*="wu-tick-ruler"]),.writeup .wu-fig:has(img[src*="wu-ws2812"]),
- .writeup .wu-fig:has(img[src*="board-reflex"]),.writeup .wu-fig:has(img[src*="board-bridge"]) {overflow-x:auto}
+ .writeup .wu-fig:has(img[src$="/board-reflex.svg"]),.writeup .wu-fig:has(img[src*="board-bridge"]) {overflow-x:auto}
  .writeup .wu-fig img[src*="v5-block-diagram"],.writeup .wu-fig img[src*="wu-tick-ruler"],.writeup .wu-fig img[src*="wu-ws2812"],
- .writeup .wu-fig img[src*="board-reflex"],.writeup .wu-fig img[src*="board-bridge"] {min-width:640px;max-width:none;max-height:none;width:640px}
+ .writeup .wu-fig img[src$="/board-reflex.svg"],.writeup .wu-fig img[src*="board-bridge"] {min-width:640px;max-width:none;max-height:none;width:640px}
  .writeup .wu-fig:has(img[src*="v5-block-diagram"])::before,.writeup .wu-fig:has(img[src*="wu-tick-ruler"])::before,
  .writeup .wu-fig:has(img[src*="wu-ws2812"])::before {content:"Scroll sideways →";display:block;font-size:13px;color:var(--muted);margin-bottom:6px;position:sticky;left:0}
 }
@@ -658,3 +659,10 @@ img.sized {height:auto}
 @media(max-width:820px){.wu-hero {padding-top:28px}.report .wu-hero h1 .big {font-size:34px}.wu-hero-fig {padding:12px;margin-top:20px}
  .wu-hero-fig figcaption b {font-size:17px}.wu-hero + .doc {padding-top:24px}}
 @media print {.wu-hero {padding-top:0}}
+
+/* Judge panel round 7 (judge 4): the landing hero lists three results
+   and three limits; the PDF's first page carries a byline instead of the PDF link. */
+.print-only {display:none}
+.hero .hero-points {list-style:none;margin:14px 0 0;padding:0;max-width:34em}
+.hero .hero-points li {margin-top:8px}
+.hero .hero-limits {color:var(--muted);font-size:16px}

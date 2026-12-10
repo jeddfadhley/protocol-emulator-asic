@@ -389,12 +389,14 @@ def main():
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", readme))):
         if run not in values:
             bad.append(f"README cites run {run}, which is not a sitenums value")
-    # The landing page says plainly what the chip is before the short brand line (fix round 1 after judge round 6).
-    from sitenums import LANDING_WHAT
+    # The landing page says plainly what the chip is first; the short brand line comes after the problem, the fix, the
+    # results and the limits (judge panel round 7, judge 4). Its unit is "programs", as in the write-up.
     front = (ROOT / "docs" / "site" / "front.py").read_text()
     hero = front.split("def hero():", 1)[-1].split("\ndef ", 1)[0]
-    if not 0 <= hero.find("escape(LANDING_WHAT)") < hero.find("escape(STORY_SHORT)") < hero.find("escape(STORY_CLAIM)"):
-        bad.append("front.py hero(): LANDING_WHAT, then STORY_SHORT, then STORY_CLAIM, in that order")
+    if not 0 <= hero.find("escape(LANDING_WHAT)") < hero.find("hero-limits") < hero.find("escape(STORY_SHORT)"):
+        bad.append("front.py hero(): LANDING_WHAT first, then the limits line, then STORY_SHORT")
+    if "configurations" in hero:
+        bad.append('front.py hero(): says "configurations"; the landing page and the write-up say "programs"')
     check_writeup(bad)
     check_power(bad)
     check_soak(bad)

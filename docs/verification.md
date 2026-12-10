@@ -87,8 +87,9 @@ access over SPI, under a [pre-registered](../stranger/RTL-SPI-ALL.md) plan:
 [results](../stranger/RTL-SPI-ALL-RESULTS.md)). An earlier rerun of the 60
 counted through Round 3 gave 57 of 60 ([blind-controls.md](blind-controls.md)). FlexRay and LFAST fail because
 SPI cannot refill their FIFO fast enough; dcf77 misses its first minute
-marker at its 10 kHz clock. Round 4's seven and the follow-up have not
-been rerun on the RTL. No attempt has been rerun on the FPGA board,
+marker at its 10 kHz clock. The 68 are the 60 counted through Round 3 and
+Round 4's eight attempts. One of those eight, ir_irmp, is not among the
+counted 67. No attempt has been rerun on the FPGA board,
 though stranger/README.md rule 8 asked for it.
 
 **Judges.** Every counted trace decodes the same in sigrok-cli built from
@@ -567,7 +568,7 @@ The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab se
 | 8 | Two tones over I²S from packet RAM to a MAX98357A amplifier, no host | 763.0 and 1525.8 Hz; predicted 762.9 and 1525.9 Hz | Measured from a phone recording of the speaker; no scope shot of the I²S lines | [readings](../test/board/2026-12-10-lab/amp/readings.txt) |
 | 9 | A MIDI keyboard played the chip as a synthesizer | The Mac reads the keyboard over USB and writes Chronium's registers; Chronium makes every audio sample. Key event to last register write: median 1.7 ms over 480 notes, 2.2 ms over 560, worst 57 ms | Host time, not key-to-sound delay | [logs](../test/board/2026-12-10-lab/synth/readings.txt) |
 | 10 | SGTL5000 codec over I²C | CHIP_ID 0xA011; CLK_CTRL, I2S_CTRL, SSS_CTRL, ANA_POWER and DIG_POWER read back as written | No I²C decode on the scope | [log](../test/board/2026-12-10-lab/shield/log.txt) |
-| 11 | The codec played a melody through its headphone output | Notes near 700, 624, 588, 468, 880, 1112 and 832 Hz in the recording | Song commands not in the log; headphone jack, not line out; pitches not compared with prediction; a hum near 168 Hz, cause not found | [readings](../test/board/2026-12-10-lab/shield/readings.txt) |
+| 11 | The codec played a melody through its headphone output | Notes near 698, 622, 587, 466, 880, 1112 and 832 Hz in the recording | Song commands not in the log; the typed readings name two different songs; headphone jack, not line out; pitches not compared with prediction; a hum near 168 Hz, cause not found | [readings](../test/board/2026-12-10-lab/shield/readings.txt) |
 | 12 | XIAO RP2040 as an I²C target, 100 kHz | Only 0x50 answered; 16 random bytes each way matched at 0, 200 and 1,000 µs clock holding (longest measured 227 and 1,025 µs); trap below the hold time, then recovery | The I²C block is the RP2040's, its register file and clock holding are our script; hold times counted by the XIAO; no scope shot | [witness](../test/board/2026-12-10-lab/i2c/witness/README.md) · [log](../test/board/2026-12-10-lab/i2c/log.txt) |
 | 13 | 10 Mb/s Ethernet to the XIAO (our `eth_pico` firmware, third-party lwIP) | ARP answered; 10 of 10 pings; 22 frames, all with a good frame check; XIAO counted 0 bad | Two 3.3 V logic wires, no transformer or link pulses, so not 10BASE-T electrically; the Mac built the frames and their checks, Chronium did the line coding and timing; no scope shot | [capture](../test/board/2026-12-10-lab/eth/eth-pico-bench/tshark.txt) · [log](../test/board/2026-12-10-lab/eth/log.txt) |
 | 14 | Before the codec test, the shield's Teensy was reset to its factory program so it would not drive the shared lines | Scope at 1 MΩ: the I²C lines at 3.3 V (the shield's pull-ups), the five audio lines low | Scope only; the pull-up check was skipped | [readings](../test/board/2026-12-10-lab/teensy-wipe/readings.txt) |

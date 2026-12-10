@@ -12,7 +12,7 @@ Most protocols are defined by their timing. Ordinary firmware tests each bit and
 
 The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 18 of the 48 shipped programs that drive pins. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits)
 
-A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet block (the receivers share a line decoder for NRZI, Manchester and bit unstuffing): three small engines switch and sample pins on counted ticks, each from its own 512-word program SRAM, and a host loads programs and data over SPI. The RTL is that of lock commit `05ab685`.
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no UART, SPI or Ethernet block. Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. The receivers share one line decoder for NRZI, Manchester and bit unstuffing. The RTL is that of lock commit `05ab685`.
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
@@ -20,9 +20,19 @@ A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet blo
 
 ## Pin timing is fixed by the program
 
-Every instruction takes exactly 1 + delay ticks, plus any ticks spent waiting (a host write into an engine's program memory adds one clock); a proof checks one engine's RTL against a spec written from the manual, tick by tick ([ISA conformance](formal/isa.sh)). A separate proof by induction on the chip's top level (SPI slave, memories, MAC and line decoders cut to free inputs), at the pads and to the half clock (10 ns at 50 MHz), shows that data cannot add a pin-change instant, for runs of any length, under Theorem P's assumption that every value a branch or wait reads is equal in both copies; 48 deliberately broken versions must each fail (in a reduced harness: one step per clock, engines 1 and 2 off, no host reads). So, for programs that meet the condition above, the instants at which a program can change a pin can be worked out from its listing before it runs; the data only chooses which of those changes happen. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
+Every instruction takes exactly 1 + delay ticks, plus any ticks spent waiting. A proof checks one engine's RTL against a spec written from the manual, tick by tick ([ISA conformance](formal/isa.sh)).
 
-Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guarantee and 30 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof, and only `uart_tx` is proved end to end. UART transmit, the SPI controller and `ws2812` qualify; `ws2812` sends every bit in 11 ticks and meets the WS2812B V5 limits ([spec audit](docs/spec-audit.md)). `ws2812_bridge` is flagged: its 1 bit is one tick longer than its 0. The flagged required protocols, and why; for JTAG and SWD the host's command chooses read or write and the cycle count, and the gaps between commands are whole bits:
+A second proof covers the whole chip at the pads. It shows that data cannot add a pin-change instant, for runs of any length. Its condition is that every value a branch or wait reads is equal in both copies of the chip. So for programs that meet the condition, the listing tells you when a pin can change before the program runs. The data only chooses which of those changes happen. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
+
+Three details of that proof:
+
+- A host write into an engine's program memory adds one clock.
+- The proof cuts the SPI slave, the memories, the MAC and the line decoders to free inputs. It resolves time to the half clock, 10 ns at 50 MHz.
+- 48 deliberately broken versions of the proof must each fail. They run in a reduced harness, with one step per clock, engines 1 and 2 off and no host reads. The one-engine proof that `./reproduce.sh --only ni` runs has 17 weakened versions of its own.
+
+Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guarantee and 30 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof. Only `uart_tx` is proved end to end.
+
+UART transmit, the SPI controller and `ws2812` qualify. `ws2812` sends every bit in 11 ticks and meets the WS2812B V5 limits ([spec audit](docs/spec-audit.md)). `ws2812_bridge` is flagged, because its 1 bit is one tick longer than its 0. The tool flags these required protocols:
 
 | Protocol | Why the tool flags it |
 |---|---|
@@ -32,6 +42,8 @@ Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guaran
 | CAN (`can_tx`) | the transmitter reads the bus back for arbitration and ACK and stops driving when it loses, as CAN requires |
 | JTAG (`jtag`) | the firmware takes the cycle count (1 to 64) from the host's command word, so where a scan ends is data |
 | SWD (`swd`) | the firmware's command word sets each phase's bit count and direction (read or write) |
+
+For JTAG and SWD, the gaps between commands are whole bits.
 
 ## Required protocols
 
@@ -43,16 +55,18 @@ Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guaran
 | USB | [`usb_ls_tx`](sw/programs/usb_ls_tx.pasm) 8, [`usb_ls_rx`](sw/programs/usb_ls_rx.pasm) 10, [`usb_fs_rx`](sw/programs/usb_fs_rx.pasm) 36 | low speed transmit and sniff; full speed receive | USB device: enumerates as a vendor device and as a keyboard in simulation (model and RTL); not yet on real hardware ([`usb_ls_dev`](sw/programs/usb_ls_dev.pasm) 346, [`usb_ls_hid`](sw/programs/usb_ls_hid.pasm) 363) |
 | Ethernet 10BASE-T | [`eth_tx_fcs`](sw/programs/eth_tx_fcs.pasm) 31, [`eth_rx_line`](sw/programs/eth_rx_line.pasm) 31 | transmit and receive, CRC-32 frame check made and checked on chip | half duplex; frames limited by RAM and host link |
 
-27 protocols in all, as 72 programs (one `.pasm` file each: 68 plus four shorter variants found by a superoptimiser) in 73 configurations (a program with its engine settings; the timing counts are in configurations, and 48 of the 73 write pins), from 2 to 64 instructions, including CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812, plus a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](docs/new-protocols.md)
+27 protocols in all, as 72 programs in 73 configurations, from 2 to 64 instructions. They include CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812. Two larger programs are a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](docs/new-protocols.md)
+
+A program is one `.pasm` file. There are 68, plus four shorter variants found by a superoptimiser. A configuration is a program with its engine settings. The timing counts are in configurations, and 48 of the 73 write pins.
 
 ## Claims, evidence, rerun
 
 | Claim | Evidence | Rerun |
 |---|---|---|
 | Layout passes the Tiny Tapeout flow | GDS, precheck, DRC, LVS, antenna clean; passes the template STA at 66 MHz (generic I/O constraints, one RC corner), setup +0.617 ns slow; zero-delay gate level 181 of 184 (3 skipped). [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) · [Sign-off table](docs/v5-layout-notes.md#lock-layout-sign-off) | `gds` workflow |
-| The routed netlist runs the chip tests with timing | Cell delays from the sign-off SDF, 50 MHz: 178 of 178 tests pass at the slow, typical and fast corners; at 66 MHz, 181 of 181 at all three (a later test list, with three more tests). The SRAM macros are untimed, and there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, not that the layout meets a clock speed. [48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) · [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619) (66 MHz) | `gl-timed` workflow |
+| The routed netlist runs the chip tests with cell delays | Cell delays from the sign-off SDF, 50 MHz: 178 of 178 tests pass at the slow, typical and fast corners; at 66 MHz, 181 of 181 at all three (a later test list, with three more tests). The SRAM macros are untimed, and there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, not that the layout meets a clock speed. [48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) · [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619) (66 MHz) | `gl-timed` workflow |
 | The routed netlist equals the RTL | Sequential equivalence, 2,813 comparison points (registers matched, SRAMs as black boxes); a planted fault caught. [48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) | `gates-eq` workflow |
-| Data cannot add a pin-change instant | Inductive proof on the whole-chip RTL at the pads, assuming every decision input is equal in both copies; 48 of 48 broken versions fail. [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) | `./reproduce.sh --only pads -j4` |
+| Data cannot add a pin-change instant | Inductive proof on the whole-chip RTL at the pads, assuming every decision input is equal in both copies; 48 of 48 broken versions fail (the one-engine check `--only ni` has 17 of its own). [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) | `./reproduce.sh --only pads -j4` |
 | One engine does what the manual says | ISA conformance, from any reachable state; 15 of 15 planted mutations caught (9 in the spec, 6 in a copy of the RTL). [48385506852](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) (the `formal-pads` workflow name, run on branch `formal-isa-ci`, same `src/`) · [Scope](docs/verification.md#1-verification-matrix) | `formal/isa.sh` |
 | RTL and reference model agree | Lockstep co-simulation every clock: 150 random programs x 3,000 clocks in every CI run, 20 million random clocks in the long run. [48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) | `cd test && make TB=core` |
 | Firmware works on the whole chip through the real SPI pins | 183 of 184 chip tests pass (1 optional, skipped) against separately written device models. [48342849103](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103) | `./reproduce.sh --only chip -j4` |
@@ -61,7 +75,21 @@ Of the 48 shipped pin-writing configurations, 18 qualify for the all-data guaran
 
 ## Clock
 
-Run Chronium at **50 MHz**. The competition FAQ ("What clock frequency should I target?") says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)). Our own timing constraints pass at 50 MHz (worst setup slack +1.399 ns over every corner, pad delay and duty cycle); at 66 MHz they pass with 4 ns pad delays and miss by up to 0.8 ns with 5 ns pads (falling-edge-to-pad paths). At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle (+0.733 ns) and miss by 0.10 ns only if the clock is high for 55% of the period. Gate-level simulation passes at 50 MHz and at 66 MHz on all three corners with cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks: it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing above. The layout passes the template STA at 66 MHz (generic I/O constraints, one RC corner), setup +0.617 ns slow. Inputs: hold slack is negative (-1.37 ns slow) if an input may change right at the clock edge; every `ui_in`/`uio_in` pin enters a two-flop synchroniser, so this only moves a change by one clock; `rst_n` is not synchronised ([sign-off checks](docs/signoff-extra.md#what-the-negative-input-hold-means), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)). Firmware and docs assume 50 MHz. Power, estimated by the flow without activity at 66 MHz: 17.9 mW typical, 22.3 mW at the fast corner; about 13 mW at 50 MHz from gate-level activity ([power](docs/power.md)). IR drop with 26 voltage sources per net at the strap tops: worst 10.9 mV (1.01%) at 1.08 V with the Ethernet loopback workload, 9.6 mV without it.
+Run Chronium at **50 MHz**. Firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](docs/signoff-extra.md), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
+
+| Clock | Result under our own timing constraints |
+|---|---|
+| 50 MHz | Every setup check passes. The worst slack is +1.399 ns over every corner, pad delay and duty cycle |
+| 60 MHz | Passes with 5 ns pads at a 50% duty cycle (+0.733 ns). Misses by 0.10 ns if the clock is high for 55% of the period |
+| 66 MHz | Passes with 4 ns pad delays. Misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths |
+
+The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)). The layout passes the template STA at 66 MHz (generic I/O constraints, one RC corner), setup +0.617 ns slow.
+
+- **Gate-level simulation** passes at 50 MHz and at 66 MHz on all three corners. It uses cell delays from the sign-off SDF. The SRAM macros are untimed, and there are no wire delays and no setup or hold checks. So it shows the logic is right with cell delays, not that the layout meets a clock speed.
+- **Inputs.** Hold slack is negative (-1.37 ns slow) if an input changes right at the clock edge. Every `ui_in` and `uio_in` pin enters a two-flop synchroniser, so this only moves a change by one clock ([what it means](docs/signoff-extra.md#what-the-negative-input-hold-means)).
+- **Reset.** `rst_n` is not synchronised. A release near a clock edge can free some flip-flops one clock before others. Reading the RTL says that is harmless. No simulation has tested it.
+- **Power.** About 13 mW at 50 MHz, estimated from gate-level activity ([power](docs/power.md)). The flow's own estimate without activity, at 66 MHz, is 17.9 mW typical and 22.3 mW at the fast corner.
+- **IR drop.** The worst drop is 10.9 mV (1.01%) at 1.08 V with the Ethernet loopback workload, and 9.6 mV without it. The model has 26 voltage sources per net at the strap tops.
 
 ## First five minutes
 

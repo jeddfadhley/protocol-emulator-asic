@@ -404,7 +404,8 @@ NOT_HERE = [
      "needs the IHP PDK and LibreLane: gds run 48342849016 on the lock commit"),
     ("Timed gate-level: 178 of 178 at three corners (cell delays from the sign-off SDF; no wire delays, setup/hold checks or SRAM timing)",
      "needs the PDK cell models and the layout's netlist and SDF: gl-timed run 48388480514, test/sdf.mk"),
-    ("FPGA lockstep (no v5 board result recorded yet)", "needs a Basys 3 board: docs/fpga.md section 10"),
+    ("FPGA board runs: 11 recorded runs on a Basys 3, 4 of them a FAIL, and the lab session of 10 December",
+     "needs a Basys 3 board: test/board/README.md, docs/fpga.md section 10"),
     ("Superoptimiser results", "needs z3; tools/superopt/RESULTS.txt"),
 ]
 

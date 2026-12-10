@@ -16,21 +16,21 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
-Most protocols are defined by their timing. A fixed circuit gets the timing right but cannot learn a new protocol. A small processor can, but its firmware usually tests each bit and branches. The two paths take different times, so the data moves the edges. In the figure below, they move by up to 400 ns.
+Most protocols are defined by their timing. A fixed circuit gets the timing right but cannot learn a new protocol. A small processor can, but its firmware usually tests each bit and branches. The two paths take different times, so the data moves the edges. In the first figure, they move by up to 400 ns. A receiver that samples at the wrong moment reads the wrong bit.
 
 Chronium keeps the firmware and removes the drift. The program fixes the instants at which a pin can change. The data only chooses whether it does.
 
 **It runs protocols nobody planned for.** Fresh AI agents with no project history each wrote a transmitter from the manual, blind. Their targets were the 68 logic-level decoders in sigrok, an open-source logic-analyser toolkit. The decoders accepted 67.
 
-**The timing is proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move a pin-change instant. The condition is that the program's branches and waits do not depend on the data. A tool in the assembler checks each program and names the line that breaks the condition. On an FPGA board, the measured spread was one clock wide.
+**The timing is proved, then measured.** A solver checks every possible case. It proves, on the whole chip's design, that data cannot add or move a pin-change instant. The condition is that the program's branches and waits do not depend on the data. A tool in the assembler checks each program and names the line that breaks the condition. On an FPGA board, the measured spread was one clock wide.
 
 **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium.
 
-Three limits up front. The blind tests were transmit only, judged in simulation. The timing guarantee covers 18 of the 48 shipped programs that drive pins. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+**Three limits up front.** The blind tests were transmit only, judged in simulation. The timing guarantee covers 18 of the 48 shipped programs that drive pins. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
-*Clock-correct. The data can't move an edge. The top transmitter is written the usual way and branches on each bit. It is not a shipped program, and the assembler flags it. The bottom one is the shipped transmitter. The program fixes the dashed lines.*
+*Clock-correct. The data can't move an edge. The top transmitter is written the usual way and branches on each bit. It is not a shipped program, and the assembler flags it. The bottom one is the shipped transmitter. The program fixes the dashed lines. Both traces come from the chip's Python model.*
 
 ## How Chronium works
 
@@ -95,6 +95,10 @@ The competition names nine protocols. Each has at least one direction as a short
 
 The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 December we took the board to a university lab, with an oscilloscope and four real devices. [Every result, each with its weak point](verification.md#lab-session-10-december-every-result) · [Data and logs](../test/board/2026-12-10-lab/README.md)
 
+![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
+
+*Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope, infinite persistence. Every UART edge lands on the 8.64 µs grid. Nothing falls between the lines. Both programs run on Chronium, and the two traces are on different time scales. The tone is a deliberately data-timed program that the timing tool flags. It is not a transmitter written the usual way. The command that drove the UART was not logged.*
+
 ### A scope and real devices (10 December)
 
 - **An audio codec answered.** Chronium clocked an SGTL5000 codec, configured it over I²C and sent it audio over I²S. The codec returned its chip ID, and a melody played through its headphone output.
@@ -108,19 +112,21 @@ Zoom in 4,000 times, and one grid line is still one thin line. The edge repeats 
 
 *Measured 10 Dec 2026 on the Basys 3 FPGA board with a Rohde & Schwarz RTB2004 scope. The grid line at 86.4 µs, ten bit times after the trigger, at 5 ns per division. Traced from the scope's screenshot. Probe: 1:1 wire leads.*
 
-A second test timed a **reflex**, a program that answers an input edge. A proof predicts a delay spread of one clock. A XIAO RP2040 timed the pins, sampling every 5 ns. The measured band was one clock wide, and host traffic did not move it. The proof allows one exception, an edge one clock late while the host writes program memory. 8 of 20,000 edges were late in exactly that case. [Method and raw data](board-probe.md)
+A second test timed a **reflex**, a program that answers an input edge. A proof predicts a delay spread of one clock. A XIAO RP2040 timed the pins, sampling every 5 ns. The measured band was one clock wide, and host traffic did not move it. The proof allows one exception, an edge one clock late while the host writes program memory. 8 of 20,000 edges were late in exactly that case. The lab scope [showed the same band](verification.md#lab-session-10-december-every-result) in all three cases. [Method and raw data](board-probe.md)
 
-![Three histograms of the reflex delay on the board, with no traffic, with the host hammering the chip, and with the host writing program memory. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
+![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-*The reflex band is one clock (20.0 ns) wide and does not move when the host is busy. The 8 late edges sit one clock later, the one case the proof allows. The sampler adds 5 ns to the pink band; the band's position is the board's wire delay, fitted.*
+*The reflex band is one clock (20.0 ns) wide, whatever the host is doing. The 8 late edges are the one exception the proof allows.*
 
-The lab scope [showed the same band](verification.md#lab-session-10-december-every-result) in all three cases.
-
-Every board run keeps its raw captures, its commands and its verdict. [4 of the 11 runs](../test/board/README.md) record a FAIL. One FAIL found a real fault. The WS2812 LED program's low times were outside the datasheet's window. We retimed the firmware, and [a recapture](../test/board/2026-12-09-capture-ws2812/README.md) is inside the window. [The fault, the fix and the other board results](verification.md#records-behind-the-write-up)
+Every board run keeps its raw captures, its commands and its verdict. [4 of the 11 runs](../test/board/README.md) record a FAIL. One FAIL found a real fault. The WS2812 LED program's low times were outside the datasheet's window. We retimed the firmware, and [a recapture](../test/board/2026-12-09-capture-ws2812/README.md) met the datasheet table it was measured against. [The fault, the fix and the other board results](verification.md#records-behind-the-write-up)
 
 ## Built by AI, so every claim is checked
 
-AI tools wrote all of it: the RTL, the model, the assembler, the firmware, the tests, the proofs and the documents. The tools were Claude and, for some RTL and proof work, OpenAI's GPT. The owner directed the work and ran the hardware. So no claim counted until a check confirmed it. We preferred checks that the AI did not design. [How AI was used](ai-usage.md)
+AI tools wrote all of it. Claude wrote nearly all the RTL, the model, the assembler, the firmware, the tests, the proofs and these documents. OpenAI's GPT wrote some RTL fixes and some proof work.
+
+AI agents also did much of the checking. Separate agents reviewed the claims. Each blind test used a fresh agent with no memory of the project. Panels of AI mock judges scored the entry, and their comments shaped this text.
+
+The owner wrote no code. The owner set the goal, made the decisions, ran the board and the lab session, and reviewed the results. So no claim counted until a check confirmed it. We preferred checks that the AI did not design, such as sigrok's decoders, the sign-off tools and the board. [How AI was used, and where it was wrong](ai-usage.md)
 
 ## Proved
 
@@ -135,7 +141,7 @@ The timing tool checks the first proof's condition, program by program. We ran t
 
 ## From model to layout
 
-Each layer is checked against the layer before it. Every run is on the frozen design, or on a later commit with identical design files.
+Each layer is checked against the layer before it. Every run in the table is on the frozen design, or on a later commit with identical design files.
 
 | Step | Result | Limit | Record |
 |---|---|---|---|
@@ -156,7 +162,7 @@ Mutation testing plants bugs to see whether the tests notice. In the run declare
 
 *The signed-off layout: three engines, four memories.*
 
-Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. The firmware assumes 50 MHz. At that clock our own timing constraints [pass in every case](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657). The worst setup slack is +1.399 ns. The [signed-off layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no DRC, LVS or antenna errors, and the precheck passes. Power is [about 13 mW](power.md), estimated from gate-level activity. [Timing, power and IR-drop records](verification.md#4-known-limits) · [details](signoff-extra.md)
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. The firmware assumes 50 MHz. At that clock every setup check [passes under our own timing constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657). The worst setup slack is +1.399 ns. The [signed-off layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no DRC, LVS or antenna errors, and the precheck passes. Power is [about 13 mW](power.md), estimated from gate-level activity. [Timing, power and IR-drop records](verification.md#4-known-limits) · [details](signoff-extra.md)
 
 The area comes from the flow's final cell report. The core is 1,208,173 µm², and each share is of the core.
 
@@ -173,12 +179,12 @@ Routing sets the limit, not area. Repair buffers take about 30% of the standard-
 
 ## Limits
 
-- **No silicon yet.** Every result comes from simulation, a proof, layout analysis or the FPGA board. No SPI or USB device has answered the board. The Ethernet test ran over two logic wires, not a transformer.
+- **No silicon yet.** Every result comes from simulation, a proof, layout analysis or the FPGA board. No SPI or USB device has answered the board.
+- **Lab evidence gaps.** The Ethernet test ran over two logic wires, not a transformer. The host built the frames, and the XIAO ran our own firmware around lwIP. The audio results come from a phone recording. The command that drove the scope's UART capture was not logged. The WS2812 recapture fails the newer WS2812B V5 datasheet. Its 1-bit low time is 470 to 480 ns, under that datasheet's 580 ns minimum. The shipped WS2812 program was lengthened to meet it and has no board capture.
 - **Timing guarantee scope.** The proof covers digital edges at the pads. It leaves out pad delay, glitches, the SPI MISO pin and the memories. It holds only when branches and waits do not depend on the data. The timing tool decides which programs qualify, and that tool is tested, not proved. It passes 18 of the 48 programs that drive pins. Only `uart_tx` is proved end to end.
-- **Blind test scope.** The agents wrote transmitters only, and sigrok judged them in simulation. The agents could read the decoder's source. Two counted passes use host help. The same AI model family wrote the chip, the attempts and the audits of those attempts.
-- **Host link speed.** Through SPI a register write takes about 220 clocks. FlexRay and LFAST need a host word every 100 to 160 clocks, so they fail on the RTL. A third attempt, dcf77, misses its first minute marker there. No attempt has run on the board.
-- **Clock speed margin.** Above 50 MHz our own timing constraints can miss. The worst case we ran [misses by under a nanosecond](signoff-extra.md). Input hold is negative. Every input pin enters a two-flop synchroniser, so a change at the clock edge moves by at most one clock. The reset pin is not synchronised.
-- **Supporting proofs' reach.** The weakened proofs run in a reduced harness. The reflex proof covers one program. The manual proof covers one engine. It leaves out the clocks where the host touches that engine, and the shared packet memory and multiplier.
+- **Blind test scope.** The agents wrote transmitters only, and sigrok judged them in simulation. The agents could read the decoder's source. Two counted passes use host help. Five of the 7 second attempts replaced attempts withheld after an access breach, where an agent touched shared files. Nine attempts were written for the earlier chip's manual and pass unchanged. The same AI model family wrote the chip, the attempts and the audits of those attempts. Through SPI a register write takes about 220 clocks. FlexRay and LFAST need a host word every 100 to 160 clocks, so they fail on the RTL. A third attempt, dcf77, misses its first minute marker there. No attempt has run on the board.
+- **Clock and reset.** Above 50 MHz our own timing constraints can miss. The worst case we ran [misses by under a nanosecond](signoff-extra.md). Input hold is negative at every corner. Every input pin enters a two-flop synchroniser, so a change at the clock edge moves by at most one clock. The reset pin is not synchronised. A release near a clock edge can free some flip-flops one clock before others. [Reading the RTL](signoff-extra.md#what-the-negative-input-hold-means) says that is harmless, and no simulation has tested it.
+- **Supporting checks' reach.** The weakened proofs run in a reduced harness. The reflex proof covers one program. The manual proof covers one engine. It leaves out the clocks where the host touches that engine, and the shared packet memory and multiplier. The mutation run declared in advance ran on an earlier commit with different RTL. On the frozen design the tests [catch 282 of 300](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656), after five tests were added against the first survivors.
 
 [All limits](verification.md#4-known-limits)
 
@@ -199,4 +205,4 @@ Once, from the repository root: `python3.12 -m venv .venv && . .venv/bin/activat
 | 4. A blind-written protocol passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
 | 5. Shipped firmware passes sigrok's decoders (1 min) | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` | [sigrok-cli in CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
 
-All checks at once: `./reproduce.sh -j4`, which takes 30 to 45 minutes on four cores. Check 3 needs Icarus Verilog 12. Homebrew no longer ships it, so on macOS run check 3 in the Codespace. On clean Ubuntu 24.04 machines [all five checks pass](repro-check.md).
+All checks at once: `./reproduce.sh -j4`, which takes 30 to 45 minutes on four cores. Check 3 needs Icarus Verilog 12. Homebrew no longer ships it, so on macOS run check 3 in the Codespace. On clean Ubuntu 24.04 machines all five checks pass. [That run](repro-check.md) still shows red. Its macOS job skips check 3 and counts the skip as a failure.

@@ -363,8 +363,8 @@ def main(output, viewer_dir=None):
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
         if pic not in assets:
             assets.append(pic)
-    # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing.
-    for pic in sorted(p.relative_to(DOCS).as_posix() for p in (DOCS / "figures").glob("scope-*.svg")):
+    # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg"]):
         if pic not in assets:
             assets.append(pic)
     for asset in assets:
@@ -390,7 +390,7 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
+    (out / "index.html").write_text(page("Chronium: one chip, many protocols, edge times you can calculate", landing(), "index.html", scripts))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
