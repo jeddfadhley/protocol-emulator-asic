@@ -31,7 +31,7 @@ set tsv [open "$::env(OUT).tsv" w]
 puts $tsv "corner\tperiod\tduty\tio\tin_dly\tout_dly\tsetup_all\tpad_out_rise\tpad_out_fall\tin_to_reg\treg_to_reg\thold_all\thold_in\thold_out"
 
 set scenarios {template 4.0 4.0 tt10 5.0 5.0}
-foreach PERIOD {15.15 20.0} {
+foreach PERIOD {15.15 16.667 20.0} {
   foreach DUTY {0.45 0.50 0.55} {
     foreach {io IN_DLY OUT_DLY} $scenarios {
       source $::env(SDC)
@@ -83,6 +83,10 @@ puts "\n=== worst falling-edge-launched pad path: 66 MHz, 55% high, 5 ns out ($c
 report_checks -fall_from [get_clocks clk] -to [get_ports $outs] -path_delay max -format full_clock_expanded -digits 3
 puts "\n=== worst rising-edge-launched pad path: 66 MHz, 55% high, 5 ns out ($corner)"
 report_checks -rise_from [get_clocks clk] -to [get_ports $outs] -path_delay max -format full_clock_expanded -digits 3
+set PERIOD 16.667
+source $::env(SDC)
+puts "\n=== worst falling-edge-launched pad path: 60 MHz, 55% high, 5 ns out ($corner)"
+report_checks -fall_from [get_clocks clk] -to [get_ports $outs] -path_delay max -format full_clock_expanded -digits 3
 puts "\n=== worst input hold path: input min delay 0 ($corner)"
 report_checks -from [get_ports $ins] -path_delay min -format full_clock_expanded -digits 3
 puts "\n=== worst hold path overall ($corner)"

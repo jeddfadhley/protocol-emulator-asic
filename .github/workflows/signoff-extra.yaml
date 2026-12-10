@@ -6,7 +6,7 @@
 #            stdcell liberty (slow/typ/fast) and Verilog models at the commit
 #            that run used (tt_submission/pdk.json).
 #   sta    - one job per PVT corner: OpenSTA (LibreLane container) with
-#            signoff/chronium_signoff.sdc via signoff/sta.tcl: 66 and 50 MHz,
+#            signoff/chronium_signoff.sdc via signoff/sta.tcl: 66, 60 and 50 MHz,
 #            duty 45/50/55 %, template (4 ns) and TT-estimate (5 ns) pad
 #            delays; worst pad slack split by launching clock edge; per-pin
 #            clock-to-pad table.
@@ -114,7 +114,7 @@ jobs:
             2>&1 | tee out/sta_$CORNER.log
           column -t -s $'\t' out/sta_$CORNER.tsv
           column -t -s $'\t' out/sta_${CORNER}_pins.tsv
-          test $(wc -l < out/sta_$CORNER.tsv) -eq 13
+          test $(wc -l < out/sta_$CORNER.tsv) -eq 19
       - uses: actions/upload-artifact@v7
         if: always()
         with:
