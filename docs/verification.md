@@ -50,7 +50,7 @@ random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 
 - **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Icarus does not check setup or hold, so these runs are functional; the margins come from static timing analysis.
 - **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
-- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)): 154 jobs, 11,286,034 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48440733149](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48440733149)).
+- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)): 155 jobs, 12,892,597 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48495657715](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48495657715): 67 of today's 68 programs; jtag, mdio, onewire, sd_cmd, swd and ws2812 changed after it and `i2c_stream` is newer; rerun of all 68 on main: [48580951392](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48580951392)).
 
 ## Blind tests: rounds and counts
 

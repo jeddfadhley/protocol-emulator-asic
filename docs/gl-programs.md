@@ -2,6 +2,8 @@
 
 Every shipped firmware program in `sw/programs` runs on the signed-off gate-level netlist through the chip's pins, and the netlist's output pins are compared with the Python model on every clock.
 
+**Latest green run:** [48495657715](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48495657715) on main (`f2512eed`, after the harness fix below): 67 of 67 programs then shipped, 155 jobs, 12,892,597 clocks, 145,022 output-pin edges, 0 mismatches, sigrok decoders 27 of 27. Since then jtag, mdio, onewire, sd_cmd, swd and ws2812 changed and `i2c_stream` was added; a rerun of all 68 on the current main is [48580951392](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48580951392). The record below is the earlier run.
+
 Run: [gl-programs.yaml](../.github/workflows/gl-programs.yaml) run [48440733149](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48440733149), branch `gl-programs` (commit `4456f26`, the firmware of that branch: 66 shipped programs, 154 jobs). The netlist and SDF come from the lock gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) (commit `05ab685`). Delays are at the typical corner (`nom_typ_1p20V_25C`) with a 20 ns clock.
 
 ## Result

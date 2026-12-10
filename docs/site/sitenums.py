@@ -203,14 +203,14 @@ N = {
     "power-uart": "13.13",
     "power-vga": "13.62",
     "power-eth": "14.18",
-    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48440733149, typ corner, 20 ns.
-    "glp-programs": "66",
-    "glp-jobs": "154",
-    "glp-clocks": "11,286,034",
-    "glp-edges": "134,879",
+    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48495657715 (main f2512eed, green; earlier 48440733149 was red on an RTL-harness check, fixed in 737a6b9d), typ corner, 20 ns.
+    "glp-programs": "67",
+    "glp-jobs": "155",
+    "glp-clocks": "12,892,597",
+    "glp-edges": "145,022",
     "glp-mismatches": "0",
     "glp-decoders": "27 of 27",
-    "glp-run": 48440733149,
+    "glp-run": 48495657715,
     # 66 MHz timed gate level at the slow and fast corners (docs/gl-slow66.md): chip tests run 48419321349, random programs
     # against the model run 48445320927. Power-on with every flop and SRAM word X (docs/gl-xprop.md): run 48445324960.
     "gl-slow66-count": "178 of 178",
