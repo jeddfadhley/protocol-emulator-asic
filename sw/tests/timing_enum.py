@@ -322,7 +322,15 @@ def main(argv=None):
                          "and counted as capped, not checked")
     args = ap.parse_args(argv)
     si, sk = map(int, args.shard.split("/"))
+    saved = timing.NODE_LIMIT, timing.PAIR_LIMIT
     timing.NODE_LIMIT, timing.PAIR_LIMIT = args.cap, 2 * args.cap
+    try:
+        return _enumerate(args, si, sk)
+    finally:
+        timing.NODE_LIMIT, timing.PAIR_LIMIT = saved
+
+
+def _enumerate(args, si, sk):
     letters = words_of(ALPHABETS[args.alphabet](args.n))
     st = dict(alphabet=args.alphabet, n=args.n, letters=len(letters), shard=args.shard, programs=0,
               cases=0, no_pins=0, flagged=0, incomplete=0, cap=args.cap, qualified=0, checked_runs=0, no_data=0, holes=0)
