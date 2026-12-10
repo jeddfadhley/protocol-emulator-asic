@@ -12,11 +12,13 @@
 // `ws2812` scenario's: side_base = LED pin, autopull, pull_thresh 8),
 // queues one LED's colour, G R B, as three FIFO words of ANY value, and
 // starts the engine. The data pin must then be exactly: low until the
-// frame; for each of the 24 bits, MSB of G first, high for 3 ticks (a 0)
-// or 6 ticks (a 1) and low for the rest of a 10-tick bit; then low for
-// good (the LEDs latch). CLKDIV = 0 here, so a tick is a clock; ticks are
-// CLKDIV + 1 clocks apart for any CLKDIV (formal/run.sh), so at the real
-// setting (CLKDIV 5 at 50 MHz) that is 360/840 ns for a 0, 720/480 ns for a 1.
+// frame; for each of the 24 bits, MSB of G first, high for 3 ticks and low
+// for 7 (a 0) or high for 6 and low for 5 (a 1); then low for good (the
+// LEDs latch). CLKDIV = 0 here, so a tick is a clock; ticks are CLKDIV + 1
+// clocks apart for any CLKDIV (formal/run.sh), so at the real setting
+// (CLKDIV 5 at 50 MHz) that is 360/840 ns for a 0 and 720/600 ns for a 1,
+// inside the WS2812B V5 datasheet (docs/spec-audit.md; a 1 was 720/480 ns
+// before the spec audit).
 module ws2812_spec (
     input wire       clk,
     input wire [7:0] g_in,      // the colour: any value
@@ -71,8 +73,8 @@ module ws2812_spec (
   reg line = 1'b0;
   always @(posedge clk) if (out_mask[LED]) line <= out_val[LED];
 
-  // ---- the spec: bit k (0 = G's MSB) starts at clock 10k after the
-  // frame's first rise; high for 3 or 6 clocks, then low to clock 10k+9
+  // ---- the spec: each bit starts where the previous one ended; a 0 is
+  // high 3 clocks and low 7, a 1 high 6 and low 5
   reg       on = 1'b0;          // the frame has started
   reg [4:0] k = 5'd0;           // bit number
   reg [3:0] ph = 4'd0;          // clock within the bit
@@ -88,7 +90,7 @@ module ws2812_spec (
     if (started && !on && !line && lat != 6'd63) lat <= lat + 6'd1;
     if (first) begin on <= 1'b1; ph <= 4'd1; end
     else if (on && k < 5'd24) begin
-      if (ph == 4'd9) begin ph <= 4'd0; k <= k + 5'd1; end
+      if (ph == (grb[5'd23 - k] ? 4'd10 : 4'd9)) begin ph <= 4'd0; k <= k + 5'd1; end
       else ph <= ph + 4'd1;
     end
   end

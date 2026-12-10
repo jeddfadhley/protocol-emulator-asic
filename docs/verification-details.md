@@ -775,7 +775,7 @@ Notes:
 
   | Decoder | CLKDIV | Real-speed timing | Where |
   |---|---|---|---|
-  | WS2812 | 5 | 1.2 us bits, 360 / 720 ns highs | every run |
+  | WS2812 | 5 | 1.2 / 1.32 us bits, 360 / 720 ns highs | every run |
   | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
   | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
   | 1-Wire | 49 | 1 us ticks | sigrok workflow |

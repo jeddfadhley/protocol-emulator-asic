@@ -23,7 +23,7 @@ The competition asks for one chip that speaks UART, SPI and I2C, then USB, Ether
 
 A fixed circuit per protocol cannot learn a new one. A small CPU can, but then an edge lands wherever the code path puts it, and most protocols are defined by timing. Chronium (IHP 130 nm, Tiny Tapeout 8 × 4 tiles) has three programmable engines whose edge times follow from the program by a rule you can apply by hand.
 
-This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Of the 47 shipped pin-writing configurations, the tool qualifies 18 and flags 29; that split comes from the tool, not the proof. Three things back the claim: a proof on the chip's design, the tool, and measurements on an FPGA board. [Check it yourself](#check-it-yourself) · [Manual](isa.md) · [Pins](../info.yaml) · [Chip facts](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#the-chip)
+This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Of the 47 shipped pin-writing configurations, the tool qualifies 16 and flags 31; that split comes from the tool, not the proof. Three things back the claim: a proof on the chip's design, the tool, and measurements on an FPGA board. [Check it yourself](#check-it-yourself) · [Manual](isa.md) · [Pins](../info.yaml) · [Chip facts](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#the-chip)
 
 ## The timing guarantee
 
@@ -54,13 +54,13 @@ $ python3 -m pemu.asm --timing programs/uart_tx.pasm
 
 | Of the 72 shipped program configurations | |
 |---|---|
-| 18 | write pins on fixed ticks for all data |
-| 29 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
+| 16 | write pins on fixed ticks for all data |
+| 31 | are flagged: a length, a duration or a received bit can move a write, and the tool names the line |
 | 25 | write no output pin |
 
-So of the 47 shipped pin-writing configurations, 18 qualify by this tested, unproved tool, among them UART transmit and the SPI controller; two of the 18 (`ws2812`, `ws2812_bridge`) branch on a data bit along equal-length arms, outside the proof, and only `uart_tx` is proved end to end; I²C, USB, Ethernet, CAN, JTAG and SWD are flagged, each because the protocol itself makes timing depend on the data ([reasons](timing-table.md)).
+So of the 47 shipped pin-writing configurations, 16 qualify by this tested, unproved tool, among them UART transmit and the SPI controller, and only `uart_tx` is proved end to end; I²C, USB, Ethernet, CAN, JTAG and SWD are flagged, each because the protocol itself makes timing depend on the data ([reasons](timing-table.md)).
 
-On the reference model with random data, 210,234 edges all fell on a listed tick, with 0 mismatches. This part is a test, not a proof. [Timing table](timing-table.md)
+On the reference model with random data, 210,146 edges all fell on a listed tick, with 0 mismatches. This part is a test, not a proof. [Timing table](timing-table.md)
 
 ## Measured on an FPGA board
 
@@ -80,7 +80,7 @@ Writing the limits down found a fault. The WS2812 LED capture decodes correctly,
 
 ![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
 
-*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; the board was then recaptured with the fix and the low times measured 835 to 840 ns and 470 to 480 ns, inside the windows.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md)
+*The firmware was retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622)); the new widths are calculated from the tick rule. That run's verdict stays FAIL; the board was then recaptured with the fix and the low times measured 835 to 840 ns and 470 to 480 ns, inside the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks for a 1-bit low time of at least 580 ns, so the [spec audit](spec-audit.md) lengthened it to 600 ns. That program has not been captured on the board yet.* [The run](../test/board/2026-12-09-capture/README.md) · [The recapture](../test/board/2026-12-09-capture-ws2812/README.md)
 
 Of the 10 witness folders, 4 record a FAIL, and all are kept. [The four](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)
 
@@ -170,7 +170,7 @@ Built in CI with Tiny Tapeout's flow; firmware assumes 50 MHz, and the layout pa
 ## Limits and reproduction
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 47 pin-writing configurations); two of those 18 (ws2812, ws2812_bridge) branch on data with equal-length arms, outside the proof, and only uart_tx is proved end to end.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 

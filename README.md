@@ -16,7 +16,7 @@ A Tiny Tapeout chip (IHP 130 nm, 8 × 4 tiles) with no UART, SPI or Ethernet blo
 
 Every instruction takes exactly 1 + delay ticks, plus any ticks spent waiting (a host write into an engine's program memory adds one clock); a proof checks one engine's RTL against a spec written from the manual, tick by tick ([ISA conformance](formal/isa.sh)). A separate proof by induction on the chip's top level (SPI slave, memories, MAC and line decoders cut to free inputs), at the pads and to the half clock (10 ns at 50 MHz), shows that data cannot add a pin-change instant, for runs of any length; 48 deliberately broken versions must each fail (in a reduced harness: one step per clock, engines 1 and 2 off, no host reads). So, for programs that meet the condition above, the instants at which a program can change a pin can be worked out from its listing before it runs; the data only chooses which of those changes happen. [Proof and its limits](docs/verification-details.md#at-the-pads-on-the-whole-chip-formalni_padsh)
 
-Of the 47 shipped pin-writing configurations, 18 qualify for the all-data guarantee and 29 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tested, unproved tool, not from the proof: two of the 18 (`ws2812`, `ws2812_bridge`) branch on a data bit along equal-length arms, which the proof does not cover, and only `uart_tx` is proved end to end. UART transmit and the SPI controller qualify. The flagged required protocols, each for a reason the protocol itself imposes:
+Of the 47 shipped pin-writing configurations, 16 qualify for the all-data guarantee and 31 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tested, unproved tool, not from the proof, and only `uart_tx` is proved end to end. `ws2812` and `ws2812_bridge` are flagged: a 1 bit is one tick longer than a 0 ([spec audit](docs/spec-audit.md)). UART transmit and the SPI controller qualify. The flagged required protocols, each for a reason the protocol itself imposes:
 
 | Protocol | Why the tool flags it |
 |---|---|
@@ -76,7 +76,7 @@ The quick run takes 30–45 minutes on four cores. Native tools, `--full`, `--pa
 ## Limits
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. No I²C, SPI or USB device has answered yet.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (18 of the 47 pin-writing configurations); two of those 18 (ws2812, ws2812_bridge) branch on data with equal-length arms, outside the proof, and only uart_tx is proved end to end.
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (16 of the 47 pin-writing configurations), and only uart_tx is proved end to end.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 
