@@ -296,8 +296,11 @@ More bugs found by the checks are listed in
   - *5 second attempts replaced withheld runs.* An agent touched shared
     files, so we discarded its run and used a fresh agent
     ([round by round](#blind-tests-rounds-and-counts)).
-  - *18 of the 68 blind targets were protocols the chip already ships.* The
-    agent could read `sw/programs/`, so it could read that program. Two
+  - *18 of the 68 blind targets were protocols the chip already ships.* Round 3
+    withheld the programs for each agent's own protocol
+    ([ROUND3.md](../stranger/ROUND3.md)), but the manual has a worked UART
+    transmitter and names the other shipped programs. Of the 50 new targets,
+    49 are counted: the one not counted is ir_irmp. Two
     counted passes use host help (usb_power_delivery, morse). dcf77 and
     ir_nec declare 10 kHz and 1 MHz chip clocks. Draw 1's nine were written
     for the earlier manual and pass unchanged on this chip's model. The

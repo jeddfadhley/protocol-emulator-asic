@@ -104,6 +104,12 @@ N = {
     "blind-split": "61 protocols and 7 measurement decoders",
     "blind-new": "43 protocols and 7 measurement decoders",  # reconciliation: z80 was never shipped; ir_irmp is new
     "blind-shipped": "18",
+    # Fix round 5 after judge round 10 (judge 4): the headline counts the targets the chip had no program for.
+    # stranger/SWEEP.md ("They split as follows") lists the 18 decoders already shipped; the other 50 are draws 1 and 2 (20),
+    # the sweep (28), z80 and ir_irmp. Round 3 passed all 18 shipped ones and z80 (stranger/ROUND3-RESULTS.md, 19 of 19);
+    # the one decoder not counted is ir_irmp (stranger/ROUND4-RESULTS.md, "67 of 68 strict"), which is new. So 49 of 50.
+    "blind-new-count": "50",
+    "blind-new-pass": "49 of 50",
     "round4": "7 of 8",
     "round4-run": "48389448499",
     "round4-drand": "34682212",
@@ -355,8 +361,8 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 #   - the write-up's prose (tables, captions, code, headings and pictures not counted) is at most WRITEUP_PROSE_MAX words.
 # The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
 # playground still carry STORY_SENTENCE and STORY_CONDITION.
-WRITEUP_LEAD_NUMS = ["blind-counted", "timing-fixed", "timing-writers"]
-README_LEAD_NUMS = ["blind-counted", "timing-fixed", "timing-writers"]
+WRITEUP_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
 WRITEUP_PROSE_MAX = 2700
 WRITEUP_LEAD_SENTENCE_MAX = 25
 
@@ -373,6 +379,10 @@ TIMING_ABOVE = (f"Above {N['run-clock']} our own constraints can miss: at {N['si
 TIMING_SUMMARY = TIMING_CLAIM + " " + TIMING_ABOVE
 IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the strap tops: worst {N['ir-worst']} at 1.08 V with the "
               f"Ethernet loopback workload, {N['ir-vectorless']} without it.")
+
+# The new-target headline follows from the full-set count: the shipped 18 all passed, so the one miss is among the new 50.
+assert N["blind-new-count"] == str(68 - int(N["blind-shipped"])), "blind-new-count"
+assert N["blind-new-pass"] == f"{int(N['blind-counted'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}", "blind-new-pass"
 
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 

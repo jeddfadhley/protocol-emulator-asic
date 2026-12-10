@@ -5,7 +5,8 @@ prose, and no sentence in the opening (everything above "How Chronium works") lo
 Records, run tables and caveats live in docs/verification.md ("Records behind the write-up" and "Lab session,
 10 December: every result"). Caveats have one home here: the Limits table.
 Numbers are sitenums values; tools/selfcheck.py checks the numbers, not the wording.
-The story uses four counts: 67 of 68 decoders, 17 of the 48 programs that drive pins, one clock, 50 MHz.
+The story's counts: 49 of the 50 decoders the chip had no program for (67 of 68 over the full set), 17 of the 48
+programs that drive pins, one clock, 50 MHz.
 The site (docs/site/front.py) puts the paragraphs before the first figure under the title, above the scroll moment, and
 the paragraphs after it (the three results and the limits line) right below the scroll moment. It
 links these "## " headings: Measured on an FPGA board, Protocols, Hardware and area, Limits, Check it yourself, and the
@@ -24,15 +25,15 @@ Chronium keeps the firmware and removes the drift. The program fixes when a pin 
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves](figures/wu-claim.svg)
 
-*Clock-correct. The data can't move an edge. The top transmitter branches on each bit and is not a shipped program. Its edges drift by up to 400 ns. That is half of one bit time here, enough for a receiver to read the wrong bit. The bottom one is the shipped transmitter. Both traces come from the chip's Python model.*
+*Clock-correct means edges land only on ticks the program names. The data can't move an edge. The top transmitter branches on each bit and is not a shipped program. Its edges drift by up to 400 ns. That is half of one bit time here, enough for a receiver to read the wrong bit. The bottom one is the shipped transmitter. Both traces come from the chip's Python model.*
 
-**It runs protocols nobody planned for.** Fresh AI agents with no project history each wrote a transmitter from the manual, blind. sigrok is an open-source logic-analyser toolkit. Its 68 logic-level decoders judged the transmitters and accepted 67.
+**It runs protocols we never wrote.** sigrok is an open-source logic-analyser toolkit. The chip had no program for 50 of its decoders. AI agents with no project history wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68.
 
-**The timing is proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's reaction time varied by 20 ns. That is one cycle of its 50 MHz clock.
+**The timing is proved, then measured.** A solver proves, on the whole chip's design, that data cannot add or move an edge. The condition is that the program's branches and waits do not depend on the data. On an FPGA board, the chip's response to an input stayed inside a 20 ns window. That is one cycle of its 50 MHz clock. A 115,200 baud UART bit lasts about 430 cycles.
 
-**Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium.
+**Real devices answered.** On the same board, an audio codec, an I²C target and a network stack answered Chronium.
 
-**Three limits up front.** The guarantee depends on how a program is written. 17 of the 48 shipped programs that drive pins meet its condition. The rest, such as CAN and USB, follow rules that make the data change the timing. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
+**Three limits up front.** The guarantee is opt-in. A program earns it by never branching or waiting on the data. 17 of the 48 shipped programs that drive pins are written that way. The rest, such as CAN and USB, must let the data change the timing. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ## How Chronium works
 
@@ -46,17 +47,17 @@ This is the whole UART transmitter, as shipped. The number in brackets is the de
 
 ```
 .wrap_target
-    pull                    ; wait for a byte (line idles high)
+    pull                    ; next byte
     set pins, 0      [7]    ; start bit
 bitloop:
     out pins, 1             ; data bit
     jmp x--, bitloop [6]
-    set pins, 1      [5]    ; stop bit (6 ticks here + 2 below = 8)
+    set pins, 1      [5]    ; stop bit
     set x, 7
 .wrap
 ```
 
-No line asks what the bit is. The loop counts bits in `x` and never tests one. The assembler's timing tool ends its report on this program with one line.
+No line asks what the bit is. The loop counts bits in `x` and never tests one. The stop bit's 8 ticks are 6 on its own line and 2 after it. The assembler's timing tool ends its report on this program with one line.
 
 ```
 ; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
@@ -64,7 +65,7 @@ No line asks what the bit is. The loop counts bits in `x` and never tests one. T
 
 ![The UART transmitter's instructions laid on a tick ruler: each data bit is 8 ticks, so bit 3 starts at tick 33, which is 165 clocks or 3.30 microseconds at 50 MHz](figures/wu-tick-ruler.svg)
 
-*The same program on a tick ruler. Each data bit is 8 ticks whatever its value.* [uart_tx.pasm](../sw/programs/uart_tx.pasm)
+*The same program on a tick ruler. Each data bit is 8 ticks whatever its value. So bit 3 starts at tick 33. That is 165 clocks, or 3.30 µs at 50 MHz.* [uart_tx.pasm](../sw/programs/uart_tx.pasm)
 
 So every edge time is a sum, and the timing tool does the sum. It lists the tick of every pin write and names every line that decides on data. [Full output, and a flagged program](verification.md#records-behind-the-write-up)
 
@@ -78,15 +79,31 @@ CAN and USB stuff extra bits, and an Ethernet frame can be any length. The tool 
 
 [Reasons, program by program](timing-table.md)
 
-**What Chronium adds over RP2040 PIO.** The instruction set follows PIO, the RP2040's programmable I/O block. A PIO block has four state machines. They share one 32-instruction memory, and every instruction takes one clock cycle. Chronium keeps that fixed timing. It adds a proof and a tool that say which programs keep data out of the timing. Each engine's memory holds 512 instructions. Chronium also adds wait timeouts with traps, a CRC unit, a line decoder and a packet memory. [RP2040 datasheet, chapter 3](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) · [Each addition](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) · [Manual](isa.md#overview) · [Pins](../info.yaml)
+**What the extra hardware buys.** The instruction set follows PIO, the RP2040's programmable I/O block. Four PIO state machines share one 32-instruction memory. Chronium keeps PIO's fixed instruction timing and gives each engine 512 instructions. Five additions do on the chip what PIO leaves to a CPU, so USB and Ethernet fit in short programs.
 
-## Protocols nobody on the project wrote
+| Addition | What it does | Shipped program that uses it |
+|---|---|---|
+| Line decoder | Recovers the bit clock and undoes NRZI, Manchester and bit stuffing | [`usb_fs_rx`](../sw/programs/usb_fs_rx.pasm) receives 12 Mbit/s USB in 36 instructions. [`can_rx_line`](../sw/programs/can_rx_line.pasm) is 42 instructions, against 64 without the decoder |
+| CRC unit | Computes a CRC as the bits pass | [`eth_tx_fcs`](../sw/programs/eth_tx_fcs.pasm) appends Ethernet's CRC-32 on the chip |
+| Packet memory with DMA | Feeds an engine up to one word per clock | The same Ethernet frame never waits for the host's slow SPI link |
+| Half-clock pin writes | `late` moves a pin change by half a clock, 10 ns | `eth_tx_fcs` makes 10BASE-T's 50 ns half-bits from a 50 MHz clock |
+| Wait timeouts with traps | A stuck wait jumps to recovery code | [`i2c_master`](../sw/programs/i2c_master.pasm) recovered on the board when a target held the clock |
 
-Each of sigrok's 68 logic-level decoders became a target for one fresh agent. The rules were written down beforehand.
+[RP2040 datasheet, chapter 3](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) · [Each addition](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) · [Manual](isa.md#overview) · [Pins](../info.yaml)
 
-sigrok's decoders accepted 67 of the 68 transmitters. 60 passed at the first attempt. 7 passed at a second attempt by a fresh agent. The 68th passed later, after we fixed a fault in the test rig, and is not counted. [Every decoder](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round by round](verification.md#blind-tests-rounds-and-counts)
+## Protocols we never wrote
 
-Those results come from a Python model of the chip. All the attempts were then [rerun on the RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), the chip's design in Verilog, through the real SPI pins. There, 65 of 68 attempts decode. The RTL matched the model on every clock. [Rules of the rerun](../stranger/RTL-SPI-ALL.md)
+Each of sigrok's 68 logic-level decoders became a target for one fresh agent, under rules written down beforehand. Each agent had the manual and the decoder's source, and nothing from the project's history.
+
+| Targets | Transmitters sigrok accepted |
+|---|---|
+| 50 decoders the chip had no program for | 49 |
+| 18 protocols the chip already ran, rewritten | 18 |
+| All 68 | 67, of which 60 at the first attempt and 7 at a second attempt by a fresh agent |
+
+The 68th passed later, after we fixed a fault in the test rig, and is not counted. [Every decoder](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [Round by round](verification.md#blind-tests-rounds-and-counts)
+
+Those results come from a Python model of the chip. All the attempts were [rerun on the RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), the chip's design in Verilog, through the SPI pins. There, 65 of 68 attempts decode. Limits names the three. The RTL matched the model on every clock. [Rules of the rerun](../stranger/RTL-SPI-ALL.md)
 
 **Maple Bus** shows an agent using the chip in a way nobody designed. Maple Bus is the Dreamcast controller bus. Each frame ends with the XOR of its bytes. The chip has no XOR instruction. The agent set the CRC unit's polynomial to x⁸ + 1, which computes the same value. Its transmitter is 42 instructions long, and the host computes nothing. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus)
 
@@ -96,18 +113,18 @@ The competition names nine protocols. Each has at least one direction as a short
 
 | Protocol | Program (instructions) | Checked in simulation by |
 |---|---|---|
-| UART | `uart_tx` 6, `uart_rx` 11 | sigrok; proof |
-| SPI controller and device | `spi_master` 4, `spi_device` 19 | sigrok; proof (controller) |
-| I²C controller | `i2c_master` 27 | sigrok; proof |
+| UART | `uart_tx` 6, `uart_rx` 11 | sigrok; bounded proof (1–2 frames) |
+| SPI controller and device | `spi_master` 4, `spi_device` 19 | sigrok; bounded proof (controller, 1–2 frames) |
+| I²C controller | `i2c_master` 27 | sigrok; bounded proof (1–2 frames) |
 | USB low speed | `usb_ls_tx` 8, `usb_ls_rx` 10; device 346; keyboard 363 | sigrok |
 | USB full speed, receive | `usb_fs_rx` 36 | device model |
-| 10BASE-T Ethernet | `eth_tx_fcs` 31, `eth_rx_line` 31 | proof (`eth_tx`); device model |
+| 10BASE-T Ethernet | `eth_tx_fcs` 31, `eth_rx_line` 31 | bounded proof (`eth_tx`, 1–2 frames); device model |
 | JTAG, SWD, PS/2 | 7, 13, 29 | sigrok |
 | CAN | `can_tx` 21, `can_rx_line` 42 | sigrok |
 
 ## Measured on an FPGA board
 
-The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 December we took the board to a university lab, with an oscilloscope and four real devices. [Every result, each with its weak point](verification.md#lab-session-10-december-every-result) · [Data and logs](../test/board/2026-12-10-lab/README.md)
+The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 December we took the board to a university lab, with an oscilloscope and real devices. [Every result, each with its weak point](verification.md#lab-session-10-december-every-result) · [Data and logs](../test/board/2026-12-10-lab/README.md)
 
 ![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
 
@@ -120,7 +137,7 @@ The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 D
 - **A network stack answered.** Chronium sent pings as 10 Mb/s Ethernet frames to the lwIP stack on the XIAO. The stack answered all of them.
 - **The scope showed the timing grid.** A UART transmitter's edges landed only on its 8.64 µs bit grid. In one capture, every edge was within 0.8 ns of a grid line.
 
-Zoom in 4,000 times, and one grid line is still one thin line. The edge repeats to about 0.7 ns. That is about thirty times finer than the 20 ns clock.
+Zoom in 4,000 times, and one grid line is still one thin line. The edge repeats to about 0.7 ns.
 
 ![The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line](figures/scope-zoom.svg)
 
@@ -138,15 +155,15 @@ Every board run keeps its raw captures, its commands and its verdict. [4 of the 
 
 AI tools wrote all of it. Claude wrote nearly all the RTL, the model, the assembler, the firmware, the tests, the proofs and these documents. OpenAI's GPT wrote five RTL fixes, a timing restructure of the core and the engine, one layout settings change and part of the proof work.
 
-Separate AI agents reviewed the claims, and AI mock judges scored the entry.
+Other AI agents reviewed the claims, and AI mock judges scored the entry.
 
-The owner wrote no code. The owner set the goal, made the decisions, ran the board and the lab session, and reviewed the results. So no claim counted until a check confirmed it. We preferred checks that the AI did not design, such as sigrok's decoders, the sign-off tools and the board. [How AI was used, and where it was wrong](ai-usage.md)
+The owner wrote no code. The owner set the goal, made the decisions, ran the board and the lab session, and reviewed the results. Because AI wrote everything, no claim counted until a check confirmed it. We preferred checks that the AI did not design, such as sigrok's decoders, the sign-off tools and the board. [How AI was used, and where it was wrong](ai-usage.md)
 
 ## Proved
 
 A solver compares two copies of the whole chip. Both run the same program with different data. [The solver proves](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) that both copies can change a pin at the same instants only. The proof holds for runs of any length, on all 15 protocol output pins. Its condition is that branches and waits decide the same way in both copies. Deliberately weakened versions of the proof, built in a reduced harness, all fail. [Statement and assumptions](verification.md#2-the-timing-guarantee-step-by-step)
 
-Two smaller proofs support it.
+Two proofs support it.
 
 - **Reflex.** [A proof](../formal/lat_reflex.v) shows that the reflex program raises its output exactly 3 clocks after the clock edge that sees its input fall. Host traffic and the other engines cannot move it.
 - **The manual matches the engine.** One engine's RTL [matches a spec](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) written from the manual, tick by tick, for any instruction word. [What it leaves out](verification.md#1-verification-matrix)
@@ -194,15 +211,16 @@ Routing sets the limit, not area. Repair buffers take about 30% of the standard-
 
 ## Limits
 
-Seven limits bear directly on the claims above. The smaller ones are in [All limits](verification.md#4-known-limits).
+Eight limits bear directly on the claims above. The smaller ones are in [All limits](verification.md#4-known-limits).
 
 | Limit | What it means | Record |
 |---|---|---|
-| No silicon yet | Results come from simulation, proofs, layout analysis and an FPGA board. No SPI or USB device has answered the board | [board runs](../test/board/README.md) |
+| No silicon yet | Results come from simulation, proofs, layout analysis and an FPGA board. No SPI or USB device has answered the board. The network stack answered over two 3.3 V logic wires, not through an Ethernet transformer, and the host built the frames and their checks | [board runs](../test/board/README.md) |
+| The scope captures are thin | The command that drove the UART for the scope figures was not logged, and the lab tool's own verdict for that step is FAIL. The 0.8 ns figure comes from one capture of 12 edges | [lab results](verification.md#lab-session-10-december-every-result) |
 | The guarantee needs branches and waits that ignore the data | The timing tool decides which programs qualify. It passes 17 of the 48 programs that drive pins. It is tested, not proved, and only `uart_tx` is proved end to end | [tool bounds](timing-soundness.md) |
 | The proof stops at the digital pad edge | It leaves out pad delay, glitches, the SPI MISO pin and the memories | [statement](verification.md#2-the-timing-guarantee-step-by-step) |
 | Blind tests were transmit only, in simulation | They say nothing about receiving or real wires. The agents could read each decoder's source, so a pass does not show that the manual alone suffices | [rules](../stranger/README.md#the-rules) |
-| 50 of the 68 blind targets were new to the chip | The chip already shipped a program for each of the others, and the agent could read it. Two passes use host help. Two declare a slower chip clock. Nine were written for an earlier manual | [round by round](verification.md#blind-tests-rounds-and-counts) |
+| 50 of the 68 blind targets were new to the chip | The chip already ran the other 18. Their agents did not get the shipped program, but the manual teaches a UART transmitter and names the rest. Two passes use host help. Two declare a slower chip clock. Nine were written for an earlier manual | [round by round](verification.md#blind-tests-rounds-and-counts) |
 | 3 of the 68 attempts fail on the RTL | Over SPI a register write takes about 220 clocks. FlexRay and LFAST need a word every 100 to 160 clocks. dcf77 misses its first minute marker | [rerun](../stranger/RTL-SPI-ALL.md) |
 | 50 MHz is the guaranteed clock | At 60 MHz the slow corner misses by 0.101 ns with 5 ns pad delays and a 55% duty cycle | [sign-off checks](signoff-extra.md) |
 

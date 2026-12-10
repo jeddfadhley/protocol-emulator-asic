@@ -457,7 +457,7 @@ noscript svg {width:100%;height:auto}
  .hero {display:flex;flex-direction:column}
  .hero > .hero-text {display:contents}
  .hero-text > * {order:3}
- .hero-text > h1,.hero-text > .desc,.hero-text > .desc + .lede {order:1}
+ .hero-text > h1,.hero-text > .desc,.hero-text > .desc + .lede,.hero-text > .hero-actions {order:1}
  .hero > .hero-side {order:2}
  .hero .desc {margin-top:0}
 }
@@ -678,7 +678,10 @@ img.sized {height:auto}
 .print-only {display:none}
 .hero .hero-points {list-style:none;margin:14px 0 0;padding:0;max-width:34em}
 .hero .hero-points li {margin-top:8px}
-.hero .hero-limits {color:var(--muted);font-size:16px}
+.hero .hero-limits {font-size:16px}
+.hero .hero-points + .hero-limits {margin-top:14px}
+.hero .lede + .hero-actions {margin-top:20px}
+.hero .hero-actions + .hero-points {margin-top:22px}
 
 /* Fix round 4 after judge round 9 (judge 4; layout approved by the owner). The hero's right column is the same-protocol
    contrast, the picture that says what the chip does differently. The layout art is a band at the full page width
@@ -706,8 +709,9 @@ img.sized {height:auto}
  .report table.model-table td:first-child::before {display:none}
 }
 .report table.model-table {font-size:15px;line-height:1.4}
-/* Print (tools/writeup_pdf.py), light: a white page with dark text, so the PDF reads on paper. The drawings are made
-   for the site's dark cards and stay on dark plates. The colours are the ones wu-claim.svg uses on white. (The space
+/* Print (tools/writeup_pdf.py), light: a white page with dark text, so the PDF reads on paper. The drawings are printed
+   from light copies (writeup_pdf.py), inside a thin frame; no table splits across pages (fix round 5 after judge
+   round 10, judge 4). The colours are the ones wu-claim.svg uses on white. (The space
    after each colon keeps these out of check_contrast.py, which checks the screen palette.) */
 @media print {
  :root {color-scheme:light;--bg: #FFFFFF;--card: #F4F2F6;--rule: #D5D0DB;--guide: #B9B3C2;--text: #1A1420;--muted: #5F5868;
@@ -718,10 +722,12 @@ img.sized {height:auto}
  .report h2 {font-size:23px}
  .report .doc section.chapter {padding-top:18px}
  .report .doc section.chapter::before {margin-bottom:12px}
- .writeup .wu-fig,.hook,.hook .sc-static,figure.scopefig {--card: #1C1920;--text: #E9E7EC;--muted: #ABA6B2;--link: #FF7AC8;--rule: #34303A;
-   background:#1C1920;color:#E9E7EC}
- .writeup .wu-fig {margin:16px 0;padding:12px}
+ .writeup .wu-fig,.hook,figure.scopefig {background:none;border:1px solid var(--rule)}
+ .writeup .wu-fig,figure.scopefig {margin:16px 0;padding:12px}
  .writeup .wu-fig img,.hook img {max-height:300px;width:auto;max-width:100%;margin:0 auto}
+ .writeup .wu-fig img[src*="v5-block-diagram"],.writeup .wu-fig img[src*="wu-tick-ruler"] {max-height:none;width:100%}
+ .writeup .wu-fig.scopefig img {max-height:330px;width:auto;margin:0 auto}
+ .report .writeup table,.report .writeup .tw {break-inside:avoid}
  .writeup .wu-fig.loop video,.writeup .wu-fig.loop img {max-height:240px;width:auto}
  .writeup .wu-fig.loop {--muted: #5F5868;--link: #B0126B;--text: #1A1420;background:none;color:#1A1420;padding:0}
  .report .writeup table {font-size:12.5px;line-height:1.35}

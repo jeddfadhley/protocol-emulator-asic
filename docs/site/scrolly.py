@@ -319,9 +319,13 @@ SCENES = {"claim": claim, "ladder": ladder}
 # Pacing (owner, 10 Dec: the scroll moments were too easy to scroll past). TRACK is svh of scroll per step on wide
 # screens, about 2.3 times the first pacing; phones get PHONE times the first pacing (scrolly.css). HOLDS are stretches of
 # scroll with no change, (at f, length in steps), after each key stage: the reader sees the payoff before the next stage.
+# Fix round 5 after judge round 10 (judge 4): the claim has two states and took four screens of scroll. It now takes about
+# one and a half: a shorter track (TRACKS, and FIRSTS for phones) and shorter holds. Its first state is already drawn
+# when the stage pins (FLOORS), so the scroll up to f = 0.92 is that state's pause.
 TRACK, PHONE = 105, 1.5
+TRACKS, FIRSTS = {"claim": 52}, {"claim": 30}
 HOLDS = {
-    "claim": [(0.935, 0.8), (1.65, 0.6)],   # the usual edges drifted; Chronium's did not (times after claim_time)
+    "claim": [(0.935, 0.1), (1.65, 0.4)],   # the usual edges drifted; Chronium's did not (times after claim_time)
     "ladder": [(0.85, 0.35), (1.85, 0.35), (2.85, 0.35), (3.85, 0.35), (4.6, 0.5)],
 }
 
@@ -353,6 +357,7 @@ def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=
 FLOORS = {"claim": 0.92}
 
 
-def scrolly(name, static, track=TRACK):
+def scrolly(name, static, track=None):
     stage, steps = SCENES[name](read_json(DOCS / "site/scrolly-uart.json"))
-    return section(name, static, stage, steps, track, holds=HOLDS.get(name, ()), floor=FLOORS.get(name, 0))
+    return section(name, static, stage, steps, track or TRACKS.get(name, TRACK), holds=HOLDS.get(name, ()),
+                   first=FIRSTS.get(name, 46), floor=FLOORS.get(name, 0))
