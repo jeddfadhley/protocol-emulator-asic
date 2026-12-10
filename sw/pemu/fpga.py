@@ -63,6 +63,7 @@ pyserial) is only needed to talk to real hardware.
 """
 
 import argparse
+import atexit
 import os
 import sys
 import time
@@ -222,13 +223,24 @@ class SerialLink:
     """
 
     def __init__(self, port=None, baud=BAUD, ser=None, timeout=1.0):
-        if ser is None:
+        own = ser is None
+        if own:
             serial = _serial()
             port = port or os.environ.get("PEMU_PORT") or find_port(baud)
             ser = serial.Serial(port, baud, timeout=timeout)
         self.ser = ser
         self.port = port
         self._pending = 0    # reply bytes of posted writes not yet read
+        self._closed = False
+        if own:
+            # A program that ends without close() (audio_shield board amp,
+            # any script) must still deliver its posted writes: pyserial opens
+            # the port non-blocking, and on macOS (BSD ttylclose) closing a
+            # non-blocking tty throws away every byte still queued for the
+            # USB chip, so the last writes (usually the one that starts the
+            # engines) never reach the board. The strong reference also keeps
+            # the port from being closed by garbage collection first.
+            atexit.register(self._close_at_exit)
         self._sync()
 
     def _drain(self):
@@ -344,11 +356,32 @@ class SerialLink:
         """Wait for the bridge to take every posted write, then close. Closing
         the port with writes still in flight drops them: a demo that ends
         with posted writes (vga, music: the last one starts the engines)
-        would leave the engines stopped."""
+        would leave the engines stopped. Safe to call twice; a SerialLink
+        that opened its own port is also closed this way when Python exits."""
+        if self._closed:
+            return
+        self._closed = True
+        atexit.unregister(self._close_at_exit)
         try:
             self._drain()
+            flush = getattr(self.ser, "flush", None)   # pyserial: wait until sent
+            if flush:
+                flush()
         finally:
             self.ser.close()
+
+    def _close_at_exit(self):
+        try:
+            self.close()
+        except Exception as e:      # noqa: BLE001  (exiting anyway: say why)
+            print(f"warning: closing {self.port}: {e}; the last writes may not have "
+                  "reached the board", file=sys.stderr)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
 
 # ---------------------------------------------------------------- CLI
