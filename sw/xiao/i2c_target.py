@@ -24,6 +24,19 @@
 # by that much plus the interrupt latency. With STRETCH 0 the latency alone
 # still stretches every read byte a little.
 #
+# MicroPython's rp2 port also raises READ_REQ on RX_DONE, i.e. after the
+# controller NACKs the last byte of a read (ports/rp2/machine_i2c_target.c,
+# RD_REQ | RX_DONE). Then nothing is held and no byte will be read: the
+# block only wants its RD_REQ interrupt re-armed, which write() does (the
+# byte left in the TX FIFO is flushed by the block at the next read,
+# IC_TX_ABRT_SOURCE.ABRT_SLVFLUSH_TXFIFO). The handler tells the two apart
+# by asking the pad whether the I2C block is pulling SCL low right now
+# (IO_BANK0 GPIOn_STATUS.OEFROMPERI, RP2040 datasheet 2.19.6.1): it counts
+# and stretches only real requests. The byte handed over and the pointer
+# are the same either way, so a wrong guess can change the counters and the
+# stretching, never the data. CFG hold_check=False: treat every READ_REQ
+# as real (the host then accepts one extra request per read).
+#
 # Handler rules (hard IRQ): no allocation. State lives in a preallocated
 # array; BUF is the one-byte buffer for readinto/write.
 #
@@ -42,7 +55,7 @@ import time
 from array import array
 from binascii import hexlify, unhexlify
 
-from machine import I2CTarget, Pin
+from machine import I2CTarget, Pin, mem32
 
 try:
     CFG
@@ -53,15 +66,18 @@ ADDR = CFG.get("addr", 0x50)
 I2C_ID = CFG.get("id", 1)
 SDA = CFG.get("sda", 6)
 SCL = CFG.get("scl", 3)
+HOLD_CHECK = CFG.get("hold_check", True)
+SCL_STATUS = 0x40014000 + 8 * SCL       # IO_BANK0 GPIOn_STATUS
+OEFROMPERI = 1 << 12                    # the peripheral drives the pad (I2C: pulls low)
 
 MEM = bytearray(256)
 BUF = bytearray(1)
 
 # State and counters (array: stores in the handler do not allocate)
-PTR, FIRST, STRETCH, RD, WR, NSTR, TSTR, MAXSTR, AW, AR, EW, ER = range(12)
+PTR, FIRST, STRETCH, RD, WR, NSTR, TSTR, MAXSTR, AW, AR, EW, ER, NACKRQ = range(13)
 NAMES = ("ptr", "first", "stretch_us", "read_bytes", "written_bytes", "stretched",
          "stretch_us_total", "stretch_us_max", "addr_write", "addr_read", "end_write",
-         "end_read")
+         "end_read", "nack_requests")
 S = array("i", [0] * len(NAMES))
 
 F_AW = I2CTarget.IRQ_ADDR_MATCH_WRITE
@@ -92,16 +108,19 @@ def handler(t):
     if f & F_RREQ:
         BUF[0] = MEM[S[PTR]]
         S[PTR] = (S[PTR] + 1) & 0xFF
-        S[RD] += 1
-        d = S[STRETCH]
-        if d:
-            t0 = time.ticks_us()
-            time.sleep_us(d)
-            dt = time.ticks_diff(time.ticks_us(), t0)
-            S[NSTR] += 1
-            S[TSTR] += dt
-            if dt > S[MAXSTR]:
-                S[MAXSTR] = dt
+        if HOLD_CHECK and not mem32[SCL_STATUS] & OEFROMPERI:
+            S[NACKRQ] += 1                  # after the controller's NACK: re-arm only
+        else:
+            S[RD] += 1
+            d = S[STRETCH]
+            if d:
+                t0 = time.ticks_us()
+                time.sleep_us(d)
+                dt = time.ticks_diff(time.ticks_us(), t0)
+                S[NSTR] += 1
+                S[TSTR] += dt
+                if dt > S[MAXSTR]:
+                    S[MAXSTR] = dt
         t.write(BUF)
     if f & F_EW:
         S[EW] += 1

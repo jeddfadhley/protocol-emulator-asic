@@ -144,3 +144,22 @@ def test_board_path_through_the_raw_repl(link, tmp_path):
     assert rc == 0, text
     assert ev["xiao_bye"] == "I2CT BYE" and ser.mode == "done"
     assert ev["xiao_other_lines"] == ["warning: noise line"]
+
+
+def test_read_req_after_the_nack_is_not_counted_or_stretched(link, tmp_path):
+    """MicroPython's rp2 port raises READ_REQ again on RX_DONE (the
+    controller's NACK); the script sees SCL not held and only re-arms."""
+    rc, text, ev = run(link, tmp_path, stretches=(60,), bisect=False)
+    assert rc == 0, text
+    st = ev["steps"]["stretch"][0]["stats"]
+    assert st["read_bytes"] == 32 and st["stretched"] == 32 and st["nack_requests"] == 2, st
+
+
+def test_fallback_without_the_hold_check(link, tmp_path):
+    cfg = dict(i2c_xiao.XIAO_CFG, hold_check=False)
+    rc, text, ev = run(link, tmp_path, i2c_xiao.XiaoSim(link, cfg=cfg), stretches=(60,),
+                       bisect=False)
+    assert rc == 0, text
+    st = ev["steps"]["stretch"][0]["stats"]
+    assert st["read_bytes"] == 34 and st["stretched"] == 34 and st["nack_requests"] == 0, st
+    assert ev["xiao_cfg"]["hold_check"] is False

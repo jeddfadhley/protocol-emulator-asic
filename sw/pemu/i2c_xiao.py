@@ -51,7 +51,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEVICE_SCRIPT = os.path.join(HERE, "..", "xiao", "i2c_target.py")
 
 SDA_PIN, SCL_PIN = 6, 7                 # Chronium uio[6] = JA9, uio[7] = JA10
-XIAO_CFG = {"addr": 0x50, "id": 1, "sda": 6, "scl": 3}   # D4 = GP6, D10 = GP3
+XIAO_CFG = {"addr": 0x50, "id": 1, "sda": 6, "scl": 3,    # D4 = GP6, D10 = GP3
+            "hold_check": True}
 ADDRESS = 0x50
 WRONG = 0x51
 BUS_ERR = devbus.BUS_ERR
@@ -263,8 +264,9 @@ class RawRepl:
 
 
 class XiaoBoard(XiaoBase):
-    def __init__(self, port, ser=None):
-        self.script = device_script(XIAO_CFG)
+    def __init__(self, port, ser=None, cfg=None):
+        self.cfg = cfg or XIAO_CFG
+        self.script = device_script(self.cfg)
         self.repl = RawRepl(port, self.script, ser)
         self.hello = self.repl.reply()
         if not self.hello.startswith("I2CT HELLO"):
@@ -350,19 +352,31 @@ class FakePin:
         self.n = n
 
 
-def load_device(now_us):
+class FakeMem32:
+    """machine.mem32 for the script: only GPIOn_STATUS of SCL is read; its
+    OEFROMPERI bit says whether the target block is pulling SCL low."""
+
+    def __init__(self):
+        self.holding = False
+
+    def __getitem__(self, addr):
+        return 1 << 12 if self.holding else 0
+
+
+def load_device(now_us, cfg=None):
     """Run sw/xiao/i2c_target.py (the exact text sent to the XIAO, with
     main off) under CPython with machine and time replaced."""
     fake_time = FakeTime(now_us)
     fake_machine = type(sys)("machine")
     fake_machine.I2CTarget, fake_machine.Pin = FakeI2CTarget, FakePin
+    fake_machine.mem32 = fake_time.mem32 = FakeMem32()
     fakes = {"machine": fake_machine, "time": fake_time}
     real_import = builtins.__import__
 
     def imp(name, *a, **k):
         return fakes[name] if name in fakes else real_import(name, *a, **k)
     ns = {"__builtins__": dict(vars(builtins), __import__=imp), "__name__": "i2c_target"}
-    exec(compile(device_script(dict(XIAO_CFG, main=False)), DEVICE_SCRIPT, "exec"), ns)
+    exec(compile(device_script(dict(cfg or XIAO_CFG, main=False)), DEVICE_SCRIPT, "exec"), ns)
     return ns, fake_time
 
 
@@ -371,7 +385,9 @@ class Rp2040Target:
     MicroPython's rp2 port reports it (ports/rp2/machine_i2c_target.c):
     ADDR_MATCH_WRITE then WRITE_REQ when the first data byte arrives,
     ADDR_MATCH_READ then READ_REQ when a read starts, READ_REQ after each
-    byte the controller ACKs, END_WRITE/END_READ at a STOP or a new START.
+    byte the controller ACKs, END_WRITE/END_READ at a STOP or a new START,
+    and one more READ_REQ when the controller NACKs (RX_DONE), with SCL not
+    held; the byte the script writes then is dropped (the block flushes it).
     SCL is held low from the fall after the ACK until the script has
     written the byte (its sleep_us plus `latency_us`). Wrong address: NACK.
     step() returns the pins it pulls low."""
@@ -417,14 +433,19 @@ class Rp2040Target:
         if self.state in ("addr", "write", "read"):
             if self.nbit < 8:
                 self.shift = (self.shift << 1 | sda) & 0xFF
-            elif self.state == "read" and sda:           # controller NACKed
+            elif self.state == "read" and sda:           # controller NACKed: RX_DONE
                 self.state = "done"
+                self.t.tx = None
+                self.t.event(self.t.IRQ_READ_REQ)
+                self.t.tx = None                          # flushed at the next read
             self.nbit += 1
 
     def _request_read(self):
         self.time.slept = 0
         self.t.tx = None
+        self.time.mem32.holding = True
         self.t.event(self.t.IRQ_READ_REQ)
+        self.time.mem32.holding = False
         if self.t.tx is None:
             raise RuntimeError("the script did not answer READ_REQ")
         self.byte = self.t.tx
@@ -478,9 +499,10 @@ class XiaoSim(XiaoBase):
     """The device script on the model: commands go to its command() and
     the bus events come from Rp2040Target on the fake bridge's pins."""
 
-    def __init__(self, link, latency_us=8):
+    def __init__(self, link, latency_us=8, cfg=None):
         spi = lambda: link.ser.spi                       # noqa: E731 (replaced on reset)
-        self.ns, self.time = load_device(lambda: spi().cycles / 50.0)
+        self.cfg = cfg or XIAO_CFG
+        self.ns, self.time = load_device(lambda: spi().cycles / 50.0, self.cfg)
         self.target = self.ns["start"]()
         self.dev = Rp2040Target(SDA_PIN, SCL_PIN, self.target, self.time,
                                 address=XIAO_CFG["addr"], latency_us=latency_us)
@@ -507,6 +529,7 @@ def sim_link():
 def run(link, xiao, out, argv=None, khz=100, stretches=(0, 200, 1000), trap_us=1000,
         timeout_us=3000, seed=1, scan=(0x08, 0x77), bisect=True, out_dir=None, bitstream=None):
     ev = devbus.Evidence("i2c_xiao", out, argv, out_dir, bitstream)
+    hold_check = getattr(xiao, "cfg", XIAO_CFG).get("hold_check", True)
     rng = random.Random(seed)
     chip = devbus.open_chip(link)
     hz = ev.board(link, chip)
@@ -545,16 +568,20 @@ def run(link, xiao, out, argv=None, khz=100, stretches=(0, 200, 1000), trap_us=1
             got, acks_r2 = bus.read(ADDRESS, REG_R, N_BYTES)
             st = xiao.stats()
             timed_out = bool(bus.status() & TIMED_OUT)
+            # With the hold check the XIAO counts only bytes read while it held
+            # SCL; without it, also the READ_REQ after each NACK (2 reads here).
+            reads = (2 * N_BYTES,) if hold_check else (2 * N_BYTES, 2 * N_BYTES + 2)
             ok = {"acks": not any(acks_w + acks_r1 + acks_r2),
                   "xiao_saw_write": seen == a, "readback": back == a, "xiao_bytes": got == b,
-                  "xiao_counts": st["written_bytes"] == N_BYTES and st["read_bytes"] == 2 * N_BYTES
-                  and st["stretched"] == (2 * N_BYTES if s else 0),
+                  "xiao_counts": st["written_bytes"] == N_BYTES and st["read_bytes"] in reads
+                  and st["stretched"] == (st["read_bytes"] if s else 0),
                   "no_timeout": not timed_out}
             checks[f"stretch_{s}us"] = all(ok.values())
             ev.log(f"stretch {s:5d} us: write {a.hex()} -> XIAO has {seen.hex()}; "
                    f"read back {back.hex()}; XIAO bytes {b.hex()} -> read {got.hex()}; "
                    f"XIAO counted {st['written_bytes']} written, {st['read_bytes']} read, "
-                   f"{st['stretched']} stretched (max {st['stretch_us_max']} us); "
+                   f"{st['stretched']} stretched (max {st['stretch_us_max']} us), "
+                   f"{st['nack_requests']} READ_REQ after a NACK; "
                    f"{'PASS' if all(ok.values()) else 'FAIL ' + str([k for k, v in ok.items() if not v])}")
             steps["stretch"].append({"stretch_us": s, "wrote": a, "xiao_saw": seen, "read_back": back,
                                      "xiao_bytes": b, "read": got, "stats": st, "ok": ok})
@@ -566,6 +593,9 @@ def run(link, xiao, out, argv=None, khz=100, stretches=(0, 200, 1000), trap_us=1
 
         def one_read(t_us=None, ticks=None):
             bus.setup(ticks if ticks is not None else bus.ticks(t_us))
+            # Any stretch still running from the last read (without the hold
+            # check, the READ_REQ after its NACK also sleeps) ends first.
+            bus.sleep(2 * trap_us / 1e6 + 0.001)
             try:
                 got, acks = bus.read(ADDRESS, 0, 1)
                 return {"trap": False, "byte": got[0], "acks": acks}
@@ -620,7 +650,8 @@ def run(link, xiao, out, argv=None, khz=100, stretches=(0, 200, 1000), trap_us=1
                                                        for k, v in checks.items()))
     ev.save(result={"go": go, "checks": checks}, steps=steps, i2c_log=bus.log,
             scl_hz=bus.scl_hz, tick_us=bus.tick_us, xiao_hello=xiao.hello, xiao_bye=bye,
-            xiao_script=getattr(xiao, "script", None) or device_script(XIAO_CFG),
+            xiao_script=getattr(xiao, "script", None) or device_script(xiao.cfg),
+            xiao_cfg=getattr(xiao, "cfg", None),
             xiao_other_lines=getattr(getattr(xiao, "repl", None), "other", None))
     return 0 if go else 1
 
@@ -639,18 +670,22 @@ def main(argv=None, link=None, out=None):
     p.add_argument("--timeout-us", type=float, default=3000,
                    help="Chronium's TIMEOUT for steps 1-2 (default 3000)")
     p.add_argument("--no-bisect", action="store_true")
+    p.add_argument("--no-hold-check", action="store_true",
+                   help="the XIAO treats every READ_REQ as a byte read (fallback if its SCL "
+                        "hold check misreads; one extra request per read is then accepted)")
     p.add_argument("--scan", default="0x08-0x77", help="address range to scan")
     p.add_argument("--seed", type=int, default=1)
     a = p.parse_args(argv)
     stretches = [int(s) for s in a.stretch.split(",") if s != ""]
     scan = tuple(int(x, 0) for x in a.scan.split("-"))
+    cfg = dict(XIAO_CFG, hold_check=not a.no_hold_check)
     if a.mode == "sim":
         link = link or sim_link()
-        xiao = XiaoSim(link)
+        xiao = XiaoSim(link, cfg=cfg)
     else:
         link = devbus.connect(a, link)
         from .boardprobe import xiao_port
-        xiao = XiaoBoard(xiao_port(a.xiao))
+        xiao = XiaoBoard(xiao_port(a.xiao), cfg=cfg)
     return run(link, xiao, out, argv if argv is not None else sys.argv[1:], a.khz, stretches,
                a.trap_us, a.timeout_us, a.seed, scan, not a.no_bisect, a.out, a.bit)
 

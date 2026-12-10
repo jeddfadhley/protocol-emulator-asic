@@ -67,8 +67,21 @@ class FakeTarget:
             micropython.heap_unlock()
 
 
+class Mem32:
+    # GPIOn_STATUS of SCL: bit 12 (OEFROMPERI) set while the block holds SCL
+    def __init__(self):
+        self.hold = 0
+        self.addrs = []
+
+    def __getitem__(self, addr):
+        if addr != 0x40014018:          # IO_BANK0 GPIO3_STATUS
+            raise ValueError
+        return 1 << 12 if self.hold else 0
+
+
 class FakeMachine:
     I2CTarget = FakeTarget
+    mem32 = Mem32()
 
     @staticmethod
     def Pin(n):
@@ -102,9 +115,12 @@ def write(reg, payload):
 def read(n):
     out = bytearray(n)
     t.event(E_AMR)
+    FakeMachine.mem32.hold = 1          # the block holds SCL for each byte read
     for k in range(n):
         t.event(E_RREQ)
         out[k] = t.tx[0]
+    FakeMachine.mem32.hold = 0          # RX_DONE after the NACK: READ_REQ, nothing held
+    t.event(E_RREQ)
     t.event(E_END_R)
     return bytes(out)
 
@@ -119,6 +135,7 @@ write(0x80, b"")
 assert read(3) == b"\xa1\xb2\xc3"
 st = dict(kv.split("=") for kv in command("STATS").split()[2:])
 assert st["written_bytes"] == "16" and st["read_bytes"] == "19" and st["stretched"] == "3", st
+assert st["nack_requests"] == "2", st
 assert int(st["stretch_us_max"]) >= 300, st
 assert command("QUIT") is None
 print("CHECK PASS", sys.implementation.version, "events with the heap locked: ok")
