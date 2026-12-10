@@ -49,6 +49,8 @@ D = "D"        # a value that depends on data
 HOST = "H"     # a value derived from what the host set before the start
 NODE_LIMIT = 200_000
 PAIR_LIMIT = 400_000
+# Printed (and the CLI exits 2) when either search hits its limit: the analysis gives no guarantee.
+INCOMPLETE = "INCOMPLETE: no guarantee (the state search stopped at its limit; treat the program as flagged)"
 
 # Configuration that changes timing (the SHIFTCTRL fields). Pin bases and
 # counts do not change when pins are written, only which pins.
@@ -580,7 +582,8 @@ class Result:
 
     @property
     def flagged(self):
-        return bool(self.flags)
+        """Not qualifying: a data decision moves a write, or the search did not finish."""
+        return bool(self.flags) or not self.complete
 
     def check(self, anchor, pc, when, offset):
         site = self.sites.get(anchor, {}).get((pc, when))
@@ -1074,7 +1077,11 @@ def report(res, title=None):
         out.append("; DATA CAN MOVE A PIN WRITE:")
         for f in res.flags:
             out.append(f";   line {f['line']} `{f['src']}` decides on {f['why']}: {f['detail']}")
-    elif res.writes_pins:
+    if not res.complete:
+        # The search stopped at its state limit: nothing above is a guarantee, and the program
+        # does not qualify (it counts as flagged in the table and the CLI exits non-zero).
+        out.append(f"; {INCOMPLETE}")
+    elif res.writes_pins and not res.flags:
         out.append("; no decision on data changes when a pin is written")
     for w in dict.fromkeys(res.warnings):
         out.append(f"; warning: {w}")
@@ -1106,8 +1113,11 @@ levels, waits) are taken the same way in both, which is the premise of
 Theorem P in [verification.md](verification.md). The program is flagged
 if some data makes the copies write pins on different ticks or reach their
 next anchor on different ticks. An unflagged program meets that premise for
-every data value: its pin writes happen on the listed ticks whatever the
-data is, and data only chooses the values written. A flagged program meets
+every data value: the instants at which it can write pins are the listed
+ticks whatever the data is, and data only chooses the values written and,
+through a `skip`, whether a listed write happens. If either search stops
+at its state limit, the report says `INCOMPLETE: no guarantee`, the command
+exits with status 2, and the program counts as flagged. A flagged program meets
 it only for the decisions listed; in most of them the data is a duration
 (tone, synth, replay, drums), a count or length taken from the TX FIFO
 word, or a received bit that the protocol answers.
@@ -1144,7 +1154,7 @@ def load_shipped(path):
 
 def doc(paths, seeds=3, ticks=20_000):
     rows, details = [], []
-    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0)
+    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0, incomplete=0)
     for path in paths:
         prog = load_shipped(path)
         for cfg in shipped_cfgs(prog.name):
@@ -1158,20 +1168,22 @@ def doc(paths, seeds=3, ticks=20_000):
             for k in st:
                 totals[k] += st[k]
             totals["flagged"] += res.flagged
+            totals["incomplete"] += not res.complete
             nsites = sum(len(v) for v in res.sites.values())
             waits = sorted(set(res.waits.values()))
             lines = sorted(f["line"] for f in res.flags)
             flag = ("no output pins" if not res.writes_pins else
                     "yes: line " + ", ".join(map(str, lines[:4])) + (f" and {len(lines) - 4} more" if len(lines) > 4 else "")
-                    if res.flags else "no")
+                    if res.flags else "INCOMPLETE: no guarantee" if not res.complete else "no")
             name = prog.name + ("" if len(shipped_cfgs(prog.name)) == 1 else f" ({cfg.text()})")
             rows.append(f"| [{name}](#{prog.name}) | {cfg.text()} | {len(waits)} | {nsites} | {flag} | "
                         f"{st['writes']} / {st['edges']} / {st['mismatches']} |")
             details.append(f"<details id=\"{prog.name}\"><summary><b>{name}</b>: "
-                           f"{'data can move a write' if res.flags else 'fixed ticks' if res.writes_pins else 'no output pins'}"
+                           f"{'data can move a write' if res.flags else 'incomplete, no guarantee' if not res.complete else 'fixed ticks' if res.writes_pins else 'no output pins'}"
                            f"</summary>\n\n```\n{report(res)}\n```\n</details>\n")
     head = DOC_HEAD % dict(seeds=seeds, ticks=ticks)
-    summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged; "
+    summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged "
+               f"({totals['incomplete']} of them because the analysis did not complete); "
                f"model check: {totals['writes']} pin writes, {totals['edges']} edges, "
                f"{totals['mismatches']} mismatches.\n\n")
     table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
@@ -1199,7 +1211,7 @@ def main(argv=None):
         with open(args.doc, "w") as f:
             f.write(text)
         print(totals)
-        return int(bool(totals["mismatches"]))
+        return int(bool(totals["mismatches"])) | (2 if totals["incomplete"] else 0)
     if not args.source:
         ap.error("a source file is needed")
     try:
@@ -1212,6 +1224,9 @@ def main(argv=None):
     for cfg in cfgs:
         res = analyse(prog, cfg)
         print(report(res))
+        if not res.complete:
+            print(f"{args.source}: {INCOMPLETE}", file=sys.stderr)
+            rc |= 2
         for seed in range(args.check):
             st = cross_check(prog, cfg, res, seed=seed)
             print(f"; check seed {seed}: {st['writes']} writes, {st['edges']} edges, "

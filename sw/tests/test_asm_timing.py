@@ -136,6 +136,23 @@ def test_cli(capsys):
     assert "timing:" in capsys.readouterr().out
 
 
+def test_incomplete_search_is_no_guarantee(tmp_path, monkeypatch, capsys):
+    # Judge 3's case: two long constant loops, then a data-delayed write. When the state
+    # search stops at its limit the tool must not print "no decision ...": it prints
+    # INCOMPLETE, counts the program as flagged and exits non-zero.
+    import pemu.timing as timing
+    monkeypatch.setattr(timing, "NODE_LIMIT", 50)
+    src = tmp_path / "slow.pasm"
+    src.write_text(".program slow\n    set x, 31\nouter:\n    set y, 31\ninner:\n    jmp y--, inner\n"
+                   "    jmp x--, outer\n    pull\n    out x, 4\nw:\n    jmp x--, w\n    set pins, 1\n")
+    res = analyse(assemble(src.read_text()))
+    assert not res.complete and res.flagged
+    assert main([str(src)]) == 2
+    cap = capsys.readouterr()
+    assert "INCOMPLETE: no guarantee" in cap.out and "INCOMPLETE: no guarantee" in cap.err
+    assert "no decision on data" not in cap.out
+
+
 # Programs in which some data can change when a pin is written. Each flag
 # was read against the program: a count or length from the TX FIFO word, a
 # duration, or a received value decides when the next pins change.

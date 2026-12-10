@@ -90,7 +90,7 @@ def playground():
 <div class="entry"><input id="byte" name="byte" value="45" required pattern="[0-9a-fA-F]{{2}}" maxlength="2"
 title="Enter two hexadecimal digits, 00 to FF" spellcheck="false" autocomplete="off"><button>Run</button></div></form>
 <div id="wave" class="figscroll"><a href="figures/uart-comparison.svg">{uart_figure()}</a></div><output aria-live="polite" id="received" class="sr-only"></output>
-<figcaption class="one-line" title="Two bytes, 0x50 and byte B, from the same UART program: start bit at tick 1, data bit n at tick 9 + 8n, stop bit at tick 73. Recorded at 432 clocks per bit; the browser model redraws byte B when you press Run.">Same program, two bytes: edges vanish, never move. <a href="verification.html#timing-proof">The proof</a> · <a href="playground/index.html#uart">Try it in the playground →</a></figcaption></figure>"""
+<figcaption class="one-line" title="Two bytes, 0x50 and byte B, from the same UART program: start bit at tick 1, data bit n at tick 9 + 8n, stop bit at tick 73. Recorded at 432 clocks per bit; the browser model redraws byte B when you press Run.">Same program, two bytes: edges only on the ticks the program fixes. <a href="verification.html#timing-proof">The proof</a> · <a href="playground/index.html#uart">Try it in the playground →</a></figcaption></figure>"""
 
 
 def maple_figure():

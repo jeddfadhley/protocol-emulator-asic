@@ -18,13 +18,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import LIMITS, N, STORY_SENTENCE  # noqa: E402
+from sitenums import BLIND_HEADLINE, BLIND_SUBLINE, LIMITS, N, STORY_CONDITION, STORY_SENTENCE  # noqa: E402
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
           "docs/new-protocols.md", "docs/extras.md", "docs/programming.md", "docs/fpga.md",
           "docs/ai-usage.md", "docs/verification-details.md", "stranger/README.md", "docs/board-probe.md", "docs/tt-demoboard.md", "docs/timing-table.md",
           "test/board/2026-12-09-suite/README.md", "stranger/SWEEP-RESULTS.md", "stranger/ROUND3-RESULTS.md",
+          "tools/reproduce.py", "docs/site/scrolly.py", "docs/site/results.py", "docs/layout-eq.md", "docs/v5-layout-notes.md",
           "docs/site/front.py", "docs/site/components.py", "docs/site/manuals.py", "docs/site/build_site.py",
           "docs/site/sitenums.py", "docs/judges.md"]
 
@@ -35,15 +36,25 @@ BANNED = [r"\{\{[A-Z_ ]+\}\}", r"\bTODO\b", r"TODO-LOCK", r"<!--\s*LOCK:", r"^LO
 # Numbers that were superseded; each must not appear anywhere public.
 SUPERSEDED = [r"64 for a CAN receiver", r"`eth_tx` 16, `eth_rx` 15", r"4\.6 hours", r"about 45 min",
               r"635 of 635", r"two timings measured once", r"47858421343", r"48057862405", r"48280309590",
-              r"47921036859", r"47897966685", r"47708336149", r"branch board-probe"]
+              r"47921036859", r"47897966685", r"47708336149", r"branch board-probe",
+              r"126/126 at three", r"No timed gate-level run of v5 is recorded", r"one engine can test the other",
+              r"tells an observer nothing", r"That is the pre-declared score", r"0\.40 mV"]
 
 # README phrase -> sitenums key. Each regex captures the number README states.
 README_NUMS = [
     (r"Setup (\+[\d.]+) ns slow", "signoff-slack", lambda v: v.replace(" ns", "")),
     (r"(\d+ of \d+) tests pass at the slow, typical and fast", "gl-timed-count", None),
-    (r"(\d+) of sigrok's 68 logic decoders pass", "blind-strict", lambda v: v.split(" of ")[0]),
-    (r"\((\d+ protocols and \d+ measurement decoders);", "blind-split", None),
+    (r"\*\*(\d+ of \d+)\*\*: every sigrok logic-level decoder", "blind-total", None),
+    (r"(\d+) at the first attempt", "blind-first", None),
+    (r"; (\d+) in Round 4", "blind-second", None),
+    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
+    (r"\d+ strict and (\d+) raw after Round 3", "round3-raw", None),
+    (r"Round 4, (\d+ of \d+) \(", "round4", None),
+    (r"The 68 are (\d+ protocols and \d+ measurement decoders);", "blind-split", None),
     (r"(\d+) of the protocols and all \d+ measurement decoders were new", "blind-new", lambda v: v.split()[0]),
+    (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
+    (r"pin-writing configurations, (\d+) qualify", "timing-fixed", None),
+    (r"qualify for the all-data guarantee and (\d+) are flagged", "timing-flagged", None),
     (r"(\d+ of \d+) decode \(\[", "draw-rtl-total", None),
     (r"(written by fresh AI agents; not a hidden test)", "blind-access-short", None),
     (r"`eth_tx_fcs`\]\([^)]*\) (\d+)", "eth-tx-fcs", None),
@@ -65,7 +76,9 @@ README_NUMS = [
 STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", r"except through a branch",
                   r"decide the same way for every input", r"decide the same way for any data",
                   r"whose pin timing you can calculate", r"almost any wire protocol",
-                  r"data cannot move (its|an) output edge", r"while the program's branches and waits"]
+                  r"data cannot move (its|an) output edge", r"while the program's branches and waits",
+                  r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
+                  r"real gate delays"]
 STORY_FIRST = ["README.md", "docs/writeup.md", "docs/info.md"]   # must contain STORY_SENTENCE verbatim
 LIMITS_PAGES = ["README.md", "docs/writeup.md"]                 # must list the four LIMITS verbatim
 
@@ -98,8 +111,13 @@ WRITEUP_NUMS = [
     (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
     (r"`can_rx_line` (\d+)", "can-rx-line", None),
     (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
-    (r"\*\*(\d+ of) sigrok's (68) logic-level decoders", "blind-strict", lambda v: tuple(v.replace("of ", "of|").split("|"))),
-    (r"blind\*\*: (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"\*\*(\d+ of \d+)\*\*: every sigrok logic-level decoder", "blind-total", None),
+    (r"(\d+) at the first attempt", "blind-first", None),
+    (r"; (\d+) in Round 4", "blind-second", None),
+    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
+    (r"Round 4, (\d+ of \d+) \(", "round4", None),
+    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
+    (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
     (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
     (r"; (\d+) it already ships", "blind-shipped", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
@@ -116,6 +134,15 @@ WRITEUP_NUMS = [
     (r"and (\d+) were real test gaps", "mutate-gaps", None),
     (r"leaving (\d+) open", "mutate-open", None),
     (r"slow corner \| (\+[\d.]+ ns)", "signoff-slack", None),
+    (r"The core is ([\d,]+) µm²", "area-core", None),
+    (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
+    (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
+    (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
+    (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
+    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
+    (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
+    (r"Utilisation is ([\d.]+%) with the macros", "area-util", None),
+    (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
 ]
 
 
@@ -200,8 +227,16 @@ def main():
                 if re.search(pat, line):
                     bad.append(f"{rel}:{i}: claim worded differently ('{pat}'): {line.strip()[:100]}")
     for rel in STORY_FIRST + ["info.yaml", "docs/playground/template.html"]:
-        if STORY_SENTENCE not in (ROOT / rel).read_text():
+        text = (ROOT / rel).read_text()
+        if STORY_SENTENCE not in text:
             bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
+        if STORY_CONDITION not in text:
+            bad.append(f"{rel}: does not contain sitenums.STORY_CONDITION (the claim's condition) verbatim")
+    for rel in ["README.md", "docs/writeup.md"]:
+        text = (ROOT / rel).read_text()
+        for name, value in (("BLIND_HEADLINE", BLIND_HEADLINE), ("BLIND_SUBLINE", BLIND_SUBLINE)):
+            if value not in text:
+                bad.append(f"{rel}: does not contain sitenums.{name} verbatim")
     for rel in LIMITS_PAGES:
         text = (ROOT / rel).read_text()
         for lim in LIMITS:

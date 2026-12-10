@@ -14,7 +14,7 @@
 ; replace `crc` with `~crc` below (pemu.more.bert does).
 ;
 ; One bit is exactly 11 ticks (1 + 9 + 1) whatever the data: no branch, so
-; data cannot move an edge. 11 ticks matches `bert_rx`; at 50 MHz, CLKDIV 0
+; every possible edge instant is fixed by the program. 11 ticks matches `bert_rx`; at 50 MHz, CLKDIV 0
 ; gives 4.545 Mbit/s and the bit rate is 50 MHz / (11 x (CLKDIV + 1)).
 ; Config: out_base = the output pin, out_count 1, shift left (MSB first),
 ; crc_in, crc_poly, crc_init as above. No host traffic once started.

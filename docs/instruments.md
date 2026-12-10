@@ -14,7 +14,7 @@
 ## Overview
 
 Chronium was designed to *speak* protocols. Because its timing is exact to the
-clock, and proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
+clock, and its pin-change instants are proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-add-a-pin-write-instant-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
 (They were built and measured on the previous revision, which v5 runs
@@ -214,8 +214,8 @@ pattern checkers) or ITU-T O.150 PRBS-15, at up to 4.5 Mbit/s, and reports
 the exact position of each error.
 
 - `prbs_tx` (3 instructions) uses the CRC unit as the pattern generator.
-  Each bit takes exactly 11 ticks, with no branch, so data cannot move an
-  edge.
+  Each bit takes exactly 11 ticks, with no branch, so every possible edge
+  instant is fixed by the program.
 - `bert_rx` (14 instructions) needs **no setup and no shared seed**. A PRBS
   obeys a recurrence (for PRBS-7, each bit is the XOR of the bits 6 and 7
   before it). The checker uses the CRC unit to compute that recurrence on

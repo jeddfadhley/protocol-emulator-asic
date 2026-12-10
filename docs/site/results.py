@@ -25,7 +25,8 @@ STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
           "A fresh AI agent wrote each transmitter. sigrok’s decoder, not the project’s own receiver, judged its pins: {n} of 20 drawn at random passed."),
          (("sweep",), "The rest of the catalogue", "{n} more passed with no rule broken. Each trace is that program’s pins in the judged run."),
          (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten blind: {n} of {n}."),
-         (("round 4",), "Round 4", "{n} of the last 8 passed; ir_irmp was not judged (a harness fault). "
+         (("round 4", "follow-up"), "Round 4", "The last {n} passed: 7 counted in Round 4, and ir_irmp with host help in a follow-up "
+                                   "judged after a harness fix, not counted. "
                                    "<b>Why it matters:</b> a new protocol costs a new program, not a new chip.")]
 FIRST = ("Usually the protocols are built in",
          '<span class="sc-usual"><i>Usually</i> a microcontroller speaks only the protocols it has hardware for.</span>'
@@ -37,7 +38,7 @@ def decoders():
     svg = (HERE.parent / "figures/wu-coverage-68.svg").read_text()
     texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)[1:137]
     cells = list(zip(texts[::2], texts[1::2]))
-    assert len(cells) == 68 and sum(r not in ("raw only", "not yet", "not judged") for _, r in cells) == 67, cells
+    assert len(cells) == 68 and sum(r not in ("raw only", "not yet", "not judged") for _, r in cells) == 68, cells
     return cells
 
 
@@ -102,7 +103,7 @@ def figure(live):
         keys += [(i + 0.08, done), (i + 0.88, done + len(mine))]
         done += len(mine)
         steps.append((head, line.format(n=len(mine))))
-    assert done == 67 == len(passed), done
+    assert done == 68 == len(passed), done
     tags = {}
     for n in passed:
         tags[family(traces[n])] = tags.get(family(traces[n]), 0) + 1
@@ -117,7 +118,7 @@ def figure(live):
             continue
         rec = traces[name]
         facts, texts = (escape(x, quote=True) for x in said(rnd, rec, name in MEASUREMENT))
-        cls = "pass" + ("" if live else " on")
+        cls = "pass" + ("" if live else " on") + (" none" if rnd == "follow-up" else "")   # dashed: not counted in Round 4
         items.append(f'<li class="{cls}" tabindex="0" style="--g:{mix(GRADIENT, k / 66)};--f:{colour[family(rec)]}" data-w="{label}" data-n="{label}" '
                      f'data-t="{facts}" data-s="{texts}"' + (K(c=[(order[k], 1)]) if live else "") + f'><b>{label}</b></li>')
     count = f'<span{K(n=keys)}>{done}</span>' if live else str(done)
@@ -132,7 +133,7 @@ def figure(live):
     rest = sum(tags[g] for g in ranked[len(FAMILY) - 1:])
     fams += f'<li><i class="sq" style="background:{FAMILY[-1]}"></i>Other sigrok tags <b class="lab">{rest}</b></li>' if rest else ""
     legend = (f'<ul class="legend sg-legend"><li><i class="sq sg-key"></i>Passed blind <b class="lab">{done}</b></li>'
-              f'<li><i class="sq none"></i>Not judged (ir_irmp, harness fault) <b class="lab">{len(cells) - done}</b></li>'
+              f'<li><i class="sq none"></i>Of those, a follow-up not counted in Round 4 (ir_irmp, host help) <b class="lab">{sum(r == "follow-up" for _, r in cells)}</b></li>'
               '</ul>'
               f'<ul class="legend sg-fams" aria-label="Trace colour by the decoder’s first sigrok tag">{fams}</ul>')
     # The scope. The stage starts empty; the fallback shows the page's worked example until a square is chosen.

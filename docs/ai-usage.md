@@ -2,33 +2,65 @@
 
 ## At a glance
 
-- **The owner** does not write code: they made the decisions and ran the hardware.
-- **AI tools** (Anthropic's Claude and OpenAI's models) wrote the code, tests and documentation and helped plan.
-- **The rule:** trust nothing without a test, preferably one the AI did not design. Separate agents reviewed the claims.
-- Every AI mistake found, and the check that caught it, is listed below.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote some RTL fixes, the 66 MHz restructure and some proof and evidence work, listed with their commits below.
+- **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
+- **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
+- Every AI mistake found, and the check that caught it, is in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
 
 ![Who did what: the owner decides, Claude writes, tests and proofs check, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
 
 The competition allows AI tools if the write-up says how they were used.
-This page is that account. In short: an AI wrote nearly everything, a person
+This page is that account. In short: AI wrote everything, a person
 directed it, and the project trusts no claim, from either of them, that a
 test, a proof or a CI run has not checked.
 
 ## Who did what
 
-**The AI** was Claude (Anthropic), working through Claude Code, a command-line
-tool that lets it read and edit files, run simulations and drive git and
-GitHub. When this page was written, 477 of the 558 commits on the release
-branch carried a `Co-Authored-By: Claude` trailer; the rest are merges,
-lock-fix commits and CI bot commits. Claude wrote:
+**Claude (Anthropic)** worked through Claude Code, a command-line tool
+that lets it read and edit files, run simulations and drive git and
+GitHub. On 10 December, 530 of the 557 non-merge commits on `main` carried
+a `Co-Authored-By: Claude` trailer. Two models had separate roles:
 
-- the RTL (`src/`), the instruction set and its spec (`docs/isa.md`);
-- the Python reference model, assembler, device models and protocol
-  scenarios (`sw/pemu/`) and all firmware (`sw/programs/`);
-- the test benches, co-simulation, formal checks and mutation testing
-  (`test/`, `formal/`);
-- the FPGA port (`fpga/`), the CI configuration and the layout settings;
-- the documentation, including this page.
+- **Claude Fable** did design and review: it proposed features and what
+  would count as evidence for them, reviewed the entry against the
+  competition's criteria, and acted as the sceptic that tried to break
+  each feature (next sections). The five-judge review of 10 December, which
+  led to the current wording of the claim, was also Fable agents.
+- **Claude Opus** did the building: the RTL (`src/`), the instruction set
+  and its spec (`docs/isa.md`); the Python reference model, assembler,
+  device models and scenarios (`sw/pemu/`) and all firmware
+  (`sw/programs/`); the test benches, co-simulation, formal checks and
+  mutation testing (`test/`, `formal/`); the FPGA port, the CI
+  configuration, the layout settings and the documentation, including
+  this page. A coordinating Opus session started the other agents.
+
+**OpenAI's GPT models wrote part of the chip and its evidence.** From 7 to
+9 December the owner also ran GPT agents on separate branches. Their work
+was merged only after Claude reviewed it and CI passed. What they wrote,
+and how each piece was checked:
+
+| Work | Commits | Touches | How it was checked |
+|---|---|---|---|
+| Fix round 2, engine and line decoder (Manchester violation reporting, resync) | branch `gpt-fix-engine` (`e5c38c69`), merged in `01124b59` and `93ae4445` | `src/pe_engine.v`, `src/pe_line.v`, model | Claude review; lockstep against the model, chip tests, the line decoder proven equal to a reference monitor (BMC + induction) |
+| Fix round 2, host interface | `gpt-fix-host` (`84d6233c`), merged in `83f2eb07` | `src/pe_core.v`, `src/pe_engine.v`, `src/pe_spi.v`, `src/project.v`, model | Claude review; chip tests through the SPI pins; the SPI timing rules added to the manual |
+| Fix round 2, pins | `gpt-fix-pins` (`0ef61ac0`), merged in `3bab1012` | `src/pe_core.v` | Claude review; chip tests; pad proofs |
+| Fix round 2, model | `gpt-fix-model` (`d938933d`), merged in `13b5564b` | `src/pe_core.v`, model | Claude review; lockstep |
+| The 66 MHz restructure: a cycle-identical pin-path and fetch restructure | `gpt-speed66` (`51b1bf56`), merged in `73ebc684` | `src/pe_core.v`, `src/pe_engine.v` | lockstep (every clock unchanged), chip tests, pad proofs, gates-equal-RTL and the layout sign-off at 66 MHz |
+| Pads keep their data through every output-enable release | `4daffae8` (marked GPT in its message, reviewed by Claude after) | `src/pe_core.v`, pad proofs | Claude review; a new proof of the pad-retention contract (`5b47499d`, `formal/ni_release`), gate-level tests |
+| Gates equal RTL (the `gates_eq` proof) | `gpt-eqy` (`1fe63b82`), merged in `94e13d8f` | `formal/` | its planted netlist fault must be caught; rerun on the lock netlist (run 48392034294) |
+| Deep formal campaign, coverage, evidence gaps, evidence workflow | `gpt-formaldeep` (`21aed170`), `gpt-cov2` (`3d8119d4`), `gpt-gaps` (`36ed11ad`), `gpt-evidence-b` (`ec199700`), merged in `eeeb6219`, `3935406f`, `1e6577d8`, `086c9616`; `gpt-fuzz` merged in `d1914091` | `formal/`, `test/`, CI | Claude review; mutation controls in each campaign; one formaldeep check encoded the old pad behaviour and was corrected (`5b47499d`) |
+
+Because OpenAI's models also wrote some RTL and proofs, the outside test
+below (also by an OpenAI model) is independent of Claude, but not of every
+model that touched the chip. The owner stopped using GPT on 9 December.
+
+**Fresh agents for the blind tests.** Each blind attempt
+([stranger/README.md](../stranger/README.md)) was written by a fresh Claude
+session (Round 4: Claude Opus 5.5, `claude-opus-5-5`) in its own sandbox,
+with no project history. The judging, the breach audits and the
+mutant triage were also done by Claude agents, so the same model family
+wrote the chip, the blind attempts and the audits of those attempts.
+sigrok's decoders and the public drand beacon are the outside parts.
 
 **The project owner** does not write code and did not edit any of these
 files. Their part was direction and the things a person has to do:
@@ -36,30 +68,19 @@ files. Their part was direction and the things a person has to do:
 - choosing to enter and setting the goal (a complete, verified entry);
 - the decisions that shape the project: accepting the 8x4-tile allocation,
   asking for a blind test of protocols added after the hardware freeze,
-  asking for the larger program memory, freezing the chip, and later
-  reopening it (keeping the frozen revision as a fallback);
-- running the design on real hardware: flashing the Basys 3 FPGA board and
-  running its self-tests, which no AI can do;
+  asking for the larger program memory, freezing the chip, approving the
+  headline numbers and the wording of the claim;
+- running the design on real hardware: flashing the Basys 3 FPGA board,
+  wiring the XIAO RP2040 probe and running the board captures, which no
+  AI can do;
 - the GitHub account, the competition correspondence and the submission.
-
-**Other AI sessions, in December.** Claude also started separate AI agents
-for self-contained jobs:
-
-- a second model (Claude Fable) reviewed the entry against the
-  competition's criteria and its rivals, and proposed the ideas behind
-  the timing proof, record and replay, the Ethernet trigger, the
-  independent decoders and the stranger test; the owner chose to do all of
-  them;
-- an agent wrote the 26 sigrok cross-checks (`sw/pemu/independent.py`);
-- agents fetched and summarised the competition's pages;
-- agents built the three instruments and the superoptimiser, and other
-  agents reviewed each one adversarially (next section).
 
 **Another vendor's AI, as an outside tester.** To answer the objection
 that Claude wrote both the chip and its tests, so they share its blind
 spots, the owner gave OpenAI's ChatGPT, in agent mode, a sealed kit: the
 public spec, the assembler and a test API, but no RTL, model or tests of
-ours ([sealed/README.md](../sealed/README.md)). It wrote 180 tests in two
+ours ([sealed/README.md](../sealed/README.md)). That was before GPT agents
+wrote any of the code above. It wrote 180 tests in two
 rounds: 60 blind (round 1), then 120 aimed at coverage areas we named,
 never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
 and brought the files back; they are fingerprinted as received and run
@@ -77,11 +98,6 @@ unmodified. Results:
   and the spec now says it in the relevant section ([isa.md](isa.md), [tests](../sw/tests/test_spec_clarifications.py)).
   On one (the input synchronizer) the outside reading was right and ours
   was not.
-
-**Disclosure.** AI tools (Anthropic's Claude and OpenAI's models) were
-used to write code, tests and documentation and to help plan. The owner
-directed the work and made the design decisions. All results are checked
-by the tests and proofs in this repository.
 
 Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
@@ -127,7 +143,7 @@ was being built, and the tool only checked them. The superoptimiser's
 review caught this, and the programs' headers and
 [`RESULTS.txt`](../tools/superopt/RESULTS.txt) now give their provenance.
 
-Timed gate-level runs of the new chip tests: 33 of the 36 pass at all three corners (typical, slow, fast at 50 MHz), none failing; the 3 longest bit-error-rate runs (50,000 bits, the jitter sweep and the frequency offset) were run on the RTL only, because each would take many hours with gate delays.
+The instruments' chip tests are part of the timed gate-level run on the lock layout (178 of 178 at three corners, run 48388480514; cell delays only); the 3 longest bit-error-rate runs are left out of it because each would take many hours with gate delays.
 
 ## How the AI's work was checked
 
@@ -147,15 +163,15 @@ result in these documents comes from a tool, not from the AI's say-so.
   independent check.
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
-- **Tests of the tests.** Mutation testing plants 59 realistic bugs in the
-  RTL, one at a time, and the tests must notice each one. This guards
-  against tests that pass because they check too little, which is easy to
-  write and hard to notice. The old script's "60 of 60" was wrong (next
-  section). The corrected re-run catches all 59 and records which check
-  catches each. An automated campaign of 300 bugs chosen by Yosys, with its
-  seed and size declared before running, caught 271 (90.3%) blind; 5 tests
-  written after seeing the survivors raise that to 93.0%, and the rest are
-  equivalent ([verification.md](verification-details.md#7-mutation-testing-testmutatepy)).
+- **Tests of the tests.** Mutation testing plants 81 hand-written bugs in
+  the RTL, one at a time, and the tests must notice each one (81 of 81).
+  This guards against tests that pass because they check too little. The
+  hand-written bugs come from the same AI as the tests. An automated
+  campaign of 300 bugs chosen by Yosys, with its seed and size declared
+  before running, caught 271 of 300 blind on an earlier commit; rerun with
+  the same seed on the lock commit, after tests written against the first
+  survivors, it catches 282, and its 18 survivors are triaged in
+  [verification.md](verification.md#4a-the-tool-chosen-mutants-that-survived).
 - **Tests from outside.** 180 tests written by another vendor's AI from
   the spec alone, run unmodified (above).
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
@@ -164,9 +180,8 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **Real hardware.** The design has had one board run on a Basys 3 FPGA:
   edge timing of the reflex and the DMX-to-WS2812 bridge, measured with a
   XIAO RP2040, and ten protocol captures decoded by `sigrok-cli`
-  ([board-probe.md](board-probe.md)). The lockstep check has not been rerun
-  on the board for this revision; earlier revisions passed the self-tests and
-  an 18,000-tick lockstep there.
+  ([board-probe.md](board-probe.md)). No lockstep result of this revision
+  on the board is recorded.
 
 ## Where the AI was wrong, and what caught it
 
@@ -206,11 +221,22 @@ happened. Each was caught by a check, not by luck.
 | The `record` program could record a signal that was already running inverted (a race between reading the level and arming the edge wait), and replay it inverted | an agent review; the edge wait is now armed first, with a regression test at every start phase, and the affected tests re-run on the timed netlist |
 | The `spi_master` program read MISO one bit early at its fastest setting (CLKDIV 0, 12.5 MHz) | an agent review; it now samples on the falling edge, and scenarios show the old bug and the fix on the model and the RTL |
 | The X-ray reported a -1.8% clock error for a receiver with no error when run over the board link | an agent review; the cause (a refinement window that cut off the estimate, and startup echoes) was fixed with regression tests and the study re-run |
+| The headline sentence said data decides whether a pin changes but never at what time, which was false as written: a `skip` lets data cancel one listed write and leave a later one, so an edge can land at a different listed tick | a review agent's 7-instruction counterexample (10 Dec); the claim now says the program fixes the instants and the data chooses whether a pin changes at each |
+| The timing tool printed "no decision on data changes when a pin is written" and exited 0 when its state search stopped early | the same review; it now prints `INCOMPLETE: no guarantee` and exits non-zero |
+| Two blind-test harness faults in our own workflow: the swim decoder was started before its metadata, and libirmp was linked with glib before the source, so ir_irmp could not be judged in Round 4 | the sigrok runs themselves; both fixed, and the follow-ups reported separately and not counted |
+| Five blind sweep agents broke the access rules (shared files) | the sandbox audit; those five count only in the raw total, and passed again in Round 4 under full isolation |
+| 120 of 300 tool-chosen mutants did not build in run 48221255573 ([mutation-survivors.md](mutation-survivors.md)), so its 171 of 180 is a score on 180 | its build log; the page states the score out of the 180 that built |
+| A timed gate-level run reported a pass with 1,551 cells carrying no delays | reading the SDF annotation log; the SDF step was fixed (`test/sdf.mk`) before run 48388480514 |
+| The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside them |
+| The DMX-to-LED bridge's predicted 120 ns window was one clock off | the board capture; the width was right, the position was corrected after the run, and the write-up says so |
+| Headline wording claimed more than the runs showed (simulated cell delays called real delays, a rerun mutation score called pre-declared, a 67-of-68 count against the pre-registered rule) | a five-judge review (10 Dec); each is reworded to what the run shows |
 
 One limit of simulation came up and is stated rather than hidden: earlier
 latch-based memories raised a hazard that zero-delay simulation cannot see.
 The shipped design uses SRAM macros, and the routed netlist was simulated
-with real gate delays (section 6 of [verification.md](verification.md)).
+with cell delays from the sign-off SDF; wire delays, setup/hold checks and
+SRAM timing are not included, and rest on static timing analysis
+([verification.md](verification.md)).
 
 ## What this means for the claims
 

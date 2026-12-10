@@ -50,7 +50,7 @@ setup: probes stay clipped on, and `fpga lab` switches the signal.
 - [ ] **2a. The promise, photographed (most important).** Probe on PEMU's
   serial output; PEMU sends random bytes; trigger on the start bit; infinite
   persistence. Every edge lands on a fixed grid whatever the byte: data
-  decides whether an edge happens, never when. Measure the bit time and the
+  chooses whether an edge happens at each instant the program fixes. Measure the bit time and the
   spread of edge positions. Screenshot.
 - [ ] **2b. The scope decodes PEMU.** Logic pod on the SPI and I2C pins (and
   serial, if the scope has the UART option); PEMU sends known messages; the

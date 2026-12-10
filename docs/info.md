@@ -9,7 +9,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Chronium runs hardware protocols as firmware. Data decides whether a pin changes, never when, as long as the program's branches and waits decide the same way.
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data; the timing tool says which programs qualify.
 
 It is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
 sampling pins with cycle-exact timing. Hardware protocols (UART, SPI, I2C, WS2812, SD card commands and
@@ -25,7 +25,8 @@ more) are firmware, so new protocols can be added after the chip is made.
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
   check is made and checked on chip); edge-triggered waits; a
   timestamp counter; relocatable programs; single-step debugging; and an **on-chip loopback mode**, in which
-  one engine can test the other with no external hardware.
+  every pin's input reads what the chip drives, so one engine can drive another's inputs and the chip can test
+  its own programs with no external hardware.
 - **Compare, add and wait-for-either:** `skip <cond>` cancels the next instruction when a
   condition holds (X < Y, X == Y, a pin, a flag, FIFO levels) while keeping its time slot, so branches
   stay constant-time; `mov x, x + src` adds; `wake <cond>` lets a wait also end on a second event. With
@@ -58,8 +59,9 @@ The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhle
 
 ## How to test
 
-Clock the design at 50 MHz. The layout is constrained and signed off at
-66 MHz (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
+Clock the design at 50 MHz; Tiny Tapeout has confirmed that 60 MHz is fine. The layout is constrained and signed off at
+66 MHz under the Tiny Tapeout template's I/O constraints (4 ns input and output delay, 6 fF output load; no project SDC), so pad
+paths have no margin beyond those assumed numbers (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
 setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)).
 50 MHz runs with that margin.
 The host SPI clock must be at most clk / 8.

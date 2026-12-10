@@ -23,8 +23,11 @@ levels, waits) are taken the same way in both, which is the premise of
 Theorem P in [verification.md](verification.md). The program is flagged
 if some data makes the copies write pins on different ticks or reach their
 next anchor on different ticks. An unflagged program meets that premise for
-every data value: its pin writes happen on the listed ticks whatever the
-data is, and data only chooses the values written. A flagged program meets
+every data value: the instants at which it can write pins are the listed
+ticks whatever the data is, and data only chooses the values written and,
+through a `skip`, whether a listed write happens. If either search stops
+at its state limit, the report says `INCOMPLETE: no guarantee`, the command
+exits with status 2, and the program counts as flagged. A flagged program meets
 it only for the decisions listed; in most of them the data is a duration
 (tone, synth, replay, drums), a count or length taken from the TX FIFO
 word, or a received bit that the protocol answers.
@@ -44,7 +47,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 72 program configurations; 29 flagged; model check: 455654 pin writes, 210234 edges, 0 mismatches.
+**Summary:** 72 program configurations; 29 flagged (0 of them because the analysis did not complete); model check: 455654 pin writes, 210234 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
