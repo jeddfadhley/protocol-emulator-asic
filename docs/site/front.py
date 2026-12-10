@@ -54,7 +54,7 @@ def phone_flow(steps, cls=""):
 
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
-          ("Gates", "synthesised netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
+          ("Gates", "routed netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
           ("Board", "Basys 3 FPGA; self-tests pass; 7 of 11 witness runs pass, 4 FAIL kept")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
@@ -73,41 +73,42 @@ def next_page(url, label):
 
 def hero():
     """What the chip is, the problem, the fix, three results, three limits: the write-up's opening, shorter (judge panel
-    round 7, judge 4). The brand line follows them. tools/selfcheck.py checks that LANDING_WHAT comes first."""
+    round 7, judge 4). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
+    the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">A protocol is mostly timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. In Chronium the program fixes when a pin can change. The data only chooses whether it does.</p>
 <ul class="hero-points">
 <li><b>It runs protocols nobody planned for.</b> AI agents wrote 68 transmitters blind. sigrok's open-source decoders accepted {t("blind-total").replace(" of 68", "")}. <a href="results.html">Results</a></li>
-<li><b>The timing is proved, then measured.</b> The measured spread on an FPGA board was one clock wide. <a href="verification.html#timing-proof">The proof</a></li>
+<li><b>The timing is proved, then measured.</b> A solver proves that data cannot add a pin-change instant. On an FPGA board, the chip's reaction time varied by 20 ns, one cycle of its 50 MHz clock. <a href="verification.html#timing-proof">The proof</a></li>
 <li><b>Real devices answered.</b> An audio codec, an I²C target and a network stack. <a href="writeup.html#a-scope-and-real-devices-10-december">Lab results</a></li>
 </ul>
-<p class="lede hero-limits">The blind tests were transmit only, in simulation. Some protocols need the data to change the timing, so the guarantee covers {t("timing-fixed")} of the {t("timing-writers")} programs that drive pins. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
-<p class="tagline"><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)}</p>
+<p class="lede hero-limits">The guarantee holds for programs whose branches and waits ignore the data. {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins are written that way. Protocols such as CAN and USB make the data change the timing, and the timing tool flags them. The blind tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
-{hero_spin()}</div>'''
+<figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
+alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves"></a>
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)} Top: firmware that branches on each bit, not a shipped program. Bottom: the shipped transmitter. Both traces come from the chip's Python model.</figcaption></figure></div>'''
 
 
-SPIN = "media/render/pemu-v5-pixel-spin-960"
+LOOP = "media/render/pemu-v5-pixel-loop-1280"
 
 
-def hero_spin():
-    """The signed-off layout turning once every 12 s. The poster is the first-screen image; report.js adds the
-    video (WebM, else MP4) unless the reader asked for reduced motion, and makes the picture a pause button."""
-    return (f'<figure class="hero-spin"><div class="spin" data-spin="{SPIN}">'
-            f'<picture><source type="image/webp" srcset="{SPIN}-poster.webp">'
-            f'<img src="{SPIN}-poster.png" width="960" height="720" fetchpriority="high" decoding="async" '
-            'alt="Pixel-art view of the signed-off layout, layers slightly pulled apart: orange power straps over pink, '
-            'blue and purple wiring, four pale SRAM blocks, on a magenta grid"></picture></div>'
-            f'<figcaption>The signed-off layout (Tiny Tapeout, IHP 130 nm, {t("tile")}), drawn from its GDS. '
-            '<br><a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
+def layout_band():
+    """Right below the hero, at the full page width: the signed-off layout with its caption and the tour button.
+    A click, Enter or Space on the loop toggles it (report.js); it stays on its poster under reduced motion."""
+    return ('<section class="layout-band" aria-label="The layout">'
+            f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" poster="{LOOP}-poster.png" '
+            'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
+            f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
+            f'<div class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm, {t("tile")} of a Tiny Tapeout chip.</p>'
+            '<a class="tour-btn" href="tour.html">Take the layout tour</a></div></section>')
 
 
 TILES = [
     ("blind-total", None, "sigrok decoders accept a blind-written transmitter, in simulation.", "results.html", "Results"),
-    ("pad-outputs-all", "15 of 15", "output pins covered by the timing proof.", "verification.html#timing-proof", "The proof"),
-    ("reflex-band", None, "measured spread on an FPGA board: one clock.", "writeup.html#measured-on-an-fpga-board", "Board results"),
+    ("pad-outputs-all", "15 of 15", "output pins: a solver proves that data cannot add a pin-change instant on any of them.", "verification.html#timing-proof", "The proof"),
+    ("reflex-band", None, "is all the variation measured on an FPGA board: one cycle of the 50 MHz clock. A fit over 5 ns samples.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
 
 
@@ -175,7 +176,7 @@ OLD_ANCHORS = {
 def landing():
     redirects = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS) + ',h=location.hash.slice(1);'
                  'if(m[h])location.replace(m[h]);})();</script>')
-    return (redirects + hero() + stats()
+    return (redirects + hero() + layout_band() + stats()
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
             + protocol_row())
@@ -432,6 +433,8 @@ def writeup_page(text, render, extra=None):
     markup = "".join(sections)
     # The five checks (formerly judges.html) stack as cards on phones.
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
+    # So does "From model to layout": four columns squeeze to two or three words a line on a phone (round 9, judge 4).
+    markup = re.sub(r'(id="from-model-to-layout".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
     # So does the Limits table: one card per limit.
     markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
@@ -495,7 +498,7 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]) if statement else "How the chip works and how it was checked."
-    lead += ('<br><span class="wu-meta"><span class="screen-only">Chronium write-up · <a href="writeup.pdf">PDF</a></span>'
+    lead += ('<br><span class="wu-meta"><span class="screen-only"><a href="writeup.pdf">PDF version</a></span>'
              '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
     if len(statement) > 1:
         story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")

@@ -51,7 +51,7 @@ random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 - **What every gate-level run with delays simulates:** cell delays from the sign-off SDF. The SRAM macros are untimed, wire (interconnect) delays are not applied, and there are no setup/hold checks. A pass shows the logic is right with cell delays; whether the layout meets a clock speed rests on static timing analysis. The evidence is strongest at the 50 MHz run clock, where our own constraints pass in every case.
 - **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Run 48419321349 shows red: its chip-test shards and their merge passed, and the job that failed, `fuzz-merge`, compared pins sampled before reset; that comparison was corrected and the random programs rerun green as 48445320927. The green record of the chip tests at 66 MHz is `gl-timed` run [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619): 181 of 181 at all three corners, with a later test list that has three more tests.
 - **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
-- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)): 155 jobs, 12,892,597 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48495657715](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48495657715): 67 programs, every one then shipped except the four superoptimiser variants; jtag, mdio, onewire, sd_cmd, swd and ws2812 changed after it and `i2c_stream` is newer, so it covers 61 of the 72 as they stand).
+- **Shipped programs on the timed netlist** ([gl-programs.md](gl-programs.md)): 155 jobs, 12,895,937 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48580951392](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48580951392) on main at `9c8261ca`: 67 of the 68 shipped programs as they stand; `i2c_stream`, the newest, has no gate-level job, and the four superoptimiser variants are not run; `sw/programs` has not changed since that commit).
 
 ### Counting programs
 
@@ -291,6 +291,45 @@ More bugs found by the checks are listed in
 - **Device models are ours**, except where sigrok judges a trace. sigrok
   judges model traces, and the stranger rerun ties those traces to the RTL
   and the gate-level netlist.
+- **Limits moved here from the write-up** (10 Dec). The write-up's Limits
+  table keeps the seven that bear on its headline claims. The others:
+  - *5 second attempts replaced withheld runs.* An agent touched shared
+    files, so we discarded its run and used a fresh agent
+    ([round by round](#blind-tests-rounds-and-counts)).
+  - *18 of the 68 blind targets were protocols the chip already ships.* The
+    agent could read `sw/programs/`, so it could read that program. Two
+    counted passes use host help (usb_power_delivery, morse). dcf77 and
+    ir_nec declare 10 kHz and 1 MHz chip clocks. Draw 1's nine were written
+    for the earlier manual and pass unchanged on this chip's model. The
+    sweep's breach rule was written after the sweep
+    ([round by round](#blind-tests-rounds-and-counts)).
+  - *Claude wrote the attempts and their audits, and nearly all of the chip.*
+    The independent judge is sigrok ([AI use](ai-usage.md)).
+  - *Ethernet ran over two logic wires.* No transformer. The host built the
+    frames, and the XIAO ran our firmware around lwIP
+    ([lab row 13](#lab-session-10-december-every-result)).
+  - *Lab captures are thin.* The UART's command was not logged, and the lab
+    tool marks that step FAIL after its first attempt timed out. Nobody
+    counted sweeps. The 0.7 ns includes trigger jitter. Audio was judged
+    from a phone recording
+    ([lab rows 3 to 11](#lab-session-10-december-every-result)).
+  - *The reflex band's 20.0 ns width is a fit.* The probe samples every
+    5 ns, and the raw band spans five samples (25 ns). The fit assumes edges
+    spread evenly across one clock ([method](board-probe.md)).
+  - *The WS2812 recapture fails the WS2812B V5 datasheet.* Its 1-bit low
+    time is 470 to 480 ns, under the 580 ns minimum. The shipped program is
+    longer and has no board capture
+    ([recapture](../test/board/2026-12-09-capture-ws2812/README.md)).
+  - *Inputs and reset are asynchronous.* Input hold is negative at every
+    corner, and synchronisers limit the effect to one clock. The reset pin
+    has none. No simulation has tested a reset release near a clock edge
+    ([what it means](signoff-extra.md#what-the-negative-input-hold-means)).
+  - *The declared mutation run used earlier RTL.* On the frozen design the
+    tests catch 282 of 300, after five added tests
+    ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)).
+  - *The clean-machine run shows red.* Its macOS job counts a skipped check
+    as a failure. All five checks pass on Ubuntu 24.04
+    ([that run](repro-check.md)).
 - **Host rate.** One SPI register write takes about 220 clocks
   ([stranger/README.md:424-429](../stranger/README.md)). Firmware that
   needs host refills faster than that fails on the chip even when it

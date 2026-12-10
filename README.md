@@ -101,7 +101,7 @@ From a fresh clone (macOS or Ubuntu 24.04), or in a [Codespace](https://codespac
 python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt && ./reproduce.sh -j4
 ```
 
-The quick run takes 30–45 minutes on four cores. Native tools, `--full`, `--pads` and single checks: [test/README.md](test/README.md#running-the-checks-locally). Pins and electrical use: [datasheet](docs/info.md). Manual: [docs/isa.md](docs/isa.md).
+The quick run takes 30–45 minutes on four cores. The simulation stages need Icarus Verilog 12. Homebrew now ships Icarus 13, which rejects the RTL, so on macOS they run in the Codespace ([record](docs/repro-check.md)). Native tools, `--full`, `--pads` and single checks: [test/README.md](test/README.md#running-the-checks-locally). Pins and electrical use: [datasheet](docs/info.md). Manual: [docs/isa.md](docs/isa.md).
 
 ## Limits
 

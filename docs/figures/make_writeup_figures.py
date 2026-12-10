@@ -365,8 +365,10 @@ def board_bridge():
 
 
 # ------------------------------------------------------------ 8. the claim (opening figure)
-def claim(dark=False):
-    """Two panels on white (wu-claim.svg, for the markdown) or in the site's dark colours (wu-claim-dark.svg, same data): a transmitter that branches on each bit (edges move with the data) above the shipped
+def claim(dark=False, hero=False):
+    """hero=True writes wu-claim-hero.svg for the landing page's right column: the dark drawing, 600 units wide with
+    shorter labels and no footnotes (the page's caption carries them), so its text stays readable at half the page.
+    Two panels on white (wu-claim.svg, for the markdown) or in the site's dark colours (wu-claim-dark.svg, same data): a transmitter that branches on each bit (edges move with the data) above the shipped
     uart_tx (edges vanish, none moves). Data: docs/site/scrolly-uart.json, recorded on the reference model by
     docs/site/scrolly_trace.py; the top program is docs/site/scrolly_branchy.pasm (not shipped)."""
     d = json.load(open(os.path.join(HERE, "..", "site", "scrolly-uart.json")))
@@ -374,7 +376,7 @@ def claim(dark=False):
     INK, DIM, RULE, RED, ORANGE, PINK, BG = "#1A1420", "#5F5868", "#B9B3C2", "#C62828", "#B85400", "#B0126B", "#fff"
     if dark:   # report.css tokens: text, muted, guide, fail, s1, s2 on card
         INK, DIM, RULE, RED, ORANGE, PINK, BG = "#E9E7EC", "#ABA6B2", "#4A4452", "#FF8095", "#FFAA55", "#FF7AC8", "#1C1920"
-    Wd, Hd, L, R = 800, 520, 112, 780
+    Wd, Hd, L, R = (600, 446, 84, 546) if hero else (800, 520, 112, 780)
     X = lambda tick: L + (R - L) * (tick + 3) / 84
     o = []
     T = lambda x, y, s, size=14, fill=INK, anchor="start", bold=False: o.append(
@@ -392,8 +394,8 @@ def claim(dark=False):
     def panel(top, runs, colours):
         for tick in grid:
             o.append(f'<path d="M{X(tick):.1f} {top}V{top + 132}" stroke="{RULE}" stroke-dasharray="4 4"/>')
-            T(X(tick), top + 150, tick, 12, DIM, "middle")
-        T(L - 14, top + 150, "tick", 12, DIM, "end")
+            T(X(tick), top + 150, tick, 13 if hero else 12, DIM, "middle")
+        T(L - 14, top + 150, "tick", 13 if hero else 12, DIM, "end")
         for k, (r, colour) in enumerate(zip(runs, colours)):
             hi = top + 12 + k * 64
             wave(r["level"], hi, colour)
@@ -403,7 +405,7 @@ def claim(dark=False):
     # 1. the usual way
     base = d["baseline"]["runs"]
     worst = max(max(r["late"]) for r in base)
-    T(16, 62, "The usual way: the program tests each bit and branches", 15, RED, bold=True)
+    T(16, 62, "The usual way: test each bit and branch" if hero else "The usual way: the program tests each bit and branches", 15, RED, bold=True)
     panel(78, base, (RED, RED))
     for k, r in enumerate(base):
         hi = 78 + 12 + k * 64
@@ -412,7 +414,7 @@ def claim(dark=False):
                 o.append(f'<rect x="{X(tick) - 4:.1f}" y="{hi + 14}" width="8" height="8" fill="{RED}"/>')
                 if k == 1 or late == worst:
                     T(X(tick) + 8, hi + 54 if k == 0 else hi + 23, f"+{late * ns:.0f} ns", 12, RED)
-    T(R, 62, f"edges up to {worst * ns:.0f} ns late, depending on the data", 13, RED, "end")
+    T(R, 62, f"edges up to {worst * ns:.0f} ns late" + ("" if hero else ", depending on the data"), 13, RED, "end")
     # 2. Chronium
     a, b = d["runs"]
     kept = set(b["edges"])
@@ -424,15 +426,16 @@ def claim(dark=False):
             y = 292 + 12 + 64 + (0 if b["level"][tick] else 36)
             o.append(f'<rect x="{X(tick) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
     T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
-    o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
-    T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
-    T(16, 496, "You can work out every edge time before the chip runs. The data only decides which edges appear.", 14, INK, bold=True)
+    if not hero:
+        o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
+        T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
+        T(16, 496, "You can work out every edge time before the chip runs. The data only decides which edges appear.", 14, INK, bold=True)
     title = STORY_SHORT
     desc = (f"Two bytes, 0x{a['byte']:02X} and 0x{b['byte']:02X}, sent by two programs on the reference model. Top: a transmitter that tests "
             f"each bit and branches (not a shipped program; the assembler flags it); its edges land up to {worst * ns:.0f} ns after the "
             f"dashed tick lines, depending on the data. Bottom: the shipped Chronium transmitter; {gone} edges vanish with the second byte "
             f"and {moved} move.")
-    with open(os.path.join(HERE, "wu-claim-dark.svg" if dark else "wu-claim.svg"), "w") as f:
+    with open(os.path.join(HERE, "wu-claim-hero.svg" if hero else "wu-claim-dark.svg" if dark else "wu-claim.svg"), "w") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wd} {Hd}" width="{Wd}" height="{Hd}" '
                 f'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">'
                 f'<title>{title}</title><desc>{desc}</desc><rect width="{Wd}" height="{Hd}" fill="{BG}"/>' + "".join(o) + "</svg>\n")
@@ -484,4 +487,4 @@ def ws2812_windows():
 
 
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); ws2812_windows()
+    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()

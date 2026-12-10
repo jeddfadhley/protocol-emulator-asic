@@ -211,19 +211,19 @@ N = {
     "power-uart": "13.13",
     "power-vga": "13.62",
     "power-eth": "14.18",
-    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48495657715 (main f2512eed, green; earlier 48440733149 was red on an RTL-harness check, fixed in 737a6b9d), typ corner, 20 ns.
-    "glp-programs": "67",          # of the 68 programs that are not superoptimiser variants; i2c_stream is newer than the run
+    # Shipped programs on the signed-off netlist (docs/gl-programs.md): gl-programs run 48580951392 (main 9c8261ca, green; its summary.json: 68 programs, 67 ok, i2c_stream has no job; sw/programs unchanged since), typ corner, 20 ns.
+    "glp-programs": "67",          # of the 68 programs that are not superoptimiser variants; i2c_stream has no gate-level job
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants found by the superoptimiser); a configuration is a program with the engine settings the
     # timing table lists (73: pulse_bits is listed twice). The timing counts (18, 30, 25, 48) are configurations.
     "programs": "72",
     "programs-gl": "68",
     "glp-jobs": "155",
-    "glp-clocks": "12,892,597",
+    "glp-clocks": "12,895,937",
     "glp-edges": "145,022",
     "glp-mismatches": "0",
     "glp-decoders": "27 of 27",
-    "glp-run": 48495657715,
+    "glp-run": 48580951392,
     # 66 MHz cell-delay gate level at the slow and fast corners (docs/gl-slow66.md): chip tests run 48419321349 (its 24 test
     # shards and their merge are green; the run is red because its fuzz-merge job compared pins sampled before reset, fixed
     # and rerun green as 48445320927, the random programs). The green record of the chip tests at 66 MHz is gl-timed-66-run. Power-on with every flop and SRAM word X (docs/gl-xprop.md): run 48445324960.

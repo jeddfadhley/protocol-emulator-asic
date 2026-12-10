@@ -3,7 +3,7 @@
     python3 docs/site/build_site.py site && python3 tools/writeup_pdf.py site [--max-pages 20]
 
 Writes site/writeup.pdf from site/writeup.html (docs/writeup.md rendered with the site's styles; the print
-rules are the @media print block in docs/site/report.css). Folded tables are printed open. Fails if Chrome
+rules are the @media print blocks in docs/site/report.css: a white page, the drawings on dark plates). Folded tables are printed open. Fails if Chrome
 is missing, the PDF is empty or it has more pages than --max-pages.
 """
 import argparse
@@ -36,6 +36,8 @@ def main():
     out = Path(a.out).resolve() if a.out else site / "writeup.pdf"
     page = (site / "writeup.html").read_text()
     page = page.replace("<details", "<details open")                 # print folded tables and notes open
+    # Print the record tables as tables: the phone cards (table.stack) would run over several pages at A4 width.
+    page = re.sub(r'<table class="stack ', '<table class="', page)
     page = re.sub(r"<video\b[^>]*\bposter=\"([^\"]+)\"[^>]*>.*?</video>", r'<img src="\1" alt="">', page, flags=re.S)
     tmp = site / "writeup-print.html"
     tmp.write_text(page)

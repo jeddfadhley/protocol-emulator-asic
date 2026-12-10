@@ -168,8 +168,8 @@ VERIFICATION_PAGE_NUMS = [
     (r"(\d+) negative checks \(\[formal/ni_pad_sanity", "pad-neg", None),
     (r"Of the \d+, (\d+) write no output pin", "timing-nowrite", None),
     (r"listed tick \((\d+) mismatches\)", "timing-mismatches", None),
-    (r"\): (\d+) programs, every one then shipped", "glp-programs", None),
-    (r"covers \d+ of the (\d+) as they stand", "programs", None),
+    (r"(\d+) of the \d+ shipped programs as they stand", "glp-programs", None),
+    (r"\d+ of the (\d+) shipped programs as they stand", "programs-gl", None),
     (r"(\d+ of \d+) at all three corners, with a later test list", "gl-timed-66-count", None),
     (r"and (\d+ of \d+) on the lock commit, after 5 tests", "mutate-yosys", None),
 ]
