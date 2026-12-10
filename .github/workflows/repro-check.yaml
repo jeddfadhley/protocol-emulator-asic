@@ -1,0 +1,168 @@
+# A stranger runs the write-up's "Check it yourself" (docs/writeup.md) on a clean machine.
+# Fresh clone of the public repository, the setup steps exactly as the docs give them, the five
+# checks taken verbatim from the docs' table, and every printed number compared with the docs
+# and docs/site/sitenums.py. Results: docs/repro-check.md.
+#   - ubuntu:24.04 container: closest to a new Ubuntu machine (nothing preinstalled).
+#   - ubuntu-24.04 runner and macos-latest runner: GitHub's images as they come.
+name: repro-check
+on:
+  workflow_dispatch:
+  push:
+    branches: [repro-check-run, repro-check-mac]   # temporary trigger branches (-mac: macOS only); deleted after the run
+jobs:
+  stranger:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ubuntu-24.04-container, os: ubuntu-24.04, container: 'ubuntu:24.04'}
+          - {name: ubuntu-24.04-runner, os: ubuntu-24.04, container: ''}
+          - {name: macos-latest-runner, os: macos-latest, container: ''}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 90
+    env:
+      REPO_URL: https://github.com/jeddfadhley/protocol-emulator-asic.git
+      CLONE_BRANCH: repro-check   # the branch with the doc fixes under test; main otherwise
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Baseline of a desktop install (container only)
+        if: matrix.container != '' && github.ref_name != 'repro-check-mac'
+        shell: bash
+        run: |
+          # A fresh Ubuntu 24.04 desktop already has these; the bare docker image does not.
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq sudo curl ca-certificates python3 tzdata git > /dev/null
+          echo "baseline: sudo curl ca-certificates python3 tzdata git"
+      - name: Stranger session
+        if: github.ref_name != 'repro-check-mac' || runner.os == 'macOS'
+        shell: bash
+        run: |
+          set +e +o pipefail   # a terminal has no pipefail: `yes | apt` must not fail on yes's broken pipe
+          W="${RUNNER_TEMP:-/tmp}/stranger"; mkdir -p "$W/log"; LOG="$W/log"
+          now() { python3 -c 'import time; print(time.time())'; }
+          disk() { df -k "$W" | awk 'NR==2{print $3}'; }
+          echo "$(disk)" > "$LOG/disk_before_kb"
+          # One shell session: cd and venv activation carry over like a terminal.
+          step() {  # step NAME CMD
+            echo; echo ">>> [$1] $2"
+            local t0=$(now)
+            eval "$2" > "$LOG/$1.out" 2>&1 < /dev/null
+            local rc=$?
+            local t1=$(now)
+            tail -n 25 "$LOG/$1.out"
+            [ -d build/reproduce ] && cp -R build/reproduce "$LOG/reproduce-$1" && [ -f build/reproduce/cosim.log ] && { echo '--- cosim.log (tail)'; tail -n 60 build/reproduce/cosim.log; }
+            printf '%s\t%s\t%s\t%s\n' "$1" "$rc" "$(python3 -c "print(round($t1-$t0,1))")" "$2" >> "$LOG/steps.tsv"
+          }
+          T_ALL=$(now)
+
+          # 1. Fresh clone of the public repository (git is the one thing assumed besides the OS).
+          step clone "git clone --depth 1 --branch $CLONE_BRANCH $REPO_URL $W/repo"
+          cd "$W/repo"; git log -1 --format='%H %s' | tee "$LOG/commit"
+
+          # 2. Native tools, as the write-up's "Once" line gives them.
+          native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); once=[l for l in t.splitlines() if l.startswith("Once")][0]; print(re.search(sys.argv[1]+r" `([^`]+)`", once).group(1))' "$1"; }
+          if [ "$(uname)" = Darwin ]; then
+            step native "$(native_cmd macOS)"
+            # Icarus 12, built as test/README.md "Icarus Verilog 12 on macOS" says (the write-up links there).
+            python3 -c 'import re; t=open("test/README.md").read(); s=t[t.index("### Icarus Verilog 12 on macOS"):]; print(re.search(r"```bash\n(.*?)```", s, re.S).group(1))' > "$LOG/icarus12.sh"
+            cat "$LOG/icarus12.sh"
+            step icarus12 ". $LOG/icarus12.sh"
+            cd "$W/repo"
+          else
+            # A new desktop has fresh package lists; docker images do not.
+            step aptupdate "sudo apt-get update -qq"
+            step native "yes | $(native_cmd 'Ubuntu 24.04')"
+          fi
+
+          # OSS CAD Suite at the end of PATH (Ubuntu): the latest linux-x64 release from the linked releases page.
+          if [ "$(uname)" != Darwin ]; then
+            osscad() {
+              local url
+              url=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/YosysHQ/oss-cad-suite-build/releases/latest \
+                | python3 -c 'import json,sys,re; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if re.search(r"linux-x64-[0-9]+\.tgz$", a["name"])))')
+              echo "$url" && curl -sSL "$url" | tar -xz -C "$W"
+            }
+            step osscad osscad
+            export PATH="$PATH:$W/oss-cad-suite/bin"   # at the end, as the docs say
+          fi
+
+          # 3. The write-up's "Once" line and the five checks, extracted verbatim from docs/writeup.md.
+          python3 - > "$LOG/plan.tsv" <<'EOF'
+          import re
+          t = open("docs/writeup.md", encoding="utf-8").read()
+          sec = t[t.index("## Check it yourself"):]
+          sec = sec[:sec.find("\n## ", 5)] if "\n## " in sec[5:] else sec
+          once = [l for l in sec.splitlines() if l.startswith("Once")][0]
+          print("setup\t" + re.findall(r"`([^`]+)`", once)[-1] + "\t")
+          rows = [l for l in sec.splitlines() if l.startswith("|")][2:]
+          for r in rows:
+              c = [x.strip() for x in r.strip("|").split("|")]
+              n = c[0].split(".")[0]
+              run = re.findall(r"`([^`]+)`", c[1]) or re.findall(r"`([^`]+)`", c[0])  # check 3: the local command in its title
+              exp = re.findall(r"`([^`]+)`", c[2])
+              print(f"check{n}\t{run[0]}\t{exp[0] if exp else c[2]}")
+          EOF
+          cat "$LOG/plan.tsv"
+          { which iverilog; iverilog -V 2>&1 | head -1; which yosys yices-smt2; } | tee "$LOG/tools.txt"
+          while IFS="$(printf '\t')" read -r name cmd exp <&3; do
+            cd "$W/repo"
+            step "$name" "$cmd"
+          done 3< "$LOG/plan.tsv"
+          python3 -c "print(round($(now)-$T_ALL,1))" > "$LOG/total_s"
+          echo "$(disk)" > "$LOG/disk_after_kb"
+          du -sk "$W/repo" "$W/repo/.venv" "$W/repo/build" "$W/oss-cad-suite" 2>/dev/null | tee "$LOG/du.txt"
+          uname -a > "$LOG/uname"; nproc 2>/dev/null >> "$LOG/uname" || sysctl -n hw.ncpu >> "$LOG/uname"
+      - name: Compare with the docs and sitenums.py
+        if: github.ref_name != 'repro-check-mac' || runner.os == 'macOS'
+        shell: bash
+        run: |
+          W="${RUNNER_TEMP:-/tmp}/stranger"; cd "$W/repo"
+          python3 - <<'EOF' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" "$W/log/report.md"
+          import json, os, re, urllib.request
+          W = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "stranger"); L = W + "/log"
+          N = dict(re.findall(r'^\s*"([\w-]+)":\s*"([^"]*)"', open("docs/site/sitenums.py").read(), re.M))
+          plan = {l.split("\t")[0]: l.rstrip("\n").split("\t") for l in open(L + "/plan.tsv")}
+          steps = [l.rstrip("\n").split("\t") for l in open(L + "/steps.tsv")]
+          out = lambda n: re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", open(f"{L}/{n}.out", errors="replace").read())
+          def run_ok(rid):
+              req = urllib.request.Request(f"https://api.github.com/repos/jeddfadhley/protocol-emulator-asic/actions/runs/{rid}",
+                                           headers={"Authorization": "Bearer " + os.environ.get("GH_TOKEN", ""), "User-Agent": "repro-check"})
+              return json.load(urllib.request.urlopen(req, timeout=30)).get("conclusion")
+          print(f"### {os.uname().sysname} {os.uname().machine}: {open(L + '/commit').read().strip()}\n")
+          print("| step | exit | time (s) | expected | got | verdict |\n|---|---|---|---|---|---|")
+          bad = 0
+          for name, rc, secs, cmd in steps:
+              o = out(name); exp = plan.get(name, [None, None, ""])[2]; got = ""; ok = rc == "0"
+              if name == "check1":
+                  got = o.strip().splitlines()[-1] if o.strip() else ""; ok &= exp in o
+              elif name == "check2":
+                  got = next((l.strip() for l in o.splitlines() if "theorems" in l), ""); ok &= exp in o
+              elif name == "check3":
+                  got = next((l.strip() for l in o.splitlines() if "co-simulations" in l), "")
+                  ci = run_ok(N["long-run"])
+                  got += f"; CI run {N['long-run']}: {ci}"
+                  ok &= "x 3,000 clocks" in got and "(CI: 150)" in got and ci == "success"
+                  ok &= N["lockstep-ci"] in exp and N["long-clocks"] in exp
+              elif name == "check4":
+                  got = next((l.strip() for l in o.splitlines() if "maple_bus:" in l), ""); ok &= exp in o
+              elif name == "check5":
+                  got = next((l.strip() for l in o.splitlines() if "checks pass" in l), "")
+                  ok &= exp in o and f"{N['sigrok-checks']}/{N['sigrok-checks']}" in got
+              bad += not ok
+              print(f"| `{cmd[:70]}` | {rc} | {secs} | {exp.replace('|','/')} | {got.replace('|','/')} | {'PASS' if ok else 'FAIL'} |")
+          tot = open(L + "/total_s").read().strip()
+          d = (int(open(L + "/disk_after_kb").read()) - int(open(L + "/disk_before_kb").read())) // 1024
+          print(f"\nTotal {tot} s; disk used {d} MiB. du: " + "; ".join(" ".join(l.split()) for l in open(L + "/du.txt")))
+          print(f"\n{bad} step(s) failed.")
+          open(L + "/bad", "w").write(str(bad))
+          EOF
+          exit "$(cat "$W/log/bad")"
+      - name: Logs
+        if: always() && (github.ref_name != 'repro-check-mac' || runner.os == 'macOS')
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-check-${{ matrix.name }}
+          path: ${{ runner.temp }}/stranger/log/
