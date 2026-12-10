@@ -221,6 +221,7 @@ def export_independent(outdir, timing="fast", jobs=None):
     os.makedirs(outdir, exist_ok=True)
     n = len(independent.checks(timing))
     jobs = jobs or os.cpu_count() or 1
+    sigrok.decoders_dir()   # fetch the decoders once, before the workers start
     if jobs > 1 and n > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(jobs) as pool:

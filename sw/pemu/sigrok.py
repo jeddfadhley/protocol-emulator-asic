@@ -31,11 +31,32 @@ SRD_CONF_SAMPLERATE = 10000
 
 
 def decoders_dir():
-    """The pinned decoders (cloned once into build/libsigrokdecode)."""
+    """The pinned decoders (cloned once into build/libsigrokdecode).
+
+    Many processes may ask at once (export-independent runs one per CPU).
+    The clone and checkout go to a private temporary directory, which is
+    renamed into place only when complete: a process never sees a clone
+    still being written or not yet at the pinned commit. The first rename
+    wins; the others discard their copy and use it."""
     d = os.path.abspath(CACHE)
     if not os.path.isdir(os.path.join(d, "decoders")):
-        subprocess.run(["git", "clone", "-q", REPO, d], check=True)
-        subprocess.run(["git", "-C", d, "checkout", "-q", COMMIT], check=True)
+        import shutil
+        import tempfile
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        tmp = tempfile.mkdtemp(prefix=".libsigrokdecode-", dir=os.path.dirname(d))
+        try:
+            subprocess.run(["git", "clone", "-q", REPO, tmp], check=True)
+            subprocess.run(["git", "-C", tmp, "checkout", "-q", COMMIT], check=True)
+            try:
+                os.rename(tmp, d)
+            except OSError:
+                # Another process renamed its complete clone first (or an
+                # old, incomplete directory is in the way: the head check
+                # below reports it).
+                pass
+        finally:
+            if os.path.isdir(tmp):
+                shutil.rmtree(tmp, ignore_errors=True)
     head = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True,
                           text=True, check=True).stdout.strip()
     if head != COMMIT:
