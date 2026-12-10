@@ -643,3 +643,16 @@ img.sized {height:auto}
 .scopefig figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:12px}
 .scope-head {margin-top:32px}
 @media(max-width:820px){.scopefig {padding:12px}}
+/* Write-up hero (owner, 10 Dec): the title, one line and the lab scope's picture at the full page width, above the two
+   columns. The picture is omitted in print (the same figure is in the lab section). */
+.wu-hero {padding-top:48px}
+.report .wu-hero h1 .big {font-size:56px}
+.wu-hero-fig {margin:28px 0 0;background:var(--card);padding:20px 20px 18px}
+.wu-hero-fig img {width:100%;height:auto;display:block}
+.wu-hero-fig figcaption {margin-top:14px;font-size:15px;line-height:1.45;color:var(--muted)}
+.report .wu-hero-fig figcaption {max-width:none}
+.wu-hero-fig figcaption b {display:block;max-width:44em;font-size:19px;line-height:1.4;font-weight:600;margin-bottom:6px}
+.wu-hero + .doc {padding-top:40px}
+@media(max-width:820px){.wu-hero {padding-top:28px}.report .wu-hero h1 .big {font-size:34px}.wu-hero-fig {padding:12px;margin-top:20px}
+ .wu-hero-fig figcaption b {font-size:17px}.wu-hero + .doc {padding-top:24px}}
+@media print {.wu-hero {padding-top:0}.wu-hero-fig {display:none}}

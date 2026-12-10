@@ -36,13 +36,16 @@ def toc(items):
     return links
 
 
-def doc(heading, lead, hook, contents, body, after=""):
-    """Inner page: title, one plain sentence and a visual first; contents beside the text, never first."""
+def doc(heading, lead, hook, contents, body, after="", hero=""):
+    """Inner page: title, one plain sentence and a visual first; contents beside the text, never first.
+    hero: a picture under the title, both at the full page width above the two columns (the write-up)."""
     links = toc(contents)
     side = f'<aside class="side"><nav aria-label="On this page"><p>On this page</p><ol>{links}</ol></nav></aside>' if contents else ""
     fold = (f'<details class="toc-fold"><summary>On this page</summary><ol>{links}</ol></details>') if contents else ""
-    return (f'<div class="doc">{side}<div class="doc-main"><header class="doc-head"><h1>{heading}</h1>'
-            f'<p class="lead">{lead}</p></header>{hook}{fold}{body}{after}</div></div>')
+    head = f'<header class="doc-head"><h1>{heading}</h1><p class="lead">{lead}</p>{hero}</header>'
+    if hero:
+        return (f'<div class="wu-hero">{head}</div><div class="doc">{side}<div class="doc-main">{hook}{fold}{body}{after}</div></div>')
+    return f'<div class="doc">{side}<div class="doc-main">{head}{hook}{fold}{body}{after}</div></div>'
 
 
 def phone_flow(steps, cls=""):
@@ -196,6 +199,22 @@ def phone_picture(markup):
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
     return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+)\.svg"[^>]*>', one, markup)
+
+
+def writeup_hero():
+    """The write-up's first picture: the lab scope's two persistence shots, a program whose data sets the timing above
+    one whose program does (scope_figs.py; the same data as the grid figure in the lab section, drawn 1040 wide).
+    The words are that figure's own headline line and the start of its caption."""
+    from scope_figs import DATA, copy
+    _, why, caption, _ = copy(json.loads(DATA.read_text()))["grid"]
+    measured = ". ".join(caption.split(". ")[:2]) + "."
+    w, h = svg_size(FIGS / "scope-hero.svg")
+    pw, ph = svg_size(FIGS / "scope-grid-phone.svg")
+    alt = escape(SCOPE_ALT["grid"])
+    return (f'<figure class="wu-hero-fig"><picture><source media="(max-width:820px)" srcset="figures/scope-grid-phone.svg" width="{pw}" height="{ph}">'
+            f'<img src="figures/scope-hero.svg" width="{w}" height="{h}" alt="{alt}"></picture>'
+            f'<figcaption><b>{escape(why)}</b> <span>{escape(measured)} This is an FPGA, not silicon. '
+            f'<a href="#a-scope-and-real-devices-10-december">The measurement</a></span></figcaption></figure>')
 
 
 def scope_figure(name):
@@ -435,6 +454,7 @@ def writeup_page(text, render, extra=None):
     markup = stat_tables(markup)
     # On the site, links to the site are relative, and the board charts are the same files as on Verification and Demos.
     markup = markup.replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+    markup = markup.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")   # the same drawing in the site's dark colours
     markup = markup.replace("figures/wu-board-reflex.svg", "figures/board-reflex.svg").replace("figures/wu-board-bridge.svg", "figures/board-bridge.svg")
     # Image paragraphs become figures; an italic paragraph right after an image is its caption.
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>\s*<p>\s*<em>((?:(?!</p>).)*?)</em>((?:(?!</p>).)*)</p>',
@@ -484,7 +504,7 @@ def writeup_page(text, render, extra=None):
     if subtitle == STORY_SHORT:
         subtitle = f'<span class="big">{subtitle}</span>'
     return doc(subtitle or "Write-up", lead, hook, contents,
-               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"))
+               f'<article class="writeup">{markup}</article>', next_page("verification.html", "verification"), hero=writeup_hero())
 
 
 def stack_table(body):

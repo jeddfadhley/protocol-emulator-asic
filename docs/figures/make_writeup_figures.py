@@ -346,13 +346,15 @@ def board_bridge():
 
 
 # ------------------------------------------------------------ 8. the claim (opening figure)
-def claim():
-    """Two panels on white: a transmitter that branches on each bit (edges move with the data) above the shipped
+def claim(dark=False):
+    """Two panels on white (wu-claim.svg, for the markdown) or in the site's dark colours (wu-claim-dark.svg, same data): a transmitter that branches on each bit (edges move with the data) above the shipped
     uart_tx (edges vanish, none moves). Data: docs/site/scrolly-uart.json, recorded on the reference model by
     docs/site/scrolly_trace.py; the top program is docs/site/scrolly_branchy.pasm (not shipped)."""
     d = json.load(open(os.path.join(HERE, "..", "site", "scrolly-uart.json")))
     grid, ns = d["write_ticks"], d["clocks_per_tick"] * 1e9 / d["clk_hz"]
-    INK, DIM, RULE, RED, ORANGE, PINK = "#1A1420", "#5F5868", "#B9B3C2", "#C62828", "#B85400", "#B0126B"
+    INK, DIM, RULE, RED, ORANGE, PINK, BG = "#1A1420", "#5F5868", "#B9B3C2", "#C62828", "#B85400", "#B0126B", "#fff"
+    if dark:   # report.css tokens: text, muted, guide, fail, s1, s2 on card
+        INK, DIM, RULE, RED, ORANGE, PINK, BG = "#E9E7EC", "#ABA6B2", "#4A4452", "#FF8095", "#FFAA55", "#FF7AC8", "#1C1920"
     Wd, Hd, L, R = 800, 520, 112, 780
     X = lambda tick: L + (R - L) * (tick + 3) / 84
     o = []
@@ -401,9 +403,9 @@ def claim():
     for tick in a["edges"]:
         if tick not in kept:
             y = 292 + 12 + 64 + (0 if b["level"][tick] else 36)
-            o.append(f'<rect x="{X(tick) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="#fff" stroke="{PINK}" stroke-width="2"/>')
+            o.append(f'<rect x="{X(tick) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
     T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
-    o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="#fff" stroke="{PINK}" stroke-width="2"/>')
+    o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
     T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
     T(16, 496, "Why it matters: edge times are calculable in advance; timing shows only which listed edges occurred.", 14, INK, bold=True)
     title = STORY_SHORT
@@ -411,10 +413,10 @@ def claim():
             f"each bit and branches (not a shipped program; the assembler flags it); its edges land up to {worst * ns:.0f} ns after the "
             f"dashed tick lines, depending on the data. Bottom: the shipped Chronium transmitter; {gone} edges vanish with the second byte "
             f"and {moved} move.")
-    with open(os.path.join(HERE, "wu-claim.svg"), "w") as f:
+    with open(os.path.join(HERE, "wu-claim-dark.svg" if dark else "wu-claim.svg"), "w") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wd} {Hd}" width="{Wd}" height="{Hd}" '
                 f'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">'
-                f'<title>{title}</title><desc>{desc}</desc><rect width="{Wd}" height="{Hd}" fill="#fff"/>' + "".join(o) + "</svg>\n")
+                f'<title>{title}</title><desc>{desc}</desc><rect width="{Wd}" height="{Hd}" fill="{BG}"/>' + "".join(o) + "</svg>\n")
 
 
 # ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
@@ -463,4 +465,4 @@ def ws2812_windows():
 
 
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge(); claim(); ws2812_windows()
+    how_it_runs(); tick_ruler(); proof(); ladder(); coverage(); board_reflex(); board_bridge(); claim(); claim(dark=True); ws2812_windows()

@@ -274,12 +274,13 @@ def window(points, t0, t1):
     return out
 
 
-def grid_figure(d, phone=False):
-    """Two strips, one per program: where the edges landed over many sweeps, and one sweep on top."""
-    W = 380 if phone else 760
-    font = 13
+def grid_figure(d, phone=False, hero=False):
+    """Two strips, one per program: where the edges landed over many sweeps, and one sweep on top.
+    hero: the same drawing 1040 wide and shallower, for the top of the write-up page (phones reuse the phone grid)."""
+    W = 380 if phone else 1040 if hero else 760
+    font = 15 if hero and not phone else 13
     L, R = 12, W - 12
-    strip = 124 if phone else 136
+    strip = 124 if phone else 108 if hero else 136
     s = []
     y = 0
 
@@ -287,7 +288,7 @@ def grid_figure(d, phone=False):
         t0, t1 = pers["window"]
         x = lambda t: L + (R - L) * (t - t0) / (t1 - t0)
         top, hi, lo, bottom = y + 34 + (18 if phone else 0), 0, 0, 0
-        s.append(text(L, y + 16, head, weight=600))
+        s.append(text(L, y + 16, head, weight=600, fill=colour if hero else None))
         if phone:
             s.append(text(L, y + 34, note, fill=DIM))
         else:
@@ -328,10 +329,10 @@ def grid_figure(d, phone=False):
     y = row(0, "Data sets the timing: a tone", "edges fall wherever the note puts them", DIM, DIM_SOFT,
             tone["persistence"], tone["sweep"],
             [(m, f"{m} ms" if m else "0") for m in ms], None)
-    y += 26
+    y += 18 if hero else 26
     bits = int(grid["persistence"]["window"][1] // BIT_US)
     every = 10 if phone else 5
-    y = row(y, "Program sets the timing: UART", "UART transmit, edges only on the grid" if phone else "UART transmit, edges only on the 8.64 µs bit grid", HOT, HOT_SOFT,
+    y = row(y, "Chronium, program sets the timing: UART" if hero else "Program sets the timing: UART", "UART transmit, edges only on the grid" if phone else "UART transmit, edges only on the 8.64 µs bit grid", HOT, HOT_SOFT,
             grid["persistence"], grid["sweep"],
             [(n * BIT_US, (f"{n * BIT_US:.1f} µs" if n else "0") if n % every == 0 else "") for n in range(bits + 1)],
             "ticks: bit times (8.64 µs) after the trigger" if phone else "ticks: whole bit times after the trigger")
@@ -439,6 +440,7 @@ def reflex_figure(d, phone=False):
 
 SHORT = {"none": "Baseline: no traffic", "hammer": "Host hammering", "imem": "Program memory rewritten"}
 FIGURES = {"grid": grid_figure, "zoom": zoom_figure, "reflex": reflex_figure}
+WIDE_ONLY = {"hero": lambda d: grid_figure(d, hero=True)}   # scope-hero.svg; below 820 px the page shows scope-grid-phone.svg
 
 
 def copy(d):
@@ -477,6 +479,8 @@ def write_figures(out):
             path = out / f"scope-{name}{'-phone' if phone else ''}.svg"
             path.write_text(draw(d, phone))
             print(path.relative_to(DOCS.parent) if path.is_relative_to(DOCS.parent) else path, path.stat().st_size, "bytes")
+    for name, draw in WIDE_ONLY.items():
+        (out / f"scope-{name}.svg").write_text(draw(d))
     return d
 
 
