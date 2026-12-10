@@ -62,6 +62,12 @@ def wave(levels, x, hi, lo, first, last, colour, extra="", width=3):
     return f'<path d="{d}H{num(last)}" fill="none" stroke="{colour}" stroke-width="{width}"{extra}/>'
 
 
+def note(x, y, s, pw, size=12):
+    """One line of small sans text under a drawing. It has to fit the drawing's width (phones clipped longer lines)."""
+    assert len(s) * size * 0.48 <= pw, (s, pw)
+    return text(x, y, s, "", DIM, size=size)
+
+
 def svg(w, h, label, body, narrow):
     return (f'<svg class="{"sc-n" if narrow else "sc-w"}" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
             f'aria-label="{escape(label)}" shape-rendering="crispEdges"><rect width="{w}" height="{h}" fill="{BG}"/>{body}</svg>')
@@ -169,7 +175,8 @@ def vis_proof(d, pw, f0):
     s = [wave(a["level"], x, 10, 44, 0, pw, S1), wave(b["level"], x, 76, 110, 0, pw, S2)]
     for tick in d["write_ticks"]:
         s.append(f'<path d="M{num(x(tick))} 0V122" stroke="{DIM}" stroke-dasharray="3 4"/>')
-    s.append(text(0, 142, "Two different bytes. Dashed: the only ticks where the pin may change.", "", DIM, size=12))
+    s.append(note(0, 142, "Two different bytes. Dashed: the only ticks where the pin may change." if pw > 400 else
+                  "Two bytes. Dashed: the only ticks where the pin may change.", pw))
     return "".join(s), 146
 
 
@@ -205,7 +212,8 @@ def vis_gates(d, pw, f0):
     for r in range(rows):
         at = f0 + 0.15 + 0.4 * r / rows
         s.append(rect(0, r * c - 0.5, w + 1, c + 1, BG, cls="sc-gr", extra=K(sx=[(at, 1), (at + 0.22, 0)])))
-    s.append(text(0, h + 18, "One square for each point compared. Blue: gates and design agree.", "", DIM, size=12))
+    s.append(note(0, h + 18, "One square for each point compared. Blue: gates and design agree." if pw > 400 else
+                  "One square per point compared. Blue: both agree.", pw))
     return "".join(s), h + 22
 
 
@@ -263,7 +271,7 @@ def vis_layout(d, pw, f0):
     s.append(f'<g{K(o=fade(f0 + 0.36, f0 + 0.44))}>'
              + f'<path d="M{num(wx + ww + 1)} {num(wy - 1)}L{num(zx)} {num(zy)}M{num(wx + ww + 1)} {num(wy + wh + 1)}L{num(zx)} {num(zy + zh)}" stroke="{INK}" stroke-width="1" stroke-dasharray="3 3"/>'
              + f'<g transform="translate({num(zx)} {num(zy)})">' + "".join(z) + '</g></g>')
-    s.append(text(0, h + 18, "The chip and its four RAM blocks. Zoom: real routed wires.", "", DIM, size=12))
+    s.append(note(0, h + 18, "The chip and its four RAM blocks. Zoom: real routed wires.", pw))
     return "".join(s), h + 22
 
 
@@ -276,7 +284,7 @@ def vis_board(d, pw, f0):
     peak = max(max(n for _, n in hist), max(exp.values()))
     pa, pb = measured_band(start, 20)            # one clock + one 5 ns sample: what the sampler should show
     s = [rect(x(pa), top - 6, x(pb) - x(pa), base - top + 6, PINK_FILL, PINK, 1.5),
-         text(x(pa), top - 12, "PREDICTED BAND: ONE 20 NS CLOCK + ONE 5 NS SAMPLE", "px", PINK, size=11)]
+         text(x(pa), top - 12, "PREDICTED BAND: ONE 20 NS CLOCK + ONE 5 NS SAMPLE" if pw > 400 else "PREDICTED: 20 NS CLOCK + 5 NS SAMPLE", "px", PINK, size=11)]
     for i, (b, n) in enumerate(hist):                   # one bar at a time
         assert pa <= b * NS - NS and b * NS <= pb, (b, n)
         h = (base - top - 8) * n / peak
@@ -288,8 +296,11 @@ def vis_board(d, pw, f0):
     s.append(f'<path d="M0 {base}H{pw}" stroke="{DIM}"/>')
     for ns in range(70, 101, 10):
         s.append(f'<path d="M{num(x(ns))} {base}v5" stroke="{DIM}"/>' + text(x(ns), base + 20, f"{ns} ns" if ns == 100 else ns, "mo", DIM, "middle"))
-    s.append(text(0, base + 40, "Delay from the input edge to the chip's answer. One bar per 5 ns sample.", "", DIM, size=12))
-    s.append(text(0, base + 56, "Pink outline: the bar heights expected. The band's position is fitted.", "", DIM, size=12))
+    wide = pw > 400
+    s.append(note(0, base + 40, "Delay from the input edge to the chip's answer. One bar per 5 ns sample." if wide else
+                  "Delay from input edge to answer. One bar per 5 ns sample.", pw))
+    s.append(note(0, base + 56, "Pink outline: the bar heights expected. The band's position is fitted." if wide else
+                  "Pink: the bar heights expected. Band position is fitted.", pw))
     return "".join(s), base + 60
 
 
@@ -301,7 +312,7 @@ def scene_ladder(d, narrow):
              ("THE GATES", "compared with the design by a tool", f"{N['eq-points']} OF {N['eq-points']}", "comparison points equal", vis_gates),
              ("THE LAYOUT", "read back and compared with the design", f"{N['layout-eq-nets']} NETS", "read back, all matching", vis_layout),
              ("THE FPGA BOARD", "timed by a 5 ns probe", N["reflex-band"].upper(), f"wide: the band of {events} answers", vis_board)]
-    W, H = (380, 372) if narrow else (760, 316)
+    W, H = (380, 350) if narrow else (760, 316)     # narrow: as short as the tallest drawing allows, so phones can pin it
     s = []
     last = len(RUNGS) - 1
     bw, gap, x0 = ((W - 16 - last * 5) / len(RUNGS), 5, 8) if narrow else (104, 10, 16)
@@ -321,17 +332,18 @@ def scene_ladder(d, narrow):
         pw = 364 if narrow else 430
         body, h = vis(d, pw, i)
         if narrow:
-            g = (text(8, 74, what, "px", S2, size=11) + text(8, 90, by, "", DIM, size=13)
-                 + text(8, 122, big, "px", S1, size=26 if len(big) < 14 else 21) + text(8, 142, line, "", DIM, size=14)
-                 + f'<g transform="translate(8 164)">{body}</g>')
+            assert 152 + h <= H, (what, h)
+            g = (text(8, 70, what, "px", S2, size=11) + text(8, 85, by, "", DIM, size=13)
+                 + text(8, 113, big, "px", S1, size=26 if len(big) < 14 else 21) + text(8, 132, line, "", DIM, size=14)
+                 + f'<g transform="translate(8 152)">{body}</g>')
         else:
             g = (text(16, 122, what, "px", S2, size=12) + text(16, 141, by, "", DIM, size=14)
                  + text(16, 190, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 216, line, "", DIM, size=15)
                  + f'<g transform="translate(314 {num(78 + (228 - h) / 2)})">{body}</g>')
         s.append(f'<g{K(o=window)}>{g}</g>')
-    label = ("Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over 73 program "
-             "configurations, the gate netlist equal to the RTL at 2,813 points, the layout read back from the GDS, and the "
-             "reflex delay measured on the FPGA board in a 20 ns band. A sixth rung, silicon, is dashed: not made yet.")
+    label = (f"Five rungs in turn: the proof on two copies of the chip, the assembler's timing tool over {N['timing-configs']} program "
+             f"configurations, the gate netlist equal to the RTL at {N['eq-points']} points, the layout read back from the GDS, and the "
+             f"reflex delay measured on the FPGA board in a band {N['reflex-band']} wide. A sixth rung, silicon, is dashed: not made yet.")
     return svg(W, H, label, "".join(s), narrow)
 
 
@@ -392,18 +404,23 @@ def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=
     stage is on the first screen never opens on an empty frame.
     floor: f never goes below this, so the stage opens with its first step already drawn instead of an empty frame
     (coordinator, 10 Dec: a reader or a screenshot saw a blank figure). Under reduced motion the static figure shows."""
-    caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3>{f"<p>{body}</p>" if body else ""}</div>'
+    # The animated captions show one step at a time and are hidden from assistive technology; the same text, with its
+    # links, is one list (.sc-all) that screen readers read and the Tab key reaches (it shows while it holds focus).
+    quiet = lambda body: body.replace("<a ", '<a tabindex="-1" ')
+    caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3>{f"<p>{quiet(body)}</p>" if body else ""}</div>'
                    for i, (head, body) in enumerate(steps))
+    every = '<ol class="sc-all">' + "".join(f'<li><b>{escape(head)}.</b> {body}</li>' for head, body in steps) + '</ol>'
+    before, least = (' data-pre="end"' if pre else ''), (f' data-min="{num(floor)}"' if floor else '')
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
     hint = (f'<p class="sc-hint" data-k="o {num(floor + 0.05)}:1 {num(floor + 0.3 * (1 - floor))}:0" aria-hidden="true"><span class="lab">Scroll</span>'
             '<svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path d="M3 0h1v5h1v1h-1v1h-1v-1h-1v-1h1zM1 4h1v1h-1zM5 4h1v1h-1z" fill="currentColor"/></svg></p>')
     total = len(steps) + sum(h for _, h in holds)          # the track is longer by the holds
     hold = (' data-holds="' + ",".join(f"{num(a)}:{num(h)}" for a, h in holds) + '"') if holds else ""
     style = f"--n:{num(total)};--track:{track}svh;--track-m:{num(PHONE * (first + 6))}svh"
-    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''}{f' data-min="{num(floor)}"' if floor else ''}{hold} style="{style}">'
+    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{before}{least}{hold} style="{style}">'
             f'<div class="sc-static">{static}</div>'
             f'<div class="sc-pin"><div class="sc-stage">{stage}</div>'
-            f'<div class="sc-foot"><ol class="sc-pips" aria-hidden="true">{pips}</ol>{hint}<div class="sc-caps">{caps}</div></div></div>'
+            f'<div class="sc-foot"><ol class="sc-pips" aria-hidden="true">{pips}</ol>{hint}<div class="sc-caps" aria-hidden="true">{caps}</div></div>{every}</div>'
             f'<div class="sc-track"></div></div>')
 
 

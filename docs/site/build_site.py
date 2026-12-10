@@ -20,7 +20,7 @@ from front import demos_page, judges_page, landing, results_page, stat, verifica
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
+from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
 import vapor
 
@@ -46,7 +46,7 @@ REFERENCE = {
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("writeup.html", "Write-up"), ("tour.html", "Tour"), ("verification.html", "Verification"), ("results.html", "Results"),
-            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
+            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference"), ("judges.html", "For judges")]
 SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
@@ -74,7 +74,7 @@ def nav(up="", current=""):
 def footer(up=""):
     links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
-            f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}<a href="{up}judges.html">For judges</a>'
+            f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 
@@ -85,6 +85,7 @@ def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
+    description = html.escape(description, quote=True)
     canonical = "" if base else f'<link rel="canonical" href="{SITE}{path}">'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">{base}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -392,7 +393,7 @@ def main(output, viewer_dir=None):
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
     (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
-        description=f"{LANDING_WHAT} {STORY_SENTENCE} {STORY_CONDITION}"))
+        description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"]))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"]))

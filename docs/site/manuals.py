@@ -2,7 +2,7 @@
 import re
 from html import escape
 
-from components import DOCS, source
+from components import DOCS, REPO, REV, source
 
 
 def excerpt(text, heading):
@@ -79,6 +79,8 @@ def ai_usage(render):
     """Plain AI disclosure: who did what and what checked the AI's work. The full account is on GitHub."""
     glance = excerpt((DOCS / "ai-usage.md").read_text(), "## At a glance")
     glance = "\n".join(line for line in glance.splitlines() if not line.startswith("!["))
+    # The excerpt's in-page links point at sections of the full document, which this page does not carry.
+    glance = re.sub(r"\]\((#[a-z0-9-]+)\)", lambda m: f"]({REPO}/blob/{REV}/docs/ai-usage.md{m[1]})", glance)
     checked = """The AI's claims are not accepted on its word. They rest on checks that anyone can rerun from the repository:
 
 - a Python reference model, compared with the RTL on every clock;

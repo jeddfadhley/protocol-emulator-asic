@@ -780,3 +780,5 @@ img.sized {height:auto}
 /* Margin wires (margins.js): decoration in the empty side margins of the plainer pages. Never over the text column. */
 .margin-wires {position:fixed;top:0;height:100vh;pointer-events:none;z-index:0}
 @media (max-width:1199px), print, (prefers-reduced-motion: reduce) {.margin-wires {display:none !important}}
+/* Nine nav items: between the phone menu and a wide window the page crumb gives its room to the links. */
+@media(min-width:821px) and (max-width:1100px){.mast .here {display:none}}

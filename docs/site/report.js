@@ -122,7 +122,16 @@ document.querySelectorAll(".media audio, .media video, .listen audio, .listen-mi
 // Muted looping clips start on their own unless the reader asked for reduced motion; the poster stays otherwise.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {
-  if (!still.matches) video.play().catch(() => {});
+  // A loop starts when it comes into view and stops when it leaves, so a clip below the fold costs nothing until it is
+  // seen. With data saving on, the poster stays until the reader asks (the layout loop plays on a click).
+  const saving = navigator.connection && navigator.connection.saveData;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(seen => {
+      const inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !still.matches && !saving) video.play().catch(() => {});
+      else if (!inView && !video.paused) video.pause();
+    }, { rootMargin: "200px" }).observe(video);
+  } else if (!still.matches && !saving) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
   if (!("toggle" in video.dataset)) return;
   // The layout loop has no visible controls: a click, Enter or Space on it pauses or plays.

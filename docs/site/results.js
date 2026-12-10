@@ -54,6 +54,11 @@
         queued = true;
         requestAnimationFrame(() => { queued = false; const now = latest(); if (now !== last) { last = now; held = null; show(now); } });
       }).observe(grid, { attributes: true, attributeFilter: ["class"], subtree: true });
+      // Squares already lit when this script starts (a reload or Back with the page scrolled into the stage) cause no
+      // mutation: show the latest one now, and again when the page comes back from the back-forward cache.
+      const restore = () => { const now = latest(); if (now && now !== last) { last = now; show(now); } };
+      restore();
+      addEventListener("pageshow", restore);
     }
   });
 })();

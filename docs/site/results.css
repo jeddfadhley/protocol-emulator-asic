@@ -61,7 +61,12 @@
   .sg-scope {grid-template-columns:1fr;gap:4px;padding:10px 10px 8px}
   .report .sg-scope .sg-t {font-size:13px;white-space:normal}
   /* the pinned stage has to fit a phone screen: the caption under it says the rest */
-  .sc-stage .sg-hint,.sc-stage .sg-here .say {display:none}
+  .sc-stage .sg-hint,.sc-stage .sg-here .say,.sc-stage .sg-base .say,.sc-stage .sg-scope .sg-how {display:none}
+  .sc-stage .sg-head {gap:6px;margin-bottom:8px}
+  .sc-stage .sg-here {display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+  .sc-stage .sg-grid {grid-template-columns:repeat(23,minmax(0,1fr));gap:2px;margin-top:6px}
+  .sc-stage .sg-screen {height:72px}
+  .sc-stage .sigs .sg-big {width:270px;height:72px}
   .sc-stage .sg-scope .sg-t {white-space:nowrap}
   .report .sg-scope .sg-s {font-size:12px}
   .sg-grid {grid-template-columns:repeat(17,minmax(0,1fr));gap:3px;margin-top:8px}

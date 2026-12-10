@@ -60,9 +60,10 @@ HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads t
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
 
-def stat(big, say):
-    """The site's one stat block: a big number or statement in the pixel font, its explanation in the sans under it."""
-    return f'<div class="stat"><p class="big">{big}</p><p class="say">{say}</p></div>'
+def stat(big, say, sub=""):
+    """The site's one stat block: a big number or statement in the pixel font, an optional sub-line, its explanation in
+    the sans under it."""
+    return f'<div class="stat"><p class="big">{big}</p>' + (f'<p class="stat-sub">{sub}</p>' if sub else '') + f'<p class="say">{say}</p></div>'
 
 
 def next_page(url, label):
@@ -110,7 +111,7 @@ def layout_band():
     """In the hero's right column, under the contrast figure: the signed-off layout with its caption and the tour button.
     A click, Enter or Space on the loop toggles it (report.js); it stays on its poster under reduced motion."""
     return ('<figure class="layout-band" aria-label="The layout">'
-            f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" poster="{LOOP}-poster.png" '
+            f'<video data-autoloop data-toggle muted loop playsinline preload="none" width="1280" height="720" poster="{LOOP}-poster.png" '
             'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
             f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
             f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm.</p>'
@@ -133,10 +134,7 @@ def stats():
     fill = lambda text, f: re.sub(r"\{([a-z-]+)\}", lambda m: f(m[1]), text)
     for key, big, sub, say, href, link in TILES:
         assert len(re.sub(r"<[^>]+>", "", fill(say, lambda k: str(N[k])) + " " + link).split()) <= 25, say
-        block = stat(t(key, big), f'{fill(say, t)} <a href="{href}">{link}</a>')
-        if sub:
-            block = block.replace('</p><p class="say">', f'</p><p class="stat-sub">{fill(sub, t)}</p><p class="say">', 1)
-        out.append(block)
+        out.append(stat(t(key, big), f'{fill(say, t)} <a href="{href}">{link}</a>', fill(sub, t) if sub else ""))
     return '<div class="stats">' + "".join(out) + '</div>'
 
 
@@ -335,7 +333,8 @@ def evidence_rows():
 
 
 def evidence_table():
-    body = "".join(f'<tr{' id="blind-rules"' if m.startswith("Blind") else ''}><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
+    mark = lambda m: ' id="blind-rules"' if m.startswith("Blind") else ''
+    body = "".join(f'<tr{mark(m)}><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
                    for m, shows, gap, link in evidence_rows())
     return ('<div class="card tw"><table class="evidence stack"><thead><tr><th scope="col">Method</th><th scope="col">Shows</th>'
             '<th scope="col">Does not cover</th><th scope="col">Record</th></tr></thead><tbody>' + body + '</tbody></table></div>')
@@ -451,7 +450,7 @@ def demos_page():
     """One screen: the chip's video, the audio recording from the board, and the band's piano roll on the full second row.
     Owner's site review (10 Dec): the bridge chart is gone from this page (it read as two unrelated boxes; the result is
     on Verification), and the audio demo shows the real recording."""
-    video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="auto" width="640" height="480" '
+    video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="metadata" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
     clip = "media/board/audio-shield-speaker"
@@ -467,7 +466,7 @@ def demos_page():
                        shield, "Board results", "writeup.html#a-scope-and-real-devices-10-december")
             + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
-    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Three programs on the same three engines.</p></div>'
+    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Programs on the same three engines, in simulation and on the FPGA board.</p></div>'
             + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
 
 
@@ -484,7 +483,7 @@ def judges_page():
          f"sigrok accepted {t('blind-new-pass')} transmitters for decoders the chip had no program for. Each was written blind. Over the full set it accepted {t('blind-counted')}.",
          '<a href="results.html">Results</a>'),
         ("Protocols demonstrated", "Tested",
-         "Each of the nine named protocols has a program. The catalogue covers 27 protocols.",
+         f"Each of the nine named protocols has a program. The catalogue covers {t('protocols')} protocols.",
          '<a href="writeup.html#protocols">Protocols</a>'),
         ("Verification approach", "Proved",
          f"A solver proves that data cannot move a pin change, on all {t('pad-outputs')} protocol outputs. The RTL equals the model over {t('long-clocks')} random clocks.",
@@ -617,7 +616,7 @@ def writeup_page(text, render, extra=None):
     still = re.search(r'<figure class="wu-fig">\s*<img alt="([^"]*)"[^>]*pemu-v5-pixel-exploded-hero-1280\.png[^>]*>\s*<figcaption>(.*?)</figcaption>', markup, flags=re.S)
     if still and "pemu-v5-pixel-loop" not in hook:
         markup = markup.replace(still.group(0),
-            '<figure class="wu-fig loop"><video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" '
+            '<figure class="wu-fig loop"><video data-autoloop data-toggle muted loop playsinline preload="none" width="1280" height="720" '
             f'poster="{stem}-poster.png" aria-description="{still.group(1)}"><source src="{stem}.webm" type="video/webm">'
             f'<source src="{stem}.mp4" type="video/mp4"></video><figcaption>{still.group(2)} '
             '<a class="tour-cta" href="tour.html">Take the layout tour</a></figcaption>', 1)

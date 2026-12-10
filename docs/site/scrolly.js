@@ -30,22 +30,36 @@
     items: [...sec.querySelectorAll("[data-k]")].map(el => ({ el, tr: parse(el), svg: el.ownerSVGElement, d: +(el.dataset.d || 0), unit: 1, text: null })),
   }));
 
-  function layout() {
-    const m = mast ? mast.getBoundingClientRect().height : 0;
+  // Whether a stage pins is decided against a stable window height. A phone browser's toolbar sliding away fires resize
+  // with a slightly different height; re-deciding then would add or remove a track thousands of pixels tall under the
+  // reader's finger. So: a change of height alone under 150 px is ignored, the tallest height seen at this width is the
+  // one measured against, and a stage that pins keeps pinning until it misses by more than 40 px (and the reverse).
+  let seenW = 0, seenH = 0;
+  function layout(force) {
+    const turned = innerWidth !== seenW;
+    if (!force && !turned && Math.abs(innerHeight - seenH) < 150) return false;
+    seenH = turned || force === "reset" ? innerHeight : Math.max(seenH, innerHeight);
+    seenW = innerWidth;
+    const m = mast ? mast.getBoundingClientRect().height : 0, tight = innerWidth <= 640 ? 6 : 16;
     for (const s of S) {
+      const was = s.live;
       s.sec.classList.remove("sc-off");
-      const h = s.pin.offsetHeight, room = innerHeight - m;
-      s.live = !reduce.matches && h > 0 && h <= room - 16;
+      const h = s.pin.offsetHeight, room = seenH - m, slack = was === undefined ? 0 : was ? 40 : -40;
+      s.live = !reduce.matches && h > 0 && h <= room - tight + slack;
       s.sec.classList.toggle("sc-off", !s.live);
-      s.top = Math.round(m + Math.max(12, (room - h) / 2));
+      s.top = Math.round(m + Math.max(tight - 4, (room - h) / 2));
       s.sec.style.setProperty("--sc-top", s.top + "px");
-      // one SVG unit in device pixels, so shifts can land on whole pixels
+      // one SVG unit in device pixels, so shifts can land on whole pixels; a hidden copy (width 0) is skipped by render
+      const widths = new Map();
       for (const it of s.items) {
-        const w = it.svg ? it.svg.getBoundingClientRect().width : 0;
+        if (it.svg && !widths.has(it.svg)) widths.set(it.svg, it.svg.getBoundingClientRect().width);
+        const w = it.svg ? widths.get(it.svg) : 0;
+        it.shown = !it.svg || w > 0;
         it.unit = w ? w / it.svg.viewBox.baseVal.width * (devicePixelRatio || 1) : (devicePixelRatio || 1);
       }
       s.last = -1;
     }
+    return true;
   }
 
   function render() {
@@ -61,6 +75,7 @@
       if (f === s.last) continue;
       s.last = f;
       for (const it of s.items) {
+        if (!it.shown) continue;
         let x = 0, y = 0, sx = 1, sy = 1, moved = false;
         for (const { p, k } of it.tr) {
           if (p === "o") it.el.style.opacity = at(k, f);
@@ -78,12 +93,13 @@
   }
   let queued = false;
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
-  const again = () => { layout(); ask(); };
+  const again = force => { if (layout(force)) ask(); };
   addEventListener("scroll", ask, { passive: true });
-  addEventListener("resize", again);
-  addEventListener("load", again);
-  reduce.addEventListener?.("change", again);
-  document.fonts?.ready.then(again);
-  layout();
+  addEventListener("resize", () => again());
+  addEventListener("orientationchange", () => again("reset"));
+  addEventListener("load", () => again(true));            // content that changes the stage's height has arrived
+  reduce.addEventListener?.("change", () => again(true));
+  document.fonts?.ready.then(() => again(true));
+  layout(true);
   render();
 })();

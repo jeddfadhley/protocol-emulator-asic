@@ -20,6 +20,10 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
                    "that fail this; it is tested, not proved.")
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
+# Search and social previews show about 160 characters: the claim and its condition, whole.
+LANDING_DESC = ("A programmable protocol chip with timing you can trust: pins change on the clock ticks the program lists, "
+                "for programs whose timing ignores the data.")
+assert len(LANDING_DESC) <= 160, len(LANDING_DESC)
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
 STORY_LINE = "The data can't move an edge."
 STORY_SMALL = "For programs that don't branch or wait on data. A checker tells you which ones."
