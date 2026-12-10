@@ -72,8 +72,8 @@ def hero():
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc"><span class="big">{escape(STORY_SHORT)}</span><br>{escape(STORY_LINE)}</p>
 <p class="lede">{escape(STORY_SENTENCE)} One chip speaks UART, SPI, I²C, USB, CAN and Ethernet by loading a short program, so a new protocol costs a new program, not a new chip. Most protocols are defined by timing, and on an ordinary processor the data can shift an edge; here a whole-chip proof covers all {t("pad-outputs")} protocol outputs.</p>
-<p class="lede">Scope: programs whose branches and waits do not depend on the data (a tested tool qualifies {t("timing-fixed")} of {t("timing-writers")} shipped); blind tests in simulation; no silicon yet. <a href="verification.html#limits">Limits</a></p>
-<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; static timing passes at {t("signoff-clock")}; simulated with timing at {t("gl-timed-clock")}.</p>
+<p class="lede">Scope: programs whose branches and waits do not depend on the data. A timing tool qualifies {t("timing-fixed")} of the {t("timing-writers")} shipped pin-writing program configurations. Blind tests ran in simulation. <a href="verification.html#limits">Limits</a></p>
+<p class="lede">Tiny Tapeout, IHP 130 nm, {t("tile")}; passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner); simulated with cell delays at {t("gl-timed-clock")}.</p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
 {hero_spin()}</div>'''
@@ -96,8 +96,8 @@ def hero_spin():
 
 TILES = [
     ("pad-outputs-all", "15 of 15", "output pins: proved that data cannot add a pin-change instant.", "verification.html#timing-proof", "The proof"),
-    ("blind-total", None, "protocols written blind by a fresh AI agent, judged by sigrok's decoders (simulation).", "results.html", "Results"),
-    ("reflex-band", None, "measured spread on an FPGA board: one clock, as predicted.", "writeup.html#measured-on-an-fpga-board", "Board results"),
+    ("blind-total", None, "sigrok decoders (61 protocols + 7 measurement decoders) accept a blind-written transmitter in simulation: 60 at the first attempt, 67 with retries.", "results.html", "Results"),
+    ("reflex-band", None, "spread on an FPGA board, fitted from 5 ns samples: one clock, as predicted.", "writeup.html#measured-on-an-fpga-board", "Board results"),
 ]
 
 
@@ -143,7 +143,7 @@ REQUIRED = [
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
     return ('<section class="proto" id="protocols"><p>UART, SPI, I2C, USB, Ethernet and CAN are programs of 2 to 64 instructions, '
-            'like all 27 shipped protocols (the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+            'like all 27 shipped protocols (71 programs in 72 configurations, 47 of which write pins; the USB device is larger); all run in simulation. <a href="writeup.html#protocols">Programs and checks</a></p></section>')
 
 
 def limits_list():
@@ -189,7 +189,7 @@ def evidence_rows():
          f"{t('chip-tests-pass')} tests pass, 1 optional test skipped. They run real firmware on the whole chip through the SPI pins against separately written device models.",
          "The device models are the project’s own.", run("test-run", "CI run")),
         ("Mutation testing", f"Tool-chosen: {t('mutate-yosys')} RTL mutants killed; of the {t('mutate-survivors')} survivors, "
-         f"{t('mutate-equivalent')} cannot change behaviour and {t('mutate-gaps')} were test gaps, now covered. "
+         f"{t('mutate-equivalent')} cannot change behaviour (12 proved, 3 argued) and {t('mutate-gaps')} were test gaps, now covered. "
          f"Hand-written: {t('mutants')} planted bugs caught.",
          "Hand-written bugs come from the same authors as the tests.", run("mutate-run", "Tool-chosen run") + " · " + source("test/mutate.py", "Hand-written mutants")),
         ("Layout read back from the GDS",
@@ -209,11 +209,11 @@ def evidence_rows():
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
-         "Silicon. A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
-        ("Layout sign-off", f"Static timing only: setup and hold met at {t('signoff-clock')} on the routed {t('tile')}; slow-corner setup margin "
+         "A 5 ns sampling probe, not a scope.", '<a href="#on-the-board">Below</a>'),
+        ("Layout sign-off", f"Static timing only: passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
          f"{t('signoff-slack')}, under the Tiny Tapeout template's I/O constraints (4 ns I/O delay, 6 fF load; no project SDC). "
          f"Paths launched on the falling edge get half a period: worst pad slack {t('pad-slack')}, worst internal +0.759 ns (SPI clock synchroniser to packet-RAM write enable), "
-         f"slow corner, assuming a 50% duty cycle. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. The chip is run at {t('run-clock')}; the competition FAQ says "
+         f"slow corner, assuming a 50% duty cycle. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. Vectorless power at 66 MHz: 17.9 mW typical, 22.3 mW fast corner. The IR-drop step had no voltage sources and shows nothing. The chip is run at {t('run-clock')}; the competition FAQ says "
          '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', "Simulation above 50 MHz; real pad loads and delays; static timing analysis is a model.", run("signoff-run", "gds run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
     ]
 
@@ -256,7 +256,7 @@ def on_the_board():
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Timing X-ray: the UART receiver hit with glitches, compared with the prediction from its program</td><td data-label="Result">{t("board-xray", "0 of 20,153 cells differ")}</td></tr>
-<tr><td data-label="Test">Ten captures of 7 protocols on the probe, decoded by <code>sigrok-cli</code> (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies)</td><td data-label="Result">{t("board-captures", "same decode as the stand-in; 1,615 of 1,616 edges within one sample of the model. WS2812 low times were outside the datasheet windows: fixed in firmware (d41a6622); the board recapture is inside them")} <a href="{REPO}/tree/main/test/board/2026-12-09-capture-ws2812">Recapture</a> · {run("board-capture-run", "sigrok run")}</td></tr>
+<tr><td data-label="Test">Ten captures of 7 protocols on the probe, decoded by <code>sigrok-cli</code> (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies)</td><td data-label="Result">{t("board-captures", "same decode as the stand-in; 1,615 of 1,616 edges within one sample of the model. WS2812 low times were outside the datasheet windows: fixed in firmware (d41a6622); the recapture is inside the WS2812 windows, but its 1-bit low time is under the WS2812B V5 minimum, and the shipped 600 ns program has no board capture yet")} <a href="{REPO}/tree/main/test/board/2026-12-09-capture-ws2812">Recapture</a> · {run("board-capture-run", "sigrok run")}</td></tr>
 <tr><td data-label="Test">Sound-card mode: a full song played from the board, recorded on the probe</td><td data-label="Result">{t("board-dac", "0.98 correlation with the stream sent")}</td></tr>
 </tbody></table></div>
 <p>Of the {t("witness-folders")} witness folders, {t("witness-recorded-fail")} record a FAIL, and all are kept: the WS2812 capture above; an earlier run that failed on a host-tool bug since fixed; a set of controls broken on purpose, which showed that the edge-against-model check misses a clock-divider error that the datasheet windows catch ({source("test/board/2026-12-09-controls-broken/README.md", "controls")}); and the XIAO-to-Chronium UART run with stray bytes at 1,562,500 Bd ({source("test/board/2026-12-09-xiao-uart-hw-reverse/README.md", "reverse")}). {source("test/board/README.md", "Witness folders")}</p>
@@ -267,7 +267,7 @@ def the_chip():
     """The chip at a glance (moved here from the write-up's opening, judge panel round 2)."""
     rows = [("Process and size", f"IHP 130 nm (SG13CMOS5L), Tiny Tapeout {t('tile')}"),
             ("Inside", "3 programmable engines, 16-bit instructions, 512 words of program memory each"),
-            ("Clock", f"firmware assumes {t('run-clock')}; static timing (only) passes at {t('signoff-clock')} under the Tiny Tapeout template's "
+            ("Clock", f"firmware assumes {t('run-clock')}; passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner; static timing only) under the Tiny Tapeout template's "
                       f"I/O constraints (4 ns I/O delay, 6 fF load; no project SDC); timed gate-level simulation ran at {t('gl-timed-clock')}"),
             ("Status", "layout passes Tiny Tapeout's flow checks; the same RTL runs on a Basys 3 FPGA board")]
     return ('<div class="tw"><table class="stack"><tbody>' + "".join(f'<tr><th scope="row">{a}</th><td data-label="{a}">{b}</td></tr>' for a, b in rows)
@@ -310,7 +310,7 @@ def results_page():
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee: of the {t("timing-writers")} shipped pin-writing configurations, {t("timing-fixed")} qualify for it and {t("timing-flagged")} are flagged by the timing tool ({source("docs/timing-table.md", "table")}). <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    return doc("Protocol results", f"{t('blind-total')} sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent, counted under the pre-registered rules; sigrok judged its pins on the reference model, transmit only. The 68th passed in one labelled follow-up (<a href=\"#how-it-works\">how it counts</a>).", signatures() + under,
+    return doc("Protocol results", f"{t('blind-total')} sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent ({t('blind-first')} at the first attempt, 67 with retries), counted under the pre-registered rules; sigrok judged its pins on the reference model, transmit only. The 68th passed in one labelled follow-up (<a href=\"#how-it-works\">how it counts</a>).", signatures() + under,
                [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
                 ("draws-on-the-chip", "The blind passes on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", rules)

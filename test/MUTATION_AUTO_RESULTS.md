@@ -1,5 +1,7 @@
 # Automated mutation campaign: results
 
+> This page records the pre-declared run (271/300, 5 Dec) on an earlier commit. On the lock commit the same seed killed 282 of 300; of its 18 survivors, 15 are equivalent (12 proved, 3 by argument) and 3 were test gaps, now covered ([docs/verification.md, section 4a](../docs/verification.md#4a-the-tool-chosen-mutants-that-survived)). The 279 and 29 below are that earlier commit's numbers.
+
 Bugs chosen by a tool, not by us: Yosys's `mutate` command samples cells and
 bits evenly across the synthesised design and applies one of five standard
 netlist mutations (`test/mutate_auto.py`).

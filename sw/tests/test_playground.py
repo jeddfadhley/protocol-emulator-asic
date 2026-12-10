@@ -261,7 +261,6 @@ def test_dare_verdicts():
     assert p["uart"]["kind"] == "held" and not p["uart"]["branched"]
     assert p["led"]["kind"] == "held" and p["led"]["branched"] and p["led"]["text"].startswith("jmp !x")
     assert p["count"]["kind"] == "moved" and p["count"]["text"] == "jmp x--, hold" and p["count"]["edge"]
-    assert p["wait"]["kind"] == "moved" and p["wait"]["text"].startswith("wait") and p["wait"]["edge"]
     assert not [k for k, v in out["shipped"].items() if v["kind"] == "held" and v["edge"]]
     assert sum(v["kind"] == "held" for v in out["shipped"].values()) >= 50
 

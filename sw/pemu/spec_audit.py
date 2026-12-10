@@ -1791,7 +1791,7 @@ def write_doc(rows, path, proposed_rows=()):
     w("sigrok's decoders are lenient: they decode a bit that is 20% short or an I2C START held "
       "half as long as the bus specification asks. This audit runs each shipped program on the "
       "Python model (`sw/pemu/model.py`) at 50 MHz, the clock the firmware is written for, and at "
-      "66 MHz, the clock the layout is signed off at, measures every limited parameter from the "
+      "66 MHz, the clock the layout passes the template STA at, measures every limited parameter from the "
       "pin edges, and compares it with a limit read from the protocol's specification or the "
       "target part's datasheet. Each limit names its document and section or table.\n")
     w(f"**Summary: {ok50} of {n50} parameters within spec across {k50} protocols at 50 MHz; "
