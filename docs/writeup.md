@@ -13,7 +13,7 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 *Top: a transmitter written the usual way, branching on each bit (not a shipped program; the assembler flags it). Bottom: the shipped one. The dashed lines are fixed by the program; the data only chooses which of them carry an edge.*
 
-**Clock-correct.** If no branch or wait depends on the data, every edge lands on an instant the program fixes.
+**Clock-correct.** Every edge lands on an instant the program fixes, as long as no branch or wait depends on the data.
 
 **Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does.**
 

@@ -20,7 +20,7 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
-STORY_LINE = "If no branch or wait depends on the data, every edge lands on an instant the program fixes."
+STORY_LINE = "Every edge lands on an instant the program fixes, as long as no branch or wait depends on the data."
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first

@@ -2,7 +2,7 @@
 
 # Chronium
 
-**Clock-correct.** If no branch or wait depends on the data, every edge lands on an instant the program fixes.
+**Clock-correct.** Every edge lands on an instant the program fixes, as long as no branch or wait depends on the data.
 
 Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved.
 
