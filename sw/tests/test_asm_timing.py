@@ -179,7 +179,7 @@ EXPECTED_FLAGGED = {
     "smbus_pec", "swd", "usb_ls_tx",
     "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
     "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev", "usb_ls_hid",
-    "ws2812", "ws2812_bridge",   # a 1 bit is 11 ticks, a 0 is 10 (docs/spec-audit.md)
+    "ws2812_bridge",   # a 1 bit is 11 ticks, a 0 is 10 (ws2812 has equal-length bits)
 }
 
 

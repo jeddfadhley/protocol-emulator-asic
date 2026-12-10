@@ -633,7 +633,8 @@ def ws2812_trace(clock, prog="ws2812", proposed=False):
     data = [0x00, 0xFF, 0x55, 0xAA, 0x0F, 0xF0, 0x01, 0x80, 0x5A]
 
     async def scen(b):
-        cfg = EngineConfig(clkdiv=div, side_base=LED_PIN, autopull=True, pull_thresh=8)
+        cfg = EngineConfig(clkdiv=div, side_base=LED_PIN, autopull=True, pull_thresh=8,
+                           out_base=LED_PIN if prog == "ws2812" else 0)
         await b.setup(0, program(prog, proposed), 0, cfg)
         await b.ram_write(0, [x << 8 for x in data])
         await b.start(1)

@@ -311,11 +311,11 @@ The program comments cite the earlier WS2812 and WS2812B datasheets (+-150 ns wi
 |---|---|---|---|---|---|---|---|---|
 | `ws2812` | WS2812B V5 limits | 50 MHz | T0H | 220.0 to 380.0 ns | 360.0 (42) | 20.00 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | WS2812B V5 limits | 50 MHz | T1H | 580.0 to 1000.0 ns | 720.0 (30) | 140.0 | within | WS2812B-V5, 'Data transfer time' table |
-| `ws2812` | WS2812B V5 limits | 50 MHz | T0L | 580.0 to 1000.0 ns | 840.0 (41) | 160.0 | within | WS2812B-V5, 'Data transfer time' table |
+| `ws2812` | WS2812B V5 limits | 50 MHz | T0L | 580.0 to 1000.0 ns | 960.0 (41) | 40.00 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | WS2812B V5 limits | 50 MHz | T1L | 580.0 to 1000.0 ns | 600.0 (30) | 20.00 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | WS2812B V5 limits | 66 MHz | T0H | 220.0 to 380.0 ns | 363.6 (42) | 16.36 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | WS2812B V5 limits | 66 MHz | T1H | 580.0 to 1000.0 ns | 727.3 (30) | 147.3 | within | WS2812B-V5, 'Data transfer time' table |
-| `ws2812` | WS2812B V5 limits | 66 MHz | T0L | 580.0 to 1000.0 ns | 848.5 (41) | 151.5 | within | WS2812B-V5, 'Data transfer time' table |
+| `ws2812` | WS2812B V5 limits | 66 MHz | T0L | 580.0 to 1000.0 ns | 969.7 (41) | 30.30 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | WS2812B V5 limits | 66 MHz | T1L | 580.0 to 1000.0 ns | 606.1 (30) | 26.06 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812_bridge` | WS2812B V5 limits | 50 MHz | T0H | 220.0 to 380.0 ns | 360.0 (31) | 20.00 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812_bridge` | WS2812B V5 limits | 50 MHz | T1H | 580.0 to 1000.0 ns | 720.0 (41) | 140.0 | within | WS2812B-V5, 'Data transfer time' table |
@@ -324,12 +324,12 @@ The program comments cite the earlier WS2812 and WS2812B datasheets (+-150 ns wi
 | `ws2812_bridge` | WS2812B V5 limits | 50 MHz | RES | >= 280.0 us | 1240.4 (2) | 960.4 | within | WS2812B-V5, 'Data transfer time' table |
 | `ws2812` | earlier WS2812B limits | 50 MHz | T0H | 250.0 to 550.0 ns | 360.0 (42) | 110.0 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 50 MHz | T1H | 650.0 to 950.0 ns | 720.0 (30) | 70.00 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
-| `ws2812` | earlier WS2812B limits | 50 MHz | T0L | 700.0 to 1000.0 ns | 840.0 (41) | 140.0 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
+| `ws2812` | earlier WS2812B limits | 50 MHz | T0L | 700.0 to 1000.0 ns | 960.0 (41) | 40.00 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 50 MHz | T1L | 300.0 to 600.0 ns | 600.0 (30) | 0 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 50 MHz | TH+TL | 650.0 to 1850.0 ns | 1320.0 (71) | 530.0 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) (1.25 us +-600 ns) |
 | `ws2812` | earlier WS2812B limits | 66 MHz | T0H | 250.0 to 550.0 ns | 363.6 (42) | 113.6 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 66 MHz | T1H | 650.0 to 950.0 ns | 727.3 (30) | 77.27 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
-| `ws2812` | earlier WS2812B limits | 66 MHz | T0L | 700.0 to 1000.0 ns | 848.5 (41) | 148.5 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
+| `ws2812` | earlier WS2812B limits | 66 MHz | T0L | 700.0 to 1000.0 ns | 969.7 (41) | 30.30 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 66 MHz | T1L | 300.0 to 600.0 ns | 606.1 (30) | -6.06 | **OUT** | WS2812B, 'Data transfer time' table (typ +-150 ns) |
 | `ws2812` | earlier WS2812B limits | 66 MHz | TH+TL | 650.0 to 1850.0 ns | 1333.3 (71) | 516.7 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) (1.25 us +-600 ns) |
 | `ws2812_bridge` | earlier WS2812B limits | 50 MHz | T0H | 250.0 to 550.0 ns | 360.0 (31) | 110.0 | within | WS2812B, 'Data transfer time' table (typ +-150 ns) |

@@ -59,7 +59,7 @@ The configuration (autopull, autopush, thresholds) is
 the one the scenarios use; another configuration can change which
 instructions are anchors (`--config`).
 
-**Summary:** 73 program configurations; 31 flagged (0 of them because the analysis did not complete); model check: 458562 pin writes, 210602 edges, 0 mismatches.
+**Summary:** 73 program configurations; 30 flagged (0 of them because the analysis did not complete); model check: 455571 pin writes, 210982 edges, 0 mismatches.
 
 | Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |
 |---|---|---|---|---|---|
@@ -134,7 +134,7 @@ instructions are anchors (`--config`).
 | [vga_scene](#vga_scene) | defaults | 1 | 10 | yes: line 59, 61, 64, 68 and 7 more | 327 / 2 / 0 |
 | [vga_sync](#vga_sync) | X = 14, CRC = 478 | 0 | 20 | no | 2400 / 1800 / 0 |
 | [wiegand](#wiegand) | autopush at 15 | 6 | 0 | no output pins | 0 / 0 / 0 |
-| [ws2812](#ws2812) | autopull at 8 | 1 | 7 | yes: line 16 | 10452 / 5225 / 0 |
+| [ws2812](#ws2812) | autopull at 8 | 1 | 3 | no | 7461 / 5605 / 0 |
 | [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 28 | yes: line 29 | 4194 / 1790 / 0 |
 
 ## Per program
@@ -2667,23 +2667,18 @@ instructions are anchors (`--config`).
 ```
 </details>
 
-<details id="ws2812"><summary><b>ws2812</b>: data can move a write</summary>
+<details id="ws2812"><summary><b>ws2812</b>: fixed ticks</summary>
 
 ```
-; timing: ws2812 (6 words; config: autopull at 8)
+; timing: ws2812 (4 words; config: autopull at 8)
 ; after restart (first tick = 0):
-;   line   15 out x, 1            side 0 [2]   side-set pins (value): tick 0
-;   line   15 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 0
-; after `out x, 1            side 0 [2]` (line 15) completes:
-;   line   15 out x, 1            side 0 [2]   side-set pins (value): tick 10, 11, 20 + 1k (k = 0..2), 30 + 1k (k = 0..3), 40 + 1k (k = 0..4), 50 + 1k (k = 0..5), ... (3 more)
-;   line   16 jmp !x, zero        side 1 [2]   side-set pins (value): tick 3, 13, 14, 23 + 1k (k = 0..2), 33 + 1k (k = 0..3), 43 + 1k (k = 0..4), ... (3 more)
-;   line   17 nop                 side 1 [2]   side-set pins (value): tick 6, 16, 17, 26 + 1k (k = 0..2), 36 + 1k (k = 0..3), 46 + 1k (k = 0..4), ... (3 more)
-;   line   18 jmp bitloop         side 0 [1]   side-set pins (value): tick 9, 19, 20, 29 + 1k (k = 0..2), 39 + 1k (k = 0..3), 49 + 1k (k = 0..4), ... (3 more)
-;   line   20 nop                 side 0 [2]   side-set pins (value): tick 6, 16, 17, 26 + 1k (k = 0..2), 36 + 1k (k = 0..3), 46 + 1k (k = 0..4), ... (3 more)
-;   line   21 nop                 side 0       side-set pins (value): tick 9, 19, 20, 29 + 1k (k = 0..2), 39 + 1k (k = 0..3), 49 + 1k (k = 0..4), ... (3 more)
-;   line   15 out x, 1            side 0 [2]   waits for TX FIFO word (autopull): from tick 80 + 1k (k = 0..8)
-; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 16 `jmp !x, zero        side 1 [2]` decides on X: with side-set, the copies run different instructions on the same tick (`nop                 side 1 [2]` and `nop                 side 0 [2]`), so data chooses the side-set value written or when a pulse ends
+;   line   16 out x, 1            [3]          waits for TX FIFO word (autopull): from tick 0
+; after `out x, 1            [3]` (line 16) completes:
+;   line   17 mov pins, ~null     [2]          OUT pins (value): tick 4 + 11k (k = 0..7)
+;   line   18 mov pins, x         [2]          OUT pins (value): tick 7 + 11k (k = 0..7)
+;   line   19 mov pins, null                   OUT pins (value): tick 10 + 11k (k = 0..7)
+;   line   16 out x, 1            [3]          waits for TX FIFO word (autopull): from tick 88
+; no decision on data changes when a pin is written
 ```
 </details>
 
