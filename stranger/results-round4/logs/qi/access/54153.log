@@ -1,0 +1,2 @@
+1796842491.528 start ['stranger/judge.py', 'qi']
+1796844430.180 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/qi/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
