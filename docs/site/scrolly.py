@@ -210,20 +210,37 @@ def vis_gates(d, pw, f0):
 
 
 def vis_layout(d, pw, f0):
-    """The tile outline and its four memory blocks, at their placed positions (docs/figures/v5-floorplan.json)."""
-    plan = read_json(DOCS / "figures/v5-floorplan.json")
-    die_w, die_h = plan["die_um"]
-    k = pw / die_w
-    h = die_h * k
-    s = [rect(0, 0, pw, h, "#26222B", BLUE, 2), text(8, 18, "THE CHIP'S LAYOUT FILE (GDS)", "px", BLUE, size=11)]
-    macros = sorted(plan["macros"], key=lambda m: m["x_um"])
-    for i, m in enumerate(macros):          # y runs up from the bottom edge of the die
-        at = f0 + 0.15 + 0.12 * i
-        bx, by, bw, bh = m["x_um"] * k, h - (m["y_um"] + m["h_um"]) * k, m["w_um"] * k, m["h_um"] * k
-        s.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.2, 1)], o=[(at, 0), (at + 0.01, 1)])}>'
-                 + rect(bx, by, bw, bh, "#1F2A3D", BLUE, 1.5) + '</g>'
-                 + f'<g{K(o=fade(at + 0.18))}>' + text(bx + bw / 2, by + bh / 2 + 4, "MEMORY", "px", BLUE, "middle", 9) + '</g>')
-    s.append(text(0, h + 18, "Its outline and four memory blocks. Logic and wiring fill the rest.", "", DIM, size=12))
+    """A real window of the routed layout (docs/figures/v5-layout-crop.json, cut from the submission GDS by
+    docs/figures/make_layout_crop.py): placed cells as blocks, then two wiring layers drawing in, then the check."""
+    crop = read_json(DOCS / "figures/v5-layout-crop.json")
+    cw, ch = crop["size_um"]
+    k = pw / cw
+    h = ch * k
+    box = lambda r, fill, stroke=None, sw=1: rect(r[0] * k, r[1] * k, r[2] * k, r[3] * k, fill, stroke, sw)
+    s = [f'<clipPath id="lay{num(pw)}"><rect width="{num(pw)}" height="{num(h)}"/></clipPath><g clip-path="url(#lay{num(pw)})">',
+         rect(0, 0, pw, h, "#17141B")]
+    s += [box(r, "#26222B", GUIDE) for r in crop["cells"]]
+    # Each band of wires is one group, so the scroll moves a few dozen elements, not every shape.
+    rows, cols, bands = {}, {}, (8, 14)
+    for r in crop["metal3"]:        # mostly horizontal runs: bands from top to bottom, each growing left to right
+        rows.setdefault(min(bands[0] - 1, int((r[1] + r[3] / 2) / ch * bands[0])), []).append(r)
+    for r in crop["metal2"]:        # mostly vertical runs: bands from left to right, each growing upward
+        cols.setdefault(min(bands[1] - 1, int((r[0] + r[2] / 2) / cw * bands[1])), []).append(r)
+    for n, group in sorted(rows.items()):
+        at = f0 + 0.14 + 0.03 * n
+        s.append(f'<g class="sc-gl"{K(sx=[(at, 0), (at + 0.2, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S1) for r in group) + '</g>')
+    for n, group in sorted(cols.items()):
+        at = f0 + 0.3 + 0.02 * n
+        s.append(f'<g class="sc-g"{K(sy=[(at, 0), (at + 0.18, 1)], o=[(at, 0), (at + 0.01, 1)])}>' + "".join(box(r, S2) for r in group) + '</g>')
+    via = 0.5 * k                    # drawn a little larger than life so the vias read as dots
+    s.append(f'<g{K(o=fade(f0 + 0.6, f0 + 0.7))}>' + "".join(rect(x * k - via / 2, y * k - via / 2, via, via, INK) for x, y in crop["via2"]) + '</g>')
+    s.append('</g>' + rect(0, 0, pw, h, "none", GUIDE, 1.5))
+    # the check lands: read back, equal to the design
+    bw, bh = 176, 30
+    s.append(f'<g{K(o=fade(f0 + 0.72, f0 + 0.8), y=[(f0 + 0.72, -8), (f0 + 0.8, 0)])}>' + rect(pw - bw - 8, h - bh - 8, bw, bh, BG, S1, 2)
+             + f'<path d="M{num(pw - bw + 2)} {num(h - bh / 2 - 8)}l5 5l9 -11" fill="none" stroke="{S1}" stroke-width="2.5"/>'
+             + text(pw - bw + 24, h - bh / 2 - 4, "EQUAL TO THE DESIGN", "px", S1, size=11) + '</g>')
+    s.append(text(0, h + 18, f"Real shapes from the layout file: cells and two wiring layers.", "", DIM, size=12))
     return "".join(s), h + 22
 
 
@@ -253,26 +270,6 @@ def vis_board(d, pw, f0):
     return "".join(s), base + 60
 
 
-def trace(points, colour, t0, t1, width=2):
-    """A routed wire: Manhattan segments through the points, drawn in from the first point to the last between f = t0
-    and t1, with a small via at each bend and at the end. Each segment grows along its own direction (scale only)."""
-    segs = list(zip(points, points[1:]))
-    total = sum(abs(bx - ax) + abs(by - ay) for (ax, ay), (bx, by) in segs)
-    out, done, h = [], 0, width / 2
-    for (ax, ay), (bx, by) in segs:
-        length = abs(bx - ax) + abs(by - ay)
-        a, b = t0 + (t1 - t0) * done / total, t0 + (t1 - t0) * (done + length) / total
-        done += length
-        if ay == by:        # horizontal: grows to the right or to the left
-            out.append(rect(min(ax, bx), ay - h, length, width, colour, cls="sc-gl" if bx > ax else "sc-gr",
-                            extra=K(sx=[(a, 0), (b, 1)], o=[(a, 0), (a + 0.004, 1)])))
-        else:               # vertical: grows down or up
-            out.append(rect(ax - h, min(ay, by), width, length, colour, cls="sc-gd" if by > ay else "sc-g",
-                            extra=K(sy=[(a, 0), (b, 1)], o=[(a, 0), (a + 0.004, 1)])))
-        out.append(rect(bx - 2.5, by - 2.5, 5, 5, BG, colour, 1.5, extra=K(o=[(b - 0.004, 0), (b, 1)])))
-    return "".join(out)
-
-
 def scene_ladder(d, narrow):
     events = f'{load("reflex")["results"]["none"]["events"]:,}'
     # (what was checked, by what, the number, what the number counts, drawing)
@@ -294,18 +291,6 @@ def scene_ladder(d, narrow):
         s.append(rect(bx, 10, bw, 34, HL, S2, 2, extra=K(o=fade(i + 0.02, i + 0.12))))
         s.append(rect(bx, 48, bw, 4, S1, extra=K(w=[(i if i else -9, i + 1 if i < last - 1 else 99)])))
         s.append(text(bx + bw / 2, 31, name, "px", INK, "middle", 9 if narrow else 12))
-    # Routed wires from each rung to the next, like chip routing (owner, review round 4): each pair draws in as its rung
-    # hands over. The wire to SILICON stays dashed: that rung is not taken.
-    inset = (10, 18) if narrow else (18, 30)
-    for i in range(last):
-        ax, nx = x0 + i * (bw + gap) + bw, x0 + (i + 1) * (bw + gap)
-        for k, (colour, depth) in enumerate(((S2, 62), (BLUE, 56)) if not narrow else ((S2, 60),)):
-            pts = [(ax - inset[k], 53), (ax - inset[k], depth), (nx + inset[k], depth), (nx + inset[k], 46)]
-            if i == last - 1:
-                d_ = "M" + "L".join(f"{num(x)} {num(y)}" for x, y in pts)
-                s.append(f'<path d="{d_}" fill="none" stroke="{DIM}" stroke-width="1.5" stroke-dasharray="4 3"/>')
-            else:
-                s.append(trace(pts, colour, i + 0.84 + 0.03 * k, i + 1.0))
     for i, (what, by, big, line, vis) in enumerate(rungs):
         window = [(i, 0), (i + 0.12, 1)] if i else [(-9, 1), (0, 1)]
         if i < len(rungs) - 1:
@@ -317,11 +302,7 @@ def scene_ladder(d, narrow):
                  + text(8, 122, big, "px", S1, size=26 if len(big) < 14 else 21) + text(8, 142, line, "", DIM, size=14)
                  + f'<g transform="translate(8 164)">{body}</g>')
         else:
-            cx, mid = x0 + i * (bw + gap) + bw / 2, 78 + 228 / 2
-            start = i + 0.02 if i else 0.02
-            feed = "".join(trace([(cx + o, 53), (cx + o, ch), (vx, ch), (vx, mid + o), (310, mid + o)], colour, start + 0.02 * n, start + 0.16 + 0.02 * n)
-                           for n, (o, ch, vx, colour) in enumerate(((-8, 70, 296, S1), (0, 76, 302, S2), (8, 82, 290, BLUE))))
-            g = (feed + text(16, 122, what, "px", S2, size=12) + text(16, 141, by, "", DIM, size=14)
+            g = (text(16, 122, what, "px", S2, size=12) + text(16, 141, by, "", DIM, size=14)
                  + text(16, 190, big, "px", S1, size=30 if len(big) < 14 else 24) + text(16, 216, line, "", DIM, size=15)
                  + f'<g transform="translate(314 {num(78 + (228 - h) / 2)})">{body}</g>')
         s.append(f'<g{K(o=window)}>{g}</g>')

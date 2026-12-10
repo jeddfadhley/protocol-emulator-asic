@@ -776,3 +776,7 @@ img.sized {height:auto}
 .report table.judges td:first-child {font-weight:600}
 .report table.judges .lab {white-space:nowrap}
 .report .doc-main > .card:has(table.judges) {margin-top:28px}
+
+/* Margin wires (margins.js): decoration in the empty side margins of the plainer pages. Never over the text column. */
+.margin-wires {position:fixed;top:0;height:100vh;pointer-events:none;z-index:0}
+@media (max-width:1199px), print, (prefers-reduced-motion: reduce) {.margin-wires {display:none !important}}

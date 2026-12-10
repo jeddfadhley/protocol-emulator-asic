@@ -371,7 +371,7 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
+    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -394,9 +394,9 @@ def main(output, viewer_dir=None):
     (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
         description=f"{LANDING_WHAT} {STORY_SENTENCE} {STORY_CONDITION}"))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js"], styles=["scrolly.css"]))
-    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js"], styles=["scrolly.css"]))
-    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js"], styles=["scrolly.css", "results.css"]))
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"]))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"]))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"]))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
@@ -420,7 +420,7 @@ def main(output, viewer_dir=None):
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
     # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
-    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js"],
+    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js", "margins.js"],
         description="What the competition asks for, and where Chronium's evidence for each point is."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

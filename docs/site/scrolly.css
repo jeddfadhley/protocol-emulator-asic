@@ -15,7 +15,6 @@
 /* grow to the right from the left edge (.sc-gl); a cover that shrinks towards its right edge (.sc-gr) */
 .sc-stage .sc-gl {transform-box:fill-box;transform-origin:0 50%}
 .sc-stage .sc-gr {transform-box:fill-box;transform-origin:100% 50%}
-.sc-stage .sc-gd {transform-box:fill-box;transform-origin:50% 0}
 .sc-stage .sc-n {display:none}
 .sc-foot {display:grid;grid-template-columns:auto 1fr auto;gap:0 16px;align-items:start;margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
 .sc-pips {list-style:none;margin:7px 0 0;padding:0;display:flex;gap:5px;grid-row:1;grid-column:1}
