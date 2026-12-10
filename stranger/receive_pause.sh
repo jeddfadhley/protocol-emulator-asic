@@ -5,13 +5,16 @@
 #   stranger/receive_pause.sh pause|resume|status
 set -euo pipefail
 LOG=$HOME/stranger-rx-driver/pause.log
+tree() {                       # a process and all its descendants
+  local p=$1 k
+  echo "$p"
+  for k in $(pgrep -P "$p" || true); do tree "$k"; done
+}
 pids() {
-  local all="" p kids
+  local p
   for p in $(pgrep -f 'receive_driver.sh|run_receive.sh|continue_receive.sh|stranger-rx[a-z]*-logs/' || true); do
-    all="$all $p"; kids=$(pgrep -P "$p" || true); all="$all $kids"
-    for k in $kids; do all="$all $(pgrep -P "$k" || true)"; done
-  done
-  echo $all | tr ' ' '\n' | sort -un | grep -v "^$$\$" || true
+    tree "$p"
+  done | sort -un | grep -v "^$$\$" || true
 }
 case "${1:-status}" in
   pause)  P=$(pids); for p in $P; do kill -STOP "$p" 2>/dev/null || true; done
