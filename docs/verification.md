@@ -50,14 +50,14 @@ random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 
 - **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Icarus does not check setup or hold, so these runs are functional; the margins come from static timing analysis.
 - **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
-- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)).
+- **Every shipped program on the timed netlist** ([gl-programs.md](gl-programs.md)): 154 jobs, 11,286,034 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48440733149](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48440733149)).
 
 ## Blind tests: rounds and counts
 
 The headline is **67 of 68** sigrok logic-level decoders (60 of 68 at the first
 attempt, 67 with retries), counted under the
 rules fixed before Round 3 ([ROUND3.md](../stranger/ROUND3.md),
-[ROUND4.md](../stranger/ROUND4.md)). Where each count comes from:
+[ROUND4.md](../stranger/ROUND4.md)). Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). Judged by sigrok on the reference model, transmitters only. Where each count comes from:
 
 | Round | Counted | What to know |
 |---|---|---|
@@ -435,6 +435,8 @@ $ python3 -m pemu.asm --timing programs/uart_tx.pasm
 ; no decision on data changes when a pin is written
 ```
 
+A bounded exhaustive check ran all 1,984,944 programs of two to four instructions over fixed instruction sets: in none that the tool passes did the data change when a pin is written ([timing-soundness.md](timing-soundness.md)).
+
 **Proofs.** In the whole-chip proof the memories, the SPI front end and
 the MAC are free inputs, and the 15 outputs are every driven pad except
 SPI MISO. A `skip` can cancel one listed write and leave a later one, so
@@ -463,7 +465,9 @@ host's packet ([usb-device.md](usb-device.md#hid-keyboard)).
 runs on a monitor. A DMX-to-LED bridge put 5,000 of 5,000 frames inside a 120 ns
 window (width as predicted; its position was corrected by one clock
 after the run). 131 million bits through the on-chip loopback (no wire)
-had 0 errors.
+had 0 errors. After the WS2812 retiming, the recapture measured low times of 835 to 840 ns and 470 to 480 ns, inside
+the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks for a 1-bit low time of at least
+580 ns, so the [spec audit](spec-audit.md) lengthened it to 600 ns; that program has not been captured on the board.
 
 **Area.** The full table, from the flow's final cell report (gds run
 48342849016); the core is 1,208,173 µm² and percentages are of the core:

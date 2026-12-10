@@ -107,10 +107,9 @@ WRITEUP_NUMS = [
     (r"(\d+) by the end of Round 3", "blind-first", None),
     (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
     (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
-    (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
-    (r"SPI write takes about (\d+)", "spi-write-clocks", None),
+    (r"register write takes about (\d+) clocks", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
     (r"(\d+ of \d+) at three corners", "gl-timed-count", None),
@@ -124,12 +123,8 @@ WRITEUP_NUMS = [
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
     (r"Utilisation is ([\d.]+%) with the macros", "area-util", None),
-    (r"slow and fast corners each pass (\d+ of \d+) chip tests", "gl-slow66-count", None),
-    (r"and (\d+ of \d+) random programs equal the model", "gl-slow66-random", None),
     (r"([\d,]+) clocks, every output pin equal", "glp-clocks", None),
     (r"in (\d+) fresh simulations", "gl-xprop-sims", None),
-    (r"ran all ([\d,]+) programs of two to four", "timing-enum-variants", None),
-    (r"give the same verdicts: (\d+ agree, \d+ differ)", "judge-replays", None),
 ]
 
 # Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
@@ -149,6 +144,17 @@ VERIFICATION_NUMS = [
     (r"and (\d+) were real test gaps", "mutate-gaps", None),
     (r"leaving (\d+) open", "mutate-open", None),
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
+    (r"ran all ([\d,]+) programs of two to four", "timing-enum-variants", None),
+    (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
+]
+
+# Records the write-up leaves to other sections of docs/verification.md: same check, whole file.
+VERIFICATION_PAGE_NUMS = [
+    (r"(\d+ of \d+) chip tests pass at both corners", "gl-slow66-count", None),
+    (r"(\d+ of \d+) random programs equal the Python model", "gl-slow66-random", None),
+    (r"timed netlist\*\* \([^)]*\)\): (\d+) jobs", "glp-jobs", None),
+    (r"jobs, ([\d,]+) clocks, every output pin equal", "glp-clocks", None),
+    (r"ran on 10 Dec: (\d+ agree, \d+ differ)", "judge-replays", None),
 ]
 
 
@@ -218,16 +224,18 @@ def check_writeup(bad):
     for run in sorted(set(re.findall(r"actions/runs/(\d+)", text))):
         if run not in values:
             bad.append(f"writeup cites run {run}, which is not a sitenums value")
-    records = (ROOT / "docs" / "verification.md").read_text().split("## Records behind the write-up", 1)[-1].split("\n## ", 1)[0]
-    for pat, key, norm in VERIFICATION_NUMS:
-        hits = re.findall(pat, records)
-        if not hits:
-            bad.append(f"verification records: no match for {key} ({pat})")
-            continue
-        want = str(N[key]) if norm is None else norm(str(N[key]))
-        for got in hits:
-            if got != want:
-                bad.append(f"verification records: {key} says {got!r}, sitenums has {N[key]!r}")
+    page = (ROOT / "docs" / "verification.md").read_text()
+    records = page.split("## Records behind the write-up", 1)[-1].split("\n## ", 1)[0]
+    for nums, where in ((VERIFICATION_NUMS, records), (VERIFICATION_PAGE_NUMS, page)):
+        for pat, key, norm in nums:
+            hits = re.findall(pat, where)
+            if not hits:
+                bad.append(f"verification records: no match for {key} ({pat})")
+                continue
+            want = str(N[key]) if norm is None else norm(str(N[key]))
+            for got in hits:
+                if got != want:
+                    bad.append(f"verification records: {key} says {got!r}, sitenums has {N[key]!r}")
 
 
 def main():
@@ -288,8 +296,9 @@ def main():
     for rel in ("README.md", "docs/writeup.md"):
         if f"{STORY_CONDITION} {COVERED_SENTENCE}" not in (ROOT / rel).read_text():
             bad.append(f"{rel}: STORY_CONDITION is not followed by sitenums.COVERED_SENTENCE verbatim")
-    # The README keeps short evidence cells (panel round 4): the headline there, the full sub-line in the write-up.
-    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/writeup.md", ("BLIND_HEADLINE", "BLIND_SUBLINE"))):
+    # The README and the write-up carry the headline; the full sub-line is in docs/verification.md ("Blind tests:
+    # rounds and counts"), which the write-up's Limits link (write-up trimmed to about 1,800 words, panel round 4).
+    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/writeup.md", ("BLIND_HEADLINE",)), ("docs/verification.md", ("BLIND_SUBLINE",))):
         text = (ROOT / rel).read_text()
         for name, value in (("BLIND_HEADLINE", BLIND_HEADLINE), ("BLIND_SUBLINE", BLIND_SUBLINE)):
             if name not in names:
