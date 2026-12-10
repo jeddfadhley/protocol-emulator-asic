@@ -52,11 +52,15 @@ environment's. So both copies see the same flags, FIFO levels and MAC state.
 Every decision on an event (a wait, a blocking `pull`/`push`, autopull,
 autopush, `skip txdata`, `skip flag`) therefore goes the same way in both,
 and the tool takes it jointly. Decisions on data are followed both ways. A
-decision on a host-set value (X, Y or CRC as the host set it, less a known
-number of decrements) is taken jointly only while both copies hold the same
-value; after the copies have differed, a value derived from the host's by
-`~`, `::` or an add has no known relation between the copies, so the copies
-are never merged while one is live and decisions on it go both ways.
+decision on a host-set value is taken jointly only while both copies hold the
+same value. From the tick the copies first differ, the tool keeps, for each
+of X, Y and CRC in each copy, which register's value at that tick it now
+holds and how many times it has been decremented since (`mov y, x` gives Y
+X's entry; `jmp x--` adds one). Equal entries mean equal values. A value
+derived by `~`, `::` or an add has no known relation between the copies: the
+copies are never merged while one is live, and decisions on it go both ways.
+Copies merge only when their states and entries are equal, so a merge never
+joins different values.
 By induction on ticks, the copies write pins on the same ticks for as long
 as the tool raises no flag. Judge 3's counterexamples broke steps of this
 argument. In round 2, a data `skip` changed a flag (CE1) or the TX FIFO level
@@ -71,7 +75,13 @@ it to another page (CE-B); and running past the last word was only a warning
 taken jointly; the next-word test still compared 6 bits at word 63, where the
 next word is 64 but the jump stays in page 0; and a side-set program whose
 pulse width is a data loop count was not flagged, because every tick is a
-write.
+write. In round 5: the tool counted decrements per register but not which
+register's value it counted from, and reset the counts whenever the copies
+were equal. After `mov y, x; jmp x--` X and Y both carried the host's X with
+no decrements recorded, though X = Y - 1; a data `skip` over a second
+`mov y, x` then left the copies looking equal, they merged, and a `jmp x!=y`,
+`jmp !y`, `wake x==y` or side-set program moved an edge by 8 ticks unflagged
+(n1 to n4). The entries now carry the base register.
 
 ## Every piece of engine state
 
@@ -81,7 +91,7 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 | State | Can data make the copies differ? | What reads it | How the tool handles it |
 |---|---|---|---|
 | PC, delay counter, ANNUL, PAGE | yes, through a data decision | fetch, jumps, side-set | tracked in each copy; a `jmp` counts as no decision only if its full 9-bit target, in its own page and in every page a `page` just before it can arm, is the next word (new); with side-set, different PCs on a tick both evaluate are flagged (new) |
-| X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways; copies with a host-derived value of no known relation are not merged (new) |
+| X, Y, CRC (V and H) | yes (`out`, `mov`, CRC feed, `mov crc, crcswap`) | `jmp`, `skip`, `wake`, `mov pc`, `mput` | constant, host-set symbol, or data; a decision on data goes both ways; once the copies differ, each host-set value carries its base register and decrement count, and only equal entries count as equal (new); copies with a host-derived value of no known relation are not merged (new) |
 | ISR, OSR contents | yes | `mov`, `out pc`, `mput` | always data |
 | ISR and OSR bit counts | yes (a cancelled `in`, `out`, `pull`, `push`) | autopush, autopull, `ifempty`, `iffull`, `osre` | tracked in each copy wherever read (now also for non-blocking `ifempty`/`iffull`) |
 | WAKE | yes (a cancelled `wake`; `wake` on X or Y) | the next wait | tracked in each copy; a different condition, a different result in the two copies, or a data-valued `wake` at a wait is flagged (new: the result) |
@@ -97,8 +107,8 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
 ## How it is tested
 
 - [`sw/tests/test_timing_sound.py`](../sw/tests/test_timing_sound.py) runs
-  each of Judge 3's counterexamples (rounds 2, 3 and 4: CE1, CE2, CE-A, CE-B,
-  CE-C, CE-T and the four round-4 programs) on the model, shows that the
+  each of Judge 3's counterexamples (rounds 2 to 5: CE1, CE2, CE-A, CE-B,
+  CE-C, CE-T, the four round-4 programs and the four round-5 programs) on the model, shows that the
   data moves an edge, and checks that the tool flags it. Seven small cases
   cover the other rows marked new; two of them check that the tool does not
   flag a correct program.
@@ -136,10 +146,21 @@ From [isa.md](isa.md) section 2 and the model's `Engine` fields
   others read no data), and the data changed the record in none. Of the
   rest, 530,499 write no pins, 247,385 are flagged, and 52,992 stopped at
   the check's state limit (below).
+  **regs** (added for round 5) is not a free alphabet but one letter list
+  per word, for the shape the free alphabets are too short to reach: two
+  host-register moves (`mov y, x`, `mov x, y`, `jmp x--`, `jmp y--`,
+  `mov x, ~x`, `mov y, ::y`, `mov x, ::x`, `set y, 0`, `nop`), a data
+  `skip pin` or `skip !pin`, a third move, a decision on X or Y (`jmp x!=y`,
+  `jmp !x`, `jmp !y`, `jmp x--`, `jmp y--`, `skip x==y`, `skip !x<y`,
+  `wake x==y`, `wake x<y`), `nop [7]` or `wait 1 flag 1`, then a pin write.
+  All 26,244 programs, in 157,464 variants, ran on a Mac at 4 processes on
+  10 Dec: the tool did not flag 112,584, all were run (5.4 million model
+  runs), and the data changed the record in none. Before the round-5 fix,
+  800 random programs of this set held 20 holes.
   Run on the tool before these fixes, the same check (random samples of
   the alphabets, and programs from them in each counterexample's shape)
-  finds holes of every round-3 and round-4 kind (running past the end, `wake osre`, `jmp` under
-  `page`, the word-63 jump, merged `~x`/`::x`, a side-set data loop).
+  finds holes of every round-3, round-4 and round-5 kind (running past the end, `wake osre`, `jmp` under
+  `page`, the word-63 jump, merged `~x`/`::x`, a side-set data loop, two registers sharing one host symbol).
 - The same file holds a differential fuzz. It generates random small
   programs and configurations. For each pin-writing program the tool does
   not flag, it runs the model with 3 environments and 6 data values each and

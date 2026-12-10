@@ -862,9 +862,17 @@ def _reads(word):
     return (), None
 
 
+# k: for each host-set register (X, Y, CRC), its value relative to the
+# moment the copies were last equal: (b, n) = "register b's value at that
+# moment, minus n", or None = no known relation. The base b matters: after
+# `mov y, x; jmp x--` X and Y carry the same host symbol but different
+# values, and only the base tells `mov y, x` (Y becomes X's value) from no
+# move (Y keeps its own). Judge 3 round 5, CE-1 to CE-4.
+KZERO = ((0, 0), (1, 0), (2, 0))
+
+
 def _kstep(word, s0, s1, k, live):
-    """Decrements of host-set X, Y, CRC since the copies were last equal
-    (k[r] = n: the value is the shared value minus n; None: unrelated)."""
+    """k after one instruction (see KZERO)."""
     if s0[6]:  # cancelled: nothing changes
         return k
     nk = list(k)
@@ -873,7 +881,8 @@ def _kstep(word, s0, s1, k, live):
         cond = (word >> 5) & 7
         for r, c in ((0, 2), (1, 4)):
             if cond == c and _is_h(s0[1 + r]) and nk[r] is not None:
-                nk[r] = nk[r] + 1 if nk[r] < 4096 else None
+                b, n = nk[r]
+                nk[r] = (b, n + 1) if n < 4096 else None
     elif op == OP_MOV:
         dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
         r = {1: 0, 2: 1, 3: 2}.get(dst)
@@ -882,12 +891,14 @@ def _kstep(word, s0, s1, k, live):
             nk[r] = k[sr] if mop == 0 and sr is not None else None
     for r in range(3):
         if not live[r] or not _is_h(s1[1 + r]):
-            nk[r] = 0
+            nk[r] = KZERO[r]
     return tuple(nk)
 
 
 def _same_regs(a, b, regs):
-    """Host-set registers regs hold the same value in both copies."""
+    """Host-set registers regs hold the same value in both copies: the same
+    base register and the same count of decrements since the copies were
+    last equal (a different base may hold an equal value; it is not assumed)."""
     return all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r] for r in regs)
 
 
@@ -922,7 +933,7 @@ def _flags(prog, cfg, res, info):
     wait; or reach the same wait with different `wake` conditions."""
     _, _, need_crc, need_x, need_y, _ = _needs(prog, cfg)
     live = (need_x, need_y, need_crc)
-    zero = (0, 0, 0)
+    zero = KZERO
 
     def tick(c):
         """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], info)."""
@@ -1040,7 +1051,8 @@ def _flags(prog, cfg, res, info):
         for (t, u), w in nxt:
             # Merge equal copies. Copies that differed and hold a host-derived value with
             # no known relation (k None: `~x`, `::x`, an add) are not known to be equal,
-            # even with equal symbols, so they stay two copies.
+            # even with equal symbols, so they stay two copies. Equal k means equal
+            # values (same base, same decrements), so a merge is exact.
             merge = t == u and (w is None or None not in t[2])
             if merge:
                 t = u = (t[0], t[1], zero)

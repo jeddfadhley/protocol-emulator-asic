@@ -21,6 +21,8 @@ completes or is cancelled) and which events it changes.
 import random
 import sys
 
+import pytest
+
 from pemu.asm import AsmError, assemble
 from pemu.host import EngineConfig
 from pemu.model import Effects, Engine
@@ -329,6 +331,67 @@ def test_r4_ce2_data_loop_with_side_set_is_flagged():
     assert _edges(R4_CE2, Cfg(), 0, 0, pins=lambda t: 3) != _edges(R4_CE2, Cfg(), 0, 0, pins=lambda t: 9)
     res = analyse(assemble(R4_CE2))
     assert [f["line"] for f in res.flags] == [4] and "side-set" in res.flags[0]["detail"]
+
+
+# ----- 1d. Judge 3's round-5 counterexamples: two registers, one host symbol -----
+# After `mov y, x; jmp x--` X and Y both carry the host symbol "X0" but differ by 1.
+# A data `skip` then cancels a second `mov y, x` in one copy only. The tool kept
+# a decrement count per register but not which register's value it counts from,
+# so both copies looked equal and merged. Now k holds (base register, count).
+
+R5_N1 = """    mov y, x
+    jmp x--, l1
+l1: skip pin
+    mov y, x
+    jmp x!=y, c
+    nop [7]
+c:  set pins, 1
+    set pins, 0
+h:  jmp h
+"""
+
+R5_N2 = """    mov x, ~x
+    mov y, ::y
+    skip pin
+    mov y, x
+    jmp !y, c
+    nop [7]
+c:  set pins, 1
+    set pins, 0
+h:  jmp h
+"""
+
+R5_N3 = """    mov y, x
+    jmp x--, l1
+l1: skip pin
+    mov y, x
+    wake x==y
+    wait 1 flag 1
+    set pins, 1
+    set pins, 0
+h:  jmp h
+"""
+
+R5_N4 = """.side_set 1
+    mov y, x        side 0
+    jmp x--, l1     side 0
+l1: skip pin        side 0
+    mov y, x        side 0
+    jmp x!=y, c     side 0
+    nop             side 0 [7]
+c:  nop             side 1
+h:  jmp h           side 0
+"""
+
+
+@pytest.mark.parametrize("src,x,y", [(R5_N1, 5, 0), (R5_N2, 0xFFFF, 1), (R5_N3, 5, 0), (R5_N4, 5, 0)],
+                         ids=["n1", "n2", "n3", "n4"])
+def test_r5_registers_sharing_a_host_symbol_are_not_equal(src, x, y):
+    host = Cfg(x=x, y=y)   # the model's X and Y; the tool sees them as unknown host values
+    run = lambda pin: _edges(src, host, 0, 0, pins=lambda t: pin << 8)
+    assert run(0) != run(1)                                         # data moves (or removes) an edge
+    res = analyse(assemble(src))
+    assert [f["src"].split()[0:2] for f in res.flags] == [["skip", "pin"]]
 
 
 # ----- 2. other ways data reaches event state or a wait -----

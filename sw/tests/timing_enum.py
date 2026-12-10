@@ -23,6 +23,11 @@ Alphabets (each letter is one instruction word; operands in small domains):
 * reduced: the subset that carries data into timing, for N = 4.
 * micro: 14 letters for N = 5, long enough for Judge 3's CE-A shape
   (pull, out, a data skip over an OSR count change, wake osre, then TAIL).
+* regs: not a free alphabet but one letter list per word (9 words, 6 of
+  them varied, 26,244 programs): host-register moves (`mov y, x`,
+  `jmp x--`, `~`, `::` ...), a data skip, another move, a decision on X or
+  Y, then a pin write. Judge 3's round-5 shape (two registers carrying one
+  host symbol with different values). `python3 tests/timing_enum.py --alphabet regs`
 
 Variants per program: side-set 0 or 1 (value 1 on even words), wrap at the
 last word or one before it (and, for the reduced alphabet, the letters
@@ -102,7 +107,23 @@ def _letters_micro(n):
             "mov x, ::x", "set pins, 1"]
 
 
-ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced, "micro": _letters_micro}
+def _positions_regs():
+    """Judge 3's round-5 shape, one letter list per word (not a free alphabet):
+    two host-register moves, a data decision, a third move, a host decision
+    on X or Y, a filler, then a pin write at word 6 and a stop. Words 0-5
+    vary; 6-8 are fixed. Long enough for CE-1 to CE-4 (n1-n4)."""
+    def moves(w):
+        return ["mov y, x", "mov x, y", f"jmp x--, {w + 1}", f"jmp y--, {w + 1}", "mov x, ~x",
+                "mov y, ::y", "mov x, ::x", "set y, 0", "nop"]
+    return [moves(0), moves(1), ["skip pin", "skip !pin"], moves(3),
+            ["jmp x!=y, 6", "jmp !x, 6", "jmp !y, 6", "jmp x--, 6", "jmp y--, 6",
+             "skip x==y", "skip !x<y", "wake x==y", "wake x<y"],
+            ["nop [7]", "wait 1 flag 1"], ["set pins, 1"], ["set pins, 0"], ["jmp 8"]]
+
+
+ALPHABETS = {"full": _letters_full, "reduced": _letters_reduced, "micro": _letters_micro,
+             "regs": lambda n: _positions_regs()}
+POSITIONAL = {"regs"}   # one letter list per word: --n is ignored
 
 # timing configurations: host X, Y left to the environment, or set
 CFGS = (
@@ -291,7 +312,7 @@ def check(prog, cfg):
 
 
 LAYOUTS = {"full": ("plain", "boundary"), "reduced": ("plain", "tail", "boundary"),
-           "micro": ("plain", "tail", "boundary")}
+           "micro": ("plain", "tail", "boundary"), "regs": ("plain",)}
 
 
 def variants(seq, layouts=("plain", "early")):
@@ -331,7 +352,13 @@ def main(argv=None):
 
 
 def _enumerate(args, si, sk):
-    letters = words_of(ALPHABETS[args.alphabet](args.n))
+    if args.alphabet in POSITIONAL:
+        positions = [words_of(p) for p in ALPHABETS[args.alphabet](args.n)]
+        letters = sorted({x for p in positions for x in p})
+        args.n = len(positions)
+    else:
+        letters = words_of(ALPHABETS[args.alphabet](args.n))
+        positions = [letters] * args.n
     st = dict(alphabet=args.alphabet, n=args.n, letters=len(letters), shard=args.shard, programs=0,
               cases=0, no_pins=0, flagged=0, incomplete=0, cap=args.cap, qualified=0, checked_runs=0, no_data=0, holes=0)
     holes = []
@@ -339,9 +366,9 @@ def _enumerate(args, si, sk):
     if args.random:
         import random
         rng = random.Random(args.seed)
-        programs = ([rng.choice(letters) for _ in range(args.n)] for _ in range(args.random))
+        programs = ([rng.choice(p) for p in positions] for _ in range(args.random))
     else:
-        programs = itertools.product(letters, repeat=args.n)
+        programs = itertools.product(*positions)
     for idx, seq in enumerate(programs):
         if idx % sk != si:
             continue
