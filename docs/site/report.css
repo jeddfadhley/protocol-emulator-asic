@@ -458,7 +458,7 @@ noscript svg {width:100%;height:auto}
  .hero > .hero-text {display:contents}
  .hero-text > * {order:3}
  .hero-text > h1,.hero-text > .desc,.hero-text > .desc + .lede {order:1}
- .hero > .hero-claim {order:2}
+ .hero > .hero-side {order:2}
  .hero .desc {margin-top:0}
 }
 @media(max-width:700px){
@@ -688,16 +688,17 @@ img.sized {height:auto}
 .hero-claim img {display:block;width:100%;height:auto}
 .hero-claim figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:12px}
 .report .hero-claim figcaption .big {font:400 18px/1.2 var(--pix);color:var(--title);text-transform:uppercase;letter-spacing:1px;margin-right:.4em;-webkit-font-smoothing:none}
-.layout-band {margin:8px 0 40px;background:#000055}
-.layout-band video {display:block;width:100%;height:auto;aspect-ratio:2.3;object-fit:cover;image-rendering:pixelated;cursor:pointer}
+.hero-side {display:flex;flex-direction:column;gap:16px;min-width:0}
+.hero-side .hero-claim {margin:0}
+.layout-band {margin:0;background:var(--card)}
+.layout-band video {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;cursor:pointer}
 .layout-band video:focus-visible {outline:2px solid var(--title);outline-offset:3px}
-.layout-band .band-cap {display:flex;align-items:center;justify-content:space-between;gap:16px 32px;background:var(--card);padding:14px 20px}
-.report .layout-band .band-cap p {color:var(--muted);font-size:16px;line-height:1.45;margin:0;max-width:none}
+.layout-band .band-cap {display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:var(--card);padding:12px 14px 14px}
+.report .layout-band .band-cap p {color:var(--muted);font-size:15px;line-height:1.45;margin:0;max-width:none}
 .report .layout-band a.tour-btn {margin-top:0;flex:none}
 @media(max-width:820px){
  .hero {gap:18px}
  .hero-claim {margin-top:4px;padding:10px 10px 12px}
- .layout-band {margin:0 0 28px}
  .layout-band video {aspect-ratio:16/9}
  .layout-band .band-cap {flex-direction:column;align-items:flex-start;padding:12px 14px 14px}
  /* The write-up's "From model to layout" table: one card per step, as for the checks and the limits. */

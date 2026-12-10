@@ -86,23 +86,24 @@ def hero():
 <p class="lede hero-limits">The guarantee holds for programs whose branches and waits ignore the data. {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins are written that way. Protocols such as CAN and USB make the data change the timing, and the timing tool flags them. The blind tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p>
 <p class="hero-actions"><a class="btn" href="writeup.html">Read the write-up</a>
 <a href="playground/index.html">Open the playground</a> <a href="writeup.html#check-it-yourself">Check it yourself: five commands</a></p></div>
-<figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
+<div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves"></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)} Top: firmware that branches on each bit, not a shipped program. Bottom: the shipped transmitter. Both traces come from the chip's Python model.</figcaption></figure></div>'''
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(STORY_LINE)} Top: firmware that branches on each bit, not a shipped program. Bottom: the shipped transmitter. Both traces come from the chip's Python model.</figcaption></figure>
+{layout_band()}</div></div>'''
 
 
 LOOP = "media/render/pemu-v5-pixel-loop-1280"
 
 
 def layout_band():
-    """Right below the hero, at the full page width: the signed-off layout with its caption and the tour button.
+    """In the hero's right column, under the contrast figure: the signed-off layout with its caption and the tour button.
     A click, Enter or Space on the loop toggles it (report.js); it stays on its poster under reduced motion."""
-    return ('<section class="layout-band" aria-label="The layout">'
+    return ('<figure class="layout-band" aria-label="The layout">'
             f'<video data-autoloop data-toggle muted loop playsinline preload="metadata" width="1280" height="720" poster="{LOOP}-poster.png" '
             'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
             f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
-            f'<div class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm, {t("tile")} of a Tiny Tapeout chip.</p>'
-            '<a class="tour-btn" href="tour.html">Take the layout tour</a></div></section>')
+            f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm, {t("tile")} of a Tiny Tapeout chip.</p>'
+            '<a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
 TILES = [
@@ -176,7 +177,7 @@ OLD_ANCHORS = {
 def landing():
     redirects = ('<script>(function(){var m=' + json.dumps(OLD_ANCHORS) + ',h=location.hash.slice(1);'
                  'if(m[h])location.replace(m[h]);})();</script>')
-    return (redirects + hero() + layout_band() + stats()
+    return (redirects + hero() + stats()
             + '<section class="home-timing" id="timing"><h2>Edge times follow from the program</h2>'
               '<p class="sub">Change byte B and compare the two traces.</p>' + timing_demo() + '</section>'
             + protocol_row())
