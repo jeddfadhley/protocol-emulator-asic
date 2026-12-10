@@ -49,19 +49,32 @@ these:
 A program is also flagged when any path can run past its last word.
 
 A program is also flagged when a wait (or an armed `wake pin`) reads a pin
-that the program itself writes with data. Such a pin is written by an `out`
-to pins or pindirs, which always carries TX data, or by a `mov` to pins or
-pindirs from a register that can hold data. The level of that pin is not
-the environment's alone. A bidirectional pad reads its own output back
-through the 2-flop synchroniser. An open-drain bus reads back the direction
-written, after the bus's rise time. LOOPBACK feeds every output back. So the
-data can decide when the wait ends. The tool takes the pin map from the
-configuration (IN_BASE, OUT_BASE, OUT_COUNT, JMP_PIN, DIFF). Without it,
-every pin may be every other pin, and any such pair is flagged. A pin that
-the program writes only with constants (`set`, side-set, `mov pins, null`)
-is not flagged. Both copies write it on the same ticks with the same value,
-so it reads back the same. A `jmp pin`, `skip pin` or `in pins` on such a
-pin needs no new rule, because the tool already treats those reads as data.
+whose written level can differ between the copies. The level of a pin the
+program writes is not the environment's alone. A bidirectional pad reads
+its own output back through the 2-flop synchroniser. An open-drain bus reads
+back the direction written, after the bus's rise time. LOOPBACK feeds every
+output back. A written level can differ in two ways:
+
+- the value is data: an `out` to pins or pindirs, which always carries TX
+  data, or a `mov` to pins or pindirs from a register that can hold data;
+- the write runs while the copies differ, after a data decision (new, round
+  10). Data then decides whether, when or which constant is written. A
+  `skip pin` over `set pins, 1`, equal-length branches that write 0 and 1,
+  and X set under a skip and then copied by `mov pins, x` are all of this
+  kind. The two-copy search collects every pin group and every register
+  either copy writes while they differ. A wait on one of those pins, or on a
+  pin a `mov` writes from one of those registers, is flagged.
+
+A constant written with no data decision before it is written on the same
+tick with the same value in both copies, so that pin reads back the same.
+The tool takes the pin map from the configuration (IN_BASE, OUT_BASE,
+OUT_COUNT, JMP_PIN, DIFF). Without it, every pin may be every other pin. SET
+and side-set pins are not in the pin map, so they may be any pin. The line
+decoder is a path inside the chip (new, round 10). With LINECFG.EN, a wait
+on pins 12-14 reads RX_PIN, and RX_PIN + 1 with SE0. The tool takes LINE_EN
+and RX_PIN from the configuration. Left out, the decoder counts as on and
+RX_PIN as any pin. A `jmp pin`, `skip pin` or `in pins` needs no new rule,
+because the tool already treats those reads as data.
 
 On any tick where the path has not stopped, the engine's own changes to
 flags, FIFOs and the MAC have been identical so far, and so have the
@@ -134,10 +147,13 @@ programs is also backed by two checks that share no code with the tool
 | 7 | 2 (t0, t2) | `pull_thresh=0` taken literally (the hardware reads 16); round 6's ISR root reaching an `mput` |
 | 8 | 2 (a7, t1b) | found on the frozen commit, already closed on this branch: round 6's ISR root again; a threshold of 0 moving an RX push |
 | 9 | 2 (ov, i2c_stream) | a wait on a pin the program writes with data; the shipped `i2c_stream`, counted as qualifying until then, is one |
+| 10 | 8 programs (x1-x3, x5, x6, x8, x10, lc) | a constant pin write whose occurrence or value data decides, then a wait on that pin; the line decoder reading an output back through pins 12-14 |
 
 All of these are closed on this branch: the ISR root by the shared table,
 CRC_FCS by a configuration field, thresholds of 0 are read as 16, and a
-wait on a data-written pin is flagged. Round 9 dropped the count of
+wait on a data-written pin is flagged. Since round 10 that includes a pin
+written while the copies differ, and a pin read through the line decoder.
+Round 10 changed no shipped verdict, so the count stays at 17. Round 9 dropped the count of
 qualifying programs from 18 to 17. In `i2c_stream`, `out pindirs, 2` writes
 SCL's direction from the TX word and `wait 1 pin 1` then waits for SCL. A
 clock symbol releases SCL one tick before the wait, and a START or STOP
@@ -151,8 +167,11 @@ refused: the CLI prints `INCOMPLETE: no guarantee` and exits 2. The pass line
 itself says "Tested, not proved" and points here.
 
 All of them are files in [`sw/tests/timing_ce/`](../sw/tests/timing_ce/)
-(rounds 4 to 9) or programs in the test file (rounds 2 and 3), and each one
-is run by the oracle (below) and checked to be flagged.
+(rounds 4 to 10) or programs in the test file (rounds 2 and 3), and each one
+is run by the oracle (below) and checked to be flagged. Round 10's `lc` is
+also run on the whole-chip model with the line decoder on
+(`test_line_decoder_feedback`). Two programs the judge tried that the data
+does not move are in `timing_ce/not_holes/`.
 
 ## Every piece of engine state
 
@@ -182,20 +201,20 @@ and in the "not flagged" line. The fields that can change timing are
 modelled: autopull, autopush, the two thresholds (0 means 16, as in the
 hardware), CRC_IN, CRC_OUT, CRC_FCS (new, round 6: the source CRC reads
 bitrev16(~V), so `mov y, crc` is not a copy), and the X, Y and CRC the host
-sets (or any value). The rest cannot change the verdict, and `NOT_MODELLED`
-in `timing.py` says why for each: the shift directions change only the bits
-of ISR and OSR, which the tool treats as data after `in` or `out`; CRC32 and
-the polynomials change only the CRC's value after a feed or a swap, also
-data; SET and side-set bases change which pins, not when, because those
-writes are constants; the timeout is part of the environment. IN_BASE,
-OUT_BASE, OUT_COUNT, JMP_PIN and DIFF are modelled (new, round 9): they
-decide whether a wait reads a pin the program writes with data. Left out,
-they are taken as unknown, and every overlap counts. The shipped table gives
+sets (or any value). `NOT_MODELLED` in `timing.py` lists the rest and why
+each is safe. The shift directions change only the bits of ISR and OSR,
+which the tool treats as data after `in` or `out`. CRC32 and the
+polynomials change only the CRC's value after a feed or a swap, also data.
+The SET and side-set bases are taken as unknown, so those pins may be any
+pin. The timeout is part of the environment. IN_BASE, OUT_BASE, OUT_COUNT,
+JMP_PIN and DIFF are modelled (new, round 9). They decide whether a wait
+reads a pin the program writes. LINE_EN and RX_PIN (LINECFG.EN and
+LINECFG.RX_PIN) are modelled too (new, round 10). Left out, all of these are
+taken as unknown, and every overlap counts. The shipped table gives
 `i2c_stream` its pin map, the only qualifying program until round 9 with a
-pin wait and a data pin write. Loopback and the line decoder (LINECFG)
-change what input pins read, which is the environment assumption below. The
-shipped table uses each program's configuration from the scenarios
-(eth_tx_fcs now with CRC_FCS).
+pin wait and a data pin write. LOOPBACK is not a field: the tool assumes
+every written pin reads back. The shipped table uses each program's
+configuration from the scenarios (eth_tx_fcs now with CRC_FCS).
 
 ## An independent check
 
@@ -213,11 +232,15 @@ checks a stronger, syntactic condition that can be argued in a few lines:
    (new, round 9) no `wait` on a pin, GPIO or edge that the program writes
    with data (an `out` to pins or pindirs, or a `mov` there from a tainted
    source). Its own pin-overlap code reads the same configuration fields.
+   With the line decoder on or unknown, a wait on pins 12-14 also reads
+   RX_PIN and RX_PIN + 1 (new, round 10).
 3. Then, by induction on ticks, two runs that differ only in data have the
    same PC, delay, skip, wake, page, bit counts, untainted registers, FIFO
    levels and flags on every tick (in the same environment), so they
    evaluate the same instruction on every tick and write the same pin
-   groups.
+   groups. A constant write then happens on the same tick with the same
+   value in both runs. This step needs rule 2: with no data decision, data
+   cannot decide whether or which constant is written.
 
 All 17 shipped configurations that write pins and that the tool does not
 flag pass this check (the count is in the summary of
@@ -239,6 +262,7 @@ different condition, and neither one contains the other.
 | A data `skip` that cancels a write | passes, the data chooses whether the write happens | excluded |
 | A wait on a pin the environment drives | assumed equal in both runs | assumed equal in both chips |
 | A wait on a pin the program writes with data | flagged (new, round 9) | excluded |
+| A wait on a pin written with a constant after a data decision | flagged (new, round 10) | excluded |
 | A `jmp pin` on an environment pin | treated as data, so it can be flagged | allowed |
 
 So an unflagged program is not, by that alone, covered by Theorem P. The
@@ -262,8 +286,9 @@ TX words times the data pins at one of 4 levels in each of the first three
 4-tick segments. When the configuration leaves X, Y or CRC to the host, the
 oracle also tries three more host settings. Since round 9 there are five
 environments. In the last two, pins 0-7 read the engine's own outputs back
-two ticks late: push-pull, and open drain with a 3-tick rise. Every
-counterexample of rounds 4 to 9 is seen by the oracle (the data changes the record) and flagged by
+two ticks late: push-pull, and open drain with a 3-tick rise. The oracle
+runs one engine, without the line decoder. Every
+counterexample of rounds 4 to 10 is seen by the oracle (the data changes the record) and flagged by
 the tool; m4 under the configuration without CRC_FCS is neither (the data
 moves nothing there, and the tool agrees).
 
@@ -279,12 +304,13 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
 
 - [`sw/tests/test_timing_sound.py`](../sw/tests/test_timing_sound.py) runs
   each of Judge 3's counterexamples (rounds 2 to 7: CE1, CE2, CE-A, CE-B,
-  CE-C, CE-T, and the 21 files of rounds 4 to 9 in `sw/tests/timing_ce/`) on
+  CE-C, CE-T, and the 31 files of rounds 4 to 10 in `sw/tests/timing_ce/`) on
   the model, shows that the data moves an edge, and checks that the tool
   flags it. It also checks the `_moves` table against the model for every
   instruction word, and runs the 17 unflagged shipped configurations on the
   oracle. `test_pin_feedback` checks 14 small pin-feedback cases, 5 of them
-  correct programs the tool must not flag. Seven small cases
+  correct programs the tool must not flag. `test_constant_write_under_data`
+  checks 7 round-10 shapes, 3 of them correct programs. Seven small cases
   cover the other rows marked new; two of them check that the tool does not
   flag a correct program.
 - **Bounded exhaustive check**
@@ -351,8 +377,12 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
 ## What is assumed, not shown
 
 - **The environment.** The claim holds only if the environment is the same in
-  both runs. The tool flags a wait on a pin the program itself writes with
-  data. It cannot see three other feedback paths. A board wire from an
+  both runs. The tool flags a wait on a pin whose written level data can
+  change, read back through the pad, the bus, LOOPBACK or the line decoder.
+  For a receiver, the line its waits read is the environment by
+  definition. So for such a program the claim says only that its own pin
+  writes follow the received line, not the TX data. It cannot see three
+  other feedback paths, all outside the engine. A board wire from an
   output pin to a different input pin is one. Another engine that drives a
   pin from its data, which this engine waits on, is another. A device that
   answers the data, such as an I²C target that stretches the clock only for

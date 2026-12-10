@@ -618,8 +618,8 @@ def test_exhaustive_one_instruction_programs():
     assert timing_enum.main(["--alphabet", "full", "--n", "1"]) == 0
 
 
-# ----- 5. every counterexample of Judge 3's rounds 4 to 6, as files, against the oracle -----
-# tests/timing_ce/: r4_ce1-6, r5_n1-4, r6_m1-5 as the judge wrote them. For each one the
+# ----- 5. every counterexample of Judge 3's rounds 4 to 10, as files, against the oracle -----
+# tests/timing_ce/: r4_ce1-6 to r10_* as the judge wrote them. For each one the
 # brute-force oracle (timing_enum.oracle: model runs only, over the wide data domain and
 # several host settings) must see the data change the record, and the tool must flag it.
 
@@ -784,8 +784,87 @@ def test_pin_feedback(write, wait, cfgtxt, flag):
 
 def test_pin_fields_parse_and_refuse():
     from pemu.timing import parse_cfg
-    c = parse_cfg("in_base=4,out_base=4,out_count=0,jmp_pin=15,diff=0")
+    c = parse_cfg("in_base=4,out_base=4,out_count=0,jmp_pin=15,diff=0,line_en=0,rx_pin=3")
     assert (c.in_base, c.out_base, c.out_count, c.jmp_pin, c.diff) == (4, 4, 16, 15, False)
-    for bad in ("in_base=16", "out_count=17", "jmp_pin=-1", "diff=2", "x=1,x=2"):
+    assert (c.line_en, c.rx_pin) == (False, 3)
+    for bad in ("in_base=16", "out_count=17", "jmp_pin=-1", "diff=2", "x=1,x=2", "rx_pin=16", "line_en=2"):
         with pytest.raises(ValueError):
             parse_cfg(bad)
+
+
+# ----- 9. round 10: constant writes under data control, and the line decoder -----
+# Class A (Judge 3 round 10): a constant write that runs while the two copies differ (a
+# `skip pin` over `set pins, 1`, equal-length branches writing 0 or 1, X set under a skip
+# then `mov pins, x`) reads back differently. The files are r10_x*.pasm in timing_ce/
+# (checked by test_judge3_counterexample_files); these are the small shapes.
+
+@pytest.mark.parametrize("body,cfgtxt,flag", [
+    ("skip pin\n    set pins, 1\n    wait 1 gpio 4", "", True),
+    ("skip pin\n    set pins, 1\n    wait 1 gpio 4", "in_base=0,out_base=0,out_count=4,jmp_pin=8,diff=0", True),
+    ("set x, 0\n    skip pin\n    set x, 1\n    mov pins, x\n    wait 1 gpio 0", "", True),
+    ("set x, 0\n    skip pin\n    set x, 1\n    mov pins, x\n    wait 1 gpio 0",
+     "in_base=0,out_base=0,out_count=4,jmp_pin=8,diff=0", True),
+    # the same write with no data decision, or a data decision with no pin write after it
+    ("set pins, 1\n    wait 1 gpio 4", "", False),
+    ("set x, 1\n    mov pins, x\n    wait 1 gpio 0", "", False),
+    ("skip pin\n    nop\n    wait 1 gpio 4", "", False),
+])
+def test_constant_write_under_data(body, cfgtxt, flag):
+    from pemu.timing import parse_cfg
+    prog = assemble(".wrap_target\n    " + body + "\n    set pins, 0\n.wrap\n")
+    assert analyse(prog, parse_cfg(cfgtxt)).flagged == flag
+
+
+def test_line_decoder_feedback():
+    """CE-L: with LINECFG.EN the engine's pins 12-14 are decoded from RX_PIN. On the
+    whole-chip model (LOOPBACK, RX_PIN 0, NRZ) the TX bit on pin 0 decides when
+    `wait 1 gpio 12` ends; without the decoder it does not. Both checkers flag it unless
+    told the decoder is off (or listens to another pin)."""
+    import os
+    from pemu.asm import assemble_file
+    from pemu.host import ModelHost, ctrl, ext_writes, setup_writes
+    from pemu.model import A_CTRL, A_PIN_OE, A_PIN_OUT, R_FIFO, Core, engine_base
+    from pemu.timing import parse_cfg
+    prog = assemble_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "r10_lc.pasm"))
+
+    def run(word, line):
+        c = Core()
+        h = ModelHost(c)
+        h.apply(setup_writes(0, prog, 0, EngineConfig(out_base=0, out_count=1, set_base=4, set_count=1,
+                                                       in_base=0, jmp_pin=8)))
+        h.write(A_PIN_OUT, 0)
+        h.write(A_PIN_OE, 0xFF)
+        if line:
+            h.apply(ext_writes(0, {0: 0x10, 1: 0x4000, 2: 0x80}))   # LINECFG EN, RX_PIN 0, NRZ; BITINC; SAMPLE
+        h.write(engine_base(0) + R_FIFO, word)
+        h.write(A_CTRL, ctrl(enable=1, loopback=True, restart=1))
+        log = []
+        for _ in range(60):
+            h.idle()
+            log.append((c.engines[0].pc, c.pin_out >> 4 & 1))
+        return log
+    assert run(0x0000, True) != run(0x8000, True)
+    assert run(0x0000, False) == run(0x8000, False)
+    pm = "in_base=0,out_base=0,out_count=1,jmp_pin=8,diff=0"
+    for extra, flag in (("", True), (",line_en=1", True), (",line_en=1,rx_pin=0", True),
+                        (",line_en=1,rx_pin=5", False), (",line_en=0", False)):
+        cfg = parse_cfg(pm + extra)
+        assert analyse(prog, cfg).flagged == flag, extra
+        assert bool(data_decisions(prog, cfg)) == flag, extra
+
+
+def _not_hole_files():
+    import glob
+    import os
+    return sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "timing_ce", "not_holes", "*.pasm")))
+
+
+@pytest.mark.parametrize("path", _not_hole_files(), ids=lambda p: p.rsplit("/", 1)[-1][:-5])
+def test_judge3_not_holes(path):
+    # programs a judge tried that the data does not move: the tool may flag them (cautious),
+    # but if it passes one the oracle must agree
+    from pemu.asm import assemble_file
+    te = _enum()
+    prog, cfg = assemble_file(path), _ce_cfg(path)
+    if not analyse(prog, cfg).flagged:
+        assert te.oracle(prog, cfg, wide=True, hosts=(None,) + te.HOSTS, ticks=128) is None

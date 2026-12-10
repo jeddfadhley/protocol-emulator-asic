@@ -25,13 +25,21 @@ argument short enough to check by hand (docs/timing-soundness.md,
    output back), so the wait is a decision on data. Without the pin map
    (cfg.in_base, cfg.out_base, cfg.out_count, cfg.diff left None) every
    pin may be every other pin. `jmp pin`, `skip pin` and `wake pin` are
-   decisions on data already (rule 2).
+   decisions on data already (rule 2). The line decoder is a path inside
+   the chip: with LINECFG.EN (cfg.line_en; unknown counts as on) the
+   engine's pins 12-14 are decoded from RX_PIN (and RX_PIN + 1 with SE0),
+   so a wait on 12-14 also reads those pins (cfg.rx_pin; unknown: any pin).
 4. Claim. If no decision reads a tainted register or a data-written pin,
    then by induction on ticks two runs that differ only in data have the
    same PC, delay, skip, wake, page, bit counts, untainted registers, FIFO
-   levels, flags and levels on the pins the program writes with constants
-   on every tick (in the same environment). So they evaluate the same
-   instruction on every tick and write the same pin groups.
+   levels and flags on every tick (in the same environment), so they
+   evaluate the same instruction on every tick and write the same pin
+   groups. A constant write (SET, side-set, `mov` from an untainted
+   register) then happens on the same tick with the same value in both, so
+   the pins it drives read back the same. That step needs the "no data
+   decision" premise: where data decides whether or which constant is
+   written, the read-back differs, and rule 2 has already rejected the
+   program.
 """
 
 from .asm import OP_IN, OP_JMP, OP_JMP_HI, OP_MOV, OP_OUT, OP_PUSHPULL, OP_SET, OP_WAIT
@@ -108,6 +116,7 @@ def data_decisions(prog, cfg):
     out = []
     fed = fed_back(prog, cfg, t)
     ib = getattr(cfg, "in_base", None)
+    line_en, rx = getattr(cfg, "line_en", None), getattr(cfg, "rx_pin", None)
 
     def bad(pc, why):
         out.append((pc, f"`{prog.lines[pc][1]}` (line {prog.lines[pc][0]}): {why}"))
@@ -131,6 +140,9 @@ def data_decisions(prog, cfg):
                 reads = range(16)
             else:
                 reads = [(ib + (idx if src == 1 else idx & 7)) % 16]
+            if line_en is not False and set(reads) & {12, 13, 14}:
+                # LINECFG.EN: pins 12-14 are decoded from RX_PIN (and RX_PIN + 1)
+                reads = list(reads) + (list(range(16)) if rx is None else [rx, (rx + 1) % 16])
             hit = [p for p in reads if p in fed]
             if hit:
                 bad(pc, f"a wait on pin {hit[0]}, which line {prog.lines[fed[hit[0]]][0]} writes with data "

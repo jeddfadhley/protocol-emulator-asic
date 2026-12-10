@@ -73,15 +73,21 @@ TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in",
 # The pin map fields that decide whether a wait can read a pin the program
 # itself writes with data (pin feedback, `_feedback`). Left unset, the pass
 # assumes the worst: any pin a wait reads may be any pin the program writes.
-PIN_FIELDS = ("in_base", "out_base", "out_count", "jmp_pin", "diff")
+# LINE_EN and RX_PIN are LINECFG.EN and LINECFG.RX_PIN: with the line decoder on,
+# the engine's view of pins 12-14 is decoded from RX_PIN (and RX_PIN + 1 with
+# SE0), so a wait on 12-14 reads those pins (judge 3 round 10, CE-L).
+PIN_FIELDS = ("in_base", "out_base", "out_count", "jmp_pin", "diff", "line_en", "rx_pin")
+LINE_PINS = frozenset((12, 13, 14))
 # The other SHIFTCTRL and engine fields, and why the verdict does not depend
 # on them: each changes only values the pass already treats as data, or
 # which pins are used (docs/timing-soundness.md, "Configuration").
 NOT_MODELLED = {
     "in_right, out_right": "shift direction: changes only the bits of ISR and OSR, which are data here",
     "crc32, crc_poly, crc_poly_x": "change only the CRC's value after a feed or a swap, which is data here",
-    "set_base, set_count, side_base": "SET and side-set write constants, so they change which pins are written, not when "
-                                       "(a constant written on the same tick in both runs reads back the same)",
+    "set_base, set_count, side_base": "taken as unknown: a SET, side-set or other constant write that runs while the "
+                                       "two copies differ (after a data decision) may be any pin a wait reads, so "
+                                       "such a wait is flagged (`_feedback`); otherwise the bases change only which "
+                                       "pins are written, not when",
     "timeout": "part of the environment, the same in both runs",
 }
 
@@ -185,6 +191,8 @@ class Cfg:
     out_count: int = None   # 1..16 (0 means 16, as the hardware reads it)
     jmp_pin: int = None
     diff: bool = None
+    line_en: bool = None    # LINECFG.EN (None: unknown, taken as on)
+    rx_pin: int = None      # LINECFG.RX_PIN (None: any pin)
 
     def __post_init__(self):
         # the register field holds 0 for 16 (as the hardware reads it)
@@ -198,7 +206,7 @@ class Cfg:
             v = getattr(self, f)
             if v is not None and not 0 <= v <= M16:
                 raise ValueError(f"{f} must be 0..0xFFFF, not {v}")
-        for f in ("in_base", "out_base", "jmp_pin"):
+        for f in ("in_base", "out_base", "jmp_pin", "rx_pin"):
             v = getattr(self, f)
             if v is not None and not 0 <= v <= 15:
                 raise ValueError(f"{f} must be 0..15, not {v}")
@@ -243,7 +251,7 @@ def parse_cfg(text):
             raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS + PIN_FIELDS)})")
         if k in kw:
             raise ValueError(f"'{k}' given twice")
-        if k.endswith("thresh") or k in ("x", "y", "crc", "in_base", "out_base", "out_count", "jmp_pin"):
+        if k.endswith("thresh") or k in ("x", "y", "crc", "in_base", "out_base", "out_count", "jmp_pin", "rx_pin"):
             kw[k] = int(v, 0)
         else:
             b = v.strip().lower() if v else "1"
@@ -801,28 +809,53 @@ def analyse(prog, cfg=None):
             if inf.kind == "anchor":
                 res.next_anchor.setdefault(aid, {}).setdefault(s[0], Offsets()).add(o)
     if res.writes_pins:
-        _flags(prog, cfg, res, info)
+        div = dict(groups={}, regs={})
+        _flags(prog, cfg, res, info, div)
+        _feedback_div(prog, cfg, res, seen, div["groups"])
+        if div["regs"]:
+            # a register written while the copies differ can hold different values in them
+            # (the pass stops tracking a register no decision reads, so the copies merge)
+            _feedback(prog, cfg, res, seen, extra=div["regs"])
     return res
 
 
 # ----- pin feedback -----
 # The two-copy pass assumes that a wait (and an armed `wake pin`) reads the
-# same level in both copies. That holds for a pin the outside world drives,
-# and for a pin the program writes only with constants (SET, side-set,
-# `mov pins, null`): both copies write it on the same ticks with the same
-# value. It fails for a pin the program writes with data: a bidirectional pad
-# reads back its own output (through the 2-flop synchroniser), an open-drain
-# bus reads back the direction written (and the bus's rise time), and
-# CTRL.LOOPBACK feeds every output back. So such a wait is flagged.
+# same level in both copies. That holds for a pin the outside world drives.
+# It fails for a pin whose written level can differ between the copies: a
+# bidirectional pad reads back its own output (through the 2-flop
+# synchroniser), an open-drain bus reads back the direction written (and the
+# bus's rise time), and CTRL.LOOPBACK feeds every output back. A written
+# level can differ in two ways: the value is data (`out`, or `mov` from a
+# register that can hold data), or the write runs while the copies differ
+# (after a data decision), so data decides whether, when or which constant is
+# written (judge 3 round 10: a `skip pin` over `set pins, 1`; equal-length
+# branches writing 0 or 1; X set under a skip, then `mov pins, x`). The
+# second kind is collected by the two-copy pass (`_flags`, argument `div`):
+# every pin group either copy writes while they differ. A wait on any of
+# those pins is flagged. With the line decoder on (LINECFG.EN, unknown counts
+# as on), pins 12-14 read RX_PIN (and RX_PIN + 1), so a wait on them reads
+# those pins too.
 
 ALL_PINS = frozenset(range(16))
 _REG_SRC = ("pins", "x", "y", None, "crc", "time", "isr", "osr")
 
 
-def _data_regs(prog, cfg):
+def _written_regs(word, cfg):
+    """The registers (by `_REG_SRC` name) an instruction can write."""
+    names = ("x", "y", "crc", "isr")
+    regs = {names[r] for r in _moves(word, cfg) if r is not None}
+    op = word >> 13
+    if op == OP_MOV and (word >> 5) & 7 == 7 or op == OP_PUSHPULL and (word & 0x90) in (0x80, 0x90):
+        regs.add("osr")   # mov osr, pull, mget osr (OSR is data anyway)
+    return regs
+
+
+def _data_regs(prog, cfg, extra=()):
     """Registers that some instruction can load with data (a fixpoint over the
-    whole program, ignoring order). OSR, the input pins and TIME are data."""
-    d = {"osr", "pins", "time"}
+    whole program, ignoring order). OSR, the input pins and TIME are data;
+    extra: registers written while the two copies differ."""
+    d = {"osr", "pins", "time"} | set(extra)
     while True:
         n = len(d)
         for w in prog.code:
@@ -846,10 +879,10 @@ def _data_regs(prog, cfg):
             return d
 
 
-def data_pins(prog, cfg):
+def data_pins(prog, cfg, extra=()):
     """{pin: pc of an instruction that can write it with data}: OUT to pins or
     pindirs (always OSR data), MOV to pins or pindirs from a data register."""
-    regs, out = _data_regs(prog, cfg), {}
+    regs, out = _data_regs(prog, cfg, extra), {}
     for pc, w in enumerate(prog.code):
         op, dst = w >> 13, (w >> 5) & 7
         if op == OP_OUT and dst in (0, 4):
@@ -880,12 +913,29 @@ def wait_pins(w, wake, cfg):
         pins |= ALL_PINS if cfg.in_base is None else {(cfg.in_base + i) & 15}
     if wake and wake & 15 == 6:
         pins |= ALL_PINS if cfg.jmp_pin is None else {cfg.jmp_pin}
+    if cfg.line_en is not False and pins & LINE_PINS:
+        # the line decoder: pins 12-14 are decoded from RX_PIN (and RX_PIN + 1 with SE0)
+        pins |= ALL_PINS if cfg.rx_pin is None else {cfg.rx_pin, (cfg.rx_pin + 1) & 15}
     return pins
 
 
-def _feedback(prog, cfg, res, states):
-    """Flag every reachable wait that reads a pin the program writes with data."""
-    dp = data_pins(prog, cfg)
+def group_pins(g, cfg):
+    """The pins a pin group can be: the OUT group from the pin map, if given;
+    SET and side-set pins are not in the pin map, so any pin."""
+    base, _, n = g
+    if base != "out" or cfg.out_base is None:
+        return ALL_PINS
+    n = n if isinstance(n, int) else (cfg.out_count or 16)
+    pins = {(cfg.out_base + i) & 15 for i in range(n)}
+    if cfg.diff is not False:
+        pins.add((cfg.out_base + 1) & 15)
+    return pins
+
+
+def _feedback(prog, cfg, res, states, extra=()):
+    """Flag every reachable wait that reads a pin the program writes with data
+    (extra: registers written while the copies differ, which count as data)."""
+    dp = data_pins(prog, cfg, extra)
     if not dp:
         return
     flagged_at = {f["pc"] for f in res.flags}
@@ -904,9 +954,33 @@ def _feedback(prog, cfg, res, states):
         unknown = " (the pin map is not given, so the pass assumes they can be the same pin)" if unknown else ""
         _flag(res, prog, flagged_at, pc,
               f"pin {q}, which the program also writes with data (line {_line(prog, wpc)}, `{prog.lines[wpc][1]}`)"
+              + (" or from a register written after a data decision, while the two runs differ" if extra else "")
               + unknown,
               "the level the wait reads can follow that write (the pad reads its own output back; an open-drain "
               "bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks")
+
+
+def _feedback_div(prog, cfg, res, states, div):
+    """Flag the data decision behind every pin write that runs while the copies
+    differ (div: {group: (decision pc, its text, writing pc)}) when a reachable
+    wait reads that pin: data decides whether, when or which value is written."""
+    if not div:
+        return
+    flagged_at = {f["pc"] for f in res.flags}
+    gp = [(group_pins(g, cfg), g, v) for g, v in sorted(div.items(), key=str)]
+    for s in sorted(states, key=str):
+        pc = s[0]
+        if pc >= len(prog.code) or s[6] or prog.code[pc] >> 13 != OP_WAIT:
+            continue
+        rp = wait_pins(prog.code[pc], s[9], cfg)
+        for pins, g, (pc0, why, wpc) in gp:
+            hit = sorted(rp & pins)
+            if hit:
+                _flag(res, prog, flagged_at, pc0, why,
+                      f"while the copies differ, {_src(prog, wpc)} writes {group_text(g)}, and {_src(prog, pc)} "
+                      f"reads pin {hit[0]}, which can be one of them; the pad (or the bus, or LOOPBACK) reads the "
+                      f"write back, so the wait can end on different ticks")
+                break
 
 
 def _segment_offsets(order, edges, nroots, first):
@@ -1138,7 +1212,7 @@ def _mac_data(acts, same):
                for x in acts)
 
 
-def _flags(prog, cfg, res, info):
+def _flags(prog, cfg, res, info, div=None):
     """Two copies, tick by tick, from restart (see the module docstring and
     docs/timing-soundness.md). Flag a data decision as soon as the copies
     differ, on one tick, in the pins they write, in the event state they
@@ -1215,6 +1289,16 @@ def _flags(prog, cfg, res, info):
             if ka == "off" or kb == "off":
                 _flag(res, prog, flagged_at, pc0, why0txt, "a copy runs past the last word")
                 continue
+            if div is not None:
+                # pin and register writes while the copies differ: data decides whether, when or
+                # what is written (_feedback_div; _feedback with extra)
+                own = ia.own + ib.own if ka == kb == "anchor" and ia and ib else ()
+                for g, c in [(g, a) for g in wa] + [(g, b) for g in wb] + [(g, a if g in ia.own else b) for g in own]:
+                    div["groups"].setdefault(g, (pc0, why0txt, c[0][0]))
+                for c, i in ((a, ia), (b, ib)):
+                    if i and i.kind in ("normal", "anchor") and not c[1]:
+                        for r in _written_regs(i.word, cfg):
+                            div["regs"].setdefault(r, (pc0, why0txt, c[0][0]))
             if prog.side_count and not a[1] and not b[1] and a[0][0] != b[0][0]:
                 # side-set writes on every evaluated tick, so "the same write ticks" says
                 # nothing; require the copies to run the same instruction instead
