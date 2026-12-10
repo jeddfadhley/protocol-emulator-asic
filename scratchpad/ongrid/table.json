@@ -1,0 +1,3401 @@
+[
+ {
+  "name": "can_rx",
+  "cfg": "PULL_THRESH 4, PUSH_THRESH 14, CRC_IN",
+  "flagged": true,
+  "B": 50,
+  "cls": "proto",
+  "edges": 360,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   45298
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "can_rx_line",
+  "cfg": "autopush at 16, CRC_IN",
+  "flagged": true,
+  "B": 50,
+  "cls": "proto",
+  "edges": 360,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   3453
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "can_tx",
+  "cfg": "autopull at 16",
+  "flagged": true,
+  "B": 25,
+  "cls": "proto",
+  "edges": 9187,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 0,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   6,
+   8,
+   4,
+   35,
+   59383
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "dac",
+  "cfg": "autopull at 16",
+  "flagged": false,
+  "B": 1,
+  "cls": "fine",
+  "edges": 1781368,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 0,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 1
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   9576
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "dali",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 32,
+  "cls": "proto",
+  "edges": 257803,
+  "env": 4,
+  "frame": 2,
+  "const_env": {
+   "const0": 4,
+   "constF": 4
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "wait@pc12|e1",
+   "residues": [
+    0,
+    14,
+    16,
+    30
+   ],
+   "edges": [
+    {
+     "offset": 416,
+     "pat": "const0",
+     "env": "rare",
+     "seed": 1,
+     "tick": 10034
+    },
+    {
+     "offset": 430,
+     "pat": "const0",
+     "env": "rare",
+     "seed": 0,
+     "tick": 9883
+    },
+    {
+     "offset": 432,
+     "pat": "const0",
+     "env": "rare",
+     "seed": 1,
+     "tick": 10050
+    },
+    {
+     "offset": 414,
+     "pat": "const0",
+     "env": "rare",
+     "seed": 0,
+     "tick": 9867
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   19278
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|e0",
+   "residues": [
+    3,
+    19
+   ],
+   "edges": [
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 19,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 19
+    }
+   ]
+  }
+ },
+ {
+  "name": "dht22",
+  "cfg": "autopush at 8, Y = 48",
+  "flagged": true,
+  "B": 32,
+  "cls": "follower",
+  "edges": 8230,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    3,
+    5
+   ],
+   "edges": [
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 1029,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1029
+    }
+   ]
+  },
+  "host": [
+   7,
+   48,
+   7,
+   65535,
+   3452
+  ],
+  "cex_frame": {
+   "site": "pull@pc1|e5",
+   "residues": [
+    2,
+    4
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 1028,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1029
+    }
+   ]
+  }
+ },
+ {
+  "name": "drums",
+  "cfg": "CRC_IN",
+  "flagged": true,
+  "B": 1027,
+  "cls": "duration",
+  "edges": 3225,
+  "env": 142,
+  "frame": 142,
+  "const_env": {
+   "const0": 0,
+   "constF": 0
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 0
+  },
+  "v_env": "no: data",
+  "v_frame": "no: data",
+  "cex_env": {
+   "site": "start@pc0|o0",
+   "residues": [
+    9,
+    13,
+    16,
+    26,
+    27,
+    33,
+    48,
+    53,
+    67,
+    72,
+    86,
+    87,
+    93,
+    104,
+    107,
+    111
+   ],
+   "edges": [
+    {
+     "offset": 7198,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 7198
+    },
+    {
+     "offset": 14391,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 14391
+    },
+    {
+     "offset": 4124,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 4124
+    },
+    {
+     "offset": 15431,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 15431
+    },
+    {
+     "offset": 11324,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 11324
+    },
+    {
+     "offset": 12357,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 12357
+    }
+   ]
+  },
+  "host": [
+   4,
+   8,
+   13,
+   106,
+   37056
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|o0",
+   "residues": [
+    9,
+    13,
+    16,
+    26,
+    27,
+    33,
+    48,
+    53,
+    67,
+    72,
+    86,
+    87,
+    93,
+    104,
+    107,
+    111
+   ],
+   "edges": [
+    {
+     "offset": 7198,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 7198
+    },
+    {
+     "offset": 14391,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 14391
+    },
+    {
+     "offset": 4124,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 4124
+    },
+    {
+     "offset": 15431,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 15431
+    },
+    {
+     "offset": 11324,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 11324
+    },
+    {
+     "offset": 12357,
+     "pat": "onehot",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 12357
+    }
+   ]
+  }
+ },
+ {
+  "name": "dshot",
+  "cfg": "defaults",
+  "flagged": false,
+  "B": 83,
+  "cls": "proto",
+  "edges": 151566,
+  "env": 26,
+  "frame": 2,
+  "const_env": {
+   "const0": 26,
+   "constF": 26
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o5",
+   "residues": [
+    1,
+    5,
+    7,
+    8,
+    10,
+    16,
+    17,
+    19,
+    25,
+    26,
+    28,
+    34,
+    37,
+    43,
+    46,
+    52
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 19095,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 19095
+    },
+    {
+     "offset": 4821,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4821
+    },
+    {
+     "offset": 15861,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 15861
+    },
+    {
+     "offset": 1587,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1587
+    },
+    {
+     "offset": 6407,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6407
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   1857
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|o5",
+   "residues": [
+    1,
+    63
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 63,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 63
+    }
+   ]
+  }
+ },
+ {
+  "name": "edges",
+  "cfg": "autopull at 16",
+  "flagged": true,
+  "B": 4,
+  "cls": "duration",
+  "edges": 5163,
+  "env": 4,
+  "frame": 4,
+  "const_env": {
+   "const0": 0,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 1
+  },
+  "v_env": "no: data",
+  "v_frame": "no: data",
+  "cex_env": {
+   "site": "start@pc0|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 0
+    },
+    {
+     "offset": 5,
+     "pat": "fields",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 5
+    },
+    {
+     "offset": 514,
+     "pat": "runs",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 514
+    },
+    {
+     "offset": 3,
+     "pat": "nibble",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   1781
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 0
+    },
+    {
+     "offset": 5,
+     "pat": "fields",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 5
+    },
+    {
+     "offset": 514,
+     "pat": "runs",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 514
+    },
+    {
+     "offset": 3,
+     "pat": "nibble",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "eth_tx",
+  "cfg": "autopull at 16",
+  "flagged": true,
+  "B": 5,
+  "cls": "proto",
+  "edges": 1227803,
+  "env": 5,
+  "frame": 2,
+  "const_env": {
+   "const0": 4,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "no: bit length depends on the data",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "wait@pc0|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "edges": [
+    {
+     "offset": 30,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 2424
+    },
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 523
+    },
+    {
+     "offset": 32,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 2426
+    },
+    {
+     "offset": 143,
+     "pat": "small",
+     "env": "random",
+     "seed": 1,
+     "tick": 2537
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 521
+    }
+   ]
+  },
+  "host": [
+   16,
+   18,
+   16,
+   261,
+   45875
+  ],
+  "cex_frame": {
+   "site": "pull@pc1|o0",
+   "residues": [
+    0,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 5,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 4692
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 4690
+    }
+   ]
+  }
+ },
+ {
+  "name": "eth_tx_fcs",
+  "cfg": "autopull at 16, CRC_OUT",
+  "flagged": true,
+  "B": 5,
+  "cls": "proto",
+  "edges": 1566778,
+  "env": 5,
+  "frame": 2,
+  "const_env": {
+   "const0": 5,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "no: bit length depends on the data",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "wait@pc1|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "edges": [
+    {
+     "offset": 10,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 7636
+    },
+    {
+     "offset": 396,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 929
+    },
+    {
+     "offset": 12,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 7638
+    },
+    {
+     "offset": 713,
+     "pat": "small",
+     "env": "random",
+     "seed": 1,
+     "tick": 1246
+    },
+    {
+     "offset": 204,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 737
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   26097
+  ],
+  "cex_frame": {
+   "site": "pull@pc8|o0",
+   "residues": [
+    0,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 5,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 7638
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 7636
+    }
+   ]
+  }
+ },
+ {
+  "name": "hdlc_tx",
+  "cfg": "CRC_OUT",
+  "flagged": true,
+  "B": 20,
+  "cls": "proto",
+  "edges": 835937,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    2,
+    12
+   ],
+   "edges": [
+    {
+     "offset": 22,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 22
+    },
+    {
+     "offset": 12,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 12
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   54408
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    2,
+    12
+   ],
+   "edges": [
+    {
+     "offset": 22,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 22
+    },
+    {
+     "offset": 12,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 12
+    }
+   ]
+  }
+ },
+ {
+  "name": "i2c_master",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 10,
+  "cls": "proto",
+  "edges": 678817,
+  "env": 10,
+  "frame": 10,
+  "const_env": {
+   "const0": 10,
+   "constF": 10
+  },
+  "const_frame": {
+   "const0": 10,
+   "constF": 10
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: cadence (fails with constant data too)",
+  "cex_env": {
+   "site": "start@pc0|e9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 30,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 30
+    },
+    {
+     "offset": 21,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 21
+    },
+    {
+     "offset": 12,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 12
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 25,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 25
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   7684
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|e9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 30,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 30
+    },
+    {
+     "offset": 21,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 21
+    },
+    {
+     "offset": 12,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 12
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 25,
+     "pat": "constF",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 25
+    }
+   ]
+  }
+ },
+ {
+  "name": "i2s",
+  "cfg": "autopull at 16",
+  "flagged": false,
+  "B": 2,
+  "cls": "fine",
+  "edges": 6647879,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   23513
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "irda_tx",
+  "cfg": "Y = 0",
+  "flagged": false,
+  "B": 16,
+  "cls": "proto",
+  "edges": 112145,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   0,
+   7,
+   65535,
+   39128
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "irda_tx_min",
+  "cfg": "PULL_THRESH 9",
+  "flagged": false,
+  "B": 16,
+  "cls": "proto",
+  "edges": 105236,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   7309
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "jtag",
+  "cfg": "autopull at 16, autopush at 16",
+  "flagged": true,
+  "B": 4,
+  "cls": "proto",
+  "edges": 2835448,
+  "env": 4,
+  "frame": 2,
+  "const_env": {
+   "const0": 4,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "no: bit length depends on the data",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 12,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 12
+    },
+    {
+     "offset": 5,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 5
+    },
+    {
+     "offset": 10,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 10
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   50587
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|o9",
+   "residues": [
+    1,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 5,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 5
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "lin",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 16,
+  "cls": "proto",
+  "edges": 0
+ },
+ {
+  "name": "mdio",
+  "cfg": "autopull at 16",
+  "flagged": true,
+  "B": 4,
+  "cls": "proto",
+  "edges": 3070522,
+  "env": 4,
+  "frame": 4,
+  "const_env": {
+   "const0": 4,
+   "constF": 4
+  },
+  "const_frame": {
+   "const0": 4,
+   "constF": 4
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: cadence (fails with constant data too)",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 460,
+     "pat": "nibble",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 460
+    },
+    {
+     "offset": 193,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 193
+    },
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    },
+    {
+     "offset": 727,
+     "pat": "nibble",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 727
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   54921
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 8,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 8
+    },
+    {
+     "offset": 141,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 141
+    },
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    },
+    {
+     "offset": 139,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 139
+    }
+   ]
+  }
+ },
+ {
+  "name": "onewire",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 70,
+  "cls": "proto",
+  "edges": 163275,
+  "env": 70,
+  "frame": 6,
+  "const_env": {
+   "const0": 14,
+   "constF": 35
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 4
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: bit length depends on the data",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "edges": [
+    {
+     "offset": 1050,
+     "pat": "random",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1050
+    },
+    {
+     "offset": 2661,
+     "pat": "onehot",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2661
+    },
+    {
+     "offset": 2662,
+     "pat": "fields",
+     "env": "quiet0",
+     "seed": 1,
+     "tick": 2662
+    },
+    {
+     "offset": 3,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 1615,
+     "pat": "fields",
+     "env": "quiet0",
+     "seed": 1,
+     "tick": 1615
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   29496
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|e5",
+   "residues": [
+    3,
+    4,
+    47,
+    57,
+    64,
+    65
+   ],
+   "edges": [
+    {
+     "offset": 3,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 1027,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1027
+    },
+    {
+     "offset": 967,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 967
+    },
+    {
+     "offset": 64,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 64
+    },
+    {
+     "offset": 485,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 485
+    }
+   ]
+  }
+ },
+ {
+  "name": "pdm_mic",
+  "cfg": "autopush at 16",
+  "flagged": false,
+  "B": 20,
+  "cls": "proto",
+  "edges": 691940,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    10
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 0
+    },
+    {
+     "offset": 10,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 10
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   42896
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    10
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 0
+    },
+    {
+     "offset": 10,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 10
+    }
+   ]
+  }
+ },
+ {
+  "name": "prbs_tx",
+  "cfg": "CRC_IN",
+  "flagged": false,
+  "B": 11,
+  "cls": "proto",
+  "edges": 321360,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   49961
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "ps2_host",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 1,
+  "cls": "follower",
+  "edges": 23638,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   61591
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "qspi_read",
+  "cfg": "autopull at 16, autopush at 16",
+  "flagged": true,
+  "B": 2,
+  "cls": "fine",
+  "edges": 5970227,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   15003
+  ],
+  "cex_frame": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "reflex",
+  "cfg": "defaults",
+  "flagged": false,
+  "B": 1,
+  "cls": "follower",
+  "edges": 19180,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   42513
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "replay",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 4,
+  "cls": "duration",
+  "edges": 1460,
+  "env": 4,
+  "frame": 4,
+  "const_env": {
+   "const0": 1,
+   "constF": 0
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 0
+  },
+  "v_env": "no: data",
+  "v_frame": "no: data",
+  "cex_env": {
+   "site": "start@pc0|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 13,
+     "pat": "small",
+     "env": "quiet1",
+     "seed": 1,
+     "tick": 13
+    },
+    {
+     "offset": 70,
+     "pat": "fields",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 70
+    },
+    {
+     "offset": 15,
+     "pat": "small",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 15
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   64661
+  ],
+  "cex_frame": {
+   "site": "pull@pc5|o0",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 8,
+     "pat": "small",
+     "env": "quiet1",
+     "seed": 1,
+     "tick": 13
+    },
+    {
+     "offset": 5,
+     "pat": "small",
+     "env": "quiet1",
+     "seed": 1,
+     "tick": 31
+    },
+    {
+     "offset": 10,
+     "pat": "small",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 15
+    },
+    {
+     "offset": 7,
+     "pat": "onehot",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 12
+    }
+   ]
+  }
+ },
+ {
+  "name": "replay_ir",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 2,
+  "cls": "duration",
+  "edges": 1051216,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 0,
+   "constF": 0
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 0
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 8,
+     "pat": "onehot",
+     "env": "rare",
+     "seed": 0,
+     "tick": 8
+    },
+    {
+     "offset": 7,
+     "pat": "onehot",
+     "env": "rare",
+     "seed": 0,
+     "tick": 7
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   16118
+  ],
+  "cex_frame": {
+   "site": "pull@pc7|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "runs",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 514
+    },
+    {
+     "offset": 1,
+     "pat": "runs",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 515
+    }
+   ]
+  }
+ },
+ {
+  "name": "sd_cmd",
+  "cfg": "CRC_OUT",
+  "flagged": false,
+  "B": 5,
+  "cls": "proto",
+  "edges": 2555601,
+  "env": 5,
+  "frame": 3,
+  "const_env": {
+   "const0": 5,
+   "constF": 5
+  },
+  "const_frame": {
+   "const0": 3,
+   "constF": 3
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: cadence (fails with constant data too)",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "edges": [
+    {
+     "offset": 135,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 135
+    },
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    },
+    {
+     "offset": 92,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 92
+    },
+    {
+     "offset": 8,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 8
+    },
+    {
+     "offset": 49,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 49
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   60260
+  ],
+  "cex_frame": {
+   "site": "pull@pc2|o9",
+   "residues": [
+    1,
+    2,
+    4
+   ],
+   "edges": [
+    {
+     "offset": 6,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 8
+    },
+    {
+     "offset": 47,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 221
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    }
+   ]
+  }
+ },
+ {
+  "name": "smbus_pec",
+  "cfg": "CRC_IN",
+  "flagged": true,
+  "B": 10,
+  "cls": "proto",
+  "edges": 665541,
+  "env": 10,
+  "frame": 10,
+  "const_env": {
+   "const0": 10,
+   "constF": 10
+  },
+  "const_frame": {
+   "const0": 10,
+   "constF": 10
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: cadence (fails with constant data too)",
+  "cex_env": {
+   "site": "start@pc0|e9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 40,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 40
+    },
+    {
+     "offset": 31,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 31
+    },
+    {
+     "offset": 22,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 22
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 45,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 45
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   8098
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|e9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 40,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 40
+    },
+    {
+     "offset": 31,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 31
+    },
+    {
+     "offset": 22,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 22
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 4,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 4
+    },
+    {
+     "offset": 45,
+     "pat": "const0",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 45
+    }
+   ]
+  }
+ },
+ {
+  "name": "spi_device",
+  "cfg": "autopush at 8",
+  "flagged": true,
+  "B": 1,
+  "cls": "follower",
+  "edges": 305477,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   6160
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "spi_fast",
+  "cfg": "autopull at 16",
+  "flagged": false,
+  "B": 2,
+  "cls": "fine",
+  "edges": 6502594,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   63115
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    },
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "spi_master",
+  "cfg": "autopull at 8, autopush at 8",
+  "flagged": false,
+  "B": 4,
+  "cls": "proto",
+  "edges": 2935866,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    1,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   62791
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    1,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "swd",
+  "cfg": "autopull at 16, autopush at 16",
+  "flagged": true,
+  "B": 4,
+  "cls": "proto",
+  "edges": 2479079,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    1,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 5,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 5
+    },
+    {
+     "offset": 15,
+     "pat": "fields",
+     "env": "quiet1",
+     "seed": 0,
+     "tick": 15
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   32304
+  ],
+  "cex_frame": {
+   "site": "pull@pc0|o9",
+   "residues": [
+    0,
+    2
+   ],
+   "edges": [
+    {
+     "offset": 0,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 10
+    },
+    {
+     "offset": 6,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 6
+    }
+   ]
+  }
+ },
+ {
+  "name": "synth",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 4,
+  "cls": "duration",
+  "edges": 12355,
+  "env": 4,
+  "frame": 4,
+  "const_env": {
+   "const0": 0,
+   "constF": 0
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 0
+  },
+  "v_env": "no: data",
+  "v_frame": "no: data",
+  "cex_env": {
+   "site": "wait@pc1|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 12,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 89
+    },
+    {
+     "offset": 13,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 15805
+    },
+    {
+     "offset": 18,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 15840
+    },
+    {
+     "offset": 15,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 174
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   63644
+  ],
+  "cex_frame": {
+   "site": "wait@pc1|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 12,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 89
+    },
+    {
+     "offset": 13,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 15805
+    },
+    {
+     "offset": 18,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 15840
+    },
+    {
+     "offset": 15,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 174
+    }
+   ]
+  }
+ },
+ {
+  "name": "tone",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 4,
+  "cls": "duration",
+  "edges": 15887,
+  "env": 4,
+  "frame": 4,
+  "const_env": {
+   "const0": 0,
+   "constF": 4
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 4
+  },
+  "v_env": "no: bit length depends on the data",
+  "v_frame": "no: bit length depends on the data",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 652,
+     "pat": "nibble",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 652
+    },
+    {
+     "offset": 393,
+     "pat": "nibble",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 393
+    },
+    {
+     "offset": 1170,
+     "pat": "nibble",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 1170
+    },
+    {
+     "offset": 911,
+     "pat": "nibble",
+     "env": "quietR",
+     "seed": 1,
+     "tick": 911
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   27270
+  ],
+  "cex_frame": {
+   "site": "pull@pc1|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 140,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 8048
+    },
+    {
+     "offset": 141,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 6500
+    },
+    {
+     "offset": 138,
+     "pat": "small",
+     "env": "random",
+     "seed": 0,
+     "tick": 5900
+    },
+    {
+     "offset": 139,
+     "pat": "fields",
+     "env": "random",
+     "seed": 0,
+     "tick": 4035
+    }
+   ]
+  }
+ },
+ {
+  "name": "uart_tx",
+  "cfg": "X = 7",
+  "flagged": false,
+  "B": 8,
+  "cls": "proto",
+  "edges": 322382,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   63741
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "uart_tx_min",
+  "cfg": "PULL_THRESH 8",
+  "flagged": false,
+  "B": 8,
+  "cls": "proto",
+  "edges": 332617,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   41736
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "usb_ls_dev",
+  "cfg": "autopull at 16, CRC_IN, CRC_OUT",
+  "flagged": true,
+  "B": 33,
+  "cls": "proto",
+  "edges": 0
+ },
+ {
+  "name": "usb_ls_hid",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 33,
+  "cls": "proto",
+  "edges": 0
+ },
+ {
+  "name": "usb_ls_tx",
+  "cfg": "autopull at 16",
+  "flagged": true,
+  "B": 3,
+  "cls": "fine",
+  "edges": 770162,
+  "env": 3,
+  "frame": 3,
+  "const_env": {
+   "const0": 1,
+   "constF": 3
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 3
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1,
+    2
+   ],
+   "edges": [
+    {
+     "offset": 9,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 9
+    },
+    {
+     "offset": 16,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 16
+    },
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    }
+   ]
+  },
+  "host": [
+   21,
+   3,
+   2,
+   82,
+   3843
+  ],
+  "cex_frame": {
+   "site": "start@pc0|e5",
+   "residues": [
+    0,
+    1,
+    2
+   ],
+   "edges": [
+    {
+     "offset": 9,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 9
+    },
+    {
+     "offset": 16,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 16
+    },
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "vga_car",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 8,
+  "cls": "proto",
+  "edges": 0
+ },
+ {
+  "name": "vga_pixels",
+  "cfg": "PULL_THRESH 15",
+  "flagged": false,
+  "B": 10,
+  "cls": "proto",
+  "edges": 13851,
+  "env": 4,
+  "frame": 3,
+  "const_env": {
+   "const0": 0,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 0,
+   "constF": 1
+  },
+  "v_env": "no: data",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "event@pc27|o0",
+   "residues": [
+    3,
+    4,
+    6,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 693,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 10546
+    },
+    {
+     "offset": 34,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 7169
+    },
+    {
+     "offset": 26,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 2183
+    },
+    {
+     "offset": 709,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 7844
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   50009
+  ],
+  "cex_frame": {
+   "site": "wait@pc9|o0",
+   "residues": [
+    0,
+    3,
+    7
+   ],
+   "edges": [
+    {
+     "offset": 690,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 16216
+    },
+    {
+     "offset": 23,
+     "pat": "constA",
+     "env": "random",
+     "seed": 0,
+     "tick": 5052
+    },
+    {
+     "offset": 1357,
+     "pat": "constA",
+     "env": "random",
+     "seed": 1,
+     "tick": 16883
+    }
+   ]
+  }
+ },
+ {
+  "name": "vga_plasma",
+  "cfg": "defaults",
+  "flagged": false,
+  "B": 4,
+  "cls": "proto",
+  "edges": 390,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "event@pc7|o3",
+   "residues": [
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 15498
+    },
+    {
+     "offset": 67,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 12130
+    }
+   ]
+  },
+  "host": [
+   21,
+   3,
+   8,
+   249,
+   16791
+  ],
+  "cex_frame": {
+   "site": "event@pc7|o3",
+   "residues": [
+    2,
+    3
+   ],
+   "edges": [
+    {
+     "offset": 2,
+     "pat": "const0",
+     "env": "random",
+     "seed": 0,
+     "tick": 15498
+    },
+    {
+     "offset": 67,
+     "pat": "const0",
+     "env": "random",
+     "seed": 1,
+     "tick": 12130
+    }
+   ]
+  }
+ },
+ {
+  "name": "vga_scene",
+  "cfg": "defaults",
+  "flagged": true,
+  "B": 2,
+  "cls": "fine",
+  "edges": 220,
+  "env": 1,
+  "frame": 1,
+  "const_env": {
+   "const0": 1,
+   "constF": 1
+  },
+  "const_frame": {
+   "const0": 1,
+   "constF": 1
+  },
+  "v_env": "fine",
+  "v_frame": "fine",
+  "cex_env": null,
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   12775
+  ],
+  "cex_frame": null
+ },
+ {
+  "name": "vga_sync",
+  "cfg": "X = 14, CRC = 478",
+  "flagged": false,
+  "B": 100,
+  "cls": "proto",
+  "edges": 527040,
+  "env": 2,
+  "frame": 2,
+  "const_env": {
+   "const0": 2,
+   "constF": 2
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 2
+  },
+  "v_env": "yes",
+  "v_frame": "yes",
+  "cex_env": {
+   "site": "start@pc0|o5",
+   "residues": [
+    1,
+    19
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 19,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 19
+    }
+   ]
+  },
+  "host": [
+   14,
+   7,
+   478,
+   65535,
+   11589
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o5",
+   "residues": [
+    1,
+    19
+   ],
+   "edges": [
+    {
+     "offset": 1,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 1
+    },
+    {
+     "offset": 19,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 19
+    }
+   ]
+  }
+ },
+ {
+  "name": "ws2812",
+  "cfg": "autopull at 8",
+  "flagged": true,
+  "B": 10,
+  "cls": "proto",
+  "edges": 1158111,
+  "env": 10,
+  "frame": 10,
+  "const_env": {
+   "const0": 2,
+   "constF": 10
+  },
+  "const_frame": {
+   "const0": 2,
+   "constF": 10
+  },
+  "v_env": "no: bit length depends on the data",
+  "v_frame": "no: bit length depends on the data",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 20,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 20
+    },
+    {
+     "offset": 31,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 31
+    },
+    {
+     "offset": 42,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 42
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 14,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 14
+    },
+    {
+     "offset": 25,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 25
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   52929
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 20,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 20
+    },
+    {
+     "offset": 31,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 31
+    },
+    {
+     "offset": 42,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 42
+    },
+    {
+     "offset": 3,
+     "pat": "const0",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 3
+    },
+    {
+     "offset": 14,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 14
+    },
+    {
+     "offset": 25,
+     "pat": "constF",
+     "env": "quiet0",
+     "seed": 0,
+     "tick": 25
+    }
+   ]
+  }
+ },
+ {
+  "name": "ws2812_bridge",
+  "cfg": "autopull at 8",
+  "flagged": true,
+  "B": 10,
+  "cls": "proto",
+  "edges": 20976,
+  "env": 10,
+  "frame": 10,
+  "const_env": {
+   "const0": 6,
+   "constF": 10
+  },
+  "const_frame": {
+   "const0": 6,
+   "constF": 10
+  },
+  "v_env": "no: cadence (fails with constant data too)",
+  "v_frame": "no: cadence (fails with constant data too)",
+  "cex_env": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 30,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 30
+    },
+    {
+     "offset": 41,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 41
+    },
+    {
+     "offset": 52,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 52
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 24,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 24
+    },
+    {
+     "offset": 35,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 35
+    }
+   ]
+  },
+  "host": [
+   7,
+   7,
+   7,
+   65535,
+   24731
+  ],
+  "cex_frame": {
+   "site": "start@pc0|o9",
+   "residues": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "edges": [
+    {
+     "offset": 30,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 30
+    },
+    {
+     "offset": 41,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 41
+    },
+    {
+     "offset": 52,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 52
+    },
+    {
+     "offset": 13,
+     "pat": "const0",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 13
+    },
+    {
+     "offset": 24,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 24
+    },
+    {
+     "offset": 35,
+     "pat": "constF",
+     "env": "quietR",
+     "seed": 0,
+     "tick": 35
+    }
+   ]
+  }
+ }
+]
