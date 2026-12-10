@@ -213,7 +213,6 @@ async def test_stranger(dut):
     os.makedirs(outdir, exist_ok=True)
     gates = os.environ.get("GATES") == "yes"
     cap = int(os.environ.get("STRANGER_CAP", "0") or 0)
-    tail = int(os.environ.get("STRANGER_TAIL", "0") or 0)
     level = "gl" if gates else "rtl"
 
     judge = _load(os.path.join(STRANGER, "judge.py"), "stranger_judge")
@@ -229,11 +228,6 @@ async def test_stranger(dut):
     want_full = None
     try:
         want_full = list(await att.scenario(b, rng))
-        if tail:
-            # STRANGER_TAIL=<clocks>: a separate configuration, never the strict
-            # verdict (stranger/RTL-SPI-ALL.md): keep clocking the chip that many
-            # clocks after the scenario returns, before the trace is decoded
-            await b.run(tail)
     except Capped:
         capped = True
     except Exception as e:   # noqa: BLE001 - recorded as a FAIL
@@ -304,7 +298,7 @@ async def test_stranger(dut):
     out = {
         "protocol": proto, "level": level, "dir": os.path.relpath(pdir, os.path.join(HERE, "..")),
         "seed": f"{proto}:{beacon}", "clocks": b.cycles, "wall_s": round(wall, 1),
-        "sim": os.environ.get("SIM", "icarus"), "cap": cap or None, "capped": capped, "tail": tail or None,
+        "sim": os.environ.get("SIM", "icarus"), "cap": cap or None, "capped": capped,
         "crashed": crashed,
         "expected": len(want), "decoded": len(got), "warnings": len(bad),
         "verdict": "PASS" if decoded_ok else "FAIL",
