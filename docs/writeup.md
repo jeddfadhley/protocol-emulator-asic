@@ -128,7 +128,7 @@ The same RTL runs on a Basys 3 FPGA board. This is an FPGA, not silicon. On 10 D
 
 ![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
 
-*Top: a tone program, where the note sets the edges. Bottom: the UART transmitter, where every edge lands on its 8.64 µs grid.*
+*A real oscilloscope capture, Rohde & Schwarz RTB2004. Top: a tone, edges set by the note. Bottom: the UART, every edge on its 8.64 µs grid.*
 
 ### A scope and real devices (10 December)
 
@@ -141,7 +141,7 @@ Zoom in 4,000 times, and one grid line is still one thin line. The edge repeats 
 
 ![The UART edge at 86.4 microseconds, ten bit times after the trigger, at 5 ns per division: rising and falling traces cross as one thin line](figures/scope-zoom.svg)
 
-*One grid line, ten bit times after the trigger, at 5 ns per division. Rising and falling edges cross as one thin line.*
+*A real oscilloscope capture. One grid line, ten bit times after the trigger, at 5 ns per division: the edges cross as one thin line.*
 
 A second test timed a **reflex**, a program that answers an input edge. A proof predicts that its delay varies by one clock. A XIAO RP2040 timed the pins, sampling every 5 ns. The measured band was one clock wide, and host traffic did not move it. The proof allows one exception, an edge one clock late while the host writes program memory. 8 of 20,000 edges were late in exactly that case. [Method and raw data](board-probe.md)
 

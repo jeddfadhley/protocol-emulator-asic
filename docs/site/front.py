@@ -209,9 +209,9 @@ SCOPE_ALT = {
 # details (instrument, persistence, how each trace was drawn, what is inferred) are scope_figs.copy()'s caption, shown in a
 # "How measured" fold under it, and in docs/verification.md, "Lab session, 10 December: every result".
 SCOPE_SAY = {
-    "grid": "Top: a tone whose edges follow the note. Bottom: a UART transmitter whose every edge sits on its 8.64 µs grid.",
-    "zoom": "One grid line at 5 ns per division. Rising and falling edges cross as one thin line.",
-    "reflex": "Chronium’s answer rises inside the same one-clock band in all three traffic cases.",
+    "grid": "Measured on a Rohde & Schwarz RTB2004. Top: a tone whose edges follow the note. Bottom: a UART whose every edge sits on its 8.64 µs grid.",
+    "zoom": "Measured on a Rohde & Schwarz RTB2004. One grid line at 5 ns per division: rising and falling edges cross as one thin line.",
+    "reflex": "Measured on a Rohde & Schwarz RTB2004. Chronium’s answer rises inside the same one-clock band in all three traffic cases.",
 }
 FIGS = Path(__file__).resolve().parent.parent / "figures"
 
@@ -435,6 +435,16 @@ def blind_steps():
         for i, ((head, say), icon) in enumerate(zip(cards, BLIND_ICONS))) + '</ol>')
 
 
+def round_card(numbers, line, drand, full):
+    """One blind round as a card: three big numbers, one line, the public randomness round as a badge. The full
+    paragraph, with its links, is in the fold."""
+    assert len(line.split()) <= 20, line
+    nums = "".join(f'<div class="rc-num"><b class="big">{big}</b><span>{say}</span></div>' for big, say in numbers)
+    return (f'<div class="round-card"><div class="rc-nums">{nums}</div><p class="rc-line">{line}</p>'
+            f'<p class="rc-badge" title="The public drand beacon round that seeded the judge">drand round {drand}</p>'
+            f'<details class="rc-more"><summary>Rules, results and runs</summary>{full}</details></div>')
+
+
 def results_page():
     rules = f'''<span id="how-the-draw-worked"></span><p>sigrok has 68 decoders that read logic signals directly. Each blind attempt gave one of them to one agent. {escape(N["blind-access"])} The host could load firmware and supply data; the firmware had to do the protocol work (two counted passes used host help: for morse the host looks up the dot-dash table, for usb_power_delivery it computes the CRC-32, because draw 1 was written for the earlier v4 chip and its 16-bit CRC unit). sigrok judged the pins of the reference model. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>Under the pre-registered rules a decoder counts only if every judge passed it and the attempt broke no rule; repeats after harness faults are not counted. The tallies stay as published: {t("round3-strict")} strict and {t("round3-raw")} raw after Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt), and {t("round4")} in Round 4 (second attempts by fresh agents), so the official count is {t("blind-counted")}. Draw 1's nine counted passes were written for the earlier v4 manual and pass unchanged on this chip's model. The sweep's attempts were committed after its seed was published; Rounds 3 and 4 committed theirs before. {source("stranger/SWEEP-RESULTS.md", "Sweep results")} The private container replays of two judges, pre-registered for Rounds 3 and 4, have not run; the counts stand on the stand-in and the public sigrok-cli runs.</p>
@@ -455,8 +465,14 @@ def results_page():
                 ("draws-on-the-chip", "The blind passes on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", blind_steps()
                     + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
-            + chapter("round-3", "Round 3", round3)
-            + chapter("round-4", "Round 4", round4)
+            + chapter("round-3", "Round 3", round_card(
+                [("19", "protocols: the 18 shipped, plus Z80"), (N["round3"], "pass every public judge"), ("0", "rules broken")],
+                "Fresh programmers in isolated sandboxes rewrote protocols the project already ships, with its own programs withheld.",
+                N["round3-drand"], round3))
+            + chapter("round-4", "Round 4", round_card(
+                [("8", "decoders still without a strict pass"), (N["round4"], "pass sigrok-cli"), ("0", "rules broken")],
+                "Second attempts by fresh agents, under Round 3’s isolation. The eighth, ir_irmp, is the follow-up.",
+                N["round4-drand"], round4))
             + chapter("draws-on-the-chip", "The blind passes on the chip", fail)
             + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
 
@@ -632,6 +648,9 @@ def writeup_page(text, render, extra=None):
     # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
     markup = phone_picture(markup)
+    # The layer render stands in a vaporwave frame: pixel pillars either side, a sun above, a grid floor under it.
+    markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="media/render/exploded/[^>]*>)',
+                    r'<figure class="wu-fig vframe"><span class="vf-stage"><i class="vf-sun"></i><i class="vf-col"></i>\1<i class="vf-col"></i><i class="vf-floor"></i></span>', markup)
     # The USB keyboard run of 10 Dec: the markdown shows the screenshot and links the clip; the site plays the clip next to
     # it in the site's own player (report.js, mediaPlayer). The clip's poster is its first frame, the board.
     usb = re.search(r'<figure class="wu-fig">\s*(<img [^>]*usb-keyboard-mac-textedit\.png[^>]*>)\s*<figcaption>.*?</figcaption></figure>', markup, flags=re.S)

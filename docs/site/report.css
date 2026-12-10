@@ -784,8 +784,18 @@ img.sized {height:auto}
 @media(min-width:821px) and (max-width:1100px){.mast .here {display:none}}
 
 /* Write-up: the layer render sits in a pixel frame in the site's pink-to-cyan run, not in a grey card. */
-.writeup .wu-fig:has(img[src*="exploded/"]) {background:none;padding:0 6px 6px 0}
-.writeup .wu-fig img[src*="exploded/"] {border:4px solid;border-image:linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0) 1;box-shadow:6px 6px 0 #3A2232;max-height:none}
+.writeup .wu-fig.vframe {background:none;padding:0;max-width:560px;margin-inline:auto}
+.vf-stage {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:44px auto 36px;position:relative}
+.vf-sun {grid-column:2;grid-row:1;justify-self:center;align-self:end;width:88px;height:44px;background:url("vapor/frame-sun.svg") center/88px 44px no-repeat;image-rendering:pixelated}
+.vf-col {grid-row:1 / 3;align-self:stretch;margin-top:12px;image-rendering:pixelated;
+  background:url("vapor/frame-capital.svg") top/44px 20px no-repeat,url("vapor/frame-base.svg") bottom/44px 16px no-repeat,url("vapor/frame-shaft.svg") 0 20px/44px 8px repeat-y}
+.vf-col:first-of-type {grid-column:1}
+.vf-col:last-of-type {grid-column:3}
+.writeup .wu-fig.vframe img {grid-column:2;grid-row:2;width:100%;max-width:none;max-height:none;border:4px solid;border-image:linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0) 1;box-sizing:border-box}
+.vf-floor {grid-column:1 / -1;grid-row:3;background:url("vapor/frame-floor.svg") center/100% 100% no-repeat;opacity:.7;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.writeup .wu-fig.vframe figcaption {text-align:center}
+@media(max-width:520px){.vf-stage {grid-template-columns:24px minmax(0,1fr) 24px}.vf-col {background-size:24px 11px,24px 9px,24px 4px;background-position:top,bottom,0 11px}}
+@media print {.vf-sun,.vf-col,.vf-floor {display:none}.vf-stage {display:block}}
 /* Results: how a blind attempt runs, as four step cards */
 .blind-steps {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .blind-steps li {position:relative;background:var(--card);border:2px solid var(--guide);padding:14px 14px 16px;box-shadow:4px 4px 0 #3A2232;transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -820,3 +830,22 @@ img.sized {height:auto}
 @media(max-width:1100px){.lab-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.lab-grid {grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.lab-grid {grid-template-columns:1fr}}
+
+/* Real oscilloscope figures carry a tag: these are measurements, not simulated traces. */
+.scopefig {position:relative}
+.scopefig::before {content:"Real oscilloscope data";display:inline-block;margin:0 0 10px;padding:4px 8px;background:var(--stat);color:#1A0A12;
+  font:400 var(--pix-small)/1 var(--pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+/* Results: one blind round as a card */
+.round-card {background:var(--card);border:2px solid var(--guide);box-shadow:4px 4px 0 #3A2232;padding:16px 18px 14px;position:relative}
+.rc-nums {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rc-num {border-left:3px solid var(--link);padding-left:12px}
+.rc-num:nth-child(2) {border-color:var(--stat)}
+.rc-num:nth-child(3) {border-color:#5FE3F0}
+.report .rc-num .big {display:block;font:400 30px/1.1 var(--pix);color:var(--stat);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.rc-num span {display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:4px}
+.report .rc-line {font-size:16px;line-height:1.45;margin:14px 0 0;max-width:none}
+.report .rc-badge {display:inline-block;margin:12px 0 0;padding:4px 8px;border:1px solid var(--guide);color:var(--muted);font:400 var(--pix-small)/1 var(--pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;max-width:none}
+.rc-more {margin-top:10px;font-size:15px}
+.rc-more > summary {cursor:pointer;font-weight:600;color:var(--link)}
+.report .rc-more p {font-size:15px;line-height:1.5;max-width:none}
+@media(max-width:560px){.rc-nums {grid-template-columns:1fr}}

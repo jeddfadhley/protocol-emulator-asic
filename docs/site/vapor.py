@@ -13,7 +13,9 @@ MANUALS = ("isa", "programming", "new-protocols", "info", "ai-usage")
 SCENES = {"reference.html": ("temple", "head")}
 # Pages whose code listings and panels get the window chrome (no scene on the manuals).
 CHROME = {"results.html", *(f"{m}.html" for m in MANUALS)}
-ASSETS = [f"vapor/{name}.png" for name in SIZES] + ["vapor/buttons.svg"]
+# frame-*.svg: the pillars, sun and grid floor around the write-up's layer render (report.css, .vframe).
+ASSETS = ([f"vapor/{name}.png" for name in SIZES] + ["vapor/buttons.svg"]
+          + [f"vapor/frame-{part}.svg" for part in ("sun", "capital", "shaft", "base", "floor")])
 
 
 def decorate(body, path):
