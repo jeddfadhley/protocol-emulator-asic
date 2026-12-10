@@ -49,10 +49,9 @@ BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 # What was run on the RTL, said next to the headline on the Results page and in the README.
 # Panel round 3: the 60 counted through Round 3 were rerun on the RTL in stranger-rtl set=blind60 (run 48399534695,
 # docs/blind-controls.md); Round 4's seven and the follow-up were not.
-BLIND_RTL = ("The 60 counted through Round 3 were rerun on the RTL with every host access over SPI: 57 decode, and the RTL "
-             "equals the model on every clock in all 60. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
-             "dcf77, at its declared 10 kHz clock, misses its first minute marker. Round 4's seven and the follow-up have "
-             "not been rerun on the RTL.")
+BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access over SPI: 65 decode, and the RTL "
+             "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
+             "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
 # The canonical limits, pasted verbatim on the landing page, judges page and README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4).
 LIMITS = [
@@ -86,8 +85,8 @@ N = {
     "blind-followup": "1",
     # All 68 attempts through SPI on the RTL: another agent is running it. Placeholder until that run is in; no page shows it
     # while it is None.
-    "rtl-all68": None,  # pending
-    "rtl-all68-run": None,  # pending
+    "rtl-all68": "65 of 68",
+    "rtl-all68-run": "48439202059",
     "blind-counted": "67 of 68",
     "round3-strict": "60",
     "round3-raw": "65",

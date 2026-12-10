@@ -122,7 +122,7 @@ The USB device is also a boot keyboard: a simulated host enumerates it, polls it
 
 The 68 are 61 protocols and 7 measurement decoders. 43 protocols and the 7 measurement decoders were new to the chip; 18 it already ships, rewritten blind. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. [Rules](../stranger/README.md#the-rules)
 
-Rerun through the real SPI pins on the RTL, 57 of 60 counted attempts decode (all 60 through Round 3; Round 4's seven have not been rerun on the RTL). LFAST and FlexRay fail there: they need a host word every 100 to 160 clocks, and an SPI write takes about 220; dcf77, at its declared 10 kHz clock, misses its first minute marker. [run 48399534695](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48399534695)
+Rerun through the real SPI pins on the RTL, 65 of 68 attempts decode, and the RTL equals the model on every clock ([run 48439202059](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), [pre-registered](../stranger/RTL-SPI-ALL.md)). LFAST and FlexRay fail there: they need a host word every 100 to 160 clocks, and an SPI write takes about 220; dcf77, at its declared 10 kHz clock, misses its first minute marker.
 
 **Maple Bus**, the Dreamcast controller bus, shows an agent using the chip in a way nobody designed. Each frame ends with the XOR of its bytes and the chip has no XOR instruction, so the agent set the CRC polynomial to x⁸ + 1, which computes exactly that. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus)
 

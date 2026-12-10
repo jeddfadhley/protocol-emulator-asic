@@ -115,7 +115,7 @@ WRITEUP_NUMS = [
     (r"(\d+ protocols) and the (\d+ measurement decoders) were new", "blind-new", lambda v: tuple(v.replace(" and ", "|").split("|"))),
     (r"; (\d+) it already ships", "blind-shipped", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
-    (r"(\d+ of \d+) counted attempts decode", "blind60-rtl", None),
+    (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"every (\d+) to 160 clocks", "flexray-clocks", None),
     (r"SPI write takes about (\d+)", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
