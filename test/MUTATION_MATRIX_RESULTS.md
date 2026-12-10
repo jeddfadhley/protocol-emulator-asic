@@ -1,5 +1,7 @@
 # Hand-written mutant matrix: results
 
+> Historical record of the first 59 hand-written mutants. The set has since grown to 81, all caught in CI on the lock commit ([docs/verification.md](../docs/verification.md), "Mutation testing (hand-written)").
+
 59 bugs written by hand (`test/mutate.py`), each run against every check:
 co-simulation against the Python model, the chip tests over the SPI pins, and
 the formal proofs (where the mutated file has any). GitHub Actions run

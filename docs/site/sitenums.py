@@ -32,8 +32,8 @@ _HEADLINES = {
     # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
     # draw 1's nine were written for the earlier v4 manual, and two counted passes use host help.
     "strict": ("67 of 68",
-               "sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent; the 68th passed in a "
-               "labelled follow-up (ir_irmp, after a rig fix).",
+               "sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent: 60 of 68 at the first "
+               "attempt, 67 with retries; the 68th passed in a labelled follow-up (ir_irmp, after a rig fix).",
                "Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, "
                "each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this "
                "chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a "
@@ -229,7 +229,7 @@ N = {
     "isa-scope": "one engine's RTL matches a spec written from docs/isa.md, tick by tick from any reachable state, for any instruction word; excluded: clocks where the host or DMA touches that engine, when ticks happen, and pe_core arbitration, packet RAM, DMA and MAC.",
     # Tool-chosen mutants, triaged (docs/verification.md section 4a, branch mut-triage bca862a2): 18 survivors of mutate-run.
     "mutate-survivors": "18",
-    "mutate-equivalent": "15",
+    "mutate-equivalent": "15",     # 12 proved by equiv_simple/equiv_induct, 3 by argument (test/mutation-lock/classify.txt)
     "mutate-gaps": "3",
     "mutate-open": "0",
     # Board-run witness folders (test/board/README.md, branch board-witness 0cbeaf73): python3 tools/check_witness.py.
@@ -237,6 +237,7 @@ N = {
     "witness-recorded-fail": "4",
     # WS2812 on the board (test/board/2026-12-09-capture/README.md): low times outside the datasheet's +-150 ns; fixed in d41a6622,
     # recaptured PASS in test/board/2026-12-09-capture-ws2812 (T0L 835 to 840 ns, T1L 470/475 to 480 ns).
+    # That T1L is under the WS2812B V5 minimum (580 ns); the shipped program now has a 600 ns T1L and no board capture yet.
     # XIAO hardware UART (board-witness 9f687732): test/board/2026-12-09-xiao-uart-hw-forward PASS, -reverse FAIL.
     "ws2812-t0l": "955 to 960 ns",
     "ws2812-t1l": "355 to 360 ns",
@@ -265,6 +266,6 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 # The description repeats blind-total in words; keep them in step.
 DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
-               f"under the pre-registered rules, judged on the reference model; the 68th in one labelled follow-up. "
-               f"Runs on a Basys 3 FPGA board; static timing passes at {N['signoff-clock']} under the template I/O constraints; "
-               f"simulated with timing at {N['run-clock']}.")
+               f"under the pre-registered rules ({N['blind-first']} of 68 at the first attempt), judged on the reference model; the 68th in one "
+               f"labelled follow-up. Runs on a Basys 3 FPGA board; passes the template STA at {N['signoff-clock']} (generic I/O constraints, "
+               f"one RC corner); simulated with cell delays at {N['run-clock']}.")

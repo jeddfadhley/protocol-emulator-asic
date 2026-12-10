@@ -34,5 +34,6 @@ The "SRAM macros" column is OpenSTA's Macro group: the four IHP RM_IHPSG13 macro
 
 - This is an estimate from liberty tables and extracted RC. It is not a measurement. The Tiny Tapeout I/O pads and the shared chip infrastructure are not included.
 - The windows are short (100-300 µs). The idle-dominated split makes the totals insensitive to window length; the VGA window starts in the frame's first lines, which are mostly blank.
-- Power scales with the clock. At 66 MHz, the clock the layout passes static timing at, the flow's own vectorless estimate is 17.9 mW (stapostpnr `nom_typ_1p20V_25C/power.rpt` in the same gds run). That is consistent with 13 mW × 66/50.
+- Power scales with the clock. At 66 MHz, the clock the layout passes the template STA at, the flow's own vectorless estimate is 17.9 mW at the typical corner (stapostpnr `nom_typ_1p20V_25C/power.rpt` in the same gds run), close to 13 mW × 66/50 = 17.2 mW. The same run gives 22.3 mW at the fast corner (`nom_fast_1p32V_m40C`, 1.32 V, −40 °C) and 14.2 mW at the slow corner (`nom_slow_1p08V_125C`).
+- IR drop is not analysed. The flow's IR-drop step ran with no voltage sources (`VSRC_LOC_FILES` unset), so it treats the power stripes as ideal supplies; its output shows nothing about real drop and is not published ([v5-layout-notes.md](v5-layout-notes.md#lock-layout-sign-off)).
 - The SDF's four SRAM macro entries are left out of the simulation. Icarus cannot parse their bus-bit IOPATHs, and the macro models are untimed. All standard cells are annotated.

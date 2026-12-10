@@ -105,7 +105,7 @@ def block_v5():
     s.arrow(692, 158, 722, 158, both=True)
     s.box(722, 78, 64, 160); s.label(722, 78, 64, 160, "Pins")
     # shared units
-    s.box(282, 290, 190, 64, "b"); s.label(282, 290, 190, 64, "Shared MAC", ("16 × 16 multiply-add",), "bt")
+    s.box(282, 290, 190, 64, "b"); s.label(282, 290, 190, 64, "Multiply-add (MAC)", ("16 × 16 multiply-accumulate",), "bt")
     s.box(502, 290, 190, 64, "b"); s.label(502, 290, 190, 64, "Packet RAM", ("1,024 × 16 + DMA",), "bt")
     s.arrow(377, 238, 377, 290, both=True); s.arrow(597, 238, 597, 290, both=True)
     s.text(487, 270, "shared by all 3", 14, "m", "middle")
@@ -150,7 +150,7 @@ def split():
             "The recogniser firmware is three programs, one per engine: engine 0 uses 477 of 512 instruction "
             "words, engine 1 uses 494 and engine 2 uses 464. The shared multiply-accumulate unit is passed "
             "from engine to engine with flags.")
-    s.title(20, 30, "Recogniser: three programs, one shared MAC", size=18)
+    s.title(20, 30, "Recogniser: three programs, one shared multiply-add unit (MAC)", size=18)
     for i, w in enumerate((477, 494, 464)):
         x = 20 + i * 260
         s.box(x, 50, 240, 130)
@@ -159,7 +159,7 @@ def split():
         s.box(x + 20, 130, 200, 22, "g", 4); s.box(x + 20, 130, 200 * w / 512, 22, "b", 4)
         if i:
             s.arrow(x - 20, 115, x, 115)
-    s.box(20, 222, 760, 56, "n"); s.label(20, 222, 760, 56, "Shared MAC, passed along with flags", (), "nt")
+    s.box(20, 222, 760, 56, "n"); s.label(20, 222, 760, 56, "Shared multiply-add unit (MAC), passed along with flags", (), "nt")
     for i in range(3):
         s.arrow(140 + i * 260, 180, 140 + i * 260, 222, both=True)
     s.save("v5-recogniser-split.svg")
@@ -201,7 +201,7 @@ def layers():
             "model on every clock, with coverage gates and random memory start-up. AI-assisted "
             "verification: tests written by another company's AI, the public-draw protocol test judged by sigrok, and "
             "sceptical reviewer agents. All rest on the layout checks: Tiny Tapeout's flow, precheck and gate-level test, "
-            "with timing signed off at 66 MHz at the slow corner.")
+            "passing the template static timing at 66 MHz (generic I/O constraints, one RC corner).")
     s.title(16, 30, "Three kinds of verification, one chip")
     cols = (("Formal methods", "proof for every input",
              ("Timing proof at the pads", "Engine, FIFO, DMA proofs", "Programs vs their specs")),
@@ -218,7 +218,7 @@ def layers():
             s.box(x + 14, 112 + j * 44, 220, 34, "b", 4)
             s.text(x + 124, 134 + j * 44, it, 14, "t", "middle")
     s.box(16, 262, 768, 52, "g", 6)
-    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, signed off at 66 MHz (slow corner)")
+    s.label(16, 262, 768, 52, "Layout: Tiny Tapeout GDS flow, precheck, gate-level test, template static timing at 66 MHz")
     s.save("v5-verification-layers.svg")
 
 

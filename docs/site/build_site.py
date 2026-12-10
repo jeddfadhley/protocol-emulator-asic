@@ -249,8 +249,8 @@ def hardware_and_area(viewer):
             "and a receive line decoder. All three share a 1,024-word packet RAM with DMA and a multiply-accumulate unit. "
             "The engines drive seven output pins and eight bidirectional pins. "
             "[Architecture](isa.md) · [Pin assignments](../info.yaml)")
-    signoff = (f'<p>The routed layout ({t("tile")}) is signed off at {t("signoff-clock")} with {t("signoff-slack")} setup margin '
-               f'at the slow corner; firmware and documents assume {t("run-clock")}. {run("signoff-run", "Sign-off run")}</p>')
+    signoff = (f'<p>The routed layout ({t("tile")}) passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner) with '
+               f'{t("signoff-slack")} setup margin at the slow corner; firmware and documents assume {t("run-clock")}. {run("signoff-run", "Sign-off run")}</p>')
     return render_md(text, LOCAL_PAGES) + signoff + area(viewer)
 
 

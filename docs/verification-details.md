@@ -387,6 +387,9 @@ opportunity are counted there.
 
 **Results.** All the theorems are unbounded: k-induction, with a BMC base
 case of the same depth from reset, so they hold for runs of any length.
+The check that the half-clock model equals `clk2fflogic` (last row) is
+bounded, to 11 half clocks; its inductive form (`xh_induct`) and the split
+`P_induct`/`C_induct` modes of `formal/ni_pad.sh` are not run in CI.
 Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
 other jobs were also using.
 
