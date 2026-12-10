@@ -174,5 +174,6 @@ def signatures():
     """The scroll section, and the sprite both of its copies draw from."""
     stage, steps = figure(True)
     static, _ = figure(False)
-    return sprite() + section("grid", static, stage, steps, track=84, pre=True, first=36,
-                                     holds=[(1.92, 0.3), (2.92, 0.3), (3.92, 0.3), (4.95, 0.8)])   # after each round; the final count
+    # The first release's pacing (d404f73b), restored at the owner's request (review round 4, 10 Dec): 36 svh a step, no
+    # holds, and the stage opens on its own first state. The later holds and the final-state preview are gone here.
+    return sprite() + section("grid", static, stage, steps, track=36, first=22)   # phones: 1.5 x (22 + 6) = 42 svh, as first released
