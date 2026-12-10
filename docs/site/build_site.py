@@ -379,7 +379,7 @@ def main(output, viewer_dir=None):
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
-                 "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg", "media/board/midi-synth.mp4", "media/board/midi-synth-poster.jpg",
+                 "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg", "media/board/midi-synth.mp4", "media/board/midi-synth-poster.jpg", "media/board/usb-keyboard-card.mp4", "media/board/usb-keyboard-card-poster.jpg",
                  "media/board/scope-grid-clip.mp4", "media/board/scope-grid-clip-poster.jpg",
                  "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",

@@ -435,6 +435,13 @@ def blind_steps():
         for i, ((head, say), icon) in enumerate(zip(cards, BLIND_ICONS))) + '</ol>')
 
 
+# The layer render's colours (the render's own palette; private/drafts/demo-video/exploded/notes.md, "vapor" column).
+LAYERS = [("Active", "#6A5AE0"), ("Polysilicon", "#FF8095"), ("Contacts and vias", "#E9E7EC"), ("Metal1", "#C9A0FF"),
+          ("Metal2", "#FF7AC8"), ("Metal3", "#FF8A5A"), ("Metal4", "#FFAA55")]
+LAYER_KEY = ('<ul class="vf-key" aria-label="Layer colours, bottom to top">'
+             + "".join(f'<li><i style="background:{c}"></i>{name}</li>' for name, c in LAYERS) + '</ul>')
+
+
 def round_card(numbers, line, drand, full):
     """One blind round as a card: three big numbers, one line, the public randomness round as a badge. The full
     paragraph, with its links, is in the fold."""
@@ -517,7 +524,7 @@ def demos_page():
     cards = [("MIDI keyboard", clip("midi-synth", 640, 360, "recording of a MIDI keyboard playing notes that the FPGA board sounds", True),
               "A Mac reads the keys and writes Chronium’s registers. Chronium makes every audio sample.",
               source(f"{lab}/synth/readings.txt", "Logs")),
-             ("USB keyboard", clip("usb-keyboard-mac", 960, 540, "recording of the FPGA board typing into a Mac text editor as a USB keyboard", False),
+             ("USB keyboard", clip("usb-keyboard-card", 640, 360, "recording of the FPGA board typing into a Mac text editor as a USB keyboard", False),
               "Chronium types into a Mac’s text editor as a low-speed USB keyboard. Python on the Mac supplied the key codes.",
               source("test/board/2026-12-10-usb-keyboard-mac-session/README.md", "Records")),
              ("UART on the scope", clip("scope-grid-clip", 640, 360, "recording of an oscilloscope screen: a UART’s edges pile up on evenly spaced lines", False),
@@ -650,7 +657,7 @@ def writeup_page(text, render, extra=None):
     markup = phone_picture(markup)
     # The layer render stands in a vaporwave frame: pixel pillars either side, a sun above, a grid floor under it.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="media/render/exploded/[^>]*>)',
-                    r'<figure class="wu-fig vframe"><span class="vf-stage"><i class="vf-sun"></i><i class="vf-col"></i>\1<i class="vf-col"></i><i class="vf-floor"></i></span>', markup)
+                    r'<figure class="wu-fig vframe"><span class="vf-stage"><i class="vf-sun"></i><i class="vf-col"></i>\1<i class="vf-col"></i></span>' + LAYER_KEY, markup)
     # The USB keyboard run of 10 Dec: the markdown shows the screenshot and links the clip; the site plays the clip next to
     # it in the site's own player (report.js, mediaPlayer). The clip's poster is its first frame, the board.
     usb = re.search(r'<figure class="wu-fig">\s*(<img [^>]*usb-keyboard-mac-textedit\.png[^>]*>)\s*<figcaption>.*?</figcaption></figure>', markup, flags=re.S)

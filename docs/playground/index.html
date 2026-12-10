@@ -320,18 +320,11 @@ details.more .note { margin-top: 6px; font-style: normal; font-size: 14.5px; max
 details.how-fold { margin-top: 24px; border: 2px solid var(--rule); padding: 10px 14px; }
 details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .dare { margin-top: 20px; }
-/* Round 8: the example buttons and every header in the pixel font; every header band a stepped (pixelated) run of
-   the site's pink to cyan, with a dithered lower edge. */
-.ex, .panel > header h2, .panel > header .tab, details.more > summary, details.how-fold > summary, details.settings > summary,
-.section h3, .lbl, .how h2 { font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; }
-.ex { font-size: 13px; padding: 7px 12px; }
-.panel > header { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%);
-  background: repeating-linear-gradient(90deg, #17141B 0 4px, transparent 4px 8px) bottom / 100% 4px no-repeat, var(--band);
-  padding: 6px 12px 9px; image-rendering: pixelated; }
-.panel > header h2 { font-size: 14px; }
-.top::after { background: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); height: 4px; }
-.how h2 { font-size: 15px; text-transform: uppercase; color: #C9A0FF; }
-details.how-fold > summary, details.more > summary { font-size: 12px; }
+/* Rounds 8 and 9: the example buttons in the pixel font. Headers keep the page's readable font, on a band that is a
+   stepped (pixelated) run of the site's pink to cyan. */
+.ex { font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; padding: 7px 12px; }
+.panel > header { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); padding: 5px 12px; }
+.top::after { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); height: 4px; }
 </style>
 </head>
 <body>
