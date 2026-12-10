@@ -21,7 +21,7 @@ and the resizer logs of the same run).
 | Clock skew | 0.5 to 0.7 ns |
 | Repair buffers | 13,079 cells, 159,898 µm², about 30% of standard-cell area; 3,818 hold buffers (2,316 of 2,430 flip-flop endpoints needed hold repair) and 3,958 placement-timing buffers |
 | Fan-out | two max-fan-out violations at each corner against the project's own limit of 8 (no slew or capacitance violation) |
-| Density | placement capped at 55% (60% and 65% did not route); utilisation 61.4% with macros, 53.0% of the area the macros leave |
+| Density | placement density setting 55% (60% and 65% did not route); timing-driven placement raised its own target to 60.5% (`GPL-0110`); utilisation 61.4% with macros, 53.0% of the area the macros leave |
 | DRC, LVS, antenna | 0, 0, 0 (KLayout full deck; Netgen with cells and SRAMs as black boxes; [GDS read-back](layout-eq.md) checks the cell shapes and wiring) |
 | Simulation | timed gate level at 50 MHz only (cell delays from the SDF, run 48388480514); nothing simulated at 66 MHz |
 

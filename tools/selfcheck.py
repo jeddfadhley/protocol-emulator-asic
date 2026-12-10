@@ -42,21 +42,15 @@ SUPERSEDED = [r"64 for a CAN receiver", r"`eth_tx` 16, `eth_rx` 15", r"4\.6 hour
 
 # README phrase -> sitenums key. Each regex captures the number README states.
 README_NUMS = [
-    (r"Setup (\+[\d.]+) ns slow", "signoff-slack", lambda v: v.replace(" ns", "")),
+    (r"setup (\+[\d.]+) ns slow", "signoff-slack", lambda v: v.replace(" ns", "")),
     (r"(\d+ of \d+) tests pass at the slow, typical and fast", "gl-timed-count", None),
     (r"\*\*(\d+ of \d+)\*\*: sigrok logic-level decoders accept", "blind-total", None),
-    (r"(\d+) by the end of Round 3", "blind-first", None),
-    (r"and (\d+) in Round 4 \(second attempts", "blind-second", None),
-    (r"(\d+) strict and \d+ raw after Round 3", "round3-strict", None),
-    (r"\d+ strict and (\d+) raw after Round 3", "round3-raw", None),
-    (r"Round 4, (\d+ of \d+) \(", "round4", None),
-    (r"The 68 are (\d+ protocols and \d+ measurement decoders);", "blind-split", None),
-    (r"(\d+) of the protocols and all \d+ measurement decoders were new", "blind-new", lambda v: v.split()[0]),
+    (r"(\d+) of 68 at the first attempt", "blind-first", None),
+    (r"The 68 are (\d+ protocols and \d+ measurement decoders)\.", "blind-split", None),
     (r"Of the (\d+) shipped pin-writing configurations", "timing-writers", None),
     (r"pin-writing configurations, (\d+) qualify", "timing-fixed", None),
     (r"qualify for the all-data guarantee and (\d+) are flagged", "timing-flagged", None),
     (r"(\d+ of \d+) decode \(\[", "blind60-rtl", None),
-    (r"(written by fresh AI agents; not a hidden test)", "blind-access-short", None),
     (r"`eth_tx_fcs`\]\([^)]*\) (\d+)", "eth-tx-fcs", None),
     (r"`eth_rx_line`\]\([^)]*\) (\d+)", "eth-rx-line", None),
     (r"USB low-speed device \((\d+) instructions\)", "usb-dev", None),
@@ -68,7 +62,7 @@ README_NUMS = [
     (r"Sequential equivalence, ([\d,]+) comparison points", "eq-points", None),
     (r"\[(\d+)\]\([^)]*\) \(the `formal-pads` workflow name", "isa-run", None),
     (r"Run Chronium at \*\*(\d+ MHz)\*\*", "run-clock", None),
-    (r"signed off at (\d+ MHz) \(", "signoff-clock", None),
+    (r"passes the template STA at (\d+ MHz) \(", "signoff-clock", None),
 ]
 
 # Other wordings of the claim. The claim is sitenums.STORY_SENTENCE / STORY_SHORT, verbatim.
@@ -233,9 +227,12 @@ def main():
             bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
         if STORY_CONDITION not in text:
             bad.append(f"{rel}: does not contain sitenums.STORY_CONDITION (the claim's condition) verbatim")
-    for rel in ["README.md", "docs/writeup.md"]:
+    # The README keeps short evidence cells (panel round 4): the headline there, the full sub-line in the write-up.
+    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/writeup.md", ("BLIND_HEADLINE", "BLIND_SUBLINE"))):
         text = (ROOT / rel).read_text()
         for name, value in (("BLIND_HEADLINE", BLIND_HEADLINE), ("BLIND_SUBLINE", BLIND_SUBLINE)):
+            if name not in names:
+                continue
             if value not in text:
                 bad.append(f"{rel}: does not contain sitenums.{name} verbatim")
     for rel in LIMITS_PAGES:

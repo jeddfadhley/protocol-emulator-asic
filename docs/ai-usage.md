@@ -228,7 +228,7 @@ happened. Each was caught by a check, not by luck.
 | Five blind sweep agents broke the access rules (shared files) | the sandbox audit; those five count only in the raw total, and passed again in Round 4 under full isolation |
 | 120 of 300 tool-chosen mutants did not build in run 48221255573 ([mutation-survivors.md](mutation-survivors.md)), so its 171 of 180 is a score on 180 | its build log; the page states the score out of the 180 that built |
 | A timed gate-level run reported a pass with 1,551 cells carrying no delays | reading the SDF annotation log; the SDF step was fixed (`test/sdf.mk`) before run 48388480514 |
-| The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside them |
+| The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside the WS2812 windows; the spec audit then found the 1-bit low time under the WS2812B V5 minimum, and the lengthened program has no board capture yet |
 | The DMX-to-LED bridge's predicted 120 ns window was one clock off | the board capture; the width was right, the position was corrected after the run, and the write-up says so |
 | Headline wording claimed more than the runs showed (simulated cell delays called real delays, a rerun mutation score called pre-declared, a 68-of-68 headline where the pre-registered count was 67) | a five-judge review (10 Dec); each is reworded to what the run shows |
 

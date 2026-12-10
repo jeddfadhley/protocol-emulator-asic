@@ -627,3 +627,13 @@ img.sized {height:auto}
 
 /* Panel round 3 (judge 4): the write-up's --timing listing scrolled sideways on phones; wrap it there instead. */
 @media (max-width:600px){.writeup pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:16px}}
+/* Phones (panel round 4): the write-up's dense drawings keep a legible size and scroll sideways inside their card
+   instead of shrinking to 5 px text. The page itself never scrolls sideways. */
+@media(max-width:700px){
+ .writeup .wu-fig:has(img[src*="v5-block-diagram"]),.writeup .wu-fig:has(img[src*="wu-tick-ruler"]),.writeup .wu-fig:has(img[src*="wu-ws2812"]),
+ .writeup .wu-fig:has(img[src*="board-reflex"]),.writeup .wu-fig:has(img[src*="board-bridge"]) {overflow-x:auto}
+ .writeup .wu-fig img[src*="v5-block-diagram"],.writeup .wu-fig img[src*="wu-tick-ruler"],.writeup .wu-fig img[src*="wu-ws2812"],
+ .writeup .wu-fig img[src*="board-reflex"],.writeup .wu-fig img[src*="board-bridge"] {min-width:640px;max-width:none;max-height:none;width:640px}
+ .writeup .wu-fig:has(img[src*="v5-block-diagram"])::before,.writeup .wu-fig:has(img[src*="wu-tick-ruler"])::before,
+ .writeup .wu-fig:has(img[src*="wu-ws2812"])::before {content:"Scroll sideways →";display:block;font-size:13px;color:var(--muted);margin-bottom:6px;position:sticky;left:0}
+}

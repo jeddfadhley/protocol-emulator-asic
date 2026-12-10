@@ -61,6 +61,7 @@ Verdict: **PASS**. Re-check: `python3 tools/check_witness.py test/board/2026-12-
 
 ## Notes
 
+- Correction (spec audit): WS2812 here is the d41a6622 program (a 1 = 6 ticks high + 4 low) measured against the WS2812 table only. Against the WS2812B V5 datasheet (T1L 580-1000 ns) its T1L of 470 to 480 ns fails. The shipped program was changed after this run (a 1 = 6 high + 5 low, T1L 600 ns at 50 MHz) and has no board capture yet. The captures, measured values and verdicts in this record are unchanged.
 - Push-pull copies: 1-Wire and DALI normally drive the bus open-drain (PIN_OE); these runs use copies with pindirs turned into pins and the levels inverted. No device answered: no ACK, no presence pulse, CAN's ACK slot is recessive.
 - Replayed waveforms: NEC and DMX have no transmit program on the chip. replay.pasm plays a host-computed edge list: the chip places each edge, the waveform comes from the host.
 - 64 idle samples are added in front of each trace (the capture starts at the trigger edge); they are the only samples not measured.
