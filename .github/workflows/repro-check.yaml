@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 90
     env:
       REPO_URL: https://github.com/jeddfadhley/protocol-emulator-asic.git
-      CLONE_BRANCH: main
+      CLONE_BRANCH: repro-check   # the branch with the doc fixes under test; main otherwise
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Baseline of a desktop install (container only)
@@ -34,8 +34,8 @@ jobs:
           # A fresh Ubuntu 24.04 desktop already has these; the bare docker image does not.
           export DEBIAN_FRONTEND=noninteractive
           apt-get update -qq
-          apt-get install -y -qq sudo curl ca-certificates python3 tzdata > /dev/null
-          echo "baseline: sudo curl ca-certificates python3 tzdata"
+          apt-get install -y -qq sudo curl ca-certificates python3 tzdata git > /dev/null
+          echo "baseline: sudo curl ca-certificates python3 tzdata git"
       - name: Stranger session
         shell: bash
         run: |
@@ -56,18 +56,19 @@ jobs:
           }
           T_ALL=$(now)
 
-          # 1. Native tools, as test/README.md "Running the checks locally" gives them (README links there).
-          if [ "$(uname)" = Darwin ]; then
-            step native "brew install python@3.12 icarus-verilog yosys yices2 node"
-          else
-            # A new desktop has fresh package lists; GitHub's images and docker do not always.
-            step aptupdate "sudo apt-get update -qq"
-            step native "yes | sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs"
-          fi
-
-          # 2. Fresh clone of the public repository.
+          # 1. Fresh clone of the public repository (git is the one thing assumed besides the OS).
           step clone "git clone --depth 1 --branch $CLONE_BRANCH $REPO_URL $W/repo"
           cd "$W/repo"; git log -1 --format='%H %s' | tee "$LOG/commit"
+
+          # 2. Native tools, as the write-up's "Once" line gives them.
+          native_cmd() { python3 -c 'import re,sys; t=open("docs/writeup.md").read(); once=[l for l in t.splitlines() if l.startswith("Once")][0]; print(re.search(sys.argv[1]+r" `([^`]+)`", once).group(1))' "$1"; }
+          if [ "$(uname)" = Darwin ]; then
+            step native "$(native_cmd macOS)"
+          else
+            # A new desktop has fresh package lists; docker images do not.
+            step aptupdate "sudo apt-get update -qq"
+            step native "yes | $(native_cmd 'Ubuntu 24.04')"
+          fi
 
           # OSS CAD Suite on PATH (Ubuntu): the latest linux-x64 release from the linked releases page.
           if [ "$(uname)" != Darwin ]; then
@@ -102,6 +103,8 @@ jobs:
             cd "$W/repo"
             step "$name" "$cmd"
           done 3< "$LOG/plan.tsv"
+          [ -f build/reproduce/cosim.log ] && { echo '--- cosim.log (tail)'; tail -n 60 build/reproduce/cosim.log; }
+          cp -R build/reproduce "$LOG/reproduce" 2>/dev/null
           python3 -c "print(round($(now)-$T_ALL,1))" > "$LOG/total_s"
           echo "$(disk)" > "$LOG/disk_after_kb"
           du -sk "$W/repo" "$W/repo/.venv" "$W/repo/build" "$W/oss-cad-suite" 2>/dev/null | tee "$LOG/du.txt"
