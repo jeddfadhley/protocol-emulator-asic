@@ -60,7 +60,7 @@ $ python3 -m pemu.asm --timing programs/uart_tx.pasm
 
 So of the 47 shipped pin-writing configurations, 16 qualify by this tool, among them UART transmit and the SPI controller, and only `uart_tx` is proved end to end. I²C, USB, Ethernet, CAN, JTAG and SWD are flagged. For I²C, USB, Ethernet and CAN the protocol makes timing depend on the data; for JTAG and SWD it is the firmware's design (the host's command word sets the cycle count), and for WS2812 a firmware choice (a 1 bit is one tick longer than a 0) ([reasons](timing-table.md)).
 
-On the reference model with random data, 210,146 edges all fell on a listed tick, with 0 mismatches. This part is a test, not a proof. [Timing table](timing-table.md)
+On the reference model with random data, 209,458 edges all fell on a listed tick, with 0 mismatches. This part is a test, not a proof. [Timing table](timing-table.md)
 
 ## Measured on an FPGA board
 
