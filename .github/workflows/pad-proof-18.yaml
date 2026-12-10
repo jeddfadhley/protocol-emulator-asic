@@ -1,10 +1,20 @@
 # Pad-level timing proofs, one job per program the timing tool does not flag
 # (formal/padproof/ni_prog.v, formal/padproof/run.py). The list comes from
 # sw/pemu/timing.py itself. Results: docs/pad-proofs-18.md.
-# By hand: gh workflow run pad-proof-18.yaml [-f only="uart_tx ws2812"]
+# A new workflow file cannot be dispatched until it is on the default branch,
+# so formal-pads.yaml calls this one:
+#   gh workflow run formal-pads.yaml --ref <branch> -f padproof=all   (or -f padproof="uart_tx ws2812")
 name: pad-proof-18
 
 on:
+  workflow_call:
+    inputs:
+      only:
+        type: string
+        default: ''
+      budget:
+        type: string
+        default: '18000'
   workflow_dispatch:
     inputs:
       only:

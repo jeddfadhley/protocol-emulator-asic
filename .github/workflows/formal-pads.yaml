@@ -12,6 +12,10 @@ on:
         description: Run only the reflex theorem
         type: boolean
         default: false
+      padproof:
+        description: Run only the per-program pad proofs (formal/padproof); "all" or program names
+        type: string
+        default: ''
   workflow_call:
     inputs:
       ref:
@@ -24,7 +28,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  padproof:
+    if: ${{ inputs.padproof != '' && inputs.padproof != null }}
+    uses: ./.github/workflows/pad-proof-18.yaml
+    with:
+      only: ${{ inputs.padproof == 'all' && '' || inputs.padproof }}
+
   reflex:
+    if: ${{ !inputs.padproof }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -39,7 +50,7 @@ jobs:
         run: formal/lat_reflex.sh
 
   formal-pads:
-    if: ${{ !inputs.reflex_only }}
+    if: ${{ !inputs.reflex_only && !inputs.padproof }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -56,7 +67,7 @@ jobs:
         run: NI_JOBS=4 formal/ni_pad_sanity.sh
 
   formal-pads-ct:
-    if: ${{ !inputs.reflex_only }}
+    if: ${{ !inputs.reflex_only && !inputs.padproof }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
