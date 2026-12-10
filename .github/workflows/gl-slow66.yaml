@@ -218,9 +218,13 @@ jobs:
           seeds = range(s0, s0 + n)
           print(f"## Random programs at the pins, {os.environ['CLK_NS']} ns clock\n")
           print(open("res/gds.txt").read().splitlines()[0] + "\n")
-          print("| run | cases | clocks | MISO checks | pad changes (model) | mismatches | X samples | hidden pad diffs | same pins as RTL |")
+          print("| run | cases | clocks | MISO checks | pad changes (model) | mismatches | X samples | hidden pad diffs | same driven pins as RTL (after reset) |")
           print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
           bad = []
+          def vis(row):
+              def pad(e):
+                  return None if e is None else (e[0] & (0x7F00 | e[1]), e[1])
+              return (row[0], pad(row[1]), pad(row[2]))
           def trace(c, s):
               f = f"res/traces_{c}/trace-{s}.json.gz"
               return json.load(gzip.open(f, "rt")) if os.path.exists(f) else None
@@ -239,12 +243,16 @@ jobs:
                       a, b = trace("rtl", s), trace(c, s)
                       if a is None or b is None:
                           continue
-                      if a == b:
+                      # from the end of the case's reset (the first 10 rows hold the
+                      # previous case's or power-on state), pins as a board sees
+                      # them: 8-14 always, 0-7 where enabled, and MISO samples
+                      va, vb = [vis(x) for x in a[10:]], [vis(x) for x in b[10:]]
+                      if va == vb:
                           eq += 1
                       else:
                           diff += 1
-                          k = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
-                          bad.append(f"{c}: seed {s} pins differ from RTL first at row {k}: rtl {a[k]} gl {b[k]}")
+                          k = next(i for i, (x, y) in enumerate(zip(va, vb)) if x != y)
+                          bad.append(f"{c}: seed {s} pins differ from RTL first at row {k + 10}: rtl {va[k]} gl {vb[k]}")
                   same = f"{eq} / {eq + diff}"
               print(f"| {c} | {len(rs)} / {n} | {sum(r['clocks'] for r in rs):,} | {sum(r['miso_checks'] for r in rs):,} | "
                     f"{sum(r['pad_changes'] for r in rs):,} | {len(mm)} | {sum(r['x_samples'] for r in rs)} | "
