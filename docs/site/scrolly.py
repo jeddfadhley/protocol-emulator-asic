@@ -326,27 +326,33 @@ HOLDS = {
 }
 
 
-def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=46):
+def section(name, static, stage, steps, track=TRACK, pre=False, holds=(), first=46, floor=0):
     """One scroll section. static is what it replaces (shown whenever the stage is not); track is svh of scroll a step;
     first is the original per-step track, from which the phone track is PHONE times (plus the old 6 svh phone margin).
     holds: [(at, length)] stretches of scroll that leave the stage at f = at (scrolly.js).
     pre: until the scroll moment starts (the stage is not yet pinned), the stage shows its final state, so a page whose
-    stage is on the first screen never opens on an empty frame."""
+    stage is on the first screen never opens on an empty frame.
+    floor: f never goes below this, so the stage opens with its first step already drawn instead of an empty frame
+    (coordinator, 10 Dec: a reader or a screenshot saw a blank figure). Under reduced motion the static figure shows."""
     caps = "".join(f'<div class="sc-cap{" on" if i == 0 else ""}"><h3>{escape(head)}</h3><p>{body}</p></div>'
                    for i, (head, body) in enumerate(steps))
     pips = "".join(f'<li{" class=on" if i == 0 else ""}></li>' for i in range(len(steps)))
-    hint = ('<p class="sc-hint" data-k="o 0.05:1 0.3:0" aria-hidden="true"><span class="lab">Scroll</span>'
+    hint = (f'<p class="sc-hint" data-k="o {num(floor + 0.05)}:1 {num(floor + 0.3 * (1 - floor))}:0" aria-hidden="true"><span class="lab">Scroll</span>'
             '<svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path d="M3 0h1v5h1v1h-1v1h-1v-1h-1v-1h1zM1 4h1v1h-1zM5 4h1v1h-1z" fill="currentColor"/></svg></p>')
     total = len(steps) + sum(h for _, h in holds)          # the track is longer by the holds
     hold = (' data-holds="' + ",".join(f"{num(a)}:{num(h)}" for a, h in holds) + '"') if holds else ""
     style = f"--n:{num(total)};--track:{track}svh;--track-m:{num(PHONE * (first + 6))}svh"
-    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''}{hold} style="{style}">'
+    return (f'{SCRIPT}<div class="scrolly" id="sc-{name}" data-steps="{len(steps)}"{' data-pre="end"' if pre else ''}{f' data-min="{num(floor)}"' if floor else ''}{hold} style="{style}">'
             f'<div class="sc-static">{static}</div>'
             f'<div class="sc-pin"><div class="sc-stage">{stage}</div>'
             f'<div class="sc-foot"><ol class="sc-pips" aria-hidden="true">{pips}</ol>{hint}<div class="sc-caps">{caps}</div></div></div>'
             f'<div class="sc-track"></div></div>')
 
 
+# Where a stage starts: the claim opens with the usual-way traces and their late edges drawn (step 1 complete at f = 0.92).
+FLOORS = {"claim": 0.92}
+
+
 def scrolly(name, static, track=TRACK):
     stage, steps = SCENES[name](read_json(DOCS / "site/scrolly-uart.json"))
-    return section(name, static, stage, steps, track, holds=HOLDS.get(name, ()))
+    return section(name, static, stage, steps, track, holds=HOLDS.get(name, ()), floor=FLOORS.get(name, 0))
