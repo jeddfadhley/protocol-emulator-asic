@@ -30,7 +30,7 @@ The pipe's checks on the model are in `sw/tests/test_bridge.py`.
 | | Engine 0 (receiver) | Engine 1 (transmitter) |
 |---|---|---|
 | Program | `dmx_bridge_rx` | `ws2812_bridge` |
-| CLKDIV | 0 (one tick per clock) | 5 (120 ns ticks, 1.2 µs WS2812 bits) |
+| CLKDIV | 0 (one tick per clock) | 5 (120 ns ticks; WS2812 bits of 1.2 or 1.32 µs) |
 | Pin | DMX in: pin 10, `ui_in[2]` | WS2812 out: pin 13, `uo_out[5]` |
 | DMA | channel 0, RX: FIFO to RAM | channel 1, TX: RAM to FIFO |
 
@@ -59,8 +59,8 @@ parity. It then drops the 4 pads with `out null, 16` (autopull) and sends
 8 M bits. Its DMA reads at most 4 words ahead, so after the pads are dropped
 it reads only words the receiver has already written. The bit timing is
 `ws2812`'s own at CLKDIV 5:
-- a 1.2 µs bit;
-- a 0 high for 360 ns and low for 840 ns, a 1 high for 720 ns and low for 480 ns.
+- a 0 high for 360 ns and low for 840 ns (1.2 µs);
+- a 1 high for 720 ns and low for 600 ns (1.32 µs).
 
 **Why two flags.** One flag is one bit, so two frames finished while the
 transmitter is busy merge into one doorbell. The later frame then waits in
@@ -254,8 +254,7 @@ prediction:
 - **No error handling.** The start code is not checked: every frame is
   treated as dimmer data, as in `dmx_rx`. A frame with a framing error in a
   kept slot is cut short (see "Short frames").
-- **WS2812 bit timing.** At 50 MHz, `ws2812`'s 10 ticks give 1.2 µs bits.
-  This is 833 kbit/s against the nominal 800. A 0 is 360 ns high and 840 ns
-  low, a 1 720 ns high and 480 ns low: inside the +-150 ns windows of the
-  WS2812 datasheet (350/800, 700/600 ns) and the WS2812B (400/850,
-  800/450 ns).
+- **WS2812 bit timing.** At 50 MHz a 0 is 360 ns high and 840 ns low
+  (1.2 µs) and a 1 is 720 ns high and 600 ns low (1.32 µs): inside the
+  WS2812B V5 datasheet's windows and the +-150 ns windows of the WS2812 and
+  earlier WS2812B datasheets ([spec-audit.md](spec-audit.md)).

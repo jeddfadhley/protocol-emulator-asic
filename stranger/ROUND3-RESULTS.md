@@ -145,8 +145,11 @@ Transcripts and logs: local home paths replaced with `~`, the temp folder
 with `<tmp>`, the account name with `user`, family names with `<name>`
 ([scrub_round3.py](scrub_round3.py)). One opaque thinking signature in
 `transcripts-round3/i2c.jsonl` (line 91) was removed because a random
-substring matched the word list. The attempts themselves (`stranger/<decoder>/`)
-are byte-identical to the sandbox copies.
+substring matched the word list. The attempts themselves (`stranger/<decoder>/`) were
+not scrubbed: each folder has one commit, `e1db2dac`, pushed at 11:02 UTC on 9 Dec, before the
+drand round 34676212 that seeded the judge (16:00 UTC), and none has changed since. The sandboxes
+themselves are not published, so that the commit equals the sandbox copy cannot be checked from
+the repository.
 
 ## Still to do
 

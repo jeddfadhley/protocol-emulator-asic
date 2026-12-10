@@ -1,6 +1,6 @@
 # Power
 
-Estimated power of the Chronium tile from gate-level simulation of the routed layout, at the typical corner (1.20 V, 25 C) and a 50 MHz clock. Source: workflow run 48387097837 (`.github/workflows/power.yaml`, artifacts `power-table` and `power-<workload>`), on the layout of gds run 48342849016 (lock-candidate 05ab6850).
+Estimated power of the Chronium tile from gate-level simulation of the routed layout, at the typical corner (1.20 V, 25 C) and a 50 MHz clock. Source: workflow run 48387097837 (branch `power-report`, where `.github/workflows/power.yaml` runs under the workflow name `gl-timed`; artifacts `power-table` and `power-<workload>`), on the layout of gds run 48342849016 (lock-candidate 05ab6850).
 
 | workload (window) | total mW | internal | switching | leakage | SRAM macros | clock tree |
 |---|---:|---:|---:|---:|---:|---:|
@@ -34,5 +34,5 @@ The "SRAM macros" column is OpenSTA's Macro group: the four IHP RM_IHPSG13 macro
 
 - This is an estimate from liberty tables and extracted RC. It is not a measurement. The Tiny Tapeout I/O pads and the shared chip infrastructure are not included.
 - The windows are short (100-300 µs). The idle-dominated split makes the totals insensitive to window length; the VGA window starts in the frame's first lines, which are mostly blank.
-- Power scales with the clock. At the 66 MHz the layout was signed off at, the flow's own vectorless estimate is 17.9 mW (stapostpnr `nom_typ_1p20V_25C/power.rpt` in the same gds run). That is consistent with 13 mW × 66/50.
+- Power scales with the clock. At 66 MHz, the clock the layout passes static timing at, the flow's own vectorless estimate is 17.9 mW (stapostpnr `nom_typ_1p20V_25C/power.rpt` in the same gds run). That is consistent with 13 mW × 66/50.
 - The SDF's four SRAM macro entries are left out of the simulation. Icarus cannot parse their bus-bit IOPATHs, and the macro models are untimed. All standard cells are annotated.

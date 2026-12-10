@@ -1,6 +1,6 @@
 <title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent. Run its firmware in your browser.">
+<meta name="description" content="Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Run its firmware in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -98,8 +98,8 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 .section h3 { margin-bottom: 8.5px; }
 
 /* engine tabs: the current one underlined */
-.tabs { display: flex; gap: 4px; }
-.tab { border: 0; background: none; padding: 4px 8px; cursor: pointer; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tab { border: 0; background: none; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .tab .pname { font-family: var(--font-mono); font-size: 12px; margin-left: 4px; text-transform: none;
   letter-spacing: 0; font-weight: 400; }
@@ -153,6 +153,12 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
   border-bottom: 1px solid var(--rule); min-height: 37px; overflow-wrap: anywhere; }
 .asm.ok::before { content: "✓ "; color: var(--edge); }
 .asm.err { text-decoration: underline; text-decoration-color: var(--model); }
+/* the timing tool's verdict on the program in the editor */
+.timing { padding: 8.5px 17px; font-size: 13px; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--rule); overflow-wrap: anywhere; }
+.timing.qualifies { border-left-color: var(--ok); }
+.timing.flagged, .timing.incomplete { border-left-color: var(--bad); }
+.timing .why { display: block; font-size: 12px; opacity: .75; margin-top: 2px; }
+.timing code { font-family: var(--font-mono); }
 
 /* settings */
 details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-position: inside; }
@@ -220,6 +226,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 .dare .verdict.held { border-color: var(--ok); }
 .dare .verdict.moved, .dare .verdict.error { border-color: var(--bad); }
 .dare .verdict b { display: block; }
+.dare .verdict .why { display: block; margin-top: 8px; }
+.dare .verdict .why b { display: inline; }
 .dare svg { display: block; width: 100%; height: auto; margin-top: 6px; }
 @media (max-width: 1080px) { .dare-grid { grid-template-columns: minmax(0, 1fr); } .dare-grid > * + * { border-left: 0; border-top: 1px solid var(--rule); } }
 .how { margin-top: 34px; padding-top: 25.5px; border-top: 1px solid var(--rule);
@@ -336,6 +344,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         </div>
       </div>
       <div class="asm" id="asm"></div>
+      <div class="timing" id="timing" aria-live="polite"></div>
       <details class="settings" id="settings">
         <summary>Engine settings</summary>
         <div class="cfg" id="cfg"></div>
@@ -373,7 +382,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -448,8 +457,9 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     state.ex = ex;
     document.querySelectorAll(".ex").forEach((b) => b.setAttribute("aria-selected",
       String(b.id === (ex.tour ? "ex-tour" : "ex-" + ex.id))));
-    state.sources = ex.engines.map((e) => (e ? (e.source || D.programs[e.prog]) : ""));
-    state.cfgs = ex.engines.map((e) => PL.cfgOf(e ? e.cfg : {}));
+    const engines = [0, 1, 2].map((e) => ex.engines[e] || null);   // the chip's three engines
+    state.sources = engines.map((e) => (e ? (e.source || D.programs[e.prog]) : ""));
+    state.cfgs = engines.map((e) => PL.cfgOf(e ? e.cfg : {}));
     state.inputs = Object.fromEntries((ex.inputs || []).map((i) => [i.id, i.value]));
     state.engine = 0;
     state.session = null; state.result = null; state.audio = null;
@@ -485,7 +495,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   function buildTabs() {
     const tabs = $("tabs");
     tabs.innerHTML = "";
-    [0, 1].forEach((e) => {
+    [0, 1, 2].forEach((e) => {
       const b = document.createElement("button");
       b.className = "tab"; b.setAttribute("role", "tab"); b.id = "tab-" + e;
       const name = (state.sources[e].match(/^\s*\.program\s+(\S+)/m) || [])[1];
@@ -505,7 +515,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const MNEM = /^(\s*)(jmp|wait|in|out|push|pull|mov|set|clr|skip|wake|nop)\b/i;
+  const MNEM = /^(\s*)(ljmp|jmp|wait|in|out|push|pull|mov|set|clr|skip|wake|nop|page|mput|mget)\b/i;
   function highlightLine(line) {
     let code = line, comment = "";
     const m = /;|\/\//.exec(line);
@@ -555,7 +565,44 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       box.textContent = `${p.code.length} of 512 words · wrap ${p.wrap_bottom}–${p.wrap_top}` +
         (p.side_count ? ` · side-set ${p.side_count}${p.side_pindir ? " pindirs" : ""}` : "");
     }
+    renderTiming();
     syncScroll();
+  }
+
+  // ------------------------------------------------------------ timing verdict
+  // The timing tool (sw/pemu/timing.py) is Python, with no browser port, so the
+  // page shows the verdicts build.py computed for the programs it loads (D.timing).
+  const TABLE = "https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/timing-table.md";
+  const thresh = (v) => (v & 15) || 16;
+  function timingVerdict(source, cfg) {
+    const mine = D.timing.filter((v) => (v.prog ? D.programs[v.prog] : v.source) === source);
+    if (!mine.length) return { kind: "edited" };
+    const same = (v) => Object.keys(v.cfg).every((k) => (k.endsWith("thresh") ? thresh(cfg[k]) : !!cfg[k]) === v.cfg[k]);
+    return mine.find(same) || { kind: "settings", config: mine[0].config };
+  }
+  function timingText(v) {
+    const code = (t) => `<code>${esc(t)}</code>`;
+    if (v.kind === "qualifies") return "<b>Timing tool: qualifies.</b> The data can't move an edge.";
+    if (v.kind === "none") return "<b>Timing tool:</b> this program writes no output pins.";
+    if (v.kind === "incomplete") return "<b>Timing tool: incomplete.</b> Its search stopped at its limit, so there is no guarantee.";
+    if (v.kind === "flagged") {
+      const [line, src, why] = v.flags[0], more = v.flags.slice(1).map((f) => f[0]);
+      return `<b>Timing tool: flagged.</b> Line ${line} (${code(src)}) branches on data (${esc(why)}).`
+        + (more.length ? ` Also line${more.length > 1 ? "s" : ""} ${more.join(", ")}.` : "");
+    }
+    if (v.kind === "settings") return `<b>Timing tool: not run for these settings.</b> Its verdict is for ${esc(v.config)}.`;
+    return "<b>Timing tool: not run on edited code.</b> It runs in Python: "
+      + `${code("python3 -m pemu.timing file.pasm")}. The dare below tests a program by running it.`;
+  }
+  function renderTiming() {
+    const box = $("timing"), src = state.sources[state.engine];
+    if (!src.trim()) { box.hidden = true; return; }
+    const v = timingVerdict(src, state.cfgs[state.engine]);
+    box.hidden = false;
+    box.className = "timing " + v.kind;
+    box.innerHTML = timingText(v) + (v.config && v.kind !== "settings"
+      ? `<span class="why">Computed when this page was built (settings: ${esc(v.config)}; X, Y and CRC: any value the host sets). The tool is tested, not proved. `
+        + `<a href="${TABLE}" target="_blank" rel="noopener">Its verdict on every shipped program</a>.</span>` : "");
   }
 
   function syncScroll() {
@@ -587,7 +634,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const f = document.createElement("input");
       f.type = "number"; f.min = lo; f.max = hi; f.value = k === "out_count" || k.endsWith("thresh") ? (c[k] || 16) : c[k];
       f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; };
+      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; renderTiming(); };
       l.appendChild(f);
       box.appendChild(l);
     });
@@ -596,7 +643,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       l.className = "check";
       const f = document.createElement("input");
       f.type = "checkbox"; f.checked = !!c[k]; f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = f.checked; };
+      f.onchange = () => { c[k] = f.checked; renderTiming(); };
       l.append(f, label);
       box.appendChild(l);
     });
@@ -801,17 +848,17 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 
   function renderRegs() {
     const s = state.session, c = s.core;
-    const eng = [0, 1].map((e) => (s.progs[e] ? c.engines[e] : null));
+    const eng = [0, 1, 2].map((e) => (s.progs[e] ? c.engines[e] : null));
     const cell = (e, f) => (e ? f(e) : "—");
     const fifo = (q) => (q.length ? q.map((w) => w.toString(16).padStart(4, "0")).join(" ") : "empty");
     const st = (e) => {
-      if (!(c.ctrl >> e & 1)) return '<span class="pill off">stopped</span>';
+      if (!c.enabled(e)) return '<span class="pill off">stopped</span>';
       const g = c.engines[e];
       if (g.timed_out) return '<span class="pill stall">timed out</span>';
       return g.stalled ? '<span class="pill stall">waiting</span>' : '<span class="pill run">running</span>';
     };
     const rows = [
-      ["State", (e) => st(e === eng[0] ? 0 : 1)],
+      ["State", (e) => st(eng.indexOf(e))],
       ["PC (line)", (e) => { const i = eng.indexOf(e); return `${e.pc} (line ${s.pcLine(i) || "?"})`; }],
       ["X", (e) => `${hex(e.x)} <span style="color:var(--muted)">${e.x}</span>`],
       ["Y", (e) => `${hex(e.y)} <span style="color:var(--muted)">${e.y}</span>`],
@@ -823,11 +870,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       ["RX FIFO", (e) => fifo(e.rxf)],
     ];
     const bits = (v, n) => v.toString(2).padStart(n, "0").replace(/(\d{4})(?=\d)/g, "$1 ");
-    $("regs").innerHTML = `<table><thead><tr><th></th><th>Engine 0</th><th>Engine 1</th></tr></thead><tbody>` +
-      rows.map(([name, f]) => `<tr><th>${name}</th><td>${cell(eng[0], f)}</td><td>${cell(eng[1], f)}</td></tr>`).join("") +
-      `<tr><th>FLAGS</th><td colspan="2">${bits(c.flags, 8)}</td></tr>` +
-      `<tr><th>PIN_OUT (15…0)</th><td colspan="2">${bits(c.pin_out, 16)}</td></tr>` +
-      `<tr><th>PIN_OE (15…0)</th><td colspan="2">${bits(c.pin_oe, 16)}</td></tr></tbody></table>`;
+    $("regs").innerHTML = `<table><thead><tr><th></th><th>Engine 0</th><th>Engine 1</th><th>Engine 2</th></tr></thead><tbody>` +
+      rows.map(([name, f]) => `<tr><th>${name}</th>${eng.map((e) => `<td>${cell(e, f)}</td>`).join("")}</tr>`).join("") +
+      `<tr><th>FLAGS</th><td colspan="3">${bits(c.flags, 8)}</td></tr>` +
+      `<tr><th>PIN_OUT (15…0)</th><td colspan="3">${bits(c.pin_out, 16)}</td></tr>` +
+      `<tr><th>PIN_OE (15…0)</th><td colspan="3">${bits(c.pin_oe, 16)}</td></tr></tbody></table>`;
   }
 
   // ------------------------------------------------------------ waveform
@@ -1332,7 +1379,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
           r.ok = ok3 && r.bits53 === 432 && $("tour-res").className.includes("ok");
           tour.setDiv(3);
         } else if (id === "two") {
-          r.ok = $("tour-res").className.includes("ok") && state.session.progs.every(Boolean);
+          r.ok = $("tour-res").className.includes("ok") && state.session.progs.filter(Boolean).length === 2;   // engines 0 and 1; engine 2 idle
         } else if (id === "own") {
           const before = $("tour-res").className.includes("ok");
           $("code").value = T.BLINK.replace(/\[7\]/g, "[3]");
@@ -1477,6 +1524,10 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
               : `The runs write pins on different ticks from tick ${r.moved}. `)
             + `Responsible: ${lineRef(r)}, which decided differently in the two runs at tick ${r.parted}. `
             + "This program is outside the guarantee, which holds for programs whose branches and waits do not depend on the data.";
+        }
+        const v = timingVerdict(code.value, PL.cfgOf(D.CFG));
+        if (v.kind !== "edited") {
+          out.innerHTML += `<span class="why">${timingText(v)}</span>`;
         }
         draw(r);
       }, 20);

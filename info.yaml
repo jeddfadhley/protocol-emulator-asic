@@ -3,7 +3,7 @@ project:
   title:        "Chronium"      # Project title
   author:       "Jedd Fadhley"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved, and assumes flags and FIFO levels are data-independent."      # One line description of what your project does
+  description:  "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000      # Run clock. Constrained and signed off at 66 MHz (src/config.json); run at 50 MHz.
 

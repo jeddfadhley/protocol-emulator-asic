@@ -26,24 +26,24 @@ def stops():
     p = lambda *k: f"{mm2(rows, *k)[1]:.1f}%"
     chip = lambda key, label: f'<span class="chip" style="--c:{COL[key]}"></span>{label}'
     return [
-        (0, [], "The whole tile",
-         "This is Chronium’s signed-off layout, drawn from the GDS file: one Tiny Tapeout tile of 1,724 × 711 µm on IHP’s "
+        (0, [], "The whole block",
+         "This is Chronium’s signed-off layout, drawn from the GDS file: one Tiny Tapeout block of 8 × 4 tiles, 1,724 × 711 µm, on IHP’s "
          "130 nm process. The metal layers are pulled apart so you can see them. Orange stripes and posts carry power, "
          "blue, pink and purple are signal wires, and the four pale blocks along the front are memories. "
-         f"About {p('unused')} of the tile is empty space or filler cells.",
+         f"About {p('unused')} of the block is empty space or filler cells.",
          "Sign-off run 48342849016; layer heights exaggerated"),
         (1, ["pins"], "Pins",
          f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge, within 191 µm of the corner. "
-         "The tile has no pads of its own: Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
+         "The block has no pads of its own: Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
          "Pin positions: DEF (exact)"),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
          f"Each engine runs its own program on its own pins. The squares show where the placer put each engine’s logic: "
          f"{chip('engine0', 'Engine 0')}, {chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about "
-         f"{a('engine0')} ({p('engine0')} of the tile) each.",
+         f"{a('engine0')} ({p('engine0')} of the block) each.",
          "Approximate: squares where one engine owns 40% of the cell area, from netlist matching"),
         (3, ["imem0", "imem1", "imem2"], "Program memories",
          f"Each engine reads its program from its own SRAM of 512 words × 16 bits ({chip('sram', 'outlined')}). "
-         f"The three blocks are identical: {a('imem0')} each, {p('imem0', 'imem1', 'imem2')} of the tile together.",
+         f"The three blocks are identical: {a('imem0')} each, {p('imem0', 'imem1', 'imem2')} of the block together.",
          "SRAM positions: DEF (exact)"),
         (4, ["pram", "dma"], "Packet RAM and DMA",
          f"The taller block is the packet RAM, 1,024 words × 16 bits ({a('pram')}). The three engines share it through "
@@ -57,7 +57,7 @@ def stops():
         (6, [], "Up close",
          "About 500 µm across. The orange straps carry power over two layers of signal wiring, and the posts under them "
          "take it down to the cells. "
-         f"Shared glue logic and the clock tree take another {p('other')} of the tile.",
+         f"Shared glue logic and the clock tree take another {p('other')} of the block.",
          "Close-up of the signed-off GDS"),
     ]
 
@@ -119,7 +119,7 @@ def tour_page(viewer):
     config = json.dumps({"w": w, "h": h, "stills": stills}, separators=(",", ":"))
     return (
         '<div class="doc"><div class="doc-main"><header class="doc-head"><h1>Layout tour</h1>'
-        '<p class="lead">Scroll through Chronium’s signed-off layout, from the whole tile down to the wiring.</p></header></div></div>'
+        '<p class="lead">Scroll through Chronium’s signed-off layout, from the whole block down to the wiring.</p></header></div></div>'
         '<script>document.documentElement.classList.add("tour-js")</script>'
         f'<div class="tour" id="tour"><div class="stage" aria-hidden="true"><div class="world" style="width:{w}px;height:{h}px">{imgs}'
         f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect class="dim" x="-2000" y="-2000" width="4400" height="4200"/>'

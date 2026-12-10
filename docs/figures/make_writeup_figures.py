@@ -420,10 +420,11 @@ def claim():
 # ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
 def ws2812_windows():
     # Limits and measured values: the board capture witness (test/board/2026-12-09-capture/witness.json).
-    # New firmware: sw/programs/ws2812.pasm at CLKDIV 5 (120 ns ticks): 0 = 3 + 7 ticks, 1 = 6 + 4 ticks.
+    # Current firmware: sw/programs/ws2812.pasm at CLKDIV 5 (120 ns ticks): 0 = 3 + 7 ticks, 1 = 6 + 5 ticks
+    # (a 1 was 6 + 4 until the spec audit, docs/spec-audit.md).
     wit = json.load(open(os.path.join(HERE, "..", "..", "test", "board", "2026-12-09-capture", "witness.json")))
     rows = [l for l in wit["limits"] if l["param"].startswith("WS2812 T")]
-    fixed = {"T0H": 3 * 120, "T1H": 6 * 120, "T0L": 7 * 120, "T1L": 4 * 120}
+    fixed = {"T0H": 3 * 120, "T1H": 6 * 120, "T0L": 7 * 120, "T1L": 5 * 120}
     s = Svg(300, "WS2812 pulse widths against the datasheet",
             "Four rows, one per WS2812 pulse: 0-bit high, 1-bit high, 0-bit low, 1-bit low. Each shows the "
             "datasheet's window (nominal plus or minus 150 ns), the width measured on the board on 9 December, and "

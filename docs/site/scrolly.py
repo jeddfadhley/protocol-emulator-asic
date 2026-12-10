@@ -25,9 +25,13 @@ def num(v):
     return f"{v:.3f}".rstrip("0").rstrip(".") or "0"
 
 
+REMAP = None   # optional map of keyframe times, set while one scene is drawn (see claim)
+
+
 def K(**props):
     """data-k attribute: K(o=[(0, 0), (1, 1)], x=[(1, 0), (2, 300)])."""
-    return ' data-k="' + ";".join(p + " " + " ".join(f"{num(a)}:{num(b)}" for a, b in kf) for p, kf in props.items()) + '"'
+    at = REMAP or (lambda f: f)
+    return ' data-k="' + ";".join(p + " " + " ".join(f"{num(at(a))}:{num(b)}" for a, b in kf) for p, kf in props.items()) + '"'
 
 
 def fade(a, b=None, out=None):
@@ -124,16 +128,31 @@ def scene_claim(d, narrow):
     return svg(W, H, label, "".join(s), narrow), gone, worst * ns
 
 
+def claim_time(f):
+    """Panel round 3 (judge 4): the empty grid was a step of its own. The grid now draws in the first third of step 1
+    and the usual transmitter's drift fills the rest of it; Chronium's traces are step 2."""
+    if f <= 1:
+        return 0.35 * f
+    if f <= 2:
+        return 0.35 + 0.65 * (f - 1)
+    return f - 1
+
+
 def claim(d):
-    w, gone, late = scene_claim(d, False)
-    n, _, _ = scene_claim(d, True)
+    global REMAP
+    REMAP = claim_time
+    try:
+        w, gone, late = scene_claim(d, False)
+        n, _, _ = scene_claim(d, True)
+    finally:
+        REMAP = None
     a, b = d["runs"]
     grid = d["write_ticks"]
     steps = [
-        ("A program fixes when a pin may change", f"This UART transmitter writes its pin only at ticks {grid[0]}, {grid[1]}, {grid[2]} … {grid[-1]}."),
         ("The usual way: the data moves the edges",
-         f"Two bytes from a program that tests each bit and branches: edges land up to {late:.0f} ns late. "
-         + '<a href="scrolly_branchy.pasm">That program</a>' + " is a Chronium program written that way, not a shipped one; the assembler flags it."),
+         f"The dashed lines are the ticks at which this UART transmitter may write its pin ({grid[0]}, {grid[1]}, {grid[2]} … {grid[-1]}). "
+         f"Send two different bytes the usual way, testing each bit, and the edges drift up to {late:.0f} ns. "
+         + '<a href="scrolly_branchy.pasm">That program</a>' + "."),
         ("Different data. Same edge times.",
          f"The shipped transmitter: {gone} edges vanish, none moves. So the possible edge times can be calculated in advance, and timing reveals nothing beyond which of the listed edges happened."),
     ]
@@ -302,7 +321,7 @@ SCENES = {"claim": claim, "ladder": ladder}
 # scroll with no change, (at f, length in steps), after each key stage: the reader sees the payoff before the next stage.
 TRACK, PHONE = 105, 1.5
 HOLDS = {
-    "claim": [(0.8, 0.3), (1.9, 0.8), (2.65, 0.6)],   # grid drawn; the usual edges drifted; Chronium's did not
+    "claim": [(0.935, 0.8), (1.65, 0.6)],   # the usual edges drifted; Chronium's did not (times after claim_time)
     "ladder": [(0.85, 0.35), (1.85, 0.35), (2.85, 0.35), (3.85, 0.35), (4.6, 0.5)],
 }
 

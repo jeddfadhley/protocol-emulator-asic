@@ -109,7 +109,7 @@ class LineRecorder:
 def ws2812_frames(changes, clkdiv_b=CLKDIV_B, gap=None):
     """Split the WS2812 line into frames (a low longer than `gap` clocks
     ends one) and decode each: a bit is high for 3 ticks (0) or 6 (1), and
-    10 ticks apart within a frame. Returns [(first rise clock, bytes)]."""
+    the next bit starts 10 ticks after a 0 and 11 after a 1. Returns [(first rise clock, bytes)]."""
     tick = clkdiv_b + 1
     gap = gap or 40 * tick
     out, bits, first, last_rise = [], [], None, None
@@ -121,7 +121,7 @@ def ws2812_frames(changes, clkdiv_b=CLKDIV_B, gap=None):
             bits, first = [], None
         if first is None:
             first = t
-        elif t - last_rise != 10 * tick:
+        elif t - last_rise != (11 if bits[-1] else 10) * tick:   # a 1 is 6 + 5 ticks
             raise AssertionError(f"bit period {t - last_rise} at {t}")
         high = (nxt[0] - t) if nxt[0] is not None else None
         if high == 3 * tick:

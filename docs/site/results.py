@@ -138,8 +138,8 @@ def figure(live):
                    for g in ranked[:len(FAMILY) - 1])
     rest = sum(tags[g] for g in ranked[len(FAMILY) - 1:])
     fams += f'<li><i class="sq" style="background:{FAMILY[-1]}"></i>Other sigrok tags <b class="lab">{rest}</b></li>' if rest else ""
-    legend = (f'<ul class="legend sg-legend"><li><i class="sq sg-key"></i>Passed blind <b class="lab">{done}</b></li>'
-              f'<li><i class="sq none"></i>Of those, the labelled follow-up <b class="lab">{sum(r == "follow-up" for _, r in cells)}</b></li>'
+    legend = (f'<ul class="legend sg-legend"><li><i class="sq sg-key"></i>Counted under the rules <b class="lab">{done - sum(r == "follow-up" for _, r in cells)}</b></li>'
+              f'<li><i class="sq none"></i>Passed in a labelled follow-up <b class="lab">{sum(r == "follow-up" for _, r in cells)}</b></li>'
               '</ul>'
               f'<ul class="legend sg-fams" aria-label="Trace colour by the decoder’s first sigrok tag">{fams}</ul>')
     # The scope. The stage starts empty; the fallback shows the page's worked example until a square is chosen.

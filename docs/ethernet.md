@@ -187,10 +187,11 @@ a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
   chip moves bits at wire speed; the host only touches whole frames.
 - The firmware's timing assumes a 50 MHz clock (5 clocks per bit), and
   10BASE-T allows only ±0.01%, so Ethernet needs exactly 50 MHz. The
-  layout is signed off at 66 MHz at every corner (setup slack +0.617 ns
-  at the slow corner, 1.08 V, 125 °C; gds run 48342849016, `src/config.json`),
-  so 50 MHz has about 5.5 ns of setup margin at every corner on
-  register-to-register paths. Half-clock (`late`) paths get half of it, and
+  layout passes static timing at 66 MHz at three PVT corners, nominal RC
+  only (setup slack +0.617 ns at the slow corner, 1.08 V, 125 °C; gds run
+  48342849016, `src/config.json`), so at 50 MHz, scaled and not
+  re-analysed, full-cycle register paths have about 5.5 ns of setup margin
+  and half-cycle paths about 3.2 ns. No simulation ran above 50 MHz, and
   pad paths rest on the Tiny Tapeout template's assumed 4 ns I/O delay and
   6 fF load.
 
