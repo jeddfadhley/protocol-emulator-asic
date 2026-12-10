@@ -128,9 +128,10 @@ jobs:
               return json.load(urllib.request.urlopen(req, timeout=30)).get("conclusion")
           print(f"### {os.uname().sysname} {os.uname().machine}: {open(L + '/commit').read().strip()}\n")
           print("| step | exit | time (s) | expected | got | verdict |\n|---|---|---|---|---|---|")
-          bad = 0
+          bad = 0; na = 0
+          mac = os.uname().sysname == "Darwin"
           for name, rc, secs, cmd in steps:
-              o = out(name); exp = plan.get(name, [None, None, ""])[2]; got = ""; ok = rc == "0"
+              o = out(name); exp = plan.get(name, [None, None, ""])[2]; got = ""; ok = rc == "0"; verdict = None
               if name == "check1":
                   got = o.strip().splitlines()[-1] if o.strip() else ""; ok &= exp in o
               elif name == "check2":
@@ -141,17 +142,26 @@ jobs:
                   got += f"; CI run {N['long-run']}: {ci}"
                   ok &= "x 3,000 clocks" in got and "(CI: 150)" in got and ci == "success"
                   ok &= N["lockstep-ci"] in exp and N["long-clocks"] in exp
+                  # macOS: Homebrew's Icarus 13 rejects the RTL and Icarus 12 does not build there, so the
+                  # docs drop iverilog from the brew line and send Mac users to the Codespace for check 3
+                  # (docs/repro-check.md, test/README.md). The honest local result is reproduce.sh's own
+                  # SKIP; anything else (a run that fails, or a pass we did not expect) is still judged.
+                  if mac and "SKIP  needs iverilog" in o and "x 3,000 clocks" not in o:
+                      got = "SKIP  needs iverilog" + got
+                      cimatch = ci == "success" and N["lockstep-ci"] in exp and N["long-clocks"] in exp
+                      ok = rc == "0" and cimatch
+                      if ok: verdict = "N/A on macOS (Codespace per docs); CI evidence checked"; na += 1
               elif name == "check4":
                   got = next((l.strip() for l in o.splitlines() if "maple_bus:" in l), ""); ok &= exp in o
               elif name == "check5":
                   got = next((l.strip() for l in o.splitlines() if "checks pass" in l), "")
                   ok &= exp in o and f"{N['sigrok-checks']}/{N['sigrok-checks']}" in got
               bad += not ok
-              print(f"| `{cmd[:70]}` | {rc} | {secs} | {exp.replace('|','/')} | {got.replace('|','/')} | {'PASS' if ok else 'FAIL'} |")
+              print(f"| `{cmd[:70]}` | {rc} | {secs} | {exp.replace('|','/')} | {got.replace('|','/')} | {verdict or ('PASS' if ok else 'FAIL')} |")
           tot = open(L + "/total_s").read().strip()
           d = (int(open(L + "/disk_after_kb").read()) - int(open(L + "/disk_before_kb").read())) // 1024
           print(f"\nTotal {tot} s; disk used {d} MiB. du: " + "; ".join(" ".join(l.split()) for l in open(L + "/du.txt")))
-          print(f"\n{bad} step(s) failed.")
+          print(f"\n{bad} step(s) failed; {na} not applicable on this platform.")
           open(L + "/bad", "w").write(str(bad))
           EOF
           exit "$(cat "$W/log/bad")"
