@@ -338,7 +338,7 @@ instructions are anchors (`--config`).
 ;   line   17 out pins, 1                      OUT pins (value) (as it completes): tick 0
 ;   line   17 out pins, 1                      OUT pins (value): tick 1 + 1k (k = 0..14)
 ;   line   17 out pins, 1                      waits for TX FIFO word (autopull): from tick 16
-; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -523,7 +523,7 @@ instructions are anchors (`--config`).
 ;   line   23 out pins, 1         [30]         OUT pins (value): tick 32 + 83k (k = 0..15)
 ;   line   24 set pins, 0         [19]         SET pins (value): tick 63 + 83k (k = 0..15)
 ;   line   20 pull                             waits for TX FIFO word (pull): from tick 1362 + 32k
-; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1079,7 +1079,7 @@ instructions are anchors (`--config`).
 ;   line   40 out pindirs, 2                   OUT pins (direction): tick 4
 ;   line   35 out pindirs, 1      [4]          waits for TX FIFO word (autopull): from tick 5
 ;   line   37 wait 1 pin 1 timeout [1]         waits for pin IN_BASE+1 = 1, timeout: from tick 11
-; not flagged (autopull at 15, PUSH_THRESH 5): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 15, PUSH_THRESH 5): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1110,7 +1110,7 @@ instructions are anchors (`--config`).
 ;   line   39 out pins, 1         side 0       side-set pins (value), OUT pins (value): tick 30
 ;   line   40 set x, 14           side 1       side-set pins (value): tick 31
 ;   line   32 out pins, 1         side 0       waits for TX FIFO word (autopull): from tick 32
-; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1144,7 +1144,7 @@ instructions are anchors (`--config`).
 ;   line   26 mov pins, ~x     [2]             OUT pins (value): tick 3 + 16k (k = 0..8)
 ;   line   27 set pins, 0                      SET pins (value): tick 6 + 16k (k = 0..8)
 ;   line   22 pull                             waits for TX FIFO word (pull): from tick 160
-; not flagged (Y = 0): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (Y = 0): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1158,7 +1158,7 @@ instructions are anchors (`--config`).
 ;   line   21 mov pins, ~x     [2]             OUT pins (value): tick 2 + 16k (k = 0..8)
 ;   line   22 set pins, 0                      SET pins (value): tick 5 + 16k (k = 0..8)
 ;   line   18 pull                             waits for TX FIFO word (pull): from tick 160
-; not flagged (PULL_THRESH 9): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (PULL_THRESH 9): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1359,7 +1359,7 @@ instructions are anchors (`--config`).
 ;   line   21 nop             side 0 [9]       side-set pins (value): tick 10 + 20k (k = 0..15)
 ;   line   22 in pins, 1      side 1 [9]       side-set pins (value): tick 20 + 20k (k = 0..15)
 ;   line   22 in pins, 1      side 1 [9]       waits for RX FIFO space (autopush): from tick 320
-; not flagged (autopush at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopush at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1369,7 +1369,7 @@ instructions are anchors (`--config`).
 ; timing: prbs_tx (3 words; config: CRC_IN)
 ; after restart (first tick = 0):
 ;   line   24 out pins, 1         [DELAY]      OUT pins (value): tick 1 + 11k
-; not flagged (CRC_IN): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (CRC_IN): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1596,7 +1596,7 @@ instructions are anchors (`--config`).
 ; after `wait 1 pin 0` (line 12) completes:
 ;   line    9 set pins, 0                      SET pins (value): tick 2
 ;   line   10 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 3
-; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1700,7 +1700,7 @@ instructions are anchors (`--config`).
 ;   line   40 set x, 6            side 1       side-set pins (value): tick 38
 ;   line   41 jmp next_byte       side 1       side-set pins (value): tick 39
 ;   line   19 pull                side 0       waits for TX FIFO word (pull): from tick 40, 85
-; not flagged (CRC_OUT): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (CRC_OUT): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1854,7 +1854,7 @@ instructions are anchors (`--config`).
 ;   line   22 out pins, 1     side 0           side-set pins (value), OUT pins (value): tick 2 + 2k (k = 0..15)
 ;   line   23 in pins, 1      side 1           side-set pins (value): tick 1 + 2k (k = 0..15)
 ;   line   22 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 32
-; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -1875,7 +1875,7 @@ instructions are anchors (`--config`).
 ; after `in pins, 1      side 0` (line 29) completes:
 ;   line   25 out pins, 1     side 0           side-set pins (value): tick 1
 ;   line   25 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 1
-; not flagged (autopull at 8, autopush at 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 8, autopush at 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2017,7 +2017,7 @@ instructions are anchors (`--config`).
 ;   line   11 out pins, 1                      OUT pins (value): tick 9 + 8k (k = 0..7)
 ;   line   13 set pins, 1      [5]             SET pins (value): tick 73
 ;   line    8 pull                             waits for TX FIFO word (pull): from tick 80
-; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2032,7 +2032,7 @@ instructions are anchors (`--config`).
 ;   line   25 out pins, 1      [6]             OUT pins (value): tick 9 + 8k (k = 0..7)
 ;   line   27 set pins, 1      [6]             SET pins (value): tick 73
 ;   line   22 pull                             waits for TX FIFO word (pull): from tick 80
-; not flagged (PULL_THRESH 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (PULL_THRESH 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2545,7 +2545,7 @@ instructions are anchors (`--config`).
 ;   line   47 set pins, 0                      SET pins (value): tick 663
 ;   line   20 wait 1 flag ROW                  waits for flag 1 = 1: from tick 666
 ;   line   30 wait 1 flag LINE    [21]         waits for flag 0 = 1: from tick 667
-; not flagged (PULL_THRESH 15): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (PULL_THRESH 15): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2562,7 +2562,7 @@ instructions are anchors (`--config`).
 ;   line   40 mov pins, ::x                    OUT pins (value): tick 59 + 4k
 ;   line   42 set pins, 0                      SET pins (value): tick 63 + 4k
 ;   line   25 wait 1 flag START   [LEAD]       waits for flag 0 = 1: from tick 69 + 4k
-; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (defaults): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2636,7 +2636,7 @@ instructions are anchors (`--config`).
 ;   line   95 set pins, IDLE                   SET pins (value): tick 49213 + 52500k
 ;   line  103 set pins, HSYNC_ON  [11]         SET pins (value): tick 49301 + 52500k, 49401 + 52500k, 49501 + 52500k, 49601 + 52500k, 49701 + 52500k, 49801 + 52500k, ... (26 more)
 ;   line  104 set pins, IDLE                   SET pins (value): tick 49313 + 52500k, 49413 + 52500k, 49513 + 52500k, 49613 + 52500k, 49713 + 52500k, 49813 + 52500k, ... (26 more)
-; not flagged (X = 14, CRC = 478): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (X = 14, CRC = 478): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
@@ -2678,7 +2678,7 @@ instructions are anchors (`--config`).
 ;   line   18 mov pins, x         [2]          OUT pins (value): tick 7 + 11k (k = 0..7)
 ;   line   19 mov pins, null                   OUT pins (value): tick 10 + 11k (k = 0..7)
 ;   line   16 out x, 1            [3]          waits for TX FIFO word (autopull): from tick 88
-; not flagged (autopull at 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens
+; not flagged (autopull at 8): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>
 
