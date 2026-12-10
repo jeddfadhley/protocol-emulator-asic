@@ -21,7 +21,9 @@ the chip running for `after` clocks). It runs unchanged on the full chip
   Gate level (GATES=yes): the netlist has no bus nets to read, so the model
     is fed the RTL run's recorded bus operations, clock by clock, and the
     gate-level chip's own input pins. Every clock the netlist's output pins
-    and enables must equal the model's. If the netlist's SPI slave handed
+    and enables must equal the model's (for pins written late, the value of
+    the clock's first half: the falling edge is sampled before they switch).
+    If the netlist's SPI slave handed
     an operation to its core on a different clock, the model would act on a
     different clock from the chip and the pins would differ. The gate-level
     trace is also compared clock for clock with the RTL trace.
@@ -154,11 +156,15 @@ class LockstepBench(RtlBench):
             if self.cycles == self.selftest:
                 m.pin_out ^= 1 << 12        # GLP_SELFTEST: the check must catch this
             if self.mismatch is None:
+                # The falling edge is sampled as it happens, before pins
+                # written late (they change at the falling edge) switch: the
+                # model's value for the first half of the clock (pad_early).
                 # Only the raw pad data on a release edge may differ.
-                if ((pin_out ^ m.pin_out) & PIN_MASK & ~released) or ((pin_oe ^ m.pin_oe) & 0xFF):
+                want = m.pad_early()
+                if ((pin_out ^ want) & PIN_MASK & ~released) or ((pin_oe ^ m.pin_oe) & 0xFF):
                     self.mismatch = (self.cycles,
                                      f"pins: chip out {pin_out:#06x} oe {pin_oe:#04x}, "
-                                     f"model out {m.pin_out & PIN_MASK:#06x} oe {m.pin_oe & 0xFF:#04x}")
+                                     f"model out {want & PIN_MASK:#06x} oe {m.pin_oe & 0xFF:#04x}")
             we, re, pre, rc, addr, wdata = self._bus()
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                      self.dev_high, self.pulldown)
