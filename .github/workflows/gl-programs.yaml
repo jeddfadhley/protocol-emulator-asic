@@ -17,9 +17,15 @@
 #            where the job has one. The shard holding uart_tx also reruns it
 #            with one model pin flipped (GLP_SELFTEST): that run must fail.
 #   merge  - one row per program in the run summary; fails on any mismatch,
-#            decoder FAIL, job with no result, or program not run.
+#            decoder FAIL, job with no result, or program not run. The
+#            shipped list is read from sw/programs (every *.pasm except the
+#            *_min superoptimiser variants), never hand-listed, and every
+#            one must appear in summary.json with a passing job.
+#   Every run step uses bash with pipefail, so a failing command piped into
+#   tee fails its step.
 #
 # Run: gh workflow run gl-programs.yaml --ref main [-f gds_run_id=<id>] [-f corner=typ] [-f shards=30]
+#      [-f only="x_i2c_stream uart_tx"]   (a quick partial run: those jobs only; not a sign-off)
 name: gl-programs
 
 on:
@@ -41,6 +47,10 @@ on:
         description: 'clock period (ns)'
         type: string
         default: '20'
+      only:
+        description: 'space-separated jobs to run (empty: all; a partial run is not a sign-off)'
+        type: string
+        default: ''
 
 concurrency:
   group: gl-programs-${{ github.ref }}
@@ -55,6 +65,11 @@ env:
   CORNER: ${{ inputs.corner || 'typ' }}
   SHARDS: ${{ inputs.shards || 30 }}
   CLK_NS: ${{ inputs.clk_ns || '20' }}
+  ONLY: ${{ inputs.only || '' }}
+
+defaults:
+  run:
+    shell: bash   # GitHub then runs: bash --noprofile --norc -eo pipefail
 
 jobs:
   plan:
@@ -112,7 +127,8 @@ jobs:
         id: split
         run: |
           python3 test/gl_programs.py --list | tail -1
-          echo "matrix=$(python3 test/gl_programs.py --plan $SHARDS --rtl rtl/results.xml)" >> "$GITHUB_OUTPUT"
+          M=$(python3 test/gl_programs.py --plan $SHARDS --rtl rtl/results.xml --only "$ONLY")
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
 
   shard:
     needs: plan
@@ -206,6 +222,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
+          set -o pipefail
           python3 test/gl_programs.py --decode out | tee out/decode_log_${SHARD}.txt
 
       - name: Verdict (every job passed on the RTL and on the gates)
@@ -244,15 +261,17 @@ jobs:
 
       - name: One row per program
         run: |
+          set -o pipefail
           {
             echo "## Shipped programs on the gate-level netlist (run $GITHUB_RUN_ID)"
             echo
             echo "GDS run $GDS_RUN, corner $CORNER, ${CLK_NS} ns clock. $(cat res/selftest.txt 2>/dev/null || echo 'self-test: no result')"
+            [ -z "$ONLY" ] || echo "**Partial run (jobs: $ONLY): not a sign-off of all shipped programs.**"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
           set +e
-          python3 test/gl_programs.py --table res --md | tee -a "$GITHUB_STEP_SUMMARY"
-          rc=$?
+          python3 test/gl_programs.py --table res --md ${ONLY:+--partial} | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=$?        # the table's own status (pipefail), not tee's
           python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob
           secs = {k: [int(open(f).read()) for f in glob.glob(f"res/{k}_secs_*.txt")] for k in ("rtl", "gl")}
@@ -260,8 +279,37 @@ jobs:
           print("Wall time per shard: RTL max %d s, gates max %d s, gates sum %d s" % (
               max(secs["rtl"], default=0), max(secs["gl"], default=0), sum(secs["gl"])))
           EOF
-          grep -q "caught" res/selftest.txt || { echo "::error::self-test missing or not caught"; rc=1; }
+          if [ -z "$ONLY" ] || [[ " $ONLY " == *" uart_tx "* ]]; then
+            grep -q "caught" res/selftest.txt || { echo "::error::self-test missing or not caught"; rc=1; }
+          fi
           exit $rc
+
+      - name: Every shipped program in summary.json (list read from sw/programs)
+        if: env.ONLY == ''
+        run: |
+          set -o pipefail
+          ls sw/programs/*.pasm | sed 's|.*/||; s|\.pasm$||' | grep -v '_min$' | sort > shipped.txt
+          echo "$(wc -l < shipped.txt) shipped programs in sw/programs"
+          python3 - <<'EOF'
+          import json, sys
+          s = json.load(open("res/summary.json"))
+          want = open("shipped.txt").read().split()
+          bad = []
+          if s.get("partial"):
+              bad.append("summary is from a partial run")
+          if s["programs"] != len(want) or s["shipped"] != len(want):
+              bad.append(f"summary has {s['programs']} programs, sw/programs ships {len(want)}")
+          if s["missing"]:
+              bad.append("no gate-level job: " + ", ".join(s["missing"]))
+          if s["bad"]:
+              bad.append("failed: " + ", ".join(s["bad"]))
+          if s["programs_ok"] != len(want):
+              bad.append(f"{s['programs_ok']} of {len(want)} programs passed")
+          for b in bad:
+              print(f"::error::{b}")
+          print("all %d shipped programs passed on the gates" % len(want) if not bad else "")
+          sys.exit(1 if bad else 0)
+          EOF
 
       - uses: actions/upload-artifact@v7
         if: always()
