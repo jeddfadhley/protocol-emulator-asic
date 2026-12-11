@@ -40,9 +40,10 @@ mutate() {
     true
 }
 
-# ws2812: a 1 held high one tick short (T1H 5 ticks instead of 6)
-mutate ws2812_t1h ws2812 's/nop                 side 1 \[2\]/nop                 side 1 [1]/'
-must_fail ws2812_t1h build/mut/ws2812_t1h.pasm ws2812 60 side_base=13 autopull=1 pull_thresh=8
+# ws2812: the fixed high write one tick short, so a 0 is high 2 ticks
+# instead of 3 (T0H) and a 1 high 5 instead of 6 (T1H)
+mutate ws2812_high ws2812 's/mov pins, ~null     \[2\]/mov pins, ~null     [1]/'
+must_fail ws2812_high build/mut/ws2812_high.pasm ws2812 60 out_base=13 autopull=1 pull_thresh=8
 
 # spi_master: the v4 program, which sampled MISO on the rising edge
 cat > build/mut/spi_master_v4.pasm <<'EOF'
