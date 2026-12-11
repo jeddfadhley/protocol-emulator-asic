@@ -848,6 +848,20 @@ img.sized {height:auto}
 .report .rounds li.soon .big {color:var(--muted)}
 .report .rounds-sum {font-size:15px;color:var(--muted);margin-top:14px;max-width:none}
 @media(max-width:820px){.rounds {grid-template-columns:1fr 1fr}}
+/* For judges: one card per criterion, two columns, one on phones. The chip's colour says how the point was checked. */
+.rounds.crit {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.report .rounds.crit .lab {color:var(--muted)}
+.report .rounds.crit .big {font-size:32px;white-space:normal}
+.report .doc .rounds.crit p.say,.report .rounds.crit p.say {font-size:17px;line-height:1.4;color:var(--text);margin-top:8px}
+.report .doc .rounds.crit p.caveat,.report .rounds.crit p.caveat {font-size:14px;line-height:1.45;color:var(--muted);margin-top:8px}
+.report .rounds.crit .rc-foot {padding-top:14px;font-size:15px}
+.rc-badge.chip-proved {color:var(--s1);border-color:var(--s1)}
+.rc-badge.chip-sim {color:var(--s2);border-color:var(--s2)}
+.rc-badge.chip-signed {color:var(--s3);border-color:var(--s3)}
+.rc-badge.chip-board {color:#7FD6C2;border-color:#7FD6C2}
+.rc-badge.chip-written {color:var(--text);border-color:var(--track)}
+.rc-badge.chip-run {color:var(--btntext);background:var(--btn);border-color:var(--btn)}
+@media(max-width:700px){.rounds.crit {grid-template-columns:1fr}}
 @media(max-width:480px){.rounds {grid-template-columns:1fr}}
 /* Results: the short card sections sit in a tight, even rhythm */
 .report .doc section.chapter#rounds,.report .doc section.chapter#draws-on-the-chip {padding-top:36px}

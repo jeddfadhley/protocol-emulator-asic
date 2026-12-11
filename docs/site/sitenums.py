@@ -67,6 +67,20 @@ COUNT_MUTATION = ("A tool planted 300 bugs in the RTL. The tests caught 271 in t
                   "5 tests were written against the first survivors.")
 COUNT_TESTS = ("There are 184 chip tests. On the RTL 183 pass and 1 optional test is skipped. 178 of them run on the gates "
                "with cell delays, and all 178 pass.")
+# Overnight results, 11 Dec (docs/media/overnight-2026-12-11/summary.json). The N keys are defined below; the asserts at the
+# end of this file tie these sentences to them.
+COUNT_ENUM = ("A bounded exhaustive check ran 3,738,048 program variants built from six instruction sets. The timing tool "
+              "passed 2,384,378 of them, and the data changed the timing of none. The tool could not finish 52,992 variants, "
+              "and those count as not qualified.")
+COUNT_GL60 = "At 60 MHz with cell delays, 181 of 181 chip tests pass at each of the slow, typical and fast corners."
+COUNT_GLWIRES = ("With wire delays and setup and hold checks added, 181 of 181 chip tests pass at the typical corner and 50 MHz. "
+                 "The simulator reported 507 timing violations. Every one falls while reset is asserted or on the first "
+                 "flip-flop of an input synchroniser.")
+COUNT_SOAK2 = ("A second overnight soak on the board ran 357,000 lockstep ticks with 0 mismatches. It sent 1,004,191,077 "
+               "loopback bits with 0 errors. It lost 0 USB replies, and the first soak lost 11.")
+SOAK2_LIMIT = ("The two board soaks used different USB drivers on a laptop that ran other jobs, so the drop from 11 lost replies "
+               "to 0 cannot be put down to the driver alone. The second soak's link answered in about 12 ms, against about 16 ms in the first. "
+               "In it, 4 of 238 bit-error runs stopped on an assertion in the host tool and gave no count.")
 COUNT_DECODERS = ("sigrok has 68 logic-level decoders. The chip had no program for 50 of them: 43 protocols and 7 measurement "
                   "decoders. It already ran the other 18.")
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
@@ -308,6 +322,39 @@ N = {
     "soak-bert-bits": "1,204,253,046",
     "soak-bert-errors": "0",
     "soak-reruns": "11",
+    # Second overnight soak, 11 Dec (docs/board-soak-2026-12-11.md; docs/media/overnight-2026-12-11/summary.json): the same
+    # board, bitstream and host tool over pyftdi/libusb, 00:12:15 to 07:31:21 GMT. The link's latency timer was about 12 ms
+    # during check, lockstep and BERT (pyftdi resets it), so no page calls this a 1 ms link.
+    "soak2-lockstep-runs": "238",
+    "soak2-ticks": "357,000",
+    "soak2-mismatches": "0",
+    "soak2-bert-runs": "234 of 238",   # 4 runs ended in a host-side assertion and gave no count
+    "soak2-bert-bits": "1,004,191,077",
+    "soak2-bert-errors": "0",
+    "soak2-reruns": "0",
+    "soak2-host-errors": "4",
+    "soak2-link-ms": "12 ms",
+    # Overnight CI, 10-11 Dec (docs/media/overnight-2026-12-11/summary.json).
+    # Timing-tool enumeration on GitHub, six alphabets (fb n=8, regs n=9, prov n=10, full n=2, reduced n=3, micro n=4):
+    # runs 48676541472, 48676546147, 48676551217, 48676555437, 48676560287, 48676564344.
+    "enum-alphabets": "six",
+    "enum-programs": "303,468",
+    "enum-variants": "3,738,048",
+    "enum-qualified": "2,384,378",
+    "enum-runs": "581,448,960",
+    "enum-holes": "0",
+    "enum-incomplete": "52,992",       # full n=2: 3,245; reduced n=3: 49,747; counted as not qualified (sw/pemu/timing.py)
+    "enum-run-fb": 48676541472, "enum-run-regs": 48676546147, "enum-run-prov": 48676551217,
+    "enum-run-full": 48676555437, "enum-run-reduced": 48676560287, "enum-run-micro": 48676564344,
+    # 60 MHz timed gate level (CLK_NS 16.667, cell delays, three corners): gl-timed run 48647611197 on gl60-fix a36a67b6.
+    "gl60-count": "181 of 181",
+    "gl60-clock": "60 MHz",
+    "gl60-run": 48647611197,
+    # Timed gate level with wire (interconnect) delays and setup/hold checks, typ corner, 20 ns: gl-timed run 48674232422
+    # on gl-wires-classify 10ca8489. 507 violations = 252 reset-asserted first edge + 74 + 181 on input synchroniser stage 1.
+    "glw-count": "181 of 181",
+    "glw-violations": "507",
+    "glw-run": 48674232422,
     # The five "Check it yourself" commands on clean machines (docs/repro-check.md): run 48473470266, all five pass on
     # Ubuntu 24.04 (container and runner, both jobs green); on macOS four pass and check 3 is skipped (needs Icarus 12),
     # and the macOS job's compare step counts that skip as a failure, so the run as a whole shows red. No green rerun yet.
@@ -446,6 +493,11 @@ assert N["blind-new-count"] == str(68 - int(N["blind-shipped"])), "blind-new-cou
 assert N["rtl-new-pass"] == f"{int(N['blind-new-pass'].split()[0]) - (68 - int(N['rtl-all68'].split()[0]))} of {N['blind-new-count']}", "rtl-new-pass"
 assert int(N["round6"].split()[0]) + int(N["round6-fail"]) + int(N["round6-harness"]) == int(N["round6"].split()[2]), "round6"
 assert N["blind-new-pass"] == f"{int(N['blind-counted'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}", "blind-new-pass"
+
+for _k, _s in [("enum-variants", COUNT_ENUM), ("enum-qualified", COUNT_ENUM), ("enum-incomplete", COUNT_ENUM), ("gl60-count", COUNT_GL60),
+               ("glw-count", COUNT_GLWIRES), ("glw-violations", COUNT_GLWIRES), ("soak2-ticks", COUNT_SOAK2),
+               ("soak2-bert-bits", COUNT_SOAK2), ("soak-reruns", COUNT_SOAK2), ("soak2-link-ms", SOAK2_LIMIT)]:
+    assert str(N[_k]) in _s, _k
 
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md
 

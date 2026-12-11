@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import LANDING_CONDITION, WHO_AGENTS, WHO_HAD, WHO_PLAIN, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_PROGRAMS, COUNT_TESTS, LANDING_CONTEXT, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, WHO_PLAIN, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_PROGRAMS, COUNT_TESTS, LANDING_CONTEXT, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -261,6 +261,11 @@ def evidence_detail():
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",
          "Runs longer than one or two frames; other programs.", source("formal/prog/run.sh", "Runner")),
+        ("Timing tool (exhaustive check)",
+         escape(COUNT_ENUM) + f" The six sets hold {t('enum-programs')} short programs, each in several layouts and settings. "
+         f"The model ran {t('enum-runs')} times to compare them.",
+         "Longer programs and other instruction sets. The tool is tested, not proved. The model's world is fixed test environments, not a real bus.",
+         " · ".join(run(f"enum-run-{a}", a) for a in ("fb", "regs", "prov", "full", "reduced", "micro")) + " · " + source("docs/timing-soundness.md", "Method")),
         ("Lockstep against the model",
          f"RTL equals the Python model on every clock: {t('lockstep-ci')} in every CI run, and {t('long-clocks')} random clocks in the long run.",
          "A mistake shared by the model and the RTL; the SPI interface.", run("long-run", "Long run")),
@@ -280,16 +285,19 @@ def evidence_detail():
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With cell delays from the sign-off SDF at "
          f"{t('gl-timed-clock')} (20 ns clock), the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}. That is the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test."
          + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners (a later test list, with three more tests)."
-         + f" All {t('glp-programs')} full programs ({t('programs')} shipped less 4 machine-shortened variants) equal the model on every output pin and clock ({t('glp-jobs')} jobs, typical corner). Reset released at every 0.1 ns of the clock: {t('reset-sweep')} come up correctly, on the RTL and on the timed gates.",
-         "Whether the layout meets a clock speed: the SRAM macros are untimed, there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, and speed rests on static timing analysis. Three long bit-error-rate tests. The reset sweep shows that flip-flops may leave reset on different clocks; it cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
+         + f" All {t('glp-programs')} full programs ({t('programs')} shipped less 4 machine-shortened variants) equal the model on every output pin and clock ({t('glp-jobs')} jobs, typical corner). Reset released at every 0.1 ns of the clock: {t('reset-sweep')} come up correctly, on the RTL and on the timed gates."
+         + f" {escape(COUNT_GL60)} {escape(COUNT_GLWIRES)}",
+         "Whether the layout meets a clock speed. In the three-corner runs the SRAM macros are untimed, and there are no wire (interconnect) delays and no setup/hold checks. The wire-delay run is one corner at 50 MHz, and its memories are still untimed. Speed rests on static timing analysis. Three long bit-error-rate tests. The reset sweep shows that flip-flops may leave reset on different clocks; it cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("gl60-run", "60 MHz run") + " · " + run("glw-run", "Wire-delay run") + " · " + run("eq-run", "Equivalence run")),
         ("New protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + f" {run('rtl-all68-run', 'RTL run')}",
          "Receivers and real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode.", '<a href="results.html">Results</a>'),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
-         f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run).",
-         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts.", '<a href="#on-the-board">Below</a>'),
+         f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run). "
+         + escape(COUNT_SOAK2),
+         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts. " + escape(SOAK2_LIMIT),
+         '<a href="#on-the-board">Below</a> · ' + source("docs/board-soak-2026-12-11.md", "Second soak")),
         ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
          f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
          f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
@@ -306,6 +314,8 @@ def evidence_plain():
          "Programs that branch or wait on data: 31 of the 48 that drive pins. Pad delay, glitches, the SPI MISO pin and the memories. Only uart_tx is proved end to end. For the other 16 a tested tool checks the condition."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the line their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
+        (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",
+         f"Longer programs. The tool could not finish {t('enum-incomplete')} variants, which count as not qualified."),
         (f"{t('long-clocks')} random clocks, and the RTL equals the Python model on every one.",
          "A mistake shared by the model and the RTL."),
         (f"{t('chip-tests-pass')} chip tests pass on the RTL, and 1 optional test is skipped. They run real firmware through the SPI pins.",
@@ -315,11 +325,11 @@ def evidence_plain():
         (f"{t('layout-eq-nets')} nets, read back from the layout file sent to the foundry, match the sign-off netlist.",
          "The SRAM blocks are black boxes."),
         (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
-         "Speed. This step has no wire delays, so speed rests on static timing."),
+         "Speed, which rests on static timing. Wire delays were simulated at one corner and 50 MHz."),
         (f"{t('blind-total')} sigrok decoders accept a transmitter that a fresh AI agent wrote without seeing any program for its protocol, on the model.",
          f"Receivers and real devices. On the RTL over SPI, 65 of the 68 decode. For the new decoders that is {t('rtl-new-pass')}."),
         (f"{t('reflex-band')}, one clock, is the width of the chip’s reaction-time band on the board. During program writes, 8 of 20,000 edges came one clock later.",
-         "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures."),
+         "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
         (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
          "Faster clocks, where our own constraints can miss, and real pad loads."),
     ]
@@ -356,7 +366,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 def verification_limits():
     extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM macros run untimed (Icarus cannot read their SDF entries). '
-             + run("gl-timed-run", "Timed run") + '</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
+             + run("gl-timed-run", "Timed run") + '</li><li>' + escape(SOAK2_LIMIT) + '</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
     return (limits_list() + extra + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
             + source("docs/verification.md", "Full verification records") + '</p>')
 
@@ -378,6 +388,7 @@ def on_the_board():
 <p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output inside a 120 ns window, its width as predicted and its position corrected by one clock after the run (spread {t("bridge-width", w(b["bridge"]))}). <a href="writeup.html#measured-on-an-fpga-board">Bridge chart</a></p>
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
+<tr><td data-label="Test">Two overnight soaks, 9-10 and 11 December: three engines in lockstep with the model, and a bit-error test through the on-chip loopback</td><td data-label="Result">{t("soak-ticks")} and {t("soak2-ticks")} lockstep ticks, {t("soak2-mismatches")} mismatches. {t("soak-bert-bits")} and {t("soak2-bert-bits")} bits, {t("soak2-bert-errors")} errors. Lost USB replies: {t("soak-reruns")}, then {t("soak2-reruns")}. {source("docs/board-soak.md", "First")} · {source("docs/board-soak-2026-12-11.md", "Second")}</td></tr>
 <tr><td data-label="Test">Glitch test: the UART receiver hit with glitches, compared with the prediction from its program</td><td data-label="Result">{t("board-xray", "0 of 20,153 cells differ")}</td></tr>
 <tr><td data-label="Test">Ten captures of 7 protocols on the probe, decoded by <code>sigrok-cli</code> (UART ×3, WS2812, CAN ×2, DMX and NEC replayed, 1-Wire and DALI push-pull copies)</td><td data-label="Result">{t("board-captures", "Same decode as the project’s own copy of each decoder. 1,615 of 1,616 edges within one sample of the model. The first WS2812 capture missed the datasheet windows, and the firmware was retimed. The recapture is inside them, but its 1-bit low time is under the WS2812B V5 minimum. The shipped 600 ns program has no board capture.")} <a href="{REPO}/tree/main/test/board/2026-12-09-capture-ws2812">Recapture</a> · {run("board-capture-run", "sigrok run")}</td></tr>
 <tr><td data-label="Test">Sound-card mode: a full song played from the board, recorded on the probe</td><td data-label="Result">{t("board-dac", "0.98 correlation with the stream sent")}</td></tr>
@@ -603,55 +614,60 @@ POST = "https://blog.janestreet.com/protocol-emulator-asic-competition/"
 
 
 def judges_page():
-    """What the competition asks for, each with one or two lines of evidence and where to find it (rival scan, 10 Dec).
-    At most 300 words; every claim is one the site already makes. Status: proved, tested, sign-off or board."""
-    rows = [
-        ("Reprogrammable to protocols it was not designed for. This is the main criterion.", "Simulated",
-         f"sigrok accepted {t('blind-new-pass')} transmitters for decoders the chip had no program for: {t('blind-new')}. {escape(WHO_AGENTS)} "
-         f"They could run the judge. Over all 68 decoders sigrok accepted {t('blind-counted')}: {t('blind-first')} by the first agent and {t('blind-second')} by a second. "
-         f"Those counts are on the model. On the RTL over SPI, {t('rtl-all68')} decode. For the new decoders that is {t('rtl-new-pass')}. Transmit only.",
-         '<a href="results.html">Results</a>'),
-        ("Protocols demonstrated", "Simulated",
-         f"Each of the nine named protocols has a program. The catalogue covers {t('protocols')} protocols.",
-         '<a href="writeup.html#protocols">Protocols</a>'),
-        ("Verification approach", "Proved",
-         f"{escape(LANDING_CONDITION)} The proof covers all {t('pad-outputs')} protocol outputs. "
-         f"{t('timing-fixed')} of the {t('timing-writers')} shipped programs that drive pins qualify. The tool that classifies them is tested, not proved. "
-         f"CAN and USB insert stuffing bits, so they cannot qualify. The RTL equals the model over {t('long-clocks')} random clocks.",
-         '<a href="verification.html#timing-proof">Verification</a> · <a href="verification.html#guarantee">Which programs</a>'),
-        ("Gate-level simulation", "Simulated",
-         f"Functional simulation of the routed gates with cell delays only: no wire delays, no setup or hold checks, memories untimed. "
-         f"{t('gl-timed-count')} chip tests pass at three corners and {t('gl-timed-clock')}. All {t('glp-programs')} full programs run on the gates, "
-         f"which is the {t('programs')} shipped less 4 machine-shortened variants. The gates equal the RTL at {t('eq-points')} points. Speed rests on static timing.",
-         '<a href="writeup.html#from-model-to-layout">From model to layout</a>'),
-        ("A passing layout, and good use of the area", "Signed off",
-         f"The layout has no DRC, LVS or antenna errors on {t('tile')}, and the precheck passes. Placed cells take {t('area-util')} of the core. "
-         "Routing, not area, set the limit: two trials of a fourth engine did not route.",
-         '<a href="writeup.html#hardware-and-area">Hardware and area</a> · <a href="tour.html">Tour</a>'),
-        ("Does it work on hardware?", "On a board",
-         "On an FPGA board, not silicon, a codec, an I²C target and a network stack answered. A Mac took the board as a USB keyboard. "
-         "In one scope session a UART’s edges landed on its bit grid.",
-         '<a href="writeup.html#measured-on-an-fpga-board">Board results</a>'),
-        ("Architecture and instruction set documents, an assembler, examples", "Written",
-         "The manual, the assembly guide and a playground that runs in the browser.",
-         '<a href="isa.html">Manual</a> · <a href="programming.html">Assembly</a> · <a href="playground/index.html">Playground</a>'),
-        ("A readable write-up, and how AI was used", "Written",
-         "One write-up, with its limits in one table. The AI disclosure names what each tool wrote and where it was wrong.",
-         '<a href="writeup.html">Write-up</a> · <a href="writeup.html#limits">Limits</a> · <a href="ai-usage.html">How AI was used</a>'),
-        ("Can I check it myself?", "Scripted",
-         "Five commands, each with the output to expect.",
-         '<a href="writeup.html#check-it-yourself">Check it yourself</a>'),
+    """What the competition asks for, one card each, in the competition's order (owner, 11 Dec: cards, not a table).
+    A card: the criterion, one big number or verdict, one sentence of at most 20 words, a status chip and one link.
+    A muted line carries a caveat only where the card would mislead without it. Every number comes from sitenums."""
+    # (criterion, big, sentence, caveat, status, link)
+    cards = [
+        ("New protocols, the main criterion", N["blind-new-pass"],
+         "sigrok’s decoders accepted transmitters for protocols the chip had no program for.",
+         f"Written by programmers who never saw a program for that protocol. They could read the decoder’s source. "
+         f"Judged on the reference model, transmit only. On the chip’s design through its pins, {t('rtl-new-pass')} decode.",
+         "Simulated", "results.html"),
+        ("Protocols demonstrated", f"{N['protocols']} protocols",
+         "Each of the nine protocols the competition names has a program.", "",
+         "Simulated", "writeup.html#protocols"),
+        ("Verification approach", f"{N['pad-outputs']} of {N['pad-outputs']}",
+         f"On every protocol output, a solver proves that d{CLAIM_ONE[1:]}",
+         f"This covers programs whose branches and waits ignore the data: {t('timing-fixed')} of the {t('timing-writers')} that drive pins.",
+         "Proved", "verification.html#timing-proof"),
+        ("Verification: the timing tool", f"{N['enum-holes']} of {N['enum-qualified']}",
+         "A tool picks the programs that qualify. In an exhaustive check, data moved no pin change in any it passed.",
+         f"The tool is tested by this check. It is not proved. It could not finish {t('enum-incomplete')} variants, and those count as not qualified.",
+         "Simulated", "verification.html#evidence"),
+        ("Gate-level simulation", N["gl60-count"],
+         f"The chip tests pass on the routed gates at {N['gl60-clock']}, at the slow, typical and fast corners.",
+         f"Cell delays, memories untimed. With wire delays added, {t('glw-count')} pass at {t('run-clock')}, typical corner. Speed rests on static timing.",
+         "Simulated", "verification.html#evidence"),
+        ("A passing layout", "0 errors",
+         "The layout passes the design-rule, netlist-match and antenna checks, and Tiny Tapeout’s precheck.",
+         f"Placed cells fill {t('area-util')} of the core on {t('tile')}.",
+         "Signed off", "writeup.html#hardware-and-area"),
+        ("Does it work on hardware?", "On an FPGA",
+         "A codec, an I²C target and a network stack answered it, and a Mac took it as a USB keyboard.",
+         f"An FPGA board runs the same design. No silicon exists. An overnight soak sent {t('soak2-bert-bits')} loopback bits with {t('soak2-bert-errors')} errors.",
+         "On the board", "writeup.html#measured-on-an-fpga-board"),
+        ("Manual, assembler, examples", f"{N['programs']} programs",
+         "They ship with the manual, an assembly guide and a playground that runs in your browser.", "",
+         "Written", "isa.html"),
+        ("A readable write-up, and how AI was used", "One write-up",
+         "Its limits sit in one table.",
+         'A separate page names what each AI tool wrote and where it was wrong: <a href="ai-usage.html">How AI was used</a>.',
+         "Written", "writeup.html"),
+        ("Can I check it myself?", "5 commands",
+         "Each one comes with the output to expect.", "",
+         "Run it yourself", "writeup.html#check-it-yourself"),
     ]
-    heads = ["Asked for", "Status", "Evidence", "Where"]
-    body = "".join("<tr>" + labelled([a, f'<span class="lab">{b}</span>' if b else "", c, d], heads) + "</tr>" for a, b, c, d in rows)
-    table = ('<div class="card tw"><table class="stack judges"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in heads)
-             + f'</tr></thead><tbody>{body}</tbody></table></div>')
-    words = len(re.sub(r"<[^>]+>", " ", table).split())
-    assert words <= 490, words      # 300 until the review fixes of 11 Dec put each row's condition beside its claim
-    return doc("For judges", f'What <a href="{POST}">the competition</a> asks for, and where Chronium’s evidence is.',
-               '<p class="judges-legend">Status says how each point was checked: proved by a solver, simulated, signed off by the layout flow, '
-               'run on an FPGA board, written as a document, or scripted for you to run.</p>', [], table,
-               next_page("writeup.html", "the write-up"))
+    chip = {"Proved": "proved", "Simulated": "sim", "Signed off": "signed", "On the board": "board", "Written": "written", "Run it yourself": "run"}
+    out = ""
+    for what, big, say, caveat, status, link in cards:
+        assert len(re.sub(r"<[^>]+>", "", say).split()) <= 20, say
+        out += (f'<li><span class="lab">{what}</span><b class="big">{big}</b><p class="say">{say}</p>'
+                + (f'<p class="caveat">{caveat}</p>' if caveat else '')
+                + f'<p class="rc-foot"><span class="rc-badge chip-{chip[status]}">{status}</span><a href="{link}">Evidence →</a></p></li>')
+    grid = f'<ol class="rounds crit">{out}</ol>'
+    return doc("For judges", f'Here’s what <a href="{POST}">the competition</a> asks for and where to find the evidence.',
+               "", [], grid, next_page("writeup.html", "the write-up"))
 
 
 # ---------------------------------------------------------------- write-up

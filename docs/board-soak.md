@@ -1,5 +1,7 @@
 # Overnight board soak, 9-10 December 2026
 
+A second soak ran on 11 December with a different USB driver: [board-soak-2026-12-11.md](board-soak-2026-12-11.md).
+
 One Basys 3 FPGA board ran Chronium for 8 hours while a laptop
 compared it with the Python model and ran a bit-error-rate test (BERT) through
 it. Every register compared was equal to the model, and no bit errors were

@@ -298,7 +298,7 @@ flagged, 21.6 million model runs) and 2,000 random programs of the new prov
 family (20,000 variants, 14,336 not flagged, 2.75 million model runs). The
 data changed the record in none. The round-5 tool, given the m1 program in
 the prov layout, passes it and the oracle shows the change. The exhaustive
-prov run (157,464 programs) is queued on GitHub and has not run yet.
+prov run (157,464 programs) ran on GitHub on 11 December (table below).
 
 ## How it is tested
 
@@ -337,9 +337,9 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
   other commands, `mget`, every `skip` and `wake` condition and its
   negation, `page 0`/`page 1`, delays); **reduced**, the letters that carry
   data into timing; **micro**, 16 letters chosen for the round-3 `wake osre`
-  program and the round-4 `~x`/`::x` program. The workflow is set for
-  full N = 3, reduced N = 4 and micro N = 5 (100 jobs each); those runs have
-  not run yet. Run on a Mac at 2 processes on 10 Dec (commit 0dae4733 and
+  program and the round-4 `~x`/`::x` program. The workflow can also run
+  full N = 3, reduced N = 4 and micro N = 5 (100 jobs each); no result is
+  recorded for those lengths. Run on a Mac at 2 processes on 10 Dec (commit 0dae4733 and
   later, same check): full N = 2 (134 letters, 17,956 programs), reduced
   N = 3 (32 letters, 32,768 programs) and micro N = 4 (65,536 programs), in
   all 1,984,944 program variants. The tool did not flag 1,154,068 of them
@@ -373,6 +373,26 @@ prov run (157,464 programs) is queued on GitHub and has not run yet.
   each time.
 - The existing model cross-check (`--check`) and the shipped-program tests in
   [`sw/tests/test_asm_timing.py`](../sw/tests/test_asm_timing.py) still pass.
+
+## The GitHub runs of 11 December
+
+A bounded exhaustive check ran 3,738,048 program variants built from six instruction sets. The timing tool passed 2,384,378 of them, and the data changed the timing of none. The tool could not finish 52,992 variants, and those count as not qualified.
+
+The same check ran on GitHub overnight, at commit `f614ebc7`, over all six instruction sets. A variant is one program in one layout and one timing configuration. A hole is a variant the tool passes in which the data changes the per-tick record.
+
+| Instruction set | Length | Programs | Variants | Passed by the tool | Not finished | Model runs | Holes | Run |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| fb | 8 | 3,500 | 21,000 | 9,100 | 0 | 1,836,800 | 0 | [48676541472](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676541472) |
+| regs | 9 | 26,244 | 157,464 | 112,584 | 0 | 36,026,880 | 0 | [48676546147](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676546147) |
+| prov | 10 | 157,464 | 1,574,640 | 1,130,160 | 0 | 361,651,200 | 0 | [48676551217](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676551217) |
+| full | 2 | 17,956 | 215,472 | 107,976 | 3,245 | 13,224,960 | 0 | [48676555437](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676555437) |
+| reduced | 3 | 32,768 | 589,824 | 316,344 | 49,747 | 33,184,320 | 0 | [48676560287](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676560287) |
+| micro | 4 | 65,536 | 1,179,648 | 708,214 | 0 | 135,524,800 | 0 | [48676564344](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676564344) |
+| **all six** | | **303,468** | **3,738,048** | **2,384,378** | **52,992** | **581,448,960** | **0** | |
+
+"Not finished" means the tool's search stopped at its state limit. The tool then reports `INCOMPLETE: no guarantee`, and the variant counts as not qualified. Such a variant is not run and is not a hole. The other variants write no pins or are flagged. Of the variants the tool passed, 567,350 read no data and need no run. The totals are in [summary.json](media/overnight-2026-12-11/summary.json).
+
+These runs bound the tool on short programs from fixed sets. They do not prove it.
 
 ## What is assumed, not shown
 

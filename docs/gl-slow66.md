@@ -87,3 +87,28 @@ the model in all 200.
   not driven: 41 of seeds 1-200 at 2,080 clocks). It now compares only driven
   pads, as this bench does, and seeds 1-200 pass. A pad bit flipped on purpose
   on a driven pin is still reported.
+
+## 60 MHz and wire delays (11 December)
+
+**60 MHz, three corners.** At 60 MHz with cell delays, 181 of 181 chip tests pass at each of the slow, typical and fast corners. The run is gl-timed [48647611197](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197), on the sign-off netlist of gds run 48342849016.
+It applies cell delays only, like the runs above, and leaves out the 3 long bit-error-rate tests.
+The clock period is 16.667 ns, high for 8,333 ps and low for 8,334 ps, because the test bench needs a whole number of picoseconds for each half.
+An earlier 60 MHz run (48622387691) failed at 0 ns in every test for that reason alone. The fix is in the test bench, not the RTL.
+
+**Wire delays, typical corner, 50 MHz.** With wire delays and setup and hold checks added, 181 of 181 chip tests pass at the typical corner and 50 MHz. The simulator reported 507 timing violations. Every one falls while reset is asserted or on the first flip-flop of an input synchroniser. The run is gl-timed [48674232422](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422).
+It adds the SDF's wire (interconnect) delays and turns on the flip-flops' setup and hold checks. The SRAM macros stay untimed.
+
+| Class | Count | Where | Why it is accepted |
+|---|---:|---|---|
+| A | 252 | 7 flip-flops on the first clock edge after power-up, reset asserted | Their inputs are still settling from unknown values. Reset holds for 9 more edges and sets them. |
+| B | 74 | First stage of the input synchroniser, first edge of a test, reset asserted | The bench writes an input pin on the clock edge. The input is asynchronous by design. |
+| C | 181 | First stage of the input synchroniser at the reset-release edge, one per test | The bench releases `rst_n` on the clock edge with no delay. Either value is correct for that flip-flop. |
+
+That is 290 hold and 217 setup violations. After reset is released, no flip-flop other than the synchroniser's first stage reports one, in 181 tests.
+The workflow's merge step maps each violation to its flip-flop and its test. It fails on any violation outside these classes; a setup violation planted on another flip-flop mid-test fails it.
+The simulator also printed 87,552 SDF messages. Of these, 87,480 clamp a negative removal limit to zero on flip-flops whose reset pin is tied high, and 72 concern two header values. No delay was dropped.
+
+This run is one corner at one clock. It does not show that the layout meets a clock speed; that rests on static timing.
+In silicon, `rst_n` is released at any point of the clock, so flip-flops may leave reset one clock apart ([verification.md](verification.md#4-known-limits)).
+Counts: [summary.json](media/overnight-2026-12-11/summary.json).
+
