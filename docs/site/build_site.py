@@ -81,7 +81,8 @@ def footer(up=""):
 def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
     body, decorated = vapor.decorate(body, path)
     if decorated:
-        styles = [*styles, "vapor.css"]      # vapor.js (a joke error dialog on the close button) is no longer loaded: review fixes, 11 Dec
+        styles = [*styles, "vapor.css"]
+        scripts = [*scripts, "vapor.js"]     # close-button easter egg (owner restored it, 11 Dec): click-only, in-page dialog
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
