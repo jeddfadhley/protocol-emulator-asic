@@ -20,9 +20,9 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 # Chronium: a verified protocol emulator that keeps time
 
-Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol that was named. New programs for [46 more logic-analyser decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) ran on the frozen design. Its timing can be checked before a program runs, and the design runs on a real FPGA board.
+Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol that was named. Fresh AI agents wrote programs for 50 decoders it had no program for, from the manual and each decoder's source, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html). Its timing can be checked before a program runs, and the design runs on a real FPGA board.
 
-A decoder is a program from sigrok, an open-source logic-analyser toolkit. It reads a waveform and recovers the bytes. It accepts a transmitter when those are the bytes sent.
+A decoder is a program from sigrok, an open-source logic-analyser toolkit. It reads a waveform and recovers the bytes. It accepts a transmitter when those are the bytes sent. The 49 were accepted on the chip's Python model.
 
 A protocol is a timing agreement, and usually a fixed circuit keeps only the one it was built for. A small processor can learn a new protocol, but its firmware takes different paths for a 1 and a 0. The edges then drift with the data, and the receiver reads the wrong bit. I wanted to create a chip that learns a protocol as a program and still puts every edge where the program says.
 
@@ -40,7 +40,7 @@ An edge is a change of a pin's level, and a tick is the chip's unit of time. Bel
 
 **What I have today**
 
-- **Many protocols.** The chip had no program for 50 of sigrok's decoders. Fresh AI agents wrote a transmitter for each, and [the decoders accepted 49](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) on the chip's Python model. On the chip's design, through its pins, 46 of those decode again. Over the full set the decoders accepted 67 of 68.
+- **Many protocols.** On the chip's design, through its pins, 46 of the 49 decode again. Over the full set the decoders accepted 67 of 68.
 - **Fewer on a board.** Round 6 ran 37 of those transmitters on an FPGA board, against a published prediction of 31 passes. There 19 decoded, 14 failed and 4 hit faults in the test rig. One of two planned judges ran. [The cause](#can-it-run-protocols-nobody-wrote-for-it)
 - **Timing you can check.** A solver [proves](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) that data cannot move a pin change to another clock tick. 17 of the 48 shipped programs that drive pins qualify. The other 31 are flagged.
 
@@ -79,7 +79,7 @@ A host loads the programs over SPI.
 
 A **clock** is one 20 ns cycle of the chip clock. A **tick** is `CLKDIV + 1` clocks. A **pin write** is an instruction that sets a pin. An **edge** is a pin write that changes the level. Every instruction takes exactly `1 + delay` ticks, plus any ticks it spends waiting. [Tick rule](isa.md#21-ticks-and-timing)
 
-This is the whole UART transmitter, as shipped. The host first drives the line high and sets `x` to 7. A number in brackets is a delay in extra ticks.
+This is the whole shipped UART transmitter. The host first drives the line high and sets `x` to 7. A number in brackets is a delay in extra ticks.
 
 ```
 .wrap_target
@@ -95,7 +95,13 @@ bitloop:
 
 No line asks what the bit is. So the tick of every pin write is a sum, and the assembler's timing tool does the sum. After 0x55, the byte 0x0F has 6 fewer edges, and none moves.
 
-CAN and USB insert stuffing bits, and an Ethernet frame can be any length. The tool flags programs like these and names the lines. [Reasons](timing-table.md) · [Every program](new-protocols.md#every-program-with-its-size)
+CAN and USB insert stuffing bits, and an Ethernet frame can be any length. The tool flags programs like these and names the lines.
+
+![Flow diagram: a program goes into the timing tool in the assembler. Not flagged, 17 of 48: no branch or wait reads data, so data cannot move an edge. Flagged, 31 of 48: the tool names each line where data can move an edge](figures/wu-timing-flow.svg)
+
+*Every program gets one of two answers.*
+
+[Reasons](timing-table.md) · [Every program](new-protocols.md#every-program-with-its-size)
 
 [Each addition to PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) · [Manual](isa.md#overview)
 
@@ -128,6 +134,10 @@ RTL means the chip's design in Verilog.
 
 Each of sigrok's 68 logic-level decoders became a target for one fresh AI agent. Each agent had the manual, example programs, the model, the judge and the decoder's source. No counted attempt saw a program for its own protocol. The counting rules were fixed before Round 3.
 
+![Flow diagram: a fresh AI agent with the manual, example programs and the decoder's source writes a transmitter program. It runs on the model, where 67 of 68 decode, on the RTL, 65 of 68, and on a board, 19 of 37. sigrok's own decoder reads the waveform and gives PASS or FAIL](figures/wu-blind-flow.svg)
+
+*One test, agent to verdict.*
+
 | Where the transmitters ran | New 50 | Rewritten 18 | All 68 |
 |---|---|---|---|
 | Python model, first attempt | 42 | 18 | 60 |
@@ -140,17 +150,17 @@ The 50 are 43 protocols and 7 measurement decoders. [Every decoder](https://jedd
 **Maple Bus**, the Dreamcast controller bus, ends each frame with the XOR of its bytes, and the chip has no XOR instruction. The agent set the CRC unit's polynomial to x⁸ + 1, which computes the same value. [Worked example](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus)
 
 - **Seven passes are second attempts.** Five first attempts passed but reached files shared between agents, so they do not count. Fresh agents redid those five and two that had failed or faulted.
-- **The RTL passes fewer.** [Rerun on the RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), 65 of 68 attempts decode. FlexRay and LFAST need data faster than SPI can feed it, and DCF77 misses its first minute marker at its declared 10 kHz clock. The 47 includes `ir_irmp`, which passed the model only in an uncounted follow-up. So 46 counted new decoders pass on both.
+- **The RTL passes fewer.** [Rerun on the RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059), 65 of 68 attempts decode. FlexRay and LFAST need data faster than SPI can feed it, and DCF77 misses its first minute marker at its declared 10 kHz clock. The 47 includes `ir_irmp`, an uncounted follow-up on the model, so 46 counted ones pass on both.
 - **The board passes far fewer.** In [Round 6](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md), each host read took 16 ms, against 1 ms in the prediction. The captures show that cause for 6 of the 9 unexpected failures. Round 7b, the same run on a 1 ms link, is [pre-registered](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7B-BOARD.md) and has no results.
 - **Some passes are weaker.** Two use host help, and two declare a slower chip clock.
 
 ## Two protocols at once
 
-One engine receives DMX512 while a second drives a WS2812 LED strip. The host is idle after setup. The programs fix the delay from input to output at 1,982 to 1,988 clocks. On the FPGA board, 5,000 frames measured 39.652 to 39.772 µs, that count plus the pad delay. [The translator](bridge.md)
+One engine receives DMX512 while a second drives a WS2812 LED strip. The host is idle after setup. The programs fix the delay from input to output at 1,982 to 1,988 clocks. On the board, 5,000 frames measured 39.652 to 39.772 µs, that count plus the pad delay. [The translator](bridge.md)
 
 ## Measured on an FPGA board
 
-The same RTL runs on a Basys 3 FPGA board. On 10 December I took it to a university lab. [Every result](verification.md#lab-session-10-december-every-result) · [Data and logs](../test/board/2026-12-10-lab/README.md)
+The same RTL runs on a Basys 3 FPGA board. On 10 December I took it to a university lab. [Every result](verification.md#lab-session-10-december-every-result) · [Logs](../test/board/2026-12-10-lab/README.md)
 
 ![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
 
@@ -158,7 +168,7 @@ The same RTL runs on a Basys 3 FPGA board. On 10 December I took it to a univers
 
 ### A scope and real devices (10 December)
 
-A second test timed a **reflex**, a program that answers an input edge. [Method and raw data](board-probe.md)
+A second test timed a **reflex**, a program that answers an input edge. [Method and data](board-probe.md)
 
 ![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
@@ -168,7 +178,7 @@ One engine then ran the keyboard program on a Mac's USB port, and the Mac accept
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
 
-*Typed by Chronium as a USB keyboard. [Clip](media/board/usb-keyboard-mac.mp4)*
+*Typed by Chronium. [Clip](media/board/usb-keyboard-mac.mp4)*
 
 ## How I used AI
 
@@ -188,7 +198,7 @@ The same model family wrote the chip, the new-protocol attempts and their audits
 
 *The signed-off layout, drawn from the GDS: three engines and four memories. Placed cells take 61.4% of the core.*
 
-Chronium fills 8 × 4 tiles of a Tiny Tapeout chip, and [the layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no design-rule errors. The design clock is 50 MHz, which the Tiny Tapeout demo board's loader [sets](tt-demoboard.md#the-clock). Input hold slack is negative, as low as -1.37 ns, so an input can be captured one clock early. Each data input feeds only a two-flop synchroniser, and reset is [not synchronised](signoff-extra.md).
+Chronium fills 8 × 4 tiles of a Tiny Tapeout chip, and [the layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no design-rule errors. The design clock is 50 MHz. The TT demo board [can supply 50 MHz](tt-demoboard.md#the-clock) (confirmed by the Tiny Tapeout team, Dec 2026). Input hold slack is negative, as low as -1.37 ns, so an input can be captured one clock early. Each data input feeds only a two-flop synchroniser, and reset is [not synchronised](signoff-extra.md).
 
 ![A small block of standard cells with its layers pulled apart: indigo active areas at the bottom, coral polysilicon gates, white contacts, then lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top, with white vias between the metals](media/render/exploded/chronium-layers-cells-1600.webp)
 

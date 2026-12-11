@@ -49,7 +49,7 @@ duty cycle.
 
 What this shows:
 
-- **50 MHz:** every setup case passes. The worst is +1.399 ns (slow corner,
+- **50 MHz:** every setup case passes. The TT demo board can supply 50 MHz (confirmed by the Tiny Tapeout team, Dec 2026). The worst is +1.399 ns (slow corner,
   tt10 pads, 55 % duty).
 - **66 MHz, slow corner:** setup fails in two cases, both with 5 ns pads:
   -0.026 ns at 50 % duty and -0.783 ns at 55 % duty. The failing paths go to

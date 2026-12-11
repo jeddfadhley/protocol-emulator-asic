@@ -523,5 +523,50 @@ def ws2812_windows():
     s.save("wu-ws2812.svg")
 
 
+# ------------------------------------------------------------ flow diagrams (write-up pass 7)
+def blind_flow():
+    """wu-blind-flow.svg: how one new-protocol attempt is made and judged. Counts are sitenums values."""
+    s = Svg(210, "How a new-protocol test runs",
+            "A fresh AI agent gets the manual, example programs and the decoder's source, and writes a transmitter "
+            f"program. The program runs on the Python model ({N['blind-counted']} decode), on the RTL through its SPI pins "
+            f"({N['rtl-all68']}) and, for 37 of them, on an FPGA board ({N['round6']}, one judge). sigrok's own decoder "
+            "reads the waveform. If it recovers the bytes that were sent, the attempt passes. If not, it fails.")
+    s.title(16, 30, "One new-protocol test")
+    s.box(16, 60, 172, 120, "g", 6)
+    s.label(16, 60, 172, 120, "Fresh AI agent", ("manual, examples,", "decoder source"))
+    s.arrow(190, 120, 222, 120)
+    s.box(226, 60, 120, 120, "n", 6)
+    s.label(226, 60, 120, 120, "Program", ("a transmitter",), "nt")
+    s.arrow(348, 120, 380, 120)
+    s.box(384, 60, 172, 120, "b", 6)
+    s.label(384, 60, 172, 120, "Runs on", (f"model: {N['blind-counted']}", f"RTL: {N['rtl-all68']}", f"board: {N['round6']}"), "bt")
+    s.arrow(558, 120, 590, 120)
+    s.box(594, 60, 190, 120, "g", 6)
+    s.label(594, 60, 190, 120, "sigrok's decoder", ("recovers the bytes?", "PASS or FAIL"))
+    s.save("wu-blind-flow.svg")
+
+
+def timing_flow():
+    """wu-timing-flow.svg: what the assembler's timing tool does with a program. Counts are sitenums values."""
+    s = Svg(250, "What the timing tool does with a program",
+            "A program goes into the timing tool in the assembler. If no branch or wait reads data, the program is not "
+            f"flagged and the proof applies: data cannot move an edge. {N['timing-fixed']} of the {N['timing-writers']} shipped "
+            f"programs that drive pins are in this group. Otherwise the tool flags the program and names each line where "
+            f"data can move an edge. {N['timing-flagged']} of the {N['timing-writers']} are flagged.")
+    s.title(16, 30, "The timing check")
+    s.box(16, 105, 130, 80, "n", 6)
+    s.label(16, 105, 130, 80, "Program", (), "nt")
+    s.arrow(148, 145, 196, 145)
+    s.box(200, 105, 180, 80, "g", 6)
+    s.label(200, 105, 180, 80, "Timing tool", ("in the assembler",))
+    s.arrow(382, 130, 446, 92)
+    s.arrow(382, 160, 446, 198)
+    s.box(450, 50, 334, 84, "b", 6)
+    s.label(450, 50, 334, 84, f"Not flagged: {N['timing-fixed']} of {N['timing-writers']}", ("no branch or wait reads data,", "so data cannot move an edge"), "bt")
+    s.box(450, 156, 334, 84, "g", 6)
+    s.label(450, 156, 334, 84, f"Flagged: {N['timing-flagged']} of {N['timing-writers']}", ("names each line where", "data can move an edge"))
+    s.save("wu-timing-flow.svg")
+
+
 if __name__ == "__main__":
-    how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
+    blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
