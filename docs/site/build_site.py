@@ -398,7 +398,7 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
+    (out / "index.html").write_text(page("Chronium: a verified protocol emulator that keeps time", landing(), "index.html", ["report.js"],
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],

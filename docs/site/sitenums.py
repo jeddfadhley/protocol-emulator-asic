@@ -21,7 +21,7 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
 # Search and social previews show about 160 characters: the claim and its condition, whole.
-LANDING_DESC = ("A programmable protocol chip with timing you can trust: pins change on the clock ticks the program lists, "
+LANDING_DESC = ("A verified protocol emulator that keeps time: pins change on the clock ticks the program lists, "
                 "for programs whose timing ignores the data.")
 assert len(LANDING_DESC) <= 160, len(LANDING_DESC)
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
@@ -31,7 +31,7 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # plainly what the chip is. Since judge round 7 the problem, the fix, three results and three limits follow it, and STORY_SHORT
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
-LANDING_WHAT = "A programmable protocol chip with timing you can trust."
+LANDING_WHAT = "A verified protocol emulator that keeps time."
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
