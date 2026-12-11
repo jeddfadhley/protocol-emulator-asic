@@ -1,0 +1,253 @@
+# Does the data move a pin edge on the timed gate-level netlist? (docs/gl-claim.md)
+#
+# For each of the 17 pin-writing configurations the timing tool does not flag,
+# and one positive control (docs/site/scrolly_branchy.pasm, the UART that
+# branches on each bit), test/test_gl_claim.py runs 8 data patterns and records
+# every pin change in ps, first on the RTL and then on the signed-off routed
+# netlist with the layout's cell and wire delays (SDF) at one corner.
+# test/gl_claim.py pairs the gate-level changes with the RTL's and checks that
+# the data never moves a change to another clock. The recorded result is in
+# test/gl-claim-results/.
+#
+#   plan   - netlist, SDFs and cell models from gds run 48342849016 (sha256
+#            checked against test/gl-claim-results/inputs.txt when that run is
+#            used), Icarus from git master built once, the job matrix.
+#   claim  - one job per (corner, program): the RTL run, then one timed
+#            gate-level simulation. About 1-2 h each on a fast PC; GitHub's
+#            runners are slower, so each job has the 6 h maximum.
+#   merge  - the checks and the table; fails unless all pass and the control
+#            shows moved edges.
+#
+# Manual only. Run: gh workflow run gl-claim.yaml [-f corners=typ] [-f jobs="uart_tx uart_tx_branchy"]
+name: gl-claim
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run to take the netlist/SDF from'
+        type: string
+        default: '48342849016'
+      corners:
+        description: 'corners (comma-separated: typ, slow, fast)'
+        type: string
+        default: 'typ,slow,fast'
+      jobs:
+        description: 'space-separated jobs (empty: all 18, the control included)'
+        type: string
+        default: ''
+      patterns:
+        description: 'comma-separated patterns (empty: the 8 of test_gl_claim.py)'
+        type: string
+        default: ''
+      clk_ns:
+        description: 'clock period (ns)'
+        type: string
+        default: '20'
+      wires:
+        description: 'apply wire delays (INTERCONNECT) and keep the cells'' timing checks (Icarus master)'
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      n: ${{ steps.split.outputs.n }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Netlist, SDFs and the PDK's cell models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ inputs.gds_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" \
+             -q '"gds run \(.id): \(.head_branch) \(.head_sha[0:9]) \(.created_at) \(.conclusion)"' | tee gds.txt
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          gh run download "$ID" -R "$GITHUB_REPOSITORY" -n GDS_logs -D logs
+          mkdir -p in
+          cp logs/runs/wokwi/final/nl/*.nl.v in/netlist.v
+          cp logs/runs/wokwi/final/sdf/*/*.sdf in/
+          cp sub/tt_submission/pdk.json gds.txt in/
+          PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json)
+          LIB="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref/${PDK#ihp-}_stdcell/verilog"
+          curl -fsSL "$LIB/${PDK#ihp-}_stdcell.v" -o in/stdcell.v
+          curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
+          echo "cells: $LIB" >> in/gds.txt
+          (cd in && sha256sum netlist.v *.sdf stdcell.v udp.v | tee -a gds.txt)
+          if [ "$ID" = 48342849016 ]; then
+            # the same files as the recorded run
+            (cd in && grep -E '^[0-9a-f]{64}  ' ../test/gl-claim-results/inputs.txt | sha256sum -c -)
+          fi
+
+      - name: Cache Icarus master
+        if: inputs.wires
+        id: ivm
+        uses: actions/cache@v6
+        with:
+          path: ~/iv-master
+          key: iverilog-master-${{ env.IVERILOG_SHA }}-ubuntu-24.04
+
+      - name: Build Icarus master
+        if: inputs.wires && steps.ivm.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y make g++ bison flex gperf libreadline-dev libbz2-dev autoconf
+          git clone -q https://github.com/steveicarus/iverilog /tmp/ivsrc
+          cd /tmp/ivsrc && git checkout -q "$IVERILOG_SHA"
+          sh autoconf.sh && ./configure --prefix=$HOME/iv-master && make -j4 && make install
+
+      - name: Package Icarus master
+        if: inputs.wires
+        run: |
+          $HOME/iv-master/bin/iverilog -V 2>&1 | head -1 | tee -a in/gds.txt
+          tar -C $HOME -czf in/iv-master.tgz iv-master
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: glc-inputs
+          path: in/
+          retention-days: 7
+
+      - name: Job matrix
+        id: split
+        env:
+          JOBS: ${{ inputs.jobs }}
+          CORNERS: ${{ inputs.corners }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+          jobs = os.environ["JOBS"].split() or re.findall(r'^    "(\w+)": ', open("test/test_gl_claim.py").read(), re.M)
+          corners = [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]
+          inc = [{"corner": c, "job": j} for c in corners for j in jobs]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": inc}) + f"\nn={len(inc)}\n")
+          print(len(jobs), "jobs x", len(corners), "corners:", " ".join(jobs))
+          EOF
+
+  claim:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.corner }} ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install iverilog (RTL)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: glc-inputs
+          path: in
+
+      - name: RTL (also records the write strobes)
+        env:
+          JOB: ${{ matrix.job }}
+          GLC_PATTERNS: ${{ inputs.patterns }}
+          PEMU_CLK_NS: ${{ inputs.clk_ns }}
+        run: |
+          OUT=$PWD/out; mkdir -p $OUT
+          cd test
+          iverilog -V 2>&1 | head -1
+          make FST=-none COCOTB_TEST_MODULES=test_gl_claim COCOTB_TEST_FILTER="'test_glc_${JOB}\Z'" \
+               COCOTB_RESULTS_FILE=$OUT/rtl_$JOB.xml GLC_OUT=$OUT > $OUT/log_rtl_$JOB.txt 2>&1 \
+            || { tail -40 $OUT/log_rtl_$JOB.txt; exit 1; }
+          test -f $OUT/$JOB.rtl.json
+
+      - name: Timed gate level
+        env:
+          JOB: ${{ matrix.job }}
+          CORNER: ${{ matrix.corner }}
+          GLC_PATTERNS: ${{ inputs.patterns }}
+          CLK_NS: ${{ inputs.clk_ns }}
+          WIRES: ${{ inputs.wires }}
+        run: |
+          IN=$PWD/in; OUT=$PWD/out
+          MODE=WIRES=no
+          if [ "$WIRES" = true ]; then
+            tar -C $HOME -xzf $IN/iv-master.tgz
+            export PATH=$HOME/iv-master/bin:$PATH
+            MODE=WIRES=yes
+          fi
+          iverilog -V 2>&1 | head -1
+          SDF=$(ls $IN/*nom_${CORNER}_*.sdf | head -1)
+          [ -f "$SDF" ] || { echo "::error::no SDF for corner $CORNER"; exit 1; }
+          cd test
+          start=$(date +%s)
+          set +e
+          GLC_LEVEL=$CORNER GLC_SDF=$SDF make -f sdf.mk NETLIST=$IN/netlist.v SDF=$SDF CELLS=$IN/stdcell.v UDP=$IN/udp.v \
+               CLK_NS=$CLK_NS $MODE COCOTB_TEST_MODULES=test_gl_claim COCOTB_TEST_FILTER="'test_glc_${JOB}\Z'" \
+               COCOTB_RESULTS_FILE=$OUT/gl_${CORNER}_$JOB.xml GLC_OUT=$OUT > $OUT/log_${CORNER}_$JOB.txt 2>&1
+          rc=$?
+          set -e
+          grep "Timing violation" $OUT/log_${CORNER}_$JOB.txt > $OUT/viol_${CORNER}_$JOB.txt || true
+          grep -E "SDF (ERROR|WARNING)" $OUT/log_${CORNER}_$JOB.txt > $OUT/sdfwarn_${CORNER}_$JOB.txt || true
+          echo "$CORNER $JOB: exit $rc, $(( $(date +%s) - start )) s, $(wc -l < $OUT/viol_${CORNER}_$JOB.txt) timing violations, $(wc -l < $OUT/sdfwarn_${CORNER}_$JOB.txt) SDF messages" | tee $OUT/gl_run_${CORNER}_$JOB.txt
+          grep -E "glclaim |TESTS=" $OUT/log_${CORNER}_$JOB.txt | grep -v "Timing violation" || true
+          gzip -f $OUT/log_*.txt $OUT/viol_*.txt $OUT/sdfwarn_*.txt
+          exit $rc
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: glc-${{ matrix.corner }}-${{ matrix.job }}
+          path: out/
+          retention-days: 30
+
+  merge:
+    needs: [plan, claim]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: glc-*-*
+          path: res
+          merge-multiple: true
+
+      - name: Checks and table
+        env:
+          N: ${{ needs.plan.outputs.n }}
+        run: |
+          mkdir -p out
+          cp res/*.json out/
+          cat res/gl_run_*.txt | sort > out/gl_runs.txt
+          set +e
+          python3 test/gl_claim.py out --json out/summary.json > out/summary.md
+          rc=$?
+          set -e
+          got=$(ls out/*.json | grep -v -e '\.rtl\.json$' -e summary.json | wc -l)
+          [ "$got" = "$N" ] || { echo "::error::$got of $N gate-level results"; rc=1; }
+          cat out/summary.md
+          { echo "## Data and edge times on the timed netlist"; echo; echo '```'; cat out/gl_runs.txt; echo '```'; echo; cat out/summary.md; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: glc-results
+          path: out/
+          retention-days: 90

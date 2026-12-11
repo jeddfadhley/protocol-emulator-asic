@@ -54,6 +54,7 @@ random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 - **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Run 48419321349 shows red: its chip-test shards and their merge passed, and the job that failed, `fuzz-merge`, compared pins sampled before reset; that comparison was corrected and the random programs rerun green as 48445320927. The green record of the chip tests at 66 MHz is `gl-timed` run [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619): 181 of 181 at all three corners, with a later test list that has three more tests.
 - **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
 - **Shipped programs on the timed netlist** ([gl-programs.md](gl-programs.md)): 156 jobs, 12,915,518 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452): 68 of the 68 shipped programs as they stand; the four superoptimiser variants are not run).
+- **Data and edge times, wire delays, three corners** ([gl-claim.md](gl-claim.md)): 8 data patterns per program on the routed netlist with cell and wire delays. All 17 qualifying programs pass at the typical, slow and fast corners: no pin edge moves to another clock, and each pin's delay has a 0 ps spread across data. The branching UART control moved 263 edges at each corner. The run used a private self-hosted runner; its record is in [test/gl-claim-results/](../test/gl-claim-results/README.md).
 - **Reset released at every point of the clock** (`test/test_reset_release.py`): reset is let go at each 0.1 ns step of the 20 ns clock. At every step the chip comes up, answers with its ID and sends a UART message: 200 of 200 on the RTL and 200 of 200 on the timed gates, typical corner (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452)). What this does not show is under Limits.
 
 ### Counting programs
@@ -155,6 +156,9 @@ seven steps. Each step names its evidence and what it rests on.
    paths; section 4). On
    the routed chip, an edge therefore appears at its RTL half clock plus
    that pin's fixed clock-to-pad delay.
+   A timed gate-level test with wire delays checks this directly. For the
+   17 qualifying programs, at three corners, the data moved no pin edge,
+   and a branching UART control did ([gl-claim.md](gl-claim.md)).
 
 **Where the argument stops.**
 
