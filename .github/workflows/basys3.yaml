@@ -3,6 +3,13 @@ on:
   push:
     paths: ['src/**', 'fpga/**', '.github/workflows/basys3.yaml']
   workflow_dispatch:
+    inputs:
+      project:
+        description: 'top module / output name (pemu_basys3 = the standard build; pemu_basys3_ps2 = PS/2 bridge variant)'
+        default: 'pemu_basys3'
+      xdc:
+        description: 'constraints file in fpga/basys3 (basys3.xdc = the standard build)'
+        default: 'basys3.xdc'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -60,10 +67,14 @@ jobs:
 
       - name: Build the Basys 3 bitstream
         shell: bash
+        env:
+          PROJECT: ${{ inputs.project || 'pemu_basys3' }}
+          XDC: ${{ inputs.xdc || 'basys3.xdc' }}
         run: |
           cd fpga/basys3
-          make
-          ls -l pemu_basys3.bit
+          make PROJECT="$PROJECT" XDC="$XDC"
+          ls -l "$PROJECT.bit"
+          sha256sum "$PROJECT.bit"
 
       - name: Timing and utilisation summary
         if: success() || failure()
@@ -76,5 +87,5 @@ jobs:
       - name: Upload bitstream
         uses: actions/upload-artifact@v7
         with:
-          name: pemu_basys3
-          path: fpga/basys3/pemu_basys3.bit
+          name: ${{ inputs.project || 'pemu_basys3' }}
+          path: fpga/basys3/${{ inputs.project || 'pemu_basys3' }}.bit
