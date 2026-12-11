@@ -1,0 +1,73 @@
+# Per-program solver certificates: the rule (declared before the first counted run)
+
+Written and committed on 11 Dec 2026, before any counted run. Not edited after the counted run starts;
+results go in `docs/ni-all-results.md`, not here.
+
+## What is checked
+
+For each of the 17 programs the timing tool (`sw/pemu/timing.py`) does not flag and that write pins
+(`docs/timing-table.md`, "Data can move a write" = no: dac, dshot, i2s, irda_tx, irda_tx_min, pdm_mic,
+prbs_tx, reflex, sd_cmd, spi_fast, spi_master, uart_tx, uart_tx_min, vga_pixels, vga_plasma, vga_sync,
+ws2812), `formal/niall/gen.py` generates the `formal/ni_uart.v` harness for that program:
+
+- two whole chips (the RTL of `src/` at the run's commit, frozen since `v5-final`; the netlist
+  `formal/ni_pad.sh` builds from it), stepped in half clocks (both clock edges);
+- the program's real words and the real host configuration writes (`pemu.host.config_writes`), with the
+  configuration of the gate-level claim test (`test/test_gl_claim.py`, branch `gl-claim`); vga_pixels and
+  vga_plasma run on engine 1 beside vga_sync on engine 0, whose flags they wait on;
+- after the start, a free host that on the same clocks in both chips pushes TX words (each chip its own
+  value), reads the RX FIFO, or sets and clears flags (the same value). The host-set registers that the
+  gate-level test treats as data (prbs_tx CRC, reflex X and Y, vga_sync Y, vga_plasma X and CRC) are free
+  per chip. Every input pin is free per chip, except the pins the program's waits read (reflex: pin 11),
+  which are the same in both: that is the timing tool's environment. TX DMA is not set up: host pushes at
+  any clocks include every schedule a DMA ring gives. The memories' read data and the MAC and line
+  decoder outputs are free per chip, as in `ni_uart.v`.
+- Nothing about the program's decisions is assumed.
+
+**The claim** (assertions named `claim_*`): on every clock both chips have the same pin opportunities
+(`opp_pos`, `opp_neg`, `opp_oe`, `formal/ni_pad_chip.vh`), and every pad and output enable of either chip
+changes only in a half clock and on a pin in that one set. So data cannot move a pin edge to another half
+clock; it only chooses values and, through a `skip`, whether a listed write happens.
+
+**Helper invariants** (`h_*`: timing state, configuration, FIFO levels and the X, Y, CRC values the
+tool says hold no data agree) are asserted, never assumed. A helper that a BMC from reset shows false is
+dropped and the run continues without it; every dropped helper is listed in the results.
+
+## Verdicts
+
+Per program, with yosys-smtbmc and Yices (OSS CAD Suite on a GitHub-hosted ubuntu-24.04 runner):
+
+- **PASS**: for some depth k in the ladder 6, 12, 24, 48, 96 half clocks, BMC from reset to depth k with
+  every remaining assertion passes, and k-induction at depth k passes. The claim then holds in every
+  reachable state, for all data, unbounded.
+- **FAIL**: a BMC from reset reaches a state that violates a `claim_*` assertion (or any assertion not
+  named `h_*`), in the base case of the ladder or in the claim-only search below. That is a counterexample
+  to the timing tool's verdict on the RTL. A FAIL is published as it falls, with its trace, and the
+  program is **never rerun** for this item.
+- **UNKNOWN (not proved)**: neither, within the time limit: induction does not close at depth 96, a
+  solver step runs out of time, or more than 80 helpers are dropped. Then a claim-only BMC (one step per
+  clock, depth = host script + 66 clocks, at most 40 minutes) looks for a counterexample; none found keeps
+  the verdict UNKNOWN, with the depth reached. UNKNOWN programs are listed by name as not proved; they are
+  not hidden and not counted as passes.
+- **ERROR**: the harness or tools did not run (a generator or Yosys error). Not a verdict: fixed and run
+  again, and the errored run is listed.
+
+**Time limit**: 300 minutes of run.py per program (one GitHub job each, job timeout 345 minutes), of which
+20 minutes are kept for the reachability cover. A job killed by GitHub before it reports is UNKNOWN.
+
+**Reachability cover** (reported, not part of the verdict): one step per clock, at most 20 minutes: a pad
+changes after the start, and, for programs whose data reach the pins, the two chips' pads differ. A cover
+not reached is listed beside the verdict.
+
+## Which run counts
+
+Pipeline smoke runs (`counted: false`, uart_tx only, the program `ni_uart.v` already proves) may run first
+to test the workflow; they are not verdicts. The **counted run** is the first run of
+`.github/workflows/ni-all.yaml` with `counted: true` and all 17 programs. Its run ID, every program's
+verdict, solver seconds, k, the generated harness's sha256 and the dropped helpers are published in
+`docs/ni-all-results.md`.
+
+## What it does not give
+
+A certificate covers the program and configuration it was generated for. A program nobody has run it on
+has only the tool's word. The pads are RTL pads: pad delay and glitches are the gate-level test's subject.

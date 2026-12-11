@@ -1,0 +1,83 @@
+# Per-program solver certificates (formal/niall/RULES.md): the two-chip timing
+# harness of formal/ni_uart.v, generated for every program the timing tool does
+# not flag, k-induction to the pads. One GitHub-hosted job per program.
+# By hand: gh workflow run ni-all.yaml --ref ni-all -f counted=true
+name: ni-all
+
+on:
+  workflow_dispatch:
+    inputs:
+      programs:
+        description: Comma-separated jobs (formal/niall/jobs.py)
+        type: string
+        default: dac,dshot,i2s,irda_tx,irda_tx_min,pdm_mic,prbs_tx,reflex,sd_cmd,spi_fast,spi_master,uart_tx,uart_tx_min,vga_pixels,vga_plasma,vga_sync,ws2812
+      counted:
+        description: The counted run of RULES.md (false = pipeline smoke)
+        type: boolean
+        default: false
+      budget_min:
+        description: Minutes of run.py per program (RULES.md says 300)
+        type: string
+        default: '300'
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      programs: ${{ steps.m.outputs.programs }}
+    steps:
+      - id: m
+        run: echo "programs=$(echo '${{ inputs.programs }}' | python3 -c 'import json,sys; print(json.dumps([p.strip() for p in sys.stdin.read().split(",") if p.strip()]))')" >> "$GITHUB_OUTPUT"
+
+  prove:
+    needs: matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        program: ${{ fromJSON(needs.matrix.outputs.programs) }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: RTL unchanged since v5-final
+        run: |
+          git fetch --depth=1 origin "+refs/tags/v5-final:refs/tags/v5-final"
+          git diff --quiet "refs/tags/v5-final^{commit}" HEAD -- src && echo "src/ is v5-final's (f730c7fc)"
+      - name: Build the netlists (formal/ni_pad.sh, no proofs)
+        run: NI_PAD_ONLY=none formal/ni_pad.sh
+      - name: Certificate (formal/niall/run.py)
+        run: |
+          yosys -V; yices --version | head -1
+          cd formal && python3 niall/run.py "${{ matrix.program }}" --out ../niall-out --budget-min "${{ inputs.budget_min }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: niall-${{ matrix.program }}
+          path: niall-out
+          if-no-files-found: warn
+
+  collect:
+    needs: prove
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: niall-*
+          path: niall-out
+          merge-multiple: true
+      - name: Table
+        run: |
+          python3 formal/niall/table.py niall-out --counted "${{ inputs.counted }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: niall-all
+          path: niall-out/*.json
