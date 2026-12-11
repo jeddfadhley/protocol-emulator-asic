@@ -1,24 +1,16 @@
 # Per-program solver certificates (formal/niall/RULES.md): the two-chip timing
 # harness of formal/ni_uart.v, generated for every program the timing tool does
 # not flag, k-induction to the pads. One GitHub-hosted job per program.
-# By hand: gh workflow run ni-all.yaml --ref ni-all -f counted=true
+# Started by a push to branch ni-all that changes formal/niall/run.json.
 name: ni-all
 
+# workflow_dispatch needs the file on the default branch, and this branch is
+# not merged: a push that changes formal/niall/run.json starts a run, with the
+# programs, counted flag and time budget written there.
 on:
-  workflow_dispatch:
-    inputs:
-      programs:
-        description: Comma-separated jobs (formal/niall/jobs.py)
-        type: string
-        default: dac,dshot,i2s,irda_tx,irda_tx_min,pdm_mic,prbs_tx,reflex,sd_cmd,spi_fast,spi_master,uart_tx,uart_tx_min,vga_pixels,vga_plasma,vga_sync,ws2812
-      counted:
-        description: The counted run of RULES.md (false = pipeline smoke)
-        type: boolean
-        default: false
-      budget_min:
-        description: Minutes of run.py per program (RULES.md says 300)
-        type: string
-        default: '300'
+  push:
+    branches: [ni-all]
+    paths: [formal/niall/run.json]
 
 permissions:
   contents: read
@@ -28,9 +20,20 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       programs: ${{ steps.m.outputs.programs }}
+      counted: ${{ steps.m.outputs.counted }}
+      budget: ${{ steps.m.outputs.budget }}
     steps:
+      - uses: actions/checkout@v6
       - id: m
-        run: echo "programs=$(echo '${{ inputs.programs }}' | python3 -c 'import json,sys; print(json.dumps([p.strip() for p in sys.stdin.read().split(",") if p.strip()]))')" >> "$GITHUB_OUTPUT"
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open("formal/niall/run.json"))
+          print("programs=" + json.dumps(r["programs"]))
+          print("counted=" + ("true" if r["counted"] else "false"))
+          print("budget=" + str(r["budget_min"]))
+          PY
+          cat formal/niall/run.json
 
   prove:
     needs: matrix
@@ -55,7 +58,7 @@ jobs:
       - name: Certificate (formal/niall/run.py)
         run: |
           yosys -V; yices --version | head -1
-          cd formal && python3 niall/run.py "${{ matrix.program }}" --out ../niall-out --budget-min "${{ inputs.budget_min }}"
+          cd formal && python3 niall/run.py "${{ matrix.program }}" --out ../niall-out --budget-min "${{ needs.matrix.outputs.budget }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,7 +67,7 @@ jobs:
           if-no-files-found: warn
 
   collect:
-    needs: prove
+    needs: [matrix, prove]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -76,7 +79,7 @@ jobs:
           merge-multiple: true
       - name: Table
         run: |
-          python3 formal/niall/table.py niall-out --counted "${{ inputs.counted }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 formal/niall/table.py niall-out --counted "${{ needs.matrix.outputs.counted }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: niall-all

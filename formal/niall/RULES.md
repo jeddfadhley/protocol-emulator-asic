@@ -61,9 +61,10 @@ not reached is listed beside the verdict.
 
 ## Which run counts
 
-Pipeline smoke runs (`counted: false`, uart_tx only, the program `ni_uart.v` already proves) may run first
-to test the workflow; they are not verdicts. The **counted run** is the first run of
-`.github/workflows/ni-all.yaml` with `counted: true` and all 17 programs. Its run ID, every program's
+A run starts when a push to branch `ni-all` changes `formal/niall/run.json` (programs, counted flag,
+budget). Pipeline smoke runs (`"counted": false`, uart_tx only, the program `ni_uart.v` already proves) may
+run first to test the workflow; they are not verdicts. The **counted run** is the first run of
+`.github/workflows/ni-all.yaml` with `"counted": true`, all 17 programs and `"budget_min": 300`. Its run ID, every program's
 verdict, solver seconds, k, the generated harness's sha256 and the dropped helpers are published in
 `docs/ni-all-results.md`.
 
