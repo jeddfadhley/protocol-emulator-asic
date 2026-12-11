@@ -180,6 +180,10 @@ The rest is not independent. AI wrote the model, the test benches, the proof har
 
 Chronium fills 8 × 4 tiles of a Tiny Tapeout chip. The guaranteed clock is 50 MHz, and the firmware assumes it. The layout has no DRC, LVS or antenna errors. Power is [about 13 mW](power.md), estimated from gate-level activity.
 
+![A small block of standard cells with its layers pulled apart: indigo active areas at the bottom, coral polysilicon gates, white contacts, then lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top, with white vias between the metals](media/render/exploded/chronium-layers-cells-1600.webp)
+
+*Standard cells from the chip's real layout (GDS), layers pulled apart. Bottom to top: active areas, polysilicon, contacts, then Metal1 to Metal4 with vias. The still is a 96 × 54 µm sample, with heights and gaps exaggerated. The design draws nothing above Metal4.*
+
 The cells fit, and the wires did not. Routing sets the limit, not area, and two trials of a fourth engine did not route. [Area table and timing records](verification.md#records-behind-the-write-up) · [Sign-off details](signoff-extra.md) · [Pins](../info.yaml)
 
 ## What it does not do
