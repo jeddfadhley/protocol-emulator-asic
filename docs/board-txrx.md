@@ -279,6 +279,12 @@ chip; they become open-drain monitors of the two lines for a logic
 analyser. The chip RTL and the standard build are unchanged. Swap back to
 the lock bitstream for every other row.
 
+Built 11 Dec 2026 from commit `53a18371` (openXC7 flow of
+`fpga/basys3/Makefile`, `regymm/openxc7` container; nextpnr estimate
+63.35 MHz, PASS at 50 MHz): `pemu_basys3_ps2.bit`, SHA-256
+`431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46`.
+Not yet run on the board.
+
 Wiring: none. Keyboard in the USB-A port, Basys 3 on the Mac's USB.
 
 ```

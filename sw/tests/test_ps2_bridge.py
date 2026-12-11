@@ -60,9 +60,12 @@ def evidence(tmp_path):
 
 
 @pytest.fixture
-def bit(tmp_path):
+def bit(tmp_path, monkeypatch):
+    """A stand-in .bit, registered as the variant build for the test."""
+    import hashlib
     p = tmp_path / "pemu_basys3_ps2.bit"
     p.write_bytes(b"not a real bitstream")
+    monkeypatch.setattr(ps2_bridge, "VARIANT_SHA256", hashlib.sha256(p.read_bytes()).hexdigest())
     return str(p)
 
 
@@ -95,7 +98,8 @@ def test_go(link, tmp_path, bit):
     assert "echo 0xEE: line ACK, replies EE" in text and "reset 0xFF: line ACK, replies FA AA" in text
     ev = evidence(wdir)
     assert ev["bitstream_variant"] == "basys-ps2-bridge variant (NOT the lock bitstream)"
-    assert ev["bitstream"]["sha256"] and ev["bitstream"]["variant"] == ev["bitstream_variant"]
+    assert ev["bitstream"]["variant"] == ev["bitstream_variant"]
+    assert ev["bitstream"]["sha256"] == ps2_bridge.VARIANT_SHA256 and ev["bitstream"]["is_known_variant_build"]
     assert ev["peer"]["board"] == "Digilent Basys 3 PIC24 USB-HID bridge, factory firmware"
     assert ev["peer"]["keyboard"] == "Example KB-1"
     assert ev["result"]["go"] and ev["result"]["leds_seen"] == "y"

@@ -38,9 +38,10 @@ from . import devbus
 from .ps2_peer import DIV, Ps2, check_typing, decode
 
 VARIANT = "basys-ps2-bridge variant (NOT the lock bitstream)"
-# SHA-256 of pemu_basys3_ps2.bit from basys3 run 48790161855 (branch
-# basys-ps2-bridge); None = not yet built, so no check.
-VARIANT_SHA256 = None
+# SHA-256 of pemu_basys3_ps2.bit built from commit 53a18371 (branch
+# basys-ps2-bridge) with the openXC7 flow of fpga/basys3/Makefile
+# (regymm/openxc7 container; 63.35 MHz estimate, PASS at 50 MHz).
+VARIANT_SHA256 = "431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46"
 PEER = "Digilent Basys 3 PIC24 USB-HID bridge, factory firmware"
 CAPS = 0x04                       # LED byte: bit 0 Scroll, bit 1 Num, bit 2 Caps Lock
 SOURCE = "Basys 3 Reference Manual 6.2 Keyboard, Table 3; IBM PS/2 keyboard protocol"
