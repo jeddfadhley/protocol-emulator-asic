@@ -140,7 +140,7 @@ WRITEUP_NUMS = [
     (r"\[\d+ of the (\d+) published board records\]", "witness-folders", None),
     (r"\[(\d+) of the \d+ published board records\]", "witness-recorded-fail", None),
     (r"the decoders accepted (\d+ of \d+)\.", "blind-total", None),
-    (r"had no program for (\d+) of its decoders", "blind-new-count", None),
+    (r"had no program for (\d+) of sigrok's decoders", "blind-new-count", None),
     (r"the decoders accepted (\d+)\]\([^)]*\) on the chip's Python model", "blind-new-pass", lambda v: v.split(" of ")[0]),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"(20 million) random clocks", "long-clocks", None),
