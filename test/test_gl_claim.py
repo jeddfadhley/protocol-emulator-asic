@@ -206,7 +206,7 @@ def sync_cfg(p, clkdiv):
 async def vga_sync_on0(b, p, clkdiv):
     await b.write(A_PIN_OE, 0xFF)                        # the 8 VGA wires on uio
     await cfg(b, 0, "vga_sync", **sync_cfg(p, clkdiv))
-    await b.ram_write(0, p.words(64, "table"))
+    await b.ram_write(0, p.words(16, "table"))
     await b.dma_wide(0, 0, DMA_FOREVER)                  # the line table ring (rest of the RAM: zeros/old data)
 
 
@@ -219,7 +219,7 @@ async def s_vga_sync(b, p):
 async def s_vga_pixels(b, p):
     await vga_sync_on0(b, p, 7)                          # 8:1, the shipped CLKDIV 15 : 1 ratio
     await cfg(b, 1, "vga_pixels", out_base=8, set_base=8, set_count=1, pull_thresh=15)
-    await b.ram_write(512, p.words(16, "picture"))
+    await b.ram_write(512, p.words(8, "picture"))
     await b.dma_wide(1, 512, DMA_FOREVER)
     await b.flag_set(1 << 1)                             # ROW: load the first row
     return 3
