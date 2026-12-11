@@ -88,6 +88,7 @@ LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write
 # which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
+    (r"New programs for \[(\d+) more logic-analyser decoders\]", "rtl-new-pass", lambda v: v.split()[0]),
     (r"guaranteed clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
     (r"(\d+) of the \d+ shipped programs that drive pins", "timing-fixed", None),

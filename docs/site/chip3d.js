@@ -2,7 +2,8 @@
    signed-off GDS). three.js is vendored (vendor/three-chip.min.js) and loaded only when the view is near the screen.
    The still in the HTML stays when motion is reduced, Save-Data is on, WebGL2 is missing, or the first frames are slow.
    Two looks share every asset: data-look="normal" (smooth) and "pixel" (low-resolution buffer, site palette, dither,
-   nearest-neighbour upscale). The Pixel and Normal buttons switch live; ?chip=pixel or ?chip=normal picks one on load.
+   nearest-neighbour upscale). Normal is the default. The Look buttons switch live; ?chip=pixel or ?chip=normal picks one
+   on load. Reset view puts back the angle, zoom, lift and selection.
    Draws only when something changes. */
 (function () {
   "use strict";
@@ -15,6 +16,7 @@
   var stage = fig.querySelector(".chip3d-stage"), still = fig.querySelector(".chip3d-still");
   if (look === "pixel" && still.getAttribute("data-pixel")) still.src = still.getAttribute("data-pixel");
   var hint = fig.querySelector(".chip3d-hint"), slider = fig.querySelector(".chip3d-lift input");
+  var reset = fig.querySelector(".chip3d-reset"), LIFT0 = slider ? slider.value : null;
   var picks = [].slice.call(fig.querySelectorAll("[data-pick]"));
   var SHEETS = {active: ["NWell", "Activ"], poly: ["GatPoly"], contacts: ["Cont", "Via1", "Via2", "Via3"],
                 m1: ["Metal1"], m2: ["Metal2"], m3: ["Metal3"], m4: ["Metal4"]};
@@ -50,6 +52,11 @@
     if (view) view.highlight(picked);
   }
   picks.forEach(function (b) { b.addEventListener("click", function () { choose(b.getAttribute("data-pick")); }); });
+  if (reset) reset.addEventListener("click", function () {
+    if (slider) slider.value = LIFT0;
+    if (picked) choose(picked);       // choosing the picked one again clears it
+    if (view) view.reset();
+  });
 
   function allowed() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -397,6 +404,7 @@
     invalidate();
     return {
       highlight: highlight,
+      reset: function () { intro = null; az = AZ; el = EL; zoom = 1; lift = slider ? slider.value / 100 : 0.55; invalidate(); },
       dispose: function () {
         if (ro) ro.disconnect(); else removeEventListener("resize", resize);
         sheets.forEach(function (s) { s.tex.dispose(); s.mesh.material.dispose(); });

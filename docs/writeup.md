@@ -16,11 +16,11 @@ The page is web only: no PDF is built or linked (owner, 11 Dec).
 The first figure becomes the page's opening picture. docs/figures/make_writeup_figures.py draws every wu-*.svg.
 -->
 
-# Chronium: one chip, many protocols, timing you can check
+# Chronium: Timing you can trust
 
-Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol the competition names. Its timing can be checked before a program runs, and the design runs on a real FPGA board.
+Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol that was named. New programs for [46 more logic-analyser decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) ran on the frozen design. Its timing can be checked before a program runs, and the design runs on a real FPGA board.
 
-A protocol is a timing agreement, and a fixed circuit keeps only the one it was built for. A small processor can learn a new protocol, but its firmware takes different paths for a 1 and a 0. The edges then drift with the data, and the receiver reads the wrong bit. I wanted one chip that learns a protocol as a program and still puts every edge where the program says.
+A protocol is a timing agreement, and usually a fixed circuit keeps only the one it was built for. A small processor can learn a new protocol, but its firmware takes different paths for a 1 and a 0. The edges then drift with the data, and the receiver reads the wrong bit. I wanted to create a chip that learns a protocol as a program and still puts every edge where the program says.
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
 
@@ -159,7 +159,7 @@ A USB host wants each answer within 6.5 bit times, so the chip must answer on it
 
 ## How I used AI
 
-I chose not to write code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December I also ran OpenAI's GPT agents on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work. Their work was merged only after Claude's review and a CI pass.
+I wrote little code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December I also ran OpenAI's GPT agents on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work. Their work was merged only after Claude's review and a CI pass.
 
 My part was direction. I decided what Chronium should do, what to cut, and when a result was strong enough to claim. I reviewed the work in plain language and ran the hardware.
 
@@ -197,11 +197,9 @@ The cells fit, and the wires did not. Routing sets the limit, not area, and two 
 
 [All limits](verification.md#4-known-limits)
 
-## What I took away
+## Key takeaways
 
-<!-- OWNER REWRITE PENDING -->
-
-The checks I expected least from taught me the most. A board run failed a program that decoded correctly. A proof went red over a stale harness. I wrote no code, so my work was deciding what counts as evidence. A chip that tells you which programs keep their timing is only worth having if the telling is checked.
+The checks I thought were just routine taught me the most. A board run failed a program that decoded correctly. A proof went red over a stale harness. I wrote little code, so my work was deciding what counts as evidence. A chip that tells you which programs keep their timing is only worth having if the telling is checked.
 
 ## Check it yourself
 
@@ -209,6 +207,7 @@ The easiest way is the [Codespace](https://codespaces.new/jeddfadhley/protocol-e
 
 - macOS: `brew install python@3.12 yosys yices2`
 - Ubuntu 24.04: `sudo apt install python3-venv python3-dev iverilog make`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH`
+- Windows: install [WSL2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu 24.04 (`wsl --install -d Ubuntu-24.04`), then follow the Ubuntu steps inside it. The steps are tested on Ubuntu and macOS, not on Windows.
 
 Once, from the repository root: `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
 

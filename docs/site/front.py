@@ -479,11 +479,12 @@ def blind_steps():
 
 
 # The 3D layer view in the write-up's "Hardware and area" (owner, 11 Dec: in place of the static layer figure, which stays
-# its still, its fallback and the PDF's picture; default look pixel, with Pixel and Normal buttons). Data: docs/media/chip3d/
+# its still, its fallback and the PDF's picture). Default look normal (owner, 11 Dec: the pixel look hides detail), with a
+# Look control (Normal, Pixel) and a Reset view button. Data: docs/media/chip3d/
 # from tools/chip3d_prep.py (the signed-off GDS). Script: chip3d.js with vendor/three-chip.min.js.
 # Every card states only what its linked page states. The card wording awaits the owner's read before any push.
 CHIP3D = "media/chip3d/"
-CHIP3D_LOOK = "pixel"           # "pixel" or "normal"; the buttons switch live and ?chip=normal picks the other on load
+CHIP3D_LOOK = "normal"          # "pixel" or "normal"; the buttons switch live and ?chip=pixel picks the other on load
 # The pixel look's palette: the page background and card, one guide grey, the well, the layer key and the outline white.
 CHIP3D_PALETTE = "#100D12 #1C1920 #4A4452 #3A3150 #6A5AE0 #FF8095 #E9E7EC #C9A0FF #FF7AC8 #FF8A5A #FFAA55 #FFFFFF"
 # (pick, button label, swatch colour or None, card heading, what it is, card key)
@@ -527,7 +528,7 @@ def chip_figure(img, caption):
         for pick, _, _, head, what, key in CHIP3D_PICKS)
     layers = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if c)
     regions = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if not c)
-    looks = button("pixel", "Pixel", None, "data-look-pick") + button("normal", "Normal", None, "data-look-pick")
+    looks = button("normal", "Normal", None, "data-look-pick") + button("pixel", "Pixel", None, "data-look-pick")
     alt = re.search(r'alt="([^"]*)"', img).group(1)
     still = re.sub(r'<img ', '<img class="chip3d-still" loading="lazy" decoding="async" ', img, count=1)
     loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
@@ -540,7 +541,9 @@ def chip_figure(img, caption):
             '<div class="chip3d-ui"><label class="chip3d-lift"><span>Lift the layers</span><input type="range" min="0" max="100" value="70"></label>'
             f'<div class="chip3d-picks" role="group" aria-label="Layers">{layers}</div>'
             f'<div class="chip3d-picks chip3d-regions" role="group" aria-label="Regions">{regions}</div>'
-            f'<div class="chip3d-picks chip3d-looks" role="group" aria-label="Look">{looks}</div></div>'
+            '<div class="chip3d-bar"><div class="chip3d-looks"><span class="chip3d-looks-label" id="chip3d-look-label">Look</span>'
+            f'<div class="chip3d-seg" role="group" aria-labelledby="chip3d-look-label">{looks}</div></div>'
+            '<button type="button" class="chip3d-reset">Reset view</button></div></div>'
             f'<div class="chip3d-cards" aria-live="polite"><p class="chip3d-hint">Drag to turn it. Pick a layer or a region.</p>{cards}</div>'
             f'<figcaption><p>{caption} <span class="screen-only">{escape(CHIP3D_HONEST)}</span></p></figcaption></figure>{loader}')
 
