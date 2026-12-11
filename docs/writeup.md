@@ -16,7 +16,7 @@ The page is web only: no PDF is built or linked (owner, 11 Dec).
 The first figure becomes the page's opening picture. docs/figures/make_writeup_figures.py draws every wu-*.svg.
 -->
 
-# Chronium: Timing you can trust
+# Chronium
 
 Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol that was named. New programs for [46 more logic-analyser decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) ran on the frozen design. Its timing can be checked before a program runs, and the design runs on a real FPGA board.
 
