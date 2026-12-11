@@ -27,10 +27,10 @@ STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
           "A fresh AI agent wrote each transmitter. sigrok’s decoder, not the project’s own receiver, judged its pins: {n} of 20 drawn at random passed."),
          (("sweep",), "The rest of the catalogue", "{n} more passed with no rule broken. Each trace is that program’s pins in the judged run."),
          (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten blind: {n} of {n}."),
-         (("round 4", "follow-up"), "Round 4", "{c} more counted, and one dashed square: a labelled follow-up. "
+         (("round 4", "follow-up"), "Round 4", "{c} more counted at a second attempt, and one dashed square: a labelled follow-up. "
                                    "<b>Why it matters:</b> a new protocol costs a new program, not a new chip.")]
 FIRST = ("Usually the protocols are built in",
-         '<span class="sc-usual"><i>Usually</i> a microcontroller speaks only the protocols it has hardware for.</span>'
+         '<span class="sc-usual"><i>Usually</i> a microcontroller speaks only the protocols it has hardware for.</span> '
          '<span class="sc-here"><i>Here</i> every protocol is a program. Each square is one sigrok decoder.</span>')
 
 
@@ -127,7 +127,8 @@ def figure(live):
         cls = "pass" + ("" if live else " on") + (" none" if rnd == "follow-up" else "")   # dashed: not counted in Round 4
         items.append(f'<li class="{cls}" tabindex="0" style="--g:{mix(GRADIENT, k / 66)};--f:{colour[family(rec)]}" data-w="{label}" data-n="{label}" '
                      f'data-t="{facts}" data-s="{texts}"' + (K(c=[(order[k], 1)]) if live else "") + f'><b>{label}</b></li>')
-    count = f'<span{K(n=keys)}>{counted}</span>' if live else str(counted)
+    # Live review, 11 Dec: the headline opened at "0 of 68". The count is static; the squares still light round by round.
+    count = str(counted)
     plus = (f'<p class="lab sg-plus"{K(o=[(follow[0] - 0.01, 0), (follow[0] + 0.02, 1)]) if live else ""}>+{len(follow)} follow-up</p>'
             if follow else "")
     dim = K(o=[(0.9, 1), (1.2, 0.5)]) if live else ""
@@ -151,7 +152,7 @@ def figure(live):
     rec = traces.get(first)
     facts, texts = (escape(x) for x in said(dict(cells)[first], rec, False)) if rec else ("Waiting for the first transmitter.", "")
     style = f' style="--c:{mix(GRADIENT, [n for n, _ in cells].index(first) / 66)}"' if rec else ""
-    scope = (f'<div class="sg-scope"{style}><p class="big sg-name">{first or "no signal"}</p><p class="lab sg-how">Written blind · judged by sigrok</p>'
+    scope = (f'<div class="sg-scope"{style}><p class="big sg-name">{first or "scope ready"}</p><p class="lab sg-how">Written blind · judged by sigrok</p>'
              f'<p class="sg-t">{facts}</p>'
              f'<div class="sg-screen"><svg class="sg-big" viewBox="0 0 {BIG[0]} {BIG[1]}" width="{4 * BIG[0]}" height="{4 * BIG[1]}" aria-hidden="true">'
              f'<use href="{"#w-" + first if rec else ""}"/></svg><i class="sg-sweep"></i></div><p class="sg-s">{texts}</p></div>')
