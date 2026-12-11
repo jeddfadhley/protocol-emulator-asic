@@ -1,0 +1,122 @@
+{
+ "device": "uart_debugprobe",
+ "started_utc": "2026-12-11T19:33:57.248Z",
+ "command": "python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit /Users/jedd/IdeaProjects/tiny tapeout/private/round6-tools/pemu_basys3.bit --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image /private/tmp/claude-504/s/997933971489/scratchpad/debugprobe/debugprobe_on_pico.uf2 --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4",
+ "commit": "8f5bda4f837456fdc707c85630a21e6aec75deaf",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "Seeed XIAO RP2040",
+  "firmware": "raspberrypi/debugprobe",
+  "url": "https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1",
+  "version": "debugprobe-v2.3.1",
+  "licence": "MIT, Raspberry Pi Ltd",
+  "image": "debugprobe_on_pico.uf2",
+  "image_sha256": "6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4",
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": false
+ },
+ "rates": [
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 115740.74074074074,
+   "bytes_sent": 1048576,
+   "bytes_received": 1048576,
+   "byte_errors": 0,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 0,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "a0f367b39cb403e26c4fe2ebd88c318d749046cd34485fbc4a054be1da271299",
+   "sha256_received": "a0f367b39cb403e26c4fe2ebd88c318d749046cd34485fbc4a054be1da271299",
+   "sha256_xiao": "none",
+   "xiao_bytes_sent": 1048576,
+   "seconds": 139.62,
+   "average_bytes_per_s": 7510,
+   "xiao_script_sha256": null,
+   "xiao_hello": [
+    "DEBUGPROBE",
+    "HELLO",
+    "uart",
+    "115741"
+   ],
+   "seed": 101,
+   "go": true
+  },
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 231481.4814814815,
+   "bytes_sent": 1048576,
+   "bytes_received": 884544,
+   "byte_errors": 1216,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 2,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "35380ea86ad4e9199bb998d5f3bece7bb34ad6b16e183fe2e9af0cd6db0d8684",
+   "sha256_received": "d954deb9809fe8a0cf30947359472efee50288454e9f73cc8dff98c85d54b78a",
+   "sha256_xiao": "none",
+   "xiao_bytes_sent": 885760,
+   "seconds": 81.53,
+   "average_bytes_per_s": 10849,
+   "xiao_script_sha256": null,
+   "xiao_hello": [
+    "DEBUGPROBE",
+    "HELLO",
+    "uart",
+    "231481"
+   ],
+   "seed": 102,
+   "go": false
+  },
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 1562500.0,
+   "bytes_sent": 1048576,
+   "bytes_received": 0,
+   "byte_errors": 1024,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 1,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "cbddc004ba2b7756e6cfd4b447ce535ec881301f9ce93fb7ad8f3d4517e2c6f2",
+   "sha256_received": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sha256_xiao": "none",
+   "xiao_bytes_sent": 1024,
+   "seconds": 1.02,
+   "average_bytes_per_s": 0,
+   "xiao_script_sha256": null,
+   "xiao_hello": [
+    "DEBUGPROBE",
+    "HELLO",
+    "uart",
+    "1562500"
+   ],
+   "seed": 103,
+   "go": false
+  }
+ ],
+ "finished_utc": "2026-12-11T19:40:49.791Z"
+}
