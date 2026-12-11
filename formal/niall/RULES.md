@@ -44,6 +44,17 @@ implied by the one already proved); these are listed separately as "not inductiv
 gets at most 30 minutes; one that runs out moves on to the next k. A claim assertion that fails an
 induction step only means "not proved at this k".
 
+**Amendment 2 before the counted run (11 Dec).** Smoke run 48849550139 did not reproduce the known
+`ni_uart.v` proof of uart_tx (k-induction at depth 6). The generated harness differed from `ni_uart.v` in
+two ways: it asserted extra helpers that are not inductive (PIN_OE, PIN_LATE, FLAGS, idle engines' FIFO
+levels and data registers, the decision and footprint vectors), and its free host also read the RX FIFO and
+wrote flags for programs that read neither. Now the helper core is exactly `ni_uart.v`'s set (generic over
+engines), with RX FIFO levels and ISR count added only for a program that uses the RX FIFO, wait state only
+for one that waits, and FLAGS only where a program reads or writes flags (and for the vga pairs). The host's
+RX reads and flag writes are offered only where a program uses them; TX pushes always. The claim is
+unchanged. Smoke runs on uart_tx (and the flagged program `edges`, witness mode) test this before the
+counted run; they are not verdicts.
+
 
 Per program, with yosys-smtbmc and Yices (OSS CAD Suite on a GitHub-hosted ubuntu-24.04 runner):
 

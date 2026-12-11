@@ -124,6 +124,27 @@ def build(job, drop=()):
                                 "tool_cfg": c.text(), "tool_flagged": r.flagged,
                                 "tool_flags": [f.get("why", "") for f in r.flags], "words": len(progs[e].code)})
 
+    # what the programs use (decides the host operations and the helpers)
+    def feats(p):
+        rx = wait = flag = False
+        for w_ in p.code:
+            op, dst = w_ >> 13, (w_ >> 5) & 7
+            if op == 2 or (op == 4 and not w_ & 0x90):          # IN, PUSH
+                rx = True
+            if op == 1:                                          # WAIT
+                wait = True
+                flag |= (w_ >> 5) & 3 == 2
+            if op == 7 and dst in (5, 6) and w_ & 8:             # WAKE / SKIP on a flag
+                flag = True
+            if op == 7 and dst == 3:                             # flag set/clr
+                flag = True
+        return rx, wait, flag
+    F = {e: feats(progs[e]) for e in active}
+    uses_rx = {e: F[e][0] for e in active}
+    uses_wait = {e: F[e][1] for e in active}
+    uses_flags = len(active) > 1 or any(f[2] for f in F.values())
+    meta["features"] = {"rx": uses_rx, "wait": uses_wait, "flags": uses_flags}
+
     L = []          # lines of the module body
     names = {}      # line number (1-based, in the whole file) -> assertion name
     head = []
@@ -166,10 +187,13 @@ def build(job, drop=()):
     w("  wire [23:0] sw = scr(cyc - 7'd1);")
     w("  wire started = cyc > SCR_N;")
     w("  wire op_push = started && hop == 3'd1;")
-    w("  wire op_re   = started && hop == 3'd2;")
-    w("  wire op_rc   = started && hop == 3'd3;")
-    w("  wire op_fset = started && hop == 3'd4;")
-    w("  wire op_fclr = started && hop == 3'd5;")
+    # host operations beyond pushes only where a program reads that state
+    rxo = "started" if any(uses_rx.values()) else "1'b0"
+    flo = "started" if uses_flags else "1'b0"
+    w(f"  wire op_re   = {rxo} && hop == 3'd2;")
+    w(f"  wire op_rc   = {rxo} && hop == 3'd3;")
+    w(f"  wire op_fset = {flo} && hop == 3'd4;")
+    w(f"  wire op_fclr = {flo} && hop == 3'd5;")
     fifo1 = 1 in active
     w("  wire [6:0] fifo_addr = " + ("hsel ? 7'h5F : 7'h4F;" if fifo1 else "7'h4F;"))
     w("  wire        bus_we   = in_scr || op_push || op_fset || op_fclr;")
@@ -197,34 +221,38 @@ def build(job, drop=()):
     A("claim_opp_pos", "a_opp_pos == b_opp_pos")
     A("claim_opp_neg", "a_opp_neg == b_opp_neg")
     A("claim_opp_oe", "a_opp_oe == b_opp_oe")
-    # ---- helpers: chip
-    for s in ("ctrl", "ctrl2", "restart", "step", "flags", "imem_sel", "bank", "freeze", "pin_oe", "pin_late"):
-        A(f"h_{s}", f"a_{s} == b_{s}")
-    A("h_no_e2", "!a_ctrl2 && a_bank == 2'b00 && a_step[2] == 1'b0")
+    # ---- helpers. The core is exactly formal/ni_uart.v's set (the proof known to
+    # close at k = 6); a program that uses the RX FIFO, waits or flags adds the
+    # state those read. Extra state that is not inductive makes induction fail
+    # (smoke run 48849550139: PIN_LATE, an idle engine's FIFO level).
+    A("h_ctrl", "a_ctrl == b_ctrl && a_restart == b_restart && a_step == b_step")
+    A("h_no_e2", "!a_ctrl2 && a_step[2] == 1'b0 && a_bank == 2'b00"
+      + ("" if 1 in active else " && !a_ctrl[1] && a_step[1] == 1'b0"))
+    A("h_ctrl2", "a_ctrl2 == b_ctrl2 && a_bank == b_bank && a_imem_sel == b_imem_sel && a_freeze == b_freeze")
     A("h_dma", "a_dma0 == 16'h0 && b_dma0 == 16'h0 && a_dma1 == 16'h0 && b_dma1 == 16'h0")
+    if uses_flags:
+        A("h_flags", "a_flags == b_flags")
     if env_mask:
         A("h_env_pins", f"((a_pin_in ^ b_pin_in) & 16'h{env_mask:04x}) == 16'h0")
+    A("h_pages", "a_e0_page == b_e0_page && a_e1_page == b_e1_page && a_e2_page == b_e2_page")
+    ACT = ("clkdiv prog pinmap pincfg shiftcfg timeout fetch pc delay tick divcnt div_hit time_cnt to_cnt "
+           "stalled wake annul trap done jump osr_cnt tx_count out_mask oe_mask").split()
+    IDLE = "tick delay pc clkdiv divcnt div_hit pincfg pinmap prog annul wake shiftcfg".split()
     for e in range(3):
-        A(f"h_fetch{e}", f"a_fetch{e} == b_fetch{e}")
-    for e in range(2):
-        A(f"h_fq{e}", f"fq{e}_a == fq{e}_b")
-    # ---- helpers: engines
-    ESAME = ("clkdiv prog pinmap pincfg shiftcfg timeout trap smask tick delay pc page done trapped jump divcnt "
-             "div_hit stalled wake armed edge_lvl edge_sel time_cnt to_cnt osr_cnt isr_cnt tx_count rx_count "
-             "annul out_mask oe_mask").split()
-    for e in range(3):
-        for s in ESAME:
-            A(f"h_e{e}_{s}", f"a_e{e}_{s} == b_e{e}_{s}")
-        A(f"h_e{e}_jump_addr", f"a_e{e}_jump_addr == b_e{e}_jump_addr", f"a_e{e}_jump")
-        A(f"h_ev{e}", f"a_ev{e} == b_ev{e}")
-        A(f"h_fp{e}", f"a_fe{e} == b_fe{e} && a_fl{e} == b_fl{e} && a_fo{e} == b_fo{e}")
-        A(f"h_dec{e}", f"a_dec{e} == b_dec{e}")
-        A(f"h_cn{e}", f"a_e{e}_annul == a_cn{e} && b_e{e}_annul == b_cn{e}")
-        if e not in active:
-            for s in ("x", "y", "crc", "isr", "osr"):
+        if e in active:
+            names_ = ACT + (["rx_count", "isr_cnt"] if uses_rx[e] else []) + \
+                (["armed", "edge_lvl", "edge_sel"] if uses_wait[e] else [])
+            for s in names_:
+                if s == "fetch":
+                    A(f"h_e{e}_fetch", f"a_fetch{e} == b_fetch{e} && fq{e}_a == fq{e}_b")
+                else:
+                    A(f"h_e{e}_{s}", f"a_e{e}_{s} == b_e{e}_{s}")
+            A(f"h_e{e}_jump_addr", f"a_e{e}_jump_addr == b_e{e}_jump_addr", f"a_e{e}_jump")
+            A(f"h_ev{e}", f"a_ev{e} == b_ev{e}")
+            A(f"h_cn{e}", f"a_e{e}_annul == a_cn{e} && b_e{e}_annul == b_cn{e}")
+        else:
+            for s in IDLE:
                 A(f"h_e{e}_{s}", f"a_e{e}_{s} == b_e{e}_{s}")
-            if e != 2:
-                A(f"h_e{e}_off", f"!a_ctrl[{e}]")
     clean = {}
     for e, name, kw, data in engines:
         c = tool_cfg(kw, data)
