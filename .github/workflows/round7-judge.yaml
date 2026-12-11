@@ -1,0 +1,87 @@
+# Round 7 (stranger/ROUND7-BOARD.md): the second judge, sigrok-cli 0.7.2, on the board captures.
+#
+# round6-judge.yaml with Round 7's folder and branch prefix, and one fix: the
+# witness re-check reads the folders the manifest names (Round 7 keeps every
+# try in <name>.try<k>/; Round 6's job skipped every '.try' folder).
+# sw/board/round7_judge.sh commits stranger/round7/board/ and starts this job
+# by creating a branch round7-judge-* (the create event).
+name: round7-judge
+on:
+  create:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: folder with manifest.json and the witness folders
+        default: stranger/round7/board
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'round7-judge')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      DIR: ${{ inputs.dir || 'stranger/round7/board' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli (sigrok.yaml's key)
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/libsigrokdecode
+          git -C build/libsigrokdecode checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/libsigrokdecode && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - name: sigrok-cli version
+        run: LD_LIBRARY_PATH=$HOME/srd/lib $HOME/srd/bin/sigrok-cli --version | tee sigrok-cli-version.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Python packages
+        run: pip install numpy
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: sigrok-cli 0.7.2 on every board capture (judge.py's rule)
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          # Ubuntu's python3 (not the setup-python one), as rtl-spi-all.yaml: libirmp for ir_irmp
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          cd sw && /usr/bin/python3 -m pemu.sigrok_cli compare --no-fail --summary "" \
+            --cli $HOME/srd/bin/sigrok-cli "../$DIR/manifest.json" | tee ../judge.txt
+      - name: Witness folders re-checked with sigrok-cli 0.7.2
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          python tools/check_witness.py --require-sigrok --cli $HOME/srd/bin/sigrok-cli \
+            $(python -c "import json,sys; m=json.load(open(sys.argv[1])); print(' '.join(sorted({sys.argv[2] + '/' + e['file'].split('/')[0] for e in m['entries']})))" "$DIR/manifest.json" "$DIR") | tee witness.txt || true
+      - name: Table
+        run: |
+          python sw/board/round7.py report --out "$DIR" --judge judge.txt --run ${{ github.run_id }} | tee table.md
+          { cat table.md; echo; echo '```'; cat sigrok-cli-version.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: round7-judge
+          path: |
+            judge.txt
+            witness.txt
+            table.md
+            sigrok-cli-version.txt
