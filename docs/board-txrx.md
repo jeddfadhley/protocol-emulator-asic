@@ -53,6 +53,7 @@ other rows the capture and its decode are kept as a record only.
 | CAN (alternative) | Pico with Klipper v0.14.0 @ `c9559fa` USB to CAN bus bridge (can2040 v1.7.0 @ `90515f5`) | as named | GPL-3.0 | `make menuconfig`: RP2040, USB to CAN bridge, CAN pins, bit rate; logged with Linux `candump` |
 | PS/2 | Blue Pill as a keyboard | `Harvie/ps2dev` v0.0.4 @ `15cb56c`, example `ps2_keyboard` (types `1` once a second, answers ED, FF, F2) | MIT | `PS2dev keyboard(3, 2)`: Arduino pin 3 = PB6 = CLK, pin 2 = PB7 = DATA on the STM32duino Blue Pill variant. The library says `architectures=avr`: it builds for STM32 with a warning; check it on the bench |
 | PS/2 (alternative) | Pico relaying a real USB keyboard | `No0ne/ps2x2pico` 2.1 (release UF2) | MIT | data GP11, clock GP12 |
+| PS/2 (bridge variant) | the Basys 3's own USB HID host relaying a USB keyboard | Digilent's PIC24 firmware, as shipped on the board | n/a | none; needs the PS/2 bridge variant bitstream (below), not the lock bitstream |
 | SPI | Pico (PL022) | `raspberrypi/pico-examples` `spi/spi_master_slave/spi_slave` and `spi_master`, tag `sdk-2.3.1` @ `0d62f75` | BSD-3-Clause | `PICO_BOARD=pico`; GP16 RX, GP17 CSn, GP18 SCK, GP19 TX; 1 MHz |
 | UART RX rerun | the XIAO RP2040 | `raspberrypi/debugprobe` `debugprobe-v2.3.1`, `debugprobe_on_pico.uf2` | MIT | none: UART TX is GP4 = XIAO D9 |
 | Ethernet (real port) | a computer's Ethernet port (Mac USB adapter, Pi, laptop) | its own OS stack, `ping`, `tcpdump`/Wireshark | n/a | IP 192.168.7.1/24 |
@@ -256,6 +257,53 @@ May say: "Scan codes from a PS/2 keyboard emulated by an STM32 running the
 ps2dev library (unmodified); it obeyed the LED, reset and identify
 commands" (or "a real keyboard through a level shifter"). May not say:
 "5 V tolerant", "a real keyboard" for the emulator.
+
+### PS/2 through the Basys 3's USB HID host: `pemu.ps2_bridge`
+
+A USB keyboard through the Basys 3's PS/2 bridge (Digilent PIC24 firmware).
+The Basys 3's USB-A port is served by a PIC24 that presents a USB keyboard
+to the FPGA as a PS/2 device on PS2Clk (C17) and PS2Data (B17); both lines
+are open collector (Basys 3 Reference Manual, USB HID Host section and
+6.2 Keyboard; pins from Digilent's `Basys-3-Master.xdc`, block
+"USB HID (PS/2)"). The PIC24 firmware has no hub support, so plug the
+keyboard in directly, not a keyboard+mouse combo.
+
+This row needs a separate bitstream: the **PS/2 bridge variant**, not the
+lock bitstream. `fpga/basys3/pemu_basys3_ps2.v` with
+`fpga/basys3/basys3_ps2.xdc` (`make PROJECT=pemu_basys3_ps2
+XDC=basys3_ps2.xdc`, or the `basys3` workflow run by hand with inputs
+`project=pemu_basys3_ps2`, `xdc=basys3_ps2.xdc`) connects Chronium pin 2
+(DATA) to PS2Data and pin 3 (CLK) to PS2Clk, driven open drain (0 or
+released, FPGA pull-ups on), as JA is. JA3/JA4 then no longer reach the
+chip; they become open-drain monitors of the two lines for a logic
+analyser. The chip RTL and the standard build are unchanged. Swap back to
+the lock bitstream for every other row.
+
+Wiring: none. Keyboard in the USB-A port, Basys 3 on the Mac's USB.
+
+```
+python3 -m pemu.ps2_bridge --bit pemu_basys3_ps2.bit      # loads it with openFPGALoader (--no-load if already loaded)
+```
+
+The tool asks for the keyboard's make and model (`--keyboard` to give it on
+the command line), then: type `chronium` (`--text`) within 15 s
+(`--seconds`) and press Enter; the make codes (set 2) must spell it, each
+released. Then the host-to-keyboard commands from the manual's Table 3:
+0xED + 0x04 (Caps Lock on; line ACK and 0xFA for each byte), and the tool
+asks whether the Caps Lock LED lit (y/n, recorded); 0xED + 0x00 (off);
+0xEE (echo: 0xEE back); 0xFF (reset: 0xFA, then 0xAA). GO = all of it, no
+parity or framing error, LED answer `y`, and the `.bit` is the recorded
+variant build (its SHA-256 is in `sw/pemu/ps2_bridge.py`). `run.json`
+records `bitstream_variant`: "basys-ps2-bridge variant (NOT the lock
+bitstream)", the peer ("Digilent Basys 3 PIC24 USB-HID bridge, factory
+firmware") and the keyboard model typed by the owner.
+
+May say: "Chronium's PS/2 host read scan codes from a USB keyboard through
+the Basys 3's PS/2 bridge (Digilent PIC24 firmware); the bridge answered
+its echo and reset commands and the keyboard's Caps Lock LED followed its
+LED command; FPGA wrapper variant, chip unchanged." May not say: "a PS/2
+keyboard", "the lock bitstream", or anything about the PIC24's timing being
+like a real keyboard's (the replies come from the PIC24, not the keyboard).
 
 ### UART RX rerun: `pemu.uart_debugprobe`
 
