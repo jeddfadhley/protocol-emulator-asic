@@ -3,7 +3,7 @@
 # round6-judge.yaml with Round 7's folder and branch prefix, and one fix: the
 # witness re-check reads the folders the manifest names (Round 7 keeps every
 # try in <name>.try<k>/; Round 6's job skipped every '.try' folder).
-# sw/board/round7_judge.sh commits stranger/round7/board/ and starts this job
+# sw/board/round7_judge.sh commits stranger/round7b/board/ and starts this job
 # by creating a branch round7-judge-* (the create event).
 name: round7-judge
 on:
@@ -12,7 +12,7 @@ on:
     inputs:
       dir:
         description: folder with manifest.json and the witness folders
-        default: stranger/round7/board
+        default: stranger/round7b/board
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
-      DIR: ${{ inputs.dir || 'stranger/round7/board' }}
+      DIR: ${{ inputs.dir || 'stranger/round7b/board' }}
     steps:
       - uses: actions/checkout@v6
       - name: Pinned commit

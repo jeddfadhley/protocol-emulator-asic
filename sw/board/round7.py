@@ -1,4 +1,11 @@
-"""Round 7: the Round 6 attempts over a 1 ms host link (stranger/ROUND7-BOARD.md).
+"""Round 7b: the Round 6 attempts over a 1 ms host link (stranger/ROUND7B-BOARD.md).
+
+Round 7b is Round 7 (stranger/ROUND7-BOARD.md, pre-registered at a8853688,
+superseded before any attempt ran) with one harness fix: the FTDI latency
+timer is pinned at 1 ms for the life of the port (pin_latency), and the link
+is measured before every try (link_check). Same attempts, programs, seeds,
+plan, judges, predictions and rules. Its pre-registration is recorded in
+stranger/round7b/PREREG; its output goes to stranger/round7b/board/.
 
     python3 sw/board/round7.py check-link                 # board link only: identify, clock, read RTT
     python3 sw/board/round7.py preflight                  # no board: the pinned libirmp decodes
@@ -42,7 +49,8 @@ sys.path.insert(0, HERE)
 import round6 as r6                                       # noqa: E402  Round 6, unchanged
 
 ROOT, STRANGER = r6.ROOT, r6.STRANGER
-R7 = os.path.join(STRANGER, "round7")
+R7 = os.path.join(STRANGER, "round7")                     # plan.json, attempts.txt (Round 6's copies)
+R7B = os.path.join(STRANGER, "round7b")                   # Round 7b: PREREG and the board output
 # The attempt list and plan are byte-identical copies of Round 6's (check_frozen).
 r6.LIST = os.path.join(R7, "attempts.txt")
 from pemu import sigrok_cli, witness                      # noqa: E402
@@ -83,11 +91,38 @@ def open_ftdi(url=FTDI_URL, latency_ms=LATENCY_TIMER_MS, serial_for_url=None):
         from pyftdi.serialext import serial_for_url
         info.update(pyftdi=pyftdi.__version__, pyusb=usb.__version__)
     ser = serial_for_url(url, baudrate=BAUD, timeout=1.0)
-    ser.udev.set_latency_timer(latency_ms)
+    pin_latency(ser, latency_ms)
     get = getattr(ser.udev, "get_latency_timer", None)
     if get:
         info["latency_timer_readback_ms"] = get()
     return ser, info
+
+
+def pin_latency(ser, latency_ms):
+    """Round 7b's fix (ROUND7B-BOARD.md, "Why Round 7b"). Keep the FTDI
+    latency timer at latency_ms for the life of the port.
+
+    pyftdi's serial object turns on its "dynamic latency" (timer 12 ms,
+    doubling up to 200 ms after 50 empty reads, back to 12 on data) every
+    time it reconfigures the port: on open, and on every change of
+    ser.timeout (pyserial's setter calls _reconfigure_port). SerialLink.
+    clock_hz() changes the timeout twice, so after Board() the pre-registered
+    runner talks to the board at 12 ms, not 1 ms. Here the adaptation is
+    switched off and the timer set again, now and after every reconfigure."""
+    udev = ser.udev
+
+    def pin():
+        dyn = getattr(udev, "set_dynamic_latency", None)
+        if dyn:
+            dyn(0, 0, 0)                    # threshold 0: no adaptation
+        udev.set_latency_timer(latency_ms)
+    recon = getattr(ser, "_reconfigure_port", None)
+    if recon is not None:
+        def reconfigure(*a, **k):
+            recon(*a, **k)
+            pin()
+        ser._reconfigure_port = reconfigure
+    pin()
 
 
 class Board(r6.Board):
@@ -114,6 +149,13 @@ class Board(r6.Board):
         hz = self.link.clock_hz()
         if hz is not None and abs(hz - r6.CLOCK) > r6.CLOCK * 1e-4:
             raise SystemExit(f"bridge reports {hz} Hz, not 50 MHz")
+        # Round 7b: the timer as it is after clock_hz() (which reconfigures
+        # the port), not only right after open; refuse to go on if it moved.
+        get = getattr(ser.udev, "get_latency_timer", None)
+        if get:
+            self.link_info["latency_timer_after_setup_ms"] = after = get()
+            if after != latency_ms:
+                raise SystemExit(f"FTDI latency timer is {after} ms after setup, not {latency_ms} ms")
         self.xiao = xiao
 
 
@@ -311,6 +353,28 @@ def board_one(name, bd, plan, out, k, capture=None):
     return rec
 
 
+def link_check(bd, n=20):
+    """Round 7b: the link, measured before every try. OK when the FTDI
+    latency timer reads back latency 1 ms and the median identify() round
+    trip of n is within the gate. The fake board (ModelSerial) has no FTDI."""
+    if getattr(bd, "link_info", {}).get("driver", "").startswith("fake"):
+        return True, {"link": "fake"}
+    info = {}
+    get = getattr(getattr(getattr(bd.link, "ser", None), "udev", None), "get_latency_timer", None)
+    if get:
+        info["latency_timer_ms"] = get()
+    ts = []
+    for _ in range(n):
+        t = bd.link.clock()
+        bd.link.identify()
+        ts.append((bd.link.clock() - t) * 1e3)
+    ts.sort()
+    info["identify_rtt_ms_median"] = round(ts[len(ts) // 2], 3)
+    ok = info.get("latency_timer_ms", LATENCY_TIMER_MS) == LATENCY_TIMER_MS and \
+        info["identify_rtt_ms_median"] <= GATE_READ_MS
+    return ok, info
+
+
 def attempt(name, bd, plan, out, say=print, capture=None):
     """Round 6's rule for one attempt: harness faults are retried up to 3
     tries in all (counting tries from earlier starts), a verdict is final."""
@@ -325,6 +389,12 @@ def attempt(name, bd, plan, out, say=print, capture=None):
             return "harness"
         used = tries_used(out, name)
         k = (max(used) + 1) if used else 1
+        ok, info = link_check(bd)
+        say(f"{name} try {k}: link check {'OK' if ok else 'FAILED'} {json.dumps(info)}")
+        if not ok:
+            raise SystemExit(f"LINK CHECK: {json.dumps(info)} is outside the gate "
+                             f"(timer {LATENCY_TIMER_MS} ms, round trip <= {GATE_READ_MS} ms): "
+                             f"stopped before {name} try {k} (not a try)")
         try:
             rec = board_one(name, bd, plan, out, k, capture=capture)
         except (SystemExit, KeyboardInterrupt):
@@ -360,15 +430,15 @@ def write_manifest(out):
                 raise SystemExit(f"{fn}: manifest entry {e['file']} is not in {r['folder']}/")
             entries.append(e)
     with open(os.path.join(out, "manifest.json"), "w") as f:
-        json.dump({"kind": "round7", **sigrok_cli.standin_version(), "entries": entries}, f,
+        json.dump({"kind": "round7b", **sigrok_cli.standin_version(), "entries": entries}, f,
                   indent=1)
     return len(entries)
 
 
 def check_frozen():
-    p = os.path.join(R7, "PREREG")
+    p = os.path.join(R7B, "PREREG")
     if not os.path.exists(p):
-        raise SystemExit("stranger/round7/PREREG missing: the pre-registration is not recorded")
+        raise SystemExit("stranger/round7b/PREREG missing: the pre-registration is not recorded")
     commit = open(p).read().split()[0]
     r = subprocess.run(["git", "diff", "--quiet", commit, "--"] + FROZEN, cwd=ROOT)
     if r.returncode:
@@ -402,7 +472,7 @@ def gate(thr):
 def cmd_run(a, bd=None, capture=None, ask=input):
     commit = "fake (no pre-registration check)" if a.fake else check_frozen()
     plan = json.load(open(os.path.join(R7, "plan.json")))
-    out = a.out or os.path.join(R7, "fake" if a.fake else "board")
+    out = a.out or os.path.join(R7B, "fake" if a.fake else "board")
     os.makedirs(out, exist_ok=True)
     if bd is None:
         bd = Board(None, fake=True) if a.fake else Board(a.xiao or r6.find_xiao(), a.link, a.latency_timer)
@@ -412,7 +482,7 @@ def cmd_run(a, bd=None, capture=None, ask=input):
         print(s, flush=True)
         log.write(time.strftime("%Y-%m-%d %H:%M:%S ") + s + "\n")
         log.flush()
-    say(f"round7 run, pre-registration {commit}, groups {a.group or 'all'}")
+    say(f"round7b run, pre-registration {commit}, groups {a.group or 'all'}")
     thr = link_measure(bd, *((200, 20) if bd.fake else ()))
     say("link: " + json.dumps(thr))
     k = 1
@@ -561,10 +631,10 @@ def main(argv=None):
     if a.cmd == "preflight":
         return cmd_preflight(a)
     if a.cmd == "manifest":
-        print(write_manifest(a.out or os.path.join(R7, "board")), "entries")
+        print(write_manifest(a.out or os.path.join(R7B, "board")), "entries")
         return 0
     if a.cmd == "report":
-        print(report(a.out or os.path.join(R7, "board"), a.judge, a.run))
+        print(report(a.out or os.path.join(R7B, "board"), a.judge, a.run))
         return 0
     return cmd_run(a)
 

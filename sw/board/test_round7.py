@@ -109,6 +109,46 @@ class Round7(unittest.TestCase):
         self.assertEqual(bd.link_info["latency_timer_ms"], 1)
         self.assertEqual(bd.link_info["latency_timer_readback_ms"], 1)
 
+    def test_latency_timer_survives_a_timeout_change(self):
+        """AMENDMENT. pyftdi re-enables its dynamic latency (timer 12 ms) on
+        every timeout change; SerialLink.clock_hz() changes the timeout."""
+        class ReconfDev(FtdiDev):
+            dyn = None
+
+            def set_dynamic_latency(self, lmin, lmax, threshold):
+                self.dyn = (lmin, lmax, threshold) if threshold else None
+                if threshold:
+                    self.lat = lmin
+
+        class PyftdiReconf(r6.ModelSerial):
+            def __init__(self, read_latency_s):
+                self.udev = ReconfDev()
+                super().__init__(read_latency_s)
+
+            def _reconfigure_port(self):            # what pyftdi's Serial does
+                self.udev.set_dynamic_latency(12, 200, 50)
+
+            @property
+            def timeout(self):
+                return getattr(self, "_t", None)
+
+            @timeout.setter
+            def timeout(self, v):                   # what pyserial's setter does
+                self._t = v
+                self._reconfigure_port()
+        opened = {}
+
+        def serial_for_url(url, baudrate, timeout):
+            s = PyftdiReconf(0.001)
+            s._reconfigure_port()                   # pyftdi: on open
+            opened["ser"] = s
+            return s
+        bd = r7.Board(None, serial_for_url=serial_for_url)
+        bd.link.ser.timeout = 0.3                   # as clock_hz() does
+        self.assertEqual(opened["ser"].udev.lat, 1)
+        self.assertIsNone(opened["ser"].udev.dyn)
+        self.assertEqual(bd.link_info["latency_timer_after_setup_ms"], 1)
+
     def test_gate_stops_a_16ms_link_before_any_attempt(self):
         bd = ftdi_board(read_latency_s=0.016)
         a = SimpleNamespace(fake=True, out=self.out, group=None, names=[FAST], yes=True)
@@ -242,13 +282,24 @@ class Round7(unittest.TestCase):
         self.assertIn("PASS", open(os.path.join(self.out, "run.log")).read())
 
     def test_frozen_check_needs_prereg(self):
-        old = r7.R7
+        old = r7.R7B
         try:
-            r7.R7 = self.out
+            r7.R7B = self.out
             with self.assertRaises(SystemExit):
                 r7.check_frozen()
         finally:
-            r7.R7 = old
+            r7.R7B = old
+
+    def test_link_checked_before_every_try(self):
+        """Round 7b: a link outside the gate stops the runner before the try;
+        no try is used."""
+        bd = ftdi_board()
+        self.assertTrue(r7.link_check(bd)[0])
+        bd.link.ser.udev.lat = 12                   # as pyftdi's dynamic latency would
+        with self.assertRaises(SystemExit):
+            r7.attempt(FAST, bd, PLAN, self.out, self.say)
+        self.assertEqual(r7.tries_used(self.out, FAST), [])
+        self.assertIn("link check FAILED", "\n".join(self.log))
 
     def test_copies_equal_round6(self):
         for f in ("plan.json", "attempts.txt"):

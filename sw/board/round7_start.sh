@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round 7 (stranger/ROUND7-BOARD.md): one command per wiring group.
+# Round 7b (stranger/ROUND7B-BOARD.md; Round 7 rules): one command per wiring group.
 #
 #   ROUND6_TOOLS=<folder> sw/board/round7_start.sh --group 1     (then 2, then 3)
 #
