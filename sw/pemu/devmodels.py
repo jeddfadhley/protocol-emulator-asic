@@ -14,6 +14,18 @@ Python model (sw/tests/test_real_devices.py) before anything is wired.
     PioUartRx     the XIAO's receiver: sw/xiao/uart_rx.py's own PIO program,
                   loaded through a stand-in for MicroPython's rp2 module and
                   run cycle by cycle at the RP2040's PIO clock
+    Pl011Rx       the XIAO's hardware UART0 receiver (16x oversampling, FE/BE bits)
+    Pl011Tx       the XIAO's hardware UART1 transmitter, bytes back to back
+    Rp2040SwdModel  the RP2040's multidrop SW-DP (dormant at reset, selection
+                  alert, TARGETSEL, TARGETID/DLPIDR) in front of the bootrom
+    Pl022Slave    pico-examples spi_slave on the RP2040's PL022 (mode 0: a
+                  frame per CSn low period), printing each 256-byte page
+    Pl022Master   pico-examples spi_master: 256 bytes 0..255 per page, CSn
+                  pulsed high between bytes (PL022 mode 0), MISO page printed
+    TapChain      a JTAG chain of TAPs (pemu.more.jtag.TapDevice), TDI to TDO
+
+The peer models stand in for the stock firmware's observable behaviour
+(the wire and its USB printout); they are not the firmware.
 
 What the models leave out: analogue levels, rise times, the I2C and SPI
 timing limits (the RP2040's input synchronisers, the flash's tV/tSU), and the
@@ -430,3 +442,334 @@ class PioUartRx:
             self.next += self.t_pio
         self.t = end
         return 0
+
+
+def _pl011_bit_time(baud, clk=125e6, ppm=0.0):
+    """Seconds per 1/16 bit of an RP2040 PL011 set to `baud` (pico-sdk's
+    divider: 16x oversampling, 1/64 fractional), its crystal `ppm` fast."""
+    div = int(8 * clk) // int(baud) + 1
+    ib, fb = div >> 7, (div & 0x7F) >> 1
+    return (ib + fb / 64) / clk / (1 + ppm * 1e-6)
+
+
+class Pl011Rx:
+    """The XIAO's hardware UART0 receiver (sw/xiao/uart_hw.py, forward) on
+    Chronium pin `pin` (0-14): 16x oversampling, start bit confirmed at its
+    middle, data and stop sampled at bit middles. Each byte is kept with the
+    UARTDR error bits the DMA would read: FE (bit 8), BE (bit 10)."""
+
+    def __init__(self, pin, baud, chip_hz=50e6, ppm=0.0):
+        self.pin = pin
+        self.t_tick = _pl011_bit_time(baud, ppm=ppm)
+        self.t_chip = 1 / chip_hz
+        self.t = self.next = 0.0
+        self.state, self.cnt, self.bits, self.n = "idle", 0, 0, 0
+        self.words = []
+
+    @property
+    def rx(self):
+        return [w & 0xFF for w in self.words]
+
+    def _tick(self, level):
+        if self.state == "idle":
+            if not level:
+                self.state, self.cnt = "start", 0
+            return
+        self.cnt += 1
+        if self.state == "start":
+            if self.cnt == 8:
+                if level:
+                    self.state = "idle"            # a glitch, not a start bit
+                else:
+                    self.state, self.cnt, self.bits, self.n = "data", -8, 0, 0
+            return
+        if self.cnt == 8:                          # middle of a data or stop bit
+            self.cnt = -8
+            if self.state == "data":
+                self.bits |= level << self.n
+                self.n += 1
+                if self.n == 8:
+                    self.state = "stop"
+            else:
+                err = 0 if level else (1 << 8) | ((self.bits == 0) << 10)
+                self.words.append(self.bits | err)
+                self.state = "idle" if level else "wait_high"
+        elif self.state == "wait_high" and level:
+            self.state = "idle"
+
+    def step(self, wires):
+        level = bit(wires, self.pin)
+        end = self.t + self.t_chip
+        while self.next < end:
+            self._tick(level)
+            self.next += self.t_tick
+        self.t = end
+        return 0
+
+
+class Pl011Tx:
+    """The XIAO's hardware UART1 transmitter (sw/xiao/uart_hw.py, reverse):
+    8N1 from a queue, back to back as DMA feeds it. A ui_in device:
+    step(wires) -> the line level."""
+
+    def __init__(self, baud, chip_hz=50e6, ppm=0.0):
+        self.t_bit = 16 * _pl011_bit_time(baud, ppm=ppm)
+        self.t_chip = 1 / chip_hz
+        self.t = 0.0
+        self.queue = []
+        self.frame_t0 = None
+        self.frame = None
+        self.sent = 0
+
+    def step(self, wires):
+        self.t += self.t_chip
+        if self.frame is None:
+            if not self.queue:
+                return 1
+            b = self.queue.pop(0)
+            self.frame = [0] + [(b >> i) & 1 for i in range(8)] + [1]
+            self.frame_t0 = self.t
+        k = int((self.t - self.frame_t0) / self.t_bit)
+        if k >= 10:
+            self.sent += 1
+            self.frame = None
+            return self.step_idle()
+        return self.frame[k]
+
+    def step_idle(self):
+        return 1
+
+    def busy(self):
+        return bool(self.queue or self.frame)
+
+
+# ----------------------------------------------------------------- TX/RX peers
+# (docs/board-txrx.md)
+
+from .periph_ext import SwdTarget  # noqa: E402
+from .swdhost import ACTIVATION_SWD, SELECTION_ALERT, SWD_TO_DORMANT  # noqa: E402
+
+
+def _lsb_bits(value, n):
+    return [(value >> i) & 1 for i in range(n)]
+
+
+_WAKE = _lsb_bits(SELECTION_ALERT, 128) + [0, 0, 0, 0] + _lsb_bits(ACTIVATION_SWD, 8)
+_SLEEP = [1] * 50 + _lsb_bits(SWD_TO_DORMANT, 16)
+
+
+class Rp2040SwdModel(SwdTarget):
+    """One of the RP2040's SW-DPs (RP2040 datasheet 2.3.4: core 0 TARGETSEL
+    0x01002927, core 1 0x11002927, rescue 0xF1002927). Dormant until the
+    selection alert and activation code; after a line reset it answers only
+    if a TARGETSEL write names its TARGETID and instance. DPIDR is the value
+    OpenOCD reports for the RP2040; bootrom word 0x10 is 'M' 'u' 0x01 and the
+    version byte."""
+
+    IDCODE = 0x0BC12477
+    AP_IDR = 0x04770031
+    TARGETID = 0x01002927
+
+    def __init__(self, swclk, swdio, instance=0, bootrom_version=3):
+        super().__init__(swclk, swdio)
+        self.instance = instance
+        self.dormant = True
+        self.selected = False
+        self.after_reset = False
+        self.hist = []
+        self.targetsels = []
+        self.mem[0x10] = 0x0001754D | bootrom_version << 24
+
+    def _rise(self, dio):
+        self.hist.append(dio)
+        del self.hist[:-200]
+        if self.hist[-len(_WAKE):] == _WAKE:
+            self.dormant, self.selected, self.state, self.ones = False, False, "deselected", 0
+            self.log.append("wake")
+            return
+        if self.hist[-len(_SLEEP):] == _SLEEP:
+            self.dormant, self.out = True, 1
+            self.log.append("dormant")
+            return
+        if self.dormant:
+            return
+        st = self.state
+        if st == "deselected":
+            self.ones = self.ones + 1 if dio else 0
+            if self.ones >= 50:
+                self.state, self.locked, self.after_reset = "reset", True, True
+            return
+        if st == "ts_wait":
+            self.n += 1
+            if self.n == 5:
+                self.state, self.bits = "ts_data", []
+            return
+        if st == "ts_data":
+            self.bits.append(dio)
+            if len(self.bits) == 33:
+                v = sum(b << i for i, b in enumerate(self.bits[:32]))
+                ok = self.bits[32] == bin(v).count("1") % 2 and \
+                    v == (self.instance << 28 | (self.TARGETID & 0x0FFFFFFF))
+                self.targetsels.append((v, ok))
+                self.selected = ok
+                self.state, self.ones = ("idle" if ok else "deselected"), 0
+            return
+        super()._rise(dio)
+        if self.state == "reset" and st != "reset":
+            self.after_reset = True
+
+    def _request(self):
+        start, apndp, rnw, a2, a3, par, stop, park = self.req
+        targetsel = (not apndp and not rnw and a2 and a3 and not par and not stop and park)
+        if targetsel and self.after_reset:
+            self.after_reset = False
+            self.state, self.n = "ts_wait", 0
+            return
+        self.after_reset = False
+        if not self.selected:
+            self.state = "deselected" if not self.selected else "idle"
+            self.ones = 0
+            return
+        super()._request()
+
+    def _read(self):
+        if not self.apndp and self.addr == 4 and self.select & 0xF in (2, 3):
+            return self.TARGETID if self.select & 0xF == 2 else (self.instance << 28 | 1)
+        return super()._read()
+
+
+class Pl022Slave:
+    """The RP2040's PL022 as an SPI slave, mode 0, running pico-examples
+    spi_slave: MISO sends ~i for i = 0..255 again and again; every 256 bytes
+    received on MOSI are printed as 'SPI slave says: read page N from the
+    MOSI line:' and 16 lines of hex. A GPIO device on SCK, MOSI, MISO, CSn."""
+
+    def __init__(self, sck, mosi, miso, cs):
+        self.sck, self.mosi, self.miso, self.cs = sck, mosi, miso, cs
+        self.out = bytes((~i) & 0xFF for i in range(256))
+        self.k = 0
+        self.page, self.got = 0, bytearray()
+        self.lines = ["SPI slave example",
+                      "SPI slave says: When reading from MOSI, the following buffer will be written to MISO:"]
+        self.lines += hexlines(self.out)
+        self.prev_sck, self.prev_cs = 0, 1
+        self.sh, self.n, self.drive = 0, 0, None
+
+    def step(self, wires):
+        sck, cs = bit(wires, self.sck), bit(wires, self.cs)
+        if self.prev_cs and not cs:                    # a frame starts
+            self.sh, self.n = self.out[self.k % 256], 0
+            self.cur = 0
+            self.drive = self.sh >> 7 & 1
+        elif cs:
+            self.drive = None
+        elif sck and not self.prev_sck:                # sample MOSI
+            self.cur = self.cur << 1 | bit(wires, self.mosi)
+            self.n += 1
+            if self.n == 8:
+                self.got.append(self.cur)
+                self.k += 1
+                if len(self.got) == 256:
+                    self.lines.append(f"SPI slave says: read page {self.page} from the MOSI line:")
+                    self.lines += hexlines(self.got)
+                    self.page += 1
+                    self.got = bytearray()
+        elif not sck and self.prev_sck and self.n < 8:  # shift the next bit out
+            self.drive = self.sh >> (7 - self.n) & 1
+        self.prev_sck, self.prev_cs = sck, cs
+        if self.drive is None:
+            return 0
+        return (0, 1 << self.miso) if self.drive else (1 << self.miso, 0)
+
+
+def hexlines(buf):
+    """pico-examples printbuf(): 16 bytes a line, '%02x' separated by spaces."""
+    return [" ".join("%02x" % b for b in buf[i:i + 16]) for i in range(0, len(buf), 16)]
+
+
+class Pl022Master:
+    """pico-examples spi_master on the PL022, mode 0: every `period` clocks
+    it sends 256 bytes 0..255 (CSn pulsed high for one SCK period between
+    bytes, as the PL022 does with SPH = 0), samples MISO on the rising edge
+    and prints 'SPI master says: read page N from the MISO line:' and the
+    bytes. ports() gives the ui devices (CSn, SCK, MOSI)."""
+
+    def __init__(self, miso_pin, half=25, period=60_000, first=2_000):
+        self.miso, self.half, self.period, self.first = miso_pin, half, period, first
+        self.lines = ["SPI master example",
+                      "SPI master says: The following buffer will be written to MOSI endlessly:"]
+        self.lines += hexlines(bytes(range(256)))
+        self.cs, self.sck, self.mosi = 1, 0, 0
+        self.pages = 0
+        self.plan = self._run()
+        self.t = 0
+
+    def _run(self):
+        for _ in range(self.first):
+            yield
+        while True:
+            got = bytearray()
+            for b in range(256):
+                self.cs = 0
+                for _ in range(self.half):
+                    yield
+                cur = 0
+                for i in range(8):
+                    self.mosi = b >> (7 - i) & 1
+                    for _ in range(self.half):
+                        yield
+                    self.sck = 1
+                    wires = yield
+                    cur = cur << 1 | (wires >> self.miso & 1)
+                    for _ in range(self.half - 1):
+                        yield
+                    self.sck = 0
+                for _ in range(self.half):
+                    yield
+                self.cs = 1
+                got.append(cur)
+                for _ in range(2 * self.half):
+                    yield
+            self.lines.append(f"SPI master says: read page {self.pages} from the MISO line:")
+            self.lines += hexlines(got)
+            self.pages += 1
+            for _ in range(self.period):
+                yield
+
+    def step(self, wires):
+        self.plan.send(wires) if self.t else next(self.plan)
+        self.t += 1
+
+    def ports(self):
+        from .periph_ext import _Ports
+        return _Ports.make(self, ["cs", "sck", "mosi"])
+
+
+class TapChain:
+    """JTAG TAPs in a chain (TDI -> TAP 0 -> TAP 1 -> ... -> TDO), each a
+    pemu.more.jtag.TapDevice with its own IDCODE (None: no IDCODE register,
+    so it captures BYPASS's 0 after Test-Logic-Reset). A ui device: step()
+    returns TDO."""
+
+    def __init__(self, idcodes, tck, tms, tdi, tdo_delay=1):
+        from .more import jtag
+        self.tdi = tdi
+        self.taps = []
+        for code in idcodes:
+            t = jtag.TapDevice(tck, tms, tdi, tdo_delay=tdo_delay)
+            t.code = code
+
+            def dr(t=t, base=t._dr):
+                if t.ir == jtag.IDCODE_INSTR:
+                    return (t.code, 32) if t.code is not None else (0, 1)
+                return base()
+            t._dr = dr
+            self.taps.append(t)
+
+    def step(self, wires):
+        level = None
+        for t in self.taps:
+            if level is not None:
+                wires = (wires & ~(1 << self.tdi)) | level << self.tdi
+            level = t.step(wires)
+        return level

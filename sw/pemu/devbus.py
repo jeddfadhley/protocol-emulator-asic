@@ -206,6 +206,9 @@ class Evidence:
         self.lines = []
         self.limits = []
         self.notes = []
+        self.texts = []          # (rel, text): extra raw files, e.g. logs/peer.txt
+        self.captures = []       # dicts for witness.Witness.capture (sigrok .sr files)
+        self.files = []          # (src, rel): raw files copied in as they are (e.g. a pcap)
         self.data = {
             "device": device,
             "started_utc": utc_now(),
@@ -274,6 +277,14 @@ class Evidence:
             self.notes)
         w.add_text("run.json", json.dumps(self.data, indent=1, default=_jsonable) + "\n")
         w.add_text("logs/log.txt", "\n".join(self.lines) + "\n")
+        for rel, text in self.texts:
+            w.add_text(rel, text)
+        for src, rel in self.files:
+            w.add_file(src, rel)
+        for c in self.captures:
+            rel = w.add_file(c["src"], "captures/" + os.path.basename(c["src"]))
+            w.capture(rel, c["P"], c["A"], c["classes"], c["want"], c.get("warnings", 0),
+                      c.get("note", ""), decode=c.get("decode"))
         w.limit("GO (the command's own verdict)", 1, 1, "", "the command's GO rule (docs/real-devices.md)",
                 {"kind": "json_values", "file": "run.json", "path": ["result", "go"]})
         for param, lo, hi, unit, source, m in self.limits:
