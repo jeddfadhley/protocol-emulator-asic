@@ -74,8 +74,8 @@ def next_page(url, label):
 
 def hero():
     """The tagline, why drift matters, the fix, three results (proved and measured, checked by independent tools, real
-    devices; round 2: two buttons, and the landing page does not mention AI, which the write-up and README disclose), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
-    the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
+    devices; round 2: two buttons, and the landing page does not mention AI, which the write-up and README disclose), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column opens with the 3D layer view under the line "How do you know?" (owner, 11 Dec), then
+    the same-protocol contrast, the write-up's opening figure as a still, with the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
     return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}<span class="cond">{escape(LANDING_CONDITION)}</span></p>
 <p class="lede hero-is">{escape(LANDING_IS)} {escape(LANDING_CONTEXT)}</p>
@@ -84,11 +84,10 @@ def hero():
 <a class="pix-btn" href="playground/index.html">Open the playground</a>
 <a class="hero-judges" href="judges.html">For judges</a></p>
 <p class="lede hero-limits">{escape(CLAIM_SCOPE.replace("That holds", "The claim holds", 1))} Protocols such as CAN and USB must let the data change the timing. {escape(CLAIM_HOST)} The new-decoder tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p></div>
-<div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
+<div class="hero-side">{chip_band()}<figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" decoding="async"
 alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a demonstration transmitter, not shipped, that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges are absent and none moves"></a>
 <figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(CLAIM_ONE)} Top: a demonstration program that branches on each bit, not shipped. Bottom: Chronium’s shipped UART transmitter.</figcaption></figure>
-{usb_point()}
-{layout_band()}</div></div>'''
+{usb_point()}</div></div>'''
 
 
 def usb_point():
@@ -101,18 +100,67 @@ def usb_point():
             '<u>Board results</u></span></a>')
 
 
-LOOP = "media/render/pemu-v5-pixel-loop-1280"
+# The 3D layer view (owner decisions, 11 Dec: first in the hero's right column, above the contrast figure, replacing the
+# layout loop; dark panel; the line "How do you know?" above it). Data: docs/media/chip3d/
+# from tools/chip3d_prep.py (the signed-off GDS). Script: chip3d.js with vendor/three-chip.min.js.
+# Every card states only what its linked page states. The card wording awaits the owner's read before any push.
+CHIP3D = "media/chip3d/"
+CHIP3D_LOOK = "normal"          # "normal" or "pixel": the owner picks; ?chip=pixel shows the other for review
+# The pixel look's palette: the page background and card, one guide grey, the well, the layer key and the outline white.
+CHIP3D_PALETTE = "#100D12 #1C1920 #4A4452 #3A3150 #6A5AE0 #FF8095 #E9E7EC #C9A0FF #FF7AC8 #FF8A5A #FFAA55 #FFFFFF"
+# (pick, button label, swatch colour or None, card heading, what it is, card key)
+CHIP3D_PICKS = [
+    ("active", "Active", "#6A5AE0", "Active", "The silicon areas where the transistors are made.", "cells"),
+    ("poly", "Polysilicon", "#FF8095", "Polysilicon", "The transistor gates.", "cells"),
+    ("contacts", "Contacts and vias", "#E9E7EC", "Contacts and vias", "Posts that join each layer to the one above.", "cells"),
+    ("m1", "Metal1", "#C9A0FF", "Metal1", "The first metal layer, closest to the transistors.", "wires"),
+    ("m2", "Metal2", "#FF7AC8", "Metal2", "The second metal layer, for signal wiring.", "wires"),
+    ("m3", "Metal3", "#FF8A5A", "Metal3", "The third metal layer, for signal wiring.", "wires"),
+    ("m4", "Metal4", "#FFAA55", "Metal4", "The top layer this design draws. Its straps carry power. The layers above belong to Tiny Tapeout’s shared chip.", "pins"),
+    ("engines", "Engines", None, "Engines", "Three identical engines. Each runs its own program on its own pins. The outlines are approximate: squares where one engine owns 40% of the cell area.", "engines"),
+    ("memories", "Memories", None, "Memories", "Four SRAM blocks along the front edge.", "memories"),
+    ("pins", "Pins", None, "Pins", "All 43 signal pins enter along the back edge.", "pins"),
+]
+CHIP3D_FACTS = {
+    "cells": ("The file sent to the foundry was read back from its shapes. A solver proved it equal to the design.",
+              "verification.html#evidence", "How the layout was checked"),
+    "wires": (f"At {N['run-clock']}, every setup check passes under our own timing constraints. The worst setup slack is {N['sdc-50-worst']}.",
+              "writeup.html#hardware-and-area", "Hardware and area"),
+    "pins": (f"A solver proves that data cannot move a pin change to another clock tick. It covers all {N['pad-outputs']} protocol outputs. "
+             "It holds for programs whose branches and waits ignore the data.", "verification.html#timing-proof", "The proof"),
+    "engines": (f"The RTL equals the Python model on every clock, over {N['long-clocks']} random clocks.",
+                "verification.html#evidence", "What each check shows"),
+    "memories": ("Each engine reads its program from its own SRAM of 512 words × 16 bits. The taller block is the packet RAM, 1,024 words × 16 bits.",
+                 "tour.html", "Layout tour"),
+}
+CHIP3D_CAPTION = ("The signed-off layout, drawn from its GDS file. Heights are stretched about 20 times, and the slider lifts the "
+                  "layers further apart. Each sheet is a picture of one layer. The base under them is drawn, not data.")
 
 
-def layout_band():
-    """In the hero's right column, under the contrast figure: the signed-off layout with its caption and the tour button.
-    A click, Enter or Space on the loop toggles it (report.js); it stays on its poster under reduced motion."""
-    return ('<figure class="layout-band" aria-label="The layout">'
-            f'<video data-autoloop data-toggle muted loop playsinline preload="none" width="1280" height="720" poster="{LOOP}-poster.png" '
-            'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
-            f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
-            f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm.</p>'
-            '<a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
+def chip_band():
+    """The hero's first item: a still of the layer view in the HTML (the first paint), the canvas over it once
+    chip3d.js has loaded, one slider, seven layer buttons, three region buttons and one card at a time."""
+    def button(pick, label, colour):
+        sw = f'<i style="background:{colour}"></i>' if colour else ''
+        return f'<button type="button" data-pick="{pick}" aria-pressed="false">{sw}{escape(label)}</button>'
+    cards = "".join(
+        f'<div class="chip3d-card" data-card="{pick}" hidden><h3>{escape(head)}</h3><p>{escape(what)}</p>'
+        f'<p>{escape(CHIP3D_FACTS[key][0])}</p><p><a href="{CHIP3D_FACTS[key][1]}">{escape(CHIP3D_FACTS[key][2])}</a></p></div>'
+        for pick, _, _, head, what, key in CHIP3D_PICKS)
+    layers = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if c)
+    regions = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if not c)
+    alt = ("Chronium’s layout drawn from its GDS file, seen at an angle: seven coloured layers lifted apart above a dark base, "
+           "from the transistors at the bottom to Metal4 at the top")
+    return (f'<p class="label chip3d-ask">How do you know?</p>'
+            f'<figure class="chip3d" id="chip3d" data-look="{CHIP3D_LOOK}" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
+            f'data-palette="{CHIP3D_PALETTE}" data-canvas-label="{escape(alt, quote=True)}. Drag or use the arrow keys to turn it.">'
+            f'<div class="chip3d-stage"><img class="chip3d-still" src="{CHIP3D}poster-normal.webp" data-pixel="{CHIP3D}poster-pixel.webp" '
+            f'width="1026" height="642" fetchpriority="high" decoding="async" alt="{escape(alt, quote=True)}"></div>'
+            '<div class="chip3d-ui"><label class="chip3d-lift"><span>Lift the layers</span><input type="range" min="0" max="100" value="70"></label>'
+            f'<div class="chip3d-picks" role="group" aria-label="Layers">{layers}</div>'
+            f'<div class="chip3d-picks chip3d-regions" role="group" aria-label="Regions">{regions}</div></div>'
+            f'<div class="chip3d-cards" aria-live="polite"><p class="chip3d-hint">Drag to turn it. Pick a layer or a region.</p>{cards}</div>'
+            f'<figcaption><p>{escape(CHIP3D_CAPTION)}</p><a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
 
 
 TILES = [

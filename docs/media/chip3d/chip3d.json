@@ -1,0 +1,276 @@
+{
+ "what": "Coverage sheets of Chronium's signed-off layout for docs/site/chip3d.js. Made by tools/chip3d_prep.py.",
+ "tag": "v5-final",
+ "tag_commit": "f730c7fccadff6b66e1640b7819f0046c6c9422f",
+ "gds_run": "48342849016",
+ "gds_commit": "05ab6850b6dcfddf8e9023e090f508e95d65de35",
+ "src_unchanged_gds_commit_to_tag": true,
+ "gds": "tt_submission/tt_um_jeddfadhley_protocol_emu.gds",
+ "gds_sha256": "620bb36104ca4d12d0e1893b29f9f006f4b938bf2430357e9aaa0ab5033093e3",
+ "top": "tt_um_jeddfadhley_protocol_emu",
+ "die_um": [
+  1724.16,
+  710.64
+ ],
+ "tools": {
+  "python": "3.12.9",
+  "gdstk": "1.0.2",
+  "numpy": "2.2.3",
+  "Pillow": "11.1.0",
+  "libwebp": "1.5.0"
+ },
+ "sheet": {
+  "raster_width": 3072,
+  "widths": [
+   1024,
+   1536
+  ],
+  "hi_layers": [
+   "Activ",
+   "Cont",
+   "GatPoly",
+   "Metal1",
+   "Metal2"
+  ],
+  "webp_quality": {
+   "1024": 70,
+   "1536": 50
+  },
+  "supersample": 2,
+  "value": "fraction of the pixel covered by the layer, 0-255"
+ },
+ "height": {
+  "closed_scale": 20,
+  "lifted_gap_um": 70,
+  "note": "Real heights are multiplied by closed_scale; the slider moves each sheet towards an even gap. Sheets are flat pictures. The slab under them is drawn, not data."
+ },
+ "absent_layers": [
+  "Metal5",
+  "TopMetal1",
+  "TopMetal2",
+  "TopVia1",
+  "TopVia2",
+  "Via4"
+ ],
+ "layers": [
+  {
+   "name": "NWell",
+   "gds": [
+    31,
+    0
+   ],
+   "z": 0.0,
+   "t": 0.0,
+   "color": "#3A3150",
+   "key": "Active",
+   "shapes": 193549,
+   "sheet_mean": 0.4975,
+   "raw_sha256": {
+    "1024": "8be4cd3df0ff506e2cfc603afa2186d908864bea8261da8501625894406352ac"
+   },
+   "files": {
+    "1024": "nwell-1024.webp"
+   }
+  },
+  {
+   "name": "Activ",
+   "gds": [
+    1,
+    0
+   ],
+   "z": 0.0,
+   "t": 0.4,
+   "color": "#6A5AE0",
+   "key": "Active",
+   "shapes": 1037270,
+   "sheet_mean": 0.4393,
+   "raw_sha256": {
+    "1024": "0a78d271174e3b0380f66ad245b6b68f25932085bb0d60adcb2a0c895351268b",
+    "1536": "26e98c6f7b4debb174d640acc360d5dff4c03f73a200c011691229798aed40c2"
+   },
+   "files": {
+    "1024": "activ-1024.webp",
+    "1536": "activ-1536.webp"
+   }
+  },
+  {
+   "name": "GatPoly",
+   "gds": [
+    5,
+    0
+   ],
+   "z": 0.4,
+   "t": 0.16,
+   "color": "#FF8095",
+   "key": "Polysilicon",
+   "shapes": 783057,
+   "sheet_mean": 0.4508,
+   "raw_sha256": {
+    "1024": "242d47b3b0c58c0dd9cd2cf682aae8d2710ab17aba5c0ee9197f95bb1318cb71",
+    "1536": "23f7b1a2d71cefadb1bce7249e51e82b3a3d3e6cc96c81754d133cd2fc3177d4"
+   },
+   "files": {
+    "1024": "gatpoly-1024.webp",
+    "1536": "gatpoly-1536.webp"
+   }
+  },
+  {
+   "name": "Cont",
+   "gds": [
+    6,
+    0
+   ],
+   "z": 0.4,
+   "t": 0.64,
+   "color": "#E9E7EC",
+   "key": "Contacts and vias",
+   "shapes": 3612698,
+   "sheet_mean": 0.0542,
+   "raw_sha256": {
+    "1024": "6d852aa8e9aef1ac243d0041401aa10ed246888d1bb165319bb5b2dc8f0fbb9b",
+    "1536": "6270d9e148df1597b6684fae75315d775ec33b130c609bc03a683be498c2f606"
+   },
+   "files": {
+    "1024": "cont-1024.webp",
+    "1536": "cont-1536.webp"
+   }
+  },
+  {
+   "name": "Metal1",
+   "gds": [
+    8,
+    0
+   ],
+   "z": 1.04,
+   "t": 0.42,
+   "color": "#C9A0FF",
+   "key": "Metal1",
+   "shapes": 1617832,
+   "sheet_mean": 0.6639,
+   "raw_sha256": {
+    "1024": "e4314c327484114e4a04f1277fec96ffac87b30aa2b2430013dadd92e6906aa1",
+    "1536": "fb69ed0b0381a17618e9e727976ae899ed43dc55c26d5a3018cf0a9c7887b6fc"
+   },
+   "files": {
+    "1024": "metal1-1024.webp",
+    "1536": "metal1-1536.webp"
+   }
+  },
+  {
+   "name": "Via1",
+   "gds": [
+    19,
+    0
+   ],
+   "z": 1.46,
+   "t": 0.54,
+   "color": "#E9E7EC",
+   "key": "Contacts and vias",
+   "shapes": 578444,
+   "sheet_mean": 0.0107,
+   "raw_sha256": {
+    "1024": "b41203232d576c01b7dc5aa950078df95248d327b787d606e7d0f228a1f35e9a"
+   },
+   "files": {
+    "1024": "via1-1024.webp"
+   }
+  },
+  {
+   "name": "Metal2",
+   "gds": [
+    10,
+    0
+   ],
+   "z": 2.0,
+   "t": 0.49,
+   "color": "#FF7AC8",
+   "key": "Metal2",
+   "shapes": 961037,
+   "sheet_mean": 0.3709,
+   "raw_sha256": {
+    "1024": "2b663d69c8828b8724cafa1c3945f827eac21695ecd3e9ffd69b2208c5b2a97b",
+    "1536": "a217d293c4b72f68907a275f3df11256880065ee1e4d738e3181d03eef6e5cac"
+   },
+   "files": {
+    "1024": "metal2-1024.webp",
+    "1536": "metal2-1536.webp"
+   }
+  },
+  {
+   "name": "Via2",
+   "gds": [
+    29,
+    0
+   ],
+   "z": 2.49,
+   "t": 0.54,
+   "color": "#E9E7EC",
+   "key": "Contacts and vias",
+   "shapes": 347246,
+   "sheet_mean": 0.0083,
+   "raw_sha256": {
+    "1024": "1e382fc7e4adcca65f97eefde0d173a3080b2cd05686a8b605c77aadebeef3fb"
+   },
+   "files": {
+    "1024": "via2-1024.webp"
+   }
+  },
+  {
+   "name": "Metal3",
+   "gds": [
+    30,
+    0
+   ],
+   "z": 3.03,
+   "t": 0.49,
+   "color": "#FF8A5A",
+   "key": "Metal3",
+   "shapes": 464789,
+   "sheet_mean": 0.5537,
+   "raw_sha256": {
+    "1024": "3ca37622c4d108f81092d30fbcb600c1c78e19ec915cbb80dc8ad933d78032a1"
+   },
+   "files": {
+    "1024": "metal3-1024.webp"
+   }
+  },
+  {
+   "name": "Via3",
+   "gds": [
+    49,
+    0
+   ],
+   "z": 3.52,
+   "t": 0.54,
+   "color": "#E9E7EC",
+   "key": "Contacts and vias",
+   "shapes": 148933,
+   "sheet_mean": 0.0044,
+   "raw_sha256": {
+    "1024": "b1da18029f8f7a7fafcbf058cf28e2921ca69e28e240ccb8483bc49bee5daa36"
+   },
+   "files": {
+    "1024": "via3-1024.webp"
+   }
+  },
+  {
+   "name": "Metal4",
+   "gds": [
+    50,
+    0
+   ],
+   "z": 4.06,
+   "t": 0.49,
+   "color": "#FFAA55",
+   "key": "Metal4",
+   "shapes": 61705,
+   "sheet_mean": 0.2559,
+   "raw_sha256": {
+    "1024": "c665efb9d177bb71bdd44e7ffa3e60505c8ed7eb7c1f719bab3a9cb582b9eb4a"
+   },
+   "files": {
+    "1024": "metal4-1024.webp"
+   }
+  }
+ ]
+}
