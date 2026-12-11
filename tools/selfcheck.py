@@ -82,7 +82,7 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
                   r"real gate delays"]
 STORY_FIRST = ["docs/info.md"]   # must contain STORY_SENTENCE verbatim (README and write-up: numbers only, check_lead)
-LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets)
+LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets, "What it does not do")
 
 # docs/writeup.md phrase -> sitenums key, as for the README. Each pattern holds a number and the few words that say
 # which number it is; none pins a sentence. The opening is checked in check_lead.
@@ -90,14 +90,24 @@ WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
     (r"guaranteed clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
-    (r"The other (\d+) carry the guarantee", "timing-fixed", None),
-    (r"It passes (\d+) of the \d+ programs", "timing-fixed", None),
-    (r"It passes \d+ of the (\d+) programs", "timing-writers", None),
-    (r"flags programs like these, (\d+) in all", "timing-flagged", None),
+    (r"(\d+) of the \d+ shipped programs that drive pins", "timing-fixed", None),
+    (r"\d+ of the (\d+) shipped programs that drive pins", "timing-writers", None),
+    (r"The other (\d+) are flagged", "timing-flagged", None),
+    (r"tried ([\d,]+) program variants", "enum-variants", None),
+    (r"\[(\d+ of \d+)\]\([^)]*\) pass with wire delays", "glw-count", None),
+    (r"The (\d+) full programs run on the gates", "glp-programs", None),
+    (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
+    (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
+    (r"timer to about (\d+ ms)", "soak2-link-ms", None),
+    (r"Round 6 ran (\d+) of the attempts", "round6", lambda v: v.split(" of ")[1]),
+    (r"was (\d+) passes", "round6-predicted-pass", None),
+    (r"\[(\d+) decoded\]", "round6", lambda v: v.split(" of ")[0]),
+    (r"The 50 are (\d+ protocols and \d+ measurement decoders)\.", "blind-new", None),
+    (r"Placed cells take ([\d.]+%) of the core", "area-util", None),
     (r"All ([\d,]+) edges fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"\[\d+ of the (\d+) runs\]", "witness-folders", None),
-    (r"\[(\d+) of the \d+ runs\]", "witness-recorded-fail", None),
+    (r"\[\d+ of the (\d+) board runs\]", "witness-folders", None),
+    (r"\[(\d+) of the \d+ board runs\]", "witness-recorded-fail", None),
     (r"Catalogue of (\d+) protocols", "protocols", None),
     (r"device (\d+); keyboard", "usb-dev", None),
     (r"keyboard (\d+) \|", "usb-hid", None),
@@ -109,33 +119,31 @@ WRITEUP_NUMS = [
     (r"of which (\d+) by the first agent", "blind-first", None),
     (r"and (\d+) by a second", "blind-second", None),
     (r"had no program for (\d+) of its decoders", "blind-new-count", None),
-    (r"the decoders accepted (\d+)\. Over the full set", "blind-new-pass", lambda v: v.split(" of ")[0]),
+    (r"the decoders accepted (\d+)\]\([^)]*\)\. Over the full set", "blind-new-pass", lambda v: v.split(" of ")[0]),
     (r"\| (\d+) decoders the chip had no program for \| (\d+) \|", "blind-new-pass", lambda v: tuple(reversed(v.split(" of ")))),
     (r"\| (\d+) protocols the chip already ran, rewritten \| \d+ \|", "blind-shipped", None),
     (r"\| \d+ protocols the chip already ran, rewritten \| (\d+) \|", "blind-shipped", None),
-    (r"\| (\d+) of the 68 blind targets were new", "blind-new-count", None),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
-    (r"every (\d+) to 160 clocks", "flexray-clocks", None),
-    (r"register write takes about (\d+) clocks", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
-    (r"(\d+ of \d+) chip tests pass at three corners", "gl-timed-count", None),
+    (r"\[(\d+ of \d+)\]\([^)]*\) pass at three corners", "gl-timed-count", None),
     (r"in (\d+) simulations", "gl-xprop-sims", None),
     (r"caught (\d+ of \d+)\]", "mutate-blind", None),
     (r"worst setup slack is (\+[\d.]+ ns)", "sdc-50-worst", None),
     (r"about (\d+ mW)", "power-typ", None),
-    (r"The core is ([\d,]+) µm²", "area-core", None),
+]
+
+# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
+VERIFICATION_NUMS = [
+    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
+    # The area table left the write-up with the rewrite of 11 Dec (the write-up links this section).
+    (r"the core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
     (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
     (r"\*\*Placed total\*\* \| \*\*[\d,]+\*\* \| \*\*[\d,]+\*\* \| \*\*([\d.]+%)\*\*", "area-util", None),
-]
-
-# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
-VERIFICATION_NUMS = [
-    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
     (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
     (r"put (5,000 of 5,000) frames", "bridge-board", None),
     (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),

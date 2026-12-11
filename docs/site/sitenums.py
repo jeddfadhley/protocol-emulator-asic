@@ -114,8 +114,8 @@ BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host acces
              "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
 # The canonical limits, pasted verbatim on the Verification page and the README (tools/selfcheck.py checks);
-# the long list is on Verification (docs/verification.md section 4). The write-up words its own Limits section
-# (a table: limit, what it means, record); selfcheck checks its numbers.
+# the long list is on Verification (docs/verification.md section 4). The write-up words its own limits section
+# ("What it does not do", six bullets); selfcheck checks its numbers.
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end

@@ -184,10 +184,10 @@ def limits_list():
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
-    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits",
-    "limits-and-reproduction": "writeup.html#limits", "the-timing-guarantee": "verification.html#timing-proof",
+    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#what-it-does-not-do",
+    "limits-and-reproduction": "writeup.html#what-it-does-not-do", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
-    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits", "serial-playground": "playground/index.html", "timing": "playground/index.html",
+    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#what-it-does-not-do", "serial-playground": "playground/index.html", "timing": "playground/index.html",
 }
 
 
@@ -704,6 +704,8 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
     # So does "From model to layout": four columns squeeze to two or three words a line on a phone (round 9, judge 4).
     markup = re.sub(r'(id="from-model-to-layout".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
+    # So does the claim table, the write-up's spine: one card per claim (it is never folded, see fold below).
+    markup = re.sub(r'(id="what-is-claimed-and-how-it-is-checked".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
     # So does the Limits table: one card per limit.
     markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
@@ -716,7 +718,7 @@ def writeup_page(text, render, extra=None):
         rows = m.group(0).count("<tr>") - 1
         what = (f"Every result of the session ({rows}), each with its weak point" if "Weak point" in m.group(0)
                 else f"All {rows} checks, with their records")
-        return m.group(0) if rows <= 10 or "<th>Limit</th>" in m.group(0) else (f'<details class="table-fold"><summary>{what}</summary>'
+        return m.group(0) if rows <= 10 or "<th>Limit</th>" in m.group(0) or "<th>Claim</th>" in m.group(0) else (f'<details class="table-fold"><summary>{what}</summary>'
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
     markup = stat_tables(markup)

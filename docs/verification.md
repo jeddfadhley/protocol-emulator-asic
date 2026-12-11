@@ -616,7 +616,7 @@ GDS wiring and cell shapes, and SRAM internals stay unchecked.
 
 ## Lab session, 10 December: every result
 
-The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in four results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
+The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in three results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
 
 | # | Result | Measured | Weak point | Data |
 |---|---|---|---|---|
