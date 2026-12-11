@@ -187,7 +187,7 @@ def build(job, drop=()):
     w("  wire in_scr  = cyc >= 7'd1 && cyc <= SCR_N;")
     w("  wire [23:0] sw = scr(cyc - 7'd1);")
     w("  wire started = cyc > SCR_N;")
-    w("  wire op_push = started && hop == 3'd1;")
+    w("  wire op_push = started && " + ("hop[0];" if "pushreq" in VARIANT else "hop == 3'd1;"))
     # host operations beyond pushes only where a program reads that state
     rxo = "started" if any(uses_rx.values()) else "1'b0"
     flo = "started" if uses_flags else "1'b0"
@@ -203,7 +203,7 @@ def build(job, drop=()):
     w("  wire        bus_pre  = 1'b0;")
     w("  wire [6:0]  bus_addr = in_scr ? sw[22:16] : op_fset ? 7'h6C : op_fclr ? 7'h6D : fifo_addr;")
     w("  wire        dnow     = (in_scr && sw[23]) || op_push;")
-    w("  wire [15:0] wfix     = in_scr ? sw[15:0] : {8'h00, hval};")
+    w("  wire [15:0] wfix     = in_scr ? sw[15:0] : " + ("16'h0011;" if "fix11" in VARIANT else "{8'h00, hval};"))
     if "byte" in VARIANT:   # diagnostic: ni_uart.v's pushes carry a byte, {8'h00, byte}
         w("  wire [15:0] wdata_a  = dnow ? {8'h00, d_a[7:0]} : wfix;")
         w("  wire [15:0] wdata_b  = dnow ? {8'h00, d_b[7:0]} : wfix;")
@@ -211,10 +211,11 @@ def build(job, drop=()):
         w("  wire [15:0] wdata_a  = dnow ? d_a : wfix;")
         w("  wire [15:0] wdata_b  = dnow ? d_b : wfix;")
     w("  // the pins the program's waits read: the same level in both chips")
-    w(f"  always @(*) assume (((ui_a_i ^ ui_b_i) & 8'h{ui_env:02x}) == 8'h00 && ((uio_a_i ^ uio_b_i) & 8'h{uio_env:02x}) == 8'h00);")
+    if "noassume" not in VARIANT or env_mask:
+      w(f"  always @(*) assume (((ui_a_i ^ ui_b_i) & 8'h{ui_env:02x}) == 8'h00 && ((uio_a_i ^ uio_b_i) & 8'h{uio_env:02x}) == 8'h00);")
     if tie_line:
         w("  always @(*) assume (xf_a_i[147:88] == xf_b_i[147:88]);")
-    for e in range(2):
+    for e in ([0] if "nofq1" in VARIANT and 1 not in active else range(2)):
         w(f"  reg [8:0] fq{e}_a = 9'd0, fq{e}_b = 9'd0;")
         w(f"  `NI_POSEDGE begin fq{e}_a <= a_fetch{e}; fq{e}_b <= b_fetch{e}; end")
     i1a = "rom1(fq1_a)" if fifo1 else "16'h0000"

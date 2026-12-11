@@ -61,10 +61,10 @@ jobs:
         if: ${{ needs.matrix.outputs.diag == 'true' }}
         run: |
           cd formal
-          ( time NI_PAD_ONLY=uart ./ni_pad.sh ) 2>&1 | grep -E "==|real" || true
-          for v in "" byte; do
+          NI_PAD_ONLY=none ./ni_pad.sh
+          for v in pushreq fix11 noassume nofq1 byte,pushreq,fix11,noassume,nofq1; do
             echo "== variant '$v'"
-            NIALL_VARIANT=$v NIALL_LADDER=6,12 python3 niall/run.py uart_tx --out ../diag-$v --budget-min 25 || true
+            NIALL_VARIANT=$v NIALL_LADDER=6 python3 niall/run.py uart_tx --out ../diag-$v --budget-min 23 || true
           done
       - name: Certificate (formal/niall/run.py)
         if: ${{ needs.matrix.outputs.diag != 'true' }}
