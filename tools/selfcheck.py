@@ -96,7 +96,7 @@ WRITEUP_NUMS = [
     (r"The other (\d+) are flagged", "timing-flagged", None),
     (r"tried ([\d,]+) program variants", "enum-variants", None),
     (r"\[(\d+ of \d+)\]\([^)]*\) pass with wire delays", "glw-count", None),
-    (r"The (\d+) full programs run on the gates", "glp-programs", None),
+    (r"The (\d+) full programs ran with cell delays", "glp-programs", None),
     (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
     (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
     # Round 6 on the board, said once in the opening and explained in the new-protocols section.
@@ -132,12 +132,13 @@ WRITEUP_NUMS = [
     (r"\[(\d+) change no output", "mutate-equivalent", None),
     (r"and (\d+) were test gaps", "mutate-gaps", None),
     (r"as low as (-[\d.]+ ns)", "input-hold", None),
+    (r"output at ([\d,]+ to [\d,]+ clocks)", "bridge-window", None),
     (r"The 50 are (\d+ protocols and \d+ measurement decoders)\.", "blind-new", None),
     (r"Placed cells take ([\d.]+%) of the core", "area-util", None),
-    (r"All ([\d,]+) edges fell on a tick", "timing-edges", None),
+    (r"All ([\d,]+) edges of shipped programs fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"\[\d+ of the (\d+) board runs\]", "witness-folders", None),
-    (r"\[(\d+) of the \d+ board runs\]", "witness-recorded-fail", None),
+    (r"\[\d+ of the (\d+) published board records\]", "witness-folders", None),
+    (r"\[(\d+) of the \d+ published board records\]", "witness-recorded-fail", None),
     (r"the decoders accepted (\d+ of \d+)\.", "blind-total", None),
     (r"had no program for (\d+) of its decoders", "blind-new-count", None),
     (r"the decoders accepted (\d+)\]\([^)]*\) on the chip's Python model", "blind-new-pass", lambda v: v.split(" of ")[0]),
@@ -147,7 +148,6 @@ WRITEUP_NUMS = [
     (r"\[(\d+ of \d+)\]\([^)]*\) pass at three corners", "gl-timed-count", None),
     (r"caught (\d+ of \d+)\]", "mutate-blind", None),
     (r"worst setup slack is (\+[\d.]+ ns)", "sdc-50-worst", None),
-    (r"about (\d+ mW)", "power-typ", None),
 ]
 
 # Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
