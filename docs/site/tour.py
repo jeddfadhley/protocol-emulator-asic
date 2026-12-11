@@ -30,7 +30,7 @@ def stops():
          "This is Chronium’s signed-off layout, drawn from the GDS file: one Tiny Tapeout block of 8 × 4 tiles, 1,724 × 711 µm, on IHP’s "
          "130 nm process. The metal layers are pulled apart so you can see them. Orange stripes and posts carry power, "
          "blue, pink and purple are signal wires, and the four pale blocks along the front are memories. "
-         f"About {p('unused')} of the block is empty space or filler cells.",
+         f"About {p('unused')} of the block is empty space or filler cells. Counted over the core, which is slightly smaller, fill cells take 35.0%.",
          "Sign-off run 48342849016; layer heights exaggerated"),
         (1, ["pins"], "Pins",
          f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge, within 191 µm of the corner. "

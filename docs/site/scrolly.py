@@ -349,7 +349,7 @@ def scene_ladder(d, narrow):
 
 def versus(usual, here):
     """A caption that sets the usual practice beside what was done here."""
-    return f'<span class="sc-usual"><i>Usually</i> {usual}</span><span class="sc-here"><i>Here</i> {here}</span>'
+    return f'<span class="sc-usual"><i>Usually</i> {usual}</span> <span class="sc-here"><i>Here</i> {here}</span>'
 
 
 def ladder(d):
@@ -371,7 +371,7 @@ def ladder(d):
         ("Measured: one clock wide",
          versus("a few captures are looked at by eye.",
                 f"a probe timed {events} answers to an input edge. All landed in the predicted band: one 20 ns clock, plus one 5 ns probe sample. "
-                "While the host wrote program memory, 8 of 20,000 came one clock later, as the proof allows. Silicon is the rung not taken. "
+                "While the host wrote program memory, 8 of 20,000 came one clock later, as the proof allows. There is no silicon yet. "
                 '<a href="#on-the-board">Board results</a>')),
     ]
     return scene_ladder(d, False) + scene_ladder(d, True), steps

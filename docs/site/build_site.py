@@ -26,7 +26,7 @@ import vapor
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
-DESC = DESCRIPTION
+DESC = LANDING_DESC   # the fallback is one sentence; every main page passes its own (review fixes, 11 Dec)
 TOOLS = ["playground"]
 # Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
 # Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
@@ -45,8 +45,8 @@ REFERENCE = {
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("writeup.html", "Write-up"), ("tour.html", "Tour"), ("verification.html", "Verification"), ("results.html", "Results"),
-            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference"), ("judges.html", "For judges")]
+SECTIONS = [("judges.html", "For judges"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+            ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
 SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
@@ -81,7 +81,7 @@ def footer(up=""):
 def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
     body, decorated = vapor.decorate(body, path)
     if decorated:
-        scripts, styles = [*scripts, "vapor.js"], [*styles, "vapor.css"]
+        styles = [*styles, "vapor.css"]      # vapor.js (a joke error dialog on the close button) is no longer loaded: review fixes, 11 Dec
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
@@ -396,11 +396,15 @@ def main(output, viewer_dir=None):
     (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"]))
-    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"]))
-    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"]))
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],
+        description="How Chronium works, how its timing claim was proved and measured, what the blind protocol tests showed, and its limits."))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
+        description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
+        description="sigrok's 68 logic-level decoders, each given a transmitter written blind: 67 accepted on the model, 65 on the RTL over SPI."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
-        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"]))
+        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
+        description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
@@ -420,7 +424,8 @@ def main(output, viewer_dir=None):
     power = power[:at] + watts + power[at:]
     (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
-    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"]))
+    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
+        description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
     # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
     (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js", "margins.js"],
         description="What the competition asks for, and where Chronium's evidence for each point is."))

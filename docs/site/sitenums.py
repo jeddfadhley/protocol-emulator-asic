@@ -32,6 +32,27 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
 LANDING_WHAT = "A programmable protocol chip with timing you can trust."
+# Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
+# different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
+# these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
+LANDING_IS = ("Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol "
+              "costs a new program, not a new chip.")
+LANDING_CONTEXT = ("An entry for the Jane Street × Tiny Tapeout protocol emulator competition, laid out for IHP 130 nm. "
+                   "It has not been manufactured.")
+CLAIM_ONE = "Data cannot move a pin change to another clock tick."
+CLAIM_SCOPE = ("That holds for programs whose branches and waits ignore the data: 17 of the 48 shipped programs that drive pins. "
+               "For the other 31, the timing tool names each line where data can move a pin change.")
+# Edge times count from an anchor (docs/timing-table.md, first paragraph): a blocking pull waits for the host.
+CLAIM_HOST = ("Edge times count from the moment the program takes its data. When that moment comes depends on the host.")
+# One sentence per count, reused verbatim (docs/verification.md, "Counting programs"; the matrix rows for mutation and chip tests).
+COUNT_PROGRAMS = ("72 programs ship: 68 full programs and 4 machine-shortened variants of them. 48 of the 72 drive pins, "
+                  "and 17 of those carry the timing guarantee.")
+COUNT_MUTATION = ("A tool planted 300 bugs in the RTL. The tests caught 271 in the run declared in advance, and 282 after "
+                  "5 tests were written against the first survivors.")
+COUNT_TESTS = ("There are 184 chip tests. On the RTL 183 pass and 1 optional test is skipped. 178 of them run on the gates "
+               "with cell delays, and all 178 pass.")
+COUNT_DECODERS = ("sigrok has 68 logic-level decoders. The chip had no program for 50 of them: 43 protocols and 7 measurement "
+                  "decoders. It already ran the other 18.")
 # The blind headline: one switch, two variants (panel round 2). "strict" puts the pre-registered count in the big number
 # (stranger/ROUND4.md:197: "The headline is the strict count"); "68" counts ir_irmp's labelled follow-up in it.
 # Owner chose "strict" (10 Dec). The 60 are cumulative: test 1: 9, test 2: 10, sweep: 22, Round 3: 19, each at its first
@@ -40,12 +61,12 @@ LANDING_WHAT = "A programmable protocol chip with timing you can trust."
 HEADLINE_MODE = "strict"
 _HEADLINES = {
     # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
-    # draw 1's nine were written for the earlier v4 manual, and two counted passes use host help.
+    # Test 1's nine were written for an earlier manual, and two counted passes use host help.
     "strict": ("67 of 68",
                "sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent: 60 of 68 at the first "
                "attempt, 67 with retries; the 68th passed in a labelled follow-up (ir_irmp, after a rig fix).",
                "Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, "
-               "each at its first attempt; draw 1's nine were written for the earlier v4 manual and pass unchanged on this "
+               "each at its first attempt; Test 1's nine were written for an earlier manual and pass unchanged on this "
                "chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a "
                "harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). "
                "Judged by sigrok on the reference model, transmitters only."),
@@ -59,17 +80,17 @@ BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 # What was run on the RTL, said next to the headline on the Results page and in the README.
 # Panel round 3: the 60 counted through Round 3 were rerun on the RTL in stranger-rtl set=blind60 (run 48399534695,
 # docs/blind-controls.md); Round 4's seven and the follow-up were not.
-BLIND_RTL = ("All 68 attempts were rerun on the lock RTL with every host access over SPI: 65 decode, and the RTL "
+BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host access over SPI: 65 decode, and the RTL "
              "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
 # The canonical limits, pasted verbatim on the Verification page and the README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4). The write-up words its own Limits section
 # (a table: limit, what it means, record); selfcheck checks its numbers.
 LIMITS = [
-    "No silicon. The same RTL runs on a Basys 3 FPGA board. An XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
+    "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
     # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 pin-writing configurations), and only uart_tx is proved end to end.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and only uart_tx is proved end to end.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
@@ -121,7 +142,7 @@ N = {
     "round4-rev": "aaf311b7",
     "round3": "19 of 19",
     # What the blind agents had (stranger/README.md rules, SWEEP-RESULTS.md); same words on every page.
-    "blind-access-short": "written by fresh AI agents; not a hidden test",
+    "blind-access-short": "written by fresh AI agents, who could read the decoder's source",
     "lockstep-ci": "150 random programs x 3,000 clocks",
     "blind-access": "Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.",
     "round3-breaches": "0",
@@ -355,8 +376,8 @@ def _qualifying_programs():
 QUALIFYING = _qualifying_programs()
 _covered = [name for prefix, name in _PROTOCOL_NAMES if any(p.startswith(prefix) for p in QUALIFYING)]
 _others = [x for x in _FLAGGED_EXAMPLES if x not in _covered][:2]
-COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {N['timing-writers']} shipped pin-writing "
-                    f"configurations, among them the {', '.join(_covered[:-1])} and {_covered[-1]} programs; others, such as "
+COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {N['timing-writers']} shipped programs "
+                    f"that drive pins, among them the {', '.join(_covered[:-1])} and {_covered[-1]} programs; others, such as "
                     f"{' and '.join(_others)}, are flagged because the data or the bus can move an edge, and are checked by "
                     f"tests instead.")
 
