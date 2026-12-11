@@ -99,3 +99,29 @@ async def test_dmx_bridge_rtl_a(dut):
 @cocotb.test()
 async def test_dmx_bridge_rtl_b(dut):
     await _dmx(dut, 102, 3)
+
+
+async def _can(dut, seed, n, rate):
+    from pemu import can_bridge as C
+    b = RtlBench(dut)
+    await b.start_clock()
+    rate, lat, matched = await C.case_on(b, seed, n, rate)
+    dut._log.info(f"can->uart bridge case {seed} at {rate} bit/s: latencies {lat} "
+                  f"(window {C.latency_window(rate)}), same UART and TXD lines as the model "
+                  f"to the clock: {matched}")
+    assert matched
+
+
+@cocotb.test()
+async def test_can_uart_bridge_rtl(dut):
+    """CAN -> UART through the packet RAM (sw/pemu/can_bridge.py), 6 random
+    standard and extended frames at 1 Mbit/s: every frame acknowledged, its
+    UART record byte for byte, the latency window, and the UART and TXD
+    lines equal to the model's to the clock."""
+    await _can(dut, 201, 6, 1_000_000)
+
+
+@cocotb.test()
+async def test_can_uart_bridge_rtl_500k(dut):
+    """The same at 500 kbit/s (receiver CLKDIV 1), 4 frames."""
+    await _can(dut, 202, 4, 500_000)

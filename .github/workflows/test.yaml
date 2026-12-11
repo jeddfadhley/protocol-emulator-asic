@@ -153,6 +153,57 @@ jobs:
           echo "## DMX bridge traces: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare ../out/bridge/sr/manifest.json
 
+  # The CAN -> UART bridge (docs/can-uart-bridge.md) on the model: 10 shards
+  # of 106 frames (1,060 in all), random standard and extended frames, rates,
+  # clock errors and gaps; every frame acknowledged, read back by sigrok's own
+  # can and uart decoders (the stand-in, sw/pemu/sigrok.py), and its latency
+  # checked against the predicted window. The merge job prints the latency
+  # histogram and lets the real sigrok-cli judge the exported traces.
+  can-bridge:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    name: can-bridge ${{ matrix.shard }}/10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: 106 frames, judged by sigrok's decoders
+        run: cd sw && python -m pemu.can_bridge_judge run --shard ${{ matrix.shard }} --shards 10 --cases 5 --frames 25 ../out/canbridge
+      - uses: actions/upload-artifact@v7
+        with:
+          name: can-bridge-${{ matrix.shard }}
+          path: out/canbridge/
+
+  can-bridge-merge:
+    needs: can-bridge
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: can-bridge-*
+          merge-multiple: true
+          path: out/canbridge/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Latency histogram (at least 1,000 frames, all inside the window)
+        run: cd sw && python -m pemu.can_bridge_judge merge --min-frames 1000 ../out/canbridge
+      - name: Install sigrok-cli (Ubuntu package)
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: The real sigrok-cli judges the exported traces
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## CAN bridge traces: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare ../out/canbridge/sr/manifest.json
+
   # Real SRAM powers up with random contents; every other job starts the
   # memories at zero. This one runs the model tests, the lockstep and the
   # chip tests with seeded random contents (a new seed each run: the run
