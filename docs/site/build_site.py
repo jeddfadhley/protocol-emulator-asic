@@ -397,11 +397,11 @@ def main(output, viewer_dir=None):
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],
-        description="How Chronium works, how its timing claim was proved and measured, what the blind protocol tests showed, and its limits."))
+        description="How Chronium works, how its timing claim was proved and measured, what the new-protocol tests showed, and its limits."))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
         description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
-        description="sigrok's 68 logic-level decoders, each given a transmitter written blind: 67 accepted on the model, 65 on the RTL over SPI."))
+        description="sigrok's 68 logic-level decoders, each given a transmitter by a fresh AI agent: 67 accepted on the model, 65 on the RTL over SPI."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
         description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))

@@ -1,0 +1,110 @@
+{
+ "name": "dcf77",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "seed": "dcf77:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25181000,
+ "try": 1,
+ "decoder": "dcf77",
+ "scenario_s": 0.102,
+ "sync_to_scenario_start_s": 0.0039,
+ "sync_to_scenario_end_s": 0.106,
+ "capture_window_s": 5.0362,
+ "host_writes": 83,
+ "host_reads": 5,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (8960 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 40910",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25181000,
+  "raw_changes": 355,
+  "first_sample_kept": 7791,
+  "judged_samples": 560722,
+  "decoder_samplerate": 1000.0,
+  "verdict": "FAIL",
+  "expected": 177,
+  "decoded": 115,
+  "in_order": 1,
+  "problems": [
+   [
+    160000,
+    "warning",
+    "Invalid bit timing"
+   ],
+   [
+    257551,
+    "warning",
+    "Start of minute != 0"
+   ],
+   [
+    302551,
+    "warning",
+    "Month: 13 (invalid)"
+   ],
+   [
+    316551,
+    "warning",
+    "Invalid bit timing"
+   ],
+   [
+    352742,
+    "warning",
+    "Invalid bit timing"
+   ]
+  ],
+  "want_head": [
+   "Bit 0: 0",
+   "Bit 1: 0",
+   "Bit 2: 0",
+   "Bit 3: 0",
+   "Bit 4: 0",
+   "Bit 5: 0",
+   "Bit 6: 1",
+   "Bit 7: 0"
+  ],
+  "got_head": [
+   "Bit 0: 1",
+   "Bit 1: 0",
+   "Bit 2: 0",
+   "Bit 3: 1",
+   "Bit 4: 1",
+   "Bit 5: 1",
+   "Bit 6: 1",
+   "Bit 7: 1"
+  ]
+ }
+}

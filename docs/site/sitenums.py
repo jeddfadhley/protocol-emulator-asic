@@ -10,7 +10,7 @@ RUNS = f"{REPO}/actions/runs/"
 
 # The one statement of the claim (panel fix, 10 Dec: judge 3's 7-instruction SKIP program shows the data can choose which
 # of the listed edges occur, so the claim is about the instants, not about each edge). Used verbatim as the first sentence
-# of the landing page, datasheet, info.yaml, the playground and the meta description, followed there by STORY_CONDITION.
+# of the datasheet (docs/info.md) and the playground, followed there by STORY_CONDITION. info.yaml carries INFO_DESCRIPTION.
 # The write-up and the README are free to word their openings (see WRITEUP_LEAD_NUMS below).
 STORY_CLAIM = "The program fixes the instants at which a pin can change; the data only chooses whether it does."
 STORY_SENTENCE = "Chronium runs hardware protocols as firmware. " + STORY_CLAIM
@@ -40,6 +40,22 @@ LANDING_IS = ("Chronium is one chip that speaks many hardware protocols. Each pr
 LANDING_CONTEXT = ("An entry for the Jane Street × Tiny Tapeout protocol emulator competition, laid out for IHP 130 nm. "
                    "It has not been manufactured.")
 CLAIM_ONE = "Data cannot move a pin change to another clock tick."
+# Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
+# same sentence.
+LANDING_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
+# Owner decision, 11 Dec: say what the programmers had and did not have instead of "blind". stranger/README.md rule 2:
+# each could read the manual, the example programs in sw/programs/, the assembler, the model, the judge and its decoder's
+# source. So "never saw the chip's own programs" would be false. What none of them saw is a program for its own
+# protocol: 50 decoders had none, and Rounds 3 and 4 withheld the rest (stranger/ROUND3.md, "what is withheld").
+# WHO_PLAIN has no "AI" and is for the landing page. The other pages say "fresh AI agents".
+WHO_HAD = "They had the manual, example programs, the model, the judge and the decoder’s source."
+WHO_PLAIN = ("Fresh programmers each wrote a transmitter for a sigrok decoder, without seeing any program for its protocol. "
+             + WHO_HAD)
+# Owner decision, 11 Dec: info.yaml's one-line description carries the same claim wording (tools/selfcheck.py checks it).
+# docs/info.md and the playground keep STORY_SENTENCE and STORY_CONDITION.
+INFO_DESCRIPTION = ("A programmable protocol chip: each protocol is a short program. " + LANDING_CONDITION
+                    + " A tested timing tool reports which programs qualify.")
+WHO_AGENTS = ("Fresh AI agents wrote each one without seeing any program for its protocol. " + WHO_HAD)
 CLAIM_SCOPE = ("That holds for programs whose branches and waits ignore the data: 17 of the 48 shipped programs that drive pins. "
                "For the other 31, the timing tool names each line where data can move a pin change.")
 # Edge times count from an anchor (docs/timing-table.md, first paragraph): a blocking pull waits for the host.
@@ -121,6 +137,22 @@ N = {
     # while it is None.
     "rtl-all68": "65 of 68",
     "rtl-all68-run": "48439202059",
+    # The same rerun, counted over the 50 decoders the chip had no program for. The three RTL failures (lfast, flexray,
+    # dcf77: stranger/RTL-SPI-ALL-RESULTS.md) are all among the 49 counted new ones (none is in stranger/SWEEP.md's list of
+    # the 18 shipped), so 49 - 3 = 46. ir_irmp, the uncounted follow-up, also decodes on the RTL and is not in the 46.
+    "rtl-new-pass": "46 of 50",
+    # Round 6 (stranger/ROUND6-BOARD-RESULTS.md): the earlier attempts on a Basys 3, pins recorded by a logic analyser,
+    # 10 Dec. Stand-in judge only: the second judge did not run, so no attempt is a PASS under the pre-registered rule.
+    "round6": "19 of 37",
+    "round6-fail": "14",
+    "round6-harness": "4",
+    "round6-predicted-pass": "31",
+    "round6-predicted-fail": "6",
+    "round6-unexpected": "9",
+    "round6-shown": "6",
+    "round6-link-ms": "16 ms",
+    "round6-misnamed": "4",
+    "round6-prereg-rev": "0212cd9b",  # on branch round6-board, pushed before the board run
     "blind-counted": "67 of 68",
     "round3-strict": "60",
     "round3-raw": "65",
@@ -411,6 +443,8 @@ IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the st
 
 # The new-target headline follows from the full-set count: the shipped 18 all passed, so the one miss is among the new 50.
 assert N["blind-new-count"] == str(68 - int(N["blind-shipped"])), "blind-new-count"
+assert N["rtl-new-pass"] == f"{int(N['blind-new-pass'].split()[0]) - (68 - int(N['rtl-all68'].split()[0]))} of {N['blind-new-count']}", "rtl-new-pass"
+assert int(N["round6"].split()[0]) + int(N["round6-fail"]) + int(N["round6-harness"]) == int(N["round6"].split()[2]), "round6"
 assert N["blind-new-pass"] == f"{int(N['blind-counted'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}", "blind-new-pass"
 
 MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm", "signature", "timing"}  # stranger/SWEEP.md

@@ -149,7 +149,7 @@ A second test timed a **reflex**, a program that answers an input edge. It measu
 
 ![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-*The reflex band is one clock (20.0 ns) wide, whatever the host is doing.*
+*The reflex band is one clock (20.0 ns) wide. During program writes, 8 of 20,000 edges came one clock later.*
 
 A USB host is strict. It wants each answer within 6.5 bit times, so the chip must answer on its own. That evening we wired the board to a Mac's USB port. One engine ran the shipped keyboard program. The Mac recognised it as a keyboard at 1.5 Mbit/s, USB's low speed. Chronium then typed 530 characters into a text editor, and the Mac took every key report. Python on the same Mac supplied the descriptors and the key codes. [Records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)
 

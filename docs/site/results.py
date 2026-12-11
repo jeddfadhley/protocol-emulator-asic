@@ -26,7 +26,7 @@ FAMILY = ["#FF7AC8", "#5FE3F0", "#FFAA55", "#B58CFF", "#FFD86B", "#7FB2FF"]
 STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
           "A fresh AI agent wrote each transmitter. sigrok’s decoder, not the project’s own receiver, judged its pins: {n} of 20 drawn at random passed."),
          (("sweep",), "The rest of the catalogue", "{n} more passed with no rule broken. Each trace is that program’s pins in the judged run."),
-         (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten blind: {n} of {n}."),
+         (("round 3",), "Round 3", "The 18 protocols the chip already ships, and Z80, rewritten with the chip’s own programs withheld: {n} of {n}."),
          (("round 4", "follow-up"), "Round 4", "{c} more counted at a second attempt, and one dashed square: a labelled follow-up. "
                                    "<b>Why it matters:</b> a new protocol costs a new program, not a new chip.")]
 FIRST = ("Usually the protocols are built in",
@@ -137,7 +137,7 @@ def figure(live):
             f'<ul class="sg-built" aria-label="Built-in serial peripherals">{chips}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')
     here = (f'<div class="stat sg-here"><p class="lab">Chronium</p><p class="big">{count} of {len(cells)}</p>{plus}'
-            '<p class="say">sigrok decoders read its pins. Every one is a program, written blind. '
+            '<p class="say">sigrok decoders read its pins. Every one is a program by a fresh AI agent. '
             '<a href="verification.html#blind-rules">How they were counted</a></p></div>')
     fams = "".join(f'<li><i class="sq" style="background:{colour[g]}"></i>{escape(g)} <b class="lab">{tags[g]}</b></li>'
                    for g in ranked[:len(FAMILY) - 1])
@@ -152,7 +152,7 @@ def figure(live):
     rec = traces.get(first)
     facts, texts = (escape(x) for x in said(dict(cells)[first], rec, False)) if rec else ("Waiting for the first transmitter.", "")
     style = f' style="--c:{mix(GRADIENT, [n for n, _ in cells].index(first) / 66)}"' if rec else ""
-    scope = (f'<div class="sg-scope"{style}><p class="big sg-name">{first or "scope ready"}</p><p class="lab sg-how">Written blind · judged by sigrok</p>'
+    scope = (f'<div class="sg-scope"{style}><p class="big sg-name">{first or "scope ready"}</p><p class="lab sg-how">Written by a fresh agent · judged by sigrok</p>'
              f'<p class="sg-t">{facts}</p>'
              f'<div class="sg-screen"><svg class="sg-big" viewBox="0 0 {BIG[0]} {BIG[1]}" width="{4 * BIG[0]}" height="{4 * BIG[1]}" aria-hidden="true">'
              f'<use href="{"#w-" + first if rec else ""}"/></svg><i class="sg-sweep"></i></div><p class="sg-s">{texts}</p></div>')

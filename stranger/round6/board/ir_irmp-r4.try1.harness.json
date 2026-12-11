@@ -1,0 +1,12 @@
+{
+ "name": "ir_irmp-r4",
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25328420,
+ "recorded_by": "post-hoc, by hand (the runner did not write it); ROUND6-BOARD-RESULTS.md deviations",
+ "try": 1,
+ "harness_fault": "runner process died: Segmentation fault: 11 in the stand-in decode, after the capture was saved (round6-run-group1.log, 19:49:54)",
+ "cause": "round6_start.sh sets DYLD_LIBRARY_PATH=$ROUND6_TOOLS/sigrok-prefix/lib, which holds that build's own libirmp.dylib (links Homebrew Python 3.13); dyld finds it before the pinned libirmp.dylib in the working directory and it crashes the Python 3.12 process. Reproduced offline: the saved capture decodes with the pinned library and segfaults (rc 139) with the prefix's.",
+ "listed_cause": false,
+ "evidence": "ir_irmp-r4.try1/ (partial witness: captures/raw/ir_irmp-r4.sr, SHA-256 e04d3c25a7d0943e280e6cf3931598426d7b95eae7b51b78329f5df544002c09)"
+}

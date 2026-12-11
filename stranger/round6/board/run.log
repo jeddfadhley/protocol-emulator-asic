@@ -1,0 +1,41 @@
+2026-12-10 19:46:34 round6 run, pre-registration 0212cd9b7469723ef3f449bb224080f79ff6bc8e
+2026-12-10 19:46:38 link: {"writes": 2000, "write_s": 0.15, "writes_per_s": 13331.0, "data_bytes_per_s": 26661.9, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0544, "reads": 200, "read_s": 3.1978, "read_round_trip_ms": 15.989}
+2026-12-10 19:46:38 group 1: wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JB1 (pin 8), XIAO D8 (GP2, D4) <- JB2 (pin 9), XIAO D10 (GP3, D5) <- JB7 (pin 12); attempts ['usb_power_delivery', 'morse', 'rc_encode', 'em4305', 'ir_sirc', 'ir_rc6', 't55xx', 'dsi', 'caliper', 'counter', 'dcf77', 'em4100', 'miller', 'ook', 'sae_j1850_vpw', 'sdq', 'spdif', 'stepper_motor', 'am230x', 'dali', 'ir_nec', 'onewire_link', 'ps2', 'rgb_led_ws281x', 'uart', 'usb_signalling', 'pjdl-r4', 'qi-r4', 'ir_rc5-r4', 'ir_irmp-r4']
+2026-12-10 19:46:39 group 1 wiring check PASS: {'pins': [0, 8, 9, 12], 'rises': [[111874], [207272], [290855], [389802]], 'file': 'wiring-group1.sr'}
+2026-12-10 19:47:55 counter: try 1: harness: capture too short: the scenario ended 0.074 s after the capture started, the window is 0.013 s
+2026-12-10 19:47:56 counter: try 2: harness: capture too short: the scenario ended 0.090 s after the capture started, the window is 0.013 s
+2026-12-10 19:47:56 counter: try 3: harness: capture too short: the scenario ended 0.074 s after the capture started, the window is 0.013 s
+2026-12-10 19:47:56 counter: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-10 19:48:18 ook: try 1: harness: capture too short: the scenario ended 0.154 s after the capture started, the window is 0.027 s
+2026-12-10 19:48:19 ook: try 2: harness: capture too short: the scenario ended 0.162 s after the capture started, the window is 0.027 s
+2026-12-10 19:48:20 ook: try 3: harness: capture too short: the scenario ended 0.156 s after the capture started, the window is 0.027 s
+2026-12-10 19:48:20 ook: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-10 19:48:35 spdif: try 1: harness: capture too short: the scenario ended 0.027 s after the capture started, the window is 0.027 s
+2026-12-10 19:48:36 spdif: try 2: harness: capture too short: the scenario ended 0.028 s after the capture started, the window is 0.027 s
+2026-12-10 19:48:38 stepper_motor: try 1: harness: capture too short: the scenario ended 0.017 s after the capture started, the window is 0.013 s
+2026-12-10 19:49:15 rgb_led_ws281x: try 1: harness: capture too short: the scenario ended 0.045 s after the capture started, the window is 0.040 s
+2026-12-10 19:53:02 round6 run, pre-registration 0212cd9b7469723ef3f449bb224080f79ff6bc8e
+2026-12-10 19:53:06 link: {"writes": 2000, "write_s": 0.144, "writes_per_s": 13891.8, "data_bytes_per_s": 27783.7, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0567, "reads": 200, "read_s": 3.1999, "read_round_trip_ms": 15.999}
+2026-12-10 19:53:06 group 1: wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JB1 (pin 8), XIAO D8 (GP2, D4) <- JB2 (pin 9), XIAO D10 (GP3, D5) <- JB7 (pin 12); attempts ['ir_irmp-r4']
+2026-12-10 19:53:08 group 1 wiring check PASS: {'pins': [0, 8, 9, 12], 'rises': [[111697], [210739], [306295], [403058]], 'file': 'wiring-group1.sr'}
+2026-12-10 19:57:14 ir_irmp-r4 try 3 (harness-fault rerun; tries 1-2 recorded by hand), pre-registration 0212cd9b7469723ef3f449bb224080f79ff6bc8e
+2026-12-10 19:57:16 group 1 wiring check PASS: {'pins': [0, 8, 9, 12], 'rises': [[115891], [214882], [310917], [402566]], 'file': 'wiring-group1.sr'}
+2026-12-10 19:57:22 manifest: 28 entries in <repo>/stranger/round6/board/manifest.json
+2026-12-10 20:00:24 round6 run, pre-registration 0212cd9b7469723ef3f449bb224080f79ff6bc8e
+2026-12-10 20:00:27 link: {"writes": 2000, "write_s": 0.1432, "writes_per_s": 13966.0, "data_bytes_per_s": 27932.0, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.057, "reads": 200, "read_s": 3.1998, "read_round_trip_ms": 15.999}
+2026-12-10 20:00:27 group 2: wire XIAO D6 (GP0, D2) <- JB1 (pin 8), XIAO D7 (GP1, D3) <- JB2 (pin 9), XIAO D8 (GP2, D4) <- JB3 (pin 10), XIAO D10 (GP3, D5) <- JB4 (pin 11); attempts ['sda2506', 'microwire', 'sle44xx', 'xy2-100', 'graycode']
+2026-12-10 20:00:29 group 2 wiring check PASS: {'pins': [8, 9, 10, 11], 'rises': [[110914], [209926], [305105], [402135]], 'file': 'wiring-group2.sr'}
+2026-12-10 20:00:37 microwire: try 1: harness: capture too short: the scenario ended 0.182 s after the capture started, the window is 0.027 s
+2026-12-10 20:00:38 microwire: try 2: harness: capture too short: the scenario ended 0.179 s after the capture started, the window is 0.027 s
+2026-12-10 20:00:38 microwire: try 3: harness: capture too short: the scenario ended 0.179 s after the capture started, the window is 0.027 s
+2026-12-10 20:00:38 microwire: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-10 20:00:48 xy2-100: try 1: harness: capture too short: the scenario ended 0.111 s after the capture started, the window is 0.020 s
+2026-12-10 20:00:49 xy2-100: try 2: harness: capture too short: the scenario ended 0.109 s after the capture started, the window is 0.020 s
+2026-12-10 20:00:50 xy2-100: try 3: harness: capture too short: the scenario ended 0.118 s after the capture started, the window is 0.020 s
+2026-12-10 20:00:50 xy2-100: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-10 20:00:58 manifest: 31 entries in <repo>/stranger/round6/board/manifest.json
+2026-12-10 20:02:50 round6 run, pre-registration 0212cd9b7469723ef3f449bb224080f79ff6bc8e
+2026-12-10 20:02:53 link: {"writes": 2000, "write_s": 0.1449, "writes_per_s": 13806.5, "data_bytes_per_s": 27613.1, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0563, "reads": 200, "read_s": 3.1997, "read_round_trip_ms": 15.999}
+2026-12-10 20:02:53 group 3: wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JA2 (pin 1); attempts ['i2c', 'wiegand']
+2026-12-10 20:02:54 group 3 wiring check PASS: {'pins': [0, 1], 'rises': [[116165], [215291]], 'file': 'wiring-group3.sr'}
+2026-12-10 20:03:21 manifest: 33 entries in <repo>/stranger/round6/board/manifest.json

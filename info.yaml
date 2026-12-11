@@ -3,7 +3,7 @@ project:
   title:        "Chronium"      # Project title
   author:       "Jedd Fadhley"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved."      # One line description of what your project does
+  description:  "A programmable protocol chip: each protocol is a short program. For programs whose branches and waits ignore the data, a solver proves that data cannot move a pin change to another clock tick. A tested timing tool reports which programs qualify."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50000000      # Run clock. Own SDC passes at 50 MHz. Gate-level sim (cell delays only: SRAMs untimed, no wire delays, no setup/hold checks) passes at 50 and 66 MHz (docs/signoff-extra.md).
 

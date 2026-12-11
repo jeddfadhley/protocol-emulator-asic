@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
+from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, INFO_DESCRIPTION, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
                       STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_PROSE_MAX)
 
 # Public pages: what the site, the README and a judge read.
@@ -359,7 +359,10 @@ def main():
             for pat in STORY_VARIANTS:
                 if re.search(pat, line):
                     bad.append(f"{rel}:{i}: claim worded differently ('{pat}'): {line.strip()[:100]}")
-    for rel in STORY_FIRST + ["info.yaml", "docs/playground/template.html"]:
+    # info.yaml's one-line description is the claim with its condition (owner decision, 11 Dec).
+    if f'description:  "{INFO_DESCRIPTION}"' not in (ROOT / "info.yaml").read_text():
+        bad.append("info.yaml: the description is not sitenums.INFO_DESCRIPTION verbatim")
+    for rel in STORY_FIRST + ["docs/playground/template.html"]:
         text = (ROOT / rel).read_text()
         if STORY_SENTENCE not in text:
             bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
