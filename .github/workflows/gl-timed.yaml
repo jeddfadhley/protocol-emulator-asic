@@ -412,23 +412,89 @@ jobs:
               print(f"| {c} | {p} / {len(sel)} | {len(fl)} | {len(miss)} | {s//3600}h{s%3600//60:02d}m |")
               bad += [f"{c}: {t} FAIL" for t in fl] + [f"{c}: {t} no result" for t in miss]
           if wires:
+              # Every timing violation and SDF message must fall in a known class below;
+              # anything else fails the run. Classes and evidence:
+              # private notes gl-wires-classify.md (run 48625478081: 507 violations,
+              # 87,552 SDF messages, all in these classes).
               print("\n### Timing checks and SDF (wires=true)\n")
+              clk = float(os.environ["CLK_NS"])
+              # netlist: instance -> (cell, pin -> net), RESET_B nets tied high
+              inst, tiehi = {}, set()
+              for m in re.finditer(r"^\s*(sg13cmos5l_\w+)\s+(\S+)\s*\((.*?)\);",
+                                   open("res/netlist.v").read(), re.S | re.M):
+                  pins = {p: n.strip() for p, n in re.findall(r"\.(\w+)\(([^()]*)\)", m.group(3))}
+                  inst[m.group(2)] = (m.group(1), pins)
+                  if m.group(1).startswith("sg13cmos5l_tiehi"):
+                      tiehi.add(pins.get("L_HI"))
+              def qnet(scope):
+                  return inst.get(scope.split(".")[-1], ("", {}))[1].get("Q", "?")
+              vre = re.compile(r"Timing violation: (\$\w+(?: \w+)?) at (\S+) .*scope=(\S+)")
               for c in corners:
-                  kinds, scopes, n = collections.Counter(), collections.Counter(), 0
-                  for f in glob.glob(f"res/viol_{c}_*.txt.gz"):
+                  cls, other, kinds, n = collections.Counter(), [], collections.Counter(), 0
+                  for f in sorted(glob.glob(f"res/viol_{c}_*.txt.gz")):
+                      shard = re.search(rf"viol_{c}_(\d+)", f).group(1)
+                      # test start times: the tests ran in results.xml order, back to back
+                      starts, t0 = [], 0.0
+                      for tc in ET.parse(f"res/results_{c}_{shard}.xml").getroot().iter("testcase"):
+                          if tc.find("skipped") is None:
+                              starts.append(t0); t0 += float(tc.get("sim_time_ns"))
                       for line in gzip.open(f, "rt"):
                           n += 1
-                          m = re.search(r"Timing violation: (\$\w+(?: \w+)?) at .*scope=(\S+)", line)
+                          m = vre.search(line)
+                          if not m:
+                              other.append(line.strip()); continue
+                          kind, t, scope = m.group(1), float(m.group(2)), m.group(3)
+                          kinds[kind] += 1
+                          eps = 5e-6 * t + 0.001   # times print with 6 significant digits
+                          start = max((s for s in starts if s <= t + eps), default=0.0)
+                          q = qnet(scope)
+                          if re.fullmatch(r"\\?u_core\.sync1\[\d+\]", q):
+                              # first stage of the 2-flop synchroniser on ui_in/uio_in
+                              # (D = pin AND rst_n): asynchronous inputs, metastability
+                              # here is what the second stage is for
+                              cls["async-input synchroniser sync1 (" + ("reset release" if t - start > clk else "test start") + ")"] += 1
+                          elif t - start <= 9 * clk + eps:
+                              # rst_n is low for the first 10 clocks of every test
+                              # (RtlBench.start_clock); seen only at the first edge, where
+                              # power-up X and the bench's input writes settle
+                              cls["reset asserted (first clocks of a test)"] += 1
+                          else:
+                              other.append(f"{kind} t={t} {scope} Q={q}")
+                  sdf = collections.Counter()
+                  for f in glob.glob(f"res/sdfwarn_{c}_*.txt"):
+                      for line in open(f):
+                          m = re.search(r"sorry: negative REMOVAL limit on combined RECREM in (\S+) ", line)
                           if m:
-                              kinds[m.group(1)] += 1; scopes[m.group(2)] += 1
-                  w = sum(1 for f in glob.glob(f"res/sdfwarn_{c}_*.txt") for _ in open(f))
+                              cell, pins = inst.get(m.group(1).split(".")[-1], ("", {}))
+                              if pins.get("RESET_B") in tiehi:
+                                  # Icarus clamps the negative removal limit to 0 (stricter);
+                                  # and RESET_B is tied high, so the check never fires
+                                  sdf["RECREM negative removal clamped to 0 (RESET_B tied high)"] += 1
+                              else:
+                                  sdf["OTHER: " + line.strip()[:200]] += 1
+                          elif re.search(r"cells\.sdf:(9|11): Chosen value not defined", line):
+                              # header VOLTAGE/TEMPERATURE with an empty typ field; no delay
+                              sdf["header VOLTAGE/TEMPERATURE typ field empty"] += 1
+                          elif re.match(r"SDF WARNING: \S+cells\.sdf:[\d\s.]+ns INFO ", line):
+                              # the warning's text was split by cocotb's stdout; its
+                              # message (a RECREM clamp) is on a later line of the log
+                              sdf["message split by interleaved cocotb output"] += 1
+                          else:
+                              sdf["OTHER: " + line.strip()[:200]] += 1
+                  w = sum(sdf.values())
                   print(f"- **{c}**: {n} timing violations; SDF errors/warnings: {w}")
-                  for k, v in kinds.most_common():
-                      print(f"  - {k}: {v}")
-                  for s_, v in scopes.most_common(15):
-                      print(f"  - `{s_}`: {v}")
-                  if n:
-                      bad.append(f"{c}: {n} timing violations")
+                  print("  - by check: " + ", ".join(f"{k}: {v}" for k, v in kinds.most_common()))
+                  for k, v in cls.most_common():
+                      print(f"  - allowed, {k}: {v}")
+                  for k, v in sdf.most_common():
+                      print(f"  - SDF, {k}: {v}")
+                  for o in other[:30]:
+                      print(f"  - NOT ALLOWED: `{o}`")
+                  if other:
+                      bad.append(f"{c}: {len(other)} timing violations outside the allowed classes")
+                  nsdf = sum(v for k, v in sdf.items() if k.startswith("OTHER"))
+                  if nsdf:
+                      bad.append(f"{c}: {nsdf} SDF errors/warnings outside the known classes")
           if bad:
               print("\n**Problems:**\n\n" + "\n".join(f"- {b}" for b in bad))
           else:
