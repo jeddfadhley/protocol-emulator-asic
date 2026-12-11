@@ -9,8 +9,9 @@ follows the decoder's format strings; the values come from the datasheet
 and the conversation, never from decoder output.
 
 Chronium is always the controller: the shipped spi_master program on
-engine 0, chip select (or latch / LE / CE / RESET) on a host GPIO. The
-device side is a Python model on the pins. These are chip conversations
+engine 0, chip select (or latch / LE / CE / RESET) on a host GPIO (batch
+1); the shipped i2c_master program on engine 0 (batch 2). The device side
+is a Python model on the pins. These are chip conversations
 over a protocol the chip already ships, not new wire protocols, and they
 are never added to any protocol count.
 
@@ -24,7 +25,7 @@ GO (PASS) per decoder, as RULES.md states it:
 A failure in our machinery (a device model or framework crash, the
 stand-in failing to run the stack, an export error) is a HARNESS-FAULT.
 
-    cd sw && python3 -m pemu.sigrok_all --batch spi [--out DIR] [--jobs 4]
+    cd sw && python3 -m pemu.sigrok_all --batch spi|i2c [--out DIR] [--jobs 4]
 """
 
 import argparse
@@ -75,6 +76,17 @@ class Conv:
     roles: str = ""         # what the device side is (recorded in RESULTS.md)
     notes: str = ""         # judgment calls, named decoder deviations
     starred: bool = False   # already checked in pemu.stacked before RULES.md
+    base: str = "spi"       # the bus decoder: "spi" (options: spi) or "i2c" (no options)
+    stack: list = None      # decoders on the base (default [(pd, pd_opts)])
+    top: str = None         # the decoder judged (default pd; i2cfilter/i2cdemux: the one on them)
+
+    def __post_init__(self):
+        if self.base == "i2c":
+            self.spi, self.channels = {}, {"scl": sc.SCL, "sda": sc.SDA}
+        if self.stack is None:
+            self.stack = [(self.pd, self.pd_opts)]
+        if self.top is None:
+            self.top = self.pd
 
 
 # ----- SPI host side (Chronium: spi_master on engine 0) -----
@@ -1516,14 +1528,1089 @@ BATCH_SPI = [
                "MX25L3205D for 0x15); its ID fields are"),
 ]
 
-BATCHES = {"spi": BATCH_SPI}
+
+# =====================================================================
+# Batch 2: I2C (17)
+# =====================================================================
+#
+# Host side: Chronium's shipped i2c_master program on engine 0 (pemu.stacked's
+# i2c_setup / i2c_xfer: START, address, data, repeated START for reads, the
+# last read byte NAKed, STOP). Device side: a Python target on SDA/SCL.
+
+SDA, SCL = sc.SDA, sc.SCL
+I2C_CH = {"scl": SCL, "sda": SDA}
+
+
+async def i2c_words(b, words):
+    """Raw i2c_master words (no ACK assertion); returns the result words."""
+    res = []
+    for i in range(0, len(words), 4):
+        await b.send(0, words[i:i + 4])
+        res += await b.drain(0, len(words[i:i + 4]))
+    await b.run(300)
+    return res
+
+
+class I2cDev:
+    """I2C target on SDA/SCL (open drain: step() returns the pins it pulls
+    low). The first sample sets the power-up levels; it is never an edge or a
+    START. Hooks a device overrides:
+      match(a, rw) -> ACK the address byte?   (default: a == address)
+      on_start(repeated), on_stop()           (on_stop only if addressed)
+      on_write(byte, n) -> ACK?               (n = data byte index after addr+W)
+      on_read(n) -> byte                      (n = byte index after addr+R)
+    The defaults are a register file: the first written byte sets the
+    pointer, later bytes and reads auto-increment it."""
+
+    def __init__(self, address, size=256):
+        self.address, self.mem, self.ptr = address, [0] * size, 0
+        self.powered, self.state, self.drive, self.active = False, "idle", 0, False
+        self.psda = self.pscl = 1
+        self.nbit = self.shift = 0
+        self.log = []
+
+    # --- hooks ---
+    def match(self, a, rw):
+        return a == self.address
+
+    def on_start(self, repeated):
+        pass
+
+    def on_stop(self):
+        pass
+
+    def on_write(self, byte, n):
+        if n == 0:
+            self.ptr = byte
+        else:
+            self.mem[self.ptr % len(self.mem)] = byte
+            self.ptr += 1
+        return True
+
+    def on_read(self, n):
+        v = self.mem[self.ptr % len(self.mem)]
+        self.ptr += 1
+        return v
+
+    # --- the bus ---
+    def step(self, wires):
+        sda, scl = bit(wires, SDA), bit(wires, SCL)
+        if not self.powered:
+            self.powered, self.psda, self.pscl = True, sda, scl
+            return 0
+        if scl and self.pscl and self.psda and not sda:            # START
+            rep = self.state != "idle"
+            self.log.append("Sr" if rep else "S")
+            self.state, self.nbit, self.shift, self.drive = "addr", 0, 0, 0
+            self.on_start(rep)
+        elif scl and self.pscl and not self.psda and sda:          # STOP
+            self.log.append("P")
+            if self.active:
+                self.on_stop()
+            self.state, self.drive, self.active = "idle", 0, False
+        elif scl and not self.pscl:
+            self._rise(sda)
+        elif self.pscl and not scl:
+            self._fall()
+        self.psda, self.pscl = sda, scl
+        return self.drive << SDA
+
+    def _load(self):
+        self.tx = self.on_read(self.nrd) & 0xFF
+        self.log.append(("R", self.tx))
+        self.nrd += 1
+        self.nbit = 0
+        self.drive = 1 - (self.tx >> 7 & 1)
+
+    def _rise(self, sda):
+        if self.state in ("addr", "write"):
+            if self.nbit < 8:
+                self.shift = (self.shift << 1 | sda) & 0xFF
+            self.nbit += 1
+        elif self.state == "read":
+            self.nbit += 1
+            if self.nbit == 9:
+                self.mack = sda == 0
+
+    def _fall(self):
+        if self.state in ("addr", "write"):
+            if self.nbit == 8:
+                byte = self.shift
+                if self.state == "addr":
+                    self.rw = byte & 1
+                    self.ack = bool(self.match(byte >> 1, self.rw))
+                    if self.ack:
+                        self.active, self.nwr, self.nrd = True, 0, 0
+                else:
+                    self.log.append(("W", byte))
+                    self.ack = self.on_write(byte, self.nwr) is not False
+                    self.nwr += 1
+                self.drive = int(self.ack)
+            elif self.nbit == 9:
+                self.drive = 0
+                if not self.ack:
+                    self.state = "ignore"
+                elif self.state == "addr" and self.rw:
+                    self.state = "read"
+                    self._load()
+                else:
+                    self.state, self.nbit, self.shift = "write", 0, 0
+        elif self.state == "read":
+            if self.nbit < 8:
+                self.drive = 1 - (self.tx >> (7 - self.nbit) & 1)
+            elif self.nbit == 8:
+                self.drive = 0
+            elif self.mack:
+                self._load()
+            else:
+                self.state, self.drive = "ignore", 0
+
+
+# ----- atsha204a: Microchip ATSHA204A CryptoAuthentication -----
+# Datasheet (DS40002025): I2C address 0xC8 (7-bit 0x64). Wake: SDA low for
+# t_WLO >= 60 us; a driver sends the address byte 0x00 at 100 kHz (8 low
+# bits = 80 us), which no device ACKs. The wake reply is 04 11 33 43
+# (count, status 0x11 "after wake", CRC). Word address byte first: 0x03
+# command, 0x01 sleep. Command packet: count (= 1 + 1 + 1 + 2 + data + 2),
+# opcode, param1, param2 (LSB first), data, CRC-16 (poly 0x8005, data bits
+# LSB first, CRC sent LSB first). Responses: count, data, CRC. Random with the
+# configuration zone unlocked returns FF FF 00 00 repeated; Read of config
+# word 0 returns SN[0:3] (SN[0:1] = 01 23).
+
+def atsha_crc(data):
+    crc = 0
+    for x in data:
+        for i in range(8):
+            fb = (x >> i & 1) ^ (crc >> 15)
+            crc = (crc << 1) & 0xFFFF
+            if fb:
+                crc ^= 0x8005
+    return [crc & 0xFF, crc >> 8]
+
+
+ATSHA_WAKE = [0x04, 0x11, 0x33, 0x43]                # datasheet value
+ATSHA_RANDOM = [0xFF, 0xFF, 0x00, 0x00] * 8          # config zone unlocked
+ATSHA_SN03 = [0x01, 0x23, 0x5A, 0xC3]
+
+
+def atsha_packet(op, p1, p2, data=()):
+    body = [7 + len(data), op, p1, p2 & 0xFF, p2 >> 8] + list(data)
+    return [0x03] + body + atsha_crc(body)
+
+
+def atsha_reply(data):
+    body = [3 + len(data)] + list(data)
+    return body + atsha_crc(body)
+
+
+class Atsha204a(I2cDev):
+    def __init__(self):
+        super().__init__(0x64)
+        self.awake, self.inbuf, self.out = False, [], []
+
+    def match(self, a, rw):
+        if a == 0 and rw == 0 and not self.awake:     # SDA low for 8 bit times: wake
+            self.awake, self.out = True, list(ATSHA_WAKE)
+            return False
+        return self.awake and a == self.address
+
+    def on_start(self, repeated):
+        self.inbuf = []
+
+    def on_write(self, byte, n):
+        self.inbuf.append(byte)
+        return True
+
+    def on_stop(self):
+        f, self.inbuf = self.inbuf, []
+        if not f:
+            return
+        if f[0] == 0x01:                              # sleep
+            self.awake = False
+        elif f[0] == 0x03:
+            body = f[1:-2]
+            if atsha_crc(body) != f[-2:] or body[0] != len(f) - 1:
+                self.out = atsha_reply([0xFF])        # CRC / comms error
+            elif body[1] == 0x1B:                     # Random
+                self.out = atsha_reply(ATSHA_RANDOM)
+            elif body[1] == 0x02 and body[2] == 0x00 and body[3:5] == [0, 0]:
+                self.out = atsha_reply(ATSHA_SN03)    # Read config word 0
+            else:
+                self.out = atsha_reply([0x03])        # parse error
+
+    def on_read(self, n):
+        return self.out[n] if n < len(self.out) else 0xFF
+
+
+ATSHA_RND_CMD = atsha_packet(0x1B, 0x00, 0x0000)
+ATSHA_READ_CMD = atsha_packet(0x02, 0x00, 0x0000)
+
+
+async def atsha_scenario(b):
+    dev = Atsha204a()
+    await st.i2c_setup(b, dev)
+    res = await i2c_words(b, [sc.i2c_word(0x00, start=True, stop=True)])     # wake
+    assert res[0] & 1 == 1 and dev.awake                    # NAKed, device awake
+    assert await st.i2c_xfer(b, 0x64, (), 4) == ATSHA_WAKE
+    await st.i2c_xfer(b, 0x64, ATSHA_RND_CMD)
+    assert await st.i2c_xfer(b, 0x64, (), 35) == atsha_reply(ATSHA_RANDOM)
+    await st.i2c_xfer(b, 0x64, ATSHA_READ_CMD)
+    assert await st.i2c_xfer(b, 0x64, (), 7) == atsha_reply(ATSHA_SN03)
+    await st.i2c_xfer(b, 0x64, [0x01])                      # sleep
+    assert not dev.awake
+
+
+def atsha_checks():
+    assert atsha_crc([0x04, 0x11]) == [0x33, 0x43]          # the datasheet's wake reply
+    def crc(f):
+        return "CRC: %02X %02X" % tuple(f[-2:])
+    def data(d):
+        return "Data: " + hx(d, fmt="%02x")
+    rr, rd = atsha_reply(ATSHA_RANDOM), atsha_reply(ATSHA_SN03)
+    want = ["Count: 4",                                      # named: the wake reply's status is not decoded
+            "Word addr: COMMAND", "Count: 7", "Opcode: Random", "Mode: 00", "Zero: 00 00",
+            crc(ATSHA_RND_CMD),
+            "Count: 35", data(ATSHA_RANDOM), crc(rr),
+            "Word addr: COMMAND", "Count: 7", "Opcode: Read", "Zone: CONFIG, Length: 4 bytes",
+            "Address: 00 00", crc(ATSHA_READ_CMD),
+            "Count: 7", data(ATSHA_SN03), crc(rd),
+            "Word addr: SLEEP"]
+    return [Check({"waddr", "count", "opcode", "param1", "param2", "data", "crc", "status"},
+                  want)]
+
+
+# ----- ds1307*, eeprom24xx*, lm75*, mcp230xx*: pemu.stacked's conversations -----
+
+def ds1307_checks():
+    return [Check({"read_date_time", "write_date_time"},
+                  ["Written date/time: Wednesday, 09.12.2026 14:30:00",
+                   "Read date/time: Wednesday, 09.12.2026 14:30:05"])]
+
+
+EE_CLASSES = {"byte-write", "page-write", "cur-addr-read", "random-read", "seq-random-read"}
+
+
+def eeprom_want():
+    d = hx(st.EE_DATA)
+    # named (pemu.stacked): the one-byte random read is labelled "Sequential
+    # random read"; eeprom24xx tells them apart by len(bytebuf) == 2, which
+    # holds only for one-address-byte parts.
+    return ["Page write (addr=%04X, 8 bytes): " % st.EE_ADDR + d,
+            "Sequential random read (addr=%04X, 1 byte): %02X" % (st.EE_ADDR + 2, st.EE_DATA[2]),
+            "Sequential random read (addr=%04X, 8 bytes): " % st.EE_ADDR + d,
+            "Current address read: FF"]
+
+
+def eeprom_checks():
+    return [Check(EE_CLASSES, eeprom_want())]
+
+
+def lm75_checks():
+    return [Check({"celsius"}, ["Temperature: %s °C" % t for *_, t in st.LM75_READS])]
+
+
+def mcp230xx_checks():
+    return [Check({"register_read", "register_write"},
+                  ["Write IODIRA: 00", "Write IODIRB: FF", "Write GPPUB: FF",
+                   "Write GPIOA: 5A", "Read GPIOB: C3"])]
+
+
+# ----- edid: a monitor's EDID 1.3 base block over DDC -----
+# VESA E-EDID 1.3: DDC2B at 0x50 (A0/A1), the host writes offset 0 then reads
+# 128 bytes. The block is built here field by field from the standard; the
+# expected annotations are written from the same field values.
+
+EDID_HDR = [0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00]
+EDID_CHROMA = {"red": (0.640, 0.330), "green": (0.300, 0.600), "blue": (0.150, 0.060),
+               "white": (0.3127, 0.3290)}                          # sRGB primaries, D65
+EDID_DTD = [0x02, 0x3A, 0x80, 0x18, 0x71, 0x38, 0x2D, 0x40, 0x58, 0x2C, 0x45, 0x00,
+            0x13, 0x2B, 0x21, 0x00, 0x00, 0x1E]                    # 1920x1080@60, 148.5 MHz
+EDID_RANGE = [0, 0, 0, 0xFD, 0, 56, 76, 30, 83, 17, 0x00, 0x0A] + [0x20] * 6
+EDID_NAME = [0, 0, 0, 0xFC, 0] + list(b"TEST MONITOR\n")
+EDID_SERIAL = [0, 0, 0, 0xFF, 0] + list(b"A1B2C3D4\n    ")
+
+
+def edid_q(v):
+    return round(v * 1024)                                         # 10-bit chromaticity
+
+
+def edid_block():
+    e = [0] * 128
+    e[0:8] = EDID_HDR
+    mid = (ord("P") - 64) << 10 | (ord("M") - 64) << 5 | (ord("U") - 64)   # "PMU" (unassigned)
+    e[8:10] = [mid >> 8, mid & 0xFF]
+    e[10:12] = [0x34, 0x12]                                        # product 0x1234
+    e[12:16] = [0x04, 0x03, 0x02, 0x01]                            # serial 0x01020304
+    e[16:18] = [12, 2026 - 1990]                                   # week 12, 2026
+    e[18:20] = [1, 3]                                              # EDID 1.3
+    e[20:25] = [0x81, 53, 30, 120, 0x2E]   # digital DFP 1.x, 53x30 cm, gamma 2.20,
+                                           # active off, RGB, sRGB, preferred timing
+    q = {k: (edid_q(x), edid_q(y)) for k, (x, y) in EDID_CHROMA.items()}
+    (rx, ry), (gx, gy), (bx, by), (wx, wy) = q["red"], q["green"], q["blue"], q["white"]
+    e[25] = (rx & 3) << 6 | (ry & 3) << 4 | (gx & 3) << 2 | (gy & 3)
+    e[26] = (bx & 3) << 6 | (by & 3) << 4 | (wx & 3) << 2 | (wy & 3)
+    e[27:35] = [v >> 2 for v in (rx, ry, gx, gy, bx, by, wx, wy)]
+    e[35:38] = [0x21, 0x08, 0x00]          # 640x480@60, 800x600@60, 1024x768@60
+    e[38:54] = [0x81, 0x80, 0xD1, 0xC0] + [0x01, 0x01] * 6     # 1280x1024@60, 1920x1080@60
+    e[54:72], e[72:90], e[90:108], e[108:126] = EDID_DTD, EDID_RANGE, EDID_NAME, EDID_SERIAL
+    e[126] = 0
+    e[127] = -sum(e[:127]) & 0xFF
+    return e
+
+
+EDID = edid_block()
+
+
+async def edid_scenario(b):
+    mon = I2cDev(0x50, size=128)
+    mon.mem = list(EDID)
+    await st.i2c_setup(b, mon)
+    assert await st.i2c_xfer(b, 0x50, [0x00], 128) == EDID
+
+
+def edid_checks():
+    chroma = []
+    for k, (x, y) in EDID_CHROMA.items():
+        qx, qy = edid_q(x), edid_q(y)
+        if k in ("green", "white"):
+            # named decoder deviation: the low two bits of green and white
+            # are shifted out ((b & 0x0c) >> 6, (b & 0x03) >> 4), so the
+            # decoder shows the upper 8 bits only; within 3/1024 of the value
+            qx, qy = qx & ~3, qy & ~3
+            assert abs(qx / 1024 - x) <= 4 / 1024 and abs(qy / 1024 - y) <= 4 / 1024
+        chroma.append("Chromacity %s: X %1.3f, Y %1.3f" % (k, qx / 1024, qy / 1024))
+    def desc(tag):
+        return ["Flag", "Flag (reserved)", "Tag: %X" % tag, "Flag"]
+    fields = (["Header pattern", "PMU", "Product 0x1234", "Serial 16909060",
+               "Manufactured week 12, 2026", "Version 1", "Revision 3",
+               "Video input: VESA DFP 1.", "Physical size: 53x30cm", "Gamma: 2.20",
+               "DPMS support: active off", "Display type: RGB color",
+               "Color space: standard sRGB", "Generalized timing formula: not supported"]
+              + chroma +
+              ["Supported established modes: 640x480@60Hz, 800x600@60Hz, 1024x768@60Hz",
+               "Supported standard modes: 1280x1024@60Hz, 1920x1080@60Hz",
+               "Pixel clock: 148.50 MHz", "Horizontal active: 1920, blanking: 280",
+               "Vertical active: 1080, blanking: 45",
+               "Horizontal sync offset: 88, pulse width: 44, Vertical sync offset: 4, "
+               "pulse width: 5",
+               "Physical size: 531x299mm", "Horizontal border: 0 pixels",
+               "Vertical border: 0 lines",
+               "Flags: sync type digital separate (Vsync polarity positive, "
+               "Hsync polarity positive)"]
+              + desc(0xFD) +
+              ["Minimum vertical rate: 56Hz", "Maximum vertical rate: 76Hz",
+               "Minimum horizontal rate: 30kHz", "Maximum horizontal rate: 83kHz",
+               "Maximum pixel clock: 170MHz", "Secondary timing formula unsupported", "Padding"]
+              + desc(0xFC) + ["TEST MONITOR"] + desc(0xFF) + ["A1B2C3D4"] +
+              ["Extensions present: 0", "Checksum: %d (OK)" % EDID[127]])
+    sections = ["Offset: 0", "EDID", "Header", "Vendor/product", "EDID Version",
+                "Basic display", "Color characteristics", "Established timings",
+                "Standard timings", "Preferred timing descriptor", "Monitor range limits",
+                "Monitor name", "Serial number"]
+    return [Check({"field"}, fields, what="fields"), Check({"section"}, sections,
+                                                           what="sections")]
+
+
+# ----- hdcp: an HDMI sink's HDCP port (1.4 and 2.2) -----
+# HDCP 1.4 (Digital Content Protection LLC), HDMI: port 0x74/0x75 (7-bit 0x3A).
+# Offsets: 0x00 Bksv (5), 0x08 Ri' (2), 0x10 Aksv (5, write), 0x18 An (8,
+# write), 0x40 Bcaps, 0x41 Bstatus (2, LSB first: device count 6:0, depth
+# 10:8, HDMI_MODE 12). HDCP 2.2 on HDMI: 0x50 HDCP2Version (bit 2 = 2.2
+# capable), 0x60 Write_Message, 0x70 RxStatus (2, LSB first: message size
+# 9:0, READY 10, REAUTH_REQ 11), 0x80 Read_Message. msg_id 2 AKE_Init (12
+# bytes), 3 AKE_Send_Cert (534), 4 AKE_No_stored_km (129), 7 AKE_Send_H_prime
+# (33). Two sessions: the start of a 1.4 authentication, then a 2.2 AKE.
+
+HDCP_BKSV = [0x0F] * 5                                   # 20 ones, 20 zeros
+HDCP_AN = [0x03, 0x04, 0x07, 0x0C, 0x13, 0x1C, 0x27, 0x34]
+HDCP_AKSV = [0xF0] * 5
+HDCP_AKE_INIT = [0x02] + list(range(0x10, 0x18)) + [0x02, 0x00, 0x00]
+HDCP_CERT = [0x03] + [(7 * k + 3) & 0xFF for k in range(533)]
+HDCP_NO_KM = [0x04] + [(5 * k + 1) & 0xFF for k in range(128)]
+HDCP_H = [0x07] + [(11 * k) & 0xFF for k in range(32)]
+
+
+class HdcpRx(I2cDev):
+    def __init__(self):
+        super().__init__(0x3A)
+        self.mem[0x00:0x05] = HDCP_BKSV
+        self.mem[0x08:0x0A] = [0x5A, 0xA5]               # Ri' (not computed: no keys)
+        self.mem[0x40] = 0x80                            # Bcaps: HDMI_RESERVED
+        self.mem[0x41:0x43] = [0x00, 0x10]               # Bstatus: HDMI mode, 0 devices
+        self.mem[0x50] = 0x04                            # HDCP2Version: 2.2 capable
+        self.msg, self.outbox, self.got = None, [], []
+
+    def _rxstatus(self, n):
+        self.mem[0x70:0x72] = [n & 0xFF, n >> 8 & 3]
+
+    def on_write(self, byte, n):
+        if n == 0:
+            self.ptr = byte
+            self.msg = [] if byte == 0x60 else None
+        elif self.msg is not None:
+            self.msg.append(byte)
+        else:
+            self.mem[self.ptr & 0xFF] = byte
+            self.ptr += 1
+        return True
+
+    def on_stop(self):
+        if self.msg:
+            self.got.append(self.msg)
+            reply = {0x02: HDCP_CERT, 0x04: HDCP_H}.get(self.msg[0], [])
+            self.outbox = list(reply)
+            self._rxstatus(len(reply))
+        self.msg = None
+
+    def on_read(self, n):
+        if self.ptr == 0x80:
+            v = self.outbox.pop(0) if self.outbox else 0
+            if not self.outbox:
+                self._rxstatus(0)
+            return v
+        return super().on_read(n)
+
+
+async def hdcp_scenario(b):
+    rx = HdcpRx()
+    await st.i2c_setup(b, rx)
+    x = st.i2c_xfer
+    assert await x(b, 0x3A, [0x40], 1) == [0x80]                    # Bcaps
+    assert await x(b, 0x3A, [0x00], 5) == HDCP_BKSV                 # Bksv
+    await x(b, 0x3A, [0x18] + HDCP_AN)                              # An
+    await x(b, 0x3A, [0x10] + HDCP_AKSV)                            # Aksv
+    assert await x(b, 0x3A, [0x08], 2) == [0x5A, 0xA5]              # Ri'
+    assert await x(b, 0x3A, [0x41], 2) == [0x00, 0x10]              # Bstatus
+    assert await x(b, 0x3A, [0x50], 1) == [0x04]                    # HDCP2Version
+    await x(b, 0x3A, [0x60] + HDCP_AKE_INIT)
+    assert await x(b, 0x3A, [0x70], 2) == [534 & 0xFF, 534 >> 8]
+    assert await x(b, 0x3A, [0x80], 534) == HDCP_CERT
+    await x(b, 0x3A, [0x60] + HDCP_NO_KM)
+    assert await x(b, 0x3A, [0x70], 2) == [33, 0]
+    assert await x(b, 0x3A, [0x80], 33) == HDCP_H
+    assert rx.got == [HDCP_AKE_INIT, HDCP_NO_KM]
+    assert rx.mem[0x10:0x15] == HDCP_AKSV and rx.mem[0x18:0x20] == HDCP_AN
+
+
+def hdcp_checks():
+    cls = {"summary"} | {"message-0x%02X" % i for i in range(18)}
+    return [Check(cls, [
+        "1.4 Bcaps", "1.4 Bksv - Receiver KSV", "1.4 An - Session random number",
+        "1.4 Aksv - Transmitter KSV", "1.4 Ri' - Link Verification",
+        "1.4 Bstatus, 0 devices, depth 0, hdmi mode True",
+        "HDCP2", "Write_Message, AKE_Init",
+        "RxStatus, reauth False, ready False, length 534", "Read_Message, AKE_Send_Cert",
+        "Write_Message, AKE_No_stored_km",
+        "RxStatus, reauth False, ready False, length 33", "Read_Message, AKE_Send_H_prime"])]
+
+
+# ----- i2cfilter (> eeprom24xx) and i2cdemux (> lm75) -----
+# RULES.md: judged through the decoder stacked on them. i2cfilter is set to
+# the EEPROM's address (80 = 0x50); a DS1307 at 0x68 on the same bus talks
+# between the EEPROM transfers and must be filtered out.
+
+async def i2cfilter_scenario(b):
+    ee = st.M24c32()
+    rtc = I2cDev(0x68, size=64)
+    await st.i2c_setup(b, ee, rtc)
+    x = st.i2c_xfer
+    a = list(st.EE_ADDR.to_bytes(2, "big"))
+    await x(b, 0x68, [0x00] + st.RTC_SET)                            # other device
+    await x(b, 0x50, a + st.EE_DATA)                                 # page write
+    assert await x(b, 0x68, [0x00], 7) == st.RTC_SET                 # other device
+    assert await x(b, 0x50, list((st.EE_ADDR + 2).to_bytes(2, "big")), 1) == [st.EE_DATA[2]]
+    await x(b, 0x68, [0x08, 0x55, 0xAA])                             # other device (RAM)
+    assert await x(b, 0x50, a, 8) == st.EE_DATA
+    assert await x(b, 0x68, [0x08], 2) == [0x55, 0xAA]               # other device
+    assert await x(b, 0x50, (), 1) == [0xFF]
+
+
+# ----- ltc26x7: LTC2607 dual 16-bit DAC -----
+# Datasheet: address 0010000 with CA2/CA1/CA0 all GND (0x10), global address
+# 1110011 (0x73). Then a command byte C3..C0 A3..A0 (0011 write and update
+# (power up), 0000 write input register; A 0000 DAC A, 0001 DAC B, 1111 all)
+# and the 16-bit code, MSB first. VOUT = code / 65536 x VREF.
+
+LTC_VREF2 = 2.5
+LTC2607_TX = [(0x10, 0x30, 0x8000), (0x10, 0x01, 0x4000), (0x73, 0x3F, 0xFFFF)]
+
+
+class Ltc2607(I2cDev):
+    def __init__(self):
+        super().__init__(0x10)
+        self.inreg, self.dac, self.cur = [0, 0], [0, 0], []
+
+    def match(self, a, rw):
+        return a in (0x10, 0x73) and rw == 0
+
+    def on_start(self, repeated):
+        self.cur = []
+
+    def on_write(self, byte, n):
+        self.cur.append(byte)
+        if len(self.cur) == 3:
+            c, a, code = self.cur[0] >> 4, self.cur[0] & 15, self.cur[1] << 8 | self.cur[2]
+            for ch in ((0, 1) if a == 15 else (a,)):
+                if c in (0, 3):
+                    self.inreg[ch] = code
+                if c in (1, 3):
+                    self.dac[ch] = self.inreg[ch]
+            self.cur = []
+        return True
+
+
+async def ltc2607_scenario(b):
+    dac = Ltc2607()
+    await st.i2c_setup(b, dac)
+    for addr, cmd, code in LTC2607_TX:
+        await st.i2c_xfer(b, addr, [cmd, code >> 8, code & 0xFF])
+    assert dac.dac == [0xFFFF, 0xFFFF] and dac.inreg == [0xFFFF, 0xFFFF]
+
+
+def ltc2607_checks():
+    names = {0x0: "Write Input Register", 0x3: "Write and Power Up DAC"}
+    dacs = {0x0: "DAC A", 0x1: "DAC B", 0xF: "All DACs"}
+    head, volts = [], []
+    for addr, cmd, code in LTC2607_TX:
+        head += ["Global address" if addr == 0x73 else "CA2=GND CA1=GND CA0=GND",
+                 names[cmd >> 4], dacs[cmd & 15]]
+        v = code / 0xFFFF * LTC_VREF2          # named: the decoder divides by 2^16 - 1
+        assert abs(v - code / 65536 * LTC_VREF2) <= LTC_VREF2 / 65536
+        volts += ["%.6fV" % v] * (2 if cmd & 15 == 15 else 1)
+    return [Check({"slave_addr", "command", "address"}, head, what="address/command"),
+            Check({"dac_a_voltage", "dac_b_voltage"}, volts, what="voltages")]
+
+
+# ----- mlx90614: Melexis MLX90614 IR thermometer (SMBus) -----
+# Datasheet: SMBus address 0x5A. Read word: S 5A+W, command (0x07 RAM Tobj1,
+# 0x06 RAM Ta), Sr 5A+R, LSB, MSB, PEC (CRC-8, poly 0x07, over every byte
+# from the first address), P. T = raw x 0.02 K.
+
+def smbus_pec(data):
+    crc = 0
+    for x in data:
+        crc ^= x
+        for _ in range(8):
+            crc = (crc << 1 ^ 0x07) & 0xFF if crc & 0x80 else crc << 1 & 0xFF
+    return crc
+
+
+MLX_READS = [(0x07, 0x3AF7), (0x06, 0x3A41)]      # Tobj1 301.90 K, Ta 298.26 K
+
+
+class Mlx90614(I2cDev):
+    def __init__(self):
+        super().__init__(0x5A)
+        self.ram = dict(MLX_READS)
+
+    def on_write(self, byte, n):
+        self.cmd = byte
+        return True
+
+    def on_read(self, n):
+        raw = self.ram[self.cmd]
+        lo, hi = raw & 0xFF, raw >> 8
+        return [lo, hi, smbus_pec([0xB4, self.cmd, 0xB5, lo, hi])][n] if n < 3 else 0xFF
+
+
+async def mlx_scenario(b):
+    await st.i2c_setup(b, Mlx90614())
+    for cmd, raw in MLX_READS:
+        lo, hi = raw & 0xFF, raw >> 8
+        got = await st.i2c_xfer(b, 0x5A, [cmd], 3)
+        assert got == [lo, hi, smbus_pec([0xB4, cmd, 0xB5, lo, hi])], got
+
+
+def mlx_checks():
+    c, k = [], []
+    for _, raw in MLX_READS:
+        centi_k = raw * 2                          # 0.02 K per LSB, in 0.01 K
+        c.append("Temperature: %d.%02d °C" % divmod(centi_k - 27315, 100))
+        k.append("Temperature: %d.%02d K" % divmod(centi_k, 100))
+    return [Check({"celsius"}, c, what="celsius"), Check({"kelvin"}, k, what="kelvin")]
+
+
+# ----- mxc6225xu: MEMSIC MXC6225XU orientation sensor -----
+# Datasheet: address 0x15; registers 0x00 XOUT, 0x01 YOUT (8-bit two's
+# complement), 0x02 STATUS (INT 7, SH[1:0] 6:5, TILT 4, ORI[1:0] 3:2, OR[1:0]
+# 1:0), 0x03 DETECTION, write only (PD 7, SHM 6, SHTH[1:0] 5:4, SHC[1:0] 3:2,
+# ORC[1:0] 1:0). SH: 01 shake left; ORI/OR: 01 rotated 90 degrees clockwise.
+# SHTH 10 = 1.5 g, SHC 10 = 64, ORC 10 = 64. The pointer auto-increments.
+
+MXC_DET = 0x2A                       # PD 0, SHM 0, SHTH 1.5 g, SHC 64, ORC 64
+MXC_X, MXC_Y = 12, -5
+MXC_STATUS = 0xA5                    # INT 1, SH 01, TILT 0, ORI 01, OR 01
+
+
+async def mxc_scenario(b):
+    dev = I2cDev(0x15, size=4)
+    dev.mem[0:3] = [MXC_X & 0xFF, MXC_Y & 0xFF, MXC_STATUS]
+    await st.i2c_setup(b, dev)
+    await st.i2c_xfer(b, 0x15, [0x03, MXC_DET])
+    assert dev.mem[3] == MXC_DET
+    assert await st.i2c_xfer(b, 0x15, [0x00], 3) == [MXC_X & 0xFF, MXC_Y & 0xFF, MXC_STATUS]
+
+
+def mxc_checks():
+    # named decoder deviation: DETECTION's PD line is overwritten (ann = ...
+    # instead of ann += ...), so the text starts at SHM.
+    det = ("SHM = 0: Set shake mode to 0\n"
+           "SHTH[1:0] = 10: Set shake threshold to 1.5g\n"
+           "SHC[1:0] = 10: Set shake count to 64 readings\n"
+           "ORC[1:0] = 10: Set orientation count to 64 readings\n")
+    status = ("INT = 1: Orientation changed or shake event occurred\n"
+              "SH[1:0] = 1: Shake event: shake left\n"
+              "TILT = 0: Orientation measurement is valid\n"
+              "ORI[1:0] = 1: rotated 90 degrees clockwise\n"
+              "OR[1:0] = 1: rotated 90 degrees clockwise\n")
+    # named decoder deviation: XOUT/YOUT printed as the raw byte (-5 -> 251)
+    return [Check({"text"}, [det, "XOUT: %d" % MXC_X, "YOUT: %d" % (MXC_Y & 0xFF), status])]
+
+
+# ----- nunchuk: Nintendo Wii Nunchuk -----
+# Wiibrew (the de facto datasheet): address 0x52. Init by writing 0x00 to
+# register 0x40 ([40 00]); after this init the six data bytes come
+# obfuscated: byte = (x - 0x17) ^ 0x17 on the wire, x = (byte ^ 0x17) + 0x17.
+# Each read: write [00], then read 6 bytes: SX, SY, AX[9:2], AY[9:2],
+# AZ[9:2], then Z (bit 0, 0 = pressed), C (bit 1), AX[1:0] 3:2, AY[1:0] 5:4,
+# AZ[1:0] 7:6.
+
+NUN_READS = [  # (SX, SY, AX, AY, AZ, Z pressed, C pressed)
+    (0x80, 0x80, 512, 512, 716, False, True),
+    (0xE0, 0x7F, 600, 420, 700, True, False)]
+
+
+def nun_plain(sx, sy, ax, ay, az, z, c):
+    return [sx, sy, ax >> 2, ay >> 2, az >> 2,
+            (az & 3) << 6 | (ay & 3) << 4 | (ax & 3) << 2 | (not c) << 1 | (not z)]
+
+
+def nun_wire(x):
+    return ((x - 0x17) & 0xFF) ^ 0x17
+
+
+class Nunchuk(I2cDev):
+    def __init__(self):
+        super().__init__(0x52)
+        self.k = -1
+
+    def on_write(self, byte, n):
+        if n == 0 and byte == 0x00:
+            self.k += 1                                   # a new measurement
+        return super().on_write(byte, n)
+
+    def on_read(self, n):
+        assert self.mem[0x40] == 0x00
+        return nun_wire(nun_plain(*NUN_READS[self.k])[n % 6])
+
+
+async def nunchuk_scenario(b):
+    dev = Nunchuk()
+    dev.mem[0x40] = 0xFF
+    await st.i2c_setup(b, dev)
+    await st.i2c_xfer(b, 0x52, [0x40, 0x00])                       # init
+    for r in NUN_READS:
+        await st.i2c_xfer(b, 0x52, [0x00])
+        got = await st.i2c_xfer(b, 0x52, (), 6)
+        assert [(x ^ 0x17) + 0x17 & 0xFF for x in got] == nun_plain(*r)
+
+
+NUN_WARN = "Init sequence was 1 bytes long (2 expected)"
+
+
+def nunchuk_checks():
+    # named decoder deviation: the decoder shows the wire bytes; it does not
+    # undo the obfuscation that its own init sequence (40 00) turns on. The
+    # expected texts take the wire bytes through the wiibrew layout.
+    # named warning: the [00] write before each read is reported as a short
+    # init sequence (the decoder treats every write as an init attempt).
+    regs, summ, writes, init = [], [], ["Nunchuk write: 0x40", "Nunchuk write: 0x00"], \
+        ["Initialize Nunchuk"]
+    for r in NUN_READS:
+        w = [nun_wire(x) for x in nun_plain(*r)]
+        ax, ay, az = w[2] << 2 | w[5] >> 2 & 3, w[3] << 2 | w[5] >> 4 & 3, w[4] << 2 | w[5] >> 6
+        bz, bc = w[5] & 1, w[5] >> 1 & 1
+        regs += ["Analog stick X position: 0x%02X" % w[0], "Analog stick Y position: 0x%02X" % w[1],
+                 "Accelerometer X value bits[9:2]: 0x%03X" % (w[2] << 2),
+                 "Accelerometer Y value bits[9:2]: 0x%03X" % (w[3] << 2),
+                 "Accelerometer Z value bits[9:2]: 0x%03X" % (w[4] << 2),
+                 # byte 5, in wire order (bit 7 first): AZ, AY, AX, C, Z
+                 "Accelerometer Z value bits[1:0]: 0x%X" % (w[5] >> 6),
+                 "Accelerometer Y value bits[1:0]: 0x%X" % (w[5] >> 4 & 3),
+                 "Accelerometer X value bits[1:0]: 0x%X" % (w[5] >> 2 & 3),
+                 "C: %spressed" % ("" if bc == 0 else "not "),
+                 "Z: %spressed" % ("" if bz == 0 else "not ")]
+        summ.append("Analog stick: %d/%d, accelerometer: %d/%d/%d, Z: %s, C: %s" % (
+            w[0], w[1], ax, ay, az, "pressed" if bz == 0 else "not pressed",
+            "pressed" if bc == 0 else "not pressed"))
+        writes.append("Nunchuk write: 0x00")
+        init.append(NUN_WARN)
+    rc = {"reg-0x%02X" % i for i in range(5)} | {"bit-bz", "bit-bc", "bit-ax", "bit-ay", "bit-az"}
+    return [Check(rc, regs, what="registers"), Check({"summary"}, summ, what="summaries"),
+            Check({"nunchuk-write"}, writes, what="writes"),
+            Check({"cmd-init", "warning"}, init, what="init")]
+
+
+# ----- pca9571: NXP PCA9571 8-bit output expander -----
+# Datasheet: fixed address 0x25 (0100101); no register pointer: each written
+# byte sets the eight outputs (P7..P0), a read returns the pin levels.
+
+PCA_WRITES = [[0x5A], [0x0F, 0xF0]]
+
+
+class Pca9571(I2cDev):
+    def __init__(self):
+        super().__init__(0x25)
+        self.port = 0xFF                                   # outputs high at power-up
+
+    def on_write(self, byte, n):
+        self.port = byte
+        return True
+
+    def on_read(self, n):
+        return self.port
+
+
+async def pca9571_scenario(b):
+    dev = Pca9571()
+    await st.i2c_setup(b, dev)
+    await st.i2c_xfer(b, 0x25, PCA_WRITES[0])
+    assert await st.i2c_xfer(b, 0x25, (), 1) == [0x5A]
+    await st.i2c_xfer(b, 0x25, PCA_WRITES[1])
+    assert dev.port == 0xF0
+
+
+def pca9571_checks():
+    return [Check({"value"}, ["Outputs set: 5A", "Outputs read: 5A", "Outputs set: 0F",
+                              "Outputs set: F0"])]
+
+
+# ----- rtc8564: Epson RTC-8564 JE/NB -----
+# Datasheet: address 0xA2/0xA3 (7-bit 0x51). Registers 00 control 1, 01
+# control 2 (TI/TP 4, AF 3, TF 2, AIE 1, TIE 0), 02 seconds (VL bit 7), 03
+# minutes, 04 hours, 05 days, 06 weekdays (0 = Sunday), 07 months (century
+# bit 7), 08 years, all BCD; the address auto-increments.
+
+RTC_TIME = [0x00, 0x30, 0x14, 0x11, 0x05, 0x12, 0x26]  # 14:30:00 Fri 11.12.(20)26
+
+
+class Rtc8564(I2cDev):
+    def __init__(self):
+        super().__init__(0x51, size=16)
+
+
+async def rtc8564_scenario(b):
+    rtc = Rtc8564()
+    await st.i2c_setup(b, rtc)
+    await st.i2c_xfer(b, 0x51, [0x00, 0x00, 0x00] + RTC_TIME)       # control 1, 2, time
+    assert rtc.mem[2:9] == RTC_TIME
+    rtc.mem[2] = 0x07                                              # seven seconds later
+    assert await st.i2c_xfer(b, 0x51, [0x02], 7) == [0x07] + RTC_TIME[1:]
+
+
+def rtc8564_checks():
+    ctrl2 = ("TI/TP = 0: single-shot operation upon fixed-cycle timer interrupt events\n"
+             "AF = 0: no alarm interrupt detected\n"
+             "TF = 0: no fixed-cycle timer interrupt detected\n"
+             "AIE = 0: INT# pin output prohibited when an alarm interrupt occurs\n"
+             "TIE = 0: INT# pin output prohibited when a fixed-cycle interrupt event occurs\n")
+    def fields(t):
+        s, m, h, d, w, mo, y = t
+        return ["Voltage low: 0", "Second: %x" % s, "Minute: %x" % m, "Hour: %x" % h,
+                "Day: %x" % d, "Weekday: %x" % w, "Century bit: 0", "Month: %x" % mo,
+                "Year: %x" % y]
+    wr = [0x00, 0x00] + RTC_TIME
+    rd = [0x07] + RTC_TIME[1:]
+    regs = (["Write register %02X: %02X" % (i, v) for i, v in enumerate(wr)] +
+            ["Read register %02X: %02X" % (i + 2, v) for i, v in enumerate(rd)])
+    # named decoder deviation: the class names are swapped ('read' holds the
+    # write line, register reads use 'reg-write'); texts are compared over
+    # both classes, so the swap does not change the check.
+    return [Check({"reg-read", "reg-write"}, regs, what="register accesses"),
+            Check({"read", "write"}, ["Write date/time: 11.12.26 14:30:00",
+                                      "Read date/time: 11.12.26 14:30:07"], what="date/time"),
+            Check({"reg-0x%02x" % i for i in range(1, 9)} | {"bit-vl", "bit-century"},
+                  [ctrl2] + fields(RTC_TIME) + fields(rd), what="fields")]
+
+
+# ----- tca6408a: TI TCA6408A 8-bit I/O expander -----
+# Datasheet: address 0x20 (ADDR low). Registers 0 input port, 1 output port,
+# 2 polarity inversion, 3 configuration (1 = input). The input register
+# reads the pin levels (outputs read back what they drive).
+
+TCA_PINS_IN = 0xA0                    # what the outside world drives on P7..P4
+
+
+class Tca6408a(I2cDev):
+    def __init__(self):
+        super().__init__(0x20, size=4)
+        self.mem[0:4] = [0, 0xFF, 0x00, 0xFF]              # power-up values
+
+    def on_read(self, n):
+        out, cfg, pol = self.mem[1], self.mem[3], self.mem[2]
+        self.mem[0] = ((out & ~cfg) | (TCA_PINS_IN & cfg)) ^ pol
+        return self.mem[self.ptr & 3]                    # no auto-increment
+
+
+async def tca_scenario(b):
+    dev = Tca6408a()
+    await st.i2c_setup(b, dev)
+    await st.i2c_xfer(b, 0x20, [0x03, 0xF0])           # P7..P4 inputs, P3..P0 outputs
+    await st.i2c_xfer(b, 0x20, [0x02, 0x00])           # no inversion
+    await st.i2c_xfer(b, 0x20, [0x01, 0x05])           # outputs 0101
+    assert await st.i2c_xfer(b, 0x20, [0x00], 1) == [0xA5]
+
+
+def tca_checks():
+    return [Check({"register", "value"}, [
+        "Configuration register", "Configuration: F0",
+        "Polarity inversion register", "Polarity inverted: 00",
+        "Output port", "Outputs set: 05",
+        "Input port", "State of inputs: A5"])]
+
+
+# ----- xfp: an XFP 10G optical module's 2-wire memory -----
+# INF-8077i (XFP MSA): address A0h (7-bit 0x50); byte 127 selects the upper
+# page (01h = serial ID table). The host selects page 1, then reads 0..255.
+# Lower memory: 0 identifier (06h XFP), 2-57 alarm/warning thresholds (temp
+# 1/256 C signed; bias 2 uA; power 0.1 uW), 80-95 flags and masks, 96-109 A/D
+# readouts, 110-111 general control/status. Upper page 1: 128 identifier,
+# 129 ext id, 130 connector (07h LC), 131-138 transceiver codes, 139
+# encoding, 140-141 bit rates (100 Mb/s), 142-146 lengths, 147 device
+# technology, 148-163 vendor, 164 CDR, 165-167 OUI, 168-183 PN, 184-185 rev,
+# 186-187 wavelength (0.05 nm), 188-189 tolerance (0.005 nm), 190 max case
+# temp, 191 CC_BASE, 192-195 power, 196-211 SN, 212-219 date code, 220
+# diagnostics, 221 enhanced options, 222 AUX, 223 CC_EXT.
+
+def be16(v):
+    v &= 0xFFFF
+    return [v >> 8, v & 0xFF]
+
+
+def ascii_pad(s, n):
+    return list(s.ljust(n).encode())
+
+
+XFP_THR = {2: 75 * 256, 4: -10 * 256, 6: 70 * 256, 8: -5 * 256,      # temperature
+           18: 50000, 20: 1000, 22: 45000, 24: 2000,                 # bias 100/2/90/4 mA
+           26: 20000, 28: 1000, 30: 16000, 32: 1300,                 # TX 2.0/0.1/1.6/0.13 mW
+           34: 20000, 36: 100, 38: 16000, 40: 200}                   # RX 2.0/0.01/1.6/0.02 mW
+XFP_AD = {96: int(35.5 * 256), 100: 20000, 102: 5000, 104: 2500}     # 35.5 C, 40 mA, 0.5, 0.25 mW
+
+
+def xfp_memory():
+    low = [0] * 128
+    low[0] = 0x06
+    for off, v in {**XFP_THR, **XFP_AD}.items():
+        low[off:off + 2] = be16(v)
+    low[127] = 0x01
+    up = [0] * 128
+    def put(addr, data):
+        up[addr - 128:addr - 128 + len(data)] = data
+    put(128, [0x06, 0x10, 0x07])                 # XFP; power level 1, CDR, no TX ref clock; LC
+    put(131, [0x40, 0, 0, 0, 0, 0, 0, 0])         # 10GBASE-LR
+    put(139, [0xB0, 99, 106, 10, 0, 0, 0, 0])     # 64B/66B + SONET scrambled + NRZ; 9.9-10.6 Gb/s; 10 km
+    put(147, [0x40])                              # 1310 nm DFB, uncooled, PIN, not tunable
+    put(148, ascii_pad("ACME OPTICS", 16))
+    put(164, [0xC0, 0, 0, 0])                     # CDR 9.95 and 10.3 Gb/s; no OUI
+    put(168, ascii_pad("XFP-10G-LR", 16) + ascii_pad("A1", 2))
+    put(186, be16(1310 * 20) + be16(20 * 200) + [70])
+    up[191 - 128] = sum(up[0:63]) & 0xFF          # CC_BASE over 128..190
+    put(192, [125, 50, 0x05, 0x40])               # 2.5 W, 0.5 W; 3.3 V 0.5 A; 1.8 V 0.4 A
+    put(196, ascii_pad("PM0001", 16) + list(b"26121101"))
+    put(220, [0x08, 0x60, 0x00])                  # average power; soft TX_DISABLE, soft P_Down
+    up[223 - 128] = sum(up[64:95]) & 0xFF         # CC_EXT over 192..222
+    return low, up
+
+
+class XfpModule(I2cDev):
+    def __init__(self):
+        super().__init__(0x50)
+        self.low, self.page1 = xfp_memory()
+        self.low = list(self.low)
+        self.low[127] = 0x00                       # page 0 at power-up
+
+    def _cell(self, a):
+        a &= 0xFF
+        if a < 128:
+            return self.low, a
+        assert self.low[127] == 0x01, "only page 01h is modelled"
+        return self.page1, a - 128
+
+    def on_write(self, byte, n):
+        if n == 0:
+            self.ptr = byte
+        else:
+            mem, i = self._cell(self.ptr)
+            mem[i] = byte
+            self.ptr += 1
+        return True
+
+    def on_read(self, n):
+        mem, i = self._cell(self.ptr)
+        self.ptr += 1
+        return mem[i]
+
+
+async def xfp_scenario(b):
+    mod = XfpModule()
+    await st.i2c_setup(b, mod)
+    await st.i2c_xfer(b, 0x50, [127, 0x01])                    # select page 01h
+    low, up = xfp_memory()
+    assert await st.i2c_xfer(b, 0x50, [0x00], 256) == low + up
+
+
+def xfp_checks():
+    def temp(v):
+        return "%.1f C" % (v / 256)
+    def bias(v):
+        # named decoder deviation: value / 500000 (the spec's 2 uA LSB gives
+        # value / 500 mA), so 100 mA prints as 0.1 mA
+        return "%.1f mA" % (v / 500000)
+    def power(v):
+        return "%.2f mW" % (v / 10000)
+    names = {2: "Temp high alarm", 4: "Temp low alarm", 6: "Temp high warning",
+             8: "Temp low warning", 18: "Bias high alarm", 20: "Bias low alarm",
+             22: "Bias high warning", 24: "Bias low warning", 26: "TX power high alarm",
+             28: "TX power low alarm", 30: "TX power high warning", 32: "TX power low warning",
+             34: "RX power high alarm", 36: "RX power low alarm", 38: "RX power high warning",
+             40: "RX power low warning"}
+    want = ["Module identifier: XFP"]
+    for off, v in sorted(XFP_THR.items()):
+        f = temp(v) if off < 10 else bias(v) if off < 26 else power(v)
+        want.append("%s: %s" % (names[off], f))
+    want += ["Interrupt bits: " + " ".join(["00"] * 16),
+             "Module temperature: " + temp(XFP_AD[96]),
+             "TX bias current: " + bias(XFP_AD[100]),
+             "Measured TX output power: " + power(XFP_AD[102]),
+             "Measured RX input power: " + power(XFP_AD[104]),
+             "General Control/Status: ",
+             "Module identifier: XFP",
+             "Extended id: Power level 1 module, CDR",
+             "Connector: LC",
+             "Transceiver compliance: 10GBASE-LR",
+             # named decoder deviation: the encoding loop only shifts when a
+             # bit is set, so it stops at the first gap: 0xB0 (64B/66B, SONET
+             # scrambled, NRZ) prints as 64B/66B alone
+             "Serial encoding support: 64B/66B",
+             "Minimum bit rate: 9.900 GB/s", "Maximum bit rate: 10.600 GB/s",
+             "Link length (SMF): 10 km",
+             # wording: a length of 0 (not specified) prints as "(standard)"
+             "Link length (extended, 50μm MMF): (standard)",
+             "Link length (50μm MMF): (standard)",
+             "Link length (62.5μm MMF): (standard)",
+             "Link length (copper): (unknown)",
+             "Device technology: 1310 nm DFB transmitter, no wavelength control, "
+             "uncooled transmitter device, PIN detector, transmitter not tunable",
+             "Vendor: ACME OPTICS",
+             "CDR support: 9.95Gb/s, 10.3Gb/s",
+             "Vendor part number: XFP-10G-LR",
+             "Vendor revision: A1",
+             "Wavelength: 1310 nm", "Wavelength tolerance: 20.0 nm",
+             "Maximum case temperature: 70 C",
+             "Max power dissipation: 2.500 W", "Max power dissipation (powered down): 0.500 W",
+             "Max current required (5V supply): 0.000 A",
+             "Max current required (3.3V supply): 0.500 A",
+             "Max current required (1.8V supply): 0.400 A",
+             "Max current required (-5.2V supply): 0.000 A",
+             "Vendor serial number: PM0001",
+             "Manufacturing date: 2026-12-11 lot 01",
+             "Diagnostic monitoring: no BER support, average power measurement",
+             "Enhanced option support: soft TX_DISABLE, soft P_Down",
+             "AUX1 monitoring: not implemented", "AUX2 monitoring: not implemented"]
+    return [Check({"field-name-and-val"}, want)]
+
+
+I2C_ROLE = "device: Python I2C target model (pins SDA/SCL, open drain)"
+
+BATCH_I2C = [
+    Conv("atsha204a", "ATSHA204A crypto element", atsha_scenario, atsha_checks,
+         base="i2c", roles="device: ATSHA204A model (wake, Random, Read, sleep; CRC-16)",
+         notes="wake = address byte 0x00 (SDA low 8 bit times; 80 us at 100 kHz on the "
+               "board), NAKed; named decoder deviation: the wake reply 04 11 33 43 is "
+               "annotated as 'Count: 4' only (status is decoded only after a RESET or "
+               "COMMAND word address)"),
+    Conv("edid", "EDID 1.3 monitor (DDC)", edid_scenario, edid_checks, base="i2c",
+         roles="device: 128-byte DDC EEPROM model holding an EDID 1.3 block built from "
+               "the standard (vendor ID 'PMU', unassigned)",
+         notes="named decoder deviation: green and white chromaticity lose their low two "
+               "bits (wrong shifts); expected text uses the upper 8 bits, asserted within "
+               "3/1024 of the value"),
+    Conv("hdcp", "HDMI sink HDCP port", hdcp_scenario, hdcp_checks, base="i2c",
+         roles="device: HDCP 1.4/2.2 receiver register + message model (no keys: Ri', "
+               "certificate and H' are fixed patterns)",
+         notes="two sessions: start of a 1.4 authentication, then a 2.2 AKE "
+               "(AKE_Init, Send_Cert 534 bytes, No_stored_km, Send_H_prime)"),
+    Conv("i2cfilter", "M24C32 EEPROM + DS1307 on one bus", i2cfilter_scenario,
+         eeprom_checks, base="i2c", top="eeprom24xx",
+         stack=[("i2cfilter", {"address": 0x50}), ("eeprom24xx", {"chip": "st_m24c32"})],
+         roles="devices: pemu.stacked M24C32 model at 0x50 + register-file DS1307 at 0x68; "
+               "i2c > i2cfilter (address 80) > eeprom24xx",
+         notes="judged through eeprom24xx (RULES.md); 0x68 traffic between every EEPROM "
+               "transfer must be filtered out; eeprom24xx's 1-byte random read label as "
+               "named in pemu.stacked"),
+    Conv("i2cdemux", "LM75 via i2cdemux", st.lm75_scenario, lm75_checks, base="i2c",
+         top="lm75", stack=[("i2cdemux", {}), ("lm75", {})],
+         roles="device: pemu.stacked LM75 model; i2c > i2cdemux > lm75",
+         notes="judged through lm75 (RULES.md); LM75 alone on the bus: libsigrokdecode "
+               "passes every demux stream to every stacked decoder, so a second device "
+               "would reach lm75 too"),
+    Conv("ltc26x7", "LTC2607 dual 16-bit DAC", ltc2607_scenario, ltc2607_checks,
+         base="i2c", pd_opts={"chip": "ltc2607", "vref": LTC_VREF2},
+         roles="device: LTC2607 input/DAC register model (0x10 and global 0x73)",
+         notes="named decoder deviation: VOUT = code/65535 x VREF (datasheet /65536); "
+               "expected uses the decoder's formula, asserted within 1 LSB"),
+    Conv("mlx90614", "MLX90614 IR thermometer", mlx_scenario, mlx_checks, base="i2c",
+         roles="device: MLX90614 RAM model (SMBus read word with PEC)",
+         notes="expected from the datasheet; predicted before the run: the decoder "
+               "('Quick hack') waits for ADDRESS WRITE + DATA WRITE after the repeated "
+               "start, where an SMBus read word has ADDRESS READ + DATA READ"),
+    Conv("mxc6225xu", "MXC6225XU orientation sensor", mxc_scenario, mxc_checks,
+         base="i2c", roles="device: 4-register model",
+         notes="named decoder deviations: DETECTION's PD line is dropped (ann = instead "
+               "of +=); XOUT/YOUT printed unsigned (-5 as 251)"),
+    Conv("nunchuk", "Wii Nunchuk", nunchuk_scenario, nunchuk_checks, base="i2c",
+         allowed=lambda dec, cls, text: dec == "nunchuk" and text == NUN_WARN,
+         roles="device: Nunchuk model (40 00 init, obfuscated data bytes)",
+         notes="named decoder deviations: data shown as wire bytes (no de-obfuscation); "
+               "the [00] write before each read is warned as a 1-byte init sequence "
+               "(named, expected)"),
+    Conv("pca9571", "PCA9571 output expander", pca9571_scenario, pca9571_checks,
+         base="i2c", roles="device: 8-bit port model (address 0x25)"),
+    Conv("rtc8564", "RTC-8564 JE/NB", rtc8564_scenario, rtc8564_checks, base="i2c",
+         roles="device: 16-register model (address 0x51)",
+         notes="named decoder deviation: read/write class names swapped (texts are "
+               "compared over both)"),
+    Conv("tca6408a", "TCA6408A I/O expander", tca_scenario, tca_checks, base="i2c",
+         roles="device: 4-register model, inputs driven 1010 on P7..P4"),
+    Conv("xfp", "XFP 10GBASE-LR module", xfp_scenario, xfp_checks, base="i2c",
+         roles="device: XFP 2-wire memory model (lower page + upper page 01h)",
+         notes="named decoder deviations: TX bias = value/500000 mA (spec 2 uA LSB); "
+               "encoding list stops at the first gap; AUX thresholds left 0 (the decoder's "
+               "AUX threshold branch raises on any non-zero value: '%d' % name)"),
+    # starred: pemu.stacked's scenarios and device models, unchanged
+    Conv("ds1307", "DS1307 RTC", st.ds1307_scenario, ds1307_checks, base="i2c",
+         starred=True, roles="device: pemu.stacked model"),
+    Conv("eeprom24xx", "M24C32 EEPROM", st.eeprom_scenario, eeprom_checks, base="i2c",
+         pd_opts={"chip": "st_m24c32"}, starred=True, roles="device: pemu.stacked model",
+         notes="one-byte random read labelled 'Sequential random read' (named in "
+               "pemu.stacked: decoder counts address bytes)"),
+    Conv("lm75", "LM75 temperature sensor", st.lm75_scenario, lm75_checks, base="i2c",
+         starred=True, roles="device: pemu.stacked model"),
+    Conv("mcp230xx", "MCP23017 GPIO expander", st.mcp23017_scenario, mcp230xx_checks,
+         base="i2c", pd_opts={"type": "MCP23017"}, starred=True,
+         roles="device: pemu.stacked model"),
+]
+
+
+BATCHES = {"spi": BATCH_SPI, "i2c": BATCH_I2C}
 
 
 # ----- running one conversation under the GO rule -----
 
 def run(conv, outdir=None):
     """Returns a dict: verdict PASS / FAIL / HARNESS-FAULT, reason, details."""
-    res = {"decoder": conv.pd, "device": conv.device, "base": "spi", "starred": conv.starred,
+    res = {"decoder": conv.pd, "device": conv.device, "base": conv.base, "starred": conv.starred,
            "roles": conv.roles, "notes": conv.notes}
     t0 = time.time()
     # 1. the conversation (host side + device model)
@@ -1539,11 +2626,12 @@ def run(conv, outdir=None):
                    f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
         return res
     # 2. decode with the stand-in (sigrok's decoders, unmodified)
-    stack = [(conv.pd, conv.pd_opts)]
+    stack = [(pd, dict(o)) for pd, o in conv.stack]
+    chain = " > ".join([conv.base] + [pd for pd, _ in stack])
     try:
-        r = sigrok.decode("spi", trace, conv.channels, CLOCK, conv.spi, stack=stack)
+        r = sigrok.decode(conv.base, trace, conv.channels, CLOCK, conv.spi, stack=stack)
     except Exception as exc:                          # noqa: BLE001
-        res.update(verdict="HARNESS-FAULT", reason=f"stand-in could not run spi > {conv.pd}: "
+        res.update(verdict="HARNESS-FAULT", reason=f"stand-in could not run {chain}: "
                    f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
         return res
     res["samples"] = len(trace)
@@ -1551,14 +2639,14 @@ def run(conv, outdir=None):
     if outdir:
         try:
             from . import sigrok_cli
-            call = {"pd": "spi", "trace": trace, "channels": dict(conv.channels),
+            call = {"pd": conv.base, "trace": trace, "channels": dict(conv.channels),
                     "samplerate": CLOCK, "options": dict(conv.spi),
-                    "stack": [(conv.pd, dict(conv.pd_opts))], "_results": r,
-                    "used": sorted({f"{conv.pd}={c}" for chk in conv.checks()
+                    "stack": stack, "_results": r,
+                    "used": sorted({f"{conv.top}={c}" for chk in conv.checks()
                                     for c in chk.classes})}
             res["entry"] = sigrok_cli.save_call(outdir, conv.pd, call, {
                 "check": conv.pd, "scenario": conv.scenario.__name__,
-                "decoders": f"spi > {conv.pd}"})
+                "decoders": chain})
         except Exception as exc:                      # noqa: BLE001
             res.update(verdict="HARNESS-FAULT", reason=f"export failed: "
                        f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
@@ -1573,7 +2661,7 @@ def run(conv, outdir=None):
     fails = []
     for chk in checks:
         got = [t for ss, es, dec, kind, d in r
-               if kind == "ann" and dec == conv.pd and d[0] in chk.classes
+               if kind == "ann" and dec == conv.top and d[0] in chk.classes
                for t in [d[1][0]] if chk.keep is None or chk.keep(t)]
         if got != chk.want:
             k = next((i for i, (g, w) in enumerate(zip(got, chk.want)) if g != w),
