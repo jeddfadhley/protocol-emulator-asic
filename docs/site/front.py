@@ -443,14 +443,26 @@ LAYER_KEY = ('<ul class="vf-key" aria-label="Layer colours, bottom to top">'
              + "".join(f'<li><i style="background:{c}"></i>{name}</li>' for name, c in LAYERS) + '</ul>')
 
 
-def round_card(numbers, line, drand, full):
-    """One blind round as a card: three big numbers, one line, the public randomness round as a badge. The full
-    paragraph, with its links, is in the fold."""
-    assert len(line.split()) <= 20, line
-    nums = "".join(f'<div class="rc-num"><b class="big">{big}</b><span>{say}</span></div>' for big, say in numbers)
-    return (f'<div class="round-card"><div class="rc-nums">{nums}</div><p class="rc-line">{line}</p>'
-            f'<p class="rc-badge" title="The public drand beacon round that seeded the judge">drand round {drand}</p>'
-            f'<details class="rc-more"><summary>Rules, results and runs</summary>{full}</details></div>')
+def rounds():
+    """Every blind round as one small card, in order: its counted passes, what was different, the public randomness
+    round that seeded its judge, and its record. Rounds without published results share one card with no numbers."""
+    cards = [("Test 1", "9 of 10", "Ten decoders drawn at random. SWIM was not judged.", "34613812", source("stranger/README.md", "Record")),
+             ("Test 2", N["draw2-model"], "Ten more, drawn from the rest of the pool.", "34621612", source("stranger/README.md#results-of-test-2", "Record")),
+             ("The sweep", N["sweep-strict"], "The 28 decoders not yet drawn. Five more passed but broke an access rule.", "34625212", source("stranger/SWEEP-RESULTS.md", "Record")),
+             ("Round 3", N["round3"], "The 18 shipped protocols and Z80, rewritten with the project’s programs withheld.", N["round3-drand"], rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Record")),
+             ("Round 4", N["round4"], "Second attempts, by fresh agents, at the 8 still without a counted pass.", N["round4-drand"], source("stranger/ROUND4-RESULTS.md", "Record"))]
+    counted = [int(big.split()[0]) for _, big, *_ in cards]
+    assert sum(counted) == int(N["blind-counted"].split()[0]), counted          # 9 + 10 + 22 + 19 + 7 = 67
+    for _, _, say, _, _ in cards:
+        assert len(say.split()) <= 14, say
+    out = "".join(f'<li><span class="lab">{name}</span><b class="big">{big}</b><p>{say}</p>'
+                  f'<p class="rc-foot"><span class="rc-badge" title="The public drand beacon round that seeded the judge">drand {drand}</span>{link}</p></li>'
+                  for name, big, say, drand, link in cards)
+    out += ('<li class="soon"><span class="lab">In progress</span><b class="big">…</b>'
+            '<p>Round 5, a board round and a receive round. No results published yet.</p></li>')
+    total = " + ".join(str(n) for n in counted)
+    return (f'<ol class="rounds">{out}</ol>'
+            f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. The 68th, ir_irmp, passed in a follow-up that is not counted.</p>')
 
 
 def results_page():
@@ -469,18 +481,13 @@ def results_page():
              f'rewritten blind in Round 3. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee: of the {t("timing-writers")} shipped pin-writing configurations, {t("timing-fixed")} qualify for it and {t("timing-flagged")} are flagged by the timing tool ({source("docs/timing-table.md", "table")}). <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
     return doc("Protocol results", f"sigrok’s logic-level decoders accept {t('blind-total')} transmitters written blind by fresh AI agents. sigrok judged the pins on the reference model, transmit only. <a href=\"#how-it-works\">How it counts</a>", signatures() + under,
-               [("how-it-works", "How the blind tests work"), ("round-3", "Round 3"), ("round-4", "Round 4"),
+               [("how-it-works", "How the blind tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The blind passes on the chip"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the blind tests work", blind_steps()
                     + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
-            + chapter("round-3", "Round 3", round_card(
-                [("19", "protocols: the 18 shipped, plus Z80"), (N["round3"], "pass every public judge"), ("0", "rules broken")],
-                "Fresh programmers in isolated sandboxes rewrote protocols the project already ships, with its own programs withheld.",
-                N["round3-drand"], round3))
-            + chapter("round-4", "Round 4", round_card(
-                [("8", "decoders still without a strict pass"), (N["round4"], "pass sigrok-cli"), ("0", "rules broken")],
-                "Second attempts by fresh agents, under Round 3’s isolation. The eighth, ir_irmp, is the follow-up.",
-                N["round4-drand"], round4))
+            + chapter("rounds", "Every round", rounds()
+                      + '<details class="blind-rules"><summary>Rounds 3 and 4 in full</summary>'
+                      + f'<span id="round-3"></span>{round3}<span id="round-4"></span>{round4}</details>')
             + chapter("draws-on-the-chip", "The blind passes on the chip", fail)
             + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
 
