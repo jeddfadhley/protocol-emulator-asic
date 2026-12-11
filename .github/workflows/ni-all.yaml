@@ -22,6 +22,7 @@ jobs:
       programs: ${{ steps.m.outputs.programs }}
       counted: ${{ steps.m.outputs.counted }}
       budget: ${{ steps.m.outputs.budget }}
+      diag: ${{ steps.m.outputs.diag }}
     steps:
       - uses: actions/checkout@v6
       - id: m
@@ -32,6 +33,7 @@ jobs:
           print("programs=" + json.dumps(r["programs"]))
           print("counted=" + ("true" if r["counted"] else "false"))
           print("budget=" + str(r["budget_min"]))
+          print("diag=" + ("true" if r.get("diag") else "false"))
           PY
           cat formal/niall/run.json
 
@@ -55,7 +57,17 @@ jobs:
           git diff --quiet "refs/tags/v5-final^{commit}" HEAD -- src && echo "src/ is v5-final's (f730c7fc)"
       - name: Build the netlists (formal/ni_pad.sh, no proofs)
         run: NI_PAD_ONLY=none formal/ni_pad.sh
+      - name: Diagnostic (smoke only) - the original ni_uart.v, and generator variants
+        if: ${{ needs.matrix.outputs.diag == 'true' }}
+        run: |
+          cd formal
+          ( time NI_PAD_ONLY=uart ./ni_pad.sh ) 2>&1 | grep -E "==|real" || true
+          for v in "" byte; do
+            echo "== variant '$v'"
+            NIALL_VARIANT=$v NIALL_LADDER=6,12 python3 niall/run.py uart_tx --out ../diag-$v --budget-min 25 || true
+          done
       - name: Certificate (formal/niall/run.py)
+        if: ${{ needs.matrix.outputs.diag != 'true' }}
         run: |
           yosys -V; yices --version | head -1
           cd formal && python3 niall/run.py "${{ matrix.program }}" --out ../niall-out --budget-min "${{ needs.matrix.outputs.budget }}"
@@ -63,7 +75,9 @@ jobs:
         if: always()
         with:
           name: niall-${{ matrix.program }}
-          path: niall-out
+          path: |
+            niall-out
+            diag-*
           if-no-files-found: warn
 
   collect:

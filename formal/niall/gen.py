@@ -35,6 +35,7 @@ from pemu.host import EngineConfig, config_writes, ctrl         # noqa: E402
 from pemu.model import A_CTRL, R_CRC, R_X, R_Y, engine_base     # noqa: E402
 from jobs import job as get_job, load                            # noqa: E402
 
+VARIANT = set(filter(None, os.environ.get("NIALL_VARIANT", "").split(",")))
 DATA_REG = {"x": R_X, "y": R_Y, "crc": R_CRC}
 TOOL_STATE_IDX = {"x": 1, "y": 2, "crc": 3, "isr": 8}
 
@@ -203,8 +204,12 @@ def build(job, drop=()):
     w("  wire [6:0]  bus_addr = in_scr ? sw[22:16] : op_fset ? 7'h6C : op_fclr ? 7'h6D : fifo_addr;")
     w("  wire        dnow     = (in_scr && sw[23]) || op_push;")
     w("  wire [15:0] wfix     = in_scr ? sw[15:0] : {8'h00, hval};")
-    w("  wire [15:0] wdata_a  = dnow ? d_a : wfix;")
-    w("  wire [15:0] wdata_b  = dnow ? d_b : wfix;")
+    if "byte" in VARIANT:   # diagnostic: ni_uart.v's pushes carry a byte, {8'h00, byte}
+        w("  wire [15:0] wdata_a  = dnow ? {8'h00, d_a[7:0]} : wfix;")
+        w("  wire [15:0] wdata_b  = dnow ? {8'h00, d_b[7:0]} : wfix;")
+    else:
+        w("  wire [15:0] wdata_a  = dnow ? d_a : wfix;")
+        w("  wire [15:0] wdata_b  = dnow ? d_b : wfix;")
     w("  // the pins the program's waits read: the same level in both chips")
     w(f"  always @(*) assume (((ui_a_i ^ ui_b_i) & 8'h{ui_env:02x}) == 8'h00 && ((uio_a_i ^ uio_b_i) & 8'h{uio_env:02x}) == 8'h00);")
     if tie_line:
@@ -259,6 +264,10 @@ def build(job, drop=()):
         for reg in ("x", "y", "crc", "isr"):
             pcs = clean_pcs(progs[e], c, reg)
             clean[f"e{e}.{reg}"] = pcs
+            if pcs and set(pcs) >= set(range(len(progs[e].code))):
+                # data-free at every word: one unconditional equality, as ni_uart.v's X
+                A(f"h_e{e}_{reg}", f"a_e{e}_{reg} == b_e{e}_{reg}")
+                continue
             for p in pcs:
                 A(f"h_e{e}_{reg}_pc{p}", f"a_e{e}_{reg} == b_e{e}_{reg}", f"a_e{e}_pc == 9'd{p}")
     meta["clean_pcs"] = clean

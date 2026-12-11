@@ -19,7 +19,7 @@ FORMAL = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import gen  # noqa: E402
 
-LADDER = (6, 12, 24, 48, 96)       # k-induction depths, in half clocks
+LADDER = tuple(int(x) for x in os.environ.get("NIALL_LADDER", "6,12,24,48,96").split(","))  # half clocks
 MAX_DROPS = 80                     # helper invariants dropped before giving up
 COVER_MIN = 20                     # reachability cover, minutes (reported only)
 FAILSEARCH_MIN = 40                # claim-only BMC when induction does not close, minutes
