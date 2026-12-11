@@ -277,8 +277,9 @@ def evidence_detail():
         ("Gates equal RTL; gate-level simulation",
          f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With cell delays from the sign-off SDF at "
          f"{t('gl-timed-clock')} (20 ns clock), the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')} (the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test)."
-         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners (a later test list, with three more tests).",
-         "Whether the layout meets a clock speed: the SRAM macros are untimed, there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, and speed rests on static timing analysis. Three long bit-error-rate tests.", run("gl-timed-run", "Timed run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
+         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners (a later test list, with three more tests)."
+         + f" All {t('glp-programs')} shipped programs equal the model on every output pin and clock ({t('glp-jobs')} jobs, typical corner). Reset released at every 0.1 ns of the clock: {t('reset-sweep')} come up correctly, on the RTL and on the timed gates.",
+         "Whether the layout meets a clock speed: the SRAM macros are untimed, there are no wire (interconnect) delays and no setup/hold checks, so a pass shows the logic is right with cell delays, and speed rests on static timing analysis. Three long bit-error-rate tests. The reset sweep shows that flip-flops may leave reset on different clocks; it cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("eq-run", "Equivalence run")),
         ("Blind protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + (f" All 68 through SPI on the RTL: {t('rtl-all68')} ({run('rtl-all68-run', 'run')})." if N["rtl-all68"] else ""),
@@ -566,7 +567,7 @@ def judges_page():
          f"A solver proves that data cannot move a pin change, on all {t('pad-outputs')} protocol outputs. The RTL equals the model over {t('long-clocks')} random clocks.",
          '<a href="verification.html#timing-proof">Verification</a>'),
         ("Gate-level simulation", "Tested",
-         f"{t('gl-timed-count')} chip tests pass on the gates with cell delays, at three corners and {t('gl-timed-clock')}. The gates equal the RTL at {t('eq-points')} points.",
+         f"{t('gl-timed-count')} chip tests pass on the gates with cell delays, at three corners and {t('gl-timed-clock')}. All {t('glp-programs')} shipped programs run on the gates. The gates equal the RTL at {t('eq-points')} points.",
          '<a href="writeup.html#from-model-to-layout">From model to layout</a>'),
         ("A passing layout, and good use of the area", "Sign-off",
          f"The layout fills {t('tile')} with no DRC, LVS or antenna errors, and the precheck passes.",

@@ -51,7 +51,8 @@ random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 - **What every gate-level run with delays simulates:** cell delays from the sign-off SDF. The SRAM macros are untimed, wire (interconnect) delays are not applied, and there are no setup/hold checks. A pass shows the logic is right with cell delays; whether the layout meets a clock speed rests on static timing analysis. The evidence is strongest at the 50 MHz run clock, where our own constraints pass in every case.
 - **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Run 48419321349 shows red: its chip-test shards and their merge passed, and the job that failed, `fuzz-merge`, compared pins sampled before reset; that comparison was corrected and the random programs rerun green as 48445320927. The green record of the chip tests at 66 MHz is `gl-timed` run [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619): 181 of 181 at all three corners, with a later test list that has three more tests.
 - **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
-- **Shipped programs on the timed netlist** ([gl-programs.md](gl-programs.md)): 155 jobs, 12,895,937 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48580951392](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48580951392) on main at `9c8261ca`: 67 of the 68 shipped programs as they stand; `i2c_stream`, the newest, has no gate-level job, and the four superoptimiser variants are not run; `sw/programs` has not changed since that commit).
+- **Shipped programs on the timed netlist** ([gl-programs.md](gl-programs.md)): 156 jobs, 12,915,518 clocks, every output pin equal to the model on every clock, 0 mismatches (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452): 68 of the 68 shipped programs as they stand; the four superoptimiser variants are not run).
+- **Reset released at every point of the clock** (`test/test_reset_release.py`): reset is let go at each 0.1 ns step of the 20 ns clock. At every step the chip comes up, answers with its ID and sends a UART message: 200 of 200 on the RTL and 200 of 200 on the timed gates, typical corner (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452)). What this does not show is under Limits.
 
 ### Counting programs
 
@@ -59,7 +60,7 @@ One set of units is used in every document:
 
 - A **program** is one `.pasm` file in `sw/programs`. There are 72: 68, plus four shorter variants of existing programs found by the superoptimiser (`uart_tx_min`, `irda_tx_min`, `edge_stamp_min`, `edge_stamp_any_min`).
 - A **configuration** is a program with the engine settings its scenario uses, as [timing-table.md](timing-table.md) lists it. There are 73, because `pulse_bits` is listed with two settings. Every timing count is in configurations: 25 write no output pin, and of the 48 that write pins, 17 are not flagged and 31 are flagged.
-- The **programs-on-gates run** counts programs and leaves out the four variants, so its full set is 68. Its green run has 67 (`i2c_stream` is newer).
+- The **programs-on-gates run** counts programs and leaves out the four variants, so its full set is 68. Its green run has all 68.
 - **27 protocols** is the catalogue in [new-protocols.md](new-protocols.md#every-program-with-its-size).
 - The **68 sigrok decoders** of the blind tests are a different 68: decoders, not shipped programs.
 
@@ -326,7 +327,12 @@ More bugs found by the checks are listed in
     ([recapture](../test/board/2026-12-09-capture-ws2812/README.md)).
   - *Inputs and reset are asynchronous.* Input hold is negative at every
     corner, and synchronisers limit the effect to one clock. The reset pin
-    has none. No simulation has tested a reset release near a clock edge
+    has none, and the Tiny Tapeout multiplexer does not synchronise it. A
+    simulation released reset at every 0.1 ns of the clock: the chip came up
+    correctly each time, on the RTL and on the timed gates (typical corner).
+    That shows flip-flops may leave reset on different clocks without harm.
+    It does not show metastability: the simulator, Icarus, has no setup or
+    hold models
     ([what it means](signoff-extra.md#what-the-negative-input-hold-means)).
   - *The declared mutation run used earlier RTL.* On the frozen design the
     tests catch 282 of 300, after five added tests
