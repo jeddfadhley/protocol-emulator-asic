@@ -174,7 +174,7 @@ REQUIRED = [
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
     return ('<section class="proto" id="protocols"><p>' + escape(COUNT_PROGRAMS) + ' They cover 27 protocols, including UART, SPI, I²C, CAN and Ethernet, and all run in simulation. '
-            ' <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+            ' <a href="new-protocols.html#every-program-with-its-size">Every protocol and program</a></p></section>')
 
 
 def limits_list():
@@ -626,7 +626,7 @@ def judges_page():
          "Simulated", "results.html"),
         ("Protocols demonstrated", f"{N['protocols']} protocols",
          "Each of the nine protocols the competition names has a program.", "",
-         "Simulated", "writeup.html#protocols"),
+         "Simulated", "new-protocols.html#every-program-with-its-size"),
         ("Verification approach", f"{N['pad-outputs']} of {N['pad-outputs']}",
          f"On every protocol output, a solver proves that d{CLAIM_ONE[1:]}",
          f"This covers programs whose branches and waits ignore the data: {t('timing-fixed')} of the {t('timing-writers')} that drive pins.",
@@ -789,7 +789,7 @@ def writeup_page(text, render, extra=None):
         hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
-               next_page("verification.html", "verification") + '<p class="wu-pdf"><a href="writeup.pdf">This write-up as a PDF</a></p>')
+               next_page("verification.html", "verification"))
 
 
 def stack_table(body):

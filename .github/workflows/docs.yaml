@@ -51,20 +51,3 @@ jobs:
           mkdir -p ../db && git archive 46ae9120 sw | tar -x -C ../db
           python3 tools/tt_sdk_check.py --sdk ../ttfw --loader ../db/sw/ttboard \
             --model-tests ../db/sw/tests --index ../ttihp26a.json | tee -a "$GITHUB_STEP_SUMMARY"
-
-  # The write-up PDF on every push, as an artifact (Pages publishes it from main as writeup.pdf)
-  writeup-pdf:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install markdown
-      - run: python3 docs/site/build_site.py site
-      - name: Print the write-up with headless Chrome
-        run: python3 tools/writeup_pdf.py site --max-pages 20
-      - uses: actions/upload-artifact@v7
-        with:
-          name: writeup-pdf
-          path: site/writeup.pdf
