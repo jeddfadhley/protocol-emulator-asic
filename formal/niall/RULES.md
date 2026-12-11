@@ -35,6 +35,16 @@ dropped and the run continues without it; every dropped helper is listed in the 
 
 ## Verdicts
 
+**Amendment before the counted run (11 Dec, after pipeline smoke run 48849550139 on uart_tx, not a
+verdict).** In that smoke run the induction step failed at every depth on helper invariants that are not
+inductive (`h_pin_late` at k = 12 and 24; an engine-2 FIFO level at 48), never on the claim alone, and
+one step took 17 minutes. So: from k = 12 on, a helper that fails the induction step while every claim
+assertion holds is dropped and the step retried at the same k (the base case of fewer assertions is
+implied by the one already proved); these are listed separately as "not inductive". One induction step
+gets at most 30 minutes; one that runs out moves on to the next k. A claim assertion that fails an
+induction step only means "not proved at this k".
+
+
 Per program, with yosys-smtbmc and Yices (OSS CAD Suite on a GitHub-hosted ubuntu-24.04 runner):
 
 - **PASS**: for some depth k in the ladder 6, 12, 24, 48, 96 half clocks, BMC from reset to depth k with
@@ -67,6 +77,23 @@ run first to test the workflow; they are not verdicts. The **counted run** is th
 `.github/workflows/ni-all.yaml` with `"counted": true`, all 17 programs and `"budget_min": 300`. Its run ID, every program's
 verdict, solver seconds, k, the generated harness's sha256 and the dropped helpers are published in
 `docs/ni-all-results.md`.
+
+## Stretch: the 31 flagged programs (bounded witness search)
+
+For each program the tool flags (`docs/timing-table.md`, "yes"), the same generator builds the harness
+with the tool's shipped configuration (`timing.SHIPPED_CONFIG`; pins not given there at EngineConfig's
+defaults), host-set X, Y and CRC the same in both chips, and the pins its waits read the same in both
+(the tool's environment; with a wait on pins 12-14 the line decoders' outputs are tied too). Only the
+`claim_opp_*` assertions are kept; a BMC from reset, one step per clock, depth = host script + 122 clocks,
+at most 45 minutes:
+
+- **WITNESS**: a counterexample: data that gives the two chips different pin opportunities. The tool's
+  flag is confirmed by the solver.
+- **NO WITNESS**: none within the bound or the time: "flagged with caution" (the flag may be
+  conservative, or the witness deeper, or it needs feedback from the program's own output pins, which
+  this harness does not model: input pins are free, not the pad's read-back).
+
+These runs use `"witness": true` in `run.json` and count the first run that includes the program.
 
 ## What it does not give
 

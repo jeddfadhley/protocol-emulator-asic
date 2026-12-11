@@ -24,6 +24,8 @@ MAX_DROPS = 80                     # helper invariants dropped before giving up
 COVER_MIN = 20                     # reachability cover, minutes (reported only)
 FAILSEARCH_MIN = 40                # claim-only BMC when induction does not close, minutes
 SOLVER = "yices"
+IND_MIN = 30                       # one induction step, minutes at most
+IND_DROP_FROM = 12                 # from this k, non-inductive helpers are dropped
 
 
 def sh(cmd, log, timeout):
@@ -51,6 +53,7 @@ class Runner:
         self.deadline = time.monotonic() + budget_min * 60
         self.steps = []
         self.drop = []
+        self.ind_drops = []
         self.solver_s = 0.0
 
     def left(self, reserve_min=0):
@@ -106,6 +109,8 @@ class Runner:
         res["script_writes"] = len(meta["script"])
         res["env_mask"] = meta["env_mask"]
         verdict = None
+        if meta.get("witness"):
+            return self.witness(res, meta)
         for k in LADDER:
             # base case: every assertion, BMC from reset to depth k
             while True:
@@ -135,14 +140,32 @@ class Runner:
                     break
             if verdict or self.left(COVER_MIN) <= 0:
                 break
-            st = self.smtbmc(f"{tag}.ind", smt, k, "ind", self.left(COVER_MIN))
+            # induction step; from k = 12 on, a helper that is not inductive (fails
+            # the step while every claim assertion holds) is dropped and the step
+            # retried at the same k. Base cases of a subset of assertions are implied
+            # by the base case just proved, so they are not rerun.
+            while True:
+                st = self.smtbmc(f"{tag}.ind", smt, k, "ind", min(IND_MIN * 60, self.left(COVER_MIN)))
+                if st["status"] != "FAILED" or k < IND_DROP_FROM:
+                    break
+                names = [meta["assert_lines"].get(str(n)) or meta["assert_lines"].get(n) for n in st["failed_lines"]]
+                in_harness = all(os.path.basename(f) == os.path.basename(path) for f in st["failed_files"])
+                if not names or not in_harness or not all(n and n.startswith("h_") for n in names):
+                    break
+                self.drop += sorted(set(names))
+                self.ind_drops += sorted(set(names))
+                if len(self.drop) > MAX_DROPS or self.left(COVER_MIN) <= 0:
+                    break
+                tag = f"k{k}_d{len(self.drop)}"
+                path, meta = self.harness(tag, self.drop)
+                smt = self.smt2(tag, path, half=True)
             if st["status"] == "PASSED":
                 verdict = ("PASS", f"k-induction closed at depth {k} half clocks")
                 res["k"] = k
                 res["harness_sha256"] = meta["sha256"]
                 res["harness"] = f"{self.job}/{tag}.v"
                 break
-            if st["status"] == "TIMEOUT":
+            if len(self.drop) > MAX_DROPS:
                 break
         if verdict is None:
             # induction did not close: look for a counterexample to the claim alone
@@ -163,6 +186,7 @@ class Runner:
             res["harness"] = f"{self.job}/{os.path.basename(path)}"
         res["verdict"], res["why"] = verdict
         res["dropped_helpers"] = self.drop
+        res["dropped_not_inductive"] = self.ind_drops
         # reachability cover: the program runs and (where it can) data reaches a pad
         try:
             tag = "cover"
@@ -177,6 +201,33 @@ class Runner:
         res["solver_seconds"] = round(self.solver_s, 1)
         res["steps"] = self.steps
         return res
+
+
+def _witness(self, res, meta):
+    """Stretch (RULES.md): a flagged program. Claim-only BMC from reset, one
+    step per clock: a counterexample is data that moves a pin opportunity."""
+    helpers = [v for v in meta["assert_lines"].values() if v.startswith("h_")]
+    path, m2 = self.harness("witness", helpers)
+    smt = self.smt2("witness", path, half=False)
+    depth = res["script_writes"] + 2 + WITNESS_CLOCKS
+    st = self.smtbmc("witness.bmc", smt, depth, "bmc", min(WITNESS_MIN * 60, self.left()))
+    if st["status"] == "FAILED":
+        res["verdict"], res["why"] = "WITNESS", f"data moved a pin opportunity (claim-only BMC, depth <= {depth} clocks)"
+        res["cex_vcd"] = f"{self.job}/witness.bmc.vcd"
+    else:
+        res["verdict"] = "NO WITNESS"
+        res["why"] = f"no witness to depth {depth} clocks ({st['status']}): flagged with caution"
+    res["harness_sha256"] = m2["sha256"]
+    res["harness"] = f"{self.job}/witness.v"
+    res["dropped_helpers"] = []
+    res["solver_seconds"] = round(self.solver_s, 1)
+    res["steps"] = self.steps
+    return res
+
+
+Runner.witness = _witness
+WITNESS_CLOCKS = 120
+WITNESS_MIN = 45
 
 
 def main():
@@ -204,7 +255,7 @@ def main():
             os.remove(os.path.join(r.dir, f))
     print(f"== {a.job}: {res['verdict']} ({res.get('why', '')}); k={res.get('k')}; "
           f"solver {res.get('solver_seconds')} s; cover {res.get('cover')}")
-    return 0 if res["verdict"] in ("PASS", "FAIL", "UNKNOWN") else 1
+    return 0 if res["verdict"] in ("PASS", "FAIL", "UNKNOWN", "WITNESS", "NO WITNESS") else 1
 
 
 if __name__ == "__main__":

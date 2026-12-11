@@ -65,3 +65,46 @@ JOBS = {
                        data_out=True),
     "ws2812": one("ws2812", out_base=8, autopull=True, pull_thresh=8),
 }
+
+
+# ---- the stretch: the 31 programs the tool flags (docs/timing-table.md "yes"), for a
+# bounded search for a witness: data that moves a pin opportunity. Configuration: the
+# tool's shipped configuration (timing.SHIPPED_CONFIG) on EngineConfig's defaults for
+# the rest (pins at 0); host-set X, Y, CRC the same in both chips (the tool's
+# environment); the pins the program's waits read the same in both.
+FLAGGED = ("can_rx can_rx_line can_tx dali dht22 drums edges eth_tx eth_tx_fcs hdlc_tx i2c_master i2c_stream "
+           "jtag lin mdio onewire ps2_host qspi_read replay replay_ir smbus_pec spi_device swd synth tone "
+           "usb_ls_dev usb_ls_hid usb_ls_tx vga_car vga_scene ws2812_bridge").split()
+
+
+def flagged_job(name):
+    from pemu import timing as T
+    from pemu.asm import OP_SET, OP_WAIT
+    sc = dict(T.SHIPPED_CONFIG.get(name, [dict()])[0])
+    kw = {k: v for k, v in sc.items() if k not in ("crc", "line_en", "rx_pin")}
+    if "crc" in sc:
+        kw["crc_init"] = sc["crc"]
+    prog = load(name)
+    tc = T.Cfg(**{k: v for k, v in sc.items()})
+    for f in ("in_base", "out_base", "jmp_pin"):
+        if getattr(tc, f) is None:
+            object.__setattr__(tc, f, 0)
+    object.__setattr__(tc, "line_en", False)
+    env = set()
+    for w in prog.code:
+        if w >> 13 == OP_WAIT:
+            env |= T.wait_pins(w, 0, tc)
+        if w >> 13 == OP_SET and (w >> 5) & 7 == 5 and w & 15 == 6:   # wake on the JMP pin
+            env.add(tc.jmp_pin)
+    return dict(engines=[(0, name, kw, ())], pre=[], post=[], env_pins=sorted(env), data_pins=[],
+                data_out=True, witness=True)
+
+
+def load(name):
+    import os
+    from pemu import timing as T
+    return T.load_shipped(os.path.join(os.path.dirname(T.__file__), "..", "programs", name + ".pasm"))
+
+
+def job(name):
+    return JOBS[name] if name in JOBS else flagged_job(name)

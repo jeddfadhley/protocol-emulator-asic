@@ -33,8 +33,7 @@ sys.path.insert(0, HERE)
 from pemu import timing as T                                    # noqa: E402
 from pemu.host import EngineConfig, config_writes, ctrl         # noqa: E402
 from pemu.model import A_CTRL, R_CRC, R_X, R_Y, engine_base     # noqa: E402
-from pemu.scenarios import program                              # noqa: E402
-from jobs import JOBS                                           # noqa: E402
+from jobs import job as get_job, load                            # noqa: E402
 
 DATA_REG = {"x": R_X, "y": R_Y, "crc": R_CRC}
 TOOL_STATE_IDX = {"x": 1, "y": 2, "crc": 3, "isr": 8}
@@ -89,11 +88,11 @@ def clean_pcs(prog, cfg, reg):
 
 
 def build(job, drop=()):
-    J = JOBS[job]
+    J = get_job(job)
     drop = set(drop)
     engines = J["engines"]
     active = [e for e, *_ in engines]
-    progs = {e: program(name) for e, name, _, _ in engines}
+    progs = {e: load(name) for e, name, _, _ in engines}
 
     # ---- the host script: (addr, value, data tag or None)
     script = list((a, v, None) for a, v in J["pre"])
@@ -110,12 +109,14 @@ def build(job, drop=()):
 
     env_mask = 0
     for p in J["env_pins"]:
-        assert p not in (12, 13, 14), "a wait on a line-decoder pin needs the decoder inputs tied"
         env_mask |= 1 << p
+    # a wait on pins 12-14 reads the line decoders (cut, free per chip): tie their outputs
+    tie_line = bool(env_mask & 0x7000)
     ui_env, uio_env = env_mask >> 8 & 0xFF, env_mask & 0xFF
 
     meta = {"job": job, "engines": [], "script": [[a, v, t] for a, v, t in script], "env_mask": env_mask,
-            "data_out": J["data_out"], "dropped": sorted(drop)}
+            "data_out": J["data_out"], "dropped": sorted(drop),
+            "witness": bool(J.get("witness")), "env_pins": J["env_pins"]}
     for e, name, kw, data in engines:
         c = tool_cfg(kw, data)
         r = T.analyse(progs[e], c)
@@ -182,6 +183,8 @@ def build(job, drop=()):
     w("  wire [15:0] wdata_b  = dnow ? d_b : wfix;")
     w("  // the pins the program's waits read: the same level in both chips")
     w(f"  always @(*) assume (((ui_a_i ^ ui_b_i) & 8'h{ui_env:02x}) == 8'h00 && ((uio_a_i ^ uio_b_i) & 8'h{uio_env:02x}) == 8'h00);")
+    if tie_line:
+        w("  always @(*) assume (xf_a_i[147:88] == xf_b_i[147:88]);")
     for e in range(2):
         w(f"  reg [8:0] fq{e}_a = 9'd0, fq{e}_b = 9'd0;")
         w(f"  `NI_POSEDGE begin fq{e}_a <= a_fetch{e}; fq{e}_b <= b_fetch{e}; end")
