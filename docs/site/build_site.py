@@ -373,7 +373,11 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-trust.jpg", "favicon.svg",
+    # The 3D layer view (front.py chip_band): its data, its script and the vendored three.js bundle with licence and hash.
+    for f in sorted((DOCS / "media/chip3d").iterdir()):
+        (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, out / "media/chip3d" / f.name)
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-trust.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:

@@ -222,6 +222,34 @@ def check_soak(bad):
         bad.append("verification: docs/verification.md does not link board-soak.md")
 
 
+def check_chip3d(bad):
+    """The 3D layer view: its data and the vendored three.js match their SHA256SUMS, the data comes from the signed-off
+    GDS (the file docs/layout-eq.md reads back), and no site page loads a script from another host."""
+    import hashlib
+    import json
+    for d in (ROOT / "docs/media/chip3d", ROOT / "docs/site/vendor"):
+        sums = (d / "SHA256SUMS").read_text().splitlines()
+        listed = set()
+        for line in sums:
+            m = re.match(r"([0-9a-f]{64})  (\S+)$", line)
+            if not m:
+                continue
+            listed.add(m.group(2))
+            f = d / m.group(2)
+            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != m.group(1):
+                bad.append(f"chip3d: {f.relative_to(ROOT)} does not match {d.relative_to(ROOT)}/SHA256SUMS")
+        for f in d.iterdir():
+            if f.name != "SHA256SUMS" and f.name not in listed:
+                bad.append(f"chip3d: {f.relative_to(ROOT)} is not in SHA256SUMS")
+    meta = json.loads((ROOT / "docs/media/chip3d/chip3d.json").read_text())
+    if meta["gds_sha256"][:8] not in (ROOT / "docs/layout-eq.md").read_text():
+        bad.append("chip3d: chip3d.json gds_sha256 is not the GDS that docs/layout-eq.md reads back")
+    for f in sorted((ROOT / "docs/site").glob("*.py")):
+        for i, line in enumerate(f.read_text().splitlines(), 1):
+            if re.search(r"<script[^>]*\ssrc=[\"'](https?:)?//", line):
+                bad.append(f"{f.relative_to(ROOT)}:{i}: loads a script from another host")
+
+
 POWER_ROWS = [("idle after reset", "power-idle"), ("UART TX 115200", "power-uart"), ("VGA on engines", "power-vga"),
               ("Ethernet loopback", "power-eth")]
 
@@ -421,6 +449,7 @@ def main():
     check_writeup(bad)
     check_power(bad)
     check_soak(bad)
+    check_chip3d(bad)
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")
