@@ -99,7 +99,7 @@ RTL means the chip's design in Verilog.
 
 | Claim | How it is checked, and the result |
 |---|---|
-| Data cannot move a pin change to another clock tick | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) for runs of any length, on all 15 protocol output pins. A solver compares two whole chips with different data. Their host accesses, branches and waits must agree. On the routed netlist with wire delays, data [moved no edge](gl-claim.md) |
+| Data cannot move a pin change to another clock tick | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) for runs of any length, on all 15 protocol output pins. A solver compares two whole chips with different data. Their host accesses, branches and waits must agree. On the routed netlist with wire delays, data [moved no edge](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/gl-claim.md) |
 | The timing tool sorts programs correctly | Tested, not proved. All 210,980 edges of shipped programs fell on a tick the tool listed. A bounded search tried 3,738,048 program variants. The tool passed 2,384,378 variants, and data changed the timing of [none](timing-soundness.md). It left 52,992 unfinished and not passed |
 | One engine's instructions follow the manual | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) tick by tick, for any instruction word. Host accesses, tick scheduling and the shared core are outside the proof |
 | The RTL core equals the Python model | [Equal on every clock](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) of 20 million random clocks. The bench bypasses SPI, and both were written from one spec |
