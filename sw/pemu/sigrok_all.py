@@ -131,6 +131,7 @@ class Dev:
         self.frame_start, self.nbits, self.rx = 0, 0, 0
         self.prev_sck, self.prev_sel = 0, cs is None
         self.tx, self.out = 0xFF, 1
+        self.powered = False      # follow-up 1: the first sample sets the levels (no edge)
         if cs is None and mode == 0:
             self.tx = self._reply()
             self.out = self.tx >> 7 & 1
@@ -144,6 +145,11 @@ class Dev:
     def step(self, wires):
         sck = bit(wires, self.sck)
         sel = self.cs is None or bit(wires, self.cs) == self.cs_active
+        if not self.powered:
+            self.powered, self.prev_sck = True, sck
+            self.prev_sel = sel or self.cs is None
+            if sel and self.cs is not None:
+                self.prev_sel = False          # a part selected at power-up: frame starts
         if sel and not self.prev_sel:
             self.frame_start, self.nbits, self.rx = len(self.received), 0, 0
             if self.mode == 0:
@@ -1049,7 +1055,8 @@ async def nrf905_scenario(b):
     assert got[1:] == NRF905_CFG, got
     await frame(b, [0x22] + NRF905_TXADDR)
     await frame(b, [0x20] + NRF905_TX)
-    await frame(b, [0x8C, 0x6C])                                     # CC: +10 dBm, 433, ch 108
+    # follow-up 1: no CHANNEL_CONFIG (0x8C 0x6C): the decoder raises TypeError
+    # on it at the pinned commit (handle_CC adds a (value, ss, es) tuple)
     assert r.tx == NRF905_TX and r.cfg[:2] == [0x6C, 0x0C]
     r.receive(NRF905_RX)
     got = await frame(b, [0x24] + [0] * 32)
@@ -1073,8 +1080,6 @@ def nrf905_checks():
     want += ["CMD: W_TX_ADDRESS (WTA)", stat % (0, 0), "Write TX addr: " + "E7 " * 4]
     want += ["CMD: W_TX_PAYLOAD (WTP)", stat % (0, 0),
              "Write TX payload.: " + "".join("%02X " % x for x in NRF905_TX)]
-    want += ["CMD: CHANNEL_CONFIG (CC)", stat % (0, 0),
-             "PA_PWR = 3 (+10 dBm) | HFREQ_PLL = 0 (433 MHz)| CHN = 108"]
     want += ["CMD: R_RX_PAYLOAD (RRP)", stat % (1, 1),
              "Read RX payload: " + "".join("%02X " % x for x in NRF905_RX)]
     return [Check({"cmd", "reg-write", "reg-read", "tx-data", "rx-data", "resp"}, want)]
@@ -1169,9 +1174,12 @@ class Ws2801Chain:
     def __init__(self, n):
         self.n, self.bits, self.prev, self.low = n, [], 0, 0
         self.shown = [None] * n
+        self.powered = False
 
     def step(self, wires):
         sck = bit(wires, SCK)
+        if not self.powered:                   # follow-up 1: power-up is a level
+            self.powered, self.prev = True, sck
         if sck and not self.prev:
             self.bits.append(bit(wires, MOSI))
             self.low = 0
@@ -1219,7 +1227,8 @@ async def ssi32_scenario(b):
     replies = {0x01: SSI_RX, 0x80: SSI_ACK[1]}
 
     def reply(f):
-        return replies[f[0]][len(f)] if f and f[0] in replies and len(f) < 8 else 0x00
+        r = replies.get(f[0]) if f else None          # follow-up 1: bounds
+        return r[len(f)] if r and len(f) < len(r) else 0x00
     # the slave answers a message in the same frame from byte 1 on; its byte 0
     # is the same CTRL code (the decoder reads both from one frame)
 
@@ -1329,6 +1338,8 @@ class X2444:
         return 0x00
 
     def end(self, f):
+        if not f:                              # follow-up 1: a select with no clocks
+            return
         i, a = f[0] & 7, f[0] >> 3 & 0xF
         if i == 0:
             self.wel = 0
@@ -1463,7 +1474,9 @@ BATCH_SPI = [
          notes="board needs one inverter on the pad's CLK (decoder wants CPOL=1); decoded on "
                "Chronium's SCK as mode 0, the same sampling instants"),
     Conv("nrf905", "nRF905 transceiver", nrf905_scenario, nrf905_checks,
-         roles="device: config/payload/status model; a received packet is injected"),
+         roles="device: config/payload/status model; a received packet is injected",
+         notes="CHANNEL_CONFIG left out after the first run: the decoder raises TypeError on "
+               "it at the pinned commit (handle_CC adds a tuple to an int)"),
     Conv("rfm12", "RFM12B transceiver", rfm12_scenario, rfm12_checks,
          roles="device: status-word model",
          notes="named decoder deviation: P16=1 printed 'interrupt input' (datasheet: VDI "
