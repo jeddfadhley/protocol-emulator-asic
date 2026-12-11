@@ -1,0 +1,8 @@
+2026-12-11T20:32:40.762Z  peer: Seeed XIAO RP2040; firmware raspberrypi/debugprobe debugprobe-v2.3.1 (https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), unmodified; image SHA-256 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4
+2026-12-11T20:32:40.770Z  debugprobe UART TX GP4 (D9) -> Chronium uart_rx on pin 9 (JC1)
+2026-12-11T20:32:40.803Z  115,741 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 202, XIAO says uart 115741
+2026-12-11T20:32:49.511Z    65,536 bytes, 0 wrong so far
+2026-12-11T20:32:58.228Z    131,072 bytes, 0 wrong so far
+2026-12-11T20:33:06.989Z    196,608 bytes, 0 wrong so far
+2026-12-11T20:33:15.825Z    262,144 bytes, 0 wrong so far
+2026-12-11T20:33:21.210Z  NO-GO: timeout: expected 129 bytes from the FPGA, got 0
