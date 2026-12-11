@@ -206,7 +206,7 @@ async def test_gl_fuzz(dut):
     count = int(os.environ.get("GLFUZZ_COUNT", "1"))
     clocks = int(os.environ.get("GLFUZZ_CLOCKS", "2080"))
     out = os.environ.get("GLFUZZ_OUT")
-    cocotb.start_soon(Clock(dut.clk, PERIOD_PS, unit="ps").start())
+    cocotb.start_soon(Clock(dut.clk, PERIOD_PS, unit="ps", period_high=PERIOD_PS // 2).start())
     dut.ena.value = 1
     dut.ui_in.value = IDLE >> 8
     dut.uio_in.value = 0
