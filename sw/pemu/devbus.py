@@ -189,6 +189,12 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")[:-4] + "Z"
 
 
+def _public_arg(a):
+    """An absolute local path is recorded as <its file name>: no home or temp folders in public evidence
+    (the bitstream and firmware are identified by their SHA-256 in run.json)."""
+    return f"<{os.path.basename(a)}>" if os.path.isabs(a) else a
+
+
 class Evidence:
     """The record of one real-device run, written as a witness folder
     (sw/pemu/witness.py; default test/board/<UTC date>-<device>[-n]/):
@@ -212,7 +218,7 @@ class Evidence:
         self.data = {
             "device": device,
             "started_utc": utc_now(),
-            "command": "python3 -m pemu." + device + " " + " ".join(argv or []),
+            "command": "python3 -m pemu." + device + " " + " ".join(_public_arg(a) for a in (argv or [])),
             "commit": _git("rev-parse", "HEAD"),
             "dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
             "host": {"platform": platform.platform(), "python": sys.version.split()[0]},

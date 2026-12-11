@@ -1,7 +1,7 @@
 {
  "schema": "chronium-witness/1",
  "title": "UART receive rerun: debugprobe (unmodified) on the XIAO RP2040 -> Chronium uart_rx",
- "summary": "`python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit /Users/jedd/IdeaProjects/tiny tapeout/private/round6-tools/pemu_basys3.bit --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image /private/tmp/claude-504/s/997933971489/scratchpad/debugprobe/debugprobe_on_pico.uf2 --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4` from `sw/`, 2026-12-11T19:33:57.248Z to 2026-12-11T19:40:49.791Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "summary": "`python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4` from `sw/`, 2026-12-11T19:33:57.248Z to 2026-12-11T19:40:49.791Z. run.json holds every raw bus word and value; the limits below are measured from it.",
  "folder": "test/board/2026-12-11-uart-debugprobe",
  "ledger": {
   "date": "2026-12-11",
@@ -26,7 +26,7 @@
  "commands": [
   "cd sw",
   "git checkout 8f5bda4f837456fdc707c85630a21e6aec75deaf",
-  "python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit /Users/jedd/IdeaProjects/tiny tapeout/private/round6-tools/pemu_basys3.bit --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image /private/tmp/claude-504/s/997933971489/scratchpad/debugprobe/debugprobe_on_pico.uf2 --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4"
+  "python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4"
  ],
  "captures": [],
  "limits": [
