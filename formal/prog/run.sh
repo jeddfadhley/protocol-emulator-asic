@@ -63,11 +63,11 @@ fi
 # over free inputs from step 0 takes far longer at these depths.
 
 if want ws2812; then
-python3 prog/gen.py ws2812 build/ws2812.vh side_base=13 autopull=1 pull_thresh=8
+python3 prog/gen.py ws2812 build/ws2812.vh out_base=13 autopull=1 pull_thresh=8
 smt ws2812_spec ws2812; smt ws2812_cover ws2812 -DCOVER
 echo "== ws2812: any 24-bit colour, T0H/T1H/bit exact, then low: BMC 310 clocks"
 bmc ws2812_spec 310
-echo "== ws2812: all 24 bits are reached (24 bits of up to 11 clocks)"
+echo "== ws2812: all 24 bits are reached (24 bits of 11 clocks)"
 cover ws2812_cover 255:310
 fi
 
