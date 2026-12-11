@@ -13,6 +13,7 @@
     if (!grid || !out) return;
     const live = !!fig.closest(".sc-stage");
     const [name, facts, said] = [".sg-name", ".sg-t", ".sg-s"].map(q => out.querySelector(q)), use = out.querySelector("use");
+    const sweep = out.querySelector(".sg-sweep");
     const idle = [name.textContent, facts.textContent, said.textContent, use.getAttribute("href")];
     const cells = [...grid.children];
     let shown = null, held = null;
@@ -25,9 +26,13 @@
       facts.textContent = cell ? cell.dataset.t : idle[1];
       said.textContent = cell ? cell.dataset.s : idle[2];
       use.setAttribute("href", cell ? (cell.dataset.w ? "#w-" + cell.dataset.w : "") : idle[3]);
-      const colour = cell && cell.dataset.w ? getComputedStyle(cell).getPropertyValue("--c") : "";
+      // the square's own inline colour (--g, or --f with ?traces=family): no style recalculation while scrolling
+      const colour = cell && cell.dataset.w ? cell.style.getPropertyValue(family ? "--f" : "--g").trim() : "";
       if (colour) out.style.setProperty("--c", colour); else out.style.removeProperty("--c");
-      out.classList.remove("run"); void out.offsetWidth; out.classList.add("run");
+      // restart the sweep without forcing a layout: rewind its running animation, or start it the first time
+      const anims = sweep ? sweep.getAnimations() : [];
+      if (out.classList.contains("run") && anims.length) anims.forEach(x => { x.currentTime = 0; x.play(); });
+      else { out.classList.remove("run"); void out.offsetWidth; out.classList.add("run"); }
     }
     const lit = cell => cell && (!live || !cell.classList.contains("pass") || cell.classList.contains("on"));
     const latest = () => { for (let i = cells.length - 1; i >= 0; i--) if (cells[i].classList.contains("on")) return cells[i]; return null; };

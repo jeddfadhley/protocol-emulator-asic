@@ -57,7 +57,8 @@
         it.shown = !it.svg || w > 0;
         it.unit = w ? w / it.svg.viewBox.baseVal.width * (devicePixelRatio || 1) : (devicePixelRatio || 1);
       }
-      s.last = -1;
+      s.last = -1; s.step = undefined;
+      for (const it of s.items) it.o = it.t = undefined;   // rewrite every style after a layout change
     }
     return true;
   }
@@ -78,17 +79,16 @@
         if (!it.shown) continue;
         let x = 0, y = 0, sx = 1, sy = 1, moved = false;
         for (const { p, k } of it.tr) {
-          if (p === "o") it.el.style.opacity = at(k, f);
-          else if (p === "w") it.el.style.opacity = k.some(([a, b]) => f >= a && f < b) ? 1 : 0;
+          // writes only on change: an unchanged value still costs a style pass on some browsers
+          if (p === "o" || p === "w") { const o = p === "o" ? at(k, f) : (k.some(([a, b]) => f >= a && f < b) ? 1 : 0); if (o !== it.o) it.el.style.opacity = it.o = o; }
           else if (p === "c") { const on = f >= k[0][0]; if (on !== it.on) it.el.classList.toggle("on", it.on = on); }
           else if (p === "n") { const v = at(k, f).toFixed(it.d); if (v !== it.text) it.el.textContent = it.text = v; }
           else { moved = true; const v = at(k, f); if (p === "x") x = v; else if (p === "y") y = v; else if (p === "sx") sx = v; else sy = v; }
         }
-        if (moved) it.el.style.transform = `translate(${Math.round(x * it.unit) / it.unit}px,${Math.round(y * it.unit) / it.unit}px)` + (sx !== 1 || sy !== 1 ? ` scale(${sx},${sy})` : "");
+        if (moved) { const t = `translate(${Math.round(x * it.unit) / it.unit}px,${Math.round(y * it.unit) / it.unit}px)` + (sx !== 1 || sy !== 1 ? ` scale(${sx},${sy})` : ""); if (t !== it.t) it.el.style.transform = it.t = t; }
       }
       const step = Math.min(s.n - 1, Math.floor(f));
-      s.caps.forEach((c, i) => c.classList.toggle("on", i === step));
-      s.pips.forEach((c, i) => c.classList.toggle("on", i <= step));
+      if (step !== s.step) { s.step = step; s.caps.forEach((c, i) => c.classList.toggle("on", i === step)); s.pips.forEach((c, i) => c.classList.toggle("on", i <= step)); }
     }
   }
   let queued = false;
