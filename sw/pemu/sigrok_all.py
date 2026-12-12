@@ -10,7 +10,9 @@ and the conversation, never from decoder output.
 
 Chronium is always the controller: the shipped spi_master program on
 engine 0, chip select (or latch / LE / CE / RESET) on a host GPIO (batch
-1); the shipped i2c_master program on engine 0 (batch 2). The device side
+1); the shipped i2c_master program on engine 0 (batch 2); batch 3 (the
+rest) is described at its section, four of its bases run agent-written
+"stranger" programs and are marked weaker. The device side
 is a Python model on the pins. These are chip conversations
 over a protocol the chip already ships, not new wire protocols, and they
 are never added to any protocol count.
@@ -25,10 +27,11 @@ GO (PASS) per decoder, as RULES.md states it:
 A failure in our machinery (a device model or framework crash, the
 stand-in failing to run the stack, an export error) is a HARNESS-FAULT.
 
-    cd sw && python3 -m pemu.sigrok_all --batch spi|i2c [--out DIR] [--jobs 4]
+    cd sw && python3 -m pemu.sigrok_all --batch spi|i2c|rest [--out DIR] [--jobs 4]
 """
 
 import argparse
+import binascii
 import json
 import os
 import sys
@@ -38,10 +41,17 @@ from dataclasses import dataclass, field
 
 from . import independent as ind
 from . import scenarios as sc
+from . import scenarios_ext as ext
 from . import sigrok
 from . import stacked as st
-from .model import A_PIN_CLR, A_PIN_OE, A_PIN_SET
-from .periph import bit
+from . import usb
+from .asm import assemble_file
+from .host import EngineConfig
+from .model import A_PIN_CLR, A_PIN_IN, A_PIN_OE, A_PIN_SET
+from .more import jtag as m_jtag
+from .more import mdio as m_mdio
+from .periph import UartSink, UartSource, UsbLsMonitor, UsbLsSource, bit
+from .periph_ext import OneWireDevice, crc8_maxim
 
 CLOCK = ind.CLOCK
 SCK, MOSI, MISO, CS = sc.SCK, sc.MOSI, sc.MISO, sc.CS
@@ -76,13 +86,20 @@ class Conv:
     roles: str = ""         # what the device side is (recorded in RESULTS.md)
     notes: str = ""         # judgment calls, named decoder deviations
     starred: bool = False   # already checked in pemu.stacked before RULES.md
-    base: str = "spi"       # the bus decoder: "spi" (options: spi) or "i2c" (no options)
+    base: str = "spi"       # the bus decoder: "spi" (options: spi), "i2c" (no options), or
+                            # (batch 3) any other base, with its options in base_opts
     stack: list = None      # decoders on the base (default [(pd, pd_opts)])
     top: str = None         # the decoder judged (default pd; i2cfilter/i2cdemux: the one on them)
+    base_opts: dict = None  # batch 3: the base decoder's options (replaces `spi`)
+    rate: float = CLOCK     # batch 3: sample rate given to sigrok (1-Wire: the scaled rate)
+    trim: object = None     # batch 3: fn(samples) -> samples (e.g. from the idle TDO level)
+    problems: set = field(default_factory=set)  # batch 3: more warning classes of this stack
 
     def __post_init__(self):
         if self.base == "i2c":
             self.spi, self.channels = {}, {"scl": sc.SCL, "sda": sc.SDA}
+        if self.base_opts is not None:
+            self.spi = dict(self.base_opts)
         if self.stack is None:
             self.stack = [(self.pd, self.pd_opts)]
         if self.top is None:
@@ -2603,7 +2620,1660 @@ BATCH_I2C = [
 ]
 
 
-BATCHES = {"spi": BATCH_SPI, "i2c": BATCH_I2C}
+
+# =====================================================================
+# Batch 3: the rest (18)
+# =====================================================================
+#
+# UART: Chronium's shipped uart_tx program on engine 0 (uo_out[4]); where
+# the device answers, uart_rx on engine 1 (ui_in[3]) gives the host the
+# replies. JTAG: the shipped jtag program. 1-Wire: the shipped onewire
+# program (the 1-Wire bus runs OW_US clocks per microsecond and is decoded
+# with the matching scaled sample rate, as in pemu.independent). MDIO: the
+# shipped mdio program. USB: usb_ls_tx on engine 0 (host packets) and
+# usb_ls_rx on engine 1 (the host's view of the bus). The stranger/sweep
+# bases (microwire, lfast, ook, pjdl) run the agent-written programs in
+# stranger/<base>/, not shipped programs: weaker, marked as such.
+
+U = sigrok.Trace.ui
+STRANGER = os.path.join(os.path.dirname(__file__), "..", "..", "stranger")
+
+
+def stranger_program(path):
+    return assemble_file(os.path.join(STRANGER, path))
+
+
+# ----- UART host and device side -----
+
+UART_TX, UART_RX = sc.UART_TX_PIN, sc.UART_RX_PIN       # uo_out[4], ui_in[3]
+UART_CHAR = 10 * sc.UART_CPB                             # 8N1
+UART_OPTS = {"baudrate": CLOCK / sc.UART_CPB}
+UART_TX_CH = {"tx": UART_TX}
+UART_CH = {"tx": UART_TX, "rx": U(UART_RX - 8)}
+
+
+class UartDevice:
+    """A UART device on Chronium's TX line, answering on ui_in[3].
+    `on_byte(byte)` -> bytes to send back (`delay` clocks after that byte's
+    stop bit); `hello` is sent once, at clock `hello_at` (a power-up
+    message). The receiver's first sample is the power-up level: TX is low
+    until the host sets it, and that is never a start bit."""
+
+    def __init__(self, on_byte, delay=3 * UART_CHAR, hello=(), hello_at=20 * UART_CHAR):
+        self.sink = UartSink(UART_TX, sc.UART_CPB)
+        self.src = UartSource(sc.UART_CPB)
+        self.on_byte, self.delay = on_byte, delay
+        self.n, self.t, self.later = 0, 0, []
+        if hello:
+            self.later.append((hello_at, list(hello)))
+
+    def step(self, wires):
+        self.sink.step(wires)
+        while self.n < len(self.sink.bytes):
+            out = self.on_byte(self.sink.bytes[self.n])
+            self.n += 1
+            if out:
+                self.later.append((self.t + self.delay, list(out)))
+        while self.later and self.later[0][0] <= self.t:
+            self.src.queue.extend(self.later.pop(0)[1])
+        self.t += 1
+        return self.src.step(wires)
+
+
+async def uart_setup(b, dev=None):
+    """uart_tx on engine 0; with a device, uart_rx on engine 1 for its replies.
+    The device goes on ui_in[3] before the first clock (idle high from the
+    first sample)."""
+    if dev is not None:
+        b.ui(dev, UART_RX - 8)
+    await b.setup(0, sc.program("uart_tx"), 0, sc.EngineConfig(
+        clkdiv=sc.UART_DIV, out_base=UART_TX, set_base=UART_TX, set_count=1,
+        out_right=True, x=7))
+    if dev is not None:
+        await b.setup(1, sc.program("uart_rx"), 0, sc.EngineConfig(
+            clkdiv=sc.UART_DIV, in_base=UART_RX, jmp_pin=UART_RX, in_right=True))
+    await b.write(A_PIN_SET, 1 << UART_TX)
+    await b.start(3 if dev is not None else 1)
+    await b.run(4 * UART_CHAR)
+
+
+async def uart_say(b, data, reply=0):
+    """Send bytes on TX; read `reply` bytes from the device (engine 1)."""
+    await b.send(0, list(data))
+    got = await b.drain(1, reply) if reply else []
+    await b.run(4 * UART_CHAR)
+    return got
+
+
+# ----- amulet_ascii: Amulet LCD module, ASCII protocol -----
+# Amulet "ASCII protocol" (Amulet Technologies): a command byte, then the
+# variable index as two ASCII hex digits, then the value in ASCII hex digits
+# (a byte: 2, a word: 4) or, for a string, its characters and a NUL. The
+# Amulet answers a set command with the reply command (command + 0x10)
+# echoing the same index and value. Chronium is the host processor.
+
+AMULET_SETS = [[0xD5] + list(b"10") + list(b"42"),           # SBV: byte var 0x10 = 0x42
+               [0xD6] + list(b"20") + list(b"1234"),         # SWV: word var 0x20 = 0x1234
+               [0xD7] + list(b"30") + list(b"Hi") + [0x00]]  # SSV: string var 0x30 = "Hi"
+
+
+class AmuletModel:
+    LENGTH = {0xD5: 5, 0xD6: 7}          # bytes in a set command; SSV ends with NUL
+
+    def __init__(self):
+        self.buf, self.vars = [], {}
+        self.dev = UartDevice(self.on_byte)
+
+    def on_byte(self, byte):
+        self.buf.append(byte)
+        cmd, n = self.buf[0], len(self.buf)
+        if n == self.LENGTH.get(cmd) or (cmd == 0xD7 and n > 3 and byte == 0):
+            msg, self.buf = self.buf, []
+            self.vars[int(bytes(msg[1:3]), 16)] = bytes(msg[3:])
+            return [cmd + 0x10] + msg[1:]
+        return None
+
+
+async def amulet_scenario(b):
+    lcd = AmuletModel()
+    await uart_setup(b, lcd.dev)
+    for msg in AMULET_SETS:
+        got = await uart_say(b, msg, len(msg))
+        assert got == [msg[0] + 0x10] + msg[1:], got
+    assert lcd.vars == {0x10: b"42", 0x20: b"1234", 0x30: b"Hi\x00"}, lcd.vars
+
+
+def amulet_checks():
+    names = {0xD5: ("SBV", "Set byte variable"), 0xD6: ("SWV", "Set word variable"),
+             0xD7: ("SSV", "Set string variable")}
+    cmds, fields = [], []
+    for msg in AMULET_SETS:
+        x, s = names[msg[0]]
+        addr = int(bytes(msg[1:3]), 16)
+        if msg[0] == 0xD5:
+            value = "Value: 0x%s" % bytes(msg[3:5]).decode()
+        elif msg[0] == 0xD6:
+            value = "Value: 0x%04x" % int(bytes(msg[3:7]), 16)
+        else:
+            value = "Value: %s" % bytes(msg[3:-1]).decode()
+        for xx, ss in ((x, s), (x + "R", s + " reply")):        # command, then the echo
+            cmds.append("Command: %s (%s)" % (ss, xx))
+            fields += ["Command: %s (%s)" % (ss, xx), "Address: 0x%02X" % addr, value]
+    return [Check({"sbv", "swv", "ssv", "sbvr", "swvr", "ssvr"}, cmds, what="commands"),
+            Check({"field"}, fields, what="fields")]
+
+
+# ----- arm_itm: ITM packets on the SWO pin (ARMv7-M ARM, appendix D4) -----
+# Chronium plays the target's SWO pin (UART/NRZ encoding). Software source
+# packets: header = port << 3 | size (1: 1 byte, 2: 2, 3: 4); hardware
+# source (DWT) packets: header = id << 3 | 0b100 | size. Local timestamps
+# are deltas (format 1: 11 TC 0000 + continuation bytes; format 2: 0 TS 0000).
+
+ITM_STRING = [0x01, ord("H"), 0x01, ord("i"), 0x01, ord("!")]     # port 0, "Hi!"
+ITM_PACKETS = [
+    [0x0B, 0xEF, 0xBE, 0xAD, 0xDE],      # port 1, 32 bits: 0xDEADBEEF
+    [0x0E, 0x15, 0x10],                  # exception trace: IRQ 5 (exception 21) entered
+    [0xC0, 0x64],                        # local timestamp format 1, TC 0: +100
+    [0x17, 0x23, 0x01, 0x00, 0x08],      # periodic PC sample 0x08000123
+    [0x05, 0x20],                        # DWT event counter packet: CYC
+    [0x9E, 0x34, 0x12],                  # data trace data value, comparator 1, write, 0x1234
+    [0x0E, 0x15, 0x20],                  # exception trace: IRQ 5 exited
+    [0x0E, 0x00, 0x30],                  # exception trace: returned to thread mode
+    [0x30],                              # local timestamp format 2: +3
+    [0x47, 0x00, 0x02, 0x00, 0x08],      # data trace PC value, comparator 0: 0x08000200
+    [0x4E, 0x40, 0x00],                  # data trace address offset, comparator 0: 0x0040
+]
+
+
+async def itm_scenario(b):
+    await uart_setup(b)
+    await uart_say(b, ITM_STRING)
+    await b.run(30 * UART_CHAR)          # idle: a probe flushes a pending string on the next packet
+    for p in ITM_PACKETS:
+        await b.send(0, p)
+    await b.run(4 * UART_CHAR)
+
+
+def itm_checks():
+    want = ['0: "Hi!"', "1: 0xdeadbeef", "Enter: IRQ 5", "Timestamp: 100 (exact)",
+            "PC: 0x08000123", "DWT events: Cyc", "Watchpoint 1: Write data 0x1234",
+            "Exit: IRQ 5", "Resume: Thread", "Timestamp: 103 (exact)",
+            "Watchpoint 0: PC 0x08000200", "Watchpoint 0: address 0x????0040"]
+    return [Check({"trace", "timestamp", "software", "dwt_event", "dwt_watchpoint", "dwt_exc",
+                   "dwt_pc"}, want, what="packets"),
+            Check({"mode_thread", "mode_irq", "mode_exc"}, ["IRQ 5"], what="modes")]
+
+
+# ----- arm_tpiu: the CoreSight TPIU formatter (16-byte frames) -----
+# CoreSight TPIU formatter (ARM DDI 0314 / CoreSight Architecture): a full
+# sync is FF FF FF 7F; a frame is 16 bytes. Even bytes: bit 0 = 1 means an
+# ID change (ID in bits 7:1; the matching bit of byte 15 = 1 means it takes
+# effect after the next byte), bit 0 = 0 means data whose bit 0 is in byte
+# 15. Odd bytes 1-13 are data. Byte 15 bits 0-7: the flag bits of bytes
+# 0, 2, ..., 14. ID 0 is the null source.
+
+TPIU_SYNC = [0xFF, 0xFF, 0xFF, 0x7F]
+TPIU_FRAMES = [
+    [0x03, 0x01, 0x48, 0x01, 0x68, 0x01, 0x05, 0x21,     # ID 1; ...; 0x69 (flag 1); ID 2 delayed
+     0xAA, 0x55, 0x07, 0x10, 0x03, 0x0B, 0xEE, 0x8C],    # ID 3; ID 1; 0xEF (flag 1); flags
+    [0x01] + [0x00] * 15,                                # ID 0 (null): source 1 ends
+]
+TPIU_STREAM1 = [0x01, 0x48, 0x01, 0x69, 0x01, 0x21, 0x0B, 0xEF]
+
+
+async def tpiu_scenario(b):
+    await uart_setup(b)
+    await b.send(0, TPIU_SYNC + TPIU_FRAMES[0] + TPIU_FRAMES[1])    # back to back
+    await b.run(6 * UART_CHAR)
+
+
+def tpiu_checks():
+    return [Check({"data"}, ["0x%02x" % x for x in TPIU_STREAM1], what="source 1 bytes"),
+            Check({"stream"}, ["Stream 1", "Stream 2", "Stream 3", "Stream 1"],
+                  what="source spans")]
+
+
+# ----- arm_etmv3: ETMv3 instruction trace (ARM IHI 0014Q, chapter 7) -----
+# A-sync: 0x00 x5 then 0x80. I-sync (no context ID): 0x08, info byte
+# (reason in bits 6:5; 01 = tracing enabled), 4 address bytes (bit 0 =
+# Thumb). P-header format 1: 1 N EEEE 00. Branch (alternative encoding, a
+# 5-byte Thumb address): C A[6:1] 1, C A[13:7], C A[20:14], C A[27:21],
+# 0 X 0 1 A[31:28] (X: exception information follows: C ... exception
+# number in bits 4:1). Exception entry 0x7E, exception exit 0x76, trigger 0x0C.
+
+def etm_branch(addr, exc=None):
+    out = [((addr >> 1) & 0x3F) << 1 | 1 | 0x80, (addr >> 7) & 0x7F | 0x80,
+           (addr >> 14) & 0x7F | 0x80, (addr >> 21) & 0x7F | 0x80,
+           0x10 | (addr >> 28) & 0xF | (0x40 if exc is not None else 0)]
+    if exc is not None:
+        out.append(exc << 1)
+    return out
+
+
+ETM_STREAM = ([0x00] * 5 + [0x80] +                       # A-sync
+              [0x08, 0x20, 0x01, 0x01, 0x00, 0x08] +      # I-sync: tracing enabled, Thumb 0x08000100
+              [0x8C] +                                    # P-header: 3 executed
+              etm_branch(0x08000200) +                    # branch to 0x08000200
+              [0xC4] +                                    # P-header: 1 executed, 1 not (condition)
+              [0x7E] +                                    # exception entry
+              etm_branch(0x08000300, exc=11) +            # branch to the SVC handler
+              [0x0C] +                                    # trigger
+              [0x84] +                                    # P-header: 1 executed
+              [0x76])                                     # exception exit
+
+
+async def etm_scenario(b):
+    await uart_setup(b)
+    await uart_say(b, ETM_STREAM)
+
+
+def etm_checks():
+    return [Check({"trace"}, ["Synchronization",
+                              "I-Sync: Tracing enabled, PC 0x08000100, thumb state",
+                              "Trigger event"], what="sync, trigger"),
+            Check({"branch", "exception", "execution"},
+                  ["3 instructions executed", "Branch to 0x08000200",
+                   "1 instructions executed, 1 skipped due to condition codes",
+                   "Exception entry", "Branch to 0x08000300, exception SVC",
+                   "1 instructions executed", "Exception exit"], what="code flow")]
+
+
+# ----- pan1321: Panasonic PAN1321 Bluetooth module, AT commands -----
+# PAN1321 AT command set: commands end with CR LF; the module answers "OK"
+# (or "ERR=<code>"), and announces "ROK" after power-up or reset.
+# AT+JSEC=<security>,<bonding>,<pairing>,<PIN length>,<PIN>;
+# AT+JSLN=<length>,<name>; AT+JAAC=<0/1>; AT+JSDA=<length>,<data>; AT+JRES.
+
+PAN_CMDS = [("AT+JSEC=3,1,1,04,1234", "OK"), ("AT+JSLN=08,Chronium", "OK"),
+            ("AT+JAAC=1", "OK"), ("AT+JSDA=005,hello", "OK"), ("AT+JRES", "ROK")]
+
+
+class Pan1321Model:
+    def __init__(self):
+        self.line, self.log = b"", []
+        self.dev = UartDevice(self.on_byte, hello=b"ROK\r\n")
+
+    def on_byte(self, byte):
+        self.line += bytes([byte])
+        if not self.line.endswith(b"\r\n"):
+            return None
+        cmd, self.line = self.line[:-2].decode(), b""
+        self.log.append(cmd)
+        return dict(PAN_CMDS)[cmd].encode() + b"\r\n"
+
+
+async def pan1321_scenario(b):
+    mod = Pan1321Model()
+    await uart_setup(b, mod.dev)
+    assert bytes(await b.drain(1, 5)) == b"ROK\r\n"          # the power-up message
+    for cmd, reply in PAN_CMDS:
+        got = await uart_say(b, (cmd + "\r\n").encode(), len(reply) + 2)
+        assert bytes(got) == (reply + "\r\n").encode(), got
+    assert mod.log == [c for c, _ in PAN_CMDS], mod.log
+
+
+def pan1321_checks():
+    ack, init = ("Device acknowledged last command", "ACK"), ("Device initialized correctly", "Init")
+    pairs = [init, ('Host set the Bluetooth PIN to "1234"', "PIN = 1234"), ack,
+             ('Host set the Bluetooth name to "Chronium"', "BT name = Chronium"), ack,
+             ("Auto-accept new connections", "Auto-accept connections"), ack,
+             ("Sending 5 data bytes: 68 65 6c 6c 6f", "Send 5 = 68 65 6c 6c 6f"), ack,
+             ("Triggering a software reset", "Reset"), init]
+    return [Check({"text-verbose"}, [v for v, _ in pairs], what="verbose"),
+            Check({"text"}, [t for _, t in pairs], what="short")]
+
+
+# ----- modbus (starred): pemu.stacked's Modbus RTU conversation -----
+
+def modbus_checks():
+    write = ["Slave ID: 17", "Function 6: Write Single Register", "Address 0x1 / 30001",
+             "Register Value 0x3 / 3", "CRC correct"]
+    return [Check({"cs-server-id", "cs-function", "cs-address", "cs-length", "cs-data", "cs-crc"},
+                  ["Slave ID: 17", "Function 3: Read Holding Registers",
+                   "Start at address 0x6B / 30108", "Read 3 units of data", "CRC correct"] + write,
+                  what="client -> server"),
+            Check({"sc-server-id", "sc-function", "sc-address", "sc-length", "sc-data", "sc-crc"},
+                  ["Slave ID: 17", "Function 3: Read Holding Registers", "Byte count: 6",
+                   "0x022B / 555", "0x0000 / 0", "0x0064 / 100", "CRC correct"] + write,
+                  what="server -> client")]
+
+
+# ----- JTAG: jtag_stm32 (starred) and jtag_ejtag -----
+
+JTAG_CH = {"tck": m_jtag.TCK, "tms": m_jtag.TMS, "tdi": m_jtag.TDI, "tdo": U(m_jtag.TDO_UI)}
+
+
+def jtag_trim(samples):
+    """From the first sample where TDO is at its idle level (the TAP model
+    is attached to ui_in[0] after the program is loaded, as in pemu.stacked)."""
+    return ind.from_idle(samples, U(m_jtag.TDO_UI))
+
+
+def stm32_checks():
+    prev = "Previous transaction result: DATA: 0x%x, ACK: OK/FAULT"
+    new = "New transaction: DATA: 0x%x, A: DP %s, RnW: %s request"
+    bs, mfr = "IR (BS TAP): BYPASS", "Manufacturer: ARM Ltd."
+    return [Check({"command"}, ["IR: IDCODE", "IDCODE: 0x3ba00477 (ARM Ltd.: JTAG-DP/JTAG-DP)",
+                                "IR: DPACC", new % (0x50000000, "CTRL/STAT", "Write"), prev % 0,
+                                "IR: DPACC", new % (0, "CTRL/STAT", "Read"), prev % 0,
+                                "IR: DPACC", new % (0, "RDBUFF", "Read"), prev % 0xF0000000],
+                  what="commands"),
+            # 4 IR scans, each with the boundary-scan TAP in BYPASS; one IDCODE read
+            Check({"field"}, [bs, mfr, bs, bs, bs], keep=lambda t: t in (bs, mfr),
+                  what="BS TAP and manufacturer fields")]
+
+
+# jtag_ejtag: a MIPS EJTAG TAP (MIPS EJTAG Specification, MD00047, rev 5).
+# 5-bit IR capturing 00001; instructions IDCODE 0x01, IMPCODE 0x03, ADDRESS
+# 0x08, DATA 0x09, CONTROL 0x0A, BYPASS 0x1F; 32-bit data registers.
+# EJTAG Control register: Rocc 31 (1 after reset; write 0 to acknowledge),
+# Psz 30:29 (2 = word), PRnW 19 (1 = store), PrAcc 18 (1 = a processor
+# access is pending; the probe writes 0 to finish it), ProbEn 15, ProbTrap
+# 14 (debug vector in dmseg, 0xFF200200), EjtagBrk 12 (request a debug
+# interrupt), DM 3 (in debug mode).
+
+EJ_IDCODE, EJ_IMPCODE, EJ_ADDRESS, EJ_DATA, EJ_CONTROL, EJ_BYPASS = 0x01, 0x03, 0x08, 0x09, 0x0A, 0x1F
+EJ_ROCC, EJ_PRNW, EJ_PRACC, EJ_PROBEN, EJ_PROBTRAP, EJ_BRK, EJ_DM = (
+    1 << 31, 1 << 19, 1 << 18, 1 << 15, 1 << 14, 1 << 12, 1 << 3)
+EJ_ID = 0x10000A6B          # an example IDCODE (version 1, LSB 1), not a real part's
+EJ_IMP = 0x40004000         # EJTAG version 2.6 (31:29 = 010), NoDMA (14)
+EJ_SW = 0xAC2E0008          # sw $t6, 8($at)
+EJ_T6, EJ_AT = 0x12345678, 0xFF200000      # the model's register values
+EJ_VECTOR = 0xFF200200      # debug exception vector with ProbTrap = 1 (dmseg)
+
+
+class EjtagTap:
+    """The TAP and a processor that only does what this conversation needs:
+    EjtagBrk takes it into debug mode at the dmseg vector; a fetch of EJ_SW
+    is followed by that store, then the next fetch."""
+
+    def __init__(self):
+        self.state, self.ir = m_jtag.TLR, EJ_IDCODE
+        self.sr, self.n = 0, 0
+        self.rocc, self.dm, self.prob = 1, 0, 0
+        self.access = None          # pending processor access: (store?, address, data)
+        self.data = 0
+        self.tdo, self.pending, self.prev, self.t = 1, [], None, 0
+        self.log = []
+
+    def control(self):
+        v = self.rocc << 31 | self.prob | self.dm << 3
+        if self.access:
+            store, _, _ = self.access
+            v |= EJ_PRACC | 2 << 29 | (EJ_PRNW if store else 0)
+        return v
+
+    def _dr(self):
+        if self.ir == EJ_IDCODE:
+            return EJ_ID, 32
+        if self.ir == EJ_IMPCODE:
+            return EJ_IMP, 32
+        if self.ir == EJ_ADDRESS:
+            return (self.access[1] if self.access else 0), 32
+        if self.ir == EJ_DATA:
+            return (self.access[2] if self.access and self.access[0] else self.data), 32
+        if self.ir == EJ_CONTROL:
+            return self.control(), 32
+        return 0, 1
+
+    def _update(self, v):
+        if self.ir == EJ_DATA:
+            self.data = v
+        elif self.ir == EJ_CONTROL:
+            self.log.append(("CONTROL", v))
+            if not v & EJ_ROCC:
+                self.rocc = 0
+            self.prob = v & (EJ_PROBEN | EJ_PROBTRAP)
+            if v & EJ_BRK and not self.dm:
+                self.dm, self.access = 1, (False, EJ_VECTOR, None)
+            elif self.access and not v & EJ_PRACC:            # the probe finished the access
+                store, addr, _ = self.access
+                if not store and self.data == EJ_SW:
+                    self.access, self.next_fetch = (True, EJ_AT + 8, EJ_T6), addr + 4
+                elif store:
+                    self.access = (False, self.next_fetch, None)
+                else:
+                    self.access = (False, addr + 4, None)
+
+    def step(self, wires):
+        self.t += 1
+        now = (bit(wires, m_jtag.TCK), bit(wires, m_jtag.TMS), bit(wires, m_jtag.TDI))
+        if self.prev is not None and now[0] != self.prev[0]:     # first sample: power-up level
+            self._rise(now[1], now[2]) if now[0] else self._fall()
+        self.prev = now
+        while self.pending and self.pending[0][0] <= self.t:
+            self.tdo = self.pending.pop(0)[1]
+        return self.tdo
+
+    def _rise(self, tms, tdi):
+        st = self.state
+        if st == m_jtag.CAP_DR:
+            self.sr, self.n = self._dr()
+        elif st == m_jtag.CAP_IR:
+            self.sr, self.n = 0b00001, 5
+        elif st in (m_jtag.SH_DR, m_jtag.SH_IR):
+            self.sr = (self.sr >> 1) | (tdi << (self.n - 1))
+        self.state = m_jtag.NEXT[st][tms]
+
+    def _fall(self):
+        st = self.state
+        if st == m_jtag.TLR:
+            self.ir = EJ_IDCODE
+        elif st == m_jtag.UPD_IR:
+            self.ir = self.sr & 0x1F
+        elif st == m_jtag.UPD_DR:
+            self._update(self.sr)
+        level = self.sr & 1 if st in (m_jtag.SH_DR, m_jtag.SH_IR) else 1
+        self.pending.append((self.t + 1, level))
+
+
+EJ_POLL = EJ_PROBEN | EJ_PROBTRAP | EJ_PRACC          # PrAcc written 1: do not finish
+EJ_FINISH = EJ_PROBEN | EJ_PROBTRAP                   # PrAcc written 0: finish the access
+
+
+async def ejtag_scenario(b):
+    tap = EjtagTap()
+    await b.setup(0, m_jtag.program("jtag"), 0, m_jtag.config())
+    b.ui(tap, m_jtag.TDO_UI)
+    await b.start(1)
+    host = m_jtag.JtagHost(b)
+    await host.reset()
+
+    async def scan(ir, value=0):
+        if ir is not None:
+            assert await host.shift_ir(ir, 5) == 0b00001
+        return await host.shift_dr(value, 32)
+
+    assert await scan(EJ_IDCODE) == EJ_ID
+    assert await scan(EJ_IMPCODE) == EJ_IMP
+    ctl = await scan(EJ_CONTROL, EJ_POLL | EJ_BRK)        # Rocc acknowledged, debug interrupt
+    assert ctl & EJ_ROCC and not ctl & EJ_DM, hex(ctl)
+    ctl = await scan(None, EJ_POLL)                       # poll: a fetch is pending
+    assert ctl & EJ_DM and ctl & EJ_PRACC and not ctl & EJ_PRNW, hex(ctl)
+    assert await scan(EJ_ADDRESS) == EJ_VECTOR
+    await scan(EJ_DATA, EJ_SW)                            # the instruction for that fetch
+    ctl = await scan(EJ_CONTROL, EJ_FINISH)               # finish the fetch
+    assert ctl & EJ_PRACC and not ctl & EJ_PRNW, hex(ctl)
+    ctl = await scan(None, EJ_POLL)                       # the store it does
+    assert ctl & EJ_PRACC and ctl & EJ_PRNW, hex(ctl)
+    assert await scan(EJ_ADDRESS) == EJ_AT + 8
+    assert await scan(EJ_DATA) == EJ_T6
+    ctl = await scan(EJ_CONTROL, EJ_FINISH)               # finish the store
+    assert ctl & EJ_PRACC and ctl & EJ_PRNW, hex(ctl)
+    ctl = await scan(None, EJ_POLL)                       # the next fetch is pending
+    assert ctl & EJ_PRACC and not ctl & EJ_PRNW, hex(ctl)
+    assert tap.access == (False, EJ_VECTOR + 4, None), tap.access
+
+
+EJ_OUT = {"dm": ("Not in debug mode", "In debug mode"),
+          "pracc": ("No pending processor access", "Pending processor access"),
+          "prnw": ("Read processor access", "Write processor access")}
+EJ_IN_PRACC = ("Finish processor access", "Don't finish processor access")
+
+
+def ejtag_checks():
+    insn = {EJ_IDCODE: "IDCODE: Select Device Identification (ID) register (0x01)",
+            EJ_IMPCODE: "IMPCODE: Select Implementation register (0x03)",
+            EJ_ADDRESS: "ADDRESS: Select Address register (0x08)",
+            EJ_DATA: "DATA: Select Data register (0x09)",
+            EJ_CONTROL: "CONTROL: Select EJTAG Control register (0x0A)"}
+    irs = [EJ_IDCODE, EJ_IMPCODE, EJ_CONTROL, EJ_ADDRESS, EJ_DATA, EJ_CONTROL,
+           EJ_ADDRESS, EJ_DATA, EJ_CONTROL]
+    regs = ["DEVICE_ID", "IMPLEMENTATION", "CONTROL", "CONTROL", "ADDRESS", "DATA", "CONTROL",
+            "CONTROL", "ADDRESS", "DATA", "CONTROL", "CONTROL"]
+    # every CONTROL scan: (written PrAcc, read DM, read PrAcc, read PRnW)
+    ctl = [(1, 0, 0, 0), (1, 1, 1, 0), (0, 1, 1, 0), (1, 1, 1, 1), (0, 1, 1, 1), (1, 1, 1, 0)]
+    out = [t for _, dm, pr, w in ctl
+           for t in (EJ_OUT["dm"][dm], EJ_OUT["pracc"][pr], EJ_OUT["prnw"][w])]   # bit 3, 18, 19
+    keep_out = {t for pair in EJ_OUT.values() for t in pair}
+    return [Check({"instruction"}, [insn[i] for i in irs], what="instructions"),
+            Check({"device_id", "implementation", "data", "address", "control", "fastdata",
+                   "pc_sample", "bypass", "reset"}, regs, what="registers"),
+            Check({"control_field_in"}, [EJ_IN_PRACC[w] for w, *_ in ctl],
+                  keep=lambda t: t in EJ_IN_PRACC, what="control written: PrAcc"),
+            Check({"control_field_out"}, out, keep=lambda t: t in keep_out,
+                  what="control read: DM, PrAcc, PRnW"),
+            Check({"pracc"}, ["PrAcc: Load/Fetch, A: 0x%08X, D: 0x%08X" % (EJ_VECTOR, EJ_SW),
+                              "PrAcc: Store, A: 0x%08X, D: 0x%08X" % (EJ_AT + 8, EJ_T6)],
+                  what="processor accesses")]
+
+
+# ----- 1-Wire: ds28ea00 (starred), ds2408, ds243x -----
+
+OW_CH = {"owr": ext.OW_PIN}
+OW_RATE = ext.OW_US * 1e6
+OW_STACK = [("onewire_network", {})]
+
+
+def ds28ea00_checks():
+    rom = st.DS28_ROM_BODY + bytes([crc8_maxim(st.DS28_ROM_BODY)])
+    raw = int(st.DS28_TEMP * 16)
+    sp = bytes([raw & 0xFF, raw >> 8, 0x4B, 0x46, 0x7F, 0xFF, 0x0C, 0x10])
+    sp += bytes([crc8_maxim(sp)])
+    rom_t = "ROM: 0x%016x" % int.from_bytes(rom, "little")
+    return [Check({"text"}, ["Reset/presence: true", rom_t,
+                             "Function command: 0x44 'Convert temperature'",
+                             "Temperature conversion status: 0xff",
+                             "Reset/presence: true", rom_t,
+                             "Function command: 0xbe 'Read scratchpad'"] +
+                  ["Scratchpad data: 0x%02x" % x for x in sp])]
+
+
+def crc16_maxim(data):
+    """Maxim CRC-16 (x^16 + x^15 + x^2 + 1), LSB first, initial value 0
+    (Maxim application note 27)."""
+    crc = 0
+    for byte in data:
+        for i in range(8):
+            crc = (crc >> 1) ^ 0xA001 if (crc ^ (byte >> i)) & 1 else crc >> 1
+    return crc
+
+
+def inv_crc16(data):
+    """The inverted CRC-16 as these parts send it, low byte first."""
+    c = crc16_maxim(data) ^ 0xFFFF
+    return [c & 0xFF, c >> 8]
+
+
+class OwFuncDevice(OneWireDevice):
+    """pemu's 1-Wire device (reset/presence, READ/MATCH/SKIP ROM, slot
+    timing) with the function layer replaced: on_func(command) and
+    on_byte(byte) return the bytes the part sends in the master's next read
+    slots (None: it waits for more bytes)."""
+
+    def __init__(self, rom_body):
+        super().__init__(ext.OW_PIN, ext.OW_US, rom_body=bytes(rom_body))
+        self.cmd, self.args, self.cmds = None, [], []
+
+    def on_func(self, cmd):
+        return None
+
+    def on_byte(self, byte):
+        return None
+
+    def _bit(self, v):
+        if self.state not in ("func", "dev"):
+            return super()._bit(v)
+        self.rx |= v << self.nrx
+        self.nrx += 1
+        if self.nrx < 8:
+            return
+        value, self.rx, self.nrx = self.rx, 0, 0
+        if self.state == "func":
+            self.cmd, self.args = value, []
+            self.cmds.append(value)
+            out = self.on_func(value)
+        else:
+            self.args.append(value)
+            out = self.on_byte(value)
+        self.state = "dev"
+        if out:
+            self._start_tx(bytes(out))
+            self.state = "send"
+
+
+# DS2408 (Maxim datasheet 19-5702): 8-channel addressable switch, family
+# 0x29. Registers 0x88 PIO logic state, 0x89 output latch (power-on FF),
+# 0x8A activity latch (power-on 00, as modelled), 0x8B search mask, 0x8C
+# search polarity, 0x8D control/status. F0 read PIO registers (TA1 TA2,
+# data to 0x8F, inverted CRC-16); 5A channel access write (data, ~data;
+# answers AA and the new pin state); F5 channel access read (pin samples;
+# CRC-16 after 32); C3 reset activity latches (answers AA); CC write
+# conditional search register (TA1 TA2, data).
+
+DS2408_ROM = [0x29, 0x56, 0x34, 0x12, 0x00, 0x00, 0x00]
+DS2408_EXT = 0xF0           # outside the part: P3..P0 held low, P7..P4 pulled up
+
+
+class Ds2408(OwFuncDevice):
+    def __init__(self):
+        super().__init__(DS2408_ROM)
+        self.latch, self.activity, self.mask, self.pol, self.status = 0xFF, 0x00, 0x00, 0x00, 0x88
+        self.pins = self.latch & DS2408_EXT
+
+    def regs(self):
+        return {0x88: self.pins, 0x89: self.latch, 0x8A: self.activity, 0x8B: self.mask,
+                0x8C: self.pol, 0x8D: self.status, 0x8E: 0xFF, 0x8F: 0xFF}
+
+    def on_func(self, cmd):
+        if cmd == 0xF5:
+            samples = [self.pins] * 32
+            return samples + inv_crc16([0xF5] + samples)
+        if cmd == 0xC3:
+            self.activity = 0
+            return [0xAA] * 8
+        return None
+
+    def on_byte(self, byte):
+        c, a = self.cmd, self.args
+        if c == 0xF0 and len(a) == 2:
+            r = self.regs()
+            data = [r[x] for x in range(a[0] | a[1] << 8, 0x90)]
+            return data + inv_crc16([0xF0] + a + data)
+        if c == 0x5A and len(a) == 2:
+            assert a[1] == a[0] ^ 0xFF
+            old, self.latch = self.pins, a[0]
+            self.pins = self.latch & DS2408_EXT
+            self.activity |= old ^ self.pins
+            return [0xAA, self.pins]
+        if c == 0xCC and len(a) >= 3:
+            ta = (a[0] | a[1] << 8) + len(a) - 3
+            if ta == 0x8B:
+                self.mask = byte
+            elif ta == 0x8C:
+                self.pol = byte
+        return None
+
+
+# (ROM function, bytes written after the command, bytes read)
+DS2408_CONV = [(0xF0, [0x88, 0x00], 3), (0x5A, [0x3C, 0xC3], 2), (0xF5, [], 3),
+               (0xF0, [0x8A, 0x00], 1), (0xC3, [], 2), (0xF0, [0x8A, 0x00], 1),
+               (0xCC, [0x8B, 0x00, 0x01, 0x00], 0)]
+
+
+async def ds2408_scenario(b):
+    dev = b.gpio(Ds2408())
+    await b.setup(0, ext.program("onewire"), 0, ext.ow_cfg())
+    await b.start(1)
+    rom = list(dev.rom)
+    got = []
+    for cmd, args, n in DS2408_CONV:
+        ok, data = await ext.ow_transaction(b, [0x55] + rom + [cmd] + args, n)
+        assert ok
+        got.append(list(data))
+    assert got == [[0xF0, 0xFF, 0x00], [0xAA, 0x30], [0x30] * 3, [0xC0], [0xAA, 0xAA], [0x00],
+                   []], got
+    assert (dev.mask, dev.pol) == (0x01, 0x00)
+    assert not dev.errors, dev.errors
+
+
+def ds2408_checks():
+    rom = bytes(DS2408_ROM) + bytes([crc8_maxim(bytes(DS2408_ROM))])
+    head = ["Reset/presence: true",
+            "ROM: 0x%016x (family code 0x29)" % int.from_bytes(rom, "little")]
+    want = (head + ["Read PIO Registers (0xf0)", "Target address: 0x0088", "Data: 0xf0",
+                    "Data: 0xff", "Data: 0x00"] +
+            # named: the pin-state byte after AAh gets no line (the decoder labels only AA / FF)
+            head + ["Channel Access Write (0x5a)", "Data: 0x3c (bit-inversion correct: 0xc3)",
+                    "Success"] +
+            # named: the first sample after the command gets no line (it only marks the start)
+            head + ["Channel Access Read (0xf5)", "PIO sample: 0x30", "PIO sample: 0x30"] +
+            head + ["Read PIO Registers (0xf0)", "Target address: 0x008a", "Data: 0xc0"] +
+            # named: the first AAh after the command gets no line
+            head + ["Reset Activity Latches (0xc3)", "Success"] +
+            head + ["Read PIO Registers (0xf0)", "Target address: 0x008a", "Data: 0x00"] +
+            head + ["Write Conditional Search Register (0xcc)", "Target address: 0x008b",
+                    "Data: 0x01", "Data: 0x00"])
+    return [Check({"text"}, want)]
+
+
+# DS2432 (Maxim datasheet 19-5106): 1 kbit protected EEPROM with SHA-1,
+# family 0x33. 0F write scratchpad (TA1 TA2, 8 data bytes; then the part
+# sends the inverted CRC-16 of command, address and data); AA read
+# scratchpad (TA1 TA2 E/S, 8 data bytes, inverted CRC-16); F0 read memory
+# (TA1 TA2, then data to the end of memory). E/S after a full 8-byte write:
+# 0x07 (ending offset 7, no partial flag).
+
+DS2432_ROM = [0x33, 0x9A, 0x78, 0x56, 0x34, 0x12, 0x00]
+DS2432_DATA = [0x50, 0x45, 0x4D, 0x55, 0x00, 0x11, 0xA5, 0xFF]
+
+
+class Ds2432(OwFuncDevice):
+    def __init__(self):
+        super().__init__(DS2432_ROM)
+        self.mem = [(3 * k + 0x10) & 0xFF for k in range(128)]
+        self.sp, self.ta, self.es = [0xFF] * 8, 0, 0
+
+    def on_func(self, cmd):
+        if cmd == 0xAA:
+            data = [self.ta & 0xFF, self.ta >> 8, self.es] + self.sp
+            return data + inv_crc16([0xAA] + data)
+        return None
+
+    def on_byte(self, byte):
+        c, a = self.cmd, self.args
+        if c == 0x0F and len(a) == 10:
+            self.ta, self.sp, self.es = a[0] | a[1] << 8, a[2:10], 0x07
+            return inv_crc16([0x0F] + a)
+        if c == 0xF0 and len(a) == 2:
+            return self.mem[a[0] | a[1] << 8:]
+        return None
+
+
+async def ds2432_scenario(b):
+    dev = b.gpio(Ds2432())
+    await b.setup(0, ext.program("onewire"), 0, ext.ow_cfg())
+    await b.start(1)
+    rom = list(dev.rom)
+    ok, crc = await ext.ow_transaction(b, [0x55] + rom + [0x0F, 0x08, 0x00] + DS2432_DATA, 2)
+    assert ok and list(crc) == inv_crc16([0x0F, 0x08, 0x00] + DS2432_DATA)
+    ok, sp = await ext.ow_transaction(b, [0x55] + rom + [0xAA], 13)
+    assert ok and list(sp[:11]) == [0x08, 0x00, 0x07] + DS2432_DATA
+    assert list(sp[11:]) == inv_crc16([0xAA] + list(sp[:11]))
+    ok, mem = await ext.ow_transaction(b, [0x55] + rom + [0xF0, 0x00, 0x00], 4)
+    assert ok and list(mem) == [0x10, 0x13, 0x16, 0x19]
+    assert not dev.errors, dev.errors
+
+
+def ds2432_checks():
+    rom = bytes(DS2432_ROM) + bytes([crc8_maxim(bytes(DS2432_ROM))])
+    head = ["Reset/presence: true", "ROM: 0x%016x (family code is 0x33, DS2432 detected)"
+            % int.from_bytes(rom, "little")]
+    data = "Data: " + ",".join("0x%02x" % x for x in DS2432_DATA)
+    return [Check({"text"}, head + ["Function command: Write scratchpad (0x0f)",
+                                    "Target address: 0x0008", data, "CRC: ok"] +
+                  head + ["Function command: Read scratchpad (0xaa)", "Target address: 0x0008",
+                          "Data status (E/S): 0x07", data, "CRC: ok"] +
+                  head + ["Function command: Read memory (0xf0)", "Target address: 0x0000",
+                          "Data: 0x10", "Data: 0x13", "Data: 0x16", "Data: 0x19"])]
+
+
+# ----- cfp: a CFP module over MDIO clause 45 -----
+# IEEE 802.3 clause 45: ST 00; OP 00 address, 01 write, 11 read, 10 read
+# with post-increment of the address; then PRTAD, DEVAD, turnaround, 16
+# bits. The shipped mdio program sends the host's 14 header bits as they
+# are and reads when the header word is at or above Y: with Y = 0x2000
+# (the program's documented threshold register) the clause 45 reads (OP 1x)
+# read and the address/write frames (OP 0x) write. CFP MSA Management
+# Interface Specification: the module's registers are in DEVAD 1 at the
+# host-strapped port address; NVR 1 (0x8000-807F) basic ID: 0x8000 module
+# identifier, 0x0E = CFP; NVR 2 0x8080, NVR 3 0x8100, vendor NVR 1 0x8400,
+# CFP module VR 1 0xA000-A07F (0xA016 module state: 0x0020 ready).
+
+CFP_PRTAD, CFP_DEVAD = 1, 1
+CFP_REGS = {0x8000: 0x000E, 0x8001: 0x0080, 0x8002: 0x0007, 0x8080: 0x0001, 0x8100: 0x0003,
+            0x8400: 0x0041, 0xA010: 0x0000, 0xA016: 0x0020}
+C45_ADDR, C45_WRITE, C45_READ, C45_RINC = 0b00, 0b01, 0b11, 0b10
+
+
+def c45_header(op, prtad=CFP_PRTAD, devad=CFP_DEVAD):
+    ta = 0b10 if op in (C45_ADDR, C45_WRITE) else 0
+    return op << 12 | prtad << 7 | devad << 2 | ta
+
+
+class CfpModule(m_mdio.Phy):
+    """pemu's clause 22 PHY model (preamble, timing, turnaround, 300 ns
+    read delay, violation checks) with a clause 45 header: one MMD at
+    (prtad, devad), its address register and post-read increment."""
+
+    def __init__(self, prtad, devad, regs):
+        super().__init__(prtad, 0)
+        self.devad, self.regs, self.address, self.op = devad, dict(regs), 0, None
+
+    def _header(self):
+        b = self.bits
+        st, op = b[0] << 1 | b[1], b[2] << 1 | b[3]
+        prtad = sum(x << (4 - i) for i, x in enumerate(b[4:9]))
+        devad = sum(x << (4 - i) for i, x in enumerate(b[9:14]))
+        if st != 0b00:
+            self.log.append(("bad frame", st, op))
+            self.state, self.ones = "idle", 0
+            return
+        if (prtad, devad) != (self.addr, self.devad):
+            self.state, self.n = "skip", 18
+            return
+        self.op = op
+        if op in (C45_READ, C45_RINC):
+            self.reg = self.address
+            self.log.append(("read", self.address))
+            if op == C45_RINC:
+                self.address = (self.address + 1) & 0xFFFF
+            self.state = "ta_read"
+        else:
+            self.state, self.bits = "ta_write", []
+
+    def _write(self, value):
+        if self.op == C45_ADDR:
+            self.address = value
+        else:
+            self.log.append(("wrote", self.address, value))
+            self.regs[self.address] = value
+
+
+async def c45_read(b, op=C45_READ):
+    await b.send(0, [c45_header(op)])
+    ta, data = await b.drain(0, 2)
+    assert ta == 0, "no MMD answered"
+    return data
+
+
+async def cfp_scenario(b):
+    mod = CfpModule(CFP_PRTAD, CFP_DEVAD, CFP_REGS)
+    await b.setup(0, m_mdio.program("mdio"), 0, cfp_mdio_config())
+    b.gpio(mod)
+    await b.start(1)
+
+    async def address(a):
+        await b.send(0, [c45_header(C45_ADDR), a])
+
+    await address(0x8000)
+    assert await c45_read(b) == 0x000E                       # module identifier: CFP
+    await address(0x8001)
+    assert [await c45_read(b, C45_RINC) for _ in range(2)] == [0x0080, 0x0007]
+    for a in (0x8080, 0x8100, 0x8400):
+        await address(a)
+        assert await c45_read(b) == CFP_REGS[a]
+    await address(0xA010)
+    await b.send(0, [c45_header(C45_WRITE), 0x0000])         # module general control
+    await address(0xA016)
+    assert await c45_read(b) == 0x0020                       # module state: ready
+    await b.run(200)
+    assert not mod.errors, mod.errors[:5]
+    assert mod.log.count(("wrote", 0xA010, 0)) == 1, mod.log
+
+
+def cfp_mdio_config():
+    cfg = m_mdio.config()
+    cfg.y = 0x2000
+    return cfg
+
+
+def cfp_checks():
+    nvr1 = "CFP NVR 1: Basic ID register"
+    return [Check({"register"}, [nvr1, nvr1, nvr1, "CFP NVR 2: Extended ID register",
+                                 "CFP NVR 3: Network lane specific register",
+                                 "Vendor NVR 1: Vendor data register",
+                                 "CFP Module VR 1: CFP Module level control and DDM register"],
+                  what="register ranges"),
+            Check({"decode"}, ["Module identifier: CFP"], what="decodes")]
+
+
+# ----- usb_request: a low-speed device, Chronium the host -----
+# USB 2.0 chapter 8 (packets, transactions) and 9 (control transfers):
+# SETUP + DATA0 (8 bytes) answered ACK; data stage INs answered DATA1,
+# DATA0, ... (8-byte max packet on endpoint 0) and ACKed by the host; the
+# status stage in the other direction with a zero-length DATA1. A device
+# answers 2 to 6.5 bit times after the host's EOP; the host ACKs within
+# 7.5 bit times. SET_ADDRESS takes effect after its status stage. A
+# low-speed device has the 1.5 kohm pull-up on D-; the host the 15 kohm
+# pull-down on D+.
+
+USB_DEVICE = bytes([18, 1, 0x10, 0x01, 0, 0, 0, 8, 0x09, 0x12, 0x01, 0x00, 0x00, 0x01,
+                    1, 2, 0, 1])     # pid.codes test VID/PID 1209:0001 (for testing only)
+USB_CONFIG = bytes([9, 2, 34, 0, 1, 1, 0, 0x80, 50,             # bus powered, 100 mA
+                    9, 4, 0, 0, 1, 3, 1, 1, 0,                  # HID boot keyboard
+                    9, 0x21, 0x11, 0x01, 0, 1, 0x22, 63, 0,
+                    7, 5, 0x81, 3, 8, 0, 10])                   # EP1 IN, interrupt, 10 ms
+USB_REPORT = bytes([0, 0, 0x04, 0, 0, 0, 0, 0])                 # key 'a'
+USB_SETUPS = [("in", 0, bytes([0x80, 6, 0, 1, 0, 0, 18, 0])),   # GET_DESCRIPTOR device, 18
+              ("out", 0, bytes([0x00, 5, 5, 0, 0, 0, 0, 0])),   # SET_ADDRESS 5
+              ("in", 5, bytes([0x80, 6, 0, 2, 0, 0, 9, 0])),    # GET_DESCRIPTOR config, 9
+              ("out", 5, bytes([0x00, 9, 1, 0, 0, 0, 0, 0]))]   # SET_CONFIGURATION 1
+USB_DEV_BIT = CLOCK / 1.5e6          # the device's own clock: 33.33 clocks per bit
+
+
+class UsbLsDevice:
+    """A low-speed device on D+/D- (uio[6]/uio[7]): it decodes the host's
+    packets with pemu's UsbLsMonitor (Chronium's bits are exactly 33
+    clocks) and drives its answers push-pull at its own 1.5 Mbit/s, 3 bit
+    times after the host's EOP. Endpoint 0: GET_DESCRIPTOR (device,
+    configuration), SET_ADDRESS, SET_CONFIGURATION; endpoint 1 (interrupt
+    IN): NAK, then one report."""
+
+    def __init__(self):
+        self.pulldown = 1 << sc.USB_DP          # the host's pull-down, on the board
+        self.mon = UsbLsMonitor(sc.USB_DP, sc.USB_DM, sc.USB_BIT)
+        self.addr, self.config, self.seen, self.t = 0, 0, 0, 0
+        self.token = self.ctl = self.inflight = None
+        self.tx, self.tx_t0 = None, 0
+        self.ep1_ready, self.ep1_toggle = False, 0
+        self.log = []
+
+    def step(self, wires):
+        self.t += 1
+        if self.tx is not None:
+            if self.t < self.tx_t0:
+                return 0
+            k = int((self.t - self.tx_t0) / USB_DEV_BIT)
+            if k < len(self.tx):
+                dp, dm = self.tx[k]
+                return ((1 - dp) << sc.USB_DP | (1 - dm) << sc.USB_DM,
+                        dp << sc.USB_DP | dm << sc.USB_DM)
+            self.tx = None
+            return 0
+        self.mon.step(wires)
+        while self.seen < len(self.mon.packets):
+            self._packet(self.mon.packets[self.seen])
+            self.seen += 1
+        return 0
+
+    def _send(self, packet):
+        self.tx, self.tx_t0 = UsbLsSource._encode(packet), self.t + int(3 * USB_DEV_BIT)
+
+    def _packet(self, p):
+        pid = p[0] & 15
+        if pid in (usb.PID_SETUP, usb.PID_IN, usb.PID_OUT):
+            v = p[1] | p[2] << 8
+            addr, ep = v & 0x7F, v >> 7 & 15
+            self.token = (pid, ep) if addr == self.addr else None
+            if self.token and pid == usb.PID_IN:
+                self._in(ep)
+        elif pid in (usb.PID_DATA0, usb.PID_DATA1) and self.token:
+            tpid, ep = self.token
+            self.token = None
+            if tpid == usb.PID_SETUP:
+                self._setup(bytes(p[1:-2]))
+            else:                                   # status stage of a control read
+                self.log.append(("status out", bytes(p[1:-2])))
+                self.ctl = None
+            self._send(usb.handshake(usb.PID_ACK))
+        elif pid == usb.PID_ACK:
+            self._acked()
+
+    def _setup(self, d):
+        self.log.append(("setup", d))
+        req, value, length = d[1], d[2] | d[3] << 8, d[6] | d[7] << 8
+        if d[0] == 0x80 and req == 6:
+            desc = {1: USB_DEVICE, 2: USB_CONFIG}[value >> 8]
+            self.ctl = {"in": True, "data": desc[:length], "pos": 0, "toggle": 1}
+        else:
+            self.ctl = {"in": False, "req": req, "value": value}
+
+    def _in(self, ep):
+        if ep == 0 and self.ctl and self.ctl["in"]:
+            c = self.ctl
+            chunk = c["data"][c["pos"]:c["pos"] + 8]
+            self.inflight = ("data", len(chunk))
+            self._send(usb.data_packet(usb.PID_DATA1 if c["toggle"] else usb.PID_DATA0, chunk))
+        elif ep == 0 and self.ctl:
+            self.inflight = ("status", 0)
+            self._send(usb.data_packet(usb.PID_DATA1, b""))
+        elif ep == 1 and self.config:
+            if not self.ep1_ready:                  # nothing to report yet
+                self.ep1_ready = True
+                self._send(usb.handshake(usb.PID_NAK))
+            else:
+                self.inflight = ("report", 0)
+                self._send(usb.data_packet(usb.PID_DATA1 if self.ep1_toggle else usb.PID_DATA0,
+                                           USB_REPORT))
+        else:
+            self._send(usb.handshake(usb.PID_STALL))
+
+    def _acked(self):
+        kind, n = self.inflight or (None, 0)
+        self.inflight = None
+        if kind == "data":
+            self.ctl["pos"] += n
+            self.ctl["toggle"] ^= 1
+        elif kind == "status":
+            c, self.ctl = self.ctl, None
+            if c["req"] == 5:
+                self.addr = c["value"]
+            elif c["req"] == 9:
+                self.config = c["value"]
+            self.log.append(("done", c["req"], c["value"]))
+        elif kind == "report":
+            self.ep1_toggle ^= 1
+            self.log.append(("report sent",))
+
+
+async def usb_wait_eop(b, max_bits=200):
+    """The host polls the pins (A_PIN_IN) until a packet's EOP ends: SE0,
+    then J. Returns the packet's length in clocks (first non-J to SE0)."""
+    se0, start = False, None
+    for _ in range(int(max_bits * sc.USB_BIT / 3)):
+        v = await b.read(A_PIN_IN, pop=False)
+        dp, dm = v >> sc.USB_DP & 1, v >> sc.USB_DM & 1
+        if (dp, dm) != (0, 1) and start is None:
+            start = b.cycles
+        if (dp, dm) == (0, 0):
+            if not se0:
+                se0, length = True, b.cycles - start
+        elif se0 and (dp, dm) == (0, 1):
+            return length
+    raise AssertionError("no end of packet on the bus")
+
+
+async def usb_host_packet(b, packet):
+    await b.send(0, usb.to_words(usb.encode(packet)))
+    await usb_wait_eop(b)                       # our own packet has gone out
+
+
+async def usb_txn(b, token, data=None):
+    """One transaction: token (and the host's data); the device's answer;
+    the host's ACK if the answer is a data packet. Returns the packets on
+    the bus as engine 1 recorded them."""
+    await b.dma(1, 0, 255, rx=True)
+    await usb_host_packet(b, token)
+    if data is not None:
+        await b.run(2 * sc.USB_BIT)
+        await usb_host_packet(b, data)
+    length = await usb_wait_eop(b)              # the device's packet
+    if token[0] & 15 == usb.PID_IN and length > 24 * sc.USB_BIT:   # data, not a handshake
+        await b.run(2 * sc.USB_BIT)
+        await usb_host_packet(b, usb.handshake(usb.PID_ACK))
+    await b.run(20 * sc.USB_BIT)                # engine 1 closes its capture
+    end, _ = await b.dma_state(1)
+    found = usb.split_capture(usb.capture_states(await b.ram_read(0, end)))
+    assert not [err for _, err in found if err], found
+    return [p for p, _ in found]
+
+
+async def usb_control(b, kind, addr, setup):
+    assert await usb_txn(b, usb.token(usb.PID_SETUP, addr, 0),
+                         usb.data_packet(usb.PID_DATA0, setup)) == [
+        usb.token(usb.PID_SETUP, addr, 0), usb.data_packet(usb.PID_DATA0, setup),
+        usb.handshake(usb.PID_ACK)]
+    length, data, toggle = setup[6] | setup[7] << 8, b"", 1
+    pid = (usb.PID_DATA0, usb.PID_DATA1)
+    while kind == "in" and len(data) < length:
+        got = await usb_txn(b, usb.token(usb.PID_IN, addr, 0))
+        assert len(got) == 3 and got[1][0] & 15 == pid[toggle], got
+        assert got[2] == usb.handshake(usb.PID_ACK)
+        data += got[1][1:-2]
+        toggle ^= 1
+        if len(got[1]) - 3 < 8:
+            break
+    if kind == "in":                            # status stage: OUT, zero-length DATA1
+        assert (await usb_txn(b, usb.token(usb.PID_OUT, addr, 0),
+                              usb.data_packet(usb.PID_DATA1, b"")))[-1] == \
+            usb.handshake(usb.PID_ACK)
+    else:                                       # status stage: IN, the device's DATA1
+        got = await usb_txn(b, usb.token(usb.PID_IN, addr, 0))
+        assert got[1:] == [usb.data_packet(usb.PID_DATA1, b""), usb.handshake(usb.PID_ACK)], got
+    return data
+
+
+async def usb_request_scenario(b):
+    dev = b.gpio(UsbLsDevice())
+    await b.setup(0, sc.program("usb_ls_tx"), 0, sc.usb_tx_cfg())
+    await b.setup(1, sc.program("usb_ls_rx"), 0, sc.usb_rx_cfg(sc.USB_DP))
+    await b.start(3)
+    await b.run(20 * sc.USB_BIT)
+    for kind, addr, setup in USB_SETUPS:
+        data = await usb_control(b, kind, addr, setup)
+        if kind == "in":
+            want = {1: USB_DEVICE, 2: USB_CONFIG}[setup[3]][:setup[6]]
+            assert data == want, data.hex()
+    nak = await usb_txn(b, usb.token(usb.PID_IN, 5, 1))
+    assert nak[1:] == [usb.handshake(usb.PID_NAK)], nak
+    rep = await usb_txn(b, usb.token(usb.PID_IN, 5, 1))
+    assert rep[1:] == [usb.data_packet(usb.PID_DATA0, USB_REPORT), usb.handshake(usb.PID_ACK)]
+    assert dev.addr == 5 and dev.config == 1, (dev.addr, dev.config)
+    assert not dev.mon.errors, dev.mon.errors
+
+
+def usb_request_checks():
+    def sp(data):
+        return "".join(" %02X" % x for x in data)
+    want = []
+    for kind, _, setup in USB_SETUPS:
+        data = {1: USB_DEVICE, 2: USB_CONFIG}[setup[3]][:setup[6]] if kind == "in" else b""
+        want.append("SETUP %s: [%s ][%s ] : ACK" % (kind, sp(setup), sp(data)))
+    want.append("BULK in: [%s ] : ACK" % sp(USB_REPORT))    # wording: every non-control IN
+    return [Check({"request-setup-read", "request-setup-write", "request-bulk-read",
+                   "request-bulk-write"}, want)]
+
+
+# ----- eeprom93xx: a 93C46 (x16) on Microwire (stranger base: microwire) -----
+# Microchip 93AA46/93LC46/93C46 datasheet (DS21749), ORG = 1 (x16): start
+# bit 1, opcode 2 bits, address 6 bits (A5..A0), data D15..D0. READ 10:
+# after A0 is clocked in, DO drives a dummy 0, then D15..D0, each changing
+# on the rising SK edge. EWEN 00 11xxxx, EWDS 00 00xxxx, ERASE 11, ERAL
+# 00 10xxxx, WRITE 01, WRAL 00 01xxxx + data. Erase/write need EWEN; the
+# self-timed cycle starts when CS falls (2-6 ms; shortened here to 100 us).
+# DO is high impedance when not reading (a pull-up on the board).
+
+MW_CS, MW_SK, MW_SI, MW_SO_UI = 8, 9, 10, 1
+MW_DIV = 6                         # 7 clocks per tick, 28 clocks per SK period (1.8 MHz)
+MW_WRITE_CLOCKS = 5_000            # 100 us
+
+
+class Eeprom93c46:
+    def __init__(self):
+        self.mem = [0xFFFF] * 64
+        self.ewen = False
+        self.prev, self.t = None, 0
+        self.bits, self.started, self.out = [], False, []
+        self.do, self.busy_until = 1, 0
+        self.log, self.errors = [], []
+
+    def step(self, wires):
+        self.t += 1
+        cs, sk, si = bit(wires, MW_CS), bit(wires, MW_SK), bit(wires, MW_SI)
+        if self.prev is None:                  # power-up level, never an edge
+            self.prev = (cs, sk)
+            return self.do
+        pcs, psk = self.prev
+        self.prev = (cs, sk)
+        if cs and not pcs:
+            if self.t < self.busy_until:
+                self.errors.append(f"selected while busy at {self.t}")
+            self.bits, self.started, self.out = [], False, []
+        if pcs and not cs:
+            self._end()
+            self.do = 1
+        if cs and sk and not psk:
+            if self.out:
+                self.do = self.out.pop(0)
+            elif not self.started:
+                self.started = bool(si)
+            else:
+                self.bits.append(si)
+                if len(self.bits) == 8 and self.bits[:2] == [1, 0]:     # READ
+                    a = self._addr()
+                    self.log.append(("read", a))
+                    self.do = 0                                          # dummy bit
+                    self.out = [(self.mem[a] >> (15 - i)) & 1 for i in range(16)]
+        return self.do
+
+    def _addr(self):
+        return sum(b << (5 - i) for i, b in enumerate(self.bits[2:8]))
+
+    def _word(self):
+        return sum(b << (15 - i) for i, b in enumerate(self.bits[8:24]))
+
+    def _end(self):
+        if not self.started or len(self.bits) < 8:
+            return
+        op, sub = self.bits[:2], self.bits[2:4]
+        kind = None
+        if op == [0, 0]:
+            kind = {(1, 1): "EWEN", (0, 0): "EWDS", (1, 0): "ERAL", (0, 1): "WRAL"}[tuple(sub)]
+        elif op == [0, 1]:
+            kind = "WRITE"
+        elif op == [1, 1]:
+            kind = "ERASE"
+        if kind is None:
+            return
+        self.log.append((kind, self._addr()) if kind in ("WRITE", "ERASE") else (kind,))
+        if kind == "EWEN":
+            self.ewen = True
+        elif kind == "EWDS":
+            self.ewen = False
+        elif self.ewen:
+            if kind == "WRITE" and len(self.bits) == 24:
+                self.mem[self._addr()] = self._word()
+            elif kind == "ERASE":
+                self.mem[self._addr()] = 0xFFFF
+            elif kind == "ERAL":
+                self.mem = [0xFFFF] * 64
+            elif kind == "WRAL" and len(self.bits) == 24:
+                self.mem = [self._word()] * 64
+            self.busy_until = self.t + MW_WRITE_CLOCKS
+
+
+def mw_bits(value, n):
+    return [(value >> (n - 1 - i)) & 1 for i in range(n)]
+
+
+def mw_frame(kind, addr=0, data=None):
+    """One instruction, start bit first."""
+    if kind == "READ":
+        return [1, 1, 0] + mw_bits(addr, 6) + [0] * 16
+    if kind == "WRITE":
+        return [1, 0, 1] + mw_bits(addr, 6) + mw_bits(data, 16)
+    if kind == "ERASE":
+        return [1, 1, 1] + mw_bits(addr, 6)
+    sub = {"EWEN": 0b11, "EWDS": 0b00, "ERAL": 0b10, "WRAL": 0b01}[kind]
+    return [1, 0, 0] + mw_bits(sub, 2) + [0] * 4 + (mw_bits(data, 16) if kind == "WRAL" else [])
+
+
+MW_CONV = [("EWEN",), ("WRITE", 5, 0x1234), ("WRITE", 6, 0x5A5A), ("READ", 5), ("ERASE", 6),
+           ("READ", 6), ("WRAL", 0, 0xA5A5), ("READ", 0x3F), ("ERAL",), ("READ", 5), ("EWDS",),
+           ("WRITE", 5, 0x0000), ("READ", 5)]
+
+
+async def eeprom93_scenario(b):
+    rom = b.ui(Eeprom93c46(), MW_SO_UI)
+    prog = stranger_program("microwire/microwire_tx.pasm")
+    await b.setup(0, prog, 0, EngineConfig(clkdiv=MW_DIV, out_base=MW_SI, out_count=1,
+                                           side_base=MW_CS, autopull=True, pull_thresh=16))
+    await b.start(1)
+    reads = []
+    for step in MW_CONV:
+        f = mw_frame(*step)
+        padded = f + [0] * (-len(f) % 16)
+        await b.send(0, [len(f) - 1] + [int("".join(map(str, padded[i:i + 16])), 2)
+                                         for i in range(0, len(padded), 16)])
+        await b.run((6 + 4 * len(f)) * (MW_DIV + 1) + 200)
+        if step[0] in ("WRITE", "ERASE", "ERAL", "WRAL"):
+            await b.run(MW_WRITE_CLOCKS + 500)       # the self-timed cycle (host waits it out)
+        if step[0] == "READ":
+            reads.append(rom.mem[step[1]])
+    # (the stranger program has no input: the host checks the part's memory)
+    assert reads == [0x1234, 0xFFFF, 0xA5A5, 0xFFFF, 0xFFFF], [hex(x) for x in reads]
+    assert not rom.errors, rom.errors
+
+
+def eeprom93_checks():
+    mem, ewen, want = [0xFFFF] * 64, False, []
+    for step in MW_CONV:
+        kind = step[0]
+        if kind == "READ":
+            want += ["Read word", "Address: 0x%04x" % step[1], "Data: 0x%04x" % mem[step[1]]]
+        elif kind == "WRITE":
+            want += ["Write word", "Address: 0x%04x" % step[1], "Data: 0x%04x" % step[2]]
+            if ewen:
+                mem[step[1]] = step[2]
+        elif kind == "ERASE":
+            want += ["Erase word", "Address: 0x%04x" % step[1]]
+            if ewen:
+                mem[step[1]] = 0xFFFF
+        elif kind == "EWEN":
+            want, ewen = want + ["Write enable"], True
+        elif kind == "EWDS":
+            want, ewen = want + ["Write disable"], False
+        elif kind == "ERAL":
+            want.append("Erase all memory")
+            mem = [0xFFFF] * 64
+        elif kind == "WRAL":
+            want += ["Write all memory", "Data: 0x%04x" % step[2]]
+            mem = [step[2]] * 64
+    return [Check({"si-data", "so-data"}, want)]
+
+
+# ----- sipi: NXP SIPI (Zipwire) over LFAST (stranger base: lfast) -----
+# NXP SIPI (MPC5777C / S32 reference manuals, Zipwire chapter): a frame is a
+# 16-bit header (tag 3 bits, command 5 bits, 4 reserved 0 bits, channel 3
+# bits, 0), then the address (4 bytes) and data (per command), then a
+# CRC-16 (CCITT, x^16 + x^12 + x^5 + 1, initial value FFFF, MSB first) over
+# header, address and data. Commands: 00010 read 4 bytes, 00110 write 4
+# bytes with ACK, 01100 trigger with ACK. LFAST (same manuals, LFAST
+# chapter): sync 0xA84B, header byte (payload size code 3 bits, channel
+# type 4 bits, CTS), payload; size code 1 = 4 bytes, 2 = 8, 3 = 12. Data
+# frames use channel type 0100 here.
+
+LF_PIN, LF_DIV = 8, 4
+LF_SIZE = {4: 1, 8: 2, 12: 3}
+
+
+def sipi_frame(tag, cmd, ch, addr=None, data=None):
+    body = [tag << 5 | cmd, ch << 1]
+    if addr is not None:
+        body += list(addr.to_bytes(4, "big"))
+    if data is not None:
+        body += list(data.to_bytes(4, "big"))
+    crc = binascii.crc_hqx(bytes(body), 0xFFFF)
+    return body + [crc >> 8, crc & 0xFF]
+
+
+SIPI_FRAMES = [sipi_frame(1, 0b00110, 2, 0x40001000, 0xCAFE1234),    # write 4 bytes with ACK
+               sipi_frame(2, 0b00010, 2, 0x40001000),                # read 4 bytes
+               sipi_frame(3, 0b01100, 1)]                            # trigger with ACK
+
+
+def lfast_words(sipi):
+    header = LF_SIZE[len(sipi)] << 5 | 0b0100 << 1 | 0
+    data = [header] + sipi
+    nbits = 16 + 8 * len(data)
+    if len(data) % 2:
+        data.append(0)
+    return [nbits - 1] + [data[i] << 8 | data[i + 1] for i in range(0, len(data), 2)]
+
+
+async def sipi_scenario(b):
+    for f in SIPI_FRAMES:
+        # the lfast decoder times out after 9.4 bit times without an edge in the
+        # header: a harness precondition, asserted (not a protocol rule)
+        lf = [LF_SIZE[len(f)] << 5 | 0b0100 << 1] + f
+        s = "".join(format(x, "08b") for x in lf)
+        assert "0" * 10 not in s[:9] and "1" * 10 not in s[:9], s
+    prog = stranger_program("lfast/lfast_tx.pasm")
+    await b.setup(0, prog, 0, EngineConfig(clkdiv=LF_DIV, out_base=LF_PIN, set_base=LF_PIN,
+                                           set_count=1, autopull=True, pull_thresh=16))
+    await b.start(1)
+    await b.run(200)
+    for f in SIPI_FRAMES:
+        await b.send(0, lfast_words(f))
+    frame_pc = prog.labels["frame"]
+    for _ in range(10_000):
+        st = await b.status(0)
+        pc = (st & 31) | (st >> 15 & 1) << 5
+        if (st >> 5) & 7 == 0 and st >> 11 & 1 and pc == frame_pc:
+            break
+        await b.run(50)
+    else:
+        raise AssertionError("lfast_tx did not finish")
+    await b.run(200)
+
+
+def sipi_checks():
+    names = {0b00110: "Write 4 byte with ACK", 0b00010: "Read 4 byte", 0b01100: "Trigger with ACK"}
+    want = []
+    for f in SIPI_FRAMES:
+        cmd = f[0] & 0x1F
+        want += ["%02X" % (f[0] >> 5), names[cmd], str(f[1] >> 1 & 7)]
+        want += ["%02X" % x for x in f[2:-2]]               # address, then data bytes
+        want.append("CRC OK")
+    return [Check({"header_tag", "header_cmd", "header_ch", "address", "data", "crc"}, want)]
+
+
+# ----- ook_oregon and ook_vis: OOK radio (stranger base: ook, Manchester) -----
+# Oregon Scientific RF protocol v2.1 (the public description "Oregon
+# Scientific RF Protocol Description", Gilles/alyer, and Oregon's sensor
+# formats): every bit is sent twice, inverted then plain; a preamble of
+# alternating bits, the sync nibble 0xA (sent LSB first: 0101, doubled
+# 10011001), then nibbles LSB first: sensor ID (4), channel (1), rolling
+# code (2), flags (1, bit 2 = battery low), then the sensor data (BCD
+# nibbles, least significant first) and a checksum byte (sum of the
+# nibbles, low nibble first). Temperature: 3 BCD nibbles (tenths first),
+# then a sign nibble (non-zero = negative); humidity: 2 BCD nibbles.
+# Channel: v2.1 sends 1 << (channel - 1).
+
+OOK_PIN, OOK_DIV = 8, 1
+OOK_OPTS = {"decodeas": "Manchester", "preamble": "1010", "preamlen": "7", "invert": "no"}
+OOK_PREAMBLE = "1010101"           # as the ook decoder shows it (bit 0 is the idle line)
+
+
+def oregon_bits(nibbles):
+    plain = "".join(format(n, "04b")[::-1] for n in nibbles)      # LSB first
+    return "01" * 12 + "10011001" + "".join(("1" if b == "0" else "0") + b for b in plain)
+
+
+def oregon_nibbles(sensor, ch, roll, flags, data):
+    nib = [int(c, 16) for c in sensor] + [ch] + [roll >> 4, roll & 15] + [flags] + data
+    s = sum(nib) & 0xFF
+    return nib + [s & 15, s >> 4]
+
+
+OREGON = [oregon_nibbles("1D20", 1, 0x5B, 0, [5, 1, 2, 0, 7, 4, 0]),    # +21.5 C, 47 %, ch 1
+          oregon_nibbles("EC40", 2, 0x3C, 4, [3, 5, 0, 8])]             # -5.3 C, ch 2, batt low
+
+
+async def ook_send(b, frames):
+    prog = stranger_program("ook/ook_tx.pasm")
+    await b.setup(0, prog, 0, EngineConfig(clkdiv=OOK_DIV, out_base=OOK_PIN, out_count=1,
+                                           set_base=OOK_PIN, set_count=1, autopull=True,
+                                           pull_thresh=16))
+    await b.start(1)
+    total = 0
+    for bits in frames:
+        words = [len(bits) - 1]
+        for i in range(0, len(bits), 16):
+            words.append(sum(int(c) << (15 - k) for k, c in enumerate(bits[i:i + 16])))
+        await b.send(0, words)
+        total += 8 + len(bits) + 1 + 9
+    await b.run(32 * total + 2000)
+
+
+async def oregon_scenario(b):
+    await ook_send(b, [oregon_bits(n) for n in OREGON])
+
+
+def oregon_checks():
+    fields, l2 = [], []
+    for nib in OREGON:
+        sid = "".join("%x" % n for n in nib[:4])
+        fields += ["Oregon v2.1 Preamble", "Sync", "SensorID: " + sid, "Ch: %x" % nib[4],
+                   "RollingCode: %x%x" % (nib[5], nib[6]), "Flags1: %x" % nib[7]]
+        fields += ["%x" % n for n in nib[8:]]
+        names = {"1d20": "THGN123N,THGR122NX,THGN123N,THGR228N - Temp_Hum",
+                 "ec40": "THN132N,THR238NF - Temp"}[sid]
+        ch = nib[4].bit_length()                                   # 1 << (ch - 1)
+        batt = "Low" if nib[7] & 4 else "OK"
+        t = nib[8] / 10 + nib[9] + nib[10] * 10
+        temp = ("-" if nib[11] else "+") + "%g" % t + "℃"
+        l2 += [names, "Ch %d" % ch, "Batt " + batt, temp]
+        if sid == "1d20":
+            l2.append("Hum %d%%" % (nib[12] + 10 * nib[13]))
+        c = sum(nib[:-2]) & 0xFF
+        l2.append("Checksum OK Calc %X Rx %X%X " % (c, nib[-1], nib[-2]))
+    return [Check({"field"}, fields, what="fields"), Check({"l2"}, l2, what="level 2")]
+
+
+# ook_vis shows the decoded bits as nibbles, and splits a frame into the
+# alternating preamble, a 4-bit sync and the data nibbles (its documented
+# defaults: Nibble - Hex, sync length 4, sync offset 0).
+
+def bitstr(v, n):
+    return format(v, "0%db" % n)
+
+
+VIS_FRAMES = ["1100" + bitstr(0xC0FFEE42, 32), "0101" + "1001" + bitstr(0x3C96, 16)]
+
+
+async def vis_scenario(b):
+    await ook_send(b, VIS_FRAMES)
+
+
+def vis_checks():
+    fields, l2 = [], []
+    for d in VIS_FRAMES:
+        s = OOK_PREAMBLE + d + "1"
+        fields += ["%x" % int(s[i:i + 4], 2) for i in range(0, len(s) - 3, 4)]
+        i = 1
+        while s[i] != s[i - 1]:                 # the alternating run
+            i += 1
+        data = s[i + 4:]
+        l2 += ["Preamble", "Sync"] + ["%x" % int(data[k:k + 4], 2)
+                                      for k in range(0, len(data) - 3, 4)]
+    return [Check({"field"}, fields, what="nibbles"), Check({"level2"}, l2, what="level 2")]
+
+
+# ----- pjon: PJON frames on PJDL (stranger base: pjdl, then pjon_link) -----
+# PJON protocol specification v4.0 (github.com/gioblu/PJON, specification/
+# PJON-protocol-specification-v4.0.md): receiver id, header (bit 1 TX info,
+# bit 4 port, bit 5 CRC32, bit 6 extended length), length (1 byte, 2 if
+# extended), CRC8 of the bytes so far, [sender id], [port, 2 bytes], payload,
+# then CRC8 (CRC32 if bit 5) of everything before it. PJON's CRC8 is
+# polynomial 0x97 (reflected, initial 0); CRC32 is IEEE 802.3, sent MSB
+# first. Id 0 is broadcast. PJDL v5.0 (PJDL specification, mode 1): each
+# byte is a sync pad then 8 data bits LSB first, a frame starts with 3 sync
+# pads.
+
+PJ_PIN, PJ_DIV = 12, 99
+
+
+def pjon_crc8(data):
+    crc = 0
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0x97 if crc & 1 else crc >> 1
+    return crc
+
+
+def pjon_frame(rx, header, tx, payload, port=None):
+    ext = header & 0x40
+    over = 1 + 1 + (2 if ext else 1) + 1 + 1 + (2 if port is not None else 0) + \
+        (4 if header & 0x20 else 1)
+    n = over + len(payload)
+    f = [rx, header] + ([n >> 8, n & 0xFF] if ext else [n])
+    f.append(pjon_crc8(f))
+    f.append(tx)
+    if port is not None:
+        f += [port >> 8, port & 0xFF]
+    f += list(payload)
+    if header & 0x20:
+        f += list((binascii.crc32(bytes(f)) & 0xFFFFFFFF).to_bytes(4, "big"))
+    else:
+        f.append(pjon_crc8(f))
+    assert len(f) == n
+    return f
+
+
+PJON_FRAMES = [pjon_frame(12, 0x02, 45, b"hello"),
+               pjon_frame(0, 0x12, 45, bytes([1, 2, 3]), port=8001),
+               pjon_frame(7, 0x62, 45, bytes(range(0x30, 0x44)))]
+
+
+async def pjon_scenario(b):
+    prog = stranger_program("pjdl-r4/pjdl_tx.pasm")
+    await b.setup(0, prog, 0, EngineConfig(clkdiv=PJ_DIV, out_base=PJ_PIN, out_count=1,
+                                           set_base=PJ_PIN, set_count=1, out_right=True))
+    await b.start(1)
+    await b.run(30_000)
+    for f in PJON_FRAMES:
+        await b.send(0, [(v << 1) | (1 if i == 0 else 0) for i, v in enumerate(f)])
+        for _ in range(10_000):
+            st = await b.status(0)
+            if st & (1 << 11) and (st & 0x801F) == 0 and not (st >> 5) & 7:
+                break
+            await b.run(1000)
+        else:
+            raise AssertionError("pjdl_tx did not finish")
+        await b.run(30_000)
+
+
+def pjon_checks():
+    flags = ["pkt_id", "len16", "crc32", "svc_id", "ack_mode", "ack", "tx_info", "bus_id"]
+    fields, rel = [], []
+    for f in PJON_FRAMES:
+        rx, h = f[0], f[1]
+        ext, crc32, port = h & 0x40, h & 0x20, h & 0x10
+        k = 4 if ext else 3
+        n = (f[2] << 8 | f[3]) if ext else f[2]
+        over = k + 1 + 1 + (2 if port else 0) + (4 if crc32 else 1)
+        rxt = "BC" if rx == 0 else str(rx)
+        cfg = " ".join(name if h >> (7 - i) & 1 else "-" for i, name in enumerate(flags))
+        payload = f[k + 2 + (2 if port else 0):-(4 if crc32 else 1)]
+        ptxt = " ".join("%02x" % x for x in payload)
+        end = int.from_bytes(bytes(f[-4:]), "big") if crc32 else f[-1]
+        fields += ["RX_ID " + rxt, "CFG " + cfg, "LENGTH %d (PAYLOAD %d)" % (n, n - over),
+                   "META_CRC %02x" % f[k], "TX_ID %d" % f[k + 1]]
+        if port:
+            fields.append("PORT %d" % (f[k + 2] << 8 | f[k + 3]))
+        fields += ["PAYLOAD " + ptxt, ("END_CRC %08x" if crc32 else "END_CRC %02x") % end]
+        rel.append("RX %s - TX %d - DATA %s" % (rxt, f[k + 1], ptxt))
+    return [Check({"rx_info", "hdr_cfg", "pkt_len", "meta_crc", "tx_info", "port", "pkt_id",
+                   "anon", "payload", "end_crc", "syn_rsp"}, fields, what="fields"),
+            Check({"relation"}, rel, what="relations")]
+
+
+# ----- the batch-3 list -----
+
+def uart_conv(pd, device, scenario, checks, rx=False, **kw):
+    kw.setdefault("base_opts", UART_OPTS)
+    return Conv(pd, device, scenario, checks, base="uart",
+                channels=UART_CH if rx else UART_TX_CH, **kw)
+
+
+STRANGER_NOTE = ("stranger base: the agent-written program in stranger/{} (not a shipped "
+                 "program), so this conversation is weaker evidence than the others")
+
+BATCH_REST = [
+    uart_conv("amulet_ascii", "Amulet LCD module (ASCII protocol)", amulet_scenario,
+              amulet_checks, rx=True, pd_opts={"ms_chan": "TX", "sm_chan": "RX"},
+              roles="Chronium is the host processor (uart_tx; uart_rx on engine 1 reads the "
+                    "replies); device: Amulet model that echoes each set command as its reply "
+                    "(command + 0x10)",
+              notes="set byte/word/string variable and their replies only; named decoder "
+                    "deviations, before the run: the get-variable commands are left out "
+                    "(handle_read uses an undefined name, pdata); SWVR parses nibbles as "
+                    "byte - 0x30, right only for digits 0-9, so the word value uses digits "
+                    "only; the decoder ignores the channel direction (both directions are "
+                    "decoded the same way)"),
+    uart_conv("arm_itm", "Cortex-M SWO (ITM/DWT packets)", itm_scenario, itm_checks,
+              roles="Chronium plays the target's SWO pin (UART/NRZ encoding); no device side",
+              notes="the decoder shows a software-source string only when a later packet "
+                    "breaks it, and drops it after a gap: the string is followed by >16 "
+                    "character times of idle, then a non-printable packet (spec-neutral; "
+                    "named before the run). PC/function lookup (objdump) not used"),
+    uart_conv("arm_tpiu", "CoreSight TPIU formatter on SWO", tpiu_scenario, tpiu_checks,
+              roles="Chronium plays the TPIU output (UART/NRZ); no device side",
+              notes="full sync, then two 16-byte frames back to back; stream option 1 (the "
+                    "decoder's default) selects the bytes compared"),
+    uart_conv("arm_etmv3", "ETMv3 trace port on SWO", etm_scenario, etm_checks,
+              pd_opts={"branch_enc": "alternative"},
+              roles="Chronium plays the ETM trace output (UART/NRZ); no device side",
+              notes="the 'pc' class is not compared: it needs the program image (objdump). "
+                    "Format-2 P-headers avoided (cycle-accurate mode only). Branch addresses "
+                    "use the alternative encoding (the decoder option branch_enc)"),
+    uart_conv("modbus", "Modbus RTU server", st.modbus_scenario, modbus_checks, rx=True,
+              base_opts={"baudrate": CLOCK / sc.UART_CPB, "stop_bits": 2.0},
+              problems={"cs-error", "sc-error", "error-indication"}, starred=True,
+              roles="Chronium is the client (uart_tx, 8N2); device: server model (UartSource, "
+                    "answers after the 3.5-character gap)",
+              notes="pemu.stacked's conversation, unchanged"),
+    uart_conv("pan1321", "Panasonic PAN1321 Bluetooth module", pan1321_scenario,
+              pan1321_checks, rx=True,
+              roles="Chronium is the host (uart_tx; uart_rx on engine 1 reads the replies); "
+                    "device: PAN1321 AT-command model (ROK at power-up, OK per command)",
+              notes="ROK is sent about 20 characters after power-up (after the host has set "
+                    "up its UART)"),
+    Conv("jtag_ejtag", "MIPS EJTAG TAP", ejtag_scenario, ejtag_checks, base="jtag",
+         base_opts={}, channels=JTAG_CH, trim=jtag_trim,
+         roles="Chronium is the probe (shipped jtag program); device: EJTAG TAP model with a "
+               "processor that enters debug mode on EjtagBrk and does one fetch and one store "
+               "through PrAcc",
+         notes="IDCODE 0x10000A6B is an example value, not a real part's. PREDICTED FAIL, "
+               "named before the run: the jtag decoder sends 'NEW STATE UPDATE-DR' before "
+               "that scan's DR TDI/TDO, so jtag_ejtag works on the previous scan's data: it "
+               "loses the first register name, labels each scan with the previous register "
+               "and parses the wrong bits as CONTROL. The expected list is the spec's (what "
+               "a correct decoder shows)"),
+    Conv("jtag_stm32", "STM32F1 JTAG chain", st.stm32_scenario, stm32_checks, base="jtag",
+         base_opts={}, channels=JTAG_CH, trim=jtag_trim, starred=True,
+         roles="Chronium is the probe (shipped jtag program); device: STM32F1 chain model "
+               "(boundary-scan TAP + Cortex-M3 JTAG-DP)",
+         notes="pemu.stacked's conversation, unchanged; the field check is filtered to the "
+               "BS-TAP and manufacturer texts (named)"),
+    Conv("ds28ea00", "DS28EA00 thermometer", st.ds28ea00_scenario, ds28ea00_checks,
+         base="onewire_link", base_opts={}, channels=OW_CH, rate=OW_RATE,
+         stack=OW_STACK + [("ds28ea00", {})], starred=True,
+         roles="Chronium is the 1-Wire master (shipped onewire program); device: "
+               "pemu's OneWireDevice",
+         notes="pemu.stacked's conversation, unchanged"),
+    Conv("ds2408", "DS2408 8-channel switch", ds2408_scenario, ds2408_checks,
+         base="onewire_link", base_opts={}, channels=OW_CH, rate=OW_RATE,
+         stack=OW_STACK + [("ds2408", {})],
+         roles="Chronium is the 1-Wire master; device: DS2408 model (registers, channel "
+               "access, activity latches, inverted CRC-16)",
+         notes="activity latch power-up value 00 is assumed. Named decoder deviations, "
+               "before the run: after F5 and C3 the decoder skips the first byte read (it "
+               "marks the start), so one 'Success' and two 'PIO sample' lines; the PIO "
+               "state byte after AAh (channel access write) gets no line"),
+    Conv("ds243x", "DS2432 SHA-1 EEPROM", ds2432_scenario, ds2432_checks,
+         base="onewire_link", base_opts={}, channels=OW_CH, rate=OW_RATE,
+         stack=OW_STACK + [("ds243x", {})],
+         roles="Chronium is the 1-Wire master; device: DS2432 model (scratchpad, memory, "
+               "inverted CRC-16)",
+         notes="copy scratchpad (needs the secret and SHA-1) is left out"),
+    Conv("cfp", "CFP optical module (MDIO clause 45)", cfp_scenario, cfp_checks, base="mdio",
+         base_opts={}, channels={"mdc": m_mdio.MDC, "mdio": m_mdio.MDIO},
+         roles="Chronium is the station manager (shipped mdio program); device: CFP MMD "
+               "model (clause 45 address/read/read-increment/write) on pemu's PHY timing",
+         notes="judgment call: the mdio program's read threshold Y is set to 0x2000 so the "
+               "clause 45 reads (OP 1x) read and address/write frames (OP 0x) write; that "
+               "is the program's documented threshold register, not a firmware change"),
+    Conv("usb_request", "USB low-speed HID device", usb_request_scenario, usb_request_checks,
+         base="usb_signalling", base_opts={"signalling": "low-speed"},
+         channels={"dp": sc.USB_DP, "dm": sc.USB_DM},
+         stack=[("usb_packet", {"signalling": "low-speed"}), ("usb_request", {})],
+         roles="Chronium is the host (usb_ls_tx on engine 0 sends; usb_ls_rx on engine 1 "
+               "records the bus for the host's checks); device: low-speed device model "
+               "(control transfers, SET_ADDRESS, SET_CONFIGURATION, EP1 interrupt IN)",
+         notes="the host waits for each EOP by polling the pins, then sends its ACK within "
+               "7.5 bit times (USB 2.0 7.1.19.1). usb_request names every non-control "
+               "transfer 'BULK' (its wording, used as is)"),
+    Conv("eeprom93xx", "93C46 Microwire EEPROM", eeprom93_scenario, eeprom93_checks,
+         base="microwire", base_opts={},
+         channels={"cs": MW_CS, "sk": MW_SK, "si": MW_SI, "so": U(MW_SO_UI)},
+         stack=[("eeprom93xx", {"addresssize": 6, "wordsize": 16, "format": "hex"})],
+         roles="Chronium is the controller (stranger microwire_tx); device: 93C46 x16 model "
+               "on ui_in[1]",
+         notes=STRANGER_NOTE.format("microwire") + "; the program has no input, so the host "
+               "checks the part's memory instead of the read data; write time shortened to "
+               "100 us"),
+    Conv("sipi", "SIPI (Zipwire) target", sipi_scenario, sipi_checks, base="lfast",
+         base_opts={}, channels={"data": LF_PIN},
+         roles="Chronium is the SIPI initiator (stranger lfast_tx); target replies not "
+               "decoded (one wire only)",
+         notes=STRANGER_NOTE.format("lfast") + "; frames are chosen so no header has 10 equal "
+               "bits in a row (the lfast decoder's edge timeout), asserted by the harness"),
+    Conv("ook_oregon", "Oregon Scientific v2.1 sensors", oregon_scenario, oregon_checks,
+         base="ook", base_opts=OOK_OPTS, channels={"data": OOK_PIN},
+         problems={"info"},
+         roles="Chronium plays two sensors' transmitters (stranger ook_tx); no device side",
+         notes=STRANGER_NOTE.format("ook") + "; not at Oregon's 1024 bit/s (the decoders "
+               "do not depend on the rate); 'info' (the ook decoder's error class) counts "
+               "as a warning"),
+    Conv("ook_vis", "OOK frames (visualiser)", vis_scenario, vis_checks, base="ook",
+         base_opts=OOK_OPTS, channels={"data": OOK_PIN}, problems={"info"},
+         roles="Chronium is the transmitter (stranger ook_tx); no device side",
+         notes=STRANGER_NOTE.format("ook") + "; frames chosen so the alternating preamble "
+               "ends where the 4-bit sync starts"),
+    Conv("pjon", "PJON devices on PJDL", pjon_scenario, pjon_checks, base="pjdl",
+         base_opts={"mode": 1}, channels={"data": PJ_PIN}, problems={"sync_loss"},
+         roles="Chronium is the sender (stranger pjdl_tx, mode 1); no replies (no ACK "
+               "requested)",
+         notes=STRANGER_NOTE.format("pjdl-r4") + "; pjdl's sync_loss class counts as a "
+               "warning"),
+]
+
+
+BATCHES = {"spi": BATCH_SPI, "i2c": BATCH_I2C, "rest": BATCH_REST}
 
 
 # ----- running one conversation under the GO rule -----
@@ -2616,6 +4286,8 @@ def run(conv, outdir=None):
     # 1. the conversation (host side + device model)
     try:
         trace = ind.record(conv.scenario, conv.after)
+        if conv.trim:
+            trace = conv.trim(trace)
     except AssertionError as exc:
         tb = traceback.extract_tb(exc.__traceback__)[-1]
         res.update(verdict="FAIL", reason=f"conversation: host assertion failed at line "
@@ -2629,7 +4301,7 @@ def run(conv, outdir=None):
     stack = [(pd, dict(o)) for pd, o in conv.stack]
     chain = " > ".join([conv.base] + [pd for pd, _ in stack])
     try:
-        r = sigrok.decode(conv.base, trace, conv.channels, CLOCK, conv.spi, stack=stack)
+        r = sigrok.decode(conv.base, trace, conv.channels, conv.rate, conv.spi, stack=stack)
     except Exception as exc:                          # noqa: BLE001
         res.update(verdict="HARNESS-FAULT", reason=f"stand-in could not run {chain}: "
                    f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
@@ -2640,7 +4312,7 @@ def run(conv, outdir=None):
         try:
             from . import sigrok_cli
             call = {"pd": conv.base, "trace": trace, "channels": dict(conv.channels),
-                    "samplerate": CLOCK, "options": dict(conv.spi),
+                    "samplerate": conv.rate, "options": dict(conv.spi),
                     "stack": stack, "_results": r,
                     "used": sorted({f"{conv.top}={c}" for chk in conv.checks()
                                     for c in chk.classes})}
@@ -2671,7 +4343,8 @@ def run(conv, outdir=None):
                          f"(lengths {len(got)} / {len(chk.want)})")
     allowed = conv.allowed or (lambda dec, cls, text: False)
     bad = [(ss, dec, d[0], d[1][0]) for ss, es, dec, kind, d in r
-           if kind == "ann" and d[0] in PROBLEMS and not allowed(dec, d[0], d[1][0])]
+           if kind == "ann" and d[0] in PROBLEMS | conv.problems
+           and not allowed(dec, d[0], d[1][0])]
     if bad:
         fails.append(f"{len(bad)} warning/error annotation(s): {bad[:3]}")
     res["seconds"] = round(time.time() - t0, 1)
