@@ -143,7 +143,7 @@ board UART again (`chronium.open_board_uart()`) after a reload.
 
 ## The clock
 
-The loader runs the chip at 50 MHz (`clock_project_PWM(50_000_000)`). The
+The TT demo board can supply 50 MHz (confirmed by the Tiny Tapeout team, Dec 2026). The loader runs the chip at 50 MHz (`clock_project_PWM(50_000_000)`). The
 SDK sets the RP2350 system clock to 100 MHz for this: the 12 MHz crystal
 through the PLL, divided by 2. The loader checks that the system clock
 divides exactly into a 50% duty clock, and stops the clock if it does not.

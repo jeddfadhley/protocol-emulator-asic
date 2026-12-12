@@ -39,7 +39,7 @@ Change a value there and every page and the meta description follow. Free-text p
 - `REV = "6053262"` in `components.py` pins every evidence link to an old commit. Point it at the lock tag.
 - Logo atomic number "68" and mass "50.00" in `brand/lockup.png`, `brand/tile-64.png`, the favicons and
   `apple-touch-icon.png`. They come from the brand generator kept outside this repository (`NUMBER`, `MASS_OPTIONS`); rerun and copy.
-- `og-trust.jpg` (social card): poster frame + name + one line, rendered 9 Dec; redo with the shipped scene.
+- `og-keepstime.jpg` (social card): poster frame + name + one line, rendered 9 Dec; redo with the shipped scene.
 - Hero video: `docs/media/video/synthwave.mp4` and `synthwave-poster.png` are a placeholder made from the
   preview GIF (nearest-neighbour 2×, H.264). Replace with the shipped scene's recording.
 - The playground page title still says "PEMU Playground" (its own template, `docs/playground/template.html`).
@@ -69,7 +69,7 @@ Done on `site-chronium`:
 
 Left:
 1. Placeholders in the table above: confirm or replace at the lock; then delete the `.todo-lock` rule.
-2. `REV` in `components.py` -> lock tag. Logo number/mass, `og-trust.jpg`, hero video (replace the preview clip with the shipped scene).
+2. `REV` in `components.py` -> lock tag. Logo number/mass, `og-keepstime.jpg`, hero video (replace the preview clip with the shipped scene).
 3. Bridge and USB cards: fill in when the demos and their tests are on the shipping branch, or drop the cards.
 4. `docs/figures/make_figures.py` (`can-ack.svg`, `ethernet.svg`) and `make_xray_figures.py` PNGs still light; no longer shown on the site, used only by Markdown docs on GitHub.
 5. Light twin of the figures for a printed write-up or README (owner decision 5): not made. Figures now carry a dark background on GitHub too.
@@ -89,8 +89,8 @@ comment at the top of `docs/judges.md`.
 | `RUN_MAIN_LONG` | lockstep-long run on main (lock candidate: 48377560550) |
 | `RUN_MAIN_SIGROK` | sigrok run on main (draw 2: 47897966685) |
 | `RUN_MAIN_REPRO` | reproduce run on main |
-| `RUN_MAIN_DOCS` | docs run on main (write-up PDF artifact) |
+| `RUN_MAIN_DOCS` | docs run on main |
 | `TAG` | lock tag |
 
 The expected outputs of the five checks were measured on release-prep 6eb4ebcf (Mac, 9 Dec); rerun on the tag.
-`writeup.pdf` is built by `tools/writeup_pdf.py` in the pages workflow (and as the `writeup-pdf` artifact of `docs`).
+The write-up is web only: no PDF is built or linked (owner, 11 Dec). `tools/writeup_pdf.py` stays in the repo, unused.

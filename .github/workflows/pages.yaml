@@ -94,25 +94,6 @@ jobs:
 
       - run: python3 docs/site/build_site.py site viewer
 
-      # The write-up as a PDF (docs/writeup.md with the site's styles, printed by headless Chrome)
-      - name: Write-up PDF
-        run: |
-          # The PDF depends only on the built write-up page and its styles/figures; reuse it when they are unchanged
-          KEY=$(python3 - <<'PY'
-          import hashlib, re, pathlib
-          site = pathlib.Path("site"); page = (site / "writeup.html").read_text(encoding="utf-8")
-          h = hashlib.sha256(page.encode() + pathlib.Path("tools/writeup_pdf.py").read_bytes())
-          for ref in sorted(set(re.findall(r'(?:src|href)="([^"#?]+)', page))):
-              f = site / ref
-              if f.is_file(): h.update(ref.encode() + f.read_bytes())
-          print(h.hexdigest()[:16])
-          PY
-          )
-          C="$HOME/pemu-pages-cache/pdf-$KEY.pdf"
-          if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ] && [ -f "$C" ]; then cp "$C" site/writeup.pdf; echo "PDF unchanged, reused"
-          else python3 tools/writeup_pdf.py site --max-pages 20
-               if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then mkdir -p "$HOME/pemu-pages-cache" && cp site/writeup.pdf "$C"; fi; fi
-
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

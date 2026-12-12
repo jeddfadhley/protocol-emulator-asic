@@ -174,7 +174,7 @@ REQUIRED = [
 def protocol_row():
     """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
     return ('<section class="proto" id="protocols"><p>' + escape(COUNT_PROGRAMS) + ' They cover 27 protocols, including UART, SPI, I²C, CAN and Ethernet, and all run in simulation. '
-            ' <a href="writeup.html#protocols">Programs and checks</a></p></section>')
+            ' <a href="new-protocols.html#every-program-with-its-size">Every protocol and program</a></p></section>')
 
 
 def limits_list():
@@ -184,10 +184,10 @@ def limits_list():
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
-    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#limits",
-    "limits-and-reproduction": "writeup.html#limits", "the-timing-guarantee": "verification.html#timing-proof",
+    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#what-it-does-not-do",
+    "limits-and-reproduction": "writeup.html#what-it-does-not-do", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
-    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#limits", "serial-playground": "playground/index.html", "timing": "playground/index.html",
+    "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#what-it-does-not-do", "serial-playground": "playground/index.html", "timing": "playground/index.html",
 }
 
 
@@ -478,6 +478,76 @@ def blind_steps():
         for i, ((head, say), icon) in enumerate(zip(cards, BLIND_ICONS))) + '</ol>')
 
 
+# The 3D layer view in the write-up's "Hardware and area" (owner, 11 Dec: in place of the static layer figure, which stays
+# its still, its fallback and the PDF's picture). Default look normal (owner, 11 Dec: the pixel look hides detail), with a
+# Look control (Normal, Pixel) and a Reset view button. Data: docs/media/chip3d/
+# from tools/chip3d_prep.py (the signed-off GDS). Script: chip3d.js with vendor/three-chip.min.js.
+# Every card states only what its linked page states. The card wording awaits the owner's read before any push.
+CHIP3D = "media/chip3d/"
+CHIP3D_LOOK = "normal"          # "pixel" or "normal"; the buttons switch live and ?chip=pixel picks the other on load
+# The pixel look's palette: the page background and card, one guide grey, the well, the layer key and the outline white.
+CHIP3D_PALETTE = "#100D12 #1C1920 #4A4452 #3A3150 #6A5AE0 #FF8095 #E9E7EC #C9A0FF #FF7AC8 #FF8A5A #FFAA55 #FFFFFF"
+# (pick, button label, swatch colour or None, card heading, what it is, card key)
+CHIP3D_PICKS = [
+    ("active", "Active", "#6A5AE0", "Active", "The silicon areas where the transistors are made.", "cells"),
+    ("poly", "Polysilicon", "#FF8095", "Polysilicon", "The transistor gates.", "cells"),
+    ("contacts", "Contacts and vias", "#E9E7EC", "Contacts and vias", "Posts that join each layer to the one above.", "cells"),
+    ("m1", "Metal1", "#C9A0FF", "Metal1", "The first metal layer, closest to the transistors.", "wires"),
+    ("m2", "Metal2", "#FF7AC8", "Metal2", "The second metal layer, for signal wiring.", "wires"),
+    ("m3", "Metal3", "#FF8A5A", "Metal3", "The third metal layer, for signal wiring.", "wires"),
+    ("m4", "Metal4", "#FFAA55", "Metal4", "The top layer this design draws. Its straps carry power. The layers above belong to Tiny Tapeout’s shared chip.", "pins"),
+    ("engines", "Engines", None, "Engines", "Three identical engines. Each runs its own program on its own pins. The outlines are approximate: squares where one engine owns 40% of the cell area.", "engines"),
+    ("memories", "Memories", None, "Memories", "Four SRAM blocks along the front edge.", "memories"),
+    ("pins", "Pins", None, "Pins", "All 43 signal pins enter along the back edge.", "pins"),
+]
+CHIP3D_FACTS = {
+    "cells": ("The file sent to the foundry was read back from its shapes. A solver proved it equal to the design.",
+              "verification.html#evidence", "How the layout was checked"),
+    "wires": (f"At {N['run-clock']}, every setup check passes under our own timing constraints. The worst setup slack is {N['sdc-50-worst']}.",
+              "#what-is-claimed-and-how-it-is-checked", "What is claimed, and how it is checked"),
+    "pins": (f"A solver proves that data cannot move a pin change to another clock tick. It covers all {N['pad-outputs']} protocol outputs. "
+             "It holds for programs whose branches and waits ignore the data.", "verification.html#timing-proof", "The proof"),
+    "engines": (f"The RTL equals the Python model on every clock, over {N['long-clocks']} random clocks.",
+                "verification.html#evidence", "What each check shows"),
+    "memories": ("Each engine reads its program from its own SRAM of 512 words × 16 bits. The taller block is the packet RAM, 1,024 words × 16 bits.",
+                 "tour.html", "Layout tour"),
+}
+CHIP3D_HONEST = "The live view is the whole v5-final layout, drawn from its GDS, with heights stretched about 20 times."
+
+
+def chip_figure(img, caption):
+    """The write-up's layer figure as the 3D view: the render stays as the still (first paint, reduced motion, no WebGL2,
+    print), the canvas fades in over it once chip3d.js has loaded. chip3d.js itself loads only when the figure comes near
+    the screen, so the page's first load does not grow."""
+    def button(pick, label, colour, attr="data-pick"):
+        sw = f'<i style="background:{colour}"></i>' if colour else ''
+        return f'<button type="button" {attr}="{pick}" aria-pressed="false">{sw}{escape(label)}</button>'
+    cards = "".join(
+        f'<div class="chip3d-card" data-card="{pick}" hidden><h3>{escape(head)}</h3><p>{escape(what)}</p>'
+        f'<p>{escape(CHIP3D_FACTS[key][0])}</p><p><a href="{CHIP3D_FACTS[key][1]}">{escape(CHIP3D_FACTS[key][2])}</a></p></div>'
+        for pick, _, _, head, what, key in CHIP3D_PICKS)
+    layers = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if c)
+    regions = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if not c)
+    looks = button("normal", "Normal", None, "data-look-pick") + button("pixel", "Pixel", None, "data-look-pick")
+    alt = re.search(r'alt="([^"]*)"', img).group(1)
+    still = re.sub(r'<img ', '<img class="chip3d-still" loading="lazy" decoding="async" ', img, count=1)
+    loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
+              's.src="chip3d.js";document.head.appendChild(s)};if(!("IntersectionObserver"in window))return go();'
+              'var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go()}},'
+              '{rootMargin:"600px"});o.observe(f)})()</script>')
+    return (f'<figure class="chip3d wu-chip3d" id="chip3d" data-look="{CHIP3D_LOOK}" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
+            f'data-palette="{CHIP3D_PALETTE}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
+            f'<div class="chip3d-stage">{still}</div>'
+            '<div class="chip3d-ui"><label class="chip3d-lift"><span>Lift the layers</span><input type="range" min="0" max="100" value="70"></label>'
+            f'<div class="chip3d-picks" role="group" aria-label="Layers">{layers}</div>'
+            f'<div class="chip3d-picks chip3d-regions" role="group" aria-label="Regions">{regions}</div>'
+            '<div class="chip3d-bar"><div class="chip3d-looks"><span class="chip3d-looks-label" id="chip3d-look-label">Look</span>'
+            f'<div class="chip3d-seg" role="group" aria-labelledby="chip3d-look-label">{looks}</div></div>'
+            '<button type="button" class="chip3d-reset">Reset view</button></div></div>'
+            f'<div class="chip3d-cards" aria-live="polite"><p class="chip3d-hint">Drag to turn it. Pick a layer or a region.</p>{cards}</div>'
+            f'<figcaption><p>{caption} <span class="screen-only">{escape(CHIP3D_HONEST)}</span></p></figcaption></figure>{loader}')
+
+
 # The layer render's colours (the render's own palette; private/drafts/demo-video/exploded/notes.md, "vapor" column).
 LAYERS = [("Active", "#6A5AE0"), ("Polysilicon", "#FF8095"), ("Contacts and vias", "#E9E7EC"), ("Metal1", "#C9A0FF"),
           ("Metal2", "#FF7AC8"), ("Metal3", "#FF8A5A"), ("Metal4", "#FFAA55")]
@@ -533,7 +603,7 @@ def results_page():
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten in Round 3 with the chip’s own programs for them withheld. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee. Of the {t("timing-writers")} shipped programs that drive pins, {t("timing-fixed")} carry it and the timing tool flags {t("timing-flagged")}. <a href="verification.html#guarantee">Which ones</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    return doc("Protocol results", f"sigrok is an open-source logic-analyser toolkit with 68 decoders that read logic signals. Fresh AI agents wrote a transmitter for each without seeing any program for its protocol. sigrok accepted {t('blind-total')} on the reference model. On the RTL over SPI, {t('rtl-all68')} decode. Of the {t('blind-new-count')} decoders the chip had no program for, sigrok accepted {t('blind-new-pass')} on the model and {t('rtl-new-pass')} on the RTL. Transmit only. <a href=\"#how-it-works\">How it counts</a>", signatures() + under,
+    return doc("Protocol results", f"sigrok is an open-source logic-analyser toolkit with 68 decoders that read logic signals. Fresh AI agents wrote a transmitter for each without seeing any program for its protocol. sigrok accepted {t('blind-total')} on the reference model. On the RTL over SPI, {t('rtl-all68')} decode. Of the {t('blind-new-count')} decoders the chip had no program for, sigrok accepted {t('blind-new-pass')} on the model and {t('rtl-new-pass')} on the RTL. The RTL’s 65 also includes ir_irmp, which is not among the counted ones. Transmit only. <a href=\"#how-it-works\">How it counts</a>", signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the tests work", blind_steps()
@@ -626,7 +696,7 @@ def judges_page():
          "Simulated", "results.html"),
         ("Protocols demonstrated", f"{N['protocols']} protocols",
          "Each of the nine protocols the competition names has a program.", "",
-         "Simulated", "writeup.html#protocols"),
+         "Simulated", "new-protocols.html#every-program-with-its-size"),
         ("Verification approach", f"{N['pad-outputs']} of {N['pad-outputs']}",
          f"On every protocol output, a solver proves that d{CLAIM_ONE[1:]}",
          f"This covers programs whose branches and waits ignore the data: {t('timing-fixed')} of the {t('timing-writers')} that drive pins.",
@@ -704,6 +774,8 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
     # So does "From model to layout": four columns squeeze to two or three words a line on a phone (round 9, judge 4).
     markup = re.sub(r'(id="from-model-to-layout".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
+    # So does the claim table, the write-up's spine: one card per claim (it is never folded, see fold below).
+    markup = re.sub(r'(id="what-is-claimed-and-how-it-is-checked".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
     # So does the Limits table: one card per limit.
     markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
@@ -716,7 +788,7 @@ def writeup_page(text, render, extra=None):
         rows = m.group(0).count("<tr>") - 1
         what = (f"Every result of the session ({rows}), each with its weak point" if "Weak point" in m.group(0)
                 else f"All {rows} checks, with their records")
-        return m.group(0) if rows <= 10 or "<th>Limit</th>" in m.group(0) else (f'<details class="table-fold"><summary>{what}</summary>'
+        return m.group(0) if rows <= 10 or "<th>Limit</th>" in m.group(0) or "<th>Claim</th>" in m.group(0) else (f'<details class="table-fold"><summary>{what}</summary>'
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
     markup = stat_tables(markup)
@@ -731,9 +803,9 @@ def writeup_page(text, render, extra=None):
     # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
     markup = phone_picture(markup)
-    # The layer render stands in a vaporwave frame: pixel pillars either side, a sun above, a grid floor under it.
-    markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="media/render/exploded/[^>]*>)',
-                    r'<figure class="wu-fig vframe"><span class="vf-stage"><i class="vf-sun"></i><i class="vf-col"></i>\1<i class="vf-col"></i></span>' + LAYER_KEY, markup)
+    # The layer render becomes the 3D view (chip_figure); the render stays its still and the PDF's picture.
+    markup = re.sub(r'<figure class="wu-fig">\s*(<img [^>]*src="media/render/exploded/[^>]*>)\s*<figcaption>(.*?)</figcaption></figure>',
+                    lambda m: chip_figure(m[1], m[2]), markup, count=1, flags=re.S)
     # The USB keyboard run of 10 Dec: the markdown shows the screenshot and links the clip; the site plays the clip next to
     # it in the site's own player (report.js, mediaPlayer). The clip's poster is its first frame, the board.
     usb = re.search(r'<figure class="wu-fig">\s*(<img [^>]*usb-keyboard-mac-textedit\.png[^>]*>)\s*<figcaption>.*?</figcaption></figure>', markup, flags=re.S)
@@ -787,7 +859,7 @@ def writeup_page(text, render, extra=None):
         hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
-               next_page("verification.html", "verification") + '<p class="wu-pdf"><a href="writeup.pdf">This write-up as a PDF</a></p>')
+               next_page("verification.html", "verification"))
 
 
 def stack_table(body):

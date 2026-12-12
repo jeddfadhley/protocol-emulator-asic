@@ -93,9 +93,9 @@ def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
 <title>{title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#100D12">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}"><meta property="og:url" content="{SITE}{path}">
-<meta property="og:image" content="{SITE}og-trust.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="{SITE}og-keepstime.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CHRONIUM beside a pixel-art VGA scene from the chip: a car on a road toward a striped sun"><meta property="og:site_name" content="Chronium">{canonical}
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og-trust.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og-keepstime.jpg">
 <meta name="twitter:description" content="{description}"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="transition.css">{VT_JS}{tags}</head>
@@ -314,7 +314,7 @@ def publish_tools(out):
         desc = found[1] if found else DESC
         social = (f'<meta property="og:type" content="website"><meta property="og:title" content="{title}">'
                   f'<meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{tool}/index.html">'
-                  f'<meta property="og:image" content="{SITE}og-trust.jpg"><meta property="og:image:width" content="1200">'
+                  f'<meta property="og:image" content="{SITE}og-keepstime.jpg"><meta property="og:image:width" content="1200">'
                   f'<meta property="og:image:height" content="630"><meta property="og:site_name" content="Chronium">'
                   f'<link rel="canonical" href="{SITE}{tool}/index.html"><meta name="twitter:card" content="summary_large_image">'
                   '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml">'
@@ -373,7 +373,11 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / asset, out / asset)
         if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
             shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
-    for name in ["report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-trust.jpg", "favicon.svg",
+    # The 3D layer view (front.py chip_band): its data, its script and the vendored three.js bundle with licence and hash.
+    for f in sorted((DOCS / "media/chip3d").iterdir()):
+        (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, out / "media/chip3d" / f.name)
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -394,7 +398,7 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a programmable protocol chip with timing you can trust", landing(), "index.html", ["report.js"],
+    (out / "index.html").write_text(page("Chronium: a verified protocol emulator that keeps time", landing(), "index.html", ["report.js"],
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],

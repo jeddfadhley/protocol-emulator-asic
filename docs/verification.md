@@ -93,8 +93,12 @@ counted through Round 3 gave 57 of 60 ([blind-controls.md](blind-controls.md)). 
 SPI cannot refill their FIFO fast enough; dcf77 misses its first minute
 marker at its 10 kHz clock. The 68 are the 60 counted through Round 3 and
 Round 4's eight attempts. One of those eight, ir_irmp, is not among the
-counted 67. No attempt has been rerun on the FPGA board,
-though stranger/README.md rule 8 asked for it.
+counted 67, so of the 50 decoders the chip had no program for, 47 decode
+on the RTL and 46 of the counted 49 do.
+
+**On the FPGA board.** Round 6 ran 37 of the attempts on a Basys 3: 19 of 37
+decode, by one judge of the planned two, against a prediction of 31
+([results](../stranger/ROUND6-BOARD-RESULTS.md)).
 
 **Judges.** Every counted trace decodes the same in sigrok-cli built from
 source (run [48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) for the 60; Round 4's seven
@@ -620,7 +624,7 @@ GDS wiring and cell shapes, and SRAM internals stay unchecked.
 
 ## Lab session, 10 December: every result
 
-The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in four results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
+The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in three results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
 
 | # | Result | Measured | Weak point | Data |
 |---|---|---|---|---|

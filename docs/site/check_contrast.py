@@ -19,6 +19,7 @@ PAIRS = [
     ("muted", "bg", "player time, input border", True), ("track", "bg", "player seek track (unplayed)", True),
     ("track", "card", "player seek track on cards", True), ("link", "bg", "player seek track (played)", True), ("guide", "card", "figure guides (decorative)", None),
     ("rule", "bg", "dividers (decorative)", None),
+    ("bg", "link", "3D view, the chosen look", False), ("link", "card", "3D view, look buttons and frame", False),
 ]
 
 

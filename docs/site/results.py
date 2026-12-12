@@ -132,7 +132,7 @@ def figure(live):
     plus = (f'<p class="lab sg-plus"{K(o=[(follow[0] - 0.01, 0), (follow[0] + 0.02, 1)]) if live else ""}>+{len(follow)} follow-up</p>'
             if follow else "")
     dim = K(o=[(0.9, 1), (1.2, 0.5)]) if live else ""
-    chips = "".join(f'<li><a href="writeup.html#protocols" data-pick="{d}" title="Show {p} on the scope">{p}</a></li>' for p, d in BUILT_IN)
+    chips = "".join(f'<li><a href="new-protocols.html#every-program-with-its-size" data-pick="{d}" title="Show {p} on the scope">{p}</a></li>' for p, d in BUILT_IN)
     base = (f'<div class="stat sg-base"{dim}><p class="lab">A typical microcontroller</p>'
             f'<ul class="sg-built" aria-label="Built-in serial peripherals">{chips}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')

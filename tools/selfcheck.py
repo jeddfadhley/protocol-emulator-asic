@@ -82,60 +82,85 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
                   r"real gate delays"]
 STORY_FIRST = ["docs/info.md"]   # must contain STORY_SENTENCE verbatim (README and write-up: numbers only, check_lead)
-LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets)
+LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets, "What it does not do")
 
 # docs/writeup.md phrase -> sitenums key, as for the README. Each pattern holds a number and the few words that say
 # which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
-    (r"guaranteed clock is (\d+ MHz)", "run-clock", None),
+    (r"wrote programs for (\d+) decoders it had no program for", "blind-new-count", None),
+    (r"design clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
-    (r"The other (\d+) carry the guarantee", "timing-fixed", None),
-    (r"It passes (\d+) of the \d+ programs", "timing-fixed", None),
-    (r"It passes \d+ of the (\d+) programs", "timing-writers", None),
-    (r"flags programs like these, (\d+) in all", "timing-flagged", None),
-    (r"All ([\d,]+) edges fell on a tick", "timing-edges", None),
+    (r"(\d+) of the \d+ shipped programs that drive pins", "timing-fixed", None),
+    (r"\d+ of the (\d+) shipped programs that drive pins", "timing-writers", None),
+    (r"The other (\d+) are flagged", "timing-flagged", None),
+    (r"tried ([\d,]+) program variants", "enum-variants", None),
+    (r"\[(\d+ of \d+)\]\([^)]*\) pass with wire delays", "glw-count", None),
+    (r"The (\d+) full programs ran with cell delays", "glp-programs", None),
+    (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
+    (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
+    # Round 6 on the board, said once in the opening and explained in the new-protocols section.
+    (r"Round 6 ran (\d+) of those transmitters", "round6", lambda v: v.split(" of ")[1]),
+    (r"prediction of (\d+) passes", "round6-predicted-pass", None),
+    (r"There (\d+) decoded", "round6", lambda v: v.split(" of ")[0]),
+    (r"decoded, (\d+) failed", "round6-fail", None),
+    (r"and (\d+) hit faults", "round6-harness", None),
+    (r"host read took (\d+ ms)", "round6-link-ms", None),
+    (r"for (\d+) of the \d+ unexpected failures", "round6-shown", None),
+    (r"for \d+ of the (\d+) unexpected failures", "round6-unexpected", None),
+    # The one count table (model / RTL / board x new 50 / rewritten 18 / all 68): every cell follows from sitenums.
+    (r"\| Python model, first attempt \| (\d+) \| \d+ \| \d+ \|", "blind-first", lambda v: str(int(v) - int(N["blind-shipped"]))),
+    (r"\| Python model, first attempt \| \d+ \| (\d+) \| \d+ \|", "blind-shipped", None),
+    (r"\| Python model, first attempt \| \d+ \| \d+ \| (\d+) \|", "blind-first", None),
+    (r"\| Python model, after retries \| (\d+) \| \d+ \| \d+ \|", "blind-new-pass", lambda v: v.split(" of ")[0]),
+    (r"\| Python model, after retries \| \d+ \| (\d+) \| \d+ \|", "blind-shipped", None),
+    (r"\| Python model, after retries \| \d+ \| \d+ \| (\d+) \|", "blind-total", lambda v: v.split(" of ")[0]),
+    (r"\| RTL through the SPI pins \| (\d+) \| \d+ \| \d+ \|", "rtl-all68", lambda v: str(int(v.split(" of ")[0]) - int(N["blind-shipped"]))),
+    (r"\| RTL through the SPI pins \| \d+ \| (\d+) \| \d+ \|", "blind-shipped", None),
+    (r"\| RTL through the SPI pins \| \d+ \| \d+ \| (\d+) \|", "rtl-all68", lambda v: v.split(" of ")[0]),
+    (r"\| FPGA board, one judge, \d+ run \| [^|]+\| [^|]+\| (\d+ of \d+) \|", "round6", None),
+    (r"\| New (\d+) \| Rewritten \d+ \|", "blind-new-count", None),
+    (r"\| New \d+ \| Rewritten (\d+) \|", "blind-shipped", None),
+    (r"The (\d+) includes `ir_irmp`", "rtl-all68", lambda v: str(int(v.split(" of ")[0]) - int(N["blind-shipped"]))),
+    (r"so (\d+) counted ones pass on both", "rtl-new-pass", lambda v: v.split()[0]),
+    (r"(\d+) of the \d+ decode again", "rtl-new-pass", lambda v: v.split()[0]),
+    (r"tool passed ([\d,]+) variants", "enum-qualified", None),
+    (r"left ([\d,]+) unfinished", "enum-incomplete", None),
+    (r"\[(\d+ of \d+) do\]", "gl60-count", None),
+    (r"\[(\d+) violations\]", "glw-violations", None),
+    (r"Of the (\d+) left", "mutate-survivors", None),
+    (r"\[(\d+) change no output", "mutate-equivalent", None),
+    (r"and (\d+) were test gaps", "mutate-gaps", None),
+    (r"as low as (-[\d.]+ ns)", "input-hold", None),
+    (r"output at ([\d,]+ to [\d,]+ clocks)", "bridge-window", None),
+    (r"The 50 are (\d+ protocols and \d+ measurement decoders)\.", "blind-new", None),
+    (r"Placed cells take ([\d.]+%) of the core", "area-util", None),
+    (r"All ([\d,]+) edges of shipped programs fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
-    (r"\[\d+ of the (\d+) runs\]", "witness-folders", None),
-    (r"\[(\d+) of the \d+ runs\]", "witness-recorded-fail", None),
-    (r"Catalogue of (\d+) protocols", "protocols", None),
-    (r"device (\d+); keyboard", "usb-dev", None),
-    (r"keyboard (\d+) \|", "usb-hid", None),
-    (r"`eth_tx_fcs` (\d+)", "eth-tx-fcs", None),
-    (r"`eth_rx_line` (\d+)", "eth-rx-line", None),
-    (r"`can_rx_line` (\d+)", "can-rx-line", None),
-    (r"they accepted (\d+ of \d+)\.", "blind-total", None),
-    (r"\| All (\d+) \| (\d+), of which", "blind-total", lambda v: tuple(reversed(v.split(" of ")))),
-    (r"of which (\d+) by the first agent", "blind-first", None),
-    (r"and (\d+) by a second", "blind-second", None),
-    (r"had no program for (\d+) of its decoders", "blind-new-count", None),
-    (r"the decoders accepted (\d+)\. Over the full set", "blind-new-pass", lambda v: v.split(" of ")[0]),
-    (r"\| (\d+) decoders the chip had no program for \| (\d+) \|", "blind-new-pass", lambda v: tuple(reversed(v.split(" of ")))),
-    (r"\| (\d+) protocols the chip already ran, rewritten \| \d+ \|", "blind-shipped", None),
-    (r"\| \d+ protocols the chip already ran, rewritten \| (\d+) \|", "blind-shipped", None),
-    (r"\| (\d+) of the 68 blind targets were new", "blind-new-count", None),
+    (r"\[\d+ of the (\d+) published board records\]", "witness-folders", None),
+    (r"\[(\d+) of the \d+ published board records\]", "witness-recorded-fail", None),
+    (r"the decoders accepted (\d+ of \d+)\.", "blind-total", None),
+    (r"The (\d+) were accepted on the chip's Python model", "blind-new-pass", lambda v: v.split(" of ")[0]),
+    (r"and \[(\d+) worked\]", "blind-new-pass", lambda v: v.split(" of ")[0]),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
-    (r"every (\d+) to 160 clocks", "flexray-clocks", None),
-    (r"register write takes about (\d+) clocks", "spi-write-clocks", None),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
-    (r"(\d+ of \d+) chip tests pass at three corners", "gl-timed-count", None),
-    (r"in (\d+) simulations", "gl-xprop-sims", None),
+    (r"\[(\d+ of \d+)\]\([^)]*\) pass at three corners", "gl-timed-count", None),
     (r"caught (\d+ of \d+)\]", "mutate-blind", None),
     (r"worst setup slack is (\+[\d.]+ ns)", "sdc-50-worst", None),
-    (r"about (\d+ mW)", "power-typ", None),
-    (r"The core is ([\d,]+) µm²", "area-core", None),
+]
+
+# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
+VERIFICATION_NUMS = [
+    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
+    # The area table left the write-up with the rewrite of 11 Dec (the write-up links this section).
+    (r"the core is ([\d,]+) µm²", "area-core", None),
     (r"\| SRAM macros [^|]*\| 4 \| ([\d,]+) \|", "area-macros", None),
     (r"\| Logic [^|]*\| ([\d,]+) \|", "area-logic", None),
     (r"\| Flip-flops and latches \| ([\d,]+) \|", "area-flops", None),
     (r"\| Timing-repair buffers [^|]*\| ([\d,]+) \|", "area-repair", None),
     (r"\*\*Placed total\*\* \| \*\*([\d,]+)\*\*", "area-cells", None),
     (r"\*\*Placed total\*\* \| \*\*[\d,]+\*\* \| \*\*[\d,]+\*\* \| \*\*([\d.]+%)\*\*", "area-util", None),
-]
-
-# Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.
-VERIFICATION_NUMS = [
-    (r"\| Other buffers and clock tree \| ([\d,]+) \|", "area-otherbuf", None),
     (r"all (\d+) planted errors are caught", "isa-mutations", lambda v: v.split()[0]),
     (r"put (5,000 of 5,000) frames", "bridge-board", None),
     (r"every reply starts (\d+) clocks", "usb-reply-clocks", None),
@@ -212,6 +237,34 @@ def check_soak(bad):
         bad.append(f"board-soak: {len(rows)} rerun rows, sitenums soak-reruns is {N['soak-reruns']}")
     if "(board-soak.md)" not in (ROOT / "docs" / "verification.md").read_text():
         bad.append("verification: docs/verification.md does not link board-soak.md")
+
+
+def check_chip3d(bad):
+    """The 3D layer view: its data and the vendored three.js match their SHA256SUMS, the data comes from the signed-off
+    GDS (the file docs/layout-eq.md reads back), and no site page loads a script from another host."""
+    import hashlib
+    import json
+    for d in (ROOT / "docs/media/chip3d", ROOT / "docs/site/vendor"):
+        sums = (d / "SHA256SUMS").read_text().splitlines()
+        listed = set()
+        for line in sums:
+            m = re.match(r"([0-9a-f]{64})  (\S+)$", line)
+            if not m:
+                continue
+            listed.add(m.group(2))
+            f = d / m.group(2)
+            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != m.group(1):
+                bad.append(f"chip3d: {f.relative_to(ROOT)} does not match {d.relative_to(ROOT)}/SHA256SUMS")
+        for f in d.iterdir():
+            if f.name != "SHA256SUMS" and f.name not in listed:
+                bad.append(f"chip3d: {f.relative_to(ROOT)} is not in SHA256SUMS")
+    meta = json.loads((ROOT / "docs/media/chip3d/chip3d.json").read_text())
+    if meta["gds_sha256"][:8] not in (ROOT / "docs/layout-eq.md").read_text():
+        bad.append("chip3d: chip3d.json gds_sha256 is not the GDS that docs/layout-eq.md reads back")
+    for f in sorted((ROOT / "docs/site").glob("*.py")):
+        for i, line in enumerate(f.read_text().splitlines(), 1):
+            if re.search(r"<script[^>]*\ssrc=[\"'](https?:)?//", line):
+                bad.append(f"{f.relative_to(ROOT)}:{i}: loads a script from another host")
 
 
 POWER_ROWS = [("idle after reset", "power-idle"), ("UART TX 115200", "power-uart"), ("VGA on engines", "power-vga"),
@@ -413,6 +466,7 @@ def main():
     check_writeup(bad)
     check_power(bad)
     check_soak(bad)
+    check_chip3d(bad)
     for b in bad:
         print(b)
     print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")
