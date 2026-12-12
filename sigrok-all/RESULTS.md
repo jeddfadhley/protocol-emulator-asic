@@ -198,30 +198,10 @@ We did not change the conversations to suit the decoder.
 - mlx90614: the FAIL was predicted in the notes (see the table above). It is not
   asserted away: the expected list is the datasheet's.
 
-## Not yet done (next steps)
+## RTL and sigrok-cli: see "RTL and the real sigrok-cli" at the end
 
-- **sigrok-cli (CI):** `build/sigrok-all/spi/manifest.json` has the same
-  layout as `pemu.sigrok_cli` exports (`P`/`A` arguments, stand-in rows).
-  `python3 -m pemu.sigrok_cli compare build/sigrok-all/spi/manifest.json`
-  should work as is. It needs a step in `.github/workflows/sigrok.yaml` that
-  runs `pemu.sigrok_all --batch spi` before the compare. Not run yet.
-- **RTL step (cocotb, GitHub-hosted CI only, `src/` at `v5-final`
-  unchanged):** this needs a cocotb test that runs each conversation's
-  `scenario(bench)` against the RTL bench. The scenarios use only the
-  host API (`setup/start/write/send/drain/run`, `gpio` devices), which the
-  RTL bench should provide as in the other RTL suites. The RTL trace must
-  then be recorded with `sigrok.Trace`, and `sigrok_all.run`'s judging step
-  run on it; that means splitting `run()` into record and judge, so the
-  judge can take a trace from either bench. Points to check: the CS-pin GPIO
-  writes and the OE switch in the middle of a frame (ADNS-5020) over the
-  RTL host bus; the 600 µs WS2801 latch wait (30k clocks, which is fine);
-  `nrf24l01`'s CE on uio[6]. Not started.
-- Batch 2 (I2C, 17): model side done (above). Its sigrok-cli compare and RTL
-  step are not run yet; the same notes as batch 1 apply
-  (`build/sigrok-all/i2c/manifest.json`; check that sigrok-cli can stack on
-  i2cdemux, which registers its outputs at decode time).
-- Batch 3 (the rest, 18): model side done (below). Its sigrok-cli compare and RTL
-  step are not run yet (`build/sigrok-all/rest/manifest.json`).
+(This section used to list the RTL and sigrok-cli steps as not done. Both ran
+on 2026-12-12; the results are at the end of this file.)
 
 ## Batch 3, the rest (18): Python model, stand-in judge
 
@@ -366,3 +346,82 @@ Every other first-run FAIL or HARNESS-FAULT was in our harness or models (or,
 for nrf905, a decoder crash, which the framework labels HARNESS-FAULT). The
 latest row is from running all three batches once on the same code
 (`--batch spi`, `i2c`, `rest`).
+
+## RTL and the real sigrok-cli (all 57, CI, 2026-12-12)
+
+Workflow: `.github/workflows/sigrok-all.yaml`. The workflow and the harness glue
+(`test/test_sigrok_all_rtl.py`, `test/sigrok_all_rtl.py`, and `sigrok_all.run()`
+split into record + `judge()` + `go()`) were committed in `95380105`, with a
+one-shard manifest fix in `1c810524`, **before** the run of record. Two smoke runs on
+ad5626 + mlx90614 (48906602511, 48911725006) are not counted.
+
+- **Model:** `sigrok_all --batch spi|i2c|rest` on a GitHub runner (the current harness,
+  i.e. after the batch follow-ups). Traces exported as `.sr`.
+- **RTL:** `src/` checked equal to tag `v5-final` (f730c7fc) in every job. Verilator
+  (OSS CAD Suite 2026-11-01), cocotb, `tb.v`, the same scenario and device model,
+  **every host access over the chip's SPI port** (`test/rtl_bench.py`, SCK = clk/8).
+  The RTL trace is judged by the same code (`sigrok_all.judge`). No lockstep with the
+  model in this run. 8 shards.
+- **sigrok-cli:** 0.7.2 + libsigrokdecode built at the pinned commit (sigrok.yaml's
+  build and cache key), on every exported trace, model and RTL. Its annotations are
+  judged by the same GO rule (`sigrok_all --cli-judge`) and compared with the
+  stand-in's, all decoders and classes: any difference is **judges disagree**.
+
+This is the **first RTL run** of these conversations, and it used the fixed harness
+(after the batch 1 and batch 3 follow-ups). The model first runs above stay the
+model's result of record.
+
+### Run of record: 48913141967 (commit 7e4fbd72)
+
+Full table: [ci-48913141967.md](ci-48913141967.md).
+
+| | PASS | FAIL | HARNESS-FAULT | no trace |
+|---|---|---|---|---|
+| Model (stand-in) | 54 | 3 | 0 | |
+| RTL (stand-in) | **50** | **6** | **1** | |
+| sigrok-cli on the model traces | 52 | 5 | | |
+| sigrok-cli on the RTL traces | 48 | 7 | | 2 |
+
+sigrok-cli's annotations equalled the stand-in's on 55 of 57 model traces and 52 of
+55 RTL traces. **Judges disagree:** i2cfilter and i2cdemux (both traces: sigrok-cli
+exit 1, no annotations) and sipi (RTL trace only, one end sample).
+
+Every non-PASS on the RTL, with the diagnosis made after the run:
+
+| Decoder | RTL | Diagnosis (after the run) |
+|---|---|---|
+| mlx90614 | FAIL | The decoder, as on the model (below). sigrok-cli: the same. |
+| nunchuk | FAIL | The decoder, as on the model. sigrok-cli: the same. |
+| jtag_ejtag | FAIL | The decoder, as on the model. sigrok-cli: the same. |
+| ad79x0 | FAIL (3 "Complete conversion" lines missing) | The decoder counts a frame's bits by time: `(CS rise - first bit) // bit time` must be exactly 16. Over SPI the host raises CS about 900 clocks after the last bit (the model bench: within one bit), and the two bytes have a 76-clock gap. The 16 bits on the wire are right and the voltages match. A host-speed effect against a timing-based decoder rule; not changed. |
+| sipi | FAIL (frames garbled, 3 warnings) | Stranger base. The host pushes each frame's words while `lfast_tx` is already sending; over SPI the pushes are slower than the line, so the program runs dry inside a frame and the line stalls. A host-speed effect on our harness; not changed. On this broken trace the two judges differ by 6 samples on one payload end (judges disagree). |
+| usb_request | FAIL (host assertion: no end of packet on the bus) | Our host polls the pins over SPI (one read is about 220 clocks) for an EOP whose SE0 lasts 67 clocks, so it misses it. The low-speed host as written needs a faster host than SPI gives; the ACK-within-7.5-bits rule (noted above) is the same limit. Not changed. |
+| pan1321 | HARNESS-FAULT (RX FIFO: got 0 of 5 words) | Our device model: it sent its power-up message at a fixed clock after reset. Over SPI the host's setup takes much longer, so the message went out before `uart_rx` ran. |
+
+### Follow-up 1 (harness fixes only): 48920606840 (fixes `fe65f55f`, run on `79eb60f1`)
+
+Full table: [ci-48920606840.md](ci-48920606840.md). Two fixes, no expected annotation changed:
+
+- pan1321: the device model times its power-up message from the host's TX going high.
+- the sigrok-cli judge leaves annotation-less decoders (i2cfilter, i2cdemux) out of `-A`.
+  sigrok-cli had exited 1 with no annotations; with the fix both pass and match the
+  stand-in, so the cause was our command line, not the decoders.
+
+| | PASS | FAIL | HARNESS-FAULT | no trace |
+|---|---|---|---|---|
+| Model (stand-in) | 54 | 3 | 0 | |
+| RTL (stand-in) | **51** | **6** | **0** | |
+| sigrok-cli on the model traces | 54 | 3 | | |
+| sigrok-cli on the RTL traces | 51 | 5 | | 1 |
+
+sigrok-cli's annotations equalled the stand-in's on **57 of 57** model traces and 55
+of 56 RTL traces (sipi, the broken RTL trace above, is the one). The first-run table
+stays the result of record.
+
+### The three decoder bugs, in the real sigrok-cli
+
+On mlx90614, nunchuk and jtag_ejtag, sigrok-cli built at the pinned commit gives
+**exactly the stand-in's annotations** on both the model and the RTL traces, in both
+runs, so the three FAILs are the decoders' behaviour, not our stand-in's. Upstream
+HEAD of libsigrokdecode is still 71f45144 on 2026-12-12 (`git ls-remote`), so all
+three are unfixed upstream. Causes in docs/sigrok-all.md.
