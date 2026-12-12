@@ -55,3 +55,19 @@ Otherwise r6_ft, its thresholds and today's firmware stay, the vote change is re
 
 ### What the result means
 Whatever the outcome, a CV estimate on data that earlier rounds partly looked at is optimistic relative to a new sealed test, and sources within a family share authors, tools and devices, so held-out sources are not fully independent. No reruns, no extra candidates, no threshold or rule changes after training; a crash is a harness fault and may be fixed and rerun, labelled. Results go in a dated Result section below; this rule section is not edited.
+
+## Data counts (2026-12-12, no model; committed before any round-9 training)
+`round9 build` + `round9 counts` (local build, data fingerprint `1b0c610e7ed9457d`; the CI build must print the same):
+- LA: 2,265 wires from 162 source keys (sigrok 104, r6 39, r7 18, VEVOR 1): 1,366 scored (NRZ 562, PERIODIC 374, BUS 319, MANCH 45, PULSE 36, PWMBIT 19, ONEWIRE 11) + 899 negative wires. First 5 windows: 7,808 windows (3,921 of 128 runs, 2,208 shorter, 1,679 abandoned); 245 wires give no window; 942 give fewer than 5. The FRESH4 files give 69 scored wires (= round 8's 69).
+- IR: 48,920 labelled recordings (49,437 official + 10,307 UberGuidoZ raw entries read); scored (first 3 per file): 11,527 PULSE + 1,158 MANCH.
+- Per fold (scored LA wires by family / negatives / IR scored / source keys incl. IR brands):
+
+| fold | BUS | PERIODIC | NRZ | MANCH | PULSE | PWMBIT | ONEWIRE | NEG | IR | keys |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 98 | 99 | 49 | 17 | 13 | 8 | 8 | 121 | 1,265 | 149 |
+| 1 | 26 | 26 | 178 | 15 | 17 | 8 | 0 | 144 | 2,282 | 147 |
+| 2 | 39 | 39 | 67 | 0 | 2 | 0 | 3 | 159 | 7,433 | 149 |
+| 3 | 102 | 110 | 235 | 9 | 2 | 2 | 0 | 374 | 717 | 150 |
+| 4 | 54 | 100 | 33 | 4 | 2 | 1 | 0 | 101 | 988 | 153 |
+
+Folds are unbalanced (hash, as declared, no moves): PWMBIT has 19 wires in 4 folds; ONEWIRE 11 wires in 2; MANCH none in fold 2.
