@@ -255,7 +255,7 @@ def evidence_detail():
         ("New protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + f" {run('rtl-all68-run', 'RTL run')}",
-         "Receivers and real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode.", '<a href="results.html">Results</a>'),
+         f"Real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode. Receivers were tested separately: in a kit-only blind round, {t('receive-pass')} of {t('receive-drawn')} drawn protocols were received exactly on the model and the RTL, judged against hidden signals checked by sigrok.", '<a href="results.html">Results</a>'),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run). "
@@ -293,7 +293,7 @@ def evidence_plain():
         (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
          "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
         (f"{t('blind-total')} sigrok decoders accept a transmitter that a fresh AI agent wrote without seeing any program for its protocol, on the model.",
-         f"Receivers and real devices. On the RTL over SPI, 65 of the 68 decode. Among new targets, {t('rtl-new-decoded')} decode on RTL, including the uncounted follow-up."),
+         f"Real devices. Receivers only in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} passed in simulation. On the RTL over SPI, 65 of the 68 decode. Among new targets, {t('rtl-new-decoded')} decode on RTL, including the uncounted follow-up."),
         (f"{t('reflex-band')}, one clock, is the width of the chip’s reaction-time band on the board. During program writes, 8 of 20,000 edges came one clock later.",
          "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
         (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",

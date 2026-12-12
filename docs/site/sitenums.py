@@ -290,6 +290,13 @@ N = {
     "reset-sweep-run": 48646348452,
     "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (depth or time limit), 0 FAIL; ni-all branch formal/niall/RULES.md
     "ni-all-pass": "9 of 17",
+    # Receive round (stranger/RECEIVE-PREREG.md, pre-registered at 71baeea0; results stranger/RECEIVE-RESULTS.md): 8 drawn by
+    # drand quicknet 34706812; model verdicts stranger/results-receive/model-verdicts.txt; RTL reruns and both sigrok-cli
+    # builds in receive.yaml run 48807536113 on 43ed1cf7 (all 8 PASS, RTL = model on every clock). Prediction 3 of 8.
+    "receive-run": 48807536113,
+    "receive-drawn": "8",
+    "receive-pass": "8",
+    "receive-predicted": "3",
     "recogniser-run": 48981304254,  # test run on nn-round9 cb6ce5dc (r9_n1 weights): test_recogniser_* incl. vote_v9 on the RTL
     "ni-all-unknown": "8",
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68

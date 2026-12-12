@@ -150,6 +150,10 @@ WRITEUP_NUMS = [
     (r"\[(\d+ of \d+)\]\([^)]*\) pass at three corners", "gl-timed-count", None),
     (r"caught (\d+ of \d+)\]", "mutate-blind", None),
     (r"worst setup slack is (\+[\d.]+ ns)", "sdc-50-worst", None),
+    # The receive round (stranger/RECEIVE-RESULTS.md)
+    (r"before a random draw of (\d+) protocols", "receive-drawn", None),
+    (r"\[All (\d+) first hand-ins\]", "receive-pass", None),
+    (r"I predicted (\d+)\.", "receive-predicted", None),
 ]
 
 # Records the write-up leaves to docs/verification.md ("Records behind the write-up"): same check, other file.

@@ -22,7 +22,7 @@ Each instruction takes a fixed time plus any wait. If branches and waits ignore 
 
 *Both programs send `0x55` and `0x0F` in simulation. Branching on each bit delays some edges. The shipped UART transmitter keeps the same schedule for both bytes.*
 
-To test flexibility, fresh AI agents wrote transmitters for protocols and measurements new to Chronium. On the Python model, 49 of 50 sigrok decoders accepted their waveforms after retries. The agents could read the decoder source and run the tests. This tested transmission only.
+To test flexibility, fresh AI agents wrote transmitters for protocols and measurements new to Chronium. On the Python model, 49 of 50 sigrok decoders accepted their waveforms after retries. The agents could read the decoder source. Agents without it later wrote receivers for 8 drawn protocols. All 8 passed.
 
 ## How it works
 
@@ -116,6 +116,8 @@ The 47 new RTL successes include `ir_irmp`, a follow-up excluded from the model 
 
 Each host read took 16 ms against the 1 ms assumed. Some transmitters ran out of data mid-frame. The captures show this for 6 of the 9 predicted passes that failed. A [repeat on a 1 ms link](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7B-BOARD.md) is registered, with no results yet.
 
+I tested receiving under [rules published](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. Agents got only the manual and a task sheet. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) decoded a hidden, timing-varied signal exactly, on the model and the [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
+
 [All 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059) · [Board failures](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md)
 
 ## Measured on an FPGA board
@@ -150,13 +152,7 @@ One engine received DMX512 lighting data while another drove a WS2812 LED strip.
 
 ### Not only protocols
 
-Three programs, one per engine, share the multiply-add unit to run a small neural network. It sorts an unknown wire into six line-code families or “not sure”.
-
-![Flow diagram: an unknown wire goes into engine 0, which captures up to 128 pulse widths; engine 1 builds 83 features and later votes over 5 windows; engine 2 runs an integer network of 83 inputs, 16 hidden units and 7 outputs; the answer is NRZ, Manchester, pulse, PWM bit, one-wire, periodic or not sure. The three engines pass one multiply-add unit between them](figures/wu-neural.svg)
-
-In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48981304254). Under a rule [published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md), the first version answered 11 of 69 unseen wires and got 6 right. It needed two agreeing windows, which short recordings rarely give.
-
-A [rebuild](https://github.com/jeddfadhley/protocol-emulator-asic/blob/cb6ce5dc/sw/pemu/nn/ROUND9.md), under another published rule, lets one window answer when a recording ends early and trains on all real wires. Cross-validated on 1,366 wires, it names 28% correctly, up from 16%, and 97% of its answers are right. No unseen wires remain to test it. It's a demonstration.
+Three engines share the multiply-add unit to run a small neural network that sorts unknown wires into six line-code families, matching the reference [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48981304254) in simulation. Under a rule [published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md), the first version got 6 of its 11 answers right on unseen wires. A [rebuild](https://github.com/jeddfadhley/protocol-emulator-asic/blob/cb6ce5dc/sw/pemu/nn/ROUND9.md) names 28% of wires correctly, with 97% of its answers right, a cross-validated estimate.
 
 ![The recogniser's network drawn from its real weights: 83 feature inputs on the left, 16 hidden units in the middle and 7 answer nodes on the right (NRZ, Manchester, pulse, PWM bit, one-wire, periodic, not sure). Every line is one real weight, pink for positive and lavender for negative, fainter for smaller](figures/wu-neural-net.svg)
 
@@ -207,7 +203,7 @@ A fourth engine failed to route in two trials despite the spare area.
 
 - **The timing tool itself is unproved.** Separate checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Even a fixed schedule can violate a protocol’s timing limits.
 - **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
-- **The new-protocol tests are narrow.** They were transmit only, and the agents could read each decoder's source. All 68 were judged in simulation, and 37 on the board by one judge.
+- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers were judged on signals my agents generated, checked only by sigrok. All ran in simulation, and 37 transmitters on the board with one judge.
 - **The board evidence is thin.** The keyboard result is two runs on one Mac. The command that drove the scope capture was not logged.
 - **Of the clocks tested, only 50 MHz passes every setup case.** At 60 MHz, one slow-corner case [misses by 0.101 ns](signoff-extra.md).
 
@@ -219,7 +215,7 @@ I wrote none of the code. I chose what Chronium should do, what to cut and what 
 
 Anthropic’s Claude agents wrote the RTL, model, assembler, firmware, tests, proofs, documents and site. Until 9 December, OpenAI’s GPT agents worked on separate branches. They contributed five RTL fixes, a timing restructure, a layout settings change and proof work. Claude reviewed those changes and CI checked them before merging. OpenAI models also reviewed this write-up, and Codex edited it and the site.
 
-The same model family wrote the chip, the new transmitters and their audits. AI also wrote the test harnesses. The [full account](ai-usage.md) records where the agents went wrong.
+The same model family wrote the chip, the new programs and their audits. AI also wrote the test harnesses. The [full account](ai-usage.md) records where the agents went wrong.
 
 ## Key takeaways
 
