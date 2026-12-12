@@ -116,7 +116,7 @@ The 47 new RTL successes include `ir_irmp`, a follow-up excluded from the model 
 
 Each host read took 16 ms against the 1 ms assumed. Some transmitters ran out of data mid-frame. The captures show this for 6 of the 9 predicted passes that failed. A [repeat on a 1 ms link](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7B-BOARD.md) is registered, with no results yet.
 
-I tested receiving under [rules published](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. Agents got only the manual and a task sheet. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) decoded a hidden, timing-varied signal exactly, on the model and the [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
+I tested receiving under [rules published](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. Agents got only the manual, the model and a task sheet. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) decoded a hidden, timing-varied signal exactly, on the model and the [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
 
 [All 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059) · [Board failures](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md)
 
