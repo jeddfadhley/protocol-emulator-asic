@@ -1,1 +1,1 @@
-{"programs": ["uart_tx"], "counted": false, "budget_min": 40}
+{"programs": ["dac", "dshot", "i2s", "irda_tx", "irda_tx_min", "pdm_mic", "prbs_tx", "reflex", "sd_cmd", "spi_fast", "spi_master", "uart_tx", "uart_tx_min", "vga_sync", "vga_pixels", "vga_plasma", "ws2812"], "counted": true, "budget_min": 300}
