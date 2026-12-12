@@ -577,7 +577,7 @@ def neural_net():
     names = {"NRZ": "NRZ", "MANCH": "Manchester", "PULSE": "Pulse", "PWMBIT": "PWM bit",
              "ONEWIRE": "One-wire", "PERIODIC": "Periodic", "UNKNOWN": "Not sure"}
     labels = [names[c] for c in rec["classes"]]
-    s = Svg(456, "The recogniser network, drawn from its real weights",
+    s = Svg(530, "The recogniser network, drawn from its real weights",
             f"Engine 0 captures up to {rec['window_runs']} pulse widths from an unknown wire. Engine 1 turns them into "
             f"{len(W1[0])} features. Engine 2 runs the network: {len(W1[0])} inputs, {len(W1)} hidden units and "
             f"{len(W2)} outputs, one per answer: " + ", ".join(labels) + ". Every line is one of the network's real "
@@ -626,6 +626,13 @@ def neural_net():
     s.pix(xi, 392, "Engine 1", 13, "nt", "middle"); s.text(xi, 410, "features, and later", 13, "m", "middle")
     s.text(xi, 426, f"a vote over {rec['params']['K']} windows", 13, "m", "middle")
     s.pix((xh + xo) / 2, 392, "Engine 2", 13, "nt", "middle"); s.text((xh + xo) / 2, 410, "the network", 13, "m", "middle")
+    # the sealed FRESH4 test of this network (sw/pemu/nn/ROUND8-FRESH4.md: rule committed before the run)
+    res = json.load(open(os.path.join(HERE, "..", "..", "sw", "pemu", "nn", "round8_fresh4_result.json")))
+    ch, l0 = res["chip"], res["L0_majority"]
+    s.box(16, 468, 768, 52, "g")
+    s.pix(32, 490, "Sealed test, 12 Dec", 13, "ti")
+    s.text(32, 510, f"{ch['n']} unseen real wires: the chip answered {ch['answered']} and got {ch['correct']} right. "
+                    f"Majority vote: {l0['correct']} of {l0['answered']} right, but only {round(100 * l0['cov'])}% answered.", 14, "t")
     s.text(16, 448, "Pink: positive weight. Lavender: negative. Fainter: smaller. All three engines share one multiply-add unit.", 13, "m")
     s.save("wu-neural-net.svg")
 
