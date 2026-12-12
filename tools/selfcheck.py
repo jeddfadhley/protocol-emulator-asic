@@ -102,12 +102,12 @@ WRITEUP_NUMS = [
     # Round 6 on the board, in the new-protocols section.
     (r"Round 6 ran (\d+) unchanged transmitters", "round6", lambda v: v.split(" of ")[1]),
     (r"prediction of (\d+) passes", "round6-predicted-pass", None),
-    (r"It decoded (\d+) waveforms", "round6", lambda v: v.split(" of ")[0]),
+    (r"The first decoded (\d+) waveforms", "round6", lambda v: v.split(" of ")[0]),
     (r"waveforms and rejected (\d+)", "round6-fail", None),
     (r"Another (\d+) hit faults", "round6-harness", None),
     (r"host read took (\d+ ms)", "round6-link-ms", None),
-    (r"for (\d+) of the \d+ unexpected failures", "round6-shown", None),
-    (r"for \d+ of the (\d+) unexpected failures", "round6-unexpected", None),
+    (r"for (\d+) of the \d+ predicted passes that failed", "round6-shown", None),
+    (r"for \d+ of the (\d+) predicted passes that failed", "round6-unexpected", None),
     # The one count table (model / RTL / board x new 50 / rewritten 18 / all 68): every cell follows from sitenums.
     (r"\| Python model, first attempt \| (\d+) \| \d+ \| \d+ \|", "blind-first", lambda v: str(int(v) - int(N["blind-shipped"]))),
     (r"\| Python model, first attempt \| \d+ \| (\d+) \| \d+ \|", "blind-shipped", None),
