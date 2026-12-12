@@ -568,7 +568,68 @@ def timing_flow():
     s.save("wu-timing-flow.svg")
 
 
-def neural():
+def neural_net():
+    """wu-neural-net.svg: the recogniser's integer network drawn from its real weights (sw/pemu/nn/recogniser.json:
+    W1 16 x 83, W2 7 x 16). Every line is one weight: pink positive, lavender negative, opacity by size.
+    Engines from sw/pemu/nn/firmware.py CHIP: E0 captures, E1 builds the features and votes, E2 runs the network."""
+    rec = json.load(open(os.path.join(HERE, "..", "..", "sw", "pemu", "nn", "recogniser.json")))
+    W1, W2 = rec["W1"], rec["W2"]
+    names = {"NRZ": "NRZ", "MANCH": "Manchester", "PULSE": "Pulse", "PWMBIT": "PWM bit",
+             "ONEWIRE": "One-wire", "PERIODIC": "Periodic", "UNKNOWN": "Not sure"}
+    labels = [names[c] for c in rec["classes"]]
+    s = Svg(456, "The recogniser network, drawn from its real weights",
+            f"Engine 0 captures up to {rec['window_runs']} pulse widths from an unknown wire. Engine 1 turns them into "
+            f"{len(W1[0])} features. Engine 2 runs the network: {len(W1[0])} inputs, {len(W1)} hidden units and "
+            f"{len(W2)} outputs, one per answer: " + ", ".join(labels) + ". Every line is one of the network's real "
+            f"weights, pink for positive and lavender for negative, fainter for smaller. Engine 1 then votes over "
+            f"{rec['params']['K']} windows.")
+    s.title(16, 30, "The network, drawn from its real weights")
+    top, bot = 70, 360
+    xi, xh, xo = 200, 430, 620
+    yi = [top + (bot - top) * k / (len(W1[0]) - 1) for k in range(len(W1[0]))]
+    yh = [top + 12 + (bot - top - 24) * k / (len(W1) - 1) for k in range(len(W1))]
+    yo = [top + 25 + (bot - top - 50) * k / (len(W2) - 1) for k in range(len(W2))]
+    m1 = max(abs(w) for r in W1 for w in r); m2 = max(abs(w) for r in W2 for w in r)
+    lines = []
+    for j, row in enumerate(W1):
+        for k, w in enumerate(row):
+            if w:
+                lines.append((abs(w) / m1, xi, yi[k], xh, yh[j], w, 0.7))
+    for o, row in enumerate(W2):
+        for j, w in enumerate(row):
+            if w:
+                lines.append((abs(w) / m2, xh, yh[j], xo, yo[o], w, 1.4))
+    for a, x1, y1, x2, y2, w, sw in sorted(lines):
+        col = C["N"] if w > 0 else C["B"]
+        s.o.append(f'<line x1="{x1}" y1="{y1:.1f}" x2="{x2}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}" '
+                   f'stroke-opacity="{0.06 + 0.7 * a:.2f}"/>')
+    for y in yi:
+        s.o.append(f'<circle cx="{xi}" cy="{y:.1f}" r="1.8" fill="{C["I"]}"/>')
+    for y in yh:
+        s.o.append(f'<circle cx="{xh}" cy="{y:.1f}" r="6" fill="{C["P"]}" stroke="{C["I"]}" stroke-width="1.5"/>')
+    for y, l in zip(yo, labels):
+        s.o.append(f'<circle cx="{xo}" cy="{y:.1f}" r="8" fill="{C["P"]}" stroke="{C["N"]}" stroke-width="2"/>')
+        s.text(xo + 18, y + 5, l, 14, "t")
+    # the wire into engine 0
+    wy = (top + bot) / 2
+    pts, x, lvl = [], 20, 1
+    for wdt in (10, 6, 6, 18, 6, 12, 6, 6, 14):
+        pts += [(x, wy - 14 * lvl), (x + wdt, wy - 14 * lvl)]
+        x += wdt; lvl ^= 1
+    poly(s, pts, "ln")
+    s.text(20, wy + 30, "unknown wire", 13, "m")
+    s.arrow(x + 6, wy, xi - 12, wy)
+    # column heads and which engine does what
+    for x, head in ((xi, f"{len(W1[0])} features"), (xh, f"{len(W1)} hidden"), (xo, f"{len(W2)} answers")):
+        s.text(x, 56, head, 14, "m", "middle")
+    s.pix(64, 392, "Engine 0", 13, "nt", "middle"); s.text(64, 410, "captures", 13, "m", "middle")
+    s.pix(xi, 392, "Engine 1", 13, "nt", "middle"); s.text(xi, 410, "features, and later", 13, "m", "middle")
+    s.text(xi, 426, f"a vote over {rec['params']['K']} windows", 13, "m", "middle")
+    s.pix((xh + xo) / 2, 392, "Engine 2", 13, "nt", "middle"); s.text((xh + xo) / 2, 410, "the network", 13, "m", "middle")
+    s.text(16, 448, "Pink: positive weight. Lavender: negative. Fainter: smaller. All three engines share one multiply-add unit.", 13, "m")
+    s.save("wu-neural-net.svg")
+
+def neural_flow():
     """wu-neural.svg: the recogniser as three engine programs (sw/pemu/nn/firmware.py CHIP: E0 = capture,
     E1 = features and the vote, E2 = the 83-16-7 network; recogniser.json: 128 runs, K = 5 windows, 7 classes)."""
     s = Svg(300, "A neural network on the protocol engines",
@@ -597,5 +658,6 @@ def neural():
     s.save("wu-neural.svg")
 
 
+
 if __name__ == "__main__":
-    neural(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
+    neural_flow(); neural_net(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()

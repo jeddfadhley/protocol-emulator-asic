@@ -79,6 +79,10 @@ The engines can also compute. Three programs, one per engine, share the multiply
 
 *The same three engines, loaded with different programs.*
 
+![The recogniser's network drawn from its real weights: 83 feature inputs on the left, 16 hidden units in the middle and 7 answer nodes on the right (NRZ, Manchester, pulse, PWM bit, one-wire, periodic, not sure). Every line is one real weight, pink for positive and lavender for negative, fainter for smaller](figures/wu-neural-net.svg)
+
+*Every line is one of the network's real weights.*
+
 ## The nine protocols in the brief
 
 All nine run in simulation. On a Basys 3 FPGA, four exchanged data with real devices and a fifth produced a decodable waveform. The chip has yet to be fabricated.
