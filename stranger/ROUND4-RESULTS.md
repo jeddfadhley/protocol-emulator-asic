@@ -171,4 +171,5 @@ copy cannot be checked from the repository.
 ## Still to do
 
 1. The private container replays of judges (2) and (3) (ROUND4.md,
-   "Judges"), which need the Mac's docker. Round 3's are also still open.
+   "Judges"), which need the Mac's docker. Round 3's are also still open. Done for both
+   rounds on 2026-12-10: 28 agree, 0 differ ([REPLAYS-RESULTS.md](REPLAYS-RESULTS.md)).

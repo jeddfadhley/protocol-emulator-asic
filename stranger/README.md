@@ -193,7 +193,7 @@ bug). The official result remains the v4 run above.
 
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
 separate step: the RTL and gate-level reruns are reported below under
-"Rule 8: reruns on the RTL"; the FPGA rerun has not been done yet.
+"Rule 8: reruns on the RTL"; the FPGA rerun is Round 6 ([ROUND6-BOARD-RESULTS.md](ROUND6-BOARD-RESULTS.md)).
 
 ## Follow-up, 2026-12-07: swim judged after fixing a harness bug
 
@@ -366,7 +366,7 @@ chip with the CRC unit.
 
 Rerunning the passing programs on the RTL and the FPGA (rule 8) is a
 separate step: the RTL and gate-level reruns are reported below under
-"Rule 8: reruns on the RTL"; the FPGA rerun has not been done yet.
+"Rule 8: reruns on the RTL"; the FPGA rerun is Round 6 ([ROUND6-BOARD-RESULTS.md](ROUND6-BOARD-RESULTS.md)).
 
 ## Rule 8: reruns on the RTL
 
@@ -374,7 +374,7 @@ separate step: the RTL and gate-level reruns are reported below under
 promised that passing programs would be rerun on the RTL in simulation and
 on the FPGA board. Until 2026-12-07 evening only the reference model had
 run them. This section reports the RTL and gate-level reruns; the FPGA
-board rerun has **not** been done (it needs the board on a desk).
+board rerun is Round 6 ([ROUND6-BOARD-RESULTS.md](ROUND6-BOARD-RESULTS.md)).
 
 **How.** [test/test_stranger_rtl.py](../test/test_stranger_rtl.py) runs each
 `attempt.py`, unchanged, on the full chip (`tb.v`) with the judge's random
