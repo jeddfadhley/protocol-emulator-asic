@@ -147,14 +147,15 @@ N = {
     "blind-first": "60",
     "blind-second": "7",
     "blind-followup": "1",
-    # All 68 attempts through SPI on the RTL: another agent is running it. Placeholder until that run is in; no page shows it
-    # while it is None.
+    # All attempts through SPI on the RTL, including the uncounted follow-up.
     "rtl-all68": "65 of 68",
     "rtl-all68-run": "48439202059",
     # The same rerun, counted over the 50 decoders the chip had no program for. The three RTL failures (lfast, flexray,
     # dcf77: stranger/RTL-SPI-ALL-RESULTS.md) are all among the 49 counted new ones (none is in stranger/SWEEP.md's list of
     # the 18 shipped), so 49 - 3 = 46. ir_irmp, the uncounted follow-up, also decodes on the RTL and is not in the 46.
-    "rtl-new-pass": "46 of 50",
+    "rtl-new-pass": "46 of 50",  # intersection with the counted model passes
+    "rtl-new-decoded": "47 of 50",  # includes ir_irmp
+    "round6-new": "9 of 26",
     # Round 6 (stranger/ROUND6-BOARD-RESULTS.md): the earlier attempts on a Basys 3, pins recorded by a logic analyser,
     # 10 Dec. Stand-in judge only: the second judge did not run, so no attempt is a PASS under the pre-registered rule.
     "round6": "19 of 37",
@@ -490,6 +491,7 @@ IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the st
 
 # The new-target headline follows from the full-set count: the shipped 18 all passed, so the one miss is among the new 50.
 assert N["blind-new-count"] == str(68 - int(N["blind-shipped"])), "blind-new-count"
+assert N["rtl-new-decoded"] == f"{int(N['rtl-all68'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}"
 assert N["rtl-new-pass"] == f"{int(N['blind-new-pass'].split()[0]) - (68 - int(N['rtl-all68'].split()[0]))} of {N['blind-new-count']}", "rtl-new-pass"
 assert int(N["round6"].split()[0]) + int(N["round6-fail"]) + int(N["round6-harness"]) == int(N["round6"].split()[2]), "round6"
 assert N["blind-new-pass"] == f"{int(N['blind-counted'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}", "blind-new-pass"

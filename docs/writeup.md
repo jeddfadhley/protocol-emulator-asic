@@ -20,13 +20,13 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 # Chronium: a verified protocol emulator that keeps time
 
-Chronium is one chip that speaks many hardware protocols, each as a short program. It is flexible enough for every protocol that was named. Fresh AI agents wrote programs for 50 decoders it had no program for, from the manual and each decoder's source, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html). Its timing can be checked before a program runs, and the design runs on a real FPGA board.
+Chronium is one chip that speaks many hardware protocols, each as a short program. It runs on an FPGA and supports all nine named protocols. Fresh AI agents wrote programs for 50 decoders it had no program for. They could read the decoder source and run the judge, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) after retries.
 
-A decoder is a program from sigrok, an open-source logic-analyser toolkit. It reads a waveform and recovers the bytes. It accepts a transmitter when those are the bytes sent. The 49 were accepted on the chip's Python model.
+The 49 were accepted on the chip's Python model. The decoders come from sigrok, an open-source toolkit that reads waveforms and recovers messages or measurements.
 
-A protocol is a timing agreement, and usually a fixed circuit keeps only the one it was built for. A small processor can learn a new protocol, but its firmware takes different paths for a 1 and a 0. The edges then drift with the data, and the receiver reads the wrong bit. I wanted to create a chip that learns a protocol as a program and still puts every edge where the program says.
+A protocol is a timing agreement, and usually a fixed circuit keeps only the one it was built for. If firmware takes longer to send a 1 than a 0, the receiver can read the wrong bit. I wanted to create a chip that learns a protocol as a program and still puts every edge where the program says.
 
-[PIO](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), the RP2040's programmable I/O block, already gives every instruction a fixed time, and Chronium follows it. Chronium adds a tool that names each line where data can move an edge. It adds a proof that data moves no edge when branches and waits ignore it. It adds a CRC unit, a line decoder and a packet memory, so USB and Ethernet fit in short programs.
+[PIO](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), the RP2040's programmable I/O block, already gives every instruction a fixed time, and Chronium follows it. Chronium adds a tool that names each line where data can move an edge. It adds a proof that data moves no edge when branches and waits ignore it. A CRC unit, line decoder and packet memory keep the USB and Ethernet programs short.
 
 An edge is a change of a pin's level, and a tick is the chip's unit of time. Below, a late edge is the fault. An absent edge is only different data.
 
@@ -40,13 +40,13 @@ An edge is a change of a pin's level, and a tick is the chip's unit of time. Bel
 
 **What I have today**
 
-- **Many protocols.** On the chip's design, through its pins, 46 of the 49 decode again. Over the full set the decoders accepted 67 of 68.
-- **Fewer on a board.** Round 6 ran 37 of those transmitters on an FPGA board, against a published prediction of 31 passes. There 19 decoded, 14 failed and 4 hit faults in the test rig. One of two planned judges ran. [The cause](#can-it-run-protocols-nobody-wrote-for-it)
-- **Timing you can check.** A solver [proves](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) that data cannot move a pin change to another clock tick. 17 of the 48 shipped programs that drive pins qualify. The other 31 are flagged.
+- **Many protocols.** On the Verilog design, 46 of the 49 decode again. Across the full model test the decoders accepted 67 of 68.
+- **Fewer on a board.** Round 6 ran 37 of those transmitters from the full set on an FPGA board, against a published prediction of 31 passes. There 19 decoded, 14 failed and 4 hit faults in the test rig. One of two planned judges ran. [The cause](#can-it-run-protocols-nobody-wrote-for-it)
+- **Timing you can check.** When branches and waits ignore data, a solver [proves](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) that data cannot move a pin change to another clock tick. 17 of the 48 shipped programs that drive pins qualify. The other 31 are flagged.
 
 | Named protocol | Roles | Evidence | Speed | What happened | Passes the timing tool |
 |---|---|---|---|---|---|
-| UART | Transmit, receive | Real device | 1,562,500 Bd | RP2040 UART took 1 MiB intact. Receive run a FAIL | Transmit |
+| UART | Transmit, receive | Real device | 1,562,500 Bd | RP2040 UART took 1 MiB intact. Receive failed at this rate | Transmit |
 | SPI | Controller, device | Simulation | | Timed gates. No board peer | Controller |
 | I²C | Controller | Real device | 100 kHz | Audio codec and RP2040 target answered | No |
 | USB | Keyboard | Real device | Low speed | Typed into a Mac. Host chose descriptors | No |
@@ -128,7 +128,7 @@ RTL means the chip's design in Verilog.
 - **Gate-level simulation** saw a pin fall when reset released it. [The RTL was fixed](verification.md#3-two-bugs-found-by-verification).
 - **A board run** failed the WS2812 program on datasheet limits, though it decoded. [The firmware was retimed](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622), and the verdict stays FAIL.
 - **A proof** of that program then failed over a stale harness. [The harness was updated](https://github.com/jeddfadhley/protocol-emulator-asic/commit/64a7360e), not the chip.
-- **One FAIL has no fix.** At the fastest speed, Chronium's UART receiver saw 4 stray bytes and 1 overflow. The cause is not found. [4 of the 13 published board records](../test/board/README.md) are FAILs, one injected on purpose.
+- **One FAIL has no fix.** At the fastest speed, Chronium's UART receiver saw 4 stray bytes and 1 overflow. The cause remains unknown. On 9–10 December, [4 of the 13 published board records](../test/board/README.md) were FAILs, one deliberate. A later [paced receive test](../test/board/2026-12-11-uart-debugprobe-paced-57870/README.md) passed at 57,870 Bd.
 
 ## Can it run protocols nobody wrote for it?
 

@@ -923,3 +923,21 @@ img.sized {height:auto}
 .hero-actions a.hero-judges {font:600 16px var(--sans)}
 .hero .hero-actions + .hero-limits {margin-top:22px}
 .report .judges-legend {color:var(--muted);font-size:16px;margin:0 0 18px;max-width:46em}
+
+/* Keep test conditions in view beside the scores. */
+.decoder-summary {margin-top:24px}
+.report .decoder-summary caption {font-weight:600;color:var(--text)}
+.decoder-summary td {font-variant-numeric:tabular-nums}
+.report .rounds.crit {margin-top:26px}
+.report table.roles {font-size:15px}
+@media(max-width:820px){
+ .report table.roles tr {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ .report table.roles td {padding:0}
+ .report table.roles td:first-child {grid-column:1/-1;font-weight:700;font-size:18px;color:var(--title)}
+ .report table.roles td:first-child::before,.report table.roles td:empty {display:none}
+ .report table.roles td:nth-child(5) {grid-column:1/-1}
+}
+@media(max-width:460px){
+ .report .decoder-summary table {font-size:15px}
+ .report .decoder-summary :is(th,td) {padding-right:6px}
+}

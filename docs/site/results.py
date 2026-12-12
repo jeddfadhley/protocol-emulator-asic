@@ -137,8 +137,8 @@ def figure(live):
             f'<ul class="sg-built" aria-label="Built-in serial peripherals">{chips}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')
     here = (f'<div class="stat sg-here"><p class="lab">Chronium</p><p class="big">{count} of {len(cells)}</p>{plus}'
-            '<p class="say">sigrok decoders read its pins. Every one is a program by a fresh AI agent. '
-            '<a href="verification.html#blind-rules">How they were counted</a></p></div>')
+            '<p class="say">Transmitters accepted by sigrok on the Python model after retries. '
+            '<a href="#how-it-works">How they were counted</a></p></div>')
     fams = "".join(f'<li><i class="sq" style="background:{colour[g]}"></i>{escape(g)} <b class="lab">{tags[g]}</b></li>'
                    for g in ranked[:len(FAMILY) - 1])
     rest = sum(tags[g] for g in ranked[len(FAMILY) - 1:])

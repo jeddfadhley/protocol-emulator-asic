@@ -7,7 +7,7 @@ DOCS = Path(__file__).resolve().parents[1]
 ROOT = DOCS.parent
 REPO = "https://github.com/jeddfadhley/protocol-emulator-asic"
 # The revision containing the published results used throughout this report.
-REV = "b8ef8044"  # main on 11 Dec (holds the 10 Dec lab and USB keyboard records; was 093c0aec, which lacked them). Earlier note: commit with test/board/2026-12-10-lab (serial blanked) and the moved verification.md sections (the lock commit is 05ab6850)
+REV = "3d40a5ae"  # Evidence snapshot including the second soak and the debugprobe reruns.
 # Figure palette, design 1b (readable dark). Kept in step with the tokens in report.css.
 FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFAA55", s2="#FF7AC8")
 
