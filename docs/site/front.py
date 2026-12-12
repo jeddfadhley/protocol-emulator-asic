@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, WHO_PLAIN, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_PROGRAMS, COUNT_TESTS, LANDING_CONTEXT, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -73,108 +73,64 @@ def next_page(url, label):
 # ---------------------------------------------------------------- landing
 
 def hero():
-    """The tagline, why drift matters, the fix, three results (proved and measured, checked by independent tools, real
-    devices; round 2: two buttons, and the landing page does not mention AI, which the write-up and README disclose), three limits: the write-up's opening, shorter (judge panel round 7, judge 4; owner's site review, 10 Dec). The right column is the same-protocol contrast, the write-up's opening figure as a still, with
-    the brand line as its caption (round 9, judge 4). tools/selfcheck.py checks that LANDING_WHAT comes first."""
-    return f'''<div class="hero"><div class="hero-text"><h1 class="pix">Chronium</h1>
-<p class="desc">{escape(LANDING_WHAT)}<span class="cond">{escape(LANDING_CONDITION)}</span></p>
-<p class="lede hero-is">{escape(LANDING_IS)} {escape(LANDING_CONTEXT)}</p>
-<p class="lede">A protocol is a timing agreement. Ordinary firmware can take longer to send a 1 than a 0, so its edges drift with the data. A late edge makes the receiver read the wrong bit. Chronium keeps the firmware and removes the drift. <b>{escape(CLAIM_ONE)}</b></p>
+    """Lead with the programmable hardware, then state what the timing proof requires."""
+    return f'''<div class="hero"><div class="hero-text">
+<p class="lab entry">Jane Street × Tiny Tapeout</p>
+<h1 class="pix">Chronium</h1>
+<p class="desc">{escape(LANDING_WHAT)}</p>
+<p class="lede">{escape(LANDING_IS)}</p>
+<p class="hero-limits">{escape(LANDING_CONDITION)}
+<a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>.</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
-<a class="pix-btn" href="playground/index.html">Open the playground</a>
-<a class="hero-judges" href="judges.html">For judges</a></p>
-<p class="lede hero-limits">{escape(CLAIM_SCOPE.replace("That holds", "The claim holds", 1))} Protocols such as CAN and USB must let the data change the timing. {escape(CLAIM_HOST)} The new-decoder tests were transmit only, in simulation. There is no silicon yet. <a href="verification.html#limits">Limits</a></p></div>
-<div class="hero-side"><figure class="hero-claim"><a href="writeup.html"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
-alt="Two panels, each sending the bytes 0x55 and 0x0F. Top, a demonstration transmitter, not shipped, that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges are absent and none moves"></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(CLAIM_ONE)} Top: a demonstration program that branches on each bit, not shipped. Bottom: Chronium’s shipped UART transmitter.</figcaption></figure>
-{usb_point()}
-{layout_band()}</div></div>'''
+<a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
+<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">For judges →</a></p></div>
+<figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
+alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> In this simulation the top program branches on each bit. In the shipped UART program, hollow squares mark edges that disappear when the byte changes.</figcaption></figure></div>'''
 
 
 def usb_point():
-    """The USB keyboard result on the first screen (rival scan, 10 Dec): the screenshot of what the board typed, small, and
-    one sentence that links to the result. The details and limits are in the write-up."""
-    return ('<a class="hero-usb" href="writeup.html#a-scope-and-real-devices-10-december">'
+    return ('<figure class="home-usb"><a href="writeup.html#a-scope-and-real-devices-10-december">'
             '<img src="media/board/usb-keyboard-mac-textedit.png" width="908" height="666" loading="lazy" decoding="async" '
-            'alt="A text-editor window holding the word Chronium in ASCII art and the line: Typed by Chronium, acting as a USB keyboard">'
-            '<span><b>On an FPGA board, it became a USB keyboard and typed this.</b> A Mac took every key. '
-            '<u>Board results</u></span></a>')
+            'alt="The Chronium name and a chip drawn in ASCII art by the FPGA in a Mac text editor"></a>'
+            '<figcaption><p>The FPGA typed this as a low-speed USB keyboard. Host software supplied the descriptors and key codes.</p>'
+            '<a href="writeup.html#a-scope-and-real-devices-10-december">Watch the keyboard test →</a></figcaption></figure>')
 
 
 LOOP = "media/render/pemu-v5-pixel-loop-1280"
 
 
 def layout_band():
-    """In the hero's right column, under the contrast figure: the signed-off layout with its caption and the tour button.
+    """The signed-off layout with its caption and the tour button.
     A click, Enter or Space on the loop toggles it (report.js); it stays on its poster under reduced motion."""
     return ('<figure class="layout-band" aria-label="The layout">'
             f'<video data-autoloop data-toggle muted loop playsinline preload="none" width="1280" height="720" poster="{LOOP}-poster.png" '
             'aria-description="Pixel-art view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks">'
             f'<source src="{LOOP}.webm" type="video/webm"><source src="{LOOP}.mp4" type="video/mp4"></video>'
-            f'<figcaption class="band-cap"><p>The signed-off layout, drawn from its GDS: three engines and four memories on IHP 130 nm.</p>'
-            '<a class="tour-btn" href="tour.html">Take the layout tour</a></figcaption></figure>')
-
-
-TILES = [
-    # Owner's site review (10 Dec): the "17 of 48" tile is gone from the headline (the count stays in the limits line, the
-    # write-up and Verification). The first tile says what the 49 of 50 counts and gives the full-set count as its sub-line.
-    # (key, big text or None, sub-line, words, link, link text)
-    # Review fixes, 11 Dec: "new decoders" (43 protocols and 7 measurement decoders), "protocol outputs" (not all pins), and
-    # the third tile says what was measured (the spread of a response to an input, not data-independence) and its 8 late edges.
-    # Owner decisions, 11 Dec: the first tile says what the programmers had and did not have (no "blind", no "AI") and gives
-    # the RTL count. The third is the chip's reaction time, labelled as separate from the timing claim.
-    ("blind-new-pass", None, "new decoders · {blind-counted} overall", WHO_PLAIN + " {rtl-new-pass} also pass on the chip’s RTL.", "results.html", "Results"),
-    ("pad-outputs", f"All {N['pad-outputs']} protocol outputs", "proved", "A solver proves the claim on every protocol output, for programs whose branches and waits ignore the data.", "verification.html#timing-proof", "The proof"),
-    ("reflex-band", None, "reaction time, on an FPGA board", "The chip’s answer to an input lands inside a window one 20 ns clock wide. This is separate from the timing claim. During program writes, 8 of 20,000 edges came one clock later.", "writeup.html#measured-on-an-fpga-board", "Board results"),
-]
+            f'<figcaption class="band-cap"><p>The signed-off IHP 130 nm layout has three engines and four memories. This animation uses the actual GDS layers.</p>'
+            '<a href="tour.html">Take the layout tour →</a></figcaption></figure>')
 
 
 def stats():
-    """The landing tiles: a number, an optional sub-line and at most 42 words, link included (25 until the owner's
-    decisions of 11 Dec put what the programmers had, and the RTL count, on the first tile)."""
-    out = []
-    fill = lambda text, f: re.sub(r"\{([a-z-]+)\}", lambda m: f(m[1]), text)
-    for key, big, sub, say, href, link in TILES:
-        assert len(re.sub(r"<[^>]+>", "", fill(say, lambda k: str(N[k])) + " " + link).split()) <= 42, say
-        out.append(stat(t(key, big), f'{fill(say, t)} <a href="{href}">{link}</a>', fill(sub, t) if sub else ""))
-    return '<div class="stats">' + "".join(out) + '</div>'
-
-
-def timing_demo():
-    return playground()
-
-
-SIGROK = ("sw/pemu/independent.py#L716-L744", "sigrok checks")
-REQUIRED = [
-    # (protocol, programs, checked by, status, evidence links; "@" marks a page on this site)
-    ("UART", "<code>uart_tx</code> 6, <code>uart_rx</code> 11", "Bounded proofs against the protocol; sigrok decoder; chip tests over SPI",
-     "Done in simulation", [("sw/programs/uart_tx.pasm", "Program"), ("formal/prog/uart_tx_spec.v", "Proof"), SIGROK]),
-    ("SPI controller", "<code>spi_master</code> 4", "Bounded proof; sigrok decoder", "Done in simulation",
-     [("sw/programs/spi_master.pasm", "Program"), ("formal/prog/spi_master_spec.v", "Proof"), SIGROK]),
-    ("SPI device", "<code>spi_device</code> 19", "sigrok decoder; chip tests", "Done in simulation",
-     [("sw/programs/spi_device.pasm", "Program"), SIGROK]),
-    ("I2C controller", "<code>i2c_master</code> 27, <code>i2c_stream</code> 10", "Bounded proof (<code>i2c_master</code>); sigrok decoder. Clock stretching and timeout. "
-     "<code>i2c_stream</code> takes host-planned fixed-rate bus symbols. The timing tool flags it, because it waits on the clock line it drives from the data. No I2C target program.",
-     "Done in simulation", [("sw/programs/i2c_master.pasm", "Program"), ("sw/programs/i2c_stream.pasm", "Stream mode"),
-                            ("formal/prog/i2c_master_spec.v", "Proof"), SIGROK]),
-    ("USB low speed", "<code>usb_ls_tx</code> 8, <code>usb_ls_rx</code> 10", "sigrok USB decoders (transmit and sniffer)",
-     "Simulation; not yet tried with a real host",
-     [("sw/programs/usb_ls_tx.pasm", "Program"), ("sw/tests/test_usb.py", "Tests"), ("@reference.html#usb-low-speed-device", "Device firmware")]),
-    ("USB full speed", "<code>usb_fs_rx</code> 36", "Receive only, using the line decoder (NRZI, unstuffing, clock recovery)",
-     "Simulation; receive only", [("sw/programs/usb_fs_rx.pasm", "Program"), ("sw/tests/test_usb.py", "Tests")]),
-    ("Ethernet 10BASE-T", "<code>eth_tx_fcs</code> 31, <code>eth_rx_fcs</code> 28",
-     "Frame check sequence (CRC-32) made and checked on the chip; <code>eth_tx</code> has a bounded proof",
-     "Simulation; not yet tried on a real network",
-     [("sw/programs/eth_tx_fcs.pasm", "Program"), ("sw/tests/test_eth.py", "Tests"), ("docs/ethernet.md", "Notes")]),
-    ("CAN 2.0A", "<code>can_tx</code> 21, <code>can_rx_line</code> 42", "sigrok decoder; the receiver acknowledges valid frames",
-     "Done in simulation", [("sw/programs/can_rx_line.pasm", "Program"), SIGROK]),
-]
+    """One cohort across three tests. The FPGA used a smaller subset and a single judge."""
+    tests = [
+        ("blind-new-pass", "Python model", "Counted after retries. Each transmitter had to satisfy the decoder and the test rules.", "how-it-works", "Test rules"),
+        ("rtl-new-pass", "Model and RTL", "Passed both tests. The Verilog rerun used the SPI pins. Three of the model passes failed here.", "draws-on-the-chip", "Why three failed"),
+        ("round6-new", "FPGA subset", "Decoded on a Basys 3 board. Only one of the two required judges ran, so this result is provisional.", "round-6", "Board record"),
+    ]
+    items = "".join(stat(t(key), f'{say} <a href="results.html#{anchor}">{label}</a>', title)
+                    for key, title, say, anchor, label in tests)
+    return f'''<section class="home-tests"><h2>Can it learn a new protocol?</h2>
+<p>The test covered transmitters for {t("blind-new-count")} sigrok decoders with no existing Chronium program.
+The targets included {t("blind-new")}. <a href="results.html">Compare all results →</a></p>
+<div class="stats">{items}</div></section>'''
 
 
 def protocol_row():
-    """The protocols the brief asks for, in one line; programs and checks are in the write-up."""
-    return ('<section class="proto" id="protocols"><p>' + escape(COUNT_PROGRAMS) + ' They cover 27 protocols, including UART, SPI, I²C, CAN and Ethernet, and all run in simulation. '
-            ' <a href="new-protocols.html#every-program-with-its-size">Every protocol and program</a></p></section>')
+    return f'''<section class="proto" id="protocols"><h2>From layout to FPGA</h2>
+<p>The {t("programs")} programs include four shortened variants and span {t("protocols")} protocols.
+<a href="new-protocols.html#every-program-with-its-size">Browse the firmware →</a></p>
+<div class="hardware">{layout_band()}{usb_point()}</div></section>'''
 
 
 def limits_list():

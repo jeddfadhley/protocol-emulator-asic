@@ -35,10 +35,8 @@ LANDING_WHAT = "A verified protocol emulator that keeps time."
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
-LANDING_IS = ("Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol "
-              "costs a new program, not a new chip.")
-LANDING_CONTEXT = ("An entry for the Jane Street × Tiny Tapeout protocol emulator competition, laid out for IHP 130 nm. "
-                   "It has not been manufactured.")
+LANDING_IS = ("Load a short program over SPI to change the protocol. Three engines can run at once, "
+              "so one can receive DMX lighting data while another drives an LED strip.")
 CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 # Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
 # same sentence.
@@ -47,10 +45,7 @@ LANDING_CONDITION = ("For programs whose branches and waits ignore the data, a s
 # each could read the manual, the example programs in sw/programs/, the assembler, the model, the judge and its decoder's
 # source. So "never saw the chip's own programs" would be false. What none of them saw is a program for its own
 # protocol: 50 decoders had none, and Rounds 3 and 4 withheld the rest (stranger/ROUND3.md, "what is withheld").
-# WHO_PLAIN has no "AI" and is for the landing page. The other pages say "fresh AI agents".
 WHO_HAD = "They had the manual, example programs, the model, the judge and the decoder’s source."
-WHO_PLAIN = ("Fresh programmers each wrote a transmitter for a sigrok decoder, without seeing any program for its protocol. "
-             + WHO_HAD)
 # Owner decision, 11 Dec: info.yaml's one-line description carries the same claim wording (tools/selfcheck.py checks it).
 # docs/info.md and the playground keep STORY_SENTENCE and STORY_CONDITION.
 INFO_DESCRIPTION = ("A programmable protocol chip: each protocol is a short program. " + LANDING_CONDITION

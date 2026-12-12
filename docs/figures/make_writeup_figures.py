@@ -431,38 +431,38 @@ def claim(dark=False, hero=False):
     def panel(top, runs, colours):
         for tick in grid:
             o.append(f'<path d="M{X(tick):.1f} {top}V{top + 132}" stroke="{RULE}" stroke-dasharray="4 4"/>')
-            T(X(tick), top + 150, tick, 13 if hero else 12, DIM, "middle")
-        T(L - 14, top + 150, "tick", 13 if hero else 12, DIM, "end")
+            T(X(tick), top + 150, tick, 18 if hero else 12, DIM, "middle")
+        T(L - 14, top + 150, "tick", 18 if hero else 12, DIM, "end")
         for k, (r, colour) in enumerate(zip(runs, colours)):
             hi = top + 12 + k * 64
             wave(r["level"], hi, colour)
-            T(16, hi + 24, f'0x{r["byte"]:02X}', 15, INK, bold=True)
+            T(16, hi + 24, f'0x{r["byte"]:02X}', 20 if hero else 15, INK, bold=True)
 
-    T(16, 30, "Different data. Same edge times.", 20, bold=True)
+    T(16, 30, "UART timing for two bytes" if hero else "Different data. Same edge times.", 24 if hero else 20, bold=True)
     # 1. the usual way
     base = d["baseline"]["runs"]
     worst = max(max(r["late"]) for r in base)
-    T(16, 62, "The usual way: test each bit and branch" if hero else "The usual way: the program tests each bit and branches", 15, RED, bold=True)
+    T(16, 62, "Branching example" if hero else "The usual way: the program tests each bit and branches", 20 if hero else 15, RED, bold=True)
     panel(78, base, (RED, RED))
     for k, r in enumerate(base):
         hi = 78 + 12 + k * 64
         for tick, late in zip(r["edges"], r["late"]):
             if late:
                 o.append(f'<rect x="{X(tick) - 4:.1f}" y="{hi + 14}" width="8" height="8" fill="{RED}"/>')
-                if k == 1 or late == worst:
+                if not hero and (k == 1 or late == worst):
                     T(X(tick) + 8, hi + 54 if k == 0 else hi + 23, f"+{late * ns:.0f} ns", 12, RED)
-    T(R, 62, f"edges up to {worst * ns:.0f} ns late" + ("" if hero else ", depending on the data"), 13, RED, "end")
+    T(R, 62, f"edges up to {worst * ns:.0f} ns late" + ("" if hero else ", depending on the data"), 18 if hero else 13, RED, "end")
     # 2. Chronium
     a, b = d["runs"]
     kept = set(b["edges"])
     gone, moved = len(set(a["edges"]) - kept), len((kept | set(a["edges"])) - set(grid))
-    T(16, 276, "Chronium: the shipped transmitter", 15, ORANGE, bold=True)
+    T(16, 276, "Chronium UART" if hero else "Chronium: the shipped transmitter", 20 if hero else 15, ORANGE, bold=True)
     panel(292, (a, b), (ORANGE, PINK))
     for tick in a["edges"]:
         if tick not in kept:
             y = 292 + 12 + 64 + (0 if b["level"][tick] else 36)
             o.append(f'<rect x="{X(tick) - 5:.1f}" y="{y - 5}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
-    T(R, 276, f"{gone} edges gone, {moved} moved", 13, ORANGE, "end")
+    T(R, 276, f"{gone} edges gone, {moved} moved", 18 if hero else 13, ORANGE, "end")
     if not hero:
         o.append(f'<rect x="16" y="{468 - 9}" width="10" height="10" fill="{BG}" stroke="{PINK}" stroke-width="2"/>')
         T(34, 468, "no edge here: neighbouring bits are equal. The dashed lines are the ticks the program fixes.", 13, DIM)
