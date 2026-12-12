@@ -270,7 +270,21 @@ So an unflagged program is not, by that alone, covered by Theorem P. The
 check finds no branch, skip, wake, computed jump or pin wait that reads
 data. In the same environment, every decision in them then reads equal
 values in both runs, which is Theorem P's premise for their own decisions.
-Only `uart_tx` is tied to the proof end to end.
+### Per-program proofs
+
+A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) checked all 17 configurations
+without assuming that their program decisions agree. It proved the timing
+claim end to end for 9 of 17. The other 8 reached the depth or time limit
+without a conclusive result.
+
+| Verdict | Programs |
+|---|---|
+| Proved | `dac`, `dshot`, `i2s`, `irda_tx`, `irda_tx_min`, `sd_cmd`, `uart_tx`, `uart_tx_min`, `ws2812` |
+| Inconclusive | `pdm_mic`, `prbs_tx`, `reflex`, `spi_fast`, `spi_master`, `vga_pixels`, `vga_plasma`, `vga_sync` |
+
+The [rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/ni-all/formal/niall/RULES.md)
+specify the host schedule, external inputs and memory assumptions. A green
+workflow job means the check ran. Its log gives the solver verdict.
 
 ## The oracle
 

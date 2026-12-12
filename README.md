@@ -30,7 +30,7 @@ Three details of that proof:
 - The proof cuts the SPI slave, the memories, the MAC and the line decoders to free inputs. It resolves time to the half clock, 10 ns at 50 MHz.
 - 48 deliberately broken versions of the proof must each fail. They run in a reduced harness, with one step per clock, engines 1 and 2 off and no host reads. The one-engine proof that `./reproduce.sh --only ni` runs has 17 weakened versions of its own.
 
-Of the 48 shipped programs that drive pins, 17 qualify for the all-data guarantee and 31 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof. Only `uart_tx` is proved end to end.
+Of the 48 shipped programs that drive pins, 17 qualify for the all-data guarantee and 31 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof. A separate [end-to-end proof run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) proved 9 of the 17 qualifying programs and left 8 inconclusive.
 
 UART transmit, the SPI controller and `ws2812` qualify. `ws2812` sends every bit in 11 ticks and meets the WS2812B V5 limits ([spec audit](docs/spec-audit.md)). `ws2812_bridge` is flagged, because its 1 bit is one tick longer than its 0. The tool flags these required protocols:
 
@@ -106,7 +106,7 @@ The quick run takes 30–45 minutes on four cores. The simulation stages need Ic
 ## Limits
 
 - No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.
-- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end (the other 8 ran out of time).
+- The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end. The other 8 results were inconclusive.
 - The blind tests were transmitters judged in simulation; the agents could read the decoder source.
 - Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
 - The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.

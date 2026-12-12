@@ -19,7 +19,7 @@ from manuals import manuals
 from front import demos_page, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
-from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
+from components import DOCS, REPO, REV, ROOT, area, maple_figure, source_revision, sync_summary, uart_figure
 from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
 import vapor
@@ -157,7 +157,7 @@ def render_md(text, local_links=None):
         rel = posixpath.normpath(posixpath.join("docs", url))
         if not (ROOT / rel.split("#")[0]).is_file():
             MISSING.append(rel)
-        return f'href="{REPO}/blob/{REV}/{html.escape(rel)}"'
+        return f'href="{REPO}/blob/{source_revision(rel)}/{html.escape(rel)}"'
     return rename(sized_images(re.sub(r'href="([^"]+)"', evidence, body)))
 
 

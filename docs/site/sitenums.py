@@ -113,9 +113,8 @@ BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host acces
 # ("What it does not do", six bullets); selfcheck checks its numbers.
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
-    # Panel round 3 (judge 3): the count comes from the tested tool, not the proof; only uart_tx is proved end to end
-    # (formal/ni_uart.v). ws2812 sends equal-length bits (11 ticks, branchless) and qualifies; ws2812_bridge (a 1 is 11 ticks, a 0 10) is flagged.
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end (the other 8 ran out of time).",
+    # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end. The other 8 results were inconclusive.",
     "The blind tests were transmitters judged in simulation; the agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
@@ -289,8 +288,9 @@ N = {
     "glp-programs": "68",          # all 68 programs that are not superoptimiser variants
     "reset-sweep": "200 of 200",   # release instants, on the RTL and on the timed gates (typ corner)
     "reset-sweep-run": 48646348452,
-    "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (time limit), 0 FAIL; ni-all branch formal/niall/RULES.md
+    "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (depth or time limit), 0 FAIL; ni-all branch formal/niall/RULES.md
     "ni-all-pass": "9 of 17",
+    "ni-all-unknown": "8",
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants found by the superoptimiser); a configuration is a program with the engine settings the
     # timing table lists (73: pulse_bits is listed twice). The timing counts (18, 30, 25, 48) are configurations.
@@ -451,6 +451,8 @@ def _qualifying_programs():
 
 
 QUALIFYING = _qualifying_programs()
+_proved, _attempted = map(int, N["ni-all-pass"].split(" of "))
+assert _proved + int(N["ni-all-unknown"]) == _attempted == len(QUALIFYING) == int(N["timing-fixed"])
 _covered = [name for prefix, name in _PROTOCOL_NAMES if any(p.startswith(prefix) for p in QUALIFYING)]
 _others = [x for x in _FLAGGED_EXAMPLES if x not in _covered][:2]
 COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {N['timing-writers']} shipped programs "

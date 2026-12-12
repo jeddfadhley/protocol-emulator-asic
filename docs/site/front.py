@@ -140,7 +140,7 @@ def limits_list():
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
-    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#what-it-does-not-do",
+    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#check-it-yourself",
     "limits-and-reproduction": "writeup.html#what-it-does-not-do", "the-timing-guarantee": "verification.html#timing-proof",
     "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
     "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#what-it-does-not-do", "serial-playground": "playground/index.html", "timing": "playground/index.html",
@@ -212,7 +212,12 @@ def evidence_detail():
          f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
          f"the instants at which a pin can change are the same for all data (the data only chooses whether it changes), for runs of any length, "
          f"whenever branches and waits decide the same way. {t('pad-neg')} negative checks must each produce a counterexample.",
-         "Clock-to-pad delay and glitches on the routed chip; the SPI MISO pin; the memories.", run("pad-run", "CI run")),
+         "Clock-to-pad delay, glitches, SPI MISO and the memories. The general proof assumes matching branch and wait decisions.",
+         run("pad-run", "Pad proof")),
+        ("Per-program proofs",
+         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812.",
+         f"The remaining {t('ni-all-unknown')} results were inconclusive. The solver reached a depth or time limit.",
+         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/ni-all/formal/niall/RULES.md">Rules</a>'),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",
@@ -267,7 +272,9 @@ def evidence_detail():
 def evidence_plain():
     return [
         (f"{escape(CLAIM_ONE)} Proved on all {t('pad-outputs')} protocol outputs, in runs of any length, when branches and waits ignore the data.",
-         "Programs that branch or wait on data: 31 of the 48 that drive pins. Pad delay, glitches, the SPI MISO pin and the memories. 9 of the 17 programs that qualify are proved end to end. For the other 8 the proof ran out of time, and a tested tool checks the condition."),
+         f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
+        (f"The solver proved {t('ni-all-pass')} qualifying programs end to end.",
+         f"The other {t('ni-all-unknown')} results were inconclusive."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the line their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
         (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",
@@ -674,9 +681,10 @@ def judges_page():
          "One engine receives DMX512 lighting data while another drives a WS2812 LED strip. The host stays idle after setup.",
          f"The probe measured timing for {t('bridge-board')} frames. The predicted window needed a one-clock correction. The probe did not decode the LED data.",
          "On the board", "writeup.html#two-protocols-at-once"),
-        ("Verification approach", f"{N['pad-outputs']} of {N['pad-outputs']}",
+        ("Verification approach", f"{N['pad-outputs']} outputs",
          "With fixed branches and waits, changing data cannot shift edge times on any protocol output.",
-         f"The timing tool qualifies {t('timing-fixed')} of the {t('timing-writers')} programs that drive pins. Only uart_tx has an end-to-end proof.",
+         f"The assembler qualifies {t('timing-fixed')} of the {t('timing-writers')} programs that drive pins. "
+         f"Separate {run('ni-all-run', 'end-to-end proofs')} succeeded for {t('ni-all-pass')}. The other {t('ni-all-unknown')} were inconclusive.",
          "Proved", "verification.html#timing-proof"),
         ("Verification: the timing tool", f"{N['enum-holes']} of {N['enum-qualified']}",
          "A bounded search found zero cases where data shifted an edge in a program the tool approved.",

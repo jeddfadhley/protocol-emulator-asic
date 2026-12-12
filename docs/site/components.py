@@ -12,8 +12,13 @@ REV = "3d40a5ae"  # Evidence snapshot including the second soak and the debugpro
 FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFAA55", s2="#FF7AC8")
 
 
+def source_revision(path):
+    # The verification summaries track new proof runs. Keep the underlying records pinned.
+    return "main" if path.partition("#")[0] in {"docs/verification.md", "docs/timing-soundness.md"} else REV
+
+
 def source(path, label):
-    return f'<a href="{REPO}/blob/{REV}/{path}">{escape(label)}</a>'
+    return f'<a href="{REPO}/blob/{source_revision(path)}/{path}">{escape(label)}</a>'
 
 
 def read_json(path):
