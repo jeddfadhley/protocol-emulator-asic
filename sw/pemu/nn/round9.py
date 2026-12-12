@@ -620,6 +620,48 @@ def evaluate(wdir, data=None, emit=False):
     return res
 
 
+def describe(wdir, data=None):
+    """Descriptive only (asked after the rule; decides nothing): training class
+    balance per family (all folds, B0 vs N1 recipe), and how often PWMBIT is
+    predicted out of fold on clock windows and on short (< 128-run) windows of
+    wires that are not PWMBIT, raw and at each fold's thresholds."""
+    la, ir = load(data)
+    out = {}
+    Xg, yg, _ = R5.generated5(data)
+    for c, aug in (("B0", False), ("N1", True)):
+        z, _ = real_windows(la, ir, set(range(FOLDS)), aug)
+        _, yr, _ = R7M.real_mix(z, R5.REAL_REPEAT)
+        yc = np.full(N_CLOCK if aug else 0, D.FAMILIES.index("PERIODIC"))
+        y = np.concatenate([yg, yr, yc])
+        out[f"train_share_{c}"] = {D.FAMILIES[k]: round(float(np.mean(y == k)), 4) for k in range(len(D.FAMILIES))}
+        out[f"train_real_unrepeated_{c}"] = {D.FAMILIES[k]: int(np.sum(z["y"] == k)) for k in range(len(D.FAMILIES))}
+    out["generated_share"] = {D.FAMILIES[k]: round(float(np.mean(yg == k)), 4) for k in range(len(D.FAMILIES))}
+    res = json.load(open(os.path.join(HERE, "round9_result.json")))
+    for c in CANDS:
+        thr = {int(k): v for k, v in res["candidates"][c]["thresholds"].items()}
+        st = collections.Counter()
+        for f in range(FOLDS):
+            net = IntMLP.load(os.path.join(wdir, f"{c}_f{f}.json"))
+            for x in predict(net, [x for x in la if x["fold"] == f and x["kind"] != "pair" and x["fam"] != "PWMBIT"]):
+                t, ts = thr[f]
+                grp = "clock" if x["kind"] == "clock" else ("negative" if x["kind"] == "negative" else "other")
+                for pred, mg, d, n in x["p"][:K]:
+                    if n == 0:
+                        continue
+                    ln = "full" if n >= NMAX else "short"
+                    st[(grp, ln, "windows")] += 1
+                    st[(grp, ln, "PWMBIT raw")] += pred == "PWMBIT"
+                    st[(grp, ln, "PWMBIT answered")] += pred == "PWMBIT" and mg >= (t if n >= NMAX else ts)
+                    if x["split"] == "FRESH4" and any(s in x["rel"] for s in ("mlx90614", "sht7x")):
+                        st[("fresh4 mlx/sht", ln, "windows")] += 1
+                        st[("fresh4 mlx/sht", ln, "PWMBIT raw")] += pred == "PWMBIT"
+                        st[("fresh4 mlx/sht", ln, "PWMBIT answered")] += pred == "PWMBIT" and mg >= (t if n >= NMAX else ts)
+        out[f"pwmbit_oof_{c}"] = {" / ".join(k): v for k, v in sorted(st.items())}
+    log(json.dumps(out, indent=1))
+    json.dump(out, open(os.path.join(HERE, "round9_describe.json"), "w"), indent=1)
+    return out
+
+
 def _arg(a, name, default=None):
     return a[a.index(name) + 1] if name in a else default
 
@@ -636,6 +678,8 @@ if __name__ == "__main__":
         log(json.dumps(models()))
     elif cmd == "train":
         train_model(a[0], _arg(a, "--data"), _arg(a, "--out"))
+    elif cmd == "describe":
+        describe(_arg(a, "--weights"), _arg(a, "--data"))
     elif cmd == "eval":
         evaluate(_arg(a, "--weights"), _arg(a, "--data"), emit="--emit" in a)
     else:

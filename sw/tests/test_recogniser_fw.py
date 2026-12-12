@@ -56,10 +56,11 @@ def test_vote_first5():
 
 # Round 7's L1 vote (ROUND7.md, owner decision 6 Dec): window sets from the
 # vectors where it differs from the old majority vote. Answers by vector:
-# 0, 1, 2, 4 abstain; 3, 5, 7 answer class 0 (NRZ); 10 answers class 2.
+# 0, 1, 2, 4 abstain; 3, 5, 7 answer class 0 (NRZ); 15 answers class 2
+# (10 until round 9's vectors).
 L1_CASES = [
     ([3, 5, 0, 1, 2], 0, 2),        # two agree, three abstain: answers (majority did not)
-    ([3, 5, 10, 0, 1], None, 2),    # two say 0, one says 2: not sure
+    ([3, 5, 15, 0, 1], None, 2),    # two say 0, one says 2: not sure
     ([3, 0, 1, 2, 4], None, 1),     # one answer only: not sure
     ([3, 5, 7, 0, 1], 0, 3),        # three agree
     ([0, 1, 2, 4, 0], None, 0),     # nobody answers
@@ -98,7 +99,7 @@ V9_CASES = [
     ([3, "A", "A", "A", "A"], 0, 1),   # one answer, the rest abandoned: answers (V8 did not)
     ([3, 0, "A", "A", "A"], None, 1),  # one answer and one "not sure": not sure
     (["A"] * 5, None, 0),              # nothing captured
-    ([10, 3, "A", "A", "A"], None, 1), # two classes: not sure
+    ([15, 3, "A", "A", "A"], None, 1), # two classes: not sure
     ([3, 5, "A", "A", "A"], 0, 2),     # two agree
 ]
 
@@ -256,7 +257,7 @@ def test_end_to_end(kind, seed, cls, verdict):
 
 @pytest.mark.parametrize("kind,seed", [("uart", 1), ("uart_8e1", 11), ("uart_inverted", 1), ("noise", 1)])
 def test_end_to_end_shipped(kind, seed):
-    """The shipped model (recogniser.hex, r6_ft): the chip's result word for
+    """The shipped model (recogniser.hex): the chip's result word for
     the windows it captured equals onchip.py's for the same windows, and the
     verdict follows from it (only NRZ goes on to the UART decoder)."""
     from pemu.nn import scenario as S

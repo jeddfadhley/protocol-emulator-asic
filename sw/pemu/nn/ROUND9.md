@@ -71,3 +71,46 @@ Whatever the outcome, a CV estimate on data that earlier rounds partly looked at
 | 4 | 54 | 100 | 33 | 4 | 2 | 1 | 0 | 101 | 988 | 153 |
 
 Folds are unbalanced (hash, as declared, no moves): PWMBIT has 19 wires in 4 folds; ONEWIRE 11 wires in 2; MANCH none in fold 2.
+
+## Result (2026-12-12; the one declared run)
+
+Rule committed in `105e835` and pushed to origin/nn-round9 at 12:42:37 UTC, before any training. Data counts and launch file in `ce2fbe79` (pushed before training started). Training: GitHub Actions run [48977637907](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48977637907) (nn-round9.yaml), all 31 trainings once, all green; the CI data fingerprint `1b0c610e7ed9457d` equals the local build. Scoring: `round9 eval` once on the downloaded weights (Mac); every model's recorded fingerprint and training folds checked. Full numbers: `round9_result.json`. No rerun, no extra candidate, nothing tuned afterwards.
+
+**Thresholds chosen inside the training folds** (t / t_short per outer fold 0-4): B0 24/128, 24/8, 32/16, 32/8, 128/8; N1 48/12, 48/8, 32/16, 48/8, 48/12. The rule's constraints were met on the inner predictions in every fold.
+
+**LA, pooled out of fold (1,366 scored wires, 899 negative wires; Wilson 95%):**
+
+| | AwA | coverage | **overall (correct / scored)** | negatives rejected |
+|---|---|---|---|---|
+| **B0 under V8** (today's recipe and vote) | .982 (215/219; .954-.993) | .160 (219; .142-.181) | **.157** (.139-.178) | .951 (855/899; .935-.963) |
+| **N1 under V9** (new) | .967 (376/389; .944-.980) | .285 (389; .261-.309) | **.275** (.252-.300) | .920 (827/899; .900-.936) |
+| B0 under V9 (beside) | .963 (284/295) | .216 | .208 | .922 |
+| N1 under V8 (beside) | .962 (228/237) | .173 | .167 | .959 |
+
+Paired source-cluster bootstrap (2,000 resamples of 162 LA source keys), N1 minus B0: overall **+.118** (95% .037 to .200); coverage +.125 (.042 to .205); AwA -.015 (-.049 to +.014).
+
+Per family, n / answered / correct (B0 V8 -> N1 V9): NRZ 562 / 98 / 96 -> 182 / 178; PERIODIC 374 / 50 / 49 -> 99 / 93; BUS 319 / 41 / 40 -> 80 / 78; MANCH 45 / 19 / 19 -> 12 / 12; PULSE 36 / 2 / 2 -> 8 / 7; ONEWIRE 11 / 9 / 9 -> 8 / 8; PWMBIT 19 / 0 / 0 -> 0 / 0.
+
+Beside (deciding nothing):
+- IR (12,685 scored recordings): B0 V8 AwA .995, coverage .076; **N1 V9 AwA .997 (7,796/7,821), coverage .617**. Almost all of the IR gain is the vote: an IR frame is one window, which V8 can never accept.
+- By origin, N1 V9 AwA / coverage / overall: sigrok .978 / .360 / .353 (n 899); r6 .938 / .135 / .127 (355); r7 .875 / .198 / .173 (81); VEVOR 0 / .032 / 0 (31). B0 V8: sigrok .182 coverage, r6 .101, r7 .235, VEVOR 0.
+- **Wires of the FRESH4 files** (69, out of fold; not a sealed test): B0 V8 8 answered, 8 right; **N1 V9 16 answered, 16 right** (BUS 6/24, PERIODIC 8/28, NRZ 2/16, PWMBIT 0/1); negatives 5 of 8 rejected. Round 8's r6_ft on the same wires: 11 answered, 6 right.
+- Attribution: the vote alone (B0 V8 -> B0 V9) gives +.051 overall; the training alone (B0 V8 -> N1 V8) +.010; together +.118 (each model's thresholds were chosen for its own vote).
+- r6_ft (shipped, t 32 / t_short 8) on the same wires, **in-sample for most sources, not an estimate**: V8 AwA .969 coverage .264; V9 .969 / .406.
+- ROUND5.md gates for N1 V9 (reported only): AwA .967 >= .95 PASS; coverage .285 >= .70 **FAIL**; negatives .920 >= .80 PASS. Weakest negative sources (N1 V9): r6:gustavomurta 18/30 (.60, on the floor), graycode 13/17.
+
+**Decision under the rule: N1 replaces r6_ft.** 1: overall gain +.118 >= .05, bootstrap lower bound .037 > 0 (pass). 2: AwA .967 >= .90 (pass). 3: negatives .920 >= .80 (pass). 4: IR AwA .997 >= .95 (pass). 5: sizes pass (1,534 B, 83-16-7; host segments <= 316 words; chip programs 477 / 494 / 464 <= 496); bit-exactness: `sw/tests/test_recogniser_fw.py` + `test_nn.py` pass locally (311: all 80 vectors in host, chip and three-engine mode, V8 and V9 vote cases); RTL recogniser tests: see the CI run below.
+
+Shipped: **r9_n1** = N1_all (all five folds), t **48** / t_short **8** (chosen by the rule on N1's pooled out-of-fold predictions under V9; out of fold at those thresholds: AwA .965, coverage .294, overall .283, negatives .904), K 5, vote V9. Artefacts regenerated: recogniser.json / .hex / .bin, recogniser_vectors.json, weights_varlen.json (r6_ft kept as weights_r6_ft.json). Two vote-test cases now pick vector 15 instead of 10 for "a window answering class 2" (vector 10 abstains under the new model); the tests' logic is unchanged.
+
+**Descriptive, asked after the rule (decides nothing): is the PWMBIT confusion bias or a degenerate short-window vector?** (`round9 describe`, `round9_describe.json`.)
+- Class balance of the training mix (all folds): PWMBIT is 2.0% (B0) / 2.1% (N1) of training rows (generated 3.0%); real PWMBIT windows before repeats: 368 (B0) / 726 (N1, with truncated copies) against 3,007 / 5,036 PERIODIC. PWMBIT is a minority class (class weights balance it in the loss), so a prior bias towards PWMBIT is not what the data show.
+- Out of fold, on windows of wires that are not PWMBIT: clock windows predicted PWMBIT (raw argmax) B0 37 of 611 full, 21 of 386 short; N1 7 of 611 full, 16 of 386 short. Answered as PWMBIT (over the fold's threshold): B0 0 full, 1 short; N1 0 full, **12 short**. Negatives: B0 5 answered PWMBIT of 2,219 windows, N1 1.
+- The clock-line training cut PWMBIT on full clock windows by about 5x, but not on short ones, and N1's lower short-window threshold (t_short 8-16) lets more short clock windows through as PWMBIT. The MLX90614 / SHT7x clock wires in the FRESH4 files: 13 short windows, 3 predicted PWMBIT by both models, 1 answered by N1 (0 by B0). So the confusion lives in **short clock windows** (few runs, a single burst of 8-9 pulses with long gaps): consistent with a weakly informative short-window feature vector rather than a class-prior bias. Under V9 a single short window can carry a wire's answer, so this remains the main known risk of the new vote on bursty clock lines; none of the 19 real PWMBIT wires is answered by either model.
+
+**Limits, stated plainly.**
+- No sealed test is left; these are cross-validated estimates on data earlier rounds partly looked at; sources in a family share authors, tools and devices. Expect a fresh test to come in lower.
+- Coverage stays far below the .70 gate: N1 answers about 29% of LA wires (and 62% of IR frames). Most wires still give windows whose margins sit under the thresholds.
+- PWMBIT (19 wires) is never answered by either model; ONEWIRE (11) and PULSE (36) are tiny; folds are unbalanced by hash (MANCH absent from fold 2, PWMBIT from fold 2).
+- AwA fell slightly (.982 -> .967; bootstrap -.049 to +.014) and negatives rejected fell (.951 -> .920): V9 lets single windows answer, which also lets some negatives and wrong windows through.
+- The decision compares recipes; r6_ft itself cannot be cross-validated (it trained on sources in every fold).
