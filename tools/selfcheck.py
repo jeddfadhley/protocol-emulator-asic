@@ -97,7 +97,7 @@ WRITEUP_NUMS = [
     (r"tried ([\d,]+) program variants", "enum-variants", None),
     (r"\[(\d+ of \d+)\]\([^)]*\) pass with wire delays", "glw-count", None),
     (r"The (\d+) full programs ran with cell delays", "glp-programs", None),
-    (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
+    (r"and (\d+) on the final RTL, with 5 tests added", "mutate-yosys", lambda v: v.split(" of ")[0]),
     (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
     # Round 6 on the board, in the new-protocols section.
     (r"FPGA board ran (\d+) unchanged transmitters", "round6", lambda v: v.split(" of ")[1]),
@@ -372,8 +372,41 @@ def check_writeup(bad):
                     bad.append(f"verification records: {key} says {got!r}, sitenums has {N[key]!r}")
 
 
+def check_program_sizes(bad):
+    """Every instruction count in docs/new-protocols.md equals the assembler's word count."""
+    import sys
+    sys.path.insert(0, str(ROOT / "sw"))
+    from pemu import asm
+    def words(name):
+        try:
+            r = asm.assemble((ROOT / "sw" / "programs" / f"{name}.pasm").read_text())
+        except Exception:
+            return None  # needs host constants (e.g. vga_scene); not checkable alone
+        w = r.words if hasattr(r, "words") else (r[0] if isinstance(r, tuple) else r)
+        return len(w)
+    col = None
+    for i, line in enumerate((ROOT / "docs" / "new-protocols.md").read_text().splitlines(), 1):
+        if not line.startswith("|"):
+            col = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if col is None:
+            col = cells.index("Instructions") if "Instructions" in cells else -1
+            continue
+        if col < 0 or col >= len(cells):
+            continue
+        names = re.findall(r"\(\.\./sw/programs/(\w+)\.pasm\)", " ".join(cells[:col]))
+        sizes = re.findall(r"\d+", cells[col])
+        if names and len(names) == len(sizes):
+            for n, z in zip(names, sizes):
+                w = words(n)
+                if w is not None and w != int(z):
+                    bad.append(f"new-protocols.md:{i}: {n} is {w} instructions, table says {z}")
+
+
 def main():
     bad = []
+    check_program_sizes(bad)
     for rel in PUBLIC:
         p = ROOT / rel
         if not p.exists():

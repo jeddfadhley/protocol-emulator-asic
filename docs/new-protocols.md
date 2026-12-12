@@ -30,10 +30,10 @@ only, after the layout was signed off).
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
 | [`i2c_stream`](../sw/programs/i2c_stream.pasm) | 10 | I2C controller in stream mode: the host plans each transfer as fixed-rate bus symbols ([`pemu/i2c_stream.py`](../sw/pemu/i2c_stream.py)), with no branch on data; clock stretching and timeout. The timing tool flags it: it waits on SCL, which it drives from the data, so the bus's rise time can move later edges | after sign-off |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
-| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
+| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 22 | SD card commands + CRC7 | with the hardware |
 | [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |
 | [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 16, 15 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
-| [`onewire`](../sw/programs/onewire.pasm) | 18 | 1-Wire (DS18B20) | after the first freeze |
+| [`onewire`](../sw/programs/onewire.pasm) | 26 | 1-Wire (DS18B20) | after the first freeze |
 | [`nec_ir`](../sw/programs/nec_ir.pasm) | 21 | NEC infrared remotes | after the first freeze |
 | [`ps2_host`](../sw/programs/ps2_host.pasm) | 29 | PS/2 keyboard host, both directions | after the first freeze |
 | [`swd`](../sw/programs/swd.pasm) | 13 | ARM Serial Wire Debug | after the first freeze |
@@ -66,7 +66,7 @@ only, after the layout was signed off).
 | [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) | 363 | USB low-speed HID keyboard: `usb_ls_dev` plus interrupt endpoint 1; enumerates and types in simulation ([usb-device.md](usb-device.md#hid-keyboard)); from the FPGA board it typed to a Mac on 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)) | later firmware |
 | **Beyond protocols** |  |  |  |
 | [`reflex`](../sw/programs/reflex.pasm) | 5 | pin-to-pin reflex, used by the latency proof and the board probe | later firmware |
-| [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 18 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |
+| [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 20 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
 | [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | later firmware |
 | [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | later firmware |
@@ -103,7 +103,7 @@ did not fit.
 
 | Protocol | Program | Instructions | Uses | Host's share |
 |----------|---------|-------------:|------|--------------|
-| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 18 | open drain, µs timing | CRC-8 check |
+| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 26 | open drain, µs timing | CRC-8 check |
 | NEC infrared remotes | [`nec_ir.pasm`](../sw/programs/nec_ir.pasm) | 21 | wait timeout + trap, `jmp pin` | none |
 | PS/2 keyboard, both directions | [`ps2_host.pasm`](../sw/programs/ps2_host.pasm) | 29 | device-driven clock, timeout + trap, `pull noblock` | parity |
 | ARM Serial Wire Debug | [`swd.pasm`](../sw/programs/swd.pasm) | 13 | side-set clock, autopush/autopull, turnaround | packets, parity ([`swdhost.py`](../sw/pemu/swdhost.py)) |

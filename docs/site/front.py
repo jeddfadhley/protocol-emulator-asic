@@ -286,7 +286,7 @@ def evidence_plain():
          "A mistake shared by the model and the RTL."),
         (f"{t('chip-tests-pass')} chip tests pass on the RTL, and 1 optional test is skipped. They run real firmware through the SPI pins.",
          "The device models are the project’s own."),
-        (f"{t('mutate-blind')} bugs planted by a tool were caught in the run declared in advance. {t('mutate-yosys')} are caught now, after 5 tests were added.",
+        (f"{t('mutate-blind')} bugs planted by a tool were caught in the run declared in advance. {t('mutate-yosys')} are caught on the final RTL, with 5 tests added.",
          "Hand-written bugs come from the same authors as the tests."),
         (f"{t('layout-eq-nets')} nets, read back from the signed-off layout file, match the sign-off netlist.",
          "The SRAM blocks are black boxes."),

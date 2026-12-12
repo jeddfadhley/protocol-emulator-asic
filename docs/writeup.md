@@ -87,7 +87,7 @@ All nine run in simulation. On a Basys 3 FPGA, four exchanged data with real dev
 | PS/2 | Host, both ways | Simulation | | Timed gates | No |
 | CAN | Transmit, receive | Waveform on the board | 1 Mbit/s | Decoded from the pin. No node acknowledged | No |
 
-A “No” means data can move an edge, for instance when a program reacts to incoming data or inserts bits as USB and CAN do. The tool lists the [exact lines to check](timing-table.md) for each of the 31 flagged programs.
+A “No” means the tool cannot rule out data moving an edge, for instance when a program reacts to incoming data or inserts bits as USB and CAN do. The tool lists the [exact lines to check](timing-table.md) for each of the 31 flagged programs.
 
 ## Can it run protocols nobody wrote for it?
 
@@ -174,7 +174,7 @@ A scope can catch a late edge. It can’t try every message.
 | The gates and the layout equal the RTL | [Equal](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) at 2,813 comparison points. The GDS layout [matches the gates](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299) |
 | The gates work with delays | Chip tests with cell delays, memories untimed, long bit-error tests excluded. At 50 MHz, [178 of 178](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) pass at three corners. Later runs have 3 more tests. At 60 MHz, [181 of 181 do](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197). [181 of 181](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) pass with wire delays at 50 MHz, typical corner. Its [507 violations](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/gl-slow66.md#60-mhz-and-wire-delays-11-december) all fall in reset or on synchronisers |
 | Shipped firmware runs on the gates | The 68 full programs ran with cell delays at 50 MHz, typical corner. [Every compared output pin equals the model](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452) on every clock. MISO and the 4 shortened variants are left out |
-| The tests notice bugs | A tool planted 300 bugs in a run declared in advance. The tests [caught 271 of 300](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043), and 282 after 5 tests were added. Of the 18 left, [15 change no output and 3 were test gaps](verification.md#4a-the-tool-chosen-mutants-that-survived), now closed |
+| The tests notice bugs | A tool planted 300 bugs in a run declared in advance. The tests [caught 271 of 300](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043), and 282 on the final RTL, with 5 tests added. Of the 18 left, [15 change no output and 3 were test gaps](verification.md#4a-the-tool-chosen-mutants-that-survived), now closed |
 | The layout meets 50 MHz setup | Under my own constraints, the [worst setup slack is +1.399 ns](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) over every corner |
 
 [Limits of each check](verification.md#1-verification-matrix) · [Proof assumptions](verification.md#2-the-timing-guarantee-step-by-step)
@@ -193,11 +193,11 @@ On 9–10 December, [4 of the 13 published board records](../test/board/README.m
 
 *The signed-off layout shows three engines and four memories. Placed cells take 61.4% of the core.*
 
-Chronium fills 8 × 4 tiles of a Tiny Tapeout chip, and [the layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no design-rule errors. The design clock is 50 MHz. The TT demo board [can supply 50 MHz](tt-demoboard.md#the-clock) (confirmed by the Tiny Tapeout team, Dec 2026). Input hold slack is negative, as low as -1.37 ns, so an input can be captured one clock early. Each data input, the SPI pins included, feeds only a two-flop synchroniser, and reset is [not synchronised](signoff-extra.md).
+Chronium fills 8 × 4 tiles of a Tiny Tapeout chip, and [the layout](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) has no design-rule errors. The design clock is 50 MHz. The TT demo board [can supply 50 MHz](tt-demoboard.md#the-clock) (confirmed by the Tiny Tapeout team, Dec 2026). Input hold slack is negative, as low as -1.37 ns, so an input can be captured one clock early. Each data input, the SPI pins included, feeds only a two-flop synchroniser (one is also a reset-time strap), and reset is [not synchronised](signoff-extra.md).
 
 ![A small block of standard cells with its layers pulled apart: indigo active areas at the bottom, coral polysilicon gates, white contacts, then lilac Metal1, pink Metal2, orange Metal3 and amber Metal4 on top, with white vias between the metals](media/render/exploded/chronium-layers-cells-1600.webp)
 
-*A 96 × 54 µm sample of the layout, with layer heights and gaps exaggerated. Above the active areas, polysilicon and contacts sit four metal layers joined by vias.*
+*A 96 × 54 µm sample of the layout, with layer heights exaggerated.*
 
 A fourth engine failed to route in two trials despite the spare area.
 

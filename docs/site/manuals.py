@@ -42,12 +42,18 @@ def manuals(render):
     lines = inventory.split("| **Protocols** |", 1)[1].split("\n")[1:]
     rows = []
     for line in lines:
-        if not line.startswith("|") or line.startswith("| **"):
+        if not line.startswith("|"):
             break
+        if line.startswith("| **"):  # a section row inside the table (e.g. "Beyond protocols")
+            rows.append(f"|{line.split('|')[1]}| | |")
+            continue
         _, firmware, size, role, _, _ = line.split("|")
         role = role.split(" (2 until the read fix")[0]
         rows.append(f"|{firmware}|{size}|{role}|")
     table = "| Firmware | Words | Protocol |\n|---|---|---|\n" + "\n".join(rows)
+    # The superoptimiser's shorter variants: their own table in new-protocols.md, kept whole.
+    short = inventory.split("Shorter versions found with the superoptimiser", 1)[1].split("\n## ", 1)[0]
+    table += "\n\nShorter versions found with the superoptimiser" + short
     docs["new-protocols"] = ('<header class="extra-title"><h1>Firmware protocol catalogue</h1></header>'
                              '<article class="manual" id="every-program-with-its-size"><p>'
                              + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")

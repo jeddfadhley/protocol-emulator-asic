@@ -58,8 +58,8 @@ CLAIM_HOST = ("Edge times count from the moment the program takes its data. When
 # One sentence per count, reused verbatim (docs/verification.md, "Counting programs"; the matrix rows for mutation and chip tests).
 COUNT_PROGRAMS = ("72 programs ship: 68 full programs and 4 machine-shortened variants of them. 48 of the 72 drive pins, "
                   "and 17 of those carry the timing guarantee.")
-COUNT_MUTATION = ("A tool planted 300 bugs in the RTL. The tests caught 271 in the run declared in advance, and 282 after "
-                  "5 tests were written against the first survivors.")
+COUNT_MUTATION = ("A tool planted 300 bugs in the RTL. The tests caught 271 in the run declared in advance, and 279 of the same "
+                  "300 after 5 tests were written against the survivors. Rerun on the final RTL, the same seed's 300 caught 282.")
 COUNT_TESTS = ("There are 184 chip tests. On the RTL 183 pass and 1 optional test is skipped. 178 of them run on the gates "
                "with cell delays, and all 178 pass.")
 # Overnight results, 11 Dec (docs/media/overnight-2026-12-11/summary.json). The N keys are defined below; the asserts at the
