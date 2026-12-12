@@ -10,9 +10,9 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 - **The timing is proved, then measured.** A proof on the whole chip's design backs the timing claim. On an FPGA board, the measured spread was one clock wide.
 - **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium. A Mac took the board as a [USB keyboard](test/board/2026-12-10-usb-keyboard-mac-session/README.md).
 
-The timing guarantee has a condition. The program's branches and waits must not depend on the data. Some protocols need the data to change the timing, so a tool in the assembler checks each program. It passes 17 of the 48 shipped programs that drive pins. The blind tests were transmit only, judged in simulation. There is no silicon yet. [Limits](#limits)
+The timing guarantee has a condition. The program's branches and waits must not depend on the data. Some protocols need the data to change the timing, so a tool in the assembler checks each program. It passes 17 of the 48 shipped programs that drive pins. The blind receive round was judged in simulation only. There is no silicon yet. [Limits](#limits)
 
-Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no UART, SPI or Ethernet block. Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. The receivers share one line decoder for NRZI, Manchester and bit unstuffing. The RTL is that of lock commit `05ab685`.
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no UART, SPI or Ethernet block. Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. Each engine has its own line decoder for NRZI, Manchester and bit unstuffing. The RTL is that of lock commit `05ab685`.
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
