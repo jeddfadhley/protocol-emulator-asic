@@ -1,0 +1,2 @@
+2.1.341 (Claude Code)
+model claude-opus-5-5

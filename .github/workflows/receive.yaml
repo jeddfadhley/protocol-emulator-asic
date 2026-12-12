@@ -1,0 +1,269 @@
+# Receive round (stranger/RECEIVE-PREREG.md): the heavy checks, on GitHub.
+#
+# Runs on every push to branch stranger-receive that is not marked [skip ci].
+#   kit      the kit's tests (sw/tests/test_receive_kit.py, the draw options)
+#            and the example hand-in (example_uart_rx-rx) rerun on the RTL
+#            (Verilator), in lockstep with the model: must PASS.
+#   list     the drawn decoders that have a hand-in, once the seed
+#            (stranger/beacon-receive.txt) is committed; before that, none.
+#   rtl      one job per hand-in: test/stranger_rtl.py, unchanged (every host
+#            access over SPI, pins compared with the model every clock, the
+#            stand-in decoder on the RTL's trace); src/ and sw/pemu/model.py
+#            must equal the lock commit. The receive verdict and counts are
+#            in <decoder>.rx.json. Results are artifacts; a FAIL is a
+#            result, not a broken build.
+#   sigrok   the judged signals alone (stranger/receive.py export) through
+#            the real sigrok-cli: Ubuntu's package with the pinned decoders,
+#            and sigrok-cli 0.7.2 with libsigrokdecode built at the pinned
+#            commit. Proves each generator's signal with sigrok itself.
+name: receive
+
+on:
+  push:
+    branches: [stranger-receive]
+
+concurrency:
+  group: receive-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  LOCK_REF: '05ab6850'
+
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Kit tests and draw options
+        run: cd sw && python -m pytest -q tests/test_receive_kit.py tests/test_stranger_draw.py
+      - name: The example's hidden test, model verdict and corners
+        run: |
+          python stranger/receive.py selftest example_uart_rx
+          cat stranger/rx/example_uart_rx/selftest.txt
+          tail -1 stranger/rx/example_uart_rx/selftest.txt | grep -qx "SELFTEST OK"
+          python stranger/receive.py judge example_uart_rx | tee example-model.txt
+          ! grep -q FAIL example-model.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: The example on the RTL (Verilator), lockstep with the model
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py
+          export RX_OUT=$PWD/out/rx     # apart from out/*.json, which --table reads
+          python test/stranger_rtl.py --sim verilator --out out example_uart_rx-rx || rc=$?
+          tail -5 out/example_uart_rx-rx.rtl.log
+          head -20 out/rx/uart.rx.json
+          python test/stranger_rtl.py --table out >> $GITHUB_STEP_SUMMARY
+          exit ${rc:-0}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: receive-kit
+          path: |
+            out/*.json
+            out/rx/*.json
+            out/*.log
+            example-model.txt
+
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      decoders: ${{ steps.l.outputs.decoders }}
+      n: ${{ steps.l.outputs.n }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: l
+        run: |
+          names=""
+          if [ -f stranger/beacon-receive.txt ] && [ -f stranger/receive.txt ]; then
+            for p in $(grep -v '^#' stranger/receive.txt | grep .); do
+              [ -f "stranger/$p-rx/handin.py" ] && [ -f "stranger/rx/$p/hidden.py" ] && names="$names $p"
+            done
+          fi
+          echo "decoders=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $names)" >> "$GITHUB_OUTPUT"
+          echo "n=$(echo $names | wc -w)" >> "$GITHUB_OUTPUT"
+          echo "hand-ins to judge: ${names:-none (no seed yet)}"
+
+  rtl:
+    needs: list
+    if: needs.list.outputs.n != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        decoder: ${{ fromJSON(needs.list.outputs.decoders) }}
+    name: rtl ${{ matrix.decoder }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: The RTL and the model are the lock commit's
+        run: |
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+            || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+          mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          PROTO: ${{ matrix.decoder }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          export RX_OUT=$PWD/out/rx     # apart from out/*.json, which --table reads
+          python test/stranger_rtl.py --sim verilator --out out "$PROTO-rx" || true
+          tail -3 "out/$PROTO-rx.rtl.log"
+          python test/stranger_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: receive-rtl-${{ matrix.decoder }}
+          path: |
+            out/*.json
+            out/rx/*.json
+            out/*.log
+            out/lock.txt
+
+  export:
+    needs: list
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: The judged signals as sigrok session files
+        env:
+          DECODERS: ${{ join(fromJSON(needs.list.outputs.decoders), ' ') }}
+        run: python stranger/receive.py export out/receive example_uart_rx $DECODERS || echo "::warning::a signal could not be exported"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: receive-signals
+          path: out/
+
+  sigrok-apt:
+    needs: export
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: receive-signals
+          path: out/
+      - name: Install sigrok-cli (Ubuntu package)
+        run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          sigrok-cli --version
+          dpkg -l | grep -E 'sigrok|libsigrokdecode' | tee versions.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: The signals, judged by Ubuntu's sigrok-cli with the pinned decoders
+        shell: bash
+        run: |
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          echo "## Receive round signals: Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare --no-fail ../out/receive/manifest.json | tee ../signals-apt.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: receive-sigrok-apt
+          path: |
+            signals-apt.txt
+            versions.txt
+
+  sigrok-source:
+    needs: export
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: receive-signals
+          path: out/
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev \
+            python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/libsigrokdecode
+          git -C build/libsigrokdecode checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/libsigrokdecode && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: The signals, judged by sigrok-cli 0.7.2 built at the pinned commit
+        shell: bash
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          $HOME/srd/bin/sigrok-cli --version
+          echo "## Receive round signals: sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          cd sw && python -m pemu.sigrok_cli compare --no-fail --cli $HOME/srd/bin/sigrok-cli ../out/receive/manifest.json | tee ../signals-source.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: receive-sigrok-source
+          path: signals-source.txt
