@@ -376,19 +376,26 @@ def check_case(i, seed=SEED, full_enum=None):
     exhaustive = (not res.flagged) if full_enum is None else full_enum
     kinds = set()
     for ei, env in enumerate(case["envs"]):
-        distinct = []   # (d, record)
+        # Runs with the same opportunities and side-set PCs form one group; a
+        # group keeps the union of its members' changes per tick. Each new run
+        # is compared with every group, which covers every pair of runs.
+        groups = {}   # signature -> [first d, record with union changes]
         for d in range(NDATA):
             rec = run(case, env, d)
             out["runs"] += 1
-            for d0, r0 in distinct:
+            for d0, r0 in groups.values():
                 k, tick = compare(r0, rec)
                 if k:
                     new = k - kinds
                     kinds |= k
                     if new and (1 in new or "example" not in out):
                         out["example"] = dict(env=ei, d0=d0, d1=d, tick=tick, kinds=sorted(k))
-            if all(rec != r for _, r in distinct):
-                distinct.append((d, rec))
+            sig = tuple((o, p) for o, _, p in rec)
+            g = groups.get(sig)
+            if g is None:
+                groups[sig] = [d, [(o, frozenset(c), p) for o, c, p in rec]]
+            else:
+                g[1] = [(o, cu | frozenset(c), p) for (o, cu, p), (_, c, _) in zip(g[1], rec)]
             if kinds and not exhaustive:
                 break
         if kinds and not exhaustive:
