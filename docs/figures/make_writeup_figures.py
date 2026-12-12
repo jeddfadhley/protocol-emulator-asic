@@ -177,7 +177,7 @@ def proofs():
              "one program, end to end")):
         s.box(x, 236, 368, 112, "b", 6)
         s.text(x + 184, 260, tag, 12, "bt", "middle", True)
-        s.title(x + 184, 286, head, "t", "middle")
+        s.title(x + 184, 286, head, "t", "middle", maxw=352)
         for k, l in enumerate(lines):
             s.text(x + 184, 310 + 20 * k, l, 14, "t", "middle")
         cx = x + 184
@@ -321,7 +321,7 @@ def board_reflex(phone=False):
     x0, x1 = (16, 324) if phone else (236, 776)
     lo, hi = 65, 120
     X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
-    PINK_FILL, ALLOW = "#4A2A40", "#2E3A4C"
+    PINK_FILL, ALLOW = "#4A2A40", "#2E2640"
     pa, pb = measured_band(start, CLK)
     la, lb = measured_band(start + CLK, CLK)
     for i, (key, name, n) in enumerate(modes):
@@ -348,7 +348,7 @@ def board_reflex(phone=False):
         if key == "none":                                      # the bands are labelled where they are, in plain words
             lx = X(pb) + 10
             s.text(lx, y + 20, "Pink: predicted" if phone else "Pink box: predicted, one clock", 14, "nt")
-            s.text(lx, y + 40, "Blue: measured" if phone else "Blue bars: measured", 14, "bt")
+            s.text(lx, y + 40, "Lavender: measured" if phone else "Lavender bars: measured", 14, "bt")
             if not phone:
                 s.text(lx, y + 60, "Box drawn 5 ns wider: the timer's step", 13, "m")
         if key == "imem":
@@ -542,7 +542,7 @@ def blind_flow():
     s.label(384, 60, 172, 120, "Runs on", (f"model: {N['blind-counted']}", f"RTL: {N['rtl-all68']}", f"board: {N['round6']}"), "bt")
     s.arrow(558, 120, 590, 120)
     s.box(594, 60, 190, 120, "g", 6)
-    s.label(594, 60, 190, 120, "sigrok's decoder", ("recovers the bytes?", "PASS or FAIL"))
+    s.label(594, 60, 190, 120, "sigrok's decoder", ("recovers the message?", "PASS or FAIL"))
     s.save("wu-blind-flow.svg")
 
 
