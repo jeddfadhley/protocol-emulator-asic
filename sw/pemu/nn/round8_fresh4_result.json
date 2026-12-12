@@ -1,0 +1,2559 @@
+{
+ "t": 32,
+ "ts": 8,
+ "K": 5,
+ "windows": {
+  "wires": 77,
+  "scored wires": 69,
+  "no window": 8,
+  "windows": 212,
+  "128 runs": 97,
+  "shorter": 86,
+  "abandoned": 29,
+  "negative wires": 8
+ },
+ "chip": {
+  "n": 69,
+  "answered": 11,
+  "correct": 6,
+  "awa": 0.5454545454545454,
+  "cov": 0.15942028985507245,
+  "overall": 0.08695652173913043,
+  "neg": 0.875,
+  "neg_n": 8,
+  "neg_rejected": 7,
+  "neg_src": {
+   "caliper": [
+    2,
+    2
+   ],
+   "hd44780": [
+    6,
+    5
+   ]
+  },
+  "per": {
+   "BUS": [
+    24,
+    5,
+    3
+   ],
+   "NRZ": [
+    16,
+    0,
+    0
+   ],
+   "PERIODIC": [
+    28,
+    6,
+    3
+   ],
+   "PWMBIT": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "L1_round7": {
+  "n": 69,
+  "answered": 28,
+  "correct": 23,
+  "awa": 0.8214285714285714,
+  "cov": 0.4057971014492754,
+  "overall": 0.3333333333333333,
+  "neg": 0.5,
+  "neg_n": 8,
+  "neg_rejected": 4,
+  "neg_src": {
+   "caliper": [
+    2,
+    2
+   ],
+   "hd44780": [
+    6,
+    2
+   ]
+  },
+  "per": {
+   "BUS": [
+    24,
+    10,
+    8
+   ],
+   "NRZ": [
+    16,
+    5,
+    5
+   ],
+   "PERIODIC": [
+    28,
+    13,
+    10
+   ],
+   "PWMBIT": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "L0_majority": {
+  "n": 69,
+  "answered": 20,
+  "correct": 19,
+  "awa": 0.95,
+  "cov": 0.2898550724637681,
+  "overall": 0.2753623188405797,
+  "neg": 0.625,
+  "neg_n": 8,
+  "neg_rejected": 5,
+  "neg_src": {
+   "caliper": [
+    2,
+    2
+   ],
+   "hd44780": [
+    6,
+    3
+   ]
+  },
+  "per": {
+   "BUS": [
+    24,
+    6,
+    6
+   ],
+   "NRZ": [
+    16,
+    5,
+    5
+   ],
+   "PERIODIC": [
+    28,
+    9,
+    8
+   ],
+   "PWMBIT": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "single": {
+  "n": 200,
+  "awa": 0.7777777777777778,
+  "cov": 0.27,
+  "overall": 0.21,
+  "neg": 0.75,
+  "neg_n": 20,
+  "per": {
+   "BUS": [
+    76,
+    22,
+    17
+   ],
+   "NRZ": [
+    29,
+    5,
+    5
+   ],
+   "PERIODIC": [
+    90,
+    26,
+    19
+   ],
+   "PWMBIT": [
+    5,
+    1,
+    1
+   ]
+  }
+ },
+ "gate": {
+  "awa": false,
+  "cov": false,
+  "neg": true,
+  "all": false
+ },
+ "ctrl": {
+  "n": 0,
+  "answered": 0,
+  "correct": 0,
+  "awa": 0.0,
+  "cov": 0.0,
+  "overall": 0.0,
+  "neg": 0.0,
+  "neg_n": 0,
+  "neg_rejected": 0,
+  "neg_src": {},
+  "per": {}
+ },
+ "ctrl_windows": {},
+ "ctrl_wires": [],
+ "wires": [
+  {
+   "rel": "sigrok:uart/counter/uart_count_19200_7n1.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     22,
+     false,
+     128
+    ],
+    [
+     "NRZ",
+     6,
+     false,
+     128
+    ],
+    [
+     "NRZ",
+     20,
+     false,
+     128
+    ],
+    [
+     "UNKNOWN",
+     10,
+     false,
+     128
+    ],
+    [
+     "NRZ",
+     7,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/hello_world/8n1/hello_world_8n1_57600.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     1,
+     false,
+     128
+    ],
+    [
+     "NRZ",
+     4,
+     false,
+     128
+    ],
+    [
+     "NRZ",
+     5,
+     false,
+     85
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/kern_ew_6200-2nm/kern_ew_6200-2nm_636ct_15byte_packet.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     13,
+     false,
+     85
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "NRZ",
+    "maj": "NRZ"
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JDIS_1.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     17,
+     false,
+     75
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "NRZ",
+    "maj": "NRZ"
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JDIS_1.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     7,
+     false,
+     65
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JRSD_err1.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     11,
+     false,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "NRZ",
+    "maj": "NRZ"
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JRSD_err1.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     17,
+     false,
+     55
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "NRZ",
+    "maj": "NRZ"
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JSDR.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     11,
+     false,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "NRZ",
+    "maj": "NRZ"
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JSDR.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JSDR.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     1,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JSLN_maxlen.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "NRZ",
+     1,
+     false,
+     128
+    ],
+    [
+     "MANCH",
+     0,
+     false,
+     60
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:uart/panasonic_pan1321/sender_and_receiver/pan1321_JSLN_maxlen.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:led/ws2812b_neopixel24/ws2812b_neopixel24_4mhz_verylong.sr",
+   "kind": "single",
+   "fam": "PWMBIT",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     9,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     39,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     2,
+     false,
+     128
+    ],
+    [
+     "PWMBIT",
+     3,
+     false,
+     128
+    ],
+    [
+     "PWMBIT",
+     12,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:led/5050rgbset_led_strip/led_strip_red_press_off.sr",
+   "kind": "single",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     20,
+     true,
+     121
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:led/5050rgbset_led_strip/led_strip_switch_red_to_white.sr",
+   "kind": "single",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     19,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     18,
+     true,
+     84
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:led/5050rgbset_led_strip/led_strip_switch_red_to_white.sr",
+   "kind": "single",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     19,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     18,
+     true,
+     84
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:led/5050rgbset_led_strip/led_strip_switch_red_to_white.sr",
+   "kind": "single",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     18,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     22,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     19,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     25,
+     true,
+     67
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_bytewrite9_6ms_delay_trigger_sda_low.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     26,
+     false,
+     55
+    ],
+    [
+     "BUS",
+     26,
+     false,
+     55
+    ],
+    [
+     "BUS",
+     26,
+     false,
+     55
+    ],
+    [
+     "BUS",
+     26,
+     false,
+     55
+    ],
+    [
+     "BUS",
+     7,
+     false,
+     55
+    ]
+   ],
+   "answer": {
+    "chip": "BUS",
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_bytewrite9_6ms_delay_trigger_sda_low.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     26,
+     true,
+     55
+    ],
+    [
+     "PERIODIC",
+     26,
+     true,
+     55
+    ],
+    [
+     "PERIODIC",
+     26,
+     true,
+     55
+    ],
+    [
+     "PERIODIC",
+     26,
+     true,
+     55
+    ],
+    [
+     "PERIODIC",
+     7,
+     true,
+     55
+    ]
+   ],
+   "answer": {
+    "chip": "PERIODIC",
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_seqrndread128_bytewrite128_seqrndread128_1ms_delay.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     23,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     27,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     13,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     7,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     9,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_seqrndread128_bytewrite128_seqrndread128_1ms_delay.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     23,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     27,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     13,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     7,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     9,
+     true,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_seqrndread32_pagewrite16crosspageboundary_seqrndread32.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     23,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     19,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     17,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     19,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     27,
+     false,
+     117
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/eeprom_24xx/microchip_24aa025uid/24aa025uid_seqrndread32_pagewrite16crosspageboundary_seqrndread32.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     23,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     19,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     17,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     19,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     27,
+     true,
+     117
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_eeprom_100bytes_norestart.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     27,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     15,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     16,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     17,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     18,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_eeprom_100bytes_norestart.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     27,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     15,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     16,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     17,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     18,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_eeprom_32_write_eeprom_63_readback_nack_then_ack.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     8,
+     false,
+     75
+    ],
+    [
+     "BUS",
+     21,
+     false,
+     55
+    ],
+    [
+     "MANCH+UNKNOWN",
+     0,
+     false,
+     128
+    ],
+    [
+     "MANCH+UNKNOWN",
+     0,
+     false,
+     128
+    ],
+    [
+     "MANCH+UNKNOWN",
+     1,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": "BUS",
+    "agree": "BUS",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_eeprom_32_write_eeprom_63_readback_nack_then_ack.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     8,
+     false,
+     75
+    ],
+    [
+     "PERIODIC",
+     21,
+     false,
+     55
+    ],
+    [
+     "MANCH",
+     5,
+     false,
+     128
+    ],
+    [
+     "MANCH",
+     7,
+     false,
+     128
+    ],
+    [
+     "MANCH",
+     4,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": "PERIODIC",
+    "agree": "PERIODIC",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_once_correct_restart_100bytes.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     13,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     18,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     18,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     10,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     19,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_once_correct_restart_100bytes.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     13,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     18,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     18,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     10,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     19,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_tolerance_consecutively_restart.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     22,
+     false,
+     93
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_tolerance_consecutively_restart.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     22,
+     false,
+     93
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_tolerance_individually_restart.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     12,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/potentiometer/analog_devices_ad5258/ad5258_read_tolerance_individually_restart.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     12,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_continous_reg_read_100.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     17,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     39,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     31,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     28,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     31,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_continous_reg_read_100.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     17,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     39,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     31,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     28,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     31,
+     true,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_nacks.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "BUS",
+     13,
+     false,
+     60
+    ],
+    [
+     "BUS",
+     7,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     22,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     23,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_nacks.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "PERIODIC",
+     13,
+     false,
+     60
+    ],
+    [
+     "PERIODIC",
+     7,
+     false,
+     128
+    ],
+    [
+     "PERIODIC",
+     22,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     23,
+     true,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_set_once_read_multiple2.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "BUS",
+     19,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     33,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     31,
+     false,
+     128
+    ],
+    [
+     "BUS",
+     19,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/rtc_epson_8564je/8564je_set_once_read_multiple2.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "PERIODIC",
+     19,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     33,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     31,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     19,
+     true,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a6b7c8d9e_cpol0_cpha1_trigger_cs_falling_lsbfirst_ok.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     15,
+     false,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a6b7c8d9e_cpol0_cpha1_trigger_cs_falling_lsbfirst_ok.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     15,
+     true,
+     128
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a6b_cpol0_cpha1_trigger_clk_falling_ok.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     36,
+     false,
+     61
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a6b_cpol0_cpha1_trigger_clk_falling_ok.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     36,
+     true,
+     61
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol0_cpha0_trigger_clk_falling_incomplete.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     16,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol0_cpha0_trigger_clk_falling_incomplete.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     16,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol0_cpha0_trigger_clk_rising_ok.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     16,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol0_cpha0_trigger_clk_rising_ok.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     16,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol1_cpha0_trigger_cs_rising_csactivehigh_ok.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol1_cpha0_trigger_cs_rising_csactivehigh_ok.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol1_cpha0_trigger_none_csactivehigh_ok.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/allmodes/spi_0x5a_cpol1_cpha0_trigger_none_csactivehigh_ok.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/nrf24l01/nrf24l01-test-no-command.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "NRZ+PERIODIC",
+     0,
+     false,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/nrf24l01/nrf24l01-test-no-command.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     20,
+     true,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:spi/nrf24l01/nrf24l01-test-unknown-command.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "NRZ+PERIODIC",
+     0,
+     false,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:spi/nrf24l01/nrf24l01-test-unknown-command.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     21,
+     true,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/melexis_mlx90614/melexis_mlx90614_3600s_24deg.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT+UNKNOWN",
+     7,
+     false,
+     111
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     8,
+     false,
+     111
+    ],
+    [
+     "NRZ+PWMBIT",
+     7,
+     false,
+     111
+    ],
+    [
+     "NRZ+PWMBIT",
+     1,
+     false,
+     111
+    ],
+    [
+     "NRZ+PWMBIT",
+     1,
+     false,
+     111
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/melexis_mlx90614/melexis_mlx90614_3600s_24deg.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT",
+     7,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     8,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     7,
+     false,
+     111
+    ]
+   ],
+   "answer": {
+    "chip": "PWMBIT",
+    "agree": "PWMBIT",
+    "maj": "PWMBIT"
+   }
+  },
+  {
+   "rel": "sigrok:i2c/melexis_mlx90614/melexis_mlx90614_5s_24deg.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT+UNKNOWN",
+     4,
+     false,
+     111
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     7,
+     false,
+     111
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     7,
+     false,
+     111
+    ]
+   ],
+   "answer": {
+    "chip": "PWMBIT+UNKNOWN",
+    "agree": "PWMBIT+UNKNOWN",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:i2c/melexis_mlx90614/melexis_mlx90614_5s_24deg.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT",
+     4,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     7,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     9,
+     false,
+     111
+    ],
+    [
+     "PWMBIT",
+     7,
+     false,
+     111
+    ]
+   ],
+   "answer": {
+    "chip": "PWMBIT",
+    "agree": "PWMBIT",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:dac/ad5626/ad5626_write_dac.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT+UNKNOWN",
+     2,
+     false,
+     63
+    ],
+    [
+     "BUS",
+     32,
+     false,
+     63
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     0,
+     false,
+     63
+    ],
+    [
+     "BUS",
+     36,
+     false,
+     63
+    ],
+    [
+     "BUS",
+     4,
+     false,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": "BUS",
+    "agree": "BUS",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:dac/ad5626/ad5626_write_dac.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT",
+     2,
+     true,
+     63
+    ],
+    [
+     "PERIODIC",
+     32,
+     true,
+     63
+    ],
+    [
+     "PWMBIT",
+     0,
+     true,
+     63
+    ],
+    [
+     "PERIODIC",
+     36,
+     true,
+     63
+    ],
+    [
+     "PERIODIC",
+     4,
+     true,
+     63
+    ]
+   ],
+   "answer": {
+    "chip": "PERIODIC",
+    "agree": "PERIODIC",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:sht7x/sensirion_sht7x_26c_27rh.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT+UNKNOWN",
+     9,
+     false,
+     51
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     1,
+     false,
+     73
+    ],
+    [
+     "PWMBIT+UNKNOWN",
+     9,
+     false,
+     51
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": "PWMBIT+UNKNOWN",
+    "agree": "PWMBIT+UNKNOWN",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:sht7x/sensirion_sht7x_26c_27rh.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PWMBIT",
+     22,
+     false,
+     51
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "PWMBIT",
+     1,
+     false,
+     73
+    ],
+    [
+     "PWMBIT",
+     22,
+     false,
+     51
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": "PWMBIT",
+    "agree": "PWMBIT",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:sle44xx/sle4442/sle4442_atr.sr",
+   "kind": "pair",
+   "fam": "BUS",
+   "source": null,
+   "windows": [
+    [
+     "BUS",
+     9,
+     false,
+     65
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "BUS",
+    "maj": "BUS"
+   }
+  },
+  {
+   "rel": "sigrok:sle44xx/sle4442/sle4442_atr.sr",
+   "kind": "clock",
+   "fam": "PERIODIC",
+   "source": null,
+   "windows": [
+    [
+     "PERIODIC",
+     9,
+     false,
+     65
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PERIODIC",
+    "maj": "PERIODIC"
+   }
+  },
+  {
+   "rel": "vevor:captures/13_button_sweep.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "vevor:captures/13_button_sweep.sr",
+   "kind": "single",
+   "fam": "NRZ",
+   "source": null,
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "UNKNOWN",
+     10,
+     false,
+     49
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "PERIODIC",
+     39,
+     true,
+     128
+    ],
+    [
+     "PERIODIC",
+     45,
+     true,
+     128
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": "PERIODIC",
+    "agree": "PERIODIC",
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "MANCH",
+     1,
+     false,
+     51
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "ONEWIRE",
+     14,
+     false,
+     69
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "ONEWIRE",
+    "maj": "ONEWIRE"
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "ONEWIRE",
+     10,
+     false,
+     102
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "ONEWIRE",
+    "maj": "ONEWIRE"
+   }
+  },
+  {
+   "rel": "sigrok:display/hd44780/hd44780-customcharacter.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "hd44780",
+   "windows": [
+    [
+     "PULSE",
+     15,
+     false,
+     86
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": "PULSE",
+    "maj": "PULSE"
+   }
+  },
+  {
+   "rel": "sigrok:caliper/caliper0.55mm.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "caliper",
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  },
+  {
+   "rel": "sigrok:caliper/caliper0.55mm.sr",
+   "kind": "negative",
+   "fam": "UNKNOWN",
+   "source": "caliper",
+   "windows": [
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ],
+    [
+     "UNKNOWN",
+     0,
+     false,
+     0
+    ]
+   ],
+   "answer": {
+    "chip": null,
+    "agree": null,
+    "maj": null
+   }
+  }
+ ],
+ "check": {
+  "model": "r6_ft",
+  "weights_meta_name": "r6_ft",
+  "t": 32,
+  "t_short": 8,
+  "K": 5,
+  "nmin": 48,
+  "max_timeouts": 16,
+  "weight_bytes": 1534,
+  "sha256": {
+   "recogniser_json": "27a4c3ebbb2e39a7972b448f4aa1f8a8e44fff435beeb4e9167a1183bf0b7012",
+   "recogniser_hex": "81c6ef3b3dfda1d56e2008de5ee48baf0dfd7dda6f1d5f1dadba4772de092722",
+   "weights_varlen": "9be111c94fc8976606c23c5432769887fabc409e161733664b40a483b4d17158",
+   "fresh4_list": "4d9ce0c7edfda7d80c7e809741f7188d9f190a00a9325feef42cec5de9ae5f47"
+  },
+  "hex_equals_json_words": true,
+  "pack_weights_varlen_equals_hex": true,
+  "vectors": 80,
+  "vectors_onchip_match": true,
+  "vectors_numpy_equals_onchip": true,
+  "chip_vote_equals_onchip_vote": true
+ },
+ "files": 40,
+ "entries": 61,
+ "unreadable": [],
+ "ctrl_unreadable": [],
+ "scored_wires_by_family": {
+  "NRZ": 16,
+  "PWMBIT": 1,
+  "PERIODIC": 28,
+  "BUS": 24
+ },
+ "catalogued_not_scored": [
+  "sigrok:spi/nes_gamepad/nes_gamepad_generated/south.sr",
+  "sigrok:spi/spiflash/macronix_mx25l1605d/cmd/0x20.sr"
+ ],
+ "command": "R4_FINAL=1 python3 -s -E -m pemu.nn.round8 run DUMPS VEVOR",
+ "dumps_commit": "0ad13477abc959d37fc9a5acbd23901c371c9c76",
+ "vevor_commit": "5983a62122a24f0b9dbf3994c3a7ea0b1e47ca04",
+ "started": "2026-12-12 12:29:48 GMT",
+ "seconds": 4
+}

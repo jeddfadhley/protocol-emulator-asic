@@ -46,3 +46,42 @@ So at most 83 scored wires (26 BUS + 32 PERIODIC + 1 PWMBIT + 24 NRZ) and 8 nega
 - onchip.infer and numpy agreed on every window of both sets.
 
 These are expected to make FRESH4's shipped-vote coverage well below .70; that is the honest chip figure and stays the result.
+
+## Result (2026-12-12; the run of record)
+
+Rule and runner committed in `7fc05bb` and pushed to `origin/fresh4-final` at 12:29:44 UTC (checked with `git ls-remote`); the run started from that commit, with a clean tree, at 12:29:48 UTC and finished in 4 s. Command: `R4_FINAL=1 python3 -s -E -m pemu.nn.round8 run DUMPS VEVOR` (DUMPS = sigrok-dumps at 0ad1347, VEVOR = VEVOR-TV-Lift-in-Apple-Home at 5983a62, shallow clones). First and only run: no crash, no rerun. Every wire's windows and answers: `round8_fresh4_result.json`. The `check` step inside the run passed (r6_ft, t 32 / t_short 8, K 5; hex = pack(weights_varlen.json); onchip = numpy on the vectors), the 40 files matched their SHA-256, and onchip.infer and numpy agreed on every FRESH4 window.
+
+**Coverage.** 40 files, 61 catalogue rows, 0 unreadable. Scored: **69 wires** (BUS 24, PERIODIC 28 = 24 clocks + 4 LED lines, NRZ 16, PWMBIT 1) + **8 negative wires**; 212 windows (97 of 128 runs, 86 shorter, 29 abandoned); 8 wires gave no window. Not scored by the 16-run rule (14 of the 83 wires catalogued from metadata): nes_gamepad south (BUS + clock), spiflash 0x20 (BUS + clock), 8 NRZ lines, 2 lines of led_strip_red_press_off. Of the 33 control lines (secondary negatives) none reached 16 runs, so there is no secondary negatives figure.
+
+**Shipped vote (onchip.vote, 2 agreeing windows), t 32 / t_short 8: the result.**
+
+| metric | value | Wilson 95% | gate | verdict |
+|---|---|---|---|---|
+| AwA | **.545** (6 of 11) | .28-.79 | >= .95 | **FAIL** |
+| coverage | **.159** (11 of 69) | .09-.26 | >= .70 | **FAIL** |
+| negatives rejected | **.875** (7 of 8) | .53-.98 | >= .80 | PASS |
+| **FRESH4 gate** | | | all three | **FAIL** |
+
+Per family (n, answered, correct): BUS 24, 5, 3; PERIODIC 28, 6, 3; NRZ 16, 0, 0; PWMBIT 1, 0, 0. MANCH, PULSE, ONEWIRE: no FRESH4 wire. Negatives per source (n, rejected): caliper 2, 2; hd44780 6, 5.
+
+Reported beside (choose nothing):
+
+| scoring | AwA | coverage | negatives |
+|---|---|---|---|
+| round 7's L1 (1 window enough for a 1-window wire) | .821 (23 of 28) | .406 (28 of 69) | .500 (4 of 8) |
+| L0 majority | .950 (19 of 20) | .290 (20 of 69) | .625 (5 of 8) |
+| single window (200 windows; negatives over 20) | .778 | .270 | .750 |
+
+Single window per family (windows, answered, correct): BUS 76, 22, 17; PERIODIC 90, 26, 19; NRZ 29, 5, 5; PWMBIT 5, 1, 1.
+
+**What happened, from the per-wire file:**
+- All 5 wrong answers are one confusion: on the Melexis MLX90614 (2 files) and Sensirion SHT7x I2C-like buses the clock windows are classed PWMBIT with enough margin, so 3 clock wires answer PWMBIT and 2 bus wires answer "PWMBIT + UNKNOWN". Every correct answer is an I2C or SPI bus or its clock (24AA025UID, AD5258, AD5626).
+- No NRZ wire answers under the shipped vote: the sigrok UART recordings are short (most give 1 window), and windows that do exist mostly sit under the thresholds. The VEVOR 13_button_sweep lines never fill a 48-run window (every window abandoned).
+- Most missed bus wires name the right family in every window, but with margins under t = 32 on full 128-run windows, so fewer than 2 windows answer (e.g. AD5258 read_once: margins 10-19; 8564je continuous read: 1 of 5 windows over 32).
+- The one negative not rejected is an HD44780 line answering PERIODIC with two 128-run windows (margins 39, 45). Round 7's L1 would have accepted 3 more HD44780 lines on single windows (ONEWIRE, ONEWIRE, PULSE).
+
+**Limits, stated plainly.**
+- Small n: 69 scored wires from 38 files, 11 answers, 8 negative wires from 2 sources. The intervals above are wide; the AwA and coverage failures are clear nonetheless (both upper bounds are below the gate).
+- FRESH4 is narrow: BUS / clock lines are 52 of 69 scored wires; no MANCH, PULSE or ONEWIRE; one PWMBIT wire; NRZ is UART from one sigrok directory family plus one VEVOR file.
+- The recordings are finite. The shipped vote needs 2 agreeing windows from what the recording holds; a live wire on the chip would keep sending, so short captures (most NRZ files) understate what the chip would answer on continuous traffic. Round 7's L1 column shows that bound (.406 coverage), and it too fails the gate.
+- This is the FRESH4 part of ROUND5.md's final gate only. FRESH-TEST and FRESH-IR were not run and stay locked.
