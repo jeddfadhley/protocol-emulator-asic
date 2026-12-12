@@ -233,7 +233,7 @@ def evidence_detail():
          f"Hand-written: {t('mutants')} planted bugs caught.",
          "Hand-written bugs come from the same authors as the tests.", run("mutate-blind-run", "Declared run") + " · " + run("mutate-run", "Run after the 5 tests") + " · " + source("test/mutate.py", "Hand-written mutants")),
         ("Layout read back from the GDS",
-         f"KLayout extracts the submitted GDS from its shapes: {t('layout-eq-nets')} nets and {t('layout-eq-instances')} instances match the "
+         f"KLayout extracts the circuit from the signed-off GDS: {t('layout-eq-nets')} nets and {t('layout-eq-instances')} instances match the "
          f"sign-off netlist, and the read-back netlist is proved equal to the RTL ({t('layout-eq-checks')} checks). Planted layout faults caught: {t('layout-eq-faults')}.",
          "LibreLane's own LVS extracts from the DEF, not the GDS, and treats standard cells as black boxes; this check exists for that gap.",
          run("layout-eq-run", "Run") + " · " + source("docs/layout-eq.md", "Method")),
@@ -278,7 +278,7 @@ def evidence_plain():
          "The device models are the project’s own."),
         (f"{t('mutate-blind')} bugs planted by a tool were caught in the run declared in advance. {t('mutate-yosys')} are caught now, after 5 tests were added.",
          "Hand-written bugs come from the same authors as the tests."),
-        (f"{t('layout-eq-nets')} nets, read back from the layout file sent to the foundry, match the sign-off netlist.",
+        (f"{t('layout-eq-nets')} nets, read back from the signed-off layout file, match the sign-off netlist.",
          "The SRAM blocks are black boxes."),
         (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
          "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
@@ -302,7 +302,9 @@ def evidence_rows():
 
 
 def evidence_table():
-    mark = lambda m: ' id="blind-rules"' if m.startswith("New protocols") else ''
+    def mark(method):
+        anchors = {"New protocols": "blind-rules", "Timing tool": "tool-tests", "Gates equal": "timed-gates"}
+        return next((f' id="{anchor}"' for prefix, anchor in anchors.items() if method.startswith(prefix)), "")
     body = "".join(f'<tr{mark(m)}><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
                    for m, shows, gap, link in evidence_rows())
     return ('<div class="card tw"><table class="evidence stack"><thead><tr><th scope="col">Method</th><th scope="col">Shows</th>'
@@ -341,7 +343,7 @@ def on_the_board():
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
 {scope_figure("reflex")}
-<p><b>Bridge.</b> {t("bridge-board")} DMX frames reached the WS2812 output inside a 120 ns window, its width as predicted and its position corrected by one clock after the run (spread {t("bridge-width", w(b["bridge"]))}). <a href="writeup.html#measured-on-an-fpga-board">Bridge chart</a></p>
+<p><b>Bridge.</b> {t("bridge-board")} DMX frames produced a WS2812 edge. The fitted spread was {t("bridge-width", w(b["bridge"]))} against a prediction of 120 ns. The predicted start was one clock late. This probe measured timing only. <a href="figures/board-bridge.svg">Bridge chart</a></p>
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Two overnight soaks, 9-10 and 11 December: three engines in lockstep with the model, and a bit-error test through the on-chip loopback</td><td data-label="Result">{t("soak-ticks")} and {t("soak2-ticks")} lockstep ticks, {t("soak2-mismatches")} mismatches. {t("soak-bert-bits")} and {t("soak2-bert-bits")} bits, {t("soak2-bert-errors")} errors. Lost USB replies: {t("soak-reruns")}, then {t("soak2-reruns")}. {source("docs/board-soak.md", "First")} · {source("docs/board-soak-2026-12-11.md", "Second")}</td></tr>
@@ -458,7 +460,7 @@ CHIP3D_PICKS = [
     ("pins", "Pins", None, "Pins", "All 43 signal pins enter along the back edge.", "pins"),
 ]
 CHIP3D_FACTS = {
-    "cells": ("The file sent to the foundry was read back from its shapes. A solver proved it equal to the design.",
+    "cells": ("The signed-off layout was read back from its shapes. A solver proved it equal to the design.",
               "verification.html#evidence", "How the layout was checked"),
     "wires": (f"At {N['run-clock']}, every setup check passes under our own timing constraints. The worst setup slack is {N['sdc-50-worst']}.",
               "#what-is-claimed-and-how-it-is-checked", "What is claimed, and how it is checked"),
@@ -568,7 +570,7 @@ def results_page():
 <tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
 <tr><th scope="row"><a href="#round-6">FPGA subset</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
 </tbody></table></div>
-<p class="grid-note">The Verilog design (RTL) ran through the SPI interface. The model count includes retries. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. Only one of two required judges ran on the FPGA, so those decodes are provisional.</p>"""
+<p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. Only one of two required judges ran on the FPGA, so those decodes are provisional.</p>"""
     return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
@@ -636,7 +638,7 @@ def demos_page():
     for _, _, say, _ in cards:
         assert len(say.split()) <= 20, say
     more = ('<section class="lab-cards" id="lab"><h2>From the lab, 10 December</h2>'
-            '<p class="lab-lead">The FPGA board with real devices and a scope. An FPGA, not silicon.</p><div class="lab-grid">'
+            '<p class="lab-lead">The Basys 3 FPGA connected to real devices and an oscilloscope.</p><div class="lab-grid">'
             + "".join(f'<article class="lab-card"><div class="lab-vis">{vis}</div><h3>{name}</h3><p>{say} {link}</p></article>'
                       for name, vis, say, link in cards) + '</div></section>')
     grid += more
@@ -656,36 +658,45 @@ def judges_page():
     # (criterion, big, sentence, caveat, status, link)
     cards = [
         ("New decoder targets", N["blind-new-pass"],
-         "After retries, sigrok accepted these transmitters on the Python model. The targets cover 43 protocols and seven measurement decoders.",
+         f"After retries, sigrok accepted these new transmitters on the Python model. The targets span {N['blind-new']}.",
          f"Fresh AI agents could inspect each decoder and run the judge. {t('rtl-new-pass')} passed both model and RTL. "
-         f"On the FPGA, one judge decoded {t('round6-new')} new targets tested.",
+         f"One judge decoded {t('round6-new')} targets on the FPGA. The required second judge never ran.",
          "Simulated", "results.html"),
         ("Protocols demonstrated", f"{N['protocols']} protocols",
          "The firmware covers all nine named protocols, including both SPI roles, low-speed USB and 10 Mbit/s Ethernet.",
          'The <a href="writeup.html#named-protocols">nine-protocol table</a> separates real peers, captured waveforms and simulation. USB and Ethernet use host software.',
          "Simulated", "new-protocols.html#every-program-with-its-size"),
+        ("Reusing hardware", "Maple Bus",
+         "A new transmitter computes the Dreamcast controller checksum with the CRC unit. The instruction set has no XOR.",
+         "Setting the polynomial to x⁸ + 1 gives the XOR of the bytes. The decoder recovered all 24 payload bytes.",
+         "Simulated", "results.html#maple-bus"),
+        ("Concurrent protocols", "Two engines",
+         "One engine receives DMX512 lighting data while another drives a WS2812 LED strip. The host stays idle after setup.",
+         f"The probe measured timing for {t('bridge-board')} frames. The predicted window needed a one-clock correction. The probe did not decode the LED data.",
+         "On the board", "writeup.html#two-protocols-at-once"),
         ("Verification approach", f"{N['pad-outputs']} of {N['pad-outputs']}",
          "With fixed branches and waits, changing data cannot shift edge times on any protocol output.",
          f"The timing tool qualifies {t('timing-fixed')} of the {t('timing-writers')} programs that drive pins. Only uart_tx has an end-to-end proof.",
          "Proved", "verification.html#timing-proof"),
         ("Verification: the timing tool", f"{N['enum-holes']} of {N['enum-qualified']}",
          "A bounded search found zero cases where data shifted an edge in a program the tool approved.",
-         f"This tests the tool within the search bounds. It could not finish {t('enum-incomplete')} variants, and those count as not qualified.",
-         "Simulated", "verification.html#evidence"),
+         f"The tool left {t('enum-incomplete')} variants unfinished. Those were excluded from the approved set. The tool itself remains unproved.",
+         "Simulated", "verification.html#tool-tests"),
         ("Gate-level simulation", N["gl60-count"],
          f"The chip tests pass on the routed gates at {N['gl60-clock']}, at the slow, typical and fast corners.",
          f"Cell delays, memories untimed. With wire delays added, {t('glw-count')} pass at {t('run-clock')}, typical corner. Speed rests on static timing.",
-         "Simulated", "verification.html#evidence"),
+         "Simulated", "verification.html#timed-gates"),
         ("A passing layout", "0 errors",
          "The layout passes the design-rule, netlist-match and antenna checks, and Tiny Tapeout’s precheck.",
          f"Placed cells fill {t('area-util')} of the core on {t('tile')}.",
          "Signed off", "writeup.html#hardware-and-area"),
         ("Does it work on hardware?", "On an FPGA",
          "A codec, an I²C target and a network stack answered it, and a Mac took it as a USB keyboard.",
-         f"An FPGA board runs the same design. No silicon exists. An overnight soak sent {t('soak2-bert-bits')} loopback bits with {t('soak2-bert-errors')} errors.",
+         f"An FPGA board runs the same design. The chip has yet to be fabricated. An overnight soak sent {t('soak2-bert-bits')} loopback bits with {t('soak2-bert-errors')} errors.",
          "On the board", "writeup.html#measured-on-an-fpga-board"),
         ("Manual, assembler, examples", f"{N['programs']} programs",
-         "They ship with the manual, an assembly guide and a playground that runs in your browser.", "",
+         "The assembler checks timing before the program runs.",
+         'Read the <a href="programming.html">assembly guide</a> or <a href="playground/index.html#tour">step through the UART transmitter</a> in your browser.',
          "Written", "isa.html"),
         ("A readable write-up, and how AI was used", "Design decisions",
          "The write-up explains the architecture, the verification method, the failures and the limits.",
@@ -703,7 +714,7 @@ def judges_page():
                 + (f'<p class="caveat">{caveat}</p>' if caveat else '')
                 + f'<p class="rc-foot"><span class="rc-badge chip-{chip[status]}">{status}</span><a href="{link}" aria-label="Evidence for {escape(what)}">Evidence →</a></p></li>')
     grid = f'<ol class="rounds crit">{out}</ol>'
-    return doc("For judges", f'Chronium runs three independent programs on one set of pins. Start with the <a href="results.html#maple-bus">Maple Bus example</a> or the <a href="writeup.html#two-protocols-at-once">two-protocol FPGA test</a>. <a href="{POST}">Competition brief</a>',
+    return doc("For judges", f'The <a href="{POST}">competition</a> puts flexibility first. Can new firmware add a protocol to the same chip? <a href="writeup.html">Read the write-up →</a>',
                "", [], grid, next_page("writeup.html", "the write-up"))
 
 
@@ -822,7 +833,7 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "") if statement else "How the chip works and how it was checked."
-    # The PDF link is at the end of the page (owner's site review, 10 Dec); the print line stays under the lead.
+    # The judge guide is for the screen. The print line gives the project URL.
     lead += ('<br><span class="wu-meta"><span class="screen-only"><a href="judges.html">Judge’s guide to the evidence</a></span>'
              '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
     if len(statement) > 1:

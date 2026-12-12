@@ -8,7 +8,7 @@ Numbers are sitenums values; tools/selfcheck.py checks the numbers, not the word
 The story's counts: 49 of the 50 decoders the chip had no program for (67 of 68 over the full set), 17 of the 48
 programs that drive pins, one clock, 50 MHz. Other counts sit in tables. Every decoder count comes from ONE table
 (model / RTL / board x new 50 / rewritten 18 / all 68) in "Can it run protocols nobody wrote for it?"; change a count
-there first. The intro, the problem paragraph and "Key takeaways" are the owner's own sentences.
+there first. The introduction and problem statement were edited for the site.
 The site (docs/site/front.py) puts the paragraphs before the first figure under the title, above the scroll moment, and
 what follows the figure (what I have today, the try-it line) right below it. It links these "## " headings:
 Measured on an FPGA board, Hardware and area, What it does not do, Check it yourself, and the "### " heading A scope and
@@ -20,11 +20,11 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 # Chronium: a verified protocol emulator that keeps time
 
-Chronium is one chip that speaks many hardware protocols, each as a short program. It runs on an FPGA and supports all nine named protocols. Fresh AI agents wrote programs for 50 decoders it had no program for. They could read the decoder source and run the judge, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) after retries.
+Chronium is one chip that speaks many hardware protocols, each as a short program. The design runs on an FPGA. All nine protocols in the competition brief run in simulation. Fresh AI agents wrote transmitters for 50 sigrok decoders with no existing Chronium program. The agents could read each decoder’s source and run the judge, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) after retries on the Python model.
 
-The 49 were accepted on the chip's Python model. The decoders come from sigrok, an open-source toolkit that reads waveforms and recovers messages or measurements.
+A sigrok decoder reads a waveform and recovers a message or measurement. This tests transmission, with no physical receiver.
 
-A protocol is a timing agreement, and usually a fixed circuit keeps only the one it was built for. If firmware takes longer to send a 1 than a 0, the receiver can read the wrong bit. I wanted to create a chip that learns a protocol as a program and still puts every edge where the program says.
+A protocol is a timing agreement. If firmware takes longer to send a 1 than a 0, the receiver can read the wrong bit. I wanted to change protocols by loading a program and still know when each pin could change.
 
 [PIO](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), the RP2040's programmable I/O block, already gives every instruction a fixed time, and Chronium follows it. Chronium adds a tool that names each line where data can move an edge. It adds a proof that data moves no edge when branches and waits ignore it. A CRC unit, line decoder and packet memory keep the USB and Ethernet programs short.
 
@@ -156,7 +156,7 @@ The 50 are 43 protocols and 7 measurement decoders. [Every decoder](https://jedd
 
 ## Two protocols at once
 
-One engine receives DMX512 while a second drives a WS2812 LED strip. The host is idle after setup. The programs fix the delay from input to output at 1,982 to 1,988 clocks. On the board, 5,000 frames measured 39.652 to 39.772 µs, that count plus the pad delay. [The translator](bridge.md)
+One engine receives DMX512 while a second drives a WS2812 LED strip. The host is idle after setup. The programs fix the delay from input to output at 1,982 to 1,988 clocks. Across 5,000 FPGA frames, the probe recorded 39.655 to 39.775 µs. The first prediction was one clock late. The probe checked timing only. [Measurements](board-probe.md) · [The translator](bridge.md)
 
 ## Measured on an FPGA board
 
@@ -182,7 +182,7 @@ One engine then ran the keyboard program on a Mac's USB port, and the Mac accept
 
 ## How I used AI
 
-I wrote little code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December OpenAI's GPT agents worked on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work, merged only after Claude's review and a CI pass. A GPT model reviewed this write-up.
+I wrote little code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December OpenAI's GPT agents worked on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work, merged only after Claude's review and a CI pass. OpenAI models reviewed this write-up. Codex also edited the site and write-up.
 
 I decided what Chronium should do, what to cut, and when a result was strong enough to claim. I reviewed the work in plain language and ran the hardware.
 

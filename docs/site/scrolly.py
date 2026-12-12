@@ -367,7 +367,7 @@ def ladder(d):
                 f"a tool compares the routed gates with the design at {t('eq-points')} points. All are equal. {run('eq-run', 'Equivalence run')}")),
         ("The layout matches too",
          versus("the layout is compared with the netlist it was drawn from.",
-                f"the file sent to the foundry is read back from its shapes and proved equal to the design. {run('layout-eq-run', 'Read-back run')}")),
+                f"the signed-off layout is read back from its shapes and proved equal to the design. {run('layout-eq-run', 'Read-back run')}")),
         ("Measured: one clock wide",
          versus("a few captures are looked at by eye.",
                 f"a probe timed {events} answers to an input edge. All landed in the predicted band: one 20 ns clock, plus one 5 ns probe sample. "

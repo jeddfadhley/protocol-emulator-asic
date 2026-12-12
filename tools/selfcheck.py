@@ -88,7 +88,7 @@ LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write
 # which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
-    (r"wrote programs for (\d+) decoders it had no program for", "blind-new-count", None),
+    (r"wrote transmitters for (\d+) sigrok decoders with no existing Chronium program", "blind-new-count", None),
     (r"design clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
     (r"(\d+) of the \d+ shipped programs that drive pins", "timing-fixed", None),
@@ -141,7 +141,7 @@ WRITEUP_NUMS = [
     (r"\[\d+ of the (\d+) published board records\]", "witness-folders", None),
     (r"\[(\d+) of the \d+ published board records\]", "witness-recorded-fail", None),
     (r"the decoders accepted (\d+ of \d+)\.", "blind-total", None),
-    (r"The (\d+) were accepted on the chip's Python model", "blind-new-pass", lambda v: v.split(" of ")[0]),
+    (r"of the (\d+) decode again", "blind-new-pass", lambda v: v.split(" of ")[0]),
     (r"and \[(\d+) worked\]", "blind-new-pass", lambda v: v.split(" of ")[0]),
     (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
     (r"(20 million) random clocks", "long-clocks", None),

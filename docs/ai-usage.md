@@ -2,10 +2,10 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. Codex also reviewed and edited the website and write-up.
 - **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
-- Every AI mistake found, and the check that caught it, is in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
+- Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
 
 ![Who did what: the owner decides, Claude writes, tests and proofs check, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
 

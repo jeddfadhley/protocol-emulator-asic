@@ -283,11 +283,15 @@ def layout(out, directory):
         still = "gds_render.png"
         shutil.copyfile(directory / still, out / still)
     body = ('<header class="extra-title"><h1>Routed layout</h1></header><p>'
-            '<a href="tinytapeout.gds">GDS</a> · <a href="tinytapeout.oas">OASIS</a></p>'
-            '<iframe id="layout-frame" title="Tiny Tapeout 3D layout viewer" style="width:100%;height:72vh;border:0" allowfullscreen></iframe>'
-            '<script>document.getElementById("layout-frame").src="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model="+'
-            'encodeURIComponent(new URL("tinytapeout.oas",location.href).href);</script>'
-            f'<noscript><style>#layout-frame{{display:none}}</style><a href="{still}"><img width="100%" src="{still}" alt="Top view of the routed layout"></a></noscript>')
+            '<a href="tinytapeout.gds">GDS</a> · <a href="tinytapeout.oas">OASIS</a> · '
+            f'<a href="{still}">Full-size render</a></p>'
+            f'<a id="layout-still" href="{still}"><img style="width:100%" src="media/render/pemu-v5-pixel-exploded-hero-1920.png" alt="Exploded view of the Chronium layout"></a>'
+            '<iframe id="layout-frame" hidden title="Tiny Tapeout 3D layout viewer" style="width:100%;height:72vh;border:0" allowfullscreen></iframe>'
+            '<script>if(location.protocol==="https:"||location.protocol==="http:"){'
+            'const frame=document.getElementById("layout-frame");'
+            'frame.src="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model="+'
+            'encodeURIComponent(new URL("tinytapeout.oas",location.href).href);'
+            'frame.hidden=false;document.getElementById("layout-still").hidden=true}</script>')
     (out / "viewer.html").write_text(page("Chronium layout", body, "viewer.html"))
     return True
 
