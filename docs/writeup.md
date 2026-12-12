@@ -75,6 +75,10 @@ See the [instruction manual](isa.md#overview) and [PIO comparison](programming.m
 
 The engines can also compute. Three programs, one per engine, share the multiply-add unit to run a small neural network that sorts an unknown wire into six line-code families or "not sure". In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48907391220). Its accuracy was measured only on tuning data, so I claim none.
 
+![Flow diagram: an unknown wire goes into engine 0, which captures up to 128 pulse widths; engine 1 builds 83 features and later votes over 5 windows; engine 2 runs an integer network of 83 inputs, 16 hidden units and 7 outputs; the answer is NRZ, Manchester, pulse, PWM bit, one-wire, periodic or not sure. The three engines pass one multiply-add unit between them](figures/wu-neural.svg)
+
+*The same three engines, loaded with different programs.*
+
 ## The nine protocols in the brief
 
 All nine run in simulation. On a Basys 3 FPGA, four exchanged data with real devices and a fifth produced a decodable waveform. The chip has yet to be fabricated.

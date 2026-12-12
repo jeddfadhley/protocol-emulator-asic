@@ -568,5 +568,34 @@ def timing_flow():
     s.save("wu-timing-flow.svg")
 
 
+def neural():
+    """wu-neural.svg: the recogniser as three engine programs (sw/pemu/nn/firmware.py CHIP: E0 = capture,
+    E1 = features and the vote, E2 = the 83-16-7 network; recogniser.json: 128 runs, K = 5 windows, 7 classes)."""
+    s = Svg(300, "A neural network on the protocol engines",
+            "An unknown wire goes into engine 0, which captures up to 128 pulse widths. Engine 1 turns them into 83 "
+            "features, engine 2 runs an integer network with 83 inputs, 16 hidden units and 7 outputs, and engine 1 "
+            "votes over 5 windows. The answer is one of six line-code families (NRZ, Manchester, pulse, PWM bit, "
+            "one-wire, periodic) or not sure. The engines pass one multiply-add unit between them. It is the same "
+            "hardware that runs the protocol programs, loaded with different programs.")
+    s.title(16, 30, "A neural network on the protocol engines")
+    y, h = 56, 120
+    s.box(16, y, 96, h, "g"); s.label(16, y, 96, h, "Wire", ("unknown",))
+    xs = (133, 300, 467)
+    for x, head, sub in ((xs[0], "Engine 0", ("captures up to", "128 pulse widths")),
+                         (xs[1], "Engine 1", ("83 features,", "then a vote", "over 5 windows")),
+                         (xs[2], "Engine 2", ("network", "83 → 16 → 7"))):
+        s.box(x, y, 146, h, "n"); s.label(x, y, 146, h, head, sub, "nt")
+    s.arrow(112, y + h / 2, xs[0], y + h / 2)
+    s.arrow(279, y + h / 2, xs[1], y + h / 2)
+    s.arrow(446, y + h / 2, xs[2], y + h / 2)
+    s.arrow(613, y + h / 2, 634, y + h / 2)
+    s.box(634, y, 150, h, "f"); s.label(634, y, 150, h, "Answer", ("NRZ · Manchester", "pulse · PWM bit", "one-wire · periodic", "or not sure"))
+    s.box(133, 206, 480, 40, "b"); s.label(133, 206, 480, 40, "Multiply-add unit, handed engine to engine", (), "bt")
+    for x in xs:
+        s.arrow(x + 73, y + h, x + 73, 206, both=True)
+    s.text(16, 280, "Same chip, same engines: a different program load turns the protocol engines into a classifier.", 14, "m")
+    s.save("wu-neural.svg")
+
+
 if __name__ == "__main__":
-    blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
+    neural(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
