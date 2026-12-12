@@ -290,7 +290,7 @@ N = {
     "reset-sweep-run": 48646348452,
     "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (depth or time limit), 0 FAIL; ni-all branch formal/niall/RULES.md
     "ni-all-pass": "9 of 17",
-    "recogniser-run": 48907391220,  # test run on main 3d40a5ae: test_recogniser_lockstep, _vectors, _vote_l1, _end_to_end all pass on the RTL
+    "recogniser-run": 48981304254,  # test run on nn-round9 cb6ce5dc (r9_n1 weights): test_recogniser_* incl. vote_v9 on the RTL
     "ni-all-unknown": "8",
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants found by the superoptimiser); a configuration is a program with the engine settings the

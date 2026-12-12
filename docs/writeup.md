@@ -150,17 +150,16 @@ One engine received DMX512 lighting data while another drove a WS2812 LED strip.
 
 ### Not only protocols
 
-Three programs, one per engine, share the multiply-add unit to run a small neural network. It sorts an unknown wire into six line-code families or answers “not sure”.
+Three programs, one per engine, share the multiply-add unit to run a small neural network. It sorts an unknown wire into six line-code families or “not sure”.
 
 ![Flow diagram: an unknown wire goes into engine 0, which captures up to 128 pulse widths; engine 1 builds 83 features and later votes over 5 windows; engine 2 runs an integer network of 83 inputs, 16 hidden units and 7 outputs; the answer is NRZ, Manchester, pulse, PWM bit, one-wire, periodic or not sure. The three engines pass one multiply-add unit between them](figures/wu-neural.svg)
 
-In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48907391220). On 69 unseen real wires, under a rule [published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md), the chip answered 11 and got 6 right.
+In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48981304254). Under a rule [published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md), the first version answered 11 of 69 unseen wires and got 6 right. It needed two agreeing windows, which short recordings rarely give.
 
-It answers only when two windows agree, which short recordings rarely give, and all five wrong answers said PWM bit. A looser majority vote was right 19 of 20 times but answered only 29%. I wouldn’t rely on this demonstration to identify a wire.
+A [rebuild](https://github.com/jeddfadhley/protocol-emulator-asic/blob/cb6ce5dc/sw/pemu/nn/ROUND9.md), under another published rule, lets one window answer when a recording ends early and trains on all real wires. Cross-validated on 1,366 wires, it names 28% correctly, up from 16%, and 97% of its answers are right. No unseen wires remain to test it. It's a demonstration.
 
 ![The recogniser's network drawn from its real weights: 83 feature inputs on the left, 16 hidden units in the middle and 7 answer nodes on the right (NRZ, Manchester, pulse, PWM bit, one-wire, periodic, not sure). Every line is one real weight, pink for positive and lavender for negative, fainter for smaller](figures/wu-neural-net.svg)
 
-*Each line is a real weight.*
 
 ## What is claimed, and how it is checked
 

@@ -626,20 +626,24 @@ def neural_net():
     s.pix(xi, 392, "Engine 1", 13, "nt", "middle"); s.text(xi, 410, "features, and later", 13, "m", "middle")
     s.text(xi, 426, f"a vote over {rec['params']['K']} windows", 13, "m", "middle")
     s.pix((xh + xo) / 2, 392, "Engine 2", 13, "nt", "middle"); s.text((xh + xo) / 2, 410, "the network", 13, "m", "middle")
-    # the sealed FRESH4 test of this network (sw/pemu/nn/ROUND8-FRESH4.md: rule committed before the run)
-    res = json.load(open(os.path.join(HERE, "..", "..", "sw", "pemu", "nn", "round8_fresh4_result.json")))
-    ch, l0 = res["chip"], res["L0_majority"]
+    # round 9 (sw/pemu/nn/ROUND9.md, rule pushed before training): grouped 5-fold cross-validation on all real
+    # logic-analyser wires; B0 = the old recipe and vote, N1 = the shipped network. The first version's sealed
+    # FRESH4 test (ROUND8-FRESH4.md) is kept as the last tile.
+    nn = os.path.join(HERE, "..", "..", "sw", "pemu", "nn")
+    r9 = json.load(open(os.path.join(nn, "round9_result.json")))["candidates"]
+    new, old = r9["N1"]["V9"]["la"], r9["B0"]["V8"]["la"]
+    ch = json.load(open(os.path.join(nn, "round8_fresh4_result.json")))["chip"]
     # side panel in the site's stat-tile style: pixel numbers, plain-text labels
     px, pw = 604, 180
     s.box(px, 48, pw, 336, "g")
-    s.pix(px + 14, 72, "Sealed test", 14, "ti")
-    s.text(px + 14, 90, f"12 Dec · {ch['n']} unseen wires", 13, "m")
-    for k, (big, small) in enumerate(((f"{ch['answered']}/{ch['n']}", "the chip answered"),
-                                      (f"{ch['correct']}/{ch['answered']}", "of those were right"),
-                                      (f"{l0['correct']}/{l0['answered']}", "right by majority vote"),
-                                      (f"{round(100 * l0['cov'])}%", "answered by majority"))):
+    s.pix(px + 14, 72, "Cross-checked", 14, "ti")
+    s.text(px + 14, 90, f"{new['n']:,} real wires", 13, "m")
+    for k, (big, small) in enumerate(((f"{round(100 * new['overall'])}%", f"named right (old: {round(100 * old['overall'])}%)"),
+                                      (f"{round(100 * new['awa'])}%", "right when it answers"),
+                                      (f"{round(100 * new['neg'])}%", "junk wires refused"),
+                                      (f"{ch['correct']}/{ch['answered']}", "first version, sealed"))):
         y = 132 + k * 64
-        s.pix(px + 14, y, big, 26, "ti" if k < 2 else "t")
+        s.pix(px + 14, y, big, 26, "ti" if k < 3 else "t")
         s.text(px + 14, y + 20, small, 13, "m")
     s.text(16, 448, "Pink: positive weight. Lavender: negative. Fainter: smaller. All three engines share one multiply-add unit.", 13, "m")
     s.save("wu-neural-net.svg")
