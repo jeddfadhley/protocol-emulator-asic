@@ -100,7 +100,7 @@ WRITEUP_NUMS = [
     (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
     (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
     # Round 6 on the board, in the new-protocols section.
-    (r"Round 6 ran (\d+) unchanged transmitters", "round6", lambda v: v.split(" of ")[1]),
+    (r"FPGA board ran (\d+) unchanged transmitters", "round6", lambda v: v.split(" of ")[1]),
     (r"prediction of (\d+) passes", "round6-predicted-pass", None),
     (r"The first decoded (\d+) waveforms", "round6", lambda v: v.split(" of ")[0]),
     (r"waveforms and rejected (\d+)", "round6-fail", None),
