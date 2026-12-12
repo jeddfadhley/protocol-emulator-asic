@@ -577,7 +577,7 @@ def neural_net():
     names = {"NRZ": "NRZ", "MANCH": "Manchester", "PULSE": "Pulse", "PWMBIT": "PWM bit",
              "ONEWIRE": "One-wire", "PERIODIC": "Periodic", "UNKNOWN": "Not sure"}
     labels = [names[c] for c in rec["classes"]]
-    s = Svg(456, "The recogniser network, drawn from its real weights",
+    s = Svg(466, "The recogniser network, drawn from its real weights",
             f"Engine 0 captures up to {rec['window_runs']} pulse widths from an unknown wire. Engine 1 turns them into "
             f"{len(W1[0])} features. Engine 2 runs the network: {len(W1[0])} inputs, {len(W1)} hidden units and "
             f"{len(W2)} outputs, one per answer: " + ", ".join(labels) + ". Every line is one of the network's real "
@@ -603,13 +603,18 @@ def neural_net():
         col = C["N"] if w > 0 else C["B"]
         s.o.append(f'<line x1="{x1}" y1="{y1:.1f}" x2="{x2}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}" '
                    f'stroke-opacity="{0.06 + 0.7 * a:.2f}"/>')
+    # nodes as pixels: square, crisp, no rounding (the site's pixel look)
+    sq = lambda x, y, d, fill, stroke=None, sw=0: s.o.append(
+        f'<rect x="{x - d / 2:.1f}" y="{y - d / 2:.1f}" width="{d}" height="{d}" fill="{fill}"'
+        + (f' stroke="{stroke}" stroke-width="{sw}"' if stroke else "") + ' shape-rendering="crispEdges"/>')
     for y in yi:
-        s.o.append(f'<circle cx="{xi}" cy="{y:.1f}" r="1.8" fill="{C["I"]}"/>')
+        sq(xi, y, 3, C["I"])
     for y in yh:
-        s.o.append(f'<circle cx="{xh}" cy="{y:.1f}" r="6" fill="{C["P"]}" stroke="{C["I"]}" stroke-width="1.5"/>')
+        sq(xh, y, 10, C["P"], C["I"], 2)
     for y, l in zip(yo, labels):
-        s.o.append(f'<circle cx="{xo}" cy="{y:.1f}" r="8" fill="{C["P"]}" stroke="{C["N"]}" stroke-width="2"/>')
-        s.text(xo + 18, y + 5, l, 14, "t")
+        sq(xo, y, 12, C["P"], C["N"], 2)
+        sq(xo, y, 4, C["N"])
+        s.pix(xo + 16, y + 5, l, 13, "t")
     # the wire into engine 0
     wy = (top + bot) / 2
     pts, x, lvl = [], 20, 1
@@ -617,35 +622,42 @@ def neural_net():
         pts += [(x, wy - 14 * lvl), (x + wdt, wy - 14 * lvl)]
         x += wdt; lvl ^= 1
     poly(s, pts, "ln")
-    s.text(20, wy + 30, "unknown wire", 13, "m")
+    s.pix(20, wy + 30, "Wire", 13, "m")
     s.arrow(x + 6, wy, xi - 12, wy)
-    # column heads and which engine does what
-    for x, head in ((xi, f"{len(W1[0])} features"), (xh, f"{len(W1)} hidden"), (xo, f"{len(W2)} answers")):
-        s.text(x, 56, head, 14, "m", "middle")
-    s.pix(64, 392, "Engine 0", 13, "nt", "middle"); s.text(64, 410, "captures", 13, "m", "middle")
-    s.pix(xi, 392, "Engine 1", 13, "nt", "middle"); s.text(xi, 410, "features, and later", 13, "m", "middle")
-    s.text(xi, 426, f"a vote over {rec['params']['K']} windows", 13, "m", "middle")
-    s.pix((xh + xo) / 2, 392, "Engine 2", 13, "nt", "middle"); s.text((xh + xo) / 2, 410, "the network", 13, "m", "middle")
-    # round 9 (sw/pemu/nn/ROUND9.md, rule pushed before training): grouped 5-fold cross-validation on all real
-    # logic-analyser wires; B0 = the old recipe and vote, N1 = the shipped network. The first version's sealed
-    # FRESH4 test (ROUND8-FRESH4.md) is kept as the last tile.
+    # column heads
+    for x, head in ((xi, f"{len(W1[0])} in"), (xh, f"{len(W1)} hidden"), (xo, f"{len(W2)} out")):
+        s.pix(x, 56, head, 13, "m", "middle")
+    # which engine does what: one pixel tag and one word under a bracket
+    for x1, x2, tag, word in ((20, 118, "Engine 0", "capture"), (xi - 42, xi + 52, "Engine 1", "features, vote"),
+                              (xh - 10, xo + 10, "Engine 2", "network")):
+        s.o.append(f'<path d="M{x1} 380v6h{x2 - x1}v-6" fill="none" stroke="{C["R"]}" stroke-width="2" shape-rendering="crispEdges"/>')
+        s.pix((x1 + x2) / 2, 406, tag, 13, "nt", "middle")
+        s.text((x1 + x2) / 2, 424, word, 13, "m", "middle")
+    # legend as pixel swatches
+    lx = 16
+    for col, word in ((C["N"], "positive"), (C["B"], "negative")):
+        sq(lx + 5, 446, 10, col)
+        s.pix(lx + 16, 451, word, 12, "m"); lx += 16 + len(word) * 8.2 + 22
+    s.pix(lx, 451, "fainter = smaller", 12, "m")
+    # results to the side: round 9 (sw/pemu/nn/ROUND9.md, rule pushed before training), grouped 5-fold
+    # cross-validation on all real logic-analyser wires; B0 = old recipe and vote, N1 = the shipped network.
+    # The first version's sealed FRESH4 test (ROUND8-FRESH4.md) is the last tile.
     nn = os.path.join(HERE, "..", "..", "sw", "pemu", "nn")
     r9 = json.load(open(os.path.join(nn, "round9_result.json")))["candidates"]
     new, old = r9["N1"]["V9"]["la"], r9["B0"]["V8"]["la"]
     ch = json.load(open(os.path.join(nn, "round8_fresh4_result.json")))["chip"]
-    # side panel in the site's stat-tile style: pixel numbers, plain-text labels
-    px, pw = 604, 180
-    s.box(px, 48, pw, 336, "g")
-    s.pix(px + 14, 72, "Cross-checked", 14, "ti")
-    s.text(px + 14, 90, f"{new['n']:,} real wires", 13, "m")
-    for k, (big, small) in enumerate(((f"{round(100 * new['overall'])}%", f"named right (old: {round(100 * old['overall'])}%)"),
-                                      (f"{round(100 * new['awa'])}%", "right when it answers"),
+    px = 624
+    for yy in range(48, 456, 8):  # a dotted pixel divider
+        sq(px - 18, yy, 3, C["R"])
+    s.pix(px, 62, "Cross-checked", 14, "ti")
+    s.text(px, 80, f"on {new['n']:,} real wires", 13, "m")
+    for k, (big, small) in enumerate(((f"{round(100 * new['overall'])}%", f"named right (was {round(100 * old['overall'])}%)"),
+                                      (f"{round(100 * new['awa'])}%", "of its answers right"),
                                       (f"{round(100 * new['neg'])}%", "junk wires refused"),
-                                      (f"{ch['correct']}/{ch['answered']}", "first version, sealed"))):
-        y = 132 + k * 64
-        s.pix(px + 14, y, big, 26, "ti" if k < 3 else "t")
-        s.text(px + 14, y + 20, small, 13, "m")
-    s.text(16, 448, "Pink: positive weight. Lavender: negative. Fainter: smaller. All three engines share one multiply-add unit.", 13, "m")
+                                      (f"{ch['correct']}/{ch['answered']}", "first version, sealed test"))):
+        y = 128 + k * 78
+        s.pix(px, y, big, 30, "ti" if k < 3 else "t")
+        s.text(px, y + 22, small, 13, "m")
     s.save("wu-neural-net.svg")
 
 def neural_flow():
