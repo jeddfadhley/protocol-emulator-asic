@@ -90,6 +90,50 @@ def test_vote_l1_firmware(picks, cls, votes, engines):
     assert h.result() == O.result_word(cls, votes, 5)
 
 
+# Round 9's vote V9 (ROUND9.md): one answering window is enough when every
+# other window was abandoned (a recording that ends); a "not sure" window
+# still blocks it. "A" = an abandoned window (window_from_stamps with a
+# single stamp: N - 1 = 0xFFFF, as a capture abandoned after 16 timeouts).
+V9_CASES = [
+    ([3, "A", "A", "A", "A"], 0, 1),   # one answer, the rest abandoned: answers (V8 did not)
+    ([3, 0, "A", "A", "A"], None, 1),  # one answer and one "not sure": not sure
+    (["A"] * 5, None, 0),              # nothing captured
+    ([10, 3, "A", "A", "A"], None, 1), # two classes: not sure
+    ([3, 5, "A", "A", "A"], 0, 2),     # two agree
+]
+
+
+def _answer(k):
+    return O.ABANDONED if k == "A" else VEC["windows"][k]["answer"]
+
+
+@pytest.mark.parametrize("picks,cls,votes", V9_CASES)
+def test_vote_v9_model(picks, cls, votes):
+    answers = [_answer(k) for k in picks]
+    assert O.vote(answers) == (cls, votes)
+    ws = [None if k == "A" else (VEC["windows"][k]["L"], VEC["windows"][k]["stamps"]) for k in picks]
+    assert O.recognise(RAM, ws)[0] == O.result_word(cls, votes, 5)
+    if picks == V9_CASES[0][0]:
+        assert O.vote_r8(answers) == (None, 1)        # the case V9 adds
+
+
+@pytest.mark.parametrize("engines", [0, 3])
+@pytest.mark.parametrize("picks,cls,votes", V9_CASES)
+def test_vote_v9_firmware(picks, cls, votes, engines):
+    """Abandoned windows (answer code 8) and the V9 vote in the firmware
+    (host mode, and chip mode on three engines) == onchip.result_word."""
+    core = Core(engines=3)
+    h = F.model_host(core) if engines == 0 else chip_host(core, engines)
+    h.load_model(RAM)
+    for k in picks:
+        if k == "A":
+            h.window_from_stamps(0, [0])
+        else:
+            v = VEC["windows"][k]
+            h.window_from_stamps(v["L"], v["stamps"])
+    assert h.result() == O.result_word(cls, votes, 5)
+
+
 def edges_for(runs, level0, start=200):
     """Edge times (clocks) for a window: the first edge at `start`."""
     t, out = start, [start]

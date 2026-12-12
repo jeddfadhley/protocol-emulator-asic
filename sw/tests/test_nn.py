@@ -365,7 +365,10 @@ def test_chip_vote_rule():
     assert O.vote([0, 0, 0, 2, 2]) == (None, 3)          # majority, but a window disagrees
     assert O.vote([0, 0, None, None, None]) == (0, 2)    # two agree, three abstain
     assert O.vote([0, None, None, None, None]) == (None, 1)
-    assert O.vote([5]) == (None, 1) and O.vote([None]) == (None, 0)   # on chip K = 5: 2 needed
+    assert O.vote([5]) == (5, 1) and O.vote([None]) == (None, 0)      # round 9 (V9): 1 is enough when no window is not sure
+    assert O.vote([5, O.ABANDONED, O.ABANDONED, O.ABANDONED, O.ABANDONED]) == (5, 1)
+    assert O.vote([5, None, O.ABANDONED, O.ABANDONED, O.ABANDONED]) == (None, 1)
+    assert O.vote_r8([5, O.ABANDONED, O.ABANDONED, O.ABANDONED, O.ABANDONED]) == (None, 1)
     assert O.result_word(None, 2, 5) == 7 | 2 << 4 | 5 << 8
 
 
