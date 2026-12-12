@@ -71,6 +71,10 @@ python3 -m pemu.asm --timing programs/uart_tx.pasm
 
 See the [instruction manual](isa.md#overview) and [PIO comparison](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) for design details. The [timing table](timing-table.md) covers [every shipped program](new-protocols.md#every-program-with-its-size).
 
+### Not only protocols
+
+The engines can also compute. Three programs, one per engine, share the multiply-add unit to run a small neural network that sorts an unknown wire into six line-code families or "not sure". In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48907391220). Its accuracy was measured only on tuning data, so I claim none.
+
 ## The nine protocols in the brief
 
 All nine run in simulation. On a Basys 3 FPGA, four exchanged data with real devices and a fifth produced a decodable waveform. The chip has yet to be fabricated.
