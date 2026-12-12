@@ -86,3 +86,12 @@
 }
 .report .sg-built li a {display:block;color:inherit;text-decoration:none;margin:0 -6px;padding:0 6px}
 .report .sg-built li a:hover,.report .sg-built li a:focus-visible {color:var(--text);background:var(--guide)}
+
+.sg-scope select {justify-self:end;min-height:36px;max-width:100%;font:16px/1.3 var(--mono);background:var(--card);color:var(--text);border:1px solid var(--track);border-radius:0;padding:6px 8px}
+.sg-readout {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sg-screen .sg-big {max-width:100%;margin-inline:auto}
+@media(max-width:640px){
+ .sg-scope {grid-template-columns:minmax(0,1fr)}
+ .sg-scope select {grid-row:1;justify-self:stretch;width:100%}
+ .sg-scope .sg-name {font-size:20px}
+}

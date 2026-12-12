@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, judges_page, landing, results_page, stat, verification_page, writeup_page
+from front import demos_page, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
@@ -64,7 +64,7 @@ def nav(up="", current=""):
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
-    return (f'<header class="mast"><div class="inner"><a class="wordmark" href="{up}index.html" aria-label="Chronium home">'
+    return (f'<script defer src="{up}nav.js"></script><header class="mast"><div class="inner"><a class="wordmark" href="{up}index.html" aria-label="Chronium home">'
             f'<img src="{up}brand/mark.svg" width="28" height="28" alt=""><span class="pix">Chronium</span></a>'
             + (f'<span class="here"><span aria-hidden="true">/</span> {here}</span>' if here else '')
             + f'<nav class="links" aria-label="Site">{links}</nav>'
@@ -321,6 +321,8 @@ def publish_tools(out):
                   '<link rel="apple-touch-icon" href="../apple-touch-icon.png">')
         text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="../transition.css">' + VT_JS + '</head>', 1)
         text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
+        text = text.replace('<div class="wrap">', '<div class="wrap" role="main" id="content">', 1)
+        text = text.replace("<body>", '<body><a class="skiplink" href="#content">Skip to content</a>', 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
 
 
@@ -377,7 +379,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -424,6 +426,8 @@ def main(output, viewer_dir=None):
     watts = stat(N["power-typ"].replace(" mW", " milliwatts"), f"estimated at 50 MHz, typical corner, from gate-level simulation of "
                  f"the routed layout: {N['power-idle']} mW idle to {N['power-eth']} mW with Ethernet loopback. Not a measurement.")
     power = report(DOCS / "power.md", {})
+    power = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]).replace("stack checks", "stack watts"),
+                   power, count=1, flags=re.S)
     at = power.index("</header>")
     at = power.find('<div class="tw">', 0, at) if '<div class="tw">' in power[:at] else at  # above the table, under the lead
     power = power[:at] + watts + power[at:]

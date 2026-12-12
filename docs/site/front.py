@@ -18,7 +18,7 @@ bridge_source = source  # the bridge is on the lock commit
 
 def labelled(cells, headers):
     """Table cells with data-label, so narrow screens can show each row as a card."""
-    return "".join(f'<td data-label="{h}">{c}</td>' for c, h in zip(cells, headers))
+    return "".join(f'<td data-label="{h}">{c}</td>' for c, h in zip(cells, headers, strict=True))
 
 
 def chapter(anchor, heading, body, sub="", label=""):
@@ -568,7 +568,7 @@ def results_page():
 <tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
 <tr><th scope="row"><a href="#round-6">FPGA subset</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
 </tbody></table></div>
-<p class="grid-note">The model count includes retries. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. Only one of two required judges ran on the FPGA, so those decodes are provisional.</p>"""
+<p class="grid-note">The Verilog design (RTL) ran through the SPI interface. The model count includes retries. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. Only one of two required judges ran on the FPGA, so those decodes are provisional.</p>"""
     return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
@@ -576,7 +576,7 @@ def results_page():
                     + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
             + chapter("rounds", "Every round", rounds()
                       + '<details class="blind-rules"><summary>Rounds 3, 4 and 6 in full</summary>'
-                      + f'<span id="round-3"></span>{round3}<span id="round-4"></span>{round4}<span id="round-6"></span>{round6}</details>')
+                      + f'<h3 id="round-3">Round 3</h3>{round3}<h3 id="round-4">Round 4</h3>{round4}<h3 id="round-6">Round 6 on the FPGA</h3>{round6}</details>')
             + chapter("draws-on-the-chip", "The same attempts on the RTL", fail)
             + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
 
@@ -592,11 +592,11 @@ def demos_page():
     """One screen: the chip's video, the audio recording from the board, and the band's piano roll on the full second row.
     Owner's site review (10 Dec): the bridge chart is gone from this page (it read as two unrelated boxes; the result is
     on Verification), and the audio demo shows the real recording."""
-    video = ('<video class="fill" data-autoloop data-frames="60" muted loop playsinline preload="metadata" width="640" height="480" '
+    video = ('<video class="fill" data-autoloop data-toggle data-frames="60" muted loop playsinline preload="metadata" width="640" height="480" '
              'poster="media/video/title-poster.png" aria-label="Chip video: CHRONIUM over a striped sun, palms either side of a road, a car" '
              'src="media/video/title.mp4"></video>')
     clip = "media/board/audio-shield-speaker"
-    shield = (f'<div class="media shield-clip"><video playsinline preload="none" width="540" height="720" poster="{clip}-poster.jpg" '
+    shield = (f'<div class="media shield-clip"><video controls playsinline preload="none" width="540" height="720" poster="{clip}-poster.jpg" '
               f'aria-label="recording of the FPGA board playing a melody through a codec and a small speaker" src="{clip}.mp4"></video></div>')
     audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
@@ -604,7 +604,7 @@ def demos_page():
             + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
                        f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
-            + quadrant("audio-board", "The same tune, live on the board", "The same tune as the band below, played live on the FPGA board. Chronium set up an SGTL5000 codec over I²C, and it plays through a small speaker.",
+            + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C.",
                        shield, "Board results", "writeup.html#a-scope-and-real-devices-10-december")
             + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
@@ -612,9 +612,9 @@ def demos_page():
     def clip(name, w, h, label, sound):
         """A lab clip: nothing loads until it is played (sound) or scrolled into view (silent loop)."""
         if sound:
-            return (f'<div class="media"><video playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
+            return (f'<div class="media"><video controls playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
                     f'aria-label="{label}" src="media/board/{name}.mp4"></video></div>')
-        return (f'<video data-autoloop muted loop playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
+        return (f'<video data-autoloop data-toggle muted loop playsinline preload="none" width="{w}" height="{h}" poster="media/board/{name}-poster.jpg" '
                 f'aria-label="{label}" src="media/board/{name}.mp4"></video>')
     big = lambda words, unit: f'<div class="lab-num"><b>{words}</b><span>{unit}</span></div>'
     # (title, visual, caption of at most 20 words, evidence link). Every claim is a row of Verification's lab table.
@@ -783,7 +783,7 @@ def writeup_page(text, render, extra=None):
     if usb:
         clip = "media/board/usb-keyboard-mac"
         markup = markup.replace(usb.group(0),
-            '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video muted playsinline preload="metadata" width="960" height="540" '
+            '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video controls muted playsinline preload="metadata" width="960" height="540" '
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
             f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. Left: the clip. Right: the finished text.</figcaption></figure>', 1)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
@@ -835,19 +835,19 @@ def writeup_page(text, render, extra=None):
 
 def stack_table(body):
     """A record table becomes labelled cards on phones (the "Check it yourself" table)."""
-    heads = re.findall(r"<th>(.*?)</th>", body)
+    heads = re.findall(r"<th\b[^>]*>(.*?)</th>", body)
     def label(row):
-        cells = re.findall(r"<td>(.*?)</td>", row.group(0), re.S)
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row.group(0), re.S)
         return "<tr>" + labelled(cells, heads) + "</tr>"
-    return re.sub(r"<tr>\s*<td>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
+    return re.sub(r"<tr>\s*<td\b[^>]*>.*?</tr>", label, body, flags=re.S).replace("<table>", '<table class="stack checks">', 1)
 
 
 def stat_tables(markup):
     """Write-up tables that are really stat lines become the site's stat blocks (big number in the pixel font, words in
     the sans). The markdown keeps its tables for GitHub. A table that no longer has the expected shape is left alone."""
     def rows(table):
-        return [[re.sub(r"\s+", " ", c).strip() for c in re.findall(r"<td>(.*?)</td>", r, re.S)]
-                for r in re.findall(r"<tr>\s*<td>.*?</tr>", table, re.S)]
+        return [[re.sub(r"\s+", " ", c).strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", r, re.S)]
+                for r in re.findall(r"<tr>\s*<td\b[^>]*>.*?</tr>", table, re.S)]
     def configs(m):
         r = rows(m.group(0))
         if not all(len(c) == 2 and re.fullmatch(r"[\d,]+", c[0]) for c in r):

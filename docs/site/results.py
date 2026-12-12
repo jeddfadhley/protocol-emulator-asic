@@ -147,8 +147,8 @@ def figure(live):
               f'<li><i class="sq none"></i>Passed in a labelled follow-up <b class="lab">{sum(r == "follow-up" for _, r in cells)}</b></li>'
               '</ul>'
               f'<ul class="legend sg-fams" aria-label="Trace colour by the decoder’s first sigrok tag">{fams}</ul>')
-    # The scope. The stage starts empty; the fallback shows the page's worked example until a square is chosen.
-    first = None if live else "maple_bus"
+    # Show the worked example before the first round and in the static fallback.
+    first = "maple_bus"
     rec = traces.get(first)
     facts, texts = (escape(x) for x in said(dict(cells)[first], rec, False)) if rec else ("Waiting for the first transmitter.", "")
     style = f' style="--c:{mix(GRADIENT, [n for n, _ in cells].index(first) / 66)}"' if rec else ""
@@ -156,7 +156,7 @@ def figure(live):
              f'<p class="sg-t">{facts}</p>'
              f'<div class="sg-screen"><svg class="sg-big" viewBox="0 0 {BIG[0]} {BIG[1]}" width="{4 * BIG[0]}" height="{4 * BIG[1]}" aria-hidden="true">'
              f'<use href="{"#w-" + first if rec else ""}"/></svg><i class="sg-sweep"></i></div><p class="sg-s">{texts}</p></div>')
-    hint = '<p class="sg-hint">Hover or tap a square to put its pins on the scope.</p>'
+    hint = '<p class="sg-hint" hidden>Choose a decoder or point to a square to inspect the recorded pins.</p>'
     body = f'{scope}<ol class="sg-grid" aria-label="sigrok logic-level decoders and their outcome">{"".join(items)}</ol>{hint}'
     why = "" if live else '<p class="sg-why"><b>Why it matters:</b> a new protocol costs a new program, not a new chip.</p>'
     fig = (f'<figure class="sigs"><div class="sg-head">{base}{here}</div>{body}'

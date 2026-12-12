@@ -125,18 +125,24 @@ document.querySelectorAll("video[data-autoloop]").forEach(video => {
   // A loop starts when it comes into view and stops when it leaves, so a clip below the fold costs nothing until it is
   // seen. With data saving on, the poster stays until the reader asks (the layout loop plays on a click).
   const saving = navigator.connection && navigator.connection.saveData;
+  let userPaused = false;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(seen => {
       const inView = seen[seen.length - 1].isIntersecting;
-      if (inView && !still.matches && !saving) video.play().catch(() => {});
+      if (inView && !userPaused && !still.matches && !saving) video.play().catch(() => {});
       else if (!inView && !video.paused) video.pause();
     }, { rootMargin: "200px" }).observe(video);
   } else if (!still.matches && !saving) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
   if (!("toggle" in video.dataset)) return;
   // The layout loop has no visible controls: a click, Enter or Space on it pauses or plays.
-  const label = () => video.setAttribute("aria-label", video.paused ? "Play animation" : "Pause animation");
-  const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+  const title = video.getAttribute("aria-label") || "layout animation";
+  const label = () => video.setAttribute("aria-label", (video.paused ? "Play " : "Pause ") + title);
+  const toggle = () => {
+    userPaused = !video.paused;
+    if (userPaused) video.pause();
+    else video.play().catch(() => {});
+  };
   video.tabIndex = 0;
   video.setAttribute("role", "button");
   video.addEventListener("click", toggle);
@@ -168,9 +174,15 @@ document.querySelectorAll("[data-spin]").forEach(box => {
   video.play().catch(() => {});
 });
 function openLinkedSection() {
-  const id = location.hash.slice(1);
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { return; }
   const section = document.getElementById(id);
-  if (section && section.tagName === "DETAILS") section.open = true;
+  // A deep link can target an individual round inside a closed group.
+  let revealed = false;
+  for (let folder = section?.closest("details"); folder; folder = folder.parentElement?.closest("details")) {
+    if (!folder.open) { folder.open = true; revealed = true; }
+  }
+  if (revealed) section.scrollIntoView();
   const manual = document.querySelector("[data-full-manual]");
   if (id && manual && !section) location.replace(manual.dataset.fullManual + location.hash);
 }
