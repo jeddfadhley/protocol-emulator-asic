@@ -186,7 +186,8 @@ jobs:
           git -C build/libsigrokdecode rev-parse HEAD | tee -a sigrok-cli-version.txt
           mkdir -p cli
           cd sw
-          for m in ../up/model/*/manifest.json ../up/rtl/*/sr/manifest.json; do
+          # (one RTL artifact is unpacked without its own folder, several each in one)
+          for m in ../up/model/*/manifest.json $(find ../up/rtl -path '*/sr/manifest.json' | sort); do
             [ -f "$m" ] || continue
             tag=$(echo "$m" | tr '/.' '__')
             python -m pemu.sigrok_all --cli-judge "$m" --cli $HOME/srd/bin/sigrok-cli --json "../cli/$tag.json" \
