@@ -267,7 +267,7 @@ def evidence_detail():
 def evidence_plain():
     return [
         (f"{escape(CLAIM_ONE)} Proved on all {t('pad-outputs')} protocol outputs, in runs of any length, when branches and waits ignore the data.",
-         "Programs that branch or wait on data: 31 of the 48 that drive pins. Pad delay, glitches, the SPI MISO pin and the memories. Only uart_tx is proved end to end. For the other 16 a tested tool checks the condition."),
+         "Programs that branch or wait on data: 31 of the 48 that drive pins. Pad delay, glitches, the SPI MISO pin and the memories. 9 of the 17 programs that qualify are proved end to end. For the other 8 the proof ran out of time, and a tested tool checks the condition."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the line their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
         (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",

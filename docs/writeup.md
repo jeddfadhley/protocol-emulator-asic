@@ -22,9 +22,9 @@ The first figure becomes the page's opening picture. docs/figures/make_writeup_f
 
 Chronium is one chip that speaks many hardware protocols, each as a short program. The design runs on an FPGA. All nine protocols in the competition brief run in simulation. Fresh AI agents wrote transmitters for 50 sigrok decoders with no existing Chronium program. The agents could read each decoder’s source and run the judge, and [49 worked](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) after retries on the Python model.
 
-A sigrok decoder reads a waveform and recovers a message or measurement. This tests transmission, with no physical receiver.
+A sigrok decoder reads a waveform and recovers a message or measurement. This test covers transmitting only, judged by software rather than a real device.
 
-A protocol is a timing agreement. If firmware takes longer to send a 1 than a 0, the receiver can read the wrong bit. I wanted to change protocols by loading a program and still know when each pin could change.
+A protocol is a timing agreement. A fixed circuit keeps only the protocol it was built for. Firmware can change protocol, but if it takes longer to send a 1 than a 0, the receiver can read the wrong bit. I wanted to change protocols by loading a program and still know when each pin could change.
 
 [PIO](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), the RP2040's programmable I/O block, already gives every instruction a fixed time, and Chronium follows it. Chronium adds a tool that names each line where data can move an edge. It adds a proof that data moves no edge when branches and waits ignore it. A CRC unit, line decoder and packet memory keep the USB and Ethernet programs short.
 
@@ -112,7 +112,7 @@ RTL means the chip's design in Verilog.
 | Claim | How it is checked, and the result |
 |---|---|
 | Data cannot move a pin change to another clock tick | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) for runs of any length, on all 15 protocol output pins. A solver compares two whole chips with different data. Their host accesses, branches and waits must agree. On the routed netlist with wire delays, data [moved no edge](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/gl-claim.md) |
-| The timing tool sorts programs correctly | Tested, not proved. All 210,980 edges of shipped programs fell on a tick the tool listed. A bounded search tried 3,738,048 program variants. The tool passed 2,384,378 variants, and data changed the timing of [none](timing-soundness.md). It left 52,992 unfinished and not passed |
+| The timing tool sorts programs correctly | Tested, not proved. All 210,980 edges of shipped programs fell on a tick the tool listed. A bounded search tried 3,738,048 program variants. The tool passed 2,384,378 variants, and data changed the timing of [none](timing-soundness.md). It left 52,992 unfinished and not passed. The rest were flagged or write no pins |
 | One engine's instructions follow the manual | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) tick by tick, for any instruction word. Host accesses, tick scheduling and the shared core are outside the proof |
 | The RTL core equals the Python model | [Equal on every clock](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) of 20 million random clocks. The bench bypasses SPI, and both were written from one spec |
 | The gates and the layout equal the RTL | [Equal](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) at 2,813 comparison points. The GDS layout [matches the gates](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299) |
@@ -172,7 +172,7 @@ A second test timed a **reflex**, a program that answers an input edge. [Method 
 
 ![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-*The band is one clock (20.0 ns) wide under host traffic, as [a proof](../formal/lat_reflex.v) predicts. During program writes, 8 of 20,000 edges came one clock later, as allowed.*
+*The band is one clock (20.0 ns) wide under host traffic, plus one 5 ns sample as drawn, as [a proof](../formal/lat_reflex.v) predicts. During program writes, 8 of 20,000 edges came one clock later, as allowed.*
 
 One engine then ran the keyboard program on a Mac's USB port, and the Mac accepted every key report. [Records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)
 
@@ -182,7 +182,7 @@ One engine then ran the keyboard program on a Mac's USB port, and the Mac accept
 
 ## How I used AI
 
-I wrote little code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December OpenAI's GPT agents worked on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work, merged only after Claude's review and a CI pass. OpenAI models reviewed this write-up. Codex also edited the site and write-up.
+I wrote none of the code. Claude agents, from Anthropic, wrote the RTL, the model, the assembler, the firmware, the tests, the proofs, these documents and the site. Until 9 December OpenAI's GPT agents worked on separate branches. They wrote five RTL fixes, a timing restructure, one layout settings change and part of the proof work, merged only after Claude's review and a CI pass. OpenAI models reviewed this write-up. Codex also edited the site and write-up.
 
 I decided what Chronium should do, what to cut, and when a result was strong enough to claim. I reviewed the work in plain language and ran the hardware.
 
@@ -208,7 +208,7 @@ Routing sets the limit, not area. Two trials of a fourth engine did not route. [
 
 ## What it does not do
 
-- **The tool is tested, not proved.** Only `uart_tx` is proved end to end. The guarantee fixes when edges can occur, not that the timing meets a protocol.
+- **The tool is tested, not proved.** [9 of the 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) unflagged programs are proved end to end. The other 8 ran out of time, so they are not proved. The guarantee fixes when edges can occur, not that the timing meets a protocol.
 - **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
 - **The new-protocol tests are narrow.** They were transmit only, and the agents could read each decoder's source. All 68 were judged in simulation, and 37 on the board by one judge.
 - **The board evidence is thin.** The keyboard result is two runs on one Mac. The command that drove the scope capture was not logged.
@@ -218,7 +218,7 @@ Routing sets the limit, not area. Two trials of a fourth engine did not route. [
 
 ## Key takeaways
 
-The checks I thought were just routine taught me the most. A board run failed a program that decoded correctly. A proof went red over a stale harness. I wrote little code, so my work was deciding what counts as evidence. A chip that tells you which programs keep their timing is only worth having if the telling is checked.
+The checks I thought were just routine taught me the most. A board run failed a program that decoded correctly. A proof went red over a stale harness. I wrote none of the code, so my work was deciding what counts as evidence. A chip that tells you which programs keep their timing is only worth having if the telling is checked.
 
 ## Check it yourself
 
