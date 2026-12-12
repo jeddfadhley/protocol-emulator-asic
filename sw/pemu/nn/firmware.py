@@ -587,7 +587,7 @@ def phase_d():
     g.get("y", 108)
     g(      "set x, 14", "mov x, x + crc", "mput mac.rd, x", "mget x, mac.rdq",
       "skip x>=y", "jmp nosure", "mov y, isr", "jmp ans",
-      "aband: set y, 7", "jmp ans",
+      "aband: set y, 8", "jmp ans",                             # abandoned: 8 (round 9's vote)
       "nosure: set y, 7",
       "ans: mov osr, y")
     g.get("isr", S_W)
@@ -598,13 +598,16 @@ def phase_d():
     g("mov y, x")
     g.put(S_W, "y")
     g.cut(abandoned=False)                                      # ---- d1 | vote
-    # ---------------- vote (after K windows): histogram of the K answers (FEAT .. FEAT + 7), then
-    # round 7's L1 rule (owner, 6 Dec): the wire answers with a class when every window that
-    # answers names it (abstaining or abandoned windows do not count against) and at least
-    # 2 do (K >= 2; the model image has K = 5); onchip.vote
-    g.get("y", S_W)
+    # ---------------- vote (after K windows): histogram of the K answers (FEAT .. FEAT + 8: classes,
+    # 7 not sure, 8 abandoned), then round 9's rule V9 (ROUND9.md; round 7's L1 + one case): the wire
+    # answers with a class when every window that answers names it (abstaining or abandoned windows
+    # do not count against) and either at least 2 do, or exactly 1 does and no window is "not sure"
+    # (the others were abandoned); onchip.vote
+    g.fa(S_W)
+    g("mput mac.rd, x", "mput mac.pw, x", "mget y, mac.rdq")
     g.get("x", -7)
-    g("jmp x!=y, done", "mov isr, y", "mov x, crc", "mput mac.pw, x", "set y, 7", "mov x, null", "vz: mput mac.wr, x", "jmp y--, vz")
+    g("jmp x!=y, done", "mov x, null", "mput mac.wr, x",          # K windows: S_W = 0 for the next wire
+      "mov isr, y", "mov y, crc", "mput mac.pw, y", "set y, 8", "vz: mput mac.wr, x", "jmp y--, vz")
     g.fa(96)
     g("set y, 3", "mov x, x + y", "mov osr, x", "mov y, isr",   # y = K
       "jmp y--, vh", "vh: mov x, osr", "mov x, x + y", "mput mac.rd, x", "mget x, mac.rdq",
@@ -618,13 +621,16 @@ def phase_d():
       "vbd: mov isr, y",
       # every answering window agrees: the best class's count is all the answers
       "mget x, mac.acc0", "jmp x!=y, vns",
+      # and at least 1 answers (y = the best count)
+      "jmp !y, vns",
       # and at least 2 answer
-      "mov x, y", "set y, 2", "skip x<y", "jmp vok",
+      "jmp y--, v1", "v1: jmp y--, vok",
+      # or exactly 1 answers and no window is "not sure" (bin 7 empty)
+      "set x, 7", "mov x, x + crc", "mput mac.rd, x", "mget x, mac.rdq", "jmp !x, vok",
       "vns: set x, 7", "mov osr, x", "vok:")
     g.get("y", -7)
     g("mov x, isr", "mov isr, y", "in x, 4", "mov x, osr", "in x, 4", "push",
-      "set flag, 7", "mov y, null")
-    g.put(S_W, "y")
+      "set flag, 7")
     g.done()
     return g.finish()
 

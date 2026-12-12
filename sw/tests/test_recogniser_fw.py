@@ -56,10 +56,11 @@ def test_vote_first5():
 
 # Round 7's L1 vote (ROUND7.md, owner decision 6 Dec): window sets from the
 # vectors where it differs from the old majority vote. Answers by vector:
-# 0, 1, 2, 4 abstain; 3, 5, 7 answer class 0 (NRZ); 10 answers class 2.
+# 0, 1, 2, 4 abstain; 3, 5, 7 answer class 0 (NRZ); 15 answers class 2
+# (10 until round 9's vectors).
 L1_CASES = [
     ([3, 5, 0, 1, 2], 0, 2),        # two agree, three abstain: answers (majority did not)
-    ([3, 5, 10, 0, 1], None, 2),    # two say 0, one says 2: not sure
+    ([3, 5, 15, 0, 1], None, 2),    # two say 0, one says 2: not sure
     ([3, 0, 1, 2, 4], None, 1),     # one answer only: not sure
     ([3, 5, 7, 0, 1], 0, 3),        # three agree
     ([0, 1, 2, 4, 0], None, 0),     # nobody answers
@@ -87,6 +88,50 @@ def test_vote_l1_firmware(picks, cls, votes, engines):
     for k in picks:
         v = VEC["windows"][k]
         h.window_from_stamps(v["L"], v["stamps"])
+    assert h.result() == O.result_word(cls, votes, 5)
+
+
+# Round 9's vote V9 (ROUND9.md): one answering window is enough when every
+# other window was abandoned (a recording that ends); a "not sure" window
+# still blocks it. "A" = an abandoned window (window_from_stamps with a
+# single stamp: N - 1 = 0xFFFF, as a capture abandoned after 16 timeouts).
+V9_CASES = [
+    ([3, "A", "A", "A", "A"], 0, 1),   # one answer, the rest abandoned: answers (V8 did not)
+    ([3, 0, "A", "A", "A"], None, 1),  # one answer and one "not sure": not sure
+    (["A"] * 5, None, 0),              # nothing captured
+    ([15, 3, "A", "A", "A"], None, 1), # two classes: not sure
+    ([3, 5, "A", "A", "A"], 0, 2),     # two agree
+]
+
+
+def _answer(k):
+    return O.ABANDONED if k == "A" else VEC["windows"][k]["answer"]
+
+
+@pytest.mark.parametrize("picks,cls,votes", V9_CASES)
+def test_vote_v9_model(picks, cls, votes):
+    answers = [_answer(k) for k in picks]
+    assert O.vote(answers) == (cls, votes)
+    ws = [None if k == "A" else (VEC["windows"][k]["L"], VEC["windows"][k]["stamps"]) for k in picks]
+    assert O.recognise(RAM, ws)[0] == O.result_word(cls, votes, 5)
+    if picks == V9_CASES[0][0]:
+        assert O.vote_r8(answers) == (None, 1)        # the case V9 adds
+
+
+@pytest.mark.parametrize("engines", [0, 3])
+@pytest.mark.parametrize("picks,cls,votes", V9_CASES)
+def test_vote_v9_firmware(picks, cls, votes, engines):
+    """Abandoned windows (answer code 8) and the V9 vote in the firmware
+    (host mode, and chip mode on three engines) == onchip.result_word."""
+    core = Core(engines=3)
+    h = F.model_host(core) if engines == 0 else chip_host(core, engines)
+    h.load_model(RAM)
+    for k in picks:
+        if k == "A":
+            h.window_from_stamps(0, [0])
+        else:
+            v = VEC["windows"][k]
+            h.window_from_stamps(v["L"], v["stamps"])
     assert h.result() == O.result_word(cls, votes, 5)
 
 
@@ -212,7 +257,7 @@ def test_end_to_end(kind, seed, cls, verdict):
 
 @pytest.mark.parametrize("kind,seed", [("uart", 1), ("uart_8e1", 11), ("uart_inverted", 1), ("noise", 1)])
 def test_end_to_end_shipped(kind, seed):
-    """The shipped model (recogniser.hex, r6_ft): the chip's result word for
+    """The shipped model (recogniser.hex): the chip's result word for
     the windows it captured equals onchip.py's for the same windows, and the
     verdict follows from it (only NRZ goes on to the UART decoder)."""
     from pemu.nn import scenario as S

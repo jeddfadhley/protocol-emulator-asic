@@ -110,7 +110,7 @@ def check():
     for _ in range(20000):
         k = rng.randint(1, 5)
         a = [rng.choice([None, None, 0, 1, 2, 5]) for _ in range(k)]
-        c, _ = O.vote(a)
+        c, _ = O.vote_r8(a)                         # the rule round 8 ran (onchip.vote until round 9)
         ok &= chip_vote(a) == c
     out["chip_vote_equals_onchip_vote"] = ok
     assert out["model"] == "r6_ft" and out["weights_meta_name"] == "r6_ft"

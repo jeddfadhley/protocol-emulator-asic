@@ -1,0 +1,107 @@
+# Round 9 of the on-chip recogniser (sw/pemu/nn/ROUND9.md): the 31 declared
+# trainings of the grouped 5-fold cross-validation, once each. Runs when
+# sw/pemu/nn/round9_launch.txt changes on branch nn-round9 (a push-triggered
+# workflow, so it need not be on main). Scoring happens locally
+# (round9 eval) on the downloaded weights; the data fingerprint printed by
+# prepare must equal the local build's.
+name: nn-round9
+on:
+  push:
+    branches: [nn-round9]
+    paths: ['sw/pemu/nn/round9_launch.txt']
+
+concurrency:
+  group: nn-round9
+  cancel-in-progress: false
+
+env:
+  SIGROK_DUMPS_REPO: https://github.com/sigrokproject/sigrok-dumps.git
+  SIGROK_DUMPS_COMMIT: 0ad13477abc959d37fc9a5acbd23901c371c9c76
+  VEVOR_REPO: https://github.com/danshev/VEVOR-TV-Lift-in-Apple-Home.git
+  VEVOR_COMMIT: 5983a62122a24f0b9dbf3994c3a7ea0b1e47ca04
+  IRDB_REPO: https://github.com/flipperdevices/irdb.git
+  IRDB_COMMIT: f7b15366521cc81ba11b341538f0097bddbb748b
+  UBER_REPO: https://github.com/UberGuidoZ/Flipper-IRDB.git
+  UBER_COMMIT: 22ebd49b23e848eee1b55d23ea676a661913da42
+  PEMU_NN_CACHE: ${{ github.workspace }}/build/nn
+  OMP_NUM_THREADS: '1'
+  PYTHON_VERSION: '3.12'
+  NUMPY_VERSION: '2.2.3'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - name: Fetch the pinned datasets
+        run: |
+          fetch() {   # repo commit dir: shallow fetch of one commit
+            git init -q "$3" && git -C "$3" remote add origin "$1"
+            git -C "$3" fetch -q --depth 1 origin "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+            test "$(git -C "$3" rev-parse HEAD)" = "$2"
+            rm -rf "$3/.git"
+          }
+          fetch "$SIGROK_DUMPS_REPO" "$SIGROK_DUMPS_COMMIT" dumps/sigrok-dumps
+          fetch "$VEVOR_REPO" "$VEVOR_COMMIT" dumps/vevor
+          fetch "$IRDB_REPO" "$IRDB_COMMIT" dumps/irdb
+          fetch "$UBER_REPO" "$UBER_COMMIT" dumps/uber
+          cd sw && python -c "
+          from pemu.nn import r6data as R6, r7data as R7, round7 as R7M
+          R6.fetch('../dumps/r6_data'); R7.fetch('../dumps/r7_data', names=R7M.USED)"
+          du -sh ../dumps/*
+      - name: Build wires, windows and the generated set (no model)
+        run: |
+          cd sw && R9_WORKERS=4 R7_WORKERS=4 R5_WORKERS=4 python -m pemu.nn.round9 build ../dumps/sigrok-dumps ../dumps/vevor \
+            ../dumps/irdb ../dumps/uber ../dumps/r6_data ../dumps/r7_data --out ../out/prepared
+          python -m pemu.nn.round9 fingerprint --data ../out/prepared | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn9-prepared
+          path: out/prepared
+          retention-days: 7
+
+  train:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["B0_f0", "B0_f1", "B0_f2", "B0_f3", "B0_f4", "B0_f0g1", "B0_f0g2", "B0_f0g3", "B0_f0g4", "B0_f1g2", "B0_f1g3", "B0_f1g4", "B0_f2g3", "B0_f2g4", "B0_f3g4", "N1_f0", "N1_f1", "N1_f2", "N1_f3", "N1_f4", "N1_f0g1", "N1_f0g2", "N1_f0g3", "N1_f0g4", "N1_f1g2", "N1_f1g3", "N1_f1g4", "N1_f2g3", "N1_f2g4", "N1_f3g4", "N1_all"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install numpy==$NUMPY_VERSION
+      - uses: actions/download-artifact@v7
+        with:
+          name: nn9-prepared
+          path: out/prepared
+      - name: Train ${{ matrix.model }}
+        run: cd sw && python -m pemu.nn.round9 train "${{ matrix.model }}" --data ../out/prepared --out ../out/weights
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn9-w-${{ matrix.model }}
+          path: out/weights
+
+  collect:
+    needs: train
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: nn9-w-*
+          path: out/weights
+          merge-multiple: true
+      - run: ls out/weights | tee -a $GITHUB_STEP_SUMMARY; test "$(ls out/weights/*.json | wc -l)" = 31
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nn9-weights
+          path: out/weights
