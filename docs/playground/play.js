@@ -84,9 +84,16 @@
   const wires = (c) => (((c.pin_out & c.pin_oe) | ~c.pin_oe) & 0xff) | (c.pin_out & 0x7f00) | 0x8000;
 
   class Session {
-    constructor(example, sources, cfgs, inputs) {
+    // opts.record (for "Verify with the real model"): keep every clock's stimulus and results from
+    // reset, up to opts.cap clocks, for docs/playground/verify_run.py to replay on the Python model.
+    constructor(example, sources, cfgs, inputs, opts = {}) {
       this.example = example;
       this.inputs = inputs;
+      this.inputsAt = Object.assign({}, inputs);   // as they were for this run
+      this.sources = sources.slice();
+      this.cfgsIn = cfgs.map((c) => Object.assign({}, c || {}));
+      this.k = 0;           // clocks since reset, setup included
+      this.rec = opts.record ? { cap: opts.cap || Infinity, ops: [], times: [], vals: [], reads: [], digests: [], ui: 0xff } : null;
       this.core = new P.Core();
       this.progs = sources.map((s, e) => (s && s.trim() ? P.assemble(s, `engine ${e}`) : null));
       this.cfgs = cfgs.map(cfgOf);
@@ -136,6 +143,18 @@
       if (this.recording) {
         this.trace.push(wires(c));
       }
+      const rec = this.rec, k = this.k++;
+      if (rec && k < rec.cap) {
+        if (bus || this.ui !== rec.ui) {
+          rec.ops.push([k, this.ui, bus ? (bus.we ? 1 : 0) | (bus.re ? 2 : 0) | (bus.rc ? 4 : 0) | (bus.pre ? 8 : 0) : 0,
+            bus ? bus.addr || 0 : 0, bus ? bus.wdata || 0 : 0]);
+          rec.ui = this.ui;
+        }
+        const v = c.pin_out + c.pin_oe * 65536;
+        if (!rec.vals.length || rec.vals[rec.vals.length - 1] !== v) { rec.times.push(k); rec.vals.push(v); }
+        if (bus && bus.re) rec.reads.push([k, r]);
+        if ((k + 1) % 8192 === 0 || k + 1 === rec.cap) rec.digests.push([k, stateDigest(c)]);
+      }
       return r;
     }
 
@@ -157,6 +176,16 @@
 
     get length() { return this.trace.length; }
 
+    // What the recorded run did, for verify_run.py replay(): ends the recording with the whole state.
+    record() {
+      const rec = this.rec, n = Math.min(this.k, rec.cap);
+      if (n && (!rec.digests.length || rec.digests[rec.digests.length - 1][0] !== n - 1)) rec.digests.push([n - 1, stateDigest(this.core)]);
+      const asm = this.progs.map((p) => (p ? { code: p.code.slice(), wrap: [p.wrap_bottom, p.wrap_top],
+        side: [p.side_count, p.side_pindir], trap: p.trap } : null));
+      return { sources: this.sources, asm, clocks: this.k, setup: this.k - this.length, cap: rec.cap === Infinity ? null : rec.cap,
+        ops: rec.ops, pins: [rec.times, rec.vals], reads: rec.reads, digests: rec.digests };
+    }
+
     run(n) {
       const end = this.length + n;
       while (this.length < end) {
@@ -171,6 +200,21 @@
       if (!p) return null;
       return p.lines[this.core.engines[e].pc] || null;
     }
+  }
+
+  // The core's whole state as one string, for "Verify with the real model" (verify_run.py digest()
+  // builds the same string from the Python model; sw/tests/test_playground.py compares the same fields).
+  function stateDigest(c) {
+    const e = c.engines.map((g) => [g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt,
+      g.crc, g.crc_x, g.time, g.divcnt, g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl,
+      g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.txf.join(","), g.rxf.join(",")]);
+    const l = c.lines.map((n) => [n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl,
+      n.seen, n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk, n.rx_evt]);
+    let ram = 0;
+    c.ram.forEach((w, i) => { ram = (ram * 31 + w + i) % 1000000007; });
+    const dch = c.dch.map((ch) => [ch.addr, ch.count, ch.rx, ch.legacy]);
+    return JSON.stringify([c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
+      c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e, l]);
   }
 
   // ---------------------------------------------------------------- decoders
@@ -553,7 +597,7 @@
   ];
 
   const api = { CLK_HZ, Session, Trace, EXAMPLES, DEFAULT_CFG, cfgOf, configWrites, decodeUart, decodeWs2812,
-    decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires };
+    decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires, stateDigest };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_PLAY = api;
 })(typeof window !== "undefined" ? window : globalThis);

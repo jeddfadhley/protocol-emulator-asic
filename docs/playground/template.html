@@ -316,6 +316,28 @@ details.more .note { margin-top: 6px; font-style: normal; font-size: 14.5px; max
 details.how-fold { margin-top: 24px; border: 2px solid var(--rule); padding: 10px 14px; }
 details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .dare { margin-top: 20px; }
+/* "Verify with the real model": the Python model in a worker, loaded only on request */
+.verify { padding: 14px 17px; display: grid; gap: 10px; font-size: 15px; }
+.verify p { margin: 0; max-width: 62ch; }
+.verify .vbar { display: flex; flex-wrap: wrap; gap: 8.5px; align-items: center; }
+.verify .vmeter { flex: 1 1 120px; min-width: 100px; height: 8px; border: 1px solid var(--rule); background: #1C1920; position: relative; }
+.verify .vmeter i { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #FF66B8 0 6px, #C9A0FF 6px 12px, #55E0F0 12px 18px); transition: width .2s; }
+.verify .vmeter[hidden] { display: none; }
+.verify .vstatus { font-family: var(--font-mono); font-size: 13px; min-height: 1.4em; }
+.verify .vresult { border-left: 3px solid var(--rule); padding: 2px 0 2px 10px; font-size: 14.5px; }
+.verify .vresult:empty { display: none; }
+.verify .vresult.ok { border-left-color: var(--ok); }
+.verify .vresult.bad { border-left-color: var(--bad); }
+.verify .vresult b.head { display: block; font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
+.verify .vresult.ok b.head { color: var(--ok); }
+.verify .vresult.bad b.head { color: var(--bad); }
+.verify .vresult p + p, .verify .vresult > * + .vbar { margin-top: 6px; }
+.verify details.more .note { font-size: 13.5px; }
+.verify .vresult code, .verify code { font-family: var(--font-mono); font-size: 13px; }
+.verify .vfoot { font-size: 12.5px; opacity: .75; }
+.timing .btn { margin-top: 8px; padding: 3px 10px; }
+.codebox .ln.flag { background: rgba(255, 128, 149, 0.12); box-shadow: inset 3px 0 0 var(--bad); }
+.gutter .flag { color: var(--bad); }
 /* Rounds 8 and 9: the example buttons in the pixel font. Headers keep the page's readable font, on a band that is a
    stepped (pixelated) run of the site's pink to cyan. */
 .ex { font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; padding: 7px 12px; }
@@ -413,6 +435,16 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       <header><h2>Timing check</h2></header>
       <div class="timing" id="timing" aria-live="polite"></div>
     </section>
+    <section class="panel" aria-label="Verify with the real model" id="verify" data-worker="verify/verify-worker.js" data-zip="verify/model.zip" data-rev="">
+      <header><h2>Check against the real model</h2></header>
+      <div class="verify">
+        <p>This page runs a JavaScript port of the chip's Python model, for speed. Replay this run on the Python model itself, in your browser, clock by clock.</p>
+        <div class="vbar"><button class="btn primary" id="verify-run">Verify with the real model</button><button class="btn" id="verify-stop" hidden>Stop</button><span class="vmeter" id="verify-meter" hidden><i></i></span></div>
+        <p class="vstatus" id="verify-status" aria-live="polite"></p>
+        <div class="vresult" id="verify-result" aria-live="polite"></div>
+        <p class="vfoot">Loads Pyodide (CPython in WebAssembly, about 6 MB from jsDelivr) and the repo's <code>sw/pemu</code> (50 KB) on first use, into a background worker. Nothing is uploaded.</p>
+      </div>
+    </section>
     </div>
   </div>
 
@@ -442,7 +474,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     </div>
     <div>
       <h2>Simulation</h2>
-      <p>This page runs a JavaScript model, checked against the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>.</p>
+      <p>This page runs a JavaScript model, checked against the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>. <a href="#verify">Check against the real model</a> replays any run here on the Python model itself, clock by clock.</p>
     </div>
     <div>
       <h2>Writing programs</h2>
@@ -621,9 +653,13 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   const thresh = (v) => (v & 15) || 16;
   function timingVerdict(source, cfg) {
     const mine = D.timing.filter((v) => (v.prog ? D.programs[v.prog] : v.source) === source);
-    if (!mine.length) return { kind: "edited" };
     const same = (v) => Object.keys(v.cfg).every((k) => (k.endsWith("thresh") ? thresh(cfg[k]) : !!cfg[k]) === v.cfg[k]);
-    return mine.find(same) || { kind: "settings", config: mine[0].config };
+    const pre = mine.find(same);
+    if (pre) return pre;
+    const live = liveVerdict(source, cfg);      // the same tool, run here once Python is loaded
+    if (live) return live;
+    if (!mine.length) return { kind: "edited" };
+    return { kind: "settings", config: mine[0].config };
   }
   function timingText(v) {
     const code = (t) => `<code>${esc(t)}</code>`;
@@ -635,19 +671,34 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       return `<b>Timing tool: flagged.</b> Line ${line} (${code(src)}) branches on data (${esc(why)}).`
         + (more.length ? ` Also line${more.length > 1 ? "s" : ""} ${more.join(", ")}.` : "");
     }
-    if (v.kind === "settings") return `<b>Timing tool: not run for these settings.</b> Its verdict is for ${esc(v.config)}.`;
-    return "<b>Timing tool: not run on edited code.</b> It runs in Python: "
-      + `${code("python3 -m pemu.timing file.pasm")}. The dare below tests a program by running it.`;
+    if (v.kind === "pending") return "<b>Timing tool: running…</b>";
+    if (v.kind === "asm") return "<b>Timing tool:</b> the program does not assemble.";
+    if (v.kind === "settings") return `<b>Timing tool: not run for these settings yet.</b> Its precomputed verdict is for ${esc(v.config)}.`;
+    return "<b>Timing tool: not run on edited code yet.</b> It is Python "
+      + `(${code("python3 -m pemu.timing file.pasm")}); load Python here to run it on every edit.`;
   }
   function renderTiming() {
     const box = $("timing"), src = state.sources[state.engine];
-    if (!src.trim()) { box.hidden = true; return; }
+    if (!src.trim()) { box.hidden = true; markFlags([]); return; }
     const v = timingVerdict(src, state.cfgs[state.engine]);
     box.hidden = false;
     box.className = "timing " + v.kind;
+    const when = v.live ? `Run just now on this code, by <code>sw/pemu/timing.py</code> in Python in your browser`
+      : "Computed when this page was built";
     box.innerHTML = timingText(v) + (v.config && v.kind !== "settings"
-      ? `<span class="why">Computed when this page was built (settings: ${esc(v.config)}; X, Y and CRC: any value the host sets). The tool is tested, not proved. `
-        + `<a href="${TABLE}" target="_blank" rel="noopener">Its verdict on every shipped program</a>.</span>` : "");
+      ? `<span class="why">${when} (settings: ${esc(v.config)}; X, Y and CRC: any value the host sets). The tool is tested, not proved. `
+        + `<a href="${TABLE}" target="_blank" rel="noopener">Its verdict on every shipped program</a>.</span>` : "")
+      + ((v.kind === "edited" || v.kind === "settings") && !V.worker
+        ? '<button class="btn" id="timing-load">Load Python and run it</button>' : "");
+    const b = $("timing-load");
+    if (b) b.onclick = () => { b.disabled = true; startPython().then(renderTiming, (err) => vSay("Python did not load: " + err.message)); };
+    markFlags(v.kind === "flagged" ? v.flags.map((f) => f[0]) : []);
+  }
+  // The flagged lines, marked in the editor (its text and gutter rows are one per source line).
+  function markFlags(lines) {
+    const set = new Set(lines);
+    document.querySelectorAll("#hl .ln").forEach((el, i) => el.classList.toggle("flag", set.has(i + 1)));
+    document.querySelectorAll("#gutter > div").forEach((el, i) => el.classList.toggle("flag", set.has(i + 1)));
   }
 
   function syncScroll() {
@@ -1045,6 +1096,16 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     });
 
     drawTourMarks(g, col, rows, X, w, h, HL_H);
+
+    // where the real model first differed (Verify with the real model)
+    if (state.vmark && state.vmark.session === s) {
+      const x = Math.round(X(state.vmark.t)) + 0.5;
+      if (x >= LABEL_W && x <= w) {
+        g.strokeStyle = col.bad; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x, AXIS_H); g.lineTo(x, h); g.stroke(); g.lineWidth = 1;
+        g.fillStyle = col.bad; g.fillText("Python differs", Math.min(x + 4, w - 90), AXIS_H + 8);
+      }
+    }
 
     // end of recording
     if (s.length < v1) {
@@ -1571,12 +1632,186 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
             + "This program is outside the guarantee, which holds for programs whose branches and waits do not depend on the data.";
         }
         const v = timingVerdict(code.value, PL.cfgOf(D.CFG));
-        if (v.kind !== "edited") {
+        if (v.kind !== "edited" && v.kind !== "pending") {
           out.innerHTML += `<span class="why">${timingText(v)}</span>`;
         }
         draw(r);
       }, 20);
     };
+  }
+
+  // ------------------------------------------------------------ verify with the real model
+  // The page's model is pemu.js, a JavaScript port of sw/pemu/model.py. On request, a worker
+  // (verify/verify-worker.js) loads Pyodide and the repo's own Python model, and this run is
+  // replayed on it: the same programs, settings and stimulus, which is every host bus operation
+  // and input this page applied, clock by clock (play.js Session opts.record; verify_run.py replay).
+  // Nothing loads until the reader presses a button.
+  const V = { worker: null, ready: null, info: null, id: 0, pending: {}, live: {}, timer: null, cap: 200000, rate: null };
+  const REPO = "https://github.com/jeddfadhley/protocol-emulator-asic";
+  function vSay(text) { $("verify-status").textContent = text; }
+  function vMeter(frac) {
+    const m = $("verify-meter");
+    m.hidden = frac === null;
+    if (frac !== null) m.firstElementChild.style.width = Math.round(100 * Math.min(1, frac)) + "%";
+  }
+  function startPython() {
+    if (V.ready) return V.ready;
+    const sec = $("verify");
+    V.ready = new Promise((resolve, reject) => {
+      if (!/^https?:$/.test(location.protocol)) {
+        reject(new Error("this needs the page served over http(s), as on the published site"));
+        return;
+      }
+      let w;
+      try { w = new Worker(new URL(sec.dataset.worker, location.href), { type: "module" }); }
+      catch (err) { reject(err); return; }
+      V.worker = w;
+      w.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "stage") { vSay(m.text + "…"); vMeter(m.pct / 100); }
+        else if (m.type === "ready") { V.info = m; vSay(`Python ${m.python} (Pyodide ${m.pyodide}) ready.`); vMeter(null); resolve(); }
+        else if (m.type === "progress") { if (V.onProgress) V.onProgress(m.clocks); }
+        else if (m.id === undefined) reject(new Error(m.text || "the worker stopped"));
+        else {
+          const p = V.pending[m.id];
+          if (!p) return;
+          delete V.pending[m.id];
+          if (m.type === "error") p.reject(new Error(m.text)); else p.resolve(m);
+        }
+      };
+      w.onerror = (e) => { e.preventDefault(); reject(new Error(e.message || "the worker could not start")); };
+      w.postMessage({ type: "init", zip: new URL(sec.dataset.zip, location.href).href });
+    });
+    V.ready.catch(() => stopPython());
+    return V.ready;
+  }
+  function stopPython() {
+    if (V.worker) V.worker.terminate();
+    V.worker = null; V.ready = null; V.info = null;
+    const p = V.pending; V.pending = {};
+    Object.values(p).forEach((x) => x.reject(new Error("stopped")));
+  }
+  function ask(msg) {
+    const id = ++V.id;
+    return new Promise((resolve, reject) => { V.pending[id] = { resolve, reject }; V.worker.postMessage(Object.assign({}, msg, { id })); });
+  }
+  // The live timing verdict for (source, settings): cached, or asked for (then the panel redraws).
+  function liveVerdict(source, cfg) {
+    if (!V.info) return null;
+    const keys = ["autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out"];
+    const sub = Object.fromEntries(keys.map((k) => [k, k.endsWith("thresh") ? cfg[k] : !!cfg[k]]));
+    const key = JSON.stringify([source, sub]);
+    if (V.live[key]) return V.live[key];
+    clearTimeout(V.timer);
+    V.timer = setTimeout(() => {
+      ask({ type: "timing", key, req: { source, cfg: sub } }).then((m) => {
+        V.live[key] = Object.assign(m.result, { live: true });
+        renderTiming();
+      }, () => {});
+    }, 250);
+    return { kind: "pending" };
+  }
+
+  function pinsDiff(js, py) {
+    const d = (js ^ py) >>> 0, out = [];
+    for (let b = 0; b < 16; b++) if ((d >> b) & 1) out.push(`pin ${b}: JavaScript ${(js >> b) & 1}, Python ${(py >> b) & 1}`);
+    for (let b = 0; b < 16; b++) if ((d >> (16 + b)) & 1) out.push(`output enable of pin ${b}: JavaScript ${(js >> (16 + b)) & 1}, Python ${(py >> (16 + b)) & 1}`);
+    return out.join("; ");
+  }
+
+  async function verifyRun(all) {
+    const s = state.session, res = $("verify-result");
+    if (!s || state.running) { vSay("Run the example first (Run, above), then verify it."); return; }
+    // The same run again, from reset, recording every clock's stimulus and results.
+    const cap = all ? null : V.cap;
+    let again;
+    try {
+      again = new PL.Session(s.example, s.sources, s.cfgsIn, s.inputsAt, cap ? { record: true, cap } : { record: true });
+      again.run(s.length - again.length);   // the constructor's last write is already recorded
+    } catch (err) { vSay("Could not repeat the run: " + (err.message || err)); return; }
+    const a = again.trace, b = s.trace;
+    let same = a.n === b.n && a.length === b.length;
+    for (let i = 0; same && i < a.n; i++) same = a.times[i] === b.times[i] && a.vals[i] === b.vals[i];
+    if (!same) { vSay("This run changed since it was drawn (inputs edited?): press Run, then verify."); return; }
+    const req = again.record();
+    const n = Math.min(req.clocks, cap || Infinity);
+    res.innerHTML = ""; res.className = "vresult";
+    $("verify-run").disabled = true; $("verify-stop").hidden = false;
+    try {
+      await startPython();
+      vSay(`Replaying ${fmt(n)} clocks on the Python model…`); vMeter(0);
+      V.onProgress = (k) => { vMeter(k / n); vSay(`Replaying on the Python model: clock ${fmt(k)} of ${fmt(n)}…`); };
+      const m = await ask({ type: "replay", req });
+      V.rate = m.result.compared / Math.max(1, m.ms) * 1000;
+      vMeter(null);
+      vSay(`Replayed in ${(m.ms / 1000).toFixed(1)} s on Python ${V.info.python} (Pyodide ${V.info.pyodide}).`);
+      renderVerify(m.result, s);
+    } catch (err) {
+      vMeter(null);
+      vSay(err.message === "stopped" ? "Stopped." : "The real model could not run: " + err.message);
+    } finally {
+      V.onProgress = null;
+      $("verify-run").disabled = false; $("verify-stop").hidden = true;
+    }
+  }
+
+  function renderVerify(r, s) {
+    const res = $("verify-result"), rev = $("verify").dataset.rev;
+    const model = rev ? `<a href="${REPO}/blob/${rev}/sw/pemu/model.py" target="_blank" rel="noopener"><code>sw/pemu/model.py</code></a> at <code>${esc(rev)}</code>`
+      : "<code>sw/pemu/model.py</code>";
+    const many = (k, one, more) => `${fmt(k)} ${k === 1 ? one : more}`;
+    const setup = r.setup, part = r.clocks < r.total;
+    const asm = r.asm.filter(Boolean), badAsm = asm.filter((x) => !x.same).map((x) => `engine ${x.engine}`);
+    const range = (part ? `The first ${fmt(r.clocks)} of ${fmt(r.total)} clocks from reset` : `All ${fmt(r.clocks)} clocks from reset`)
+      + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
+    const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
+      + (r.reads ? `, the data of ${many(r.reads, "host read", "host reads")}` : "")
+      + `, and the whole core state at ${many(r.digests, "checkpoint", "checkpoints")}`;
+    const how = `<details class="more"><summary>What was compared, and on what</summary><p class="note">`
+      + `Stimulus: this page's own run, not a repo test. Every host bus operation (write, read, address, data) and the <code>ui_in</code> pins this page applied are recorded clock by clock from reset and replayed on ${model}, unmodified, in Pyodide. Its <code>uio</code> inputs come from its own pins, as the page feeds its JavaScript model. `
+      + `Pins and output enables are compared on every clock; the read data on every host read; the whole core state (engine registers, FIFOs, line decoders, DMA, a checksum of the packet RAM) every 8,192 clocks and on the last clock compared. `
+      + `The programs are assembled again by <code>pemu.asm</code>: ${asm.map((x) => `engine ${x.engine} ${x.same ? `${x.words} words, the same` : "different"}`).join(", ") || "none"}.</p></details>`;
+    state.vmark = null;
+    if (r.match) {
+      res.className = "vresult ok";
+      res.innerHTML = `<b class="head">Same on every clock compared</b><p>${range}: the Python model and this page agree on ${checks}.</p>` + how;
+      if (part) {
+        const secs = V.rate ? Math.ceil((r.total - r.clocks) / V.rate) : null;
+        res.innerHTML += `<div class="vbar"><button class="btn" id="verify-all">Compare all ${fmt(r.total)} clocks</button>`
+          + (secs ? `<span class="readout">about ${secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s"} more</span>` : "") + "</div>";
+        $("verify-all").onclick = () => verifyRun(true);
+      }
+    } else {
+      res.className = "vresult bad";
+      const f = r.first;
+      let where = "";
+      if (f) {
+        const t = f.clock - setup;
+        const at = t >= 0 ? `clock ${fmt(f.clock)} from reset (clock ${fmt(t)} of the run shown, ${timeText(t)})` : `clock ${fmt(f.clock)} from reset, during setup`;
+        if (f.kind === "pins") where = `They first differ at ${at}: ${pinsDiff(f.js, f.py)}.`;
+        else if (f.kind === "read") where = `They first differ at ${at}: the host read register ${hex(f.addr, 2)} and got ${f.js === null ? "nothing" : hex(f.js)} from JavaScript, ${hex(f.py)} from Python.`;
+        else where = `They first differ at ${at}, inside the core: ${esc(f.parts.join(", "))} (the pins still matched).`;
+        if (t >= 0) state.vmark = { session: s, t };
+        where += ` Before it, they agreed on ${checks}.`;
+      }
+      res.innerHTML = `<b class="head">The models differ</b>`
+        + (where ? `<p>${where}</p>` : "")
+        + (badAsm.length ? `<p>The two assemblers gave different words for ${badAsm.join(", ")}.</p>` : "")
+        + how
+        + (state.vmark ? '<div class="vbar"><button class="btn" id="verify-show">Show it on the pins</button></div>' : "");
+      if (state.vmark) $("verify-show").onclick = () => {
+        const span = Math.max(40, Math.min(2000, (state.view[1] - state.view[0])));
+        state.view = [Math.max(0, state.vmark.t - span / 2), state.vmark.t + span / 2];
+        drawWave();
+        $("wave").scrollIntoView({ block: "center" });
+      };
+    }
+    drawWave();
+  }
+
+  function setupVerify() {
+    $("verify-run").onclick = () => verifyRun(false);
+    $("verify-stop").onclick = () => stopPython();
   }
 
   function init() {
@@ -1612,6 +1847,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     setupWave();
     setupTour();
     setupDare();
+    setupVerify();
     const route = () => {
       const h = (location.hash || "").slice(1);
       const m = /^tour(?:-(\d+))?$/.exec(h);

@@ -24,6 +24,9 @@ from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION
 from board import bridge_chart, reflex_chart
 import vapor
 
+sys.path.insert(0, str(DOCS / "playground"))
+import verify_bundle  # noqa: E402  (docs/playground/verify_bundle.py)
+
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
 DESC = LANDING_DESC   # the fallback is one sentence; every main page passes its own (review fixes, 11 Dec)
@@ -300,10 +303,14 @@ def publish_tools(out):
     for tool in TOOLS:
         dest = out / tool
         shutil.copytree(DOCS / tool, dest, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js", "template.html"))
+                        ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js", "template.html", "verify-worker.js"))
         path = dest / "index.html"
         text = path.read_text()
         if tool == "playground":
+            # "Verify with the real model": the worker and this commit's Python model, under playground/verify/
+            v = verify_bundle.bundle(str(dest))
+            text = text.replace('data-worker="verify/verify-worker.js" data-zip="verify/model.zip" data-rev=""',
+                                f'data-worker="verify/verify-worker.js?v={v["worker"]}" data-zip="verify/model.zip?v={v["zip"]}" data-rev="{v["rev"]}"', 1)
             # The playground's web-embeddable template contains its own header.
             fallback = ('<noscript><style>.examples,.intro,.bench,.tour{display:none!important}</style>'
                         '<h2>Recorded UART transmission</h2><p>Two bytes sent with the same UART program.</p>'

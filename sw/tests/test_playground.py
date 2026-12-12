@@ -347,3 +347,39 @@ def test_editor_overlay_in_headless_chrome(tmp_path):
     assert out["ok"], out
     assert [c["name"] for c in out["checks"]] == ["loaded", "typed", "pasted", "scrolled", "middle",
                                                   "example switched"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_verify_with_the_real_model():
+    """The page's "Verify with the real model": play.js records a run (opts.record), and
+    docs/playground/verify_run.py replays it on the Python model, as the page's worker does in Pyodide.
+    Examples as the page runs them agree; a changed pin, read or program word is reported at its clock."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "docs", "playground"))
+    import verify_run
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_verify.js"), "60000",
+                        "uart", "leds", "blink", "songs"], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    recs = json.loads(r.stdout)
+    for name, rec in recs.items():
+        out = json.loads(verify_run.replay(json.dumps(rec)))
+        assert out["match"] and out["first"] is None, (name, out["first"])
+        assert out["clocks"] == min(rec["clocks"], 60000) and out["digests"] >= 1
+    assert json.loads(verify_run.replay(json.dumps(recs["uart"])))["reads"] > 0
+    assert json.loads(verify_run.replay(json.dumps(recs["songs"])))["clocks"] == 60000   # capped
+    # a pin_out bit flipped in the JavaScript record: reported at that clock, as a pin
+    rec = json.loads(json.dumps(recs["uart"]))
+    k = rec["pins"][0][40]
+    rec["pins"][1][40] ^= 1 << 12
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["first"]["kind"] == "pins" and out["first"]["clock"] == k
+    # a read the JavaScript model answered differently
+    rec = json.loads(json.dumps(recs["uart"]))
+    rec["reads"][3][1] ^= 1
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert out["first"]["kind"] == "read" and out["first"]["clock"] == rec["reads"][3][0]
+    # pemu.js assembling one word differently
+    rec = json.loads(json.dumps(recs["blink"]))
+    rec["asm"][0]["code"][1] ^= 1
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["first"] is None and not out["asm"][0]["same"]

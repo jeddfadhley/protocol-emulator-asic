@@ -1,5 +1,7 @@
 """Build the playground page (index.html) from template.html, pemu.js,
 play.js, tour.js, dare.js and data.js, and write data.js from the real firmware and tables.
+("Verify with the real model" also needs verify-worker.js and the bundle verify_bundle.py writes when
+docs/site/build_site.py publishes the page.)
 
     python3 docs/playground/build.py [--fragment PATH]
 
@@ -19,8 +21,10 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "sw"))
 
-from pemu import arrange, music, songs, timing, vga  # noqa: E402
-from pemu.asm import assemble  # noqa: E402
+sys.path.insert(0, HERE)
+
+from pemu import arrange, music, songs, vga  # noqa: E402
+from verify_run import verdict  # noqa: E402  (the same function the page runs live, in Pyodide)
 
 # Every (program, engine settings) pair the page loads: its examples, the
 # tour's and the dare's presets, read from the JavaScript itself with the
@@ -37,12 +41,6 @@ PL.EXAMPLES.forEach(add);
 DR.PRESETS.forEach((p) => out.push([p.source, PL.cfgOf(DR.CFG)]));
 process.stdout.write(JSON.stringify(out));
 """
-# The settings that change the tool's verdict (an anchor is any instruction
-# that can stall, and autopull/autopush decide which ones can). X, Y and CRC
-# are left as "any value the host sets", so a verdict holds for every X.
-TIMING_KEYS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out")
-
-
 def song_data(key, voices):
     """A song for the playground's music examples: its notes (for the piano
     roll) and the host's writes for `voices` voices, as `tone` words at the
@@ -76,22 +74,10 @@ def page_sources(data):
     return json.loads(out)
 
 
-def verdict(source, page_cfg):
-    """sw/pemu/timing.py's verdict on one program as the page loads it."""
-    cfg = {k: page_cfg[k] for k in TIMING_KEYS}
-    for k in ("pull_thresh", "push_thresh"):
-        cfg[k] = cfg[k] & 15 or 16            # the register's 0 means 16
-    res = timing.analyse(assemble(source), timing.Cfg(**cfg))
-    kind = ("none" if not res.writes_pins else "flagged" if res.flags else
-            "incomplete" if not res.complete else "qualifies")
-    flags = sorted({(f["line"], " ".join(f["src"].split(";")[0].split()), f["why"]) for f in res.flags})
-    return {"cfg": cfg, "config": timing.Cfg(**cfg).text(), "kind": kind, "flags": [list(f) for f in flags]}
-
-
 def timing_data(data):
-    """Precomputed verdicts for every program the page loads: the timing tool
-    is Python and has no browser port, so the page can only show a verdict
-    for code it has not been edited."""
+    """Precomputed verdicts for every program the page loads, shown at once.
+    The timing tool is Python: for edited code the page runs it live, in
+    Pyodide, once the reader has loaded the real model (verify-worker.js)."""
     names = {src: name for name, src in data["programs"].items()}
     out, seen = [], set()
     for source, cfg in page_sources(data):
