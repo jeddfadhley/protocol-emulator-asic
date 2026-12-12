@@ -469,8 +469,9 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 #   - the write-up's prose (tables, captions, code, headings and pictures not counted) is at most WRITEUP_PROSE_MAX words.
 # The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
 # playground still carry STORY_SENTENCE and STORY_CONDITION.
-WRITEUP_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+WRITEUP_LEAD_NUMS = ["blind-new-pass", "timing-fixed", "timing-writers"]
 README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+WRITEUP_READER_MAX = 2500
 WRITEUP_PROSE_MAX = 2700
 WRITEUP_LEAD_SENTENCE_MAX = 25
 

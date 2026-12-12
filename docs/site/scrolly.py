@@ -152,13 +152,10 @@ def claim(d):
         n, _, _ = scene_claim(d, True)
     finally:
         REMAP = None
-    a, b = d["runs"]
-    grid = d["write_ticks"]
     steps = [
-        # Owner's site review (10 Dec): this step has a heading and no paragraph. The drawing says the rest.
-        ("The usual way: the data moves the edges", ""),
-        ("Different data. Same edge times.",
-         f"The shipped transmitter: {gone} edges vanish, none moves. So you can work out every edge time before the chip runs. The data only decides which of those edges appear."),
+        ("Branching on each bit", f"In this simulated example, a 1 takes longer to send than a 0. The red squares mark transitions up to {late:.0f} ns late."),
+        ("The shipped UART program",
+         f"Both bytes now take the same time. Hollow squares mark the {gone} transitions that disappear when the byte changes. The others stay on schedule."),
     ]
     return w + n, steps
 

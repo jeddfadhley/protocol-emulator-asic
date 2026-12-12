@@ -36,13 +36,16 @@ def toc(items):
     return links
 
 
-def doc(heading, lead, hook, contents, body, after="", hero=""):
+def doc(heading, lead, hook, contents, body, after="", hero="", story=""):
     """Inner page: title, one plain sentence and a visual first; contents beside the text, never first.
     hero: a picture under the title, both at the full page width above the two columns (the write-up)."""
     links = toc(contents)
     side = f'<aside class="side"><nav aria-label="On this page"><p>On this page</p><ol>{links}</ol></nav></aside>' if contents else ""
     fold = (f'<details class="toc-fold"><summary>On this page</summary><ol>{links}</ol></details>') if contents else ""
     head = f'<header class="doc-head"><h1>{heading}</h1><p class="lead">{lead}</p>{hero}</header>'
+    if story:
+        # Let readers jump to evidence before the interactive figure.
+        hook, fold = story + fold + hook, ""
     if hero:
         return (f'<div class="wu-hero">{head}</div><div class="doc">{side}<div class="doc-main">{hook}{fold}{body}{after}</div></div>')
     return f'<div class="doc">{side}<div class="doc-main">{head}{hook}{fold}{body}{after}</div></div>'
@@ -90,11 +93,11 @@ alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns la
 
 
 def usb_point():
-    return ('<figure class="home-usb"><a href="writeup.html#a-scope-and-real-devices-10-december">'
+    return ('<figure class="home-usb"><a href="writeup.html#usb-keyboard">'
             '<img src="media/board/usb-keyboard-mac-textedit.png" width="908" height="666" loading="lazy" decoding="async" '
             'alt="The Chronium name and a chip drawn in ASCII art by the FPGA in a Mac text editor"></a>'
             '<figcaption><p>The FPGA typed this as a low-speed USB keyboard. Host software supplied the descriptors and key codes.</p>'
-            '<a href="writeup.html#a-scope-and-real-devices-10-december">Watch the keyboard test →</a></figcaption></figure>')
+            '<a href="writeup.html#usb-keyboard">Watch the keyboard test →</a></figcaption></figure>')
 
 
 LOOP = "media/render/pemu-v5-pixel-loop-1280"
@@ -344,8 +347,8 @@ def on_the_board():
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<p><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">The session in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
-<p><b>A Mac as the USB host, 10 December.</b> That evening the board ran the shipped keyboard program on a Mac’s USB port. The Mac enumerated it at low speed, listed it as a keyboard and took every key report of the 530 characters it typed. One engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. Two runs, one Mac. <a href="writeup.html#a-scope-and-real-devices-10-december">Picture and clip</a> · <a href="{REPO}/blob/main/test/board/2026-12-10-usb-keyboard-mac-session/README.md">Records</a></p>
+<p id="lab-devices"><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">The session in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
+<p><b>A Mac as the USB host, 10 December.</b> That evening the board ran the shipped keyboard program on a Mac’s USB port. The Mac enumerated it at low speed, listed it as a keyboard and took every key report of the 530 characters it typed. One engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. Two runs, one Mac. <a href="writeup.html#usb-keyboard">Picture and clip</a> · <a href="{REPO}/blob/main/test/board/2026-12-10-usb-keyboard-mac-session/README.md">Records</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
@@ -614,7 +617,7 @@ def demos_page():
                        f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
             + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C.",
-                       shield, "Board results", "writeup.html#a-scope-and-real-devices-10-december")
+                       shield, "Codec test", "verification.html#lab-devices")
             + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
             + '</div>')
     lab = "test/board/2026-12-10-lab"
@@ -741,9 +744,7 @@ def writeup_page(text, render, extra=None):
         text = text[m.end():]
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     contents, sections = [], []
-    # The intro's paragraphs before the opening figure go under the title, above the scroll moment: the first is the
-    # lead (what the chip is), the rest the problem and the fix. The figure becomes the scroll moment. The paragraphs
-    # after it (three results, three limits) follow the scroll moment (fix round 3 after judge round 8, judge 4).
+    # Keep the problem, idea and results together. The first figure becomes the interactive comparison.
     paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
     is_figure = lambda x: x.startswith("![") or bool(re.match(r"\*(?!\*)", x))
     first_fig = next((i for i, x in enumerate(paras) if is_figure(x)), len(paras))
@@ -793,6 +794,9 @@ def writeup_page(text, render, extra=None):
     # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
     markup = phone_picture(markup)
+    # Wide diagrams can be opened at their native resolution on a narrow screen.
+    markup = re.sub(r'(<img [^>]*src="(figures/wu-(?:tick-ruler|timing-flow|blind-flow)\.svg)"[^>]*>)',
+                    r'<a class="wu-detail" href="\2">\1<span>View full diagram ↗</span></a>', markup)
     # The layer render becomes the 3D view (chip_figure); the render stays its still and the PDF's picture.
     markup = re.sub(r'<figure class="wu-fig">\s*(<img [^>]*src="media/render/exploded/[^>]*>)\s*<figcaption>(.*?)</figcaption></figure>',
                     lambda m: chip_figure(m[1], m[2]), markup, count=1, flags=re.S)
@@ -802,9 +806,9 @@ def writeup_page(text, render, extra=None):
     if usb:
         clip = "media/board/usb-keyboard-mac"
         markup = markup.replace(usb.group(0),
-            '<figure class="wu-fig usbkbd"><div class="pair"><div class="media"><video controls muted playsinline preload="metadata" width="960" height="540" '
+            '<figure class="wu-fig usbkbd" id="usb-keyboard"><div class="pair"><div class="media"><video controls muted playsinline preload="metadata" width="960" height="540" '
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
-            f'{usb.group(1)}</div><figcaption>Chronium typed this into a Mac’s text editor as a USB keyboard. Left: the clip. Right: the finished text.</figcaption></figure>', 1)
+            f'{usb.group(1)}</div><figcaption>The recording shows Chronium typing into a Mac’s text editor. The screenshot shows the finished text.</figcaption></figure>', 1)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
@@ -815,6 +819,7 @@ def writeup_page(text, render, extra=None):
         if "wu-how-it-runs" in hook:
             hook = hook.replace("<figcaption>", phone_flow(HOW_IT_RUNS) + "<figcaption>", 1)
         markup = markup[:first.start()] + markup[first.end():]
+        markup = re.sub(r'<div class="writeup-intro body">\s*</div>', "", markup)
         if "wu-claim" in hook:
             # The opening figure becomes a scroll section; the figure itself is its fallback (scrolly.py).
             # It is the page's one copy of the same-protocol contrast (judge panel round 7): the lab scope's picture
@@ -841,15 +846,15 @@ def writeup_page(text, render, extra=None):
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "") if statement else "How the chip works and how it was checked."
-    # The judge guide is for the screen. The print line gives the project URL.
-    lead += ('<br><span class="wu-meta"><span class="screen-only"><a href="judges.html">Judge’s guide to the evidence</a></span>'
-             '<span class="print-only">Jane Street × Tiny Tapeout protocol emulator competition · jeddfadhley.github.io/protocol-emulator-asic</span></span>')
+    lead += ('<span class="print-only"><br>Jane Street × Tiny Tapeout protocol emulator competition · '
+             'jeddfadhley.github.io/protocol-emulator-asic</span>')
+    story = ""
     if len(statement) > 1:
-        story = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
-        hook = f'<article class="writeup wu-story"><div class="body">{story}</div></article>' + hook
+        prose = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+        story = f'<div class="writeup wu-story"><div class="body">{prose}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
-               next_page("verification.html", "verification"))
+               next_page("verification.html", "verification"), story=story)
 
 
 def stack_table(body):

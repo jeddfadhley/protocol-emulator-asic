@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
 from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, INFO_DESCRIPTION, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
-                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_PROSE_MAX)
+                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_PROSE_MAX, WRITEUP_READER_MAX)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -88,23 +88,23 @@ LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write
 # which number it is; none pins a sentence. The opening is checked in check_lead.
 WRITEUP_NUMS = [
     (r"fills (8 × 4 tiles)", "tile", None),
-    (r"wrote transmitters for (\d+) sigrok decoders with no existing Chronium program", "blind-new-count", None),
+    (r"The (\d+) new targets comprised", "blind-new-count", None),
     (r"design clock is (\d+ MHz)", "run-clock", None),
     (r"on all (\d+) protocol output pins", "pad-outputs", None),
-    (r"(\d+) of the \d+ shipped programs that drive pins", "timing-fixed", None),
-    (r"\d+ of the (\d+) shipped programs that drive pins", "timing-writers", None),
-    (r"The other (\d+) are flagged", "timing-flagged", None),
+    (r"Of the \d+ shipped programs that drive pins, (\d+) qualify", "timing-fixed", None),
+    (r"Of the (\d+) shipped programs that drive pins", "timing-writers", None),
+    (r"of the (\d+) flagged programs", "timing-flagged", None),
     (r"tried ([\d,]+) program variants", "enum-variants", None),
     (r"\[(\d+ of \d+)\]\([^)]*\) pass with wire delays", "glw-count", None),
     (r"The (\d+) full programs ran with cell delays", "glp-programs", None),
     (r"and (\d+) after 5 tests were added", "mutate-yosys", lambda v: v.split(" of ")[0]),
     (r"misses by ([\d.]+ ns)\]", "sdc-60-miss", None),
-    # Round 6 on the board, said once in the opening and explained in the new-protocols section.
-    (r"Round 6 ran (\d+) of those transmitters", "round6", lambda v: v.split(" of ")[1]),
+    # Round 6 on the board, in the new-protocols section.
+    (r"Round 6 ran (\d+) unchanged transmitters", "round6", lambda v: v.split(" of ")[1]),
     (r"prediction of (\d+) passes", "round6-predicted-pass", None),
-    (r"There (\d+) decoded", "round6", lambda v: v.split(" of ")[0]),
-    (r"decoded, (\d+) failed", "round6-fail", None),
-    (r"and (\d+) hit faults", "round6-harness", None),
+    (r"It decoded (\d+) waveforms", "round6", lambda v: v.split(" of ")[0]),
+    (r"waveforms and rejected (\d+)", "round6-fail", None),
+    (r"Another (\d+) hit faults", "round6-harness", None),
     (r"host read took (\d+ ms)", "round6-link-ms", None),
     (r"for (\d+) of the \d+ unexpected failures", "round6-shown", None),
     (r"for \d+ of the (\d+) unexpected failures", "round6-unexpected", None),
@@ -122,9 +122,9 @@ WRITEUP_NUMS = [
     (r"\| FPGA board, one judge, \d+ run \| [^|]+\| [^|]+\| (\d+ of \d+) \|", "round6", None),
     (r"\| New (\d+) \| Rewritten \d+ \|", "blind-new-count", None),
     (r"\| New \d+ \| Rewritten (\d+) \|", "blind-shipped", None),
-    (r"The (\d+) includes `ir_irmp`", "rtl-new-decoded", lambda v: v.split()[0]),
-    (r"so (\d+) counted ones pass on both", "rtl-new-pass", lambda v: v.split()[0]),
-    (r"(\d+) of the \d+ decode again", "rtl-new-pass", lambda v: v.split()[0]),
+    (r"The (\d+) new RTL successes include `ir_irmp`", "rtl-new-decoded", lambda v: v.split()[0]),
+    (r"That leaves (\d+) new targets that passed both", "rtl-new-pass", lambda v: v.split()[0]),
+    (r"\| All (\d+) \|", "blind-counted", lambda v: v.split()[-1]),
     (r"tool passed ([\d,]+) variants", "enum-qualified", None),
     (r"left ([\d,]+) unfinished", "enum-incomplete", None),
     (r"\[(\d+ of \d+) do\]", "gl60-count", None),
@@ -134,16 +134,17 @@ WRITEUP_NUMS = [
     (r"and (\d+) were test gaps", "mutate-gaps", None),
     (r"as low as (-[\d.]+ ns)", "input-hold", None),
     (r"output at ([\d,]+ to [\d,]+ clocks)", "bridge-window", None),
-    (r"The 50 are (\d+ protocols and \d+ measurement decoders)\.", "blind-new", None),
+    (r"new targets comprised (\d+ protocols and \d+ measurement decoders)\.", "blind-new", None),
     (r"Placed cells take ([\d.]+%) of the core", "area-util", None),
     (r"All ([\d,]+) edges of shipped programs fell on a tick", "timing-edges", None),
     (r"one clock \(([\d.]+ ns)\) wide", "reflex-band", None),
     (r"\[\d+ of the (\d+) published board records\]", "witness-folders", None),
     (r"\[(\d+) of the \d+ published board records\]", "witness-recorded-fail", None),
-    (r"the decoders accepted (\d+ of \d+)\.", "blind-total", None),
-    (r"of the (\d+) decode again", "blind-new-pass", lambda v: v.split(" of ")[0]),
-    (r"and \[(\d+) worked\]", "blind-new-pass", lambda v: v.split(" of ")[0]),
-    (r"(\d+ of \d+) attempts decode", "rtl-all68", None),
+    (r"\| Python model, after retries \| \d+ \| \d+ \| (\d+) \|", "blind-counted", lambda v: v.split()[0]),
+    (r"(\d+ of \d+) sigrok decoders accepted", "blind-new-pass", None),
+    (r"\[(\d+ of \d+)\]\([^)]*\) qualifying programs end to end", "ni-all-pass", None),
+    (r"The other (\d+) were inconclusive", "ni-all-unknown", None),
+    (r"Across ([\d,]+) FPGA frames", "bridge-board", lambda v: v.split()[0]),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
     (r"\[(\d+ of \d+)\]\([^)]*\) pass at three corners", "gl-timed-count", None),
@@ -327,8 +328,11 @@ def check_writeup(bad):
     """The write-up's opening states its headline numbers and stays short; the page states sitenums numbers; every run
     it links is a sitenums value."""
     text = (ROOT / "docs" / "writeup.md").read_text()
-    # The opening is everything above the first section: the problem and the fix, the first figure, then the three
-    # results and the limits line (fix round 3 after judge round 8: the figure comes before the results).
+    # Include headings, captions and table cells in the reader's count. Exclude code blocks and image alt text.
+    visible = plain(re.sub(r"^```.*?^```", "", text, flags=re.M | re.S))
+    count = sum(bool(re.search(r"\w", word)) for word in re.split(r"[\s|]+", visible))
+    if count > WRITEUP_READER_MAX:
+        bad.append(f"writeup: {count} words including tables, limit {WRITEUP_READER_MAX}")
     lead = text.split("-->", 1)[-1].split("\n## ", 1)[0]
     check_lead(bad, "writeup", lead, WRITEUP_LEAD_NUMS)
     words = len(prose_words(text))
