@@ -2664,10 +2664,18 @@ class UartDevice:
         self.src = UartSource(sc.UART_CPB)
         self.on_byte, self.delay = on_byte, delay
         self.n, self.t, self.later = 0, 0, []
-        if hello:
-            self.later.append((hello_at, list(hello)))
+        # follow-up fix (after the RTL run of record, 48913141967): the
+        # power-up message is timed from the first clock the host's TX is
+        # high (its UART is up), not from clock 0. Over SPI the host's setup
+        # takes far longer than on the model bench, and the message went out
+        # before uart_rx was running.
+        self.hello, self.hello_at = list(hello), hello_at
 
     def step(self, wires):
+        if self.hello and (wires >> UART_TX) & 1:
+            self.later.append((self.t + self.hello_at, self.hello))
+            self.later.sort(key=lambda x: x[0])
+            self.hello = []
         self.sink.step(wires)
         while self.n < len(self.sink.bytes):
             out = self.on_byte(self.sink.bytes[self.n])
@@ -4435,7 +4443,15 @@ def cli_judge(manifest_path, cli="sigrok-cli"):
     for e in man["entries"]:
         _, conv = find(e["name"])
         ids = [layer["id"] for layer in e["stack"]]
+        # follow-up fix (after run 48913141967): sigrok-cli exits 1 when -A
+        # names a decoder with no annotation classes (i2cfilter, i2cdemux);
+        # leave those out of -A. Their output still feeds the decoder above.
+        e = dict(e, A=",".join(i for i in ids if getattr(sigrok._load(i), "annotations", ())))
         real, info = sigrok_cli.run_cli(e, os.path.join(base, e["file"]), cli)
+        if info["rc"]:
+            import subprocess
+            p = subprocess.run(info["cmd"], capture_output=True, text=True, errors="replace")
+            info["stderr"] = p.stderr.strip().splitlines()[-5:]
         a, b = sigrok_cli._ordered(e["standin"], ids), sigrok_cli._ordered(real, ids)
         same = a == b and info["rc"] == 0
         fails, n = go(conv, b)
