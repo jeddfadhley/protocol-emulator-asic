@@ -577,7 +577,7 @@ def neural_net():
     names = {"NRZ": "NRZ", "MANCH": "Manchester", "PULSE": "Pulse", "PWMBIT": "PWM bit",
              "ONEWIRE": "One-wire", "PERIODIC": "Periodic", "UNKNOWN": "Not sure"}
     labels = [names[c] for c in rec["classes"]]
-    s = Svg(530, "The recogniser network, drawn from its real weights",
+    s = Svg(456, "The recogniser network, drawn from its real weights",
             f"Engine 0 captures up to {rec['window_runs']} pulse widths from an unknown wire. Engine 1 turns them into "
             f"{len(W1[0])} features. Engine 2 runs the network: {len(W1[0])} inputs, {len(W1)} hidden units and "
             f"{len(W2)} outputs, one per answer: " + ", ".join(labels) + ". Every line is one of the network's real "
@@ -585,7 +585,7 @@ def neural_net():
             f"{rec['params']['K']} windows.")
     s.title(16, 30, "The network, drawn from its real weights")
     top, bot = 70, 360
-    xi, xh, xo = 200, 430, 620
+    xi, xh, xo = 170, 340, 480
     yi = [top + (bot - top) * k / (len(W1[0]) - 1) for k in range(len(W1[0]))]
     yh = [top + 12 + (bot - top - 24) * k / (len(W1) - 1) for k in range(len(W1))]
     yo = [top + 25 + (bot - top - 50) * k / (len(W2) - 1) for k in range(len(W2))]
@@ -629,10 +629,18 @@ def neural_net():
     # the sealed FRESH4 test of this network (sw/pemu/nn/ROUND8-FRESH4.md: rule committed before the run)
     res = json.load(open(os.path.join(HERE, "..", "..", "sw", "pemu", "nn", "round8_fresh4_result.json")))
     ch, l0 = res["chip"], res["L0_majority"]
-    s.box(16, 468, 768, 52, "g")
-    s.pix(32, 490, "Sealed test, 12 Dec", 13, "ti")
-    s.text(32, 510, f"{ch['n']} unseen real wires: the chip answered {ch['answered']} and got {ch['correct']} right. "
-                    f"Majority vote: {l0['correct']} of {l0['answered']} right, but only {round(100 * l0['cov'])}% answered.", 14, "t")
+    # side panel in the site's stat-tile style: pixel numbers, plain-text labels
+    px, pw = 604, 180
+    s.box(px, 48, pw, 336, "g")
+    s.pix(px + 14, 72, "Sealed test", 14, "ti")
+    s.text(px + 14, 90, f"12 Dec · {ch['n']} unseen wires", 13, "m")
+    for k, (big, small) in enumerate(((f"{ch['answered']}/{ch['n']}", "the chip answered"),
+                                      (f"{ch['correct']}/{ch['answered']}", "of those were right"),
+                                      (f"{l0['correct']}/{l0['answered']}", "right by majority vote"),
+                                      (f"{round(100 * l0['cov'])}%", "answered by majority"))):
+        y = 132 + k * 64
+        s.pix(px + 14, y, big, 26, "ti" if k < 2 else "t")
+        s.text(px + 14, y + 20, small, 13, "m")
     s.text(16, 448, "Pink: positive weight. Lavender: negative. Fainter: smaller. All three engines share one multiply-add unit.", 13, "m")
     s.save("wu-neural-net.svg")
 
