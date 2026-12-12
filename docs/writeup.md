@@ -203,7 +203,7 @@ A fourth engine failed to route in two trials despite the spare area.
 
 - **The timing tool itself is unproved.** Separate checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Even a fixed schedule can violate a protocol’s timing limits.
 - **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
-- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers were judged on signals my agents generated, checked only by sigrok. All ran in simulation, and 37 transmitters on the board with one judge.
+- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers were judged on signals my agents generated, checked only by sigrok. All ran in simulation except 37 transmitters on the board, checked by one judge.
 - **The board evidence is thin.** The keyboard result is two runs on one Mac. The command that drove the scope capture was not logged.
 - **Of the clocks tested, only 50 MHz passes every setup case.** At 60 MHz, one slow-corner case [misses by 0.101 ns](signoff-extra.md).
 
