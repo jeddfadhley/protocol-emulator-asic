@@ -69,12 +69,16 @@ class Runner:
         return path, meta
 
     def smt2(self, tag, path, half, extra=""):
+        # proc -norom: Yosys's proc_rom would turn the case tables (host script, program
+        # words) into ROM memories, whose contents write_smt2 leaves free in the induction
+        # step; the script's data flag then let the two chips take different config writes
+        # (RULES.md, amendment 3). As logic, the tables are constants in every step.
         d = "tt_xh" if half else "tt_x"
         defs = ("-DNI_HALF -DNI_XH " if half else "") + extra
         out = os.path.join(self.dir, f"{tag}.smt2")
         cmd = ["yosys", "-q", "-p",
                f"read_verilog -formal build/{d}.v; read_verilog -formal -I. -Ibuild {defs} ni_pad_lib.v "
-               f"{os.path.abspath(path)}; prep -top ni_prog; async2sync; dffunmap; write_smt2 -wires {os.path.abspath(out)}"]
+               f"{os.path.abspath(path)}; hierarchy -top ni_prog; proc -norom; prep -top ni_prog; async2sync; dffunmap; write_smt2 -wires {os.path.abspath(out)}"]
         rc, dt = sh(cmd, os.path.join(self.dir, f"{tag}.yosys.log"), self.left())
         if rc != 0:
             raise RuntimeError(f"yosys failed ({rc}) for {tag}: see {tag}.yosys.log")

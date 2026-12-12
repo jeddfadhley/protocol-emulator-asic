@@ -56,6 +56,19 @@ unchanged. Smoke runs on uart_tx (and the flagged program `edges`, witness mode)
 counted run; they are not verdicts.
 
 
+**Amendment 3 before the counted run (12 Dec).** Diagnostic run 48895345135 crossed `ni_uart.v` with the
+generated harness: `ni_uart.v`'s host with the generated assertions proves uart_tx (k-induction at depth 6),
+and the generated host with `ni_uart.v`'s assertions does not (induction step fails on PROG and PC). The cause
+is in the pipeline, not in the host model or the claim: Yosys's `proc_rom` turns the case tables (the host
+script, and for longer programs the program words) into ROM memories, and `write_smt2` leaves a memory's
+contents free in the induction step. In `ni_uart.v` that table carries no data flag, so a free entry still
+gives both chips the same write; the generated script has a "this write carries per-chip data" bit, so a
+free entry let the two chips write different values into a configuration register in a state no run
+reaches. `run.py` now runs `proc -norom` before `prep`, so the tables are constants in every step. The BMC
+and the claim are unchanged (the ROM was already fixed by its initial value in every run from reset); only
+the induction step loses spurious unreachable states. A smoke run on uart_tx checks this before the
+counted run; it is not a verdict.
+
 Per program, with yosys-smtbmc and Yices (OSS CAD Suite on a GitHub-hosted ubuntu-24.04 runner):
 
 - **PASS**: for some depth k in the ladder 6, 12, 24, 48, 96 half clocks, BMC from reset to depth k with
