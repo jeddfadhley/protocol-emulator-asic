@@ -164,10 +164,13 @@ SHIPPED_CONFIG = {
     "uart_tx": [dict(x=7)],
     "usb_fs_rx": [dict(autopush=True, push_thresh=8, crc_in=True)],
     "usb_ls_dev": [dict(autopull=True, crc_in=True, crc_out=True)],
+    "usb_ls_hid": [dict(autopull=True, crc_in=True, crc_out=True)],     # pemu/usbdev.py:106 (usb_dev_cfg, loaded at pemu/usbhid.py:150)
     "usb_ls_rx": [dict(autopush=True)],
     "usb_ls_tx": [dict(autopull=True)],
     "vga_pixels": [dict(pull_thresh=15)],
-    "vga_sync": [dict(x=14, crc=478)],
+    "vga_car": [dict(pull_thresh=11)],                                  # pemu/vga.py:471 (Y = the road colour: any value)
+    "vga_scene": [dict(autopull=True)],                                 # pemu/vga.py:463 (X, Y, CRC = scene colours: any value)
+    "vga_sync": [dict(autopull=True, x=14, y=0x88, crc=478)],           # pemu/vga.py:239 and program header (Y = 0x88)
     "wiegand": [dict(autopush=True, push_thresh=15)],
     "ws2812": [dict(autopull=True, pull_thresh=8)],
 }
