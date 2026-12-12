@@ -69,11 +69,11 @@ git clone https://github.com/jeddfadhley/protocol-emulator-asic && cd protocol-e
 python3 -m pemu.asm --timing programs/uart_tx.pasm
 ```
 
-See the [instruction manual](isa.md#overview) and [PIO comparison](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) for design details. The [timing table](timing-table.md) covers [every shipped program](new-protocols.md#every-program-with-its-size).
+More: [instruction manual](isa.md#overview) · [PIO comparison](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) · [timing table](timing-table.md) · [every program](new-protocols.md#every-program-with-its-size)
 
 ### Not only protocols
 
-The engines can also compute. Three programs, one per engine, share the multiply-add unit to run a small neural network that sorts an unknown wire into six line-code families or "not sure". In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48907391220). Its accuracy was measured only on tuning data, so I claim none.
+The engines can also compute. Three programs, one per engine, share the multiply-add unit to run a small neural network that sorts an unknown wire into six line-code families or "not sure". In simulation it matches the reference network [bit for bit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48907391220). On 69 unseen real wires, under a rule [published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md), the chip answered 11 and got 6 right. Short recordings rarely gave two agreeing windows, and all five wrong answers said PWM bit. Majority voting was right 19 of 20 times but answered only 29%. It is a demonstration, not a dependable classifier.
 
 ![Flow diagram: an unknown wire goes into engine 0, which captures up to 128 pulse widths; engine 1 builds 83 features and later votes over 5 windows; engine 2 runs an integer network of 83 inputs, 16 hidden units and 7 outputs; the answer is NRZ, Manchester, pulse, PWM bit, one-wire, periodic or not sure. The three engines pass one multiply-add unit between them](figures/wu-neural.svg)
 
@@ -124,7 +124,7 @@ The 47 new RTL successes include `ir_irmp`, a follow-up excluded from the model 
 
 Each host read took 16 ms against the 1 ms assumed. Some transmitters ran out of data mid-frame. The captures show this for 6 of the 9 unexpected failures. A [repeat on a 1 ms link](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7B-BOARD.md) is registered, with no results yet.
 
-Inspect the [Maple Bus frame](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) or [all 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html). The [round records](verification.md#blind-tests-rounds-and-counts) include the [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059) and [board failures](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md).
+Records: [Maple Bus frame](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) · [all 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [rounds](verification.md#blind-tests-rounds-and-counts) · [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059) · [board failures](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md)
 
 ## Measured on an FPGA board
 
@@ -154,7 +154,7 @@ A Mac also recognised the board as a USB keyboard and accepted every key report.
 
 One engine received DMX512 lighting data while another drove a WS2812 LED strip. With the host idle after setup, the programs fixed the delay from input to output at 1,982 to 1,988 clocks. Across 5,000 FPGA frames the probe recorded 39.655 to 39.775 µs. The first prediction was one clock late. The probe measured only timing.
 
-The [probe records](board-probe.md) cover the reflex and [translator](bridge.md). For device tests, see the [lab results](verification.md#lab-session-10-december-every-result), [bench logs](../test/board/2026-12-10-lab/README.md) and [keyboard session](../test/board/2026-12-10-usb-keyboard-mac-session/README.md).
+Records: [probe](board-probe.md) · [translator](bridge.md) · [lab results](verification.md#lab-session-10-december-every-result) · [bench logs](../test/board/2026-12-10-lab/README.md) · [keyboard session](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)
 
 ## What is claimed, and how it is checked
 
@@ -172,7 +172,7 @@ A scope can show a late edge, but it cannot try every message. For that I compar
 | The tests notice bugs | A tool planted 300 bugs in a run declared in advance. The tests [caught 271 of 300](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043), and 282 after 5 tests were added. Of the 18 left, [15 change no output and 3 were test gaps](verification.md#4a-the-tool-chosen-mutants-that-survived), now closed |
 | The layout meets 50 MHz setup | Under my own constraints, the [worst setup slack is +1.399 ns](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) over every corner |
 
-The [verification matrix](verification.md#1-verification-matrix) lists the limits of each check. The [timing argument](verification.md#2-the-timing-guarantee-step-by-step) spells out the assumptions behind the proof.
+[Limits of each check](verification.md#1-verification-matrix) · [Assumptions behind the proof](verification.md#2-the-timing-guarantee-step-by-step)
 
 ## What the checks caught
 

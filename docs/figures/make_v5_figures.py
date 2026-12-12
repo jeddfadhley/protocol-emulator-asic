@@ -194,7 +194,7 @@ def recogniser():
         s.box(x, 250, 248, 96, "g")
         s.text(x + 124, 292, big, 30, "bt", "middle", True)
         s.text(x + 124, 324, lab, 14, "t", "middle")
-    s.text(16, 384, "Measured on a selection set. The final locked test has not been run yet.", 14, "m")
+    s.text(16, 384, "Measured on a selection set. Sealed test (12 Dec): 6 right of 11 answers on 69 unseen wires.", 14, "m")
     s.save("v5-recogniser.svg")
 
 
