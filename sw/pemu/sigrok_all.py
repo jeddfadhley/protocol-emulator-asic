@@ -2697,11 +2697,16 @@ async def uart_setup(b, dev=None):
     await b.run(4 * UART_CHAR)
 
 
+# follow-up fix (after the first run): wait for the TX FIFO (4 words) and the
+# OSR to empty, not 4 character times, before the trace ends
+UART_FLUSH = 10 * UART_CHAR
+
+
 async def uart_say(b, data, reply=0):
     """Send bytes on TX; read `reply` bytes from the device (engine 1)."""
     await b.send(0, list(data))
     got = await b.drain(1, reply) if reply else []
-    await b.run(4 * UART_CHAR)
+    await b.run(UART_FLUSH)
     return got
 
 
@@ -2791,7 +2796,7 @@ async def itm_scenario(b):
     await b.run(30 * UART_CHAR)          # idle: a probe flushes a pending string on the next packet
     for p in ITM_PACKETS:
         await b.send(0, p)
-    await b.run(4 * UART_CHAR)
+    await b.run(UART_FLUSH)
 
 
 def itm_checks():
@@ -2824,7 +2829,7 @@ TPIU_STREAM1 = [0x01, 0x48, 0x01, 0x69, 0x01, 0x21, 0x0B, 0xEF]
 async def tpiu_scenario(b):
     await uart_setup(b)
     await b.send(0, TPIU_SYNC + TPIU_FRAMES[0] + TPIU_FRAMES[1])    # back to back
-    await b.run(6 * UART_CHAR)
+    await b.run(UART_FLUSH)
 
 
 def tpiu_checks():
@@ -3532,6 +3537,12 @@ class UsbLsDevice:
             self.tx = None
             return 0
         self.mon.step(wires)
+        m = self.mon      # follow-up fix: end the packet after one bit of J (EOP)
+        if m.active and m.cur == usb.J and m.n == sc.USB_BIT and m.runs and \
+                m.runs[-1][0] == usb.SE0:
+            m.runs.append((m.cur, m.n))
+            m._finish()
+            m.active = False
         while self.seen < len(self.mon.packets):
             self._packet(self.mon.packets[self.seen])
             self.seen += 1
