@@ -108,7 +108,7 @@ A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/proto
 | RTL through the SPI pins | 47 | 18 | 65 |
 | FPGA board, one judge, 37 run | 9 of 26 | 10 of 11 | 19 of 37 |
 
-The [counting rules](verification.md#blind-tests-rounds-and-counts) were fixed before the blind rewrites. Five first attempts passed after agents read shared files. Fresh agents redid those five and two that failed or faulted. Two passes used host help and two used a slower chip clock.
+The [counting rules](verification.md#blind-tests-rounds-and-counts) were fixed before the third round of attempts. Five first attempts passed after agents read shared files. Fresh agents redid those five and two that failed or faulted. Two passes used host help and two used a slower chip clock.
 
 The 47 new RTL successes include `ir_irmp`, a follow-up excluded from the model score. That leaves 46 new targets that passed both. FlexRay and LFAST needed data faster than SPI could supply it, while DCF77 missed its first minute marker at 10 kHz.
 
