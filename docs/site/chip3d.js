@@ -1,7 +1,7 @@
 /* The landing page's 3D layer view (front.py chip_band). Data: docs/media/chip3d/ (tools/chip3d_prep.py, from the
    signed-off GDS). three.js is vendored (vendor/three-chip.min.js) and loaded only when the view is near the screen.
    The still in the HTML stays when motion is reduced, Save-Data is on, WebGL2 is missing, or the first frames are slow.
-   Two looks share every asset: data-look="normal" (smooth) and "pixel" (low-resolution buffer, site palette, dither,
+   Two looks share every asset: data-look="normal" (smooth, lit metal) and "pixel" (low-resolution buffer about 420 px across, site palette, dither,
    nearest-neighbour upscale). Normal is the default. The Look buttons switch live; ?chip=pixel or ?chip=normal picks one
    on load. Reset view puts back the angle, zoom, lift and selection.
    Draws only when something changes. */
@@ -108,7 +108,7 @@
   function build(meta, regions, imgs, src) {
     var T = window.THREE;
     var MM = 0.001, W = meta.die_um[0] * MM, H = meta.die_um[1] * MM;
-    var CLOSED = meta.height.closed_scale, GAP = meta.height.lifted_gap_um * MM;
+    var CLOSED = meta.height.closed_scale, GAP = meta.height.lifted_gap_um * MM * 2.4;   // lifted further apart than the manifest's gap, so each sheet shows
     var pixel = look === "pixel";
     var canvas = document.createElement("canvas");
     canvas.className = "chip3d-canvas";
@@ -149,28 +149,56 @@
     slab.add(slabEdge);
 
     // One sheet per layer: the layer's colour, its coverage as alpha. Bottom to top, drawn in that order.
+    // Display only (the data are untouched): each sheet's coverage is stretched between its own low and high values
+    // (about the 10th and 95th percentile of the covered pixels), so dense and sparse areas differ instead of every
+    // sheet being one even tint. Metal sheets are lit as brushed metal: the coverage's slope tilts the normal, a soft
+    // key light gives a sheen, and a fixed two-tone sky (dark above the horizon, the site's pink-lavender below) is
+    // reflected, fading in at grazing angles. Every sheet also lays down a faint dark film, so the sheets below
+    // read as further away. Cost: 5 texture reads per pixel per sheet, no extra pass.
+    var COLOURS = {};
+    (fig.getAttribute("data-colours") || "").split(/\s+/).forEach(function (kv) { kv = kv.split(":"); if (kv[1]) COLOURS[kv[0]] = kv[1]; });
+    var STRETCH = {NWell: [0, 1, 0.3], Activ: [0.18, 0.78, 0.85], GatPoly: [0.15, 0.85, 0.85], Cont: [0, 0.14, 1],
+                   Metal1: [0.3, 1, 0.8], Via1: [0, 0.09, 1], Metal2: [0.1, 0.8, 0.85], Via2: [0, 0.07, 1],
+                   Metal3: [0.18, 1, 0.85], Via3: [0, 0.1, 1], Metal4: [0.1, 0.9, 0.92]};
     var plane = new T.PlaneGeometry(W, H);
     plane.rotateX(-Math.PI / 2);
+    var SHEET_VS = "varying vec2 u;varying vec3 wp;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.0);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}";
+    var SHEET_FS = "uniform sampler2D map;uniform vec3 color,bg;uniform float opacity,lo,hi,gain,metal,film;uniform vec2 texel;varying vec2 u;varying vec3 wp;" +
+      "float cov(vec2 p){return texture2D(map,p).r;}" +
+      "void main(){float c=cov(u);float a=clamp(smoothstep(lo,hi,c)*gain,0.0,1.0);" +
+      "vec3 col=color;" +
+      "if(metal>0.0){float dx=cov(u+vec2(texel.x,0.0))-cov(u-vec2(texel.x,0.0)),dy=cov(u+vec2(0.0,texel.y))-cov(u-vec2(0.0,texel.y));" +
+      "vec3 n=normalize(vec3(-dx*2.5,1.0,dy*2.5)),v=normalize(cameraPosition-wp),L=normalize(vec3(-0.45,0.8,0.4));" +
+      "vec3 r=reflect(-v,n);float ndl=max(dot(n,L),0.0);" +
+      "vec3 sky=mix(vec3(1.0,0.62,0.86),vec3(0.07,0.05,0.10),smoothstep(-0.05,0.55,r.y));" +
+      "float f=0.12+0.88*pow(1.0-max(dot(n,v),0.0),3.0);" +
+      "float sp=pow(max(dot(r,L),0.0),36.0);" +
+      "col=color*(0.6+0.4*ndl)+metal*(sky*color*f*0.45+sp*mix(color,vec3(1.0),0.45)*0.7);}" +
+      "float k=a*opacity,al=max(k,film*opacity);if(al<0.003)discard;" +
+      "gl_FragColor=vec4(mix(bg,col,k/al),al);}";
     var sheets = meta.layers.map(function (L, i) {
-      var tex = texture(imgs[i]);
+      var tex = texture(imgs[i]), col = COLOURS[L.name] || L.color, st = STRETCH[L.name] || [0, 1, 0.8];
+      var isMetal = /^Metal/.test(L.name);
       var m = new T.ShaderMaterial({
-        uniforms: {map: {value: tex}, color: {value: new T.Vector3().fromArray(hex(L.color))}, opacity: {value: 1}, gain: {value: L.name === "NWell" ? 0.3 : /^Via|Cont/.test(L.name) ? 1.8 : 0.8}},
-        vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-        fragmentShader: "uniform sampler2D map;uniform vec3 color;uniform float opacity,gain;varying vec2 u;" +
-          "void main(){float a=clamp(texture2D(map,u).r*gain,0.0,1.0)*opacity;if(a<0.004)discard;gl_FragColor=vec4(color,a);}",
+        uniforms: {map: {value: tex}, color: {value: new T.Vector3().fromArray(hex(col))}, bg: {value: new T.Vector3().fromArray(BG)},
+                   opacity: {value: 1}, lo: {value: st[0]}, hi: {value: st[1]}, gain: {value: st[2]},
+                   metal: {value: isMetal ? 1 : 0}, film: {value: L.name === "NWell" || /^Via|Cont/.test(L.name) ? 0 : 0.14},
+                   texel: {value: new T.Vector2(1 / imgs[i].width, 1 / imgs[i].height)}},
+        vertexShader: SHEET_VS, fragmentShader: SHEET_FS,
         transparent: true, depthWrite: false, side: T.DoubleSide
       });
-      var mesh = new T.Mesh(plane, m);
+      var mesh = new T.Mesh(plane, m), frame = null;
       mesh.renderOrder = i + 1;
       scene.add(mesh);
       if (L.name !== "NWell") {                // a thin frame in the layer's colour, so each sheet reads as a sheet
-        var fm = flat(L.color, pixel ? 1 : 0.55);
-        fm.depthWrite = false;
-        var frame = new T.LineSegments(new T.EdgesGeometry(plane), fm);
+        var post = /^Via|Cont/.test(L.name), fo = post ? 0.3 : pixel ? 1 : 0.7;   // the posts' sheets are mostly empty: quieter frames
+        var fm = flat(col, fo);
+        fm.transparent = true; fm.depthWrite = false;
+        frame = new T.LineSegments(new T.EdgesGeometry(plane), fm);
         frame.renderOrder = i + 1;
         mesh.add(frame);
       }
-      return {L: L, mesh: mesh, tex: tex, cpu: cpuMap(imgs[i]), closed: L.z * CLOSED * MM, lifted: i * GAP};
+      return {L: L, mesh: mesh, frame: frame, frameOn: frame ? fo : 0, tex: tex, cpu: cpuMap(imgs[i]), closed: L.z * CLOSED * MM, lifted: i * GAP};
     });
     function texture(img) {
       var t = new T.Texture(img);
@@ -246,7 +274,7 @@
     }
 
     // ------------------------------------------------------------------------------------------ state and camera
-    var AZ = -18, EL = 30, az = AZ, el = EL, zoom = 1, lift = slider ? slider.value / 100 : 0.55, size = [0, 0], pixScale = 4;
+    var AZ = -18, EL = 24, az = AZ, el = EL, zoom = 1, lift = slider ? slider.value / 100 : 0.55, size = [0, 0], pixScale = 4;
     var intro = null, pending = false, samples = [], lastT = 0, firstFrame = true, hiLoaded = false;
     function ease(t) { return t * t * (3 - 2 * t); }
     function stackTop(l) { var s = sheets[sheets.length - 1]; return s.closed + (s.lifted - s.closed) * ease(l); }
@@ -254,13 +282,18 @@
     function resize() {
       var r = stage.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
       if (pixel) {
-        pixScale = w < 520 ? 3 : 4;
-        var lw = Math.floor(w / pixScale), lh = Math.floor(h / pixScale);
+        // Pixel size follows the canvas: about 420 pixels across whatever its width (owner, 12 Dec: the 4 px pixels hid
+        // the layout), never under 2 screen pixels so each one still reads as a pixel, in whole device pixels so the
+        // upscale stays crisp.
+        var dpr = window.devicePixelRatio || 1, dev = Math.round(w * dpr);
+        var k = Math.max(2, Math.round(dev / 420));
+        var lw = Math.floor(dev / k), lh = Math.floor(h * dpr / k);
+        pixScale = k / dpr;
         renderer.setPixelRatio(1);
         renderer.setSize(lw, lh, false);
         target.setSize(lw, lh);
         canvas.style.width = lw * pixScale + "px"; canvas.style.height = lh * pixScale + "px";
-        canvas.style.left = Math.floor((w - lw * pixScale) / 2) + "px"; canvas.style.top = Math.floor((h - lh * pixScale) / 2) + "px";
+        canvas.style.left = Math.round((w - lw * pixScale) / 2 * dpr) / dpr + "px"; canvas.style.top = Math.round((h - lh * pixScale) / 2 * dpr) / dpr + "px";
       } else {
         renderer.setPixelRatio(ratio);
         renderer.setSize(w, h, false);
@@ -277,7 +310,7 @@
       lines.forEach(function (ln) { ln.position.y = sheets[ln.userData.sheet].mesh.position.y + 0.0004; });
       var top = stackTop(l), R = 0.5 * Math.sqrt(W * W + H * H + top * top);
       var half = Math.PI / 180 * camera.fov / 2, hh = Math.atan(Math.tan(half) * camera.aspect);
-      var dist = R / Math.sin(Math.min(half, hh)) * 0.74 / zoom;
+      var dist = R / Math.sin(Math.min(half, hh)) * 0.86 / zoom;
       var a = az * Math.PI / 180, e = el * Math.PI / 180, cy = top * 0.4;
       camera.position.set(dist * Math.cos(e) * Math.sin(a), cy + dist * Math.sin(e), dist * Math.cos(e) * Math.cos(a));
       camera.lookAt(0, cy, 0);
@@ -308,19 +341,25 @@
         fig.classList.add("live");
       }
     }
-    // Slow first frames: drop the pixel ratio once, then fall back to the still.
+    // Slow first frames: drop the pixel ratio once, then fall back to the still. The bar is 40 ms, under 25 frames a
+    // second: a screen held at 30 Hz (low-power mode, some phones) paces frames at 33 ms however light the scene is,
+    // and must not count as slow (12 Dec: at 25 ms such a screen always lost the pixel look to the still).
     function judge() {
       var s = samples.slice().sort(function (a, b) { return a - b; }), med = s[s.length >> 1];
       fig.setAttribute("data-median-frame-ms", med.toFixed(1));
       samples = []; lastT = 0;
-      if (med <= 25) return;
+      if (med <= 40) return;
       if (!pixel && ratio > 1) { ratio = 1; resize(); return; }
       giveUp();
     }
 
     function highlight(p) {
       var on = p && SHEETS[p];
-      sheets.forEach(function (s) { s.mesh.material.uniforms.opacity.value = !on || on.indexOf(s.L.name) >= 0 ? 1 : 0.1; });
+      sheets.forEach(function (s) {           // the picked layer stays; the others fade to a ghost, frames included
+        var mine = !on || on.indexOf(s.L.name) >= 0;
+        s.mesh.material.uniforms.opacity.value = mine ? 1 : 0.08;
+        if (s.frame) s.frame.material.uniforms.opacity.value = mine ? (on ? 1 : s.frameOn) : 0.12;
+      });
       lines.forEach(function (l) { l.visible = !!(p && REGIONS[p] && l.userData.region === p); });
       invalidate();
     }

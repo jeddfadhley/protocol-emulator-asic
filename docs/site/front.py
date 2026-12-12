@@ -454,17 +454,25 @@ def blind_steps():
 # Every card states only what its linked page states. The card wording awaits the owner's read before any push.
 CHIP3D = "media/chip3d/"
 CHIP3D_LOOK = "normal"          # "pixel" or "normal"; the buttons switch live and ?chip=pixel picks the other on load
-# The pixel look's palette: the page background and card, one guide grey, the well, the layer key and the outline white.
-CHIP3D_PALETTE = "#100D12 #1C1920 #4A4452 #3A3150 #6A5AE0 #FF8095 #E9E7EC #C9A0FF #FF7AC8 #FF8A5A #FFAA55 #FFFFFF"
+# The live view's layer colours (owner, 12 Dec: "hard to actually see the layers"): every pair of neighbouring sheets differs
+# in hue as well as lightness: violet, coral, white posts, lavender, magenta, orange, cream. The still keeps the render's own
+# key (LAYERS below). chip3d.js reads these over the colours in chip3d.json, so the hashed data files do not change.
+CHIP3D_COLOURS = {"NWell": "#3A3150", "Activ": "#7B6BFF", "GatPoly": "#FF5E7E", "Cont": "#F2EEF8", "Metal1": "#B79BFF",
+                  "Via1": "#F2EEF8", "Metal2": "#FF5FCF", "Via2": "#F2EEF8", "Metal3": "#FF8A3D", "Via3": "#F2EEF8",
+                  "Metal4": "#FFDDA0"}
+# The pixel look's palette: the page background and card, one guide grey, the well, the layer colours, a dark and a light
+# tone for the lit metal, and the outline white.
+CHIP3D_PALETTE = ("#100D12 #1C1920 #4A4452 #3A3150 #2A2346 #7B6BFF #FF5E7E #F2EEF8 #B79BFF #6E4FB0 #FF5FCF #9C2F7E "
+                  "#FF8A3D #A8521F #FFDDA0 #FFF6E6 #FFFFFF")
 # (pick, button label, swatch colour or None, card heading, what it is, card key)
 CHIP3D_PICKS = [
-    ("active", "Active", "#6A5AE0", "Active", "The silicon areas where the transistors are made.", "cells"),
-    ("poly", "Polysilicon", "#FF8095", "Polysilicon", "The transistor gates.", "cells"),
-    ("contacts", "Contacts and vias", "#E9E7EC", "Contacts and vias", "Posts that join each layer to the one above.", "cells"),
-    ("m1", "Metal1", "#C9A0FF", "Metal1", "The first metal layer, closest to the transistors.", "wires"),
-    ("m2", "Metal2", "#FF7AC8", "Metal2", "The second metal layer, for signal wiring.", "wires"),
-    ("m3", "Metal3", "#FF8A5A", "Metal3", "The third metal layer, for signal wiring.", "wires"),
-    ("m4", "Metal4", "#FFAA55", "Metal4", "The top layer this design draws. Its straps carry power. The layers above belong to Tiny Tapeout’s shared chip.", "pins"),
+    ("active", "Active", CHIP3D_COLOURS["Activ"], "Active", "The silicon areas where the transistors are made.", "cells"),
+    ("poly", "Polysilicon", CHIP3D_COLOURS["GatPoly"], "Polysilicon", "The transistor gates.", "cells"),
+    ("contacts", "Contacts and vias", CHIP3D_COLOURS["Cont"], "Contacts and vias", "Posts that join each layer to the one above.", "cells"),
+    ("m1", "Metal1", CHIP3D_COLOURS["Metal1"], "Metal1", "The first metal layer, closest to the transistors.", "wires"),
+    ("m2", "Metal2", CHIP3D_COLOURS["Metal2"], "Metal2", "The second metal layer, for signal wiring.", "wires"),
+    ("m3", "Metal3", CHIP3D_COLOURS["Metal3"], "Metal3", "The third metal layer, for signal wiring.", "wires"),
+    ("m4", "Metal4", CHIP3D_COLOURS["Metal4"], "Metal4", "The top layer this design draws. Its straps carry power. The layers above belong to Tiny Tapeout’s shared chip.", "pins"),
     ("engines", "Engines", None, "Engines", "Three identical engines. Each runs its own program on its own pins. The outlines are approximate: squares where one engine owns 40% of the cell area.", "engines"),
     ("memories", "Memories", None, "Memories", "Four SRAM blocks along the front edge.", "memories"),
     ("pins", "Pins", None, "Pins", "All 43 signal pins enter along the back edge.", "pins"),
@@ -499,13 +507,14 @@ def chip_figure(img, caption):
     regions = "".join(button(p, l, c) for p, l, c, *_ in CHIP3D_PICKS if not c)
     looks = button("normal", "Normal", None, "data-look-pick") + button("pixel", "Pixel", None, "data-look-pick")
     alt = re.search(r'alt="([^"]*)"', img).group(1)
+    colours = " ".join(f"{k}:{v}" for k, v in CHIP3D_COLOURS.items())
     still = re.sub(r'<img ', '<img class="chip3d-still" loading="lazy" decoding="async" ', img, count=1)
     loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
               's.src="chip3d.js";document.head.appendChild(s)};if(!("IntersectionObserver"in window))return go();'
               'var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go()}},'
               '{rootMargin:"600px"});o.observe(f)})()</script>')
     return (f'<figure class="chip3d wu-chip3d" id="chip3d" data-look="{CHIP3D_LOOK}" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
-            f'data-palette="{CHIP3D_PALETTE}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
+            f'data-palette="{CHIP3D_PALETTE}" data-colours="{colours}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
             f'<div class="chip3d-stage">{still}</div>'
             '<div class="chip3d-ui"><label class="chip3d-lift"><span>Lift the layers</span><input type="range" min="0" max="100" value="70"></label>'
             f'<div class="chip3d-picks" role="group" aria-label="Layers">{layers}</div>'
