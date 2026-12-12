@@ -7,6 +7,7 @@ Three bench tests with real parts. Each runs as one command from `sw/` on the Ma
 | BME280 (I2C) | `python3 -m pemu.bme280` | `i2c_master.pasm` | 70 s (60 readings, 1 a second) |
 | W25Q flash (SPI) | `python3 -m pemu.w25q` | `spi_master.pasm` | under 1 min plus one VCC pull (it asks) |
 | XIAO RP2040 as UART receiver | `python3 -m pemu.xiao_uart` | `uart_tx.pasm`; XIAO: `sw/xiao/uart_rx.py` | about 3-5 min (3 x 1 MiB) |
+| XIAO RP2040 hardware UARTs, both ways | `python3 -m pemu.xiao_uart --hw` | `uart_tx.pasm`, `uart_rx.pasm`; XIAO: `sw/xiao/uart_hw.py` | not yet timed (6 x 1 MiB) |
 
 Every command takes `--port` (the Basys 3; default auto-detect), `--bit FILE` (the loaded bitstream, hashed into the record), `--out DIR` and `--help`. Exit status 0 means GO, 1 means NO-GO.
 
@@ -37,6 +38,29 @@ BME280: SDO to GND gives address 0x76 (to VCC 0x77); CSB must stay high (most br
 **`pemu.w25q`**: 0xAB (release from power-down), 0x9F JEDEC ID (EF 40 16/17/18 = W25Q32/64/128; another maker is reported by its ID), 0x4B unique ID, status register 1; reads the page at `--addr` (default 0) as found; **erases its 4 KB sector**; programs 256 seeded random bytes (seed printed; `--seed N` repeats a pattern), waiting on BUSY after each; reads the page back at 1 MHz and 6.25 MHz SCK; then asks the owner to pull the flash's VCC wire for 2 s, and reads again at both rates. GO = JEDEC ID read, the erase seen, and the page exact at both rates after the power cycle. A page program takes well under a millisecond, so on the board BUSY may be seen for 0 polls (each poll is a USB round trip); the sector erase should show it.
 
 **`pemu.xiao_uart`**: the XIAO runs `sw/xiao/uart_rx.py` through `mpremote` (install with `pip install mpremote`; MicroPython 1.22 or later for `rp2.DMA`). Its receiver is the PIO program of MicroPython's `examples/rp2/pio_uart_rx.py`, unchanged except for a joined RX FIFO, with DMA into a 16 KB buffer. Chronium sends 1 MiB of seeded random bytes at 115,741, 231,481 and 1,562,500 baud (the exact dividers from 50 MHz for 115200, 230400 and 1562500), 16 KB at a time: the XIAO says it is armed, the Mac sends, the XIAO returns the bytes over USB. GO = at every rate 0 byte errors, 0 framing errors, 0 RX FIFO stalls, SHA-256 equal on the Mac and on the XIAO. The serial link carries 2 bytes per UART byte (one RAM word each), so the average is limited to about 45-50 kB/s; at 1.5625 MBd the line has idle gaps between 512-byte bursts. That is legal UART; state the throughput with the result. On the model the receiver program decodes Chronium's waveform at all three rates and with the XIAO's clock 2 % fast or slow, and reports errors when its rate is 25 % off.
+
+## Hardware UARTs, both ways (`pemu.xiao_uart --hw`)
+
+The XIAO's own UART peripherals (ARM PL011) instead of a PIO program. `sw/xiao/uart_hw.py` runs in MicroPython's raw REPL over the XIAO's USB port; the Mac talks to it with pyserial (not mpremote), because the reverse direction writes commands to the script's stdin.
+
+| Direction | Chronium | Basys 3 | XIAO | RP2040 function |
+|---|---|---|---|---|
+| forward | pin 12 (uo_out[4]), `uart_tx.pasm` | JB7 | D3 = GP29 | UART0 RX (F2) |
+| reverse | pin 9 (ui_in[1], no pull-up), `uart_rx.pasm` | JC1 | D9 = GP4 | UART1 TX (F2) |
+
+Sources: Seeed's XIAO RP2040 pin map (D3 = GPIO29, D9 = GPIO4); RP2040 datasheet 1.4.3 GPIO function table and pico-sdk `hardware/regs/io_bank0.h` (GPIO29 FUNCSEL 2 = UART0_RX, GPIO4 FUNCSEL 2 = UART1_TX). JC1 is Chronium input pin 9 (`ui_in[1]`, docs/fpga.md pin map); the 9 Dec continuity check saw PIN_IN bit 9 follow GP4 40 times out of 40, and those runs used `--rx-pin 9`, now the default (an earlier note here said pin 8); `--rx-pin N` sets another input pin. MicroPython always routes a TX and an RX pin, so the unused one goes to a pin with nothing on it (UART0 TX on GP28 = D2, UART1 RX on GP5, not on a header) and is then handed back to SIO as an input.
+
+- **Rates.** 115,741, 231,481 and 1,562,500 baud, Chronium's dividers from 50 MHz. The PL011 divides clk_peri by 16 x (IBRD + FBRD/64). From 125 MHz that gives 115,740.7, 231,481.5 and exactly 1,562,500 baud (IBRD 5, FBRD 0), so both ends agree to under 0.001 %. The script reads IBRD, FBRD and clk_peri's source back and prints the rate it got.
+- **Forward.** MicroPython's UART interrupt would empty the RX FIFO (32 deep) into its own buffer, so the script masks every UART interrupt and lets DMA (DREQ 21, UART0 RX) read UARTDR as 32-bit words. Each word keeps the byte's FE, PE, BE and OE bits (8-11), so framing, parity, break and overrun are counted per byte, plus the sticky overrun flag (UARTRIS bit 10). Blocks of 8 KB (32 KB of words); the Mac sends each block once the XIAO says it is armed.
+- **Reverse.** For each 1,024-byte block the Mac arms an RX DMA into packet RAM words 0-1023, then hands the block to the XIAO as base64 on its stdin. The XIAO sends it back to back by DMA (DREQ 22, UART1 TX) and reports once UARTFR.BUSY clears. The Mac then reads the 1,024 words back and checks Chronium's framing flag (flag 0) and the engine's RX overflow bit (status bit 13).
+- **GO** = per rate and direction: every byte equal, no framing, parity, break or overrun error on the XIAO, no framing flag, RX overflow or missing word on Chronium, and SHA-256 equal on the Mac and on the XIAO (the XIAO hashes what it received, or what it sent).
+- **Model.** `sw/tests/test_real_devices.py` runs both directions on the Python model with PL011 models (`Pl011Rx`, `Pl011Tx` in `sw/pemu/devmodels.py`). A receiver 25 % off rate gives NO-GO. Run on hardware on 9 Dec 2026: [test/board/2026-12-09-xiao-uart-hw-reverse](../test/board/2026-12-09-xiao-uart-hw-reverse/README.md), verdict **FAIL** (stray bytes before one block at 1,562,500 Bd in a warm run; three cold runs clean). That folder stays published; the rerun recipe is in [board-txrx.md](board-txrx.md#uart-rx-rerun-pemuuart_debugprobe).
+
+```
+cd sw
+python3 -m pemu.xiao_uart --hw                          # both directions, 3 rates x 1 MiB each
+python3 -m pemu.xiao_uart --hw --direction forward          # only D3 -> JB7 wired: forward alone
+```
 
 ## Evidence capture plan
 

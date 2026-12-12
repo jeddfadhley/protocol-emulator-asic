@@ -235,6 +235,131 @@ def test_xiao_uart_wrong_rate_is_no_go(link, tmp_path):
     assert r["byte_errors"] > 0 or r["framing_errors"] > 0
 
 
+class ModelHwReceiver(ModelReceiver):
+    """--hw forward on the model: the XIAO's PL011 UART0 on pin 12."""
+
+    def __call__(self, baud, total, block):
+        rx = devmodels.Pl011Rx(xiao_uart.HW_TX_PIN, baud * self.scale, ppm=self.ppm)
+        self.link.ser.spi.gpio_devs[:] = [rx]
+        self.rx, self.total, self.block, self.taken = rx, total, block, 0
+        self.hello = ["UARTHW", "HELLO", "forward", "0", str(round(baud))]
+        return self
+
+    def result(self, k):
+        w = self.rx.words[self.taken:]
+        self.taken = len(self.rx.words)
+        return bytes(x & 0xFF for x in w), {"got": len(w), "framing": sum(x >> 8 & 1 for x in w),
+                                            "break": sum(x >> 10 & 1 for x in w)}
+
+
+class ModelHwSender:
+    """--hw reverse on the model: the XIAO's PL011 UART1 driving pin 9 (ui_in[1], JC1)."""
+
+    def __init__(self, link, ppm=0.0):
+        self.link, self.ppm = link, ppm
+
+    def __call__(self, baud, total):
+        self.tx = devmodels.Pl011Tx(baud, ppm=self.ppm)
+        self.baud = baud
+        self.link.ser.spi.ui_devs[:] = [(self.tx, xiao_uart.HW_RX_PIN - 8)]
+        self.hello = ["UARTHW", "HELLO", "reverse", "1", str(round(baud))]
+        self.sent = bytearray()
+        return self
+
+    def send(self, k, data):
+        self.tx.queue.extend(data)
+        self.sent += data
+        self.link.sleep(len(data) * 10.2 / self.baud + 2e-5)
+        assert not self.tx.busy()
+
+    def finish(self):
+        import hashlib
+        return {"total": str(len(self.sent)), "sha256": hashlib.sha256(bytes(self.sent)).hexdigest()}
+
+
+@pytest.mark.parametrize("baud,n", [(1_562_500, 700), (115200, 12)])
+def test_xiao_uart_hw_both_directions(link, tmp_path, baud, n):
+    """--hw: Chronium pin 12 -> the XIAO's UART0, and the XIAO's UART1 -> pin 9
+    (JC1) into uart_rx.pasm and the packet RAM (reverse blocks of 512 here: two fills)."""
+    out = io.StringIO()
+    old = xiao_uart.REV_BLOCK
+    xiao_uart.REV_BLOCK = 512
+    try:
+        rc = xiao_uart.run(link, out, [], rates=[baud], total=n, seed=3,
+                           receiver=ModelHwReceiver(link), out_dir=str(tmp_path), block=512,
+                           hw=True, direction="both", sender=ModelHwSender(link))
+    finally:
+        xiao_uart.REV_BLOCK = old
+    assert rc == 0, out.getvalue()
+    fwd, rev = evidence(tmp_path)["rates"]
+    assert fwd["direction"] == "chip -> XIAO" and fwd["chip_pin"] == 12
+    assert rev["direction"] == "XIAO -> chip" and rev["chip_pin"] == 9
+    for r in (fwd, rev):
+        assert r["byte_errors"] == 0 and r["bytes_received"] == n
+        assert r["sha256_sent"] == r["sha256_received"] == r["sha256_xiao"]
+    assert "XIAO -> chip" in out.getvalue() and "GO: 1 rates" in out.getvalue()
+
+
+def test_xiao_uart_hw_forward_alone_from_the_command_line(link, tmp_path):
+    """`--hw --direction forward` (the only wire at first: D3 -> JB7) never
+    starts the reverse sender."""
+    def no_sender(baud, total):
+        raise AssertionError("reverse started")
+    out = io.StringIO()
+    rc = xiao_uart.main(["--hw", "--direction", "forward", "--bytes", "300", "--rates", "1562500",
+                         "--out", str(tmp_path)], link=link, out=out,
+                        receiver=ModelHwReceiver(link), sender=no_sender)
+    assert rc == 0, out.getvalue()
+    (r,) = evidence(tmp_path)["rates"]
+    assert r["direction"] == "chip -> XIAO" and r["chip_pin"] == 12 and r["go"]
+    assert "reverse:" not in out.getvalue()
+
+
+def test_xiao_uart_hw_wrong_rate_is_no_go(link, tmp_path):
+    out = io.StringIO()
+    rc = xiao_uart.run(link, out, [], rates=[1_562_500], total=64, seed=9,
+                       receiver=ModelHwReceiver(link, baud_scale=1.25), out_dir=str(tmp_path),
+                       hw=True, direction="forward")
+    assert rc == 1
+    r = evidence(tmp_path)["rates"][0]
+    assert r["byte_errors"] > 0 or r["xiao_errors"]["framing"] > 0
+
+
+def test_rp2040_baud_matches_chronium():
+    """The PL011 divider (pico-sdk) lands on Chronium's three rates to < 0.01 %."""
+    for nominal, chip in ((115200, 115740.74), (230400, 231481.48), (1_562_500, 1_562_500.0)):
+        assert abs(xiao_uart.rp2040_baud(chip)[2] / chip - 1) < 1e-4
+    assert xiao_uart.rp2040_baud(1_562_500) == (5, 0, 1_562_500.0)
+
+
+def test_xiao_hw_raw_repl_lines():
+    class Ser:
+        def __init__(self, data):
+            self.data, self.sent = bytearray(data), bytearray()
+            self.in_waiting = 0
+
+        def write(self, b):
+            self.sent += b
+
+        def read(self, n=1):
+            out, self.data[:n] = bytes(self.data[:n]), b""
+            return out
+
+        def reset_input_buffer(self):
+            pass
+
+        def close(self):
+            pass
+    s = Ser(b"raw REPL; CTRL-B to exit\r\n>OKUARTHW HELLO reverse 1 9600 9600.0\r\n"
+            b"UARTHW WAIT 0\r\n\x04\x04>")
+    r = xiao_uart.RawRepl("x", "print(1)", ser=s)
+    assert next(r).split()[:3] == ["UARTHW", "HELLO", "reverse"]
+    assert next(r).strip() == "UARTHW WAIT 0"
+    with pytest.raises(StopIteration):
+        next(r)
+    assert s.sent.startswith(b"\r\x03\x03\r\x01print(1)\x04")
+
+
 def test_xiao_output_parser():
     lines = iter(["junk from mpremote\n", "UARTRX DATA 3 SGVsbG8=\n", "UARTRX DATA 3 IQ==\n",
                   "UARTRX END 3 got=6 framing=0 stall=0 ms=12\n"])
@@ -249,4 +374,4 @@ def test_commands_have_help():
         with pytest.raises(SystemExit) as e:
             mod.main(["--help"], link=object(), out=io.StringIO())
         assert e.value.code == 0
-    assert os.path.exists(xiao_uart.SCRIPT)
+    assert os.path.exists(xiao_uart.SCRIPT) and os.path.exists(xiao_uart.HW_SCRIPT)

@@ -189,6 +189,12 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")[:-4] + "Z"
 
 
+def _public_arg(a):
+    """An absolute local path is recorded as <its file name>: no home or temp folders in public evidence
+    (the bitstream and firmware are identified by their SHA-256 in run.json)."""
+    return f"<{os.path.basename(a)}>" if os.path.isabs(a) else a
+
+
 class Evidence:
     """The record of one real-device run, written as a witness folder
     (sw/pemu/witness.py; default test/board/<UTC date>-<device>[-n]/):
@@ -206,10 +212,13 @@ class Evidence:
         self.lines = []
         self.limits = []
         self.notes = []
+        self.texts = []          # (rel, text): extra raw files, e.g. logs/peer.txt
+        self.captures = []       # dicts for witness.Witness.capture (sigrok .sr files)
+        self.files = []          # (src, rel): raw files copied in as they are (e.g. a pcap)
         self.data = {
             "device": device,
             "started_utc": utc_now(),
-            "command": "python3 -m pemu." + device + " " + " ".join(argv or []),
+            "command": "python3 -m pemu." + device + " " + " ".join(_public_arg(a) for a in (argv or [])),
             "commit": _git("rev-parse", "HEAD"),
             "dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
             "host": {"platform": platform.platform(), "python": sys.version.split()[0]},
@@ -274,6 +283,14 @@ class Evidence:
             self.notes)
         w.add_text("run.json", json.dumps(self.data, indent=1, default=_jsonable) + "\n")
         w.add_text("logs/log.txt", "\n".join(self.lines) + "\n")
+        for rel, text in self.texts:
+            w.add_text(rel, text)
+        for src, rel in self.files:
+            w.add_file(src, rel)
+        for c in self.captures:
+            rel = w.add_file(c["src"], "captures/" + os.path.basename(c["src"]))
+            w.capture(rel, c["P"], c["A"], c["classes"], c["want"], c.get("warnings", 0),
+                      c.get("note", ""), decode=c.get("decode"))
         w.limit("GO (the command's own verdict)", 1, 1, "", "the command's GO rule (docs/real-devices.md)",
                 {"kind": "json_values", "file": "run.json", "path": ["result", "go"]})
         for param, lo, hi, unit, source, m in self.limits:

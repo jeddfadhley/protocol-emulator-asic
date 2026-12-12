@@ -1,0 +1,21 @@
+2026-12-11T19:48:09.005Z  peer: Seeed XIAO RP2040; firmware raspberrypi/debugprobe debugprobe-v2.3.1 (https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), unmodified; image SHA-256 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4
+2026-12-11T19:48:09.013Z  debugprobe UART TX GP4 (D9) -> Chronium uart_rx on pin 9 (JC1)
+2026-12-11T19:48:09.046Z  57,870 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 201, XIAO says uart 57870
+2026-12-11T19:48:23.871Z    65,536 bytes, 0 wrong so far
+2026-12-11T19:48:38.599Z    131,072 bytes, 0 wrong so far
+2026-12-11T19:48:53.300Z    196,608 bytes, 0 wrong so far
+2026-12-11T19:49:08.061Z    262,144 bytes, 0 wrong so far
+2026-12-11T19:49:22.787Z    327,680 bytes, 0 wrong so far
+2026-12-11T19:49:37.556Z    393,216 bytes, 0 wrong so far
+2026-12-11T19:49:52.374Z    458,752 bytes, 0 wrong so far
+2026-12-11T19:50:07.151Z    524,288 bytes, 0 wrong so far
+2026-12-11T19:50:22.020Z    589,824 bytes, 0 wrong so far
+2026-12-11T19:50:37.025Z    655,360 bytes, 0 wrong so far
+2026-12-11T19:50:51.839Z    720,896 bytes, 0 wrong so far
+2026-12-11T19:51:06.553Z    786,432 bytes, 0 wrong so far
+2026-12-11T19:51:21.257Z    851,968 bytes, 0 wrong so far
+2026-12-11T19:51:35.981Z    917,504 bytes, 0 wrong so far
+2026-12-11T19:51:50.703Z    983,040 bytes, 0 wrong so far
+2026-12-11T19:52:05.426Z    1,048,576 bytes, 0 wrong so far
+2026-12-11T19:52:05.432Z  GO 57,870 baud XIAO -> chip: 1,048,576/1,048,576 bytes, 0 byte errors, 0 blocks with a framing error, 0 with an RX overflow, 0 short, 0 stray bytes before a block (0 blocks), SHA-256 equal (daf4710bbf117943...), 236.4 s
+2026-12-11T19:52:05.432Z  GO: 1 rates x 1,048,576 bytes, debugprobe -> Chronium

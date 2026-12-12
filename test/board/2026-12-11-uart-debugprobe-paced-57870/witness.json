@@ -1,0 +1,194 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "UART receive rerun: debugprobe (unmodified) on the XIAO RP2040 -> Chronium uart_rx",
+ "summary": "`python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --rates 57870 --seed 201 --out ../test/board/2026-12-11-uart-debugprobe-paced-57870 --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4 --note declared in test/board/declarations/2026-12-11-uart-debugprobe-paced.md (a1d6bfa1)` from `sw/`, 2026-12-11T19:48:08.962Z to 2026-12-11T19:52:05.434Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-11-uart-debugprobe-paced-57870",
+ "ledger": {
+  "date": "2026-12-11",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "a1d6bfa1629d97559e33213bbdfd2a0f20b9f4f1",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "Seeed XIAO RP2040 running raspberrypi/debugprobe-v2.3.1: UART TX GP4 (D9) -> Chronium input pin 9 (JC1)"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout a1d6bfa1629d97559e33213bbdfd2a0f20b9f4f1",
+  "python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --rates 57870 --seed 201 --out ../test/board/2026-12-11-uart-debugprobe-paced-57870 --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4 --note declared in test/board/declarations/2026-12-11-uart-debugprobe-paced.md (a1d6bfa1)"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "byte errors, every rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "framing blocks, every rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "framing_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "rx overflow blocks, every rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "rx_overflow_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "short blocks, every rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "short_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "stray bytes, every rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "stray_bytes"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "bytes received, every rate",
+   "lo": 1048576,
+   "hi": 1048576,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "bytes_received"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1048576.0,
+    "max": 1048576.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Peer: Seeed XIAO RP2040, running raspberrypi/debugprobe debugprobe-v2.3.1 (MIT, Raspberry Pi Ltd; https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), flashed unmodified. Image SHA-256 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4.",
+  "declared in test/board/declarations/2026-12-11-uart-debugprobe-paced.md (a1d6bfa1)",
+  "Earlier run, kept published: test/board/2026-12-09-xiao-uart-hw-reverse (verdict FAIL: stray bytes before one block at 1,562,500 Bd in a warm run)."
+ ],
+ "verdict": "PASS"
+}
