@@ -1,0 +1,207 @@
+# sigrok-all (sigrok-all/RULES.md): the 57 stacked-decoder conversations on
+# the model and on the RTL, each trace judged by the stand-in and by the real
+# sigrok-cli under the same GO rule.
+#
+#   model  sw/pemu/sigrok_all.py --batch spi|i2c|rest: the Python model, the
+#          stand-in's verdict; the traces exported as sigrok session files
+#   rtl    test/test_sigrok_all_rtl.py on Verilator (OSS CAD Suite pinned by
+#          date, as stranger-rtl.yaml): src/ must equal v5-final (f730c7fc);
+#          the same conversation, every host access over the chip's SPI port;
+#          the RTL trace judged by the same code and exported. Sharded.
+#   cli    sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit (as
+#          sigrok.yaml, same cache key) on every exported trace (model and
+#          RTL): its annotations judged by the same GO rule, and compared
+#          with the stand-in's ("judges disagree" if they differ). One table.
+#
+# workflow_dispatch needs the file on the default branch, so a run is started
+# by a push to branch sigrok-all whose head commit message contains
+# "[sigrok-all run]" (all 57) or "[sigrok-all smoke]" (two decoders; not
+# counted). Other pushes skip every job.
+name: sigrok-all
+on:
+  push:
+    branches: [sigrok-all]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  V5_FINAL: f730c7fccadff6b66e1640b7819f0046c6c9422f   # tag v5-final: src/ must equal it
+  SHARDS: '8'
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - id: p
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [[ "$MSG" == *"[sigrok-all run]"* || "${{ github.event_name }}" == workflow_dispatch ]]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "shards=$(python3 -c "import json; print(json.dumps(list(range($SHARDS))))")" >> "$GITHUB_OUTPUT"
+          elif [[ "$MSG" == *"[sigrok-all smoke]"* ]]; then
+            echo "mode=smoke" >> "$GITHUB_OUTPUT"
+            echo 'shards=[0]' >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            echo 'shards=[0]' >> "$GITHUB_OUTPUT"   # the jobs are skipped; a matrix may not be empty
+          fi
+
+  model:
+    needs: plan
+    if: needs.plan.outputs.mode != 'skip'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: The 57 conversations on the model (stand-in judge), traces exported
+        run: |
+          mkdir -p out
+          cd sw
+          if [ "${{ needs.plan.outputs.mode }}" = smoke ]; then
+            python -m pemu.sigrok_all --batch spi --only ad5626 --out ../out/model/spi --json ../out/model/spi.json || true
+            python -m pemu.sigrok_all --batch i2c --only mlx90614 --out ../out/model/i2c --json ../out/model/i2c.json || true
+          else
+            for b in spi i2c rest; do
+              python -m pemu.sigrok_all --batch $b --out ../out/model/$b --json ../out/model/$b.json || true
+            done
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sigrok-all-model
+          path: out/model/
+
+  rtl:
+    needs: plan
+    if: needs.plan.outputs.mode != 'skip'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: rtl ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: src/ is v5-final's, unchanged
+        run: |
+          mkdir -p out
+          git diff --stat --exit-code "$V5_FINAL" HEAD -- src \
+            || { echo "::error::src/ differs from v5-final ($V5_FINAL)"; exit 1; }
+          echo "src/ identical to v5-final $V5_FINAL; run on $(git rev-parse HEAD)" | tee out/shard${{ matrix.shard }}.lock.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: The conversations on the RTL (Verilator), every host access over SPI
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          verilator --version | tee -a out/shard${{ matrix.shard }}.lock.txt
+          if [ "${{ needs.plan.outputs.mode }}" = smoke ]; then
+            python3 test/sigrok_all_rtl.py run --out out -j 2 ad5626 mlx90614
+          else
+            python3 test/sigrok_all_rtl.py run --out out -j 2 --shard ${{ matrix.shard }}/$SHARDS
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-all-rtl-${{ matrix.shard }}
+          path: out/
+          retention-days: 30
+
+  cli:
+    needs: [plan, model, rtl]
+    if: always() && needs.plan.outputs.mode != 'skip'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: sigrok-all-model
+          path: up/model
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: sigrok-all-rtl-*
+          path: up/rtl
+      - name: Pinned commit
+        id: pin
+        run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
+      - name: Build dependencies (runtime libraries too, so also on a cache hit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config libglib2.0-dev python3-dev libsigrok-dev
+      - name: Cached build of libsigrokdecode + sigrok-cli (sigrok.yaml's key)
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/srd
+          key: srd-ubuntu-24.04-${{ steps.pin.outputs.commit }}-sigrok-cli-0.7.2-v1
+      - name: Build libsigrokdecode at the pinned commit and sigrok-cli 0.7.2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/sigrokproject/libsigrokdecode.git build/libsigrokdecode
+          git -C build/libsigrokdecode checkout -q ${{ steps.pin.outputs.commit }}
+          (cd build/libsigrokdecode && ./autogen.sh && ./configure --prefix=$HOME/srd && make -j4 install)
+          git clone -q -b sigrok-cli-0.7.2 https://github.com/sigrokproject/sigrok-cli.git build/sigrok-cli
+          (cd build/sigrok-cli && ./autogen.sh && \
+            PKG_CONFIG_PATH=$HOME/srd/lib/pkgconfig ./configure --prefix=$HOME/srd && make -j4 install)
+      - name: sigrok-cli version
+        run: LD_LIBRARY_PATH=$HOME/srd/lib $HOME/srd/bin/sigrok-cli --version | tee sigrok-cli-version.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Fetch the decoders at the pinned commit
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: sigrok-cli on every trace (model and RTL), judged by the GO rule
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          git -C build/libsigrokdecode rev-parse HEAD | tee -a sigrok-cli-version.txt
+          mkdir -p cli
+          cd sw
+          for m in ../up/model/*/manifest.json ../up/rtl/*/sr/manifest.json; do
+            [ -f "$m" ] || continue
+            tag=$(echo "$m" | tr '/.' '__')
+            python -m pemu.sigrok_all --cli-judge "$m" --cli $HOME/srd/bin/sigrok-cli --json "../cli/$tag.json" \
+              | tee "../cli/$tag.txt"
+          done
+      - name: Table
+        run: |
+          python3 test/sigrok_all_rtl.py table --model up/model/*.json --rtl up/rtl --cli cli/*.json \
+            --run "${{ github.run_id }} (${{ needs.plan.outputs.mode }})" | tee table.md
+          { cat table.md; echo; echo '```'; cat sigrok-cli-version.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sigrok-all-verdicts
+          path: |
+            table.md
+            sigrok-cli-version.txt
+            cli/

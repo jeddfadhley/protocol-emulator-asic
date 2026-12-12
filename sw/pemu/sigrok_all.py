@@ -4288,29 +4288,53 @@ BATCHES = {"spi": BATCH_SPI, "i2c": BATCH_I2C, "rest": BATCH_REST}
 
 
 # ----- running one conversation under the GO rule -----
+#
+# One judge for every trace: record (model bench here; the RTL bench in
+# test/test_sigrok_all_rtl.py) -> decode with the stand-in -> go(). go() reads
+# annotation rows [ss, es, decoder, class, text], so the same rule also
+# judges sigrok-cli's own annotations (cli_judge below).
 
-def run(conv, outdir=None):
-    """Returns a dict: verdict PASS / FAIL / HARNESS-FAULT, reason, details."""
-    res = {"decoder": conv.pd, "device": conv.device, "base": conv.base, "starred": conv.starred,
-           "roles": conv.roles, "notes": conv.notes}
+def stack_of(conv):
+    return [(pd, dict(o)) for pd, o in conv.stack]
+
+
+def chain_of(conv):
+    return " > ".join([conv.base] + [pd for pd, _ in conv.stack])
+
+
+def go(conv, rows, checks=None):
+    """The GO rule, parts 2 and 3, on annotation rows. Returns a list of
+    failure texts (empty: GO) and the number of expected annotations."""
+    checks = conv.checks() if checks is None else checks
+    fails = []
+    for chk in checks:
+        got = [r[4] for r in rows
+               if r[2] == conv.top and r[3] in chk.classes and (chk.keep is None or chk.keep(r[4]))]
+        if got != chk.want:
+            k = next((i for i, (g, w) in enumerate(zip(got, chk.want)) if g != w),
+                     min(len(got), len(chk.want)))
+            fails.append(f"annotations{' (' + chk.what + ')' if chk.what else ''} differ at "
+                         f"#{k}: got {got[k:k + 3]!r}, expected {chk.want[k:k + 3]!r} "
+                         f"(lengths {len(got)} / {len(chk.want)})")
+    allowed = conv.allowed or (lambda dec, cls, text: False)
+    bad = [(r[0], r[2], r[3], r[4]) for r in rows
+           if r[3] in PROBLEMS | conv.problems and not allowed(r[2], r[3], r[4])]
+    if bad:
+        fails.append(f"{len(bad)} warning/error annotation(s): {bad[:3]}")
+    return fails, sum(len(c.want) for c in checks)
+
+
+def judge(conv, trace, res, outdir=None, extra=None):
+    """Steps 2 and 3 for a recorded trace (from any bench): decode with the
+    stand-in, export (.sr + manifest entry) if `outdir`, apply the GO rule.
+    Updates and returns `res`."""
     t0 = time.time()
-    # 1. the conversation (host side + device model)
-    try:
-        trace = ind.record(conv.scenario, conv.after)
-        if conv.trim:
+    if conv.trim:
+        try:
             trace = conv.trim(trace)
-    except AssertionError as exc:
-        tb = traceback.extract_tb(exc.__traceback__)[-1]
-        res.update(verdict="FAIL", reason=f"conversation: host assertion failed at line "
-                   f"{tb.lineno}: {exc}")
-        return res
-    except Exception as exc:                          # noqa: BLE001 - our machinery
-        res.update(verdict="HARNESS-FAULT", reason=f"conversation crashed: "
-                   f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
-        return res
-    # 2. decode with the stand-in (sigrok's decoders, unmodified)
-    stack = [(pd, dict(o)) for pd, o in conv.stack]
-    chain = " > ".join([conv.base] + [pd for pd, _ in stack])
+        except Exception as exc:                      # noqa: BLE001 - classified as step 1
+            return conversation_failed(res, exc)
+    stack, chain = stack_of(conv), chain_of(conv)
     try:
         r = sigrok.decode(conv.base, trace, conv.channels, conv.rate, conv.spi, stack=stack)
     except Exception as exc:                          # noqa: BLE001
@@ -4329,7 +4353,7 @@ def run(conv, outdir=None):
                                     for c in chk.classes})}
             res["entry"] = sigrok_cli.save_call(outdir, conv.pd, call, {
                 "check": conv.pd, "scenario": conv.scenario.__name__,
-                "decoders": chain})
+                "decoders": chain, **(extra or {})})
         except Exception as exc:                      # noqa: BLE001
             res.update(verdict="HARNESS-FAULT", reason=f"export failed: "
                        f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
@@ -4341,30 +4365,97 @@ def run(conv, outdir=None):
         res.update(verdict="HARNESS-FAULT", reason=f"expectation code: "
                    f"{type(exc).__name__}: {exc}", tb=traceback.format_exc())
         return res
-    fails = []
-    for chk in checks:
-        got = [t for ss, es, dec, kind, d in r
-               if kind == "ann" and dec == conv.top and d[0] in chk.classes
-               for t in [d[1][0]] if chk.keep is None or chk.keep(t)]
-        if got != chk.want:
-            k = next((i for i, (g, w) in enumerate(zip(got, chk.want)) if g != w),
-                     min(len(got), len(chk.want)))
-            fails.append(f"annotations{' (' + chk.what + ')' if chk.what else ''} differ at "
-                         f"#{k}: got {got[k:k + 3]!r}, expected {chk.want[k:k + 3]!r} "
-                         f"(lengths {len(got)} / {len(chk.want)})")
-    allowed = conv.allowed or (lambda dec, cls, text: False)
-    bad = [(ss, dec, d[0], d[1][0]) for ss, es, dec, kind, d in r
-           if kind == "ann" and d[0] in PROBLEMS | conv.problems
-           and not allowed(dec, d[0], d[1][0])]
-    if bad:
-        fails.append(f"{len(bad)} warning/error annotation(s): {bad[:3]}")
-    res["seconds"] = round(time.time() - t0, 1)
+    rows = [[ss, es, dec, d[0], d[1][0]] for ss, es, dec, kind, d in r if kind == "ann"]
+    fails, n = go(conv, rows, checks)
+    res["seconds"] = round(res.get("seconds", 0) + time.time() - t0, 1)
     if fails:
         res.update(verdict="FAIL", reason="; ".join(fails))
     else:
-        n = sum(len(c.want) for c in checks)
         res.update(verdict="PASS", reason=f"{n} annotations as expected, no warnings")
+    if "entry" in res:
+        res["entry"]["standin_verdict"] = res["verdict"]
     return res
+
+
+def conversation_failed(res, exc):
+    """Step 1 failed: a host assertion is FAIL, anything else is our machinery."""
+    if isinstance(exc, AssertionError):
+        tb = traceback.extract_tb(exc.__traceback__)[-1]
+        res.update(verdict="FAIL", reason=f"conversation: host assertion failed at line "
+                   f"{tb.lineno}: {exc}")
+    else:
+        res.update(verdict="HARNESS-FAULT", reason=f"conversation crashed: "
+                   f"{type(exc).__name__}: {exc}",
+                   tb="".join(traceback.format_exception(type(exc), exc, exc.__traceback__)))
+    return res
+
+
+def new_result(conv, level="model"):
+    return {"decoder": conv.pd, "device": conv.device, "base": conv.base, "starred": conv.starred,
+            "roles": conv.roles, "notes": conv.notes, "level": level}
+
+
+def run(conv, outdir=None):
+    """The model bench. Returns a dict: verdict PASS / FAIL / HARNESS-FAULT,
+    reason, details."""
+    res = new_result(conv)
+    t0 = time.time()
+    # 1. the conversation (host side + device model)
+    try:
+        trace = ind.record(conv.scenario, conv.after)
+    except Exception as exc:                          # noqa: BLE001 - classified
+        return conversation_failed(res, exc)
+    res["seconds"] = time.time() - t0
+    return judge(conv, trace, res, outdir)
+
+
+def find(pd):
+    """(batch, conv) of decoder `pd`."""
+    for name, convs in BATCHES.items():
+        for c in convs:
+            if c.pd == pd:
+                return name, c
+    raise KeyError(pd)
+
+
+def all_decoders():
+    return [c.pd for name in ("spi", "i2c", "rest") for c in BATCHES[name]]
+
+
+def cli_judge(manifest_path, cli="sigrok-cli"):
+    """Run the real sigrok-cli on every entry of a sigrok-all manifest and
+    judge its annotations by the same GO rule. Also says whether its
+    annotations equal the stand-in's (all classes, all decoders); if not,
+    the judges disagree. Returns a list of dicts."""
+    from . import sigrok_cli
+    with open(manifest_path) as f:
+        man = json.load(f)
+    base = os.path.dirname(os.path.abspath(manifest_path))
+    out = []
+    for e in man["entries"]:
+        _, conv = find(e["name"])
+        ids = [layer["id"] for layer in e["stack"]]
+        real, info = sigrok_cli.run_cli(e, os.path.join(base, e["file"]), cli)
+        a, b = sigrok_cli._ordered(e["standin"], ids), sigrok_cli._ordered(real, ids)
+        same = a == b and info["rc"] == 0
+        fails, n = go(conv, b)
+        if info["rc"]:
+            fails.append(f"sigrok-cli exit {info['rc']}: {info['stderr'] or info['unparsed']}")
+        diff = ""
+        if not same:
+            for k in range(max(len(a), len(b))):
+                x = a[k] if k < len(a) else None
+                y = b[k] if k < len(b) else None
+                if x != y:
+                    diff = f"first difference at #{k}: stand-in {x} / sigrok-cli {y}"
+                    break
+        out.append({"decoder": e["name"], "level": e.get("level", "model"),
+                    "standin_verdict": e.get("standin_verdict"),
+                    "cli_verdict": "FAIL" if fails else "PASS",
+                    "cli_reason": "; ".join(fails) or f"{n} annotations as expected, no warnings",
+                    "identical": same, "standin_anns": len(a), "cli_anns": len(b),
+                    "diff": diff, "cmd": " ".join(info["cmd"])})
+    return out
 
 
 def _run_index(batch, i, outdir):
@@ -4373,13 +4464,28 @@ def _run_index(batch, i, outdir):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--batch", choices=sorted(BATCHES), required=True)
+    ap.add_argument("--batch", choices=sorted(BATCHES))
     ap.add_argument("--out", default=None, help="directory for .sr exports + manifest.json "
                     "(default build/sigrok-all/<batch>)")
     ap.add_argument("--jobs", type=int, default=4, help="parallel processes (Mac cap: 4)")
     ap.add_argument("--only", nargs="*", help="decoder ids to run")
     ap.add_argument("--json", help="write the results here")
+    ap.add_argument("--cli-judge", metavar="MANIFEST", help="instead: run sigrok-cli (--cli) on "
+                    "a sigrok-all manifest and judge its annotations by the GO rule")
+    ap.add_argument("--cli", default="sigrok-cli")
     a = ap.parse_args(argv)
+    if a.cli_judge:
+        out = cli_judge(a.cli_judge, a.cli)
+        for r in out:
+            print(f"{r['level']:5} {r['decoder']:14} stand-in {r['standin_verdict']:5} "
+                  f"sigrok-cli {r['cli_verdict']:5} identical {'yes' if r['identical'] else 'NO'}"
+                  f"  {r['diff'] or ''}")
+        if a.json:
+            with open(a.json, "w") as f:
+                json.dump(out, f, indent=1)
+        return 0
+    if not a.batch:
+        ap.error("--batch is required")
     convs = BATCHES[a.batch]
     idx = [i for i, c in enumerate(convs) if not a.only or c.pd in a.only]
     out = a.out or os.path.join(os.path.dirname(__file__), "..", "..", "build", "sigrok-all",
