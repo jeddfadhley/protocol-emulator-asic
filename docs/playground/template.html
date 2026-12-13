@@ -178,6 +178,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   background: #000; border: 1px solid var(--ink); }
 .caption { font-size: 15.9375px; }
 .caption .ok { color: var(--edge); font-weight: 600; }
+.caption.match.bad { color: var(--bad); }
 .leds { display: flex; gap: 14px; flex-wrap: wrap; padding: 6px 2px; }
 .led { display: grid; justify-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
 .led i { width: 34px; height: 34px; border: 1px solid var(--rule); display: block; box-shadow: none !important; }
@@ -869,6 +870,23 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       t.className = "textout";
       t.textContent = r.text.value || " ";
       box.append(h, t);
+      if (state.ex.expect) {
+        // say whether what came back is what was sent: the model and timing
+        // checks above cannot tell a working program from a broken one
+        const want = state.ex.expect(state.inputs), got = r.text.value || "";
+        const full = state.session.length >= state.ex.clocks(state.inputs);
+        const c = document.createElement("div");
+        c.className = "caption match";
+        if (got === want) c.innerHTML = '<span class="ok">✓ Matches the text sent.</span>';
+        else if (!full && want.startsWith(got)) c.textContent = `Matches so far (${got.length} of ${want.length} characters). Run to the end to check the rest.`;
+        else {
+          c.classList.add("bad");
+          c.textContent = `✗ Not the text sent: engine 1 read back ${got.length} character${got.length === 1 ? "" : "s"} for the ${want.length} sent` +
+            (want.startsWith(got) ? "." : `, first different at character ${(([...got].findIndex((ch, i) => ch !== want[i]) + 1) || want.length + 1)}.`) +
+            " The checks below only compare the page with the model and test the timing; neither says the program is right.";
+        }
+        box.appendChild(c);
+      }
     }
     if (r.audio) {
       const bar = document.createElement("div");

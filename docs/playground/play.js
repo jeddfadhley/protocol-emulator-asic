@@ -421,6 +421,7 @@
       inputs: [{ id: "text", label: "Text to send", value: "Hi from Chronium!" }],
       setup: (h, inp) => h.send(0, bytesOf(inp.text)),
       clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
+      expect: (inp) => inp.text,   // the page warns when engine 1 reads back anything else
       pins: [[12, "TX (pin 12)"]],
       note: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires. 32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
       decode(s) {
