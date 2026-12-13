@@ -217,8 +217,10 @@ def scen(*names):
 
 
 # --- class A: the 17 the tool does not flag (no split: every TX bit and data pin is data)
-for _n, _src in (("dshot", "dshot"), ("i2s", "i2s"), ("irda_tx", "irda_tx"), ("pdm_mic", "pdm_mic"),
-                 ("prbs_tx", "prbs_tx"), ("sd_cmd", "sd_cmd"), ("spi_fast", "spi_fast"),
+# (fixed after the declared run: dshot, pdm_mic, prbs_tx, spi_fast named scenarios that do not
+# exist and recorded no segment; these are the scenarios that load them. RESULTS, deviations)
+for _n, _src in (("dshot", "dshot300"), ("i2s", "i2s"), ("irda_tx", "irda_tx"), ("pdm_mic", "pdm_sine"),
+                 ("prbs_tx", "bert_loopback"), ("sd_cmd", "sd_cmd"), ("spi_fast", "spi_25mhz"),
                  ("spi_master", "spi"), ("uart_tx", "uart_tx"), ("vga_pixels", "vga"),
                  ("vga_plasma", None), ("vga_sync", "vga"), ("ws2812", "ws2812")):
     decl(_n, "A", scen(_src) if _src else [])
@@ -588,7 +590,9 @@ def make_case(label, name, path, tool_cfg, traces):
     e0.prog, e0.trap = prog.prog_reg(origin), prog.trap_reg()
     e0.restart()
     res = T.analyse(prog, tool_cfg)
-    pcs = lambda ps: sorted({origin + p for p in ps})
+    # the engine's PC (what `run` records) counts from the origin, as the tool's pcs do
+    # (fixed after the declared run: the origin was added here; RESULTS, deviations)
+    pcs = lambda ps: sorted(set(ps))
     sites = pcs(pc for a in res.sites.values() for (pc, _w) in a)
     case = dict(label=label, name=name, prog=prog, decl=d, e0=e0, imem=imem, origin=origin,
                 traces=trs, variant=variant,
