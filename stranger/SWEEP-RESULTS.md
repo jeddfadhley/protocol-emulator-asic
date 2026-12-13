@@ -1,6 +1,6 @@
 # Catalogue sweep results
 
-> Snapshot before round 3. The "of 68" column counts the 18 decoders the chip already shipped (not blind) plus the blind passes so far. The current blind count, under the strict rule only, is 60 of 68 ([ROUND3-RESULTS.md](ROUND3-RESULTS.md)).
+> Snapshot before round 3. The "of 68" column counts the 18 decoders the chip already shipped (not blind) plus the blind passes so far. After Round 3 the blind count, under the strict rule only, was 60 of 68 ([ROUND3-RESULTS.md](ROUND3-RESULTS.md)); after Round 4 it is 67 of 68 ([ROUND4-RESULTS.md](ROUND4-RESULTS.md)).
 
 28 fresh Claude agents were each given one sigrok protocol decoder and PEMU's manual, and asked to write
 firmware the decoder accepts. **On private judging, 22 of 28 pass under the strictest rule** (withholding
