@@ -1766,7 +1766,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
     const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
       + (r.reads ? `, the data of ${many(r.reads, "host read", "host reads")}` : "")
-      + `, and the whole core state at ${many(r.digests, "checkpoint", "checkpoints")}`;
+      + (r.digests ? `, and the whole core state at ${many(r.digests, "checkpoint", "checkpoints")}` : "");
     const how = `<details class="more"><summary>What was compared, and on what</summary><p class="note">`
       + `Stimulus: this page's own run, not a repo test. Every host bus operation (write, read, address, data) and the <code>ui_in</code> pins this page applied are recorded clock by clock from reset and replayed on ${model}, unmodified, in Pyodide. Its <code>uio</code> inputs come from its own pins, as the page feeds its JavaScript model. `
       + `Pins and output enables are compared on every clock; the read data on every host read; the whole core state (engine registers, FIFOs, line decoders, DMA, a checksum of the packet RAM) every 8,192 clocks and on the last clock compared. `
