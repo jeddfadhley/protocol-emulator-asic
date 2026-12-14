@@ -25,7 +25,10 @@
       loopback: rx, pinSet: 1 << TX, drain: [false, rx],
       inputs: bytes ? [] : [{ id: "text", label: "Text to send", value: text }],
       setup: (h, inp) => h.send(0, bytes || bytesOf(inp.text)),
-      clocks(inp) { return ((bytes ? bytes.length : inp.text.length) + 2) * 10 * 8 * (this.div + 1); },
+      clocks(inp, cfgs) {
+        const d = cfgs ? Math.max(...cfgs.slice(0, rx ? 2 : 1).map((c) => (c && c.clkdiv) || 0)) : this.div;
+        return ((bytes ? bytes.length : inp.text.length) + 2) * 10 * 8 * (d + 1);
+      },
       pins: [[TX, "TX (pin 12)"]],
       note: "",
       decode(s) {
@@ -153,12 +156,13 @@
     return { ex, session: s, issues, t0, div: ex.div, by: instructionEdges(s, issues, TX, t0, ex.div), ins };
   }
 
-  // Step 2: one run per byte, the same program each time. Returns the traces
-  // and whether every edge of every run lies on the bit grid of run 0.
-  function overlay(bytes, div = 3) {
+  // Step 2: one run per byte, the same program each time: `src` and `cfg`
+  // are the editor's (the stock uart_tx by default). Returns the traces and
+  // whether every edge of every run lies on the bit grid of run 0.
+  function overlay(bytes, div = 3, src = DATA.programs.uart_tx, cfg = null) {
     const runs = bytes.map((b) => {
       const ex = uartExample({ div, bytes: [b], rx: false });
-      const s = new PL.Session(ex, [DATA.programs.uart_tx, ""], ex.engines.map((e) => (e ? e.cfg : {})), {});
+      const s = new PL.Session(ex, [src, ""], [cfg || ex.engines[0].cfg, {}], {});
       s.run(ex.clocks({}));
       return { byte: b, trace: s.trace, session: s, edges: s.trace.edges(TX).filter(([t]) => t > 0).map(([t]) => t) };
     });
@@ -182,12 +186,16 @@
   }
   const baud = (div) => PL.CLK_HZ / (8 * (div + 1));
 
-  // Step 4: the UART edges with and without engine 1 busy on SPI.
-  function independence(text = "Hi") {
+  // Step 4: the UART edges with and without engine 1 busy on SPI. `sources`
+  // and `cfgs` are the editor's (engine 0's UART, engine 1's SPI); the stock
+  // programs by default. The solo run is the same engine 0 with engine 1 off.
+  function independence(text = "Hi", sources = null, cfgs = null) {
     const run = (ex) => {
       const inputs = { text };
-      const s = new PL.Session(ex, ex.engines.map((e) => (e ? DATA.programs[e.prog] : "")), ex.engines.map((e) => (e ? e.cfg : {})), inputs);
-      s.run(ex.clocks(inputs));
+      const src = ex.engines.map((e, i) => (!e ? "" : sources && sources[i] != null ? sources[i] : DATA.programs[e.prog]));
+      const cfg = ex.engines.map((e, i) => (!e ? {} : cfgs && cfgs[i] ? cfgs[i] : e.cfg));
+      const s = new PL.Session(ex, src, cfg, inputs);
+      s.run(ex.clocks(inputs, cfg));
       return s;
     };
     const solo = run(uartExample({ text, rx: false })), dual = run(dualExample(text));

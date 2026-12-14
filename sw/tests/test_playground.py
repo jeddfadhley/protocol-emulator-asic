@@ -247,6 +247,9 @@ def test_examples_decode_what_they_send():
     melody = [n[0] for n in out["songs"]["notes"]]
     assert len(melody) >= len(want) - 2 and melody[:10] == want[:10]
     assert out["songs"]["audio"]["rms"] > 0.05
+    # the UART example follows the divider the visitor sets (0, 3, 53)
+    for u in out["uartDivs"]:
+        assert u["text"] == "Hi" and u["marks"] == "Hi", u
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -263,6 +266,9 @@ def test_dare_verdicts():
     assert p["count"]["kind"] == "moved" and p["count"]["text"] == "jmp x--, hold" and p["count"]["edge"]
     assert not [k for k, v in out["shipped"].items() if v["kind"] == "held" and v["edge"]]
     assert sum(v["kind"] == "held" for v in out["shipped"].values()) >= 50
+    # write ticks differ, but no pin ever changes: not "moved"
+    assert out["noEdge"]["kind"] == "held" and out["noEdge"]["edge"] is None
+    assert out["noEdge"]["writesMoved"] is not None
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -291,6 +297,11 @@ def test_tour_steps():
         assert abs(s["baud"] - 50e6 / (8 * (s["div"] + 1))) < 1e-6
     # 4: engine 1 on SPI does not move a single UART edge
     assert out["two"]["same"] and out["two"]["edges"] > 0 and out["two"]["spi"] == out["two"]["sent"]
+    # the overlay and two-engine checks use the editor's program and divider
+    e = out["dataEdited"]
+    assert e["cpb"] == 48 and e["decoded"] == [0x00, 0x55]
+    assert e["edges"] != e["stockEdges"]       # the shorter start bit shows
+    assert out["twoEdited"]["same"] and out["twoEdited"]["spi"] == out["two"]["sent"]
     # 5: the challenge passes only when the blink period halves
     o = out["own"]
     assert o["start"] == 16 and o["halved"] == o["target"] == 8 and o["uneven"] == 8 and o["stuck"] is None

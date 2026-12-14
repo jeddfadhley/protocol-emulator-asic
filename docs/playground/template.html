@@ -779,7 +779,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       if (err.line) { refreshEditor(); }
       return;
     }
-    const total = state.ex.clocks(state.inputs);
+    const total = state.ex.clocks(state.inputs, state.cfgs);
     state.running = true; state.runner = s;
     $("run").disabled = true;
     const bar = $("progress");
@@ -874,7 +874,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         // say whether what came back is what was sent: the model and timing
         // checks above cannot tell a working program from a broken one
         const want = state.ex.expect(state.inputs), got = r.text.value || "";
-        const full = state.session.length >= state.ex.clocks(state.inputs);
+        const full = state.session.length >= state.ex.clocks(state.inputs, state.session.cfgs);
         const c = document.createElement("div");
         c.className = "caption match";
         if (got === want) c.innerHTML = '<span class="ok">✓ Matches the text sent.</span>';
@@ -1409,7 +1409,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       const start = a.ins.find((i) => /^set pins, 0/.test(i.text));
       selectInstruction(tour.sel !== null ? tour.sel : (start ? start.pc : 0));
     } else if (st.id === "data") {
-      const ov = tour.ov = T.overlay(tour.bytes, 3);
+      // the editor's program and settings, not the stock ones
+      const ov = tour.ov = T.overlay(tour.bytes, state.cfgs[0].clkdiv, state.sources[0], state.cfgs[0]);
       state.overlay = { pin: T.TX, traces: ov.runs.slice(1).map((r) => r.trace), grid: { t0: ov.t0, step: ov.cpb, n: 10, ticks: 8 } };
       state.result.marks = [];
       state.view = [ov.t0 - 1.2 * ov.cpb, ov.t0 + 10.6 * ov.cpb];
@@ -1424,7 +1425,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         `<b>${fmt(Math.round(T.baud(div)))} baud</b> (bits per second).<br>` +
         `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin: ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
     } else if (st.id === "two") {
-      const ind = T.independence(state.inputs.text || "Hi");
+      const ind = T.independence(state.inputs.text || "Hi", state.sources, state.cfgs);
       res(`<span class="${ind.same ? "ok" : ""}">${ind.same ? "✓ All" : "✗ Not all"} ${ind.edges} serial edges fall on the same clocks as when engine 1 sat idle.</span><br>` +
         `SPI sent <span class="mono">${ind.spi.map(hex2).join(" ")}</span> on its own pins at the same time.`, ind.same);
     } else if (st.id === "own") {
@@ -1638,14 +1639,15 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         out.className = "verdict " + r.kind;
         if (r.kind === "error") { out.innerHTML = `<b>The program does not assemble.</b>${esc(r.text)}`; svg.hidden = true; return; }
         if (r.kind === "held") {
-          out.innerHTML = `<b>No edge moved.</b>Both runs write pins on the same ${r.writes} ticks out of ${r.clocks}. `
+          out.innerHTML = `<b>No edge moved.</b>`
+            + (r.writesMoved === null ? `Both runs write pins on the same ${r.writes} ticks out of ${r.clocks}. `
+              : `The runs write pins on different ticks from tick ${r.writesMoved}, but no pin changes on a tick where the other run writes none. `)
             + (r.differ ? `The data changed ${r.differ} edges, but only whether a pin changed: every edge in either run is on a tick where both runs write. ` : "")
             + (r.branched ? `${lineRef(r)} branches on data at tick ${r.parted}, but both paths take the same number of ticks. ` : "")
             + "Two random runs are a test, not a proof: press Run again for new data.";
         } else {
           out.innerHTML = `<b>Data moved an edge.</b>`
-            + (r.edge ? `Pin ${r.edge.pin} changes at tick ${r.edge.tick} in run ${r.edge.run}; the other run writes no pin on that tick. `
-              : `The runs write pins on different ticks from tick ${r.moved}. `)
+            + `Pin ${r.edge.pin} changes at tick ${r.edge.tick} in run ${r.edge.run}; the other run writes no pin on that tick. `
             + `Responsible: ${lineRef(r)}, which decided differently in the two runs at tick ${r.parted}. `
             + "This program is outside the guarantee, which holds for programs whose branches and waits do not depend on the data.";
         }
