@@ -183,3 +183,13 @@ def test_loader_idle_levels_before_pin_oe():
     i_out = writes.index((A_PIN_OUT, 0x01))
     i_oe = [i for i, (a, v) in enumerate(writes) if a == A_PIN_OE and v]
     assert i_oe and i_out < i_oe[0]
+
+
+def test_bringup_reports_missing_usb_and_ethernet_as_skipped(monkeypatch, capsys):
+    monkeypatch.setattr(pemu_board, "usb", None)
+    monkeypatch.setattr(pemu_board, "eth", None)
+    res = pemu_board.bringup(ModelLink())[None]
+    assert res["USB"] is None and res["Ethernet"] is None
+    assert res["UART"] and res["record/replay"]
+    out = capsys.readouterr().out
+    assert "SKIPPED" in out and "ALL PASSED" not in out

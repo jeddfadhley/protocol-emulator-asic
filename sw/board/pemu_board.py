@@ -488,7 +488,10 @@ def bringup(link=None, clocks_hz=None):
 
     Pass clocks_hz=(50_000_000, 66_000_000) to run the tests at both
     frequencies on the demo board. Each clock must divide the system clock
-    evenly into equal high and low times. Returns {clock: {test: passed}}."""
+    evenly into equal high and low times. Returns {clock: {test: passed}},
+    where passed is None for a test that was SKIPPED: USB and Ethernet need
+    sw/pemu/usb.py and sw/pemu/eth.py copied to the board as pemu_usb.py and
+    pemu_eth.py. A run with a skipped test never prints ALL PASSED."""
     link = link or TTBoardSpi()
     tests = (("UART", selftest), ("record/replay", replay_selftest),
              ("USB", usb_selftest), ("Ethernet", eth_selftest))
@@ -499,6 +502,9 @@ def bringup(link=None, clocks_hz=None):
         row = {}
         for name, test in tests:
             if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
+                print(name, "SKIPPED: copy sw/pemu/%s.py to the board as pemu_%s.py"
+                      % (("usb", "usb") if name == "USB" else ("eth", "eth")))
+                row[name] = None
                 continue
             try:
                 row[name] = bool(test(link))
@@ -506,10 +512,13 @@ def bringup(link=None, clocks_hz=None):
                 print(name, "raised", repr(e))
                 row[name] = False
         results[hz] = row
+        failed = [k for k, v in row.items() if v is False]
+        skipped = [k for k, v in row.items() if v is None]
         print("Chronium bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
-              "ALL PASSED" if all(row.values()) else "FAILED: %r" % row)
+              "FAILED: %r" % row if failed else
+              "PASSED, but SKIPPED: %s" % ", ".join(skipped) if skipped else "ALL PASSED")
     if clocks_hz:
-        good = [hz for hz, row in results.items() if all(row.values())]
+        good = [hz for hz, row in results.items() if all(v is not False for v in row.values())]
         print("Highest clock with every test passing: %s" %
               ("%.1f MHz" % (max(good) / 1e6) if good else "none"))
     return results

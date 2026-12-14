@@ -54,10 +54,14 @@ then reads the text back on the RP2350's UART1. On demo board v3,
 6. Releases reset and starts the 50 MHz clock.
 
 `Chronium.load(name)` then sends the program from `chronium_programs.py` as
-SPI bursts. It stops the engines, writes the program and engine registers,
-fills the packet RAM if the program uses it, and sets the pins. One CTRL
-write then starts the engines together. The loader reads CTRL back and
-raises an error if the program did not start.
+SPI bursts. It first clears what the previous program left: engines, MAC
+and all three DMA channels stopped, FIFOs flushed, flags cleared, `PIN_OE`
+0, and the new program's idle output levels set before any driver is
+enabled. It then writes the program and engine registers and fills the
+packet RAM if the program uses it. One CTRL write restarts the engines on
+the same clock; engine 2, if used, is enabled by a CTRL2 write right after.
+The loader reads CTRL and CTRL2 back and raises an error if the program did
+not start.
 
 ## Pins and Pmods
 
@@ -119,9 +123,12 @@ python3 sw/ttboard/mkprograms.py --custom MINE \
 
 `chronium.py` is the one entry point for selecting, resetting, clocking
 and loading. The self-tests, Ethernet, USB and host-driven music in
-`sw/board/pemu_board.py` (with `pemu_demos.py`) are built on top of it:
-copy all four files and run `pemu_board.bringup()` on the first day with
-silicon.
+`sw/board/pemu_board.py` (with `pemu_demos.py`) are built on top of it.
+Copy those four files (`chronium.py`, `chronium_programs.py`,
+`pemu_board.py`, `pemu_demos.py`), plus `sw/pemu/eth.py` as `pemu_eth.py`
+and `sw/pemu/usb.py` as `pemu_usb.py` for the Ethernet and USB self-tests,
+and run `pemu_board.bringup()` on the first day with silicon. Without the
+last two, bring-up reports Ethernet and USB as SKIPPED, never ALL PASSED.
 
 ## Deselect and reselect
 
