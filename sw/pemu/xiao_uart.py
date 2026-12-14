@@ -382,8 +382,8 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
     chip.write(status, 1 << 13)                               # clear a sticky RX_OVERFLOW
     data = random.Random(seed).randbytes(total)
     tx = sender(actual, total)
-    ev.log(f"{actual:,.0f} baud (XIAO -> Chronium pin {rx_pin}): {total:,} bytes, seed {seed}, "
-           "XIAO says " + " ".join(getattr(tx, "hello", [])[2:]))
+    ev.log(f"{actual:,.0f} baud (sender -> Chronium pin {rx_pin}): {total:,} bytes, seed {seed}, "
+           "sender says " + (" ".join(getattr(tx, "hello", [])[2:]) or "nothing (fixed-function sender)"))
     got, bad, framing, ovf, short, t0 = bytearray(), 0, 0, 0, 0, time.monotonic()
     stray, stray_blocks = 0, 0
     wait = devbus.sleeper(link)
@@ -422,17 +422,18 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
     dt = time.monotonic() - t0
     done = tx.finish()
     sent_sha, got_sha = hashlib.sha256(data).hexdigest(), hashlib.sha256(got).hexdigest()
-    r = {"direction": "XIAO -> chip", "chip_pin": rx_pin, "baud": actual,
+    r = {"direction": "sender -> chip", "chip_pin": rx_pin, "baud": actual,
          "bytes_sent": total, "bytes_received": len(got), "byte_errors": bad,
          "framing_blocks": framing, "rx_overflow_blocks": ovf, "short_blocks": short, "stray_bytes": stray, "stray_blocks": stray_blocks,
          "sha256_sent": sent_sha, "sha256_received": got_sha, "sha256_xiao": done.get("sha256"),
          "xiao_bytes_sent": int(done.get("total", -1)), "seconds": round(dt, 2),
          "average_bytes_per_s": round(len(got) / dt) if dt else None,
          "xiao_script_sha256": getattr(tx, "script_sha256", None),
-         "xiao_hello": getattr(tx, "hello", None), "seed": seed}
+         "xiao_hello": getattr(tx, "hello", None), "seed": seed,
+         "link_retries": getattr(chip, "link_retries", 0)}
     r["go"] = (bad == 0 and framing == 0 and ovf == 0 and short == 0 and stray == 0 and len(got) == total
                and sent_sha == got_sha and done.get("sha256") in (sent_sha, "none", None))
-    ev.log(f"{'GO' if r['go'] else 'NO-GO'} {actual:,.0f} baud XIAO -> chip: {len(got):,}/{total:,} "
+    ev.log(f"{'GO' if r['go'] else 'NO-GO'} {actual:,.0f} baud sender -> chip: {len(got):,}/{total:,} "
            f"bytes, {bad} byte errors, {framing} blocks with a framing error, {ovf} with an RX "
            f"overflow, {short} short, {stray} stray bytes before a block ({stray_blocks} blocks), SHA-256 {'equal' if sent_sha == got_sha else 'DIFFERENT'} "
            f"({got_sha[:16]}...), {dt:.1f} s")

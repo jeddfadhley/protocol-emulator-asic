@@ -233,12 +233,31 @@ class Pemu(chronium.Chronium):
 
     # ----- packet RAM and DMA -----
 
+    link_retries = 0     # multi-word reads redone after a host-link timeout (counted, see ram_read)
+
     def ram_read(self, addr, n):
-        self.write(A_RAM_ADDR, addr)
+        """Read n packet RAM words from addr, 64 at a time. On the Basys 3 the
+        Mac -> bridge direction occasionally loses a byte of a long read
+        request; the bridge then waits for it and the read times out
+        (pemu.fpga.LinkError, reproduced 14 Dec with plain RAM reads, no
+        engine running). Reading the RAM again changes nothing, so a chunk
+        whose read timed out is read again from its own address after the
+        link resyncs, at most 3 times; every retry is counted in
+        link_retries for the evidence."""
         out = []
         while len(out) < n:
             k = min(64, n - len(out))
-            w = self.read(A_RAM_DATA, k)
+            for attempt in range(4):
+                try:
+                    self.write(A_RAM_ADDR, addr + len(out))
+                    w = self.read(A_RAM_DATA, k)
+                    break
+                except Exception as e:                       # LinkError, by name (MicroPython has no pemu.fpga)
+                    if type(e).__name__ != "LinkError" or attempt == 3 or not hasattr(self.link, "_sync"):
+                        raise
+                    self.link_retries += 1
+                    self.link._pending = 0                   # their replies are gone with the lost request
+                    self.link._sync()
             out += [w] if k == 1 else w
         return out
 
