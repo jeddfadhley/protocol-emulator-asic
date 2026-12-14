@@ -886,8 +886,9 @@ img.sized {height:auto}
 .report .nine-key {max-width:none}
 .report .nine-head {color:var(--stat);font-size:var(--pix-small);margin:0 0 12px}
 .report .rounds.nine .big {font-size:22px}
-.psqs {display:flex;flex-wrap:wrap;gap:4px}
-.psq {display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;box-shadow:2px 2px 0 #3A2232;font:400 12px/1 var(--pix);color:var(--bg,#121014)!important;text-decoration:none!important;-webkit-font-smoothing:none;image-rendering:pixelated}
+.psqs {display:flex;flex-wrap:wrap;gap:6px}
+.psq {display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;box-shadow:2px 2px 0 #3A2232;text-decoration:none!important}
+.psq svg {width:14px;height:14px;fill:var(--bg);display:block}
 .psq.pass {background:var(--ok)}
 .psq.fail {background:var(--link)}
 .psq.fault {background:var(--stat)}

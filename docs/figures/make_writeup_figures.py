@@ -695,14 +695,14 @@ def nine_real(phone=False):
     protocols, each a tile with its peer, a one-line result and one small square per 14 Dec run of record, in order
     (green pass, pink FAIL, orange harness fault; each square also carries a glyph), with a key at the bottom.
     Runs are read from the files bench.html reads (docs/site/bench.py)."""
-    from bench import SHORT as short, build, nine_protocols
+    from bench import SHORT as short, build, nine_protocols, pixel_mark
     rows, runs, _ = build()
     tiles = nine_protocols(rows)
     assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
     look = {"pass": ("#7FD99A", "\u2713"), "fail": (C["N"], "\u2715"), "fault": (C["T"], "!")}
     real = sum(t["real"] for t in tiles)
     cols, Wd = (1, 360) if phone else (3, 800)
-    gap, pad, th, sq = 10, 14, 104, 14
+    gap, pad, th, sq = 10, 14, 108, 18
     tw = (Wd - 32 - gap * (cols - 1)) / cols
     nrow = -(-len(tiles) // cols)
     top = 52
@@ -725,9 +725,9 @@ def nine_real(phone=False):
         for row in t["rows"]:
             for r in row["runs"]:
                 colour, glyph = look[r["kind"]]
-                bx = x + pad + k * (sq + 4)
+                bx = x + pad + k * (sq + 5)
                 s.o.append(f'<rect x="{bx:.1f}" y="{sy}" width="{sq}" height="{sq}" fill="{colour}"/>')
-                s.o.append(f'<text x="{bx + sq / 2:.1f}" y="{sy + 10.5}" font-size="10" font-weight="700" text-anchor="middle" fill="{C['P']}">{glyph}</text>')
+                s.o.append(f'<g shape-rendering="crispEdges">{pixel_mark(r["kind"], 2, round(bx + 2, 1), sy + 2, C["P"])}</g>')
                 k += 1
         if not k:
             s.text(round(x + pad, 1), sy + 11, "10 Dec bench", 11, "m")
@@ -735,8 +735,8 @@ def nine_real(phone=False):
     kx = 16
     for kind, word in (("pass", "Pass"), ("fail", "FAIL"), ("fault", "Harness fault")):
         colour, glyph = look[kind]
-        s.o.append(f'<rect x="{kx}" y="{ky - 11}" width="{sq}" height="{sq}" fill="{colour}"/>')
-        s.o.append(f'<text x="{kx + sq / 2}" y="{ky - 0.5}" font-size="10" font-weight="700" text-anchor="middle" fill="{C['P']}">{glyph}</text>')
+        s.o.append(f'<rect x="{kx}" y="{ky - 15}" width="{sq}" height="{sq}" fill="{colour}"/>')
+        s.o.append(f'<g shape-rendering="crispEdges">{pixel_mark(kind, 2, kx + 2, ky - 13, C["P"])}</g>')
         s.text(kx + sq + 6, ky, word, 12, "m")
         kx += sq + 6 + 9 * len(word) + 22
     if not phone:

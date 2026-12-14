@@ -536,19 +536,20 @@ LAYER_KEY = ('<ul class="vf-key" aria-label="Layer colours, bottom to top">'
 def nine_cards():
     """The write-up's nine-protocol tiles on the site, as cards like Every round: one pixel square per 14 Dec run of
     record, in order, each opening its witness. The markdown (and PDF) keep figures/wu-nine-real.svg, drawn from the same data."""
-    from bench import KINDS, SHORT, build, nine_protocols, run_link
+    from bench import SHORT, build, nine_protocols, pixel_mark, run_link
     rows, runs, _ = build()
     tiles = nine_protocols(rows)
     assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
     word = {"pass": "Pass", "fail": "FAIL", "fault": "Harness fault"}
-    sq = lambda kind, extra="": f'<span class="psq {kind}"{extra}><span aria-hidden="true">{KINDS[kind][1]}</span></span>'
+    mark = lambda kind: f'<svg aria-hidden="true" viewBox="0 0 14 14" shape-rendering="crispEdges">{pixel_mark(kind)}</svg>'
+    sq = lambda kind: f'<span class="psq {kind}">{mark(kind)}</span>'
     cards = []
     for tl in tiles:
         marks = []
         for r in tl["rows"]:
             for run in r["runs"]:
                 href, label = run_link(run)
-                marks.append(f'<a class="psq {run["kind"]}" href="{escape(href)}" title="{escape(label)}" aria-label="{escape(label)}"><span aria-hidden="true">{KINDS[run["kind"]][1]}</span></a>')
+                marks.append(f'<a class="psq {run["kind"]}" href="{escape(href)}" title="{escape(label)}" aria-label="{escape(label)}">{mark(run["kind"])}</a>')
         foot = (f'<span class="psqs">{"".join(marks)}</span>' if marks else '<span class="rc-badge">10 Dec bench</span>')
         anchor = re.sub(r"[^a-z0-9]+", "", tl["name"].lower())
         cards.append(f'<li><span class="lab">{escape(tl["peer"])}</span><b class="big">{escape(tl["name"])}</b>'

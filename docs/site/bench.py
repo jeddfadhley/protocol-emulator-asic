@@ -182,6 +182,19 @@ SHORT = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller: 
          "CAN": "TX rerun 3 (wiring), RX third sender"}
 
 
+# 7x7 pixel-art marks for pass, FAIL and harness fault (write-up cards and figures/wu-nine-real.svg).
+PIXEL_MARKS = {"pass": [".......", "......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."],
+               "fail": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"],
+               "fault": ["..###..", "..###..", "..###..", "...#...", ".......", "..###..", "..###.."]}
+
+
+def pixel_mark(kind, px=2, x0=0, y0=0, fill=None):
+    """One mark as SVG rects on a px grid at (x0, y0)."""
+    paint = f' fill="{fill}"' if fill else ""
+    return "".join(f'<rect x="{x0 + x * px}" y="{y0 + y * px}" width="{px}" height="{px}"{paint}/>'
+                   for y, row in enumerate(PIXEL_MARKS[kind]) for x, c in enumerate(row) if c == "#")
+
+
 def run_link(run):
     """(href, label) for one run of record: its witness README, or LOG.md if it wrote none."""
     label = f"{run['label']}, {run['protocol']}, {run['time']} UTC, {run['verdict']}"
