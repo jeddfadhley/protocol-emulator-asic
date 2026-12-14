@@ -888,7 +888,7 @@ img.sized {height:auto}
 .report .rounds.nine .big {font-size:22px}
 .psqs {display:flex;flex-wrap:wrap;gap:6px}
 .psq {display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;box-shadow:2px 2px 0 #3A2232;text-decoration:none!important}
-.psq svg {width:14px;height:14px;fill:var(--bg);display:block}
+.psq svg {width:14px;height:14px;min-width:14px;flex:none;fill:var(--bg);display:block}
 .psq.pass {background:var(--ok)}
 .psq.fail {background:var(--link)}
 .psq.fault {background:var(--stat)}
@@ -899,7 +899,7 @@ a.psq {transition:transform .1s,box-shadow .1s}
 a.psq:hover,a.psq:focus-visible {transform:translate(-1px,-1px);box-shadow:3px 3px 0 #3A2232;outline:2px solid var(--text);outline-offset:1px}
 @media (prefers-reduced-motion: reduce) {.rounds.nine li,a.psq {transition:none}.rounds.nine li:hover,.rounds.nine li:focus-within,a.psq:hover {transform:none}}
 .report .nine-key {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
-.psk {display:inline-flex;align-items:center;gap:8px}
+.psk {display:inline-flex;align-items:center;gap:8px;flex:none}
 @media(max-width:560px){.rounds.nine {grid-template-columns:1fr}}
 /* For judges: one card per criterion, two columns, one on phones. The chip's colour says how the point was checked. */
 .rounds.crit {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
