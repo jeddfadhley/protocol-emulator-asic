@@ -100,6 +100,7 @@ SHIPPED_CONFIG = {
     # program's own header
     "autobaud": [dict(pull_thresh=8)],                                  # pemu/autobaud.py:84
     "dac": [dict(autopull=True)],                                       # pemu/dac.py:68
+    "can_bridge_rx": [dict(autopush=True, push_thresh=8, crc_in=True)], # pemu/can_bridge.py, rx_cfg
     "dmx_bridge_rx": [dict()],                                          # pemu/dmx_bridge.py:154
     "drums": [dict(crc_in=True)],                                       # pemu/band.py:356
     "edges": [dict(autopull=True)],                                     # pemu/band.py:353
@@ -108,6 +109,7 @@ SHIPPED_CONFIG = {
     "irda_tx_min": [dict(pull_thresh=9)],                               # program header
     "reflex": [dict()],                                                 # pemu/reflexbench.py:65
     "uart_tx_min": [dict(pull_thresh=8)],                               # program header
+    "uart_tx_bridge": [dict()],                                         # pemu/can_bridge.py, tx_cfg
     "ws2812_bridge": [dict(autopull=True, pull_thresh=8)],              # pemu/dmx_bridge.py:158
     # every distinct EngineConfig the scenarios pass to setup (captured by
     # running them on the model), plus X, Y or CRC where the program's

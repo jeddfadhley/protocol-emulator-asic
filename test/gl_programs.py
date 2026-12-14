@@ -83,6 +83,18 @@ async def x_dmx_bridge(b):
         del b.core
 
 
+async def x_can_bridge(b):
+    """can_bridge_rx.pasm + uart_tx_bridge.pasm: CAN in (acknowledged),
+    UART out through the packet RAM, random case 201 at 1 Mbit/s (6
+    frames), checked by can_bridge.check (test_bridge_rtl.py's CAN case)."""
+    from pemu import can_bridge as C
+    b.core = b.model        # as x_dmx_bridge: the restart pulse from the lockstep model
+    try:
+        await C.case_on(b, 201, 6, 1_000_000)
+    finally:
+        del b.core
+
+
 class _Toggle:
     """A ui_in device: a level that flips at seeded random clocks."""
 
@@ -200,6 +212,7 @@ async def x_i2c_stream(b):
 EXTRA = {   # job -> (call, clocks estimate)
     "x_autobaud": (x_autobaud, 30_000),
     "x_dmx_bridge": (x_dmx_bridge, 120_000),
+    "x_can_bridge": (x_can_bridge, 130_000),
     "x_reflex": (x_reflex, 10_000),
     "x_dac": (x_dac, 200_000),
     "x_band": (x_band, 45_000),

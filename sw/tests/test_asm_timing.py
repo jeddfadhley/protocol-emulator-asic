@@ -178,8 +178,9 @@ EXPECTED_FLAGGED = {
     "can_tx", "eth_tx", "eth_tx_fcs", "hdlc_tx", "i2c_master", "jtag", "mdio", "qspi_read",
     "smbus_pec", "swd", "usb_ls_tx",
     "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
-    "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev", "usb_ls_hid",
+    "can_rx", "can_rx_line", "can_bridge_rx", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev", "usb_ls_hid",
     "ws2812_bridge",   # a 1 bit is 11 ticks, a 0 is 10 (ws2812 has equal-length bits)
+    "uart_tx_bridge",  # the status word (high byte not 0) ends the record and waits for the next flag
     "i2c_stream",      # waits on SCL, which it drives from the data (judge 3, round 9)
 }
 
