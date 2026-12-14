@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "~/IdeaProjects/pemu-round5/build/libsigrokdecode/decoders/ir_irmp/pd.py", line 113, in decode
+    self.irmp = irmp_library.IrmpLibrary()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/IdeaProjects/pemu-round5/build/libsigrokdecode/decoders/ir_irmp/irmp_library.py", line 111, in __init__
+    self._lib = ctypes.cdll.LoadLibrary(filename)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/radioconda/lib/python3.12/ctypes/__init__.py", line 460, in LoadLibrary
+    return self._dlltype(name)
+           ^^^^^^^^^^^^^^^^^^^
+  File "~/radioconda/lib/python3.12/ctypes/__init__.py", line 379, in __init__
+    self._handle = _dlopen(self._name, mode)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: dlopen(libirmp.dylib, 0x0006): tried: 'libirmp.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibirmp.dylib' (no such file), '~/radioconda/lib/python3.12/lib-dynload/../../libirmp.dylib' (no such file), '~/radioconda/bin/../lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache), 'libirmp.dylib' (no such file), '/usr/local/lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "~/IdeaProjects/pemu-round5/stranger/judge.py", line 146, in judge
+    res = sigrok.decode(att.DECODER, tr.samples, att.CHANNELS, att.SAMPLERATE,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/IdeaProjects/pemu-round5/stranger/../sw/pemu/sigrok.py", line 239, in decode
+    base.decode()
+  File "~/IdeaProjects/pemu-round5/build/libsigrokdecode/decoders/ir_irmp/pd.py", line 116, in decode
+    raise LibraryError(txt)
+ir_irmp.pd.LibraryError: dlopen(libirmp.dylib, 0x0006): tried: 'libirmp.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibirmp.dylib' (no such file), '~/radioconda/lib/python3.12/lib-dynload/../../libirmp.dylib' (no such file), '~/radioconda/bin/../lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache), 'libirmp.dylib' (no such file), '/usr/local/lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache)
+Exception ignored in: <function IrmpLibrary.__del__ at 0x10360a0c0>
+Traceback (most recent call last):
+  File "~/IdeaProjects/pemu-round5/build/libsigrokdecode/decoders/ir_irmp/irmp_library.py", line 119, in __del__
+    if self._inst:
+       ^^^^^^^^^^
+AttributeError: 'IrmpLibrary' object has no attribute '_inst'
+ir_irmp-r5: FAIL  (the stand-in decoder raised LibraryError("dlopen(libirmp.dylib, 0x0006): tried: 'libirmp.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibirmp.dylib' (no such file), '~/radioconda/lib/python3.12/lib-dynload/../../libirmp.dylib' (no such file), '~/radioconda/bin/../lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache), 'libirmp.dylib' (no such file), '/usr/local/lib/libirmp.dylib' (no such file), '/usr/lib/libirmp.dylib' (no such file, not in dyld cache)"); not judged)

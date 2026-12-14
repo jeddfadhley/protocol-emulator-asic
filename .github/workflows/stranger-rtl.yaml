@@ -175,6 +175,17 @@ jobs:
           curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
             | tar -xz -C ~
 
+      - name: libirmp for ir_irmp (set=round5; as sigrok.yaml's export job)
+        if: ${{ steps.which.outputs.proto == 'ir_irmp-r5' }}
+        run: |
+          sudo apt-get install -y libglib2.0-dev
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
+          mkdir -p $HOME/irmp
+          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
+            $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
+            build/libsigrokdecode/irmp/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+          echo "LD_LIBRARY_PATH=$HOME/irmp" >> "$GITHUB_ENV"
+
       - name: RTL (Verilator), lockstep with the model
         env:
           PROTO: ${{ steps.which.outputs.proto }}

@@ -85,8 +85,23 @@ jobs:
         run: |
           cd sw && python -m pemu.sigrok_cli export-independent --timing all ../out/independent
           cd .. && python stranger/judge.py --export out/stranger \
-            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done) \
+            $(for d in stranger/*/attempt.py; do basename $(dirname $d); done | grep -vx 'ir_irmp-r5') \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+      - name: Round 5's ir_irmp hand-in, with libirmp built from the pinned source
+        # As round 4 (branch stranger-round4): ir_irmp calls the IRMP C library
+        # through ctypes, so it is exported apart, to out/stranger-irmp/, and
+        # judged only by the source job (ROUND5-PREREG.md: "ir_irmp: source
+        # build only, as in round 4"). Added 14 Dec (ROUND5-DEVIATIONS.md).
+        if: hashFiles('stranger/ir_irmp-r5/attempt.py') != ''
+        run: |
+          sudo apt-get update && sudo apt-get install -y libglib2.0-dev
+          mkdir -p $HOME/irmp
+          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
+            $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
+            build/libsigrokdecode/irmp/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+          ldd -r $HOME/irmp/libirmp.so | grep -i undefined | grep -v -i py || true
+          LD_LIBRARY_PATH=$HOME/irmp python stranger/judge.py --export out/stranger-irmp ir_irmp-r5 \
+            || echo "::warning::the ir_irmp hand-in could not be exported; it is FAIL"
       - name: Export the stacked device decoders (a separate count)
         run: cd sw && python -m pemu.sigrok_cli export-independent --timing stacked ../out/stacked
       - uses: actions/upload-artifact@v7
@@ -223,6 +238,17 @@ jobs:
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
           echo "## Stacked device decoders: sigrok-cli 0.7.2 + libsigrokdecode at the pinned commit (not protocols)" >> $GITHUB_STEP_SUMMARY
           cd sw && python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stacked/manifest.json
+      - name: Round 5's ir_irmp hand-in (sigrok-cli 0.7.2 with libirmp)
+        if: (success() || failure()) && hashFiles('out/stranger-irmp/manifest.json') != ''
+        run: |
+          export LD_LIBRARY_PATH=$HOME/srd/lib
+          export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
+          ls -l $HOME/srd/lib/libirmp*
+          export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v hostedtoolcache | paste -sd:)
+          unset pythonLocation PYTHONHOME Python_ROOT_DIR Python3_ROOT_DIR
+          echo "## Round 5 ir_irmp: sigrok-cli 0.7.2 + libirmp built at the pinned commit" >> $GITHUB_STEP_SUMMARY
+          set -o pipefail
+          cd sw && /usr/bin/python3 -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli ../out/stranger-irmp/manifest.json | tee ../stranger-irmp.txt
       - name: ir_irmp (the IRMP C library) on the IR traces
         if: success() || failure()     # also when the comparison above fails
         # ir_irmp loads libirmp.so through ctypes; the source build installs it
@@ -245,6 +271,7 @@ jobs:
           path: |
             independent.txt
             stranger.txt
+            stranger-irmp.txt
 
   realrx:
     if: ${{ inputs.realrx }}
