@@ -9,6 +9,14 @@
 ; adds it back: edge k (from 0) is at cycle 2 * (X0 - x) + k + 1 after the
 ; start, to within the 2-cycle sampling step (test_swap3_checker.py).
 ; Autopush at 32: one word per edge. The DMA keeps the RX FIFO from filling.
+; UART is stamped by two copies on PIO 1, started together, the second at
+; `lo_late`/`hi_late`: it runs one cycle behind, so the two sample on
+; alternate cycles and the earlier of the two stamps puts each edge on the
+; cycle (checker_core.h, uart_pair).
+public lo_late:
+    jmp lo                  ; one cycle, then as `lo`
+public hi_late:
+    jmp hi
 .wrap_target
 public lo:
     jmp pin rose            ; sample
@@ -21,6 +29,25 @@ public hi:
 hi2:
     jmp pin hi              ; sample
     in x, 32                ; falling-edge stamp
+.wrap
+
+.program rise_stamp
+; edge_stamp with the falling-edge `in` replaced by a `nop` of the same
+; length: X counts exactly as in edge_stamp, but only rises push (one word a
+; period, half the words). Between two rises: 2 * (x_prev - x) + 3 cycles,
+; + 1 if X passed 0 (checker_core.h, sck_rise).
+.wrap_target
+public lo:
+    jmp pin rose            ; sample
+    jmp x-- lo              ; count
+    jmp lo                  ; X passed 0: one uncounted cycle
+rose:
+    in x, 32                ; rising-edge stamp
+public hi:
+    jmp x-- hi2             ; count
+hi2:
+    jmp pin hi              ; sample
+    nop                     ; (falling edge: no stamp)
 .wrap
 
 .program spi_sniff

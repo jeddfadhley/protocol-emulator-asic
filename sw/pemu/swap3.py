@@ -719,29 +719,41 @@ class XiaoChecker:
         import serial
         self.s = serial.Serial(port, 115200, timeout=3)
 
-    def _cmd(self, c):
+    def _cmd(self, c, prefix):
+        # A line left over from an earlier command (or session) may still be in
+        # flight: drain until the line is quiet, then take the first reply
+        # line that starts with `prefix`.
         self.s.reset_input_buffer()
+        old = self.s.timeout
+        self.s.timeout = 0.2
+        while self.s.read(4096):
+            pass
+        self.s.timeout = old
         self.s.write(c.encode())
-        line = self.s.readline().decode(errors="replace").strip()
-        if not line:
-            raise RuntimeError(f"checker: no reply to {c!r}")
-        return line
+        self.s.flush()
+        deadline = time.time() + 5
+        line = ""
+        while time.time() < deadline:
+            line = self.s.readline().decode(errors="replace").strip()
+            if line.startswith(prefix):
+                return line
+        raise RuntimeError(f"checker: no reply to {c!r} (last line {line!r})")
 
     def identify(self):
-        r = self._cmd("i")
+        r = self._cmd("i", "SWAP3-CHECKER")
         if not r.startswith("SWAP3-CHECKER"):
             raise RuntimeError(f"checker: unexpected reply {r!r}: is swap3_checker.uf2 on the XIAO?")
         return r
 
     def arm(self):
-        r = self._cmd("a")
+        r = self._cmd("a", "ARMED")
         want = "ARMED uart=1 sck=0 mosi=0 ws=0 sda=1 scl=1"
         if r != want:
             raise RuntimeError(f"checker armed with lines {r!r}, expected {want!r}: check the wiring")
         return r
 
     def report(self):
-        return json.loads(self._cmd("r"))
+        return json.loads(self._cmd("r", "{"))
 
 
 class Tee:

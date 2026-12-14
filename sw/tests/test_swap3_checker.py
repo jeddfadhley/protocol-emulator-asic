@@ -77,6 +77,72 @@ def test_edge_stamp_time_reconstruction(seed):
     assert sum(errs.values()) == len(edges) and set(errs) <= {0, 1}, errs
 
 
+@pytest.mark.parametrize("seed", range(8))
+def test_uart_pair_is_exact(seed):
+    """Two edge_stamp copies, the second entered at lo_late/hi_late (one cycle
+    behind): the earlier of the two times (late + 1) is the edge's cycle, +0,
+    after the same constant offset as one copy (checker_core.h, uart_pair)."""
+    prog = programs()["edge_stamp"]
+    rng = random.Random(200 + seed)
+    edges, t = [], 20 + rng.randrange(8)
+    for _ in range(300):
+        t += rng.randint(4, 300)
+        edges.append(t)
+    start = seed % 2
+    pio = piosim.Pio()
+    a, b = piosim.SM(pio, prog), piosim.SM(pio, prog)
+    pio.sms = [a, b]
+    for sm, lab in ((a, ""), (b, "_late")):
+        sm.jmp_pin, sm.autopush, sm.push_th, sm.in_right = 5, True, 32, False
+        sm.x, sm.enabled, sm.pc = X0, True, sm.labels[("hi" if start else "lo") + lab]
+    lvl, k = start, 0
+    for c in range(edges[-1] + 20):
+        if k < len(edges) and c == edges[k]:
+            lvl ^= 1
+            k += 1
+        pio.clock({5: lvl})
+    assert len(a.rxf) == len(b.rxf) == len(edges)
+
+    def times(rxf):
+        out, extra = [], 0
+        for i, x in enumerate(rxf):
+            rise = (i % 2 == 0) != bool(start)
+            out.append(2 * (X0 - x) + extra - (1 if rise else 2))
+            extra += 2 if rise else 1
+        return out
+    errs = Counter(min(ta, tb + 1) - e for ta, tb, e in zip(times(a.rxf), times(b.rxf), edges))
+    assert set(errs) == {0}, errs
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_rise_stamp_periods(seed):
+    """rise_stamp (SCK): one stamp per rise, and a rise-to-rise period is
+    2 * (x_prev - x) + 3 cycles to within one cycle (checker_core.h, sck_rise)."""
+    prog = programs()["rise_stamp"]
+    rng = random.Random(100 + seed)
+    edges, t = [], 20 + rng.randrange(8)
+    for _ in range(300):
+        t += rng.randint(4, 300)
+        edges.append(t)
+    start = seed % 2
+    pio = piosim.Pio()
+    sm = piosim.SM(pio, prog)
+    pio.sms = [sm]
+    sm.jmp_pin, sm.autopush, sm.push_th, sm.in_right = 5, True, 32, False
+    sm.x, sm.enabled, sm.pc = X0, True, sm.labels["hi" if start else "lo"]
+    lvl, k = start, 0
+    for c in range(edges[-1] + 20):
+        if k < len(edges) and c == edges[k]:
+            lvl ^= 1
+            k += 1
+        pio.clock({5: lvl})
+    rises = [e for i, e in enumerate(edges) if (i % 2 == 0) != bool(start)]
+    assert len(sm.rxf) == len(rises)
+    errs = Counter(2 * (a - b) + 3 - (r1 - r0)
+                   for a, b, r0, r1 in zip(sm.rxf, list(sm.rxf)[1:], rises, rises[1:]))
+    assert set(errs) <= {-1, 0, 1}, errs
+
+
 def xiao_run(trace, arm, ppm, phase, tgt_log):
     """Run the four PIO programs over the chip's pins from clock `arm`
     sampled at 200 MHz; returns the harness input."""
@@ -84,15 +150,19 @@ def xiao_run(trace, arm, ppm, phase, tgt_log):
     pio = piosim.Pio()
     sms = {}
     for name in ("uart", "sck", "ws"):
-        sm = piosim.SM(pio, progs["edge_stamp"], name=name)
+        sm = piosim.SM(pio, progs["rise_stamp" if name == "sck" else "edge_stamp"], name=name)
         sm.jmp_pin, sm.autopush, sm.push_th, sm.in_right = GP[name], True, 32, False
         sms[name] = sm
+    # the second UART copy (PIO 1 on the XIAO, same start), one cycle behind
+    late = piosim.SM(pio, progs["edge_stamp"], name="uart_late")
+    late.jmp_pin, late.autopush, late.push_th, late.in_right = GP["uart"], True, 32, False
     spi = piosim.SM(pio, progs["spi_sniff"], name="spi")
     spi.in_base, spi.autopush, spi.push_th, spi.in_right = GP["mosi"], True, 16, False
-    pio.sms = [sms["uart"], sms["sck"], sms["ws"], spi]
+    pio.sms = [sms["uart"], late, sms["sck"], sms["ws"], spi]
     lv0 = {n: trace[arm] >> CHIP_PIN[n] & 1 for n in GP}
     for n, sm in sms.items():
         sm.x, sm.pc = X0, sm.labels["hi" if lv0[n] else "lo"]
+    late.x, late.pc = X0, late.labels["hi_late" if lv0["uart"] else "lo_late"]
     for sm in pio.sms:
         sm.enabled = True
     scale = 4 * (1 + ppm * 1e-6)          # XIAO cycles per Chronium clock
@@ -102,7 +172,9 @@ def xiao_run(trace, arm, ppm, phase, tgt_log):
         pio.clock({g: v >> CHIP_PIN[name] & 1 for name, g in GP.items()})
     lines = [f"L {lv0['uart']} {lv0['sck']} {lv0['ws']}"]
     # each SM's words, in its own order (the firmware drains each ring alone)
-    lines += [f"U {x:x}" for x in sms["uart"].rxf] + [f"S {x:x}" for x in sms["sck"].rxf]
+    assert len(sms["uart"].rxf) == len(late.rxf)
+    lines += [f"U {x:x} {y:x}" for x, y in zip(sms["uart"].rxf, late.rxf)]
+    lines += [f"S {x:x}" for x in sms["sck"].rxf]
     lines += [f"W {x:x}" for x in sms["ws"].rxf] + [f"P {x & 0xFFFF:x}" for x in spi.rxf]
     lines += i2c_events(tgt_log) + ["E"]
     return "\n".join(lines) + "\n"
