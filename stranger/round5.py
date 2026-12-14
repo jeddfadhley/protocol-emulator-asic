@@ -9,6 +9,7 @@
     python3 stranger/round5.py selftest <decoder>     # -> stranger/r5/<decoder>/selftest.txt
     python3 stranger/round5.py seal                   # -> stranger/r5/SHA256SUMS
     python3 stranger/round5.py files examiner|programmer <decoder>   # the sandbox file list
+    python3 stranger/round5.py make reviewer all <dir>      # the hand-in reviewer (added 14 Dec, ROUND5-DEVIATIONS.md)
     python3 stranger/round5.py leakscan               # -> stranger/r5/leakscan.txt (task-sheet review input)
     python3 stranger/round5.py practice-srd           # decoder dir for the practice protocol
 
@@ -132,6 +133,11 @@ def _walk(src, prefix):
     return out
 
 
+def _names():
+    return [ln.strip() for ln in open(os.path.join(HERE, "round5.txt"))
+            if ln.strip() and not ln.startswith("#")]
+
+
 def sources(role, decoder):
     """sandbox path -> the file it is a copy of (None: generated, see GENERATED)."""
     out = {f"docs/{f}": os.path.join(ROOT, "docs", f) for f in ("isa.md", "programming.md")}
@@ -159,6 +165,22 @@ def sources(role, decoder):
         out["tasks/leakscan.txt"] = os.path.join(base, "leakscan.txt")
         out["tasks/task_template.md"] = os.path.join(KIT, "task_template.md")
         out["ROUND5-PREREG.md"] = os.path.join(HERE, "ROUND5-PREREG.md")
+        del out["docs/isa.md"], out["docs/programming.md"]
+    elif role == "reviewer":            # decoder is "all": the hand-in review (ROUND5-PREREG.md, "Roles")
+        for d in _names():                  # the hand-ins (not the organiser's attempt.py shim)
+            h = os.path.join(HERE, d + SUFFIX)
+            if os.path.isdir(h):
+                out.update({k: v for k, v in _walk(h, f"stranger/{d}{SUFFIX}").items()
+                            if not k.endswith("/attempt.py")})
+            t = os.path.join(HERE, "r5", d, "TASK.md")
+            if os.path.isfile(t):
+                out[f"stranger/r5/{d}/TASK.md"] = t
+        res = os.path.join(HERE, "results-round5")
+        for f in sorted(os.listdir(res)):
+            if f.startswith("audit-") and f.endswith(".txt"):
+                out[f"stranger/results-round5/{f}"] = os.path.join(res, f)
+        out["stranger/ROUND5-PREREG.md"] = os.path.join(HERE, "ROUND5-PREREG.md")
+        out["stranger/ROUND3.md"] = os.path.join(HERE, "ROUND3.md")
         del out["docs/isa.md"], out["docs/programming.md"]
     else:
         for f in PROGRAMMER_PEMU:
@@ -251,6 +273,11 @@ def back(role, decoder, dest):
     if role == "taskreview":
         shutil.copy2(os.path.join(src, "review-tasks.md"), os.path.join(HERE, "r5", "review-tasks.md"))
         print("copied review-tasks.md -> stranger/r5/")
+        return
+    if role == "reviewer":
+        shutil.copy2(os.path.join(dest, "stranger", "results-round5", "review.md"),
+                     os.path.join(HERE, "results-round5", "review.md"))
+        print("copied review.md -> stranger/results-round5/")
         return
     out = os.path.join(HERE, "r5", decoder) if role == "examiner" else \
         os.path.join(HERE, decoder + SUFFIX)
