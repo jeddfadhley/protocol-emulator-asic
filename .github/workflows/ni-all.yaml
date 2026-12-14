@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
+
 jobs:
   matrix:
     runs-on: ubuntu-24.04
@@ -92,15 +96,24 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+      # Each prove artifact holds niall-out/<program>.json (upload-artifact roots it at the workspace,
+      # because its two paths' common parent is the workspace). Download into the workspace, so the
+      # files land in niall-out/ and not niall-out/niall-out/ (run 48915501079 found 0 that way).
       - uses: actions/download-artifact@v4
         with:
           pattern: niall-*
-          path: niall-out
+          path: .
           merge-multiple: true
       - name: Table
+        env:
+          PROGRAMS: ${{ needs.matrix.outputs.programs }}
         run: |
+          want=$(python3 -c 'import json, os; print(len(json.loads(os.environ["PROGRAMS"])))')
+          got=$(ls niall-out/*.json 2>/dev/null | wc -l)
           python3 formal/niall/table.py niall-out --counted "${{ needs.matrix.outputs.counted }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$got" = "$want" ] || { echo "::error::$got of $want program results found"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: niall-all
           path: niall-out/*.json
+          if-no-files-found: error
