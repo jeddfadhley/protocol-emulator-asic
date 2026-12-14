@@ -1,24 +1,21 @@
 """Site figures and tables built from recorded inputs and verdicts."""
 import json
+import os
 from html import escape
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1]
 ROOT = DOCS.parent
 REPO = "https://github.com/jeddfadhley/protocol-emulator-asic"
-# The revision containing the published results used throughout this report.
-REV = "3d40a5ae"  # Evidence snapshot including the second soak and the debugprobe reruns.
+# The revision the doc links point at: the commit the site is built from, so a linked page says what the site says
+# (review B12, 14 Dec: the old pin, 3d40a5ae, showed older numbers). GitHub Actions sets GITHUB_SHA; a local build links main.
+REV = os.environ.get("GITHUB_SHA", "")[:8] or "main"
 # Figure palette, design 1b (readable dark). Kept in step with the tokens in report.css.
 FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFAA55", s2="#FF7AC8")
 
 
 def source_revision(path):
-    # The verification summaries track new proof runs. Keep the underlying records pinned.
-    p = path.partition("#")[0]
-    # 14 Dec bench day: added after REV, so served from main (the files only ever get added to).
-    if p in {"docs/verification.md", "docs/timing-soundness.md", "docs/lab-2026-12-14.md"} \
-            or p.startswith("test/board/2026-12-14-lab/") or p.startswith("test/board/declarations/"):
-        return "main"
+    # Every doc and record link resolves at the build revision (REV), so the numbers match the text built with it.
     return REV
 
 

@@ -167,7 +167,7 @@ result in these documents comes from a tool, not from the AI's say-so.
   on 10 December: an audio codec, an RP2040's I²C block and an lwIP network
   stack each answered the FPGA board
   ([every result, each with its weak point](verification.md#lab-session-10-december-every-result)).
-  That evening a Mac took the board as a USB keyboard. No SPI device, and no PC Ethernet port, has been connected.
+  That evening a Mac took the board as a USB keyboard. No SPI device and no PC Ethernet port were connected then; a Pico's SPI port answered on 14 December ([lab record](lab-2026-12-14.md#spi)).
 - **Proofs instead of examples** for the properties that matter most: cycle
   exactness, FIFO safety, trap behaviour (`formal/run.sh`).
 - **Tests of the tests.** Mutation testing plants 81 hand-written bugs in

@@ -165,7 +165,9 @@ for an input that changes right at the clock edge) can only move a change by
 one clock. `rst_n` is not synchronised. A release near a clock edge can let
 some flip-flops leave reset one clock before others. After reset the engines
 are stopped and the SPI slave is idle, so the RTL suggests this is harmless.
-No simulation has tested it.
+A simulation released reset at every 0.1 ns step of the 20 ns clock: 200 of
+200 came up correctly on the RTL and on the timed gates
+(`test/test_reset_release.py`). Simulation cannot show metastability.
 
 The frequency is only as accurate as the board's crystal. The competition
 FAQ reports one demo board measured at +92 ppm, and says other boards will

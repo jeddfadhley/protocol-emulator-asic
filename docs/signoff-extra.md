@@ -114,7 +114,10 @@ aligned to the clock, whatever the hold slack. After reset the engines are
 stopped (`ctrl` and `ctrl2` reset to 0, src/pe_core.v:472-473; the engines
 run on `ctrl[0]`, `ctrl[1]` and `ctrl2`, src/pe_core.v:288,332,376). The SPI slave stays idle while CS_N is high,
 and the outputs hold their reset values. So a one-clock split release should
-not change any state. This comes from reading the RTL; no simulation tested it.
+not change any state. This comes from reading the RTL. A later simulation,
+`test/test_reset_release.py`, released reset at every 0.1 ns step of the
+20 ns clock: 200 of 200 came up correctly on the RTL and on the timed gates
+(run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452)). Simulation cannot show metastability.
 
 ## 3. Static IR drop
 

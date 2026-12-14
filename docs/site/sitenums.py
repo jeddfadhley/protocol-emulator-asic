@@ -106,17 +106,17 @@ BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 # Panel round 3: the 60 counted through Round 3 were rerun on the RTL in stranger-rtl set=blind60 (run 48399534695,
 # docs/blind-controls.md); Round 4's seven and the follow-up were not.
 BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host access over SPI: 65 decode, and the RTL "
-             "equals the model on every clock of all 68. FlexRay and LFAST fail because SPI cannot feed them fast enough; "
+             "equals the model on every clock of all 68. The FlexRay attempt and test 1's LFAST attempt fail because SPI cannot feed them fast enough as written; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
 # The canonical limits, pasted verbatim on the Verification page and the README (tools/selfcheck.py checks);
 # the long list is on Verification (docs/verification.md section 4). The write-up words its own limits section
 # ("What it does not do", six bullets); selfcheck checks its numbers.
 LIMITS = [
-    "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C; no SPI device has answered yet. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
+    "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C. A Raspberry Pi Pico's hardware SPI port exchanged data with it on 14 Dec: Chronium as device passed on its first run, and as controller it failed once and passed on the second rerun. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end. The other 8 results were inconclusive.",
-    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board and checked by one judge of the planned two; the agents could read the decoder source.",
-    "Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.",
+    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed 21 of 37 in Round 7c and 27 of 37 in the partial rerun 7d, which ran 35. The agents could read the decoder source.",
+    "Through SPI a register write takes about 220 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
     "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
 ]
@@ -150,6 +150,19 @@ N = {
     "rtl-new-pass": "46 of 50",  # intersection with the counted model passes
     "rtl-new-decoded": "47 of 50",  # includes ir_irmp
     "round6-new": "9 of 26",
+    # Rounds 7c and 7d (docs/lab-2026-12-14.md, "Blind transmitters"): the same 37 on the Basys 3, both judges (the stand-in and
+    # sigrok-cli 0.7.2 on GitHub). 7c is the first complete run and the result of record; 7d is a partial rerun after the input
+    # grounds were added (35 run; i2c and wiegand passed in 7c and were not rerun). New targets: the 37 less the 11 of
+    # stranger/SWEEP.md's 18 shipped decoders among them (am230x, dali, graycode, i2c, ir_nec, onewire_link, ps2,
+    # rgb_led_ws281x, uart, usb_signalling, wiegand) = 26, which include ir_irmp-r4 (excluded from the model score; it passed
+    # in both rounds). Shipped passes: 9 of 11 in 7c (graycode, rgb_led_ws281x failed) and 9 of 11 in 7d (i2c, wiegand not run).
+    "round7c": "21 of 37",
+    "round7c-new": "12 of 26",
+    "round7c-run": "49268770868",
+    "round7d": "27 of 37",
+    "round7d-new": "18 of 26",
+    "round7d-ran": "35",
+    "round7d-run": "49287676525",
     # Round 6 (stranger/ROUND6-BOARD-RESULTS.md): the earlier attempts on a Basys 3, pins recorded by a logic analyser,
     # 10 Dec. Stand-in judge only: the second judge did not run, so no attempt is a PASS under the pre-registered rule.
     "round6": "19 of 37",
@@ -501,6 +514,7 @@ IR_SUMMARY = (f"IR drop with {N['ir-sources']} voltage sources per net at the st
 assert N["blind-new-count"] == str(68 - int(N["blind-shipped"])), "blind-new-count"
 assert N["rtl-new-decoded"] == f"{int(N['rtl-all68'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}"
 assert N["rtl-new-pass"] == f"{int(N['blind-new-pass'].split()[0]) - (68 - int(N['rtl-all68'].split()[0]))} of {N['blind-new-count']}", "rtl-new-pass"
+assert int(N["round7c"].split()[0]) - int(N["round7c-new"].split()[0]) == 9 == int(N["round7d"].split()[0]) - int(N["round7d-new"].split()[0])
 assert int(N["round6"].split()[0]) + int(N["round6-fail"]) + int(N["round6-harness"]) == int(N["round6"].split()[2]), "round6"
 assert N["blind-new-pass"] == f"{int(N['blind-counted'].split()[0]) - int(N['blind-shipped'])} of {N['blind-new-count']}", "blind-new-pass"
 
