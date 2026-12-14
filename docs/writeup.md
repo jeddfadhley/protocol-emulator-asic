@@ -178,7 +178,7 @@ A scope can catch a late edge. It can’t try every message.
 ## What the checks caught
 
 - In gate-level simulation a pin fell as reset released it, prompting an [RTL fix](verification.md#3-two-bugs-found-by-verification).
-- On the board, WS2812 decoded correctly despite violating the datasheet. [Retiming the firmware](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622) broke the proof, exposing a [test harness](https://github.com/jeddfadhley/protocol-emulator-asic/commit/64a7360e) that still expected the old timing. The original verdict stays FAIL.
+- On the board, WS2812 decoded correctly despite violating the datasheet. The firmware was retimed ([first](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622), [then](https://github.com/jeddfadhley/protocol-emulator-asic/commit/e6facf3d)) and later [given equal 11-tick bits](https://github.com/jeddfadhley/protocol-emulator-asic/commit/97810b8c). That broke the proof, exposing a [test harness](https://github.com/jeddfadhley/protocol-emulator-asic/commit/64a7360e) that still expected the old timing. The original verdict stays FAIL.
 - At 1,562,500 Bd the UART receiver saw 4 stray bytes and 1 overflow. The cause remains unknown. A later [paced test](../test/board/2026-12-11-uart-debugprobe-paced-57870/README.md) passed at 57,870 Bd.
 
 On 9–10 December, [4 of the 13 published board records](../test/board/README.md) were FAILs, one a deliberate negative test.

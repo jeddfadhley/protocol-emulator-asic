@@ -314,10 +314,10 @@ def board_reflex(phone=False):
             "8 of 20,000 edges came exactly one clock later; they lie in a second band by the same rule, the one case the "
             "proof allows.", W=width)
     if phone:
-        s.title(16, 28, "The answer arrives inside")
-        s.title(16, 48, "one clock, whatever the host does")
+        s.title(16, 28, "The response window")
+        s.title(16, 48, "is one clock wide")
     else:
-        s.title(16, 30, "The answer arrives inside one clock, whatever the host does")
+        s.title(16, 30, "The response window is one clock wide")
     x0, x1 = (16, 324) if phone else (236, 776)
     lo, hi = 65, 120
     X = lambda ns: x0 + (ns - lo) / (hi - lo) * (x1 - x0)
