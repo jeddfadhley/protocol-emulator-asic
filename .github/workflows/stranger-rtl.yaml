@@ -17,7 +17,15 @@
 # the model, the gate level from the RTL, or a verdict differs from the one
 # published in stranger/rule8-verdicts.txt.
 #
+# set=round5 (Round 5, judge 4, stranger/ROUND5-PREREG.md; added 14 Dec, see
+# stranger/ROUND5-DEVIATIONS.md): the hand-ins listed in
+# stranger/results-round5/rtl-list.txt (those that pass judge 1), RTL only,
+# one job each; first checks that src/ and sw/pemu/model.py equal the lock
+# commit (lock_ref, 05ab6850). The summary tabulates every RTL verdict and
+# compares it with the model's PASS; it does not fail on a difference.
+#
 # Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
+#      gh workflow run stranger-rtl.yaml --ref stranger-round5 -f set=round5
 name: stranger-rtl
 
 on:
@@ -31,6 +39,15 @@ on:
         description: 'gate level: clocks per attempt at most (0 = no cap)'
         type: string
         default: '1000000'
+      set:
+        description: 'rule8 (published rule-8 groups) or round5 (Round 5 judge 4, RTL only)'
+        type: choice
+        options: [rule8, round5]
+        default: rule8
+      lock_ref:
+        description: 'set=round5: the commit whose src/ and model must equal this one'
+        type: string
+        default: '05ab6850'
   workflow_call:
     inputs:
       ref:
@@ -73,14 +90,37 @@ env:
   GL_CAP: ${{ inputs.gl_cap || '1000000' }}
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.m.outputs.groups }}
+      slots: ${{ steps.m.outputs.slots }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - id: m
+        env:
+          SET: ${{ inputs.set || 'rule8' }}
+        run: |
+          if [ "$SET" = round5 ]; then
+            n=$(grep -v '^#' stranger/results-round5/rtl-list.txt | grep -c .)
+            echo 'groups=["round5"]' >> "$GITHUB_OUTPUT"
+          else
+            n=10
+            echo 'groups=["test1","test2","v5run"]' >> "$GITHUB_OUTPUT"
+          fi
+          echo "slots=$(python3 -c "import json,sys;print(json.dumps(['a%d'%i for i in range(int(sys.argv[1]))]))" "$n")" >> "$GITHUB_OUTPUT"
+
   attempt:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        group: [test1, test2, v5run]
-        proto: [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+        proto: ${{ fromJSON(needs.plan.outputs.slots) }}
     name: ${{ matrix.group }} ${{ matrix.proto }}
     steps:
       - uses: actions/checkout@v6
@@ -94,11 +134,16 @@ jobs:
           GROUP: ${{ matrix.group }}
           SLOT: ${{ matrix.proto }}
           ATTEMPTS_REF: ${{ inputs.attempts_ref || 'origin/v5-stranger' }}
+          LOCK_REF: ${{ inputs.lock_ref || '05ab6850' }}
         run: |
           k=${SLOT#a}
           case $GROUP in
             test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
             test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
+            round5) list=$(grep -v '^#' stranger/results-round5/rtl-list.txt | grep .); dir=stranger
+                    git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+                      || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+                    mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt ;;
             v5run) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=v5run/stranger
                    mkdir -p v5run && git archive "$ATTEMPTS_REF" stranger | tar -x -C v5run ;;
           esac
@@ -140,7 +185,7 @@ jobs:
           tail -3 out/$PROTO.rtl.log
 
       - name: Gate-level netlist and cell models from the gds run
-        if: ${{ !inputs.rtl_only }}
+        if: ${{ !inputs.rtl_only && inputs.set != 'round5' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -159,7 +204,7 @@ jobs:
           curl -fsSL "$B/${C}_io/verilog/${C}_io.v" -o $L/${C}_io/verilog/${C}_io.v
 
       - name: Gate level (Icarus), compared with the RTL trace
-        if: ${{ !inputs.rtl_only }}
+        if: ${{ !inputs.rtl_only && inputs.set != 'round5' }}
         env:
           PROTO: ${{ steps.which.outputs.proto }}
           DIR: ${{ steps.which.outputs.dir }}
@@ -172,7 +217,7 @@ jobs:
         if: always()
         env:
           GROUP: ${{ matrix.group }}
-          RTL_ONLY: ${{ inputs.rtl_only }}
+          RTL_ONLY: ${{ inputs.rtl_only || inputs.set == 'round5' }}
         run: |
           mkdir -p up/$GROUP && cp out/*.json out/*.log out/*.txt up/$GROUP/ 2>/dev/null || true
           if [ "$RTL_ONLY" != true ]; then cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true; fi
@@ -196,7 +241,17 @@ jobs:
           pattern: stranger-rtl-*
           path: up
           merge-multiple: true
+      - name: Table (set=round5)
+        if: ${{ inputs.set == 'round5' }}
+        shell: bash
+        run: |
+          # every hand-in in rtl-list.txt passed judge 1 (the model)
+          grep -v '^#' stranger/results-round5/rtl-list.txt | grep . | awk '{print "round5", $1, "rtl PASS"}' > up/expected.txt
+          { echo "### round5 (RTL)"; echo; cat up/round5/lock.txt 2>/dev/null | head -1; echo
+            python3 test/stranger_rtl.py --table up/round5 || true; echo
+            python3 test/stranger_rtl.py --check up up/expected.txt || true; } | tee round5-rtl.md >> "$GITHUB_STEP_SUMMARY"
       - name: Table
+        if: ${{ inputs.set != 'round5' }}
         shell: bash
         env:
           RTL_ONLY: ${{ inputs.rtl_only }}
