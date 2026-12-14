@@ -293,11 +293,11 @@ def test_xiao_uart_hw_both_directions(link, tmp_path, baud, n):
     assert rc == 0, out.getvalue()
     fwd, rev = evidence(tmp_path)["rates"]
     assert fwd["direction"] == "chip -> XIAO" and fwd["chip_pin"] == 12
-    assert rev["direction"] == "XIAO -> chip" and rev["chip_pin"] == 9
+    assert rev["direction"] == "sender -> chip" and rev["chip_pin"] == 9
     for r in (fwd, rev):
         assert r["byte_errors"] == 0 and r["bytes_received"] == n
         assert r["sha256_sent"] == r["sha256_received"] == r["sha256_xiao"]
-    assert "XIAO -> chip" in out.getvalue() and "GO: 1 rates" in out.getvalue()
+    assert "sender -> chip" in out.getvalue() and "GO: 1 rates" in out.getvalue()
 
 
 def test_xiao_uart_hw_forward_alone_from_the_command_line(link, tmp_path):
