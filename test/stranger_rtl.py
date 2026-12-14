@@ -20,6 +20,11 @@ OUT/<proto>.<rtl|gl>.json. Exit status 1 if any attempt fails.
 
 The make runs need a build directory without spaces (Verilator refuses
 one): --build (default: $TMPDIR/pemu-stranger-build-<sim>[-gl]).
+
+Round 4's attempts (names ending -r4) are judged by round 4's own judge:
+stranger/judge.py and the seed and list files beside it, as they were at
+R4_REF (git show, so the checkout needs that commit's history); the judge on
+HEAD has changed since. --judge-ref REF uses REF for every attempt instead.
 """
 import argparse
 import concurrent.futures as cf
@@ -32,6 +37,33 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+R4_REF = "0c807580"     # origin/stranger-round4: round 4's attempts and its judge.py
+
+
+def judge_at(ref, dest):
+    """stranger/judge.py and the stranger/*.txt files it reads, as they were
+    at `ref`, into dest/stranger/; returns the judge's path. Raises if the
+    commit is not in this checkout."""
+    names = subprocess.run(["git", "-C", ROOT, "ls-tree", "--name-only", ref, "stranger/"],
+                           capture_output=True, text=True, check=True).stdout.split()
+    d = os.path.join(dest, "stranger")
+    os.makedirs(d, exist_ok=True)
+    for n in names:
+        if n == "stranger/judge.py" or n.endswith(".txt"):
+            data = subprocess.run(["git", "-C", ROOT, "show", f"{ref}:{n}"],
+                                  capture_output=True, check=True).stdout
+            with open(os.path.join(d, os.path.basename(n)), "wb") as f:
+                f.write(data)
+    path = os.path.join(d, "judge.py")
+    if not os.path.exists(path):
+        raise SystemExit(f"no stranger/judge.py at {ref}")
+    return path
+
+
+def judge_ref(proto, a):
+    if a.judge_ref:
+        return a.judge_ref
+    return R4_REF if proto.endswith("-r4") else None
 
 
 def drawn(name):
@@ -47,6 +79,7 @@ def drawn(name):
 def run_one(proto, a, build):
     env = dict(os.environ, PWD=a.test_dir, STRANGER=proto, STRANGER_DIR=os.path.abspath(a.dir),
                STRANGER_OUT=os.path.abspath(a.out), STRANGER_CAP=str(a.cap or 0),
+               STRANGER_JUDGE=a.judges.get(judge_ref(proto, a), ""),
                COMPILE_ARGS="-DNO_DUMP",   # no waveform (appended to by test/Makefile)
                COCOTB_RESULTS_FILE=os.path.join(os.path.abspath(a.out), f"{proto}.{a.level}.xml"))
     cmd = ["make", "-s", f"SIM={a.sim}", f"SIM_BUILD={build}",
@@ -126,6 +159,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "stranger_out"))
     ap.add_argument("--cap", type=int, default=0)
     ap.add_argument("--build", default="")
+    ap.add_argument("--judge-ref", default="", help="judge every attempt with stranger/judge.py at this "
+                    "commit (default: HEAD's, and R4_REF's for round 4)")
     ap.add_argument("--table", metavar="OUT")
     ap.add_argument("--check", nargs=2, metavar=("UP", "VERDICTS"))
     a = ap.parse_args()
@@ -149,6 +184,10 @@ def main():
     build = a.build or os.path.join(tempfile.gettempdir(),
                                     f"pemu-stranger-build-{a.sim}" + ("-gl" if a.gates else ""))
     protos = [p for w in a.what for p in drawn(w)]
+    a.judges = {}
+    for ref in sorted({judge_ref(p, a) for p in protos} - {None}):
+        a.judges[ref] = judge_at(ref, tempfile.mkdtemp(prefix=f"pemu-judge-{ref}-"))
+        print(f"judge for {ref}: {a.judges[ref]}", flush=True)
     # build once (an empty test filter), then run in parallel on that build
     subprocess.call(["make", "-s", f"SIM={a.sim}", f"SIM_BUILD={build}",
                      "COCOTB_TEST_MODULES=test_stranger_rtl", "COCOTB_TEST_FILTER=__nothing__",
