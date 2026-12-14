@@ -1,0 +1,8 @@
+65750-81960 ir_irmp: packet: "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -"
+86960-103620 ir_irmp: packet: "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -"
+108610-124600 ir_irmp: packet: "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -"
+129600-146710 ir_irmp: packet: "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -"
+151710-168370 ir_irmp: packet: "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -"
+173360-189360 ir_irmp: packet: "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -"
+194350-210790 ir_irmp: packet: "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -"
+215790-232450 ir_irmp: packet: "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"

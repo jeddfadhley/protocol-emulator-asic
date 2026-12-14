@@ -1,0 +1,9 @@
+attempt: stranger/pjdl-r4
+attempt_ref: 0c807580
+capture: stream 5 MHz, 25186015 samples, XIAO GP0-GP3 = D2-D5
+decoder: pjdl
+host_link: pyftdi/libusb
+seed: pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e
+source: board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)
+try: 1
+wiring: D2<-pin 0, D3<-pin 8, D4<-pin 9, D5<-pin 12

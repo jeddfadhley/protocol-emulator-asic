@@ -1,0 +1,163 @@
+{
+ "name": "ir_irmp-r4",
+ "round": "round4",
+ "ref": "0c807580",
+ "seed": "ir_irmp-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25328420,
+ "try": 1,
+ "folder": "ir_irmp-r4.try1",
+ "decoder": "ir_irmp",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T12:15:28+0000",
+ "loadavg_1m": 1.69,
+ "scenario_s": 0.08,
+ "sync_to_scenario_start_s": 0.0041,
+ "sync_to_scenario_end_s": 0.084,
+ "capture_window_s": 5.065684,
+ "host_writes": 49,
+ "host_reads": 26,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (17152 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (5472 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 41482",
+  "cli: Received SR_DF_END.",
+  "Device only sent 25328416 samples.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25328416,
+  "raw_changes": 544,
+  "first_sample_kept": 0,
+  "judged_samples": 329333,
+  "decoder_samplerate": 200000.0,
+  "verdict": "PASS",
+  "expected": 8,
+  "decoded": 8,
+  "in_order": 8,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "ir_irmp-r4",
+  "file": "ir_irmp-r4.try1/captures/ir_irmp-r4.sr",
+  "samples": 329333,
+  "samplerate_given": 200000.0,
+  "samplerate": 200000,
+  "stack": [
+   {
+    "id": "ir_irmp",
+    "channels": {
+     "ir": "uio0"
+    },
+    "options": {
+     "polarity": "active-low"
+    }
+   }
+  ],
+  "P": "ir_irmp:ir=uio0:polarity=active-low",
+  "A": "ir_irmp",
+  "used": [
+   "*=packet"
+  ],
+  "standin": [
+   [
+    65750,
+    81960,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -"
+   ],
+   [
+    86960,
+    103620,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -"
+   ],
+   [
+    108610,
+    124600,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -"
+   ],
+   [
+    129600,
+    146710,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -"
+   ],
+   [
+    151710,
+    168370,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -"
+   ],
+   [
+    173360,
+    189360,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -"
+   ],
+   [
+    194350,
+    210790,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -"
+   ],
+   [
+    215790,
+    232450,
+    "ir_irmp",
+    "packet",
+    "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+   ]
+  ],
+  "check": "ir_irmp-r4",
+  "want": [
+   "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -",
+   "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -",
+   "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -",
+   "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -",
+   "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -",
+   "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -",
+   "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -",
+   "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+  ],
+  "annotation": "packet",
+  "standin_verdict": "PASS"
+ }
+}

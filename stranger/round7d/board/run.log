@@ -1,0 +1,63 @@
+2026-12-14 12:10:01 round7d run, pre-registration fb3e6f75caab4e9a62e4d02dd70d31592f2c8161, groups [1]
+2026-12-14 12:10:02 link: {"writes": 2000, "write_s": 0.1634, "writes_per_s": 12238.4, "data_bytes_per_s": 24476.7, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0499, "reads": 200, "read_s": 0.2, "read_round_trip_ms": 1.0, "identify_rtt_ms_median": 0.999, "identify_rtt_ms_max": 1.057, "driver": "pyftdi/libusb", "url": "ftdi://0x0403:0x6010/2", "latency_timer_ms": 1, "pyftdi": "0.57.2", "pyusb": "1.3.1", "latency_timer_readback_ms": 1, "latency_timer_after_setup_ms": 1}
+2026-12-14 12:10:02 group 1: load average 2.16; wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JB1 (pin 8), XIAO D8 (GP2, D4) <- JB2 (pin 9), XIAO D10 (GP3, D5) <- JB7 (pin 12); attempts ['usb_power_delivery', 'morse', 'rc_encode', 'em4305', 'ir_sirc', 'ir_rc6', 't55xx', 'dsi', 'caliper', 'counter', 'dcf77', 'em4100', 'miller', 'ook', 'sae_j1850_vpw', 'sdq', 'spdif', 'stepper_motor', 'am230x', 'dali', 'ir_nec', 'onewire_link', 'ps2', 'rgb_led_ws281x', 'uart', 'usb_signalling', 'pjdl-r4', 'qi-r4', 'ir_rc5-r4', 'ir_irmp-r4']
+2026-12-14 12:10:08 group 1 wiring check 1 PASS: {'pins': [0, 8, 9, 12], 'rises': [[105149], [168996], [240501], [312701]], 'file': 'wiring-group1.sr'}
+2026-12-14 12:10:08 group 1 inputs check 1 FAIL: {'pin_in': '0x8eff', 'pin_out': '0x7f00', 'inputs_high': [9, 10, 11, 15], 'outputs_high_after_reset': [8, 9, 10, 11, 12, 13, 14]}
+2026-12-14 12:12:37 group 1 inputs check 2 PASS: {'pin_in': '0x00ff', 'pin_out': '0x0000', 'inputs_high': [], 'outputs_high_after_reset': []}
+2026-12-14 12:12:37 usb_power_delivery try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-14 12:12:44 morse try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.992}
+2026-12-14 12:12:50 rc_encode try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:12:57 em4305 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.004}
+2026-12-14 12:13:06 ir_sirc try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.986}
+2026-12-14 12:13:13 ir_rc6 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-14 12:13:20 t55xx try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-14 12:13:30 dsi try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-14 12:13:38 caliper try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.991}
+2026-12-14 12:13:45 counter try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.004}
+2026-12-14 12:13:45 counter: try 1: harness: capture too short: the scenario ended 0.018 s after the capture started, the window is 0.013 s
+2026-12-14 12:13:45 counter try 2: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:13:46 counter: try 2: harness: capture too short: the scenario ended 0.019 s after the capture started, the window is 0.013 s
+2026-12-14 12:13:46 counter try 3: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.979}
+2026-12-14 12:13:47 counter: try 3: harness: capture too short: the scenario ended 0.018 s after the capture started, the window is 0.013 s
+2026-12-14 12:13:47 counter: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-14 12:13:47 dcf77 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.989}
+2026-12-14 12:13:54 em4100 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-14 12:14:01 miller try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-14 12:14:07 ook try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-14 12:14:08 sae_j1850_vpw try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:14:15 sdq try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-14 12:14:21 spdif try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.002}
+2026-12-14 12:14:22 spdif: try 1: harness: capture too short: the scenario ended 0.030 s after the capture started, the window is 0.027 s
+2026-12-14 12:14:22 spdif try 2: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-14 12:14:23 stepper_motor try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-14 12:14:24 stepper_motor: try 1: harness: capture too short: the scenario ended 0.022 s after the capture started, the window is 0.013 s
+2026-12-14 12:14:24 stepper_motor try 2: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-14 12:14:25 stepper_motor: try 2: harness: capture too short: the scenario ended 0.023 s after the capture started, the window is 0.013 s
+2026-12-14 12:14:25 stepper_motor try 3: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.985}
+2026-12-14 12:14:26 stepper_motor: try 3: harness: capture too short: the scenario ended 0.022 s after the capture started, the window is 0.013 s
+2026-12-14 12:14:26 stepper_motor: HARNESS FAULT after 3 tries (counted in M, not in N)
+2026-12-14 12:14:26 am230x try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-14 12:14:32 dali try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-14 12:14:40 ir_nec try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-14 12:14:46 onewire_link try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:14:53 ps2 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-14 12:14:59 rgb_led_ws281x try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:15:00 uart try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-14 12:15:07 usb_signalling try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.004}
+2026-12-14 12:15:08 pjdl-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-14 12:15:15 qi-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.002}
+2026-12-14 12:15:22 ir_rc5-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:15:28 ir_irmp-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-14 12:15:35 manifest: 28 entries in /Users/jedd/IdeaProjects/pemu-round7/stranger/round7d/board/manifest.json
+2026-12-14 12:34:41 round7d run, pre-registration fb3e6f75caab4e9a62e4d02dd70d31592f2c8161, groups [2]
+2026-12-14 12:34:41 link: {"writes": 2000, "write_s": 0.1731, "writes_per_s": 11556.5, "data_bytes_per_s": 23113.0, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0472, "reads": 200, "read_s": 0.2, "read_round_trip_ms": 1.0, "identify_rtt_ms_median": 0.997, "identify_rtt_ms_max": 1.032, "driver": "pyftdi/libusb", "url": "ftdi://0x0403:0x6010/2", "latency_timer_ms": 1, "pyftdi": "0.57.2", "pyusb": "1.3.1", "latency_timer_readback_ms": 1, "latency_timer_after_setup_ms": 1}
+2026-12-14 12:34:41 group 2: load average 2.51; wire XIAO D6 (GP0, D2) <- JB1 (pin 8), XIAO D7 (GP1, D3) <- JB2 (pin 9), XIAO D8 (GP2, D4) <- JB3 (pin 10), XIAO D10 (GP3, D5) <- JB4 (pin 11); attempts ['sda2506', 'microwire', 'sle44xx', 'xy2-100', 'graycode']
+2026-12-14 12:34:44 group 2 wiring check 1 PASS: {'pins': [8, 9, 10, 11], 'rises': [[107674], [177747], [246390], [312691]], 'file': 'wiring-group2.sr'}
+2026-12-14 12:34:44 group 2 inputs check 1 FAIL: {'pin_in': '0x8fff', 'pin_out': '0x7f00', 'inputs_high': [9, 10, 11, 15], 'outputs_high_after_reset': [8, 9, 10, 11, 12, 13, 14]}
+2026-12-14 12:35:39 group 2 inputs check 2 PASS: {'pin_in': '0x01ff', 'pin_out': '0x0000', 'inputs_high': [], 'outputs_high_after_reset': []}
+2026-12-14 12:35:39 sda2506 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-14 12:35:46 microwire try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.004}
+2026-12-14 12:35:47 sle44xx try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.996}
+2026-12-14 12:35:54 xy2-100 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-14 12:35:55 graycode try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-14 12:36:01 manifest: 33 entries in /Users/jedd/IdeaProjects/pemu-round7/stranger/round7d/board/manifest.json

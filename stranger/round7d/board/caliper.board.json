@@ -1,0 +1,226 @@
+{
+ "name": "caliper",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "seed": "caliper:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25065950,
+ "try": 1,
+ "folder": "caliper.try1",
+ "decoder": "caliper",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T12:13:38+0000",
+ "loadavg_1m": 1.65,
+ "scenario_s": 0.017,
+ "sync_to_scenario_start_s": 0.0039,
+ "sync_to_scenario_end_s": 0.021,
+ "capture_window_s": 5.01319,
+ "host_writes": 53,
+ "host_reads": 8,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (2560 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (6232 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 41666",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25065950,
+  "raw_changes": 798,
+  "first_sample_kept": 0,
+  "judged_samples": 187844,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "PASS",
+  "expected": 16,
+  "decoded": 16,
+  "in_order": 16,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "caliper",
+  "file": "caliper.try1/captures/caliper.sr",
+  "samples": 187844,
+  "samplerate_given": 5000000.0,
+  "samplerate": 5000000,
+  "stack": [
+   {
+    "id": "caliper",
+    "channels": {
+     "clk": "uo0",
+     "data": "uo1"
+    },
+    "options": {}
+   }
+  ],
+  "P": "caliper:clk=uo0:data=uo1",
+  "A": "caliper",
+  "used": [
+   "*=measurement"
+  ],
+  "standin": [
+   [
+    49753,
+    50928,
+    "caliper",
+    "measurement",
+    "21.1515in"
+   ],
+   [
+    51448,
+    52423,
+    "caliper",
+    "measurement",
+    "486.05mm"
+   ],
+   [
+    56629,
+    58039,
+    "caliper",
+    "measurement",
+    "-31.652in"
+   ],
+   [
+    58534,
+    59429,
+    "caliper",
+    "measurement",
+    "23.61mm"
+   ],
+   [
+    61914,
+    62799,
+    "caliper",
+    "measurement",
+    "18.317in"
+   ],
+   [
+    63314,
+    64249,
+    "caliper",
+    "measurement",
+    "12.274in"
+   ],
+   [
+    66329,
+    67184,
+    "caliper",
+    "measurement",
+    "-2.1865in"
+   ],
+   [
+    67634,
+    68684,
+    "caliper",
+    "measurement",
+    "609.82mm"
+   ],
+   [
+    70554,
+    71579,
+    "caliper",
+    "measurement",
+    "495.35mm"
+   ],
+   [
+    72414,
+    73269,
+    "caliper",
+    "measurement",
+    "-484.25mm"
+   ],
+   [
+    74999,
+    75844,
+    "caliper",
+    "measurement",
+    "17.1565in"
+   ],
+   [
+    76164,
+    76949,
+    "caliper",
+    "measurement",
+    "-604.67mm"
+   ],
+   [
+    80259,
+    81174,
+    "caliper",
+    "measurement",
+    "27.628in"
+   ],
+   [
+    81719,
+    82604,
+    "caliper",
+    "measurement",
+    "-1.689in"
+   ],
+   [
+    85124,
+    86099,
+    "caliper",
+    "measurement",
+    "-24.612in"
+   ],
+   [
+    86874,
+    87829,
+    "caliper",
+    "measurement",
+    "478.01mm"
+   ]
+  ],
+  "check": "caliper",
+  "want": [
+   "21.1515in",
+   "486.05mm",
+   "-31.652in",
+   "23.61mm",
+   "18.317in",
+   "12.274in",
+   "-2.1865in",
+   "609.82mm",
+   "495.35mm",
+   "-484.25mm",
+   "17.1565in",
+   "-604.67mm",
+   "27.628in",
+   "-1.689in",
+   "-24.612in",
+   "478.01mm"
+  ],
+  "annotation": "measurement",
+  "standin_verdict": "PASS"
+ }
+}

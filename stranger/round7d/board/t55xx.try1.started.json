@@ -1,0 +1,16 @@
+{
+ "name": "t55xx",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "t55xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 1000000.0,
+ "samples": 5281574,
+ "try": 1,
+ "folder": "t55xx.try1",
+ "decoder": "t55xx",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T12:13:20+0000",
+ "loadavg_1m": 2.02
+}

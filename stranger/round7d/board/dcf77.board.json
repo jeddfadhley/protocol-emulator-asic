@@ -1,0 +1,1771 @@
+{
+ "name": "dcf77",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "seed": "dcf77:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25181000,
+ "try": 1,
+ "folder": "dcf77.try1",
+ "decoder": "dcf77",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T12:13:47+0000",
+ "loadavg_1m": 2.89,
+ "scenario_s": 0.044,
+ "sync_to_scenario_start_s": 0.0039,
+ "sync_to_scenario_end_s": 0.048,
+ "capture_window_s": 5.0362,
+ "host_writes": 83,
+ "host_reads": 26,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (8960 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 40911",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25181000,
+  "raw_changes": 355,
+  "first_sample_kept": 17172,
+  "judged_samples": 380001,
+  "decoder_samplerate": 1000.0,
+  "verdict": "FAIL",
+  "expected": 177,
+  "decoded": 118,
+  "in_order": 2,
+  "problems": [],
+  "want_head": [
+   "Bit 0: 0",
+   "Bit 1: 0",
+   "Bit 2: 0",
+   "Bit 3: 0",
+   "Bit 4: 0",
+   "Bit 5: 0",
+   "Bit 6: 1",
+   "Bit 7: 0"
+  ],
+  "got_head": [
+   "Bit 0: 0",
+   "Bit 1: 1",
+   "Bit 2: 0",
+   "Bit 3: 0",
+   "Bit 4: 1",
+   "Bit 5: 1",
+   "Bit 6: 1",
+   "Bit 7: 1"
+  ]
+ },
+ "manifest_entry": {
+  "name": "dcf77",
+  "file": "dcf77.try1/captures/dcf77.sr",
+  "samples": 380001,
+  "samplerate_given": 1000.0,
+  "samplerate": 1000,
+  "stack": [
+   {
+    "id": "dcf77",
+    "channels": {
+     "data": "uo0"
+    },
+    "options": {}
+   }
+  ],
+  "P": "dcf77:data=uo0",
+  "A": "dcf77",
+  "used": [
+   "*=raw-bit"
+  ],
+  "standin": [
+   [
+    100000,
+    100100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 0: 0"
+   ],
+   [
+    101000,
+    101100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 1: 0"
+   ],
+   [
+    102000,
+    102100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 2: 0"
+   ],
+   [
+    103000,
+    103100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 3: 0"
+   ],
+   [
+    104000,
+    104100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 4: 0"
+   ],
+   [
+    105000,
+    105100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 5: 0"
+   ],
+   [
+    106000,
+    106200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 6: 1"
+   ],
+   [
+    107000,
+    107100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 7: 0"
+   ],
+   [
+    108000,
+    108200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 8: 1"
+   ],
+   [
+    109000,
+    109100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 9: 0"
+   ],
+   [
+    110000,
+    110200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 10: 1"
+   ],
+   [
+    111000,
+    111100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 11: 0"
+   ],
+   [
+    112000,
+    112100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 12: 0"
+   ],
+   [
+    113000,
+    113200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 13: 1"
+   ],
+   [
+    114000,
+    114100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 14: 0"
+   ],
+   [
+    115000,
+    115200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 15: 1"
+   ],
+   [
+    116000,
+    116100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 16: 0"
+   ],
+   [
+    117000,
+    117200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 17: 1"
+   ],
+   [
+    118000,
+    118100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 18: 0"
+   ],
+   [
+    119000,
+    119100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 19: 0"
+   ],
+   [
+    120000,
+    120200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 20: 1"
+   ],
+   [
+    121000,
+    121100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 21: 0"
+   ],
+   [
+    122000,
+    122100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 22: 0"
+   ],
+   [
+    123000,
+    123200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 23: 1"
+   ],
+   [
+    124000,
+    124100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 24: 0"
+   ],
+   [
+    125000,
+    125200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 25: 1"
+   ],
+   [
+    126000,
+    126200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 26: 1"
+   ],
+   [
+    127000,
+    127100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 27: 0"
+   ],
+   [
+    128000,
+    128200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 28: 1"
+   ],
+   [
+    129000,
+    129200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 29: 1"
+   ],
+   [
+    130000,
+    130100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 30: 0"
+   ],
+   [
+    131000,
+    131100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 31: 0"
+   ],
+   [
+    132000,
+    132100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 32: 0"
+   ],
+   [
+    133000,
+    133100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 33: 0"
+   ],
+   [
+    134000,
+    134100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 34: 0"
+   ],
+   [
+    135000,
+    135200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 35: 1"
+   ],
+   [
+    136000,
+    136200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 36: 1"
+   ],
+   [
+    137000,
+    137100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 37: 0"
+   ],
+   [
+    138000,
+    138100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 38: 0"
+   ],
+   [
+    139000,
+    139200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 39: 1"
+   ],
+   [
+    140000,
+    140100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 40: 0"
+   ],
+   [
+    141000,
+    141100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 41: 0"
+   ],
+   [
+    142000,
+    142200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 42: 1"
+   ],
+   [
+    143000,
+    143200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 43: 1"
+   ],
+   [
+    144000,
+    144200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 44: 1"
+   ],
+   [
+    145000,
+    145100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 45: 0"
+   ],
+   [
+    146000,
+    146100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 46: 0"
+   ],
+   [
+    147000,
+    147100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 47: 0"
+   ],
+   [
+    148000,
+    148100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 48: 0"
+   ],
+   [
+    149000,
+    149200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 49: 1"
+   ],
+   [
+    150000,
+    150200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 50: 1"
+   ],
+   [
+    151000,
+    151100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 51: 0"
+   ],
+   [
+    152000,
+    152200,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 52: 1"
+   ],
+   [
+    153000,
+    153100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 53: 0"
+   ],
+   [
+    154000,
+    154100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 54: 0"
+   ],
+   [
+    155000,
+    155100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 55: 0"
+   ],
+   [
+    156000,
+    156100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 56: 0"
+   ],
+   [
+    157000,
+    157100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 57: 0"
+   ],
+   [
+    158000,
+    158100,
+    "dcf77",
+    "unknown-bit",
+    "Unknown bit 58: 0"
+   ],
+   [
+    160000,
+    160100,
+    "dcf77",
+    "raw-bit",
+    "Bit 0: 0"
+   ],
+   [
+    160000,
+    160100,
+    "dcf77",
+    "start-of-minute",
+    "Start of minute (always 0)"
+   ],
+   [
+    161000,
+    161200,
+    "dcf77",
+    "raw-bit",
+    "Bit 1: 1"
+   ],
+   [
+    161000,
+    174100,
+    "dcf77",
+    "special-bit",
+    "Special bits: 00000011111001"
+   ],
+   [
+    162000,
+    162100,
+    "dcf77",
+    "raw-bit",
+    "Bit 2: 0"
+   ],
+   [
+    163000,
+    163100,
+    "dcf77",
+    "raw-bit",
+    "Bit 3: 0"
+   ],
+   [
+    164000,
+    164200,
+    "dcf77",
+    "raw-bit",
+    "Bit 4: 1"
+   ],
+   [
+    165000,
+    165200,
+    "dcf77",
+    "raw-bit",
+    "Bit 5: 1"
+   ],
+   [
+    166000,
+    166200,
+    "dcf77",
+    "raw-bit",
+    "Bit 6: 1"
+   ],
+   [
+    167000,
+    167200,
+    "dcf77",
+    "raw-bit",
+    "Bit 7: 1"
+   ],
+   [
+    168000,
+    168200,
+    "dcf77",
+    "raw-bit",
+    "Bit 8: 1"
+   ],
+   [
+    169000,
+    169100,
+    "dcf77",
+    "raw-bit",
+    "Bit 9: 0"
+   ],
+   [
+    170000,
+    170100,
+    "dcf77",
+    "raw-bit",
+    "Bit 10: 0"
+   ],
+   [
+    171000,
+    171100,
+    "dcf77",
+    "raw-bit",
+    "Bit 11: 0"
+   ],
+   [
+    172000,
+    172100,
+    "dcf77",
+    "raw-bit",
+    "Bit 12: 0"
+   ],
+   [
+    173000,
+    173100,
+    "dcf77",
+    "raw-bit",
+    "Bit 13: 0"
+   ],
+   [
+    174000,
+    174100,
+    "dcf77",
+    "raw-bit",
+    "Bit 14: 0"
+   ],
+   [
+    175000,
+    175100,
+    "dcf77",
+    "raw-bit",
+    "Bit 15: 0"
+   ],
+   [
+    175000,
+    175100,
+    "dcf77",
+    "call-bit",
+    "Call bit: not set"
+   ],
+   [
+    176000,
+    176200,
+    "dcf77",
+    "raw-bit",
+    "Bit 16: 1"
+   ],
+   [
+    176000,
+    176200,
+    "dcf77",
+    "summer-time",
+    "Summer time announcement: active"
+   ],
+   [
+    177000,
+    177200,
+    "dcf77",
+    "raw-bit",
+    "Bit 17: 1"
+   ],
+   [
+    177000,
+    177200,
+    "dcf77",
+    "cest",
+    "CEST: in effect"
+   ],
+   [
+    178000,
+    178100,
+    "dcf77",
+    "raw-bit",
+    "Bit 18: 0"
+   ],
+   [
+    178000,
+    178100,
+    "dcf77",
+    "cet",
+    "CET: not in effect"
+   ],
+   [
+    179000,
+    179100,
+    "dcf77",
+    "raw-bit",
+    "Bit 19: 0"
+   ],
+   [
+    179000,
+    179100,
+    "dcf77",
+    "leap-second",
+    "Leap second announcement: not active"
+   ],
+   [
+    180000,
+    180200,
+    "dcf77",
+    "raw-bit",
+    "Bit 20: 1"
+   ],
+   [
+    180000,
+    180200,
+    "dcf77",
+    "start-of-time",
+    "Start of encoded time (always 1)"
+   ],
+   [
+    181000,
+    181201,
+    "dcf77",
+    "raw-bit",
+    "Bit 21: 1"
+   ],
+   [
+    181000,
+    187201,
+    "dcf77",
+    "minute",
+    "Minutes: 53"
+   ],
+   [
+    182001,
+    182201,
+    "dcf77",
+    "raw-bit",
+    "Bit 22: 1"
+   ],
+   [
+    183001,
+    183101,
+    "dcf77",
+    "raw-bit",
+    "Bit 23: 0"
+   ],
+   [
+    184001,
+    184101,
+    "dcf77",
+    "raw-bit",
+    "Bit 24: 0"
+   ],
+   [
+    185001,
+    185201,
+    "dcf77",
+    "raw-bit",
+    "Bit 25: 1"
+   ],
+   [
+    186001,
+    186101,
+    "dcf77",
+    "raw-bit",
+    "Bit 26: 0"
+   ],
+   [
+    187001,
+    187201,
+    "dcf77",
+    "raw-bit",
+    "Bit 27: 1"
+   ],
+   [
+    188001,
+    188101,
+    "dcf77",
+    "raw-bit",
+    "Bit 28: 0"
+   ],
+   [
+    188001,
+    188101,
+    "dcf77",
+    "minute-parity",
+    "Minute parity: OK"
+   ],
+   [
+    189001,
+    189201,
+    "dcf77",
+    "raw-bit",
+    "Bit 29: 1"
+   ],
+   [
+    189001,
+    194101,
+    "dcf77",
+    "hour",
+    "Hours: 19"
+   ],
+   [
+    190001,
+    190101,
+    "dcf77",
+    "raw-bit",
+    "Bit 30: 0"
+   ],
+   [
+    191001,
+    191101,
+    "dcf77",
+    "raw-bit",
+    "Bit 31: 0"
+   ],
+   [
+    192001,
+    192201,
+    "dcf77",
+    "raw-bit",
+    "Bit 32: 1"
+   ],
+   [
+    193001,
+    193201,
+    "dcf77",
+    "raw-bit",
+    "Bit 33: 1"
+   ],
+   [
+    194001,
+    194101,
+    "dcf77",
+    "raw-bit",
+    "Bit 34: 0"
+   ],
+   [
+    195001,
+    195201,
+    "dcf77",
+    "raw-bit",
+    "Bit 35: 1"
+   ],
+   [
+    195001,
+    195201,
+    "dcf77",
+    "hour-parity",
+    "Hour parity: OK"
+   ],
+   [
+    196001,
+    196201,
+    "dcf77",
+    "raw-bit",
+    "Bit 36: 1"
+   ],
+   [
+    196001,
+    201101,
+    "dcf77",
+    "day",
+    "Day: 17"
+   ],
+   [
+    197001,
+    197201,
+    "dcf77",
+    "raw-bit",
+    "Bit 37: 1"
+   ],
+   [
+    198001,
+    198201,
+    "dcf77",
+    "raw-bit",
+    "Bit 38: 1"
+   ],
+   [
+    199001,
+    199101,
+    "dcf77",
+    "raw-bit",
+    "Bit 39: 0"
+   ],
+   [
+    200001,
+    200201,
+    "dcf77",
+    "raw-bit",
+    "Bit 40: 1"
+   ],
+   [
+    201001,
+    201101,
+    "dcf77",
+    "raw-bit",
+    "Bit 41: 0"
+   ],
+   [
+    202001,
+    202201,
+    "dcf77",
+    "raw-bit",
+    "Bit 42: 1"
+   ],
+   [
+    202001,
+    204201,
+    "dcf77",
+    "day-of-week",
+    "Day of week: 5 (Friday)"
+   ],
+   [
+    203001,
+    203101,
+    "dcf77",
+    "raw-bit",
+    "Bit 43: 0"
+   ],
+   [
+    204001,
+    204201,
+    "dcf77",
+    "raw-bit",
+    "Bit 44: 1"
+   ],
+   [
+    205001,
+    205201,
+    "dcf77",
+    "raw-bit",
+    "Bit 45: 1"
+   ],
+   [
+    205001,
+    209101,
+    "dcf77",
+    "month",
+    "Month: 7 (July)"
+   ],
+   [
+    206001,
+    206201,
+    "dcf77",
+    "raw-bit",
+    "Bit 46: 1"
+   ],
+   [
+    207001,
+    207201,
+    "dcf77",
+    "raw-bit",
+    "Bit 47: 1"
+   ],
+   [
+    208001,
+    208101,
+    "dcf77",
+    "raw-bit",
+    "Bit 48: 0"
+   ],
+   [
+    209001,
+    209101,
+    "dcf77",
+    "raw-bit",
+    "Bit 49: 0"
+   ],
+   [
+    210001,
+    210201,
+    "dcf77",
+    "raw-bit",
+    "Bit 50: 1"
+   ],
+   [
+    210001,
+    217201,
+    "dcf77",
+    "year",
+    "Year: 99"
+   ],
+   [
+    211001,
+    211101,
+    "dcf77",
+    "raw-bit",
+    "Bit 51: 0"
+   ],
+   [
+    212001,
+    212101,
+    "dcf77",
+    "raw-bit",
+    "Bit 52: 0"
+   ],
+   [
+    213001,
+    213201,
+    "dcf77",
+    "raw-bit",
+    "Bit 53: 1"
+   ],
+   [
+    214001,
+    214201,
+    "dcf77",
+    "raw-bit",
+    "Bit 54: 1"
+   ],
+   [
+    215001,
+    215101,
+    "dcf77",
+    "raw-bit",
+    "Bit 55: 0"
+   ],
+   [
+    216001,
+    216101,
+    "dcf77",
+    "raw-bit",
+    "Bit 56: 0"
+   ],
+   [
+    217001,
+    217201,
+    "dcf77",
+    "raw-bit",
+    "Bit 57: 1"
+   ],
+   [
+    218001,
+    218201,
+    "dcf77",
+    "raw-bit",
+    "Bit 58: 1"
+   ],
+   [
+    218001,
+    218201,
+    "dcf77",
+    "date-parity",
+    "Date parity: OK"
+   ],
+   [
+    220001,
+    220101,
+    "dcf77",
+    "raw-bit",
+    "Bit 0: 0"
+   ],
+   [
+    220001,
+    220101,
+    "dcf77",
+    "start-of-minute",
+    "Start of minute (always 0)"
+   ],
+   [
+    221001,
+    221101,
+    "dcf77",
+    "raw-bit",
+    "Bit 1: 0"
+   ],
+   [
+    221001,
+    234201,
+    "dcf77",
+    "special-bit",
+    "Special bits: 10000111110010"
+   ],
+   [
+    222001,
+    222201,
+    "dcf77",
+    "raw-bit",
+    "Bit 2: 1"
+   ],
+   [
+    223001,
+    223101,
+    "dcf77",
+    "raw-bit",
+    "Bit 3: 0"
+   ],
+   [
+    224001,
+    224101,
+    "dcf77",
+    "raw-bit",
+    "Bit 4: 0"
+   ],
+   [
+    225001,
+    225201,
+    "dcf77",
+    "raw-bit",
+    "Bit 5: 1"
+   ],
+   [
+    226001,
+    226201,
+    "dcf77",
+    "raw-bit",
+    "Bit 6: 1"
+   ],
+   [
+    227001,
+    227201,
+    "dcf77",
+    "raw-bit",
+    "Bit 7: 1"
+   ],
+   [
+    228001,
+    228201,
+    "dcf77",
+    "raw-bit",
+    "Bit 8: 1"
+   ],
+   [
+    229001,
+    229201,
+    "dcf77",
+    "raw-bit",
+    "Bit 9: 1"
+   ],
+   [
+    230001,
+    230101,
+    "dcf77",
+    "raw-bit",
+    "Bit 10: 0"
+   ],
+   [
+    231001,
+    231101,
+    "dcf77",
+    "raw-bit",
+    "Bit 11: 0"
+   ],
+   [
+    232001,
+    232101,
+    "dcf77",
+    "raw-bit",
+    "Bit 12: 0"
+   ],
+   [
+    233001,
+    233101,
+    "dcf77",
+    "raw-bit",
+    "Bit 13: 0"
+   ],
+   [
+    234001,
+    234201,
+    "dcf77",
+    "raw-bit",
+    "Bit 14: 1"
+   ],
+   [
+    235001,
+    235201,
+    "dcf77",
+    "raw-bit",
+    "Bit 15: 1"
+   ],
+   [
+    235001,
+    235201,
+    "dcf77",
+    "call-bit",
+    "Call bit: set"
+   ],
+   [
+    236001,
+    236101,
+    "dcf77",
+    "raw-bit",
+    "Bit 16: 0"
+   ],
+   [
+    236001,
+    236101,
+    "dcf77",
+    "summer-time",
+    "Summer time announcement: not active"
+   ],
+   [
+    237001,
+    237101,
+    "dcf77",
+    "raw-bit",
+    "Bit 17: 0"
+   ],
+   [
+    237001,
+    237101,
+    "dcf77",
+    "cest",
+    "CEST: not in effect"
+   ],
+   [
+    238001,
+    238201,
+    "dcf77",
+    "raw-bit",
+    "Bit 18: 1"
+   ],
+   [
+    238001,
+    238201,
+    "dcf77",
+    "cet",
+    "CET: in effect"
+   ],
+   [
+    239001,
+    239201,
+    "dcf77",
+    "raw-bit",
+    "Bit 19: 1"
+   ],
+   [
+    239001,
+    239201,
+    "dcf77",
+    "leap-second",
+    "Leap second announcement: active"
+   ],
+   [
+    240001,
+    240201,
+    "dcf77",
+    "raw-bit",
+    "Bit 20: 1"
+   ],
+   [
+    240001,
+    240201,
+    "dcf77",
+    "start-of-time",
+    "Start of encoded time (always 1)"
+   ],
+   [
+    241001,
+    241201,
+    "dcf77",
+    "raw-bit",
+    "Bit 21: 1"
+   ],
+   [
+    241001,
+    247101,
+    "dcf77",
+    "minute",
+    "Minutes: 19"
+   ],
+   [
+    242001,
+    242101,
+    "dcf77",
+    "raw-bit",
+    "Bit 22: 0"
+   ],
+   [
+    243001,
+    243101,
+    "dcf77",
+    "raw-bit",
+    "Bit 23: 0"
+   ],
+   [
+    244001,
+    244201,
+    "dcf77",
+    "raw-bit",
+    "Bit 24: 1"
+   ],
+   [
+    245001,
+    245201,
+    "dcf77",
+    "raw-bit",
+    "Bit 25: 1"
+   ],
+   [
+    246001,
+    246101,
+    "dcf77",
+    "raw-bit",
+    "Bit 26: 0"
+   ],
+   [
+    247001,
+    247101,
+    "dcf77",
+    "raw-bit",
+    "Bit 27: 0"
+   ],
+   [
+    248001,
+    248201,
+    "dcf77",
+    "raw-bit",
+    "Bit 28: 1"
+   ],
+   [
+    248001,
+    248201,
+    "dcf77",
+    "minute-parity",
+    "Minute parity: OK"
+   ],
+   [
+    249001,
+    249101,
+    "dcf77",
+    "raw-bit",
+    "Bit 29: 0"
+   ],
+   [
+    249001,
+    254101,
+    "dcf77",
+    "hour",
+    "Hours: 0"
+   ],
+   [
+    250001,
+    250101,
+    "dcf77",
+    "raw-bit",
+    "Bit 30: 0"
+   ],
+   [
+    251001,
+    251101,
+    "dcf77",
+    "raw-bit",
+    "Bit 31: 0"
+   ],
+   [
+    252001,
+    252101,
+    "dcf77",
+    "raw-bit",
+    "Bit 32: 0"
+   ],
+   [
+    253001,
+    253101,
+    "dcf77",
+    "raw-bit",
+    "Bit 33: 0"
+   ],
+   [
+    254001,
+    254101,
+    "dcf77",
+    "raw-bit",
+    "Bit 34: 0"
+   ],
+   [
+    255001,
+    255101,
+    "dcf77",
+    "raw-bit",
+    "Bit 35: 0"
+   ],
+   [
+    255001,
+    255101,
+    "dcf77",
+    "hour-parity",
+    "Hour parity: OK"
+   ],
+   [
+    256001,
+    256101,
+    "dcf77",
+    "raw-bit",
+    "Bit 36: 0"
+   ],
+   [
+    256001,
+    261201,
+    "dcf77",
+    "day",
+    "Day: 20"
+   ],
+   [
+    257001,
+    257101,
+    "dcf77",
+    "raw-bit",
+    "Bit 37: 0"
+   ],
+   [
+    258001,
+    258101,
+    "dcf77",
+    "raw-bit",
+    "Bit 38: 0"
+   ],
+   [
+    259001,
+    259101,
+    "dcf77",
+    "raw-bit",
+    "Bit 39: 0"
+   ],
+   [
+    260001,
+    260101,
+    "dcf77",
+    "raw-bit",
+    "Bit 40: 0"
+   ],
+   [
+    261001,
+    261201,
+    "dcf77",
+    "raw-bit",
+    "Bit 41: 1"
+   ],
+   [
+    262001,
+    262201,
+    "dcf77",
+    "raw-bit",
+    "Bit 42: 1"
+   ],
+   [
+    262001,
+    264101,
+    "dcf77",
+    "day-of-week",
+    "Day of week: 1 (Monday)"
+   ],
+   [
+    263001,
+    263101,
+    "dcf77",
+    "raw-bit",
+    "Bit 43: 0"
+   ],
+   [
+    264001,
+    264101,
+    "dcf77",
+    "raw-bit",
+    "Bit 44: 0"
+   ],
+   [
+    265001,
+    265101,
+    "dcf77",
+    "raw-bit",
+    "Bit 45: 0"
+   ],
+   [
+    265001,
+    269101,
+    "dcf77",
+    "month",
+    "Month: 4 (April)"
+   ],
+   [
+    266001,
+    266101,
+    "dcf77",
+    "raw-bit",
+    "Bit 46: 0"
+   ],
+   [
+    267001,
+    267201,
+    "dcf77",
+    "raw-bit",
+    "Bit 47: 1"
+   ],
+   [
+    268001,
+    268101,
+    "dcf77",
+    "raw-bit",
+    "Bit 48: 0"
+   ],
+   [
+    269001,
+    269101,
+    "dcf77",
+    "raw-bit",
+    "Bit 49: 0"
+   ],
+   [
+    270001,
+    270201,
+    "dcf77",
+    "raw-bit",
+    "Bit 50: 1"
+   ],
+   [
+    270001,
+    277101,
+    "dcf77",
+    "year",
+    "Year: 15"
+   ],
+   [
+    271001,
+    271101,
+    "dcf77",
+    "raw-bit",
+    "Bit 51: 0"
+   ],
+   [
+    272001,
+    272201,
+    "dcf77",
+    "raw-bit",
+    "Bit 52: 1"
+   ],
+   [
+    273001,
+    273101,
+    "dcf77",
+    "raw-bit",
+    "Bit 53: 0"
+   ],
+   [
+    274001,
+    274201,
+    "dcf77",
+    "raw-bit",
+    "Bit 54: 1"
+   ],
+   [
+    275001,
+    275101,
+    "dcf77",
+    "raw-bit",
+    "Bit 55: 0"
+   ],
+   [
+    276001,
+    276101,
+    "dcf77",
+    "raw-bit",
+    "Bit 56: 0"
+   ],
+   [
+    277001,
+    277101,
+    "dcf77",
+    "raw-bit",
+    "Bit 57: 0"
+   ],
+   [
+    278001,
+    278101,
+    "dcf77",
+    "raw-bit",
+    "Bit 58: 0"
+   ],
+   [
+    278001,
+    278101,
+    "dcf77",
+    "date-parity",
+    "Date parity: OK"
+   ]
+  ],
+  "check": "dcf77",
+  "want": [
+   "Bit 0: 0",
+   "Bit 1: 0",
+   "Bit 2: 0",
+   "Bit 3: 0",
+   "Bit 4: 0",
+   "Bit 5: 0",
+   "Bit 6: 1",
+   "Bit 7: 0",
+   "Bit 8: 1",
+   "Bit 9: 0",
+   "Bit 10: 1",
+   "Bit 11: 0",
+   "Bit 12: 0",
+   "Bit 13: 1",
+   "Bit 14: 0",
+   "Bit 15: 1",
+   "Bit 16: 0",
+   "Bit 17: 1",
+   "Bit 18: 0",
+   "Bit 19: 0",
+   "Bit 20: 1",
+   "Bit 21: 0",
+   "Bit 22: 0",
+   "Bit 23: 1",
+   "Bit 24: 0",
+   "Bit 25: 1",
+   "Bit 26: 1",
+   "Bit 27: 0",
+   "Bit 28: 1",
+   "Bit 29: 1",
+   "Bit 30: 0",
+   "Bit 31: 0",
+   "Bit 32: 0",
+   "Bit 33: 0",
+   "Bit 34: 0",
+   "Bit 35: 1",
+   "Bit 36: 1",
+   "Bit 37: 0",
+   "Bit 38: 0",
+   "Bit 39: 1",
+   "Bit 40: 0",
+   "Bit 41: 0",
+   "Bit 42: 1",
+   "Bit 43: 1",
+   "Bit 44: 1",
+   "Bit 45: 0",
+   "Bit 46: 0",
+   "Bit 47: 0",
+   "Bit 48: 0",
+   "Bit 49: 1",
+   "Bit 50: 1",
+   "Bit 51: 0",
+   "Bit 52: 1",
+   "Bit 53: 0",
+   "Bit 54: 0",
+   "Bit 55: 0",
+   "Bit 56: 0",
+   "Bit 57: 0",
+   "Bit 58: 0",
+   "Bit 0: 0",
+   "Bit 1: 1",
+   "Bit 2: 0",
+   "Bit 3: 0",
+   "Bit 4: 1",
+   "Bit 5: 1",
+   "Bit 6: 1",
+   "Bit 7: 1",
+   "Bit 8: 1",
+   "Bit 9: 0",
+   "Bit 10: 0",
+   "Bit 11: 0",
+   "Bit 12: 0",
+   "Bit 13: 0",
+   "Bit 14: 0",
+   "Bit 15: 0",
+   "Bit 16: 1",
+   "Bit 17: 1",
+   "Bit 18: 0",
+   "Bit 19: 0",
+   "Bit 20: 1",
+   "Bit 21: 1",
+   "Bit 22: 1",
+   "Bit 23: 0",
+   "Bit 24: 0",
+   "Bit 25: 1",
+   "Bit 26: 0",
+   "Bit 27: 1",
+   "Bit 28: 0",
+   "Bit 29: 1",
+   "Bit 30: 0",
+   "Bit 31: 0",
+   "Bit 32: 1",
+   "Bit 33: 1",
+   "Bit 34: 0",
+   "Bit 35: 1",
+   "Bit 36: 1",
+   "Bit 37: 1",
+   "Bit 38: 1",
+   "Bit 39: 0",
+   "Bit 40: 1",
+   "Bit 41: 0",
+   "Bit 42: 1",
+   "Bit 43: 0",
+   "Bit 44: 1",
+   "Bit 45: 1",
+   "Bit 46: 1",
+   "Bit 47: 1",
+   "Bit 48: 0",
+   "Bit 49: 0",
+   "Bit 50: 1",
+   "Bit 51: 0",
+   "Bit 52: 0",
+   "Bit 53: 1",
+   "Bit 54: 1",
+   "Bit 55: 0",
+   "Bit 56: 0",
+   "Bit 57: 1",
+   "Bit 58: 1",
+   "Bit 0: 0",
+   "Bit 1: 0",
+   "Bit 2: 1",
+   "Bit 3: 0",
+   "Bit 4: 0",
+   "Bit 5: 1",
+   "Bit 6: 1",
+   "Bit 7: 1",
+   "Bit 8: 1",
+   "Bit 9: 1",
+   "Bit 10: 0",
+   "Bit 11: 0",
+   "Bit 12: 0",
+   "Bit 13: 0",
+   "Bit 14: 1",
+   "Bit 15: 1",
+   "Bit 16: 0",
+   "Bit 17: 0",
+   "Bit 18: 1",
+   "Bit 19: 1",
+   "Bit 20: 1",
+   "Bit 21: 1",
+   "Bit 22: 0",
+   "Bit 23: 0",
+   "Bit 24: 1",
+   "Bit 25: 1",
+   "Bit 26: 0",
+   "Bit 27: 0",
+   "Bit 28: 1",
+   "Bit 29: 0",
+   "Bit 30: 0",
+   "Bit 31: 0",
+   "Bit 32: 0",
+   "Bit 33: 0",
+   "Bit 34: 0",
+   "Bit 35: 0",
+   "Bit 36: 0",
+   "Bit 37: 0",
+   "Bit 38: 0",
+   "Bit 39: 0",
+   "Bit 40: 0",
+   "Bit 41: 1",
+   "Bit 42: 1",
+   "Bit 43: 0",
+   "Bit 44: 0",
+   "Bit 45: 0",
+   "Bit 46: 0",
+   "Bit 47: 1",
+   "Bit 48: 0",
+   "Bit 49: 0",
+   "Bit 50: 1",
+   "Bit 51: 0",
+   "Bit 52: 1",
+   "Bit 53: 0",
+   "Bit 54: 1",
+   "Bit 55: 0",
+   "Bit 56: 0",
+   "Bit 57: 0",
+   "Bit 58: 0"
+  ],
+  "annotation": "raw-bit",
+  "standin_verdict": "FAIL"
+ }
+}

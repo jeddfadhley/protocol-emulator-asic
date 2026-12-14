@@ -1,0 +1,16 @@
+{
+ "name": "qi-r4",
+ "round": "round4",
+ "ref": "0c807580",
+ "seed": "qi-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 26215715,
+ "try": 1,
+ "folder": "qi-r4.try1",
+ "decoder": "qi",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T12:15:15+0000",
+ "loadavg_1m": 1.64
+}
