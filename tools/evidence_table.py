@@ -154,9 +154,10 @@ def sigrok(path, strangers, report_only=False):
 
 def reproduce(path):
     summary = path.read_text()
-    require(summary.startswith("PEMU reproduce (full)\n"), "full run summary missing")
-    require("Write-up claims" in summary and re.search(r"^Total time ", summary, re.M), "truncated summary")
-    results = re.findall(r"^(.+?) {2,}(PASS|FAIL|SKIP) +", summary.split("Write-up claims")[0], re.M)
+    # the header and section names tools/reproduce.py writes to summary.txt
+    require(summary.startswith("Chronium reproduce (full)\n"), "full run summary missing")
+    require("Verification claims:" in summary and re.search(r"^Total time ", summary, re.M), "truncated summary")
+    results = re.findall(r"^(.+?) {2,}(PASS|FAIL|SKIP) +", summary.split("Verification claims:")[0], re.M)
     require(results, "no stage results")
     passed = sum(status == "PASS" for _, status in results)
     other = [f"{name.strip()} {status}" for name, status in results if status != "PASS"]
@@ -248,9 +249,7 @@ def render(root, sha):
         for bench in ("chip", "core"):
             check(f"RTL / {sim} / {bench}", junit, root / f"vl-{sim}/{bench}_{sim}.xml")
     model = root / "model-tests/model.xml"
-    check("Model, assembler and firmware (pytest, includes recipes when present)", junit, model)
-    check("Programming recipes (model)", junit, model,
-          lambda c: "test_recipes" in c.get("classname", "").split("."))
+    check("Model, assembler and firmware (pytest)", junit, model)
     for mode, targets in (("random", ("cosim", "chip")), ("x", ("chip",))):
         base = root / f"meminit-{mode}"
         label = f"meminit {mode}"
