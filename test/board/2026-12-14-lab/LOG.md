@@ -35,3 +35,28 @@
 | 13:41:35 | JTAG ESP32, 8-cycle commands (row 20, declared 8452c7fa) | **FAIL** | 1 | TDO read all 0 (288 'BYPASS' TAPs, IR capture 0x0): the ESP32 was not yet wired (owner asked for the wiring right after the run started). Result of record stands; a labelled rerun follows once wired (cause found and fixed); --out witness/jtag-esp32-chunked |
 | 13:43:35 | JTAG ESP32, 8-cycle commands, RERUN 1 (row 20; run 1 FAIL = not wired) | **GO** | 2 | 2 TAPs, IDCODE 0x120034E5 ×2 (Espressif ESP32, exact --expect), IR capture 0x21 (ends 01), seeded BYPASS pattern 0xe3113df1 delayed by exactly 2 = number of TAPs; confirms the 8-cycle split fixed row 17's BYPASS FAILs; --out witness/jtag-esp32-chunked-rerun1 |
 | 13:45:18 | footage | - | - | owner photo + video IMG_8871 saved to footage/ (private; not yet reviewed for the video; nothing published) |
+
+## Erratum (added 14 Dec 2026): the Exit column on GO rows
+
+The rows above are unchanged. The first three rows (10:00:40 to 10:04:05) were written by `lab.py`, which logs the
+tool's exit status. Claude typed every later row by hand, Exit column included. The two GO rows logged with 0
+(10:06:02 and 10:10:20) match the `exit=0` Claude's terminal showed for them. The Exit value on those rows was not
+read from the process. Every tool used here returns 0 on GO and 1 on NO-GO (`sw/pemu/can_peer.py:346`,
+`sw/pemu/jtag_target.py:181`, `sw/pemu/swd_target.py:288`, `sw/pemu/spi_rp2040.py:191`, `uart_debugprobe.py:94` and
+`can_uart_bridge.py:237` on their lab branches). Each GO below printed `GO` and wrote a witness whose verdict is PASS;
+`tools/check_witness.py` re-checks each one. Claude's terminal output from the session (not published) shows:
+
+| Time (UTC) | Row | Exit logged | What the terminal shows |
+|---|---|---|---|
+| 11:11:15 | CAN TX Teensy rerun 3 | 1 | `exit=0`, read with `pipestatus`. The logged 1 is a typing error. |
+| 11:31:45 | CAN→UART bridge, go4 sender | 1 | Not captured: the output went through `grep` and `tail` with no exit check. |
+| 11:40:50 | PS/2 rerun 2 | 1 | Not captured: the tool ran in the background with its output sent to a file. |
+| 11:57:55 | CAN TX Teensy 250 kbit/s | 1 | Not captured: the output went through `tail` with no exit check. |
+| 11:57:55 | CAN TX Teensy 1 Mbit/s | 1 | Not captured, as above. |
+| 12:41:09 | JTAG, ESP32-WROOM-32 | 1 | `exit=0`, read with `pipestatus`. The logged 1 is a typing error. |
+| 13:39:51 | UART receive, CP2102, link-retry tool | 1 | Not captured: the background job's status (0) was that of a later command in the same job. |
+| 13:40:50 | SWD → RP2040 | 1 | Not captured: the output went through `tail` with no exit check. |
+| 13:43:35 | JTAG ESP32, 8-cycle commands, rerun 1 | 2 | Not captured: the output went through `tail` with no exit check. |
+
+The logged 1 and 2 on these rows are therefore not the tools' exit statuses. The verdict of record is the tool's
+printed GO line and its witness, not the Exit column.
