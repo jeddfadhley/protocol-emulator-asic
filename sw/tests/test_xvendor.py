@@ -326,3 +326,15 @@ def test_reviewer_prompt_and_file_fallback():
     finally:
         subprocess.run(["chmod", "-R", "u+w", d])
         subprocess.run(["rm", "-rf", d])
+
+
+def test_require_auth_refuses_missing_or_folder(tmp_path):
+    """A missing login file must stop the harness before docker can create a folder in its place."""
+    import pytest
+    with pytest.raises(RuntimeError):
+        X.require_auth(str(tmp_path / "auth.json"))
+    (tmp_path / "dir.json").mkdir()
+    with pytest.raises(RuntimeError):
+        X.require_auth(str(tmp_path / "dir.json"))
+    f = tmp_path / "ok.json"; f.write_text("{}")
+    X.require_auth(str(f))

@@ -93,6 +93,14 @@ def codex_args(sandbox, model=MODEL, effort=EFFORT, resume=None):
     return ["codex", "exec", *common, "-s", "workspace-write", "-C", sandbox, "-"]
 
 
+def require_auth(auth=AUTH):
+    """Docker turns a missing bind-mount source into an empty folder, which
+    destroys the host's Codex login (seen in preflight, 14 Dec 2026). Refuse
+    to start any container unless the login is a real file."""
+    if not os.path.isfile(auth):
+        raise RuntimeError(f"Codex login file missing or not a file: {auth}; run `codex login` on the host")
+
+
 def docker_cmd(sandbox, state, name, auth=AUTH, model=MODEL, effort=EFFORT, resume=None,
                image=IMAGE, network=NET):
     """`docker run` for one programmer session. Mounts: the sandbox (rw, same
@@ -225,6 +233,7 @@ def run_session(phase, decoder, me, lg, attempt=0, resume=None):
     name = f"xv-{phase}-{decoder}-{attempt}".replace("_", "-")
     state = os.path.join(lg, "codex-home")
     os.makedirs(state, exist_ok=True)
+    require_auth()
     cmd = docker_cmd(me, state, name, resume=resume)
     out = os.path.join(lg, "transcript.codex.jsonl" if attempt == 0
                        else f"transcript-continue{attempt}.codex.jsonl")
@@ -445,6 +454,7 @@ def smoke(model=MODEL, effort=EFFORT, base=None):
     with open(os.path.join(me, "PROMPT.txt"), "w") as f:
         f.write(prompt)
     net("up")
+    require_auth()
     cmd = docker_cmd(me, state, "xv-smoke", model=model, effort=effort)
     tr = os.path.join(base, "transcript.codex.jsonl")
     with open(tr, "w") as so, open(os.path.join(me, "PROMPT.txt")) as si:
