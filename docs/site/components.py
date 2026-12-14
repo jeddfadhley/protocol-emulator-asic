@@ -14,7 +14,12 @@ FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFA
 
 def source_revision(path):
     # The verification summaries track new proof runs. Keep the underlying records pinned.
-    return "main" if path.partition("#")[0] in {"docs/verification.md", "docs/timing-soundness.md"} else REV
+    p = path.partition("#")[0]
+    # 14 Dec bench day: added after REV, so served from main (the files only ever get added to).
+    if p in {"docs/verification.md", "docs/timing-soundness.md", "docs/lab-2026-12-14.md"} \
+            or p.startswith("test/board/2026-12-14-lab/") or p.startswith("test/board/declarations/"):
+        return "main"
+    return REV
 
 
 def source(path, label):

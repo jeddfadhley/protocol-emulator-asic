@@ -73,33 +73,35 @@ python3 -m pemu.asm --timing programs/uart_tx.pasm
 
 ## The nine protocols in the brief
 
-All nine run in simulation. On a Basys 3 FPGA, four exchanged data with real devices and a fifth produced a decodable waveform. The chip has yet to be fabricated.
+<a id="named-protocols"></a>
 
-| Named protocol | Roles | Evidence | Speed | What happened | Passes the timing tool |
+On a Basys 3 FPGA, Chronium [exchanged data with real devices](#what-it-does-not-do) over all nine protocols. All nine run in simulation. The chip awaits fabrication.
+
+| Protocol | Roles | Peer | Rate | Result | Timing tool |
 |---|---|---|---|---|---|
-| UART | Transmit, receive | Real device | 1,562,500 Bd | RP2040 UART took 1 MiB intact. Receive failed at this rate | Transmit |
-| SPI | Controller, device | Simulation | | Timed gates. No board peer | Controller |
-| I²C | Controller | Real device | 100 kHz | Audio codec and RP2040 target answered | No |
-| USB | Keyboard | Real device | Low speed | Typed into a Mac. Host chose descriptors | No |
-| Ethernet | Transmit, receive | Real device | 10 Mbit/s | lwIP answered 10 of 10 pings. Two logic wires, host-built frames | No |
-| JTAG | Probe | Simulation | | Timed gates | No |
-| SWD | Probe | Simulation | | Timed gates | No |
-| PS/2 | Host, both ways | Simulation | | Timed gates | No |
-| CAN | Transmit, receive | Waveform on the board | 1 Mbit/s | Decoded from the pin. No node acknowledged | No |
+| UART | Transmit, receive | XIAO RP2040, CP2102 | 115,741, 231,481, 1,562,500 Bd | XIAO [received 1 MiB](../test/board/2026-12-09-xiao-uart-hw-forward/README.md) intact per rate. Chronium received 1 MiB intact from CP2102 at each lower rate. [Receive FAIL at 1,562,500 Bd](../test/board/2026-12-09-xiao-uart-hw-reverse/README.md) · [earlier runs failed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#uart) | Transmit |
+| SPI | Controller, device | Pico | Controller settings 250 kHz, 1.042 and 3.125 MHz. Device 1 MHz | Device passed first time. Controller passed after [earlier runs failed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#spi) | Controller |
+| I²C | Controller | SGTL5000, RP2040 | 100 kHz | [Both answered](../test/board/2026-12-10-lab/README.md) | No |
+| USB | Keyboard | One Mac | Low speed | [Typed in two runs](../test/board/2026-12-10-usb-keyboard-mac-session/README.md). Host chose descriptors | No |
+| Ethernet | Transmit, receive | XIAO | 10 Mbit/s | lwIP [answered 10/10 pings](../test/board/2026-12-10-lab/README.md) | No |
+| JTAG | Host | ESP32 | 1.042 MHz | IDs and BYPASS passed after [earlier runs failed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#jtag) | No |
+| SWD | Host | RP2040 | 1.042 MHz | [Read port IDs and one boot ROM word](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#swd) | No |
+| PS/2 | Host, both ways | PIC24 bridge | Bridge clock | Scan codes and commands passed after [earlier runs failed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#ps2) | No |
+| CAN | Transmit, receive | Teensy FlexCAN | Transmit 250 and 500 kbit/s, 1 Mbit/s. Receive 500 kbit/s | Both directions passed · [earlier runs failed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#can) | No |
 
-A “No” means the tool cannot rule out data moving an edge, for instance when a program reacts to incoming data or inserts bits as USB and CAN do. The tool lists the [exact lines to check](timing-table.md) for each of the 31 flagged programs.
+Chronium did not write target memory over JTAG or SWD.
+
+“No” means the tool cannot rule out data moving an edge. It [shows where](timing-table.md) in each of the 31 flagged programs.
 
 ## Can it run protocols nobody wrote for it?
 
-I used sigrok’s 68 logic-level decoders to recover messages and measurements from waveforms.
+The 50 new targets comprised 43 protocols and 7 measurement decoders. Agents rewrote 18 existing transmitters. No counted attempt saw an existing solution for its target.
 
-The 50 new targets comprised 43 protocols and 7 measurement decoders. The other 18 already had transmitters. Agents got the manual, examples, model and judge. No counted attempt saw an existing solution for its target.
+A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) ends with the XOR of its bytes. Chronium has no XOR instruction. The agent set the CRC polynomial to x⁸ + 1. The CRC unit then computed XOR.
 
-A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) ends with the XOR of its bytes. Chronium has no XOR instruction. The agent set the CRC polynomial to x⁸ + 1, turning the CRC unit into a bytewise XOR.
+![A fresh AI agent writes a transmitter using the manual, examples and decoder source. Sigrok decodes 67 of 68 on the model and 65 on the RTL. One judge decodes 19 of 37 on the board in Round 6.](figures/wu-blind-flow.svg)
 
-![Flow diagram: a fresh AI agent with the manual, example programs and the decoder's source writes a transmitter program. It runs on the model, where 67 of 68 decode, on the RTL, 65 of 68, and on a board, 19 of 37. sigrok's own decoder reads the waveform and gives PASS or FAIL](figures/wu-blind-flow.svg)
-
-*All 68 ran on the model and the Verilog design, or RTL. A logic analyser could capture 37 on the board.*
+*RTL means the Verilog design. The analyser could capture 37 transmitters.*
 
 | Where the transmitters ran | New 50 | Rewritten 18 | All 68 |
 |---|---|---|---|
@@ -108,17 +110,23 @@ A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/proto
 | RTL through the SPI pins | 47 | 18 | 65 |
 | FPGA board, one judge, 37 run | 9 of 26 | 10 of 11 | 19 of 37 |
 
-The [counting rules](verification.md#blind-tests-rounds-and-counts) were fixed before the third round of attempts. Five first attempts passed after agents read shared files. Fresh agents redid those five and two that failed or faulted. Two passes used host help and two used a slower chip clock.
+I [excluded five passes](verification.md#blind-tests-rounds-and-counts) after agents read shared files. Fresh agents redid those and two unsuccessful attempts. Two passes used host help. Two used slower clocks.
 
-The 47 new RTL successes include `ir_irmp`, a follow-up excluded from the model score. That leaves 46 new targets that passed both. FlexRay and LFAST needed data faster than SPI could supply it, while DCF77 missed its first minute marker at 10 kHz.
+The 47 new RTL successes include `ir_irmp`, excluded from the model score. That leaves 46 new targets that passed both. SPI fed FlexRay and LFAST too slowly. DCF77 missed its first minute marker at 10 kHz.
 
-**The biggest drop** came when the FPGA board ran 37 unchanged transmitters against a published prediction of 31 passes. A pass required two judges. One ran, but the second, sigrok-cli, did not. The first decoded 19 waveforms and rejected 14. Another 4 hit faults in the test rig.
+In Round 6 the FPGA board ran 37 unchanged transmitters against a prediction of 31 passes. A pass required the stand-in and sigrok-cli. The first decoded 19 waveforms and rejected 14. Another 4 hit faults in the rig. Each host read took 16 ms. Transmitters [ran out of data mid-frame](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md) for 6 of the 9 predicted passes that failed.
 
-Each host read took 16 ms against the 1 ms assumed. Some transmitters ran out of data mid-frame. The captures show this for 6 of the 9 predicted passes that failed. A [repeat on a 1 ms link](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7B-BOARD.md) is registered, with no results yet.
+| Round | Host read | Writes/s | Attempts run | Judges | Score | Harness faults |
+|---|---|---|---|---|---|---|
+| [6](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md) | 16 ms | ≈13,800 | 37 | Stand-in only | 19/37 | 4 |
+| [7c](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#round-7c) | 1 ms | 11,649–11,919 | 37 | Both | 21/37 | `counter`, `spdif`, `stepper_motor` |
+| [7d](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#round-7d) | 1 ms | 11,557–12,238 | 35 | Both | 27/37 | `counter`, `stepper_motor` |
 
-I tested receiving under [rules published](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. Agents got only the manual, the model and a task sheet. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) decoded a hidden, timing-varied signal exactly, on the model and the [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
+Claude’s bench instructions omitted the input grounds in 7c. The reset strap read high. I grounded the inputs for the partial rerun in 7d. I did not rerun `i2c` or `wiegand`. All six failures in 7d [matched the prediction](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7-BOARD.md#prediction).
 
-[All 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059) · [Board failures](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND6-BOARD-RESULTS.md)
+I [published receiver rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) exactly decoded a hidden, timing-varied signal on the model and [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
+
+[All 68 decoders](https://jeddfadhley.github.io/protocol-emulator-asic/results.html) · [RTL rerun](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059)
 
 ## Measured on an FPGA board
 
@@ -201,13 +209,14 @@ A fourth engine failed to route in two trials despite the spare area.
 
 ## What it does not do
 
-- **The timing tool itself is unproved.** Separate checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Even a fixed schedule can violate a protocol’s timing limits.
-- **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
-- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers were judged on signals my agents generated, checked only by sigrok. All ran in simulation except 37 transmitters on the board, checked by one judge.
-- **The board evidence is thin.** The keyboard result is two runs on one Mac. The command that drove the scope capture was not logged.
-- **Of the clocks tested, only 50 MHz passes every setup case.** At 60 MHz, one slow-corner case [misses by 0.101 ns](signoff-extra.md).
+- **The timing tool remains unproved.** Checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Fixed schedules can still violate timing limits.
+- **The proof excludes** pad delays, glitches, SPI MISO and memories. Timing starts when the program takes its byte.
+- **Blind receivers** ran only in simulation. Only sigrok checked the signals my agents generated.
+- **Board tests were limited.** I didn’t log the scope command. CAN used an off-spec diode bus and custom Teensy firmware. For transmit the host calculated CRC and stuffed bits. Ethernet used two logic wires and host-built frames. A variant PS/2 bitstream rerouted two pins to the USB keyboard bridge.
+- **Host tools changed.** The Mac retried seven RAM reads and split JTAG scans into eight-cycle commands.
+- **Only 50 MHz** passed every setup case tested. At 60 MHz, one slow-corner case [misses by 0.101 ns](signoff-extra.md).
 
-The [full limits](verification.md#4-known-limits) include the test conditions.
+[Full limits and test conditions](verification.md#4-known-limits)
 
 ## How I used AI
 
