@@ -94,7 +94,8 @@ class UartStream:
         self.chip.write(A_RAM_ADDR, base)
         words = bytearray(2 * len(data))
         words[1::2] = data
-        self.link.transfer(bytes([A_RAM_DATA]) + bytes(words))
+        for i in range(0, len(words), 512):     # 256 words a transaction: under fpga.MAX_CHUNK
+            self.link.transfer(bytes([A_RAM_DATA]) + bytes(words[i:i + 512]))
 
     def _wait(self):
         while self.chip.read(A_DMA0_COUNT):
