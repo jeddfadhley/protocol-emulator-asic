@@ -514,7 +514,8 @@ noscript svg {width:100%;height:auto}
 @media print {.writeup .wu-fig.usbkbd .player {display:none}}
 /* Judge panel round 8 (judge 4): the reflex chart at the full column, so its labels stay at 12 px or more. */
 .writeup .wu-fig img[src*="wu-board-reflex"] {max-height:none;width:100%;max-width:100%}
-@media print {.writeup .wu-fig img[src*="wu-board-reflex"] {max-height:420px;width:auto}}
+.writeup .wu-fig img[src*="wu-nine-real"] {max-height:none;width:100%;max-width:100%}
+@media print {.writeup .wu-fig img[src*="wu-board-reflex"],.writeup .wu-fig img[src*="wu-nine-real"] {max-height:420px;width:auto}}
 /* The write-up's listings wrap (the timing tool's verdict is one long line). */
 .writeup pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
 .report table.limits-table {font-size:15px;line-height:1.4}
