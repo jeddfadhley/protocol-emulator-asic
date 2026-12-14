@@ -1,0 +1,60 @@
+{
+ "device": "jtag_target",
+ "started_utc": "2026-12-14T12:47:23.882Z",
+ "command": "python3 -m pemu.jtag_target --khz 1000 --seed 12345 --bit <pemu_basys3.bit> --note DIAGNOSTIC (off-record): repeat at 1000 kHz after GND fitted --out <105-1000>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "STM32F103C8 \"Blue Pill\" (record the chip marking: clones are common)",
+  "firmware": "any stock firmware (the TAP does not depend on it)",
+  "url": "n/a",
+  "version": "not relevant to the test",
+  "licence": "n/a",
+  "image": null,
+  "image_sha256": null,
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "chain": [
+   302003429,
+   302003429
+  ],
+  "taps": 2,
+  "ir_capture": 18446744073709550625,
+  "ir_capture_low2": 1,
+  "ir_bits_at_least": 10,
+  "bypass_pattern": 1789368711,
+  "bypass_out": 7300081180,
+  "bypass_delay": null,
+  "checks": {
+   "at least one TAP": true,
+   "every IDCODE well formed (LSB 1, JEDEC id not 0 or 0x7F)": true,
+   "every --expect IDCODE read (none given)": true,
+   "IR capture ends in 01 (IEEE 1149.1)": true,
+   "BYPASS delay = number of TAPs": false
+  },
+  "expect": [],
+  "tck_hz": 1041666.6666666666,
+  "seed": 12345,
+  "go": false,
+  "arm_dp": [],
+  "expect_found": {},
+  "bypass_excess": 99
+ },
+ "finished_utc": "2026-12-14T12:47:25.152Z"
+}

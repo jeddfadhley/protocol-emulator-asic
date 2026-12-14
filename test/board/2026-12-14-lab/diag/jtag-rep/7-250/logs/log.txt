@@ -1,0 +1,14 @@
+2026-12-14T12:44:11.107Z  peer: STM32F103C8 "Blue Pill" (record the chip marking: clones are common); firmware any stock firmware (the TAP does not depend on it) not relevant to the test (n/a), unmodified; image SHA-256 NOT GIVEN
+2026-12-14T12:44:11.202Z  Chronium jtag.pasm: TCK pin 8 (JB1), TMS 9 (JB2), TDI 10 (JB3), TDO input pin 9 (JC1); TCK 250.0 kHz (CLKDIV 49)
+2026-12-14T12:44:11.987Z  chain after Test-Logic-Reset: 2 TAP(s), nearest TDO first
+2026-12-14T12:44:11.987Z    TAP 0: 0x21000465: version 2, part 0x1000, JEDEC bank 5 id 0x32
+2026-12-14T12:44:11.987Z    TAP 1: 0xff880023: version 15, part 0xf880, JEDEC bank 1 id 0x11
+2026-12-14T12:44:12.194Z  IR scan of 64 ones: captured 0x21 (lowest two bits 01; the chain's IR is at least 9 bits long)
+2026-12-14T12:44:12.292Z  BYPASS: pattern 0x6aa79987 (seed 12345) came out delayed by no whole number of bit(s)
+2026-12-14T12:44:12.340Z    ok   at least one TAP
+2026-12-14T12:44:12.341Z    ok   every IDCODE well formed (LSB 1, JEDEC id not 0 or 0x7F)
+2026-12-14T12:44:12.341Z    ok   every --expect IDCODE read (none given)
+2026-12-14T12:44:12.341Z    ok   IR capture ends in 01 (IEEE 1149.1)
+2026-12-14T12:44:12.341Z    FAIL BYPASS delay = number of TAPs
+2026-12-14T12:44:12.341Z  ARM JTAG-DP in the chain: none; known STM32F103 IDs seen: none
+2026-12-14T12:44:12.341Z  NO-GO: 2 TAP(s), IDCODEs 0x21000465, 0xff880023

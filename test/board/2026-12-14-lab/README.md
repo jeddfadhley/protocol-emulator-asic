@@ -5,7 +5,7 @@ Real-hardware rows on the Basys 3 board (Chronium bitstream, chip ID 0x5045, ver
 FAILs, harness faults and reruns included. The session log, row by row, is [`LOG.md`](LOG.md). This is an FPGA, not
 silicon.
 
-Re-check every folder: `python3 tools/check_witness.py $(dirname test/board/2026-12-14-lab/*/witness.json test/board/2026-12-14-lab/diag/*/witness.json)`
+Re-check every folder: `python3 tools/check_witness.py $(dirname test/board/2026-12-14-lab/*/witness.json test/board/2026-12-14-lab/diag/*/witness.json test/board/2026-12-14-lab/diag/*/*/witness.json)`
 
 | Time (UTC) | Protocol | Declaration | Run | Verdict | Witness folder |
 |---|---|---|---|---|---|
@@ -32,12 +32,31 @@ Re-check every folder: `python3 tools/check_witness.py $(dirname test/board/2026
 | 13:14:11 | UART receive, CP2102 sender | [uart-rx-cp2102](../declarations/2026-12-14-uart-rx-cp2102.md) | run 1 | HARNESS FAULT | none written (see LOG.md) |
 | 13:18:04 | UART receive, CP2102 sender | [uart-rx-cp2102](../declarations/2026-12-14-uart-rx-cp2102.md) | rerun 1 | HARNESS FAULT (witness records FAIL) | [`uart-rx-cp2102/`](uart-rx-cp2102/) |
 | 13:39:51 | UART receive, CP2102 sender, link-retry tool | [uart-rx-cp2102-retry](../declarations/2026-12-14-uart-rx-cp2102-retry.md) | run 1 | PASS | [`uart-rx-cp2102-retry/`](uart-rx-cp2102-retry/) |
-| 13:40:50 | SWD, RP2040 contact check (off-record diagnostic) | none (off-record) | diag | PASS | [`diag/swd-contact-check/`](diag/swd-contact-check/) |
 | 13:40:50 | SWD, RP2040 multidrop | [swd-rp2040](../declarations/2026-12-14-swd-rp2040.md) | run 1 | PASS | [`swd-rp2040/`](swd-rp2040/) |
 | 13:41:35 | JTAG, ESP32, 8-cycle scan commands | [jtag-esp32-chunked](../declarations/2026-12-14-jtag-esp32-chunked.md) | run 1 | FAIL | [`jtag-esp32-chunked/`](jtag-esp32-chunked/) |
 | 13:43:35 | JTAG, ESP32, 8-cycle scan commands | [jtag-esp32-chunked](../declarations/2026-12-14-jtag-esp32-chunked.md) | rerun 1 | PASS | [`jtag-esp32-chunked-rerun1/`](jtag-esp32-chunked-rerun1/) |
 
 PASS here is the witness verdict; the log calls it GO. Times are from `LOG.md`.
+
+## Off-record diagnostics
+
+Not declared rows and not results of record: runs made to find the cause of a FAIL. They are published so the
+diagnosis can be checked, and each witness says it is off-record in its notes. Times are the start times recorded in
+each witness (UTC).
+
+| Time (UTC) | Protocol | Declaration | Run | Verdict | Witness folder |
+|---|---|---|---|---|---|
+| 11:25:31 | CAN → UART bridge, "go" sender procedure with the scope on BUS/JA7/Teensy TX | none (off-record) | diagnostic 1 | FAIL | [`diag/bridge-go-scope/`](diag/bridge-go-scope/) |
+| 11:29:02 | CAN → UART bridge, the same with the scope on single trigger | none (off-record) | diagnostic 2 | FAIL | [`diag/bridge-go-scope2/`](diag/bridge-go-scope2/) |
+| 11:29:37 | CAN → UART bridge, the same with a XIAO logic capture at 5 MS/s | none (off-record) | diagnostic 3 | FAIL | [`diag/bridge-go-xiao/`](diag/bridge-go-xiao/); capture [`diag/captures/bridge-order.sr`](diag/captures/bridge-order.sr) |
+| 12:44:02 to 12:44:22 | JTAG, ESP32, 15 repeats: 5 each at 1000, 250 and 100 kHz | none (off-record) | repeats 1 to 15 | 15 FAIL | [`diag/jtag-rep/`](diag/jtag-rep/) (`1-1000` to `15-100`: run number, then kHz) |
+| 12:47:18 to 12:47:38 | JTAG, ESP32, 15 repeats after a ground wire was fitted | none (off-record) | repeats 101 to 115 | 15 FAIL | [`diag/jtag-rep2/`](diag/jtag-rep2/) (`101-1000` to `115-100`) |
+| 13:40:34 | SWD, RP2040 contact check (`--no-mem`) | none (off-record) | diagnostic | PASS | [`diag/swd-contact-check/`](diag/swd-contact-check/) |
+
+The raw capture of the CAN TX diagnostic (3 frames, the `LOG.md` row at 11:06:05) is
+[`diag/captures/can-ack-diag.sr`](diag/captures/can-ack-diag.sr); that diagnostic's witness folder is not published. Both `.sr` files are sigrok session files from a
+XIAO RP2040 running sigrok-pico (5 MS/s, channels D2 to D4), published unchanged; they hold samples and a sampling
+header only, with no paths or names.
 
 ## Read with care
 
@@ -45,8 +64,7 @@ PASS here is the witness verdict; the log calls it GO. Times are from `LOG.md`.
   No Blue Pill was used on 14 Dec. The peer actually used is in the next note of each witness ("peer Teensy 4.0 …",
   "peer ESP32 …") and in the declaration. The UART tool likewise prints fixed "XIAO"/"debugprobe" labels; the
   sender used is recorded in its own note.
-- Off-record diagnostics named in `LOG.md` (the CAN ACK capture, the bridge scope and XIAO captures, the static
-  wiring check) have no published files. Only the SWD contact check was written as a witness; it is in `diag/`.
+- The static wiring check of 11:11 named in `LOG.md` has no published files.
 
 ## What was changed for publication
 

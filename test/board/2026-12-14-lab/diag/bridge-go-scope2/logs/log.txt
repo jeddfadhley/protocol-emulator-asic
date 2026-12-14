@@ -1,0 +1,18 @@
+2026-12-14T11:29:02.723Z  CAN 500 kbit/s on RXD JC3 (pin 11), ACK on TXD JA7 (pin 4); UART 1.5625 Mbaud 8N1 on JB8 (pin 13); predicted latency (ACK edge on TXD -> first start bit) 149-152 clocks = 2.980-3.040 us at 50 MHz
+2026-12-14T11:29:02.728Z  bridge running; the host now leaves the board alone for 0.3 s
+2026-12-14T11:29:03.348Z    forwarded 1AC32CF5x[8]#03411121000700ff
+2026-12-14T11:29:03.348Z    forwarded 00000A63x[8]#6349112200000700
+2026-12-14T11:29:03.348Z    forwarded 023[8]#0341113300000007
+2026-12-14T11:29:03.348Z    forwarded 055[8]#0344315300070000
+2026-12-14T11:29:03.348Z    forwarded 00000A63x[8]#6349112200000000
+2026-12-14T11:29:03.348Z    forwarded 023[8]#0341113300000000
+2026-12-14T11:29:03.348Z    forwarded 055[8]#0344315300000000
+2026-12-14T11:29:03.348Z    forwarded 1A5[8]#0341110000000000
+2026-12-14T11:29:03.348Z    forwarded 1AC32CF5x[8]#03411121000000ff
+2026-12-14T11:29:03.348Z    forwarded 1A5[8]#0341110100000000
+2026-12-14T11:29:03.348Z    forwarded 1AC32CF5x[8]#03411121000100ff
+2026-12-14T11:29:03.348Z    forwarded 00000A63x[8]#6349112200000100
+2026-12-14T11:29:03.348Z    ... 27 more
+2026-12-14T11:29:03.348Z  packet RAM: 40 records (39 good, 1 bad after the first good one, 0 before it: a frame caught mid-way at start-up); receiver at word 694, transmitter DMA at word 694
+2026-12-14T11:29:03.352Z  Write example: first counter 7, 391 frames missing (not acknowledged), 0 unexpected
+2026-12-14T11:29:03.352Z  NO-GO: CAN -> UART at 500 kbit/s, 39 frames forwarded
