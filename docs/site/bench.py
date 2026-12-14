@@ -81,6 +81,15 @@ def lab_time(hms):
     return datetime.fromisoformat(f"2026-12-14T{hms}+00:00")
 
 
+def started(folder):
+    """The run's start time from its run.json (started_utc), or None if it wrote no witness or no start time."""
+    path = ROOT / LAB / folder / "run.json" if folder else None
+    if not (path and path.is_file()):
+        return None
+    stamp = json.loads(path.read_text()).get("started_utc")
+    return stamp and datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+
 def witness_verdict(folder):
     return json.loads((ROOT / LAB / folder / "witness.json").read_text())["verdict"]
 
@@ -98,8 +107,9 @@ def runs_of_record(readme):
             note = re.search(r"\((witness records \w+)\)", verdict)
             if kind_of(recorded) != kind and not (note and note[1].endswith(recorded)):
                 raise ValueError(f"README says {verdict} for {folder}, its witness says {recorded}")
-        runs.append(dict(time=time, at=lab_time(time), protocol=protocol, decl=decl_file, label=label,
-                         verdict=verdict, kind=kind, folder=folder))
+        start = started(folder)
+        runs.append(dict(time=time, at=lab_time(time), start=start or lab_time(time), logged=start is None,
+                         protocol=protocol, decl=decl_file, label=label, verdict=verdict, kind=kind, folder=folder))
     return runs
 
 
@@ -175,11 +185,20 @@ def html_cell(md):
 
 
 # One line per protocol for the write-up's tiles (site cards and the SVG): each says what nine-protocols.md says.
-SHORT = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller: rerun 2 (Pico reset)",
+# A row whose result of record is a FAIL says so first, then the rerun that passed (the declarations' record rule).
+SHORT = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller FAIL, then GO on rerun 2",
          "I²C": "Both devices answered (10 Dec)", "USB": "Typed into a Mac (10 Dec)",
          "Ethernet": "lwIP answered 10 of 10 pings (10 Dec)", "JTAG": "Passed once scans were split",
-         "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "Passed on rerun 2 (fault, then typo)",
-         "CAN": "TX rerun 3 (wiring), RX third sender"}
+         "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "FAIL (typo, ACK glitch), GO on rerun 2",
+         "CAN": "TX FAIL, GO on rerun 3; RX third sender"}
+
+# Why the passing rerun was allowed, for each row whose result of record is a FAIL. Each cause is in that run's LOG.md
+# line (checked at build time by the words in the second field).
+RERUN_CAUSE = {"2026-12-14-spi-controller.md": ("Pico reset after the bitstream load", "Pico reset"),
+               "2026-12-14-can-tx-teensy.md": ("breadboard rows rewired", "breadboard rows shifted"),
+               "2026-12-14-ps2-basys-hid.md": ("typo fixed; the LED command errors were not explained, so the rerun "
+                                               "rule was only partly met", "LED glitch cause not found"),
+               "2026-12-14-jtag-esp32-chunked.md": ("ESP32 wired up", "not wired")}
 
 
 # 7x7 pixel-art marks for pass, FAIL and harness fault (write-up cards and figures/wu-nine-real.svg).
@@ -240,6 +259,14 @@ def fmt(dt):
     return dt.strftime("%-d Dec %H:%M")
 
 
+def log_line(time):
+    """The LOG.md row text for one run's logged time (first row at that time whose verdict is GO)."""
+    for line in (ROOT / LAB / "LOG.md").read_text().splitlines():
+        if line.startswith(f"| {time} |") and "**GO**" in line:
+            return line
+    raise SystemExit(f"bench.py: no GO row at {time} in LOG.md")
+
+
 def lead(first, declared):
     minutes = int((first - declared).total_seconds() // 60)
     hours, mins = divmod(minutes, 60)
@@ -262,22 +289,39 @@ def build():
             last = [r for r in main if r["at"] == main[-1]["at"]]
             kinds = {r["kind"] for r in last}
             kind = kinds.pop() if len(kinds) == 1 else "fail"
-            first = mine[0]["at"]
+            # Result of record: the first complete run (a harness fault is not complete). Runs at the same time are
+            # one run of record per rate; any FAIL among them makes the record a FAIL.
+            complete = [r for r in main if r["kind"] != "fault"]
+            if complete:
+                same = {r["kind"] for r in complete if r["at"] == complete[0]["at"]}
+                record = "fail" if "fail" in same else same.pop()
+            else:
+                record = "fault"
+            then = None
+            if record == "fail" and kind == "pass":
+                if m["decl"] not in RERUN_CAUSE:
+                    raise SystemExit(f"bench.py: row {m['order']} passed on a rerun; add its cause to RERUN_CAUSE")
+                cause, words = RERUN_CAUSE[m["decl"]]
+                if words not in log_line(last[0]["time"]):
+                    raise SystemExit(f"bench.py: LOG.md line for row {m['order']}'s passing rerun lacks '{words}'")
+                then = f"then GO on {last[0]['label']} ({cause})"
+            first_run = min(mine, key=lambda r: r["start"])
+            first, logged = first_run["start"], first_run["logged"]
             if not at < first:
                 raise SystemExit(f"bench.py: row {m['order']} declared {at} but first ran {first}")
             peer = peer_of(decl_text, mine[0]["protocol"])
         else:
             if m["order"] not in absent:
                 raise SystemExit(f"bench.py: row {m['order']} has no run and no not-run entry in the lab doc")
-            kind, first, peer = "none", None, absent[m["order"]]["peer"].split(",")[0]
+            kind, record, then, first, logged, peer = "none", "none", None, None, False, absent[m["order"]]["peer"].split(",")[0]
         proto = re.split(r"[ ,]", m["row"])[0]
-        rows.append(dict(m, path=path, sha=sha, at=at, runs=mine, kind=kind, first=first, peer=peer, proto=proto,
-                         reason=absent.get(m["order"], {}).get("reason")))
+        rows.append(dict(m, path=path, sha=sha, at=at, runs=mine, kind=kind, record=record, then=then, first=first,
+                         logged=logged, peer=peer, proto=proto, reason=absent.get(m["order"], {}).get("reason")))
     return rows, runs, diags
 
 
 def matrix_table(rows):
-    heads = ["Row", "Test and peer", "Declared, then first run (UTC)", "Runs in order", "Outcome"]
+    heads = ["Row", "Test and peer", "Declared, then first run (UTC)", "Runs in order", "Result of record"]
     body = []
     for r in rows:
         chips = []
@@ -290,18 +334,21 @@ def matrix_table(rows):
         decl = (f'<span class="d">Declared '
                 f'<a href="{REPO}/commit/{r["sha"]}" title="Commit {r["sha"][:8]}">{fmt(r["at"])}</a></span>')
         if r["first"]:
+            verb = "was logged" if r["logged"] else "started"
             when = (f'{decl}<span class="r"><span aria-hidden="true">→ </span><span class="vh">First run </span>{fmt(r["first"])}</span>'
-                    f'<span class="gap">{lead(r["first"], r["at"])} before the first run</span>')
+                    f'<span class="gap">Committed {lead(r["first"], r["at"])} before the first run {verb}</span>')
         else:
             when = f'{decl}<span class="r"><span aria-hidden="true">→ </span>not run</span>'
-        word, icon = KINDS[r["kind"]]
+        word, icon = KINDS[r["record"]]
         if r["kind"] == "pass":
             effect = f'<span class="cell">{escape(r["cell"])}</span>'
         elif r["kind"] == "none":
             effect = f'<span class="cell">{escape(r["reason"])}</span>'
         else:
             effect = '<span class="cell">Cell unchanged</span>'
-        outcome = f'<span class="boutcome {r["kind"]}"><span aria-hidden="true">{icon}</span>{word}</span>{effect}'
+        then = f'<span class="then">{escape(r["then"])}</span>' if r["then"] else ""
+        outcome = (f'<span class="boutcome {r["record"]}"><span aria-hidden="true">{icon}</span>{word}</span>'
+                   f'{then}{effect}')
         cells = [f'<span class="rowno">{r["order"]}</span>',
                  f'<b><a href="{blob(r["path"])}">{escape(r["row"])}</a></b><span class="peer">{escape(r["peer"])}</span>',
                  when, f'<span class="chips">{"".join(chips)}</span>', outcome]
@@ -374,7 +421,9 @@ def bench_page(doc, chapter, stat):
     protocols = chapter("protocols", "The nine protocols in the brief", nine_table(nine)
                         + '<p class="grid-note">“No” in the last column means the timing tool cannot rule out data moving an edge.</p>')
     matrix = chapter("matrix", "The matrix", legend() + matrix_table(rows)
-                     + f'<p class="grid-note">“Declared” is the commit that first added the row’s declaration. The first complete run is the result of record. '
+                     + f'<p class="grid-note">“Declared” is the commit that first added the row’s declaration. “First run” is the start time in that run’s '
+                       f'<code>run.json</code>. A run that wrote no witness has only its log time, which is later than its start. '
+                       f'The first complete run is the result of record. A later GO is shown after it, with the rerun’s cause. '
                        f'Exact-ID runs (ID) add a check to row 17 and do not replace its first run.</p>')
     diag = chapter("diagnostics", "Off-record diagnostics",
                    f'<details class="bench-more"><summary>{n_diag} diagnostic runs, published but not results of record</summary>'
