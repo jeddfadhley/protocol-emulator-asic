@@ -1,11 +1,11 @@
-"""Round 7c (was 7b): the Round 6 attempts over a 1 ms host link (stranger/ROUND7C-BOARD.md, ROUND7B-BOARD.md).
+"""Round 7d (was 7c, 7b): the Round 6 attempts over a 1 ms host link, inputs checked grounded (stranger/ROUND7D-BOARD.md, ROUND7C-BOARD.md, ROUND7B-BOARD.md).
 
 Round 7b is Round 7 (stranger/ROUND7-BOARD.md, pre-registered at a8853688,
 superseded before any attempt ran) with one harness fix: the FTDI latency
 timer is pinned at 1 ms for the life of the port (pin_latency), and the link
 is measured before every try (link_check). Same attempts, programs, seeds,
 plan, judges, predictions and rules. Its pre-registration is recorded in
-stranger/round7c/PREREG; its output goes to stranger/round7c/board/ (Round 7c).
+stranger/round7d/PREREG; its output goes to stranger/round7d/board/ (Round 7d).
 
     python3 sw/board/round7.py check-link                 # board link only: identify, clock, read RTT
     python3 sw/board/round7.py preflight                  # no board: the pinned libirmp decodes
@@ -50,11 +50,29 @@ import round6 as r6                                       # noqa: E402  Round 6,
 
 ROOT, STRANGER = r6.ROOT, r6.STRANGER
 R7 = os.path.join(STRANGER, "round7")                     # plan.json, attempts.txt (Round 6's copies)
-R7B = os.path.join(STRANGER, "round7c")                   # Round 7c (was 7b): PREREG and the board output
+R7B = os.path.join(STRANGER, "round7d")                   # Round 7d (was 7c, 7b): PREREG and the board output
 # The attempt list and plan are byte-identical copies of Round 6's (check_frozen).
 r6.LIST = os.path.join(R7, "attempts.txt")
 from pemu import sigrok_cli, witness                      # noqa: E402
 from pemu.fpga import BAUD, LinkError, SerialLink         # noqa: E402
+from pemu.model import A_PIN_IN, A_PIN_OUT                # noqa: E402
+
+# Round 7d: JC1-JC4 (ui_in[1], ui_in[2], ui_in[3], ui_in[7] = Chronium pins 9,
+# 10, 11, 15) must be wired to GND (ROUND7-BOARD.md "Inputs"). Left open, JC4's
+# pull-up sets the reset strap ui_in[7] and reset drives pins 8-14 high
+# (Round 7c's surprise FAILs). Checked after a reset, before each group.
+INPUT_PINS = (9, 10, 11, 15)
+
+
+def inputs_grounded(link, chip):
+    """Reset, then read the input and output pins. Returns (ok, info): ok
+    when every JC input reads 0 and pins 8-14 are driven low after reset."""
+    link.reset()
+    pin_in, pin_out = chip.read(A_PIN_IN), chip.read(A_PIN_OUT)
+    high = [p for p in INPUT_PINS if pin_in >> p & 1]
+    out_high = [p for p in range(8, 15) if pin_out >> p & 1]
+    return not high and not out_high, {"pin_in": f"{pin_in:#06x}", "pin_out": f"{pin_out:#06x}",
+                                        "inputs_high": high, "outputs_high_after_reset": out_high}
 
 # ---------------------------------------------------------------- fixed in ROUND7-BOARD.md
 FTDI_URL = "ftdi://0x0403:0x6010/2"      # Basys 3 FT2232HQ, channel B = the UART
@@ -430,7 +448,7 @@ def write_manifest(out):
                 raise SystemExit(f"{fn}: manifest entry {e['file']} is not in {r['folder']}/")
             entries.append(e)
     with open(os.path.join(out, "manifest.json"), "w") as f:
-        json.dump({"kind": "round7c", **sigrok_cli.standin_version(), "entries": entries}, f,
+        json.dump({"kind": "round7d", **sigrok_cli.standin_version(), "entries": entries}, f,
                   indent=1)
     return len(entries)
 
@@ -438,7 +456,7 @@ def write_manifest(out):
 def check_frozen():
     p = os.path.join(R7B, "PREREG")
     if not os.path.exists(p):
-        raise SystemExit("stranger/round7c/PREREG missing: the pre-registration is not recorded")
+        raise SystemExit("stranger/round7d/PREREG missing: the pre-registration is not recorded")
     commit = open(p).read().split()[0]
     r = subprocess.run(["git", "diff", "--quiet", commit, "--"] + FROZEN, cwd=ROOT)
     if r.returncode:
@@ -482,7 +500,7 @@ def cmd_run(a, bd=None, capture=None, ask=input):
         print(s, flush=True)
         log.write(time.strftime("%Y-%m-%d %H:%M:%S ") + s + "\n")
         log.flush()
-    say(f"round7c run, pre-registration {commit}, groups {a.group or 'all'}")
+    say(f"round7d run, pre-registration {commit}, groups {a.group or 'all'}")
     thr = link_measure(bd, *((200, 20) if bd.fake else ()))
     say("link: " + json.dumps(thr))
     k = 1
@@ -519,6 +537,14 @@ def cmd_run(a, bd=None, capture=None, ask=input):
                 break
             if not a.yes:
                 ask("fix the wiring, press Enter ")
+        if ok:                                             # Round 7d: JC1-JC4 grounded
+            for t in range(1, MAX_TRIES + 1):
+                ok, info = inputs_grounded(bd.link, bd.chip)
+                say(f"group {g['group']} inputs check {t} {'PASS' if ok else 'FAIL'}: {info}")
+                if ok:
+                    break
+                if not a.yes:
+                    ask("wire JC1, JC2, JC3 and JC4 to GND (JC5), press Enter ")
         if not ok:
             say(f"group {g['group']}: HARNESS FAULT (wiring), attempts not run: {names}")
             for n_ in names:

@@ -364,5 +364,32 @@ class Round7(unittest.TestCase):
             r7.main(["run", "--latency-timer", "16"])
 
 
+    def test_inputs_check_refuses_an_open_strap(self):
+        """Round 7d: JC4 open (its pull-up sets ui_in[7]) or any JC input high
+        fails the check; all grounded passes. Round 7c's surprise FAILs ran
+        with JC1-JC4 open."""
+        from pemu.model import A_PIN_IN, A_PIN_OUT
+
+        class Stub:
+            def __init__(self, pin_in, pin_out):
+                self.v = {A_PIN_IN: pin_in, A_PIN_OUT: pin_out}
+                self.resets = 0
+
+            def reset(self):
+                self.resets += 1
+
+            def read(self, a):
+                return self.v[a]
+        ok, info = r7.inputs_grounded(Stub(0, 0), Stub(0x0000, 0x0000))
+        self.assertTrue(ok)
+        st = Stub(0x8E00, 0x7F00)            # Round 7c's state: strap high, pins 8-14 high
+        ok, info = r7.inputs_grounded(st, st)
+        self.assertFalse(ok)
+        self.assertEqual(info["inputs_high"], [9, 10, 11, 15])
+        self.assertEqual(info["outputs_high_after_reset"], list(range(8, 15)))
+        self.assertEqual(st.resets, 1)
+        ok, _ = r7.inputs_grounded(Stub(0, 0), Stub(1 << 15, 0))
+        self.assertFalse(ok)
+
 if __name__ == "__main__":
     unittest.main()
