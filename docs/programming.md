@@ -3,7 +3,7 @@
 ## At a glance
 
 - A protocol is a short program: assembly in a `.pasm` file, assembled to 16-bit words.
-- Timing is counted in ticks: each instruction takes `1 + delay` ticks, so you read the timing off the source.
+- Timing is counted in ticks: each instruction takes `1 + delay` ticks plus any stalls, so you read the timing off the source.
 - The host (a PC or the demo board's RP2350) loads the program over SPI and feeds data through FIFOs.
 - Start from a working example in [`sw/programs/`](../sw/programs).
 
@@ -23,7 +23,7 @@ program counter. A program of up to 64 instructions fits in one page; a
 longer one runs on into the next page, and a jump to another page is
 `page n` then `jmp` (the assembler's `ljmp`); see "Program memory and pages"
 in [isa.md](isa.md). Each instruction takes exactly `1 + delay` **ticks**,
-and a tick is `CLKDIV + 1` clocks. You set protocol timing by counting
+plus any stall ticks, and a tick is `CLKDIV + 1` clocks. You set protocol timing by counting
 ticks. Data arrives from the host through the TX FIFO into the output shift
 register (OSR), and `OUT` moves bits from the OSR to pins or registers. `IN`
 moves bits from pins into the input shift register (ISR), which goes back to

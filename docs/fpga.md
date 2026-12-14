@@ -43,7 +43,7 @@ one short Verilog file (about 50 lines) plus that board's pin list.
 
 | Need | How much | Notes |
 |------|----------|-------|
-| Logic | about 5,500 LUT6 (Xilinx 7-series) or 8,400-9,800 LUT4 (Lattice ECP5, Gowin, iCE40) | plus about 1,300-1,700 flip-flops; no block RAM or DSP. Chronium's memories become LUT RAM (`-DPEMU_LUTRAM`). |
+| Logic | about 5,500 LUT6 (Xilinx 7-series) or 8,400-9,800 LUT4 (Lattice ECP5, Gowin, iCE40) | plus flip-flops: about 1,300-1,700 in earlier builds, not re-measured for the current RTL. Despite its name, `-DPEMU_LUTRAM` gives Chronium's memories a registered read, which infers block RAM (`src/pe_sram.v`). No build log in this repository records the current block RAM or DSP count. |
 | Speed | 50 MHz | See "The clock" below. |
 | A serial link to the computer | 2 pins | most boards have a USB-serial chip on board; otherwise any 3.3 V USB-serial adapter on two header pins |
 | Chronium's pins | 20 pins | 8 bidirectional, 7 outputs, 5 inputs (table below) |
@@ -53,7 +53,7 @@ Measured (open-source tools; the Fmax figures are nextpnr's estimates):
 
 | FPGA | Logic used | Fmax estimate | Fits? |
 |------|-----------|---------------|-------|
-| Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6, ~1,300 FF | ~64 MHz | yes, 50 MHz |
+| Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6; flip-flops not re-measured; memories in block RAM | ~64 MHz | yes, 50 MHz |
 | Lattice ECP5 LFE5U-85F, speed -6 (ULX3S) | 8,376 LUT4, 1,309 FF | 33 MHz (41 MHz on speed -8) | yes, at 25 MHz |
 | Gowin GW2AR-18 (Tang Nano 20K) | 9,745 LUT4, 1,718 FF | about 48.5 MHz | yes, at 27 MHz (misses 50.14 MHz) |
 | Lattice iCE40 UP5K / HX8K | ~8,200 LUT4 | | no: UP5K has 5,280 LUTs; HX8K (7,680) is too tight |

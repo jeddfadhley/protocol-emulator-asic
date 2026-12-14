@@ -60,7 +60,7 @@ only, after the layout was signed off).
 | [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 42 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | with the hardware |
 | [`smbus_pec`](../sw/programs/smbus_pec.pasm) | 32 | SMBus controller with Packet Error Checking (CRC-8 on the chip) | later firmware |
 | [`spi_fast`](../sw/programs/spi_fast.pasm) | 2 | SPI controller at 25 MHz SCK (CLKDIV 0) | later firmware |
-| [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK | later firmware |
+| [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK, tested on a flash model only; no real flash read captured yet | later firmware |
 | [`autobaud`](../sw/programs/autobaud.pasm) | 56 | UART receiver for an unknown baud rate, locked on a 0x55 sync byte | later firmware |
 | [`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) | 346 | USB low-speed device, endpoint 0; enumerates in simulation (model and RTL; [usb-device.md](usb-device.md)), not yet on real hardware | later firmware |
 | [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) | 363 | USB low-speed HID keyboard: `usb_ls_dev` plus interrupt endpoint 1; enumerates and types in simulation ([usb-device.md](usb-device.md#hid-keyboard)); from the FPGA board it typed to a Mac on 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)) | later firmware |

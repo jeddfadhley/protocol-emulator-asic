@@ -19,7 +19,7 @@ more) are firmware, so new protocols can be added after the chip is made.
   64 words). Each has X/Y
   registers, 16-bit input and output shift registers, 4-word TX and RX FIFOs, a clock divider, and
   side-set pins that change in the same cycle as any instruction.
-- **Every instruction takes exactly 1 + delay ticks**, so the timing is set by the program. The core
+- **Every instruction takes exactly 1 + delay ticks, plus any stall ticks**, so the timing is set by the program. The core
   properties are proven formally.
 - **Additions to the RP2040 PIO model:** waits with a hardware timeout that traps to a recovery routine (bus hang
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
