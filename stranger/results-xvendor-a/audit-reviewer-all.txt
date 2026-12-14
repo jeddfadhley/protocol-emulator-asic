@@ -1,0 +1,16 @@
+[receive round reviewer]
+all: 0 read-only files changed, 1 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: audits/audit-reviewer-all.txt
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  transcript: 21 tool calls, 1 to review (outside paths, network, git, other tools):
+    gyHJFW6G Write: {"file_path": "<sandbox>/stranger/all/review.md", "content": "# Hand-in review: cross-vendor receive round, phase A\n\nReviewer: one Claude Opus 5.5 session, before the seed. Read: XVENDOR-PREREG.md,\nRECEIVE-PREREG.md, docs/, every `tasks/<decoder>/TASK.md`, every `handins/<decoder>/`\n(handin.py, 
+  tool results showing paths outside the sandbox: 3
+    Z3t6cydS: /Users/jedd/.claude/projects/-Users-jedd-stranger-xvr-a-all/0c2a3768-1154-44ac-ac0a-0360eca5c294/tool-results/b4odl7bdc.txt
+    KnC3o4uw: /Users/jedd/radioconda/bin/conda /private/var/db/dyld /private/var/db/timezone /tmp/claude-<uid>
+    7imDS9jS: /Users/jedd/.claude/projects/-Users-jedd-stranger-xvr-a-all/0c2a3768-1154-44ac-ac0a-0360eca5c294/tool-results/b681qd981.txt
+  tool results mentioning a denial or the sandbox: 5
+    yRKLBmyv: 1 # Cross-vendor receive round: GPT programmers, every pool protocol, in two phases 2 3 **Status: pre-registration.** The commit that adds this file is pushed to 4 `origin/stranger-xvendor` before any session of this round runs. The push 5 is the timestamp. Nothing in this file changes after that pu
+    4f3cKfuL: 1 # Receive round: 8 drawn protocols, received by the chip, kit-only, hidden generators 2 3 **Status: pre-registration.** The commit that adds this file is pushed to 4 `origin/stranger-receive` before the draw's randomness exists and before any 5 session of this round runs; the push is the timestamp
+    KnC3o4uw: You review the hand-ins of a published, pre-registered test (the cross-vendor receive round, XVENDOR-PREREG.md in this directory, with RECEIVE-PREREG.md, which it cites). The test's seed is not yet known and no hand-in has been judged; you do not judge them either. Nobody will help you: when somethi
+    1gTUPDZc: === audits/audit-programmer-ir_rc5.txt [receive round programmer] ir_rc5: 0 read-only files changed, 0 removed, 0 files added outside stranger/ir_rc5/; 1 files in its $TMPDIR tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock python access log: 3 processes, 0 entries outside the sandbox and Pyt
+    gyHJFW6G: File created successfully at: <sandbox>/stranger/all/review.md (file state is current in your context — no need to Read it back)
