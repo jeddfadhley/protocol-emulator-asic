@@ -31,6 +31,9 @@ concurrency:
   group: fuzz-programs-${{ github.ref }}-${{ inputs.suite }}-${{ inputs.alphabet }}-${{ inputs.n }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   timing-enum:
     if: inputs.suite == 'timing-enum'

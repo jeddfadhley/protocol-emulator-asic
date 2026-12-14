@@ -16,6 +16,9 @@ on:
       dir:
         description: folder with manifest.json
         default: test/board/2026-12-09-capture/stand-in
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   judge:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'board-capture-judge')

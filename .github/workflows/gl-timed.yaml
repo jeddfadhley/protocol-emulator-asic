@@ -115,6 +115,9 @@ env:
   # Icarus git master with SDF INTERCONNECT and timing checks (wires=true only)
   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -182,7 +185,7 @@ jobs:
       - name: Package Icarus master (wires=true)
         if: inputs.wires
         run: |
-          $HOME/iv-master/bin/iverilog -V 2>&1 | head -1 | tee -a in/gds.txt
+          $HOME/iv-master/bin/iverilog -V 2>&1 | sed -n 1p | tee -a in/gds.txt
           tar -C $HOME -czf in/iv-master.tgz iv-master
 
       - uses: actions/upload-artifact@v7
@@ -325,7 +328,7 @@ jobs:
             export PATH=$HOME/iv-master/bin:$PATH
             MODE=WIRES=yes
           fi
-          iverilog -V 2>&1 | head -1
+          iverilog -V 2>&1 | sed -n 1p
           SDF=$(ls $IN/sdf/*nom_${CORNER}_*.sdf | head -1)
           [ -f "$SDF" ] || { echo "::error::no SDF for corner $CORNER"; ls $IN/sdf; exit 1; }
           echo "corner $CORNER: $SDF"

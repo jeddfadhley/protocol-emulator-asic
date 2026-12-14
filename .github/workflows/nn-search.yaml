@@ -46,6 +46,9 @@ env:
   PYTHON_VERSION: '3.12'
   NUMPY_VERSION: '2.2.3'
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   plan:
     runs-on: ubuntu-24.04

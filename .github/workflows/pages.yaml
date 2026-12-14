@@ -27,6 +27,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   pages:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

@@ -7,6 +7,9 @@ name: formal-isa
 on:
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   prove:
     runs-on: ubuntu-24.04

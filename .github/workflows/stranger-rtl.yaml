@@ -92,6 +92,9 @@ env:
   GDS_RUN: ${{ inputs.gds_run_id || '47723215536' }}
   GL_CAP: ${{ inputs.gl_cap || '1000000' }}
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   controls:
     if: ${{ inputs.set == 'controls' }}

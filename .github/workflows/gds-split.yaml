@@ -82,6 +82,9 @@ env:
   TT_ACTION_REF: ${{ inputs.action_ref || 'ttihp27a' }}
   H: .wf/tools/gds_split.py
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   route:
     runs-on: ubuntu-24.04
