@@ -879,6 +879,22 @@ img.sized {height:auto}
 .report .rounds li.soon .big {color:var(--muted)}
 .report .rounds-sum {font-size:15px;color:var(--muted);margin-top:14px;max-width:none}
 @media(max-width:820px){.rounds {grid-template-columns:1fr 1fr}}
+/* Write-up: the nine protocols as round-style cards with one pixel square per 14 Dec run */
+.nine-cards {margin:18px 0 8px}
+.report .rounds.nine {padding:0;margin:0}
+.report .rounds.nine li {margin:0}
+.report .nine-key {max-width:none}
+.report .nine-head {color:var(--stat);font-size:var(--pix-small);margin:0 0 12px}
+.report .rounds.nine .big {font-size:22px}
+.psqs {display:flex;flex-wrap:wrap;gap:4px}
+.psq {display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;box-shadow:2px 2px 0 #3A2232;font:400 12px/1 var(--pix);color:var(--bg,#121014)!important;text-decoration:none!important;-webkit-font-smoothing:none;image-rendering:pixelated}
+.psq.pass {background:var(--ok)}
+.psq.fail {background:var(--link)}
+.psq.fault {background:var(--stat)}
+a.psq:hover,a.psq:focus-visible {outline:2px solid var(--ink,#fff);outline-offset:1px}
+.report .nine-key {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.psk {display:inline-flex;align-items:center;gap:8px}
+@media(max-width:560px){.rounds.nine {grid-template-columns:1fr}}
 /* For judges: one card per criterion, two columns, one on phones. The chip's colour says how the point was checked. */
 .rounds.crit {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
 .report .rounds.crit .lab {color:var(--muted)}

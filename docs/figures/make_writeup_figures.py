@@ -695,15 +695,10 @@ def nine_real(phone=False):
     protocols, each a tile with its peer, a one-line result and one small square per 14 Dec run of record, in order
     (green pass, pink FAIL, orange harness fault; each square also carries a glyph), with a key at the bottom.
     Runs are read from the files bench.html reads (docs/site/bench.py)."""
-    from bench import build, nine_protocols
+    from bench import SHORT as short, build, nine_protocols
     rows, runs, _ = build()
     tiles = nine_protocols(rows)
     assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
-    short = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller: rerun 2 (Pico reset)",
-             "I²C": "Both devices answered (10 Dec)", "USB": "Typed into a Mac (10 Dec)",
-             "Ethernet": "lwIP answered 10 of 10 pings (10 Dec)", "JTAG": "Passed once scans were split",
-             "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "Passed on rerun 2 (fault, then typo)",
-             "CAN": "TX rerun 3 (wiring), RX third sender"}
     look = {"pass": ("#7FD99A", "\u2713"), "fail": (C["N"], "\u2715"), "fault": (C["T"], "!")}
     real = sum(t["real"] for t in tiles)
     cols, Wd = (1, 360) if phone else (3, 800)
@@ -735,7 +730,7 @@ def nine_real(phone=False):
                 s.o.append(f'<text x="{bx + sq / 2:.1f}" y="{sy + 10.5}" font-size="10" font-weight="700" text-anchor="middle" fill="{C['P']}">{glyph}</text>')
                 k += 1
         if not k:
-            s.text(round(x + pad, 1), sy + 11, "Earlier bench record", 11, "m")
+            s.text(round(x + pad, 1), sy + 11, "10 Dec bench", 11, "m")
     ky = H - 30
     kx = 16
     for kind, word in (("pass", "Pass"), ("fail", "FAIL"), ("fault", "Harness fault")):

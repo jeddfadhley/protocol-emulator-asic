@@ -174,6 +174,22 @@ def html_cell(md):
     return LINK.sub(lambda m: f'<a href="{escape(absolute(html_unescape(m[2])))}">{m[1]}</a>', out)
 
 
+# One line per protocol for the write-up's tiles (site cards and the SVG): each says what nine-protocols.md says.
+SHORT = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller: rerun 2 (Pico reset)",
+         "I²C": "Both devices answered (10 Dec)", "USB": "Typed into a Mac (10 Dec)",
+         "Ethernet": "lwIP answered 10 of 10 pings (10 Dec)", "JTAG": "Passed once scans were split",
+         "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "Passed on rerun 2 (fault, then typo)",
+         "CAN": "TX rerun 3 (wiring), RX third sender"}
+
+
+def run_link(run):
+    """(href, label) for one run of record: its witness README, or LOG.md if it wrote none."""
+    label = f"{run['label']}, {run['protocol']}, {run['time']} UTC, {run['verdict']}"
+    if run["folder"]:
+        return blob(f"{LAB}/{run['folder']}/README.md"), label + f", witness {run['folder']}/"
+    return blob(f"{LAB}/LOG.md"), label + ", no witness written: see LOG.md"
+
+
 def nine_protocols(rows):
     """The brief's nine protocols (docs/figures/data/nine-protocols.md, the table the write-up's figure replaced),
     each with its 14 Dec rows and runs of record."""
@@ -253,13 +269,7 @@ def matrix_table(rows):
     for r in rows:
         chips = []
         for run in r["runs"]:
-            label = f"{run['label']}, {run['protocol']}, {run['time']} UTC, {run['verdict']}"
-            if run["folder"]:
-                href = blob(f"{LAB}/{run['folder']}/README.md")
-                label += f", witness {run['folder']}/"
-            else:
-                href = blob(f"{LAB}/LOG.md")
-                label += ", no witness written: see LOG.md"
+            href, label = run_link(run)
             text = ("ID " if run["label"].lower().startswith("exact-id") else "") + ("FAULT" if run["kind"] == "fault" else KINDS[run["kind"]][0])
             chips.append(chip(run["kind"], label, href, text))
         if not chips:

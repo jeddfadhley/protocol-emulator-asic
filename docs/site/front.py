@@ -533,6 +533,33 @@ LAYER_KEY = ('<ul class="vf-key" aria-label="Layer colours, bottom to top">'
              + "".join(f'<li><i style="background:{c}"></i>{name}</li>' for name, c in LAYERS) + '</ul>')
 
 
+def nine_cards():
+    """The write-up's nine-protocol tiles on the site, as cards like Every round: one pixel square per 14 Dec run of
+    record, in order, each opening its witness. The markdown (and PDF) keep figures/wu-nine-real.svg, drawn from the same data."""
+    from bench import KINDS, SHORT, build, nine_protocols, run_link
+    rows, runs, _ = build()
+    tiles = nine_protocols(rows)
+    assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
+    word = {"pass": "Pass", "fail": "FAIL", "fault": "Harness fault"}
+    sq = lambda kind, extra="": f'<span class="psq {kind}"{extra}><span aria-hidden="true">{KINDS[kind][1]}</span></span>'
+    cards = []
+    for tl in tiles:
+        marks = []
+        for r in tl["rows"]:
+            for run in r["runs"]:
+                href, label = run_link(run)
+                marks.append(f'<a class="psq {run["kind"]}" href="{escape(href)}" title="{escape(label)}" aria-label="{escape(label)}"><span aria-hidden="true">{KINDS[run["kind"]][1]}</span></a>')
+        foot = (f'<span class="psqs">{"".join(marks)}</span>' if marks else '<span class="rc-badge">10 Dec bench</span>')
+        anchor = re.sub(r"[^a-z0-9]+", "", tl["name"].lower())
+        cards.append(f'<li><span class="lab">{escape(tl["peer"])}</span><b class="big">{escape(tl["name"])}</b>'
+                     f'<p>{escape(SHORT[tl["name"]].replace(" (10 Dec)", ""))}</p><p class="rc-foot">{foot}<a href="bench.html#p-{anchor}">Record</a></p></li>')
+    key = " ".join(f'<span class="psk">{sq(k)}{w}</span>' for k, w in word.items())
+    real = sum(tl["real"] for tl in tiles)
+    return (f'<div class="nine-cards"><p class="nine-head pix">{real} of {len(tiles)} protocols met a real device</p>'
+            f'<ol class="rounds nine">{"".join(cards)}</ol>'
+            f'<p class="rounds-sum nine-key">{key}<span>One square per 14 Dec run of record, in order.</span></p></div>')
+
+
 def rounds():
     """Every round as one small card, in order: its counted passes, what was different, the public randomness
     round that seeded its judge, and its record. Round 6, the board run, is the last card and is not in the sum."""
@@ -803,6 +830,10 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="wu-fig">\1</figure>', markup)
     # Scope figures (lab session, 10 Dec): their own frame, and a phone drawing below 820 px. Sub-headings get anchors.
     markup = re.sub(r'<figure class="wu-fig">(\s*<img [^>]*src="figures/scope-)', r'<figure class="wu-fig scopefig">\1', markup)
+    # The nine-protocol figure becomes cards on the site (nine_cards); the markdown and PDF keep the drawing.
+    markup, n = re.subn(r'<figure class="wu-fig">\s*<img [^>]*src="figures/wu-nine-real\.svg"[^>]*>\s*(?:<figcaption>.*?</figcaption>)?</figure>',
+                        lambda m: nine_cards(), markup, count=1, flags=re.S)
+    assert n == 1, "the write-up's nine-protocol figure"
     markup = phone_picture(markup)
     # Wide diagrams can be opened at their native resolution on a narrow screen.
     markup = re.sub(r'(<img [^>]*src="(figures/wu-(?:tick-ruler|timing-flow|blind-flow)\.svg)"[^>]*>)',
