@@ -1,0 +1,16 @@
+{
+ "name": "sda2506",
+ "round": "test1",
+ "ref": "05cb9175",
+ "seed": "sda2506:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "group": 2,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25085384,
+ "try": 1,
+ "folder": "sda2506.try1",
+ "decoder": "sda2506",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:43:58+0000",
+ "loadavg_1m": 1.44
+}

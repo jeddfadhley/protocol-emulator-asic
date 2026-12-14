@@ -1,0 +1,16 @@
+{
+ "name": "xy2-100",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "xy2-100:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 2,
+ "capture_kind": "burst",
+ "rate": 20000000.0,
+ "samples": 400000,
+ "try": 1,
+ "folder": "xy2-100.try1",
+ "decoder": "xy2-100",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:44:12+0000",
+ "loadavg_1m": 1.38
+}

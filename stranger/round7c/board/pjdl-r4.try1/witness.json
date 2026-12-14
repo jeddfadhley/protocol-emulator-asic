@@ -1,0 +1,53 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 7: pjdl-r4 on the board (try 1)",
+ "summary": "stranger/pjdl-r4/attempt.py unchanged (0c807580), seed pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)",
+ "folder": "stranger/round7c/board/pjdl-r4.try1",
+ "ledger": {
+  "attempt": "stranger/pjdl-r4",
+  "attempt_ref": "0c807580",
+  "seed": "pjdl-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "pjdl",
+  "try": 1,
+  "capture": "stream 5 MHz, 25186015 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0, D3<-pin 8, D4<-pin 9, D5<-pin 12",
+  "host_link": "pyftdi/libusb",
+  "source": "board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)"
+ },
+ "commands": [
+  "python3 sw/board/round7.py run --group 1 pjdl-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/pjdl-r4.sr",
+   "P": "pjdl:data=uo4:mode=1",
+   "A": "pjdl",
+   "classes": [
+    "*=frame_bytes"
+   ],
+   "want": [
+    "INIT f4 68 34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "warnings": 0,
+   "decode": "decode/pjdl-r4.txt",
+   "note": "judged trace: raw captures/raw/pjdl-r4.sr cut and mapped by sw/board/round6.py (called by round7.py); decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "FAIL",
+   "got": [
+    "INIT",
+    "34 6d 31 f8 43 03",
+    "INIT 92 e1 1c da cf b0 d6",
+    "INIT a6 67 b3 f7 3e",
+    "INIT e1 90 62 a3 66 5a d9 6f",
+    "INIT 82 b7 72 05 c2"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "FAIL"
+}

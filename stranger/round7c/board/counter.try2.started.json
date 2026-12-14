@@ -1,0 +1,16 @@
+{
+ "name": "counter",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "seed": "counter:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "group": 1,
+ "capture_kind": "burst",
+ "rate": 30000000.0,
+ "samples": 400000,
+ "try": 2,
+ "folder": "counter.try2",
+ "decoder": "counter",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:15:45+0000",
+ "loadavg_1m": 2.36
+}

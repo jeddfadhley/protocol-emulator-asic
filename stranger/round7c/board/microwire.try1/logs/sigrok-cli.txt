@@ -1,0 +1,194 @@
+sr: srpico: Opening /dev/cu.usbmodem1101.
+sr: srpico: Resetting device with *s at /dev/cu.usbmodem1101.
+sr: srpico: Drain reads
+sr: srpico: Drain reads done
+sr: session: Starting.
+sr: srpico: Channel enable masks D 0x1 A 0x0
+sr: srpico: Channel enable masks D 0x3 A 0x0
+sr: srpico: Channel enable masks D 0x7 A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Channel enable masks D 0xF A 0x0
+sr: srpico: Entering fixed sample mode
+cli: Received SR_DF_HEADER.
+cli: Received SR_DF_TRIGGER.
+cli: Received SR_DF_LOGIC (10272 bytes, unitsize = 4).
+sr: output/srzip: output unit size 4, feed unit size 4.
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (2560 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (17696 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (12000 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (14060 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9056 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9092 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10252 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9856 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (33648 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (13748 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (11668 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (12048 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10252 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (16016 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9824 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9384 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10548 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10016 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (18140 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (8548 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10268 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (14828 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9084 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10252 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (11728 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (8888 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10268 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (13176 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10624 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (14176 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (12228 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (11896 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10704 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (19496 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (2564 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (17612 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (16192 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (9240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10544 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).
+cli: Received SR_DF_LOGIC (1388 bytes, unitsize = 4).
+sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 1302
+cli: Received SR_DF_END.
+sr: session: Stopped.

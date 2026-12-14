@@ -1,0 +1,58 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 7: usb_power_delivery on the board (try 1)",
+ "summary": "stranger/usb_power_delivery/attempt.py unchanged (05cb9175), seed usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87; board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)",
+ "folder": "stranger/round7c/board/usb_power_delivery.try1",
+ "ledger": {
+  "attempt": "stranger/usb_power_delivery",
+  "attempt_ref": "05cb9175",
+  "seed": "usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+  "decoder": "usb_power_delivery",
+  "try": 1,
+  "capture": "stream 5 MHz, 25231230 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0, D3<-pin 8, D4<-pin 9, D5<-pin 12",
+  "host_link": "pyftdi/libusb",
+  "source": "board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)"
+ },
+ "commands": [
+  "python3 sw/board/round7.py run --group 1 usb_power_delivery"
+ ],
+ "captures": [
+  {
+   "file": "captures/usb_power_delivery.sr",
+   "P": "usb_power_delivery:cc1=uo0",
+   "A": "usb_power_delivery",
+   "classes": [
+    "*=header"
+   ],
+   "want": [
+    "H:7a81",
+    "H:1b6f",
+    "H:3126",
+    "H:1967",
+    "H:092a",
+    "H:5d47",
+    "H:6e62",
+    "H:768f"
+   ],
+   "warnings": 0,
+   "decode": "decode/usb_power_delivery.txt",
+   "note": "judged trace: raw captures/raw/usb_power_delivery.sr cut and mapped by sw/board/round6.py (called by round7.py); decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "FAIL",
+   "got": [
+    "H:7a81",
+    "H:1b6f",
+    "H:3126",
+    "H:1967",
+    "H:0bad",
+    "H:0bad",
+    "H:0bad",
+    "H:768f"
+   ],
+   "warnings_seen": 73
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "FAIL"
+}

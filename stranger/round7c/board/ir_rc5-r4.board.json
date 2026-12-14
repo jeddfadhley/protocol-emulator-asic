@@ -1,0 +1,1180 @@
+{
+ "name": "ir_rc5-r4",
+ "round": "round4",
+ "ref": "0c807580",
+ "seed": "ir_rc5-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 26172030,
+ "try": 1,
+ "folder": "ir_rc5-r4.try1",
+ "decoder": "ir_rc5",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:17:21+0000",
+ "loadavg_1m": 2.31,
+ "scenario_s": 0.243,
+ "sync_to_scenario_start_s": 0.0038,
+ "sync_to_scenario_end_s": 0.246,
+ "capture_window_s": 5.234406,
+ "host_writes": 32,
+ "host_reads": 231,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (2560 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (472 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 42072",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 26172030,
+  "raw_changes": 166,
+  "first_sample_kept": 0,
+  "judged_samples": 1306212,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "PASS",
+  "expected": 16,
+  "decoded": 16,
+  "in_order": 16,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "ir_rc5-r4",
+  "file": "ir_rc5-r4.try1/captures/ir_rc5-r4.sr",
+  "samples": 1306212,
+  "samplerate_given": 5000000.0,
+  "samplerate": 5000000,
+  "stack": [
+   {
+    "id": "ir_rc5",
+    "channels": {
+     "ir": "uo4"
+    },
+    "options": {
+     "polarity": "active-low",
+     "protocol": "extended"
+    }
+   }
+  ],
+  "P": "ir_rc5:ir=uo4:polarity=active-low:protocol=extended",
+  "A": "ir_rc5",
+  "used": [
+   "*=command"
+  ],
+  "standin": [
+   [
+    85694,
+    94594,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    85694,
+    94594,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    94594,
+    103484,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    94594,
+    103484,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    103484,
+    112373,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    103484,
+    112373,
+    "ir_rc5",
+    "togglebit-1",
+    "Togglebit: 1"
+   ],
+   [
+    112373,
+    121263,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    112373,
+    156821,
+    "ir_rc5",
+    "address",
+    "Address: 9 (Extension to VCR1 and VCR2)"
+   ],
+   [
+    121263,
+    130153,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    130153,
+    139042,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    139042,
+    147932,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    147932,
+    156821,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    156821,
+    165711,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    156821,
+    210159,
+    "ir_rc5",
+    "command",
+    "Command: 51 (Unknown)"
+   ],
+   [
+    165711,
+    174601,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    174601,
+    183490,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    183490,
+    192380,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    192380,
+    201270,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    201270,
+    210159,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    228623,
+    237523,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    228623,
+    237523,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    237523,
+    246413,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    237523,
+    246413,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    246413,
+    255302,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    246413,
+    255302,
+    "ir_rc5",
+    "togglebit-0",
+    "Togglebit: 0"
+   ],
+   [
+    255302,
+    264192,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    255302,
+    299750,
+    "ir_rc5",
+    "address",
+    "Address: 19 (Audio preamplifier 2)"
+   ],
+   [
+    264192,
+    273082,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    273082,
+    281971,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    281971,
+    290861,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    290861,
+    299750,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    299750,
+    308640,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    299750,
+    353088,
+    "ir_rc5",
+    "command",
+    "Command: 9 (9)"
+   ],
+   [
+    308640,
+    317530,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    317530,
+    326419,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    326419,
+    335309,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    335309,
+    344199,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    344199,
+    353088,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    371552,
+    380452,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    371552,
+    380452,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    380452,
+    389342,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    380452,
+    389342,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    389342,
+    398231,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    389342,
+    398231,
+    "ir_rc5",
+    "togglebit-1",
+    "Togglebit: 1"
+   ],
+   [
+    398231,
+    407121,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    398231,
+    442679,
+    "ir_rc5",
+    "address",
+    "Address: 0 (TV receiver 1)"
+   ],
+   [
+    407121,
+    416011,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    416011,
+    424900,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    424900,
+    433790,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    433790,
+    442679,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    442679,
+    451569,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    442679,
+    496017,
+    "ir_rc5",
+    "command",
+    "Command: 39 (Unknown)"
+   ],
+   [
+    451569,
+    460459,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    460459,
+    469348,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    469348,
+    478238,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    478238,
+    487128,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    487128,
+    496017,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    514481,
+    523381,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    514481,
+    523381,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    523381,
+    532271,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    523381,
+    532271,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 0"
+   ],
+   [
+    532271,
+    541160,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    532271,
+    541160,
+    "ir_rc5",
+    "togglebit-0",
+    "Togglebit: 0"
+   ],
+   [
+    541160,
+    550050,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    541160,
+    585608,
+    "ir_rc5",
+    "address",
+    "Address: 4 (LaserVision player)"
+   ],
+   [
+    550050,
+    558939,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    558939,
+    567829,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    567829,
+    576719,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    576719,
+    585608,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    585608,
+    594498,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    585608,
+    638946,
+    "ir_rc5",
+    "command",
+    "Command: 118 (Unknown)"
+   ],
+   [
+    594498,
+    603388,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    603388,
+    612277,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    612277,
+    621167,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    621167,
+    630057,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    630057,
+    638946,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    657410,
+    666310,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    657410,
+    666310,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    666310,
+    675200,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    666310,
+    675200,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    675200,
+    684089,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    675200,
+    684089,
+    "ir_rc5",
+    "togglebit-1",
+    "Togglebit: 1"
+   ],
+   [
+    684089,
+    692979,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    684089,
+    728537,
+    "ir_rc5",
+    "address",
+    "Address: 20 (Compact disc player)"
+   ],
+   [
+    692979,
+    701868,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    701868,
+    710758,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    710758,
+    719648,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    719648,
+    728537,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    728537,
+    737427,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    728537,
+    781875,
+    "ir_rc5",
+    "command",
+    "Command: 24 (Unknown)"
+   ],
+   [
+    737427,
+    746317,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    746317,
+    755206,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    755206,
+    764096,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    764096,
+    772986,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    772986,
+    781875,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    800339,
+    809239,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    800339,
+    809239,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    809239,
+    818129,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    809239,
+    818129,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    818129,
+    827018,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    818129,
+    827018,
+    "ir_rc5",
+    "togglebit-0",
+    "Togglebit: 0"
+   ],
+   [
+    827018,
+    835908,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    827018,
+    871466,
+    "ir_rc5",
+    "address",
+    "Address: 27 (Unknown)"
+   ],
+   [
+    835908,
+    844797,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    844797,
+    853687,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    853687,
+    862577,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    862577,
+    871466,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    871466,
+    880356,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    871466,
+    924804,
+    "ir_rc5",
+    "command",
+    "Command: 26 (Unknown)"
+   ],
+   [
+    880356,
+    889246,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    889246,
+    898135,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    898135,
+    907025,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    907025,
+    915915,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    915915,
+    924804,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    943268,
+    952168,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    943268,
+    952168,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    952168,
+    961058,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    952168,
+    961058,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 0"
+   ],
+   [
+    961058,
+    969947,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    961058,
+    969947,
+    "ir_rc5",
+    "togglebit-1",
+    "Togglebit: 1"
+   ],
+   [
+    969947,
+    978837,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    969947,
+    1014395,
+    "ir_rc5",
+    "address",
+    "Address: 9 (Extension to VCR1 and VCR2)"
+   ],
+   [
+    978837,
+    987726,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    987726,
+    996616,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    996616,
+    1005506,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1005506,
+    1014395,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1014395,
+    1023285,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1014395,
+    1067733,
+    "ir_rc5",
+    "command",
+    "Command: 96 (Unknown)"
+   ],
+   [
+    1023285,
+    1032175,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1032175,
+    1041064,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1041064,
+    1049954,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1049954,
+    1058844,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1058844,
+    1067733,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1086197,
+    1095097,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1086197,
+    1095097,
+    "ir_rc5",
+    "startbit1",
+    "Startbit1: 1"
+   ],
+   [
+    1095097,
+    1103987,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1095097,
+    1103987,
+    "ir_rc5",
+    "command",
+    "CMD[6]#: 1"
+   ],
+   [
+    1103987,
+    1112876,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1103987,
+    1112876,
+    "ir_rc5",
+    "togglebit-0",
+    "Togglebit: 0"
+   ],
+   [
+    1112876,
+    1121766,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1112876,
+    1157324,
+    "ir_rc5",
+    "address",
+    "Address: 14 (Photo on compact disc player)"
+   ],
+   [
+    1121766,
+    1130655,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1130655,
+    1139545,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1139545,
+    1148435,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1148435,
+    1157324,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1157324,
+    1166214,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1157324,
+    1210662,
+    "ir_rc5",
+    "command",
+    "Command: 44 (Unknown)"
+   ],
+   [
+    1166214,
+    1175104,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1175104,
+    1183993,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1183993,
+    1192883,
+    "ir_rc5",
+    "bit",
+    "1"
+   ],
+   [
+    1192883,
+    1201773,
+    "ir_rc5",
+    "bit",
+    "0"
+   ],
+   [
+    1201773,
+    1210662,
+    "ir_rc5",
+    "bit",
+    "0"
+   ]
+  ],
+  "check": "ir_rc5-r4",
+  "want": [
+   "CMD[6]#: 1",
+   "Command: 51 (Unknown)",
+   "CMD[6]#: 1",
+   "Command: 9 (9)",
+   "CMD[6]#: 1",
+   "Command: 39 (Unknown)",
+   "CMD[6]#: 0",
+   "Command: 118 (Unknown)",
+   "CMD[6]#: 1",
+   "Command: 24 (Unknown)",
+   "CMD[6]#: 1",
+   "Command: 26 (Unknown)",
+   "CMD[6]#: 0",
+   "Command: 96 (Unknown)",
+   "CMD[6]#: 1",
+   "Command: 44 (Unknown)"
+  ],
+  "annotation": "command",
+  "standin_verdict": "PASS"
+ }
+}

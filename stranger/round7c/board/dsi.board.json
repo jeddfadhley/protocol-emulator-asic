@@ -1,0 +1,843 @@
+{
+ "name": "dsi",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "dsi:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 26097290,
+ "try": 1,
+ "folder": "dsi.try1",
+ "decoder": "dsi",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:15:30+0000",
+ "loadavg_1m": 2.67,
+ "scenario_s": 0.246,
+ "sync_to_scenario_start_s": 0.0038,
+ "sync_to_scenario_end_s": 0.249,
+ "capture_window_s": 5.219458,
+ "host_writes": 33,
+ "host_reads": 8,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (1024 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 41949",
+  "cli: Received SR_DF_END.",
+  "Device only sent 26097288 samples.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 26097288,
+  "raw_changes": 110,
+  "first_sample_kept": 87295,
+  "judged_samples": 1034588,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "PASS",
+  "expected": 16,
+  "decoded": 16,
+  "in_order": 16,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "dsi",
+  "file": "dsi.try1/captures/dsi.sr",
+  "samples": 1034588,
+  "samplerate_given": 5000000.0,
+  "samplerate": 5000000,
+  "stack": [
+   {
+    "id": "dsi",
+    "channels": {
+     "dsi": "uo4"
+    },
+    "options": {
+     "polarity": "active-low"
+    }
+   }
+  ],
+  "P": "dsi:dsi=uo4:polarity=active-low",
+  "A": "dsi",
+  "used": [
+   "*=raw"
+  ],
+  "standin": [
+   [
+    95834,
+    104166,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    95834,
+    104166,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    95834,
+    104166,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    104166,
+    112498,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    104166,
+    170829,
+    "dsi",
+    "raw",
+    "Data: CC"
+   ],
+   [
+    104166,
+    170829,
+    "dsi",
+    "level",
+    "Level: 80%"
+   ],
+   [
+    112498,
+    120832,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    120832,
+    129164,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    129164,
+    137497,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    137497,
+    145830,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    145830,
+    154163,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    154163,
+    162496,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    162496,
+    170829,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    204943,
+    213275,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    204943,
+    213275,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    204943,
+    213275,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    213275,
+    221607,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    213275,
+    279937,
+    "dsi",
+    "raw",
+    "Data: 03"
+   ],
+   [
+    213275,
+    279937,
+    "dsi",
+    "level",
+    "Level: 1%"
+   ],
+   [
+    221607,
+    229940,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    229940,
+    238273,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    238273,
+    246606,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    246606,
+    254939,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    254939,
+    263271,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    263271,
+    271604,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    271604,
+    279937,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    314051,
+    322383,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    314051,
+    322383,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    314051,
+    322383,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    322383,
+    330715,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    322383,
+    389045,
+    "dsi",
+    "raw",
+    "Data: 16"
+   ],
+   [
+    322383,
+    389045,
+    "dsi",
+    "level",
+    "Level: 8%"
+   ],
+   [
+    330715,
+    339048,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    339048,
+    347381,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    347381,
+    355714,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    355714,
+    364046,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    364046,
+    372379,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    372379,
+    380713,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    380713,
+    389045,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    423159,
+    431491,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    423159,
+    431491,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    423159,
+    431491,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    431491,
+    439823,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    431491,
+    498153,
+    "dsi",
+    "raw",
+    "Data: C2"
+   ],
+   [
+    431491,
+    498153,
+    "dsi",
+    "level",
+    "Level: 76%"
+   ],
+   [
+    439823,
+    448157,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    448157,
+    456489,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    456489,
+    464822,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    464822,
+    473155,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    473155,
+    481488,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    481488,
+    489820,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    489820,
+    498153,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    532268,
+    540600,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    532268,
+    540600,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    532268,
+    540600,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    540600,
+    548932,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    540600,
+    607262,
+    "dsi",
+    "raw",
+    "Data: E2"
+   ],
+   [
+    540600,
+    607262,
+    "dsi",
+    "level",
+    "Level: 88%"
+   ],
+   [
+    548932,
+    557265,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    557265,
+    565598,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    565598,
+    573930,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    573930,
+    582263,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    582263,
+    590596,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    590596,
+    598929,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    598929,
+    607262,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    641376,
+    649708,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    641376,
+    649708,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    641376,
+    649708,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    649708,
+    658040,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    649708,
+    716370,
+    "dsi",
+    "raw",
+    "Data: C8"
+   ],
+   [
+    649708,
+    716370,
+    "dsi",
+    "level",
+    "Level: 78%"
+   ],
+   [
+    658040,
+    666373,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    666373,
+    674706,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    674706,
+    683039,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    683039,
+    691371,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    691371,
+    699704,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    699704,
+    708037,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    708037,
+    716370,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    750484,
+    758816,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    750484,
+    758816,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    750484,
+    758816,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    758816,
+    767149,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    758816,
+    825478,
+    "dsi",
+    "raw",
+    "Data: 2D"
+   ],
+   [
+    758816,
+    825478,
+    "dsi",
+    "level",
+    "Level: 17%"
+   ],
+   [
+    767149,
+    775481,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    775481,
+    783814,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    783814,
+    792147,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    792147,
+    800480,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    800480,
+    808813,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    808813,
+    817145,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    817145,
+    825478,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    859592,
+    867924,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    859592,
+    867924,
+    "dsi",
+    "startbit",
+    "Startbit: 0"
+   ],
+   [
+    859592,
+    867924,
+    "dsi",
+    "raw",
+    "Startbit: 0"
+   ],
+   [
+    867924,
+    876256,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    867924,
+    934586,
+    "dsi",
+    "raw",
+    "Data: BA"
+   ],
+   [
+    867924,
+    934586,
+    "dsi",
+    "level",
+    "Level: 72%"
+   ],
+   [
+    876256,
+    884589,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    884589,
+    892922,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    892922,
+    901255,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    901255,
+    909588,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    909588,
+    917921,
+    "dsi",
+    "bit",
+    "0"
+   ],
+   [
+    917921,
+    926254,
+    "dsi",
+    "bit",
+    "1"
+   ],
+   [
+    926254,
+    934586,
+    "dsi",
+    "bit",
+    "0"
+   ]
+  ],
+  "check": "dsi",
+  "want": [
+   "Startbit: 0",
+   "Data: CC",
+   "Startbit: 0",
+   "Data: 03",
+   "Startbit: 0",
+   "Data: 16",
+   "Startbit: 0",
+   "Data: C2",
+   "Startbit: 0",
+   "Data: E2",
+   "Startbit: 0",
+   "Data: C8",
+   "Startbit: 0",
+   "Data: 2D",
+   "Startbit: 0",
+   "Data: BA"
+  ],
+  "annotation": "raw",
+  "standin_verdict": "PASS"
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "name": "sle44xx",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "sle44xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 2,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25087330,
+ "try": 1,
+ "folder": "sle44xx.try1",
+ "decoder": "sle44xx",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:44:05+0000",
+ "loadavg_1m": 1.32,
+ "scenario_s": 0.023,
+ "sync_to_scenario_start_s": 0.0039,
+ "sync_to_scenario_end_s": 0.027,
+ "capture_window_s": 5.017466,
+ "host_writes": 59,
+ "host_reads": 9,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (6880 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10272 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 26 cnt 41647",
+  "cli: Received SR_DF_LOGIC (2912 bytes, unitsize = 4).",
+  "cli: Received SR_DF_END.",
+  "Device only sent 25087328 samples.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25087328,
+  "raw_changes": 772,
+  "first_sample_kept": 0,
+  "judged_samples": 217427,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "FAIL",
+  "expected": 12,
+  "decoded": 0,
+  "in_order": 0,
+  "problems": [],
+  "want_head": [
+   "read protection memory, addr fe",
+   "unknown, ctrl 6c, addr a9, data 94",
+   "read security memory",
+   "compare verification data, addr e9, data 52",
+   "compare verification data, addr ed, data 9b",
+   "update security memory, addr a9, data 47",
+   "unknown, ctrl 42, addr 0a, data 7f",
+   "read protection memory, addr 80"
+  ],
+  "got_head": []
+ },
+ "manifest_entry": {
+  "name": "sle44xx",
+  "file": "sle44xx.try1/captures/sle44xx.sr",
+  "samples": 217427,
+  "samplerate_given": 5000000.0,
+  "samplerate": 5000000,
+  "stack": [
+   {
+    "id": "sle44xx",
+    "channels": {
+     "rst": "uo0",
+     "clk": "uo1",
+     "io": "uo2"
+    },
+    "options": {}
+   }
+  ],
+  "P": "sle44xx:rst=uo0:clk=uo1:io=uo2",
+  "A": "sle44xx",
+  "used": [
+   "*=cmd_data"
+  ],
+  "standin": [
+   [
+    74022,
+    74022,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    76572,
+    76572,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    76627,
+    76627,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    80672,
+    80672,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    80727,
+    80727,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    84812,
+    84812,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    84867,
+    84867,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    87417,
+    87417,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    88852,
+    88852,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    91402,
+    91402,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    91457,
+    91457,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    95587,
+    95587,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    95642,
+    95642,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    99722,
+    99722,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    99777,
+    99777,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    102327,
+    102327,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    104077,
+    104077,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    106627,
+    106627,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    106682,
+    106682,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    110542,
+    110542,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    110597,
+    110597,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    114822,
+    114822,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ],
+   [
+    114877,
+    114877,
+    "sle44xx",
+    "start_sym",
+    "Start"
+   ],
+   [
+    117427,
+    117427,
+    "sle44xx",
+    "stop_sym",
+    "Stop"
+   ]
+  ],
+  "check": "sle44xx",
+  "want": [
+   "read protection memory, addr fe",
+   "unknown, ctrl 6c, addr a9, data 94",
+   "read security memory",
+   "compare verification data, addr e9, data 52",
+   "compare verification data, addr ed, data 9b",
+   "update security memory, addr a9, data 47",
+   "unknown, ctrl 42, addr 0a, data 7f",
+   "read protection memory, addr 80",
+   "read security memory",
+   "read protection memory, addr 76",
+   "update main memory, addr d1, data df",
+   "read protection memory, addr d4"
+  ],
+  "annotation": "cmd_data",
+  "standin_verdict": "FAIL"
+ }
+}

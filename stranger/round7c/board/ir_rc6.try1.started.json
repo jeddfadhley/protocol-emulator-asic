@@ -1,0 +1,16 @@
+{
+ "name": "ir_rc6",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "ir_rc6:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 26386925,
+ "try": 1,
+ "folder": "ir_rc6.try1",
+ "decoder": "ir_rc6",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-14T10:15:13+0000",
+ "loadavg_1m": 2.74
+}

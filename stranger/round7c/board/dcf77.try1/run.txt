@@ -1,0 +1,1 @@
+python3 sw/board/round7.py run --group 1 dcf77
