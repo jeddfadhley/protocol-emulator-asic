@@ -183,7 +183,7 @@ def svg_size(path):
 
 
 def phone_picture(markup):
-    """Every figures/scope-NAME.svg picture, the reflex chart and the block diagram get their figures/NAME-phone.svg twin
+    """Every figures/scope-NAME.svg picture, the reflex chart, the nine-protocol tiles and the block diagram get their figures/NAME-phone.svg twin
     below 820 px."""
     def one(m):
         phone = FIGS / (m[1] + "-phone.svg")
@@ -191,7 +191,7 @@ def phone_picture(markup):
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|v5-block-diagram)\.svg"[^>]*>', one, markup)
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|v5-block-diagram)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -589,6 +589,7 @@ def results_page():
 <tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
 <tr><th scope="row"><a href="#round-6">FPGA subset</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
 </tbody></table></div>
+<p class="grid-note">Real devices on the Basys 3: <a href="bench.html">the 14 December test matrix</a>, with every run published.</p>
 <p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. Only one of two required judges ran on the FPGA, so those decodes are provisional.</p>"""
     return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
@@ -683,7 +684,7 @@ def judges_page():
          "Simulated", "results.html"),
         ("Protocols demonstrated", f"{N['protocols']} protocols",
          "The firmware covers all nine named protocols, including both SPI roles, low-speed USB and 10 Mbit/s Ethernet.",
-         'The <a href="writeup.html#named-protocols">nine-protocol table</a> separates real peers, captured waveforms and simulation. USB and Ethernet use host software.',
+         'The <a href="writeup.html#named-protocols">nine-protocol figure</a> gives each protocol its peer device and bench runs. USB and Ethernet use host software.',
          "Simulated", "new-protocols.html#every-program-with-its-size"),
         ("Reusing hardware", "Maple Bus",
          "A new transmitter computes the Dreamcast controller checksum with the CRC unit. The instruction set has no XOR.",

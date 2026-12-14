@@ -16,12 +16,13 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
+from front import chapter, demos_page, doc, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, source_revision, sync_summary, uart_figure
 from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
+from bench import bench_page
 import vapor
 
 sys.path.insert(0, str(DOCS / "playground"))
@@ -50,7 +51,7 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("judges.html", "For judges"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "listen.html": "demos.html", "viewer.html": "tour.html",
+SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
 
@@ -377,7 +378,7 @@ def main(output, viewer_dir=None):
         if pic not in assets:
             assets.append(pic)
     # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
-    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg",
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg",
                                                                  DOCS / "figures/v5-block-diagram-phone.svg"]):
         if pic not in assets:
             assets.append(pic)
@@ -390,7 +391,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -420,6 +421,8 @@ def main(output, viewer_dir=None):
         description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
     (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
         description="sigrok's 68 logic-level decoders, each given a transmitter by a fresh AI agent: 67 accepted on the model, 65 on the RTL over SPI."))
+    (out / "bench.html").write_text(page("Real devices, 14 December · Chronium", bench_page(doc, chapter, stat), "bench.html", ["report.js", "margins.js"],
+        styles=["bench.css"], description="The 14 December test matrix on the Basys 3: every row declared before it ran, every run published, FAILs included."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
         description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))

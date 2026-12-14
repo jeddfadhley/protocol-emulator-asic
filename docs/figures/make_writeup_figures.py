@@ -689,6 +689,83 @@ def neural_flow():
     s.save("wu-neural.svg")
 
 
+# ------------------------------------------------------------ nine protocols on real devices
+def nine_real(phone=False):
+    """wu-nine-real.svg (and the one-column wu-nine-real-phone.svg the site shows below 820 px): the brief's nine
+    protocols with role, peer, rate, result, every 14 Dec run of record as a text chip, and the timing tool's verdict.
+    Read from the files bench.html reads (docs/site/bench.py: data/nine-protocols.md and the 14 Dec lab record)."""
+    import re
+    from bench import build, nine_protocols
+    rows, runs, _ = build()
+    tiles = nine_protocols(rows)
+    assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
+    look = {"pass": ("\u2713 PASS", "#7FD99A"), "fail": ("\u2715 FAIL", C["N"]), "fault": ("! FAULT", C["T"])}
+    real = sum(t["real"] for t in tiles)
+    cols, Wd = (1, 360) if phone else (3, 800)
+    gap, pad, lh = 9, 12, 16
+    tw = (Wd - 32 - gap * (cols - 1)) / cols
+    chars = int((tw - 2 * pad) / 6.3)
+    cw, ch = 50, 16
+    per = int((tw - 2 * pad - 46) // (cw + 4))
+
+    def plan(t):
+        """[(kind, payload, height)] for one tile."""
+        lines = [("m", l) for l in _wrap(f"{t['roles']}. Peer: {t['peer']}.", chars)]
+        lines += [("m", l) for l in _wrap(f"Rate: {t['rate']}", chars)]
+        lines += [("t", l) for l in _wrap(t["result"], chars)]
+        ops = [("name", t["name"], 24)] + [("text", l, lh) for l in lines]
+        ops.append(("space", None, 6))
+        for r in t["rows"]:
+            if r["runs"]:
+                for k in range(0, len(r["runs"]), per):
+                    ops.append(("chips", (r["order"] if k == 0 else None, r["runs"][k:k + per]), ch + 5))
+        if not any(r["runs"] for r in t["rows"]):
+            date = re.search(r"2026-12-(\d\d)", t["evidence"] or "")
+            ops.append(("text", ("m", f"No 14 Dec row. Record of {int(date[1])} Dec." if date else "Earlier record."), lh))
+        ops.append(("text", ("m", f"Timing tool: {t['timing']}"), lh + 4))
+        return ops
+
+    plans = [plan(t) for t in tiles]
+    heights = [sum(h for _, _, h in p) + 2 * pad - 4 for p in plans]
+    row_h = [max(heights[i:i + cols]) for i in range(0, len(tiles), cols)]
+    top = 52
+    H = int(top + sum(row_h) + gap * (len(row_h) - 1) + 62)
+    desc = (f"{real} of {len(tiles)} protocols in the brief exchanged data with a real device on the Basys 3 FPGA board. "
+            + " ".join(f"{t['name']}: {t['roles']}, peer {t['peer']}, rate {t['rate']}. {t['result']}. Timing tool: {t['timing']}."
+                       for t in tiles))
+    s = Svg(H, "The nine protocols on real devices", desc, W=Wd)
+    s.title(16, 30, f"{real} of {len(tiles)} protocols met a real device", size=16 if not phone else 13)
+    y = top
+    for g, rh in enumerate(row_h):
+        for c in range(cols):
+            i = g * cols + c
+            if i >= len(tiles):
+                break
+            x = 16 + c * (tw + gap)
+            s.box(round(x, 1), y, round(tw, 1), rh, "g")
+            cy = y + pad
+            for kind, payload, h in plans[i]:
+                if kind == "name":
+                    s.pix(x + pad, cy + 14, payload, 14, "ti")
+                elif kind == "text":
+                    cls, text = payload
+                    s.text(round(x + pad, 1), cy + 12, text, 12, cls)
+                elif kind == "chips":
+                    order, chunk = payload
+                    if order is not None:
+                        s.text(round(x + pad, 1), cy + 12, f"Row {order}", 11, "m")
+                    for k, r in enumerate(chunk):
+                        word, colour = look[r["kind"]]
+                        bx = x + pad + 46 + k * (cw + 4)
+                        s.o.append(f'<rect x="{bx:.1f}" y="{cy}" width="{cw}" height="{ch}" fill="{C['P']}" stroke="{colour}" stroke-width="1"/>')
+                        s.o.append(f'<text x="{bx + cw / 2:.1f}" y="{cy + 11.5}" font-size="9.5" font-weight="700" text-anchor="middle" fill="{colour}">{word}</text>')
+                cy += h
+        y += rh + gap
+    foot = "Each chip is one 14 Dec run of record, in order. FAILs and harness faults stay in the record."
+    for k, l in enumerate(_wrap(foot, 56 if phone else 120)):
+        s.text(16, H - 34 + k * 17 - (8 if phone else 0), l, 13 if phone else 14, "m")
+    s.save("wu-nine-real-phone.svg" if phone else "wu-nine-real.svg")
+
 
 if __name__ == "__main__":
-    neural_flow(); neural_net(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows()
+    neural_flow(); neural_net(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows(); nine_real(); nine_real(phone=True)

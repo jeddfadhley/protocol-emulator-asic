@@ -38,6 +38,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # bench.html dates each declaration by the commit that added it (docs/site/bench.py)
 
       - uses: actions/setup-python@v6
         if: runner.environment == 'github-hosted'

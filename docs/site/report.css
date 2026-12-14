@@ -5,7 +5,7 @@
   --bg:#100D12; --card:#1C1920; --rule:#34303A; --guide:#4A4452;
   --text:#E9E7EC; --muted:#ABA6B2; --link:#FF7AC8; --label:#FF7AC8;
   --btn:#FF66B8; --btn-hover:#FF85C8; --btntext:#1A0A12;
-  --stat:#FFAA55; --title:#FFAA55; --fail:#FF8095; --pass:#E9E7EC;
+  --stat:#FFAA55; --title:#FFAA55; --fail:#FF8095; --pass:#E9E7EC; --ok:#7FD99A;
   --s1:#FFAA55; --s2:#FF7AC8; --s3:#C9A0FF; --track:#77707F;
   --pix:"Chronium Pixel",ui-monospace,Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
