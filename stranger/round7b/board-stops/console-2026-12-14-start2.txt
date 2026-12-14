@@ -1,0 +1,74 @@
+{
+ "ok": true,
+ "decoded": 8,
+ "libirmp": [
+  [
+   "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/build/round7-lib/libirmp.dylib",
+   "1217cb7a2893a29bf103d96933c5c69d2fa71386ee2bc0d3000ae48d261d30bd"
+  ]
+ ]
+}
+PREFLIGHT OK: ir_irmp-r4's dry-run capture decodes 8/8 with the pinned libirmp
+sigrok-cli 0.8.0-git-f44dd91
+empty
+Jtag frequency : requested 6.00MHz    -> real 6.00MHz   
+Open file DONE
+Parse file DONE
+load program
+Load SRAM: [================                                  ] 32.00%
+Load SRAM: [=================================                 ] 66.00%
+Load SRAM: [==================================================] 100.00%
+
+Done
+Shift IR 35
+ir: 1 isc_done 1 isc_ena 0 init 1 done 1
+{
+ "writes": 200,
+ "write_s": 0.0227,
+ "writes_per_s": 8800.7,
+ "data_bytes_per_s": 17601.5,
+ "spi_limit_data_bytes_per_s": 490196,
+ "fraction_of_spi_limit": 0.0359,
+ "reads": 50,
+ "read_s": 0.05,
+ "read_round_trip_ms": 1.0,
+ "identify_rtt_ms_median": 0.997,
+ "identify_rtt_ms_max": 1.072,
+ "driver": "pyftdi/libusb",
+ "url": "ftdi://0x0403:0x6010/2",
+ "latency_timer_ms": 1,
+ "pyftdi": "0.57.2",
+ "pyusb": "1.3.1",
+ "latency_timer_readback_ms": 1,
+ "latency_timer_after_setup_ms": 1
+}
+read round trip 1.0 ms: OK (gate 2.0 ms)
+sr: srpico: Drain reads
+sr: srpico: Drain reads done
+The following devices were found:
+raspberrypi-pico - Raspberry Pi PICO 00 [S/N: N/A] with 32 channels: D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17 D18 D19 D20 D21 D22 D23 D24 D25 D26 D27 D28 D29 D30 D31 D32 D33
+round7b run, pre-registration b1a070fb5a8e7ad4a74fd225153cb55f431a9849, groups [1]
+Traceback (most recent call last):
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/round7.py", line 643, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/round7.py", line 639, in main
+    return cmd_run(a)
+           ^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/round7.py", line 486, in cmd_run
+    thr = link_measure(bd, *((200, 20) if bd.fake else ()))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/round7.py", line 454, in link_measure
+    thr = r6.link_throughput(bd, n_writes, n_reads)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/round6.py", line 919, in link_throughput
+    chip.write(A_RAM_ADDR, i & 0x3FF)
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/sw/board/../ttboard/chronium.py", line 133, in write
+    self.board.transfer(buf)
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/stranger/../sw/pemu/fpga.py", line 320, in transfer
+    self._drain()
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/stranger/../sw/pemu/fpga.py", line 238, in _drain
+    self._read(n)
+  File "/Users/jedd/IdeaProjects/tiny tapeout/private/lab-2026-12-14/wt-round7/stranger/../sw/pemu/fpga.py", line 245, in _read
+    raise LinkError(f"timeout: expected {n} bytes from the FPGA, got {len(data)}")
+pemu.fpga.LinkError: timeout: expected 4098 bytes from the FPGA, got 4097

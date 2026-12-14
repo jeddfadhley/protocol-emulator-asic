@@ -1,11 +1,11 @@
-"""Round 7b: the Round 6 attempts over a 1 ms host link (stranger/ROUND7B-BOARD.md).
+"""Round 7c (was 7b): the Round 6 attempts over a 1 ms host link (stranger/ROUND7C-BOARD.md, ROUND7B-BOARD.md).
 
 Round 7b is Round 7 (stranger/ROUND7-BOARD.md, pre-registered at a8853688,
 superseded before any attempt ran) with one harness fix: the FTDI latency
 timer is pinned at 1 ms for the life of the port (pin_latency), and the link
 is measured before every try (link_check). Same attempts, programs, seeds,
 plan, judges, predictions and rules. Its pre-registration is recorded in
-stranger/round7b/PREREG; its output goes to stranger/round7b/board/.
+stranger/round7c/PREREG; its output goes to stranger/round7c/board/ (Round 7c).
 
     python3 sw/board/round7.py check-link                 # board link only: identify, clock, read RTT
     python3 sw/board/round7.py preflight                  # no board: the pinned libirmp decodes
@@ -50,7 +50,7 @@ import round6 as r6                                       # noqa: E402  Round 6,
 
 ROOT, STRANGER = r6.ROOT, r6.STRANGER
 R7 = os.path.join(STRANGER, "round7")                     # plan.json, attempts.txt (Round 6's copies)
-R7B = os.path.join(STRANGER, "round7b")                   # Round 7b: PREREG and the board output
+R7B = os.path.join(STRANGER, "round7c")                   # Round 7c (was 7b): PREREG and the board output
 # The attempt list and plan are byte-identical copies of Round 6's (check_frozen).
 r6.LIST = os.path.join(R7, "attempts.txt")
 from pemu import sigrok_cli, witness                      # noqa: E402
@@ -430,7 +430,7 @@ def write_manifest(out):
                 raise SystemExit(f"{fn}: manifest entry {e['file']} is not in {r['folder']}/")
             entries.append(e)
     with open(os.path.join(out, "manifest.json"), "w") as f:
-        json.dump({"kind": "round7b", **sigrok_cli.standin_version(), "entries": entries}, f,
+        json.dump({"kind": "round7c", **sigrok_cli.standin_version(), "entries": entries}, f,
                   indent=1)
     return len(entries)
 
@@ -438,7 +438,7 @@ def write_manifest(out):
 def check_frozen():
     p = os.path.join(R7B, "PREREG")
     if not os.path.exists(p):
-        raise SystemExit("stranger/round7b/PREREG missing: the pre-registration is not recorded")
+        raise SystemExit("stranger/round7c/PREREG missing: the pre-registration is not recorded")
     commit = open(p).read().split()[0]
     r = subprocess.run(["git", "diff", "--quiet", commit, "--"] + FROZEN, cwd=ROOT)
     if r.returncode:
@@ -482,7 +482,7 @@ def cmd_run(a, bd=None, capture=None, ask=input):
         print(s, flush=True)
         log.write(time.strftime("%Y-%m-%d %H:%M:%S ") + s + "\n")
         log.flush()
-    say(f"round7b run, pre-registration {commit}, groups {a.group or 'all'}")
+    say(f"round7c run, pre-registration {commit}, groups {a.group or 'all'}")
     thr = link_measure(bd, *((200, 20) if bd.fake else ()))
     say("link: " + json.dumps(thr))
     k = 1

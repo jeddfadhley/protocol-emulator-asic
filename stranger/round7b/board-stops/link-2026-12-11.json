@@ -1,0 +1,20 @@
+{
+ "writes": 2000,
+ "write_s": 0.1284,
+ "writes_per_s": 15580.2,
+ "data_bytes_per_s": 31160.4,
+ "spi_limit_data_bytes_per_s": 490196,
+ "fraction_of_spi_limit": 0.0636,
+ "reads": 200,
+ "read_s": 0.2,
+ "read_round_trip_ms": 1.0,
+ "identify_rtt_ms_median": 0.998,
+ "identify_rtt_ms_max": 1.059,
+ "driver": "pyftdi/libusb",
+ "url": "ftdi://0x0403:0x6010/2",
+ "latency_timer_ms": 1,
+ "pyftdi": "0.57.2",
+ "pyusb": "1.3.1",
+ "latency_timer_readback_ms": 1,
+ "latency_timer_after_setup_ms": 1
+}

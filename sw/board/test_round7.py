@@ -88,6 +88,46 @@ class Flaky:
         return Bad()
 
 
+class FtdiBuffer:
+    """The FT2232HQ's host-bound buffer as pyftdi sees it: nothing is read
+    until the host asks, and bytes past CAP are lost. The bridge's byte
+    protocol for 'I', 'R' and 'S' only (replies are zeros)."""
+    CAP = 4096
+
+    def __init__(self):
+        self.buf, self.lost, self.timeout, self.cmd = bytearray(), 0, 0.1, bytearray()
+
+    def _put(self, data):
+        room = self.CAP - len(self.buf)
+        self.buf += data[:max(room, 0)]
+        self.lost += max(len(data) - max(room, 0), 0)
+
+    def write(self, data):
+        self.cmd += data
+        while self.cmd:
+            c = self.cmd[0]
+            if c == ord("I"):
+                self._put(b"PEMU"); del self.cmd[:1]
+            elif c == ord("R"):
+                self._put(b"R"); del self.cmd[:1]
+            elif c == ord("S"):
+                if len(self.cmd) < 3:
+                    return
+                n = int.from_bytes(self.cmd[1:3], "big")
+                if len(self.cmd) < 3 + n:
+                    return
+                self._put(bytes(n)); del self.cmd[:3 + n]
+            else:
+                raise AssertionError(f"unexpected command {c}")
+
+    def read(self, n):
+        out = bytes(self.buf[:n]); del self.buf[:n]
+        return out
+
+    def reset_input_buffer(self):
+        self.buf.clear()
+
+
 class Round7(unittest.TestCase):
     def setUp(self):
         self.out = tempfile.mkdtemp(prefix="round7-test-")
@@ -300,6 +340,18 @@ class Round7(unittest.TestCase):
             r7.attempt(FAST, bd, PLAN, self.out, self.say)
         self.assertEqual(r7.tries_used(self.out, FAST), [])
         self.assertIn("link check FAILED", "\n".join(self.log))
+
+    def test_posted_writes_never_overflow_the_ftdi_buffer(self):
+        """Round 7c: 2000 posted register writes (round6.link_throughput) over
+        a link that loses bytes past the FT2232HQ's 4 KB. Fails on Round 7b's
+        fpga.py (drain at 4096 pending: 4097 of 4098 bytes, as on 14 Dec)."""
+        from pemu.fpga import SerialLink
+        ser = FtdiBuffer()
+        link = SerialLink(ser=ser)
+        for i in range(2000):
+            link.transfer(bytes([0x10, i & 0xFF, 0x00]))
+        link._drain()
+        self.assertEqual(ser.lost, 0)
 
     def test_copies_equal_round6(self):
         for f in ("plan.json", "attempts.txt"):

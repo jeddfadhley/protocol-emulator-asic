@@ -316,7 +316,10 @@ class SerialLink:
             # the order, and the reply bytes are collected before the next
             # read.
             self._pending += len(data)
-            if self._pending > 4096:
+            # Round 7c: drain at 2048 pending reply bytes. The Basys 3's FT2232HQ
+            # holds about 4 KB for the host; over pyftdi nothing reads it until we
+            # do, and at 4096 one byte overflowed (14 Dec: 4097 of 4098).
+            if self._pending > 2048:
                 self._drain()
             return bytearray(len(data))
         self._drain()
