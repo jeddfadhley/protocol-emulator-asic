@@ -21,7 +21,3 @@ Verdict: **PASS**. Re-check: `python3 tools/check_witness.py test/board/swap3` (
 | GO (all checks) | 1 to 1 | 1, n = 1 | PASS | GO rule |
 
 Files: `witness.json` (the record), `run.txt` (commands), `ledger.txt` (commit, bitstream, board, probe), `SHA256SUMS` (every file). `run.txt`, `ledger.txt` and this page are generated from `witness.json`.
-
-## Publication note
-
-The two absolute file paths in the command (bitstream, checker image) were replaced with `<pemu_basys3.bit>` and `<swap3_checker.uf2>` after the run, for privacy, and SHA256SUMS was recomputed. Nothing else changed; both files' SHA-256 are in ledger.txt as recorded. The run was started by the owner from Terminal (`~/swap3-run.sh`, the declared command).
