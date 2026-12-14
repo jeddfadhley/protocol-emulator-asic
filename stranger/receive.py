@@ -189,6 +189,8 @@ def sources(role, decoder):
         out["tasks/leakscan.txt"] = os.path.join(base, f"leakscan{TAG}.txt")
         out["tasks/task_template.md"] = os.path.join(KIT, "task_template.md")
         out[PREREG] = os.path.join(HERE, PREREG)
+        if XV:                          # XVENDOR-PREREG.md cites it section by section
+            out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
         del out["docs/isa.md"], out["docs/programming.md"]
     elif role == "reviewer":            # decoder is "all": every hand-in, task sheet and audit
         for d in sorted(os.listdir(HERE)):
@@ -205,6 +207,8 @@ def sources(role, decoder):
             if f.startswith("audit-") and f.endswith(".txt"):
                 out[f"audits/{f}"] = os.path.join(res, f)
         out[PREREG] = os.path.join(HERE, PREREG)
+        if XV:
+            out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
     else:
         for f in PROGRAMMER_PEMU:
             out[f"sw/pemu/{f}"] = os.path.join(ROOT, "sw", "pemu", f)
@@ -257,6 +261,8 @@ def make(role, decoder, dest, dirty=False):
               .replace("{proto}", decoder).replace("{decoder}", decoder))
     if XV and role in ("taskreview", "reviewer"):   # the only change to their prompts
         prompt = prompt.replace("RECEIVE-PREREG.md", PREREG).replace(
+            f"{PREREG} in this directory",
+            f"{PREREG} in this directory, with RECEIVE-PREREG.md, which it cites").replace(
             "the receive\nround,", "the cross-vendor\nreceive round,").replace(
             "receive round;", "cross-vendor receive round;")
     if decoder == "ir_irmp" and role == "examiner":
@@ -295,15 +301,28 @@ def check(role, decoder, dest, logdir):
     R.check(decoder, dest, logdir)
 
 
+def _review_file(src, dest, name):
+    """A reviewer's file: stranger/all/<name> as its prompt says, or, in
+    the cross-vendor round only, <name> at its sandbox root (the folder is
+    also called "all"; the dress rehearsal's reviewer read it that way).
+    Which one was used is printed and so logged."""
+    for p in [os.path.join(src, name)] + ([os.path.join(dest, name)] if XV else []):
+        if os.path.isfile(p):
+            if os.path.dirname(p) != src:
+                print(f"note: {name} found at the sandbox root, not in stranger/all/")
+            return p
+    sys.exit(f"no {name} in {src}" + (f" or {dest}" if XV else ""))
+
+
 def back(role, decoder, dest):
     src = os.path.join(dest, "stranger", decoder)
     if role == "taskreview":
-        shutil.copy2(os.path.join(src, "review-tasks.md"), os.path.join(RX, f"review-tasks{TAG}.md"))
+        shutil.copy2(_review_file(src, dest, "review-tasks.md"), os.path.join(RX, f"review-tasks{TAG}.md"))
         print(f"copied review-tasks.md -> stranger/rx/review-tasks{TAG}.md")
         return
     if role == "reviewer":
         os.makedirs(RESULTS, exist_ok=True)
-        shutil.copy2(os.path.join(src, "review.md"), os.path.join(RESULTS, "review.md"))
+        shutil.copy2(_review_file(src, dest, "review.md"), os.path.join(RESULTS, "review.md"))
         print(f"copied review.md -> {os.path.relpath(RESULTS, ROOT)}/")
         return
     out = os.path.join(RX, decoder) if role == "examiner" else \

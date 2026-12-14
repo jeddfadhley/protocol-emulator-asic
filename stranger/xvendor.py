@@ -269,6 +269,12 @@ def programmer(phase, run, decoder):
     if not attempts:
         verdict = run_session(phase, decoder, me, lg, 0)
     else:                                    # the harness itself stopped mid-session
+        stale = subprocess.run([DOCKER, "ps", "-aq", "--filter",
+                                f"name=xv-{phase}-{decoder}-".replace("_", "-")],
+                               capture_output=True, text=True).stdout.split()
+        if stale:                            # its container outlived the harness: stop it first
+            subprocess.run([DOCKER, "rm", "-f", *stale], capture_output=True)
+            print(f"{decoder}: stopped {len(stale)} container(s) left from the stopped harness")
         verdict = classify(os.path.join(lg, attempts[-1]))
         times = open(os.path.join(lg, "times.txt")).read().splitlines()
         if times and times[-1].endswith(" timeout"):
@@ -504,8 +510,9 @@ def preflight(api=True):
         [DOCKER, "run", "--rm", "--network", "none", IMAGE, "codex", "--version"],
         capture_output=True, text=True).stdout.strip()))
     chk("codex login file", lambda: (os.path.isfile(AUTH) and auth_age_days() < 7,
-                                     f"last refresh {auth_age_days():.1f} days ago (must be < 7: "
-                                     "a refresh inside the container could not be saved)"))
+                                     f"last refresh {auth_age_days():.1f} days ago (must be < 7, so "
+                                     "Codex's 8-day token refresh cannot fall inside the run: "
+                                     "the container cannot save a refresh; else run `codex login` on the host)"))
     chk("network + proxy", lambda: (net("up") or True, f"{NET}, {PROXY}"))
     chk("claude CLI", lambda: (lambda r: (r.returncode == 0, r.stdout.strip()))(
         subprocess.run(["claude", "--version"], capture_output=True, text=True)))
@@ -520,7 +527,7 @@ def preflight(api=True):
                               "clean" if not git("status", "--porcelain", "--", "stranger", "sw", "docs", "src")
                               else "uncommitted changes"))
     chk("prereg pushed", lambda: (subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", "HEAD",
-                                                  "origin/stranger-xvendor"]).returncode == 0,
+                                                  "origin/stranger-xvendor"], capture_output=True).returncode == 0,
                                   "HEAD is on origin/stranger-xvendor"))
     chk("src/ untouched", lambda: (git("diff", "--stat", "05ab6850", "HEAD", "--", "src", "sw/pemu/model.py") == "",
                                    "src/ and sw/pemu/model.py equal the lock commit 05ab6850"))

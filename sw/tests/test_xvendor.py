@@ -264,7 +264,7 @@ def test_reviewers_see_only_their_phase():
     assert "tasks/microwire/TASK.md" in rx and "RECEIVE-PREREG.md" in rx     # unchanged
     b = _files("taskreview", "all", "xvendor-b")
     assert not any(f.startswith("tasks/microwire/") for f in b)
-    assert "XVENDOR-PREREG.md" in b and "RECEIVE-PREREG.md" not in b
+    assert "XVENDOR-PREREG.md" in b and "RECEIVE-PREREG.md" in b         # it cites the receive round
     assert "tasks/leakscan.txt" in b
     rv = _files("reviewer", "all", "xvendor-a")
     assert not any(f.startswith("handins/microwire/NOTES.md") and "-rx" in f for f in rv)
@@ -292,3 +292,37 @@ def test_reviewer_prompt_names_the_xvendor_prereg():
 def test_scripts_parse():
     for f in ("run_xvendor.sh", "run_receive.sh", "continue_receive.sh"):
         subprocess.run(["bash", "-n", os.path.join(STRANGER, f)], check=True)
+
+
+def test_reviewer_prompt_and_file_fallback():
+    d = tempfile.mkdtemp(dir=os.path.expanduser("~"), prefix="xv-test-")
+    env = dict(os.environ, RX_ROUND="xvendor-a")
+    try:
+        me = os.path.join(d, "all")
+        subprocess.run([sys.executable, os.path.join(STRANGER, "receive.py"), "make", "reviewer", "all",
+                        me, "--dirty"], env=env, check=True, capture_output=True)
+        prompt = open(os.path.join(me, "PROMPT.txt")).read()
+        assert "XVENDOR-PREREG.md in this directory, with RECEIVE-PREREG.md, which it cites" in prompt
+        assert "under XVENDOR-PREREG.md" in prompt and "cross-vendor" in prompt
+        assert os.path.isfile(os.path.join(me, "RECEIVE-PREREG.md"))
+        # the review written at the sandbox root is still found (and noted)
+        open(os.path.join(me, "review.md"), "w").write("REVIEW: 0 decoders, 0 host help, 0 breaches.\n")
+        out = tempfile.mkdtemp()
+        sys.path.insert(0, STRANGER)
+        from importlib import util
+        os.environ["RX_ROUND"] = "xvendor-a"
+        try:
+            spec = util.spec_from_file_location("receive_xv2", os.path.join(STRANGER, "receive.py"))
+            m = util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+        finally:
+            os.environ.pop("RX_ROUND")
+        m.RESULTS = out
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            m.back("reviewer", "all", me)
+        assert "sandbox root" in buf.getvalue()
+        assert open(os.path.join(out, "review.md")).read().startswith("REVIEW: 0")
+    finally:
+        subprocess.run(["chmod", "-R", "u+w", d])
+        subprocess.run(["rm", "-rf", d])

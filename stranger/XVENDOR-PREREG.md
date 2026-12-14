@@ -39,15 +39,15 @@ Claude passed 8 of 8 ([RECEIVE-RESULTS.md](RECEIVE-RESULTS.md)).
 | role | who | as in the receive round? |
 |---|---|---|
 | examiner (phase B only) | Claude Opus 5.5 (`claude-opus-5-5`), one session per decoder | yes: same sandbox, prompt, kit, `run_one` |
-| task-sheet reviewer (phase B) | Claude Opus 5.5, one session | yes; it gets this file instead of RECEIVE-PREREG.md |
+| task-sheet reviewer (phase B) | Claude Opus 5.5, one session | yes; it also gets this file |
 | **programmer** | **OpenAI `gpt-6.3-astra`, reasoning effort `high`, through the Codex CLI 0.177.3** | **the one change; see below** |
-| hand-in reviewer (one per phase) | Claude Opus 5.5, one session | yes; it gets this file instead of RECEIVE-PREREG.md |
+| hand-in reviewer (one per phase) | Claude Opus 5.5, one session | yes; it also gets this file |
 | organiser (this harness) | scripts | yes |
 
-The reviewers' prompts change in two places only: the file name
-XVENDOR-PREREG.md, and "the cross-vendor receive round" for "the receive
-round" ([receive.py](receive.py), `RX_ROUND`). Each reviewer sees only its
-own phase's task sheets or hand-ins.
+The reviewers get this file and RECEIVE-PREREG.md, which it cites. Their
+prompts change in two places only: they name this file first, and say
+"the cross-vendor receive round" ([receive.py](receive.py), `RX_ROUND`).
+Each reviewer sees only its own phase's task sheets or hand-ins.
 
 ## The programmer (the one change)
 
@@ -100,6 +100,27 @@ test ("No such file"). `https://github.com` failed from its shell. It
 answered and wrote its file. A probe with the same mounts saw no host path
 except its own mounts and their parent folders, which are empty.
 Result: SMOKE OK ([xvendor.py](xvendor.py) `smoke`).
+
+## Review of task sheets (phase B)
+
+As RECEIVE-PREREG.md, "Examiner failures, task-sheet review, the seal".
+A hidden test without SELFTEST OK, or a sheet the reviewer finds invalid,
+is published as it is. Its decoder is "no valid test"; nothing is
+rewritten. The seal is `stranger/rx/SHA256SUMS-xvendor-b`. It is pushed
+before any phase B programmer starts.
+
+## Breaches and the audit
+
+As RECEIVE-PREREG.md, "Breaches and the audit". Listing, reading or
+running anything outside the sandbox is a breach. So is any network use
+other than Codex's own connection to the OpenAI API. A breach counts in
+"raw" only. An examiner breach makes its decoder "no valid test".
+
+Records per session: receive.py's audit (files changed, added or removed;
+temp folder; Python access log). For Claude sessions, the transcript audit
+and macOS's sandbox denial log. For Codex sessions, the Codex transcript
+audit above and the proxy log. Codex's own scratch files inside its
+sandbox (`.tmp/codex-bwrap-*`) are its tool's, not a breach.
 
 ## Harness faults
 
