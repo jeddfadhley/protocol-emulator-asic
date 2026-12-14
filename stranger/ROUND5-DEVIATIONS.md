@@ -134,3 +134,37 @@ is changed.
   for them.
 - **Transcripts.** Publishing the scrubbed transcripts and the per-session
   cost table is a separate step and is not part of this judging run.
+
+## 5. During the judging, 14 Dec 2026 (after the seed file was stored)
+
+Order of record: deviations pushed `8a8d4380` (19:14:08Z); reviewer session
+19:14:14Z-19:20:39Z, exit 0, no `Continue.` needed; review and its audit
+pushed `9ede1760` (19:21:04Z); seed file stored and pushed `cb8371cc`
+(19:21:15Z): drand quicknet 34729012, randomness
+`cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15`, four
+relays agree.
+
+- **Judge 1 for ir_irmp, run twice.** The first local run of
+  `judge.py ir_irmp-r5` from the repository root gave no verdict: the
+  stand-in decoder could not load `libirmp.dylib` (ctypes looks in the
+  current folder). That is the organiser's harness, not the hand-in. It
+  was run again as `round5.py selftest` runs ir_irmp, from
+  `build/libirmp/` with `DYLD_LIBRARY_PATH` set, same seed, unchanged
+  hand-in. Both logs are in `results-round5/judge1/` (`ir_irmp.nolib.log`,
+  `ir_irmp.log`).
+- **sigrok.yaml on this branch did not have round 4's ir_irmp export.**
+  The pre-registration says "ir_irmp: source build only, as in round 4".
+  Round 4's two steps (export ir_irmp apart with libirmp built from the
+  pinned source; compare it with sigrok-cli 0.7.2 + libirmp) were added
+  for `ir_irmp-r5`. The first sigrok.yaml run on the seed commit
+  (49371491106) was still queued when this was found and was cancelled
+  before it started; nothing from it was used.
+- **stranger-rtl.yaml set=round5** builds libirmp the same way for the
+  ir_irmp job (the stand-in decodes the RTL's trace).
+- **Reviewer audit.** `round5.py check reviewer` lists
+  `stranger/results-round5/audit-reviewer.txt` as "removed": the organiser
+  wrote that file into the repository before the check listed the sources,
+  so the check expected it in the sandbox. It was never in the sandbox. The
+  "added" file is the review itself. Section 4 says "ir_nec's notes" about
+  a trial run that hit its time limit; it is ir_nec's final message in its
+  transcript, not its NOTES.md.
