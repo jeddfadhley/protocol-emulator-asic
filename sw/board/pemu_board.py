@@ -49,6 +49,10 @@ TTBoardSpi = chronium.Board        # the demo board link: one implementation
 
 
 def engine_base(e):
+    """Engines 0 and 1 only: engine 2 is behind BANK.ENG, so use the
+    banked Pemu/Chronium methods (reg_read, reg_write, push, pop, dma)."""
+    if e not in (0, 1):
+        raise ValueError("engine_base(%r): use the banked methods for engine 2" % (e,))
     return 0x40 + 16 * e
 
 
@@ -62,20 +66,23 @@ class Pemu(chronium.Chronium):
 
     def load_demo(self, name):
         _desc, writes, enable, loopback, pin_set = DEMOS[name]
-        self.write(A_CTRL, 0)
+        # Nothing from the program before: engines, DMA, FIFOs, flags and
+        # drivers cleared, idle levels set before any PIN_OE in `writes`
+        self.reset_state(pin_set)
         for addr, value in writes:
             self.write(addr, value)
-        if pin_set:
-            self.write(A_PIN_SET, pin_set)
-        # Enable + restart the engines in one write so they start together
-        self.write(A_CTRL, enable | (4 if loopback else 0) | enable << 4)
+        self.start(enable, loopback)
 
     def pop(self, engine, timeout=1000):
         """Pop one word from the RX FIFO, or None after `timeout` polls."""
-        for _ in range(timeout):
-            if (self.status(engine) >> 8) & 7:
-                return self.read(engine_base(engine) + R_FIFO)
-        return None
+        b = self._block(engine)
+        try:
+            for _ in range(timeout):
+                if (self.read(b + R_STATUS) >> 8) & 7:
+                    return self.read(b + R_FIFO)
+            return None
+        finally:
+            self._unbank(engine)
 
     # ----- demos -----
 
@@ -262,7 +269,23 @@ class Pemu(chronium.Chronium):
         return out
 
     def dma(self, channel, addr, count, rx=False):
-        self.write(A_DMA0 + channel, (addr & 127) | (count & 255) << 7 | (0x8000 if rx else 0))
+        """Start DMA channel 0, 1 or 2 (channel c serves engine c): `count`
+        words from packet RAM word `addr` (0-127), 255 = forever, as the
+        short form DMA0/DMA1 registers count. Channel 2 has no short form:
+        it is set through DMA0_ADDR/DMA0_COUNT with BANK.ENG (isa.md 3a),
+        with 255 written as 0x7FF (forever) to keep the same meaning."""
+        if channel in (0, 1):
+            self.write(A_DMA0 + channel, (addr & 127) | (count & 255) << 7 | (0x8000 if rx else 0))
+        elif channel == 2:
+            count &= 255
+            self.write(chronium.A_BANK, 1)
+            try:
+                self.write(chronium.A_DMA0_ADDR, (addr & 127) | (0x8000 if rx else 0),
+                           0x7FF if count == 255 else count)
+            finally:
+                self.write(chronium.A_BANK, 0)
+        else:
+            raise ValueError("DMA channel %r: Chronium has channels 0, 1 and 2" % (channel,))
 
     # ----- 10BASE-T Ethernet (see sw/pemu/ethhost.py for the layout) -----
 

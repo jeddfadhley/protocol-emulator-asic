@@ -29,8 +29,15 @@ from chronium_programs import CLK_HZ, PROGRAMS
 PROJECT = "tt_um_jeddfadhley_protocol_emu"
 CS, SCK, MOSI, MISO = 4, 5, 6, 7
 A_CTRL, A_ID, A_PIN_SET, A_RAM_ADDR, A_RAM_DATA = 0x60, 0x65, 0x66, 0x68, 0x69
+A_PIN_OUT, A_PIN_OE, A_FLAG_CLR = 0x63, 0x64, 0x6D
+A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT = 0x72, 0x73, 0x74, 0x75
+A_BANK, A_CTRL2, A_MAC_CTRL = 0x78, 0x79, 0x7A
 CHIP_ID = 0x5045
+ENGINES = 3
 R_STATUS, R_FIFO = 0xD, 0xF
+# Engines 0 and 1 have their blocks at 0x40 and 0x50. Engine 2's block is
+# at 0x40 while BANK.ENG (BANK = 1) is set, and so is its DMA channel (at
+# DMA0_ADDR/DMA0_COUNT); docs/isa.md, "Register map".
 # Demo board v3 (RP2350B) GPIOs of the board UART convention: ui_in[3] is
 # GPIO20 (UART1 TX), uo_out[4] is GPIO37 (UART1 RX). From the TT SDK's
 # gpio_map_dbv3.py: ui_in[n] = GPIO17+n, uo_out[n] = GPIO33+n.
@@ -142,21 +149,70 @@ class Chronium:
         if ident != CHIP_ID:
             raise RuntimeError("Chronium not found (ID read %#06x)" % ident)
 
+    def ctrls(self):
+        """(CTRL, CTRL2) as read back: the enables of engines 0/1 and the
+        loopback bit, and engine 2's enable."""
+        return (self.read(A_CTRL), self.read(A_CTRL2) & 1)
+
     def load(self, name):
-        """Load a program from chronium_programs.py and start it."""
+        """Load a program from chronium_programs.py and start it. Each
+        program's bursts begin with the reset prelude (reset_state), so the
+        one before it leaves nothing behind."""
         _desc, expect, bursts = PROGRAMS[name]
         self.check()
         for addr, data in bursts:
             self.board.transfer(bytes([addr & 0x7F]) + data)
         self.loaded = name
-        got = self.read(A_CTRL)
-        if got != expect:
-            raise RuntimeError("%s did not start: CTRL reads %#x, expected %#x" % (name, got, expect))
+        got = self.ctrls()
+        if got != tuple(expect):
+            raise RuntimeError("%s did not start: (CTRL, CTRL2) read %r, expected %r"
+                               % (name, got, tuple(expect)))
 
     def is_loaded(self):
         if self.loaded is None:
             return False
-        return self.read(A_ID) == CHIP_ID and self.read(A_CTRL) == PROGRAMS[self.loaded][1]
+        return self.read(A_ID) == CHIP_ID and self.ctrls() == tuple(PROGRAMS[self.loaded][1])
+
+    def reset_state(self, pin_out=0):
+        """Clear what a new program must not inherit: the same writes as
+        pemu.host.reset_writes (BANK 0; engines, MAC and DMA channels 0-2
+        stopped; FIFOs flushed; FLAGS cleared; PIN_OE 0; PIN_OUT = pin_out,
+        the new program's idle levels, before anything enables a driver)."""
+        self.write(A_BANK, 0)
+        self.write(A_CTRL, 0)
+        self.write(A_CTRL2, 0, 0)                       # CTRL2, MAC_CTRL
+        self.write(A_DMA0_ADDR, 0, 0, 0, 0)             # channels 0 and 1
+        self.write(A_BANK, 1)
+        self.write(A_DMA0_ADDR, 0, 0)                   # channel 2
+        self.write(A_BANK, 0)
+        self.write(A_CTRL, 0x300)                       # FLUSH0, FLUSH1
+        self.write(A_CTRL2, 0x100)                      # FLUSH2
+        self.write(A_FLAG_CLR, 0xFF)
+        self.write(A_PIN_OE, 0)
+        self.write(A_PIN_OUT, pin_out & 0xFFFF)
+
+    def start(self, enable, loopback=False):
+        """Enable and restart the engines in the mask `enable` (bit 2 =
+        engine 2), as pemu.host.start_writes: one CTRL write restarts all of
+        them on the same clock (CTRL[10] restarts engine 2), then CTRL2
+        enables engine 2."""
+        self.write(A_CTRL, (enable & 3) | (4 if loopback else 0) | (enable & 3) << 4
+                   | ((enable >> 2) & 1) << 10)
+        if enable >> 2:
+            self.write(A_CTRL2, 1)
+
+    def _block(self, engine):
+        """The base address of `engine`'s register block, with BANK.ENG set
+        for engine 2 (undo with _unbank)."""
+        if engine not in (0, 1, 2):
+            raise ValueError("engine %r: Chronium has engines 0, 1 and 2" % (engine,))
+        if engine == 2:
+            self.write(A_BANK, 1)
+        return 0x40 + 16 * (engine & 1)
+
+    def _unbank(self, engine):
+        if engine == 2:
+            self.write(A_BANK, 0)
 
     def ensure(self):
         """Reload after a deselect/reselect or anything else that lost the
@@ -170,15 +226,34 @@ class Chronium:
         self.load(self.loaded)
         return True
 
+    def reg_read(self, engine, offset):
+        """Read engine register `offset` (0-15) of engine 0, 1 or 2."""
+        b = self._block(engine)
+        try:
+            return self.read(b + offset)
+        finally:
+            self._unbank(engine)
+
+    def reg_write(self, engine, offset, *words):
+        b = self._block(engine)
+        try:
+            self.write(b + offset, *words)
+        finally:
+            self._unbank(engine)
+
     def status(self, engine):
-        return self.read(0x40 + 16 * engine + R_STATUS)
+        return self.reg_read(engine, R_STATUS)
 
     def push(self, engine, word):
-        """Push one word into an engine's TX FIFO (engines 0 and 1),
+        """Push one word into an engine's TX FIFO (engines 0, 1 and 2),
         waiting while it holds 4 words."""
-        while (self.status(engine) >> 5) & 7 >= 4:
-            pass
-        self.write(0x40 + 16 * engine + R_FIFO, word)
+        b = self._block(engine)
+        try:
+            while (self.read(b + R_STATUS) >> 5) & 7 >= 4:
+                pass
+            self.write(b + R_FIFO, word)
+        finally:
+            self._unbank(engine)
 
     def ram_write(self, addr, words):
         self.write(A_RAM_ADDR, addr)
