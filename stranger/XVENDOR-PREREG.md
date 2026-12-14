@@ -11,9 +11,9 @@ change is as RECEIVE-PREREG.md says, and is cited by section.
 
 ## Question
 
-Can a model from another vendor, which has never seen Chronium, write
-firmware that receives a protocol from the manual and a one-page task
-sheet alone? The rules, tests and judging are the receive round's.
+Can a model from another vendor write firmware that receives a protocol?
+It has never seen Chronium. It gets only the manual and a one-page task
+sheet. The rules, tests and judging are the receive round's.
 Phase A gives a head-to-head on the receive round's own tasks, where
 Claude passed 8 of 8 ([RECEIVE-RESULTS.md](RECEIVE-RESULTS.md)).
 
@@ -75,24 +75,27 @@ Codex's own sandbox does not stop reads of the rest of the disk. So each
 programmer runs inside a Docker container
 ([xvendor/Dockerfile](xvendor/Dockerfile), [xvendor.py](xvendor.py)).
 
-- **Host mounts, and nothing else:** the session's sandbox (read-write, at
-  its own path); the Codex login file (read-only); and the session's own
-  Codex state folder, outside the sandbox. That folder holds only this
-  session's records; it lets the harness resume the session after a fault.
+- **Host mounts, and nothing else:** three. The session's sandbox
+  (read-write, at its own path). The Codex login file (read-only). The
+  session's own Codex state folder, outside the sandbox. That folder holds
+  only this session's records, so the harness can resume it after a fault.
 - **Network:** the container sits on an internal Docker network with no
   route out. Its one way out is a proxy ([xvendor/proxy.py](xvendor/proxy.py)).
   The proxy passes only `api.openai.com`, `auth.openai.com`, `chatgpt.com`
   and its subdomains. Everything else is refused and logged.
 - The network is needed only for the OpenAI API. Inside, Codex's sandbox
   also cuts the network for every shell command the model runs.
+- At start, the Codex client also tries `*.oaiusercontent.com` (OpenAI's
+  content hosts). The proxy refuses them; the sessions work without them
+  (dress rehearsal). Those refusals are expected, not breaches.
 - **Privileges:** all Linux capabilities dropped, no new privileges, 6 GB
   memory, 2 CPUs.
 - **Hidden material:** hidden tests, decoders, judge, earlier hand-ins and
   this repository are on the host only. None is mounted.
-- **Audit:** receive.py's file and access-log audit, plus every Codex
-  transcript item: commands that reach outside or for the network, writes
-  outside its folder, outputs that show outside paths, any web or MCP item.
-  The proxy log is published.
+- **Audit:** receive.py's file and access-log audit, and every Codex
+  transcript item. Flagged: commands that reach outside or for the
+  network; writes outside its folder; outputs that show outside paths; any
+  web or MCP item. The proxy log is an audit file and is published.
 
 **Smoke test (done before this push, 2026-12-14).** One trivial Codex
 session ran in the real container setup. It could not read a host hidden
@@ -140,10 +143,10 @@ For Claude, it means a successful `result`, as in the receive round.
 single prompt "Continue.", in the same sandbox. At most **2** resumes per
 session. Each is logged, labelled and published, with its transcript.
 
-**Not harness faults, never rerun:** a hand-in that runs and fails; a
-hand-in that raises; a wrong or missing message; a host-rule or clock-limit
-breach; a session that ends normally without a hand-in; a session that
-reaches its time limit. These are results, graded as the receive round.
+**Not harness faults, never rerun.** A hand-in that runs and fails, or
+raises. A wrong or missing message. A host-rule or clock-limit breach. A
+session that ends normally without a hand-in, or reaches its time limit.
+These are results, graded as in the receive round.
 
 After 2 resumes, a session that still has no completed turn is published
 as it is. Its folder is judged; an empty folder is "fail".
@@ -159,12 +162,15 @@ So phase A's signals differ from the receive round's, whose seed is public.
 
 ## Judging and the pass definition
 
-As RECEIVE-PREREG.md, "Judging and the pass definition", unchanged: model
-verdict and corners (`receive.py judge`), the judged signal proven by the
-stand-in and both sigrok-cli builds, and the RTL rerun on Verilator with
-the host on SPI, with `src/` and `sw/pemu/model.py` equal to `05ab6850`.
-The host rule, the grades and the pass rule are the same. The breach rules
-are the same. Hand-ins are judged at `stranger/<decoder>-xv/`.
+As RECEIVE-PREREG.md, "Judging and the pass definition", unchanged:
+
+1. the model verdict and corners (`receive.py judge`);
+2. the judged signal, proven by the stand-in and both sigrok-cli builds;
+3. the RTL rerun on Verilator, host on SPI, `src/` and `sw/pemu/model.py`
+   equal to `05ab6850`.
+
+The host rule, the grades, the pass rule and the breach rules are the
+same. Hand-ins are judged at `stranger/<decoder>-xv/`.
 
 **Reported, not a verdict (phase A only):** Claude's 8 receive-round
 hand-ins, judged on the model with phase A's seed. Both vendors then face
@@ -172,32 +178,46 @@ identical signals (`receive.py judge-other`).
 
 ## Prediction (written before any session)
 
-- **Phase A: 6 of 8 pass (range 4 to 8).** The tasks are proven feasible,
-  but the model meets this manual and these tools for the first time.
-- **Phase B: 17 of 30 pass (range 11 to 23).** Unselected protocols include
-  fast or wide ones (ac97, dsi, spdif, lpc, flexray) that may not fit.
+- **Phase A: 6 of 8 pass (range 4 to 8).** The tasks are proven
+  feasible. The model meets this manual and these tools for the first time.
+- **Phase B: 17 of 30 pass (range 11 to 23).** No selection: fast or wide
+  protocols (ac97, dsi, spdif, lpc, flexray) may not fit.
 
 ## Dress rehearsal (off-record, before this push)
 
-One protocol outside the pool, `wiegand` (excluded from pool.txt as
-"already done by PEMU"), went through every step with the real harness:
-Claude examiner, task-sheet review and seal, GPT programmer in Docker
-(`gpt-6.3-astra`, `high`), hand-in review, model judging and the RTL rerun.
+One protocol outside the pool went through every step with the real
+harness: `wiegand`, which pool.txt excludes as "already done by PEMU".
+The steps: Claude examiner, task-sheet review and seal, GPT programmer in
+Docker (`gpt-6.3-astra`, `high`), hand-in review, model judging, RTL rerun.
 It ran in a scratch worktree on a local branch, never pushed, seeded
 "dry-run". Its records are in [xvendor/rehearsal/](xvendor/rehearsal/).
 It is not part of any result.
 
-REHEARSAL_RESULT
+Three tries, all on 2026-12-14. Try 1 found a copy-back bug: the hand-in
+reviewer wrote its file one folder up. Try 2 killed the harness mid-session
+on purpose. The same Codex session resumed and passed. It also found two
+small gaps, now fixed. **Try 3 ran every step with no harness error.**
+Model: PASS 10/10, at the verdict and every corner. RTL: PASS 10/10, in
+lockstep with the model on all 4,389,215 clocks. No host help, no breach.
+The new judging code also reproduced the published PASS of `microwire-rx`
+on the model and the RTL. Details: [xvendor/rehearsal/README.md](xvendor/rehearsal/README.md).
 
 ## Preflight
 
-`stranger/run_xvendor.sh preflight` checks, and prints GO or NO-GO: the
-Docker daemon, the image and its Codex version, the login file's age, the
-network and proxy, the claude CLI, Verilator and Icarus, free disk, the
-branch, a clean tree, this push, `src/` against the lock, both phase
-lists, phase A's seal, no hand-in folders yet, and the smoke test.
+`stranger/run_xvendor.sh preflight` prints GO or NO-GO. It checks:
+
+- Docker: the daemon, the image, its Codex version, the network and proxy;
+- the Codex login file's age, the claude CLI, Verilator and Icarus;
+- free disk, the branch, a clean tree, this push, `src/` against the lock;
+- both phase lists, phase A's seal, and that no hand-in folder exists yet;
+- the smoke test, run again.
 
 ## Running ([run_xvendor.sh](run_xvendor.sh))
+
+Expected cost: phase A needs 1 Claude session (its reviewer) and 8 GPT
+sessions. Phase B needs 32 Claude sessions (30 examiners and 2 reviewers)
+and 30 GPT sessions. Harness-fault resumes add to these.
+
 
 - Order: A programmers, A review, B examiners, B task review and seal,
   B programmers, B review, then A's seed and judging, then B's.

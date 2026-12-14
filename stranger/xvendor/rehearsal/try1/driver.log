@@ -1,0 +1,43 @@
+room: docker up, 54 GB free
+2026-12-14T15:45:43Z R1: examiners (       1)
+examiner sandbox for wiegand: ~/stranger-xve-rehearsal/wiegand (from 73885ec86d64), 29 files
+2026-12-14T15:45:44Z started wiegand (pid 78608)
+wiegand: exit 0 2026-12-14T15:52:21Z
+wiegand: ok (no continue)
+copied ~/stranger-xve-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/rx/wiegand
+SELFTEST OK
+2026-12-14T15:53:41Z selftests OK: 1 of        1
+4 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-examiners
+room: docker up, 54 GB free
+2026-12-14T15:53:41Z R2: task-sheet review and seal
+taskreview sandbox for all: ~/stranger-xvt-rehearsal/all (from d9faeffa02ad), 6 files
+2026-12-14T15:53:41Z started all (pid 87007)
+all: exit 0 2026-12-14T15:54:29Z
+all: ok (no continue)
+copied review-tasks.md -> stranger/rx/review-tasks-xvendor-rehearsal.md
+4 files -> stranger/rx/SHA256SUMS-xvendor-rehearsal
+seal OK: 1 decoders
+room: docker up, 54 GB free
+2026-12-14T15:54:30Z programmers (rehearsal): wiegand
+programmer sandbox for wiegand: ~/stranger-xvp-rehearsal/wiegand (from 1f00c961b83a), 12 files
+wiegand: ok (0 reruns)
+copied ~/stranger-xvp-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/wiegand-xv
+wrote <lab>/wt-xv-rehearsal/stranger/wiegand-xv/attempt.py
+6 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-programmers
+2026-12-14T15:58:49Z R4: hand-in review
+room: docker up, 54 GB free
+reviewer sandbox for all: ~/stranger-xvr-rehearsal/all (from 3f4cf0354daa), 11 files
+2026-12-14T15:58:49Z started all (pid 98435)
+all: exit 0 2026-12-14T15:59:48Z
+all: ok (no continue)
+Traceback (most recent call last):
+  File "<lab>/wt-xv-rehearsal/stranger/receive.py", line 531, in <module>
+    back(a[1], a[2], a[3])
+  File "<lab>/wt-xv-rehearsal/stranger/receive.py", line 306, in back
+    shutil.copy2(os.path.join(src, "review.md"), os.path.join(RESULTS, "review.md"))
+  File "~/radioconda/lib/python3.12/shutil.py", line 475, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "~/radioconda/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/stranger-xvr-rehearsal/all/stranger/all/review.md'

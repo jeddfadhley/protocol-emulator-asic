@@ -1,0 +1,56 @@
+room: docker up, 54 GB free
+2026-12-14T16:03:33Z R1: examiners (       1)
+examiner sandbox for wiegand: ~/stranger-xve-rehearsal/wiegand (from ffbb6fa0219c), 29 files
+2026-12-14T16:04:36Z started wiegand (pid 3807)
+wiegand: exit 0 2026-12-14T16:15:33Z
+wiegand: ok (no continue)
+copied ~/stranger-xve-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/rx/wiegand
+SELFTEST OK
+2026-12-14T16:21:05Z selftests OK: 1 of        1
+4 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-examiners
+room: docker up, 54 GB free
+2026-12-14T16:21:05Z R2: task-sheet review and seal
+taskreview sandbox for all: ~/stranger-xvt-rehearsal/all (from 04ee371e1ce1), 7 files
+2026-12-14T16:21:05Z started all (pid 12303)
+all: exit 0 2026-12-14T16:21:48Z
+all: ok (no continue)
+copied review-tasks.md -> stranger/rx/review-tasks-xvendor-rehearsal.md
+4 files -> stranger/rx/SHA256SUMS-xvendor-rehearsal
+seal OK: 1 decoders
+room: docker up, 54 GB free
+2026-12-14T16:21:49Z programmers (rehearsal): wiegand
+programmer sandbox for wiegand: ~/stranger-xvp-rehearsal/wiegand (from 0c9ade8ee8f0), 12 files
+16:23:26 FAULT-TEST: harness killed at 2026-12-14T16:23:26Z
+seal OK: 1 decoders
+room: docker up, 53 GB free
+2026-12-14T16:23:27Z programmers (rehearsal): wiegand
+wiegand: stopped 1 container(s) left from the stopped harness
+wiegand: harness fault (fault: harness stopped during the session); rerun 1 of 2 (same session)
+wiegand: ok (1 reruns)
+copied ~/stranger-xvp-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/wiegand-xv
+wrote <lab>/wt-xv-rehearsal/stranger/wiegand-xv/attempt.py
+6 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-programmers
+2026-12-14T16:29:33Z R4: hand-in review
+room: docker up, 53 GB free
+reviewer sandbox for all: ~/stranger-xvr-rehearsal/all (from f51380b11f9d), 12 files
+2026-12-14T16:29:34Z started all (pid 20970)
+all: exit 0 2026-12-14T16:30:46Z
+all: ok (no continue)
+note: review.md found at the sandbox root, not in stranger/all/
+copied review.md -> stranger/results-xvendor-rehearsal/
+2 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-review
+2026-12-14T16:30:46Z R5: seed and model judging
+wiegand [verdict]: PASS  9/9 messages, signal ok, reads 46/332
+wiegand [fast]: PASS  9/9 messages, signal ok, reads 46/332
+wiegand [slow]: PASS  9/9 messages, signal ok, reads 48/332
+wiegand [thin]: PASS  9/9 messages, signal ok, reads 48/332
+wiegand [fat]: PASS  9/9 messages, signal ok, reads 46/332
+wiegand-xv: make exit 2
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `wiegand-xv` | rtl (verilator) | yes, 6,000,441 clocks, 48 reads | PASS, 9/9 texts, 0 warnings | 6,000,441 | 417 |
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `wiegand-xv` | rtl (verilator) | yes, 6,000,441 clocks, 48 reads | PASS, 9/9 texts, 0 warnings | 6,000,441 | 417 |
+22 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-judge
+2026-12-14T16:53:33Z done: rehearsal

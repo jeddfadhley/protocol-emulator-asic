@@ -1,0 +1,5 @@
+wiegand [verdict]: PASS  9/9 messages, signal ok, reads 46/332
+wiegand [fast]: PASS  9/9 messages, signal ok, reads 46/332
+wiegand [slow]: PASS  9/9 messages, signal ok, reads 48/332
+wiegand [thin]: PASS  9/9 messages, signal ok, reads 48/332
+wiegand [fat]: PASS  9/9 messages, signal ok, reads 46/332
