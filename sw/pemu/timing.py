@@ -156,7 +156,7 @@ SHIPPED_CONFIG = {
     "sd_cmd": [dict(crc_out=True)],
     "sent_rx": [dict(autopush=True)],
     "smbus_pec": [dict(crc_in=True)],
-    "spi_device": [dict(autopush=True, push_thresh=8)],
+    "spi_device": [dict(push_thresh=8)],
     "spi_fast": [dict(autopull=True)],
     "spi_master": [dict(autopull=True, autopush=True, pull_thresh=8, push_thresh=8)],
     "swd": [dict(autopull=True, autopush=True)],

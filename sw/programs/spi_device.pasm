@@ -10,9 +10,17 @@
 ; next one starts aligned. Without wake each wait would need its own
 ; timeout, or a polling loop.
 ;
+; Each byte is pushed with `push iffull noblock`, not by autopush: when the
+; RX FIFO is full the byte is dropped and RX_OVERFLOW is set, and the engine
+; goes on, so it still sees the deselect and releases MISO. (A blocking
+; autopush would stall in `in` with MISO driven until the FIFO had room.)
+; Drain the RX FIFO (RX DMA, or the host) to keep every byte.
+;
 ; Pins: MOSI = in_base, SCK = in_base + 1, CS_N = in_base + 2 = jmp_pin,
 ; MISO = out_base = set_base.
-; Config: CLKDIV = 0, set_count = 1, autopush at 8, out_count = 1.
+; Config: CLKDIV = 0, set_count = 1, push_thresh = 8, NO autopush,
+; out_count = 1. (With autopush on, as before 14 Dec 2026, it still works,
+; but a full RX FIFO stalls it as above: iffull then pushes nothing.)
 ; SCK up to clk / 16 (the engine needs 4 clocks after each edge).
 .wrap_target
 idle:
@@ -25,9 +33,10 @@ bit:
     wake pin                    ; CS_N rising also ends the next wait
     wait 1 pin 1                ; SCK rises
     jmp pin, deselected
-    in pins, 1                  ; sample MOSI (autopush every 8 bits)
+    in pins, 1                  ; sample MOSI
     jmp y--, more
-    pull noblock                ; after the 8th bit: the next reply byte
+    push iffull noblock         ; after the 8th bit: the byte received
+    pull noblock                ; and the next reply byte
     set y, 7
 more:
     wake pin

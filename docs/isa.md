@@ -752,7 +752,10 @@ contents are undefined at power-up and are not cleared by reset (Overview).
 clock, read data a clock after the address. Users take the port in this
 order: the host (a `RAM_DATA` write, or the pre-read the SPI slave makes in
 the clock before it loads a `RAM_DATA` read word, section 4), then DMA
-channel 0, 1 and 2, then the MAC (section 8). The clock in which the SPI
+channel 0, 1 and 2, then the MAC (section 8). The priority is fixed, so
+channel 0 moving a word every clock (an engine at CLKDIV 0 that takes a
+word a clock) starves channels 1 and 2 and the MAC for as long as it does.
+The clock in which the SPI
 shifter loads the word is free for the DMA
 (`sw/tests/test_review_fixes_host.py:test_a14_only_pre_read_owns_the_sram_slot`,
 `test/test.py:test_ram_read_arbitration_slot`).

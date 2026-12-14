@@ -807,7 +807,7 @@ def chip_config(w, stim=None):
                                                      baud_error=round(chip_baud / w.cfg["baud"] - 1, 4))
     if p == "spi":
         cfg = EngineConfig(clkdiv=0, out_base=0, set_base=0, set_count=1, in_base=SPI_MOSI,
-                           jmp_pin=SPI_MOSI + 2, autopush=True, push_thresh=8, x=0xFF00)
+                           jmp_pin=SPI_MOSI + 2, push_thresh=8, x=0xFF00)
         pins = {"mosi": SPI_MOSI, "clk": SPI_MOSI + 1, "cs": SPI_MOSI + 2}
         return "spi_device", cfg, pins, dict(cs="recorded" if w.cs is not None else "held low")
     if p == "ps2":

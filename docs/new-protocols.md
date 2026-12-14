@@ -26,7 +26,7 @@ only, after the layout was signed off).
 | **Protocols** |  |  |  |
 | [`uart_tx`](../sw/programs/uart_tx.pasm), [`uart_rx`](../sw/programs/uart_rx.pasm) | 6, 11 | UART transmit, receive (also MIDI) | with the hardware |
 | [`spi_master`](../sw/programs/spi_master.pasm) | 4 | SPI controller (2 until the read fix after sign-off; `spi_fast` below is the 2-instruction 25 MHz version) | with the hardware |
-| [`spi_device`](../sw/programs/spi_device.pasm) | 19 | SPI device | with the hardware |
+| [`spi_device`](../sw/programs/spi_device.pasm) | 20 | SPI device | with the hardware |
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
 | [`i2c_stream`](../sw/programs/i2c_stream.pasm) | 10 | I2C controller in stream mode: the host plans each transfer as fixed-rate bus symbols ([`pemu/i2c_stream.py`](../sw/pemu/i2c_stream.py)), with no branch on data; clock stretching and timeout. The timing tool flags it: it waits on SCL, which it drives from the data, so the bus's rise time can move later edges | after sign-off |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
@@ -57,7 +57,7 @@ only, after the layout was signed off).
 | [`usb_fs_rx`](../sw/programs/usb_fs_rx.pasm) | 36 | USB full-speed (12 Mbit/s) receiver, using the line decoder (NRZI, unstuffing, clock recovery) | with the hardware |
 | [`eth_tx_fcs`](../sw/programs/eth_tx_fcs.pasm), [`eth_rx_fcs`](../sw/programs/eth_rx_fcs.pasm) | 31, 28 | 10BASE-T with the frame check sequence (CRC-32) made and checked on the chip | with the hardware |
 | [`eth_rx_line`](../sw/programs/eth_rx_line.pasm) | 31 | 10BASE-T receiver using the line decoder (Manchester, clock recovery), FCS checked on chip | with the hardware |
-| [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 42 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | with the hardware |
+| [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 45 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | with the hardware |
 | [`smbus_pec`](../sw/programs/smbus_pec.pasm) | 32 | SMBus controller with Packet Error Checking (CRC-8 on the chip) | later firmware |
 | [`spi_fast`](../sw/programs/spi_fast.pasm) | 2 | SPI controller at 25 MHz SCK (CLKDIV 0) | later firmware |
 | [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK | later firmware |
