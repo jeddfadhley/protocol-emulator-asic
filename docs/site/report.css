@@ -891,6 +891,7 @@ img.sized {height:auto}
 .psq svg,.writeup .area .nine-cards .psq svg {width:14px;height:14px;min-width:14px;max-width:none;max-height:none;flex:none;margin:0;fill:var(--bg);display:block}
 .psq.pass {background:var(--ok)}
 .psq.fail {background:var(--link)}
+.report span.psq::before,.report span.psq::after {content:none;display:none}
 .psq.fault {background:var(--stat)}
 /* Hover: the card lifts like the How-it-works steps; a square lifts on its own */
 .rounds.nine li {transition:transform .12s,border-color .12s,box-shadow .12s}
