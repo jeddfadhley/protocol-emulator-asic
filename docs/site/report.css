@@ -887,8 +887,8 @@ img.sized {height:auto}
 .report .nine-head {color:var(--stat);font-size:var(--pix-small);margin:0 0 12px}
 .report .rounds.nine .big {font-size:22px}
 .psqs {display:flex;flex-wrap:wrap;gap:6px}
-.psq {display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;box-shadow:2px 2px 0 #3A2232;text-decoration:none!important}
-.psq svg {width:14px;height:14px;min-width:14px;flex:none;fill:var(--bg);display:block}
+.psq {display:inline-grid;place-items:center;place-content:center;padding:0;width:22px;height:22px;flex:none;box-shadow:2px 2px 0 #3A2232;text-decoration:none!important}
+.psq svg,.writeup .area .nine-cards .psq svg {width:14px;height:14px;min-width:14px;max-width:none;max-height:none;flex:none;margin:0;fill:var(--bg);display:block}
 .psq.pass {background:var(--ok)}
 .psq.fail {background:var(--link)}
 .psq.fault {background:var(--stat)}

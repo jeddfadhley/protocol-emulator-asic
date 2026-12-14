@@ -541,7 +541,7 @@ def nine_cards():
     tiles = nine_protocols(rows)
     assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
     word = {"pass": "Pass", "fail": "FAIL", "fault": "Harness fault"}
-    mark = lambda kind: f'<svg aria-hidden="true" viewBox="0 0 14 14" shape-rendering="crispEdges">{pixel_mark(kind)}</svg>'
+    mark = lambda kind: f'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges">{pixel_mark(kind)}</svg>'
     sq = lambda kind: f'<span class="psq {kind}">{mark(kind)}</span>'
     cards = []
     for tl in tiles:
