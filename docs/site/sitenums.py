@@ -479,7 +479,7 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 # playground still carry STORY_SENTENCE and STORY_CONDITION.
 WRITEUP_LEAD_NUMS = ["blind-new-pass", "timing-fixed", "timing-writers"]
 README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
-WRITEUP_READER_MAX = 2500
+WRITEUP_READER_MAX = 2550  # owner, 14 Dec 2026: +50 for the declared failure disclosures of the 14 Dec bench day
 WRITEUP_PROSE_MAX = 2700
 WRITEUP_LEAD_SENTENCE_MAX = 25
 
