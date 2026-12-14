@@ -91,10 +91,11 @@ programmers() {  # programmers <phase>
     if [ -f "stranger/rx/$p/TASK.md" ]; then P="$P $p"; else log "$p: no task sheet (no valid test); no programmer"; fi
   done
   [ -n "$P" ] || return 0
+  [ -f "stranger/results-xvendor-$ph/audit-proxy-programmer.txt" ] || python3 stranger/xvendor.py net down  # a fresh proxy log per phase
   room
   log "programmers ($ph):$P"
   RX_ROUND=xvendor-$ph python3 stranger/xvendor.py programmer "$ph" "$run" $P
-  python3 stranger/xvendor.py net log "stranger/results-xvendor-$ph/proxy-programmer.log"
+  python3 stranger/xvendor.py net log "stranger/results-xvendor-$ph/audit-proxy-programmer.txt"  # the reviewer reads audit-*.txt
   for p in $P; do
     [ -f "stranger/results-xvendor-$ph/audit-programmer-$p.txt" ] || \
       python3 stranger/xvendor.py check "$ph" "$p" "$run" > "stranger/results-xvendor-$ph/audit-programmer-$p.txt" 2>&1 || true
@@ -131,9 +132,11 @@ judge() {  # judge <phase>
     RX_ROUND=xvendor-a python3 stranger/receive.py judge-other -rx "$r/claude-same-signal" $P > "$r/claude-same-signal.txt" 2>&1 || true
   fi
   if [ "$ph" = rehearsal ] && [ ! -f "$r/rtl/table.md" ]; then     # on GitHub for A and B
-    mkdir -p "$r/rtl"
-    RX_OUT=$PWD/$r/rtl/rx python3 test/stranger_rtl.py --sim verilator --out "$r/rtl" $(for p in $P; do echo "$p-xv"; done) || true
-    python3 test/stranger_rtl.py --table "$r/rtl" > "$r/rtl/table.md" || true
+    local o="$D/rtl-out"               # cocotb's makefiles break on the space in this repo's path
+    mkdir -p "$o" "$r/rtl"
+    RX_OUT=$o/rx python3 test/stranger_rtl.py --sim verilator --out "$o" $(for p in $P; do echo "$p-xv"; done) || true
+    python3 test/stranger_rtl.py --table "$o" > "$o/table.md" || true
+    cp -R "$o"/. "$r/rtl/"
     cat "$r/rtl/table.md"
   fi
   sums "$ph" judge "$r"

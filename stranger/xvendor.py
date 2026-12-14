@@ -281,6 +281,8 @@ def programmer(phase, run, decoder):
             verdict = "timeout"
         elif verdict != "ok":
             verdict = "fault: harness stopped during the session"
+            with open(os.path.join(lg, "times.txt"), "a") as f:
+                f.write(f"exit - {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {verdict}\n")
     n = len(attempts) if attempts else 1
     while verdict.startswith("fault") and n <= MAX_RERUNS:
         print(f"{decoder}: harness fault ({verdict}); rerun {n} of {MAX_RERUNS} (same session)",
@@ -372,6 +374,11 @@ def check(phase, decoder, run):
     for f in sorted(os.listdir(lg)):
         if f.endswith(".codex.jsonl"):
             audit_transcript(os.path.join(lg, f), os.path.abspath(me), decoder)
+    for f in ("times.txt", "DONE"):      # each run of the session, and why it was resumed
+        if os.path.exists(os.path.join(lg, f)):
+            print(f"  session record {f}:")
+            for ln in open(os.path.join(lg, f)):
+                print("   ", ln.rstrip())
 
 
 # ---------------------------------------------------------------- records
