@@ -59,7 +59,7 @@ For JTAG and SWD, the gaps between commands are whole bits.
 | PS/2 | [`ps2_host`](sw/programs/ps2_host.pasm) 29 | keyboard host, both directions | |
 | CAN | [`can_tx`](sw/programs/can_tx.pasm) 21, [`can_rx`](sw/programs/can_rx.pasm) 64, [`can_rx_line`](sw/programs/can_rx_line.pasm) 42 | CAN 2.0A transmit with arbitration; receive with acknowledge | |
 
-All nine ran against real devices on the FPGA board on 14 Dec. The [bench page](https://jeddfadhley.github.io/protocol-emulator-asic/bench.html) lists every run, FAILs and reruns included.
+All nine have run against real devices on the FPGA board. The [bench page](https://jeddfadhley.github.io/protocol-emulator-asic/bench.html) gives each one's peer, rate and result, with FAILs and reruns.
 
 27 protocols in all, as 72 programs in 73 configurations, from 2 to 64 instructions. They include CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812. Two larger programs are a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](docs/new-protocols.md)
 
