@@ -1,0 +1,85 @@
+{
+ "device": "spi_rp2040",
+ "started_utc": "2026-12-14T10:09:40.408Z",
+ "command": "python3 -m pemu.spi_rp2040 device --pages 3 --bit <pemu_basys3.bit> --peer-port <pico-serial-port> --peer-fw-image <pico-examples-spi_master.uf2> --note HEAD 6efed817; Pico flashed after the lock bitstream was loaded; run by Claude --out <spi-device>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "Raspberry Pi Pico (RP2040)",
+  "firmware": "raspberrypi/pico-examples spi/spi_master_slave/spi_master",
+  "url": "https://github.com/raspberrypi/pico-examples/tree/sdk-2.3.1/spi/spi_master_slave/spi_master",
+  "version": "sdk-2.3.1 @ 0d62f75, built with pico-sdk 2.3.1, PICO_BOARD=pico",
+  "licence": "BSD-3-Clause, Raspberry Pi Ltd (Michael Stoops)",
+  "image": "pico-examples-spi_master.uf2",
+  "image_sha256": "55f95ba47a35504c024c42d656aee3706b0108a58df5acacceaafe208d67458b",
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": true,
+  "role": "device",
+  "seed": 688139047
+ },
+ "pages": [
+  {
+   "seed": 688139047,
+   "reply": [
+    134,
+    203
+   ],
+   "fill": 109,
+   "peer_page": 2,
+   "peer_line": "MISO",
+   "received": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "peer_received": "86cb6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d",
+   "mosi_errors": 0,
+   "miso_errors": 0,
+   "bytes_received": 256
+  },
+  {
+   "seed": 688139048,
+   "reply": [
+    55,
+    57
+   ],
+   "fill": 35,
+   "peer_page": 3,
+   "peer_line": "MISO",
+   "received": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "peer_received": "37392323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323",
+   "mosi_errors": 0,
+   "miso_errors": 0,
+   "bytes_received": 256
+  },
+  {
+   "seed": 688139049,
+   "reply": [
+    154,
+    61
+   ],
+   "fill": 163,
+   "peer_page": 4,
+   "peer_line": "MISO",
+   "received": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "peer_received": "9a3da3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+   "mosi_errors": 0,
+   "miso_errors": 0,
+   "bytes_received": 256
+  }
+ ],
+ "finished_utc": "2026-12-14T10:10:16.499Z"
+}

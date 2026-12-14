@@ -1,0 +1,3 @@
+cd sw
+git checkout c5373613d7399f1ba366e6fb244c5156598e41be
+python3 -m pemu.ps2_bridge --bit pemu_basys3_ps2.bit --keyboard lab USB keyboard (make/model to be added from the owner) --note rerun 2 after FAIL: rerun 1 typing had an owner typo (extra o); the LED-command glitch in rerun 1 (no reply, then FE) has NO cause found; rerun at the owner request; HEAD c5373613; run by Claude --out test/board/2026-12-14-lab/ps2-hid-rerun2

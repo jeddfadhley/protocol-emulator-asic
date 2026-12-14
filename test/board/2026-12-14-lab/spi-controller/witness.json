@@ -1,0 +1,128 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Chronium SPI controller -> an RP2040 PL022 peripheral (pico-examples spi_slave)",
+ "summary": "`python3 -m pemu.spi_rp2040 controller --rates 250,1000,3125 --pages 3 --bit <pemu_basys3.bit> --peer-port <pico-serial-port> --peer-fw-image <pico-examples-spi_slave.uf2> --note rerun 1 after harness fault; HEAD 6efed817 --out <spi-controller>` from `sw/`, 2026-12-14T10:00:54.192Z to 2026-12-14T10:02:46.993Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-14-lab/spi-controller",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "Raspberry Pi Pico running raspberrypi/pico-examples spi/spi_master_slave/spi_slave, unmodified"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "python3 -m pemu.spi_rp2040 controller --rates 250,1000,3125 --pages 3 --bit <pemu_basys3.bit> --peer-port <pico-serial-port> --peer-fw-image <pico-examples-spi_slave.uf2> --note rerun 1 after harness fault; HEAD 6efed817 --out <spi-controller>"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "MOSI byte errors, every page",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule: every byte equal (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "pages"
+    ],
+    "key": "mosi_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 9,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "MISO byte errors, every page",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule: every byte equal (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "pages"
+    ],
+    "key": "miso_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 9,
+    "min": 0.0,
+    "max": 255.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "SCK (set by the program, not measured on the wire)",
+   "lo": null,
+   "hi": 10416666.666666666,
+   "unit": "Hz",
+   "source": "RP2040 datasheet 4.4 (SPI): slave mode SCK at most clk_peri / 12",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "pages"
+    ],
+    "key": "sck_hz"
+   },
+   "note": "",
+   "measured": {
+    "n": 9,
+    "min": 250000.0,
+    "max": 3125000.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Peer: Raspberry Pi Pico (RP2040), running raspberrypi/pico-examples spi/spi_master_slave/spi_slave sdk-2.3.1 @ 0d62f75, built with pico-sdk 2.3.1, PICO_BOARD=pico (BSD-3-Clause, Raspberry Pi Ltd (Michael Stoops); https://github.com/raspberrypi/pico-examples/tree/sdk-2.3.1/spi/spi_master_slave/spi_slave), flashed unmodified. Image SHA-256 7e4d2c7dcddf6b2ff33a063355741e13f31c41ab0f82aed2b632a069ecb4d643.",
+  "rerun 1 after harness fault; HEAD 6efed817",
+  "Published 14 Dec 2026: private absolute paths on the host Mac were rewritten as relative paths or bare file names, and the host's serial-port device names were replaced by placeholders (<teensy-serial-port>, <pico-serial-port>, <cp2102-serial-port>); the folder name was set to its place in the repository; run.txt, ledger.txt and README.md were re-rendered from witness.json; SHA256SUMS was regenerated after these edits. Nothing else changed: no measured value, verdict or log line other than those paths."
+ ],
+ "verdict": "FAIL"
+}

@@ -1,0 +1,129 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Chronium CAN transmit -> a real CAN controller (peer named in the notes)",
+ "summary": "`python3 -m pemu.can_peer tx --frames 20 --rate 500000 --bus logic-level --bit <pemu_basys3.bit> --peer-serial <teensy-serial-port> --peer-fw-sha e13bdb6eefc70b192e7b1051dbb365ee21f4272eed5d089b0a53d8ae915709d0 --note rerun 1 after FAIL: diode B (Teensy TX side) was reversed, fixed; peer Teensy 4.0 FlexCAN CAN2, can2_peer (written for this row); diode part: 1N5819, 4.7 kOhm pull-up; HEAD 6efed817; run by Claude --out <can-tx-teensy-rerun1>` from `sw/`, 2026-12-14T10:57:51.790Z to 2026-12-14T10:57:54.343Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-14-lab/can-tx-teensy-rerun1",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "CAN peer (see the notes): logic-level wired-AND bench bus, no transceivers (Schottky diodes + 4.7 kOhm pull-up, Siemens AP2921): off-spec; not supported by can2040 upstream, and outside ISO 11898-2 for any controller"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "python3 -m pemu.can_peer tx --frames 20 --rate 500000 --bus logic-level --bit <pemu_basys3.bit> --peer-serial <teensy-serial-port> --peer-fw-sha e13bdb6eefc70b192e7b1051dbb365ee21f4272eed5d089b0a53d8ae915709d0 --note rerun 1 after FAIL: diode B (Teensy TX side) was reversed, fixed; peer Teensy 4.0 FlexCAN CAN2, can2_peer (written for this row); diode part: 1N5819, 4.7 kOhm pull-up; HEAD 6efed817; run by Claude --out <can-tx-teensy-rerun1>"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "frames not ACKed (Chronium's view of the ACK slot)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/board-txrx.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "not_acked"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 20.0,
+    "max": 20.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "frames missing from the peer's log",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "peer_missing"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "extra frames with our IDs in the peer's log",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "peer_extra"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Peer: STM32F103C8 \"Blue Pill\" (bxCAN) + SN65HVD230-type 3.3 V transceiver, running pazi88/STM32_CAN example Read (STM32duino core), unmodified: CAN1 on PA11/PA12, 500 kbit/s, frames printed on Serial (USART1 PA9, 115200) STM32_CAN @ 3fe2247 (12 Jun 2025), STM32duino Arduino_Core_STM32 3.1.0 (GPL-3.0, pazi88 (library); Arduino_Core_STM32: STMicroelectronics and contributors; https://github.com/pazi88/STM32_CAN/tree/3fe2247/examples/Read), flashed unmodified. Image SHA-256 e13bdb6eefc70b192e7b1051dbb365ee21f4272eed5d089b0a53d8ae915709d0.",
+  "rerun 1 after FAIL: diode B (Teensy TX side) was reversed, fixed; peer Teensy 4.0 FlexCAN CAN2, can2_peer (written for this row); diode part: 1N5819, 4.7 kOhm pull-up; HEAD 6efed817; run by Claude",
+  "CAN bus: logic-level wired-AND bench bus, no transceivers (Schottky diodes + 4.7 kOhm pull-up, Siemens AP2921): off-spec; not supported by can2040 upstream, and outside ISO 11898-2 for any controller.",
+  "Published 14 Dec 2026: private absolute paths on the host Mac were rewritten as relative paths or bare file names, and the host's serial-port device names were replaced by placeholders (<teensy-serial-port>, <pico-serial-port>, <cp2102-serial-port>); the folder name was set to its place in the repository; run.txt, ledger.txt and README.md were re-rendered from witness.json; SHA256SUMS was regenerated after these edits. Nothing else changed: no measured value, verdict or log line other than those paths."
+ ],
+ "verdict": "FAIL"
+}

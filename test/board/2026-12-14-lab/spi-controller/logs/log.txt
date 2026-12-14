@@ -1,0 +1,15 @@
+2026-12-14T10:00:54.677Z  peer: Raspberry Pi Pico (RP2040); firmware raspberrypi/pico-examples spi/spi_master_slave/spi_slave sdk-2.3.1 @ 0d62f75, built with pico-sdk 2.3.1, PICO_BOARD=pico (https://github.com/raspberrypi/pico-examples/tree/sdk-2.3.1/spi/spi_master_slave/spi_slave), unmodified; image SHA-256 7e4d2c7dcddf6b2ff33a063355741e13f31c41ab0f82aed2b632a069ecb4d643
+2026-12-14T10:00:54.768Z  role: Chronium is the SPI controller; seed 483717437
+2026-12-14T10:00:55.084Z  SCK 0.25 MHz: 3 page(s) of 256 bytes, CS pulsed per byte
+2026-12-14T10:01:07.506Z    page 0 (seed 483717437): Pico printed page 0: 0 MOSI byte errors; MISO ~i: 255 byte errors
+2026-12-14T10:01:19.933Z    page 1 (seed 483717438): Pico printed page 1: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:01:32.351Z    page 2 (seed 483717439): Pico printed page 2: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:01:32.353Z  SCK 1.042 MHz: 3 page(s) of 256 bytes, CS pulsed per byte
+2026-12-14T10:01:44.813Z    page 0 (seed 483718437): Pico printed page 3: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:01:57.246Z    page 1 (seed 483718438): Pico printed page 4: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:02:09.678Z    page 2 (seed 483718439): Pico printed page 5: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:02:09.679Z  SCK 3.125 MHz: 3 page(s) of 256 bytes, CS pulsed per byte
+2026-12-14T10:02:22.112Z    page 0 (seed 483719437): Pico printed page 6: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:02:34.538Z    page 1 (seed 483719438): Pico printed page 7: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:02:46.973Z    page 2 (seed 483719439): Pico printed page 8: 0 MOSI byte errors; MISO ~i: 0 byte errors
+2026-12-14T10:02:46.974Z  NO-GO: 9 page(s), 0 MOSI and 255 MISO byte errors (4,096 bytes checked clean)

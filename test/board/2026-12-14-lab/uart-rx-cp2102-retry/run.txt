@@ -1,0 +1,3 @@
+cd sw
+git checkout 7f240574a118220f7ac0f2d55b522afbba2fca11
+python3 -m pemu.uart_debugprobe --uart <cp2102-serial-port> --rates 115200,230400 --bit <pemu_basys3.bit> --peer-board SB Components USB to TTL (CP2102) --peer-fw none (CP2102 fixed-function) --note sender: CP2102 USB-UART (SB Components; USB 10c4:ea60), TXD -> JC1; JC2-JC4 grounded; tool link-retry 7f240574; HEAD 7f240574; run by Claude --out <uart-rx-cp2102-retry>

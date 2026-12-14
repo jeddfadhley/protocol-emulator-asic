@@ -1,0 +1,12 @@
+bitstream.file: not given (--bit FILE hashes it)
+bitstream.sha256: 
+board.chip_id: 0x5045
+board.clock_hz: 50000000
+board.name: Digilent Basys 3
+board.port: usbserial
+board.version: 5
+date: 2026-12-14
+host.platform: macOS-14.5-arm64-arm-64bit
+host.python: 3.12.9
+host_tool_commit: 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+probe: Raspberry Pi Pico (RP2040) SWD port: SWCLK <- JA8, SWDIO <-> JA7, GND

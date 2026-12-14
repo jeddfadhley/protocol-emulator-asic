@@ -1,0 +1,75 @@
+{
+ "device": "swd_rp2040",
+ "started_utc": "2026-12-14T13:40:34.398Z",
+ "command": "python3 -m pemu.swd_rp2040 --no-mem --note OFF-RECORD contact check before row 10 (jumpers in the Pico H debug plug) --out <swd-contact-check>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": null,
+ "peer": {
+  "board": "Raspberry Pi Pico (RP2040): its own SWD port is the target",
+  "firmware": "any (the debug port does not depend on the firmware; e.g. pico-examples blink)",
+  "url": "https://github.com/raspberrypi/pico-examples",
+  "version": "not relevant to the test",
+  "licence": "n/a",
+  "image": null,
+  "image_sha256": null,
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "steps": [
+   {
+    "step": "core 0",
+    "targetsel": 16787751,
+    "dpidr": 197207159,
+    "answered": true
+   },
+   {
+    "step": "control (no such DP)",
+    "targetsel": 1895835943,
+    "answered": false,
+    "error": "no response (0b111)"
+   },
+   {
+    "step": "core 1",
+    "targetsel": 285223207,
+    "dpidr": 197207159,
+    "answered": true
+   }
+  ],
+  "dpidr_core0": 197207159,
+  "dpidr_fields": {
+   "rao": 1,
+   "designer": 571,
+   "version": 2,
+   "min": 1,
+   "partno": 188,
+   "revision": 0
+  },
+  "targetid": 16787751,
+  "dlpidr": 1,
+  "control": null,
+  "dpidr_core1": 197207159,
+  "checks": {
+   "core 0 answered after TARGETSEL": true,
+   "DPIDR designer ARM (0x23B), version 2, RAO": true,
+   "TARGETID[27:0] = 0x1002927": true,
+   "control TARGETSEL got no answer": true,
+   "core 1 answered after TARGETSEL": true
+  },
+  "swclk_hz": 1041666.6666666666,
+  "target": "rp2040",
+  "go": true
+ },
+ "finished_utc": "2026-12-14T13:40:36.912Z"
+}

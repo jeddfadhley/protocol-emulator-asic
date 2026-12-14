@@ -1,0 +1,3 @@
+cd sw
+git checkout 8985b1a2eeaa7dbf55f066b67b23dd01e1afcf7d
+python3 -m pemu.jtag_target --bit <pemu_basys3.bit> --expect 0x120034E5 --note peer ESP32-WROOM-32 dev board (tech hub); 4.7 kOhm TDO pull-up; tool link-retry 8985b1a2 (8-cycle commands); HEAD 8985b1a2; run by Claude --out <jtag-esp32-chunked>

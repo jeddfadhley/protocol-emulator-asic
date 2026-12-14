@@ -1,0 +1,14 @@
+# Starts the declared bridge command; writes 'g' to the Teensy when the tool prints "bridge running".
+import subprocess, sys, serial, time, datetime
+port, cwd, cmd = sys.argv[1], sys.argv[2], sys.argv[3:]
+t = serial.Serial(port, 115200, timeout=0.05); time.sleep(0.3); t.reset_input_buffer()
+p = subprocess.Popen(["python3", "-u"] + cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+sent = False
+for line in p.stdout:
+    sys.stdout.write(line); sys.stdout.flush()
+    if not sent and "bridge running" in line:
+        t.write(b"g"); t.flush(); sent = True
+        print(f"[bridge_go {datetime.datetime.utcnow().isoformat()}Z] wrote 'g' to {port}", flush=True)
+p.wait(); time.sleep(0.2)
+print("[teensy said]", t.read(4000).decode(errors="replace").replace("\r\n", " | ")[:600])
+sys.exit(p.returncode)

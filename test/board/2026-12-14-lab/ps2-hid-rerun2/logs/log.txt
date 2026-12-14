@@ -1,0 +1,13 @@
+2026-12-14T11:40:07.985Z  bitstream: basys-ps2-bridge variant (NOT the lock bitstream), SHA-256 431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46
+2026-12-14T11:40:07.985Z  peer: Digilent Basys 3 PIC24 USB-HID bridge, factory firmware; keyboard: lab USB keyboard (make/model to be added from the owner)
+2026-12-14T11:40:08.079Z  Type 'chronium' on the USB keyboard now (15 s), then press Enter here
+2026-12-14T11:40:27.565Z  received 24 frames, 0 with a parity/framing error: 21 F0 21 33 F0 33 2D F0 2D 44 F0 44 31 F0 31 43 F0 43 3C F0 3C 3A F0 3A
+2026-12-14T11:40:27.565Z  make codes 21 33 2D 44 31 43 3C 3A; as expected
+2026-12-14T11:40:27.629Z    set LEDs 0xED: line ACK, replies FA (want FA): ok
+2026-12-14T11:40:27.693Z    LED byte 0x04 (Caps Lock on): line ACK, replies FA (want FA): ok
+2026-12-14T11:40:40.966Z  owner: Caps Lock LED on
+2026-12-14T11:40:41.020Z    set LEDs 0xED: line ACK, replies FA (want FA): ok
+2026-12-14T11:40:41.084Z    LED byte 0x00 (all off): line ACK, replies FA (want FA): ok
+2026-12-14T11:40:41.149Z    echo 0xEE: line ACK, replies EE (want EE): ok
+2026-12-14T11:40:41.469Z    reset 0xFF: line ACK, replies FA AA (want FA AA): ok
+2026-12-14T11:40:41.469Z  GO: scan codes, Caps Lock LED, echo and reset through the Basys 3's PS/2 bridge

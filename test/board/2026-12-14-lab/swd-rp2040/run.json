@@ -1,0 +1,89 @@
+{
+ "device": "swd_rp2040",
+ "started_utc": "2026-12-14T13:40:41.805Z",
+ "command": "python3 -m pemu.swd_rp2040 --bit <pemu_basys3.bit> --peer-fw-image <pico-examples-spi_master.uf2> --note HEAD 6efed817 (swd_rp2040.py, swd_target.py, devbus.py, pemu_board.py unchanged since declared 656ae5fc); Pico H via jumpers in its 3-pin debug plug; run by Claude --out <swd-rp2040>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "Raspberry Pi Pico (RP2040): its own SWD port is the target",
+  "firmware": "any (the debug port does not depend on the firmware; e.g. pico-examples blink)",
+  "url": "https://github.com/raspberrypi/pico-examples",
+  "version": "not relevant to the test",
+  "licence": "n/a",
+  "image": "pico-examples-spi_master.uf2",
+  "image_sha256": "55f95ba47a35504c024c42d656aee3706b0108a58df5acacceaafe208d67458b",
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "steps": [
+   {
+    "step": "core 0",
+    "targetsel": 16787751,
+    "dpidr": 197207159,
+    "answered": true
+   },
+   {
+    "step": "control (no such DP)",
+    "targetsel": 1895835943,
+    "answered": false,
+    "error": "no response (0b111)"
+   },
+   {
+    "step": "core 1",
+    "targetsel": 285223207,
+    "dpidr": 197207159,
+    "answered": true
+   },
+   {
+    "step": "core 0 again",
+    "targetsel": 16787751,
+    "dpidr": 197207159,
+    "answered": true
+   }
+  ],
+  "dpidr_core0": 197207159,
+  "dpidr_fields": {
+   "rao": 1,
+   "designer": 571,
+   "version": 2,
+   "min": 1,
+   "partno": 188,
+   "revision": 0
+  },
+  "targetid": 16787751,
+  "dlpidr": 1,
+  "control": null,
+  "dpidr_core1": 197207159,
+  "ctrl_stat": 4026531840,
+  "ap_idr": 74907697,
+  "bootrom_0x10": 33649997,
+  "checks": {
+   "core 0 answered after TARGETSEL": true,
+   "DPIDR designer ARM (0x23B), version 2, RAO": true,
+   "TARGETID[27:0] = 0x1002927": true,
+   "control TARGETSEL got no answer": true,
+   "core 1 answered after TARGETSEL": true,
+   "bootrom word 0x10 = 'M' 'u' 0x01 + version": true
+  },
+  "swclk_hz": 1041666.6666666666,
+  "target": "rp2040",
+  "go": true,
+  "bootrom_magic": 95565
+ },
+ "finished_utc": "2026-12-14T13:40:46.576Z"
+}

@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.spi_rp2040 controller --rates 250,1000,3125 --pages 3 --bit <pemu_basys3.bit> --peer-port <pico-serial-port> --peer-fw-image <pico-examples-spi_slave.uf2> --note rerun 1 after harness fault; HEAD 6efed817 --out <spi-controller>
