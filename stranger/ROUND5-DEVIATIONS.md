@@ -40,3 +40,34 @@ examiners started at 23:27:38Z on 9 Dec. The seal was pushed at 06:38:36Z on
 10 Dec (`dfb53c22`), and the programmers started right after it, at
 06:38:50Z. As registered, the seal was still pushed before any programmer
 session began.
+
+## 3. Status on 14 Dec 2026 (added 14 Dec 2026)
+
+Round 5 has no result. Its hand-ins exist and were pushed before the seed, but
+nothing has been judged. These are the facts on record.
+
+- **Resume.** The driver's `pause.log` records the resume at 19:57:27Z on
+  10 Dec. A second pause, 20:00:20Z to 20:01:17Z, freed the Mac for one group
+  of the Round 6 board run. The sessions then ran on.
+- **Frozen sessions.** The driver's `programmers.log` records `ir_rc6`
+  exiting with status 0 at 08:45:17Z, 32 s before the pause. So three
+  sessions were frozen, not the four listed in section 1: `ir_irmp`, `ir_nec`
+  and `ir_rc5`. Each exited with status 0 after the resume, at 19:57:59Z,
+  20:07:30Z and 20:09:17Z. Their wall-clock times include about 11 hours of
+  pause.
+- **Programmer phase.** All 68 programmer sessions exited with status 0. The
+  last finished at 01:07:13Z on 11 Dec.
+- **Hand-ins.** The 68 hand-ins and the programmer audit were pushed in
+  commit `4fa8316d` on branch `stranger-round5`, at 01:07:21Z on 11 Dec.
+  That is before the registered seed, drand quicknet round 34729012
+  (11 Dec 12:00 UTC).
+- **Not done.** The registered hand-in reviewer session, due before the seed,
+  did not run. No seed file (`beacon-round5.txt`) was stored. Judges 1 to 4
+  did not run. `ROUND5-RESULTS.md` on the branch still holds only the pause
+  entry.
+- **Counts.** No Round 5 hand-in is counted in any blind total. Round 6 did
+  not run Round 5 hand-ins either ([ROUND6-BOARD-RESULTS.md](ROUND6-BOARD-RESULTS.md)).
+
+The reviewer session can no longer run before the seed, because the seed is
+now public. If the round is judged later, that will be a recorded deviation
+here. As of 14 Dec, no decision to judge or to close the round is recorded.
