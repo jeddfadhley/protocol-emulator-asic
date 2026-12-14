@@ -402,7 +402,8 @@ def main(output, viewer_dir=None):
                  "media/board/scope-grid-clip.mp4", "media/board/scope-grid-clip-poster.jpg",
                  "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
-                 "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp"]:
+                 "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp",
+                 "media/board/bench-jtag-esp32.mp4", "media/board/bench-jtag-esp32-poster.jpg", "media/board/bench-overview.jpg"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / name, out / name)
     (out / "figures/uart-comparison.svg").write_text(uart_figure())

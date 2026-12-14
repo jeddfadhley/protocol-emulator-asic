@@ -335,7 +335,18 @@ def bench_page(doc, chapter, stat):
              + stat(f"{len(rows)} rows", f"declared and committed before they ran. {len(ran)} ran and {len(rows) - len(ran)} had no peer at the lab.")
              + stat(f"{len(runs)} runs", f"of record, FAILs and harness faults included. {published} left a witness folder. The other {len(runs) - published} are in the log.")
              + '</div>')
-    glance = chapter("at-a-glance", "At a glance", stats + tiles(nine)
+    # Owner's footage from the session, re-encoded with all camera metadata stripped (no location, make or model).
+    # The clip was filmed at 13:43:38 UTC; the passing JTAG rerun ran 13:43:29 to 13:43:32 and was logged at 13:43:35.
+    media = ('<div class="bench-media">'
+             '<figure><video data-autoloop data-toggle muted loop playsinline preload="none" width="1280" height="720" '
+             'poster="media/board/bench-jtag-esp32-poster.jpg" src="media/board/bench-jtag-esp32.mp4" '
+             'aria-label="clip of the Basys 3 wired to an ESP32 dev board for JTAG"></video>'
+             '<figcaption>The Basys 3 wired to an ESP32-WROOM-32 dev board for JTAG, filmed seconds after the rerun that passed (row 20).</figcaption></figure>'
+             '<figure><img src="media/board/bench-overview.jpg" width="1600" height="1200" loading="lazy" '
+             'alt="The bench: a Basys 3, a breadboard with the CAN bus, a Seeed XIAO, a Teensy audio shield, a small dev board and a red TI C2000 LaunchPad">'
+             '<figcaption>The bench on 14 December. The red TI C2000 LaunchPad at the back was not used in any test.</figcaption></figure>'
+             '</div>')
+    glance = chapter("at-a-glance", "At a glance", stats + media + tiles(nine)
                      + f'<p class="grid-note">Each tile names the peer device. Each name opens its row of the full table below.</p>')
     protocols = chapter("protocols", "The nine protocols in the brief", nine_table(nine)
                         + '<p class="grid-note">“No” in the last column means the timing tool cannot rule out data moving an edge.</p>')

@@ -4,6 +4,15 @@
 .bench-stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .bench-stats .stat {border-left:2px solid var(--guide);padding-left:18px}
 
+/* Footage from the session: the clip, then the photo. Captions use --muted on --bg. */
+.bench-media {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:32px 0 8px}
+.bench-media figure {margin:0;min-width:0}
+.bench-media video,.bench-media img {width:100%;height:auto;display:block;background:var(--card)}
+.report .bench-media figcaption {color:var(--muted);font-size:15px;line-height:1.45;margin-top:8px;max-width:none}
+.bench-media video[data-toggle] {cursor:pointer}
+.bench-media video:focus-visible {outline:2px solid var(--text);outline-offset:2px}
+@media(max-width:820px){.bench-media {grid-template-columns:1fr}}
+
 /* The nine protocols */
 .ptiles {list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ptile {background:var(--card);border-left:3px solid var(--ok);padding:12px 14px 13px;display:flex;flex-direction:column;gap:5px;min-width:0}
