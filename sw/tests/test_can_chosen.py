@@ -49,9 +49,16 @@ def _dry(tmp_path, *extra):
 
 
 def test_dry_go(tmp_path):
-    rc, r, text = _dry(tmp_path)
+    """With the recessive edge of a 2.2 kOhm pull-up on ~300 pF (550 ns to 2.0 V)."""
+    rc, r, text = _dry(tmp_path, "--dry-rise-ns", "550")
     assert rc == 0 and r["go"] and r["order_ok"] and r["peer_tec_max"] == 0
     assert re.search(r"^GO: CAN receive", text, re.M)
+
+
+def test_dry_too_slow_bus_is_no_go(tmp_path):
+    """A recessive edge later than Chronium's sample point (74 % of 2 us) breaks every frame."""
+    rc, r, _ = _dry(tmp_path, "--dry-rise-ns", "1600")
+    assert rc == 1 and r["peer_abort"] == 0 and r["decoded"] == 0
 
 
 def test_dry_missed_ack_is_no_go(tmp_path):

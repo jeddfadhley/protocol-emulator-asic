@@ -3,12 +3,13 @@ list, Chronium (sw/programs/can_rx.pasm) decodes and acknowledges each one.
 
     cd sw
     python3 -m pemu.can_chosen --dry                          # the model + a simulated sender
-    python3 -m pemu.can_chosen --peer-port /dev/cu.usbserial-XXXXB --bit <lock .bit> \\
-        --peer-fw-image ../sw/c2000_can_sender/build/can_sender.out --note "HEAD <sha>"
+    python3 -m pemu.can_chosen --bus logic-level --peer-port /dev/cu.usbserial-XXXXB --bit <lock .bit> \\
+        --peer-fw-image c2000_can_sender/image/can_sender.hex --note "HEAD <sha>"
     python3 -m pemu.can_chosen header > c2000_can_sender/frames.h   # the firmware's frame table
 
-The sender is a LAUNCHXL-F28379D (TMS320F28379D, its CAN-B controller and the
-on-board SN65HVD234 transceiver, connector J12) running
+The sender is a LAUNCHXL-F28379D (TMS320F28379D, its CAN-A controller at
+logic level: CANTXA on GPIO4, open-drain, CANRXA on GPIO5, BoosterPack J4
+pins 36/35; the on-board transceiver is not used) running
 sw/c2000_can_sender (written for this row, TI C2000Ware driverlib). Its frame
 table is generated from --seed by `declared()` below and compiled in, so the
 flashed image pins the frames. Commands over its SCI-A (the XDS100v2 virtual
@@ -19,8 +20,13 @@ any missing ACK shows as a rise of the controller's transmit error counter
 (TEC, +8 per ACK error) and as a repeated frame in Chronium's record.
 
 Chronium side: can_rx at 500 kbit/s (CLKDIV 1, 50 clocks a bit at 50 MHz,
-sample point 74 %), TXD = JA7 (pin 4), RXD = JC3 (pin 11), through an
-SN65HVD230 module; setup and readback are pemu.can_peer's (setup_rx and the
+sample point 74 %), TXD = JA7 (pin 4), RXD = JC3 (pin 11). The bus (--bus)
+is one wire, no transceivers, with the topology of the 14 Dec CAN rows
+(pemu.can_peer --bus logic-level): each TX pin through a 1N5819 Schottky
+diode (cathode at the TX pin, anodes joined = the bus), one pull-up from the
+bus to 3.3 V, the bus to both RX pins. The pull-up here is 2.2 kOhm (14 Dec:
+4.7 kOhm): a faster recessive edge. Off-spec: no differential physical
+layer, outside ISO 11898-2. Setup and readback are pemu.can_peer's (setup_rx and the
 packet-RAM readback of run_rx). can_rx is the receiver whose whole decoding
 runs in the engine: hard sync and resync, destuffing, the CRC-15 check, the
 CRC delimiter check and the ACK; the host only joins the pushed bits into
@@ -49,7 +55,7 @@ import sys
 import time
 
 from . import can, devbus
-from .can_peer import BUS_LABEL, RATES, RXD, TXD, fmt, setup_rx
+from .can_peer import RATES, RXD, TXD, fmt, setup_rx
 from .model import A_CTRL, A_DMA0_ADDR
 
 SEED = 20261214
@@ -58,8 +64,15 @@ RATE = 500_000
 GAP_US = 250                    # the sender's fixed gap after each acknowledged frame (firmware GAP_US)
 FRAME_TIMEOUT_MS = 20           # the sender gives a frame up (abort) after this long unacknowledged
 
+BUSES = {
+    "logic-level": "logic-level wired-AND bench bus, no transceivers (two 1N5819 Schottky diodes, "
+                   "2.2 kOhm pull-up to 3.3 V; the topology of the 14 Dec CAN rows, Siemens AP2921, "
+                   "which used 4.7 kOhm): off-spec; outside ISO 11898-2 for any controller",
+}
+
 PEER = {
-    "board": "TI LAUNCHXL-F28379D (TMS320F28379D CAN-B, on-board SN65HVD234 transceiver, J12)",
+    "board": "TI LAUNCHXL-F28379D (TMS320F28379D CAN-A at logic level: GPIO4 CANTXA open-drain, "
+             "GPIO5 CANRXA; on-board transceiver not used)",
     "fw": "sw/c2000_can_sender (written for this row; TI C2000Ware 5.02.00.00 driverlib, "
           "ti-cgt-c2000 25.11.1.LTS)",
     "licence": "ours (this repository); driverlib/device files BSD-3-Clause, Texas Instruments",
@@ -210,10 +223,16 @@ class RetransmittingSender:
     TEC +8 per ACK error, -1 per frame sent. Wired-AND with Chronium's TXD
     on ui_in[RXD - 8]. `ignore_ack` = {frame index: attempts}: the sender
     misses Chronium's ACK on that many first attempts (a fault, to show the
-    GO rule catching a repeat). Bit time `bit` clocks, sample point `sp`."""
+    GO rule catching a repeat). Bit time `bit` clocks, sample point `sp`.
+    `rise`: the bus's recessive edge (pull-up R x bus C) as a delay in clocks
+    before a released bus reads 1 at both receivers; the dominant edge is
+    driven through a diode and taken as immediate."""
 
-    def __init__(self, frames, bit, gap_bits, sp=0.8, lead=200, ignore_ack=None, timeout_bits=10_000):
+    def __init__(self, frames, bit, gap_bits, sp=0.8, lead=200, ignore_ack=None, timeout_bits=10_000,
+                 rise=0):
         self.frames, self.B, self.gap, self.sp = list(frames), bit, gap_bits, sp
+        self.rise = rise                # clocks from release until the pulled-up bus reads recessive
+        self.last_low = -10 ** 9
         self.ignore = dict(ignore_ack or {})
         self.timeout_bits = timeout_bits
         self.t, self.k, self.start = 0, 0, float(lead)
@@ -242,10 +261,16 @@ class RetransmittingSender:
         self.t += 1
         txd = (wires >> TXD) & 1
         if self.levels is None:
-            return txd
+            if txd == 0:
+                self.last_low = t
+            return int(txd == 1 and t - self.last_low >= self.rise)
         k = int((t - self.start) // self.B) if t >= self.start else -1
         level = self.levels[k] if 0 <= k < len(self.levels) else 1
         bus = level & txd
+        if bus == 0:
+            self.last_low = t
+        elif t - self.last_low < self.rise:
+            bus = 0
         if k >= 0 and self.next_sample < len(self.levels) and \
                 t >= self.start + (self.next_sample + self.sp) * self.B:
             i = self.next_sample
@@ -285,8 +310,9 @@ class SimC2000:
     """The firmware's 'L'/'G' protocol, played on the model: 'G' runs the
     model until the simulated sender has finished."""
 
-    def __init__(self, chip, frames, ignore_ack=None, sp=0.8):
+    def __init__(self, chip, frames, ignore_ack=None, sp=0.8, rise_ns=0):
         self.chip, self.frames = chip, list(frames)
+        self.rise = round(rise_ns * 50e-3)
         self.ignore, self.sp = ignore_ack, sp
         self.transcript = []
 
@@ -302,7 +328,8 @@ class SimC2000:
         b = self.chip.b
         bit = 50e6 / RATE
         src = RetransmittingSender(self.frames, bit, GAP_US * 1e-6 * RATE, sp=self.sp,
-                                   ignore_ack=self.ignore, timeout_bits=FRAME_TIMEOUT_MS * 1e-3 * RATE)
+                                   ignore_ack=self.ignore, timeout_bits=FRAME_TIMEOUT_MS * 1e-3 * RATE,
+                                   rise=self.rise)
         b.ui(src, RXD - 8)
         while not src.done:
             b._cycle()
@@ -401,6 +428,8 @@ def main(argv=None, link=None, out=None):
     devbus.common_args(p)
     p.add_argument("--seed", type=int, default=SEED, help="the frame list's seed (must match the firmware)")
     p.add_argument("--frames", type=int, default=N_FRAMES)
+    p.add_argument("--bus", choices=tuple(BUSES), default="logic-level",
+                   help="the one-wire bench bus as wired (README.md in sw/c2000_can_sender)")
     p.add_argument("--peer-port", help="the LaunchPad's serial port (XDS100v2 UART = the second "
                                        "/dev/cu.usbserial-*, or a USB-UART on SCI-B)")
     p.add_argument("--peer-fw-image", help="the flashed .out: its SHA-256 goes into the witness")
@@ -410,6 +439,9 @@ def main(argv=None, link=None, out=None):
     p.add_argument("--dry-miss-ack", type=int, action="append", default=[], metavar="K",
                    help="with --dry: the simulated sender misses Chronium's ACK once on frame K (a fault)")
     p.add_argument("--dry-sp", type=float, default=0.8, help="with --dry: the sender's sample point")
+    p.add_argument("--dry-rise-ns", type=float, default=0.0,
+                   help="with --dry: the bus's recessive-edge delay (pull-up x bus capacitance; e.g. 550 for "
+                        "2.2 kOhm and 300 pF to the 2.0 V threshold)")
     a = p.parse_args(argv)
     frames = declared(a.seed, a.frames)
     if a.dry:
@@ -418,9 +450,9 @@ def main(argv=None, link=None, out=None):
             import tempfile
             a.out = tempfile.mkdtemp(prefix="can-chosen-dry-")
         bench = ModelBench()
-        bench.ui_drive |= 1 << (RXD - 8)        # the bus idles recessive (the transceiver's R output)
+        bench.ui_drive |= 1 << (RXD - 8)        # the bus idles recessive (its pull-up)
         lk = chip = ModelChip(bench)
-        peer_obj = SimC2000(chip, frames, {k: 1 for k in a.dry_miss_ack}, a.dry_sp)
+        peer_obj = SimC2000(chip, frames, {k: 1 for k in a.dry_miss_ack}, a.dry_sp, a.dry_rise_ns)
     else:
         if not a.peer_port:
             raise SystemExit("--peer-port: the LaunchPad's serial port (or --dry)")
@@ -429,7 +461,7 @@ def main(argv=None, link=None, out=None):
         peer_obj = C2000Peer(peer.SerialLines(a.peer_port))
     title = "CAN receive by Chronium <- chosen frames from a TI C2000 (LAUNCHXL-F28379D)"
     ev = devbus.Evidence("can_chosen", out, argv, a.out, a.bit, title + (" [DRY: model]" if a.dry else ""),
-                         "CAN peer: " + BUS_LABEL["transceiver"])
+                         "CAN peer: " + BUSES[a.bus])
     sha = None
     if a.peer_fw_image:
         sha = devbus.sha256_file(a.peer_fw_image)
@@ -439,8 +471,9 @@ def main(argv=None, link=None, out=None):
     ev.notes.append("DRY RUN on the Python model with a simulated retransmitting CAN sender: not a "
                     "real-device result." if a.dry else
                     f"Peer: {PEER['board']}, running {PEER['fw']}. Image SHA-256 {sha or 'NOT GIVEN'}.")
-    ev.notes.append("CAN bus: " + BUS_LABEL["transceiver"] + " (Chronium side SN65HVD230 module, "
-                    "LaunchPad side its on-board SN65HVD234; the LaunchPad's R34 is one of the two 120 Ohm).")
+    ev.notes.append("CAN bus: " + BUSES[a.bus] + (f"; simulated as a wired-AND whose recessive edge lags "
+                                                  f"{a.dry_rise_ns:g} ns" if a.dry else "") + ".")
+    ev.data["bus"] = {"mode": a.bus, "label": BUSES[a.bus]}
     ev.notes += a.note
     try:
         if a.dry:
