@@ -16,11 +16,14 @@
 #            the real sigrok-cli: Ubuntu's package with the pinned decoders,
 #            and sigrok-cli 0.7.2 with libsigrokdecode built at the pinned
 #            commit. Proves each generator's signal with sigrok itself.
+# Cross-vendor round (stranger/XVENDOR-PREREG.md), on branch stranger-xvendor:
+# the same jobs; `list` takes the phases whose seed (beacon-xvendor-<a|b>.txt)
+# is committed, and the hand-ins are stranger/<decoder>-xv/.
 name: receive
 
 on:
   push:
-    branches: [stranger-receive]
+    branches: [stranger-receive, stranger-xvendor]
 
 concurrency:
   group: receive-${{ github.sha }}
@@ -50,7 +53,7 @@ jobs:
           cache-dependency-path: test/requirements.txt
       - run: pip install -r test/requirements.txt
       - name: Kit tests and draw options
-        run: cd sw && python -m pytest -q tests/test_receive_kit.py tests/test_stranger_draw.py
+        run: cd sw && python -m pytest -q tests/test_receive_kit.py tests/test_stranger_draw.py tests/test_xvendor.py
       - name: The example's hidden test, model verdict and corners
         run: |
           python stranger/receive.py selftest example_uart_rx
@@ -93,18 +96,33 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       decoders: ${{ steps.l.outputs.decoders }}
+      attempts: ${{ steps.l.outputs.attempts }}
+      round: ${{ steps.l.outputs.round }}
+      example: ${{ steps.l.outputs.example }}
       n: ${{ steps.l.outputs.n }}
     steps:
       - uses: actions/checkout@v6
       - id: l
         run: |
-          names=""
-          if [ -f stranger/beacon-receive.txt ] && [ -f stranger/receive.txt ]; then
-            for p in $(grep -v '^#' stranger/receive.txt | grep .); do
-              [ -f "stranger/$p-rx/handin.py" ] && [ -f "stranger/rx/$p/hidden.py" ] && names="$names $p"
+          names=""; attempts=""
+          if [ "$GITHUB_REF_NAME" = stranger-xvendor ]; then
+            echo "round=xvendor-a" >> "$GITHUB_OUTPUT"; echo "example=" >> "$GITHUB_OUTPUT"
+            for ph in a b; do
+              [ -f "stranger/beacon-xvendor-$ph.txt" ] && [ -f "stranger/xvendor-$ph.txt" ] || continue
+              for p in $(grep -v '^#' "stranger/xvendor-$ph.txt" | grep .); do
+                [ -f "stranger/$p-xv/handin.py" ] && [ -f "stranger/rx/$p/hidden.py" ] && { names="$names $p"; attempts="$attempts $p-xv"; }
+              done
             done
+          elif [ -f stranger/beacon-receive.txt ] && [ -f stranger/receive.txt ]; then
+            echo "round=receive" >> "$GITHUB_OUTPUT"; echo "example=example_uart_rx" >> "$GITHUB_OUTPUT"
+            for p in $(grep -v '^#' stranger/receive.txt | grep .); do
+              [ -f "stranger/$p-rx/handin.py" ] && [ -f "stranger/rx/$p/hidden.py" ] && { names="$names $p"; attempts="$attempts $p-rx"; }
+            done
+          else
+            echo "round=receive" >> "$GITHUB_OUTPUT"; echo "example=example_uart_rx" >> "$GITHUB_OUTPUT"
           fi
           echo "decoders=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $names)" >> "$GITHUB_OUTPUT"
+          echo "attempts=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $attempts)" >> "$GITHUB_OUTPUT"
           echo "n=$(echo $names | wc -w)" >> "$GITHUB_OUTPUT"
           echo "hand-ins to judge: ${names:-none (no seed yet)}"
 
@@ -116,8 +134,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        decoder: ${{ fromJSON(needs.list.outputs.decoders) }}
-    name: rtl ${{ matrix.decoder }}
+        attempt: ${{ fromJSON(needs.list.outputs.attempts) }}
+    name: rtl ${{ matrix.attempt }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -147,17 +165,17 @@ jobs:
             | tar -xz -C ~
       - name: RTL (Verilator), lockstep with the model
         env:
-          PROTO: ${{ matrix.decoder }}
+          ATTEMPT: ${{ matrix.attempt }}
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           export RX_OUT=$PWD/out/rx     # apart from out/*.json, which --table reads
-          python test/stranger_rtl.py --sim verilator --out out "$PROTO-rx" || true
-          tail -3 "out/$PROTO-rx.rtl.log"
+          python test/stranger_rtl.py --sim verilator --out out "$ATTEMPT" || true
+          tail -3 "out/$ATTEMPT.rtl.log"
           python test/stranger_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: receive-rtl-${{ matrix.decoder }}
+          name: receive-rtl-${{ matrix.attempt }}
           path: |
             out/*.json
             out/rx/*.json
@@ -178,7 +196,9 @@ jobs:
       - name: The judged signals as sigrok session files
         env:
           DECODERS: ${{ join(fromJSON(needs.list.outputs.decoders), ' ') }}
-        run: python stranger/receive.py export out/receive example_uart_rx $DECODERS || echo "::warning::a signal could not be exported"
+          RX_ROUND: ${{ needs.list.outputs.round }}
+          EXAMPLE: ${{ needs.list.outputs.example }}
+        run: python stranger/receive.py export out/receive $EXAMPLE $DECODERS || echo "::warning::a signal could not be exported"
       - uses: actions/upload-artifact@v7
         with:
           name: receive-signals

@@ -87,6 +87,15 @@ BEACON_RECEIVE_FILE = os.path.join(HERE, "beacon-receive.txt")
 RECEIVE_SUFFIX = "-rx"
 
 
+# Cross-vendor receive round (pre-registered in XVENDOR-PREREG.md): GPT
+# programmers' hand-ins are stranger/<decoder>-xv/. Phase A's decoders
+# (xvendor-a.txt, the receive round's 8) are seeded with beacon-xvendor-a.txt,
+# phase B's (xvendor-b.txt, the other 30) with beacon-xvendor-b.txt.
+XVENDOR_SUFFIX = "-xv"
+XVENDOR_FILES = {ph: (os.path.join(HERE, f"xvendor-{ph}.txt"),
+                      os.path.join(HERE, f"beacon-xvendor-{ph}.txt")) for ph in ("a", "b")}
+
+
 def _names(path):
     """Decoder ids in a list file (one per line, '#' starts a comment)."""
     if not os.path.exists(path):
@@ -113,6 +122,12 @@ def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
     if proto == "example_uart_rx" + RECEIVE_SUFFIX:
         return "practice"
+    if proto.endswith(XVENDOR_SUFFIX):
+        for names, beacon in XVENDOR_FILES.values():
+            if proto[:-len(XVENDOR_SUFFIX)] in _names(names):
+                # no fallback to another round's beacon: before the seed, a dry run
+                return open(beacon).read().split()[0] if os.path.exists(beacon) else "dry-run"
+        return "dry-run"
     if proto.endswith(RECEIVE_SUFFIX) and proto[:-len(RECEIVE_SUFFIX)] in _names(RECEIVE_FILE):
         # no fallback to another round's beacon: before the seed, a dry run
         return (open(BEACON_RECEIVE_FILE).read().split()[0]

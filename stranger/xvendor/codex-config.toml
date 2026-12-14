@@ -1,0 +1,14 @@
+# Codex settings inside the programmer's container (XVENDOR-PREREG.md).
+# Baked into the image; the host's ~/.codex/config.toml is never mounted.
+# The harness also passes the model and effort on the command line.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+web_search = "disabled"
+
+[sandbox_workspace_write]
+network_access = false
+
+[history]
+persistence = "none"
