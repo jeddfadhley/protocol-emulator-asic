@@ -238,3 +238,47 @@ relays agree.
   `05ab6850`. Its verdicts are judge 4's result for those three decoders;
   `finalize` reads the first run for the other 65 and the rerun for these
   three. The headline rule is unchanged.
+- **Rerun dispatched** at 08:34:43Z on 15 Dec, after this section was pushed
+  (`7e9f5733`, 08:34:40Z): stranger-rtl.yaml `set=round5`,
+  `list=stranger/results-round5/rtl-rerun-list.txt`, run
+  [49498730089](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49498730089)
+  on `7e9f5733`.
+
+## 8. Judge 4: why spi and wiegand fail on the RTL (investigation, 15 Dec 2026; no rerun)
+
+Both FAILs in run 49386267443 stand in the results with this explanation.
+Neither is a difference between the RTL and the model: the RTL's pins equal
+the lockstep model's on every clock in both runs.
+
+- **What the hand-ins do.** Both `setup()`s ask for the reset strap
+  (ui_in[7] high during reset, isa.md section 1), so that pins 8-14 (CS#;
+  Wiegand's D0/D1) are high from the first clock. They do it only through the
+  model bench's internals: `if bench.core ... and bench.cycles == 0:
+  core.reset(strap=1)` (spi-r5/handin.py:30-32, wiegand-r5/handin.py:33-38;
+  their comments say "elsewhere the bench's own reset applies").
+- **(a) Reset and strap levels differ between the judges' benches.** Judge 1's
+  ModelBench has `core`, so the hand-ins reset it with the strap high before
+  clock 0. The RTL harness's `StrangerBench` has no `core`; it resets the RTL
+  with `start_clock()`'s default strap 0 and its lockstep model with strap 0
+  too, so the hand-ins' strap request never happens on judge 4. (The RTL
+  honours the strap: test/test.py `test_reset_strap`. The stranger harness
+  never sets it.)
+- **Reproduced on the model.** Judge 1 rerun locally with the model's
+  `Core.reset` forced to strap 0 (diagnostic only, not a verdict):
+  - spi-r5: FAIL, decoded `['', '80 01 7F FE', ...]`. That is 13 texts
+    against 12: one empty transaction at the start, where CS# goes from low
+    (reset level) to high. **(c)** The RTL run decodes 13 texts too. So it is
+    a start-of-trace difference: CS# starts low without the strap. The
+    capture window is not the cause.
+  - wiegand-r5: FAIL, the same limit error at clock 0, "pulse width 0.02 us
+    ... pulse interval 0.00 us". **(b)** It is a reset artefact before the
+    program starts. D0/D1 start low and go high at setup's first `PIN_SET`
+    write. That write takes 1 clock on the model and about 195 clocks
+    (3.90 us) over the RTL's SPI host port, which gives the RTL's 3.90 us
+    pulse.
+- **Status.** The cause is the harness: the two judges' benches give the
+  hand-in different reset strap levels. It is not a chip or model difference.
+  The rerun was not done here. Honouring the strap on the RTL needs a new
+  harness feature: a strapped reset requested from `setup()`, with the
+  lockstep model reset the same way. It is not a one-line fix. It is left
+  for a decision.
