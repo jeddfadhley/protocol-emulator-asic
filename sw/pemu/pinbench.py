@@ -123,6 +123,21 @@ class PinBench(HostApi):
         self.out_t, self.out_v = array("q"), array("l")
         self._last_in = self._last_out = None
         self.selftest = None        # (clock, xor mask): flip recorded output bits (controls)
+        # Reset strap (ui_in[7] during reset): a scenario may reset the core with
+        # the strap high before the first clock. The board holds the same level
+        # on ui_in[7] during its reset (ref.json "reset_in"). A reset after the
+        # first clock cannot be played from the pins and is flagged.
+        self.reset_strap = 0
+        self.late_reset = False
+        core_reset = self.core.reset
+
+        def reset(strap=0):
+            if self.cycles:
+                self.late_reset = True
+            else:
+                self.reset_strap = 1 if strap else 0
+            return core_reset(strap)
+        self.core.reset = reset
 
     # ----- wiring (as RtlBench) -----
 
@@ -142,7 +157,7 @@ class PinBench(HostApi):
 
     async def start_clock(self, strap=0):
         if strap:
-            raise NotImplementedError("strap runs are not part of the board test")
+            self.core.reset(strap)
 
     def outputs(self, miso=True):
         c = self.core

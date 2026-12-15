@@ -55,8 +55,8 @@ def clear_cmds():
     return out
 
 
-def window_cmds(T, w):
-    return R.cmd_setup(T, R.OUT_MASK, w * _ba().RECORDER_DEPTH, R.RESET_IN16)
+def window_cmds(T, w, reset_in=R.RESET_IN16):
+    return R.cmd_setup(T, R.OUT_MASK, w * _ba().RECORDER_DEPTH, reset_in)
 
 
 # ------------------------------------------------------------------ simulation (the board's stand-in)
@@ -120,7 +120,7 @@ def sim_unit(out, name, exe, windows=None, prog=None, keep=False, plus=()):
     for w in plan:
         for b, n in clear_cmds():        # every run starts from cleared memories
             send(b, n, "clear")
-        send(window_cmds(T, w), 0, None)
+        send(window_cmds(T, w, int(info.get("reset_in", "%04x" % R.RESET_IN16), 16)), 0, None)
         send(b"g", 1, "go")
         lines.append("W")
         send(b"q", R.STATUS_LEN + 2, f"status:{w}")
@@ -204,7 +204,7 @@ def board_unit(out, name, board):
     while True:
         for b, n in clear_cmds():        # every run starts from cleared memories
             board.x(b, n)
-        board.s.write(window_cmds(T, w))
+        board.s.write(window_cmds(T, w, int(info.get("reset_in", "%04x" % R.RESET_IN16), 16)))
         board.x(b"g", 1)
         t_go = time.time()
         while True:
@@ -316,7 +316,7 @@ def ref_record(out, name):
     info = json.load(open(os.path.join(out, name, "ref.json")))
     ref = _ba().load_ref(out, name)
     ev = R.events(ref["in_t"], ref["in_v"], ref["out_t"], ref["out_v"], ref["T"])
-    keep = ("unit", "group", "author", "protocol", "status", "seed", "clocks", "loaded", "ran",
+    keep = ("unit", "group", "author", "protocol", "status", "seed", "reset_in", "clocks", "loaded", "ran",
             "in_changes", "out_changes", "prog_entries", "events", "windows", "crc_in", "crc_out",
             "ref_sha256")
     info = {k: info.get(k) for k in keep}

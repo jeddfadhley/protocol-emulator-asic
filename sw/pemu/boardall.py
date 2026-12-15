@@ -409,6 +409,8 @@ def make_ref(u, out, cap=CLOCK_CAP):
                     excluded="the scenario stops before the first clock")
         json.dump(info, open(os.path.join(d, "ref.json"), "w"), indent=1)
         return info
+    reset_in = R.RESET_IN16 | (getattr(b, "reset_strap", 0) << 15)
+    late_reset = getattr(b, "late_reset", False)
     rec = dict(in_t=b.in_t, in_v=b.in_v, out_t=b.out_t, out_v=b.out_v, T=T)   # arrays: less memory
     del b
     with gzip.open(ref_path(out, u), "wb") as f:
@@ -424,8 +426,11 @@ def make_ref(u, out, cap=CLOCK_CAP):
                 prog_entries=len(prog), events=len(ev), windows=-(-len(ev) // RECORDER_DEPTH),
                 crc_in=f"{ci:08x}", crc_out=f"{co:08x}",
                 ref_sha256=hashlib.sha256(open(ref_path(out, u), "rb").read()).hexdigest())
-    info["fits"] = len(prog) <= PLAYER_DEPTH
-    if not info["fits"]:
+    info["reset_in"] = f"{reset_in:04x}"
+    info["fits"] = len(prog) <= PLAYER_DEPTH and not late_reset
+    if late_reset:
+        info["excluded"] = "the scenario resets the model's core after the first clock (not through the pins)"
+    if len(prog) > PLAYER_DEPTH:
         info["excluded"] = (f"stimulus needs {len(prog):,} player entries; the player holds "
                             f"{PLAYER_DEPTH:,} (inputs cannot be split into windows)")
     json.dump(info, open(os.path.join(d, "ref.json"), "w"), indent=1)
