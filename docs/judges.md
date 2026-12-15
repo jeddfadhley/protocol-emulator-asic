@@ -15,6 +15,9 @@ To avoid picking easy protocols, the test covered every decoder for raw signals 
 
 In the blind test called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools. The agents saw no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design. It also had to meet the timing limits and send a message the decoder could read.
 
+![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
+*Each program runs in a simulation, on the chip design and on a board. sigrok’s decoder checks every run.*
+
 The table compares the results with predictions I published before each test.
 
 | Blind test | What the agents wrote | Passed | Predicted |
@@ -23,6 +26,9 @@ The table compares the results with predictions I published before each test.
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
 | [Different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers in the larger of two phases | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | 27 of 30 | 21 |
+
+![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are filled: they passed every judge in Round 5 with no host help. spi and wiegand have dashed pink outlines: they passed on the model but failed on the RTL, whose bench skipped the reset strap. avr_pdi has a dashed lavender outline: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
+*Round 5, one square per decoder. The three dashed squares failed one check or needed help from the computer.*
 
 The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
@@ -42,8 +48,8 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 | PS/2 | The board's keyboard bridge | FAIL under the original rule. A later rerun passed. |
 | CAN | Teensy and TI C2000 | Sending failed first, then passed. Receiving passed. |
 
-![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
-*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) by acting as a USB keyboard.*
+![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
+*What Chronium [typed into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard, and the bench. The board drives the USB data wires at low speed, 1.5 Mbit/s.*
 
 The board also ran transmitters from earlier blind tests. Some ran out of data mid-message while waiting for the computer. In Round 6, a decoder could read signals from 19 of 37 transmitters. In Round 7c, independent decoders read signals from 21 of 37. A partial rerun in Round 7d raised the total to 27 of 37.
 
@@ -63,6 +69,7 @@ In those programs, the instructions set the moments when a pin can change. The d
 ## 4. How it was built and verified
 
 ![Formal methods, constrained random testing and AI-assisted checks, all resting on the layout checks](figures/v5-verification-layers.svg)
+*Three kinds of checks, all resting on the layout checks.*
 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 *The signed-off layout, drawn from the final file: three engines and four memory blocks.*
@@ -91,6 +98,7 @@ The records below show how the agents checked each claim.
 ## 5. How AI was used
 
 ![Who did what: the owner decides and runs the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
+*Who did each part of the work, and which tests and proofs check the results.*
 
 I set the goals, made the design decisions, wrote the predictions and ran the board tests. The agents wrote all the code. The [AI usage page](ai-usage.md) lists their contributions, mistakes and the checks that caught them.
 

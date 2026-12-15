@@ -13,7 +13,7 @@ from make_v5_figures import C, Svg
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "board-probe-2026-12-09")
 sys.path.insert(0, os.path.join(HERE, "..", "site"))
-from sitenums import N, STORY_SHORT  # noqa: E402
+from sitenums import N, ROUND5_ROWS, STORY_SHORT  # noqa: E402
 from board import expected, measured_band  # noqa: E402  (the binning rule the site charts use)  (numbers drawn in wu-claim.svg come from here)
 
 
@@ -273,6 +273,54 @@ def coverage():
     s.text(326, ly, "1 follow-up pass, host help (ir_irmp)", 14)
     s.text(40, ly + 26, "ir_irmp passed in a follow-up judged after a harness fix, not counted in Round 4.", 13, "m")
     s.save("wu-coverage-68.svg")
+
+
+def coverage_round5():
+    """wu-round5-68.svg (the submission summary, section 1): one square per sigrok logic decoder, graded as Round 5
+    counts it: a pass passes every judge, RTL included, with no host help. Grades and counts: sitenums ROUND5_ROWS and N
+    (stranger/ROUND5-RESULTS.md). wu-coverage-68.svg stays as drawn: it records the earlier rounds, and
+    docs/site/results.py reads its round labels."""
+    rows = sorted(ROUND5_ROWS.items())
+    passed, total = map(int, N["round5"].split(" of "))
+    model_only = [d for d, (m, r, g) in rows if g == "fail" and m and not r]
+    helped = [d for d, (_, _, g) in rows if g == "pass with host help"]
+    assert len(rows) == total == 68 and sum(g == "pass" for _, (_, _, g) in rows) == passed
+    assert len(model_only) == int(N["round5-fail"]) and len(helped) == int(N["round5-hosthelp"])
+    head = f"Round 5: {passed} of sigrok's {total} logic decoders passed blind"
+    s = Svg(528, head,
+            f"A grid of {total} squares, one per sigrok decoder that reads logic signals, in alphabetical order. "
+            f"{passed} are filled: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
+            "every judge, the RTL included, with no host help. "
+            f"{len(model_only)} have a dashed pink outline: {' and '.join(model_only)} passed on the model and in sigrok-cli "
+            "but failed on the RTL, whose bench did not apply the reset strap the model bench applied. "
+            f"{len(helped)} has a dashed lavender outline: {' and '.join(helped)} passed every judge with host help, so it "
+            "is not counted.")
+    s.title(16, 30, head)
+    cols, cw, ch, gx, gy = 7, 106, 34, 4, 4
+    x0, y0 = 16 + (768 - (cols * cw + (cols - 1) * gx)) / 2, 52
+    for i, (name, (_, _, grade)) in enumerate(rows):
+        x, y = x0 + (i % cols) * (cw + gx), y0 + (i // cols) * (ch + gy)
+        if name in model_only:
+            rect(s, x, y, cw, ch, C["G"], C["N"], 1.5, "4 3", 3)
+            tag, cls = "model only", "nt"
+        elif name in helped:
+            rect(s, x, y, cw, ch, C["G"], C["B"], 1.5, "4 3", 3)
+            tag, cls = "host help", "bt"
+        else:
+            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.2, rx=3)
+            tag, cls = "pass", "m"
+        s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, "t", "middle")
+        s.text(x + cw / 2, y + 29, tag, 10, cls, "middle")
+    ly = y0 + 10 * (ch + gy) + 26
+    rect(s, 40, ly - 13, 18, 16, C["BB"], C["B"], 1.2, rx=2)
+    s.text(66, ly, f"{passed} pass every judge", 14)
+    rect(s, 270, ly - 13, 18, 16, C["G"], C["N"], 1.5, "4 3", 2)
+    s.text(296, ly, f"{len(model_only)} pass on the model only", 14)
+    rect(s, 520, ly - 13, 18, 16, C["G"], C["B"], 1.5, "4 3", 2)
+    s.text(546, ly, f"{len(helped)} pass with host help", 14)
+    s.text(40, ly + 26, f"Model only: {' and '.join(model_only)} failed on the RTL, whose bench skipped the reset strap the model bench applied.", 13, "m")
+    s.text(40, ly + 46, f"Host help: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
+    s.save("wu-round5-68.svg")
 
 
 # ------------------------------------------------------------ 6. board charts
@@ -573,6 +621,37 @@ def blind_flow():
     s.save("wu-blind-flow.svg")
 
 
+def blind_flow_round5():
+    """wu-blind-flow-r5.svg (the submission summary, section 1): one blind attempt and where it ran, with Round 5's
+    model and RTL counts and Round 8's board count. Counts are sitenums values. wu-blind-flow.svg stays as drawn: the
+    write-up shows it beside its table of the earlier rounds."""
+    s = Svg(284, "How a blind transmitter is judged",
+            "A fresh AI agent gets a protocol, the manual and the programming tools, and writes a transmitter program. "
+            f"In Round 5 sigrok's decoder read the message from {N['round5-model']} programs on the Python model and "
+            f"{N['round5-rtl']} on the RTL; {N['round5']} passed every judge with no host help. In Round 8, {N['round8']} "
+            "earlier blind transmitters decoded from the pins of an FPGA board, by both judges, with send() carried by the "
+            f"chip's packet RAM and DMA. With send() over USB word by word the same 37 gave {N['round6'].split()[0]} in "
+            f"Round 6, {N['round7c'].split()[0]} in Round 7c and {N['round7d'].split()[0]} in Round 7d.")
+    s.title(16, 30, "One blind test")
+    s.box(16, 60, 166, 120, "g", 6)
+    s.label(16, 60, 166, 120, "Fresh AI agent", ("manual and", "programming tools"))
+    s.arrow(184, 120, 212, 120)
+    s.box(216, 60, 112, 120, "n", 6)
+    s.label(216, 60, 112, 120, "Program", ("a transmitter",), "nt")
+    s.arrow(330, 120, 358, 120)
+    s.box(362, 60, 228, 120, "b", 6)
+    s.label(362, 60, 228, 120, "Runs on", (f"model, Round 5: {N['round5-model']}", f"RTL, Round 5: {N['round5-rtl']}",
+                                           f"board, Round 8: {N['round8']}"), "bt")
+    s.arrow(592, 120, 620, 120)
+    s.box(624, 60, 160, 120, "g", 6)
+    s.label(624, 60, 160, 120, "sigrok's decoder", ("recovers the", "message? PASS/FAIL"))
+    s.text(16, 214, f"Round 5: {N['round5']} pass every judge, the RTL included, with no host help.", 14)
+    s.text(16, 238, "Round 8: the chip's packet RAM and DMA carried send(), so the host no longer fed each word.", 13, "m")
+    s.text(16, 258, f"With send() over USB, word by word, the same 37 gave {N['round6'].split()[0]} in Round 6, "
+                    f"{N['round7c'].split()[0]} in Round 7c and {N['round7d'].split()[0]} in Round 7d.", 13, "m")
+    s.save("wu-blind-flow-r5.svg")
+
+
 def timing_flow():
     """wu-timing-flow.svg: what the assembler's timing tool does with a program. Counts are sitenums values."""
     s = Svg(250, "What the timing tool does with a program",
@@ -771,4 +850,4 @@ def nine_real(phone=False):
     s.save("wu-nine-real-phone.svg" if phone else "wu-nine-real.svg")
 
 if __name__ == "__main__":
-    neural_flow(); neural_net(); blind_flow(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows(); nine_real(); nine_real(phone=True)
+    neural_flow(); neural_net(); blind_flow(); blind_flow_round5(); coverage_round5(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows(); nine_real(); nine_real(phone=True)
