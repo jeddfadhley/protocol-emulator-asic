@@ -123,6 +123,7 @@ Run after the count above and not part of it. Each result is as its page states 
 | Round | Result | Record |
 |---|---|---|
 | Round 5 (all 68 decoders, fresh agents) | 65 of 68 pass every judge with no host help and no breach | [ROUND5-RESULTS.md](../stranger/ROUND5-RESULTS.md) |
+| Round 8 board replay, 15 Dec | 36 of 37 blind transmitters decode from the Basys 3's pins by both judges with `send()` carried by packet RAM and DMA (predicted 34, range 30 to 36). Rounds 6, 7c and 7d (19, 21, 27) stand | [ROUND6B-RESULTS.md](../stranger/ROUND6B-RESULTS.md) |
 | Follow-up timing proofs, 15 Dec | All 8 programs the counted run left UNKNOWN proved, with helper invariants that are themselves proved; both negative controls failed as required. Declared first, one setup deviation | [ni-all2-results.md](ni-all2-results.md) |
 | Round 5 effort per blind program | Median 8.3 minutes (1.7 to 48.6), $1.51 at list price, 23 turns, 4 or more commands that ran the model, 40-word program. Exact simulator runs are not logged | [ROUND5-EFFORT.md](../stranger/ROUND5-EFFORT.md) |
 | Round 5 controls | 514 of 607 controls rejected, over 68 hand-ins | [ROUND5-CONTROLS-RESULTS.md](../stranger/ROUND5-CONTROLS-RESULTS.md) |
