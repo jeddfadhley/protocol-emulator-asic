@@ -3,7 +3,7 @@
 Each folder is one run of Chronium on a board: the raw captures and logs, sigrok-cli's decodes, the exact commands (`run.txt`), the commit, bitstream SHA-256, board and probe (`ledger.txt`), each datasheet or protocol limit next to the value measured from the raw files (`witness.json`, `README.md`), and `SHA256SUMS`. Format: `sw/pemu/witness.py`.
 
 ```
-python3 tools/check_witness.py                         # every witness folder under test/board/, at any depth (73 on 14 Dec)
+python3 tools/check_witness.py                         # every witness folder under test/board/, at any depth (83 on 15 Dec)
 python3 tools/check_witness.py --control               # and copies broken on purpose, which must fail
 python3 tools/check_witness.py --expect-at-least 73    # as CI runs it: fail if fewer are found
 ```
@@ -28,7 +28,7 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 | [2026-12-11-uart-debugprobe-paced-57870](2026-12-11-uart-debugprobe-paced-57870/) | the same sender, paced, first rate of [its declaration](declarations/2026-12-11-uart-debugprobe-paced.md): 1 MiB clean at 57,870 Bd | PASS |
 | [2026-12-11-uart-debugprobe-paced-115741](2026-12-11-uart-debugprobe-paced-115741/) | second rate: 262,144 clean bytes at 115,741 Bd, then the host link to the FPGA timed out | FAIL |
 | none (note added 14 Dec 2026) | third rate of that declaration, 231,481 Bd, seed 203: **not run**. Board work stopped that evening after the second rate's link fault (the Basys 3 was on a USB hub), and the run was never made. Receive at 231,481 Bd was later tested with a CP2102 sender under its own declaration ([14 Dec, row 19](2026-12-14-lab/uart-rx-cp2102-retry/)) | not run |
-| [2026-12-14-lab](2026-12-14-lab/) | lab session of 14 Dec: 23 runs of record against real SPI, CAN, PS/2, JTAG, UART and SWD peers, each declared beforehand in [declarations/](declarations/2026-12-14-matrix.md), FAILs and reruns included, plus 34 off-record diagnostic runs and two raw captures: [index](2026-12-14-lab/README.md). `python3 tools/check_witness.py` checks them with the rest | 11 PASS, 12 FAIL (2 of them harness faults); off-record diagnostics: 1 PASS, 33 FAIL |
+| [2026-12-14-lab](2026-12-14-lab/) | lab session of 14 Dec: 26 runs of record, each declared beforehand, FAILs and reruns included. 23 are rows of the [matrix](declarations/2026-12-14-matrix.md) against real SPI, CAN, PS/2, JTAG, UART and SWD peers; 3 came that evening under their own declarations: CAN receive of chosen frames from a TI C2000 ([run A FAIL, rerun 1 PASS](declarations/2026-12-14-can-chosen-c2000.md)) and [swap3](declarations/2026-12-14-swap3.md), three protocols at once with one engine swapped live (PASS). Plus 41 off-record diagnostic runs and two raw captures: [index](2026-12-14-lab/README.md). `python3 tools/check_witness.py` checks them with the rest | 13 PASS, 13 FAIL (2 of them harness faults); PS/2's result of record is its FAIL; off-record diagnostics: 4 PASS, 37 FAIL (2 of the FAILs are swap3 negative controls that must fail) |
 | [2026-12-09-xiao-uart-hw-reverse](2026-12-09-xiao-uart-hw-reverse/) | XIAO hardware UART into Chronium uart_rx (pin 9): first runs failed on a harness bug (fixed in 5de97808); fixed runs byte-exact at all 3 rates, but 4 stray bytes between blocks once at 1,562,500 Bd; cold-start 9/9 GO | FAIL |
 
 The device commands (`pemu.bme280`, `pemu.w25q`, `pemu.xiao_uart`, `pemu.fpga usb-keyboard`) write new folders here in the same format.

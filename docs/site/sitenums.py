@@ -461,10 +461,10 @@ N = {
     "blind-new-of68": "50 of 68",
     "round6-shown-of": "6 of 9",
     "witness-fail-of": "4 of 13",   # 9-10 Dec board records (docs/writeup.md, "What the checks caught")   # docs/board-probe.md: program-memory writes, one clock later
-    # Board witness folders on main (test/board/README.md): python3 tools/check_witness.py --expect-at-least 73 reports
-    # "73 of 73 witnesses hold" (each recorded verdict, PASS or FAIL, recomputes from its raw data).
-    "witness-count": "73",
-    "witness-hold": "73 of 73",
+    # Board witness folders (test/board/README.md, branch final fa297072): python3 tools/check_witness.py reports
+    # "83 of 83 witnesses hold" (each recorded verdict, PASS or FAIL, recomputes from its raw data). CI's floor stays 73.
+    "witness-count": "83",
+    "witness-hold": "83 of 83",
     # The nine protocols the brief names, each exchanging data with a real device on the Basys 3 (docs/lab-2026-12-14.md,
     # the bench page, docs/writeup.md "The nine protocols in the brief").
     "brief-board": "9 of 9",

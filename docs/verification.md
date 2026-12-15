@@ -571,7 +571,7 @@ the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks fo
 **Board run records.** Each board run is kept as a witness folder: raw
 captures, logs, commands, and every datasheet limit next to the value
 measured. Of the 13 witness folders, 4 record a FAIL
-([test/board](../test/board/README.md)). One FAIL found a real fault. The
+([test/board](../test/board/README.md)). These are the folders of 9 and 10 December; with the 14 December lab, test/board holds 83. One FAIL found a real fault. The
 WS2812 LED capture decodes correctly, but both low times were outside the
 datasheet's ±150 ns: 955 to 960 ns and 355 to 360 ns
 ([the run](../test/board/2026-12-09-capture/README.md)). The firmware was

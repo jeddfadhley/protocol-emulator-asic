@@ -58,6 +58,34 @@ The raw capture of the CAN TX diagnostic (3 frames, the `LOG.md` row at 11:06:05
 XIAO RP2040 running sigrok-pico (5 MS/s, channels D2 to D4), published unchanged; they hold samples and a sampling
 header only, with no paths or names.
 
+## Evening runs, outside the matrix
+
+Three more runs of record, each under its own declaration filed before it ran, and the swap3 bring-up diagnostics.
+They are not rows of the matrix, so `LOG.md` and the matrix tables above do not list them. Start times are from each
+witness's `run.json` or, for swap3, its declaration.
+
+| Start (UTC) | Protocol | Declaration | Run | Verdict | Witness folder |
+|---|---|---|---|---|---|
+| about 21:35 | swap3: UART and SPI from DMA rings while engine 2 is swapped WS2812 ↔ I²C 20 times; XIAO RP2040 checker and RP2040 I²C1 target | [swap3](../declarations/2026-12-14-swap3.md) | run of record | PASS | [`swap3/`](swap3/) |
+| 21:49:57 | CAN receive, chosen frames from a TI C2000 (LAUNCHXL-F28379D), 500 kbit/s | [can-chosen-c2000](../declarations/2026-12-14-can-chosen-c2000.md) | run A | FAIL | [`can-chosen-c2000/`](can-chosen-c2000/) |
+| 21:54:56 | CAN receive, chosen frames from a TI C2000 (LAUNCHXL-F28379D), 500 kbit/s | [can-chosen-c2000](../declarations/2026-12-14-can-chosen-c2000.md) | rerun 1 | PASS | [`can-chosen-c2000-rerun1/`](can-chosen-c2000-rerun1/) |
+
+Off-record swap3 diagnostics (smoke runs and the two negative controls before the run of record, the filming repeat
+after it; smoke 1 refused to arm and wrote no witness):
+
+| Order | Run | Verdict | Witness folder |
+|---|---|---|---|
+| before | smoke 2 | FAIL | [`diag/swap3-smoke2/`](diag/swap3-smoke2/) |
+| before | smoke 3 | FAIL | [`diag/swap3-smoke3/`](diag/swap3-smoke3/) |
+| before | smoke 4 | PASS | [`diag/swap3-smoke4/`](diag/swap3-smoke4/) |
+| before | smoke 5 | PASS | [`diag/swap3-smoke5/`](diag/swap3-smoke5/) |
+| before | negative control `freeze1` (must fail) | FAIL | [`diag/swap3-control-freeze1/`](diag/swap3-control-freeze1/) |
+| before | negative control `imem7` (must fail) | FAIL | [`diag/swap3-control-imem7/`](diag/swap3-control-imem7/) |
+| after | filming repeat | PASS | [`diag/swap3-filming-repeat/`](diag/swap3-filming-repeat/) |
+
+In all, 14 Dec has 26 runs of record (13 PASS, 13 FAIL, 2 of the FAILs harness faults) and 41 off-record
+diagnostics (4 PASS, 37 FAIL). PS/2's result of record is the FAIL of rerun 1.
+
 ## Read with care
 
 - The CAN, bridge and JTAG tools add a fixed note naming their originally declared peer (an STM32 "Blue Pill").
