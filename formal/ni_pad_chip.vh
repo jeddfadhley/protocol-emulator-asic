@@ -51,6 +51,21 @@
     if (!rst_n || C``_restart[E]) C``_cn``E <= 1'b0; \
     else if (C``_ev``E) C``_cn``E <= C``_skip``E && !C``_cn``E && C``_sc``E;
 
+// Follow-up 2 (formal/niall, NIALL_VARIANT=fu2): two more exposed signals, connected
+// only when the harness defines NI_FU2 (other harnesses and netlists are unchanged):
+// each engine's RX snapshot flag pop_armed, and the core's first input synchronizer stage.
+`ifdef NI_FU2
+`define NI_FU2_EW(C, E) wire C``_e``E``_pop_armed;
+`define NI_FU2_EP(C, E) , .e``E``_pop_armed(C``_e``E``_pop_armed)
+`define NI_FU2_CW(C) wire [15:0] C``_sync1;
+`define NI_FU2_CP(C) , .c_sync1(C``_sync1)
+`else
+`define NI_FU2_EW(C, E)
+`define NI_FU2_EP(C, E)
+`define NI_FU2_CW(C)
+`define NI_FU2_CP(C)
+`endif
+
 `define NI_ENG_WIRES(C, E) \
   wire        C``_e``E``_tick, C``_e``E``_done, C``_e``E``_trapped, C``_e``E``_jump, C``_e``E``_annul; \
   wire        C``_e``E``_cop_ready; \
@@ -73,7 +88,8 @@
   reg         C``_cn``E; \
   wire [15:0] C``_fe``E, C``_fl``E, C``_fo``E; \
   wire [31:0] C``_dec``E; \
-  wire [7:0]  C``_env``E;
+  wire [7:0]  C``_env``E; \
+  `NI_FU2_EW(C, E)
 
 `define NI_ENG_PORTS(C, E) \
   .e``E``_tick(C``_e``E``_tick), .e``E``_delay(C``_e``E``_delay), .e``E``_done(C``_e``E``_done), \
@@ -93,7 +109,7 @@
   .e``E``_rx_count(C``_e``E``_rx_count), .e``E``_tx_head(C``_e``E``_tx_head), .e``E``_crc(C``_e``E``_crc), \
   .e``E``_out_mask(C``_e``E``_out_mask), .e``E``_late_val(C``_e``E``_late_val), \
   .e``E``_oe_mask(C``_e``E``_oe_mask), .e``E``_cop_ready(C``_e``E``_cop_ready), \
-  .e``E``_pin_in(C``_e``E``_pin_in)
+  .e``E``_pin_in(C``_e``E``_pin_in) `NI_FU2_EP(C, E)
 
 // v5 stages 3 and 5: the extension units' outputs cut by formal/ni_pad.sh
 // (NI_XCUT), fed from one free word X per chip: the MAC's result, busy bit,
@@ -121,6 +137,7 @@
   wire [2:0]  C``_restart, C``_step; \
   wire [8:0]  C``_fetch0, C``_fetch1, C``_fetch2; \
   wire [15:0] C``_dma0, C``_dma1; \
+  `NI_FU2_CW(C) \
   `NI_TT chip_``C ( \
       `NI_TT_PH \
       .ui_in(UI), .uo_out(C``_uo), .uio_in(UIO), .uio_out(C``_uio), .uio_oe(C``_uoe), \
@@ -134,7 +151,7 @@
       .c_ctrl2(C``_ctrl2), .c_flags(C``_flags), .c_restart(C``_restart), .c_step(C``_step), \
       .c_fetch0(C``_fetch0), .c_fetch1(C``_fetch1), .c_fetch2(C``_fetch2), \
       .c_dma0(C``_dma0), .c_dma1(C``_dma1), .c_imem_sel(C``_imem_sel), .c_bank(C``_bank), \
-      .c_freeze(C``_freeze)); \
+      .c_freeze(C``_freeze) `NI_FU2_CP(C)); \
   `NI_VIEW(C, 0, I0) \
   `NI_VIEW(C, 1, I1) \
   `NI_VIEW(C, 2, I2) \

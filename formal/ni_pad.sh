@@ -57,9 +57,9 @@ mkdir -p build
 # Signals the harness reads, lifted to ports (expose) without touching the RTL
 ESIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
        stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask wake armed edge_lvl edge_sel
-       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in"
+       x y osr isr osr_cnt isr_cnt tx_count rx_count tx_head crc out_mask late_val oe_mask cop_ready pin_in pop_armed"
 CSIGS="pin_out pin_oe pin_late pin_neg pin_pad pin_in ctrl ctrl2 flags restart step fetch0 fetch1 fetch2
-       dma0 dma1 imem_sel bank freeze"
+       dma0 dma1 imem_sel bank freeze sync1"
 REN=""; EXP=""; CUTP=""; e=0
 for inst in $NI_ENG; do for s in $ESIGS; do
   REN="$REN rename $NI_CORE.$inst.$s e${e}_$s;"; EXP="$EXP e${e}_$s"
