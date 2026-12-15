@@ -8,7 +8,7 @@ A protocol is a timing agreement. A UART receiver samples at fixed intervals, so
 
 Round 5 was a blind test using sigrok, an open-source logic analyser toolkit. Fresh AI agents wrote transmitters for all its raw logic decoders without seeing examples or decoder source.
 
-In simulation, **[65 of 68](../stranger/ROUND5-RESULTS.md) first attempts passed** decoding, timing and host traffic checks plus replay on the Verilog design, or RTL. The [median programming session](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-EFFORT.md) took `8.3 minutes`. Each passing program handled the protocol without help from the host computer. Claude Opus set the tasks, wrote the transmitters and reviewed them.
+In simulation, **[65 of 68](../stranger/ROUND5-RESULTS.md) first attempts passed** decoding, timing and host traffic checks plus replay on the Verilog design, or RTL. The [median programming session](../stranger/ROUND5-EFFORT.md) took `8.3 minutes`. Each passing program handled the protocol without help from the host computer. Claude Opus set the tasks, wrote the transmitters and reviewed them.
 
 A tested but unproved tool finds 17 of 48 pin-driving programs qualify, meaning data cannot shift when pins may change.
 
@@ -159,7 +159,7 @@ On the FPGA, DMA fed UART and SPI while the third engine switched between WS2812
 
 Among the competition’s nine protocols, only UART transmit has an end-to-end timing proof. The SPI controller qualifies but remains unproved, and seven protocols move edges by design. I²C stretches clocks, PS/2 follows the device clock, CAN arbitrates and USB inserts bits. Ethernet, JTAG and SWD allow variable lengths.
 
-The [solver proved 9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ni-all-results.md) qualifying configurations end to end.
+The [solver proved 9 of 17](ni-all-results.md) qualifying configurations end to end.
 
 | Outcome | Count | Programs or reason |
 |---|---|---|
@@ -236,7 +236,7 @@ I published every failure and counted [scheduled runs](../test/board/README.md) 
 
 ## Will it work on the demo board?
 
-The design meets setup timing at its specified 50 MHz, but the loader has run only in simulation.
+The design meets setup timing at its specified 50 MHz, but the loader has run only in simulation. On 15 December the bring-up ladder (`python3 -m pemu.fpga bringup`) ran on the Basys 3 FPGA with the lock RTL, not the real demo board. It passed `11 of 11` times and a ten-minute soak ([SOAK]), all [off-record](../test/board/2026-12-15-bringup/README.md), meaning outside the counted runs.
 
 ### Hardware and area
 
@@ -284,7 +284,7 @@ These checks used yosys-smtbmc for proofs and cocotb with Icarus for chip tests.
 |---|---|---|
 | Round 5 transmitters | Model, limits, sigrok, RTL | [Procedure](../stranger/ROUND5-PREREG.md#procedure), `set=round5` |
 | Protocol coverage | RTL verdicts | `python3 tools/protocol_count.py --check` |
-| Fixed timing | Pad and program proofs | [Proof commands](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ni-all-results.md) |
+| Fixed timing | Pad and program proofs | [Proof commands](ni-all-results.md) |
 | Devices answered | Captures | `python3 tools/check_witness.py` |
 | Reload preserved timing | UART, SPI intervals | [Swap procedure](../test/board/declarations/2026-12-14-swap3.md) |
 | Layout equals RTL | GDS read-back proof excludes SRAM contents, catches planted open and short | [`layout-eq` workflow](layout-eq.md#evidence) |
@@ -328,7 +328,7 @@ I wish I’d tested the host link sooner, because simulation underestimated read
 
 ## Try it
 
-Change the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart) and watch which edges disappear. Running `sw/hello_uart.py` prints `Hi`.
+Change the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) and watch which edges disappear. Running `sw/hello_uart.py` prints `Hi`.
 
 For the demo board, [copy the loader files](tt-demoboard.md), turn off the input switches and run `chronium.hello()` in MicroPython after importing `chronium`. The onboard UART should read `Hello from Chronium` without wiring. Add pull-ups, line drivers or transceivers through the Pmod headers for external buses.
 
