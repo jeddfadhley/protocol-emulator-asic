@@ -30,6 +30,11 @@
 // ni_pad_chip.vh): every pad and output enable of either chip changes only
 // in a half clock and on a pin in the one Opp both chips share. Without
 // NI_HALF (one step per clock) it is used for the reachability cover.
+//
+// NI_PADS_ONLY keeps only the claim at the pads, and NI_LEAK swaps in
+// formal/leak/leak_tx.pasm, a program whose branch reads a data bit. Both
+// together are the negative control (formal/ni_pad.sh mode leak): it must
+// fail, while uart_tx under NI_PADS_ONLY passes to the same depth.
 module ni_uart (
     input wire        clk_in,
     input wire        push_req_i, // the host pushes a byte now (same in both)
@@ -67,7 +72,11 @@ module ni_uart (
   `NI_IN(miso_b, 1)
   `NI_IN(xf_a, `NI_XW)
   `NI_IN(xf_b, `NI_XW)
+`ifdef NI_LEAK
+`include "leak_tx.vh"     // the negative control (formal/leak/leak_tx.pasm)
+`else
 `include "uart_tx.vh"
+`endif
 
   // ---- the host script
   reg [5:0] cyc = 6'd0;
@@ -101,6 +110,9 @@ module ni_uart (
   `NI_CHIP(a, wdata_a, ui_a, uio_a, pram_a, miso_a, rom(fq_a), 16'h0000, 16'h0000, xf_a)
   `NI_CHIP(b, wdata_b, ui_b, uio_b, pram_b, miso_b, rom(fq_b), 16'h0000, 16'h0000, xf_b)
 
+`ifndef NI_PADS_ONLY
+  // NI_PADS_ONLY (the negative control, formal/ni_pad.sh mode leak) leaves
+  // these out, so the only claim left is the one at the pads
   always @(*) begin
     // from the end of reset on (both chips see the same writes, so this
     // also holds while the host is still configuring)
@@ -146,6 +158,7 @@ module ni_uart (
       assert (a_e0_annul == a_cn0 && b_e0_annul == b_cn0);
     end
   end
+`endif
 
 `ifdef NI_HALF
   `NI_PAD_CLAIM
