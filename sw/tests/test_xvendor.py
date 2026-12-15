@@ -268,7 +268,17 @@ def test_reviewers_see_only_their_phase():
     assert "tasks/leakscan.txt" in b
     rv = _files("reviewer", "all", "xvendor-a")
     assert not any(f.startswith("handins/microwire/NOTES.md") and "-rx" in f for f in rv)
-    assert not any("handins/" in f for f in rv)          # no -xv hand-in exists yet
+    # The hand-ins now exist (the old line asserted none, written before phase A
+    # ran; labelled fix after phase B, see XVENDOR-PREREG.md "Deviations"). The
+    # reviewer must see exactly its own phase's decoders' hand-ins, no others.
+    def _phase(name):
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "stranger", name)
+        return {l.strip() for l in open(path) if l.strip() and not l.startswith("#")}
+    seen_a = {f.split("/")[1] for f in rv if f.startswith("handins/")}
+    assert seen_a == _phase("xvendor-a.txt")
+    rvb = _files("reviewer", "all", "xvendor-b")
+    seen_b = {f.split("/")[1] for f in rvb if f.startswith("handins/")}
+    assert seen_b == _phase("xvendor-b.txt") and not (seen_a & seen_b)
     assert "XVENDOR-PREREG.md" in rv
 
 
