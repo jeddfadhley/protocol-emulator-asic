@@ -109,6 +109,35 @@ the TX FIFO faster than SPI refills it (already published for draws 1 and 2); dc
 10 kHz chip clock, at which SPI host timing makes it miss the first minute marker (as
 [SWEEP-RESULTS.md](../stranger/SWEEP-RESULTS.md) reports).
 
+## Round 5
+
+Round 5's controls ran on its 68 hand-ins with Round 5's judge, which adds the hidden test's
+spec limits to the rule above. They were sealed before any control ran and run on branch
+`round5-controls` (Round 5's pre-registration had named this branch; the owner moved them so
+`stranger-round5` stays as judged). Rules, prediction and deviations:
+[ROUND5-CONTROLS.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/942c0f9e/stranger/ROUND5-CONTROLS.md)
+(seal `2382952a`). Results, generated from the records of GitHub run
+[49435013498](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49435013498):
+[ROUND5-CONTROLS-RESULTS.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/942c0f9e/stranger/ROUND5-CONTROLS-RESULTS.md).
+
+Nine controls per hand-in: the three wire faults above, two message faults (the judge is told one
+value of the middle message was different, or that it was never sent) and four one-place firmware
+changes drawn as above. 5 of the 612 could not be made, so 607 ran.
+
+| check | result |
+|---|---|
+| clean replay of the judged trace | 68 of 68 pass under both judges |
+| controls rejected (a control is rejected if any judge says FAIL, the sealed rule) | 514 of 607; predicted 434, range 390 to 480 |
+| rejected by every judge | the same 514 |
+| the stand-in and sigrok-cli disagree | on none of the 607 |
+| accepted, read one by one | 93: tolerance 79, ignored 8, weakness 6 |
+
+47 of the rejections came from the spec limits alone: the decoder's texts were right. The 6
+weaknesses: `ieee488` (a listener's NRFD edge moved, and ATN pulsed true before a message with
+no command bytes), `lpc` (a moved LAD3 edge gives a reserved START code), `signature` (each
+window opens one clock edge early), and `sle44xx` (a read cut short with no break, and a changed
+address the decoder's text does not carry). Each is in the results file with its reading.
+
 ## How to rerun
 
 ```
