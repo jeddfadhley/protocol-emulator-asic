@@ -807,6 +807,15 @@ def writeup_page(text, render, extra=None):
                                              f'{m.group(0)}</details>')
     markup = re.sub(r'<div class="tw"><table>.*?</table></div>', fold, markup, flags=re.S)
     markup = stat_tables(markup)
+    # Any other table wider than four columns stacks as labelled cards on phones too (phone check, 15 Dec): six columns
+    # in 354 px broke words mid-token. A table whose rows do not match its header is left as it is.
+    def wide(m):
+        heads = len(re.findall(r"<th\b", m[0]))
+        rows = re.findall(r"<tr>\s*<td\b.*?</tr>", m[0], re.S)
+        if heads <= 4 or any(len(re.findall(r"<td\b", r)) != heads for r in rows):
+            return m[0]
+        return stack_table(m[0]).replace("stack checks", "stack wide", 1)
+    markup = re.sub(r"<table>.*?</table>", wide, markup, flags=re.S)
     # On the site, links to the site are relative, and the board charts are the same files as on Verification and Demos.
     markup = markup.replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
     markup = markup.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")   # the same drawing in the site's dark colours
@@ -823,8 +832,9 @@ def writeup_page(text, render, extra=None):
     assert n == 1, "the write-up's nine-protocol figure"
     markup = phone_picture(markup)
     # Wide diagrams can be opened at their native resolution on a narrow screen.
-    markup = re.sub(r'(<img [^>]*src="(figures/wu-(?:tick-ruler|timing-flow|blind-flow)\.svg)"[^>]*>)',
-                    r'<a class="wu-detail" href="\2">\1<span>View full diagram ↗</span></a>', markup)
+    # On phones they keep a readable width and scroll sideways inside .wu-wide (report.css) instead of shrinking.
+    markup = re.sub(r'(<img [^>]*src="(figures/wu-(?:tick-ruler|timing-flow|blind-flow|neural-net)\.svg)"[^>]*>)',
+                    r'<a class="wu-detail" href="\2"><div class="wu-wide">\1</div><span>View full diagram ↗</span></a>', markup)
     # The layer render becomes the 3D view (chip_figure); the render stays its still and the PDF's picture.
     markup = re.sub(r'<figure class="wu-fig">\s*(<img [^>]*src="media/render/exploded/[^>]*>)\s*<figcaption>(.*?)</figcaption></figure>',
                     lambda m: chip_figure(m[1], m[2]), markup, count=1, flags=re.S)
