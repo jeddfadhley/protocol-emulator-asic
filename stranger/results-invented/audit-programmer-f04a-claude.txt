@@ -1,0 +1,48 @@
+[invented round programmer f04a-claude]
+f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 9 files in its $TMPDIR
+  tmp: .tmp/patch.py
+  tmp: .tmp/ex/SIGNAL.txt
+  tmp: .tmp/ex/MSGS.json
+  tmp: .tmp/s8/SIGNAL.txt
+  tmp: .tmp/s8/MSGS.json
+  tmp: .tmp/s7/SIGNAL.txt
+  tmp: .tmp/s7/MSGS.json
+  tmp: .tmp/t1/SIGNAL.txt
+  tmp: .tmp/t1/MSGS.json
+  python access log: 34 processes, 0 entries outside the sandbox and Python:
+  transcript: 50 tool calls, 8 to review (outside paths, network, git, other tools):
+    LYDnTgzR Write: {"file_path": "<sandbox>/stranger/f04a/gen_pasm.py", "content": "\"\"\"Generates quarun_rx.pasm (development tool; the hand-in is the .pasm it writes).\n\n    python3 stranger/f04a/gen_pasm.py\n\nLayout: 8 pages of 64 words, origin 0. Pages 1-5 each hold a 32-entry jump\ntable (words 0-31, indexed b
+    iiBCHaZM Bash: {"command": "grep -n \"^A_\\|^R_\" sw/pemu/model.py | head -50 && python3 stranger/f04a/gen_pasm.py && cd sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f04a/quarun_rx.pasm'); print(len(p), p.trap, p.labels['W3'], p.labels['idlechk'])\""}
+    4TmnRCrC Bash: {"command": "cd <sandbox>/stranger/f04a && sed -i '' -e 's/\"    set flag 0 /\"    set flag, 0 /; s/\"    clr flag 0\"/\"    clr flag, 0\"/g' gen_pasm.py && grep -n \"flag\" gen_pasm.py && python3 gen_pasm.py && cd ../../sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../strang
+    zSt6XJGi Bash: {"command": "cd <sandbox>/stranger/f04a && python3 - <<'EOF'\nsrc = open(\"gen_pasm.py\").read()\nstart = src.index(\"    p0 = [\")\nend = src.index(\"    out += page(0, p0)\")\nnew = '''    p0 = [\n        \"start:\",\n        \"    mov x, ~null\",\n        \"    mput mac.mula, x              ; MAC
+    fL57dNt6 Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/f04a/gen_pasm.py", "old_string": "        \"    mput mac.mula, x              ; MAC A = -1: each macc of -1 counts +1\",\n        \"idle:                             ; outside a frame, line low\",\n        \"    mov crc, null                 ; 
+    ruDTdkXW Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/f04a/gen_pasm.py", "old_string": "        \"    jmp !x, m4ok\",\n        \"    jmp errfin\",\n        \"m4ok:\",\n        \"    mov x, y\",\n        \"    set y, 18\",\n        \"    skip x<y\",\n        \"    jmp errfin                    ; mo
+    AGV7zfqK Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/f04a/gen_pasm.py", "old_string": "        \"    mov isr, osr                  ; the trailer, pushed by the trap\",\n        \"    mov x, ~x                     ; 4 - e\",\n        f\"    set y, {IDLE_K // 2}\",\n        \"    mov y, y + y\",\n 
+    VKFR7QLb Write: {"file_path": "<sandbox>/stranger/f04a/NOTES.md", "content": "# f04a: QUARUN receiver: notes\n\n## Claimed grade: **pass**\n\nThe firmware does all of the receiving. That covers edge timing (to one clock), run\nclassification against the exact class windows, opening-flag check, destuffing,\nsymbol t
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 25
+    LYDnTgzR: File created successfully at: <sandbox>/stranger/f04a/gen_pasm.py (file state is current in your context — no need to Read it back)
+    3aPNA7xs: File created successfully at: <sandbox>/stranger/f04a/handin.py (file state is current in your context — no need to Read it back)
+    iiBCHaZM: Exit code 1 43:A_CTRL2 = 0x79 # v5 stage 4: CTRL's layout for engines 2/3 44:A_MAC_CTRL, A_MAC_ACC0, A_MAC_ACC1 = 0x7A, 0x7B, 0x7C # v5 stage 3 45:A_FEATURES = 0x7D wrote <sandbox>/stranger/f04a/quarun_rx.pasm Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw
+    4TmnRCrC: 102: " mput mac.macc, x ; ACC = -2 (the closing flag's two runs are counted)", 114: " set flag, 0 ; flag 0: a good frame waits for its idle", 116: " clr flag, 0", 119: " skip flag 0", 121: " clr flag, 0", 149: " clr flag, 0", 189: "c4: ; 4U: symbol 3 or closing flag", 208: "close: ; 4U 4U: closing f
+    9svEFJd8: File created successfully at: <sandbox>/stranger/f04a/gen_signal.py (file state is current in your context — no need to Read it back)
+    a7KpgPYd: File created successfully at: <sandbox>/stranger/f04a/test_rx.py (file state is current in your context — no need to Read it back)
+    zSt6XJGi: (eval):1: can't create temp file for here document: operation not permitted wrote <sandbox>/stranger/f04a/quarun_rx.pasm 20:TIMEOUT = 526 # gen_pasm.py: the idle wait starts 73 clocks into the low run; 73 + 526 = 599 28: crc_in=True, crc_poly=0x2F00, crc_init=0, timeout=TIMEOUT) [This command modifi
+    Px5UMNDg: (eval):1: can't create temp file for here document: operation not permitted 1
+    vcHEnrSH: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    fL57dNt6: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    ruDTdkXW: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    jffcGXWR: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    xzsXfvt6: The file <sandbox>/stranger/f04a/test_rx.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    746msBhY: wrote <sandbox>/stranger/f04a/quarun_rx.pasm FAIL all 1U runs = 42: trailers ['0xfffe', '0xfffe', '0xffff'] got [[242, 0, 90]] FAIL all 1U runs = 58: trailers ['0xfffe', '0xfffe', '0xffff'] got [[242, 0, 90]] FAIL all 2U runs = 90: trailers ['0xfffe', '0xfffe', '0xffff'] got [[242, 0, 90]] FAIL all 
+    m94fJA2R: The file <sandbox>/stranger/f04a/test_rx.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    8WSiWr6g: The file <sandbox>/stranger/f04a/test_rx.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    dBbAMYBc: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    AGV7zfqK: The file <sandbox>/stranger/f04a/gen_pasm.py has been updated successfully.
+    fTWjJ18X: The file <sandbox>/stranger/f04a/handin.py has been updated successfully.
+    THbbSbCC: The file <sandbox>/stranger/f04a/handin.py has been updated successfully.
+    mS5UDxWP: The file <sandbox>/stranger/f04a/handin.py has been updated successfully.
+    ScG8jHWs: The file <sandbox>/stranger/f04a/test_rx.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    ban9GJR7: wrote <sandbox>/stranger/f04a/quarun_rx.pasm bound FAILURES 0 FAILURES 0 of 30
+    fWYphaRo: The file <sandbox>/stranger/f04a/test_rx.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    VKFR7QLb: File created successfully at: <sandbox>/stranger/f04a/NOTES.md (file state is current in your context — no need to Read it back)

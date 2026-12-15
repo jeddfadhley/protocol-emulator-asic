@@ -1,0 +1,31 @@
+[invented round programmer f09b-gpt]
+f09b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f09b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 6 processes, 3 entries outside the sandbox and Python:
+    .access/4.log: 1797321833.689 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/tmpt71jxb3x/messages.json', '--trace', '<sandbox>/stranger/f09b/tmpt71jxb3x/trace.txt'], None, None)
+    .access/4.log: 1797321837.003 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/tmpbgn4jlbg/messages.json', '--trace', '<sandbox>/stranger/f09b/tmpbgn4jlbg/trace.txt'], None, None)
+    .access/4.log: 1797321841.346 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/tmplltr03qx/messages.json', '--trace', '<sandbox>/stranger/f09b/tmplltr03qx/trace.txt'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 14 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_9: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f09b
+cat > stranger/f09b/handin.py <<'PY'
+\"\"\"Feed the same raw message to the TRIWALK engine for counting and sending.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE, A_PIN_SET
+
+
+async
+    item_19: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; rm stranger/f09b/example.txt stranger/f09b/example.json
+cat > stranger/f09b/NOTES.md <<'MD'
+# TRIWALK transmitter
+
+**Claimed grade — pass.** "'`triwalk.pasm` assembles to **55 instructions**
+on engine 0, in one page. The other engines are unused.
+
+## Ho
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

@@ -1,0 +1,35 @@
+[invented round programmer f12b-gpt]
+f12b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f12b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 6 processes, 4 entries outside the sandbox and Python:
+    .access/4.log: 1797325228.776 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'f12b', '<sandbox>/stranger/f12b/tmp64xugj_2/messages.json', '--trace', '<sandbox>/stranger/f12b/tmp64xugj_2/trace.txt'], None, None)
+    .access/4.log: 1797325230.424 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'f12b', '<sandbox>/stranger/f12b/tmpza5t97xn/messages.json', '--trace', '<sandbox>/stranger/f12b/tmpza5t97xn/trace.txt'], None, None)
+    .access/4.log: 1797325234.149 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'f12b', '<sandbox>/stranger/f12b/tmpmkomuhhp/messages.json', '--trace', '<sandbox>/stranger/f12b/tmpmkomuhhp/trace.txt'], None, None)
+    .access/4.log: 1797325238.043 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'f12b', '<sandbox>/stranger/f12b/tmp9f00m5tx/messages.json', '--trace', '<sandbox>/stranger/f12b/tmp9f00m5tx/trace.txt'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 14 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/sh -lc "mkdir -p stranger/f12b
+cat > stranger/f12b/handin.py <<'PY'
+\"\"\"PLAID transmitter on Chronium engine 0.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_MAC_CTRL, A_PIN_CLR, A_PIN_OE
+
+
+async def setup(bench):
+    here = os.path.dirname(os.path.ab
+    item_15: /bin/sh -lc "cd stranger/f12b && PYTHONPATH=../../sw python3 -B - <<'PY'
+import asyncio, random
+from pemu.bench import ModelBench
+from check import decode
+import handin
+
+class SlowBench(ModelBench):
+    async def write(self, addr, value):
+        await self.run(219)
+        await super().write(addr,
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

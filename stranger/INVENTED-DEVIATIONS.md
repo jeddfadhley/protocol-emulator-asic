@@ -30,3 +30,7 @@ No deviation.
 ## P7
 
 - 2026-12-15T04:20:16Z draw: 30 entered, 6 held out (of 36 eligible); beacon 29ad352235b7172d18a45c4304841962fa49a34f3001a6920fdca42716b78897
+
+## P8
+
+No deviation.

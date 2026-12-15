@@ -1,0 +1,15 @@
+[invented round programmer f12a-claude]
+f12a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f12a/; 0 files in its $TMPDIR
+  python access log: 29 processes, 0 entries outside the sandbox and Python:
+  transcript: 15 tool calls, 3 to review (outside paths, network, git, other tools):
+    M8r3XsJT Write: {"file_path": "<sandbox>/stranger/f12a/abacus_tx.pasm", "content": "; ABACUS sender (task f12a), engine 0, CLKDIV 0: one tick = one clock = one sample.\n; Config: OUT_BASE 0, OUT_COUNT 1 (LINE = pin 0), shift left (MSB first),\n; PULL_THRESH 16, no autopull. Data: TX FIFO (fed by DMA) holds, per mes
+    1DfWJP4u Bash: {"command": "cd <sandbox>/stranger/f12a && python3 - <<'EOF'\nimport json, random\ndef mk(msgs): return [{\"msg\": m, \"bits\": 16*len(m)} for m in msgs]\njson.dump(mk([[513]]), open(\"m_ex.json\",\"w\"))\njson.dump(mk([[513],[0,65535,7,12],[65535]*4,[0],[0]*4,[43690,21845,1,2],[65535],[12345,54321]
+    2QZCCnpG Write: {"file_path": "<sandbox>/stranger/f12a/NOTES.md", "content": "# f12a: ABACUS sender: notes\n\n## Claimed grade: **pass**\n\nThe firmware makes all the signalling: the SYNC, CLOSE and GAP runs, every\ndigit's run length (50 + 25 d clocks), the alternating levels, the count\ndigit N - 1, splitting eac
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 6
+    M8r3XsJT: File created successfully at: <sandbox>/stranger/f12a/abacus_tx.pasm (file state is current in your context — no need to Read it back)
+    1JnPktcn: File created successfully at: <sandbox>/stranger/f12a/handin.py (file state is current in your context — no need to Read it back)
+    35qr8Zp7: File created successfully at: <sandbox>/stranger/f12a/check.py (file state is current in your context — no need to Read it back)
+    1DfWJP4u: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted ; program: 54 words, wrap 0..53, side_set 0, trap 0 54 Traceback (most recent call last): File "<sandbox>/stranger/kit/run_tx.py", line 86, in <module> sys.exit(main()) ^^^^^^ File "<sandbox>/stranger/kit/run_tx.
+    yLHwt6gt: File created successfully at: <sandbox>/stranger/f12a/mkmsgs.py (file state is current in your context — no need to Read it back)
+    2QZCCnpG: File created successfully at: <sandbox>/stranger/f12a/NOTES.md (file state is current in your context — no need to Read it back)

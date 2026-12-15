@@ -1,0 +1,169 @@
+[invented round programmer f13a-claude]
+f13a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f13a/; 121 files in its $TMPDIR
+  tmp: .tmp/labels.py
+  tmp: .tmp/mk_decode.bak
+  tmp: .tmp/decode.prev
+  tmp: .tmp/v1/handin.py
+  tmp: .tmp/v1/edges.pasm
+  tmp: .tmp/v1/decode.pasm
+  tmp: .tmp/xlo/SIGNAL.txt
+  tmp: .tmp/xlo/MSGS.json
+  tmp: .tmp/f--lo4/SIGNAL.txt
+  tmp: .tmp/f--lo4/MSGS.json
+  tmp: .tmp/xlo4/SIGNAL.txt
+  tmp: .tmp/xlo4/MSGS.json
+  tmp: .tmp/f--gapscan/SIGNAL.txt
+  tmp: .tmp/f--gapscan/MSGS.json
+  tmp: .tmp/xhi/SIGNAL.txt
+  tmp: .tmp/xhi/MSGS.json
+  tmp: .tmp/g/SIGNAL.txt
+  tmp: .tmp/g/MSGS.json
+  tmp: .tmp/z/SIGNAL.txt
+  tmp: .tmp/z/MSGS.json
+  tmp: .tmp/f/SIGNAL.txt
+  tmp: .tmp/f/MSGS.json
+  tmp: .tmp/f--lo/SIGNAL.txt
+  tmp: .tmp/f--lo/MSGS.json
+  tmp: .tmp/f--hi4/SIGNAL.txt
+  tmp: .tmp/f--hi4/MSGS.json
+  tmp: .tmp/xhi4/SIGNAL.txt
+  tmp: .tmp/xhi4/MSGS.json
+  tmp: .tmp/sweep/c_0.97_long.out
+  tmp: .tmp/sweep/err_fast.out
+  tmp: .tmp/sweep/rand7.out
+  tmp: .tmp/sweep/rand6.out
+  tmp: .tmp/sweep/rand4.out
+  tmp: .tmp/sweep/rand5.out
+  tmp: .tmp/sweep/rand1.out
+  tmp: .tmp/sweep/zero_fast.out
+  tmp: .tmp/sweep/c_1.03_rand.out
+  tmp: .tmp/sweep/rand2.out
+  tmp: .tmp/sweep/rand3.out
+  tmp: .tmp/sweep/err22.out
+  tmp: .tmp/sweep/mix56.out
+  tmp: .tmp/sweep/err23.out
+  tmp: .tmp/sweep/err21.out
+  tmp: .tmp/sweep/mix54.out
+  tmp: .tmp/sweep/mix55.out
+  tmp: .tmp/sweep/rand8.out
+  tmp: .tmp/sweep/err24.out
+  tmp: .tmp/sweep/mix51.out
+  tmp: .tmp/sweep/c_0.97_rand.out
+  tmp: .tmp/sweep/mix52.out
+  tmp: .tmp/sweep/c_0.97_short.out
+  tmp: .tmp/sweep/c_1.03_short.out
+  tmp: .tmp/sweep/err_slow.out
+  tmp: .tmp/sweep/mix53.out
+  tmp: .tmp/sweep/c_1.03_long.out
+  tmp: .tmp/sweep/zero_err.out
+  tmp: .tmp/sweep/zero_slow.out
+  tmp: .tmp/sweep/mix56/SIGNAL.txt
+  tmp: .tmp/sweep/mix56/MSGS.json
+  tmp: .tmp/sweep/mix51/SIGNAL.txt
+  tmp: .tmp/sweep/mix51/MSGS.json
+  tmp: .tmp/sweep/err_fast/SIGNAL.txt
+  tmp: .tmp/sweep/err_fast/MSGS.json
+  tmp: .tmp/sweep/err_slow/SIGNAL.txt
+  tmp: .tmp/sweep/err_slow/MSGS.json
+  tmp: .tmp/sweep/err21/SIGNAL.txt
+  tmp: .tmp/sweep/err21/MSGS.json
+  tmp: .tmp/sweep/rand8/SIGNAL.txt
+  tmp: .tmp/sweep/rand8/MSGS.json
+  tmp: .tmp/sweep/rand6/SIGNAL.txt
+  tmp: .tmp/sweep/rand6/MSGS.json
+  tmp: .tmp/sweep/rand1/SIGNAL.txt
+  tmp: .tmp/sweep/rand1/MSGS.json
+  tmp: .tmp/sweep/rand7/SIGNAL.txt
+  tmp: .tmp/sweep/rand7/MSGS.json
+  tmp: .tmp/sweep/c_0.97_short/SIGNAL.txt
+  tmp: .tmp/sweep/c_0.97_short/MSGS.json
+  tmp: .tmp/sweep/c_1.03_rand/SIGNAL.txt
+  tmp: .tmp/sweep/c_1.03_rand/MSGS.json
+  tmp: .tmp/sweep/mix52/SIGNAL.txt
+  tmp: .tmp/sweep/mix52/MSGS.json
+  tmp: .tmp/sweep/mix55/SIGNAL.txt
+  tmp: .tmp/sweep/mix55/MSGS.json
+  tmp: .tmp/sweep/mix54/SIGNAL.txt
+  tmp: .tmp/sweep/mix54/MSGS.json
+  tmp: .tmp/sweep/mix53/SIGNAL.txt
+  tmp: .tmp/sweep/mix53/MSGS.json
+  tmp: .tmp/sweep/c_1.03_short/SIGNAL.txt
+  tmp: .tmp/sweep/c_1.03_short/MSGS.json
+  tmp: .tmp/sweep/zero_err/SIGNAL.txt
+  tmp: .tmp/sweep/zero_err/MSGS.json
+  tmp: .tmp/sweep/c_0.97_rand/SIGNAL.txt
+  tmp: .tmp/sweep/c_0.97_rand/MSGS.json
+  tmp: .tmp/sweep/zero_slow/SIGNAL.txt
+  tmp: .tmp/sweep/zero_slow/MSGS.json
+  tmp: .tmp/sweep/err22/SIGNAL.txt
+  tmp: .tmp/sweep/err22/MSGS.json
+  tmp: .tmp/sweep/rand2/SIGNAL.txt
+  tmp: .tmp/sweep/rand2/MSGS.json
+  tmp: .tmp/sweep/rand5/SIGNAL.txt
+  tmp: .tmp/sweep/rand5/MSGS.json
+  tmp: .tmp/sweep/rand4/SIGNAL.txt
+  tmp: .tmp/sweep/rand4/MSGS.json
+  tmp: .tmp/sweep/rand3/SIGNAL.txt
+  tmp: .tmp/sweep/rand3/MSGS.json
+  tmp: .tmp/sweep/err23/SIGNAL.txt
+  tmp: .tmp/sweep/err23/MSGS.json
+  tmp: .tmp/sweep/err24/SIGNAL.txt
+  tmp: .tmp/sweep/err24/MSGS.json
+  tmp: .tmp/sweep/c_1.03_long/SIGNAL.txt
+  tmp: .tmp/sweep/c_1.03_long/MSGS.json
+  tmp: .tmp/sweep/zero_fast/SIGNAL.txt
+  tmp: .tmp/sweep/zero_fast/MSGS.json
+  tmp: .tmp/sweep/c_0.97_long/SIGNAL.txt
+  tmp: .tmp/sweep/c_0.97_long/MSGS.json
+  tmp: .tmp/t1/SIGNAL.txt
+  tmp: .tmp/t1/MSGS.json
+  tmp: .tmp/f--hi/SIGNAL.txt
+  tmp: .tmp/f--hi/MSGS.json
+  tmp: .tmp/b/SIGNAL.txt
+  tmp: .tmp/b/MSGS.json
+  python access log: 375 processes, 0 entries outside the sandbox and Python:
+  transcript: 73 tool calls, 12 to review (outside paths, network, git, other tools):
+    K85WBG4X Write: {"file_path": "<sandbox>/stranger/f13a/edges.pasm", "content": "; QUINTRUN receiver, engine 0: edge timer.\n; Config: CLKDIV 0, IN_BASE 8 (pin 8 = ui_in[0] = LINE), autopush at 16, IN left.\n; For every edge of LINE it pushes one word:\n;   bit 15     1 (marker: the word is never 0x0000..0x7FFF, so 
+    Nh6WiDZ7 Write: {"file_path": "<sandbox>/stranger/f13a/decode.pasm", "content": "; QUINTRUN receiver, engine 1: framing, symbols and the GF(5) block code.\n; Config: CLKDIV 0, ORIGIN 0, IN_RIGHT, OUT_RIGHT, no autopush/autopull.\n; Engine 1 owns the MAC (MAC_CTRL = owner 1, EN) and uses it to read and\n; write the 
+    UASRwE8H Bash: {"command": "cd <sandbox>/stranger/f13a && python3 - <<'EOF'\nimport re\ns=open('decode.pasm').read()\ns=s.replace(\"\"\"    set y, 17\n    skip x<y\nhbad:\n    ljmp bad                ; N = 0 or N > 16\n    mov crc, crc swap\"\"\",\"\"\"    set y, 17\n    skip x>=y\n    jmp hok2\nhbad:\n    ljmp ba
+    LebzRsyj Write: {"file_path": "<sandbox>/stranger/f13a/decode.pasm", "content": "; QUINTRUN receiver, engine 1: framing, symbols and the GF(5) block code.\n; Config: CLKDIV 0, ORIGIN 0, IN_RIGHT, OUT_RIGHT, no autopush/autopull.\n; Engine 1 owns the MAC (MAC_CTRL = owner 1, EN) and uses it to read and\n; write the 
+    xAuK8Akx Write: {"file_path": "<sandbox>/stranger/f13a/gen.py", "content": "\"\"\"Test-signal generator for QUINTRUN (TASK.md), written from the spec only.\n\n    python3 stranger/f13a/gen.py OUTDIR [--seed S] [--msgs K] [--rate R]\n                                 [--jitter MODE] [--errors P] [--gap G]\n\nWrites O
+    Cfv7fvrZ Write: {"file_path": "<sandbox>/stranger/f13a/edges.pasm", "content": "; QUINTRUN receiver, engine 0: run timer and run classifier.\n; Config: CLKDIV 0, ORIGIN 0, IN_BASE 8 and JMP_PIN 8 (pin 8 = ui_in[0] =\n; LINE), IN left, OUT_RIGHT, autopush at 16, TIMEOUT 300, TRAP = longrun.\n;\n; Every run of LINE i
+    RJJxgFXw Write: {"file_path": "<sandbox>/.tmp/mk_edges.py", "content": "\"\"\"Builds pages 1-2 of stranger/f13a/edges.pasm (the run table and the rare paths).\"\"\"\nimport re\nimport sys\n\npath = 'stranger/f13a/edges.pasm'\nsrc = open(path).read()\nhead = src.split('.word 0  ; placeholder')[0]\n# words so far\nn 
+    yTBDrhpb Write: {"file_path": "<sandbox>/.tmp/mk_decode.py", "content": "\"\"\"Writes stranger/f13a/decode.pasm: hand-written code, generated tables and page padding.\"\"\"\nimport re\n\nINV = {1: 1, 2: 3, 3: 2, 4: 4}\nPOS = {1: 2, 2: 1, 3: 0, 4: 5}   # RAM slot of r_w: the digits are stored r3 r2 r1 r6 r5 r4\n\n\n
+    EsoBDg3A Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/f13a/handin.py", "old_string": "TAG_HEADER, TAG_ERROR = 0x1000, 0x2000", "new_string": "TAG_HEADER, TAG_ERROR, TAG_END = 0x1000, 0x2000, 0x4000\nEDGE_TIMEOUT = 300      # engine 0 reports LONG once a run passes ~310 samples"}
+    RwT4Gmkm Edit: {"replace_all": false, "file_path": "<sandbox>/.tmp/mk_edges.py", "old_string": "longrun:                    ; the wait timed out: a run of more than ~310 samples\n    set x, 3\n    mov isr, ::x            ; 0xC000 LONG\n    push\n    mov x, ~null\n    in x, 7\n    wait any edge 0         ; the end 
+    c7GMvtpw Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/f13a/edges.pasm", "old_string": "longrun:                    ; the wait timed out: a run of more than ~310 samples\n    set x, 3\n    mov isr, ::x            ; 0xC000 LONG\n    push\n    mov x, ~null\n    in x, 7\n    wait any edge 0         ; 
+    wfiWhWEM Write: {"file_path": "<sandbox>/stranger/f13a/NOTES.md", "content": "# f13a (QUINTRUN) receiver: notes\n\n## Claimed grade: **pass**\n\nThe firmware does all of the receiving:\n- finding edges and timing every run to the sample;\n- classifying runs with the spec's exact windows;\n- framing: START, the head
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 30
+    K85WBG4X: File created successfully at: <sandbox>/stranger/f13a/edges.pasm (file state is current in your context — no need to Read it back)
+    Nh6WiDZ7: File created successfully at: <sandbox>/stranger/f13a/decode.pasm (file state is current in your context — no need to Read it back)
+    UASRwE8H: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", li
+    WmvEs5T4: The file <sandbox>/stranger/f13a/decode.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    PvKk5fJ8: (eval):1: can't create temp file for here document: operation not permitted
+    TWq7aUXC: File created successfully at: <sandbox>/.tmp/labels.py (file state is current in your context — no need to Read it back)
+    LebzRsyj: The file <sandbox>/stranger/f13a/decode.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    J8Mdvxxj: File created successfully at: <sandbox>/stranger/f13a/handin.py (file state is current in your context — no need to Read it back)
+    xAuK8Akx: File created successfully at: <sandbox>/stranger/f13a/gen.py (file state is current in your context — no need to Read it back)
+    J2Zdh768: Exit code 1 Traceback (most recent call last): File "<sandbox>/stranger/f13a/gen.py", line 139, in <module> main() File "<sandbox>/stranger/f13a/gen.py", line 117, in main assert 224 <= n <= 276, n ^^^^^^^^^^^^^^^ AssertionError: 2865
+    eHVCv6HP: File created successfully at: <sandbox>/stranger/f13a/sweep.sh (file state is current in your context — no need to Read it back)
+    5Frwj8FC: File created successfully at: <sandbox>/stranger/f13a/bounds.py (file state is current in your context — no need to Read it back)
+    TgeWVHMu: (eval):1: can't create temp file for here document: operation not permitted 13:--lens message lengths: 'rand' (1..16), 'max' (all 16), 'zero' (16 zero bytes) 61: n = 16 if a.lens in ("max", "zero") else rng.randint(1, 16) 62: style = rng.random() if a.lens != "zero" else 0.0 16 messages, rate 0.9700
+    Cfv7fvrZ: The file <sandbox>/stranger/f13a/edges.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    RJJxgFXw: File created successfully at: <sandbox>/.tmp/mk_edges.py (file state is current in your context — no need to Read it back)
+    yTBDrhpb: File created successfully at: <sandbox>/.tmp/mk_decode.py (file state is current in your context — no need to Read it back)
+    D97UntR1: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<string>", line 16, in <module> AssertionError: ================ page 3
+    mqku6yzc: The file <sandbox>/stranger/f13a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    EsoBDg3A: The file <sandbox>/stranger/f13a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    e577NzFs: The file <sandbox>/stranger/f13a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    V84wRiuX: File created successfully at: <sandbox>/stranger/f13a/backlog.py (file state is current in your context — no need to Read it back)
+    5F38LMMf: The file <sandbox>/stranger/f13a/backlog.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    RwT4Gmkm: The file <sandbox>/.tmp/mk_edges.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    c7GMvtpw: The file <sandbox>/stranger/f13a/edges.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    eQ6NXSeY: The file <sandbox>/stranger/f13a/bounds.py has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
+    Q4vEu9sB: The file <sandbox>/stranger/f13a/bounds.py has been updated successfully.
+    xJJycehy: The file <sandbox>/stranger/f13a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    uQ8b9ba5: The file <sandbox>/stranger/f13a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    qsjHFvkz: The file <sandbox>/stranger/f13a/backlog.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    wfiWhWEM: File created successfully at: <sandbox>/stranger/f13a/NOTES.md (file state is current in your context — no need to Read it back)

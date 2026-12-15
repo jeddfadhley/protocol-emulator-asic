@@ -1,0 +1,13 @@
+[invented round programmer f15b-claude]
+f15b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f15b/; 0 files in its $TMPDIR
+  python access log: 15 processes, 0 entries outside the sandbox and Python:
+  transcript: 15 tool calls, 3 to review (outside paths, network, git, other tools):
+    Lu5vE3F2 Write: {"file_path": "<sandbox>/stranger/f15b/stairwalk_tx.pasm", "content": "; STAIRWALK sender (task f15b), engine 0, CLKDIV 0: 1 tick = 1 clock = 1 sample.\n;\n; Pins: OUT_BASE = SET_BASE = 0, OUT_COUNT = SET_COUNT = 2: pin 0 = P, pin 1 = Q.\n; A 2-bit pin value v = P | Q<<1. At rest v is 2 (P=0,Q=1) or
+    6gLv1UH1 Bash: {"command": "grep -n \"^A_\\|^R_\\|^def dma_word\\|^def engine_base\" sw/pemu/model.py | head -60; cd sw && python3 -m pemu.asm ../stranger/f15b/stairwalk_tx.pasm | wc -l"}
+    3WW8jrfv Write: {"file_path": "<sandbox>/stranger/f15b/NOTES.md", "content": "# f15b STAIRWALK sender: notes\n\n## Claimed grade: pass\n\nThe firmware makes every edge, the OPEN and CLOSE framing (CLOSE's path is chosen\nby returning to P=0,Q=1), the check byte K and the gap of at least 800 samples.\nFor each messa
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 4
+    Lu5vE3F2: File created successfully at: <sandbox>/stranger/f15b/stairwalk_tx.pasm (file state is current in your context — no need to Read it back)
+    2rvmLMba: File created successfully at: <sandbox>/stranger/f15b/handin.py (file state is current in your context — no need to Read it back)
+    x5hL29T2: File created successfully at: <sandbox>/stranger/f15b/decode.py (file state is current in your context — no need to Read it back)
+    3WW8jrfv: File created successfully at: <sandbox>/stranger/f15b/NOTES.md (file state is current in your context — no need to Read it back)
