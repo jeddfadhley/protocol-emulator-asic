@@ -405,15 +405,15 @@ f03b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f03b/
     TicjmPvt Bash: {"command": "cd <sandbox>/stranger/f03b && python3 stress.py 1 40 > ../../.tmp/final_stress.txt 2>&1", "description": "Final full-window stress (background)", "timeout": 7200000, "run_in_background": true}
     SLvo9kck Bash: {"command": "cd <sandbox>/stranger/f03b && python3 sweep_gap.py 600 1700 2 > ../../.tmp/final_sweep.txt 2>&1", "description": "Final gap sweep, every 2 clocks (background)", "timeout": 7200000, "run_in_background": true}
   tool results showing paths outside the sandbox: 9
-    x6ngQx5U: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bjblx6ke8.output.
-    n2JSXSs6: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bz8jtr9e2.output.
-    2yopxKgU: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b6wyhq1iz.output.
-    PfPkGDxo: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bgwb6tz5g.output.
-    hEJGkE1b: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bapdmm5nt.output.
-    P5wSEpz2: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bs90n0zw8.output.
-    TicjmPvt: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bxruxsjk6.output.
-    13EMtnMt: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bod7jscli.output.
-    SLvo9kck: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b8ola4702.output.
+    x6ngQx5U: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bjblx6ke8.output.
+    n2JSXSs6: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bz8jtr9e2.output.
+    2yopxKgU: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b6wyhq1iz.output.
+    PfPkGDxo: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bgwb6tz5g.output.
+    hEJGkE1b: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bapdmm5nt.output.
+    P5wSEpz2: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bs90n0zw8.output.
+    TicjmPvt: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bxruxsjk6.output.
+    13EMtnMt: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bod7jscli.output.
+    SLvo9kck: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b8ola4702.output.
   tool results mentioning a denial or the sandbox: 35
     MeM88YuL: File created successfully at: <sandbox>/stranger/f03b/tessera_rx.pasm (file state is current in your context — no need to Read it back)
     ErFFfDij: The file <sandbox>/stranger/f03b/tessera_rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
@@ -432,17 +432,17 @@ f03b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f03b/
     6AdCrdjb: The file <sandbox>/stranger/f03b/tessera_rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
     mYmGmpiN: (eval):1: can't create temp file for here document: operation not permitted 16:from pemu.host import ext_writes 29:START_DELAY = 130 # fall-to-timestamp delay of the idle path (calibrated) 51: if 372 <= n + START_DELAY <= 428: # index = START low - D - 1 63: assert lab["sym_high"] == 56 and lab["err
     3xjANkkZ: File created successfully at: <sandbox>/stranger/f03b/sweep_gap.py (file state is current in your context — no need to Read it back)
-    x6ngQx5U: Command running in background with ID: bjblx6ke8. Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bjblx6ke8.output. You will be notified when it completes. To check interim output, use Read on that file pa
+    x6ngQx5U: Command running in background with ID: bjblx6ke8. Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bjblx6ke8.output. You will be notified when it completes. To check interim output, use Read on that file pa
     VYaZaRXy: File created successfully at: <sandbox>/stranger/f03b/minfill.py (file state is current in your context — no need to Read it back)
     oA8LiYJE: File created successfully at: <sandbox>/stranger/f03b/pages01.txt (file state is current in your context — no need to Read it back)
     NeLoTaz8: File created successfully at: <sandbox>/stranger/f03b/stress.py (file state is current in your context — no need to Read it back)
-    PfPkGDxo: Command running in background with ID: bgwb6tz5g. Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bgwb6tz5g.output. You will be notified when it completes. To check interim output, use Read on that file pa
+    PfPkGDxo: Command running in background with ID: bgwb6tz5g. Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bgwb6tz5g.output. You will be notified when it completes. To check interim output, use Read on that file pa
     wNP675qn: File created successfully at: <sandbox>/stranger/f03b/NOTES.md (file state is current in your context — no need to Read it back)
     86E2qbZ9: File created successfully at: <sandbox>/.tmp/newh/race_test.py (file state is current in your context — no need to Read it back)
     BskarZZa: File created successfully at: <sandbox>/.tmp/newh/dly.py (file state is current in your context — no need to Read it back)
-    P5wSEpz2: Command running in background with ID: bs90n0zw8. Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bs90n0zw8.output. You will be notified when it completes. To check interim output, use Read on that file pa
-    TicjmPvt: Command running in background with ID: bxruxsjk6. Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bxruxsjk6.output. You will be notified when it completes. To check interim output, use Read on that file pa
-    SLvo9kck: Command running in background with ID: b8ola4702. Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b8ola4702.output. You will be notified when it completes. To check interim output, use Read on that file pa
+    P5wSEpz2: Command running in background with ID: bs90n0zw8. Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bs90n0zw8.output. You will be notified when it completes. To check interim output, use Read on that file pa
+    TicjmPvt: Command running in background with ID: bxruxsjk6. Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/bxruxsjk6.output. You will be notified when it completes. To check interim output, use Read on that file pa
+    SLvo9kck: Command running in background with ID: b8ola4702. Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f03b-claude/0b54054c-6f8c-4086-a38d-34726ce8e97e/tasks/b8ola4702.output. You will be notified when it completes. To check interim output, use Read on that file pa
     hruEE16n: The file <sandbox>/stranger/f03b/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
     GxR9Sny9: The file <sandbox>/stranger/f03b/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
     ULpfu3Yq: The file <sandbox>/stranger/f03b/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)

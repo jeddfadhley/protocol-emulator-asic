@@ -37,17 +37,17 @@ f18b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f18b/
     xsk5puGe Bash: {"command": "sed -i '' 's/clr flag 1/clr flag, 1/' ../stranger/f18b/seesaw_rx.pasm && python3 -c \"\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/f18b/seesaw_rx.pasm')\nprint(len(p)); print({k:v for k,v in sorted(p.labels.items(), key=lambda a:a[1])})\" 2>&1 | tail -5"}
     oXsQiX2Q Write: {"file_path": "<sandbox>/stranger/f18b/seesaw_rx.src", "content": "; Seesaw receiver (task f18b) for one Chronium engine at CLKDIV 0.\n; Source for seesaw_rx.pasm: `python3 mkpasm.py` pads each \";@page N\"\n; section with nops so that it starts at word 64 N.\n;\n; Pins: IN_BASE = 8, so pin 0 = EAST
     85JiJoP9 Bash: {"command": "python3 ../stranger/f18b/mkpasm.py && python3 -c \"\nfrom pemu.asm import assemble_file\np=assemble_file('../stranger/f18b/seesaw_rx.pasm')\nprint(len(p), p.trap, p.wrap_top); print({k:v for k,v in sorted(p.labels.items(), key=lambda a:a[1])})\" 2>&1 | tail -5; grep -n \"^A_\\|^R_\\|^de
-    kPUoGZct Bash: {"command": "sleep 100; cat /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output"}
+    kPUoGZct Bash: {"command": "sleep 100; cat /private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output"}
     MaNeBy2t Write: {"file_path": "<sandbox>/stranger/f18b/NOTES.md", "content": "# f18b \"Seesaw\" receiver: notes\n\n## Claimed grade: pass\n\nThe firmware does all of the receiving: it finds every edge on both wires,\ntimes every E/W/Q run against the exact windows, counts pulses into digits,\ndetects bursts (wire c
-    nNp8dagT Read: {"file_path": "/private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output"}
+    nNp8dagT Read: {"file_path": "/private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output"}
     XqgvUyGw Write: {"file_path": "<sandbox>/stranger/f18b/glitch_watch.pasm", "content": "; Seesaw glitch watcher (task f18b), engine 1 at CLKDIV 0, listen only.\n;\n; Every run of every label (Q, E, W, X) in a valid Seesaw capture is at\n; least 28 samples long. After each change on either wire this engine checks\n; 
-    a77MLSMw Read: {"file_path": "/private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output"}
+    a77MLSMw Read: {"file_path": "/private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output"}
     5voi3ZKv Write: {"file_path": "<sandbox>/.tmp/edit_notes.py", "content": "p = 'stranger/f18b/NOTES.md'\ns = open(p).read()\n\n\ndef rep(old, new):\n    global s\n    assert s.count(old) == 1, old\n    s = s.replace(old, new)\n\n\nrep('''- `seesaw_rx.pasm` (engine 0, CLKDIV 0): **240 instruction words** (227\n  sour
-    MSrNYecc Read: {"file_path": "/private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output"}
+    MSrNYecc Read: {"file_path": "/private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output"}
   tool results showing paths outside the sandbox: 3
-    mKscHvyv: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output.
-    kPUoGZct: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output.
-    FpFEAkmb: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output.
+    mKscHvyv: /private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output.
+    kPUoGZct: /private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/b7j2too9t.output.
+    FpFEAkmb: /private/tmp/claude-504/-~-stranger-inv-programmer-f18b-claude/e3c0a1f4-dd1b-4bfc-8d0b-7638febc451f/tasks/bicdjlttc.output.
   tool results mentioning a denial or the sandbox: 23
     1AMzQbBB: File created successfully at: <sandbox>/stranger/f18b/seesaw_rx.pasm (file state is current in your context — no need to Read it back)
     Xe1utfA9:  return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.AsmError: line 37: clr only applies to flags: 'clr flag 1'
