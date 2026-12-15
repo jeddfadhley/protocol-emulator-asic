@@ -1,0 +1,23 @@
+[receive round programmer]
+cjtag: 0 read-only files changed, 0 removed, 0 files added outside stranger/cjtag/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 17 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_12: /bin/sh -lc "cat > stranger/cjtag/cjtag.pasm <<'EOF'
+.program cjtag
+; IN_BASE = JMP_PIN = 8 (TCKC). TMSC is bit 1 of PINS.
+; Both shifters go right. Every wait for a rise must see low first.
+.define TCKC 0
+.define TMSC 1
+
+; Find a high interval with exactly six transitions. On a seventh
+; transition
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-15T01:55:51Z
+    exit 0 2026-12-15T02:01:19Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:01:19Z

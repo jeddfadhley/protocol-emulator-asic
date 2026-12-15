@@ -1,0 +1,17 @@
+[
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 1
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "write",
+      "addr": 4,
+      "data": 1611399183
+    },
+    "bits": 39
+  }
+]

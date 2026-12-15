@@ -1,0 +1,42 @@
+[receive round programmer]
+em4305: 0 read-only files changed, 0 removed, 0 files added outside stranger/em4305/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 6 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 23 commands, 4 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/em4305
+cat > stranger/em4305/carrier.pasm <<'EOF'
+.program carrier
+; Engine 0. One tick = 8 clocks. Y = 1500 ticks after the timeout.
+; Shared flags: 0 bit ready, 1 bit value, 2 inside frame.
+.trap stopped
+    wait 1 gpio 8           ;
+    item_22: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/em4305/NOTES.md <<'EOF'
+# EM4305 downlink receiver
+
+I claim **pass** for all five commands on valid signals as specified in TASK.md.
+The host reads complete fields from engine 1, names the command, and joins
+two 16-bit halves for data. It
+    item_27: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/em4305 && PYTHONPATH=../../sw python3 - <<'PY'
+import asyncio
+from pathlib import Path
+import handin
+from sender import messages
+for case in ('smoke','fast','slow','mixed','reads'):
+    signal = Path('SIGNAL.txt' if case == 'smoke' else case
+    item_32: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat >> stranger/em4305/NOTES.md <<'EOF'
+
+| Case | Host delay added | Exact messages | Reads / limit |
+| --- | ---: | ---: | ---: |
+| smoke | 0 | 2/2 | 23 / 120 |
+| smoke | 220 | 2/2 | 23 / 120 |
+| fast | 220 | 7/7 | 72 / 284 |
+| slow | 220 | 7/7 | 89 / 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-15T02:06:15Z
+    exit 0 2026-12-15T02:13:53Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:13:53Z

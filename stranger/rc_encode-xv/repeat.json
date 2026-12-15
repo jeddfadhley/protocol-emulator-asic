@@ -1,0 +1,30 @@
+[
+  {
+    "msg": {
+      "address": 678961,
+      "data": 2
+    },
+    "bits": 24
+  },
+  {
+    "msg": {
+      "address": 678961,
+      "data": 2
+    },
+    "bits": 24
+  },
+  {
+    "msg": {
+      "address": 369614,
+      "data": 13
+    },
+    "bits": 24
+  },
+  {
+    "msg": {
+      "address": 524289,
+      "data": 4
+    },
+    "bits": 24
+  }
+]

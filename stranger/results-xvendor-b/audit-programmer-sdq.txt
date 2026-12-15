@@ -1,0 +1,24 @@
+[receive round programmer]
+sdq: 0 read-only files changed, 0 removed, 0 files added outside stranger/sdq/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 13 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 13 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_9: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/sdq/sdq.pasm <<'EOF'
+.program sdq
+; Engine tick = 8 clocks. IN_BASE and JMP_PIN both point to ui_in[0].
+; TIMEOUT = 72, so the 73rd unsuccessful evaluation traps.
+.trap classify
+
+.wrap_target
+seek_break:
+    wait 0 pin 0
+    wait 1 pin 0 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-15T02:28:36Z
+    exit 0 2026-12-15T02:32:39Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:32:39Z
