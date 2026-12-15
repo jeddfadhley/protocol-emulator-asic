@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. Codex also reviewed and edited the website and write-up.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; the owner edited the title, opening, problem and key takeaways. GPT agents also wrote hand-ins in two blind rounds (below).
 - **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
@@ -57,18 +57,23 @@ and how each piece was checked:
 
 Because OpenAI's models also wrote some RTL and proofs, the outside test
 below (also by an OpenAI model) is independent of Claude, but not of every
-model that touched the chip. The owner stopped using GPT on 9 December.
+model that touched the chip. GPT stopped writing chip code on 9 December; later GPT work was the write-up text and the blind-round hand-ins below.
 
 **Fresh agents for the blind tests.** Each blind attempt
-([stranger/README.md](../stranger/README.md)) was written by a fresh Claude
-session (Round 4: Claude Opus 5.5, `claude-opus-5-5`) in its own sandbox,
-with no project history. The judging, the breach audits and the
-mutant triage were also done by Claude agents, so the same model family
-wrote the chip, the blind attempts and the audits of those attempts.
+([stranger/README.md](../stranger/README.md)) was written by a fresh agent
+in its own sandbox, with no project history: Claude sessions (Round 4:
+Claude Opus 5.5, `claude-opus-5-5`) in every round, and also GPT sessions
+(gpt-6.3-astra, through Codex) in the cross-vendor round (all 38 hand-ins,
+[results](../stranger/XVENDOR-RESULTS.md)) and the invented-protocols round
+(30 of the 60 hand-ins, [results](../stranger/INVENTED-RESULTS.md)). The task
+sheets, hidden tests, reviewer rulings, judging, breach audits and mutant
+triage were done by Claude agents in every round, so the judging side is
+one model family even where the programmer was not.
 sigrok's decoders and the public drand beacon are the outside parts.
 
-**The project owner** does not write code and did not edit any of these
-files. Their part was direction and the things a person has to do:
+**The project owner** does not write code. Of the files, they edited only
+the write-up: its title, opening, problem paragraph and key takeaways
+(`d6058e23`). Their part was direction and the things a person has to do:
 
 - choosing to enter and setting the goal (a complete, verified entry);
 - the decisions that shape the project: accepting the 8x4-tile allocation,
@@ -184,7 +189,7 @@ result in these documents comes from a tool, not from the AI's say-so.
 - **CI is the record.** Layout, precheck and gate-level tests run on GitHub,
   and the numbers in [verification.md](verification.md) are copied from CI
   reports, with the run ID.
-- **Real hardware.** The design runs on a Basys 3 FPGA board, with 13 witness folders, 10 recorded on 9 Dec 2026 and three on 10 Dec ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). Edge timing was measured with a XIAO RP2040.
+- **Real hardware.** The design runs on a Basys 3 FPGA board, with 83 witness folders from 9 to 14 Dec 2026, PASS and FAIL both kept ([test/board](../test/board/README.md); 14 Dec: [lab record](lab-2026-12-14.md)). The 13 of 9 and 10 Dec (4 record a FAIL) cover self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). Edge timing was measured with a XIAO RP2040.
 
 ## Where the AI was wrong, and what caught it
 
@@ -230,7 +235,7 @@ happened. Each was caught by a check, not by luck.
 | Five blind sweep agents broke the access rules (shared files) | the sandbox audit; those five count only in the raw total, and passed again in Round 4 under full isolation |
 | 120 of 300 tool-chosen mutants did not build in run 48221255573 ([mutation-survivors.md](mutation-survivors.md)), so its 171 of 180 is a score on 180 | its build log; the page states the score out of the 180 that built |
 | A timed gate-level run reported a pass with 1,551 cells carrying no delays | reading the SDF annotation log; the SDF step was fixed (`test/sdf.mk`) before run 48388480514 |
-| The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside the WS2812 windows; the spec audit then found the 1-bit low time under the WS2812B V5 minimum, and the lengthened program has no board capture yet |
+| The WS2812 firmware's low times were outside the datasheet on the board (955-960 ns and 355-360 ns) | the board witness folder's datasheet windows; firmware retimed and recaptured inside the WS2812 windows; the spec audit then found the 1-bit low time under the WS2812B V5 minimum, and the lengthened program's waveform was then timed on the board inside the V5 windows, with no LED attached ([live-reload run](../test/board/2026-12-14-lab/swap3/README.md)) |
 | The DMX-to-LED bridge's predicted 120 ns window was one clock off | the board capture; the width was right, the position was corrected after the run, and the write-up says so |
 | Headline wording claimed more than the runs showed (simulated cell delays called real delays, a rerun mutation score called pre-declared, a 68-of-68 headline where the pre-registered count was 67) | a five-judge review (10 Dec); each is reworded to what the run shows |
 

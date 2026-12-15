@@ -130,6 +130,13 @@ and `sw/pemu/usb.py` as `pemu_usb.py` for the Ethernet and USB self-tests,
 and run `pemu_board.bringup()` on the first day with silicon. Without the
 last two, bring-up reports Ethernet and USB as SKIPPED, never ALL PASSED.
 
+## First silicon: `bringup()`
+
+`pemu_board.bringup()` is a fault-isolation ladder that needs no wiring. Its stages run in order: 1 SPI link and ID/VERSION (0x5045, 0x0005), 2 register write/readback (X and Y of all three engines), 3 packet RAM (all 1,024 words with 0x0000, 0xFFFF, 0xAAAA, 0x5555 and the address), 4 instruction memory (each engine runs its own 6-word program, which must push its own word; IMEM is write-only), 5 the on-chip self-tests (UART loopback, record/replay, USB, Ethernet).
+Each stage prints PASS or FAIL. The ladder stops at the first FAIL and prints a one-line hint, for example `MISO (uo_out[7]) stuck low` or `data bit 3 wrong at every word`.
+`bringup(max_mhz=66)` adds stage 6, a clock sweep: it resets the chip at 25, 50, 55, 60 and 66 MHz, runs stages 1-4 and the UART loopback at each, and reports the highest clock that passes. A clock the board cannot make with an exact 50% duty is SKIPPED. The sweep stops at the first failing clock and then returns to 50 MHz.
+The ladder is tested against the reference model, with a faulty chip for each of stages 1-4 that must fail at that stage (`sw/tests/test_bringup_ladder.py`). It has not been run on silicon. The real SDK's clock limits are untested.
+
 ## Deselect and reselect
 
 When another design is selected, Chronium is powered down and loses every

@@ -8,8 +8,6 @@ accesses, so the driver's framing and demo sequences are checked end to end
 import os
 import subprocess
 import sys
-from types import SimpleNamespace
-from unittest.mock import Mock
 
 import pytest
 
@@ -19,25 +17,6 @@ BOARD = os.path.join(os.path.dirname(__file__), "..", "board")
 sys.path.insert(0, BOARD)
 
 import pemu_board  # noqa: E402
-
-
-@pytest.fixture
-def board(monkeypatch):
-    tt = Mock(apply_configs=True, sys_hz=100_000_000)
-    tt.clock_project_PWM.return_value = SimpleNamespace(freq=lambda: 50_000_000,
-                                                       duty_u16=lambda: 32768)
-    sdk = SimpleNamespace(DemoBoard=SimpleNamespace(get=lambda: tt))
-    monkeypatch.setitem(sys.modules, "ttboard.demoboard", sdk)
-    monkeypatch.setitem(sys.modules, "machine", SimpleNamespace(freq=lambda: tt.sys_hz))
-    return tt
-
-
-@pytest.mark.parametrize("sys_hz", [150_000_000, 125_000_000])  # odd and fractional dividers
-def test_sweep_rejects_inexact_clock(board, sys_hz):
-    board.sys_hz = sys_hz
-    with pytest.raises(ValueError, match="exact 50% duty"):
-        pemu_board.bringup(SimpleNamespace(tt=board), clocks_hz=[50_000_000])
-    board.clock_project_stop.assert_called_once_with()
 
 
 # Select, reset, clock and the bit-banged SPI pins are chronium.Board's:

@@ -25,7 +25,10 @@ only simulated.
 **Everything audible here is SIMULATION.** The recording on
 [Listen](listen.md) was rendered from the reference model's pin output
 (`sw/pemu`, running the real firmware on the real data). No chip, FPGA or
-board played it, and v5 has not run on a board yet.
+board played it. v5 has since run on a Basys 3 FPGA board, where the tone
+engine (`pemu.fpga music`) played *Smooth Grooves* on one pin
+([2026-12-09-audio](../test/board/2026-12-09-audio/README.md)); the
+three-engine band has not run on a board.
 
 ## Who does what
 

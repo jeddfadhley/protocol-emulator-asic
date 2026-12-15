@@ -480,46 +480,73 @@ def claim(dark=False, hero=False):
 
 # ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
 def ws2812_windows():
-    # Limits and measured values: the board capture witness (test/board/2026-12-09-capture/witness.json).
-    # Current firmware: sw/programs/ws2812.pasm at CLKDIV 5 (120 ns ticks): 0 = 3 + 7 ticks, 1 = 6 + 5 ticks
-    # (a 1 was 6 + 4 until the spec audit, docs/spec-audit.md).
-    wit = json.load(open(os.path.join(HERE, "..", "..", "test", "board", "2026-12-09-capture", "witness.json")))
-    rows = [l for l in wit["limits"] if l["param"].startswith("WS2812 T")]
-    fixed = {"T0H": 3 * 120, "T1H": 6 * 120, "T0L": 7 * 120, "T1L": 5 * 120}
-    s = Svg(300, "WS2812 pulse widths against the datasheet",
-            "Four rows, one per WS2812 pulse: 0-bit high, 1-bit high, 0-bit low, 1-bit low. Each shows the "
-            "datasheet's window (nominal plus or minus 150 ns), the width measured on the board on 9 December, and "
-            "the width the corrected firmware gives by the tick rule. Both high times measured inside their "
-            "windows; both low times measured just outside. The corrected values are all inside. The corrected "
-            "firmware has not been captured on the board yet.")
-    s.title(16, 30, "WS2812 on the board: both low times were outside the datasheet")
+    # Baseline: the first firmware on the board, 9 Dec (test/board/2026-12-09-capture/witness.json), judged
+    # against the WS2812 +-150 ns windows. Chronium today: the shipped sw/programs/ws2812.pasm (11-tick bits),
+    # timed on the board in the 14 Dec live-reload run (test/board/2026-12-14-lab/swap3/witness.json; XIAO
+    # RP2040 checker, 10 ns steps, no LED attached) against the WS2812B V5 windows. That checker times all
+    # lows as one range, so the two low rows share one bar.
+    base = os.path.join(HERE, "..", "..", "test", "board")
+    old = [l for l in json.load(open(os.path.join(base, "2026-12-09-capture", "witness.json")))["limits"]
+           if l["param"].startswith("WS2812 T")]
+    swap = json.load(open(os.path.join(base, "2026-12-14-lab", "swap3", "witness.json")))
+    new = {l["param"].split()[1]: l for l in swap["limits"] if l["param"].startswith("WS2812 T")}
+    bits = json.load(open(os.path.join(base, "2026-12-14-lab", "swap3", "checker.json")))["ws"]["bits"]
+    v5 = {"T0H": new["T0H"], "T1H": new["T1H"], "T0L": new["TL"], "T1L": new["TL"]}
+    lo = new["TL"]["measured"]
+    s = Svg(400, "WS2812 pulse widths on the board: first firmware against the shipped program",
+            "Four rows, one per WS2812 pulse: 0-bit high, 1-bit high, 0-bit low, 1-bit low. Each row shows the "
+            "WS2812B V5 datasheet window (filled) and the earlier plus or minus 150 ns window (dashed). Upper mark: "
+            "the first firmware on the board on 9 December; both low times were outside the plus or minus 150 ns "
+            "windows. Lower bar: the shipped program, timed on the board on 14 December during the live-reload run "
+            f"({bits:,} bits, no LED attached): highs {new['T0H']['measured']['min']:.0f} to "
+            f"{new['T0H']['measured']['max']:.0f} ns and {new['T1H']['measured']['min']:.0f} to "
+            f"{new['T1H']['measured']['max']:.0f} ns, every low {lo['min']:.0f} to {lo['max']:.0f} ns (both lows "
+            "timed as one range), all inside the V5 windows.")
+    s.title(16, 30, "WS2812 on the board: first firmware vs the shipped program")
     x0, x1 = 150, 690
-    X = lambda ns: x0 + (ns - 100) / 1000 * (x1 - x0)
-    for i, l in enumerate(rows):
+    X = lambda ns: round(x0 + (ns - 100) / 1000 * (x1 - x0), 1)
+    step = 64
+    for i, l in enumerate(old):
         key = l["param"].split()[1].rstrip(",")
-        y = 58 + i * 48
+        y = 54 + i * step
+        s.text(16, y + 20, key, 14, "t", bold=True)
+        s.text(16, y + 37, l["param"].split(", ")[1], 12, "m")
+        w = v5[key]
+        rect(s, X(w["lo"]), y, X(w["hi"]) - X(w["lo"]), 44, C["BB"], "none")
+        rect(s, X(l["lo"]), y + 1, X(l["hi"]) - X(l["lo"]), 42, "none", C["B"], 1.5, dash="5 4")
         m = l["measured"]
         mid = (m["min"] + m["max"]) / 2
         bad = l["verdict"] != "PASS"
-        s.text(16, y + 14, key, 14, "t", bold=True)
-        s.text(16, y + 31, l["param"].split(", ")[1], 12, "m")
-        rect(s, X(l["lo"]), y, X(l["hi"]) - X(l["lo"]), 28, C["BB"], C["B"], 1.5, rx=2)
-        s.line(X(mid), y - 6, X(mid), y + 34, "ln")
-        s.o.append(f'<path d="M{X(mid) - 7},{y - 6} h14 M{X(mid) - 7},{y + 34} h14" stroke="{C["I"]}" stroke-width="1.5"/>')
-        left = mid < l["lo"]
-        s.text(X(mid) + (-10 if left else 10), y + 19, f"{mid:.0f} ns" + (", outside" if bad else ""), 13, "t",
+        s.line(X(mid), y + 3, X(mid), y + 21, "ln")
+        s.o.append(f'<path d="M{X(mid) - 6},{y + 3} h12 M{X(mid) - 6},{y + 21} h12" stroke="{C["I"]}" stroke-width="1.5"/>')
+        left = mid > 800 or key == "T1L"  # T1L: keep the label clear of the low bar
+        s.text(X(mid) + (-10 if left else 10), y + 17, f"{mid:.0f} ns" + (", outside ±150" if bad else ""), 12, "t",
                "end" if left else "start", bold=bad)
-        s.o.append(f'<circle cx="{X(fixed[key])}" cy="{y + 14}" r="6" fill="{C["N"]}"/>')
+        if key in ("T0H", "T1H"):
+            n = new[key]["measured"]
+            rect(s, X(n["min"]), y + 27, max(X(n["max"]) - X(n["min"]), 3), 12, C["N"])
+            s.text(X(n["max"]) + 10, y + 37, f"{n['min']:.0f} to {n['max']:.0f} ns", 12, "nt")
+    # every low as one range (the checker does not split T0L from T1L): the same bar in both low rows, bracketed
+    for i in (2, 3):
+        rect(s, X(lo["min"]), 54 + i * step + 27, X(lo["max"]) - X(lo["min"]), 12, C["N"])
+    bx, ya, yb = X(lo["max"]) + 8, 54 + 2 * step + 33, 54 + 3 * step + 33
+    s.o.append(f'<path d="M{bx - 4},{ya} h4 V{yb} h-4" fill="none" stroke="{C["N"]}" stroke-width="1.5"/>')
+    s.text(bx + 8, (ya + yb) / 2 - 2, f"{lo['min']:.0f} to {lo['max']:.0f} ns,", 12, "nt")
+    s.text(bx + 8, (ya + yb) / 2 + 14, "every low (one range)", 12, "nt")
+    ax = 54 + 4 * step + 16
     for ns in range(200, 1001, 200):
-        s.text(X(ns), 262, f"{ns}", 12, "m", "middle")
-    s.text(X(1000) + 22, 262, "ns", 12, "m")
-    ly = 286
-    rect(s, 16, ly - 13, 22, 14, C["BB"], C["B"], 1.5, rx=2)
-    s.text(46, ly, "datasheet window", 13, "m")
-    s.line(190, ly - 14, 190, ly + 2, "ln")
-    s.text(200, ly, "measured on the board, 9 Dec", 13, "m")
-    s.o.append(f'<circle cx="430" cy="{ly - 5}" r="6" fill="{C["N"]}"/>')
-    s.text(444, ly, "corrected firmware (calculated; not yet recaptured)", 13, "m")
+        s.text(X(ns), ax, f"{ns}", 12, "m", "middle")
+    s.text(X(1000) + 22, ax, "ns", 12, "m")
+    ly = ax + 28
+    rect(s, 16, ly - 13, 22, 14, C["BB"], "none")
+    s.text(46, ly, "WS2812B V5 window", 13, "m")
+    rect(s, 216, ly - 13, 22, 14, "none", C["B"], 1.5, dash="5 4")
+    s.text(246, ly, "earlier ±150 ns window (9 Dec verdict)", 13, "m")
+    ly += 24
+    s.line(27, ly - 14, 27, ly + 2, "ln")
+    s.text(46, ly, "first firmware, board, 9 Dec", 13, "m")
+    rect(s, 216, ly - 11, 22, 12, C["N"])
+    s.text(246, ly, "shipped program, timed on the board in the live-reload run, 14 Dec; no LED attached", 13, "m")
     s.save("wu-ws2812.svg")
 
 

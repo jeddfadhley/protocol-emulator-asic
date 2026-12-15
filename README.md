@@ -10,15 +10,15 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 <!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
 | | Result | Basis |
 |---|---|---|
-| **49 of 50** | New protocols. Fresh AI agents wrote transmitters for 50 sigrok decoders the chip had no program for. The decoders accepted 49. | On the Python model, after retries, under rules fixed in advance. 46 also pass on the RTL. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
+| **65 of 68** | Blind round. Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. 65 passed every judge. | Judged by the model, sigrok and the RTL on a public random seed, with no host help. Predicted 50 beforehand. An earlier round: 49 of 50 new decoders. [Evidence](stranger/ROUND5-RESULTS.md) |
 | **67 of 68** | Catalogue coverage. Of sigrok's 68 logic-level decoders, 67 accepted a transmitter written blind. | On the Python model. 60 passed at the first attempt. The 68th passed only after a rig fix and is not counted. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
 | **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 machine-shortened variants. 48 of them drive pins. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
 | **9 of 9** | Real devices. On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols. | The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing. A script rechecks every run, FAILs included. [Evidence](docs/lab-2026-12-14.md) |
 | **17 of 48** | Timing guarantee. In 17 of the 48 programs that drive pins, an unproved tool finds data cannot move a pin change. | A solver proves the hardware rule at the pads, and 9 of 17 programs end to end. The rest hit solver limits. A declared run tested every program's timing class, and 6 were not fully exercised. [Evidence](docs/timing-table.md) |
-<!-- scorecard slots, filled only when merged: board-all, can-chosen, stranger-round5, stranger-xvendor, swap3 -->
+<!-- scorecard slots, filled only when merged: board-all -->
 <!-- scorecard:end -->
 
-- **It runs protocols we never wrote.** The chip had no program for 50 of sigrok's logic-level decoders. Fresh AI agents wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68.
+- **It runs protocols we never wrote.** The chip had no program for 50 of sigrok's logic-level decoders. Fresh AI agents wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68. A later round, [Round 5](stranger/ROUND5-RESULTS.md), gave all 68 to fresh agents: 65 of 68 passed every judge.
 - **The timing is proved, then measured.** A proof on the whole chip's design backs the timing claim. On an FPGA board, the measured spread was one clock wide.
 - **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium. A Mac took the board as a [USB keyboard](test/board/2026-12-10-usb-keyboard-mac-session/README.md).
 

@@ -190,6 +190,6 @@ def test_bringup_reports_missing_usb_and_ethernet_as_skipped(monkeypatch, capsys
     monkeypatch.setattr(pemu_board, "eth", None)
     res = pemu_board.bringup(ModelLink())[None]
     assert res["USB"] is None and res["Ethernet"] is None
-    assert res["UART"] and res["record/replay"]
+    assert res["UART loopback"] and res["record/replay"]
     out = capsys.readouterr().out
     assert "SKIPPED" in out and "ALL PASSED" not in out

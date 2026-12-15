@@ -300,6 +300,39 @@ def test_xiao_uart_hw_both_directions(link, tmp_path, baud, n):
     assert "sender -> chip" in out.getvalue() and "GO: 1 rates" in out.getvalue()
 
 
+class StrayHwSender(ModelHwSender):
+    """ModelHwSender that puts two extra bytes on the wire after block 0's data,
+    so they wait in the RX FIFO before block 1 (the 9 Dec stray-byte NO-GO)."""
+
+    def send(self, k, data):
+        super().send(k, data)
+        if k == 0:
+            self.tx.queue.extend(b"\xa5\x5a")
+            self.link.sleep(2 * 10.2 / self.baud + 2e-5)
+
+
+def test_xiao_uart_reverse_logs_stray_byte_values(link, tmp_path):
+    """Stray bytes before a block are read out of the FIFO and recorded (values,
+    count, block, timing) in run.json and the log; the verdict is unchanged: NO-GO."""
+    out = io.StringIO()
+    old = xiao_uart.REV_BLOCK
+    xiao_uart.REV_BLOCK = 64
+    try:
+        rc = xiao_uart.run(link, out, [], rates=[1_562_500], total=128, seed=3,
+                           out_dir=str(tmp_path), hw=True, direction="reverse",
+                           sender=StrayHwSender(link))
+    finally:
+        xiao_uart.REV_BLOCK = old
+    assert rc == 1, out.getvalue()
+    (r,) = evidence(tmp_path)["rates"]
+    assert r["stray_bytes"] == 2 and r["stray_blocks"] == 1 and not r["go"]
+    assert r["byte_errors"] == 0 and r["sha256_sent"] == r["sha256_received"]
+    (e,) = r["stray_events"]
+    assert e["block"] == 1 and e["count"] == 2 and e["hex"] == "a5 5a"
+    assert e["seconds_since_previous_block"] >= 0 and not r["stray_events_truncated"]
+    assert "stray before block 1: 2 byte(s) a5 5a" in (tmp_path / "logs" / "log.txt").read_text()
+
+
 def test_xiao_uart_hw_forward_alone_from_the_command_line(link, tmp_path):
     """`--hw --direction forward` (the only wire at first: D3 -> JB7) never
     starts the reverse sender."""

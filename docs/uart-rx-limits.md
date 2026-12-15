@@ -1,0 +1,43 @@
+# Two limits of `uart_rx`
+
+Both findings come from the Python model, not the RTL or a logic analyser.
+The script `sw/tests/uart_rx_limits.py` prints both tables, and
+`sw/tests/test_uart_rx_limits.py` checks them.
+
+## Frames sent back to back
+
+The [formal proof](verification-details.md#a-shipped-program-against-its-protocols-spec-formalprogrunsh)
+covers one frame, with any baud error up to 3.7% either way. Streams have a
+narrower band.
+
+`uart_rx` re-arms its start wait 79 ticks after a start edge
+([timing table](timing-table.md#uart_rx)). A frame is 80 ticks. With no idle
+time between frames, a fast sender's next start bit can already be low at
+tick 79. The program then times that frame from tick 79, not from its edge.
+Above 80/79 − 1, about 1.27% fast, this error grows with each frame until a
+sample lands in the wrong bit.
+
+| Sender, at 1,562,500 Bd (CLKDIV 3) | Band that passes |
+|---|---|
+| Back to back, no idle time | −5.2% to +1.3% |
+| 0.4 idle bits between frames | −5.2% to +4.3% |
+| One frame at a time | −5.2% to +4.3% |
+
+The single-frame band is wider than the proof's because the model's edges
+have no jitter. An earlier run put the fast limit near +2%. Its sender model
+adds an idle clock to each frame, so its frames ran slower than its bits.
+
+## Stray bytes at 1,562,500 Bd
+
+The [board record](../test/board/2026-12-09-xiao-uart-hw-reverse/README.md)
+is a FAIL. In one 1 MiB run, every byte arrived correctly. But 4 stray bytes and
+1 receive overflow came before one block. The record leaves the cause open.
+
+| | What it shows |
+|---|---|
+| Measured | 4 stray bytes and 1 overflow, at 1,562,500 Bd only. Cold starts: 9 of 9 runs clean. |
+| Modelled | Six lows of 40 to 80 ns on the receive pin, before the first block, give the same 4 stray bytes and 1 overflow. |
+| Inferred | The pin has no pull-up and floats while the sender sets up, so it can glitch. |
+
+The likely cause is glitches on that pin. This is likely, not proven. Nobody
+captured the pin during the run.

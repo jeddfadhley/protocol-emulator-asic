@@ -11,7 +11,7 @@ file, a flipped verdict, a changed number, an edited log, a forged capture
 with its decode and hashes redone); every broken copy must FAIL the check.
 
     python3 tools/check_witness.py                       # every witness under test/board/, at any depth
-    python3 tools/check_witness.py --expect-at-least 73  # and fail if fewer are found (CI)
+    python3 tools/check_witness.py --expect-at-least 83  # and fail if fewer are found (CI)
     python3 tools/check_witness.py --control test/board/2026-12-09-capture
     SIGROKDECODE_DIR=build/libsigrokdecode/decoders python3 tools/check_witness.py --require-sigrok
 

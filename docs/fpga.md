@@ -5,7 +5,7 @@
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
 - The host tool, the bitstream and the source use the code name PEMU, so their output reads "PEMU".
-- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 13 witness folders, 10 from 9 Dec 2026 and three from 10 Dec ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 83 witness folders from 9 to 14 Dec 2026, PASS and FAIL both kept ([test/board](../test/board/README.md)), including 34 runs of record against real devices ([14 Dec lab](lab-2026-12-14.md)). The 13 of 9 and 10 Dec (4 record a FAIL) cover self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)
 
@@ -24,7 +24,7 @@ with Python 3.
 ```
 
 The reference board is the **Digilent Basys 3**, the one board the design
-has run on (13 witness folders, 10 of 9 Dec 2026 and three of 10 Dec:
+has run on (83 witness folders from 9 to 14 Dec 2026:
 [test/board](../test/board/README.md)). Two more boards are built automatically with open-source
 tools but have not been tried on real hardware yet (see
 [section 2](#2-supported-boards)), and section 1 shows how to put Chronium on
@@ -170,7 +170,7 @@ Then:
 
 | Board | FPGA | Clock for Chronium | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; 13 witness folders on a board, 4 record a FAIL ([test/board](../test/board/README.md)): timing, ten protocol captures decoded, a 240-tick lockstep check of engines 0 and 1 | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; 83 witness folders on a board, 9 to 14 Dec, PASS and FAIL both kept ([test/board](../test/board/README.md)): timing, ten protocol captures decoded, a 240-tick lockstep check of engines 0 and 1, 34 runs of record against real devices ([14 Dec lab](lab-2026-12-14.md)) | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): the design is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7); nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
@@ -365,8 +365,9 @@ headers.
 python3 -m pemu.fpga demo-all
 ```
 
-You should see something like this (from the Python model of the chip:
-the board has not run it yet, so the times and bit counts will differ):
+You should see something like this (from the Python model of the chip;
+the board's run, 7 of 7 PASS, is in
+[2026-12-09-suite](../test/board/2026-12-09-suite/README.md), and its times and bit counts differ):
 
 ```
 Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)
@@ -569,7 +570,10 @@ on the board.
 These were written after the chip was frozen (firmware and PC software
 only). Every one has a no-wiring mode, and each has been run through the
 same serial-link code against the Python model of the chip
-(`sw/tests/test_instruments.py`), but **not yet on the board**.
+(`sw/tests/test_instruments.py`). On the board, only the no-wiring modes
+have run (`xray self`, `bert`, `wire --demo prbs`:
+[2026-12-09-suite](../test/board/2026-12-09-suite/README.md)); the modes that
+need wiring have **not**.
 
 | Command | Wiring | What it does |
 |---------|--------|--------------|
@@ -866,6 +870,10 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
   of the design passed the self-tests and an 18,000-tick lockstep on this
   board (2026-10-11, 2026-11-22). Each lockstep program pair writes both
   program memories first, because reset does not clear the program memories.
+- **On a real Basys 3 against real devices** (2026-12-09 to 2026-12-14):
+  34 runs of record, 18 PASS and 16 FAIL, all published with their causes
+  ([test/board](../test/board/README.md), [14 Dec lab](lab-2026-12-14.md)).
+  PS/2's result of record is a FAIL.
 - The new instruments (`xray`, `bert`, `wire`, `demo-all`), end to end
   through the serial-link code against the Python model, with simulated
   devices on JC1 (a wire that flips chosen bits, an echoing UART, a
@@ -874,4 +882,4 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
   Not yet run on the board.
 - **Not yet tried:** Ethernet to a real laptop through an RJ45 jack (the
   signal levels), UART
-  output to a USB-serial adapter, I2C and WS2812 devices.
+  output to a USB-serial adapter, WS2812 devices.
