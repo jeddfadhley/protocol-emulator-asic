@@ -43,7 +43,7 @@ jobs:
           git diff --quiet "refs/tags/v5-final^{commit}" HEAD -- src && echo "src/ is v5-final's"
       - name: The rules, generator and runner of the counted run are unchanged
         run: |
-          git fetch --depth=1 origin 6ad9b957
+          git fetch --depth=1 origin 6ad9b95736d7dc31a928dfa61779f675d6ff4dc1
           git diff --quiet FETCH_HEAD HEAD -- formal/niall/RULES.md formal/niall/gen.py formal/niall/run.py formal/niall/jobs.py formal/ni_pad_chip.vh formal/ni_pad_lib.v
       - name: Harness hash is the pre-note's
         run: |
