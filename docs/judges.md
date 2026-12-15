@@ -29,8 +29,8 @@ Each result below sits beside the prediction I published before the test.
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
-![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are pink: they passed every judge in Round 5 with no host help. spi and wiegand have orange outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has a cyan outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
-*Round 5, one square per decoder. Pink squares passed; orange squares failed on the chip design; the cyan one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
+![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are green: they passed every judge in Round 5 with no host help. spi and wiegand have pink outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has an orange outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
+*Round 5, one square per decoder. Green squares passed; pink squares failed on the chip design; the orange one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
 The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 

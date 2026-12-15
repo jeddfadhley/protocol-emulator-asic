@@ -294,11 +294,11 @@ def coverage_round5(phone=False):
     H = 52 + 22 * phone + nrows * 38 + (176 if phone else 96)
     s = Svg(H, head,
             f"A grid of {total} squares, one per sigrok decoder that reads logic signals, in alphabetical order. "
-            f"{passed} are pink: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
+            f"{passed} are green: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
             "every judge, the RTL included, with no host help. "
-            f"{len(model_only)} have an orange outline and an orange cross: {' and '.join(model_only)} passed on the model and in sigrok-cli "
+            f"{len(model_only)} have a pink outline and a pink cross: {' and '.join(model_only)} passed on the model and in sigrok-cli "
             "but failed on the RTL, whose bench did not apply the reset strap the model bench applied. "
-            f"{len(helped)} has a cyan outline and a cyan plus: {' and '.join(helped)} passed every judge with host help, so it "
+            f"{len(helped)} has an orange outline and an orange plus: {' and '.join(helped)} passed every judge with host help, so it "
             "is not counted.", W=Wd)
     if phone:
         s.title(16, 30, f"Round 5: {passed} of {total} sigrok")
@@ -309,23 +309,24 @@ def coverage_round5(phone=False):
     # keep a tinted fill, a solid outline in a hue far from the pass colour (orange, cyan) and a mark (cross, plus), so
     # they differ in lightness, hue and shape. Owner, 15 Dec (later): pass tiles in the site's pink, and the pixel look
     # of the block diagram: square corners, 1.5 to 2 px outlines, tags and marks in the pixel face and on a 2 px grid.
-    ORANGE, ORANGE_BG, CYAN, CYAN_BG = C["T"], "#3D2812", "#5FE3F0", "#123438"
+    # Owner, 15 Dec (last): the nine-protocol squares' code: pass green, FAIL pink, the odd case (host help) orange.
+    GREEN, GREEN_BG, PINK, PINK_BG, ORANGE, ORANGE_BG = "#7FD99A", "#15301E", "#FF7AC8", "#3A2232", C["T"], "#3D2812"
     PLUS = ("..#..", "..#..", "#####", "..#..", "..#..")
     CROSS = ("#...#", ".#.#.", "..#..", ".#.#.", "#...#")
     def tile(x, y, w, h, kind):
         if kind == "model":
-            rect(s, x, y, w, h, ORANGE_BG, ORANGE, 2)
+            rect(s, x, y, w, h, PINK_BG, PINK, 2)
         elif kind == "help":
-            rect(s, x, y, w, h, CYAN_BG, CYAN, 2)
+            rect(s, x, y, w, h, ORANGE_BG, ORANGE, 2)
         else:
-            rect(s, x, y, w, h, C["NB"], C["N"], 1.5)
+            rect(s, x, y, w, h, GREEN_BG, GREEN, 1.5)
     def mark(x, y, kind, px=2):
         """A 5 by 5 pixel cross (RTL fail) or plus (host help) with its top left corner at (x, y)."""
-        colour, rows_ = (ORANGE, CROSS) if kind == "model" else (CYAN, PLUS)
+        colour, rows_ = (PINK, CROSS) if kind == "model" else (ORANGE, PLUS)
         s.o.append(f'<g fill="{colour}" shape-rendering="crispEdges">' + "".join(
             f'<rect x="{x + i * px}" y="{y + j * px}" width="{px}" height="{px}"/>'
             for j, r in enumerate(rows_) for i, c in enumerate(r) if c == "#") + "</g>")
-    s.o.append(f"<style>.ct{{fill:{CYAN}}}</style>")
+    s.o.append(f"<style>.cg{{fill:{GREEN}}}.cp{{fill:{PINK}}}.co{{fill:{ORANGE}}}</style>")
     cw, ch, gx, gy = 106, 34, 4, 4
     x0, y0 = 16 + (Wd - 32 - (cols * cw + (cols - 1) * gx)) / 2, 52 + 22 * phone
     for i, (name, (_, _, grade)) in enumerate(rows):
@@ -336,7 +337,7 @@ def coverage_round5(phone=False):
             mark(x + cw - 14, y + 4, kind)
         tag = {"model": "RTL fail", "help": "host help", "pass": "pass"}[kind]
         s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, "t", "middle")
-        s.pix(x + cw / 2, y + 29, tag, 9, {"model": "ti", "help": "ct", "pass": "nt"}[kind], "middle")
+        s.pix(x + cw / 2, y + 29, tag, 9, {"model": "cp", "help": "co", "pass": "cg"}[kind], "middle")
     ly = y0 + nrows * (ch + gy) + 26
     if phone:
         for k, (kind, words) in enumerate((("pass", f"{passed} pass every judge"),
@@ -348,8 +349,8 @@ def coverage_round5(phone=False):
                 mark(22, y - 9, kind)
             s.text(46, y, words, 13)
         y = ly + 3 * 26 + 4
-        for line in _wrap(f"Orange: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 50) + \
-                    _wrap(f"Cyan: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 50):
+        for line in _wrap(f"Pink: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 50) + \
+                    _wrap(f"Orange: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 50):
             s.text(16, y, line, 12, "m")
             y += 17
         s.save("wu-round5-68-phone.svg")
@@ -360,8 +361,8 @@ def coverage_round5(phone=False):
     s.text(292, ly, f"{len(model_only)} pass on the model, fail on the RTL", 14)
     tile(560, ly - 13, 22, 18, "help"); mark(566, ly - 9, "help")
     s.text(590, ly, f"{len(helped)} needed host help", 14)
-    s.text(40, ly + 26, f"Orange: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 13, "m")
-    s.text(40, ly + 46, f"Cyan: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
+    s.text(40, ly + 26, f"Pink: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 13, "m")
+    s.text(40, ly + 46, f"Orange: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
     s.save("wu-round5-68.svg")
 
 
