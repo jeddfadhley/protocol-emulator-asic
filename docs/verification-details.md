@@ -34,12 +34,13 @@ on the previous revision (physical, timed gate level, timing closure).
 ## 1. Reference model and lockstep co-simulation (`test/test_cosim.py`)
 
 `sw/pemu/model.py` is a cycle-accurate model of the core, written from
-[isa.md](isa.md) independently of the RTL. It is the oracle for everything
-else.
+[isa.md](isa.md), not from the RTL, by the same author (Claude wrote both).
+A misreading of the spec shared by both would pass. It is the oracle for
+everything else.
 
 The RTL core and the model run side by side. Every clock, the test compares
-pin outputs, bus read data, event flags and **all architectural state of both
-engines**: PC, delay, X, Y, ISR/OSR and their counts, CRC, timers, FIFO
+pin outputs, bus read data, event flags and **all architectural state of all
+three engines**: PC, delay, X, Y, ISR/OSR and their counts, CRC, timers, FIFO
 levels and sticky flags.
 
 - **Constrained random:** each seed fills the instruction memories with random
@@ -50,7 +51,7 @@ levels and sticky flags.
   transfers in both directions on both channels. The packet RAM contents
   are compared too. Every 16-bit word is a legal
   instruction, so random programs exercise the whole encoding space,
-  reserved fields included, and jumps of both opcodes reach all 64 words.
+  reserved fields included, and jumps of both opcodes reach all 64 words of a page.
 - **Pads in both clock halves:** the co-simulation compares the pins the
   chip actually drives in the first and the second half of every clock, so
   half-clock (`late`) writes are checked against the model too.
@@ -71,8 +72,10 @@ levels and sticky flags.
   on USB timing or on what is plugged in, and engine registers, pins and
   flags are read back after every tick. On the previous revision a board
   passed 18,000 ticks (120 program pairs over three seeds, including the
-  skip/wake/add programs above). No v5 lockstep result is recorded yet;
-  two v5 timings have been measured on a Basys 3 ([board-probe.md](board-probe.md)).
+  skip/wake/add programs above). On v5 the board passed 240 ticks (engines 0
+  and 1 only) in the day suite of 9 Dec, and 294,000 and 357,000 ticks on all
+  three engines in two overnight soaks, with a host tool not on main
+  ([verification.md](verification.md), FPGA board row; [board-soak.md](board-soak.md)).
 
 ```
 cd test && make TB=core COSIM_SEEDS=200 COSIM_CYCLES=3000
@@ -107,7 +110,7 @@ music box with their pitches and lengths) is compared with the inputs.
 
 ## 2. Protocol scenarios (`sw/pemu/scenarios.py`)
 
-Real firmware from `sw/programs/` runs against independent device models
+Real firmware from `sw/programs/` runs against our own device models
 (`sw/pemu/periph.py`): a UART terminal, a UART source with framing errors, an
 SPI flash-like slave, an I2C EEPROM with clock stretching and a hang mode,
 WS2812 pulse decoding, and a USB low-speed decoder. The decoder implements
@@ -130,7 +133,7 @@ Each scenario runs twice with identical code:
 | `sd_cmd` | CRC7 from the CRC unit matches SD CMD0/CMD8 (0x95, 0x87) |
 | `i2c` | write, then repeated-START read, ACK/NAK, clock stretching, missing device |
 | `i2c_timeout` | SCL held low: trap fires, bus error flagged, recovery afterwards |
-| `ws2812` | 24 bits with exact 10-tick periods and 3/6-tick high times |
+| `ws2812` | 24 bits with exact 11-tick periods and 3/6-tick high times |
 | `edge_stamp` | edge timestamps differ by exactly the input pulse widths |
 | `single_step` | debug stepping with PC visible after every tick |
 | `program_memory` | a 64-word program: far and near jumps across the halves, a trap into the upper half, PC bit 5 in STATUS; loading engine 1 leaves engine 0's memory alone; IMEM reads as 0 |
@@ -433,7 +436,7 @@ access's count test separately. The check found no counterexample without
 that assumption, which showed it was not needed, so it was dropped:
 only whether the access stalls has to agree. The engine-1 and host-priority pieces are
 covered on the pin-path lemma. To keep the two-chip checks short, they
-search only runs where engine 1 stays off and the host does not read. A
+search only runs where engines 1 and 2 stay off and the host does not read. A
 counterexample found there is still a counterexample.
 
 #### The property in standard terms, and why it is not vacuous
@@ -641,7 +644,7 @@ every one of the 256 byte values pushed at any time in the first 15 clocks
 after start, and every partial frame after that. A cover check confirms
 that a whole frame is reached at clock 95 (so the assertions are not
 vacuous). A checker that expects MSB first fails in 2 seconds. It takes
-about 25 minutes, so it runs on demand, not in CI.
+about 25 minutes and runs in the `formal-programs` CI job.
 
 **Ethernet, to 10 ns.** [`eth_tx_spec.v`](../formal/prog/eth_tx_spec.v)
 does the same for the shipped `eth_tx`. The host queues a frame of 18 bits
@@ -655,8 +658,7 @@ pads show them, so the `late` writes are modelled. It requires:
 
 It passes for every data value (BMC, 135 clocks), and a cover check
 reaches the end of the frame and its TP_IDL at clock 132. A checker whose
-half-bits are 40 ns instead of 50 fails at once. As far as we know, no
-other entry proves 10 Mbit/s Ethernet line coding on its RTL.
+half-bits are 40 ns instead of 50 fails at once.
 
 **Six more programs.** The same method now covers `ws2812`, `spi_master`,
 `uart_rx`, `i2c_master`, `irda_tx` and `sent_rx`. Each spec in
@@ -667,7 +669,7 @@ every value, and every timing within the stated limits.
 
 | Program | Proven (bounded, from reset) | Depth | Time | Cover step |
 |---|---|---|---|---|
-| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 3 ticks (0) or 6 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
+| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 3 ticks (0) or 6 ticks (1), period exactly 11 ticks, then low for good (the latch); the frame starts within 4 clocks | 310 | 2 min | 260 |
 | `spi_master` | Mode 0 at CLKDIV 0, 1, 2 and 3. Two bytes of ANY value (at CLKDIV 0 pushed at ANY clocks). A device returns ANY two bytes and takes ANY time up to the documented 4(CLKDIV+1)-2 clocks after each SCK fall, with garbage on MISO until then. Proven: 8 SCK pulses per byte, high exactly 2 ticks, low exactly 2; MOSI right at every rise, set up at least 1 tick and held at least 2; the program never drives CS or a direction; every byte read is exactly the device's byte, in the FIFO within 2 ticks of its last fall | 90, 150, 215, 285 | 30 min, 16 s, 21 s, 34 s | 79, 142, 206, 270 |
 | `uart_rx` | CLKDIV 3 (32 clocks a bit). A frame of ANY byte and ANY stop bit; every edge ANY clock within +-12 of nominal (37% of a bit, so any baud error up to 3.7% either way, plus jitter; this covers one frame, not frames sent back to back). A good frame gives exactly its byte and no error flag; a low stop bit raises flag 0 and gives no byte | 365 | 12.5 min | 343 (good and bad frame) |
 | `i2c_master` | START, ANY byte, ACK or NAK from the target, STOP, at CLKDIV 0. The target releases ACK up to 3 clocks late and stretches SCL by ANY amount up to 3 clocks after each fall; a second run allows one stretch of up to 8 after every fall. Proven: idle until START; exactly 9 pulses; SDA never moves while SCL is high except START and STOP; the bits MSB first, then the ACK slot with SDA released; STOP, then idle for good. Timing in ticks: t_HD;STA >= 4, t_LOW >= 5, t_HIGH >= 3, t_SU;DAT >= 4, SDA moved only while SCL low and not on its fall, t_SU;STO >= 4. Never drives a line high; no bus error; the RX word is exactly {byte, ACK} | 185, 235 | 33 s, 24 min | 146 |
@@ -686,7 +688,7 @@ CLKDIV, proven in `formal/run.sh`.
 program, or stretches a limit by one clock, and every one must fail. All
 do:
 
-- `ws2812`: a 1 high for 6 ticks instead of 7. Caught in 1 s.
+- `ws2812`: the fixed high write one tick short, so a 0 is high for 2 ticks instead of 3 and a 1 for 5 instead of 6. Caught in 1 s.
 - `spi_master`: the earlier program, which sampled on the rising edge. Caught
   in 1 s: it changes MOSI on the clock SCK falls.
 - `spi_master`: a device one clock slower than 4(CLKDIV+1)-2 (CLKDIV 0).
@@ -811,13 +813,13 @@ Every check above uses device models and decoders written by us, so a
 misunderstanding of a protocol could appear on both sides and pass. This
 check removes that. [`sigrok`](https://sigrok.org), the open-source
 logic-analyser project, maintains protocol decoders written by other
-people from the protocols' specifications. `pemu.independent` runs 27
+people from the protocols' specifications. `pemu.independent` runs 28
 existing scenarios unchanged, records every pin on every clock, and gives
 the trace to sigrok's decoder for that protocol (unmodified, from a pinned
 commit). The decoded values must equal what the scenario sent or received,
 with no warnings.
 
-**All 27 pass**:
+**All 28 pass**:
 
 - UART both ways, SPI host and device, SD card commands, I2C
 - CAN transmit and receive (including the chip's own acknowledgements),
@@ -857,7 +859,7 @@ Notes:
 
   | Decoder | CLKDIV | Real-speed timing | Where |
   |---|---|---|---|
-  | WS2812 | 5 | 1.2 / 1.32 us bits, 360 / 720 ns highs | every run |
+  | WS2812 | 5 | 1.32 us bits, 360 / 720 ns highs | every run |
   | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
   | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
   | 1-Wire | 49 | 1 us ticks | sigrok workflow |
@@ -874,10 +876,11 @@ Notes:
   model tests on every push; the real-speed variants run in the sigrok
   workflow (stand-in and sigrok-cli both) on every CI test run, and
   locally with `--timing real`. WS2812 cannot hit 800 kbit/s exactly at
-  50 MHz (that needs CLKDIV 5.25); CLKDIV 5 gives 833 kbit/s, inside the
-  WS2812B-V5 datasheet limits and well inside what sigrok's decoder
-  accepts.
-- The other 19 checks need no fake sample rate. SPI, SD commands, I2C,
+  50 MHz. At CLKDIV 5 the shipped 11-tick bit is 1.32 us (758 kbit/s) with
+  low times of 960 and 600 ns, inside the WS2812B-V5 datasheet limits and
+  well inside what sigrok's decoder accepts. (The 10-tick, 833 kbit/s
+  waveform shipped until 10 Dec had a 480 ns low and fails V5.)
+- The other 20 checks need no fake sample rate. SPI, SD commands, I2C,
   JTAG, MDIO, I2S, SWD, PS/2 and the encoder are clocked or edge-driven:
   sigrok follows the clock line and has no absolute timing to check. USB
   low speed (both sniffer checks and the device) and CAN run at their real
@@ -899,9 +902,12 @@ about 10 minutes), and for sigrok-cli
 `python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
 `python3 -m pemu.sigrok_cli compare OUT/manifest.json`.
 
-**The real sigrok-cli agrees on 33/33 decoder runs.** All 8 decoders with
+**The real sigrok-cli must agree on every decoder run, or the workflow
+fails.** There are 36: 30 from the 28 checks and 6 from the real-speed
+variants (counted from a local export on 15 Dec). All 8 decoders with
 real-world timing are checked at real speed: 3 on every test run, the other
-5 in the sigrok workflow.
+5 in the sigrok workflow. The sixth real-speed variant is the USB device
+with Linux's own waits.
 
 ### Opening a run in PulseView (`sw/pemu/export_pulseview.py`)
 
@@ -1025,8 +1031,8 @@ Results and the received files, with fingerprints: [`sealed/results/`](../sealed
 
 The checks above ask whether a program is right. This one asks whether it
 could be shorter, and lets a solver write the shorter one. It is also a
-second, independent statement of the engine's semantics: a formula, not a
-simulator.
+second, separately written statement of the engine's semantics (by the same
+author as the model): a formula, not a simulator.
 
 **How it works.** [`engine.py`](../tools/superopt/engine.py) turns one
 engine into a z3 formula, tick by tick, with every instruction word of a
@@ -1071,7 +1077,7 @@ command, output and run time):
 
 | Program | Shipped | Now | Shorter shown impossible? | How the new one was made |
 |---|---:|---:|---|---|
-| WS2812 LED driver | 4 | 4 | yes: no 3-word program gives the shipped exact waveform (yices, and again with z3 over 343 opcode cubes) | - |
+| WS2812 LED driver | 4 | 4 | for the waveform shipped until 9 Dec (10-tick bits, highs of 2 and 7 ticks): no 3-word program gives it exactly (yices, and again with z3 over 343 opcode cubes). Not searched again for the current 11-tick waveform | - |
 | WS2812, looser timing | - | 3 | yes: no 2-word program (yices) | solver, under an *assumed* LED tolerance window (not from a datasheet); checked on the model only |
 | Edge timestamper | 4 | **3** ([`edge_stamp_min`](../sw/programs/edge_stamp_min.pasm)) | yes: no 2-word program | solver |
 | Edge timestamper, may stamp a first falling edge | - | 2 ([`edge_stamp_any_min`](../sw/programs/edge_stamp_any_min.pasm)) | yes: no 1-word program | solver |
@@ -1181,7 +1187,9 @@ All 29 survivors were classified
 
 Five new chip tests kill all eight: **279/300 (93.0%) after adding 5
 tests**, and every non-equivalent mutant is killed. The pre-declared
-271/300 remains the blind score.
+271/300 remains the blind score. Rerun on the lock commit after those
+tests, the same seed gives 282 of 300
+([verification.md](verification.md), section 4a).
 
 ## 8. Memories at power-up: random and X test mode
 

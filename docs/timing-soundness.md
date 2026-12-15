@@ -1,4 +1,4 @@
-# Why the timing tool's verdict holds
+# What the timing tool's verdict rests on
 
 The timing tool ([`sw/pemu/timing.py`](../sw/pemu/timing.py)) says a program
 is **not flagged** when no data value can move its pin writes. This page
@@ -145,11 +145,12 @@ programs is also backed by two checks that share no code with the tool
 | 5 | 4 (n1-n4) | two registers sharing one host symbol |
 | 6 | 4 (m1, m3, m4, m5) | the same through ISR; CRC_FCS not modelled |
 | 7 | 2 (t0, t2) | `pull_thresh=0` taken literally (the hardware reads 16); round 6's ISR root reaching an `mput` |
-| 8 | 2 (a7, t1b) | found on the frozen commit, already closed on this branch: round 6's ISR root again; a threshold of 0 moving an RX push |
+| 8 | 2 (a7, t1b) | found on the frozen commit and closed since: round 6's ISR root again; a threshold of 0 moving an RX push |
 | 9 | 2 (ov, i2c_stream) | a wait on a pin the program writes with data; the shipped `i2c_stream`, counted as qualifying until then, is one |
 | 10 | 8 programs (x1-x3, x5, x6, x8, x10, lc) | a constant pin write whose occurrence or value data decides, then a wait on that pin; the line decoder reading an output back through pins 12-14 |
 
-All of these are closed on this branch: the ISR root by the shared table,
+Every review round from 2 to 10 found new holes, so more may exist. All of
+those listed are closed on main: the ISR root by the shared table,
 CRC_FCS by a configuration field, thresholds of 0 are read as 16, and a
 wait on a data-written pin is flagged. Since round 10 that includes a pin
 written while the copies differ, and a pin read through the line decoder.
@@ -246,8 +247,10 @@ All 17 shipped configurations that write pins and that the tool does not
 flag pass this check (the count is in the summary of
 [timing-table.md](timing-table.md), and
 `test_shipped_unflagged_programs_pass_the_oracle` also runs each of them on
-the oracle). So for the shipped programs the tool's holes, past or future,
-cannot change the headline count; the tool is still needed for programs
+the oracle). Both checks now agree on the 17. That agreement did not
+protect the count before: until round 9 both passed `i2c_stream`, and
+closing that hole in both dropped the count from 18 to 17. A hole the two
+checks share can still change it. The tool is still needed for programs
 outside the shipped set and for the per-tick table.
 
 ## The tool and Theorem P
@@ -274,7 +277,8 @@ values in both runs, which is Theorem P's premise for their own decisions.
 
 A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) (commit `6ad9b957`) checked all 17 configurations
 without assuming that their program decisions agree. It proved the timing
-claim end to end for 9 of 17. The other 8 reached the depth or time limit
+claim end to end for 9 of 17 (7 programs and 2 shortened variants of them,
+`irda_tx_min` and `uart_tx_min`). The other 8 reached the depth or time limit
 without a conclusive result.
 
 | Verdict | Programs |
@@ -376,6 +380,10 @@ prov run (157,464 programs) ran on GitHub on 11 December (table below).
   the alphabets, and programs from them in each counterexample's shape)
   finds holes of every round-3, round-4 and round-5 kind (running past the end, `wake osre`, `jmp` under
   `page`, the word-63 jump, merged `~x`/`::x`, a side-set data loop, two registers sharing one host symbol).
+  **prov** (round 6, 10 words) is the same idea for a host value carried
+  through ISR or CRC. **fb** (round 10, 8 words, 3,500 programs) is a
+  constant pin or register write under a data decision, then a wait on the
+  pin it drives; only the two feedback environments can show its holes.
 - The same file holds a differential fuzz. It generates random small
   programs and configurations. For each pin-writing program the tool does
   not flag, it runs the model with 3 environments and 6 data values each and
@@ -434,9 +442,10 @@ These runs bound the tool on short programs from fixed sets. They do not prove i
   Nothing checks by machine that it is complete.
 - **Programs that write no pins** are not checked. Their flag and FIFO changes
   are part of the environment of the engines that read them.
-- **The bounds.** The exhaustive check so far covers programs of 2, 3 or 4
-  instructions over its alphabets, 16 data values, 3 environments and 64
-  ticks. Longer programs, other operands, other data values and longer runs
+- **The bounds.** The exhaustive check so far covers free-alphabet programs
+  of 2, 3 or 4 instructions and three fixed-shape families of 8, 9 and 10
+  instructions (`fb`, `regs`, `prov`), with 16 data values, 5 environments
+  and 64 ticks. Longer programs, other operands, other data values and longer runs
   are covered only by the argument above and the random fuzz. In the check
   the tool's state limit is 4,000 (its own is 200,000), so programs with long
   constant loops stop as INCOMPLETE and are counted, not checked.

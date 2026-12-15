@@ -6,6 +6,15 @@ nobody chose, using only the manual? Earlier generality tests (in
 who designed the chip, and judged by device models they also wrote. This one
 removes both.
 
+Note added 15 Dec 2026 (the question and rules below are left as committed):
+"only the manual" in the question is shorthand. Rule 2 lists what an agent
+could read: the manual, the example programs, the assembler and reference
+model, the judge with its example attempt, and the sigrok decoder's source.
+In rule 4, "the designers' own code takes no part in the verdict" holds for
+the decoder only: the model that makes the trace, `judge.py` and the first
+decoder runner are ours, sigrok-cli repeats the decode (amendments below),
+and the grade and its reason are set by hand.
+
 These rules were committed **before** the protocols were drawn. They will not
 change after the draw; anything we learn goes in the results, not here.
 
@@ -397,7 +406,9 @@ clock, exactly as the judge records them, and:
    judge.py's rule.
 3. **Gate level**: the same attempt on the netlist of gds run
    [47723215536](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47723215536)
-   (commit `9cb8030`; `src/` and `macro/` are unchanged since), Icarus,
+   (commit `9cb8030`, an earlier netlist: `src/` has changed since, the pad
+   fix included, so this is not the submitted netlist, which is gds run
+   48342849016), Icarus,
    functional cell models without delays, SRAM macros' vendor model. Its
    pins are compared with the RTL's trace clock for clock, and decoded.
    **Capped at 1,000,000 clocks**: attempts longer than that are compared
@@ -421,7 +432,8 @@ on `65634bd`, before the last pad fix
 of 30** (test 1's ten, test 2's ten, test 1's v5 run's ten), 100.6 million
 clocks compared in all, with no difference in any pin or any host read.
 **The gate-level netlist equals the RTL on every clock compared: 30 of
-30** (23 attempts in full, 7 on their first million clocks). No chip or
+30**, on that earlier netlist (23 attempts in full, 7 on their first million
+clocks; in 5 of those 7 no message completes inside the cap). No chip or
 model bug was found.
 
 **The decoder's verdict on the chip's trace: 18 of 20 official attempts
@@ -431,7 +443,7 @@ the model given the same host traffic. The cause is the host, not the chip:
 
 - Both attempts feed the transmit FIFO from the host, one SPI write per
   FIFO word, while the protocol runs. The judge's model bench does a host
-  write in 1 clock; over SPI a write takes about 220 clocks. lfast drains a
+  write in 1 clock; over SPI a write takes about 200 clocks. lfast drains a
   16-bit word every 160 clocks (10 clocks per bit), FlexRay a byte every 50
   (two BSS bits plus 8 data bits at 5 clocks per bit), so a two-byte FIFO
   word every 100. Over SPI the FIFO runs dry in the middle of frames,
@@ -485,7 +497,7 @@ the RTL rerun part of the verdict for this reason.
 | test 1, v5 run: `sda2506` | yes, 58 reads | PASS, 16/16 | yes, 20,401 clocks | PASS, 16/16 | 20,401 |
 | test 1, v5 run: `microwire` | yes, 34 reads | PASS, 233/233 | yes, 27,539 clocks | PASS, 233/233 | 27,539 |
 
-*RTL clocks* are more than the judge's: every host access takes about 220
+*RTL clocks* are more than the judge's: every host access takes about 200
 clocks over SPI instead of 1. *Prefix*: the gate-level run stopped at the
 cap; its pins equal the RTL's for every clock it ran, and the texts that
 fit in it decoded correctly (for most of the long attempts none fits: the
