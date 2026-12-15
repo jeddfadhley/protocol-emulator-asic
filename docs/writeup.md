@@ -47,20 +47,20 @@ The kit included a task sheet, manual, assembler, model and runner. Hidden tests
 | Round | Programmer saw | Predicted passes and range | Passed | Simulation |
 |---|---|---|---|---|
 | [Round 5, Claude](../stranger/ROUND5-RESULTS.md) | Kit, no examples or judge | 50, 42 to 58 | **65 of 68** | Model, sigrok, limits, RTL |
-| [Claude receivers](../stranger/RECEIVE-RESULTS.md) | Kit | 3 | 8 of 8 | Model, RTL |
+| [Claude receivers](../stranger/RECEIVE-RESULTS.md) | Kit | 3, 1 to 5 | 8 of 8 | Model, RTL |
 | [GPT receivers A](../stranger/XVENDOR-RESULTS.md) | Kit, tests already public outside it | 6, 4 to 8 | 8 of 8 | Model, RTL |
 | [GPT receivers B](../stranger/XVENDOR-RESULTS.md) | Kit | 17, 11 to 23 | **29 of 30** | Model, RTL |
 | [Invented, Claude](../stranger/INVENTED-RESULTS.md) | Kit | 21, 14 to 27 | 27 of 30 | Model, RTL |
 | [Invented, GPT](../stranger/results-invented/TABLE.md) | Same tasks | 19, 12 to 27 | 23 of 30 | Model, RTL |
 | [Earlier transmitters, five rounds](verification.md#blind-tests-rounds-and-counts) | Shipped examples, judge, decoder source | — | 67 of 68 with retries | Python model |
 
-Round 5 and phase B beat their ranges. In Round 5 only `avr_pdi` needed host help. `spi` and `wiegand` failed on RTL.
+Round 5, the Claude receivers and phase B beat their ranges. In Round 5 only `avr_pdi` needed host help. `spi` and `wiegand` failed on RTL.
 
 Before each draw, the cross-vendor reviewer [reported no host help or breaches](../stranger/XVENDOR-RESULTS.md). [Literal scoring differs](#rests-on-our-own-reading).
 
 Chronium already had programs for 18 earlier targets. With retries, 49 of 50 new targets passed on the model. [46 of 50 passed both model and RTL](../stranger/RTL-SPI-ALL-RESULTS.md). Two model passes used host help. Ubuntu’s [packaged `0.5.3`](../stranger/SWEEP-RESULTS.md) lists fewer decoders with `sigrok-cli -L`.
 
-Claude invented 36 protocols and published their hashes. A public draw picked thirty. [RTL matched the model every clock for all 60 hand-ins](../stranger/results-invented/rtl-verdicts.txt). None failed outright. Every miss earned “pass with host help”. The host [preloaded packet RAM with a constant lookup table](../stranger/results-invented/review.md). I predicted four shared misses. The three misses were receivers, `f03b`, `f05b` and `f18b`. The [manual](programming.md) now explains how firmware fills tables.
+Claude invented 36 protocols and published their hashes. A public draw picked thirty. [RTL matched the model every clock for all 60 hand-ins](../stranger/results-invented/rtl-verdicts.txt). None failed outright. Every miss earned “pass with host help”. The host [preloaded packet RAM with a constant lookup table](../stranger/results-invented/review.md). I predicted four shared misses. The three shared misses were receivers, `f03b`, `f05b` and `f18b`. The [manual](programming.md) now explains how firmware fills tables.
 
 [RTL totals](protocol-coverage.md#rules) include host-assisted passes. LIN and MIDI count separately from UART.
 
@@ -193,7 +193,7 @@ On a Basys 3 FPGA, Chronium exchanged data with real devices over all nine proto
 | [JTAG](lab-2026-12-14.md#jtag) | ESP32 | BYPASS failed | Passed after host tool split scans |
 | [SWD](lab-2026-12-14.md#swd) | RP2040 | IDs and ROM word | — |
 | [PS/2](lab-2026-12-14.md#ps2) | PIC24 bridge | First rerun FAIL | Second passed after typo fix. LED errors unexplained |
-| [CAN](lab-2026-12-14.md#can) | Teensy, TI C2000 | Teensy TX FAIL, RX GO. C2000 [FAIL](../test/board/2026-12-14-lab/can-chosen-c2000/README.md) | Teensy TX GO. [C2000 GO](../test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md), 24 of 24 frames |
+| [CAN](lab-2026-12-14.md#can) | Teensy, TI C2000 | Teensy TX FAIL, RX FAIL. C2000 [FAIL](../test/board/2026-12-14-lab/can-chosen-c2000/README.md) | Teensy TX GO, RX GO with a revised sender. [C2000 GO](../test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md), 24 of 24 frames |
 
 The [C2000 host test](../test/board/declarations/2026-12-14-can-chosen-c2000.md) recorded FAIL, then GO on rerun 1 after the bus pull-up was connected. Chronium decoded and acknowledged every frame. The transmit error counter stayed at zero.
 
@@ -235,7 +235,7 @@ Loopback needs none. Transceivers connect through Pmods.
 
 I wish I’d timed the [host link](../stranger/ROUND6-BOARD-RESULTS.md) sooner. Reads took 16 ms.
 
-- [Gate simulation](verification.md#3-two-bugs-found-by-verification) caught a pin dropping on reset release.
+- [Gate simulation](verification.md#3-two-bugs-found-by-verification) caught a pin dropping as reset released it.
 - WS2812 decoded but [failed V5](verification.md#records-behind-the-write-up). The [11-tick replacement passed](../test/board/2026-12-14-lab/swap3/README.md).
 - Tests caught [271 of 300 mutations](../README.md#claims-evidence-rerun) as declared and [282 of 300](verification.md#4a-the-tool-chosen-mutants-that-survived) on final RTL. Of the 18 left, 15 cannot change the chip's behaviour (12 proved by an equivalence check, 3 argued) and 3 were test gaps, now closed.
 
@@ -253,7 +253,7 @@ I wrote no code. I made decisions, ran the 14 December bench and board reruns, a
 
 [`Claude Opus 5.5`](ai-usage.md) built most hardware, software, tests and proofs. `Claude Fable 5.2` proposed designs and reviewed claims. OpenAI’s GPT `gpt-6.3-astra` via Codex wrote much of this write-up, all thirty-eight cross-vendor hand-ins and thirty invented-round hand-ins. GPT contributed RTL, timing, layout and proofs.
 
-I used flat Claude and ChatGPT subscriptions. [Blind-round logs](../stranger/ROUND5-SESSIONS.md) show list prices. I paid no API bills. GitHub Actions was free for a public repository. Private runs used my own PCs.
+I used flat Claude and ChatGPT subscriptions. The AI cost about $2,000 by my estimate, and the [blind-round sessions](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ai-usage.md#costs) within that would have been about $300 at list API prices. I paid no API bills. GitHub Actions time worth about $1,800 at list price was free for a public repository. Private runs used my own PCs.
 
 ## Limits
 
@@ -275,7 +275,7 @@ I used flat Claude and ChatGPT subscriptions. [Blind-round logs](../stranger/ROU
 
 ### Never tested
 
-- **Silicon.** The [demo-board loader](tt-demoboard.md) ran only in simulation. Static timing uses IHP’s Liberty files. [Greyhound](https://github.com/mole99/greyhound-ihp-bringup) ran its CPU with `1024x16` RAM on SG13G2 without a published memory test. A [smaller SRAM](https://tinytapeout.com/chips/ttihp0p2/039) passed a read/write test. I found no `512x16` result, no SG13CMOS5L result and no access-time measurements.
+- **Silicon.** The [demo-board loader](tt-demoboard.md) ran only in simulation. Static timing uses IHP’s Liberty files. [Greyhound](https://github.com/mole99/greyhound-ihp-bringup/tree/main/greyhound_v1) ran its CPU with `1024x16` RAM on SG13G2 without a published memory test. A [smaller SRAM](https://tinytapeout.com/chips/ttihp0p2/039) passed a read/write test. I found no `512x16` result, no SG13CMOS5L result and no access-time measurements.
 - **UART streams.** The proof covers one frame. [Gapless streams fail](uart-rx-limits.md) above `+1.3%` in simulation. A `0.4`-bit gap restores the single-frame range.
 - **Reload.** Only engine two, never at gate level. During five off-record trials I fixed checker overrun and [amended the declaration](../test/board/declarations/2026-12-14-swap3.md) before recording. Resolution was ten nanoseconds, five for UART. No LEDs. Reset gap untested. Only simulation checked chip select.
 - **Host help.** The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing.

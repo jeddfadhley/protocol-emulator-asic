@@ -558,6 +558,16 @@ N["sweep-pairwise"], = (f"{p}%" for p in _grab(_sw + "REPORT.md", r"\(([\d.]+) %
 N["sweep-rtl"], = _grab(_sw + "RTL-SAMPLE.md", r"\*\*Result: (\d+ of \d+) PASS")
 N["sweep-rtl-run"], = _grab(_sw + "RTL-SAMPLE.md", r"Run: \[(\d+)\]")
 N["sweep-controls"], = _grab(_sw + "ACCEPTED-CONTROL.md", r"gives (\d+ of \d+) controls rejected")
+# Receive round's predicted range (stranger/RECEIVE-RESULTS.md) and the costs the owner approved on 15 Dec (docs/ai-usage.md,
+# "Costs": the AI and CI figures are the owner's; the blind-round figure rounds the recorded list-price total there).
+N["receive-range"], = _grab("stranger/RECEIVE-RESULTS.md", r"prediction: 3 of 8, range (\d+ to \d+)")
+N["cost-ai"], = _grab("docs/ai-usage.md", r"\*\*AI: about (\$[\d,]+), the owner's estimate\.\*\*")
+N["cost-blind-list"], = _grab("docs/ai-usage.md", r"\*\*Blind-round sessions: about (\$[\d,]+) at list API prices\.\*\*")
+N["cost-ci-list"], = _grab("docs/ai-usage.md", r"\*\*GitHub Actions: about (\$[\d,]+) at list price")
+_cost_rows = re.findall(r"^\| [^|*]+\| (\d+) \| ([\d.]+) \|", (_ROOT / "docs/ai-usage.md").read_text().split("## Costs", 1)[1].split("\n## ", 1)[0], re.M)
+_cost_total = _grab("docs/ai-usage.md", r"\| \*\*Total\*\* \| \*\*(\d+)\*\* \| \*\*([\d.]+)\*\* \|")
+assert sum(int(n) for n, _ in _cost_rows) == int(_cost_total[0]) and f"{sum(float(c) for _, c in _cost_rows):.2f}" == _cost_total[1], "ai-usage.md cost table does not add up"
+assert _grab("stranger/ROUND5-SESSIONS.md", r"\| \*\*total\*\* \| (\d+) \| \*\*([\d.]+)\*\*") in _cost_rows, "ai-usage.md Round 5 cost row differs from ROUND5-SESSIONS.md"
 # Spec judges (docs/spec-judges.md) and the spec audit (docs/spec-audit.md): layer 1 of the timing story.
 N["spec-within"], N["spec-violate"], N["spec-nospec"] = _grab(
     "docs/spec-judges.md", r"\*\*Summary: (\d+ of \d+) pin-driving programs meet every checked limit[^;]*; (\d+) violate[^;]*; (\d+) have no")

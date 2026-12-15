@@ -119,6 +119,25 @@ example how to build the memories, or at which corner to sign off timing)
 and recorded the reasons in the commit messages and in
 [verification.md](verification.md).
 
+## Costs
+
+Added 15 December 2026. The first and third figures are the owner's, not records kept in this repository.
+
+- **AI: about $2,000, the owner's estimate.** All of it went through flat Claude and ChatGPT subscriptions. There were no pay-per-use API bills. A subscription keeps no per-project bill, so this is an estimate.
+- **Blind-round sessions: about $300 at list API prices.** The recorded sessions come to $298.25 over 185 sessions (table below). This sits inside the estimate above. It is not the project total, and it was not paid: it is what Claude Code reports as `total_cost_usd`, the list-price equivalent of a subscription session.
+- **GitHub Actions: about $1,800 at list price, of which the owner paid $0.** The owner's billing page on 15 December showed $1,787.70 gross for this repository and $0.08 for the private build repository. GitHub does not charge for Actions on a public repository, and the private runs used the owner's own PCs as runners.
+
+| Blind round | Sessions with a recorded cost | Cost (USD, list) | Record |
+|---|---:|---:|---|
+| Round 3 | 19 | 24.40 | the last `total_cost_usd` of each transcript in [transcripts-round3/](../stranger/transcripts-round3/) |
+| Round 4 | 8 | 11.39 | the same, in [transcripts-round4/](../stranger/transcripts-round4/) |
+| Receive round | 18 | 30.75 | [RECEIVE-RESULTS.md](../stranger/RECEIVE-RESULTS.md#sessions) |
+| Round 5 dry run | 2 | 1.52 | [ROUND5-PREREG.md](../stranger/ROUND5-PREREG.md#cost-and-schedule) |
+| Round 5 | 138 | 230.19 | [ROUND5-SESSIONS.md](../stranger/ROUND5-SESSIONS.md) |
+| **Total** | **185** | **298.25** | |
+
+No cost was recorded for tests 1 and 2 and the sweep (48 sessions, whose transcripts carry no cost field), for the cross-vendor and invented-protocols rounds, for the sealed ChatGPT tests, or for any development session.
+
 ## Reviewing the December instruments
 
 The last four features (the timing X-ray, the bit-error-rate tester,
