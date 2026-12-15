@@ -385,6 +385,9 @@ def write_witness(out, folder, names, source, units, ledger, title, summary, not
             continue
         _save_gz_json(w.path(f"units/{name}/ref.json.gz"), ref_record(out, name))
         w.add_file(recp, f"units/{name}/record.json.gz")
+        plan = _load_gz_json(recp).get("window_plan")
+        if plan:
+            w.note(f"{name}: windows {plan} only (simulation); counts and CRCs cover every clock")
         if res.get("divergence"):
             w.add_text(f"units/{name}/first-divergence.json", json.dumps(res["divergence"], indent=1) + "\n")
         u = by.get(name)
