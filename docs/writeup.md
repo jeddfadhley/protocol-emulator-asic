@@ -6,7 +6,7 @@ A program can send the right bits in the right order and still garble a message.
 
 Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeout. A protocol tells devices how and when to talk to each other. To teach Chronium a new one, you load a program.
 
-In a Chronium program, the instructions set the moments when a pin can change. The data only decides whether it does. Proofs show this for [17 of the 48 programs that drive pins](ni-all2-results.md).
+A Chronium program can be written so that its instructions set the moments when a pin can change. The data then only decides whether it does. Proofs show this for [17 of the 48 programs that drive pins](ni-all2-results.md).
 
 Could a stranger teach it a protocol nobody had planned for? Fresh AI agents tried, with just a manual and programming tools. In simulation, **[65 of 68 transmitters](../stranger/ROUND5-RESULTS.md) passed on the first attempt**.
 
@@ -24,17 +24,17 @@ The [submission summary](judges.md) gives the evidence in five minutes, and the 
 
 One blind agent was assigned a protocol called Maple Bus. Its [transmitter](../stranger/maple_bus-r5/handin.py) has to combine every byte of a message using an operation called XOR. The result is a checksum, a value the receiver uses to check the message.
 
-Chronium has no XOR instruction. The agent spotted a way around that and programmed Chronium’s checksum unit to do the XOR instead. The decoder, which reads the signal back as data, [accepted the result](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
+Chronium has no XOR instruction. The agent programmed Chronium’s checksum unit to do the XOR instead. The decoder, which reads the signal back as data, [accepted the result](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
 ### What the agents could see
 
-Maple Bus was part of a blind test called [Round 5](../stranger/ROUND5-PREREG.md#procedure). Each agent got a manual, programming tools and one assignment, with no memory of the project and no example programs.
+Maple Bus was part of a blind test called [Round 5](../stranger/ROUND5-PREREG.md#procedure). Each agent got a manual, programming tools and one assignment, with no memory of the project, no example programs and no decoder source code.
 
-The assignments came from sigrok, a toolkit for analysing recorded signals. Each agent wrote a transmitter for one of its 68 raw logic decoders without seeing the decoder’s source code.
+Each assignment was a transmitter for one of the 68 raw logic decoders in sigrok, a toolkit for analysing recorded signals.
 
 To pass, the signal had to meet timing limits and decode in sigrok. The program also had to run unchanged on the Verilog description of the chip’s hardware, or RTL.
 
-I predicted 50 passes and published that prediction before the test. In all, 65 of 68 passed without help from the host computer. Two of the others failed on the RTL. The last one needed the host’s help. The [median programming session](../stranger/ROUND5-EFFORT.md) took `8.3 minutes`.
+I published a prediction of 50 passes before the test. In all, 65 of 68 passed without help from the host computer. Two others [failed on the RTL](../stranger/ROUND5-RESULTS.md), and the last needed the host’s help. The [median programming session](../stranger/ROUND5-EFFORT.md) took `8.3 minutes`.
 
 <a id="not-only-protocols"></a>
 
@@ -48,7 +48,7 @@ Chronium has three small processors called engines, each running a program from 
 
 The [instructions](isa.md) follow the RP2040’s programmable input/output system, or PIO. An engine can set a pin high or low, send a bit or jump to another instruction.
 
-Each engine has its own checksum unit, the hardware behind the Maple Bus trick. An engine can therefore check and acknowledge a CAN message, called a frame, on its own. Beyond PIO, Chronium adds the checksum units, a shared packet memory, receive decoders and wait timeouts. The [comparison with PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) lists the rest.
+Beyond PIO, each engine has its own checksum unit, the hardware behind the Maple Bus trick. An engine can therefore check and acknowledge a CAN message, called a frame, on its own. Chronium also adds a shared packet memory, receive decoders and wait timeouts. The [comparison with PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) lists the rest.
 
 <a id="two-protocols-at-once"></a>
 
@@ -80,15 +80,15 @@ The instruction that pulls the wire low takes one tick, then waits seven more. T
 
 The stop bit lasts eight ticks too, counting the instructions that reset the counter and fetch the next byte. If that byte arrives late, `pull` waits with the line high.
 
-The assembler translates the program into instructions and prints a [timing table](timing-table.md). Try changing the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) to see which edges disappear.
+The assembler prints a [timing table](timing-table.md) for each program. Try changing the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html) to see which edges disappear.
 
 ## Does it keep time?
 
 Imagine two copies of Chronium running the same program with different data. At the same tick, one copy might keep a pin high while the other pulls it low. Can changing the data move the write itself to another tick?
 
-The assembler’s [timing tool](timing-soundness.md) looks for programs whose writes stay on schedule. It passed 17 of the 48 programs that drive pins, so they carry the timing guarantee. The tool itself is tested but unproved, so each program it picked was checked separately on the RTL. Each proof covers one configuration, every pair of data streams and runs of any length.
+The assembler’s [timing tool](timing-soundness.md) looks for programs whose writes stay on schedule. It passed 17 of the 48 programs that drive pins. The tool itself is tested but unproved, so the timing guarantee for those 17 rests on a separate RTL proof of each. Each proof covers one configuration, every pair of data streams and runs of any length.
 
-The [first run](ni-all-results.md) proved the claim for nine programs and left eight undecided. The agents tailored a [second attempt](ni-all2-results.md) to those eight, following a [plan](../formal/niall2/PRENOTE.md) published before the run. They supplied extra facts to help the proof software, which had to prove those facts too. This time all eight proofs succeeded.
+The [first run](ni-all-results.md) proved the claim for nine programs and left eight undecided. A [second attempt](ni-all2-results.md) on those eight followed a [plan](../formal/niall2/PRENOTE.md) published before the run. The agents gave the proof software extra facts, which it also had to prove. This time all eight proofs succeeded.
 
 The proofs cover UART transmit and, on the second attempt, the SPI controller. In the other competition protocols, the data or the host’s command can change the timing. For example, I²C can stretch a clock pulse, and PS/2 follows the device’s clock. Those programs get [timing tests](../sw/tests/TIMING-ALL72-RESULTS.md) and checks against [published specifications](spec-judges.md).
 
@@ -98,7 +98,7 @@ The proofs cover UART transmit and, on the second attempt, the SPI controller. I
 
 ## Measured on an FPGA board
 
-Chronium hasn’t been fabricated. A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in for the chip’s. It exchanged data with real devices over all nine competition protocols.
+A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in for the chip’s. It exchanged data with real devices over all nine competition protocols.
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
 
@@ -112,7 +112,7 @@ SPI, JTAG and CAN failed at first and passed on reruns. **PS/2 remains a FAIL un
 
 The board also ran 37 transmitters from earlier blind rounds while a logic analyser recorded the signals on its pins. Unlike Round 5, those rounds let agents read decoder source code.
 
-In simulation, reads from the host link took less time than they did on the board. On the board, some programs ran out of data halfway through a frame. In Round 8, `send()`, the host call that supplies data, switched to packet RAM and DMA. Each row shows a separate result for the same set of transmitters.
+Reads from the host link took longer on the board than in simulation, so some programs ran out of data halfway through a frame. In Round 8, `send()`, the host call that supplies data, switched to packet RAM and DMA.
 
 | Board replay | How `send()` fed the engines | Decoded |
 |---|---|---|
@@ -121,7 +121,7 @@ In simulation, reads from the host link took less time than they did on the boar
 | [Round 7d](lab-2026-12-14.md#round-7d), a partial rerun | Word by word from the host | 27 of 37 |
 | [Round 8](../stranger/ROUND6B-RESULTS.md), recorded as Round 6B | Packet RAM and DMA | 36 of 37 |
 
-I predicted 34 before Round 8 ran. A second check, sigrok’s own command-line tool, agreed on every Round 8 result. The Round 8 count is never added to the earlier counts.
+I predicted 34 before Round 8 ran. A second check, sigrok’s own command-line tool, agreed on every Round 8 result. Each row is a separate result for the same transmitters, so the counts are never added.
 
 <a id="hardware-and-area"></a>
 
@@ -141,13 +141,13 @@ A separate proof showed that the layout read back from the final file [matches t
 
 ## Limits
 
-No chip has been made. Every result comes from simulation or from the same RTL on an FPGA. The timing guarantee covers 17 of the 48 programs that drive pins. A tool that is tested but unproved picks them.
+No chip has been made. Every result comes from simulation or from the same RTL on an FPGA. The timing guarantee covers 17 of the 48 programs that drive pins. A tool that is [tested but unproved](timing-soundness.md) picks them.
 
-The blind rounds tested what a fresh agent could do, but Claude Opus played every role. Agents from the same AI family set the tasks, wrote the transmitters and reviewed the results. GPT joined only in [later rounds](../stranger/XVENDOR-RESULTS.md).
+In the blind rounds, Claude Opus agents set the tasks, wrote the transmitters and reviewed the results. GPT joined only in [later rounds](../stranger/XVENDOR-RESULTS.md).
 
-Judging of Round 5 began [three days late](../stranger/ROUND5-DEVIATIONS.md), when the test inputs were already public. Three passes needed a rerun after a fault in the test rig. To see what the checks might miss, the agents altered signals on purpose. [Six wrong signals](../stranger/ROUND5-CONTROLS-RESULTS.md) passed every check in Round 5.
+Judging of Round 5 began [three days late](../stranger/ROUND5-DEVIATIONS.md), when the test inputs were already public. Three passes needed a rerun after a fault in the test rig. To see what the checks might miss, the agents altered signals and programs on purpose. [Six wrong signals](../stranger/ROUND5-CONTROLS-RESULTS.md) passed every check in Round 5.
 
-UART receive failed at its fastest tested rate when stray bytes appeared for [reasons still unknown](uart-rx-limits.md). In the [board tests](verification.md#4-known-limits), CAN ran without the transceivers that send and receive signals on the bus. Ethernet used logic wires and USB missed electrical requirements. The layout proof excludes memory contents. The loader for the Tiny Tapeout demo board has not run on that board. The counted engine-swap run followed five trial runs, a fix to the checker and a change to the test plan.
+UART receive failed at its fastest tested rate when stray bytes appeared for [reasons still unknown](uart-rx-limits.md). In the [board tests](verification.md#4-known-limits), CAN ran without bus transceivers, Ethernet used logic wires and USB missed electrical requirements. The layout proof excludes memory contents. The loader for the Tiny Tapeout demo board has not run on that board. The counted engine-swap run followed five trial runs, a fix to the checker and a change to the test plan.
 
 ## How I used AI
 
