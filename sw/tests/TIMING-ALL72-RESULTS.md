@@ -7,6 +7,8 @@ guarantee stays "17 of the 48 shipped programs that drive pins".
 
 ## Runs
 
+The declared run used a private runner, so its run page is not public. The harness, rule and seed are in this repository: `python3 tests/timing_all72.py record OUT`, then `run OUT --jobs N`, `controls OUT` and `summary OUT` (from `sw/`, as the file header says) repeat it; the declared run took 1 h 17 min on 12 workers.
+
 - Declared run: private home-PC runner, `jeddfadhley/pemu-builds` run 49037909268 (workflow
   `timing-all72.yaml`), harness at `eed09d3a`, seed 20261213, 12 workers. Wall time 1 h 17 min
   (record 45 s, controls 46 s). Peak memory 2.6 GB. No harness crash and no decoder assertion.
