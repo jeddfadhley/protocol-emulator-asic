@@ -73,7 +73,7 @@ def run(link, out, argv=None, a=None, rates=RATES, total=1 << 20, seed=101, send
                     "(verdict FAIL: stray bytes before one block at 1,562,500 Bd in a warm run).")
     chip = devbus.open_chip(link)
     hz = ev.board(link, chip)
-    ev.log(f"debugprobe UART TX GP4 (D9) -> Chronium uart_rx on pin {rx_pin}"
+    ev.log(f"sender ({getattr(a, 'peer_board', None) or 'debugprobe on a XIAO RP2040'}) UART TX -> Chronium uart_rx on pin {rx_pin}"
            + (" (JC1)" if rx_pin == 9 else ""))
     results = []
     try:
@@ -89,7 +89,7 @@ def run(link, out, argv=None, a=None, rates=RATES, total=1 << 20, seed=101, send
     for k in ("byte_errors", "framing_blocks", "rx_overflow_blocks", "short_blocks", "stray_bytes"):
         ev.limit(f"{k.replace('_', ' ')}, every rate", 0, 0, "", rule, ["rates"], k)
     ev.limit("bytes received, every rate", total, total, "", rule, ["rates"], "bytes_received")
-    ev.log(("GO" if go else "NO-GO") + f": {len(rates)} rates x {total:,} bytes, debugprobe -> Chronium")
+    ev.log(("GO" if go else "NO-GO") + f": {len(rates)} rates x {total:,} bytes, sender -> Chronium")
     ev.save(result={"go": go}, rates=results)
     return 0 if go else 1
 

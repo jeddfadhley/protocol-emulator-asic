@@ -11,7 +11,10 @@ test_stranger_rtl.py); CLI holds each attempt's sigrok-cli 0.7.2 comparison
 The list and order are stranger/rtl-spi-all.txt. An attempt passes only if
 the scenario ran to the end on the RTL, the stand-in decoder says PASS on the
 RTL trace and sigrok-cli 0.7.2 says PASS on the same trace (judge.py's rule
-for both). Exit status 1 if any RTL clock differed from the reference model.
+for both). Exit status 1 if any RTL clock differed from the reference model,
+if any attempt has no RTL result, or if fewer than --expect attempts pass
+(default 65, the published result of run 48439202059 in
+stranger/RTL-SPI-ALL-RESULTS.md).
 """
 import argparse
 import json
@@ -20,6 +23,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXPECT_PASS = 65        # stranger/RTL-SPI-ALL-RESULTS.md: 65 of 68
 CLK_HZ = {"dcf77": 10_000, "ir_nec": 1_000_000, "ir_irmp-r4": 2_000_000}  # declared in attempt.py
 
 
@@ -49,6 +53,8 @@ def main():
     ap.add_argument("up")
     ap.add_argument("cli")
     ap.add_argument("--run", default="")
+    ap.add_argument("--expect", type=int, default=EXPECT_PASS,
+                    help="fewest passes that count as a good run (default %(default)s)")
     a = ap.parse_args()
     rows, npass, mismatch, missing = [], 0, [], []
     for rnd, p in attempts():
@@ -87,7 +93,9 @@ def main():
     if missing:
         print(f"\nNo RTL result: {', '.join(missing)}")
     print(f"\nRTL differs from the reference model: {', '.join(mismatch) if mismatch else 'none'}.")
-    sys.exit(1 if mismatch else 0)
+    if npass < a.expect:
+        print(f"\nFewer passes than expected: {npass} < {a.expect}.")
+    sys.exit(1 if (mismatch or missing or npass < a.expect or n == 0) else 0)
 
 
 if __name__ == "__main__":

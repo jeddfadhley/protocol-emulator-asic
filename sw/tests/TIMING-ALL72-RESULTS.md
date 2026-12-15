@@ -15,6 +15,10 @@ The declared run used a private runner, so its run page is not public. The harne
 - Rerun of 6 programs after two harness bugs (Deviations 1 and 2): harness at `d5efbb85`, same
   seed, Mac, 2 workers, 27 min. The programs are `dshot`, `pdm_mic`, `prbs_tx`, `spi_fast`,
   `replay`, `replay_ir`. Their declared-run results are replaced. Nothing else was rerun.
+- Rerun of 2 programs after a firmware change (fix-tools, 14 Dec): `spi_device` (pushes with
+  `push iffull noblock`, no autopush) and `can_rx_line` (DLC capped at 8). Same harness and seed,
+  Mac, 2 workers. Both keep their verdicts; `can_rx_line` now has 9 coverage targets, 7 not reached.
+  Their earlier results are replaced. Nothing else was rerun.
 
 ## Positive controls (all seen)
 
@@ -76,7 +80,7 @@ The declared run used a private runner, so its run page is not public. The harne
 | Program | Reached | Uncovered program counters | Result on the code reached |
 |---|---|---|---|
 | `vga_sync` (A) | 8 of 20 | 34, 35, 38, 39, 42, 43, 46, 47, 50, 51, 57, 58 (vertical blanking: the window is under one frame) | A, no movement |
-| `can_rx_line` (C) | 2 of 8 | 12, 23, 25, 28, 35, 37 | C, vacuous (no TX taken) |
+| `can_rx_line` (C) | 2 of 9 | 12, 18, 26, 28, 31, 38, 40 | C, vacuous (no TX taken) |
 | `usb_ls_dev` (C?) | 38 of 39 | 221 | the payload moved edges in the `usb_device_enum` trace (up to 1,952 ticks of instruction schedule; kinds 1, 2); no movement elsewhere |
 | `usb_ls_hid` (C?) | 39 of 40 | 221 | the same in the `usb_hid_keyboard` trace (up to 1,354 ticks) |
 | `drums` (D) | 11 of 22 | 92, 93, 95, 96, 102, 200, 202, 203, 209, 211, 219 | D (moves, as expected) |
@@ -92,7 +96,7 @@ Max shift = the largest instruction-schedule envelope Δ over the environments. 
 | `autobaud` | N/A | N/A | no pins | 0 | 0 | - | 0 | - | 0.4 |
 | `bert_rx` | N/A | N/A | no pins | 0 | 0 | - | 0 | - | 0.4 |
 | `can_rx` | C | C (vacuous: no TX payload taken) | flagged | 8 | 2240 | - | 0 | - | 309.9 |
-| `can_rx_line` | C | not exercised (C (vacuous: no TX payload taken) on the code reached) | flagged | 8 | 2240 | - | 0 | 6 | 326.1 |
+| `can_rx_line` | C | not exercised (C (vacuous: no TX payload taken) on the code reached) | flagged | 8 | 2240 | - | 0 | 7 | 232.0 |
 | `can_tx` | C | C | flagged | 8 | 2240 | - | 0 | - | 279.4 |
 | `conductor` | N/A | N/A | no pins | 0 | 0 | - | 0 | - | 0.5 |
 | `dac` | A | A | not flagged | 6 | 5952 | - | 0 | - | 1221.8 |
@@ -140,7 +144,7 @@ Max shift = the largest instruction-schedule envelope Δ over the environments. 
 | `sd_cmd` | A | A | not flagged | 6 | 5952 | - | 0 | - | 1261.0 |
 | `sent_rx` | N/A | N/A | no pins | 0 | 0 | - | 0 | - | 0.4 |
 | `smbus_pec` | B | B | flagged | 8 | 2240 | - | 0 | - | 346.7 |
-| `spi_device` | C | C | flagged | 8 | 2240 | - | 0 | - | 268.3 |
+| `spi_device` | C | C | flagged | 8 | 2240 | - | 0 | - | 192.9 |
 | `spi_fast` | A | A | not flagged | 6 | 5952 | - | 0 | - | 804.0 |
 | `spi_master` | A | A | not flagged | 6 | 5952 | - | 0 | - | 1295.2 |
 | `swd` | B | C2: payload moved an edge (now E, measured) | flagged | 8 | 2240 | [1, 2, 3] | 57 | - | 498.6 |

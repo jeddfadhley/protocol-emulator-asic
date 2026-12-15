@@ -124,8 +124,9 @@ def need(*tools):
     return f"needs {', '.join(missing)}" if missing else None
 
 
-def junit(path):
-    """(passed, failed, skipped, names of failures) from a cocotb results file."""
+def junit(path, passed=None):
+    """(passed, failed, skipped, names of failures) from a cocotb results file.
+    `passed`, if given, is a set that collects the names of the passing tests."""
     ok = bad = skip = 0
     fails = []
     for tc in ET.parse(path).getroot().iter("testcase"):
@@ -136,6 +137,8 @@ def junit(path):
             fails.append(tc.get("name"))
         else:
             ok += 1
+            if passed is not None:
+                passed.add(tc.get("name"))
     return ok, bad, skip, fails
 
 
@@ -216,12 +219,19 @@ def stage_cosim(c):
                     "cosim.log", COSIM_SEEDS=seeds, COSIM_CYCLES=3000, COCOTB_RESULTS_FILE=res)
     if not os.path.exists(res):
         return "FAIL", "did not run (see build/reproduce/cosim.log)", "RTL = model every clock", False
-    ok_n, bad, _, fails = junit(res)
-    ok = bad == 0 and ok_n >= 3   # every test passed (v4 had 3, v5 has more)
+    names = set()
+    ok_n, bad, _, fails = junit(res, names)
+    # every test passed (v4 had 3, v5 has more), make exited 0, and the
+    # random lockstep itself (not only the fixed tests) is among the passes
+    ok = rc == 0 and bad == 0 and ok_n >= 3 and "test_lockstep_random" in names
     note = "" if c.full else " (CI: 150)"
     got = f"{ok_n}/{ok_n + bad} co-simulations equal, {seeds} random programs x 3,000 clocks{note}"
     if fails:
         got += "; failed: " + ", ".join(fails)
+    if rc:
+        got += f"; make exited {rc}"
+    if "test_lockstep_random" not in names:
+        got += "; test_lockstep_random did not pass"
     return ("PASS" if ok else "FAIL"), got, "RTL = model every clock", ok
 
 
@@ -419,6 +429,8 @@ def main():
     ap.add_argument("--only", help="comma-separated stages (see --list)")
     ap.add_argument("-j", "--jobs", type=int, help="parallel chip simulations, mutations or pad sanity checks (default: CPU count)")
     ap.add_argument("--list", action="store_true", help="list the stages and exit")
+    ap.add_argument("--strict", action="store_true",
+                    help="a skipped stage (missing tool) fails the run (exit 1)")
     args = ap.parse_args()
     if args.list:
         for key, title, _, _ in STAGES:
@@ -502,13 +514,16 @@ def main():
     for what, where in NOT_HERE:
         lines.append(f"  {what}: {where}")
     failed = [r[0] for r in rows if r[1] == "FAIL"]
+    skipped = [r[0] for r in rows if r[1] == "SKIP"]
     lines += ["", f"Total time {fmt_time(time.time() - t_all)}. "
-              + (f"FAILED: {', '.join(failed)}." if failed else "No stage failed.")]
+              + (f"FAILED: {', '.join(failed)}." if failed else "No stage failed.")
+              + (f" Skipped (--strict: counted as failed): {', '.join(skipped)}."
+                 if args.strict and skipped else "")]
     text = "\n".join(lines)
     print(text)
     with open(os.path.join(c.out, "summary.txt"), "w") as f:
         f.write(f"Chronium reproduce ({mode})\n{text}\n")
-    return 1 if failed else 0
+    return 1 if failed or (args.strict and skipped) else 0
 
 
 if __name__ == "__main__":

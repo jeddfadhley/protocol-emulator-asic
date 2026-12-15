@@ -49,6 +49,10 @@ TTBoardSpi = chronium.Board        # the demo board link: one implementation
 
 
 def engine_base(e):
+    """Engines 0 and 1 only: engine 2 is behind BANK.ENG, so use the
+    banked Pemu/Chronium methods (reg_read, reg_write, push, pop, dma)."""
+    if e not in (0, 1):
+        raise ValueError("engine_base(%r): use the banked methods for engine 2" % (e,))
     return 0x40 + 16 * e
 
 
@@ -62,20 +66,23 @@ class Pemu(chronium.Chronium):
 
     def load_demo(self, name):
         _desc, writes, enable, loopback, pin_set = DEMOS[name]
-        self.write(A_CTRL, 0)
+        # Nothing from the program before: engines, DMA, FIFOs, flags and
+        # drivers cleared, idle levels set before any PIN_OE in `writes`
+        self.reset_state(pin_set)
         for addr, value in writes:
             self.write(addr, value)
-        if pin_set:
-            self.write(A_PIN_SET, pin_set)
-        # Enable + restart the engines in one write so they start together
-        self.write(A_CTRL, enable | (4 if loopback else 0) | enable << 4)
+        self.start(enable, loopback)
 
     def pop(self, engine, timeout=1000):
         """Pop one word from the RX FIFO, or None after `timeout` polls."""
-        for _ in range(timeout):
-            if (self.status(engine) >> 8) & 7:
-                return self.read(engine_base(engine) + R_FIFO)
-        return None
+        b = self._block(engine)
+        try:
+            for _ in range(timeout):
+                if (self.read(b + R_STATUS) >> 8) & 7:
+                    return self.read(b + R_FIFO)
+            return None
+        finally:
+            self._unbank(engine)
 
     # ----- demos -----
 
@@ -233,17 +240,52 @@ class Pemu(chronium.Chronium):
 
     # ----- packet RAM and DMA -----
 
+    link_retries = 0     # multi-word reads redone after a host-link timeout (counted, see ram_read)
+
     def ram_read(self, addr, n):
-        self.write(A_RAM_ADDR, addr)
+        """Read n packet RAM words from addr, 64 at a time. On the Basys 3 the
+        Mac -> bridge direction occasionally loses a byte of a long read
+        request; the bridge then waits for it and the read times out
+        (pemu.fpga.LinkError, reproduced 14 Dec with plain RAM reads, no
+        engine running). Reading the RAM again changes nothing, so a chunk
+        whose read timed out is read again from its own address after the
+        link resyncs, at most 3 times; every retry is counted in
+        link_retries for the evidence."""
         out = []
         while len(out) < n:
             k = min(64, n - len(out))
-            w = self.read(A_RAM_DATA, k)
+            for attempt in range(4):
+                try:
+                    self.write(A_RAM_ADDR, addr + len(out))
+                    w = self.read(A_RAM_DATA, k)
+                    break
+                except Exception as e:                       # LinkError, by name (MicroPython has no pemu.fpga)
+                    if type(e).__name__ != "LinkError" or attempt == 3 or not hasattr(self.link, "_sync"):
+                        raise
+                    self.link_retries += 1
+                    self.link._pending = 0                   # their replies are gone with the lost request
+                    self.link._sync()
             out += [w] if k == 1 else w
         return out
 
     def dma(self, channel, addr, count, rx=False):
-        self.write(A_DMA0 + channel, (addr & 127) | (count & 255) << 7 | (0x8000 if rx else 0))
+        """Start DMA channel 0, 1 or 2 (channel c serves engine c): `count`
+        words from packet RAM word `addr` (0-127), 255 = forever, as the
+        short form DMA0/DMA1 registers count. Channel 2 has no short form:
+        it is set through DMA0_ADDR/DMA0_COUNT with BANK.ENG (isa.md 3a),
+        with 255 written as 0x7FF (forever) to keep the same meaning."""
+        if channel in (0, 1):
+            self.write(A_DMA0 + channel, (addr & 127) | (count & 255) << 7 | (0x8000 if rx else 0))
+        elif channel == 2:
+            count &= 255
+            self.write(chronium.A_BANK, 1)
+            try:
+                self.write(chronium.A_DMA0_ADDR, (addr & 127) | (0x8000 if rx else 0),
+                           0x7FF if count == 255 else count)
+            finally:
+                self.write(chronium.A_BANK, 0)
+        else:
+            raise ValueError("DMA channel %r: Chronium has channels 0, 1 and 2" % (channel,))
 
     # ----- 10BASE-T Ethernet (see sw/pemu/ethhost.py for the layout) -----
 
@@ -446,7 +488,10 @@ def bringup(link=None, clocks_hz=None):
 
     Pass clocks_hz=(50_000_000, 66_000_000) to run the tests at both
     frequencies on the demo board. Each clock must divide the system clock
-    evenly into equal high and low times. Returns {clock: {test: passed}}."""
+    evenly into equal high and low times. Returns {clock: {test: passed}},
+    where passed is None for a test that was SKIPPED: USB and Ethernet need
+    sw/pemu/usb.py and sw/pemu/eth.py copied to the board as pemu_usb.py and
+    pemu_eth.py. A run with a skipped test never prints ALL PASSED."""
     link = link or TTBoardSpi()
     tests = (("UART", selftest), ("record/replay", replay_selftest),
              ("USB", usb_selftest), ("Ethernet", eth_selftest))
@@ -457,6 +502,9 @@ def bringup(link=None, clocks_hz=None):
         row = {}
         for name, test in tests:
             if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
+                print(name, "SKIPPED: copy sw/pemu/%s.py to the board as pemu_%s.py"
+                      % (("usb", "usb") if name == "USB" else ("eth", "eth")))
+                row[name] = None
                 continue
             try:
                 row[name] = bool(test(link))
@@ -464,10 +512,13 @@ def bringup(link=None, clocks_hz=None):
                 print(name, "raised", repr(e))
                 row[name] = False
         results[hz] = row
+        failed = [k for k, v in row.items() if v is False]
+        skipped = [k for k, v in row.items() if v is None]
         print("Chronium bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
-              "ALL PASSED" if all(row.values()) else "FAILED: %r" % row)
+              "FAILED: %r" % row if failed else
+              "PASSED, but SKIPPED: %s" % ", ".join(skipped) if skipped else "ALL PASSED")
     if clocks_hz:
-        good = [hz for hz, row in results.items() if all(row.values())]
+        good = [hz for hz, row in results.items() if all(v is not False for v in row.values())]
         print("Highest clock with every test passing: %s" %
               ("%.1f MHz" % (max(good) / 1e6) if good else "none"))
     return results

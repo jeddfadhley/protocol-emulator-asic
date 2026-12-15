@@ -8,9 +8,11 @@
 // where an instruction that can write pins (out/set/mov to pins or pindirs,
 // or any instruction when side-set is on) completes, whatever value it
 // writes and whether or not a skip cancelled it: data may change *whether*
-// a pin changes. If the two runs write on different ticks, data moved an
-// edge, and the line responsible is the instruction running on the first
-// tick where the two engines' program counters or stall states part.
+// a pin changes. Data moved an edge only if a pin really changes (an edge
+// in the trace) on a tick where the other run writes no pin: write ticks
+// that differ with no such edge are reported (writesMoved) but the verdict
+// stays "held". The line responsible is the instruction running on the
+// first tick where the two engines' program counters or stall states part.
 (function (root) {
   "use strict";
   const P = root.PEMU || require("./pemu.js");
@@ -109,13 +111,13 @@
       ...eb.map((e) => [e[0], e[1], 1]).filter((e) => !wa.has(e[0]))].sort((x, y) => x[0] - y[0])[0] || null;
     const line = lineOf(parted);
     const out = {
-      kind: moved === null ? "held" : "moved", clocks, writes: a.writes.length, edges: [ea.length, eb.length], differ,
+      kind: off === null ? "held" : "moved", writesMoved: off === null ? moved : null, clocks, writes: a.writes.length, edges: [ea.length, eb.length], differ,
       parted, line, text: line ? sourceLine(source, line) : "", moved,
       edge: off ? { tick: off[0], pin: off[1], run: off[2] + 1 } : null,
       traces: [a.trace, b.trace],
     };
     // A data-dependent branch whose two paths take equal time (WS2812): reported, not counted.
-    out.branched = moved === null && parted !== null;
+    out.branched = off === null && parted !== null;
     return out;
   }
 

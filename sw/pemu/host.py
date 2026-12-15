@@ -7,7 +7,8 @@ hardware.
 
 from dataclasses import dataclass
 
-from .model import (A_BANK, A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
+from .model import (A_BANK, A_CTRL, A_CTRL2, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
+                    A_FLAG_CLR, A_IMEM_PAGE, A_IMEM_SEL, A_MAC_CTRL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
                     R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, bank_of, engine_base)
 
 
@@ -144,6 +145,25 @@ def start_writes(mask, loopback=False):
     program waiting (e.g. on a flag) and restart all through CTRL."""
     post = [(A_CTRL2, ctrl2(enable=mask))] if mask >> 2 else []
     return [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))] + post
+
+
+def reset_writes(pin_out=0):
+    """The state a new program must not inherit, cleared before it is loaded
+    (switching programs on a running chip): BANK 0; every engine stopped;
+    the MAC stopped; all three DMA channels stopped (COUNT 0); the FIFOs
+    flushed once the DMA can no longer refill them; FLAGS cleared; the uio
+    drivers off (PIN_OE 0); and PIN_OUT set to the new program's idle levels
+    `pin_out` while every output is still released, so a later PIN_OE (in the
+    program's own writes) turns its drivers on at those levels.
+    sw/ttboard/chronium.py's reset_state makes the same writes."""
+    return [
+        (A_BANK, 0),
+        (A_CTRL, 0), (A_CTRL2, 0), (A_MAC_CTRL, 0),
+        (A_DMA0_ADDR, 0), (A_DMA0_COUNT, 0), (A_DMA1_ADDR, 0), (A_DMA1_COUNT, 0),
+        (A_BANK, 1), (A_DMA0_ADDR, 0), (A_DMA0_COUNT, 0), (A_BANK, 0),   # channel 2
+        (A_CTRL, ctrl(flush=3)), (A_CTRL2, ctrl2(flush=4)),
+        (A_FLAG_CLR, 0xFF), (A_PIN_OE, 0), (A_PIN_OUT, pin_out & 0xFFFF),
+    ]
 
 
 def setup_writes(engine, program, origin, cfg):

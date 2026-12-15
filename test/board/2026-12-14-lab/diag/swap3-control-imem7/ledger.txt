@@ -1,0 +1,11 @@
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board: Digilent Basys 3
+checker_firmware.file: swap3_checker.uf2
+checker_firmware.sha256: 2e7dbca44a5b051df166325a8e5b2e7a9da92fa7eebc614a30867f1caec399b6
+control: imem7
+date: 2026-12-14
+host_tool_commit: d1f7367cb0cf3ecd517895734b1ec7e5d31bd4a6 (tree not clean)
+link.port: /dev/cu.usbserial-210183BFCE3D1
+link.reads: 195
+link.writes: 2029

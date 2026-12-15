@@ -179,6 +179,16 @@ def test_transfer_framing(link):
         link.transfer(b"")
 
 
+def test_transfer_capped_at_1024_bytes(link):
+    """The bridge loses bytes on one command over about 1,500 bytes: the host
+    refuses anything over MAX_CHUNK = 1,024; 1,024 itself still works."""
+    assert fpga.MAX_CHUNK == 1024
+    with pytest.raises(ValueError, match="1..1024"):
+        link.transfer(bytes([0x69]) + bytes(1024))
+    rx = link.transfer(bytes([0x80 | 0x65]) + bytes(1023))
+    assert len(rx) == 1024 and rx[1:3] == b"\x50\x45"
+
+
 def test_sync_recovers_from_stale_bytes():
     ser = FakeBridge()
     ser.outbuf += b"junk"                    # left over from an earlier session

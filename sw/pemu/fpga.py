@@ -75,7 +75,13 @@ if _BOARD not in sys.path:
 import pemu_board  # noqa: E402  (sw/board: the shared register-level driver)
 
 BAUD = 1_000_000
-MAX_CHUNK = 65535            # bytes per 'S' command
+# Bytes per 'S' command. The bridge (fpga/rtl/uart_spi_bridge.v) accepts up
+# to 65,535, but its UART transmitter needs one clock more per byte than the
+# receiver delivers at 1 Mbaud, so a long command builds a backlog in its two
+# 16-byte FIFOs and loses bytes beyond about 1,500 (review 14 Dec, 3-hardware
+# item 24). 1,024 keeps the backlog to about 2 bytes. Every driver call
+# (Pemu.write bursts, ram_write's 32-word chunks) is far below it.
+MAX_CHUNK = 1024
 NOMINAL_HZ = 50_000_000      # PEMU's firmware and this tool assume a 50 MHz clock
 FTDI_VID, FT2232_PID = 0x0403, 0x6010
 
@@ -320,7 +326,7 @@ class SerialLink:
     def transfer(self, data):
         data = bytes(data)
         if not 1 <= len(data) <= MAX_CHUNK:
-            raise ValueError("an SPI transaction must be 1..65535 bytes")
+            raise ValueError("an SPI transaction must be 1..%d bytes" % MAX_CHUNK)
         self.ser.write(b"S" + len(data).to_bytes(2, "big") + data)
         if not data[0] & 0x80:
             # A register write: its reply carries nothing, so don't wait for
@@ -707,18 +713,38 @@ class _Bench:
                      "ram_write", "ram_read", "dma", "dma_wide", "banked", "flag_set", "flag_clr"):
             setattr(self, name, getattr(HostApi, name).__get__(self))
 
+    bank = 0
+    WORDS = (MAX_CHUNK - 1) // 2   # words per SPI transaction (MAX_CHUNK bytes)
+
+    def _pieces(self, addr, n):
+        """Split an n-word burst at addr into transactions of at most WORDS
+        words: the address stays on a streaming port, else moves on."""
+        from .model import is_port
+        step = 0 if is_port(addr, self.bank) else 1
+        for i in range(0, n, self.WORDS):
+            yield (addr + step * i) & 0x7F, i, min(self.WORDS, n - i)
+
     async def write(self, addr, value):
         self.chip.write(addr, value)
+        if addr == 0x78:            # BANK: which addresses are ports
+            self.bank = value
 
     async def read(self, addr, pop=True):
         return self.chip.read(addr)
 
     async def write_burst(self, addr, values):
-        self.chip.write(addr, *values)
+        values = list(values)
+        for a, i, k in self._pieces(addr, len(values)):
+            self.chip.write(a, *values[i:i + k])
+        if addr == 0x78 and values:
+            self.bank = values[0]
 
     async def read_burst(self, addr, n):
-        words = self.chip.read(addr, n)
-        return words if n > 1 else [words]
+        out = []
+        for a, i, k in self._pieces(addr, n):
+            words = self.chip.read(a, k)
+            out += words if k > 1 else [words]
+        return out
 
     async def run(self, n):
         time.sleep(n / 50e6)

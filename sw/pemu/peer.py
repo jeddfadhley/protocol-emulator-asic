@@ -144,7 +144,16 @@ def record(ev, a, row, extra=None):
            "version": a.peer_fw_version, "licence": d["licence"], "image": image,
            "image_sha256": sha, "modified": False, "written_by_us": False}
     rec.update(extra or {})
+    # Fields left at this row's built-in default (the board the tool was written for) were
+    # not given on the command line: say so, so a default can never pass as the peer used.
+    keys = {"board": "board", "firmware": "fw", "url": "url", "version": "version"}
+    rec["defaults_used"] = [k for k, dk in keys.items() if rec.get(k) == d[dk]]
     ev.data["peer"] = rec
+    if rec["defaults_used"]:
+        warn = (f"peer {', '.join(rec['defaults_used'])}: the tool's built-in default for this row, "
+                "NOT given for this run; it may not describe the peer actually used (see --note)")
+        ev.log("note: " + warn)
+        ev.notes.append("Caution: " + warn + ".")
     ev.log(f"peer: {rec['board']}; firmware {rec['firmware']} {rec['version']} ({rec['url']}), "
            f"unmodified; image SHA-256 {sha or 'NOT GIVEN'}")
     ev.notes.append(f"Peer: {rec['board']}, running {rec['firmware']} {rec['version']} "

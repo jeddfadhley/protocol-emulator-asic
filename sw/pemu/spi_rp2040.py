@@ -104,7 +104,7 @@ def device_expected(r0, r1, fill):
 
 def arm_device(chip, r0, r1, fill):
     cfg = EngineConfig(clkdiv=0, out_base=DEV_MISO, set_base=DEV_MISO, set_count=1, in_base=DEV_IN,
-                       jmp_pin=DEV_IN + 2, autopush=True, push_thresh=8, x=fill << 8)
+                       jmp_pin=DEV_IN + 2, push_thresh=8, x=fill << 8)
     chip.write(A_CTRL, 0)
     for a_, v in setup_writes(0, program("spi_device"), 0, cfg):
         chip.write(a_, v)
