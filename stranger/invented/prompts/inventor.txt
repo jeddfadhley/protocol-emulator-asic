@@ -1,0 +1,49 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide, and write down what you decided and why.
+
+YOUR TASK: invent {count} new digital wire protocols, in the family
+below, that did not exist before today. Others will later build senders
+and receivers for them from your spec alone, on hardware you know nothing
+about. The point of the test is that nobody can have learned your
+protocols anywhere: they must be genuinely new, not a known protocol in
+disguise (ENVELOPE.md, "Novelty"; a reviewer checks this and drops
+near-copies).
+
+THE FAMILY ({family}): {family_text}
+{pair_note}
+FOR EACH PROTOCOL, in its folder {folders}:
+  SPEC.md   the public spec, from kit/spec_template.md, at most 90 lines.
+            It is the ONLY thing the other people get. It must decide
+            every case: a second person will write a strict decoder from
+            SPEC.md alone, and that decoder must agree with yours on every
+            signal you generate, valid and broken, and on mechanically
+            damaged copies (pulses dropped or added, runs stretched, the
+            capture cut short, the rate scaled, wires swapped). Where they
+            disagree, the protocol may be dropped. Give exact numbers,
+            exact check computations with a worked example, exact error
+            rules, and the exact JSON form of a message.
+  ref.py    from kit/proto_template.py: the test messages, the encoder
+            (timing drawn inside your tolerances), at least 3 broken
+            encoders (realistic sender mistakes) and your strict decoder.
+And one stranger/{work}/NOTES.md for all of them: for each protocol, the
+nearest known protocols and exactly how yours differs; your design
+decisions; anything you were unsure of.
+
+Read ENVELOPE.md first: the limits every protocol must fit (wires, 500 ns
+minimum between edges on a wire, tolerances, message size, signal length,
+errors). Work until, for each protocol,
+    python3 kit/selftest.py <its folder>
+prints SELFTEST OK. kit/invcommon.py is what the selftest and the
+organiser's agreement check run; read it to see exactly what is checked.
+
+WHAT YOU MAY READ, and nothing else: ENVELOPE.md and kit/ in this
+directory. Do not read anything outside this directory, do not use the web
+or any network, and do not look for other protocols, tests or projects
+anywhere. Everything except stranger/{work}/ is read-only. Write only inside
+stranger/{work}/; scratch files go there or in .tmp/ (the system temp
+folders, $TMPDIR included, cannot be read here). Standard library only.
+
+BUDGET: this one session. When you are done, end your final reply with
+one line per protocol:
+  RESULT <id>: <protocol name> | SELFTEST OK or FAILED

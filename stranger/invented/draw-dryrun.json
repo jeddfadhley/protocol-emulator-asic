@@ -1,0 +1,31 @@
+{
+ "beacon": "dry-run",
+ "direction": {
+  "x00a": "tx",
+  "x00b": "rx"
+ },
+ "eligible": [
+  "x00a",
+  "x00b"
+ ],
+ "entered": [
+  "x00a",
+  "x00b"
+ ],
+ "handins": [
+  {
+   "direction": "tx",
+   "name": "x00a-claude",
+   "pid": "x00a",
+   "vendor": "claude"
+  },
+  {
+   "direction": "rx",
+   "name": "x00b-gpt",
+   "pid": "x00b",
+   "vendor": "gpt"
+  }
+ ],
+ "reserve": [],
+ "rule": "enter: eligible ids sorted by sha256('<beacon>:enter:<pid>'), the first 30; direction: entered ids sorted by sha256('<beacon>:direction:<pid>'), alternately tx, rx; every entered protocol gets one Claude and one GPT programmer"
+}

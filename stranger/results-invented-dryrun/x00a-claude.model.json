@@ -1,0 +1,106 @@
+{
+ "direction": "tx",
+ "name": "x00a-claude",
+ "pid": "x00a",
+ "vendor": "claude",
+ "seed": "x00a-invdry:dry-run",
+ "runs": [
+  {
+   "protocol": "x00a",
+   "direction": "tx",
+   "corner": null,
+   "messages": 13,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     18,
+     20
+    ],
+    [
+     "send #1",
+     4,
+     6
+    ],
+    [
+     "send #2",
+     17,
+     19
+    ],
+    [
+     "send #3",
+     3,
+     5
+    ],
+    [
+     "send #4",
+     13,
+     15
+    ],
+    [
+     "send #5",
+     17,
+     19
+    ],
+    [
+     "send #6",
+     13,
+     15
+    ],
+    [
+     "send #7",
+     6,
+     8
+    ],
+    [
+     "send #8",
+     9,
+     11
+    ],
+    [
+     "send #9",
+     16,
+     18
+    ],
+    [
+     "send #10",
+     9,
+     11
+    ],
+    [
+     "send #11",
+     14,
+     16
+    ],
+    [
+     "send #12",
+     3,
+     5
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 167314,
+   "clocks": 167458,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.2
+  }
+ ]
+}

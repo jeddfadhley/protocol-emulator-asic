@@ -1,0 +1,2 @@
+VERDICT x00a NOVEL | nearest: MFM/(1,3) RLL run alphabet, PT2262 tri-state remote code, NEC/SIRC pulse-width IR, Fletcher checksum | every run on both levels is a free 2T/3T/4T trit, low/high pairs give base-9 symbols (octal digits + in-band END), mod-8 Fletcher check; no existing code maps runs this way
+VERDICT x00b NOVEL | nearest: Sony SIRC, NEC IR, CRC-8/CDMA2000 | SIRC-like mark-width bits, but low gaps cycle 1-2-3 as a checked bit counter, plus a tag/length header and a CRC-8 trailer; structural changes, not constant changes

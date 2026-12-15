@@ -1,0 +1,37 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide, and write down what you decided and why.
+
+YOUR TASK: write a strict decoder for each protocol spec in this
+directory, from the spec alone: {specs}. These protocols were invented
+for this test; their SPEC.md is the whole truth about them. Nothing else
+about them exists anywhere.
+
+For each protocol <id>, write stranger/{work}/<id>/dec2.py from
+kit/dec_template.py: decode(samples) returns (messages, problems), the
+messages in the spec's JSON form and problems listing every error the spec
+names; a capture is valid only if problems is empty. Your decoder will be
+run, next to another decoder written independently from the same spec, on
+many captures: valid ones with timing anywhere inside the spec's
+tolerances, broken ones, and mechanically damaged ones (pulses dropped or
+added, runs stretched, the capture cut short, the rate scaled, wires
+swapped). Follow the spec to the letter, accept everything it allows and
+reject everything it calls an error. It must never raise.
+
+There is no signal generator and no other decoder here. To test yours,
+write your own sender from the spec (keep it in stranger/{work}/<id>/ or
+.tmp/). `python3 kit/dec_check.py stranger/{work}/<id>` checks the
+mechanics (the file loads, idle and noise do not raise, speed).
+Also write stranger/{work}/NOTES.md: for each protocol, every place where
+the spec was unclear and what you decided.
+
+WHAT YOU MAY READ, and nothing else: the specs (stranger/{work}/<id>/SPEC.md)
+and kit/ in this directory. Do not read anything outside this directory,
+do not use the web or any network, and do not look for other decoders,
+tests or projects anywhere. Everything except your dec2.py files, NOTES.md
+and your test files is read-only. Write only inside stranger/{work}/;
+scratch files go there or in .tmp/. Standard library only.
+
+BUDGET: this one session. When you are done, end your final reply with
+one line per protocol:
+  RESULT <id>: decoder written | <how you tested it, in a few words>
