@@ -1,0 +1,83 @@
+# DRAFT, not installed: this file is not under .github/workflows, so it starts nothing.
+# The follow-up run of formal/niall2/PRENOTE.md: the eight programs the counted run
+# (docs/ni-all-results.md) left UNKNOWN, on the harness with the added helper
+# invariants, plus the negative control. Same tools and runner as the counted run.
+# To use: copy to .github/workflows/ni-all2.yaml on a branch `ni-all2` whose tree is
+# this commit's, then push a change of formal/niall2/run.json with "counted": true.
+name: ni-all2
+on:
+  push:
+    branches: [ni-all2]
+    paths: [formal/niall2/run.json]
+permissions:
+  contents: read
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      programs: ${{ steps.m.outputs.programs }}
+      budget: ${{ steps.m.outputs.budget }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open("formal/niall2/run.json"))
+          print("programs=" + json.dumps(r["programs"]))
+          print("budget=" + str(r["budget_min"]))
+          PY
+          cat formal/niall2/run.json
+  prove:
+    needs: matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        program: ${{ fromJSON(needs.matrix.outputs.programs) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: RTL unchanged since v5-final
+        run: |
+          git fetch --depth=1 origin "+refs/tags/v5-final:refs/tags/v5-final"
+          git diff --quiet "refs/tags/v5-final^{commit}" HEAD -- src && echo "src/ is v5-final's"
+      - name: The rules, generator and runner of the counted run are unchanged
+        run: |
+          git fetch --depth=1 origin 6ad9b957
+          git diff --quiet FETCH_HEAD HEAD -- formal/niall/RULES.md formal/niall/gen.py formal/niall/run.py formal/niall/jobs.py formal/ni_pad_chip.vh formal/ni_pad_lib.v
+      - name: Harness hash is the pre-note's
+        run: |
+          cd formal && python3 niall2/gen2.py "${{ matrix.program }}" /tmp/h.v
+          grep "^${{ matrix.program }} " niall2/harness.sha256 | cut -d' ' -f2 > /tmp/want
+          sha256sum /tmp/h.v | cut -d' ' -f1 | diff - /tmp/want
+      - name: Follow-up certificate (formal/niall2/prove.py)
+        run: |
+          yosys -V; yices --version | head -1
+          cd formal && python3 niall2/build.py
+          python3 niall2/prove.py "${{ matrix.program }}" --out ../niall2-out --budget-min "${{ needs.matrix.outputs.budget }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: niall2-${{ matrix.program }}
+          path: niall2-out
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Negative control - a leaking program must FAIL on the same prover
+        run: |
+          cd formal && python3 niall2/build.py
+          NIALL_LADDER=6,12 python3 niall2/control.py --out ../niall2-out --budget-min 45
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: niall2-control
+          path: niall2-out
