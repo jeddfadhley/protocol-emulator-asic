@@ -1,0 +1,33 @@
+{
+ "protocol": "ir_nec-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_nec-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 62917923,
+ "wall_s": 5176.3,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 62917923,
+  "reads_compared": 615656,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Command: 0x55",
+  "Command: 0x6B",
+  "Command: 0x0D",
+  "Command: 0xFF",
+  "Command: 0xB4",
+  "Command: 0x85",
+  "Command: 0x00",
+  "Command: 0x80"
+ ]
+}

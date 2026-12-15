@@ -1,0 +1,41 @@
+{
+ "protocol": "mcs48-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "mcs48-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 18931,
+ "wall_s": 1.6,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 16,
+ "decoded": 16,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 18931,
+  "reads_compared": 34,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "0000:00",
+  "0FFF:FF",
+  "0555:AA",
+  "0DEF:EF",
+  "0457:C6",
+  "00FF:80",
+  "0AAA:55",
+  "0F00:0F",
+  "0800:01",
+  "0693:98",
+  "04DA:C1",
+  "04DB:32",
+  "04DC:41",
+  "0A67:63",
+  "0A67:63",
+  "0A91:E7"
+ ]
+}

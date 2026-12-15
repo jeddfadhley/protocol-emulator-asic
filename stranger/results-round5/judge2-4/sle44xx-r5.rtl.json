@@ -1,0 +1,36 @@
+{
+ "protocol": "sle44xx-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "sle44xx-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 3572251,
+ "wall_s": 306.5,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 11,
+ "decoded": 11,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 3572251,
+  "reads_compared": 14392,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "read protection memory, addr cc",
+  "read main memory, addr ff",
+  "update main memory, addr ff, data 7a",
+  "compare verification data, addr 01, data e1",
+  "read security memory",
+  "read security memory",
+  "write protection memory, addr 14, data 00",
+  "compare verification data, addr 02, data 5a",
+  "update security memory, addr 00, data d4",
+  "update main memory, addr ff, data 00",
+  "read main memory, addr 00"
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "protocol": "spi-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "spi-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 190707,
+ "wall_s": 16.4,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 13,
+ "warnings": 0,
+ "verdict": "FAIL",
+ "lockstep": {
+  "clocks_compared": 190707,
+  "reads_compared": 1344,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "80 01 7F FE",
+  "9F 00 00 00",
+  "94 31 D4 6B 30 A3 EE 50 8A 9F DF FF 75 76 24 6F 20 6C 9E 2C E0 EA C8 5A 75 0A D6 7E 9E D0 B5 B5 A7 C5 36 7C 91 D3 64 25 C6 39 0B 60 32 E6 69 B6 AD 45 7B 46 C2 31 8B 80 7F 39 01 6F 38 C5 1C CA A6 4D 41 F6 10 6C BB 0C",
+  "88 82 F2 9E 66 CC 65 11 74 EB F8 D1 05 FA 77 18 A8 4A B0 FB F2 79 6B 63 2C 88 D5 0A 14 4B 36 3C 81 56 A8 28 DC 52 70 D6",
+  "7D E5 53 E1 60 EE 59 0B 1E 42 3C E0 7D CD EF AA F1 30 F2 7F A7 F4 30 00 B6 84 ED 53 6D F0 41",
+  "FF FF FF",
+  "29 A5",
+  "00 00 00 00",
+  "02 09 73 6A F1 F4 80 B7 02 03 F4 D3 1E 4D 64 C0 AE 1D 04 BB 6B 0D 1D F8 AC 82 9D 5C 91 2C DB D2 65 14 42 11 63 CF 48 BB FB 26 3C 41 51 44 74 88 23 31 8B 28 0B 61 E1 82 3A 00 A5 F8 8E 48 57 1D FC F6 FB 23 E6 85 3A 69 5D 98 92 50 57 05 F7 2F 2F 3E 99 E7 59 F3 00 05 B2 FB BA DC ED EA 4E FF 30 D3 6F 15 17 E8 D8 AB 25 18 08 26 DC 38 E4 3D 86 C5 28 AB A8 57 43 80 0E 2B 84 FF 15 33 A7 12 E7 AC 29 08 D1 2C 19 57 17 65 FB 96 05 51 F0 FF A4 4D 8E 23 C5 05 6F 1B 8A 54 52 AB 9A 4B 67 7C E9 52 C3 F7 78 AE 47 51 7D D4 43 47 73 19 48 C0 C4 8F 6C 22 D5 8C 4E 63 76 DC 4A 47 34 0D A6 B2 E4 93 16 A8 3D 32 C9 B6 4A 89 8A 2E FB 51 24 7D D8 D8 4F D7 68 3E 2A 56 7F FC B9 00 17 CB 5F 8F CE 48 3A D3 AF E2 D2 06 0E 92 82 F9 89 45 AF 22 22 C4 87 79 18 63 C1 B7 09 AE 20 D4 E6 C3 B6 4F 01 14 14 6B",
+  "33 E3 27 DD 39 3F",
+  "80",
+  "55 AA 55 AA 55 AA 55 AA"
+ ]
+}

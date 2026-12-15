@@ -1,0 +1,106 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| ac97-r5 | `ac97-r5.sr` | `ac97:clk=uio0:sync=uo0:out=uo1` | 17309 | 4553 | 4553 | yes | yes |
+| am230x-r5 | `am230x-r5.sr` | `am230x:sda=uio0:device=am230x/rht` | 6410003 | 612 | 612 | yes | yes |
+| aud-r5 | `aud-r5.sr` | `aud:audck=uo0:naudsync=uo1:audata0=uo2:audata1=uo3:audata2=uo4:audata3=uo5` | 10965 | 12 | 12 | yes | yes |
+| cjtag-r5 | `cjtag-r5.sr` | `cjtag:tckc=uo0:tmsc=uio0` | 20630 | 2326 | 2326 | yes | yes |
+| dsi-r5 | `dsi-r5.sr` | `dsi:dsi=uo0:polarity=active-low` | 12090943 | 156 | 156 | yes | yes |
+| graycode-r5 | `graycode-r5.sr` | `graycode:d0=uo0:d1=uo1:edges=0:avg_period=10` | 1433989 | 5630 | 5630 | yes | yes |
+| i2s-r5 | `i2s-r5.sr` | `i2s:sck=uo0:ws=uo1:sd=uo2` | 58414 | 110 | 110 | yes | yes |
+| ir_rc5-r5 | `ir_rc5-r5.sr` | `ir_rc5:ir=uo0:polarity=active-low:protocol=extended` | 46545307 | 152 | 152 | yes | yes |
+| jtag-r5 | `jtag-r5.sr` | `jtag:tck=uo0:tms=uo1:tdi=uo2:tdo=uio0` | 13872 | 1627 | 1627 | yes | yes |
+| lpc-r5 | `lpc-r5.sr` | `lpc:lframe=uo0:lclk=uo1:lad0=uio0:lad1=uio1:lad2=uio2:lad3=uio3` | 2818 | 110 | 110 | yes | yes |
+| maple_bus-r5 | `maple_bus-r5.sr` | `maple_bus:sdcka=uio0:sdckb=uio1` | 575270 | 25692 | 25692 | yes | yes |
+| mcs48-r5 | `mcs48-r5.sr` | `mcs48:ale=uo0:psen=uo1:d0=uio0:d1=uio1:d2=uio2:d3=uio3:d4=uio4:d5=uio5:d6=uio6:d7=uio7:a8=uo2:a9=uo3:a10=uo4:a11=uo5` | 3184 | 16 | 16 | yes | yes |
+| microwire-r5 | `microwire-r5.sr` | `microwire:cs=uo0:sk=uo1:si=uo2:so=uio0` | 2053779 | 492 | 492 | yes | yes |
+| numbers_and_state-r5 | `numbers_and_state-r5.sr` | `numbers_and_state:clk=uo0:bit0=uo1:bit1=uo2:bit2=uo3:bit3=uo4:bit4=uo5:bit5=uo6:clkedge=rising:count=6:interp=signed:fracbits=0:format=-` | 10446 | 166 | 166 | yes | yes |
+| rc_encode-r5 | `rc_encode-r5.sr` | `rc_encode:data=uo0:linecoding=xx1527:remote=none` | 25804104 | 561 | 561 | yes | yes |
+| sdcard_sd-r5 | `sdcard_sd-r5.sr` | `sdcard_sd:cmd=uio0:clk=uo0` | 785582 | 2115 | 2115 | yes | yes |
+| st7735-r5 | `st7735-r5.sr` | `st7735:cs=uo0:clk=uo1:mosi=uo2:dc=uo3` | 8307 | 1605 | 1605 | yes | yes |
+| xy2-100-r5 | `xy2-100-r5.sr` | `xy2-100:clk=uo0:sync=uo1:data=uo2` | 16150 | 276 | 276 | yes | yes |
+| z80-r5 | `z80-r5.sr` | `z80:m1=uio0:mreq=uio1:iorq=uio2:rd=uio3:wr=uio4:d0=uio7:d1=uo0:d2=uo1:d3=uo2:d4=uo3:d5=uo4:d6=uo5:d7=uo6` | 4506 | 73 | 73 | yes | yes |
+
+**ac97-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**am230x-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**aud-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**cjtag-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dsi-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**graycode-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**i2s-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ir_rc5-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**jtag-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**lpc-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**maple_bus-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**mcs48-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**microwire-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**numbers_and_state-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**rc_encode-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sdcard_sd-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**st7735-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**xy2-100-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**z80-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+19/19 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): ac97-r5: PASS, am230x-r5: PASS, aud-r5: PASS, cjtag-r5: PASS, dsi-r5: PASS, graycode-r5: PASS, i2s-r5: PASS, ir_rc5-r5: PASS, jtag-r5: PASS, lpc-r5: PASS, maple_bus-r5: PASS, mcs48-r5: PASS, microwire-r5: PASS, numbers_and_state-r5: PASS, rc_encode-r5: PASS, sdcard_sd-r5: PASS, st7735-r5: PASS, xy2-100-r5: PASS, z80-r5: PASS

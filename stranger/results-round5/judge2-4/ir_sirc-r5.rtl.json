@@ -1,0 +1,35 @@
+{
+ "protocol": "ir_sirc-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_sirc-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 28828911,
+ "wall_s": 2362.8,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 10,
+ "decoded": 10,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 28828911,
+  "reads_compared": 20468,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Command: 0x7F",
+  "Command: 0x40",
+  "Command: 0x3D",
+  "Command: 0x3C",
+  "Command: 0x01",
+  "Command: 0x30",
+  "Command: 0x00",
+  "Command: 0x7F",
+  "Command: 0x49",
+  "Command: 0x71"
+ ]
+}

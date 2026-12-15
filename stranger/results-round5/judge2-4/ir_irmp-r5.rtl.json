@@ -1,0 +1,37 @@
+{
+ "protocol": "ir_irmp-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_irmp-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 67975383,
+ "wall_s": 5581.2,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 67975383,
+  "reads_compared": 45904,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Protocol: NEC (2), Address 0xffff, Command: 0x00ff, Flags: -",
+  "Protocol: NEC (2), Address 0xffff, Command: 0x00ff, Flags: repeat",
+  "Protocol: NEC (2), Address 0xffff, Command: 0x00ff, Flags: repeat",
+  "Protocol: NEC (2), Address 0xffff, Command: 0x00ff, Flags: repeat",
+  "Protocol: NEC (2), Address 0x168a, Command: 0x00e7, Flags: -",
+  "Protocol: NEC (2), Address 0x6c93, Command: 0x00b7, Flags: -",
+  "Protocol: NEC (2), Address 0x6c93, Command: 0x00b7, Flags: repeat",
+  "Protocol: NEC (2), Address 0x9d2d, Command: 0x0099, Flags: -",
+  "Protocol: NEC (2), Address 0x9ef5, Command: 0x0069, Flags: -",
+  "Protocol: NEC (2), Address 0x0000, Command: 0x0000, Flags: -",
+  "Protocol: NEC (2), Address 0x728d, Command: 0x0026, Flags: -",
+  "Protocol: NEC (2), Address 0x0ff0, Command: 0x00fa, Flags: -"
+ ]
+}

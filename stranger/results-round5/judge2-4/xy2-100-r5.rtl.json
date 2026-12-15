@@ -1,0 +1,37 @@
+{
+ "protocol": "xy2-100-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "xy2-100-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 24643,
+ "wall_s": 2.9,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 24643,
+  "reads_compared": 42,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "-21846",
+  "-1",
+  "16637",
+  "-3446",
+  "-8736",
+  "-25269",
+  "-20883",
+  "32767",
+  "-32768",
+  "0",
+  "-11588",
+  "-424"
+ ]
+}

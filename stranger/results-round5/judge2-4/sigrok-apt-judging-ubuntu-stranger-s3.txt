@@ -1,0 +1,106 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| can-r5 | `can-r5.sr` | `can:can_rx=uio0:nominal_bitrate=500000:fast_bitrate=2000000:sample_point=75.0` | 132389 | 1447 | 1447 | yes | yes |
+| flexray-r5 | `flexray-r5.sr` | `flexray:channel=uo0:channel_type=A:bitrate=10000000` | 50317 | 6513 | 6513 | yes | NO |
+| ir_rc6-r5 | `ir_rc6-r5.sr` | `ir_rc6:ir=uo0:polarity=active-high` | 50003587 | 304 | 304 | yes | yes |
+| jitter-r5 | `jitter-r5.sr` | `jitter:clk=uo0:sig=uo1:clk_polarity=rising:sig_polarity=rising` | 1229932 | 61 | 61 | yes | yes |
+| pwm-r5 | `pwm-r5.sr` | `pwm:data=uo0:polarity=active-high` | 1722152 | 2568 | 1712 | yes | NO |
+| qi-r5 | `qi-r5.sr` | `qi:qi=uo0` | 25879643 | 1162 | 1162 | NO | NO |
+| sda2506-r5 | `sda2506-r5.sr` | `sda2506:clk=uo0:d=uo1:ce=uo2` | 6942996 | 206 | 206 | yes | NO |
+| spdif-r5 | `spdif-r5.sr` | `spdif:data=uo0` | 275114 | 17331 | 1 | NO | NO |
+| t55xx-r5 | `t55xx-r5.sr` | `t55xx:data=uo0:coilfreq=125000:start_gap=9:w_gap=7:w_one_min=48:w_one_max=63:w_zero_min=16:w_zero_max=31:em4100_decode=off` | 11638205 | 1381 | 1381 | yes | yes |
+| uart-r5 | `uart-r5.sr` | `uart:tx=uo0:baudrate=115200:data_bits=8:parity=none:stop_bits=1.0:bit_order=lsb-first:format=hex:invert_tx=no:invert_rx=no:sample_point=50:rx_packet_delim=-1:tx_packet_delim=-1:rx_packet_len=-1:tx_packet_len=-1` | 818817 | 2046 | 0 | NO | NO |
+| usb_signalling-r5 | `usb_signalling-r5.sr` | `usb_signalling:dp=uo0:dm=uo1:signalling=low-speed` | 39841 | 1663 | 1663 | yes | yes |
+
+**can-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**flexray-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**flexray-r5** differs: first difference at #227: stand-in [1353, 1362, 'flexray', 'fes', 'Frame end sequence'] / sigrok-cli [1353, 1362, 'flexray', 'cid-delimiter', 'Frame end sequence']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/flexray-r5.sr -P flexray:channel=uo0:channel_type=A:bitrate=10000000 -A flexray --protocol-decoder-samplenum -l 4`
+
+**ir_rc6-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**jitter-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pwm-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pwm-r5** differs: first difference at #2: stand-in [102, 2102, 'pwm', 'frequency', '25.000 kHz'] / sigrok-cli [2102, 4102, 'pwm', 'duty-cycle', '29.000000%']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/pwm-r5.sr -P pwm:data=uo0:polarity=active-high -A pwm --protocol-decoder-samplenum -l 4`
+
+**qi-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**qi-r5** differs: first difference at #0: stand-in [441576, 466576, 'qi', 'bit', '0'] / sigrok-cli [441576, 466576, 'qi', 'bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/qi-r5.sr -P qi:qi=uo0 -A qi --protocol-decoder-samplenum -l 4`
+
+**sda2506-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sda2506-r5** differs: first difference at #1: stand-in [989, 4739, 'sda2506', 'databyte', 'data: 81'] / sigrok-cli [989, 4739, 'sda2506', 'data', 'data: 81']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/sda2506-r5.sr -P sda2506:clk=uo0:d=uo1:ce=uo2 -A sda2506 --protocol-decoder-samplenum -l 4`
+
+**spdif-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**spdif-r5** differs: first difference at #0: stand-in [0, 3796, 'spdif', 'bit', 'Skip'] / sigrok-cli [0, 3836, 'spdif', 'bitrate', 'Signal Bitrate: 19762 Mbit/s (=> 308 kHz)']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/spdif-r5.sr -P spdif:data=uo0 -A spdif --protocol-decoder-samplenum -l 4`
+
+**t55xx-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**uart-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**uart-r5** differs: sigrok-cli exit 1: []
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s3/uart-r5.sr -P uart:tx=uo0:baudrate=115200:data_bits=8:parity=none:stop_bits=1.0:bit_order=lsb-first:format=hex:invert_tx=no:invert_rx=no:sample_point=50:rx_packet_delim=-1:tx_packet_delim=-1:rx_packet_len=-1:tx_packet_len=-1 -A uart --protocol-decoder-samplenum -l 4`
+
+**usb_signalling-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+5/11 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): can-r5: PASS, flexray-r5: PASS, ir_rc6-r5: PASS, jitter-r5: PASS, pwm-r5: PASS, qi-r5: FAIL, sda2506-r5: PASS, spdif-r5: FAIL, t55xx-r5: PASS, uart-r5: FAIL, usb_signalling-r5: PASS

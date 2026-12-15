@@ -1,0 +1,83 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| UART TX | `uart_tx.sr` | `uart:tx=uo4:baudrate=1562500` | 2894 | 99 | 99 | yes | yes |
+| UART RX | `uart_rx.sr` | `uart:rx=ui3:baudrate=1562500` | 2013 | 56 | 56 | yes | yes |
+| SPI host | `spi_host.sr` | `spi:clk=uio0:mosi=uio1:miso=uio2:cs=uio3:cpol=0:cpha=0` | 544 | 72 | 72 | yes | yes |
+| SPI device | `spi_device.sr` | `spi:clk=ui1:mosi=ui0:miso=uio0:cs=ui2:cpol=0:cpha=0` | 1716 | 112 | 112 | yes | yes |
+| SD card cmds | `sd_card_cmds_1.sr` | `spi:clk=uio0:mosi=uio1:cpol=0:cpha=0` | 1061 | 108 | 108 | yes | yes |
+| SD card cmds | `sd_card_cmds_2.sr` | `sdcard_sd:cmd=uio1:clk=uio0` | 1061 | 56 | 56 | yes | yes |
+| SD card cmds | `sd_card_cmds_3.sr` | `sdcard_sd:cmd=uio1:clk=uio0` | 507 | 54 | 54 | yes | yes |
+| I2C | `i2c.sr` | `i2c:scl=uio5:sda=uio4` | 3183 | 131 | 131 | yes | yes |
+| CAN TX | `can_tx.sr` | `can:can_rx=ui3:nominal_bitrate=1000000` | 14524 | 262 | 262 | yes | yes |
+| CAN RX | `can_rx.sr` | `can:can_rx=ui3:nominal_bitrate=1000000` | 29271 | 607 | 607 | yes | yes |
+| 1-Wire | `1_wire.sr` | `onewire_link:owr=uio0,onewire_network` | 110455 | 369 | 369 | yes | yes |
+| NEC IR | `nec_ir.sr` | `ir_nec:ir=ui2:polarity=active-low` | 34624 | 108 | 108 | yes | yes |
+| WS2812 | `ws2812.sr` | `rgb_led_ws281x:din=uo5:wireorder=grb:textorder=grb` | 5641 | 29 | 29 | yes | yes |
+| USB LS TX | `usb_ls_tx.sr` | `usb_signalling:dp=uio6:dm=uio7:signalling=low-speed,usb_packet:signalling=low-speed` | 8246 | 477 | 477 | yes | yes |
+| USB LS RX | `usb_ls_rx.sr` | `usb_signalling:dp=ui1:dm=ui2:signalling=low-speed,usb_packet:signalling=low-speed` | 28356 | 804 | 804 | yes | yes |
+| USB LS device | `usb_ls_device.sr` | `usb_signalling:dp=uio7:dm=uio6:signalling=low-speed,usb_packet:signalling=low-speed,usb_request` | 401071 | 14571 | 14571 | yes | yes |
+| DALI | `dali.sr` | `dali:dali=uio1:polarity=active-low` | 52757 | 289 | 289 | yes | yes |
+| Wiegand | `wiegand.sr` | `wiegand:d0=ui0:d1=ui1` | 193654 | 89 | 89 | yes | yes |
+| JTAG | `jtag.sr` | `jtag:tck=uo0:tms=uo1:tdi=uo2:tdo=ui0` | 1693 | 515 | 515 | yes | yes |
+| MDIO | `mdio.sr` | `mdio:mdc=uo0:mdio=uio1` | 17514 | 936 | 936 | yes | yes |
+| I2S | `i2s.sr` | `i2s:sck=uo0:ws=uo1:sd=uo2` | 139419 | 271 | 271 | n/a | yes |
+| SWD | `swd.sr` | `swd:swclk=uo0:swdio=uio1` | 4913 | 52 | 52 | yes | yes |
+| PS/2 | `ps_2.sr` | `ps2:clk=uio3:data=uio2` | 21216 | 165 | 165 | yes | yes |
+| DHT22 | `dht22.sr` | `am230x:sda=uio2:device=am230x` | 790789 | 102 | 102 | yes | yes |
+| DMX512 | `dmx512.sr` | `uart:rx=ui2:baudrate=250000:stop_bits=2.0,dmx512` | 128468 | 754 | 754 | yes | yes |
+| LIN | `lin.sr` | `uart:rx=uio0:baudrate=781250,lin:version=2` | 52315 | 457 | 457 | yes | yes |
+| S.BUS | `s_bus.sr` | `uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba` | 142839 | 1372 | 1372 | yes | yes |
+| MIDI | `midi.sr` | `uart:rx=ui3:baudrate=1562500,midi` | 105404 | 319 | 319 | yes | yes |
+| Quadrature | `quadrature.sr` | `graycode:d0=ui0:d1=ui1` | 2472 | 380 | 380 | yes | yes |
+| 1-Wire real | `1_wire_real.sr` | `onewire_link:owr=uio0,onewire_network` | 1379137 | 369 | 369 | yes | yes |
+| NEC IR real | `nec_ir_real.sr` | `ir_nec:ir=ui2:polarity=active-low` | 22017960 | 108 | 108 | yes | yes |
+| USB LS device real | `usb_ls_device_real.sr` | `usb_signalling:dp=uio7:dm=uio6:signalling=low-speed,usb_packet:signalling=low-speed,usb_request` | 2786219 | 14829 | 14829 | yes | yes |
+| DALI real | `dali_real.sr` | `dali:dali=uio1:polarity=active-low` | 17157801 | 289 | 289 | yes | yes |
+| Wiegand real | `wiegand_real.sr` | `wiegand:d0=ui0:d1=ui1` | 9677212 | 89 | 89 | yes | yes |
+| S.BUS real | `s_bus_real.sr` | `uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba` | 1425339 | 1372 | 1372 | yes | yes |
+
+35/35 decoder runs identical between the stand-in and sigrok-cli.

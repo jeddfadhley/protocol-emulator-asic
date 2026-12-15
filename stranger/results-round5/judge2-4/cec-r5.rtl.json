@@ -1,0 +1,35 @@
+{
+ "protocol": "cec-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "cec-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 66592811,
+ "wall_s": 8059.5,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 10,
+ "decoded": 10,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 66592811,
+  "reads_compared": 59900,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "HDR: TV, Tuner2 | OPC: CEC_VERSION | OPS: 0x00 | R: ACK",
+  "HDR: Unregistered, Broadcast | OPC: REPORT_PHYSICAL_ADDRESS | OPS: 0x38, 0xe8, 0x70 | R: ACK",
+  "HDR: FreeUse, TV | OPC: FEATURE_ABORT | OPS: 0x00, 0x05 | R: ACK",
+  "HDR: FreeUse, Recording_3 | OPC: VENDOR_COMMAND | OPS: 0x00, 0x7f, 0x00 | R: ACK",
+  "HDR: Recording_3, FreeUse | OPC: PING | R: ACK",
+  "HDR: Recording_3, Recording_1 | OPC: VENDOR_COMMAND_WITH_ID | OPS: 0xff, 0x00, 0x00, 0x1f, 0xff, 0x00, 0xfc, 0xff, 0xd0, 0x00, 0x17, 0xfe, 0xf8, 0xa9 | R: ACK",
+  "HDR: Unregistered, Tuner_4 | OPC: ABORT | R: ACK",
+  "HDR: TV, Broadcast | OPC: STANDBY | R: ACK",
+  "HDR: Backup_2, Tuner2 | OPC: DEVICE_VENDOR_ID | OPS: 0x1b, 0xac, 0x00 | R: ACK",
+  "HDR: Recording_1, Tuner2 | OPC: ABORT | R: ACK"
+ ]
+}

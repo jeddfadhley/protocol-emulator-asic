@@ -1,0 +1,35 @@
+{
+ "protocol": "flexray-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "flexray-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 134275,
+ "wall_s": 12.3,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 10,
+ "decoded": 10,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 134275,
+  "reads_compared": 214,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Frame CRC: 0x11C1C1 (OK)",
+  "Frame CRC: 0x2DBD69 (OK)",
+  "Frame CRC: 0x94A702 (OK)",
+  "Frame CRC: 0xA2DE47 (OK)",
+  "Frame CRC: 0x9C2357 (OK)",
+  "Frame CRC: 0xBE6DE (OK)",
+  "Frame CRC: 0xB90560 (OK)",
+  "Frame CRC: 0x55881E (OK)",
+  "Frame CRC: 0x173EF2 (OK)",
+  "Frame CRC: 0x23C015 (OK)"
+ ]
+}

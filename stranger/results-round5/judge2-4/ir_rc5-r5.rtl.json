@@ -1,0 +1,41 @@
+{
+ "protocol": "ir_rc5-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "ir_rc5-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 46554403,
+ "wall_s": 6481.9,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 16,
+ "decoded": 16,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 46554403,
+  "reads_compared": 42970,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "CMD[6]#: 0",
+  "Command: 64 (Unknown)",
+  "CMD[6]#: 0",
+  "Command: 78 (Unknown)",
+  "CMD[6]#: 1",
+  "Command: 0 (0)",
+  "CMD[6]#: 1",
+  "Command: 19 (Brightness down)",
+  "CMD[6]#: 1",
+  "Command: 52 (Unknown)",
+  "CMD[6]#: 1",
+  "Command: 63 (Unknown)",
+  "CMD[6]#: 0",
+  "Command: 127 (Unknown)",
+  "CMD[6]#: 1",
+  "Command: 23 (Unknown)"
+ ]
+}

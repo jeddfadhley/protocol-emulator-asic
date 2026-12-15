@@ -1,0 +1,37 @@
+{
+ "protocol": "st7735-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "st7735-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 34045,
+ "wall_s": 4.5,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 34045,
+  "reads_compared": 66,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Unknown command: C7. Data: 69",
+  "DISSET5: Display function set 5",
+  "Unknown command: 39. Data: (none)",
+  "RASET: Row address set",
+  "GMCTRP1: Gamma '+'polarity correction characteristics setting",
+  "Unknown command: 2D. Data: AA 07 EE 01 F4 4B 80 00 BE 00 01 81 99 FF 29 12 01 01 01 E1 09 1A A8 55 AA 7F 80 80 00 BB 55 00 CB 54 91 53 00 4E 55 34 DD 23 48 7F FF FE 28 FF CA 7F 57 01 87 EA 90 38 80 EA 44 FA BB FF FF 38 EE 6F 70 1E 03 FF 60 01 AA FE E9 EF 60 00 8E 5A 84 7B D3 01 CB 7F FE 01 37 FC 5E AA FE 22 5C 80 FF 0C D6 9C 01 7F 4C B0 80 6F 04 FE FF 78 43 49 70 74 50 FE 00 8B D8 3A F7 61 D1 0A FF E0 7B...",
+  "NORON: Partial off (normal)",
+  "Unknown command: 35. Data: 01",
+  "Unknown command: 35. Data: FF",
+  "RAMWR: Memory write",
+  "CASET: Column address set",
+  "Unknown command: 26. Data: 08"
+ ]
+}
